@@ -1414,10 +1414,10 @@ var
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
-  X := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Width, X);
+  X := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Width{$IFDEF HD} - 1{$ENDIF}, X);
   Y := Y - TControl(MAP.MainScreenFormPtr).Top - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Top;
   Y := GFX.MaxInt32(0, Y);
-  Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height, Y);
+  Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height{$IFDEF HD} - 1{$ENDIF}, Y);
   Column := X div 32;
   GFX.CacheBitmapCanvasHandles;
   MouseY := Y;

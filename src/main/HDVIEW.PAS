@@ -44,10 +44,15 @@ end;
 function ReadLaunchOptions: Byte;
 const
   GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF};
+{$IFDEF HD}
+  MaxWindowDimension = 8192;
+  MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
+{$ENDIF}
 var
   I, Language: Integer;
 {$IFDEF HD}
   Split: Integer;
+  FitScale: Extended;
 {$ENDIF}
   Option: string;
   Settings: array[0..255] of Char;
@@ -56,7 +61,8 @@ var
   begin
 {$IFDEF HD}
     MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/skipintro]' +
-      ' [/original | /fixes]', GameTitle, MB_OK);
+      ' [/original | /fixes]'#13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
+      GameTitle, MB_OK);
 {$ELSE}
     MessageBox(0, '[/en | /de | /lang] [/skipintro]', GameTitle, MB_OK);
 {$ENDIF}
@@ -82,8 +88,10 @@ begin
   Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
 {$IFDEF HD}
   FixTerrainMasks := True;
-  WindowWidth := 1920;
-  WindowHeight := 1080;
+  WindowWidth := Screen.Width;
+  WindowHeight := Screen.Height;
+  if WindowWidth > MaxWindowDimension then WindowWidth := MaxWindowDimension;
+  if WindowHeight > MaxWindowDimension then WindowHeight := MaxWindowDimension;
 {$ELSE}
   WindowWidth := 640;
   WindowHeight := 480;
@@ -106,8 +114,9 @@ begin
     begin
       Split := Pos('X', Option);
       if Split < 8 then Usage;
-      WindowWidth := Dimension(Copy(Option, 7, Split - 7), 640, 1920);
-      WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, 1080);
+      WindowWidth := Dimension(Copy(Option, 7, Split - 7), 640, MaxWindowDimension);
+      WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, MaxWindowDimension);
+      if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then Usage;
     end
 {$ENDIF}
     else Usage;
@@ -115,6 +124,12 @@ begin
 {$IFDEF HD}
   if WindowWidth > Screen.Width then WindowWidth := Screen.Width;
   if WindowHeight > Screen.Height then WindowHeight := Screen.Height;
+  if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then
+  begin
+    FitScale := Sqrt(MaxWindowPixels / (LongInt(WindowWidth) * WindowHeight));
+    WindowWidth := Trunc(WindowWidth * FitScale);
+    WindowHeight := Trunc(WindowHeight * FitScale);
+  end;
   if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
   if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
   WindowWidth := WindowWidth div UIScale * UIScale;

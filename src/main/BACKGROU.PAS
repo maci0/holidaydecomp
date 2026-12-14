@@ -228,12 +228,12 @@ begin
         if LongInt(Width) * 4 > LongInt(Height) * 5 then
         begin
           backgroundimage.Height := Height;
-          backgroundimage.Width := Height * 5 div 4;
+          backgroundimage.Width := LongInt(Height) * 5 div 4;
         end
         else
         begin
           backgroundimage.Width := Width;
-          backgroundimage.Height := Width * 4 div 5;
+          backgroundimage.Height := LongInt(Width) * 4 div 5;
         end;
         backgroundimage.Left := (Width - backgroundimage.Width) div 2;
         backgroundimage.Top := (Height - backgroundimage.Height) div 2;

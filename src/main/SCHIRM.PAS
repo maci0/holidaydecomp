@@ -1101,11 +1101,6 @@ begin
   MainControlLayoutRows[CompassButtonRow].Top := H - 16 * UIScale;
   with Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap) do
     TForm(Window).Color := WinProcs.GetPixel(Canvas.Handle, Width - 1, Height div 2);
-  with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
-  begin
-    Width := HDMapWidth;
-    Height := HDMapHeight;
-  end;
 {$ELSE}
 {$IFDEF BILINGUAL}
   MainControlLayoutRows[WindowRow].Width := HDVIEW.WindowWidth;
@@ -1113,12 +1108,31 @@ begin
 {$ENDIF}
 {$ENDIF}
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
+{$IFDEF HD}
+  TControl(Window).Left := (Integer(MAP.DisplayWidth) - W) div 2;
+  TControl(Window).Top := (Integer(MAP.DisplayHeight) - H) div 2;
+{$ELSE}
   TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
   TControl(Window).Top := Integer(MAP.DisplayHeight) div 2 - MainControlLayoutRows[WindowRow].Height div 2;
+{$ENDIF}
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, HeadingImageRow);
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).InfoImage, InfoStripRow);
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).ButtonImage, ButtonImageRow);
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Hauptbild, MainMapImageRow);
+{$IFDEF HD}
+  try
+    with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
+    begin
+      Width := HDMapWidth;
+      Height := HDMapHeight;
+      MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;
+    end;
+    MAP.MainMapCanvasHandle := THauptschirm(Window).Hauptbild.Canvas.Handle;
+  except
+    MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island HD', MB_OK);
+    Halt(1);
+  end;
+{$ENDIF}
   InitializeVerticalMapScrollbar(MainControlLayoutRows[VerticalScrollbarRow].Left,
     MainControlLayoutRows[VerticalScrollbarRow].Top,
     MainControlLayoutRows[VerticalScrollbarRow].Width,
