@@ -1057,6 +1057,40 @@ begin
 end;
 {$F+}
 
+{$IFDEF MULTIPLAYER}
+function TerrainEditCrossesProperty(X, Y: Integer; Actor: Byte): Boolean;
+var
+  ScanX, ScanY, CornerX, CornerY: Integer;
+  Owner: Byte;
+begin
+  Result := False;
+  for ScanX := Integer(GFX.MaxInt32(0, X - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, X + EditRadius)) do
+    for ScanY := Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
+    begin
+      Owner := TileOwnerIdMap^[ScanX, ScanY];
+      if (Owner <> 0) and (Owner <> Actor) and
+        (StructureTileKindMap^[ScanX, ScanY] <>
+          PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - X, ScanY - Y]) then
+      begin
+        Result := True;
+        Exit;
+      end;
+      if TerrainHeightMap^[ScanX, ScanY] <>
+        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y] then
+        for CornerX := ScanX to Integer(GFX.MinInt32(LastMapTileIndex, ScanX + 1)) do
+          for CornerY := ScanY to Integer(GFX.MinInt32(LastMapTileIndex, ScanY + 1)) do
+          begin
+            Owner := TileOwnerIdMap^[CornerX, CornerY];
+            if (Owner <> 0) and (Owner <> Actor) then
+            begin
+              Result := True;
+              Exit;
+            end;
+          end;
+    end;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x0016069f }
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 var
@@ -1223,6 +1257,10 @@ begin
       DirtyMinY := Y;
       DirtyMaxY := Y;
       PropagateTerrainRaise(0, 0);
+{$IFDEF MULTIPLAYER}
+      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = 0) then
+        if TerrainEditCrossesProperty(X, Y, ActorIndex) then EditResult := StatusNotYourProperty;
+{$ENDIF}
       if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
@@ -1596,6 +1634,10 @@ begin
       DirtyMinY := Y;
       DirtyMaxY := Y;
       PropagateTerrainLower(0, 0);
+{$IFDEF MULTIPLAYER}
+      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = 0) then
+        if TerrainEditCrossesProperty(X, Y, ActorIndex) then EditResult := StatusNotYourProperty;
+{$ENDIF}
       if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;

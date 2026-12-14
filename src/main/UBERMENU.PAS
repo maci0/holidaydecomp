@@ -165,11 +165,12 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
 {$ELSE}
-uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
+  WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
 procedure TMenuControlCalls.Activate;
@@ -226,7 +227,14 @@ begin
 {$IFDEF MULTIPLAYER}
     if LanMatch then
       with Entries^[Selected]^ do
+      begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+        if LANPLAY.IsGuest then
+        begin
+          LANCMD.QueueBuildingAction(0, GFX.PackTile(TileX, TileY));
+          Exit;
+        end;
+      end;
 {$ENDIF}
     RepairBuilding(Entries^[Selected], {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
     DrawMenuRows(MenuMode);
@@ -257,7 +265,14 @@ begin
 {$IFDEF MULTIPLAYER}
     if LanMatch then
       with Entries^[Selected]^ do
+      begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+        if LANPLAY.IsGuest then
+        begin
+          LANCMD.QueueBuildingAction(1, GFX.PackTile(TileX, TileY));
+          Exit;
+        end;
+      end;
 {$ENDIF}
     case MenuMode of
       0, 1:
@@ -283,7 +298,14 @@ begin
 {$IFDEF MULTIPLAYER}
     if LanMatch then
       with Entries^[Selected]^ do
+      begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+        if LANPLAY.IsGuest then
+        begin
+          LANCMD.QueueBuildingAction(2, GFX.PackTile(TileX, TileY));
+          Exit;
+        end;
+      end;
 {$ENDIF}
     case MenuMode of
       0, 1:
@@ -701,7 +723,7 @@ begin
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
       TitleDragging := 1;
-      {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(TitleDragOffset);
+      GetCursorPos(TitleDragOffset);
       TitleDragOffset.X := TitleDragOffset.X - Left;
       TitleDragOffset.Y := TitleDragOffset.Y - Top;
       if TitleCollapsed = 0 then
@@ -722,7 +744,7 @@ begin
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
-    {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(TitleDragPosition);
+    GetCursorPos(TitleDragPosition);
     Left := MinInt32(Integer(DisplayWidth) - Width, MaxInt32(0, TitleDragPosition.X - TitleDragOffset.X));
     Top := MinInt32(Integer(DisplayHeight) - Height, MaxInt32(0, TitleDragPosition.Y - TitleDragOffset.Y));
   end;

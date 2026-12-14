@@ -120,37 +120,41 @@ make multiplayer
 ../holiday-free-data/install.sh mp32 dist/HOLIDAY32MP.EXE play/mp32-rgb
 ```
 
+Install the same build on both computers with the full data pack and
+`WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
+interface scale and language.
+
 1. From the installed directory, run `wine HOLIDAY32MP.EXE /host /en /skipintro`.
    Choose **2 players** to generate an island. The host listens on TCP 17492
    once the map opens.
-2. On the other computer, run `wine HOLIDAY32MP.EXE /join=192.168.1.10`, using
-   the host's LAN IPv4 address. The guest viewer needs the executable and its
-   `WAVEMIX.DLL` runtime.
-   Approve the guest on the host.
-3. The host controls Player 1 and gives Player 2 control with **Pass turn**.
-   The guest plays with the mouse and selects **End turn** to return control.
-   The host can reclaim the turn with **Reclaim turn** or Ctrl+Tab and gets it
-   back if the guest disconnects.
+2. On the guest computer, run `wine HOLIDAY32MP.EXE /join=192.168.1.10 /de`
+   with the host's LAN IPv4 address. Joining skips the intro. Select **Allow Guest** on the host.
+3. The host controls Player 1 and the guest controls Player 2. Use **Pass turn**
+   to switch control. The host can select **Reclaim turn** or press Ctrl+Tab
+   and regains control if the guest disconnects.
 
-Both companies own their land, buildings, balances, loans and accounts. They
-share the island and its running calendar. The host keeps its HD resolution.
-The guest view fits the game windows within 1920×1080 and uses the host's game
-language. Launch without `/host` or `/join` for the usual solo setup.
+The host runs the simulation and sends an initial snapshot of the island.
+Later updates carry changes or a fresh snapshot. Each computer renders its
+own view and controls its camera. The host checks the guest's commands against
+the current turn and game rules. The companies share a calendar and keep
+separate land, buildings, balances, loans and accounts. Omit `/host` and
+`/join` for solo play.
 
 Use **Save LAN game** or Ctrl+S on the host during either player's turn. Choose
 **Load LAN game** from the host setup screen to resume a `.lan` save. LAN files
 are separate from the solo `.map` files. If Player 2 held the saved turn, the
 calendar waits for the guest to reconnect or the host to reclaim the turn.
 
-At the January accounting check in 2056, the higher net worth wins and equal
-net worth draws. Before then, one company wins if the other goes bankrupt.
+At the January 2056 accounting check, the company with higher net worth wins.
+Net worth is property value plus cash minus loans. Equal totals give a draw.
+Before then, one company wins if the other goes bankrupt.
 Bankruptcy requires net worth below the negative loan limit and a loss in the
 previous year's accounts. Both companies going bankrupt at the same check is a
 draw. The result freezes the match and can be saved.
 
 LAN play supports two human companies on a generated island. Scenarios, computer
 opponents, auctions, scripted disasters and insurance are unavailable. Use a
-trusted LAN. The connection sends game images and mouse input without encryption.
+trusted LAN. The connection sends game state and commands without encryption.
 
 ## Optional reference-based research
 

@@ -367,6 +367,19 @@ begin
       begin
         Timer1.Enabled := False;
         Enabled := False;
+{$IFDEF MULTIPLAYER}
+        if LanGuest then
+        begin
+          START.InitializeLanCompanies;
+          ActivateWaveMixer;
+          LoadMapFlag := 0;
+          ScenarioModeFlag := False;
+          Timer1.Tag := 1200;
+          Timer1.Interval := 1;
+          Timer1.Enabled := True;
+          Exit;
+        end;
+{$ENDIF}
         MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
         START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
         ActivateWaveMixer;

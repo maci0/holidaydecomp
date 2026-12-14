@@ -38,11 +38,13 @@ class LaunchArgumentsTest(unittest.TestCase):
                                        mode=launch.HOST_LAN)
         self.assertEqual(args, ["/de", "/size=3840x2160", "/scale=2", "/fixes", "/skipintro", "/host"])
 
-    def test_lan_guest_passes_only_the_validated_address(self):
+    def test_lan_guest_uses_local_hd_settings_and_validates_the_address(self):
         build = launch.BUILDS["mp32"]
-        args = launch.launch_arguments(build, "Host language", "bad size", "2×", True, True,
-                                       mode=launch.JOIN_LAN, host_address=" 192.168.1.20 ")
-        self.assertEqual(args, ["/join=192.168.1.20"])
+        for skip_intro in (False, True):
+            with self.subTest(skip_intro=skip_intro):
+                args = launch.launch_arguments(build, "English", "2560×1440", "2×", False, skip_intro,
+                                               mode=launch.JOIN_LAN, host_address=" 192.168.1.20 ")
+                self.assertEqual(args, ["/en", "/size=2560x1440", "/scale=2", "/original", "/join=192.168.1.20"])
         for invalid in ("", "holiday.local", "2001:db8::10", "192.168.0.256", "192.168.0.1:17492", "192.168.0.01"):
             with self.subTest(address=invalid), self.assertRaisesRegex(ValueError, "IPv4 address"):
                 launch.launch_arguments(build, "English", "Game default", "1×", True, False,

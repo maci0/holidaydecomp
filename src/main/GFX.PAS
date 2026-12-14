@@ -215,18 +215,25 @@ procedure ReleaseGameSession;
 
 var
   MonateText6: string;
+{$IFDEF MULTIPLAYER}
+  LanCompanyStatus: string[255];
+  LanCompanyStatusSerial: LongWord;
+  LanCompanyStatusCode, LanCompanyStatusTileX, LanCompanyStatusTileY: Word;
+{$ENDIF}
 
 {$I GFX.INC}
 
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
+uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}
+  WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN,
   MAP, UEMAP2;
 {$ELSE}
-uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
+uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}
+  WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
   WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
@@ -1191,9 +1198,26 @@ begin
 {$ENDIF}
 end;
 
+{$IFDEF MULTIPLAYER}
+function RelaysLanStatus: Boolean;
+begin
+  Result := DATEN.LanMatch and (DATEN.ActiveCompany = 2) and not LANPLAY.IsGuest;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText(S: string);
 begin
+{$IFDEF MULTIPLAYER}
+  if RelaysLanStatus then
+  begin
+    LanCompanyStatus := S;
+    LanCompanyStatusCode := 0;
+    LanCompanyStatusTileX := 0;
+    LanCompanyStatusTileY := 0;
+    Inc(LanCompanyStatusSerial);
+  end;
+{$ENDIF}
   RestoreStatusImageStrip(0, 220);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, 200, 1, 1, S);
 end;
@@ -1203,6 +1227,9 @@ procedure ShowStatusMessage(MessageIndex: Word);
 begin
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
+{$IFDEF MULTIPLAYER}
+  if RelaysLanStatus then LanCompanyStatusCode := MessageIndex;
+{$ENDIF}
   PlaySoundEffect(12);
 end;
 
@@ -1220,6 +1247,14 @@ begin
     begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
+{$IFDEF MULTIPLAYER}
+      if RelaysLanStatus then
+      begin
+        LanCompanyStatusCode := $FFFF;
+        LanCompanyStatusTileX := TileX;
+        LanCompanyStatusTileY := TileY;
+      end;
+{$ENDIF}
       PlaySoundEffect(12);
     end;
   end

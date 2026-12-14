@@ -53,7 +53,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
@@ -253,7 +253,7 @@ begin
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
     Drag.Active := 1;
-    {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(PPoint(@Drag.OriginX)^);
+    GetCursorPos(PPoint(@Drag.OriginX)^);
     Drag.OriginX := Drag.OriginX - Left;
     Drag.OriginY := Drag.OriginY - Top;
     if Drag.Latched = 0 then
@@ -270,7 +270,7 @@ procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: 
 begin
   if (Drag.Active <> 0) and (ssLeft in Shift) then
   begin
-    {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(PPoint(@Drag.CurrentX)^);
+    GetCursorPos(PPoint(@Drag.CurrentX)^);
     Left := MinInt32(Integer(MAP.DisplayWidth) - Width, MaxInt32(0, Drag.CurrentX - Drag.OriginX));
     Top := MinInt32(Integer(MAP.DisplayHeight) - Height, MaxInt32(0, Drag.CurrentY - Drag.OriginY));
   end;

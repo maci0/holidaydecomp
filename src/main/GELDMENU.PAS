@@ -170,6 +170,9 @@ procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window
   {$IFDEF MULTIPLAYER}; Actor: Byte = 0{$ENDIF});
 {$IFDEF MULTIPLAYER}
 procedure SelectLanFinanceCompany;
+procedure CopyLanFinanceAccounts(var First, Second: TFinanceAccountValues);
+procedure ApplyLanFinanceAccounts(const First, Second: TFinanceAccountValues);
+procedure ApplyLanFinanceAction(Button: Byte);
 function LanPreviousFinanceTotal(Company: Byte): LongInt;
 procedure ReadLanFinanceAccounts(var StateFile: file);
 procedure WriteLanFinanceAccounts(var StateFile: file);
@@ -238,11 +241,12 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, WORLDOBJ,
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
+  WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, WORLDOBJ,
   UBERMENU, SOUND, MAP;
 {$ENDIF}
 
@@ -344,6 +348,31 @@ end;
 var
   CaptionBanks: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
 
+{$IFDEF MULTIPLAYER}
+procedure ApplyLanFinanceAction(Button: Byte);
+type
+  TRenovationCycles = packed record
+    Pad: array[0..147] of Byte;
+    Previous, Next: array[0..5] of Byte;
+    Tail: array[0..351] of Byte;
+  end;
+var
+  Cycles: TRenovationCycles absolute SCHLUSS.Data3200;
+begin
+  case Button of
+    18: DATEN.RenovationPeriods[ActiveCompany - 1] := Cycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
+    19: DATEN.RenovationPeriods[ActiveCompany - 1] := Cycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
+    20: with MAP.ActorStatusPtr^ do
+          if AdvertisingLevels[ActiveCompany] > 0 then Dec(AdvertisingLevels[ActiveCompany]);
+    21: with MAP.ActorStatusPtr^ do
+          if AdvertisingLevels[ActiveCompany] < 7 then Inc(AdvertisingLevels[ActiveCompany]);
+    23: WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
+    24: WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
+  end;
+  RefreshFinanceTotalsIfVisible(PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x000e04d3 }
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -357,7 +386,27 @@ const
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
+{$IFDEF MULTIPLAYER}
+  ReleasedButton: Byte;
+{$ENDIF}
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (Button = mbLeft) and (FinanceViewMode = 0) and
+    (FinancePressedButton in [18..21, 23, 24]) then
+  begin
+    ReleasedButton := FinancePressedButton;
+    RestoreFinanceReleasedItem(ReleasedButton, PFinanceItemTableView(Self)^);
+    FinancePressedButton := 0;
+    if HitTestFinanceItem(Word(X), Word(Y), ReleasedButton, PFinanceItemTableView(Self)^) <> 0 then
+    begin
+      if LANPLAY.IsGuest then LANCMD.QueueFinanceAction(ReleasedButton)
+      else ApplyLanFinanceAction(ReleasedButton);
+    end;
+    BildImage.Refresh;
+    PlaySoundEffect(10);
+    Exit;
+  end;
+{$ENDIF}
   if Button = mbLeft then
   begin
     { kept: a one-label case; an if test changes the generated code. }
@@ -465,7 +514,7 @@ begin
   if HitTestFinanceItem(Word(X), Word(Y), 6, PFinanceItemTableView(Self)^) <> 0 then
   begin
     FinancePressedButton := 6;
-    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(FinanceDragOffset);
+    WinProcs.GetCursorPos(FinanceDragOffset);
     FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
     FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
     TControl(MAP.FinanceMenuFormPtr).Height := 16{$IFDEF HD} * UIScale{$ENDIF};
@@ -478,7 +527,7 @@ procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShif
 begin
   if (FinancePressedButton = 6) and (ssLeft in Shift) then
   begin
-    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(FinanceDragPosition);
+    WinProcs.GetCursorPos(FinanceDragPosition);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
     Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height, GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
   end;
@@ -725,6 +774,19 @@ begin
   with PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^ do
     AccountValues := LanFinanceAccounts[ActiveCompany];
   RefreshFinanceTotalsIfVisible(PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+end;
+
+procedure CopyLanFinanceAccounts(var First, Second: TFinanceAccountValues);
+begin
+  First := LanFinanceAccounts[1];
+  Second := LanFinanceAccounts[2];
+end;
+
+procedure ApplyLanFinanceAccounts(const First, Second: TFinanceAccountValues);
+begin
+  LanFinanceAccounts[1] := First;
+  LanFinanceAccounts[2] := Second;
+  SelectLanFinanceCompany;
 end;
 {$ENDIF}
 

@@ -143,7 +143,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
 {$ELSE}
@@ -229,7 +229,7 @@ begin
   if HitTestBuildMenuControl(X, Y, 2, PBuildMenuState(Self)^) then
   begin
     PBuildMenuState(Self)^.PressedControl := 2;
-    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(DragOffset);
+    WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
     DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
@@ -246,7 +246,7 @@ begin
   if PBuildMenuState(Self)^.PressedControl = 2 then
     if ssLeft in Shift then
     begin
-      {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+      WinProcs.GetCursorPos(CursorPos);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
@@ -1497,7 +1497,7 @@ procedure ReadCursorMapCell(var OutputPoint);
 var
   CursorPos: TPoint;
 begin
-  {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+  WinProcs.GetCursorPos(CursorPos);
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 
@@ -1506,7 +1506,7 @@ procedure ReadCursorMapCellAbovePointer(var OutputPoint);
 var
   CursorPos: TPoint;
 begin
-  {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+  WinProcs.GetCursorPos(CursorPos);
   CursorPos.Y := CursorPos.Y - 16;
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;

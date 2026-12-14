@@ -11,7 +11,7 @@ uses MPlayer, Controls, Forms, SysUtils, UIBASE;
 const
   LocalCompanyCount = 2;
 var
-  LanMatch, LanWaitingForGuest: Boolean;
+  LanMatch, LanGuest, LanWaitingForGuest: Boolean;
   ActiveCompany, LanOutcome: Byte;
   LanResumeFile: AnsiString;
 function IsHumanCompany(Actor: Byte): Boolean;
@@ -1277,6 +1277,13 @@ var
 {$ENDIF}
 begin
   MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+{$IFDEF MULTIPLAYER}
+  if LanGuest then
+  begin
+    Application.Terminate;
+    Exit;
+  end;
+{$ENDIF}
   for WindowIndex := 0 to 16 do
     if (WindowIndex <> 11) and (WindowIndex <> 10) then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;

@@ -9,7 +9,7 @@ uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, 
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
   GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE
-  {$IFDEF MULTIPLAYER}, HDVIEW, LANGAME, LANPLAY{$ENDIF};
+  {$IFDEF MULTIPLAYER}, LANGAME{$ENDIF};
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
@@ -50,13 +50,12 @@ var
 begin
 {$IFDEF MULTIPLAYER}
   STATEIO.ConfigureBilingualLaunch;
-  if LanJoinAddress <> '' then
-  begin
-    LANPLAY.RunGuest(LanJoinAddress);
-    Halt;
-  end;
 {$ENDIF}
 {$IFDEF HD_WIN32}
+{$IFDEF MULTIPLAYER}
+  if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island HD LAN Guest')
+  else
+{$ENDIF}
   InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}
     {$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF});
   if InstanceLock = 0 then Halt;
@@ -77,6 +76,9 @@ begin
 {$ENDIF}
 {$IFDEF HD}
     Application.Title := 'Holiday Island HD'{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
+{$IFDEF MULTIPLAYER}
+    if LanGuest then Application.Title := 'Holiday Island LAN - Guest';
+{$ENDIF}
 {$ELSE}
     Application.Title := 'Holiday Island';
 {$ENDIF}

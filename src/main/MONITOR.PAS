@@ -1180,9 +1180,12 @@ begin
 end;
 {$ENDIF}
 
+{$IFDEF MULTIPLAYER}
+procedure LoadSavedGame(FileName: AnsiString; ForLan: Boolean);
+{$ELSE}
 { ADDRESS: MAIN 0x00092a19 }
-procedure LoadSavedGame(FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$ENDIF}
-  {$IFDEF MULTIPLAYER}; ForLan: Boolean{$ENDIF});
+procedure LoadSavedGame(FileName: string);
+{$ENDIF}
 var
   StateFile: file;
   Header: array[0..255] of Byte;
@@ -1197,6 +1200,7 @@ begin
     try
       if not LANSTATE.CheckLanSave(StateFile) then
         raise EInOutError.Create('The LAN save is damaged or uses an unsupported version.');
+      BlockRead(StateFile, Header, SizeOf(LanSaveTag));
     except
       CloseFile(StateFile);
       raise;
@@ -1208,11 +1212,11 @@ begin
   {$I-}
   Assign(StateFile, FileName);
   Reset(StateFile, 1);
+  BlockRead(StateFile, Header, 6);
 {$IFDEF MULTIPLAYER}
   end;
   try
 {$ENDIF}
-  BlockRead(StateFile, Header, 6);
   STATEIO.ReadCoreGameState(StateFile);
   SCHLUSS.ReadRegionState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ReadEconomyAndWindowStates(StateFile);
@@ -1287,17 +1291,18 @@ begin
   begin
     {$I+}
     Rewrite(StateFile, 1);
-  end
-  else
-    {$I-}
-    Rewrite(StateFile, 1);
+  end;
+  {$I-}
   try
     if ForLan then BlockWrite(StateFile, LanSaveTag, SizeOf(LanSaveTag))
     else
-{$ELSE}
-  Rewrite(StateFile, 1);
+    begin
 {$ENDIF}
+  Rewrite(StateFile, 1);
   BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
+{$IFDEF MULTIPLAYER}
+    end;
+{$ENDIF}
   STATEIO.WriteCoreGameState(StateFile);
   SCHLUSS.WriteRegionState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteEconomyAndWindowStates(StateFile);

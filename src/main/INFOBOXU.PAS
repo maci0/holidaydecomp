@@ -179,12 +179,18 @@ procedure InitializeInfoBoxEntryBitmaps(UnusedWindow: Pointer);
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
 procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
 procedure RedrawInfoBox(var Info: TInfoBoxState);
+{$IFDEF MULTIPLAYER}
+procedure RefreshLanInfoBox(var Info: TInfoBoxState);
+{$ENDIF}
 procedure PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
 procedure ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
 procedure HideInfoBox(Info: Pointer);
 procedure InitializeInfoBox(var Window);
 procedure FreeInfoBoxResources(Window: TForm);
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
+{$IFDEF MULTIPLAYER}
+procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
+{$ENDIF}
 
 type
   TInfobox2 = class(TForm)
@@ -218,7 +224,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
   WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
@@ -838,8 +844,29 @@ begin
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
-  Info.Image.Refresh;
+{$IFDEF MULTIPLAYER}
+  if LanGuest then Info.Image.Invalidate else
+{$ENDIF}
+    Info.Image.Refresh;
 end;
+
+{$IFDEF MULTIPLAYER}
+procedure RefreshLanInfoBox(var Info: TInfoBoxState);
+begin
+  { Snapshot replacement invalidates node pointers. Retain the popup's selection and position. }
+  Info.Placement := nil;
+  Info.Building := nil;
+  Info.Region := nil;
+  Info.Image.Width := Info.WidthRef^;
+  Info.Image.Height := Info.HeightRef^;
+  if UIScale > 1 then Info.Image.Picture.Graphic := nil;
+  RedrawInfoBox(Info);
+  Info.Image.Width := Info.LayoutWidth;
+  Info.Image.Height := Info.LayoutHeight;
+  ScaleImage(Info.Image);
+  with TForm(@Info) do SetBounds(Left, Top, Info.Image.Width, Info.Image.Height);
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00071ccf }
 procedure PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
@@ -1010,6 +1037,40 @@ begin
 end;
 {$F+}
 
+{$IFDEF MULTIPLAYER}
+procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
+var
+  Point: GFX.TMapPoint absolute Position;
+  Building: PInfoBoxBuildingView;
+  Placement: Pointer;
+begin
+  if not IsValidPackedMapPoint(Position) then Exit;
+  if MAP.TileOwnerIdMap^[Point.X, Point.Y] <> ActiveCompany then Exit;
+  if Action = 3 then
+  begin
+    Placement := FindPlacementContainingPoint(Point.Y, Point.X);
+    if Placement <> nil then DATEN.PayForConstructionSpeedup(Placement, ActiveCompany);
+    Exit;
+  end;
+  if MAP.StructureTileKindMap^[Point.X, Point.Y] in DATEN.TerrainDisplayStructureKinds +
+    [MAP.ConstructionSiteTileKind] then Exit;
+  Building := FindClassifiedNodeAtPoint(Point.Y, Point.X);
+  if Building = nil then Exit;
+  with Building^ do
+    case Action of
+      0: DATEN.RepairBuilding(Building, ActiveCompany);
+      1: if DATEN.ClassCategories[GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID] = 0 then
+           Fee := DATEN.StepFeeDown(Fee)
+         else
+           Price := DATEN.StepPriceDown(Price);
+      2: if DATEN.ClassCategories[GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID] = 0 then
+           Fee := DATEN.StepFeeUp(Fee)
+         else
+           Price := DATEN.StepPriceUp(Price, Kind);
+    end;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x000724d6 }
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 type
@@ -1035,9 +1096,15 @@ begin
   begin
     if Action = 4 then Exit;
     if (Action >= 0) and (Action <= 3) then
-      with MAP.PMapTilePoint(@State.PackedMapPoint)^ do
-        if not IsValidPackedMapPoint(State.PackedMapPoint) or
-          (TileOwnerIdMap^[X, Y] <> ActiveCompany) then Exit;
+    begin
+      if LANPLAY.IsGuest then LANCMD.QueueBuildingAction(Action, State.PackedMapPoint)
+      else
+      begin
+        ApplyLanBuildingAction(Action, State.PackedMapPoint);
+        RedrawInfoBox(State);
+      end;
+      Exit;
+    end;
   end;
 {$ENDIF}
   case Action of

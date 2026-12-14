@@ -656,7 +656,10 @@ var
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
-  { Native leaves the result undefined when no matching class/node is found. }
+  { The native miss has an undefined result. LAN commands need a checked lookup. }
+{$IFDEF MULTIPLAYER}
+  FindClassifiedNodeAtPoint := nil;
+{$ENDIF}
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF MULTIPLAYER}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,

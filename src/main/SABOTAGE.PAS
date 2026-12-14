@@ -37,7 +37,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
   WINPROCS, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
   WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
@@ -155,7 +155,7 @@ begin
   else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageTitleRegion;
-    {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(DragOffset);
+    GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TSabowin(SabotageWindowState.Form).Left;
     DragOffset.Y := DragOffset.Y - TSabowin(SabotageWindowState.Form).Top;
     TSabowin(SabotageWindowState.Form).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
@@ -181,7 +181,7 @@ var
 begin
   if (SabotageWindowState.PressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then
   begin
-    {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(CursorPoint);
+    GetCursorPos(CursorPoint);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOffset.X))));
     Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),

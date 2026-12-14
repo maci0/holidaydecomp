@@ -131,6 +131,11 @@ procedure UpdateSurfChampionshipSpriteOffsets(ActorIndex: Word);
 procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 procedure HideFilteredActorKinds;
 procedure ShowFilteredActorKinds;
+{$IFDEF MULTIPLAYER}
+{$F-}
+procedure RefreshActorsForViewRotation;
+{$F+}
+{$ENDIF}
 procedure RenderAnimationFrame;
 procedure InitializeAnimationSubsystem;
 procedure ReleaseAnimationSubsystem;
@@ -142,8 +147,8 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT,
-  SOUND, MAP;
+uses {$IFDEF MULTIPLAYER}LANWORLD, {$ENDIF}
+  WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
   MAP;
@@ -2521,12 +2526,18 @@ end;
 { ADDRESS: MAIN 0x00117fb1 }
 procedure RenderAnimationFrame;
 begin
-  RefreshActorsForViewRotation;
+{$IFDEF MULTIPLAYER}
+  if LanGuest then LANWORLD.RefreshWorldActors else
+{$ENDIF}
+    RefreshActorsForViewRotation;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     if ActorFrameEnabled = 1 then
     begin
-      SpawnWorldAndViewportActors;
+{$IFDEF MULTIPLAYER}
+      if not LanGuest then
+{$ENDIF}
+        SpawnWorldAndViewportActors;
       CollectAndSortVisibleActors;
       if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then

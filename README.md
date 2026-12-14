@@ -43,11 +43,15 @@ set the interface scale and terrain fixes. See [launcher setup](launcher/README.
 ![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
 
 For [two-player LAN play](docs/build.md#play-on-a-lan), select **32-bit HD**
-on both computers. Choose **Host LAN** and start an island with **2 players**.
-Once the map opens, choose **Join LAN** on the second computer and enter
-the host's IPv4 address. The host approves the guest with **Allow Guest**.
-Each player runs a company on the same island. Use **Pass turn** and **End Turn**
-to switch control. Play on a trusted network. This mode has no saves or encryption.
+on both computers. Choose **Host LAN** to start an island with **2 players**
+or load a saved match. Once the map opens, choose **Join LAN** on the second
+computer and enter the host's IPv4 address. The host selects **Allow Guest**.
+Use **Pass turn** to switch control. Each computer renders its own view of
+the island. Only the host saves.
+Play on a trusted network because the connection is unencrypted.
+
+The company with the higher net worth in January 2056 wins. Equal net worth
+means a draw. An earlier bankruptcy can decide the match.
 
 **Win32 HD at 1280×720** with the [free 24-bit artwork](https://maci0.github.io/holiday-free-data/browser/).
 This in-game broadcast follows the windsurfing auction.

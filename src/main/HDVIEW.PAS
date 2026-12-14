@@ -142,10 +142,11 @@ begin
 {$IFDEF HD}
 {$IFDEF MULTIPLAYER}
   if LanMatch and (LanJoinAddress <> '') then Usage;
-  if LanJoinAddress <> '' then
+  LanGuest := LanJoinAddress <> '';
+  if LanGuest then
   begin
-    ReadLaunchOptions := Language;
-    Exit;
+    LanMatch := True;
+    SkipIntro := True;
   end;
 {$ENDIF}
   if WindowWidth > Screen.Width then WindowWidth := Screen.Width;

@@ -97,7 +97,6 @@ class Launcher:
         self.fixes_choice = ttk.Checkbutton(switches, text="Terrain fixes", variable=self.fixes)
         self.fixes_choice.pack(side="left", padx=(0, 20))
         self.intro_choice = ttk.Checkbutton(switches, text="Skip intro", variable=self.skip_intro)
-        self.intro_choice.pack(side="left")
         self.wine8_choice = ttk.Checkbutton(switches, text="Wine 8 compatibility (Docker)", variable=self.use_wine8)
         self.mode_panel = ttk.Frame(switches)
         ttk.Label(self.mode_panel, text="Play mode", style="Heading.TLabel").pack(side="left", padx=(0, 8))
@@ -235,17 +234,15 @@ class Launcher:
             language = self.installed_classic_language()
         mode = self.mode
         joining = mode == launch.JOIN_LAN
-        self.language.set("Host language" if joining else language)
-        self.language_choice.configure(values=tuple(launch.CLASSIC16_VARIANTS if classic16 else launch.LANGUAGES),
-                                       state="disabled" if joining else "readonly")
+        self.language.set(language)
+        self.language_choice.configure(values=tuple(launch.CLASSIC16_VARIANTS if classic16 else launch.LANGUAGES))
         build = launch.BUILDS[self.variant]
         self.asset_choices["rgb"].configure(state="normal" if build.hd else "disabled")
         self.original_text_choice.configure(state="disabled" if self.assets.get() == "original" else "normal")
-        display_options = build.hd and not joining
-        self.size_choice.configure(state="normal" if display_options else "disabled")
-        self.scale_choice.configure(state="readonly" if display_options else "disabled")
-        self.fixes_choice.configure(state="normal" if display_options else "disabled")
-        self.intro_choice.configure(state="disabled" if build.fixed_language or joining else "normal")
+        self.size_choice.configure(state="normal" if build.hd else "disabled")
+        self.scale_choice.configure(state="readonly" if build.hd else "disabled")
+        self.fixes_choice.configure(state="normal" if build.hd else "disabled")
+        self.intro_choice.configure(state="disabled" if build.fixed_language else "normal")
         self.wine8_choice.configure(state="normal" if build.win16 else "disabled")
         if version == "hd32":
             self.wine8_choice.pack_forget()
@@ -255,12 +252,14 @@ class Launcher:
             if sys.platform == "linux":
                 self.wine8_choice.pack(side="right")
         if joining:
+            self.intro_choice.pack_forget()
             self.address_panel.pack(side="left")
         else:
+            self.intro_choice.pack(side="left")
             self.address_panel.pack_forget()
         if mode != launch.SOLO:
             self.connection_options.pack(fill="x", pady=(10, 0))
-            hint = "View the host’s game · Host approval required" if joining else "Approve the guest in game"
+            hint = "Host approval required" if joining else "Approve the guest in game"
             self.connection_hint.configure(text=f"TCP {launch.LAN_PORT} · {hint}")
         else:
             self.connection_options.pack_forget()

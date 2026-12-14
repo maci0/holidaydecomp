@@ -655,6 +655,9 @@ type
   { Indexed by owner id: element N is DATEN.PlayerColorOrder[N - 1]. }
   TOwnerPaletteIndices = array[0..8] of Byte;
   POwnerPaletteIndices = ^TOwnerPaletteIndices;
+{$IFDEF MULTIPLAYER}
+procedure InitializeLanCompanies;
+{$ENDIF}
 procedure ShowStartWindow(var Window: TStartModeControlsView);
 procedure LoadStartWindowText(Window: PStartWindowTextView);
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
@@ -844,6 +847,24 @@ begin
   DATEN.EconomyDifficulty := Word(Value);
 end;
 
+{$IFDEF MULTIPLAYER}
+procedure InitializeLanCompanies;
+begin
+  DATEN.LanResumeFile := '';
+  DATEN.LanWaitingForGuest := False;
+  DATEN.LanOutcome := 0;
+  if DATEN.LanGuest then DATEN.ActiveCompany := 2
+  else DATEN.ActiveCompany := 1;
+  DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
+  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.LocalCompanyCount;
+  DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
+  DATEN.PlayerNames[1] := DATEN.LanCompanyName(2);
+  DATEN.TileOwnerDisplayNames[1] := DATEN.PlayerNames[0];
+  DATEN.TileOwnerDisplayNames[2] := DATEN.PlayerNames[1];
+  DATEN.RenovationPeriods[1] := DATEN.RenovationPeriods[0];
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 var
@@ -852,20 +873,7 @@ begin
   DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
   SessionLabel.Text := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
 {$IFDEF MULTIPLAYER}
-  if DATEN.LanMatch then
-  begin
-    DATEN.LanResumeFile := '';
-    DATEN.LanWaitingForGuest := False;
-    DATEN.LanOutcome := 0;
-    DATEN.ActiveCompany := 1;
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.LocalCompanyCount;
-    DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
-    DATEN.PlayerNames[1] := DATEN.LanCompanyName(2);
-    DATEN.TileOwnerDisplayNames[1] := DATEN.PlayerNames[0];
-    DATEN.TileOwnerDisplayNames[2] := DATEN.PlayerNames[1];
-    DATEN.RenovationPeriods[1] := DATEN.RenovationPeriods[0];
-  end;
+  if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
   TForm(MAP.StartFormPtr).Hide;
   TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Tag := 1000;

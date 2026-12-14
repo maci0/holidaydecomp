@@ -82,12 +82,6 @@ def launch_arguments(build: Build, language: str, size: str, scale: str,
                      fixes: bool, skip_intro: bool, *, mode: str = SOLO, host_address: str = "") -> list[str]:
     if mode != SOLO and build != BUILDS["mp32"]:
         raise ValueError("LAN play requires the multiplayer 32-bit HD build.")
-    if mode == JOIN_LAN:
-        try:
-            address = IPv4Address(host_address.strip())
-        except ValueError:
-            raise ValueError("Enter the host’s IPv4 address, such as 192.168.1.20.") from None
-        return [f"/join={address}"]
     if build.fixed_language:
         return []
 
@@ -108,10 +102,16 @@ def launch_arguments(build: Build, language: str, size: str, scale: str,
                 raise ValueError("2× interface scale requires a window of at least 1280×960.")
             args.append(f"/size={width}x{height}")
         args.extend((f"/scale={scale[0]}", "/fixes" if fixes else "/original"))
-    if skip_intro:
+    if skip_intro and mode != JOIN_LAN:
         args.append("/skipintro")
     if mode == HOST_LAN:
         args.append("/host")
+    elif mode == JOIN_LAN:
+        try:
+            address = IPv4Address(host_address.strip())
+        except ValueError:
+            raise ValueError("Enter the host’s IPv4 address, such as 192.168.1.20.") from None
+        args.append(f"/join={address}")
     return args
 
 

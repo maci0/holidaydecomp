@@ -192,13 +192,14 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
-uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
+  WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
@@ -252,7 +253,7 @@ var
   { The native call pushes CellAndAnchor[1]:CellAndAnchor[0] as one LongInt. }
   PackedTile: LongInt absolute CellAndAnchor;
 begin
-  {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+  WinProcs.GetCursorPos(CursorPos);
   BAUMENU.ReadCursorMapCell(CellAndAnchor);
   CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;
   CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;
@@ -928,6 +929,9 @@ begin
   MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
   begin
+{$IFDEF MULTIPLAYER}
+    if LANPLAY.IsGuest then LANCMD.QueueMapTool else
+{$ENDIF}
     {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
       16: BeginConstructionLineDrag;
@@ -951,7 +955,7 @@ begin
   begin
     MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
     MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
-    {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+    WinProcs.GetCursorPos(CursorPos);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
 {$IFDEF HD}
     ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / 32),
@@ -995,7 +999,11 @@ begin
     HasPointerShiftState := 1;
   Hauptbild.Cursor := crDefault;
   case MAP.ActiveMapToolMode of
-    16: if Button = mbLeft then PlaceSelectedConstructionLine;
+    16: if Button = mbLeft then
+{$IFDEF MULTIPLAYER}
+          if LANPLAY.IsGuest then LANCMD.QueueConstructionLine else
+{$ENDIF}
+          PlaceSelectedConstructionLine;
     22: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
   end;
 end;
@@ -1222,7 +1230,7 @@ var
   FramePhase: Integer absolute DATEN.ScheduledEventPhaseBytes;
 begin
 {$IFDEF MULTIPLAYER}
-  if LanSimulationPaused then Exit;
+  if not LanGuest and LanSimulationPaused then Exit;
 {$ENDIF}
   DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
@@ -1237,7 +1245,7 @@ begin
       if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
         TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.TitleDoubleClick = 0) then
       begin
-        {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+        WinProcs.GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
 {$IFDEF HD}
           if GELDMENU.HitTestFinanceItem((CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left)) div UIScale,
@@ -1262,7 +1270,7 @@ begin
       if (TWinControl(@FormFields[1]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
         TControl(@FormFields[1]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
       begin
-        {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+        WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
 {$IFDEF HD}
           if UEMAP2.HitTestOverviewControl(
@@ -1288,7 +1296,7 @@ begin
     if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and
       (PMainWindowStateView(Self)^.TitleDoubleClick = 0) then
     begin
-      {$IFDEF MULTIPLAYER}LANGAME.{$ELSE}WinProcs.{$ENDIF}GetCursorPos(CursorPos);
+      WinProcs.GetCursorPos(CursorPos);
       { 34 and 59: top and bottom of the ButtonImageRow strip in MainControlLayoutRows. }
 {$IFDEF HD}
       if (CursorPos.Y >= Top + ButtonImage.Top) and (CursorPos.Y < Top + Hauptbild.Top) and
@@ -1316,7 +1324,7 @@ begin
     if not Found then
       HELP.CollapseControlHeight(TControl(@GFX.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   end;
-  if DATEN.NewsAudioAndPauseFlags[1] = 0 then
+  if {$IFDEF MULTIPLAYER}not LanGuest and {$ENDIF}(DATEN.NewsAudioAndPauseFlags[1] = 0) then
   begin
     Inc(AccountingTicks);
     Inc(CalendarTicks);
@@ -1340,9 +1348,16 @@ begin
       ABRECHNE.DispatchAccountingTick;
     end;
   end;
+{$IFDEF MULTIPLAYER}
+  if not LanGuest then
+  begin
+{$ENDIF}
   Inc(FramePhase);
   FramePhase := FramePhase mod 30;
   WORLDOBJ.TriggerPhaseScheduledNodeEvents(FramePhase);
+{$IFDEF MULTIPLAYER}
+  end;
+{$ENDIF}
   case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
     0: ;
     1: StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -1354,7 +1369,7 @@ begin
     7: StepHorizontalMapScrollbar(18, PMainWindowStateView(Self)^);
     8: StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
   end;
-  if DATEN.TerrainEventFlags.EarthquakeActive = 1 then
+  if {$IFDEF MULTIPLAYER}not LanGuest and {$ENDIF}(DATEN.TerrainEventFlags.EarthquakeActive = 1) then
   begin
     TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) + LongInt(Random(7)) - 3;
     TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Random(7)) - 3;
@@ -1363,10 +1378,10 @@ begin
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
-    EREIGN.AdvanceEventActors;
+    {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.AdvanceEventActors;
     if DATEN.ActorFrameEnabled = 1 then
     begin
-      EREIGN.SpawnWorldAndViewportActors;
+      {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
       ANIM.CollectAndSortVisibleActors;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
         (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
@@ -1496,6 +1511,9 @@ begin
 {$IFDEF HD_WIN32}
   WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+{$IFDEF MULTIPLAYER}
+  if LanGuest then StartLanGame;
+{$ENDIF}
   with THauptschirm(Window) do
   begin
     Show;
@@ -1503,7 +1521,7 @@ begin
     SetForegroundWindow(Handle);
   end;
 {$IFDEF MULTIPLAYER}
-  StartLanGame;
+  if not LanGuest then StartLanGame;
 {$ENDIF}
 {$ELSE}
 {$IFDEF HD}
