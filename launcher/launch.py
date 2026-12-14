@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 from dataclasses import dataclass
+from ipaddress import IPv4Address
 from pathlib import Path
 
 
@@ -29,6 +30,9 @@ VERSIONS = {"classic16": "16-bit Classic", "hd": "16-bit HD", "classic32": "32-b
 CLASSIC16_VARIANTS = {build.fixed_language: variant for variant, build in BUILDS.items() if build.fixed_language}
 ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
 LANGUAGES = {"Saved language": "", "Ask on startup": "/lang", "English": "/en", "Deutsch": "/de"}
+SOLO, HOST_LAN, JOIN_LAN = "Solo", "Host LAN", "Join LAN"
+PLAY_MODES = (SOLO, HOST_LAN, JOIN_LAN)
+LAN_PORT = 17492
 SIZES = (
     "Game default", "640×480", "1024×768", "1280×720", "1280×960", "1600×1000", "1920×1080",
     "2560×1080", "2560×1440", "3440×1440", "3840×1600", "3840×2160", "5120×1440", "5120×2160", "7680×4320",
@@ -63,8 +67,8 @@ def default_profile(play_root: Path) -> tuple[str, str]:
     return "hd", "rgb"
 
 
-def variant_for(version: str, language: str, *, two_players: bool = False) -> str:
-    if version == "hd32" and two_players:
+def variant_for(version: str, language: str, *, mode: str = SOLO) -> str:
+    if version == "hd32" and mode != SOLO:
         return "mp32"
     return CLASSIC16_VARIANTS[language] if version == "classic16" else version
 
@@ -75,7 +79,15 @@ def installation_name(variant: str, pack: str, original_text: bool) -> str:
 
 
 def launch_arguments(build: Build, language: str, size: str, scale: str,
-                     fixes: bool, skip_intro: bool) -> list[str]:
+                     fixes: bool, skip_intro: bool, *, mode: str = SOLO, host_address: str = "") -> list[str]:
+    if mode != SOLO and build != BUILDS["mp32"]:
+        raise ValueError("LAN play requires the multiplayer 32-bit HD build.")
+    if mode == JOIN_LAN:
+        try:
+            address = IPv4Address(host_address.strip())
+        except ValueError:
+            raise ValueError("Enter the host’s IPv4 address, such as 192.168.1.20.") from None
+        return [f"/join={address}"]
     if build.fixed_language:
         return []
 
@@ -98,6 +110,8 @@ def launch_arguments(build: Build, language: str, size: str, scale: str,
         args.extend((f"/scale={scale[0]}", "/fixes" if fixes else "/original"))
     if skip_intro:
         args.append("/skipintro")
+    if mode == HOST_LAN:
+        args.append("/host")
     return args
 
 

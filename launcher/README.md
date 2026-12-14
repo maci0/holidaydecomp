@@ -25,6 +25,14 @@ Both HD versions and 32-bit Classic support English, German, saved language, an 
 
 **Window size** offers presets including 1920×1080, ultrawide 3440×1440 and 4K 3840×2160. You can type any width × height from 640×480 up to 8192 pixels per axis and 35,389,440 pixels total. **Game default** fits the primary desktop within those limits. The game clips explicit sizes to the desktop. The 2× interface requires at least 1280×960 after clipping and rounds odd dimensions down to the nearest even pixel.
 
+## LAN multiplayer
+
+Select **32-bit HD** to choose between **Solo**, **Host LAN** and **Join LAN**. Both LAN modes use `HOLIDAY32MP.EXE` from `play/mp32-<pack>/`, with the `-text` suffix when using **Original text** with a free pack. The launcher prefers a solo installation when available and selects **Host LAN** if it finds only a multiplayer installation.
+
+1. On the host computer, select **Host LAN** and choose the language and HD settings for the game. Share this computer’s local IPv4 address with your guest.
+2. On the guest computer, select **Join LAN** and enter the host’s IPv4 address. The game connects over TCP port 17492.
+3. Approve the guest on the host computer. The guest views the host’s game in the host’s language.
+
 ## Wine 8 on Linux
 
 Wine 11.23 reached the Win16 HD menu and stalled at **Prepare game** in testing. Select **Wine 8 compatibility (Docker)** for a 16-bit build to use Wine 8.0 from the project's `rebrew/delphi:1.0-win16` image. This requires a local Docker daemon, `xauth`, and an X11 or XWayland display. If the image is missing, run `uv run --frozen rebrew toolchain pull delphi-1.0` from the repository root.

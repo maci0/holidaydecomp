@@ -25,12 +25,28 @@ class LaunchArgumentsTest(unittest.TestCase):
                 with self.subTest(version=version, language=language):
                     self.assertEqual(launch.variant_for(version, language), version)
 
-    def test_two_players_only_changes_the_32_bit_hd_build(self):
+    def test_lan_modes_only_change_the_32_bit_hd_build(self):
         for version, variant in (("classic16", "german"), ("hd", "hd"), ("classic32", "classic32"), ("hd32", "mp32")):
-            with self.subTest(version=version):
-                self.assertEqual(launch.variant_for(version, "Deutsch", two_players=True), variant)
+            for mode in (launch.HOST_LAN, launch.JOIN_LAN):
+                with self.subTest(version=version, mode=mode):
+                    self.assertEqual(launch.variant_for(version, "Deutsch", mode=mode), variant)
         self.assertEqual(launch.BUILDS["mp32"].executable, "HOLIDAY32MP.EXE")
         self.assertFalse(launch.BUILDS["mp32"].win16)
+
+    def test_lan_host_uses_hd_arguments(self):
+        args = launch.launch_arguments(launch.BUILDS["mp32"], "Deutsch", "3840×2160", "2×", True, True,
+                                       mode=launch.HOST_LAN)
+        self.assertEqual(args, ["/de", "/size=3840x2160", "/scale=2", "/fixes", "/skipintro", "/host"])
+
+    def test_lan_guest_passes_only_the_validated_address(self):
+        build = launch.BUILDS["mp32"]
+        args = launch.launch_arguments(build, "Host language", "bad size", "2×", True, True,
+                                       mode=launch.JOIN_LAN, host_address=" 192.168.1.20 ")
+        self.assertEqual(args, ["/join=192.168.1.20"])
+        for invalid in ("", "holiday.local", "2001:db8::10", "192.168.0.256", "192.168.0.1:17492", "192.168.0.01"):
+            with self.subTest(address=invalid), self.assertRaisesRegex(ValueError, "IPv4 address"):
+                launch.launch_arguments(build, "English", "Game default", "1×", True, False,
+                                        mode=launch.JOIN_LAN, host_address=invalid)
 
     def test_classic32_passes_only_language_and_intro(self):
         build = launch.BUILDS["classic32"]
@@ -102,7 +118,7 @@ class InstallationTest(unittest.TestCase):
     def test_multiplayer_installation_stays_separate_from_solo(self):
         with tempfile.TemporaryDirectory() as directory:
             play = Path(directory)
-            variant = launch.variant_for("hd32", "English", two_players=True)
+            variant = launch.variant_for("hd32", "English", mode=launch.HOST_LAN)
             for original_text, profile in ((False, "mp32-rgb"), (True, "mp32-rgb-text")):
                 with self.subTest(profile=profile):
                     self.assertEqual(launch.installation_name(variant, "rgb", original_text), profile)
