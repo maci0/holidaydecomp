@@ -476,6 +476,16 @@ end;
 
 procedure ToggleSelectedModeButton;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (MAP.MainMenuItemIndex = 0) then
+  begin
+    if MAP.LocaleMode = 0 then GFX.DrawStatusText('Kein Speichern im LAN-Spiel')
+    else GFX.DrawStatusText('Saving is unavailable in LAN play');
+    DATEN.StatusMessageTicks := 30;
+    Exit;
+  end;
+  if LanMatch and (ActiveCompany = 2) and (MAP.MainMenuItemIndex in [1..3]) then Exit;
+{$ENDIF}
   if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
   begin
     PlaySoundEffect(9);

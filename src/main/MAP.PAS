@@ -1223,7 +1223,7 @@ begin
       DirtyMinY := Y;
       DirtyMaxY := Y;
       PropagateTerrainRaise(0, 0);
-      if ActorIndex = 1 then
+      if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
@@ -1596,7 +1596,7 @@ begin
       DirtyMinY := Y;
       DirtyMaxY := Y;
       PropagateTerrainLower(0, 0);
-      if ActorIndex = 1 then
+      if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then

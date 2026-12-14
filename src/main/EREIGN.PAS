@@ -313,7 +313,7 @@ begin
     if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
       PreviewKind := MAP.SelectedConstructionKindWord;
-      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, ConstructionCost) = 0 then
+      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), ActiveCompany, ConstructionCost) = 0 then
         PreviewInvalid := False
       else
         PreviewInvalid := True;
@@ -325,7 +325,7 @@ begin
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
             UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
-          not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
+          not (WORLDOBJ.GetActorBalance(ActiveCompany) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRiverBridgeTerrainKind) and
             (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverTerrainKind) then
@@ -343,12 +343,12 @@ begin
     begin
       PreviewInvalid := True;
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
-        if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
+        if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> ActiveCompany then
         begin
           { The "Boolean(1) and" is kept: dropping it changes the generated code. }
           if Boolean(1) and
             (PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
-              WORLDOBJ.GetActorBalance(1)) then
+              WORLDOBJ.GetActorBalance(ActiveCompany)) then
             goto CheckFootprint;
           case MAP.AuctionDecisions.SelectedSabotageItem of
             MAP.SabotagePiranhas:

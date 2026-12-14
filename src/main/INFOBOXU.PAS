@@ -427,7 +427,8 @@ var
   ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
-    if PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, ButtonIndex] <> 0 then
+    if (PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, ButtonIndex] <> 0)
+      {$IFDEF MULTIPLAYER}and (not LanMatch or (ButtonIndex <> 4)){$ENDIF} then
       PlaceInfoBoxButton(ButtonIndex, Info);
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
   begin
@@ -802,7 +803,11 @@ begin
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
     if IsValidPackedMapPoint(MAP.PLongIntValue(@View.TileX)^) then
     begin
-      if (TileOwnerIdMap^[View.TileX, View.TileY] <= 1) and
+      if {$IFDEF MULTIPLAYER}
+        ((TileOwnerIdMap^[View.TileX, View.TileY] = 0) or (TileOwnerIdMap^[View.TileX, View.TileY] = ActiveCompany)) and
+{$ELSE}
+        (TileOwnerIdMap^[View.TileX, View.TileY] <= 1) and
+{$ENDIF}
         (TerrainBaseKindMap^[View.TileX, View.TileY] <> WaterTerrainKind) then
       begin
         for GroupIndex := 0 to 7 do
@@ -1025,10 +1030,20 @@ var
   UnusedFrameBytes: array[0..7] of Byte;
   View: TInfoBoxActionView absolute State;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then
+  begin
+    if Action = 4 then Exit;
+    if (Action >= 0) and (Action <= 3) then
+      with MAP.PMapTilePoint(@State.PackedMapPoint)^ do
+        if not IsValidPackedMapPoint(State.PackedMapPoint) or
+          (TileOwnerIdMap^[X, Y] <> ActiveCompany) then Exit;
+  end;
+{$ENDIF}
   case Action of
     0:
       begin
-        DATEN.RepairBuilding(View.ClassifiedNode.Ptr, 1);
+        DATEN.RepairBuilding(View.ClassifiedNode.Ptr, ActiveCompany);
         RedrawInfoBox(State);
       end;
     1:
@@ -1061,7 +1076,7 @@ begin
         end;
     3:
       begin
-        DATEN.PayForConstructionSpeedup(View.Placement.Ptr, 1);
+        DATEN.PayForConstructionSpeedup(View.Placement.Ptr, ActiveCompany);
         RedrawInfoBox(State);
       end;
     5: HideInfoBox(@State);

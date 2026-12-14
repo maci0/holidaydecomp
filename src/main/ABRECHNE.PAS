@@ -964,6 +964,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase: Word);
+{$IFNDEF MULTIPLAYER}
+const
+  LedgerOwner = 1;
+{$ENDIF}
 type
   PRegionAccountingState = ^TRegionAccountingState;
   PFirstAccountingChildRef = ^TFirstAccountingChildRef;
@@ -1022,7 +1026,14 @@ var
   FootprintY: Integer absolute MAP.AccountingFootprintY;
   CategoryIndex: ShortInt absolute MAP.AccountingCategoryIndex;
 {$ENDIF}
+{$IFDEF MULTIPLAYER}
+  LedgerOwner, HumanCount: Byte;
+{$ENDIF}
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then HumanCount := LocalCompanyCount
+  else HumanCount := 1;
+{$ENDIF}
   case Phase of
     2:
       for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
@@ -1048,6 +1059,14 @@ begin
         for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           Ledger.OwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
         Ledger.OwnerLedgerRows[9, 1] := Ledger.OwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
+{$IFDEF MULTIPLAYER}
+        if LanMatch then
+        begin
+          Ledger.OwnerLedgerRows[8, 2] := ComputeActorCompanyCharge(2);
+          Ledger.OwnerLedgerRows[9, 2] := -MAP.EconomyModelState.Statistics.FixedCharge;
+          Ledger.OwnerLedgerRows[10, 2] := WORLDOBJ.GetActorLoanInterestCharge(2);
+        end;
+{$ENDIF}
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           MAP.AccountingTotal :=
@@ -1056,12 +1075,19 @@ begin
           Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8, -Ledger.OwnerLedgerRows[8, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger10, -Ledger.OwnerLedgerRows[10, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, Ledger.OwnerLedgerRows[9, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+{$IFDEF MULTIPLAYER}
+        for LedgerOwner := 1 to HumanCount do
+        begin
+{$ENDIF}
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8, -Ledger.OwnerLedgerRows[8, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger10, -Ledger.OwnerLedgerRows[10, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, Ledger.OwnerLedgerRows[9, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+{$IFDEF MULTIPLAYER}
+        end;
+{$ENDIF}
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
     6:
@@ -1306,14 +1332,21 @@ begin
           Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0, Ledger.OwnerLedgerRows[0, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger4, -Ledger.OwnerLedgerRows[4, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger1, Ledger.OwnerLedgerRows[1, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger5, -Ledger.OwnerLedgerRows[5, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+{$IFDEF MULTIPLAYER}
+        for LedgerOwner := 1 to HumanCount do
+        begin
+{$ENDIF}
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0, Ledger.OwnerLedgerRows[0, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger4, -Ledger.OwnerLedgerRows[4, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger1, Ledger.OwnerLedgerRows[1, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger5, -Ledger.OwnerLedgerRows[5, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+{$IFDEF MULTIPLAYER}
+        end;
+{$ENDIF}
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
     34:
@@ -1746,14 +1779,21 @@ begin
           Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2, Ledger.OwnerLedgerRows[2, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger6, -Ledger.OwnerLedgerRows[6, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger3, Ledger.OwnerLedgerRows[3, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7, -Ledger.OwnerLedgerRows[7, 1],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+{$IFDEF MULTIPLAYER}
+        for LedgerOwner := 1 to HumanCount do
+        begin
+{$ENDIF}
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2, Ledger.OwnerLedgerRows[2, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger6, -Ledger.OwnerLedgerRows[6, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger3, Ledger.OwnerLedgerRows[3, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7, -Ledger.OwnerLedgerRows[7, LedgerOwner],
+          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+{$IFDEF MULTIPLAYER}
+        end;
+{$ENDIF}
         GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       end;
     80:
@@ -1839,6 +1879,9 @@ begin
         end;
     100:
       begin
+{$IFDEF MULTIPLAYER}
+        if LanMatch then Exit;
+{$ENDIF}
         for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           if IsActorNewlyBankrupt(Byte(LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] = 0) then
           begin
@@ -1965,11 +2008,13 @@ begin
         (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
-        if TileOwnerIdMap^[SignedX, SignedY] = 1 then
+        if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
+           {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ComputeBuildingRepairCost(StructureKind, Condition),
-            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^
+            {$IFDEF MULTIPLAYER}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
         Condition := 127;
       end;
@@ -1983,11 +2028,13 @@ begin
         (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
-        if TileOwnerIdMap^[SignedX, SignedY] = 1 then
+        if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
+           {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ComputeBuildingRepairCost(StructureKind, Condition),
-            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^
+            {$IFDEF MULTIPLAYER}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
         Condition := 127;
       end;
@@ -2061,7 +2108,8 @@ begin
       AccountingClock.Tick := 0;
       if GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1 then RunAnnualAccountingRollover;
     end;
-    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1) and (AccountingClock.Tick = 5) then CheckScenarioOutcome;
+    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1) and (AccountingClock.Tick = 5)
+      {$IFDEF MULTIPLAYER}and not LanMatch{$ENDIF} then CheckScenarioOutcome;
     RunAccountingPhase(Word(AccountingClock.Tick));
   end;
 end;

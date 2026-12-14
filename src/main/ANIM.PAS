@@ -2118,8 +2118,10 @@ var
   Origin: GFX.TMapPoint;
   CellY, CellX: Integer;
   OffsetX, OffsetY: Integer;
+{$IFNDEF MULTIPLAYER}
   PackedTile: LongInt absolute TileX;
   PackedCell: LongInt absolute CellX;
+{$ENDIF}
   FootprintKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do
@@ -2129,14 +2131,15 @@ begin
   if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and
     (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
-    GFX.NormalizeMapPoint(PackedTile, Origin);
+    GFX.NormalizeMapPoint({$IFDEF MULTIPLAYER}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Origin);
     FootprintKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
     for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Width - 1 do
       for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Height - 1 do
       begin
         CellX := Integer(Origin.X) + OffsetX;
         CellY := Integer(Origin.Y) + OffsetY;
-        SpawnActorAtPosition(PackedCell, MAP.DemolitionActorKind);
+        SpawnActorAtPosition({$IFDEF MULTIPLAYER}GFX.PackTile(CellX, CellY){$ELSE}PackedCell{$ENDIF},
+          MAP.DemolitionActorKind);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;
         for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do

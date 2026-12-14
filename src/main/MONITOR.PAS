@@ -1180,6 +1180,9 @@ procedure SaveGameToFile(FileName: string);
 var
   StateFile: file;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then Exit;
+{$ENDIF}
   {$I-}
   Assign(StateFile, FileName);
   Rewrite(StateFile, 1);

@@ -6,6 +6,9 @@ uses {$IFDEF HD_WIN32}Windows, {$ENDIF}Classes, Controls, Forms, ExtCtrls, Graph
 var
   WindowWidth, WindowHeight, UIScale: Integer;
   SkipIntro, FixTerrainMasks: Boolean;
+{$IFDEF MULTIPLAYER}
+  LanJoinAddress: string[15];
+{$ENDIF}
 
 function ReadLaunchOptions: Byte;
 procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
@@ -20,7 +23,7 @@ procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
 {$ENDIF}
 
 implementation
-uses SysUtils{$IFNDEF HD_WIN32}, WinTypes, WinProcs{$ENDIF};
+uses SysUtils{$IFNDEF HD_WIN32}, WinTypes, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$ENDIF};
 
 {$IFDEF HD_WIN32}
 { Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
@@ -43,7 +46,7 @@ end;
 
 function ReadLaunchOptions: Byte;
 const
-  GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF};
+  GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
 {$IFDEF HD}
   MaxWindowDimension = 8192;
   MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
@@ -61,7 +64,8 @@ var
   begin
 {$IFDEF HD}
     MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/skipintro]' +
-      ' [/original | /fixes]'#13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
+      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /join=IPv4 | /solo]'{$ENDIF} +
+      #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
       GameTitle, MB_OK);
 {$ELSE}
     MessageBox(0, '[/en | /de | /lang] [/skipintro]', GameTitle, MB_OK);
@@ -98,6 +102,11 @@ begin
 {$ENDIF}
   UIScale := 1;
   SkipIntro := False;
+{$IFDEF MULTIPLAYER}
+  LanMatch := False;
+  LanJoinAddress := '';
+  ActiveCompany := 1;
+{$ENDIF}
   for I := 1 to ParamCount do
   begin
     Option := UpperCase(ParamStr(I));
@@ -105,6 +114,15 @@ begin
     else if Option = '/EN' then Language := 1
     else if Option = '/LANG' then Language := 2
     else if Option = '/SKIPINTRO' then SkipIntro := True
+{$IFDEF MULTIPLAYER}
+    else if Option = '/HOST' then LanMatch := True
+    else if Option = '/SOLO' then LanMatch := False
+    else if Copy(Option, 1, 6) = '/JOIN=' then
+    begin
+      if (Length(Option) < 13) or (Length(Option) > 21) then Usage;
+      LanJoinAddress := Copy(Option, 7, 15);
+    end
+{$ENDIF}
 {$IFDEF HD}
     else if Option = '/ORIGINAL' then FixTerrainMasks := False
     else if Option = '/FIXES' then FixTerrainMasks := True
@@ -122,6 +140,14 @@ begin
     else Usage;
   end;
 {$IFDEF HD}
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (LanJoinAddress <> '') then Usage;
+  if LanJoinAddress <> '' then
+  begin
+    ReadLaunchOptions := Language;
+    Exit;
+  end;
+{$ENDIF}
   if WindowWidth > Screen.Width then WindowWidth := Screen.Width;
   if WindowHeight > Screen.Height then WindowHeight := Screen.Height;
   if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then

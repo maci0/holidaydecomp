@@ -165,7 +165,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
 {$ELSE}
@@ -223,7 +223,12 @@ var
 begin
   if Selected <= Limit then
   begin
-    RepairBuilding(Entries^[Selected], 1);
+{$IFDEF MULTIPLAYER}
+    if LanMatch then
+      with Entries^[Selected]^ do
+        if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+{$ENDIF}
+    RepairBuilding(Entries^[Selected], {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
     DrawMenuRows(MenuMode);
   end;
 end;
@@ -249,6 +254,11 @@ var
 begin
   if Selected <= Limit then
   begin
+{$IFDEF MULTIPLAYER}
+    if LanMatch then
+      with Entries^[Selected]^ do
+        if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+{$ENDIF}
     case MenuMode of
       0, 1:
         with Entries^[Selected]^ do
@@ -270,6 +280,11 @@ var
 begin
   if Selected <= Limit then
   begin
+{$IFDEF MULTIPLAYER}
+    if LanMatch then
+      with Entries^[Selected]^ do
+        if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+{$ENDIF}
     case MenuMode of
       0, 1:
         with Entries^[Selected]^ do
@@ -324,7 +339,8 @@ begin
         while FirstChild <> nil do
         begin
           with FirstChild^ do
-            if (Count <= 500) and (TileOwnerIdMap^[TileX, TileY] = 1) and
+            if (Count <= 500) and
+              (TileOwnerIdMap^[TileX, TileY] = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and
               (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
             begin
               Entries^[Count] := FirstChild;
@@ -339,7 +355,8 @@ begin
     while SecondChild <> nil do
     begin
       with SecondChild^ do
-        if (Count <= 500) and (TileOwnerIdMap^[TileX, TileY] = 1) and
+        if (Count <= 500) and
+          (TileOwnerIdMap^[TileX, TileY] = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
         begin
           Entries^[Count] := SecondChild;
@@ -684,7 +701,7 @@ begin
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
       TitleDragging := 1;
-      GetCursorPos(TitleDragOffset);
+      {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(TitleDragOffset);
       TitleDragOffset.X := TitleDragOffset.X - Left;
       TitleDragOffset.Y := TitleDragOffset.Y - Top;
       if TitleCollapsed = 0 then
@@ -705,7 +722,7 @@ begin
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(TitleDragPosition);
+    {$IFDEF MULTIPLAYER}LANGAME.{$ENDIF}GetCursorPos(TitleDragPosition);
     Left := MinInt32(Integer(DisplayWidth) - Width, MaxInt32(0, TitleDragPosition.X - TitleDragOffset.X));
     Top := MinInt32(Integer(DisplayHeight) - Height, MaxInt32(0, TitleDragPosition.Y - TitleDragOffset.Y));
   end;
@@ -1217,7 +1234,8 @@ var
   LastPoint: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X, LastPoint, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X,
+      LastPoint, {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x00103216 }
@@ -1418,7 +1436,7 @@ begin
         end;
       end;
   end;
-  if (Owner = 1) and Changed then
+  if (Owner = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and Changed then
     PlaySoundEffect(17);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;
