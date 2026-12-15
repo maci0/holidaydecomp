@@ -340,7 +340,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(Window^.Image)).Handle;
+{$ELSE}
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
@@ -420,8 +424,12 @@ procedure DrawPressedFileMenuButton(RegionIndex: ShortInt; Window: PMenuImageVie
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF ENGLISH}
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(Window^.Image)).Handle;
+{$ELSE}
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
+{$ENDIF}
+{$IFDEF ENGLISH}
   case RegionIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
@@ -457,7 +465,6 @@ begin
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 {$ELSE}
-  DestinationDC := TImage(Window^.Image).Canvas.Handle;
   case RegionIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
@@ -1078,10 +1085,15 @@ begin
   Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Dateimenuebild).Handle;
+{$ELSE}
   DestinationDC := Dateimenuebild.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, 0, 0, TForm(MAP.FileMenuState.FormPtr).ClientWidth,
     TForm(MAP.FileMenuState.FormPtr).ClientHeight, SourceDC, 0, 0, SRCCOPY);
 {$IFDEF HD}
+  PrepareScaledBitmap(Dateimenuebild);
   ScalePanel(Self, Dateimenuebild);
 {$ENDIF}
   DrawFileMenuCaptions(@PMenuImageView(Self)^);

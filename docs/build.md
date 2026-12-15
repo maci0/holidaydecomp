@@ -95,6 +95,12 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 - `/scale=2` doubles bitmap controls while keeping the map at native scale.
   It needs at least 1280×960 and rounds odd dimensions down to even pixels.
   Smaller windows use the default `/scale=1`.
+- At both scales, Win16 and Win32 HD draw interface text with a Windows
+  TrueType font at the control's display resolution. Line breaks, alignment,
+  character advances and ink colors come from the installed font atlas and
+  metrics. Game symbols and unsupported glyphs use the atlas masks. The
+  selected font and antialiasing depend on the Windows or Wine installation.
+  Text painted into artwork scales with the artwork.
 - `/skipintro` skips the introductory movies and title splash.
 - HD defaults to `/fixes`, clearing overlapping land, road and river pixels
   before painting. `/original` restores the original mask conditions and can
@@ -104,6 +110,12 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 Win32 uses its own VCL controls and resources. The port replaces segmented
 pointers, widens window and bitmap handles and retains 16-bit fields in saved
 records. Gameplay and save compatibility still need testing.
+
+Under Docker Wine 8, Win32 HD can show a `Division by zero.` dialog behind
+the game window after mid-January in the first Pier Trade challenge. This
+reproduces before and after the HD typography change with the RGB pack,
+`/skipintro /size=1440x1080 /fixes`, and both English at 2× and German at 1×.
+Win16 continues through the same date.
 
 Use the pack's `WAVEMIX` runtime for Win32. The [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm)
 ships `WAVMIX32.DLL` with different ordinals for all ten imports and a 24-byte

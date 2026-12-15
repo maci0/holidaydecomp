@@ -50,6 +50,7 @@ begin
   end;
   TForm(HintForm).Width := 150;
 {$IFDEF HD}
+  PrepareScaledBitmap(THelpform(HintForm).Bild);
   ScaleImage(THelpform(HintForm).Bild);
   TForm(HintForm).Width := THelpform(HintForm).Bild.Width;
 {$ENDIF}
@@ -69,7 +70,11 @@ begin
   if (TForm(@HintForm).Height = 0) or (THelpform(@HintForm).HintKind <> Kind) then
   begin
     THelpform(@HintForm).HintKind := Kind;
+{$IFDEF HD}
+    LogicalCanvas(THelpform(@HintForm).Bild).Draw(0, 0, THelpform(@HintForm).HintBitmap);
+{$ELSE}
     THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
+{$ENDIF}
     GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, 1, DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
     TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) -
       {$IFDEF HD}THelpform(@HintForm).Bild.Height{$ELSE}16{$ENDIF})));

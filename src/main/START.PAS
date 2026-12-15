@@ -927,7 +927,11 @@ begin
 {$ELSE}
       BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
 {$ENDIF}
+{$IFDEF HD}
+      LogicalCanvas(TImage(StartImage)).Draw(0, 0, BackgroundBitmap);
+{$ELSE}
       TImage(StartImage).Canvas.Draw(0, 0, BackgroundBitmap);
+{$ENDIF}
       ScenarioDescriptionLabel.Enable(StartImage);
       Scenario1Toggle.Enable(StartImage);
       Scenario2Toggle.Enable(StartImage);
@@ -966,7 +970,11 @@ begin
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
       BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
+{$IFDEF HD}
+      LogicalCanvas(TImage(StartImage)).Draw(0, 0, BackgroundBitmap);
+{$ELSE}
       TImage(StartImage).Canvas.Draw(0, 0, BackgroundBitmap);
+{$ENDIF}
       OpponentCountRowMiddleLabel.Enable(StartImage);
       OpponentCountLabel.Enable(StartImage);
       TerrainPresetRowLeftLabel.Enable(StartImage);
@@ -1596,7 +1604,11 @@ procedure ShowStartWindow(var Window: TStartModeControlsView);
 begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
+{$IFDEF HD}
+  LogicalCanvas(TImage(Window.StartImage)).Draw(0, 0, Window.BackgroundBitmap);
+{$ELSE}
   TImage(Window.StartImage).Canvas.Draw(0, 0, Window.BackgroundBitmap);
+{$ENDIF}
   Window.TerrainPresetRowSlider.Enable(Window.StartImage);
   Window.TerrainPresetColumnSlider.Enable(Window.StartImage);
 {$IFDEF MULTIPLAYER}
@@ -1980,6 +1992,7 @@ begin
   TControl(Window.StartImage).Top := 0;
   TControl(Window.StartImage).Left := 0;
 {$IFDEF HD}
+  PrepareScaledBitmap(TImage(Window.StartImage));
   ScalePanel(TForm(@Window), TImage(Window.StartImage));
 {$ENDIF}
   TControl(@Window).Top := (Integer(MAP.DisplayHeight) - TControl(@Window).Height) div 2;

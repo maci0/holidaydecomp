@@ -669,7 +669,11 @@ begin
   OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[0];
   RatingOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
   NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
+{$IFDEF HD}
+  LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
+{$ELSE}
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
+{$ENDIF}
   CloseButton.Enable(bild);
   DoneButton.Enable(bild);
   ScoresButton.Enable(bild);
@@ -941,6 +945,7 @@ begin
   Top := 0;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
 {$IFDEF HD}
+  PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
 {$ENDIF}
   LoadOptionsText;

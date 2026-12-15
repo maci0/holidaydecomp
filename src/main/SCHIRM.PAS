@@ -1429,6 +1429,14 @@ begin
   TControl(@Window).Height := 0;
   ApplyMainWindowLayout(@Window);
   RestoreMainWindowImageStrips(@Window);
+{$IFDEF HD}
+  with THauptschirm(@Window) do
+  begin
+    PrepareScaledBitmap(Ueberschriftbild);
+    PrepareScaledBitmap(InfoImage);
+    PrepareScaledBitmap(Statusimage);
+  end;
+{$ENDIF}
   DrawMainWindowHeading(@Window);
   Window.ScrollCoordinateX := 240;
   Window.ScrollCoordinateY := 237;

@@ -107,7 +107,11 @@ procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   case ControlIndex of
     SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
@@ -295,7 +299,11 @@ begin
   SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[SelectionState.SelectedSabotageItem].ImageName);
   SourceDC := SabotageWindowState.PreviewBitmap.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[SabotagePreviewRegion].Left,
     Tables.SabotageControlBounds[SabotagePreviewRegion].Top,
     Tables.SabotageControlBounds[SabotagePreviewRegion].Right - Tables.SabotageControlBounds[SabotagePreviewRegion].Left,
@@ -311,7 +319,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
     Tables.SabotageControlBounds[ControlIndex].Top,
     Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
@@ -333,13 +345,18 @@ begin
   SabotageWindowState.PressedButtonBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[SabotageWindowRegion].Left,
     Tables.SabotageControlBounds[SabotageWindowRegion].Top,
     Tables.SabotageControlBounds[SabotageWindowRegion].Right - Tables.SabotageControlBounds[SabotageWindowRegion].Left,
     Tables.SabotageControlBounds[SabotageWindowRegion].Bottom - Tables.SabotageControlBounds[SabotageWindowRegion].Top,
     SourceDC, 0, 0, SRCCOPY);
 {$IFDEF HD}
+  PrepareScaledBitmap(Saboimage);
   ScalePanel(Self, Saboimage);
 {$ENDIF}
   Textefestlegen;

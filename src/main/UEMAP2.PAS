@@ -1333,7 +1333,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(Window.MenuImage)).Handle;
+{$ELSE}
   DestinationDC := TImage(Window.MenuImage).Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Word(GetOverviewHorizontalThumbX(Window)), 0, 20, 16, SourceDC, 0, 0, SRCAND);
   WinProcs.BitBlt(DestinationDC, Word(GetOverviewHorizontalThumbX(Window)), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
   TImage(Window.MenuImage).Refresh;
@@ -1405,7 +1409,11 @@ begin
   if HitTestOverviewControl(X, Y, 12, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceDC := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
+{$IFDEF HD}
+    DestinationDC := LogicalCanvas(TImage(POverviewWindowView(Self)^.MenuImage)).Handle;
+{$ELSE}
     DestinationDC := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
+{$ENDIF}
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.PressedControl := 12;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -1416,7 +1424,11 @@ begin
   else if HitTestOverviewControl(X, Y, 14, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceDC := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
+{$IFDEF HD}
+    DestinationDC := LogicalCanvas(TImage(POverviewWindowView(Self)^.MenuImage)).Handle;
+{$ELSE}
     DestinationDC := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
+{$ENDIF}
     WinProcs.BitBlt(DestinationDC,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
       SourceDC, 0, 0, SRCCOPY);
@@ -1475,7 +1487,11 @@ begin
   else if HitTestOverviewControl(X, Y, 21, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceDC := POverviewWindowView(Self)^.PressedMenuAtlas.Canvas.Handle;
+{$IFDEF HD}
+    DestinationDC := LogicalCanvas(TImage(POverviewWindowView(Self)^.MenuImage)).Handle;
+{$ELSE}
     DestinationDC := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
+{$ENDIF}
     WinProcs.BitBlt(DestinationDC,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top,
@@ -1583,7 +1599,11 @@ begin
   if Window.SelectedLayerControl <> 10 then
   begin
     SourceDC := Window.PressedMenuAtlas.Canvas.Handle;
+{$IFDEF HD}
+    DestinationDC := LogicalCanvas(TImage(Window.MenuImage)).Handle;
+{$ELSE}
     DestinationDC := TImage(Window.MenuImage).Canvas.Handle;
+{$ENDIF}
     WinProcs.BitBlt(DestinationDC, Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Left,
       Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Top, 32, 32, SourceDC,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Left,
@@ -1599,7 +1619,11 @@ procedure RestoreOverviewControlBitmap(var Image; ControlIndex: ShortInt; var Bi
 var
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(GFX.PPointerSlot(@Image)^)).Handle;
+{$ELSE}
   DestinationDC := TImage(GFX.PPointerSlot(@Image)^).Canvas.Handle;
+{$ENDIF}
   SourceDC := TBitmap(GFX.PPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top,
@@ -1621,6 +1645,8 @@ begin
   Image.Left := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left);
   Image.Top := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top);
 {$IFDEF HD}
+  if (Image = Window.HeadingImage) or (Image = TImage(Window.MenuImage)) then
+    PrepareScaledBitmap(Image);
   ScaleChild(Image);
 {$ENDIF}
 end;
@@ -1630,7 +1656,11 @@ procedure CopyOverviewImageBackground(var Image; ControlIndex: ShortInt; var Bit
 var
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(GFX.PPointerSlot(@Image)^)).Handle;
+{$ELSE}
   DestinationDC := TImage(GFX.PPointerSlot(@Image)^).Canvas.Handle;
+{$ENDIF}
   SourceDC := TBitmap(GFX.PPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
@@ -1772,7 +1802,11 @@ begin
     begin
       State.PressedControl := 2;
       SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+{$IFDEF HD}
+      DestinationDC := LogicalCanvas(Ueberschriftbild).Handle;
+{$ELSE}
       DestinationDC := Ueberschriftbild.Canvas.Handle;
+{$ENDIF}
       WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
       PlaySoundEffect(8);
@@ -1787,7 +1821,11 @@ begin
         SourceDC := State.SmallPressedHeadingBitmap.Canvas.Handle
       else
         SourceDC := State.LargePressedHeadingBitmap.Canvas.Handle;
+{$IFDEF HD}
+      DestinationDC := LogicalCanvas(Ueberschriftbild).Handle;
+{$ELSE}
       DestinationDC := Ueberschriftbild.Canvas.Handle;
+{$ENDIF}
       WinProcs.BitBlt(DestinationDC, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16,
         SourceDC, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;

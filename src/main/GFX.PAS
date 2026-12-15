@@ -226,13 +226,13 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
   WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN,
   MAP, UEMAP2;
 {$ELSE}
-uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
   WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
   WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
@@ -1157,9 +1157,14 @@ var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage).Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
+{$ELSE}
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
     SourceDC, Left, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
@@ -1168,9 +1173,14 @@ var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage).Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
+{$ELSE}
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
     SourceDC, Left, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00062211 }
@@ -1185,13 +1195,17 @@ end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText(S: string);
+{$IFDEF HD}
+var
+  Strip: TImage;
+  StripWidth: Integer;
+{$ENDIF}
 begin
 {$IFDEF HD}
-  with SCHIRM.THauptschirm(MAP.MainScreenFormPtr) do
-  begin
-    RestoreInfoImageStrip(InfoImage.Picture.Width - 240, 240);
-    DrawBitmapText(InfoImage, 10, InfoImage.Picture.Width - 190, 1, 182, 1, 2, S);
-  end;
+  Strip := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage;
+  StripWidth := Strip.Picture.Width div BitmapScale(Strip);
+  RestoreInfoImageStrip(StripWidth - 240, 240);
+  DrawBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, 2, S);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
@@ -1272,13 +1286,24 @@ label
 type
   TTextLine = packed record EndIndex, OffsetX: Integer; end;
 var
+{$IFDEF HD}
+  TargetCanvasHandle: HDC;
+  CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
+  Advance, Glyph: Byte;
+  Render: TTextRender;
+{$ELSE}
   TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
+{$ENDIF}
   Lines: array[0..9] of TTextLine;
   NoWordBreak, FitsFirstLine: Byte;
 begin
   if Length(Text) <= 0 then
     goto Finish;
+{$IFDEF HD}
+  TargetCanvasHandle := LogicalCanvas(TImage(Image)).Handle;
+{$ELSE}
   TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
+{$ENDIF}
   MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
   CharacterIndex := 0;
   goto InitializeNextLine;
@@ -1302,6 +1327,9 @@ begin
   if Length(Text) <= 1 then
     goto AlignSingleCharacter;
 CheckRemainingText:
+{$IFDEF HD}
+  if LineIndex = High(Lines) then goto StoreLineCount;
+{$ENDIF}
   if Length(Text) <= CharacterIndex then
     goto StoreLineCount;
 ScanLineText:
@@ -1395,6 +1423,9 @@ StoreLineCount:
   SavedWidthOrLineCount := LineIndex;
   goto BeginRendering;
 AlignSingleCharacter:
+{$IFDEF HD}
+  SavedWidthOrLineCount := 1;
+{$ENDIF}
   LineIndex := 1;
   case TextAlignment of
     1: Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
@@ -1403,6 +1434,25 @@ AlignSingleCharacter:
     Lines[LineIndex].OffsetX := 0;
   end;
 BeginRendering:
+{$IFDEF HD}
+  BeginTextRender(Render, TargetCanvasHandle, MAP.FontCanvasHandle, BitmapScale(TImage(Image)), FontIndex);
+  try
+    for LineIndex := 1 to SavedWidthOrLineCount do
+    begin
+      WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
+      for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
+      begin
+        Glyph := PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])];
+        Advance := PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+        RenderGlyph(Render, WidthOrCursorX, Top, Advance, Glyph, Text[CharacterIndex]);
+        Inc(WidthOrCursorX, Advance);
+      end;
+      Inc(Top, 14);
+    end;
+  finally
+    EndTextRender(Render);
+  end;
+{$ELSE}
   LineIndex := 1;
   WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
   for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
@@ -1419,6 +1469,7 @@ BeginRendering:
     Top := Top + 14;
     WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
   end;
+{$ENDIF}
 RefreshImage:
   if RefreshAfterDraw <> 0 then
     TImage(@PByteValue(Image)^).Refresh;
@@ -1482,11 +1533,18 @@ begin
   GetMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
   GetMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
   LoadFontMetrics;
+{$IFDEF HD}
+  LoadOutlineInks(Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle,
+    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord('H')]);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00062b7e }
 procedure ReleaseFontResources;
 begin
+{$IFDEF HD}
+  ReleaseOutlineFonts;
+{$ENDIF}
   TObject(MAP.FontBitmap).Free;
   FreeMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
   FreeMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));

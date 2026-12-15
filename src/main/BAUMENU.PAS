@@ -495,7 +495,11 @@ var
 
 begin
   GFX.CacheBitmapCanvasHandles;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   Kind := MAP.SelectedConstructionKindByte;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
@@ -558,7 +562,11 @@ begin
     SourceDC := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
@@ -576,7 +584,11 @@ begin
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top,
@@ -592,7 +604,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
@@ -610,7 +626,11 @@ begin
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, SourceDC, X0, Y0, SRCCOPY);
 end;
 
@@ -767,7 +787,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Top,
@@ -782,7 +806,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
@@ -797,7 +825,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Top,
@@ -813,7 +845,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Top,
@@ -829,7 +865,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Top,
@@ -850,7 +890,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Top,
@@ -983,6 +1027,7 @@ begin
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
 {$IFDEF HD}
+  PrepareScaledBitmap(Obj.MenuImage);
   ScaleImage(Obj.MenuImage);
   TBaumenue(@Obj).Width := Obj.MenuImage.Width;
 {$ENDIF}
@@ -1010,6 +1055,7 @@ begin
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
 {$IFDEF HD}
+  PrepareScaledBitmap(Obj.MenuImage);
   ScaleImage(Obj.MenuImage);
   TBaumenue(@Obj).Width := Obj.MenuImage.Width;
 {$ENDIF}
@@ -1089,6 +1135,7 @@ begin
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
 {$IFDEF HD}
+  PrepareScaledBitmap(Obj.MenuImage);
   ScaleImage(Obj.MenuImage);
   TBaumenue(@Obj).Width := Obj.MenuImage.Width;
 {$ENDIF}

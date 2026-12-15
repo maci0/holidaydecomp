@@ -351,7 +351,11 @@ var
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
+{$IFDEF HD}
+    DestinationDC := LogicalCanvas(Info.Image).Handle;
+{$ELSE}
     DestinationDC := Info.Image.Canvas.Handle;
+{$ENDIF}
     SourceDC := Info.Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(Info.Image, 9, Left, Top + 2, Width, 0, 1, Text);
@@ -365,7 +369,11 @@ var
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
+{$IFDEF HD}
+    DestinationDC := LogicalCanvas(Info.Image).Handle;
+{$ELSE}
     DestinationDC := Info.Image.Canvas.Handle;
+{$ENDIF}
     SourceDC := Info.Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(Info.Image, 9, Left + 1, Top + 3, Width, 0, 1, Text);
@@ -833,14 +841,22 @@ var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Info.Image).Handle;
+{$ELSE}
   DestinationDC := Info.Image.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, 0, 0, Info.WidthRef^, Info.HeightRef^, SourceDC, 0, 0, SRCCOPY);
   UpdateInfoBoxDescriptor(Info);
   Info.LayoutWidth := 0;
   Info.LayoutHeight := 3;
   DrawVisibleInfoBoxSections(Info);
   Info.LayoutHeight := Info.LayoutHeight + 2;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Info.Image).Handle;
+{$ELSE}
   DestinationDC := Info.Image.Canvas.Handle;
+{$ENDIF}
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
@@ -860,9 +876,11 @@ begin
   Info.Image.Width := Info.WidthRef^;
   Info.Image.Height := Info.HeightRef^;
   if UIScale > 1 then Info.Image.Picture.Graphic := nil;
+  PrepareScaledBitmap(Info.Image);
   RedrawInfoBox(Info);
   Info.Image.Width := Info.LayoutWidth;
   Info.Image.Height := Info.LayoutHeight;
+  PrepareScaledBitmap(Info.Image);
   ScaleImage(Info.Image);
   with TForm(@Info) do SetBounds(Left, Top, Info.Image.Width, Info.Image.Height);
 end;
@@ -880,12 +898,14 @@ begin
   Info.Image.Height := Info.HeightRef^;
 {$IFDEF HD}
   if UIScale > 1 then Info.Image.Picture.Graphic := nil;
+  PrepareScaledBitmap(Info.Image);
 {$ENDIF}
   RedrawInfoBox(Info);
   TForm(@Info).Width := Info.LayoutWidth;
   Info.Image.Width := Info.LayoutWidth;
   Info.Image.Height := Info.LayoutHeight;
 {$IFDEF HD}
+  PrepareScaledBitmap(Info.Image);
   ScaleImage(Info.Image);
   TForm(@Info).Width := Info.Image.Width;
 {$ENDIF}

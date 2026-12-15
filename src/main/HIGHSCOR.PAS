@@ -225,7 +225,11 @@ var
   UnusedFrameWord: Word;
   RowIndex: Integer;
 begin
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Thighscoreform(Window).Bild).Handle, 0, 48, 640, 160,
+{$ELSE}
   WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle, 0, 48, 640, 160,
+{$ENDIF}
     Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle, 0, 48, SRCCOPY);
   for RowIndex := 0 to 9 do
   begin
@@ -621,7 +625,11 @@ begin
   InitializeHighScoreWindow(Window);
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
+{$IFDEF HD}
+  LogicalCanvas(Thighscoreform(@Window).Bild).Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
+{$ELSE}
   Thighscoreform(@Window).Bild.Canvas.Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
+{$ENDIF}
   Thighscoreform(@Window).CloseButton.Enable(Thighscoreform(@Window).Bild);
   Thighscoreform(@Window).BackButton.Enable(Thighscoreform(@Window).Bild);
   Thighscoreform(@Window).ClearButton.Enable(Thighscoreform(@Window).Bild);
@@ -835,6 +843,7 @@ begin
   Thighscoreform(@Window).Bild.Top := 0;
   Thighscoreform(@Window).Bild.Left := 0;
 {$IFDEF HD}
+  PrepareScaledBitmap(Thighscoreform(@Window).Bild);
   ScalePanel(TForm(@Window), Thighscoreform(@Window).Bild);
 {$ENDIF}
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;

@@ -351,8 +351,16 @@ var
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   UnusedFrameWord := 0;
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+{$ENDIF}
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+{$ENDIF}
   case Mode of
     0, 1:
       begin
@@ -400,7 +408,11 @@ begin
           begin
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
               BuildingShortNamesPtr^[BuildingKind]);
+{$IFDEF HD}
+            WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
+{$ELSE}
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
+{$ENDIF}
               Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(ClassZeroCount) * 100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
@@ -408,7 +420,11 @@ begin
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
               IntToStr(LongInt(ClassZeroCount) * 100 div
                   GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+{$IFDEF HD}
+            WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
+{$ELSE}
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
+{$ENDIF}
               Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
@@ -422,12 +438,20 @@ begin
         begin
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
             BuildingShortNamesPtr^[BuildingKind]);
+{$IFDEF HD}
+          WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
+{$ELSE}
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
+{$ENDIF}
             Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
             IntToStr(LongInt(AllocatedPercent)));
+{$IFDEF HD}
+          WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
+{$ELSE}
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
+{$ENDIF}
             Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
@@ -469,12 +493,26 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
+{$IFDEF HD}
+      WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
+   ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
+{$ELSE}
       WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
+{$ENDIF}
     else
+{$IFDEF HD}
+      WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+{$ELSE}
       WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+{$ENDIF}
         SourceDC, (ButtonIndex + 1) * 25 + 264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
+   184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+{$ENDIF}
   case SelectedMode of
     0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
   else
@@ -483,14 +521,22 @@ begin
   end;
   if SelectedMode < 7 then
   begin
+{$IFDEF HD}
+    WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, SelectedMode * 25 + 8, 286, 25, 25,
+{$ELSE}
     WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode * 25 + 8, 286, 25, 25,
+{$ENDIF}
       SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
+{$IFDEF HD}
+    WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+{$ELSE}
     WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+{$ENDIF}
       SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
@@ -519,7 +565,11 @@ begin
   InitializeMenu(State);
   TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
   TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
+{$IFDEF HD}
+  LogicalCanvas(TImage(State.Image)).Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
+{$ELSE}
   TImage(State.Image).Canvas.Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
+{$ENDIF}
   PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).RepairButton)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).LocateButton)^.Enable(State.Image);
@@ -649,6 +699,7 @@ begin
   TControl(State.Image).Top := 0;
   TControl(State.Image).Left := 0;
 {$IFDEF HD}
+  PrepareScaledBitmap(TImage(State.Image));
   ScalePanel(TForm(@State), TImage(State.Image));
 {$ENDIF}
   TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;

@@ -261,9 +261,9 @@ procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WINPROCS{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
 {$ELSE}
-uses WinProcs;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs;
 {$ENDIF}
 
 {$IFDEF HD_WIN32}
@@ -625,7 +625,11 @@ procedure TBitmapControl.RestoreBackground(C: Pointer; var Back: TBitmap);
 var
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := Back.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, Left, Top, SRCCOPY);
 end;
@@ -647,7 +651,11 @@ procedure TBitmapPercentIndicator.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := BaseBitmap^.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
   SourceDC := OverlayBitmap^.Canvas.Handle;
@@ -754,7 +762,11 @@ procedure TBitmapList.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := BackgroundBitmap^.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
 end;
@@ -783,7 +795,11 @@ var
   DestinationDC, SourceDC: HDC;
   Toggle: TBitmapToggle absolute Self;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   if Toggle.Selected <> 0 then
     SourceDC := Toggle.SelectedBitmap^.Canvas.Handle
   else
@@ -902,7 +918,11 @@ var
   DestinationDC, SourceDC: HDC;
   Button: TBitmapButton absolute Self;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   if Button.Pressed <> 0 then
     SourceDC := Button.PressedBitmap^.Canvas.Handle
   else
@@ -981,7 +1001,11 @@ var
   DestinationDC, SourceDC: HDC;
   Slider: TBitmapSlider absolute Self;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := Slider.Images[TrackImageSlot]^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
     WinProcs.BitBlt(DestinationDC, Slider.Left + Slider.Height, Slider.Top, Slider.Width - 2 * Slider.Height, Slider.Height,

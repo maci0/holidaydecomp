@@ -300,12 +300,20 @@ var
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := WindowBackground.Canvas.Handle;
+{$IFDEF HD}
+  Handles.Dest := LogicalCanvas(TV.tvimage).Handle;
+{$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 319, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
   Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
+{$IFDEF HD}
+  Handles.Dest := LogicalCanvas(TV.tvimage).Handle;
+{$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(Handles.Dest, 54, 72, 125, 125, Handles.Source, 0, 0, SRCCOPY);
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
@@ -520,12 +528,18 @@ begin
     TV.tvimage.Width := 352;
     TV.tvimage.Height := 319;
 {$IFDEF HD}
+    PrepareScaledBitmap(TV.tvleiimage);
     ScaleChild(TV.tvleiimage);
+    PrepareScaledBitmap(TV.tvimage);
     ScaleChild(TV.tvimage);
 {$ENDIF}
     DrawNewsEntry(NewsIndex);
     Handles.Source := TitleBackground.Canvas.Handle;
+{$IFDEF HD}
+    Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
+{$ELSE}
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
+{$ENDIF}
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
       0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
@@ -573,7 +587,11 @@ begin
     MAP.NewsSpeechOpen := 0;
   end;
   ButtonStripHandle := ButtonStrip.Canvas.Handle;
+{$IFDEF HD}
+  Handles.Dest := LogicalCanvas(TV.tvimage).Handle;
+{$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
+{$ENDIF}
   MAP.NewsMonitorCloseRequested := 0;
   if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
@@ -682,7 +700,11 @@ begin
   begin
     PressedRegion := 5;
     Handles.Source := ButtonBitmaps[1].Canvas.Handle;
+{$IFDEF HD}
+    Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
+{$ELSE}
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
+{$ENDIF}
     WinProcs.BitBlt(Handles.Dest, 0, 0, 16, 16, Handles.Source, 0, 0, SRCCOPY);
     TV.tvleiimage.Refresh;
   end;
@@ -721,7 +743,11 @@ begin
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
   Handles.Source := TitleBackground.Canvas.Handle;
+{$IFDEF HD}
+  Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
+{$ELSE}
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
     0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
@@ -754,7 +780,11 @@ begin
         MAP.NewsSpeechStartStateBytes[0] := 1;
         MAP.NewsSpeechStartStateBytes[1] := 0;
       end;
+{$IFDEF HD}
+    Handles.Back := LogicalCanvas(TV.tvimage).Handle;
+{$ELSE}
     Handles.Back := TV.tvimage.Canvas.Handle;
+{$ENDIF}
     Playback.SpriteCanvasHandle := Sprite.Canvas.Handle;
     if MAP.NewsSpeechOpen = 1 then
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then

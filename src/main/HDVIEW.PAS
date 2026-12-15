@@ -1,7 +1,8 @@
 unit HDVIEW;
 { Keep physical pixels out of the native control tables. }
 interface
-uses {$IFDEF HD_WIN32}Windows, {$ENDIF}Classes, Controls, Forms, ExtCtrls, Graphics;
+uses {$IFDEF HD_WIN32}Windows{$ELSE}WinTypes{$ENDIF},
+  Classes, Controls, Forms, ExtCtrls, Graphics;
 
 var
   WindowWidth, WindowHeight, UIScale: Integer;
@@ -16,6 +17,11 @@ procedure ScaleChild(Image: TImage);
 procedure RaiseGamePanel(Panel: TForm; Main: TControl);
 procedure ScaleImage(Image: TImage);
 procedure ScalePanel(Window: TForm; Image: TImage);
+{$IFDEF HD}
+function LogicalCanvas(Image: TImage): TCanvas;
+function BitmapScale(Image: TImage): Integer;
+procedure PrepareScaledBitmap(Image: TImage);
+{$ENDIF}
 
 {$IFDEF HD_WIN32}
 procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
@@ -23,7 +29,7 @@ procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
 {$ENDIF}
 
 implementation
-uses SysUtils{$IFNDEF HD_WIN32}, WinTypes, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$ENDIF};
+uses SysUtils{$IFNDEF HD_WIN32}, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$ENDIF};
 
 {$IFDEF HD_WIN32}
 { Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
@@ -203,6 +209,12 @@ end;
 
 { Image-owned handlers leave form field offsets and bitmap coordinates unchanged. }
 type
+{$IFDEF HD}
+  TScaledBitmap = class(Graphics.TBitmap)
+  protected
+    procedure Draw(DestCanvas: TCanvas; const Bounds: TRect); override;
+  end;
+{$ENDIF}
   TScaledInput = class(TComponent)
   public
     Down, Up: TMouseEvent;
@@ -211,6 +223,80 @@ type
     procedure MouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
   end;
+
+{$IFDEF HD}
+function BitmapScale(Image: TImage): Integer;
+begin
+  if Image.Picture.Graphic is TScaledBitmap then BitmapScale := UIScale
+  else BitmapScale := 1;
+end;
+
+function LogicalCanvas(Image: TImage): TCanvas;
+var
+  Canvas: TCanvas;
+  DC: HDC;
+begin
+  Canvas := Image.Canvas;
+  if BitmapScale(Image) > 1 then
+  begin
+    DC := Canvas.Handle;
+    if GetMapMode(DC) <> MM_ANISOTROPIC then
+    begin
+      SetMapMode(DC, MM_ANISOTROPIC);
+{$IFDEF HD_WIN32}
+      SetWindowExtEx(DC, 1, 1, nil);
+      SetViewportExtEx(DC, UIScale, UIScale, nil);
+{$ELSE}
+      SetWindowExt(DC, 1, 1);
+      SetViewportExt(DC, UIScale, UIScale);
+{$ENDIF}
+      SetStretchBltMode(DC, COLORONCOLOR);
+    end;
+  end;
+  LogicalCanvas := Canvas;
+end;
+
+procedure TScaledBitmap.Draw(DestCanvas: TCanvas; const Bounds: TRect);
+var
+  DC: HDC;
+  SavedDC: Integer;
+begin
+  DC := Canvas.Handle;
+  SavedDC := SaveDC(DC);
+  if SavedDC <> 0 then SetMapMode(DC, MM_TEXT);
+  try
+    inherited Draw(DestCanvas, Bounds);
+  finally
+    if SavedDC <> 0 then RestoreDC(DC, SavedDC);
+  end;
+end;
+
+procedure PrepareScaledBitmap(Image: TImage);
+var
+  Bitmap: TScaledBitmap;
+  W, H: Integer;
+  DC: HDC;
+begin
+  if UIScale = 1 then Exit;
+  W := Image.Width * UIScale;
+  H := Image.Height * UIScale;
+  if (BitmapScale(Image) > 1) and
+    (Image.Picture.Width = W) and (Image.Picture.Height = H) then Exit;
+  Bitmap := TScaledBitmap.Create;
+  try
+    Bitmap.Width := W;
+    Bitmap.Height := H;
+    DC := Bitmap.Canvas.Handle;
+    SetStretchBltMode(DC, COLORONCOLOR);
+    if Image.Canvas <> nil then
+      StretchBlt(DC, 0, 0, W, H, LogicalCanvas(Image).Handle, 0, 0,
+        Image.Width, Image.Height, SRCCOPY);
+    Image.Picture.Graphic := Bitmap;
+  finally
+    Bitmap.Free;
+  end;
+end;
+{$ENDIF}
 
 procedure TScaledInput.MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -233,11 +319,18 @@ var
   I: Integer;
 begin
   if UIScale = 1 then Exit;
-  { Canvas creates the native bitmap. TPicture.GetBitmap has no implementation here. }
-  if Image.Canvas = nil then Exit;
-  Image.Picture.Graphic.Width := Image.Width;
-  Image.Picture.Graphic.Height := Image.Height;
-  Image.Stretch := True;
+{$IFDEF HD}
+  if BitmapScale(Image) > 1 then
+    Image.Stretch := False
+  else
+{$ENDIF}
+  begin
+    { Canvas creates the bitmap. }
+    if Image.Canvas = nil then Exit;
+    Image.Picture.Graphic.Width := Image.Width;
+    Image.Picture.Graphic.Height := Image.Height;
+    Image.Stretch := True;
+  end;
   Image.SetBounds(Image.Left, Image.Top, Image.Width * UIScale, Image.Height * UIScale);
   for I := 0 to Image.ComponentCount - 1 do
     if Image.Components[I] is TScaledInput then Exit;

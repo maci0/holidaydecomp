@@ -80,7 +80,11 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TEndeform(Window).EndeImage).Handle;
+{$ELSE}
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
@@ -132,7 +136,11 @@ procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TEndeform(Window).EndeImage).Handle;
+{$ELSE}
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+{$ENDIF}
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
@@ -310,9 +318,14 @@ begin
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(EndeImage).Handle;
+{$ELSE}
   DestinationDC := EndeImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
 {$IFDEF HD}
+  PrepareScaledBitmap(EndeImage);
   ScalePanel(Self, EndeImage);
 {$ENDIF}
   DrawEndMenuCaptions(@PByteValue(Self)^);

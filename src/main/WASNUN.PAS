@@ -92,6 +92,7 @@ begin
   end;
 {$IFDEF HD}
   TForm(@Window).Caption := Application.Title;
+  PrepareScaledBitmap(TWasNunForm(@Window).Bild);
   ScaleImage(TWasNunForm(@Window).Bild);
 {$ENDIF}
   TForm(@Window).Height := TWasNunForm(@Window).Bild.Height;
@@ -129,7 +130,11 @@ procedure DrawProgressWindow(MessageText: string; Percent: Word; var Window: TPr
 begin
   TWasNunForm(@Window).ProgressPercent := Percent;
   TWasNunForm(@Window).ProgressMessageText := MessageText;
+{$IFDEF HD}
+  LogicalCanvas(TWasNunForm(@Window).Bild).Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ELSE}
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ENDIF}
 {$IFDEF HD_WIN32}
   TWasNunForm(@Window).ProgressIndicator.Percent := Percent;
   TWasNunForm(@Window).ProgressIndicator.Draw(TWasNunForm(@Window).Bild);
@@ -152,7 +157,11 @@ end;
 procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
   InitializeProgressWindow(Window);
+{$IFDEF HD}
+  LogicalCanvas(TWasNunForm(@Window).Bild).Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ELSE}
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ENDIF}
 {$IFDEF HD_WIN32}
   TWasNunForm(@Window).ProgressIndicator.Enable(TWasNunForm(@Window).Bild);
 {$ELSE}

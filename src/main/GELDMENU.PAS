@@ -637,7 +637,11 @@ end;
 { ADDRESS: MAIN 0x000e0c8b }
 function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TFinanceItemTableView): HDC;
 begin
+{$IFDEF HD}
+  GetFinanceItemImageDC := LogicalCanvas(TImage(SelectFinanceItemImage(ItemIndex, @Window))).Handle;
+{$ELSE}
   GetFinanceItemImageDC := TImage(SelectFinanceItemImage(ItemIndex, @Window)).Canvas.Handle;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000e0cbd }
@@ -825,7 +829,11 @@ procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinan
 var
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Window.Image).Handle;
+{$ELSE}
   DestinationDC := Window.Image.Canvas.Handle;
+{$ENDIF}
   SourceDC := Window.Bitmaps[FinanceGraphColorsBitmap].Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 end;
@@ -1026,7 +1034,11 @@ var
 begin
   RestoreFinanceItemBackground(8, @Window);
   SourceDC := Finance.Bitmaps[FinancePressedMenuBitmap].Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Finance.Menu).Handle;
+{$ELSE}
   DestinationDC := Finance.Menu.Canvas.Handle;
+{$ENDIF}
   SelectedItemIndex := FinanceModeTables.SelectedItem[ShortInt(Finance.ViewMode)];
   WinProcs.BitBlt(DestinationDC, Finance.ItemBounds^[SelectedItemIndex].Left, Finance.ItemBounds^[SelectedItemIndex].Top,
     Finance.ItemBounds^[SelectedItemIndex].Right - Finance.ItemBounds^[SelectedItemIndex].Left + 1,
@@ -1463,8 +1475,11 @@ begin
   Finance.Menu.Left := Finance.ItemBounds^[3].Left;
   Finance.Menu.Top := Finance.ItemBounds^[3].Top;
 {$IFDEF HD}
+  PrepareScaledBitmap(Finance.Heading);
   ScaleChild(Finance.Heading);
+  PrepareScaledBitmap(Finance.Image);
   ScaleChild(Finance.Image);
+  PrepareScaledBitmap(Finance.Menu);
   ScaleChild(Finance.Menu);
   TForm(@Window).Width := TForm(@Window).Width * UIScale;
   TForm(@Window).Left := (Screen.Width + HDVIEW.WindowWidth) div 2 - TForm(@Window).Width;
