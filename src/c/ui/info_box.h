@@ -1,0 +1,59 @@
+/* info_box.h: routines of INFOBOXU.PAS the C calls. */
+#ifndef INFO_BOX_H
+#define INFO_BOX_H
+
+#include "types.h"
+#include "vcl.h"
+
+/* INFOBOXU.TInfoBoxButton, one MAP.InfoBoxTables button row. */
+typedef struct TInfoBoxButton {
+    int Left, Width, Height;
+    uint8_t Text[31]; /* string[30] */
+    int8_t ReleasedBitmapIndex, PressedBitmapIndex;
+    uint8_t Visible, Pressed;
+    int Top;
+} TInfoBoxButton;
+
+/* INFOBOXU.TInfoGroupLayout. */
+typedef struct TInfoGroupLayout {
+    int MinimumWindowWidth, HeightAdvance;
+    uint8_t HasHeader;
+    uint8_t Text[51]; /* string[50] */
+    int HeaderLeft, HeaderWidth;
+    uint8_t HasFooter;
+    int FooterLeft, FooterWidth;
+} TInfoGroupLayout;
+
+/* INFOBOXU.TInfoBoxState, the TInfobox2 form's fields. */
+typedef struct TInfoBoxState {
+    TFormFields Form;
+    void *Image; /* TImage */
+    uint8_t UseStoredScreenPosition;
+    void *RowVisibilityMasks;
+    uint8_t *TextRows; /* TInfoBoxTextRowLayouts */
+    int *WidthRef, *HeightRef;
+    uint8_t *TextPairs, *TextAlignments, *Labels;
+    int LayoutHeight, LayoutWidth;
+    uint8_t Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition;
+    int32_t Money;
+    uint8_t UnitValue[4];
+    int CountOrPercent;
+    uint8_t ValueRatioScore;
+    uint8_t *Placement, *Building, *Region;
+    void *Bitmaps[9]; /* TBitmap */
+    int32_t PackedMapPoint;
+    uint8_t InfoBoxActive;
+} TInfoBoxState;
+
+extern void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info);
+extern void DrawInfoGroupHeader(int8_t Group, TInfoBoxState *Info);
+extern void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info);
+extern void UpdateInfoBoxDescriptor(TInfoBoxState *Info);
+extern void DrawVisibleInfoBoxSections(TInfoBoxState *Info);
+extern void PositionAndShowInfoBox(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBoxState *Info);
+extern void HideInfoBox(TInfoBoxState *Info);
+extern void InitializeInfoBox(TInfoBoxState *Info);
+extern void FreeInfoBoxResources(TInfoBoxState *Window);
+extern void DispatchInfoBoxAction(int8_t Action, TInfoBoxState *State);
+
+#endif

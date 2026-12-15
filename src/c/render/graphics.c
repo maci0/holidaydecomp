@@ -1,0 +1,949 @@
+/* GFX.PAS: spliced routines. */
+#include "rtl.h"
+#include "vcl.h"
+#include "win16.h"
+#include "data.h"
+#include "game/accounting.h"
+#include "game/animation.h"
+#include "ui/auction.h"
+#include "game/construction.h"
+#include "ui/build_menu.h"
+#include "render/map_render.h"
+#include "game/game_data.h"
+#include "ui/file_menu.h"
+#include "game/map_queries.h"
+#include "ui/end_menu.h"
+#include "ui/finance_menu.h"
+#include "ui/help.h"
+#include "ui/high_scores.h"
+#include "ui/info_box.h"
+#include "ui/compass.h"
+#include "game/map.h"
+#include "ui/news_tv.h"
+#include "ui/sabotage.h"
+#include "ui/main_window.h"
+#include "game/sound.h"
+#include "game/state_io.h"
+#include "ui/overview_map.h"
+#include "ui/progress.h"
+#include "game/world_objects.h"
+#include "render/graphics.h"
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000602ef */
+/* STRING RESULT */
+/* FRAME 256 */
+void FormatEarlierCalendarYear(uint8_t *Result, int32_t YearsBefore, TCalendarTextView *Calendar)
+{
+    uint8_t Temp[256];
+    IntToStr(Temp, MaxInt32(1996, (int32_t)Calendar->Year - YearsBefore));
+    PStrStore(Temp, Result, 255);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006032c */
+/* STRING RESULT */
+void GetCalendarMonthName(uint8_t *Result, TCalendarTextView *Calendar)
+{
+    PStrStore(Calendar->MonthNames + Calendar->Month * 16 - 16, Result, 255);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060357 */
+/* STRING RESULT */
+/* FRAME 256 */
+void FormatCalendarYear(uint8_t *Result, TCalendarTextView *Calendar)
+{
+    uint8_t Temp[256];
+    IntToStr(Temp, (int32_t)Calendar->Year);
+    PStrStore(Temp, Result, 255);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060382 */
+uint8_t GetCalendarDay(TCalendarTextView *Calendar)
+{
+    uint8_t Result;
+    Result = Calendar->Day;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060397 */
+uint8_t GetCalendarMonth(TCalendarTextView *Calendar)
+{
+    uint8_t Result;
+    Result = Calendar->Month;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000603ac */
+uint16_t GetCalendarYear(TCalendarTextView *Calendar)
+{
+    uint16_t Result;
+    Result = Calendar->Year;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000603c1 */
+void WriteCalendarDate(void *Stream, TCalendarTextView *Calendar)
+{
+    BlockWrite(Stream, &Calendar->Day, 1, 0);
+    BlockWrite(Stream, &Calendar->Month, 1, 0);
+    BlockWrite(Stream, &Calendar->Year, 2, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060413 */
+void ReadCalendarDate(void *Stream, TCalendarTextView *Calendar)
+{
+    BlockRead(Stream, &Calendar->Day, 1, 0);
+    BlockRead(Stream, &Calendar->Month, 1, 0);
+    BlockRead(Stream, &Calendar->Year, 2, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060ad2 */
+void InitializeByteBuffer(uint8_t **Buffer)
+{
+    *Buffer = GetMem(0x100);
+    **Buffer = 0;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060af2 */
+/* FRAME 2 */
+uint8_t AppendByteBufferEntry(uint8_t **Buffer, uint8_t Value)
+{
+    uint8_t Result;
+    if (**Buffer < 254) {
+        (**Buffer)++;
+        _DL = Value;
+        (*Buffer)[**Buffer] = _DL;
+        Result = **Buffer;
+    } else {
+        Result = 255;
+    }
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060b3d */
+/* FRAME 2 */
+uint8_t GetByteBufferEntry(uint8_t **Buffer, uint8_t Index)
+{
+    uint8_t Result;
+    if (GetByteBufferCount(Buffer) >= Index && Index > 0)
+        Result = (*Buffer)[Index];
+    else
+        Result = 255;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060c01 */
+uint8_t GetByteBufferCount(uint8_t **Buffer)
+{
+    uint8_t Result;
+    Result = **Buffer;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060c18 */
+void ClearByteBuffer(uint8_t **Buffer)
+{
+    **Buffer = 0;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060c29 */
+void ReleaseByteBuffer(uint8_t **Buffer)
+{
+    FreeMem((TObject)*Buffer, 0x100);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060c42 */
+void WriteByteBuffer(void *Stream, uint8_t **Buffer)
+{
+    BlockWrite(Stream, *Buffer, 256, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060c62 */
+void ReadByteBuffer(void *Stream, uint8_t **Buffer)
+{
+    BlockRead(Stream, *Buffer, 256, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060c82 */
+void InitializeCoordinateQueue(TCoordinateQueue *Queue)
+{
+    InitializeByteBuffer(&Queue->Values);
+    InitializeByteBuffer(&Queue->XCoordinates);
+    InitializeByteBuffer(&Queue->YCoordinates);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060caf */
+/* FRAME 2 */
+uint8_t AppendCoordinateQueueEntry(uint8_t *Queue, uint16_t TileY, uint16_t TileX, uint8_t Value)
+{
+    uint8_t Result; /* Values at +0, XCoordinates at +4, YCoordinates at +8 */
+    if (IsValidPackedMapPoint(MAKE_LONG(TileX, TileY)) != 0) {
+        uint8_t Index = AppendByteBufferEntry((uint8_t **)Queue, Value);
+        if (Index != 255 && AppendByteBufferEntry((uint8_t **)(Queue + 4), (uint8_t)TileX) == Index &&
+            AppendByteBufferEntry((uint8_t **)(Queue + 8), (uint8_t)TileY) == Index)
+            Result = Index;
+        else
+            Result = 255;
+    } else {
+        Result = 255;
+    }
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060d20 */
+/* FRAME 2 */
+uint8_t GetCoordinateQueueEntry(uint8_t *Queue, uint8_t Index, uint16_t *Point)
+{
+    uint8_t Result;
+    Point[0] = GetByteBufferEntry((uint8_t **)(Queue + 4), Index);
+    Point[1] = GetByteBufferEntry((uint8_t **)(Queue + 8), Index);
+    Result = GetByteBufferEntry((uint8_t **)Queue, Index);
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060d71 */
+/* FRAME 2 */
+uint8_t RemoveCoordinateQueueEntry(uint8_t *Queue, uint8_t Index)
+{
+    uint8_t Result;
+    uint8_t EntryValue;
+    EntryValue = RemoveByteBufferEntry((uint8_t **)Queue, Index);
+    if (EntryValue != 255 && RemoveByteBufferEntry((uint8_t **)(Queue + 8), Index) != 255 &&
+        RemoveByteBufferEntry((uint8_t **)(Queue + 4), Index) != 255)
+        Result = EntryValue;
+    else
+        Result = 255;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060dcb */
+/* FRAME 2 */
+uint8_t GetCoordinateQueueCount(uint8_t *Queue)
+{
+    uint8_t Result;
+    uint8_t Count;
+    Count = GetByteBufferCount((uint8_t **)Queue);
+    if (GetByteBufferCount((uint8_t **)(Queue + 4)) == Count && GetByteBufferCount((uint8_t **)(Queue + 8)) == Count)
+        Result = Count;
+    else
+        Result = 255;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060e15 */
+void ClearCoordinateQueue(TCoordinateQueue *Queue)
+{
+    ClearByteBuffer(&Queue->Values);
+    ClearByteBuffer(&Queue->XCoordinates);
+    ClearByteBuffer(&Queue->YCoordinates);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060e42 */
+void ReleaseCoordinateQueue(TCoordinateQueue *Queue)
+{
+    ReleaseByteBuffer(&Queue->Values);
+    ReleaseByteBuffer(&Queue->XCoordinates);
+    ReleaseByteBuffer(&Queue->YCoordinates);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060e6f */
+void WriteCoordinateQueue(void *StateFile, TCoordinateQueue *Queue)
+{
+    WriteByteBuffer(StateFile, &Queue->Values);
+    WriteByteBuffer(StateFile, &Queue->XCoordinates);
+    WriteByteBuffer(StateFile, &Queue->YCoordinates);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060eab */
+void ReadCoordinateQueue(void *StateFile, TCoordinateQueue *Queue)
+{
+    ReadByteBuffer(StateFile, &Queue->Values);
+    ReadByteBuffer(StateFile, &Queue->XCoordinates);
+    ReadByteBuffer(StateFile, &Queue->YCoordinates);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060ee7 */
+/* FRAME 4 */
+int32_t ClampNonNegative(int32_t Value)
+{
+    int32_t Result;
+    if (Value <= 0)
+        goto f;
+    Result = Value;
+    goto e;
+f:
+    Result = 0;
+e:
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060f19 */
+/* FRAME 4 */
+int32_t MaxInt32(int32_t Left, int32_t Right)
+{
+    int32_t Result;
+    if (Left <= Right)
+        goto f;
+    Result = Left;
+    goto e;
+f:
+    Result = Right;
+e:
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060f53 */
+/* FRAME 4 */
+int32_t MinInt32(int32_t Left, int32_t Right)
+{
+    int32_t Result;
+    if (Left < Right)
+        Result = Left;
+    else
+        Result = Right;
+    return Result;
+}
+#endif
+
+#define CANVAS_HANDLE(Bitmap) TCanvas__GetHandle(TBitmap__GetCanvas(Bitmap))
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061418 */
+void CacheBitmapCanvasHandles(void)
+{
+    PalmAtlasDC = CANVAS_HANDLE(PalmAtlasBitmap);
+    HouseAtlasDC = CANVAS_HANDLE(BuildingAtlas1Bitmap);
+    Building6Canvas = CANVAS_HANDLE(BuildingAtlas6Bitmap);
+    GroundAnimation2Canvas = CANVAS_HANDLE(GroundAnimation2Bitmap);
+    Building5Canvas = CANVAS_HANDLE(BuildingAtlas5Bitmap);
+    AutoCanvas = CANVAS_HANDLE(AutoBitmap);
+    GroundAtlasDC = CANVAS_HANDLE(GroundAtlasBitmap);
+    Building9Canvas = CANVAS_HANDLE(BuildingAtlas9Bitmap);
+    GroundAnimationCanvas = CANVAS_HANDLE(GroundAnimationBitmap);
+    FlightCanvas = CANVAS_HANDLE(AircraftAtlasBitmap);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061517 */
+/* FRAME 2 */
+uint8_t PointWithinBounds(int X, int Y, int MinX, int MinY, int MaxX, int MaxY)
+{
+    uint8_t Result;
+    if (X >= MinX && X <= MaxX && Y >= MinY && Y <= MaxY)
+        Result = 1;
+    else
+        Result = 0;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061daa */
+void ScaleCoarseMapAtPoint(int TileX, int TileY, int32_t ScalePercent)
+{
+    ScaleCoarseMapDiamond(TileX, TileY, ScalePercent, 3, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061f93 */
+uint8_t IsValidMapPoint(int X, int Y)
+{
+    uint8_t Result;
+    if (X < 0 || X > 250 || Y < 0 || Y > 250)
+        Result = 0;
+    else
+        Result = 1;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061fc2 */
+uint8_t IsValidPackedMapPoint(int32_t Position)
+{
+    uint8_t Result;
+    Result = IsValidMapPoint(LOW_WORD(Position), HIGH_WORD(Position));
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006213f */
+/* FRAME 4 */
+void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
+{
+    uint16_t DestinationDC, SourceDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(InfoStripBackgroundBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->InfoImage));
+    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->InfoImage->Control.Height, SourceDC, Left, 0, 0x00CC0020L);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000621a8 */
+/* FRAME 4 */
+void RestoreStatusImageStrip(uint16_t Left, uint16_t Width)
+{
+    uint16_t DestinationDC, SourceDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(StatusStripBackgroundBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Statusimage));
+    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->Statusimage->Control.Height, SourceDC, Left, 0,
+           0x00CC0020L);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062211 */
+void DrawSignedInfoText(uint8_t *SArg)
+{
+    uint8_t S[256];
+    StrParam(S, SArg);
+    RestoreInfoImageStrip(0, 152);
+    if (S[1] == 0x2D)
+        DrawBitmapText(*(TObject *)&MainScreenFormPtr->InfoImage, 11, 4, 1, 120, 1, 2, S);
+    else
+        DrawBitmapText(*(TObject *)&MainScreenFormPtr->InfoImage, 10, 4, 1, 120, 1, 2, S);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006228d */
+void DrawRightInfoText(uint8_t *SArg)
+{
+    uint8_t S[256];
+    StrParam(S, SArg);
+    RestoreInfoImageStrip(400, 640);
+    DrawBitmapText(*(TObject *)&MainScreenFormPtr->InfoImage, 10, 450, 1, 182, 1, 2, S);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000622de */
+void DrawStatusText(uint8_t *SArg)
+{
+    uint8_t S[256];
+    StrParam(S, SArg);
+    RestoreStatusImageStrip(0, 220);
+    DrawBitmapText(*(TObject *)&MainScreenFormPtr->Statusimage, 11, 2, 0, 200, 1, 1, S);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006232d */
+void ShowStatusMessage(uint16_t MessageIndex)
+{
+    StatusMessageTicks = 20;
+    DrawStatusText((StatusMessagesPtr - 1)[MessageIndex]);
+    PlaySoundEffect(12);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062b19 */
+/* FRAME 256 */
+void InitializeFontResources(void)
+{
+    uint8_t Temp[256];
+    FontBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2B10)); /* font.BMP; offset copied from the original */
+    TGraphic__LoadFromFile(Temp, FontBitmap);
+    *(void *NEAR *)&FontGlyphAdvances = GetMem(0x100); /* SizeOf(TGlyphByteTable) */
+    *(void *NEAR *)&FontGlyphColumns = GetMem(0x100);
+    LoadFontMetrics();
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062b7e */
+void ReleaseFontResources(void)
+{
+    TObject__Free(FontBitmap);
+    FreeMem(FontGlyphAdvances, 0x100);
+    FreeMem(FontGlyphColumns, 0x100);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062bae */
+void WriteGameCalendar(void *Stream)
+{
+    WriteCalendarDate(Stream, GameCalendar);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062bc5 */
+void ReadGameCalendar(void *Stream)
+{
+    ReadCalendarDate(Stream, GameCalendar);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062bdc */
+/* FRAME 24 */
+void NEAR InitializeIsometricCoordinateGrid(void)
+{
+    struct {
+        char Pad1[10];
+        int Row;
+        int Col;
+        char Pad2[10];
+    } L; /* Delphi frame: Row [bp-0xe], Col [bp-0xc] */
+    ViewportOriginX = 20;
+    ViewportOriginY = 20;
+    SavedMapPointBits.X = 20;
+    SavedMapPointBits.Y = 20;
+    for (L.Row = 0;; L.Row++) {
+        for (L.Col = 0;; L.Col++) {
+            _DX = (L.Row + 1) / 2 + L.Col;
+            IsometricGrid[L.Col][L.Row].X = _DX;
+            _DX = L.Row / 2;
+            _AX = -L.Col;
+            _AX += _DX;
+            _DX = _AX;
+            IsometricGrid[L.Col][L.Row].Y = _DX;
+            if (L.Col == 10)
+                break;
+        }
+        if (L.Row == 60)
+            break;
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062c5f */
+#define ALLOCATE(Layer, Size) *(void *NEAR *)&Layer = GetMem(Size)
+void NEAR AllocateMapLayers(void)
+{
+    ALLOCATE(TerrainHeightMap, 0xF619);
+    ALLOCATE(TerrainSlopeKindMap, 0xF619);
+    ALLOCATE(TerrainBaseKindMap, 0xF619);
+    ALLOCATE(StructureTileKindMap, 0xF619);
+    ALLOCATE(TileVisualVariantMap, 0xF619);
+    ALLOCATE(TileOwnerIdMap, 0xF619);
+    ALLOCATE(TileRatingMap, 0xF619);
+    ALLOCATE(TileRegionIdHalfMap, 0xF714);
+    ALLOCATE(CoarseMapValues, 0x3E04);
+} /* TerrainGridBytes, RegionIdGridBytes, CoarseMapBytes */
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062ceb */
+void NEAR ReleaseMapLayers(void)
+{
+    FreeMem(TerrainHeightMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&TerrainSlopeKindMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&TerrainBaseKindMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&StructureTileKindMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&TileVisualVariantMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&TileOwnerIdMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&TileRatingMap, 0xF619);
+    FreeMem(TileRegionIdHalfMap, 0xF714);
+    FreeMem(CoarseMapValues, 0x3E04);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062d80 */
+#define ALLOCATE_TABLE(Table, Size) *(void *NEAR *)&Table = GetMem(Size)
+void NEAR AllocateGameDataTables(void)
+{
+    ALLOCATE_TABLE(BuildingPositionsPtr, 0x3F18);
+    ALLOCATE_TABLE(TileRenderDefinitionsPtr, 0x7F0);
+    ALLOCATE_TABLE(GroundPositionsPtr, 0x69C);
+    ALLOCATE_TABLE(GroundNumberTablePtr, 0x17C);
+    ALLOCATE_TABLE(GraphicPositionsPtr, 0x63C);
+    ALLOCATE_TABLE(RoadPositionsPtr, 0x21C);
+    ALLOCATE_TABLE(RiverPositionsPtr, 0x1E0);
+    ALLOCATE_TABLE(BuildingPricesPtr, 0x7F0);
+    ALLOCATE_TABLE(BuildingAttributesPtr, 0x9EC);
+    ALLOCATE_TABLE(StatusMessagesPtr, 0x1F00);
+    ALLOCATE_TABLE(BuildingShortNamesPtr, 0x7F00);
+    ALLOCATE_TABLE(BuildingLongNamesPtr, 0x7F00);
+    ALLOCATE_TABLE(BuildingCategoryNamesPtr, 0x800);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062e48 */
+void NEAR LoadGameDataTables(void)
+{
+    LoadBuildingPositions();
+    LoadBuildingNumbers();
+    LoadGroundPositions();
+    LoadGroundNumbers();
+    LoadGraphicPositions();
+    LoadRoadPositions();
+    LoadRiverPositions();
+    LoadBuildingPrices();
+    LoadBuildingData();
+    LoadErrorMessages();
+    LoadBuildingNames();
+    LoadBuildingCategoryNames();
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062e89 */
+void NEAR InitializeGameDataTables(void)
+{
+    AllocateGameDataTables();
+    LoadGameDataTables();
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062e94 */
+void NEAR ReleaseGameDataTables(void)
+{
+    FreeMem(BuildingPositionsPtr, 0x3F18);
+    FreeMem(*(TObject NEAR *)&TileRenderDefinitionsPtr, 0x7F0);
+    FreeMem(GroundPositionsPtr, 0x69C);
+    FreeMem(GroundNumberTablePtr, 0x17C);
+    FreeMem(GraphicPositionsPtr, 0x63C);
+    FreeMem(RoadPositionsPtr, 0x21C);
+    FreeMem(RiverPositionsPtr, 0x1E0);
+    FreeMem(BuildingShortNamesPtr, 0x7F00);
+    FreeMem(BuildingLongNamesPtr, 0x7F00);
+    FreeMem(BuildingCategoryNamesPtr, 0x800);
+    FreeMem(BuildingPricesPtr, 0x7F0);
+    FreeMem(BuildingAttributesPtr, 0x9EC);
+    FreeMem(*(TObject NEAR *)&StatusMessagesPtr, 0x1F00);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006307a */
+/* FRAME 256 */
+void NEAR LoadGameBitmaps(void)
+{
+    uint8_t Temp[256];
+    SceneBackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    AutoBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    InfoStripBackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    StatusStripBackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    DisabledButtonBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    ButtonBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    VerticalTrackBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    HorizontalTrackBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    ThumbBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    UpPressedBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    DownPressedBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    LeftScrollPressedBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    RightScrollPressedBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    GroundAnimationBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    GroundAnimation2Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    PalmAtlasBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    AircraftAtlasBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    GroundAtlasBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    BuildingAtlas1Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    BuildingAtlas6Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    BuildingAtlas5Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    BuildingAtlas9Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    UpdateProgressPercent(9, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2F69)); /* second.bmp */
+    TGraphic__LoadFromFile(Temp, SceneBackgroundBitmap);
+    UpdateProgressPercent(11, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2F74)); /* auto.bmp */
+    TGraphic__LoadFromFile(Temp, AutoBitmap);
+    UpdateProgressPercent(13, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2F7D)); /* statusle.bmp */
+    TGraphic__LoadFromFile(Temp, InfoStripBackgroundBitmap);
+    UpdateProgressPercent(15, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2F8A)); /* infolei.bmp */
+    TGraphic__LoadFromFile(Temp, StatusStripBackgroundBitmap);
+    UpdateProgressPercent(16, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2F96)); /* buttoff.bmp */
+    TGraphic__LoadFromFile(Temp, DisabledButtonBitmap);
+    UpdateProgressPercent(18, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FA2)); /* button.bmp */
+    TGraphic__LoadFromFile(Temp, ButtonBitmap);
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FAD)); /* scronosu.BMP */
+    TGraphic__LoadFromFile(Temp, VerticalTrackBitmap);
+    UpdateProgressPercent(20, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FBA)); /* scroweos.BMP */
+    TGraphic__LoadFromFile(Temp, HorizontalTrackBitmap);
+    UpdateProgressPercent(22, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FC7)); /* scroll1.BMP */
+    TGraphic__LoadFromFile(Temp, ThumbBitmap);
+    UpdateProgressPercent(24, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FD3)); /* scrbutno.BMP */
+    TGraphic__LoadFromFile(Temp, UpPressedBitmap);
+    UpdateProgressPercent(25, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FE0)); /* scrbutsu.BMP */
+    TGraphic__LoadFromFile(Temp, DownPressedBitmap);
+    UpdateProgressPercent(26, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FED)); /* scrbutwe.BMP */
+    TGraphic__LoadFromFile(Temp, LeftScrollPressedBitmap);
+    UpdateProgressPercent(27, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x2FFA)); /* scrbutos.BMP */
+    TGraphic__LoadFromFile(Temp, RightScrollPressedBitmap);
+    UpdateProgressPercent(28, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3007)); /* groundan.BMP */
+    TGraphic__LoadFromFile(Temp, GroundAnimationBitmap);
+    UpdateProgressPercent(30, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3014)); /* granim2.BMP */
+    TGraphic__LoadFromFile(Temp, GroundAnimation2Bitmap);
+    UpdateProgressPercent(33, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3020)); /* gfxPalm2.BMP */
+    TGraphic__LoadFromFile(Temp, PalmAtlasBitmap);
+    UpdateProgressPercent(35, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x302D)); /* gfxflug.BMP */
+    TGraphic__LoadFromFile(Temp, AircraftAtlasBitmap);
+    UpdateProgressPercent(37, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3039)); /* gfxgroun.BMP */
+    TGraphic__LoadFromFile(Temp, GroundAtlasBitmap);
+    UpdateProgressPercent(40, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3046)); /* gfxhaus1.BMP */
+    TGraphic__LoadFromFile(Temp, BuildingAtlas1Bitmap);
+    UpdateProgressPercent(42, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3053)); /* gfxhaus6.BMP */
+    TGraphic__LoadFromFile(Temp, BuildingAtlas6Bitmap);
+    UpdateProgressPercent(45, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3060)); /* gfxhaus5.BMP */
+    TGraphic__LoadFromFile(Temp, BuildingAtlas5Bitmap);
+    UpdateProgressPercent(47, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x306D)); /* gfxhaus9.BMP */
+    TGraphic__LoadFromFile(Temp, BuildingAtlas9Bitmap);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000636e5 */
+#define PROGRESS(Percent) UpdateProgressPercent(Percent, MapWorkspacePointers[15]) /* TerrainProgressSlot */
+void NEAR InitializeGameSubsystems(void)
+{
+    TScreen__SetCursor(-13, Screen); /* crNoDrop */
+    ActiveMapToolMode = 22;
+    ResetModeButtonStates();
+    _AX = (unsigned)TCalendarState_VMT;
+    GameCalendar = TCalendarState__Initialize(_AX, 0); /* New(PNativeCalendarState, Initialize) */
+    PROGRESS(55);
+    InitializeAccountingTables();
+    PROGRESS(57);
+    InitializeAnimationSubsystem();
+    PROGRESS(60);
+    InitializeBuildState();
+    PROGRESS(62);
+    LoadSabotageData();
+    PROGRESS(65);
+    ResetFileMenuState();
+    PROGRESS(67);
+    InitializeFinanceAndRegionState();
+    PROGRESS(70);
+    LoadNewsMonitorResources();
+    PROGRESS(72);
+    LoadAuctionTextResources();
+    PROGRESS(75);
+    InitializeBuildMenu(BuildMenuFormPtr);
+    PROGRESS(77);
+    InitializeOverviewWindow(OverviewMapFormPtr);
+    PROGRESS(80);
+    InitializeInfoBox(InfoBoxFormPtr);
+    PROGRESS(82);
+    InitializeFinanceWindow(FinanceMenuFormPtr);
+    PROGRESS(85);
+    AllocateAndLoadTimedEvents();
+    PROGRESS(90);
+    AllocateAndLoadRenderTables();
+    PROGRESS(92);
+    AllocateSabotageAndBuildingEventBuffers();
+    PROGRESS(94);
+    ResetMidiPlaylist();
+    PROGRESS(96);
+    InitializeContextHintWindow(ContextHintFormPointer);
+    PROGRESS(98);
+    InitializeHighScoreResources(HighscoreFormPtr);
+    PROGRESS(99);
+    TKompassform__InitializeCompass(CompassFormPtr);
+    TScreen__SetCursor(0, Screen);
+} /* crDefault */
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000638a3 */
+void InitializeGameResources(void)
+{
+    Randomize();
+    InitializeDummyCloseImage(DummyFormPtr);
+    InitializeEconomyAndWindowTable();
+    InitializeMapDataGrids();
+    AllocateMapLayers();
+    InitializeGameDataTables();
+    InitializeIsometricCoordinateGrid();
+    InitializeFontResources();
+    InitializeWaveMixer();
+    InitializeCommonTextResources();
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000638da */
+void ReleaseGameResources(void)
+{
+    ReleaseGameDataTables();
+    ReleaseMapDataGrids();
+    ReleaseMapLayers();
+    FreeEconomyModelBuffers();
+    GameResourceShutdownHook();
+    ReleaseFontResources();
+    ShutdownWaveMixer();
+    ReleaseCommonTextResources();
+    ReleaseDummyCloseImage(DummyFormPtr);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006390e */
+void GenerateMapWithBusyCursor(void)
+{
+    TScreen__SetCursor(-13, Screen);
+    InitializeMapTerrain();
+    TScreen__SetCursor(0, Screen);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00063932 */
+void LoadGameResources(void)
+{
+    UpdateProgressPercent(1, MapWorkspacePointers[15]); /* TerrainProgressSlot */
+    LoadGameDataTables();
+    UpdateProgressPercent(7, MapWorkspacePointers[15]);
+    LoadGameBitmaps();
+    UpdateProgressPercent(50, MapWorkspacePointers[15]);
+    InitializeGameSubsystems();
+    UpdateProgressPercent(100, MapWorkspacePointers[15]);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00063974 */
+void ReleaseGameSession(void)
+{
+    ActorFrameEnabled = 0;
+    PauseMainAnimationTimer();
+    TForm__Hide(FileMenuStateFormPtr);
+    FreeSabotageData();
+    ReleaseBuildMenuTables(BuildMenuFormPtr);
+    ReleaseRegionAndActorState();
+    ReleaseAnimationSubsystem();
+    ReleaseBuildState();
+    FreeNewsMonitorResources();
+    FreeAuctionTextResources();
+    ReleaseOverviewWindowAssets(OverviewMapFormPtr);
+    FreeInfoBoxResources(InfoBoxFormPtr);
+    CloseMidiPlayer();
+    ReleaseFinanceWindowResources(FinanceMenuFormPtr);
+    FreeAccountingTables();
+    FreeTimedEventsTable();
+    FreeSabotageBuffer();
+    FreeRenderTables();
+    ReleaseContextHintBitmap(ContextHintFormPointer);
+    ReleaseHighScoreResources(HighscoreFormPtr);
+    ReleaseCompassWindowResources(CompassFormPtr);
+    FreeMem(*(TObject NEAR *)&GameCalendar, 10); /* SizeOf(TCalendarState) */
+    TObject__Free(PalmAtlasBitmap);
+    TObject__Free(AircraftAtlasBitmap);
+    TObject__Free(GroundAtlasBitmap);
+    TObject__Free(BuildingAtlas1Bitmap);
+    TObject__Free(BuildingAtlas6Bitmap);
+    TObject__Free(BuildingAtlas5Bitmap);
+    TObject__Free(BuildingAtlas9Bitmap);
+    TObject__Free(UpPressedBitmap);
+    TObject__Free(DownPressedBitmap);
+    TObject__Free(LeftScrollPressedBitmap);
+    TObject__Free(RightScrollPressedBitmap);
+    TObject__Free(SceneBackgroundBitmap);
+    TObject__Free(InfoStripBackgroundBitmap);
+    TObject__Free(DisabledButtonBitmap);
+    TObject__Free(ButtonBitmap);
+    TObject__Free(VerticalTrackBitmap);
+    TObject__Free(HorizontalTrackBitmap);
+    TObject__Free(ThumbBitmap);
+    TObject__Free(AutoBitmap);
+    TObject__Free(GroundAnimationBitmap);
+    ReleaseGameResources();
+}
+#endif

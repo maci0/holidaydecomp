@@ -1,0 +1,30 @@
+# cppcheck --suppressions-list for src/c; each entry is a pattern the byte match needs.
+# Parameters keep the pointer types of the Pascal declarations and callback typedefs they implement.
+constParameterPointer
+# Frame-layout pad members place the live locals at the original BP offsets.
+unusedStructMember:src/c/game/construction.c
+unusedStructMember:src/c/ui/finance_menu.c
+unusedStructMember:src/c/render/graphics.c
+unusedStructMember:src/c/ui/high_scores.c
+unusedStructMember:src/c/ui/info_box.c
+unusedStructMember:src/c/game/objects.c
+# LOW_WORD/HIGH_WORD (types.h) read the halves of a 32-bit variable in place, as the original code does.
+objectIndex:src/c/game/animation.c
+objectIndex:src/c/render/graphics.c
+objectIndex:src/c/game/sound.c
+objectIndex:src/c/ui/file_menu.c
+# Base-relative index into the mode table; ModeIndex starts at 6.
+pointerOutOfBounds:src/c/game/game_data.c
+# Pascal array[9..20] fields indexed by BuildMode, as the original addresses them.
+pointerOutOfBounds:src/c/ui/build_menu.c
+# The original leaves EditResult unset when the facing is above 3 (kept bug).
+legacyUninitvar:src/c/ui/sabotage.c
+# The original blits with SourceDC unset when the button index matches no case (kept bug).
+uninitvar:src/c/ui/build_menu.c
+uninitvar:src/c/ui/end_menu.c
+uninitvar:src/c/ui/file_menu.c
+uninitvar:src/c/ui/sabotage.c
+# The original keeps L at function scope and stores a frame slot it never reads.
+variableScope:src/c/ui/auction.c
+variableScope:src/c/ui/top_menu.c
+unreadVariable:src/c/ui/info_box.c

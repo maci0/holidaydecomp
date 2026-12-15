@@ -1,0 +1,88 @@
+/* overview_map.h: routines of UEMAP2.PAS the C calls. */
+#ifndef OVERVIEW_MAP_H
+#define OVERVIEW_MAP_H
+
+#include "types.h"
+#include "vcl.h"
+
+/* UEMAP2.TOverviewWindowView. */
+typedef struct TOverviewWindowView {
+    TFormFields Form;
+    void *HeadingImage, *ReliefToggleImage, *VerticalScrollImage, *MenuImage, *MapImage; /* TImage */
+    uint8_t *ScrollTimers[2]; /* vertical, horizontal TTimer */
+    int8_t SelectedLayerControl, LayerIndex;
+    uint8_t PressedControl;
+    int MapImageWidth, MapImageHeight;
+    uint8_t ReliefEnabled;
+    uint16_t SavedOnlyFirstWord, SavedOnlySecondWord;
+    uint8_t SavedOnlyByte, DraggingVerticalThumb, ScrollUpPressed, ScrollDownPressed;
+    void *PressedLayerAtlasBounds, *HeadingCaption;
+    int MapScrollPixelX, MapScrollPixelY;
+    uint8_t HeadingDragOffsetBytes[8];
+    int HorizontalThumbGrabX;
+    uint16_t VerticalThumbGrabY;
+    int VerticalScrollMaximum, VerticalScrollMinimum, VerticalScrollValue;
+    int HorizontalScrollMaximum, HorizontalScrollMinimum, HorizontalScrollValue;
+    int PanAnchorX, PanAnchorY;
+    uint16_t SavedOnlyTailWord;
+    void *MapTileAtlas, *ViewportOutlineBitmap, *LargeHeadingBitmap, *SmallHeadingBitmap; /* TBitmap */
+    void *LargePressedHeadingBitmap, *SmallPressedHeadingBitmap, *SlopeToggleBitmap, *ReliefToggleBitmap;
+    void *PressedSlopeToggleBitmap, *PressedReliefToggleBitmap, *LargeMenuBitmap, *SmallMenuBitmap;
+    void *PressedMenuAtlas, *LargeVerticalScrollBitmap, *SmallVerticalScrollBitmap;
+    TRect (*LayoutControlBounds)[22]; /* TOverviewLayoutBounds: [2][22] */
+    uint8_t HeadingDoubleClick;
+    int8_t LayoutIndex;
+} TOverviewWindowView;
+
+extern uint16_t GetOwnershipReliefAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetOwnershipSlopeAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetTerrainReliefAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetStructureReliefAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetStructureSlopeAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetStructureClassesAtlasY(uint16_t CellX, uint16_t CellY);
+extern void BlitOverviewTiles(uint16_t Left, uint16_t Top, uint16_t Right, uint16_t Bottom, TAtlasCoordinate AtlasX,
+                              TAtlasCoordinate AtlasY, void *Window);
+extern void DrawOverviewViewportOutline(TOverviewWindowView *Window);
+extern void EraseOverviewViewportOutline(TOverviewWindowView *Window);
+extern void RefreshOverviewChangedArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX, uint16_t LastCellY,
+                                       TOverviewWindowView *Window);
+extern void RedrawOverviewMapCellRect(uint8_t Layers, uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,
+                                      uint16_t LastCellY, uint8_t Expand, void *Window);
+extern void DrawOverviewPixels(uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel, uint16_t BottomPixel,
+                               TOverviewWindowView *Window);
+extern void RedrawOverviewPixelsWithOutline(uint8_t Layers, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
+                                            uint16_t BottomPixel, uint8_t ExpandLayerBounds, uint8_t Outline,
+                                            void *Window);
+extern void DrawOverviewPixelsForActiveLayer(uint8_t Layers, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
+                                             uint16_t BottomPixel, uint8_t ExpandLayerBounds, void *Window);
+extern void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window);
+extern void SetOverviewVerticalThumb(uint16_t Value, TOverviewWindowView *Window);
+extern int GetOverviewVerticalThumbY(void *Window);
+extern void DrawOverviewVerticalThumb(TOverviewWindowView *Window);
+extern void EraseOverviewVerticalThumb(TOverviewWindowView *Window);
+/* REF ARGS */ extern void StepOverviewVerticalScroll(int ScrollDelta, TOverviewWindowView *Window);
+extern void SetOverviewHorizontalThumb(int Value, TOverviewWindowView *Window);
+extern int GetOverviewHorizontalThumbX(void *Window);
+extern void DrawOverviewHorizontalThumb(TOverviewWindowView *Window);
+extern void EraseOverviewHorizontalThumb(TOverviewWindowView *Window);
+/* REF ARGS */ extern void StepOverviewHorizontalScroll(int ScrollDelta, TOverviewWindowView *Window);
+extern void SelectOverviewLayer(uint8_t Layer, void *Window);
+extern void RestoreOverviewControlBitmap(void *Image, int8_t ControlIndex, void *Bitmap, TOverviewWindowView *Window);
+extern void LayoutOverviewControls(TOverviewWindowView *Window);
+extern void DrawOverviewCloseCaption(TOverviewWindowView *Window);
+extern void InitializeOverviewWindow(void *Window);
+extern void ReleaseOverviewWindowAssets(void *Window);
+extern uint16_t GetCoarseValuesAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetCoarseValuesAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetOwnershipReliefAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetOwnershipSlopeAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetStructureClassesAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetStructureReliefAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetStructureSlopeAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetTerrainReliefAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetTerrainSlopeAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetTerrainSlopeAtlasY(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetTileRatingAtlasX(uint16_t CellX, uint16_t CellY);
+extern uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY);
+
+#endif

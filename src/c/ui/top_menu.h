@@ -1,0 +1,52 @@
+/* top_menu.h: routines of UBERMENU.PAS the C calls. */
+#ifndef TOP_MENU_H
+#define TOP_MENU_H
+
+#include "types.h"
+#include "vcl.h"
+#include "render/bitmap_controls.h"
+
+/* UBERMENU.TMenuEntryView: one row of the menu table. */
+typedef struct TMenuEntryView {
+    uint8_t BuildingKind, WeightedTargetPercent, DistanceLookupValue;
+    int TileX, TileY;
+    uint8_t Condition;
+    struct TMenuEntryView *Next;
+    union {
+        struct {
+            int32_t RequestedQuantity;
+            int ClassZeroCount;
+            int32_t UnitFee;
+        } Building; /* case 0 */
+        struct {
+            int32_t AllocatedQuantity, CategoryRequestedQuantity;
+            uint8_t ValueBand, AllocatedPercent;
+            int32_t CategoryPrice;
+        } Category; /* case 1 */
+    } u;
+} TMenuEntryView;
+
+/* UBERMENU.Tumenuform. */
+typedef struct Tumenuform {
+    TFormFields Form;
+    void *bild;                                                                                /* TImage */
+    void *ScrollUpBitmap, *ScrollUpPressedBitmap, *ScrollDownBitmap, *ScrollDownPressedBitmap; /* TBitmap */
+    void *DecreaseBitmap, *DecreasePressedBitmap, *IncreaseBitmap, *IncreasePressedBitmap;
+    void *ScrollThumbBitmap, *ScrollTrackBitmap, *MenuButtonBitmap, *MenuButtonPressedBitmap;
+    void *CloseBitmap, *ClosePressedBitmap, *PercentGaugeBitmap;
+    TBitmapButton RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton;
+    uint8_t TitleDragging;
+    TPoint TitleDragOffset, TitleDragPosition;
+    uint16_t TitleExpandedHeight;
+    uint8_t TitleCollapsed;
+    void *BackgroundBitmap; /* TBitmap */
+    TBitmapSlider ScrollBar;
+} Tumenuform;
+
+extern void DrawMenuRows(uint16_t UnusedMode);
+extern void HideMenu(void *Window);
+extern void ShowMenu(void *Window);
+extern void ReleaseMenuResources(void *Menu);
+extern void PlaceSelectedConstructionLine(void);
+
+#endif

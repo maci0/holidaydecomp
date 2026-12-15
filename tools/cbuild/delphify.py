@@ -13,6 +13,16 @@ records stay valid; only LEDATA bytes and their checksums change.
 - `mov bp, sp` 8B EC -> 89 E5, the other encoding of the same instruction.
 - `pop bp` before a return -> `leave` in a `push bp; mov bp, sp` frame with
   no locals, where SP already equals BP.
+- `or al, al` and the other same-register or/and/sub/xor forms -> the
+  opposite direction bit, the same operation.
+- `mov bx, ax` 8B D8 -> 89 C3, as in Delphi's `case` dispatch; other
+  register moves keep 8B, which Delphi also emits.
+- `add`/`sub`/`cmp ax, imm8` (83 /0 /5 /7) -> the accumulator form with a
+  sign-extended imm16 (05/2D/3D), the same length.
+- A function dispatching through `jmp word ptr cs:[bx+table]` keeps BX:
+  Delphi's `case` indexes its jump table through BX.
+- `mov ah, 0` -> `xor ah, ah` where the flags are dead: the next flag access
+  on every straight-line path rewrites them all, before any jump or label.
 """
 
 import struct
@@ -27,6 +37,20 @@ RETURNS = {0xC3, 0xC2, 0xCB, 0xCA}
 MOD_REGISTER, RM_BX_DIRECT, RM_BX_BASE, RM_DI_BASE = 3, 3, 7, 5
 REG_BX, REG_DI = 3, 7
 FORBIDDEN = {x86.X86_REG_DI, x86.X86_REG_BL, x86.X86_REG_BH}
+TWO_BYTE_ESCAPE = 0x0F
+# Opcodes whose ModRM reg field is not a general register (opcode extension or segment register).
+REG_FIELD_NOT_GPR = {0x8C, 0x8E, 0x80, 0x81, 0x82, 0x83, 0x8F, 0xC0, 0xC1, 0xC6, 0xC7, 0xD0, 0xD1, 0xD2, 0xD3, 0xF6, 0xF7, 0xFE, 0xFF}
+# `op r, r/m` with the same register twice -> the `op r/m, r` encoding Delphi emits (or, and, sub, xor).
+SAME_REGISTER_DIRECTION = {0x0A: 0x08, 0x0B: 0x09, 0x22: 0x20, 0x23: 0x21, 0x2A: 0x28, 0x2B: 0x29, 0x32: 0x30, 0x33: 0x31}
+# `case` dispatch: Delphi encodes `mov bx, ax` as 89 C3 (other register moves keep 8B).
+MOV_BX_AX_8B, MOV_BX_AX_89 = b"\x8b\xd8", b"\x89\xc3"
+# 83 /n ib on AX -> accumulator opcode with imm16 (add, sub, cmp).
+AX_IMM8 = {0xC0: 0x05, 0xE8: 0x2D, 0xF8: 0x3D}
+JMP_CS_TABLE = b"\x2e\xff\xa7"  # jmp word ptr cs:[bx+disp16]
+MOV_AH_ZERO, XOR_AH_AH = b"\xb4\x00", b"\x30\xe4"
+FLAG_WRITERS = {"add", "sub", "and", "or", "xor", "cmp", "test", "neg"}
+FLAG_SHIFTS = {"shl", "sal", "shr", "sar"}
+FLAG_READERS = {"adc", "sbb", "lahf", "pushf", "rcl", "rcr", "cmc", "into"}
 
 
 def _index(data: bytes, pos: int) -> tuple[int, int]:
@@ -45,6 +69,8 @@ def _records(raw: bytes) -> list[list]:
 
 
 def _rename_bx(code: bytearray, start: int, end: int, md: capstone.Cs) -> bool:
+    if JMP_CS_TABLE in code[start:end]:
+        return False
     edits: list[tuple[int, int]] = []
     for ins in md.disasm(bytes(code[start:end]), start):
         read, written = ins.regs_access()
@@ -57,20 +83,17 @@ def _rename_bx(code: bytearray, start: int, end: int, md: capstone.Cs) -> bool:
             return False  # short form such as `mov bx, imm` or `push bx`
         modrm = ins.modrm
         mod, reg, rm = modrm >> 6, (modrm >> 3) & 7, modrm & 7
-        reg_ops = [op.reg for op in ins.operands if op.type == x86.X86_OP_REG]
         mem_ops = [op.mem for op in ins.operands if op.type == x86.X86_OP_MEM]
         if any(m.index == x86.X86_REG_BX or (m.base == x86.X86_REG_BX and m.index) for m in mem_ops):
             return False
-        if mod == MOD_REGISTER:
-            if rm == RM_BX_DIRECT and x86.X86_REG_BX in reg_ops:
-                rm = REG_DI
-            if reg == REG_BX and reg_ops.count(x86.X86_REG_BX) == len(reg_ops) == 2:
-                reg = REG_DI
-        else:
-            if rm == RM_BX_BASE and any(m.base == x86.X86_REG_BX for m in mem_ops):
-                rm = RM_DI_BASE
-            if reg == REG_BX and x86.X86_REG_BX in reg_ops:
-                reg = REG_DI
+        if ins.opcode[0] == TWO_BYTE_ESCAPE:
+            return False
+        if mod == MOD_REGISTER and rm == RM_BX_DIRECT:
+            rm = REG_DI
+        elif mod != MOD_REGISTER and rm == RM_BX_BASE and any(m.base == x86.X86_REG_BX for m in mem_ops):
+            rm = RM_DI_BASE
+        if reg == REG_BX and ins.opcode[0] not in REG_FIELD_NOT_GPR:
+            reg = REG_DI
         new = (mod << 6) | (reg << 3) | rm
         if new == modrm:
             return False  # BX reached some other way; leave the function alone
@@ -90,6 +113,39 @@ def _frame_fixes(code: bytearray, start: int, end: int, md: capstone.Cs) -> None
     for ins, nxt in zip(instructions, instructions[1:]):
         if ins.bytes == b"\x5d" and nxt.bytes[0] in RETURNS:
             code[ins.address] = 0xC9
+
+
+def _flags_dead_after(instructions: list, i: int, targets: set[int]) -> bool:
+    """True when no path from instruction i reads the flags before something rewrites them all."""
+    for ins in instructions[i + 1:]:
+        name = ins.mnemonic
+        if ins.address in targets or name == "jmp":
+            return False
+        if (name.startswith("j") or name.startswith("set") or name.startswith("cmov")) or name in FLAG_READERS:
+            return False
+        if name in ("ret", "retf", "call", "lcall"):
+            return True  # flags are not part of either calling convention
+        if name in FLAG_WRITERS or (name in FLAG_SHIFTS and ins.op_str.split(", ")[-1].isdigit()
+                                    and ins.op_str.split(", ")[-1] != "0"):
+            return True
+    return False
+
+
+def _idiom_fixes(code: bytearray, start: int, end: int, md: capstone.Cs) -> None:
+    instructions = list(md.disasm(bytes(code[start:end]), start))
+    targets = {op.imm for ins in instructions if ins.group(capstone.CS_GRP_JUMP)
+               for op in ins.operands if op.type == x86.X86_OP_IMM}
+    for i, ins in enumerate(instructions):
+        if len(ins.bytes) == 2 and ins.bytes[0] in SAME_REGISTER_DIRECTION:
+            modrm = ins.bytes[1]
+            if modrm >> 6 == MOD_REGISTER and (modrm >> 3) & 7 == modrm & 7:
+                code[ins.address] = SAME_REGISTER_DIRECTION[ins.bytes[0]]
+        elif bytes(ins.bytes) == MOV_BX_AX_8B:
+            code[ins.address:ins.address + 2] = MOV_BX_AX_89
+        elif len(ins.bytes) == 3 and ins.bytes[0] == 0x83 and ins.bytes[1] in AX_IMM8:
+            code[ins.address:ins.address + 3] = bytes([AX_IMM8[ins.bytes[1]]]) + struct.pack("<h", struct.unpack("b", ins.bytes[2:3])[0])
+        elif bytes(ins.bytes) == MOV_AH_ZERO and _flags_dead_after(instructions, i, targets):
+            code[ins.address:ins.address + 2] = XOR_AH_AH
 
 
 def main() -> int:
@@ -121,6 +177,7 @@ def main() -> int:
         end = publics[i + 1][1] if i + 1 < len(publics) and publics[i + 1][0] == seg else len(code[seg])
         _rename_bx(code[seg], start, end, md)
         _frame_fixes(code[seg], start, end, md)
+        _idiom_fixes(code[seg], start, end, md)
     out = bytearray()
     for kind, body in records:
         if kind == LEDATA:

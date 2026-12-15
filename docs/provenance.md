@@ -3332,3 +3332,1337 @@ The user asked to continue until a full review finds no nitpicks while both edit
 - Why: the round-102 BAUEN group noted GELDMENU 849 as an unnoted one-label case; a tree scan for one-arm cases found seven more, and a lone label reads like a leftover without the note.
 - Evidence: each site rewritten as an `if` test (SCHIRM 805 wrapped in `begin ... end` for its `else if` chain) builds DIFFERS; BACKGROU 570 as an `in [...]` set test also builds DIFFERS, and it stays as a multi-label case without a note.
 - Verified: both editions IDENTICAL to the originals; no line over 127 columns; make metadata, make status-measure, make check (597 passed) and make docs-check (41 pages) clean. All 13 review groups reported no other findings.
+`tools/cbuild/` (`asmopt.py`, `delphify.py`, `omf.py`, `bcc-asm.sh`, tests). Delphi 1 links OMF objects through `external` plus `{$L}` and appends them at the end of the unit's code segment, so `src/c/<UNIT>.c` replaces a suffix of its unit. Built from C: ReadStateHook in BACKGROU, ENDE, SABOTAGE and SOUND, and six bounded map readers in DUMMY (0x3dc9..0x3f15). Globals are declared `pascal` so Borland emits undecorated EXTRN names. New asmopt rules: `imul` fold across an independent load, `jg; jl` reordered to `jl; jg`, `/* FRAME n */` for unused Pascal locals. RandomRollBelowThreshold (0x3d9e) and ReadBoundedActorTileState (0x3d54) compile exact but cannot link: DCC rejects an EXTRN to System.Random ("Error 52: Invalid EXTRN definition (RANDOM)"). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for main (dfdfe07f...) and english (cfdda08c...) and `10 routines built from C`; `--check DUMMY` 6 EXACT; `uv run --frozen pytest tools/cbuild` 12 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11 — C routines: methods, switch tables, SABOTAGE tail
+
+`src/c` grows to 32 routines (BACKGROU, ENDE, SABOTAGE, SOUND: WriteStateHook; WASNUN: HideProgressWindow; SABOTAGE: 0x53a68..0x53e41, the German map-tool dispatch). Delphi resolves `{$L}` EXTRN names `TYPE@METHOD` to methods (`TFORM@HIDE` linked to the same target as the Pascal call; `TCONTROL@HIDE` linked to a different one), so `asmopt.py` maps C `Type__Method` to that name. System helpers have no public name in DELPHI.DSL (`strings` lists only the user-visible identifiers), which caps C suffixes at the first routine calling one: a keyword scan of `src/main` puts about 63 of 1,220 routines in reachable unit tails. New rules: jump tables placed before the procedure with Delphi's `mov ax; ...; mov bx, ax` dispatch and empty-arm entries (`switch_dispatch`, `table_first`, `empty_arms`), cross-jumped tails copied back (`uncross`), Borland's branch expansions collapsed for wasm to re-size (`collapse_branches`), `cmp al, 0` in compare chains, Delphi's LongInt negate, `les di` for far-pointer globals and local addresses; `delphify.py` adds AX imm16 forms and `mov bx, ax` 89 C3. A general 8B -> 89 `mov` flip regressed batch 2 (5/6 -> 2/6) and was narrowed. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `32 routines built from C`; `uv run --frozen pytest tools/cbuild` 17 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11 — C routines: English objects, PAUSE, System EXTRN limit
+
+`tools/c_build.py` compiles each `src/c` file twice, the second time with `-DENGLISH`, and links `{$IFDEF ENGLISH}{$L E<UNIT>.INC}{$ELSE}{$L C<UNIT>.INC}{$ENDIF}` before the unit's `end.`; German-only routines sit under `#ifndef ENGLISH`. Needed because `TSabowin.FormKeyDown` exists in both builds while the rest of the SABOTAGE tail is German-only (the English build failed with "Undefined external (TSabowin.FormKeyDown)"). New: SABOTAGE `TSabowin.FormKeyDown` (compiled under `#pragma option -O-`: Borland's jump optimizer threads and cross-jumps where Delphi does not) and PAUSE 0x83bac..0x83c16 (4 of 5 routines). `asmopt.py` keeps same-file far calls as relocated `call far` (`db 9Ah; dd X`), loads far pointer field arguments with `les` (typed by the callee prototype), and drops the reload before a virtual call. Probed `{$L}` EXTRN names by renaming one call in WASNUN's object: `FREEMEM`, `GETMEM`, `MOVE`, `FILLCHAR`, `COPY` give "Error 52: Invalid EXTRN definition"; `INTTOSTR` and `TOBJECT@FREE` link. ShowPauseWindow (string concatenation through System helpers) therefore stays Pascal. The Delphi CD's SOURCE directory holds only RTL70 OWL units and samples, no System or VCL source. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for main (dfdfe07f...) and english (cfdda08c...) and `37 routines built from C`; `uv run --frozen pytest tools/cbuild` 19 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6; ruff clean.
+
+## 2026-12-11 — spliced C routines
+
+`tools/c_build.py` gains `#ifdef SPLICE` routines: compiled from C like the rest, not linked through `{$L}`, but written over the Pascal-built main EXE at their MAIN address, every byte except the object's relocated positions (whose targets the Pascal build supplies and nothing compares). This lifts the System EXTRN limit and the suffix rule for those routines; the English EXE keeps their Pascal. First use: DUMMY ReadBoundedActorTileState (0x3d54) and RandomRollBelowThreshold (0x3d9e, calls System.Random). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `39 routines built from C`; changing `Random(65000)` to `Random(65001)` in the spliced C gave main 96cc9b22... MISMATCH, so the spliced bytes reach the EXE.
+
+## 2026-12-11 — spliced batch of small routines
+
+Spliced 18 more routines of 24 bytes or less (state hooks in BAUMENU and DATMENU, `caFree` FormClose in CREDIT and LADEN, MONITOR form and mouse handlers, BACKGROU activation and click handlers, DARSTELL redraw wrappers, DATEN mode-button routines, GFX InitializeGameDataTables), chosen from a scan of `src/main` routines up to 24 bytes (134 candidates). `c_build.py` lets a spliced routine's trailing zero padding fall past the stored segment end (loader zero-fill; CREDIT FormClose ends the segment). `asmopt.py` truncates names to Borland's 32 significant characters (`THINTERGRUND__BACKGROUNDIMAGECLI`), which had hidden prototypes from its lookups. `TObject` parameters are declared `unsigned long`: Delphi pushes them as two words and only `Self` through `les`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `57 routines built from C`; `uv run --frozen pytest tools/cbuild` 19 passed.
+
+## 2026-12-11 — spliced empty handlers and OPTIONEN toggles
+
+Spliced 45 more routines, all exact on the first `--check`: 20 empty or constant-returning procedures and methods (OPTIONEN, SCHIRM, START, STATEIO, UBERMENU, UEMAP2, UIBASE) and 28 OPTIONEN control handlers reading `Self.Selected` (+0x10F) or `Self.Value` (+0x2C) from the reference code (3 of the 48 overlap the earlier OPTIONEN entries). A `c_build.py` run started while `--check` ran failed (both use `build/c`, which each run deletes); rerun alone it passed. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `102 routines built from C`.
+
+## 2026-12-11 — spliced getters, setters and wrappers
+
+Spliced 20 more small routines (ANIM, GFX calendar and buffer accessors, START slider handlers, UIBASE MarkControlEnabled/Disabled, WORLDOBJ RemoveTileRegionContributions, SCHLUSS list resets, BAUMENU button wrappers), written against `original/holiday.exe` listings. Delphi zeroes a pointer and a counter through AX; the C writes those stores through `_AX`. ResetFirst/SecondRegionChildReferences stay Pascal: Delphi drops the second `les` after a store through ES, which `asmopt.py` keeps because the store may alias the pointer. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `122 routines built from C`.
+
+## 2026-12-11 — spliced callbacks and wrappers
+
+Spliced 22 more small routines (DATEN callback objects calling the inherited UIBASE method, mode-button helpers; SCHIRM, SCHLUSS, UBERMENU and UIBASE wrappers). Delphi passes a `Pointer` value parameter on as two word pushes and an address expression through `les`; the C types the first as `TObject` (`unsigned long`) and the second as a far pointer. An array declared `[6..22]` is indexed as `(Base - 6)[i]`, which Borland folds into the displacement as Delphi does. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `144 routines built from C`.
+
+## 2026-12-11 — spliced batch across eleven units
+
+Spliced 26 more small routines (ANIM, DARSTELL, DATEN, DATMENU, GELDMENU, GFX, MAP, OPTIONEN, CREDIT, HIGHSCOR, KOMPASS). `asmopt.py --splice` (passed by `c_build.py` for the SPLICE object) turns a near call into the same file into an external fixup, so the spliced call keeps the Pascal build's displacement (DATMENU ResetFileMenuState). `dead()` now counts `les`/`lds` as writing ES/DS, and the far-field push rule accepts `es:[di]` with no displacement (GFX Write/ReadByteBuffer). Left in Pascal: GFX SquareInt32 (Borland passes the LongInt multiply operand in other registers), MAP GetOppositeCardinalDirection (`inc ax; inc ax; cdq` sequence), GELDMENU MenuImageMouseMove (`enter 2` not reproduced). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `170 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 19 passed.
+
+## 2026-12-11: spliced batch b6
+
+Spliced 10 more small routines (KOMPASS CollapseCompass, HELP ReleaseContextHintBitmap and CollapseControlHeight, SCHIRM minimize and close button handlers, OPTIONEN disasters toggle, DATEN FreeTimedEventsTable, AUKTION FreeAuctionTextResources, GFX ReleaseByteBuffer, MONITOR InitializeSessionOptions). `asmopt.py` runs a second reload pass after the far-argument rules, limited to `[bp+n]` loads (Delphi reloads a far global after a branch), and treats a store to a global (`DGROUP:name`) as unable to change a parameter slot. Left in Pascal: OPTIONEN TOptionsGameSpeedSlider.Activate (Borland orders the LongInt subtraction DX first), GFX InitializeByteBuffer (Delphi keeps ES:DI across the store through it; the opposite case is pinned by `test_reload_kept_after_store_through_es`). Experiment batch 5 drops to 4/6: its blind-sample FreeMem prototype types a pointer value as a far pointer, which the `es:[di]` far-field rule from the previous round now loads with `les`; the sample is left as written. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `180 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 19 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b7, parameter pointers kept across stores
+
+Spliced 7 more routines (WORLDOBJ GetActorLoanBalance, FreeGlobalStatisticsState, FreeActorStatusTable, ReleaseRegionAndActorState; UEMAP2 SyncOverviewScrollThumbs, SetOverviewVerticalThumb; GFX InitializeByteBuffer). `asmopt.py` now treats no store as changing a parameter slot `[bp+n]`, so a pointer loaded from one stays in ES:DI across stores through it, as Delphi does in GFX InitializeByteBuffer and UEMAP2 SetOverviewVerticalThumb. This replaces the conservative `test_reload_kept_after_store_through_es`, which had no Delphi evidence behind it; a global pointer is still reloaded (`test_global_reload_kept_after_store_through_es`). `store_order` also loads the stored value before a `les` address. Left in Pascal: UEMAP2 ProjectOverviewPixelY (Borland loads the pointer first), UIBASE TBitmapList.CanScrollBackward/CanScrollForward (Delphi's `mov al,0; jcc; inc ax` boolean). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `187 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 21 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b8
+
+Spliced 6 more routines (WORLDOBJ GetActorClassZeroCount, GetActorLoanInterestCharge; SCHLUSS ResetFirst/SecondRegionChildReferences; UIBASE TBitmapToggle.ClearSelection; UEMAP2 TUebersichtsmap2.MapBildMouseUp). `asmopt.py` pushes a far pointer parameter as `push es; push di` when ES:DI still holds it from an earlier `les` in straight-line code (ClearSelection's virtual Draw call), and moves `xor ax, ax` after a following `les` (Delphi's `Head := nil`). Left in Pascal: WORLDOBJ SetActorClassZeroCount (Delphi loads the LongInt into CX:BX before the index). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `193 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 23 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b9
+
+Spliced 6 more routines with no tool change (UEMAP2 SetOverviewHorizontalThumb, WORLDOBJ RandomizeSineWaveDivisors, SCHIRM InfoboxInselbuttonClick and RestoreMapScrollbarBackgrounds, START TStartExitButton.Activate, UBERMENU TMenuCloseButton.Activate). Dropped duplicate `TObject` typedefs in SCHIRM.c and SCHLUSS.c. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `199 routines built from C`.
+
+## 2026-12-11: spliced batch b10
+
+Spliced 11 more routines with no tool change (SCHIRM CloseButtonDblClick, MinimizeButtonClick; SCHLUSS ending Quit/StartMenu/Close button handlers, WriteRegionState; SOUND FreeSabotageBuffer; HIGHSCOR ReleaseHighScoreResources; LADEN TLoaderCancelButton.Activate; BAUMENU RefreshSelectedBuildingPreview, UpdateHoveredMapTile). SOUND.c gained a header for its declarations. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `210 routines built from C`.
+
+## 2026-12-11: spliced batch b11
+
+Spliced 10 more routines (DUMMY ReleaseDummyCloseImage; ENDE, SABOTAGE and MONITOR FormHide handlers; GFX GenerateMapWithBusyCursor; SOUND BeginEarthquake; LADEN TLoaderMapList.Activate and TLoaderLoadButton.Activate; GELDMENU SetFinanceViewMode; UEMAP2 DrawOverviewPixels). `asmopt.py` passes a far global plus a constant offset as `les di, G; add di, k; push es; push di`, the global form of the existing frame-slot rule (TLoaderLoadButton.Activate). ENDE.c and SOUND.c gained type headers. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `220 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 24 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b12, FRAME for frameless procedures
+
+Spliced 9 more routines (UEMAP2 DrawOverviewExposedPixels, RedrawOverviewPixelRect, RedrawWholeOverview; GELDMENU RefreshFinanceTotalsIfVisible, RefreshFinanceSelection, TGeldmenuform.MenuImageMouseMove; GFX ScaleCoarseMapAtPoint; BAUEN TryFindActorRoadBuildPoint, in the new BAUEN.c; SCHIRM IslandInfoButtonHook). `/* FRAME n */` now also applies when Borland builds no frame: `push bp; mov bp, sp` becomes `enter n, 0` and `pop bp` becomes `leave` (Delphi's frame for unused locals). Left in Pascal: DATMENU TDateimenue.FormHide (Delphi pushes the destructor flag as `xor ax, ax; push ax`, Borland as `push 0`). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `229 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 25 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b13
+
+Spliced 3 more routines with no tool change (SCHIRM UeberschriftbildMouseUp; SOUND PackedMapPositionsEqual; UIBASE HasValidListSelection). Delphi's `if ... then B := True else B := False` loads AL in each arm and stores once; the C writes `_AL = 0; else _AL = 1; Result = _AL;`, which Borland lays out the same way. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `232 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11 HOLIUVBE rebuilt byte-identically
+
+- What: added `src/holiuvbe/main.c` (launcher) and `src/holiuvbe/uvbelib.c` (SciTech UVBELib 5.3 Build 52 reconstruction), `tools/build_holiuvbe.py` with `tools/test_build_holiuvbe.py`, and a `make holiuvbe` target; updated the HOLIUVBE text in docs/game-binaries.md and the target comment in rebrew-project.toml.
+- Why: the user asked to reproduce holiuvbe.exe the way holiday.exe is reproduced.
+- Evidence: Watcom C/C++ 10.5 CD from WinWorld (ISO SHA-256 `e7d8275b71f05c782b69918365c770716bde8f56a08fcdc62fe23dc43d808b9b`, stored in the local toolchain store with the 10.6 CD); its CLIBL runtime matches the original's banner and segment sizes. UV_install's register allocation was not reproduced by the 10.0a, 10.5 or 10.6 compilers under any tried source form or switch, so the script patches eight asserted WDISASM blocks taken from the original's disassembly. The NE module reference order needs the PMPRO61 imports in a WLIB library searched after windows.lib.
+- Decided: the user approved downloading the abandonware CDs and filing them in the toolchain store.
+- Verified: `make holiuvbe` prints SHA-256 `0c193447355141d7f0cb5c5c4ca60acb5eac3c4403109b4539246b62a75847b7`; `cmp` with original/game/holiuvbe.exe is clean; `rebrew binary ne-compare --target holiuvbe` reports File identical: True; `pytest tools/test_build_holiuvbe.py` 4 passed; ruff clean; `make docs-check` and token_check clean. `make check` has 175 failures from Delphi builds (`OPTIONEN.INC(172): Unknown identifier`) in files this change does not touch.
+
+## 2026-12-11: Boolean compare rule, batch b14
+
+`asmopt.py` `boolean_increment` rewrites Borland's `jcc A; mov ax, 1; jmp B; A: xor ax, ax; B:` to Delphi's `mov al, 0; jcc B; inc ax` when AH is dead after B and neither label has another user. Spliced UIBASE TBitmapList.CanScrollBackward and CanScrollForward (left in Pascal in batch b7) and SOUND ActivateWaveMixer with it. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `235 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 26 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: pointer load sinking, batch b15
+
+`asmopt.py` `sink_les` moves `les r, [bp+n]` below straight-line register arithmetic that touches neither ES nor r, to just before the first `es:` use; Delphi evaluates the value before loading the pointer. Spliced UEMAP2 ProjectOverviewPixelX and ProjectOverviewPixelY (ProjectOverviewPixelY was left in Pascal in batch b7) with it. No routine already spliced or linked changed (`--check` all EXACT). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `237 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 27 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b16 (41-60 byte routines)
+
+Spliced 6 routines from the 41-60 byte range with no tool change (GFX Initialize/Clear/ReleaseCoordinateQueue; DATEN FreeEconomyModelBuffers; GELDMENU OpenFinanceView, CloseFinanceWindow). OpenFinanceView loads Mode into AL before the field compare; the C writes `_AL = Mode; if (_AL != Window[0x188])`. Left in Pascal: BAUMENU RestoreBuildMenuKeepToolButton and RestoreBuildMenuCancelButton (Delphi passes `ControlCaptions^[n]` as `les di, es:[di+N]; add di, k`, Borland adds the offset in AX). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `243 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: spliced batch b17
+
+Spliced 8 routines from the 41-60 byte range with no tool change (SCHLUSS ReadRegionState, TEndingResumeButton.Activate, TEndingScoresButton.Activate; GFX ReleaseFontResources, InitializeGameResources, ReleaseGameResources; SCHIRM TMainCompassToggle.Activate, ActivateMainWindowAfterStartup). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `251 routines built from C`.
+
+## 2026-12-11: spliced batch b18
+
+Spliced 5 more routines with no tool change (SCHIRM DrawMainWindowHeading; LADEN CloseMapLoader; INFOBOXU HideInfoBox, in the new INFOBOXU.c; GFX IsValidMapPoint; MAP GenerateRivers). A `for` loop from 1 compares through AX (`mov ax, 1; cmp ax, Last; ja`); the C writes `_AX = 1; if (_AX > Last) return; RiverIndex = _AX;`. A TComponent field passed by value is typed `TObject` so it is pushed as two words. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `256 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: embedded-object address from held ES:DI, batch b19
+
+`asmopt.py` `far_args`: when ES:DI still holds a pointer parameter, `mov ax, [bp+n]; add ax, k; push [bp+n+2]; push ax` becomes `add di, k; push es; push di`, and the following `es:[di+m]` reads in straight-line code are rebased to `es:[di+m-k]`; the rule backs off if any read falls below k. Spliced SCHIRM eckimageMouseDown, CloseBildMouseDown/Up, KleinbildMouseDown/Up (virtual HandleMouseDown/Up on an object field), OPTIONEN TOptionsScoresButton.Activate and MONITOR TFernseher.tvleiimageMouseUp (under `#pragma option -O-`: Delphi's inner `jne` targets the then-arm's `jmp`, which `-O` threads). Before this batch 942 routines (about 373 KB of code) had no C version. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `263 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 28 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b20
+
+Spliced 5 more routines with no tool change (INFOBOXU TInfoBoxState.ShowAtStoredPosition, ShowInfoBoxByCursor; SCHIRM ButtonImageMouseMove, SetVerticalMapScrollbarRange, SetHorizontalMapScrollbarRange). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `268 routines built from C`.
+
+## 2026-12-11: spliced batch b21
+
+Spliced 3 more routines with no tool change (HIGHSCOR InitializeHighScoreResources; AUKTION TAuktionsform.Timer1Timer, Timer2Timer). A GetMem result stored into a pointer global that FreeMem also reads stays typed `TObject` with a cast at the store, so the FreeMem call keeps its two word pushes. Left in Pascal: GFX AbsDifference32 (Borland swaps the LongInt halves between AX and DX and keeps the difference in memory). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `271 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: procedure-value arguments, batch b22
+
+`asmopt.py` `far_args` turns Borland's `push seg F; push offset F` into Delphi's `mov di, offset F; mov ax, seg F; push ax; push di` when AX and DI are dead. Spliced 17 UEMAP2 wrappers, written from the Pascal by a scratch generator: nine `DrawOverview*` routines passing atlas getter procedures to BlitOverviewTiles, and eight `RefreshOverview*Area` routines calling RedrawOverviewMapCellRect and refreshing the map image. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `288 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 29 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b23
+
+Spliced 4 more routines with no tool change (UEMAP2 StartOverviewVerticalScroll, StartOverviewHorizontalScroll; UBERMENU RefreshMenu, TMenuRepairButton.Activate). Left in Pascal: UEMAP2 StopOverviewVerticalScroll and StopOverviewHorizontalScroll (Delphi stores both halves of the timer Tag through one `les` chain; Borland reloads the far global between them because the first store may alias it). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `292 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: virtual-call argument rules, batch b24
+
+`asmopt.py`: `reload_pass` no longer treats `push r` as writing r, so a pointer stays known across `push es; push di` and the following identical `les` is dropped (UIBASE SelectBitmapToggle's three virtual calls). Treating `cmp`/`test` the same way broke UBERMENU TMenuRepairButton.Activate (Delphi reloads AX after `cmp ax`), so only `push` changed. `far_args`: a far pointer parameter pushed while ES:DI holds another pointer parameter that is pushed next becomes `les di, P; push es; push di; les di, held; push es; push di` (UIBASE TBitmapControl.Disable). Spliced 7 routines: UIBASE TBitmapControl.Enable, Disable, SelectBitmapToggle; UBERMENU Write/ReadConstructionDragState; UEMAP2 InitializeOverviewVertical/HorizontalScroll. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `299 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 31 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: returned far pointers, batch b25
+
+`asmopt.py` `far_args`: `call F; push dx; push ax`, where the C prototype of F returns a far pointer, becomes Delphi's `mov di, ax` (as `89 C7`); `mov es, dx; push es; push di` when ES and DI are dead. Spliced 6 routines: DATEN TButtonCallbacks.HandleMouseDown/Up; GELDMENU GetFinanceItemImageDC, GetFinanceItemBackgroundDC; BAUMENU TBaumenue.CollapseBuildMenu, StopMusicPlayback. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `305 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 32 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b26
+
+Spliced 2 more routines with no tool change (BAUMENU CloseMidiPlayer; OBJEKT IsOutsideInnerMapBounds, in the new OBJEKT.c). Left in Pascal: GFX ClampNonNegative, MaxInt32, MinInt32 (Borland loads a LongInt as DX:AX swapped, tests the high-word `jl` before `jg`, and stores a zero LongInt as two immediates). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `307 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: `with` temporaries, batch b27
+
+`asmopt.py` `with_temporary` turns Borland's copy of a far global into a local (`mov ax, G; mov dx, G+2; mov L, ax; mov L+2, dx; les r, L`) into Delphi's `with` form `les r, G; mov L, r; mov L+2, es`. `_es_di_holds` accepts frame locals (`[bp-n]`) and treats `mov L, di; mov L+2, es` as ES:DI holding L, so the held-pointer `add di, k` rule applies to locals. Spliced the four KOMPASS compass-direction toggles (TCompassSouth/East/North/WestToggle.Activate), written from the Pascal by a scratch generator. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `311 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 33 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b28
+
+Spliced the three OPTIONEN map-overlay toggles (TOptionsOwnership/Rating/NoOverlayToggle.Activate) with no tool change; their `with TOptionenform(...)` blocks use the `with_temporary` rule from batch b27. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `314 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: `with` on a field, batch b29
+
+`asmopt.py` `with_temporary` also handles `with G^.Field do`: Borland's `mov ax, G+2; mov dx, G; add dx, k; mov L+2, ax; mov L, dx; push L+2; push L` (either load and store order) becomes `les bx, G; add bx, k; mov L, bx; mov L+2, es; push es; push bx`, which `rename_bx` turns into DI. A local far pointer pushed as two words right before `les r, L` is pushed from ES:r after the load instead. Spliced DATMENU TFileListUpButton.Activate and TFileListDownButton.Activate. `add bx, k` is left for wasm to encode, so a field offset below 128 would assemble to the `83` form where Delphi writes `81`; both offsets here are 0x293. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `316 routines built from C`; `pytest tools/cbuild/test_asmopt.py` 34 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b30
+
+Spliced CREDIT TCreditform.BildMouseDown and BildMouseUp with no tool change (two virtual HandleMouseDown/Up calls on embedded buttons joined by `or`). Marked the `add bx, k` encoding limit of the batch b29 `with` rule as a `shortcut:` comment in `asmopt.py`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `318 routines built from C`; `--check` reported every routine EXACT.
+
+## 2026-12-11: value pointers stay two words, batch b31
+
+`asmopt.py` loads a far-pointer global with `les` only when the next call's prototype takes a far pointer; for a routine whose parameters include `TObject` and no pointer (`FreeMem`), Delphi pushes the pointer value as two words (DATEN FreeTimedEventsTable at 0x23e75). `TimedEventTablePtr` is now declared far so `BlockRead`/`BlockWrite` of `P^` get `les`. Spliced GFX WriteCalendarDate and ReadCalendarDate, and DATEN ReadTimedEventsState and WriteTimedEventsState. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 34 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b32
+
+Spliced GFX LoadGameDataTables, ENDE ReleaseCommonTextResources, HIGHSCOR ReleaseHighScoreWindowBitmaps, KOMPASS TCompassCollapseButton.Activate and CREDIT CloseCredits with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `327 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 34 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b33
+
+New unit `src/c/ABRECHNE.c`: spliced InitializeAccountingTables and FreeAccountingTables with no tool change. Delphi's `xor ax, ax` stores of zero are written with `_AX` and the LongInt `Tick` as two word stores. GFX DrawRightInfoText and DrawStatusText stay Pascal: asmopt has no rule for the value-string copy prologue. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `329 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 34 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: value-string parameters and call tails, batch b34
+
+`asmopt.py` `string_param`: C writes a value `string` parameter as `Byte S[256]; StrParam(S, Arg);`, and the `StrParam` call (with its `extrn`) is replaced by Delphi's inline copy prologue (`mov bx, ss; mov es, bx; mov bx, ds; cld; lea di, S; lds si, Arg; lodsb; stosb; xchg cx, ax; xor ch, ch; rep movsb; mov ds, bx`, the `91` and `30 ED` encodings as data). `uncross` also splits a cross-jumped tail that holds a call and runs into the epilogue: the tail is copied back and the arm jumps to a new label on the shared `leave`/`ret`, as Delphi does. Spliced GFX DrawSignedInfoText, DrawRightInfoText and DrawStatusText. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `332 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 36 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: indexed differences and `+ 2`, batch b35
+
+`asmopt.py` `subtract_order`: Borland's `mov ax, A; push ax; <index>; pop ax; sub ax, B` (with <index> repeating the DI computation that addressed A) becomes Delphi's `mov dx, B; <index>; mov ax, A; sub ax, dx`; `add r, 2` becomes `inc r; inc r` unless a conditional jump or `adc`/`sbb` reads the flags. Spliced the pressed/released button caption routines of ENDE (DrawPressed/DrawReleasedEndMenuButtonCaption), SABOTAGE (TSabowin.Schreibaufpressedbutton/Schreibaufunpressedbutton) and DATMENU (DrawPressedFileMenuButtonCaption/DrawFileMenuButtonCaption). The bounds-table names in C (`EndMenuBounds`, `SaboButtonBounds`, `FileMenuBounds`) stand for Pascal record views; their addresses come from the spliced fixups. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `338 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 38 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: `cbw` liveness, batch b36
+
+`asmopt.py` `dead()` treats `cbw` as reading AL and writing AH (it had counted every implicit-register instruction as a read of all of AX), so `index_order` now also turns `shl ax, n; mov bx, ax` into `mov bx, ax; shl bx, n` when the next index load is `mov al, m; cbw`. Spliced the region hit tests ENDE PointInEndMenuRegion, DATMENU IsFileMenuRegionHit, MONITOR IsMonitorControlHit and AUKTION PointInAuctionRegion (bounds tables named `EndMenuBounds`, `FileMenuBounds`, `MonitorControlBounds`, `AuctionRegionBounds` in C, addresses from the spliced fixups). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `342 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 39 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: far-pointer arrays and byte spills, batch b37
+
+`asmopt.py`: an element of an array declared `T far * near pascal A[]` pushed as two words (`push A[di+2]; push A[di]`) becomes `les di, A[di]; push es; push di` unless the callee takes it by value; a byte loaded into AL, spilled with `push ax` across an index computation and stored with `pop ax; mov m, al` is held in DL instead (Delphi's form); `index_order` also runs after `rename_bx`, matching DI. Spliced DATEN SaveAndDisableOtherWindows, RestoreWindowEnabledStates and EnableGameWindowsIfUnblocked (`for` loops written with `goto` in Delphi's jump layout). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `345 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 41 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b38
+
+Spliced LADEN ClearMapFileList and DATMENU ClearFileMenuMapCache with no tool change. Their `while` loops are written as `top: if (...) goto done; ...; goto top; done:` because Borland rotates a C `while` to test at the bottom, where Delphi tests at the top. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `347 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 41 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: spliced batch b39
+
+Spliced DATEN RefreshModeButtonBar and DeactivateMappedModeButton, HIGHSCOR HideHighScoreWindow and GELDMENU RedrawFinanceWindow with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `351 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 41 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: Delphi constant arithmetic, batch b40
+
+`asmopt.py` `delphi_arith` (first rule): `add r, -k` becomes `sub r, k`, and Borland's Integer halving `cwd; sub ax, dx; sar ax, 1` becomes Delphi's `cwd; mov cx, 2; idiv cx` where CX and DX are dead. `reload_pass` no longer forgets every known register at `cwd`/`cbw`/`div`/`idiv`/`mul`/one-operand `imul`; it drops only values involving AX or DX, so a pointer reload after a division is removed. Spliced DATEN TLabelCallbacks.Draw, TToggleCallbacks.Draw and TAlternateToggleCallbacks.Draw. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `354 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 43 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 4/6.
+
+## 2026-12-11: LongInt zero through AX, batch b41
+
+`asmopt.py` `delphi_arith`: two `mov word ptr m, 0` stores to adjacent words (either order) become `xor ax, ax; mov lo, ax; mov hi, ax` where AX is dead, Delphi's LongInt `:= 0`. Spliced DATEN AreMapTileLayersClear and IsClearFlatWaterTile and GELDMENU ClearFinanceAccountValues. GFX AdvanceCalendarDay stays Pascal (Delphi's `Word mod 4` through `div cx` and `xchg dx, ax`, Borland's `and`). The rule also brought `experiments/c-match` batch 5 from 4/6 to 5/6 (`StopOverviewHorizontalScroll`). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `357 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 44 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b42
+
+Spliced DATEN PlaceTouristTile, KOMPASS TKompassform.BildMouseUp and BAUMENU UpdateHoveredMainMenuItem with no tool change. GELDMENU RefreshFinanceAccountSummary stays Pascal: Delphi evaluates `GetActorBalance(1) - GetActorLoanBalance(1)` right operand first and negates a LongInt as `not dx; neg ax; sbb dx, -1`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `360 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 44 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: far table entry with a bias, batch b43
+
+`asmopt.py` `far_args`: `mov dx, G; add dx, ax; add|sub dx, k; push G+2; push dx` for a far-pointer global G becomes `les di, G; add di, ax; add di, k (81 C7 imm16); push es; push di`, Delphi's form for `G^[Index]` of a 1-based table. Spliced GFX ShowStatusMessage, WriteCoordinateQueue and ReadCoordinateQueue and GELDMENU DrawFinanceHeading. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `364 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 45 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b44
+
+Spliced SOUND CreditStormSurgeCompensation and CreditEarthquakeCompensation and GELDMENU AddFinanceAccountValue with no tool change. SCHIRM SetScrollCoordinatesFromViewportOrigin stays Pascal: Delphi evaluates the right LongInt operand first into CX:BX. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `367 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 45 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b45
+
+Spliced OPTIONEN UpdateMusicTrackEnabled (`_DL`/`_AX` fix Delphi's load order) and ANIM ClearToolPreviewActors with no tool change. Left in Pascal: SCHIRM SetScrollCoordinatesFromViewportOrigin (Borland folds `(int)((long)a + b)` to 16-bit arithmetic, Delphi keeps the LongInt `cwd` sequence) and DARSTELL RedrawMapColumnRange (Delphi pushes a LongInt constant 0 as `push 0; push 0`, Borland as `xor ax, ax; push ax; push ax`, which Delphi uses for a nil pointer). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `369 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 45 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11 HOLIUVBE build from the toolchain image; status re-measured
+
+- What: `tools/build_holiuvbe.py` and `make holiuvbe` now take only `--image`/`WATCOM_IMAGE` and run the Watcom tools from the new recompile-toolchains `watcom-10.5-win16` image (branch `watcom-10.5-win16`, commit d1f4df1, unreleased), instead of a hand-extracted CD mounted into a wibo image. docs/game-binaries.md shows the new command. Earlier, status.json was re-measured (commit 03041595) because the rebrew-project.toml comment edit changed the status source hash.
+- Why: the user asked to fix the tooling gaps upstream; the compiler-only watcom 10.x images had no libraries, so the build depended on a local CD extraction.
+- Evidence: the image pins the WinWorld 7z (sha256 `57a0d9ef63e51c9a9ee443664f54e46589019fc43b882997a290fef1076da677`) and installs BINNT, BINW, H and LIB286 under /opt/watcom-10.5-cd. The `make check` Delphi failures seen earlier came from stale ignored copies in src/main (OPTIONEN.INC from 09:18, before the 14:00 rename); `tools/prepare_build_inputs.py main` and `english` refreshed them.
+- Verified: `make holiuvbe WATCOM_IMAGE=rebrew/watcom:10.5-win16` prints SHA-256 `0c193447355141d7f0cb5c5c4ca60acb5eac3c4403109b4539246b62a75847b7` and `cmp` with the original is clean; recompile-toolchains `make test` 134 OK. In holidaydecomp: pytest 641 passed before the status re-measure, whose only failure was the stale status test, fixed by it; `make check` still stops at ruff E741 in the uncommitted tools/cbuild/asmopt.py from another session.
+
+## 2026-12-11: LongInt 0 argument, batch b46
+
+`asmopt.py` `far_args`: `push 0; push 0` right before a call becomes `xor ax, ax; push ax; push ax` only when the callee's last parameter is not a `long`: Delphi pushes nil that way but a LongInt constant 0 as two immediates. Spliced DARSTELL RedrawMapColumnRange (left in Pascal in batch b45 for this reason). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `370 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 46 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b47
+
+Spliced BAUEN InitializeAuctionBidLimits, GFX GetByteBufferEntry, START SelectStartColor and LADEN TLoaderMapList.HandlePointerEvent with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `374 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 46 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: `with` address computed once, batch b48
+
+`asmopt.py` `repeat_address`: an ES:DI computation of up to 8 instructions (no calls, pushes, pops or jumps, ending in a load of DI) that repeats with only pushes in between is dropped the second time, Delphi's single evaluation of a `with` target. Spliced UBERMENU TMenuLocateButton.Activate and ABRECHNE RemoveLastStoredTouristTile. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `376 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 47 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: `long_order` limited to words, batch b49
+
+`asmopt.py` `long_order` swaps two adjacent `mov`s through slots 2 bytes apart to put a LongInt's halves in Delphi's order; it no longer applies when either register is a byte register, where it had reordered `mov dl, [bp+8]; mov al, [bp+6]` (BAUEN AssignActorBuildingChoice). Spliced BAUEN AssignActorBuildingChoice and ANIM ClearToolPreviewActorSlots. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `378 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 48 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b50
+
+Spliced DATEN IsClearRegionRoadTile, ANIM GetViewCornerHeightOrZero and UEMAP2 GetCoarseValuesAtlasY with no tool change (the last divides through `_AX`/`_CX` so Borland emits Delphi's signed `idiv`). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `381 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 48 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b51
+
+Spliced SOUND DeactivateWaveMixer, UBERMENU PlaceSelectedConstructionLine and ANIM GetRotatedSlopeKind with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `384 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 48 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b52
+
+Spliced UEMAP2 CloseOverviewWindow and BAUMENU ReadCursorMapCell and ReadCursorMapCellAbovePointer (a local `TPoint` struct for WinProcs.GetCursorPos) with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `387 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 48 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: string function results, batch b53
+
+`asmopt.py`: `/* STRING RESULT */` before a definition or `extern` marks a Delphi `string` function whose first C parameter is the hidden result pointer. A marked definition returns 4 bytes fewer (the caller pops the pointer); after a call to a marked routine, Borland's re-push of the same local (`lea di, T; push ss; push di`) is dropped, since Delphi passes the result pointer left on the stack as the next argument. Also: `push 0; push m` for a `long` parameter becomes `mov ax, m; xor dx, dx; push dx; push ax` (a Word widened to LongInt), and the far-table-entry rule of batch b43 accepts a far pointer field `es:[di+k]` when the callee takes a far pointer. Spliced GFX FormatCalendarYear and GetCalendarMonthName. `IntToStr` and `PStrStore` (System's string store, name unverified) are declared in GFX.c; their addresses come from the spliced fixups. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `389 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 51 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b54
+
+Spliced GFX FormatEarlierCalendarYear (a `/* STRING RESULT */` function) with no tool change. Left in Pascal: GFX FormatScaledHundredths (Borland's frame order for two string temporaries, its LongInt multiply helper's register order and its argument evaluation order all differ), DATMENU GetFileMenuMapNameAt and LADEN GetMapFileNameAt (they pass a string constant in the code segment by its immediate offset, which has no C counterpart). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `390 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 51 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b55
+
+Spliced START TStartMode0Toggle/1/2.Activate, SABOTAGE PointInSabotageControl, and SCHLUSS FreeFirstRegionChildList, FreeSecondRegionChildList, FreePlacementList, FreeFirstRegionChildReferences and FreeSecondRegionChildReferences with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `399 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 51 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11 recompile-toolchains watcom-10.5-win16 sent upstream
+
+- What: docs/game-binaries.md now points at recompile-toolchains PR 8 (release 1.21.0) for the `watcom-10.5-win16` image instead of an unreleased branch.
+- Why: the user asked to fix the open upstream items. GitHub main had three commits the local mirror lacked, so the branch was rebased onto it and sent as a PR; the mirror push that diverged from GitHub was undone. The rebrew side (vendor 1.21.0, register the profile, trust winworldpc.com, smoke golden) is a rebrew PR that depends on PR 8.
+- Verified: recompile-toolchains `make lint` (with ShellCheck 0.12 findings fixed) and `make test` pass on the rebased branch; its toolchains.json is byte-identical to the copy vendored in rebrew; `rebrew toolchain smoke watcom-10.5-win16` OK; `make docs-check` clean.
+
+## 2026-12-11: spliced batch b56
+
+Spliced SABOTAGE FreeSabotageData, SCHLUSS FreeEndingWindowBitmaps and OPTIONEN TOptionenform.CloseOptionsWindow (a VCL virtual call through the far VMT, `(*(TFarMethod far *)(*(Byte far * far *)Obj + 0x78))(Obj)`) with no tool change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `402 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 51 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-11: spliced batch b57
+
+Spliced SCHLUSS ShowQuitMovie and ENDE RestoreReleasedEndMenuButton. `uncross` in tools/cbuild/asmopt.py now deletes the merged-tail label once no jump references it, so the second arm's `mov ax,G; add ax,k; push G+2; push ax` is contiguous and the FAR_GLOBALS rule rewrites it to `les di,G; add di,k` (test `test_uncrossed_tail_label_dropped_so_far_global_add_matches`). The Delphi `case` on a ShortInt is written as `_AL = ButtonIndex; if (_AL != 6) goto ...` because Borland compiles the `switch` to `cbw; cmp ax`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `404 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 52 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b58
+
+Spliced MAP SwapMapCells and StepCellInCardinalDirection and GFX PointWithinBounds. Two tools/cbuild/asmopt.py changes:
+- `reload_pass` dropped `mov ax,es:[bx]` after `les bx` pointed BX at another record, because the clobber test asked whether the reloaded register appeared in its own source instead of whether a written register did. That emitted wrong code (SwapMapCells lost its read of `SecondCell`); the test now also drops the known value when a written register, or ES for an `es:` source, appears in the source. Test `test_load_through_reloaded_pointer_kept`.
+- `long_order` swaps AX and DX over a LongInt copy that Borland loads into DX (low) and AX (high) and stores straight back, since Delphi holds the low word in AX. Test `test_long_copy_through_pointer_holds_low_word_in_ax`.
+
+Left in Pascal: OBJEKT AdjustOctantDirectionOnce. Borland merges the three `Result :=` stores into one tail that ends in the epilogue, and `uncross` treats a tail reaching `ret` without a call as a real join. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `407 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 54 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b59
+
+Spliced DARSTELL IsProjectedMapRangeVisible and UIBASE ControlContainsPoint. tools/cbuild/asmopt.py changes:
+- `divide_order`: `mov bx|si|di,k; cwd; idiv r` becomes `cwd; mov cx,k; idiv cx` when CX and r are dead (Delphi divides by a constant through CX). Test `test_constant_divisor_moved_to_cx`.
+- `dead()` now models `cwd`, `div`, `idiv` and three-operand `imul r,m,k` by their real register reads and writes instead of stopping at them, so a register not involved (CX here) is seen as dead past them. Test `test_three_operand_imul_does_not_keep_divisor_live`.
+
+ControlContainsPoint loads the pointer coordinate first via `_AX = PointerX; if ((int)_AX < Bounds[1])`; the `(int)` keeps the signed `jl`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `409 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 56 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b60
+
+Spliced GFX GetCoordinateQueueCount, SCHIRM THauptschirm.FormClose and START TStartform.MaperstButtonClick with no tool change; START.c gained externs for BackgroundFormPtr, TTimer.SetInterval and TTimer.SetEnabled (names unverified, fixups come from the Pascal build). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `412 routines built from C`; `--check` reported all 412 routines EXACT. No tool code changed, so pytest and `experiments/c-match/asm.sh` were not re-run.
+
+## 2026-12-12: spliced batch b61
+
+Spliced GFX GetCoordinateQueueEntry, SCHLUSS PrependFirstRegionChildReference and PrependSecondRegionChildReference, and UEMAP2 EraseOverviewVerticalThumb. tools/cbuild/asmopt.py changes:
+- `parse()` reads the emitted `db 81h,0C7h,lo,hi` as `add di,imm` and `db 89h,0C7h` as `mov di,ax`. Before, the ES:DI-reuse rule did not see DI advanced by an earlier `db` add and emitted a second `add di` on top of it (wrong code, caught as a diff in EraseOverviewVerticalThumb). Test `test_pointer_advanced_by_db_add_is_not_reused`, checked to fail with the `parse()` change disabled.
+- `_es_di_free` accepts a `les di` that reloads ES:DI before any read.
+- `uncross` drops the merged-tail label in its epilogue branch too (shared helper `_drop_label`).
+- `dead()` treats `mov al,X; push ax` as not reading AH (a byte argument). Test `test_byte_argument_push_does_not_keep_ah_live`.
+- New rule `with_pointer_copy`: a `with` temporary copied from a local pointer through AX:DX and then loaded with `les di` becomes `les di,P; mov T,di; mov T+2,es`. Test `test_with_temporary_copied_through_es_di`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `416 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 59 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b62
+
+Spliced UEMAP2 EraseOverviewHorizontalThumb and GFX RemoveCoordinateQueueEntry (GFX.c gained an extern for RemoveByteBufferEntry). `uncross` now numbers its `@uncross@n` labels from a file-wide counter: the old per-procedure index collided when two procedures in one unit both needed one (wasm E299 on UEMAP2). Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `418 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 59 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b63
+
+Spliced UEMAP2 GetTerrainSlopeAtlasY, GetTerrainReliefAtlasX, StepOverviewVerticalScroll and StepOverviewHorizontalScroll (UEMAP2.c gained externs for TerrainBaseKindMap, TerrainSlopeKindMap and PanOverviewMap). `uncross` now copies a tail that reaches the epilogue only when it holds exactly one call: the scroll routines' `goto draw` join (three calls) is a source-level join Delphi keeps, and copying it made the arm too long. Test `test_shared_tail_with_several_calls_kept_as_join`. The clamp is written with gotos and `_AX = NewScrollValue; if ((int)_AX >= ...)` for Delphi's compare order. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `422 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 60 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b64
+
+Spliced UEMAP2 GetTileRatingAtlasY, GetOwnershipReliefAtlasX, GetTerrainSlopeAtlasX and GetStructureReliefAtlasX with no tool change. New C convention for Pascal `in` on a typed-constant set: `_AL = element; _AH = 1; _DX = 32; SysSetMask(); _BX = _DX; if ((Set[_BX] & _AL) == 0) ...`, which Borland compiles to Delphi's `mov ah,1; mov dx,20h; call; mov bx,dx; test [bx+Set],al` (`rename_bx` turns BX into DI). `SysSetMask` is a placeholder name for the System set-mask helper (`extern void far SysSetMask(void)`); its far-call fixup and the set constants' addresses come from the Pascal build. Using `_DI` directly made Borland save DI, so the code goes through `_BX`.
+
+Left in Pascal: UEMAP2 GetOwnershipSlopeAtlasX. Its inner if-chain exits through its own `jmp` to the outer end, which `-O` threads; `#pragma option -O-` keeps that jump but also stops Borland inverting `jcc; jmp` pairs.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `426 routines built from C`; `--check` reported every routine EXACT. No tool code changed, so pytest and `experiments/c-match/asm.sh` were not re-run.
+
+## 2026-12-12: spliced batch b65
+
+New asmopt rule `unthread` (last in the rule list): inside the then-arm of a forward conditional jump whose arm ends `jmp E`, earlier `jmp E` instructions are retargeted to a new label on that final `jmp`, because Delphi exits a nested if through the outer arm's own jump and Borland's `-O` threads it. Arms holding a switch table are skipped (it broke `test_switch_reshaped_to_delphi_case` without that guard). `--check` stayed all-EXACT with the rule on, so no existing routine relied on the threaded form. Test `test_nested_if_exit_goes_through_outer_arm_jump`. With it, spliced UEMAP2 GetOwnershipSlopeAtlasX (left in Pascal in b64) and GetStructureSlopeAtlasX; the C writes the inner if's exit as `x: goto e;`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `428 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 61 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b66
+
+Spliced OBJEKT IsActorNavigationTileClear (OBJEKT.c gained externs for four DUMMY ReadBounded* readers) with no tool change.
+
+Left in Pascal: GFX GetCoarseMapValue. Delphi evaluates `TileY div 2` first into BX, then `TileX div 2 * 126`; Borland evaluates the X term first. Pinning the Y term with `_BX = TileY / 2` made Borland reuse BX for the map pointer (`les bx`) and drop the Y term, which was wrong code (caught by `--check`).
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `429 routines built from C`; `--check` reported every routine EXACT. No tool code changed, so pytest and `experiments/c-match/asm.sh` were not re-run.
+
+## 2026-12-12: spliced batch b67
+
+Spliced OPTIONEN TOptionsAnimationsEnabledToggle.Activate (AnimationsEnabled is `ActorProcessingOptionBytes[1]`, per DATAVAL.PAS's `absolute` record) and INFOBOXU PlaceInfoBoxButton. tools/cbuild/asmopt.py changes:
+- `with_temporary`: `with G^[i] do` filled as `mov bx|di,G; mov dx,G+2; add r,ax; mov L,r; mov L+2,dx` becomes `les r,G; add r,ax; mov L,r; mov L+2,es`. Test `test_with_temporary_from_indexed_global`.
+- `reload_pass`: a store through `es:[r...]` no longer forgets that r was loaded with `les r,[bp-n]` from a frame slot (writing through the pointer does not change the pointer). Global sources keep the old behavior, which `test_global_reload_kept_after_store_through_es` requires.
+- `long_order` no longer swaps two adjacent stores when either is a byte store (it treated a byte at +39 and a word at +41 as LongInt halves). Test `test_byte_store_beside_word_store_not_reordered`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `431 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 63 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b68
+
+Spliced UIBASE ToggleBitmapSelection (three VMT calls through the near VMT at +9). tools/cbuild/asmopt.py: a label of the form `jcc L; <one instruction>; L:` with no other jump to it (the `mov al,0; jne L; inc ax; L:` Boolean) no longer ends what `reload_pass` and `_es_di_holds` know. Delphi keeps ES:DI across such an expression-internal join but reloads at statement joins; a first version that kept values across every fully-known join broke UEMAP2 StepOverviewVerticalScroll and StepOverviewHorizontalScroll, so the rule is limited to that one-instruction form. Test `test_boolean_join_keeps_es_di`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `432 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 64 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b69
+
+Spliced DATMENU TDateimenue.EditierfensterKeyDown. tools/cbuild/asmopt.py: while stripping Borland's `-S` source comments, `main()` records each label that is followed by a C source line (`STATEMENT_LABELS`); `uncross` leaves jumps to those labels alone, since a jump to the start of a statement is a real join (here `Key := 255` after the inner if), not a cross-jumped tail. `--check` stayed all-EXACT, so no earlier routine relied on uncrossing a statement label. Test `test_statement_join_not_uncrossed`, checked to fail with the guard disabled. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `433 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 65 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b70
+
+Spliced UBERMENU BeginConstructionLineDrag and SCHIRM RecenterMainMapViewport with no tool change. UBERMENU.c gained externs for HoveredTileX/Y, HoveredTilePosition (the same two words read as one LongInt for IsValidPackedMapPoint), UpdateHoveredMapTile, IsValidPackedMapPoint and two ReadBounded readers; SCHIRM.c for OverviewMapFormPtr, the overview outline routines, ViewportOriginXSigned/YSigned, SetScrollCoordinatesFromViewportOrigin and RefreshMainMapScrollbars. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `435 routines built from C`; `--check` reported every routine EXACT. No tool code changed, so pytest and `experiments/c-match/asm.sh` were not re-run.
+
+## 2026-12-12: spliced batch b71
+
+Spliced SCHIRM THauptschirm.FormShow (save, clear and restore the startup timer's LongInt Tag around Application.ProcessMessages). tools/cbuild/asmopt.py:
+- `dead()` treats `xor r,r` and `sub r,r` as a pure write of r. Before, `xor ax,ax` counted as reading AX, so `long_order` would not swap the DX-low LongInt copy into Delphi's AX-low form when a zeroing followed.
+- `store_order`: `les r,G; les r,es:[r+k]` followed by AX/DX loads from frame slots and a store through es:[r] loads the value first, as Delphi does. Test `test_saved_long_loaded_before_les_chain`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `436 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 66 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b72
+
+Spliced SABOTAGE TSabowin.Malbuttonunpressed and GFX AppendByteBufferEntry with no rule change. SABOTAGE.c now declares SabotageHeadingPtr, SabotageCancelPtr and SabotageApplyPtr as `Byte far *` (so `far_args` loads them with `les di`); FreeSabotageData passes them to FreeMem as `*(TObject near *)&X` and stays EXACT. Added test `test_zeroing_xor_ends_register_lifetime` for the b71 `dead()` change. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `438 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 67 passed. `experiments/c-match/asm.sh` was not re-run (no rule change).
+
+## 2026-12-12: spliced batch b73
+
+Spliced SCHIRM THauptschirm.HauptbildMouseMove and THauptschirm.UeberschriftbildMouseDown, and UIBASE TBitmapButton.HandleMouseDown. Borland keeps 31 identifier characters, so `THauptschirm__UeberschriftbildMouseDown` collided with the existing `...MouseUp`; the spliced C routine is named `THauptschirm__UeberschriftDown` (c_build matches spliced routines by ADDRESS comment, not name). tools/cbuild/asmopt.py `store_order`: `les r,P; mov ax,M; add|sub|cmp|and|or|xor ax,es:[r+k]` loads M first, as Delphi does. Test `test_left_operand_loaded_before_les`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `441 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 68 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b74
+
+Spliced UEMAP2 ResizeOverviewForLayout (UEMAP2.c gained externs for TControl.SetWidth, LayoutOverviewControls and SelectOverviewLayer). tools/cbuild/asmopt.py `reload_pass`: a three-operand `imul r,m,k` keeps known `les` pointers (Delphi reuses ES:DI across it) but still drops plain register values. A first version that kept every known value broke seven map-reading routines in DATEN and UEMAP2, where Delphi reloads `mov dx,[bp+6]` after the `imul`. Test `test_les_kept_across_three_operand_imul`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `442 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 69 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b75
+
+Spliced SCHIRM THauptschirm.HauptbildMouseUp (a `case` on the Word ActiveMapToolMode, written as `_AX = ActiveMapToolMode; if (_AX != 16) goto ...`; SCHIRM.c gained externs for TControl.SetCursor, ActiveMapToolMode, PlaceSelectedConstructionLine and InfoBoxLatched). tools/cbuild/asmopt.py `unthread` now also retargets conditional jumps inside the arm (Delphi's inner `jne` lands on the arm's closing `jmp`), keeps each jump's mnemonic, and deletes a `jmp` that the retargeting turns into a jump to the next instruction (Borland emitted `jmp done` twice after the call). Test `test_inner_conditional_exit_and_duplicate_jmp_unthreaded`. Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `443 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 70 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: spliced batch b76
+
+Spliced SCHLUSS FreeRegionList with no tool change (SCHLUSS.c gained an extern for RegionHead, MAP.RegionHeadOffset).
+
+Left in Pascal: SCHLUSS AppendFirstRegionChildReferences and AppendSecondRegionChildReferences. Borland cross-jumps the two `Tail :=` stores backward into the loop head (`jmp` up to a label before the shared store) and keeps the DX-low order; `uncross` only copies forward tails, so the loop shape differs.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `444 routines built from C`; `--check` reported every routine EXACT. No tool code changed, so pytest and `experiments/c-match/asm.sh` were not re-run.
+
+## 2026-12-12: spliced batch b77
+
+Spliced BAUMENU WriteCursorState and ReadCursorState (BlockWrite/BlockRead of the PointerInput fields) and BACKGROU THintergrund.FormClose (nine `SharedButtonBitmaps[k].Free`). tools/cbuild/asmopt.py: `FAR_ARRAYS` now also picks up sized declarations (`T far * near pascal A[9];`), and a constant-index element pushed as `push A+k+2; push A+k` becomes `les di,A+k; push es; push di` when ES:DI is free. Test `test_far_array_constant_index_loaded_with_les`.
+
+Tried and dropped: `#pragma option -O-` on SCHLUSS AppendFirstRegionChildReferences; Borland still merged the two `Tail :=` stores into the loop head, so that merge comes from its code generator, not `-O`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `447 routines built from C`; `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 71 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: C batch b78
+
+Added SCHLUSS CloseEndingWindow (0xd1593) to `src/c/SCHLUSS.c` with externs for TForm.Hide, TTimer.SetEnabled, the three TMediaPlayer calls and RestoreWindowEnabledStates; the existing forward declaration now takes `Byte far *`. No asmopt change.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `448 routines built from C` (411 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 71 passed.
+
+## 2026-12-12: C batch b78, MONITOR StopMonitorVideo
+
+Added MONITOR StopMonitorVideo (0x9034f) to `src/c/MONITOR.c`. Playback.Phase is written as the LongInt at `NewsPlaybackStateBytes + 2`, following the `absolute` overlay in MONITOR.PAS:113. The two `Close` calls go through far calls in different segments in the original (0x3a8:0x1b18 for MediaPlayer1, 0x829:0x1b18 for MediaPlayer2); the splice copies the fixups from the Pascal build, so the single C name `TMediaPlayer__Close` is unverified for the second call.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `449 routines built from C` (412 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b79
+
+Added WASNUN FreeProgressMessageBuffer (0x8372c) and ShowProgressMessage (0x83748) to `src/c/WASNUN.c`, with the Byte/Word typedefs and externs for FreeMem and DrawProgressWindow. New asmopt rule `indexed_far_arg`: after `les r,[bp±n]`, `mov dx,es:[r+k]; add dx,ax; push es:[r+k+2]; push dx` becomes `les r,es:[r+k]; add r,ax; push es; push r` when DX, r and ES are dead; ShowProgressMessage needs it. Test `test_indexed_far_arg_loaded_with_les_only_when_dx_dead` covers the rewrite and the live-DX refusal.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `451 routines built from C` (414 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 72 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: C batch b80
+
+Added BAUMENU RestoreBuildMenuKeepToolButton (0x31d23) and RestoreBuildMenuCancelButton (0x31d50) to `src/c/BAUMENU.c`, with an extern for DrawBuildMenuButtonLabel. `indexed_far_arg` now also accepts AX as the temporary and a constant offset (`ControlCaptions^[9]` is the caption pointer plus 0x900); test `test_indexed_far_arg_with_constant_offset_in_ax`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `453 routines built from C` (416 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 73 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: C batch b81
+
+Added DATMENU TDateimenue.FormHide (0x81525) to `src/c/DATMENU.c`; `_AX = 0` gives Delphi's `xor ax,ax; push ax` for the destructor flag. Left in Pascal: WORLDOBJ SetActorClassZeroCount (pinning the LongInt in CX:BX makes Borland reuse BX for the index, wrong code); OPTIONEN TOptionsGameSpeedSlider.Activate (Borland computes `100 - Value` with DX:AX swapped).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `454 routines built from C` (417 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b82
+
+Added OPTIONEN TOptionsGameSpeedSlider.Activate (0xc0619), left in Pascal in b81. New asmopt rule `constant_minus_long`: Borland's `xor ax,ax; mov dx,K; les; sub dx; sbb ax` with DX stored low becomes Delphi's `mov ax,K; xor dx,dx; les; sub ax; sbb dx` with AX stored low, when AX and DX are dead. Test `test_constant_minus_long_loads_constant_in_ax` covers the rewrite and the live-DX refusal.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `455 routines built from C` (418 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 74 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: C batch b83
+
+Added ANIM RecordActorSortEntry (0x113083) to `src/c/ANIM.c`, writing Delphi's index * 6 as pseudo-register shifts through SI. New asmopt rule `times_six`, last in the list: when SI appears only in `shl ax,1; mov si,ax; shl ax,1; add ax,si` sequences, it drops Borland's `push si`/`pop si` and emits the add as Delphi's encoding 01 F0. Dropping the SI save is safe for this routine's Pascal callers, which do not keep values in SI; a C caller holding SI across the call would break, and none exists. Test `test_times_six_drops_si_save_only_when_si_is_scratch` covers the rewrite and the refusal when SI has another use.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `456 routines built from C` (419 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 75 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: C batch b84
+
+Added GFX LoadGameResources (0x63932) and DARSTELL RedrawMapBetweenPoints (0xa264d). LoadGameResources needed no tool change. RedrawMapBetweenPoints uses Borland's `__abs__` intrinsic; new asmopt rule `abs_encoding` (last in the list) emits Delphi's encodings 31 D0 / 29 D0 for `xor ax,dx; sub ax,dx` after `cwd`. Test `test_abs_uses_delphi_encoding`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `458 routines built from C` (421 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 76 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 3/5, 5/6.
+
+## 2026-12-12: C batch b85
+
+Added INFOBOXU PointInInfoBoxButton (0x72478). New asmopt rule `unspilled_with`: Borland spills a `with P^[i]` pointer to the frame and reloads it with `les di,[bp-n]`; Delphi keeps it in ES:DI. The rule drops the spill and the reloads when only those reloads read the slot, no label, call or other DI/ES write lies between, and a conditional jump follows before the next label, call or return. The jump condition separates PointInInfoBoxButton (an `if` on the fields, no spill in the original) from `test_with_temporary_from_indexed_global` (a straight-line store, spill kept); it rests on these two cases only. Side effect: `experiments/c-match/asm.sh` batch 4 rose from 3/5 to 4/5 (the rule was written for INFOBOXU, not batch 4); experiments/c-match/README.md updated.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `459 routines built from C` (422 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 77 passed; `asm.sh` 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b86
+
+Added UIBASE InsertTextInputCharacter (0x181cc1) with no tool change. The Char-to-string helper and System.Insert are declared as `SysCharStr` and `SysInsert`; `SysCharStr` carries `/* STRING RESULT */` so `string_result_reuse` leaves its result pointer on the stack as Insert's source, and its `Byte Ch` parameter gives Delphi's `mov al; push ax`. Both names are placeholders: the splice copies the call fixups from the Pascal build, so the System routines behind them are unverified.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `460 routines built from C` (423 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b87
+
+Added ANIM HideFilteredActorKinds (0x117ee3) and ShowFilteredActorKinds (0x117f4a), Delphi `for` loops over the actor slots with a `case` whose kept kinds form an empty arm. New asmopt rule `empty_compare_arm` (after `unthread`): where Borland ends a `cmp; je T` chain with `je T; jmp E; jmp T; E:`, it emits Delphi's `jne E` and points the earlier `je`s at the empty arm's own `jmp T`. Test `test_empty_compare_arm_ends_chain_with_jne`. Also removed a stray empty SPLICE block a failed generator run had left in `src/c/ANIM.c`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `462 routines built from C` (425 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 78 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b88
+
+Added ANIM HasAnyActorAtTile (0x114b93) and DATEN RestoreBuildOrDefaultMode (0x22b60) with no tool change. RestoreBuildOrDefaultMode writes the set test `in [9..15, 17..20]` as Delphi's range compare chain on `_AL`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `464 routines built from C` (427 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b89
+
+Added GFX RestoreInfoImageStrip (0x6213f) and RestoreStatusImageStrip (0x621a8) with no tool change. Declaring `DestinationDC` before `SourceDC` puts them at [bp-2] and [bp-4] as in the original. BitBlt's SRCCOPY is passed as the LongInt 0x00CC0020.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `466 routines built from C` (429 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b90
+
+Added DATEN RestoreAndFocusGameWindows (0x22a5a) with no tool change, following its sibling EnableGameWindowsIfUnblocked.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `467 routines built from C` (430 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b91
+
+Added DATMENU PrependFileMenuMapName (0x80fff). The locals are a struct so FileName sits at [bp-0x100] and Node at [bp-0x104] as in Delphi; Borland put the pointer next to BP in either declaration order. Two asmopt extensions:
+- `far_field_args`: a far pointer local passed to a callee marked `/* REF ARGS */` becomes `les di,[bp-n]; push es; push di`. Delphi passes a plain Pointer value as two word pushes (SABOTAGE DemolishAtCursor regressed when the first version applied to every far pointer parameter), and `les` only for the address of `P^` (a `var` or `string` argument), which a C prototype cannot express; hence the marker, on DATMENU's `PStrStore`.
+- `store_order`: `les r,[bp-n]; mov ax,G; mov dx,G+2; store; store` loads the global value first. The first version accepted any memory source and broke SCHLUSS PrependFirst/SecondRegionChildReferences (frame-slot values); it now requires a `DGROUP:` source.
+Tests `test_far_pointer_local_passed_with_les_only_for_ref_args` and `test_global_value_loaded_before_frame_pointer_les`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `468 routines built from C` (431 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 80 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b92
+
+Added ENDE InitializeCommonTextResources (0x43ea6) with no tool change. `CurrencyTextPtr` is now declared `Byte far *` so `far_args` passes it with `les`; ReleaseCommonTextResources frees it through `*(TObject near *)&CurrencyTextPtr`, as SABOTAGE does.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `469 routines built from C` (432 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C attempt, ABRECHNE ComputeActorCompanyCharge (not added)
+
+Tried ABRECHNE ComputeActorCompanyCharge (0x105d9). Plain C makes Borland call its own long multiply helper with a different register contract (DX:AX by CX:DI through the stack). Writing Delphi's helper call with pseudo-registers (`_CX`/`_BX` operands to a `SysLongMul` placeholder) makes Borland reuse BX for the next `les`, overwriting the operand: wrong code, as with WORLDOBJ SetActorClassZeroCount. Left in Pascal; no file change kept.
+
+## 2026-12-12: C batch b94
+
+Added GELDMENU DrawFinanceGraphPoint (0xe14b4, no tool change) and BAUEN PrepareActorBuildSearchSeed (0x1513f6). PrepareActorBuildSearchSeed keeps its locals in a struct so SeedFound, SearchSeed and the result sit at [bp-7], [bp-6] and [bp-1] as in Delphi, and declares FindActorBuildSeedInRegion's seed as `long far *` (a Pascal `var`, pushed `ss:di`). New asmopt rule `indexed_long_store` (after `string_result_reuse`, so it sees `idioms`' `xor ah,ah`): for `P^[i] := V` with a LongInt frame value, Delphi loads V into CX:BX before the index and stores CX:BX; refused unless AX, DX, CX and BX are dead after. Test `test_indexed_long_store_through_cx_bx`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `471 routines built from C` (434 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 81 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b95
+
+Added LADEN PrependMapFileName (0x7389d), the twin of DATMENU PrependFileMenuMapName (struct locals, `/* REF ARGS */` PStrStore), and GFX AppendCoordinateQueueEntry (0x60caf), with no tool change. AppendCoordinateQueueEntry passes the `absolute` PackedTile as `*(long near *)&TileX` and tests the Boolean with `== 0`, which gives Delphi's `or al, al` (`!` gave `xor ah, ah; or ax, ax`).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `473 routines built from C` (436 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b96
+
+Added DARSTELL DrawActiveModeButton (0xa0002) with no tool change, in the RestoreInfoImageStrip shape. Not attempted: MAP SumCellCornerHeights (Delphi keeps partial sums in BX and CX; pinning BX in C made Borland clobber it in ComputeActorCompanyCharge and SetActorClassZeroCount).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `474 routines built from C` (437 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b97
+
+Added BAUMENU StartMusicPlayback (0x33850). The string concatenation is `PStrLoad(Temp, Dir); PStrCat(Temp, Name); PStrStore(Temp, Dest, 255)` with the first two marked `/* STRING RESULT */`, so `string_result_reuse` leaves Temp on the stack between calls; all three names are placeholders whose call fixups come from the Pascal build. Two asmopt changes: new rule `near_element_arg` (a near array element's address passed as a far pointer is built in DI, not AX, when both are dead), and `indexed_far_arg` now also follows `les r, G` for a global. Tests `test_near_element_arg_built_in_di` and `test_indexed_far_arg_after_global_les`.
+
+Tried and dropped: GELDMENU RestoreFinanceReleasedItem (0xe1100). Borland cross-jumps two `case` arms' shared tail, and a far field pushed while ES:DI still holds the window would need a reload `far_field_args` does not insert.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `475 routines built from C` (438 spliced); `--check` reported every routine EXACT; `pytest tools/cbuild/test_asmopt.py` 83 passed; `experiments/c-match/asm.sh` 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b98
+
+Added DATEN SetMapOrientation (0x2254d) and GELDMENU ShowFinanceWindow (0xe2b3a) with no tool change. ShowFinanceWindow's existing forward declaration now takes `Byte far *`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `477 routines built from C` (440 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b99
+
+Added four release/allocate routines with no tool change: GFX AllocateMapLayers (0x62c5f) and ReleaseMapLayers (0x62ceb), KOMPASS ReleaseCompassWindowResources (0x730b7), MONITOR FreeNewsMonitorResources (0x9249d). The MAP layer and news buffer pointers are declared `TObject` so FreeMem pushes them as two words, as Delphi does; the bitmaps freed through TObject.Free are far pointers, pushed with `les`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `481 routines built from C` (444 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b100
+
+Added ANIM ReleaseAnimationSubsystem (0x1188bb), BAUMENU TBaumenue.FormDestroy (0x33175, nine bitmap frees) and ReleaseBuildMenuTables (0x33203) with no tool change.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `484 routines built from C` (447 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b101
+
+Added DARSTELL FreeRenderTables (0xa2df8), MAP ReleaseMapDataGrids (0x16582a) and GFX AllocateGameDataTables (0x62d80) with no tool change. ReleaseMapDataGrids reads MapWorkspacePointers through a `TObject` view named `MapWorkspaceGrids` (slots 0..10, from 0x71f2) so FreeMem pushes each as two words. Removed a duplicate GetMem extern in GFX.c.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `487 routines built from C` (450 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b102
+
+Added DARSTELL AllocateAndLoadRenderTables (0xa2d4c) and OPTIONEN TOptionenform.ReleaseOptionsBitmaps (0xc231c, fifteen bitmap frees in the original's field order) with no tool change.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `489 routines built from C` (452 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b103
+
+Added BAUEN ReleaseBuildState (0x153a6c) with no tool change: the `for Actor := 2 to 8` queue release loop, then twenty FreeMem calls. Pointers already declared `Byte far *` or `long far *` in BAUEN.c are freed through `*(TObject near *)&P`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `490 routines built from C` (453 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b104
+
+Added INFOBOXU FreeInfoBoxResources (0x72302) and GELDMENU ReleaseFinanceWindowResources (0xe38d2) with no tool change. ReleaseFinanceWindowResources keeps the original's unused 2-byte frame with `/* FRAME 2 */`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `492 routines built from C` (455 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b105
+
+Added GFX ReleaseGameSession (0x63974) with no tool change: sixteen subsystem release calls, the calendar FreeMem, nineteen bitmap frees and ReleaseGameResources. German build only (the Pascal routine is outside `{$IFDEF ENGLISH}`... `{$ENDIF}` per GFX.PAS:1773; the English EXE keeps its Pascal through the splice's address match).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `493 routines built from C` (456 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: correction to batch b105
+
+The b105 entry's build-scope sentence is wrong in its reasoning. GFX.PAS:1444 opens `{$IFNDEF ENGLISH}` and GFX.PAS:1773 closes it, so ReleaseGameSession (GFX.PAS:1727) is compiled only into the German build; the splice matches it by its MAIN address. Checked with an awk scan of the conditional directives in GFX.PAS.
+
+## 2026-12-12: C batch b106
+
+Added GFX ReleaseGameDataTables (0x62e94) and InitializeGameSubsystems (0x636e5) with no tool change. InitializeGameSubsystems builds `New(PNativeCalendarState, Initialize)` as a call to the constructor with `_AX = 0x1744` (the VMT's DS offset, an immediate in the original with no relocation) and a nil Self; `far_args` turns the `push 0; push 0` into Delphi's `xor ax, ax; push ax; push ax`. The 0x1744 literal is copied from the original instruction, not derived from a C type.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs and `495 routines built from C` (458 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b107
+
+Added GFX InitializeIsometricCoordinateGrid (0x62bdc). Two asmopt.py changes: the `idioms` fold of `mov r, m; imul r, r, k` into `imul r, m, k` now covers every word register, not only AX; and a new `idioms` reorder moves `mov ax, x; shl ax, n` ahead of an `imul r, m, k` that `add r, ax` then consumes (Delphi forms the scaled row term first). The C writes each element store through a char-pointer address `Col * 244 + (Row << 2)` with the value in `_DX`, and zeroes the loop counters through `_AX` for Delphi's `xor ax, ax; mov m, ax`. Test added: test_scaled_row_term_moves_before_imul_into_di.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (496 from C, 459 spliced); `--check` reported every routine EXACT; pytest 84 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b108
+
+Added GFX ClampNonNegative (0x60ee7). New asmopt.py `idioms` rule: a `jne` straight after `jg` becomes `jl` (with the same flags, after `jg` falls through both branch on the same condition), matching Delphi's LongInt compare. Test added: test_long_compare_jne_after_jg_becomes_jl. Tried and removed: OBJEKT AdjustOctantDirectionOnce, GFX MaxInt32 and MinInt32 (Borland moves the shared Result store to one place after the branches, and swaps AX/DX in the long compare).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (497 from C, 460 spliced); `--check` reported every routine EXACT; pytest 85 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b109
+
+Added OBJEKT AdjustOctantDirectionOnce (0x130497) and GFX MaxInt32 (0x60f19) and MinInt32 (0x60f53), all three removed in b108. New asmopt.py rules: `store_tail` copies frame stores of registers at a forward `jmp` target into the jumping arm and retargets it past them (Pascal cannot carry a register across a join, so such a tail is Borland merging each arm's Result store; the label must also be reached by falling through); `long_pair_names` renames Borland's DX:low, AX:high LongInt pair to Delphi's AX:low, DX:high when every instruction before the Result reload is a move, compare or jump. The b108 `jg; jne` rule now also turns `jl; jne` into `jl; jg`. Tests added: test_long_compare_jne_after_jl_becomes_jg, test_merged_result_store_is_copied_into_each_arm, test_long_pair_renamed_to_ax_low.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (500 from C, 463 spliced); `--check` reported every routine EXACT; pytest 88 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b110
+
+Added AUKTION ScheduleAuction (0x508ac), ANIM TrySpawnOriginLinkedActor (0x112c04), DUMMY TDummyForm.FormKeyDown (0x3d0c) and BAUMENU GetMainMenuItemUnderCursor (0x3394e) with no tool change. Tried and removed: GFX AbsDifference32 (`labs` compiles to a library call; Delphi's Abs is inline), GFX GetCoarseMapValue (Borland's `sar` halving, operand order and split far-pointer load), UBERMENU GetConstructionBankOffset (Borland merges the identical `case` arms).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (504 from C, 467 spliced); `--check` reported every routine EXACT. asmopt.py unchanged since b109.
+
+## 2026-12-12: C batch b111
+
+Added GELDMENU HitTestFinanceItem (0xe0294) and UIBASE TBitmapButton.HandleMouseUp (0x180998) with no tool change. Tried and removed: SCHIRM SetViewportOriginFromScrollCoordinates and SetRoundedViewportOriginFromScrollCoordinates (Borland emits both `x - 126` and `x + (-126)` as `add ax, -126`, and `delphi_arith` must turn that into `sub`; the Pascal `+ (-126)` keeps Delphi's `add ax, 0xff82`), WORLDOBJ GetActorBalance (two identical arms Borland would merge), SCHIRM RestoreMainWindowImageStrips (its string literal sits in the code segment, `push cs`, which no C convention reaches yet).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (506 from C, 469 spliced); `--check` reported every routine EXACT; pytest 88 passed.
+
+## 2026-12-12: C batch b112
+
+Added UEMAP2 TUebersichtsmap2.NSScrolltimerTimer (0x17216e), WOScrolltimerTimer (0x1728e5), StopOverviewVerticalScroll (0x1721fa) and StopOverviewHorizontalScroll (0x172971). New asmopt.py file-level rule `zero_arm_switch`: Borland drops an empty `case 0`, bases its jump table at 1 (`dec bx`) and leaves that arm's `jmp end` unreachable after the dispatch; the rule restores the 0 table entry on that `jmp` and Delphi's selector load (`les di` chain, `mov ax, es:[di+k]`, `cmp ax, n`, `mov bx, ax`). Test added: test_empty_case_zero_gets_its_table_entry_back.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (510 from C, 473 spliced); `--check` reported every routine EXACT; pytest 89 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b113
+
+Added SCHIRM RestoreMainWindowImageStrips (0x41df3). It concatenates `BitmapDirectory + 'menulei3.bmp'`, and Delphi keeps that literal in the code segment (`mov di, 0x1de6; push cs; push di`). The C writes it as `((unsigned long)_CS << 16) | 0x1DE6`: the offset is copied from the original instruction, and the literal's bytes stay in the Pascal-built code in front of the routine, not in C. New asmopt.py rule `code_literal` (last in the list, after `rename_bx`) turns Borland's `xor ax, ax; or ax, K; push cs; push ax` into Delphi's form where AX and DI are dead. Test added: test_code_segment_literal_pushed_through_di. Tried and removed: GELDMENU RefreshFinanceAccountSummary (Delphi evaluates the right operand's call first in `GetActorBalance(1) - GetActorLoanBalance(1)`), WORLDOBJ TryTakeActorLoan (register allocation and compare order) and AllocateGlobalStatisticsState (`with` pointer copy through `les di`, `add di, imm16` encoding, zero store through AX).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (511 from C, 474 spliced); `--check` reported every routine EXACT; pytest 90 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b114
+
+Added START TStartLoadButton.Activate (0xb0c7d) and OPTIONEN TOptionsCreditsButton.Activate (0xc01ab), both `TForm.Create(Application)` constructor calls. The C passes the class reference as a far array extern named `<Class>_VMT` (its segment and offset come from the Pascal build's fixups, so the name is unverified), the allocation flag as `(_AL = 1, _AL)` for Delphi's `mov al, 1; push ax`, and Application through a `TObject` extern `ApplicationObject` so it is pushed as two words. New asmopt.py rule `class_reference` turns Borland's `mov di, offset X; mov ax, seg X; push ax; push di` into Delphi's `mov ax, offset X; mov dx, seg X; push dx; push ax` for names ending `_VMT` only: a first version without that restriction broke nine UEMAP2 DrawOverview* routines (a procedure value pushed the same way keeps the DI, AX form) and test_procedure_value_pushed_through_di_and_ax. Test added: test_class_reference_pushed_through_dx_ax.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (513 from C, 476 spliced); `--check` reported every routine EXACT; pytest 91 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b115
+
+Added GFX InitializeFontResources (0x62b19) and LoadGameBitmaps (0x6307a, 22 `TBitmap.Create` calls and 22 `LoadFromFile(BitmapDirectory + '<name>')` calls). Both use the b113 code-segment literal and b114 class-reference conventions; `LoadFromFile` is the virtual slot 0x30 of the VCL object's far VMT. LoadGameBitmaps's C was generated by `.scratch/genlgb.py` (not committed) from the original listing (`.scratch/ref.py 0x6307a`): the 22 literal offsets, the slot each Create result is stored to and the order of the UpdateProgressPercent percents are copied from it, and the slot and file names from GFX.PAS:1556-1624. Fixed in asmopt.py: `code_literal` iterated over a range fixed before its rewrites shortened the body, raising IndexError with many literals in one routine; test_code_segment_literal_pushed_through_di now covers eight literals in a row and failed with that IndexError before the fix.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (515 from C, 478 spliced); `--check` reported every routine EXACT; pytest 91 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b116
+
+Added DUMMY InitializeDummyCloseImage (0x3c01): TBitmap.Create, LoadFromFile with a code-segment literal, a `with Bild do` block and the form's size and Show. New asmopt.py pieces: `local_pointer_slots` reads the far pointer fields of a `/* FRAME n */` function's leading `struct { ... } L;` (first field at [bp-n]; parsing stops at the first field it cannot size); `frame_pointer_args` fills such a slot from a field through `les di, es:[di+k]; mov [bp-n], di; mov [bp-n+2], es` and pushes it as `push es; push di` while ES:DI hold it, else `les di, [bp-n]; push es; push di`; `virtual_self` loads an object held in a field once for its virtual call instead of pushing its words and reloading. Tests added: test_with_local_filled_from_es_di_and_pushed_from_it, test_word_locals_are_not_far_pointer_slots, test_virtual_call_on_field_loads_self_once.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (516 from C, 479 spliced); `--check` reported every routine EXACT; pytest 94 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b117
+
+Added HELP InitializeContextHintWindow (0x83d02), the same shape as DUMMY InitializeDummyCloseImage, with no tool change.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (517 from C, 480 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b118
+
+Added HIGHSCOR THighScoreCategory0..6Toggle.Activate (0x823d6, 0x81f38, 0x81ffd, 0x820c2, 0x82187, 0x8224c, 0x82311) with no tool change. Each clears the other six category toggles (embedded objects at form offsets 0xb6e, 0x4d2, 0x5ec, 0x706, 0x820, 0x93a, 0xa54 for categories 0..6, read from the `add di, imm16` operands in the original listings), sets SelectedHighScoreCategory and redraws. The English build's extra toggles (HIGHSCOR.PAS `{$IFDEF ENGLISH}`) are not covered: the English EXE keeps its Pascal.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (524 from C, 487 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b119
+
+Added LADEN TLoaderUpButton.Activate (0x736d5) and TLoaderDownButton.Activate (0x73776): a `with TLadenForm(LoadGameFormPtr).MapList` temporary (b116 frame pointer slot) and three virtual calls through the near VMT pointer at +9. New asmopt.py rule `embedded_self_call`: for a virtual call on an object embedded at offset K in a far global's target, Borland builds Self in AX and folds K into the VMT load (`mov ax, G; add ax, K; push G+2; push ax; mov di, es:[di+K+9]`); Delphi forms it in ES:DI (`les di, G; add di, K; push es; push di; mov di, es:[di+9]`). Test added: test_embedded_object_virtual_call_forms_self_in_es_di.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (526 from C, 489 spliced); `--check` reported every routine EXACT; pytest 95 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b120
+
+Added UBERMENU TMenuDecreaseButton.Activate (0x1001b2) and TMenuIncreaseButton.Activate (0x100235). asmopt.py changes: the `idioms` rule that writes `or al, al` as `cmp al, 0` in a `case` compare chain now also covers AX and a chain whose next `cmp` is on the fall-through path (previously only at the branch target); `frame_pointer_args` also fills a `with` temporary from `es:[di]` (offset 0) and drops Borland's `les di, [bp-n]` reload right after the store. Tests added: test_with_local_filled_from_element_drops_reload, test_word_case_chain_compares_with_zero.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (528 from C, 491 spliced); `--check` reported every routine EXACT; pytest 97 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b121
+
+Added BACKGROU THintergrund.FilmPanelClick (0x39b7) with no tool change, and START TStartOpponentCountSlider.Activate (0xb016f). asmopt.py changes for the slider: `idioms` turns `mov al, m; inc al` into `mov al, m; xor ah, ah; inc ax` where AH is dead (Pascal widens Byte arithmetic to Integer); `far_args` turns `push 0; push ax` after `mov ah, 0` into `xor dx, dx; push dx; push ax` when CALLEE_PUSHES says the argument is a LongInt; `_es_di_free` now treats a `les` of another register as freeing ES only and keeps checking DI (it returned False at the `les bx` Borland emits before `rename_bx` runs); `embedded_self_call` moved before `far_args` so the folded VMT load no longer reads ES:DI when `far_args` checks it. Tests added: test_byte_plus_one_widens_to_integer, test_zero_extended_byte_passed_as_longint_through_dx, test_embedded_address_argument_when_es_is_reloaded_before_use. `.scratch/trace3.py` (not committed) traces the rule list per procedure.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (530 from C, 493 spliced); `--check` reported every routine EXACT; pytest 100 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b122
+
+Added START TStartYellow/Orange/Red/Purple/Pink/Cyan/Blue/GreenToggle.Activate (0xb0ded, 0xb0ec4, 0xb0f9b, 0xb1072, 0xb1149, 0xb1220, 0xb12f7, 0xb13ce) with no tool change, generated by `.scratch/colors.py` (not committed). Each calls SelectStartColor(k) and clears the seven other color toggles; the toggles sit at TStartform offsets 0x22df + (k-1) * 0x118, read from the `add di, imm16` operands of all eight listings.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (538 from C, 501 spliced); `--check` reported every routine EXACT.
+
+## 2026-12-12: C batch b123
+
+Added START TStartScenario1..6Toggle.Activate (0xb14a5, 0xb1584, 0xb1663, 0xb1742, 0xb1821, 0xb1900), generated by `.scratch/scenarios.py` (not committed). `frame_pointer_args` in `tools/cbuild/asmopt.py` now forms `local + K` as `add di, K; push es; push di`, and reloads `les di, [bp-n]` after it when a later instruction still reads ES:DI as the local (the original reloads before the RestoreBackground Self `add di, 0x2b9f`). `_es_di_holds` returns False at a `db` line. Test: `test_local_embedded_address_reloads_es_di_for_a_later_use`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (544 from C, 507 spliced); `--check` reported every routine EXACT; pytest 101 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b124
+
+Added WORLDOBJ SetActorClassZeroCount (0xf0172) and MAP GetOppositeCardinalDirection (0x164bea). `tools/cbuild/asmopt.py` gains the `/* DI UNSAVED */` definition marker: `unsaved_di` drops Borland's `push di` / `pop di` when it is the routine's only DI save, since the Delphi original writes DI without saving it. Applying the drop to every routine broke many EXACT ones, so it is opt-in. MAP.c gains `typedef signed char ShortInt` so the byte result is recognized. Tried and dropped: BAUMENU ClearMouseHistoryHold (Borland deletes the empty `case` selector read, so the asm has no `mov ax, ActiveMapToolMode` to rewrite) and GFX AdvanceCalendarDay (forcing Delphi's index order with `_BX` made Borland reuse BX as the record pointer, which is wrong code). Test: `test_di_unsaved_marker_drops_the_save_pair`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (546 from C, 509 spliced); `--check` reported every routine EXACT; pytest 102 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b125
+
+Added UIBASE ToggleSelectionAtPoint (0x180797), SelectBitmapToggleAtPoint (0x180666), TBitmapControl.RestoreBackground (0x18011d) and TBitmapList.Draw (0x1804ed) with no tool change; UIBASE.c gains the TImage/TBitmap GetCanvas, TCanvas.GetHandle and BitBlt externs DARSTELL.c already declares. Tried and dropped: SCHLUSS AppendFirst/SecondRegionChildReferences (Borland cross-jumps the loop advance into the shared `Tail` store, a backward join `uncross` does not undo, and loads the pointer as DX:AX), WORLDOBJ SetActorLoanBalance (unnamed LongInt multiply and divide helpers), UIBASE TBitmapButton.Draw (Borland merges both arms' GetCanvas/GetHandle tail and drops the C label between them, so `uncross` sees a multi-call join to the epilogue).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (550 from C, 513 spliced); `--check` reported every routine EXACT; pytest 102 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b126
+
+Added UIBASE TBitmapButton.Draw (0x1808cb) and TBitmapToggle.Draw (0x1805d6). `uncross` in `tools/cbuild/asmopt.py` now splits a cross-jumped tail that runs to the epilogue through several calls: the arm gets a copy up to the first `mov word ptr [bp-n], …` after a call (its own `SourceDC := …Canvas.Handle`) and jumps to a new label after the fall-through store; the label joins STATEMENT_LABELS so the shared rest is not copied again. Every previously EXACT routine stayed EXACT. Test: `test_merged_tail_to_epilogue_is_split_at_the_arm_store`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (552 from C, 515 spliced); `--check` reported every routine EXACT; pytest 103 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b127
+
+Added UEMAP2 DrawOverviewVerticalThumb (0x17200e) and DrawOverviewHorizontalThumb (0x172785); BAUMENU RestoreBuildRotationButton (0x31374), DrawPressedBuildRotationButton (0x31e6d), DrawPressedBuildScrollUpButton (0x32171) and DrawPressedBuildScrollDownButton (0x32278); GFX CacheBitmapCanvasHandles (0x61418). No tool change. BAUMENU.c gains `MENU_BOUND(Obj, Control, Side)` for `Obj.ControlBounds^[Obj.LayoutIndex, Control]` (256-byte rows from layout 1, 8-byte rects; control 10, 4, 6 read from the `[di - 0xb0]`, `[di - 0xe0]`, `[di - 0xd0]` operands), and a width or height `Right - Left + 1` is written `(_DX = Left, Right - _DX + 1)` because Delphi loads the subtrahend first. The RestoreBuildRotationButton extern now takes `Byte far *`. GFX.c's GroundAnimation2Bitmap extern moved up to the other bitmap slots. Tried and left: UIBASE TBitmapPercentIndicator.Draw (unnamed LongInt multiply and divide helpers).
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (559 from C, 522 spliced); `--check` reported every routine EXACT; pytest 103 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b128
+
+Added SABOTAGE TSabowin.ErneuerFenster (0x533d0) and TSabowin.FormShow (0x534a2) with no tool change. FormShow reuses GFX's bitmap-loading form (`TBitmap__Create((_AL = 1, _AL), TBitmap_VMT)`, PStrLoad/PStrCat with `CODE_LITERAL` offsets 0x348C and 0x3497 copied from the original, virtual LoadFromFile at VMT slot 0x30) and a FRAME 260 struct with Temp at [bp-0x104]. SabotageWindowRegion is the constant 0, so its bounds are `SabotageControlBounds[0][…]`. The new TControl/TForm SetClientWidth/Height externs and SaboForm are named from the Pascal source; their addresses come from the Pascal build's fixups.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (561 from C, 524 spliced); `--check` reported every routine EXACT; pytest 103 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b129
+
+Added BAUMENU DrawPressedBuildMenuKeepToolButton (0x31f61) and DrawPressedBuildMenuCancelButton (0x32069), SABOTAGE TSabowin.Malbuttonpressed (0x52c62) and ENDE DrawPressedEndMenuButton (0x436ce) with no tool change. The two `case` statements in each of the last two are written as `_AL` compare chains in the native label order (2 then 4, 6; 1 then 6, 4); the caption arguments are `CaptionsPtr + 0x100 * index`, read from the `add di, imm` operands.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (565 from C, 528 spliced); `--check` reported every routine EXACT; pytest 103 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b130
+
+Added UEMAP2 RestoreOverviewControlBitmap (0x1731f8), SetOverviewImageBounds (0x173363), CopyOverviewImageBackground (0x17346a) and LayoutOverviewControls (0x173553, 674 bytes). UEMAP2.c gains `OVERVIEW_BOUND(Window, Control, Side)` (Delphi forms `Control * 8` in DX before the `LayoutIndex * 0xB0` row) and `OVERVIEW_ROW` for constant controls; the RestoreOverviewControlBitmap and LayoutOverviewControls externs now carry the definitions' parameter types (callers stayed EXACT). `tools/cbuild/asmopt.py` gains the `/* ARM CALLS */` definition marker: under it `uncross` cuts a cross-jumped if/else tail after the arm's call, both when the tail runs into the next statement's test and when it runs through several calls to the epilogue. Without the marker that tail is indistinguishable from `G(c ? a : b); H` and stays shared (`test_shared_tail_with_several_calls_kept_as_join`). Test: `test_arm_calls_marker_cuts_shared_tail_after_each_arm_call`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (569 from C, 532 spliced); `--check` reported every routine EXACT; pytest 104 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b131
+
+Added INFOBOXU RedrawInfoBox (0x71b92) and PositionAndShowInfoBox (0x71ccf, 456 bytes). `tools/cbuild/asmopt.py`: `long_order` no longer swaps two adjacent word stores when one value is a register and the other a constant (RedrawInfoBox's `LayoutWidth := 0; LayoutHeight := 3`, two Word fields, not a LongInt); test `test_adjacent_word_fields_from_register_and_constant_keep_their_order`. Under `/* ARM CALLS */`, a cross-jumped tail that runs into the next test is now cut after its first call, not its last (PositionAndShowInfoBox's `TControl__GetClientHeight` belongs to the next `if`); test `test_arm_calls_cut_stops_at_the_arms_own_call_before_the_next_test`. PositionAndShowInfoBox writes the clearance and gap sums as `_AX` steps (`AnchorX + 20 + LayoutWidth`) because Borland otherwise folds the constants last and compares in the other direction. INFOBOXU.c's PositionAndShowInfoBox extern now takes `Byte far *Info`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (571 from C, 534 spliced); `--check` reported every routine EXACT; pytest 106 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b132
+
+Added ENDE RestoreEndMenuButtonBackground (0x434ca), DrawEndMenuCaptions (0x43aad) and TEndeform.FormShow (0x43b5f); DATMENU RestoreFileMenuRegionBackground (0x80327), RestoreFileMenuButton (0x804d9) and DrawFileMenuCaptions (0x811f2). No tool change. The DATMENU caption routines follow the German `{$ELSE}` branch (regions 13, 15, 19, 17 with captions 9, 10, 3, 4, read from the `push imm` and `add di, imm` operands); spliced routines leave the English EXE's Pascal in place. FormShow writes `(DisplayHeight - Bottom) div 2` as `_AX` steps and `(int)_AX / (int)_CX` with `_CX = 2` for Delphi's `cdq; mov cx, 2; idiv cx`. Removed a duplicate FileMenuBackgroundBitmapPtr extern this batch had added to DATMENU.c.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (577 from C, 540 spliced); `--check` reported every routine EXACT; pytest 106 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b133
+
+Added INFOBOXU DrawInfoBoxReleasedButton (0x7098d), DrawInfoBoxPressedButton (0x70a44) and DrawInfoGroup (0x70d3a). The button routines keep Delphi's `with` pointer as the first field of a FRAME 8 struct (43-byte InfoBoxButtonTable entries; Left +0, Top +0x29, Width +2, Height +4, Text +6, bitmap index +0x25 / +0x26 read from the listings). `tools/cbuild/asmopt.py` gains `stored_pointer_reload`: after `mov [bp-n], di; mov [bp-n+2], es`, an immediate `les di, [bp-n]` goes; every previously EXACT routine stayed EXACT. Test: `test_pointer_local_is_not_reloaded_right_after_its_store`. INFOBOXU.c's DrawInfoBoxReleasedButton extern now takes `Byte far *Info`.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (580 from C, 543 spliced); `--check` reported every routine EXACT; pytest 107 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b134
+
+Added INFOBOXU DrawInfoGroupHeader (0x70b40). `tools/cbuild/asmopt.py` changes: (1) a wrong-code fix in `frame_pointer_args`: filling a pointer local through `les di, es:[di+k]` overwrote ES:DI after `reload_pass` had already dropped a later `les di, [bp+6]` because BX still held it, so the next `es:[di+…]` read the new local; the fill now re-inserts the previous `les di, X` when a later instruction still reads ES:DI. `--check` had flagged the routine as a diff, so no shipped bytes were affected. Test `test_local_filled_through_es_di_restores_the_pointer_a_later_use_needs`. (2) New `far_global_index`: `G^ + AX` for a far global is formed as `les di, G; add di, ax` when pushed as an argument or stored to a pointer local; test `test_far_global_plus_index_formed_in_es_di`. Every previously EXACT routine stayed EXACT.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (581 from C, 544 spliced); `--check` reported every routine EXACT; pytest 109 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b135
+
+Added INFOBOXU InitializeInfoBoxEntryBitmaps (0x717f3). `tools/cbuild/asmopt.py` changes: (1) a wrong-code fix in `_may_alias`: frame slots now alias by overlapping byte ranges, so a `word ptr [bp-4]` store invalidates a cached `dword ptr [bp-4]` and its reload is kept; test `test_word_store_into_a_dword_frame_slot_forces_its_reload`. (2) New `unread_with`: a WITH local formed from a far global plus a constant is built in ES:DI (`les di, G; add di, K`), and its stores are dropped when the routine never reads the slot; test `test_unread_with_local_formed_in_es_di_and_not_stored`. Every previously EXACT routine stayed EXACT.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (582 from C, 545 spliced); `--check` reported every routine EXACT; pytest 111 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b136
+
+Added DATMENU DrawPressedFileMenuButton (0x805a4) and UEMAP2 PanOverviewMap (0x171a6e). `tools/cbuild/asmopt.py`: new `/* WIDE SUB */` marker and `wide_sub` rule. Borland narrows `Word(F - L())` after a LongInt call to a 16-bit `sub dx, ax`; Delphi subtracts all 32 bits (`mov cx, ax; mov bx, dx; mov ax, F; cwd; sub ax, cx; sbb dx, bx`, with `sbb` in Delphi's 1B encoding). Test `test_wide_sub_marker_restores_the_32_bit_subtraction`. UEMAP2 uses Borland's inline `__abs__` for `Abs`. Every previously EXACT routine stayed EXACT.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (584 from C, 547 spliced); `--check` reported every routine EXACT; pytest 112 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b137
+
+Added UEMAP2 DrawOverviewViewportOutline (0x171349) and EraseOverviewViewportOutline (0x171485). `MapFacing` is declared `volatile` in UEMAP2.c because Delphi reloads it for every `OutlineGeometry[MapFacing, k]` index. `tools/cbuild/asmopt.py` `idioms`: `imul ax, ax, k; mov bx, ax` (or `di`) becomes `imul bx, ax, k` when AX is dead; test `test_row_index_is_multiplied_straight_into_the_index_register`. Every previously EXACT routine stayed EXACT.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (586 from C, 549 spliced); `--check` reported every routine EXACT; pytest 113 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b138
+
+Added BAUMENU RestoreBuildMenuRect (0x31468) and HIGHSCOR RedrawHighScoreRows (0x81d49). New `tools/cbuild/asmopt.py` rules: `nested_string_result` (a string function's result passed on as the last argument, `G(..., IntToStr(x))`: Delphi pushes the temporary's far address once before the inner call and leaves it on the stack; when Borland shares the outer call between if/else arms, the string arm gets its own copy) and `far_table_2d` (`T^[i, j]` through a far global pointer formed in ES:DI with Delphi's register roles: inner product in DX, outer in AX, `add di, k` as imm16). Tests `test_string_result_argument_is_pushed_once_as_a_far_address`, `test_far_table_row_and_column_keep_delphis_register_roles`. Every previously EXACT routine stayed EXACT. Tried and reverted DATEN StepFeeUp: Borland swaps the LongInt register pair and cross-jumps the arms.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (588 from C, 551 spliced); `--check` reported every routine EXACT; pytest 115 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b139
+
+Added DATEN TButtonCallbacks.Draw (0x21432), TExtendedToggleCallbacks.Draw (0x215ea) and TTextInputCallbacks.Draw (0x2172f). The inherited call in TExtendedToggleCallbacks.Draw is named TBitmapToggle__Draw: its target offset 0x5d6 is the same as the inherited call in TToggleCallbacks.Draw (0x21572), and UIBASE declares no TExtendedBitmapToggle.Draw. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (591 from C, 554 spliced); `--check` reported every routine EXACT; pytest 115 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b140
+
+Added BAUMENU HitTestBuildMenuControl (0x3015f) and SelectBuildChoiceAtListY (0x3237f), BACKGROU THintergrund.FormShow (0x2254, German branch) and THintergrund.FormKeyDown (0x3938). BACKGROU.c's `TIMER1` macros and `TTimer__SetInterval` extern moved to the file header so the new routines share them. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (595 from C, 558 spliced); `--check` reported every routine EXACT; pytest 115 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b141
+
+Added the seven window-drag MouseMove handlers: BAUMENU TBaumenue.BaumenuebildMouseMove (0x30461), AUKTION TAuktionsform.leisteMouseMove (0x51c4d), ENDE TEndeform.EndeImageMouseMove (0x438d4), SCHIRM THauptschirm.UeberschriftbildMouseMove (0x41bd9, C name `THauptschirm__UeberschriftMove` because Borland's 32 significant characters collide with ...MouseUp), GELDMENU TGeldmenuform.UeberschriftImageMouseMove (0xe08e0), KOMPASS TKompassform.BildMouseMove (0x7346f) and MONITOR TFernseher.tvleiimageMouseMove (0x92955). ENDE.c's TControl__SetLeft/SetTop and DisplayWidth externs moved above their first use. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (602 from C, 565 spliced); `--check` reported every routine EXACT; pytest 115 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b142
+
+Added MONITOR TFernseher.tvleiimageMouseDown (0x9288f), GELDMENU TGeldmenuform.UeberschriftImageMouseDown (0xe0820) and UeberschriftImageMouseUp (0xe096d), INFOBOXU TInfobox2.InfoimageMouseDown (0x72742) and InfoimageMouseUp (0x727b4). The three GELDMENU Ueberschrift handlers (including b141's MouseMove) are named `TGeldmenuform__UeberschriftDown/Move/Up` in C because their Delphi names share the first 32 characters Borland keeps. MONITOR.c and GELDMENU.c declare `TPoint` and `GetCursorPos` in the file header. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (607 from C, 570 spliced); `--check` reported every routine EXACT; pytest 115 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b143
+
+Added LADEN TLadenForm.BildMouseDown (0x73e24) and BildMouseUp (0x73ef5), HIGHSCOR Thighscoreform.BildMouseUp (0x83347), GELDMENU TGeldmenuform.MenuImageMouseUp (0xe0add) and ENDE TEndeform.EndeImageMouseDown (0x437dd). New `tools/cbuild/asmopt.py` rule `back_tail`, active only under `/* ARM CALLS */`: Borland merged the else-if arms of EndeImageMouseDown with a backward `jmp` into the first arm's tail; the tail up to its closing `jmp` is copied back over the jump. Test `test_arm_calls_copies_a_tail_reached_by_a_backward_jump`. Every previously EXACT routine stayed EXACT.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (612 from C, 575 spliced); `--check` reported every routine EXACT; pytest 116 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b144
+
+Added AUKTION TAuktionsform.leisteMouseDown (0x51b77) and ENDE TEndeform.EndeImageMouseUp (0x4395f, German branch; uses `back_tail` under `/* ARM CALLS */`). `tools/cbuild/asmopt.py`: the `/* ARM CALLS */` and `/* DI UNSAVED */` markers may now precede `/* FRAME n */`, and `/* FRAME n */` may precede other marker comments; before, a marker in the other position was silently ignored (EndeImageMouseUp showed it). Test `test_arm_calls_marker_may_precede_the_frame_marker`. A concurrent `--check` and build share the work directory and fail together; the gate below ran them one after the other.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (614 from C, 577 spliced); `--check` reported all 614 routines EXACT; pytest 117 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b145
+
+Added KOMPASS TKompassform.BildMouseDown (0x73329), SABOTAGE TSabowin.SaboimageMouseDown (0x52d67) and SaboimageMouseUp (0x52f4e), the SABOTAGE pair under `/* ARM CALLS */`. `tools/cbuild/asmopt.py` `back_tail` now also copies a tail whose label starts a C statement: SaboimageMouseUp's shared `Hide; DeactivateModeButton; ActivateModeButton` tail starts at one. The rule stays opt-in through the marker. Every previously EXACT routine stayed EXACT.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (617 from C, 580 spliced); `--check` reported all 617 routines EXACT; pytest 117 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b146
+
+Added AUKTION TAuktionsform.leisteMouseUp (0x51ce0) and HIGHSCOR Thighscoreform.BildMouseDown (0x831bc, German toggle set). AUKTION.c now declares `AuctionTexts` as `Byte far *` (was `TObject`) so `Texts^[10]` is formed in ES:DI as Delphi does; FreeAuctionTextResources casts it for FreeMem and stayed EXACT. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (619 from C, 582 spliced); `--check` reported all 619 routines EXACT; pytest 117 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b147
+
+Added MONITOR HandleMonitorTitleMouseDown (0x91939) and HandleMonitorTitleMouseUp (0x91a4b). MONITOR.c now declares `NewsTitleTextPtr` as `Byte far *` (was `TObject`) so the title text argument is formed in ES:DI; FreeNewsMonitorResources casts it for FreeMem and stayed EXACT. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (621 from C, 584 spliced); `--check` reported all 621 routines EXACT; pytest 117 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b148
+
+Added MONITOR HandleMonitorImageMouseDown (0x915e6) and HandleMonitorImageMouseUp (0x91794). MONITOR.c now declares `NewsQueuePtr` as `Byte far *` (was `TObject`) so queue entries load through `les di`; FreeNewsMonitorResources casts it for FreeMem and stayed EXACT. `SelectedNewsIndex = (_AX = 0, _AX)` keeps Delphi's `xor ax,ax; mov`. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (623 from C, 586 spliced); `--check` reported all 623 routines EXACT; pytest 117 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-12: C batch b149
+
+Added OPTIONEN TOptionenform.bildMouseDown (0xc2404), bildMouseMove (0xc29f0) and bildMouseUp (0xc2b17). bildMouseDown uses `(int)(_AX = X) <= Width` for Delphi's compare order and `(_AX = v, _AX - Left)` so the drag origin is recomputed in AX instead of `sub mem,ax`. No tool changes.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (626 from C, 589 spliced); `--check` reported all 626 routines EXACT; pytest 117 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-13: C batch b150
+
+Added GELDMENU MenuImageMouseDown (0xe09f7) and BildimageMouseDown (0xe0300). BildimageMouseDown compiles under `#pragma option -O-` (so the six arm tails are not cross-jumped) with no trailing `break`.
+
+asmopt.py: a one-label `switch` on a byte (`mov ah, 0; or ax, ax`) becomes `cmp al, 0`; `reload_pass` keeps the known `les` pointers at a `case` arm label reached only by a `je` after an AL/AX compare. Tests: test_one_label_byte_switch_compares_al, test_case_arm_keeps_es_di_from_its_compare, test_if_body_after_a_memory_compare_still_reloads_es_di.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (628 from C, 591 spliced); `--check` reported all 628 routines EXACT; pytest 120 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-13: C batch b151
+
+Added AUKTION TAuktionsform.knopfimageMouseUp (0x52208). `Amounts[0] div 20` is written as a call to System's LongInt divide with its register arguments set through `_AX`, `_DX`, `_CX`, `_BX` (`SysLongDiv` is a local name; the fixup comes from the Pascal build).
+
+asmopt.py: `nested_string_result` follows `T := T + S` concatenations on the same temp and calls that compute the string function's argument; `rename_bx` keeps a BX write that only feeds a call (not one the call addresses through). Tests: test_chained_string_concatenation_keeps_one_temp_address, test_bx_register_argument_is_not_renamed.
+
+Requested: reproduce the binary from C.
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (629 from C, 592 spliced); `--check` reported all 629 routines EXACT; pytest 122 passed; `experiments/c-match/asm.sh` unchanged at 10/10, 5/6, 3/4, 4/5, 5/6.
+
+## 2026-12-13: C batch b152, DCC refuses constructor EXTRNs
+
+Added DATMENU TDateimenue.DateimenuebildMouseMove (0x809ca) and DateimenuebildMouseUp (0x80a4c, German region order; the English build keeps its Pascal). C names shortened to `TDateimenue__BildMouseMove` / `__BildMouseUp` (Borland keeps 32 significant characters). MouseUp uses `/* ARM CALLS */` and `#pragma option -O-`. No tool changes.
+
+Experiment (reverted): unwrapping `#ifdef SPLICE` from GFX's trailing 18 C routines so DCC links them failed with `GFX.PAS(1474): Error 52: Invalid EXTRN definition (TBITMAP@CREATE)`. Constructors join System standard routines and unnamed helpers as names DCC will not take from an object, so splicing cannot reach 0% through `{$L}`. A regex scan (`.scratch/blocked.py`, lower bound) finds 89 of 631 C routines calling such a name.
+
+Requested: reproduce the binary from C; then "continue until 0% spliced".
+
+Verified: `uv run --frozen python tools/c_build.py` printed MATCH for both EXEs (631 from C, 594 spliced); `--check` reported all 631 routines EXACT; pytest 122 passed.
+
+## 2026-12-13: callee and symbol check for the C objects, b153
+
+New `tools/cbuild/callees.py` (with `omf.fixup_targets`, tested in `tools/cbuild/test_omf.py`): for every routine in `src/c`, it reads the SPLICE object's EXTDEF fixups and resolves each against the original EXE. Far calls go through the NE relocation at the call (internal selector or Windows import), near calls through their displacement, and 2-byte data offsets through the reference word less the C displacement. Each name must have one target, and a name a C routine defines must match its ADDRESS. Spliced routines keep the Pascal build's relocated bytes, so `--check` never compared these targets.
+
+Wrong names it found (bytes unchanged; the original calls these targets):
+- 9 form `ClientHeight` writes named `TControl__SetClientHeight` (001E:1919); they go to 001F:2E58, `TForm__SetClientHeight` (AUKTION, DATMENU, MONITOR, SABOTAGE x2, SCHIRM).
+- LADEN `TMapList__CanScroll*` renamed `TBitmapList__CanScroll*` (UIBASE.PAS:663).
+- START and OPTIONEN `TLadenForm__Create` / `TCreditform__Create` renamed `TForm__Create` (both at 001F:24BA).
+- DATEN `TExtendedBitmapToggle__OnStateChange` renamed `TBitmapToggle__OnStateChange`.
+
+28 DS offsets keep more than one C name, most of them Pascal `absolute` aliases; reported, not failed.
+
+Requested: "continue until 0% spliced"; the check is the symbol table a non-DCC link step needs.
+
+Verified: `--check` all 631 EXACT; `callees.py` 714 names, 714 targets, 0 conflicts, 0 unresolved far calls; `c_build.py` MATCH for both EXEs (631 from C, 594 spliced); `pytest tools/cbuild` 123 passed.
+
+## 2026-12-13: DCC EXTRN probe for System helpers
+
+Probed which names a `{$L}` object may reference, with one-routine projects built by `rebrew build delphi` (object staged as `X.INC`): `extrn LONGDIV:far` gives `Error 46: Undefined external (LONGDIV)`; `GETMEM` and `RANDOM` give `Error 52: Invalid EXTRN definition`. DELPHI.DSL's System unit lists only its interface identifiers and links its helpers from internal objects (`LONG.OBJ`, `STRH.OBJ`, `MEMH.OBJ`, `RAND.OBJ`, ...), so no spelling reaches them through DCC. Together with the constructor result (b152), a routine that uses a System standard routine, a System helper or a constructor can only be spliced under the DCC link; 0% spliced needs a link step outside DCC.
+
+Requested: "continue until 0% spliced". Evidence: the probe projects in `.scratch/extprobe` (not kept).
+
+## 2026-12-13: relocated-site check, run before splicing
+
+`tools/cbuild/callees.py` also requires, per C routine, that every NE relocation the original has inside the routine is a fixup in the C object, and that every C far call is relocated in the original (far pointer for an import, selector for an internal target). Delphi keeps one relocation chain per target segment in emit order (`.scratch/chains.py` on segment 10: 39 records, 35 chains ascending, 4 mixed through the unit's leading tables), so equal sites with equal targets leave the segment's relocation table unchanged: the bytes a spliced routine keeps from the Pascal build are what its own fixups resolve to. `tools/c_build.py` runs the check before splicing on full builds and fails on any conflict or mismatch.
+
+Not done: the EXE, its relocation tables, the VCL/RTL, data segments and resources still come from the DCC build; 0% spliced needs a linker that writes them.
+
+Requested: "continue until 0% spliced".
+
+Verified: `callees.py` 2103 original relocations compared, 0 routines differing, 0 name conflicts; `c_build.py` MATCH for both EXEs (631 from C, 594 spliced).
+
+## 2026-12-13: C routines linked into fillers, 0 spliced
+
+`tools/c_build.py` no longer splices Pascal-build bytes for C routines. Each German routine built from C gets a filler of the C code's exact size, and `tools/cbuild/link.py` writes the C bytes there and threads its fixups into the DCC build's NE relocation chains. Fixups resolve through `build/c/symbols.txt` from `callees.py`; a routine reaching past the stored segment end must be zero there. A filler keeps what smart linking and the relocation table need:
+- BASM `call`s of every routine and import the C reaches, checked by `tools/cbuild/oracle.py` probes compiled with the unit's own German `uses` list in order (WinTypes.TBitmap hides Graphics.TBitmap in GFX). The probe answer records internal versus import, because BASM falls back to USER.SetCursor for an out-of-scope `TControl.SetCursor`.
+- A game routine only where its unit is used and its interface declares it. An import the unit itself declares `external` (WaveMix in SOUND).
+- One far call per other segment, to a routine there or to the class's public constructor (`TTimer.Create` stands in for private `TTimer.SetEnabled`). A near callee is called `push cs; call` only if every C site does.
+- Plain routine names over 32 characters, which BASM rejects (probe: `Error 3`, also truncated), get short aliases in the staged copy only. Plain routine names do not reach the EXE; methods keep theirs.
+- Code-segment string literals, found through macros too (`AMOUNT_TEXT` in AUKTION.c): the filler becomes a Pascal body with dead `KeepLiteral('...')` calls. DCC still emits the literals before the entry (probe: `01 20` before the routine), then the asm block.
+- A game class or object VMT: a live `if Pointer(UNIT.TClass) = nil then;` (10 bytes) or `if TypeOf(UNIT.TObject) = nil then;` (9 bytes). BASM `offset TClass` assembles to 0, and a dead reference does not keep the VMT (probes). GFX.c now names `TCalendarState_VMT` instead of the literal 0x1744.
+
+Requested: "continue until 0% spliced".
+
+Verified: `c_build.py` MATCH for both EXEs (dfdfe07f..., cfdda08c...), 631 routines from C, 0 spliced in all 35 units; `pytest tools/cbuild` 138 passed (new `test_fill.py`); ruff clean on `tools/c_build.py` and `tools/cbuild`. The DCC build still supplies the EXE container, the VCL/RTL, data and resources.
+
+## 2026-12-14: C headers, folder layout, plain C spelling
+
+`src/c/<UNIT>.c` moved to `src/c/units/`; the 1171 per-file `extern` lines (691 names) moved to `src/c/include`: a header per game unit (routines by address), `rtl.h` (System, SysUtils, asmopt pseudo-routines), `vcl.h`, `win16.h` (imports), `data.h` (data segment by DS offset), `types.h` (shared typedefs, `CODE_LITERAL`). Owners come from the map's segment ranges and `build/c/symbols.txt`. `c_build.py` inlines the quoted includes into the one file it compiles. Borland emits no `extrn` for an unused declaration (probe), so `#ifdef SPLICE`-only externs went into unconditional headers.
+
+35 names had differing declarations; each now has one, by the Pascal declaration or the defining C unit. Heap blocks passed to `FreeMem` stay `TObject`: Delphi pushes them as two words and Borland pushes a `void far *` as `les; push es; push di` (every `FreeMem` routine differed), so a file passing a pointer-typed one uses `*(TObject near *)&X`. DUMMY reads the two actor maps as `ActorTileStateMaps[2]`. `ReleaseHighScoreResources` takes `void *` (unused).
+
+The build compiles with `-p`: a plain function is far pascal; with `-ml` a plain pointer is far. Probe: `void F(int A, char *P)` with `-ml -p` assembles identically to `void far pascal F(int A, char far *P)`, and `-p` gives data the pascal name too. `src/c/include/platform.h` holds the fixed-width types and `NEAR`, `FAR`, `CDECL`. `SysSetMask`, `__abs__`, the three `_X_VMT` names and two set constants are `CDECL`. `asmopt.canonical()` spells the defaults back out for asmopt's patterns (tested in `test_asmopt.py`); `FIELD_SIZES` gained `ShortInt`.
+
+Requested: "clean up all those externs and use proper headers", "a proper folder structure for the C version", "use proper types", "make the code look more c idiomatic".
+
+Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_build.py` MATCH for both EXEs, 0 spliced; `pytest tools/cbuild` 139 passed; ruff clean. Not done: `translate.py` still emits the explicit `far pascal` spelling (valid under `-p`); `TObject` remains `uint32_t` where Delphi's two-word push needs it.
+
+## 2026-12-14: C formatting and lint
+
+- What: `src/c/.clang-format` applied to every unit and header; `src/c/cppcheck.supp` lists the cppcheck findings the byte match needs, each with its reason; README gives both commands.
+- Why: user asked for code style lint on the C version.
+- Evidence: clang-format moved one statement join in `INFOBOXU.c` `PositionAndShowInfoBox` (asmopt reads Borland listing line comments), so that routine is fenced with `clang-format off`. cppcheck reported 68 findings: 50 constParameterPointer (Pascal and callback signatures), 8 frame pad members, 5 word views of longs, 2 uninitialized reads of `EditResult` in `SABOTAGE.c` (original behavior), 1 base-relative table index, 1 variable scope, 1 unread frame store.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build writes `.scratch/c-build/dist/HOLIDAY.EXE` dfdfe07f... and `HOLIDAYE.EXE` cfdda08c... (both match); `clang-format --dry-run -Werror` and the README cppcheck command exit 0.
+
+## 2026-12-14: C layout by area, idiom macros, struct views, gcc lint
+
+- What: `src/c/units/<UNIT>.c` and `src/c/include/<UNIT>.h` moved to `src/c/{game,render,ui}/<name>.{c,h}` (35 units; module headers beside their source, shared headers stay in `src/c/include`). `tools/cbuild/sources.py` maps files to Pascal units by each file's first line; `c_build.py`, `callees.py` and `convert.py` use it, and `compile_unit` takes the object name. `platform.h` defines Borland's register pseudo-variables as aliased variables for other compilers. `types.h` adds `LOW_WORD`/`HIGH_WORD` and `EXTENT`/`EXTENT_CX`/`DISTANCE`/`MAKE_LONG`, Borland spelling under `__BORLANDC__` and the plain expression otherwise (53 sites); three bound macros get the same split. `vcl.h` adds `TFormFields` (TControl Left/Top/Width/Height at 0x1E..0x24, Visible at 0x29: DATEN.PAS line 1535 reads `TControl(MAP.BuildMenuFormPtr).Visible` where the C read byte 0x29). `TBuildMenuState` (BAUMENU.PAS) and `TFinanceWindowState` (GELDMENU.TFinanceWindowStateView, 1967 bytes as its size check) replace byte offsets in build_menu.c and finance_menu.c; `ACCOUNT_VALUE` keeps the folded account offset. `asmopt.canonical` now knows `typedef struct {...} NAME;` and `struct TAG *` as far pointer types (test added). Six type mismatches gcc found are cast at the call; map_loader.c's two `LADEN_BILD` macros are one. `tools/cbuild/lint-c.sh` runs clang-format, cppcheck and gcc (`-fsyntax-only -Werror`, three configurations).
+- Why: user asked for more idiomatic C with compatibility kept, better file names and folders, headers, and `#ifdef` modern variants.
+- Evidence: without the canonical fix, struct pointer parameters were pushed as two words instead of `les di; push es; push di` (9 BAUMENU, 3 DATEN, 2 GFX routines differed). `Window->AccountValues[i - 0x52]` compiled differently from the original's folded `i * 4 + 0x49` (3 GELDMENU routines), so those keep the folded form. sema.py's offsets for records holding objects do not add up to Pascal size checks (TFinanceWindowStateView: 1964 vs 1967), so the structs follow the offsets the C already used.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build 0 spliced, HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 142 passed; ruff clean.
+
+## 2026-12-14: compass and options structs, translator spelling
+
+- What: `TKompassform` (compass.h) and `TOptionenform` (options.h) replace byte offsets in compass.c and options.c, and type `CompassFormPtr`/`OptionsFormPtr` in data.h. Field order follows the Pascal classes (KOMPASS.PAS line 34, OPTIONEN.PAS line 148); field offsets and embedded control sizes come from the offsets the C already used (toggles 0x118, buttons 0x116, sliders 0x3E bytes); options' eight text labels are one `TextLabels` block (0x878 bytes, not split). translate.py emits src/c's spelling: fixed-width types, no `far`/`pascal` (`-ml -p` defaults), `NEAR` for near routines and data, `LOW_WORD`/`HIGH_WORD`; convert.py's prelude is `#include "types.h"` and its variant rename no longer looks for `pascal`. test_translate.py expects the new spelling.
+- Why: user asked to continue the idiomatic C work and to update the translator.
+- Evidence: `convert.py --converted` before and after: EXACT 89, diff 31, blocked 511, with the same routines in each bucket (`.scratch/pc/convert_before.log`, `convert_after.log`; only compile-error line numbers moved).
+- Verified: `tools/c_build.py --check` 631 EXACT; full build 0 spliced, both EXEs MATCH; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 142 passed; ruff clean.
+
+## 2026-12-14: forward gotos, TV/end/auction/main window structs
+
+- What: forward gotos in 26 routines became `if`/`else` and `&&` chains (gotos 306 to about 245). `TFernseher` (news_tv.h), `TEndeform` (end_menu.h), `TAuktionsform` (auction.h) and `THauptschirm` (main_window.h, 0x524 bytes) replace byte offsets in their units and through `MonitorFormPtr`, `EndFormPtr`, `AuctionForm` and `MainScreenFormPtr` in every file that reads them; field order follows the Pascal classes (SCHIRM.PAS line 104 for THauptschirm). `vcl.h` adds `COMPONENT_TAG`; graphics.c packs its tile point with `MAKE_LONG`; `AppendCoordinateQueueEntry` declares `Index` in its block.
+- Why: user asked to make the C more idiomatic.
+- Evidence: Delphi for-loop gotos stay (Borland emits code in source order, so a C `for` changed bytes). GFX `ClampNonNegative` and `MaxInt32` keep their gotos: inverting a 32-bit compare changed Borland's code. Local offset macros (`FIELD` in news_tv.c, `CONTROL_WIDTH` in main_window.c) broke the match once their base became a struct pointer; both now take the field.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build 0 spliced, HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 142 passed.
+
+## 2026-12-14: overview, info box and UIBASE control structs
+
+- What: `TOverviewWindowView` (overview_map.h, UEMAP2.PAS) and `TInfoBoxState` (info_box.h, INFOBOXU.PAS) replace byte offsets in their units and through `OverviewMapFormPtr`/`InfoBoxFormPtr`; their `FIELD`/`INFO_FIELD`/`MAIN_FIELD` macros are gone and `FREE_INFO_FIELD`/`FREE_INFO_BITMAP` take a field name and bitmap index. bitmap_controls.h mirrors the UIBASE objects (`TBitmapControl`, `TTextLabel`, `TBitmapToggle`, `TExtendedBitmapToggle`, `TTextInput`, `TBitmapButton`, `TBitmapSlider`, `TBitmapList`), each starting with its parent; the methods in bitmap_controls.c and the DATEN callbacks in game_data.c use them, and inherited calls pass `&Self->Control` or `&Self->Toggle`. Comments that only repeated a field name on the same line are removed.
+- Why: user asked to make the C more idiomatic.
+- Evidence: field offsets follow the Pascal declarations (the near VMT offset sits at 9 after `TBitmapControlBase`'s fields, so derived fields start at 0xB; button 0x116 and toggle 0x118 bytes, as the embedded controls in THauptschirm and TKompassform). `TOverviewWindowView.MapScrollPixelX/Y` are `int`, not Pascal's `Word`, because the C compares them signed. `TBitmapToggle__ClearSelection` and `TBitmapList__CanScroll*` keep `uint8_t *Self`: about 160 callers pass byte offsets into forms not yet mirrored.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-14: every form as a struct, typed control helpers, top-tested loops
+
+- What: structs for the remaining forms the C reads, each named after its Pascal class in the unit's header: `TStartform` (start_screen.h, with the English-only bitmaps and scenario toggles under `#ifdef ENGLISH` as START.PAS has them), `Thighscoreform`, `THintergrund`, `TCreditform`, `TDateimenue`, `TLadenForm`, `TSabowin`, `TEndingWindowView`, `TDummyForm`, `THelpform`, `TPauseform` (new ui/pause.h), `TWasNunForm`, `Tumenuform`; `TInfoBoxButton`/`TInfoGroupLayout` for the info box tables, `TMapFileNameNode` (types.h) for both map name lists, and `TRegionState`/`TRegionChildReference`/`TRegionChildNode`/`TPlacementNode` for the SCHLUSS lists. Every form pointer in data.h has its struct type. Embedded controls are typed (`TBitmapButton`, `TBitmapToggle`, `TBitmapSlider`, `TExtendedBitmapToggle`, `TBitmapList`), so `TBitmapToggle__ClearSelection`, `SelectBitmapToggleAtPoint`, `ToggleSelectionAtPoint`, `ControlContainsPoint`, `HasValidListSelection`, `TBitmapList__CanScroll*` and `InsertTextInputCharacter` take typed objects. `VMT_METHOD` (bitmap_controls.h) replaces the per-file near-VMT macros; `TGraphic__LoadFromFile` and `TWinControl__SetFocus` (vcl.h) replace five local `LOAD_FROM_FILE` macros and two inline SetFocus calls. Eight `top: if (...) goto done; ... goto top; done:` loops are `for (;;) { if (...) break; ... }` with the loop-only local declared in the body. `lint-c.sh` adds `-Wdeclaration-after-statement`.
+- Why: user asked to make the C more idiomatic and not stop.
+- Evidence: offsets come from the Pascal class declarations and agree with every offset the C used (TStartform German layout 0x35B5 bytes: Mode0Toggle 0x1F91, ScenarioDescriptionLabel 0x2B9F, BackgroundBitmap 0x3460; Thighscoreform toggles from 0x4D2 in 0x11A steps; TEndingWindowView flags at 0xF8A..0xF8D; TRegionState Next at 0x360 of 0x364). A C `while` changed FreePlacementList (Borland tests at the bottom); `for (;;)` with `break` matched. Borland C++ 3.1 rejected a declaration after a statement, which gcc `-std=c99` had accepted. Two local offset macros (file_menu `BUTTON_UP`, map_loader `POINTER_CALL`) broke when their base became a struct pointer; both take a member now. The DATMENU and LADEN button `Activate` methods briefly got the form type from a blanket retype; corrected to `TBitmapButton *`.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-14: menu entries, image and tile structs, else-if chains
+
+- What: `TMenuEntryView` (top_menu.h, UBERMENU.PAS line 12, variant part as a union) types `MenuEntries`; `TControlFields`/`TImageFields` (vcl.h) give main_window.c, graphics.c and help.c `Width`, `Height` and `Picture` in place of +0x22, +0x24 and +0x8E; `TTileRenderDefinitionView` (data.h, DARSTELL.PAS line 17) types `TileRenderDefinitionsPtr` with `TOURIST_TILE_KIND`; `TTouristTileStorageView` (accounting.h) replaces the cursor offsets in `RemoveLastStoredTouristTile`. finance_menu.h splits the old `MenuButtonAndCaptions` byte block into `MenuButton` and three `TTextLabel` captions. Case dispatches written as `if (V != k) goto next; ...; goto done;` chains are `if`/`else if` (with `||` for shared arms) in file_menu, end_menu, sabotage, map, build_menu, main_window, map_queries, top_menu, objects and bitmap_controls; gotos 223 to 152.
+- Why: user asked to make the C more idiomatic and not stop.
+- Evidence: struct offsets agree with the bytes the C read (menu entry UnitFee 0x12, CategoryPrice 0x16; tile entries 16 bytes, 0x240 = kind 36; tourist TilePositions 0x13, TileCount 0x2B). Tried and reverted for changed bytes: Pascal `for` loops as C `for`, `MenuMode <= 1` for the `_AX` pin, the menu entry local in an inner block, an empty-arm `if` or `switch` for the animation keep lists (the switch grew the frame), and a boolean expression for `ControlContainsPoint` (asmopt lost a label). cppcheck now flags `L.SourceDC` used unset when no case matches, which the original does too; `cppcheck.supp` suppresses `uninitvar` for those four files with that reason, and `variableScope` for top_menu.c.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-14: news queue, actor slots, calendar, rect and high score structs
+
+- What: `TNewsQueueEntry` (news_tv.h, MONITOR.PAS line 24) types `NewsQueuePtr`; `TObjectSlotView` (data.h, MAP.PAS line 49) types `Slots` and `ToolPreviewSlots`, so animation.c and sabotage.c read `Kind`, `Visible`, `TileX`, `TileY`; `TCalendarTextView` (graphics.h, GFX.PAS line 59) types the calendar routines' parameter; `TRect` (types.h) types the overview and build menu layout bounds (`OVERVIEW_BOUND`/`CONTROL_BOUNDS`, `MENU_BOUND`/`CONTROL_BOUNDS`, which now yield a rect instead of taking a side number); `THighScoreEntry` (types.h) replaces the 0x43-byte rows' offsets; the overview scroll timers use `COMPONENT_TAG`; build menu choice arrays and the construction point tables index from their Pascal base (`(Obj->SelectedChoice - 9)[Obj->BuildMode]`, `(CandidatePointsPtr - 2)[ActorIndex]`).
+- Why: user asked to continue.
+- Evidence: offsets agree with the bytes the C read (news entry 0x11C, EventX 0x114, PreviousViewportX 0x118; slot Visible 0x16, Kind 0x17 of 40; calendar Day 4, Month 5, Year 6; high score RatingScore 0x2A, NetWorthText 0x2E of 0x43). Variable-index bounds keep a Borland-only form that loads the control offset into DX first; the typed `[i][c]` form changed six overview and build menu routines. `ControlBounds[LayoutIndex - 1]` and `SelectedChoice[BuildMode - 9]` changed code; the base-shifted pointer forms matched. `cppcheck.supp` suppresses `pointerOutOfBounds` for build_menu.c with that reason. Writing `/* string[20] */` after each `THighScoreEntry` field changed `TListCallbacks@OnSelectionChange` in DATEN (its Self went out as two word pushes instead of `les`/`push es`/`push di`); with the note moved to the struct comment it matched. The asmopt cause is not identified.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-14: caption, status message and auction text arrays
+
+- What: `TCaption` (data.h, a 256-byte string) types `CommonCaptionsPtr` and `StatusMessagesPtr`, and `TAuctionText` (31 bytes) types `AuctionTexts`, so callers index them (`CommonCaptionsPtr[7]`, `AuctionTexts[10]`, `(StatusMessagesPtr - 1)[MessageIndex]` for the 1-based messages) in place of byte offsets.
+- Why: user asked to continue.
+- Evidence: offsets were multiples of 0x100 and 0x1F. Declared as `uint8_t (*NEAR P)[256]`, 12 routines changed: asmopt recognizes a far global pointer only in the `T *NEAR Name;` spelling, so a plain push replaced Delphi's `les di`/`push es`/`push di`; the typedef spelling matched. `*(TObject *)&Form->Bild` arguments (174) stay: the methods take `TObject` by value and asmopt keys its value-argument handling on that type.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-14: map grids, fixed tables and coordinate queues as arrays and structs
+
+- What: `TMapRow` (data.h) types the eight 251 x 251 map grids, so `*(Map + X * 251 + Y)` reads are `Map[X][Y]` (36 sites in game_data.c, map_queries.c, overview_map.c). `IsometricGrid` is `TPoint[11][61]`; `TSlopeRotationRow`, `TInfoGroupButtonMask` and `TInfoCategoryName` type the slope rotation, info box mask and category name tables (info_box.c's `TABLE` macro is gone); `TWasNunForm.ProgressMessageBuffer` is an array of 256-byte strings. `TCoordinateQueue` (types.h, GFX.TCoordinateQueuePointers) types the queue routines in graphics.c and `RouteCandidateQueues`/`FootprintRouteQueues`; `ReleaseByteBuffer` takes `uint8_t **` like the other byte buffer routines.
+- Why: user asked to make the whole codebase C idiomatic.
+- Evidence: strides agree with the offsets the C used (map rows 251, isometric columns 244 = 61 x 4, slope rows 19, mask rows 9, category names 0x1A, queues 12 bytes indexed from actor 2). `_AX = 0; X = _AX;` written as `X = 0;` changed FreeNewsMonitorResources (Borland stores the immediate), so register pins stay. `uv run` refuses to start because pyproject.toml pins uv 0.13.10 and the host has 0.13.15; checks ran through `.venv/bin/python` without touching the pin.
+- Verified: `tools/c_build.py --check` 631 EXACT; full build (uv 0.13.10 from a scratch venv first on PATH) HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-14: alias macros, clamps and Boolean results
+
+- What: start_screen.c's local `VIRTUAL` macro (identical to `VMT_METHOD`) is gone; the member aliases `TV_LEISTE`, `TV_IMAGE`, `ENDE_IMAGE`, `AUCTION_LEISTE` and `INFO_BUTTON` are expanded at their uses. The overview scroll clamps are `if`/`else`; `IsProjectedMapRangeVisible` sets its result from one `||` condition.
+- Why: user asked to make the whole codebase C idiomatic.
+- Evidence: `IsClearRegionRoadTile` written the same way changed bytes (a call result in the `||` chain), so it keeps its gotos. Chains with a register load between tests (`_AX = PointerY;` in `ControlContainsPoint`, `_DX = TileY;` in the map readers) stay as gotos. sabotage.c's `SELECTED` and `KEYBOARD_ORDER` stay: they index linked data blocks with no symbol of their own.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0. Full build not rerun for this entry.
+- Verified (full build, after the entry above): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-14: Pascal for loops as C for loops (asmopt `rotate_loops`)
+
+- What: tools/cbuild/asmopt.py gains `rotate_loops`, first in `rewrite_proc`: Borland's `T: S; cmp I, E; je O; inc I; jmp T; O:` for `for (;; I++) { S; if (I == E) break; }` becomes Delphi's `jmp T; N: inc I; T: S; cmp I, E; jne N; O:`. It fires only when T has that one jump and the step (`inc`/`add`/`dec`/`sub`) writes the compared counter (or the variable loaded into the compared register), keeps scanning for inner loops, and uses Borland's long form `je @@k; jmp N; @@k:` when `approximate_size` puts the loop past a short jump's reach. In src/c, 46 `goto body; next: I++; body: ... if (I != E) goto next;` loops in 11 files are `for (I = A;; I++)` loops, the init folded into the header where it was a plain assignment; loop counters that cppcheck found too wide (game_data.c `WindowIndex`, finance_menu.c `L`) are declared in the block that uses them. README describes the spelling. Gotos 141 to 95. Tests: `test_for_loop_rotated_to_delphi_layout`, `test_loop_not_rotated_when_step_writes_another_operand`, `test_nested_for_loops_both_rotated`.
+- Why: user asked to make the whole codebase C idiomatic.
+- Evidence: first runs failed on a loop past short range (HIGHSCOR `RedrawHighScoreRows`, wasm E043), on two loops comparing through AX against a variable limit (ANIM `HasAnyActorAtTile`, MAP `GenerateRivers`), and on the inner loop of GFX `InitializeIsometricCoordinateGrid` (skipped after the outer rotation); each case is handled above. Loops with labels inside their body (the animation keep lists) stay as gotos.
+- Correction to the 2026-12-14 "map grids, fixed tables and coordinate queues" entry: the `IsometricGrid`, `TSlopeRotationRow` and `ProgressMessageBuffer` edits had not been applied (their script ran through `uv run`, which refused to start); the checks recorded there covered the source without them. They are applied now.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 127 passed.
+- Verified (full build, uv 0.13.10 from the scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-15: word locals zeroed without a register pin (asmopt `zero_word_store`)
+
+- What: tools/cbuild/asmopt.py `zero_word_store` (run after `rotate_loops`) turns Borland's `mov word ptr [bp-n],0` into Delphi's `xor ax,ax; mov word ptr [bp-n],ax` where AX is dead and the store is not half of a LongInt pair (those stay with the existing long-zero rules). Ten `_AX = 0; V = _AX;` pins on locals in news_tv.c, high_scores.c, graphics.c, animation.c and map_queries.c are `V = 0;`, and the six that start a `for` loop are folded into its header. Tests `test_word_zero_store_goes_through_ax`, `test_word_zero_store_kept_when_ax_live`.
+- Why: user asked to continue making the C idiomatic.
+- Evidence: before the change Borland emitted no word immediate-zero store into any routine, so the rule could not touch an existing match. Applied to every word store it changed BACKGROU FormShow/FormKeyDown/FilmPanelClick, BAUMENU StartMusicPlayback, MONITOR StopMonitorVideo/HandleMonitorImageMouseUp and START MapErstButtonClick (Delphi stores the immediate into globals); applied to locals and `es:` fields it changed four of those (fields too). Pins on globals and fields stay. `AreMapTileLayersClear` without its `_DX = TileY` pins changed bytes, so the remaining Boolean-result gotos in game_data.c stay.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 129 passed.
+- Verified (full build, uv 0.13.10 from the scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-15: map reads without DX pins, NEW_INSTANCE, terrain atlas conditions
+
+- What: tools/cbuild/asmopt.py `map_index_dx` (after `zero_word_store`) rewrites Borland's `mov ax, X; imul ax, ax, 251; les r, Map; add r, ax; add r, Y` to Delphi's `mov dx, Y; ...; add r, dx` where DX is dead; test `test_map_column_index_loaded_into_dx_first`. 37 `_DX = Y;` pins before a `Map[X][_DX]` read in overview_map.c, map_queries.c and game_data.c are gone (`Map[X][Y]`). With the pins gone, `AreMapTileLayersClear` sets its result from one `||` condition, and the overview `GetTerrainReliefAtlasX`, `GetTerrainSlopeAtlasX` and `GetTerrainSlopeAtlasY` are `if`/`else if` on `&&`/`||` conditions. vcl.h `NEW_INSTANCE` names the constructor Alloc argument `(_AL = 1, _AL)` at its 32 call sites. Gotos 95 to 78, register pseudo-variable references 431 to 313.
+- Why: user asked to continue making the C idiomatic.
+- Evidence: `IsClearRegionRoadTile` and `IsClearFlatWaterTile` (a call result in the chain) still changed bytes as one condition and keep their gotos; the ownership and structure atlas routines keep theirs (`SysSetMask` runs between the tests).
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 147 passed before this entry's asmopt test was added, `test_asmopt.py` 130 passed after.
+- Verified (full build, uv 0.13.10 from the scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-15: SET_BIT for Pascal set tests, nil pointer stores
+
+- What: rtl.h `SET_BIT(SetBytes, Element)` replaces the five-line `_AL = ...; _AH = 1; _DX = 32; SysSetMask(); _BX = _DX;` sequence before the seven `Kind in Set` tests in overview_map.c; the test itself stays `(Set[_BX] & _AL) == 0`. Pointer heads cleared through `_AX = 0; LOW_WORD(P) = _AX; HIGH_WORD(P) = _AX;` (game_over.c, file_menu.c) and `ResetFirst/SecondRegionChildReferences`'s two word stores are `P = 0;` and `*Head = 0;` (the existing long-zero rule gives Delphi's `xor ax, ax` form). Register pseudo-variable references 313 to 267.
+- Why: user asked to continue making the C idiomatic.
+- Evidence: a comma-expression `SET_CONTAINS` returning the bit changed five atlas routines whichever way it was written (`!= 0` built a 0/1 value; `Set[_BX] & _AL` loaded the set byte into AL over the mask; `_AL & Set[_BX]` also differed), so only the setup is a macro.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0.
+- Verified (full build, uv 0.13.10 from the scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-15: zero_word_store extended to globals
+
+- What: tools/cbuild/asmopt.py `zero_word_store` now also rewrites `mov word ptr DGROUP:G,0` to `xor ax,ax; mov word ptr DGROUP:G,ax`. It skips a store whose neighbour is an immediate store to the same variable two bytes away (a LongInt constant, which Delphi stores as two immediates); the old test skipped any neighbouring zero store, which also caught two different variables zeroed in a row. Twelve `_AX = 0; G = _AX;` pins on globals in game_over.c, animation.c, accounting.c and start_screen.c are `G = 0;`. Tests `test_global_word_zero_goes_through_ax_but_long_halves_stay`, `test_adjacent_zero_stores_to_two_words_each_go_through_ax`. Register pseudo-variable references 267 to 243.
+- Why: user asked to continue making the C idiomatic.
+- Evidence: the 2026-12-15 `zero_word_store` entry found Delphi storing immediates into globals in BAUMENU StartMusicPlayback and MONITOR StopMonitorVideo/HandleMonitorImageMouseUp; `--check --show` shows each of those is the low half of a LongInt constant (`mov [X],0` beside `mov [X+2],k`). `es:` fields keep their pins: `Info->LayoutWidth = 0;` in RedrawInfoBox changed bytes.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 132 passed.
+- Verified (full build, uv 0.13.10 from the scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.

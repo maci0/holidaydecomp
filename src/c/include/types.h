@@ -1,0 +1,74 @@
+/* types.h: types shared by every unit. */
+#ifndef TYPES_H
+#define TYPES_H
+
+#include "platform.h"
+
+typedef uint32_t TObject;
+typedef struct {
+    uint16_t ActorIndex;
+    uint16_t Unused;
+    uint16_t Key;
+} TVisibleActorEntry; /* 6 bytes: ActorIndex +0, Key +4 */
+typedef struct {
+    int X, Y;
+} TPoint;
+/* GFX.TCoordinateQueuePointers: three 256-byte buffers, count first */
+typedef struct {
+    uint8_t *Values, *XCoordinates, *YCoordinates;
+} TCoordinateQueue;
+typedef struct {
+    int Left, Top, Right, Bottom;
+} TRect;
+typedef void (*TLoadFromFile)(uint8_t *FileName, void *Self);
+typedef uint8_t (*TPointerMethod)(uint16_t X, uint16_t Y, TObject Image, void *Self);
+typedef void (*TDrawMethod)(TObject C, void *Self);
+typedef uint8_t *PTileByteGrid;
+typedef struct {
+    int Left, Top, Right, Bottom;
+} TItemBounds;
+/* INFOBOXU.TMapFileNameNode: one map file name in a singly linked list. */
+typedef struct TMapFileNameNode {
+    uint8_t Text[256]; /* string */
+    struct TMapFileNameNode *Next;
+} TMapFileNameNode;
+/* HIGHSCOR.THighScoreEntry: one category's entry in a high score row; the texts are string[20]. */
+typedef struct {
+    uint8_t EntryLabelText[21];
+    uint8_t RecordedDateText[21];
+    int32_t RatingScore;
+    uint8_t NetWorthText[21];
+} THighScoreEntry;
+typedef THighScoreEntry THighScoreRow[7];
+typedef void (*TRestoreMethod)(TObject C, void *Back, void *Self);
+typedef uint8_t (*TListPointerMethod)(uint16_t X, uint16_t Y, uint8_t Shift, TObject Image, void *Self);
+typedef void (*TFarMethod)(void *Self);
+typedef void (*TVirtualProc)(void *Self);
+typedef uint16_t (*TAtlasCoordinate)(uint16_t CellX, uint16_t CellY);
+typedef void (*TPlainMethod)(void *Self);
+
+/* The 16-bit halves of a 32-bit variable, read or written in place. */
+#define LOW_WORD(Long) (((uint16_t *)&(Long))[0])
+#define HIGH_WORD(Long) (((uint16_t *)&(Long))[1])
+#define LOW_BYTE(Value) (((uint8_t *)&(Value))[0])
+
+/* Borland needs the register spelling to reproduce the original code; other compilers get the plain
+   expression. EXTENT and DISTANCE are Last - First + 1 and Last - First with First held in DX (EXTENT_CX:
+   in CX). MAKE_LONG reads Lo and Hi as one 32-bit value: under Borland they must be adjacent in memory, Hi
+   above Lo (two pascal parameters with Hi declared first, or a TPoint's X and Y). */
+#ifdef __BORLANDC__
+#define EXTENT(First, Last) (_DX = (First), (Last) - _DX + 1)
+#define EXTENT_CX(First, Last) (_CX = (First), (Last) - _CX + 1)
+#define DISTANCE(First, Last) (_DX = (First), (Last) - _DX)
+#define MAKE_LONG(Lo, Hi) (*(int32_t *)&(Lo))
+#else
+#define EXTENT(First, Last) ((Last) - (First) + 1)
+#define EXTENT_CX EXTENT
+#define DISTANCE(First, Last) ((Last) - (First))
+#define MAKE_LONG(Lo, Hi) ((int32_t)((uint32_t)(uint16_t)(Hi) << 16 | (uint16_t)(Lo)))
+#endif
+
+#define CODE_LITERAL(Offset)                                                                                           \
+    ((uint8_t *)(((uint32_t)_CS << 16) | (Offset))) /* a string constant Delphi keeps in this code segment */
+
+#endif

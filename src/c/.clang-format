@@ -1,0 +1,17 @@
+# C style for src/c; check with `clang-format --dry-run -Werror`, apply with `clang-format -i`
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+BreakBeforeBraces: Linux
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+IndentCaseLabels: true
+PointerAlignment: Right
+SortIncludes: Never
+ReflowComments: false
+AlignTrailingComments: true
+SpacesBeforeTrailingComments: 2
+IndentPPDirectives: None
+MaxEmptyLinesToKeep: 1

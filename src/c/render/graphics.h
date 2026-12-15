@@ -1,0 +1,54 @@
+/* graphics.h: routines of GFX.PAS the C calls. */
+#ifndef GRAPHICS_H
+#define GRAPHICS_H
+
+#include "types.h"
+
+/* GFX.TCalendarTextView: the fields of a TCalendarState. */
+typedef struct {
+    uint8_t *MonthNames; /* 16-byte strings, January first */
+    uint8_t Day, Month;
+    uint16_t Year;
+} TCalendarTextView;
+
+extern void *TCalendarState__Initialize(uint16_t Vmt, void *Self); /* constructor: VMT offset, nil Self */
+extern void WriteCalendarDate(void *Stream, TCalendarTextView *Calendar);
+extern void ReadCalendarDate(void *Stream, TCalendarTextView *Calendar);
+extern uint16_t ValidateTilePlacement(int OriginX, int OriginY, uint8_t BuildingKind, uint8_t Actor, int32_t *Cost);
+extern uint8_t RemoveByteBufferEntry(uint8_t **Buffer, uint8_t Index);
+extern uint8_t GetByteBufferCount(uint8_t **Buffer);
+extern void WriteByteBuffer(void *Stream, uint8_t **Buffer);
+extern void ReadByteBuffer(void *Stream, uint8_t **Buffer);
+extern void ReleaseCoordinateQueue(TCoordinateQueue *Queue);
+extern int32_t ClampNonNegative(int32_t Value);
+extern int32_t MaxInt32(int32_t Left, int32_t Right);
+extern int32_t MinInt32(int32_t Left, int32_t Right);
+/* STRING RESULT */ extern void FormatScaledInteger(uint8_t *Result, int32_t Value); /* GFX */
+extern uint8_t PointWithinBounds(int X, int Y, int MinX, int MinY, int MaxX, int MaxY);
+extern uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY);
+extern uint8_t GetCoarseMapValue(int X, int Y);
+extern void NEAR ScaleCoarseMapDiamond(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t Backward);
+extern uint8_t IsValidMapPoint(int X, int Y);
+extern uint8_t IsValidPackedMapPoint(int32_t Position);
+extern uint8_t GetMaxCellHeight(int TileX, int TileY);
+extern void RestoreInfoImageStrip(uint16_t Left, uint16_t Width);
+extern void RestoreStatusImageStrip(uint16_t Left, uint16_t Width);
+extern void ShowStatusMessage(uint16_t MessageIndex);
+extern void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX);
+extern void DrawBitmapText(TObject Image, uint16_t FontIndex, uint16_t Left, uint16_t Top, uint16_t Width,
+                           uint8_t RefreshAfterDraw, uint16_t TextAlignment, void *Text);
+extern void NEAR LoadFontMetrics(void);
+extern void InitializeFontResources(void);
+extern void ReleaseFontResources(void);
+extern void ReleaseGameResources(void);
+extern void NEAR LoadGameDataTables(void);
+extern void NEAR LoadGameBitmaps(void);
+extern void NEAR InitializeGameSubsystems(void);
+extern void NEAR AllocateMapLayers(void);
+extern void NEAR InitializeGameDataTables(void);
+extern void NEAR InitializeIsometricCoordinateGrid(void);
+extern void NEAR ReleaseGameDataTables(void);
+extern void NEAR ReleaseMapLayers(void);
+extern void NEAR AllocateGameDataTables(void);
+
+#endif

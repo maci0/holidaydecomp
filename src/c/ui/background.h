@@ -1,0 +1,22 @@
+/* background.h: routines of BACKGROU.PAS the C calls. */
+#ifndef BACKGROUND_H
+#define BACKGROUND_H
+
+#include "types.h"
+#include "vcl.h"
+
+/* BACKGROU.THintergrund. */
+typedef struct THintergrund {
+    TFormFields Form;
+    void *FilmMediaPlayer;  /* TMediaPlayer */
+    void *backgroundimage;  /* TImage */
+    void *Timer1;           /* TTimer */
+    void *MusikMediaPlayer; /* TMediaPlayer */
+    void *FilmPanel;        /* TPanel */
+    uint8_t LoadMapFlag, ScenarioModeFlag;
+} THintergrund;
+
+/* REF ARGS */ extern void THintergrund__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THintergrund *Self);
+extern void THintergrund__FilmPanelClick(TObject Sender, THintergrund *Self);
+
+#endif

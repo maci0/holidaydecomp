@@ -7,20 +7,17 @@ next public, and compares it with the reference procedure named in TARGETS.
 A far call's 4 operand bytes are relocated in both images, so they are masked.
 """
 
-import struct
 import sys
 from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 sys.path.insert(0, str(ROOT / "tools"))
 
-import capstone  # noqa: E402
+from cbuild.omf import listing, mask, mask_far_calls, read_omf  # noqa: E402
 from decompile import ORIGINAL, logical_segment_bytes  # noqa: E402
 from rebrew.formats.ne_analysis import NeImage  # noqa: E402
 
-LEDATA, LEDATA32, PUBDEF, PUBDEF32 = 0xA0, 0xA1, 0x90, 0x91
-FAR_CALL = 0x9A
-# Watcom upper-cases __pascal names; value is (NE segment, offset, size).
+# Pascal-convention names are upper-cased; value is (NE segment, offset, size).
 TARGETS = {
     "GETCALENDARDAY": (6, 0x0382, 21),
     "GETCALENDARMONTH": (6, 0x0397, 21),
@@ -32,65 +29,28 @@ TARGETS = {
     "PROJECTOVERVIEWPIXELX": (23, 0x0422, 33),
     "PROJECTOVERVIEWPIXELY": (23, 0x0443, 28),
     "PACKEDMAPPOSITIONSEQUAL": (20, 0x0002, 36),
+    "GETCALENDARMONTHNAME": (6, 0x032C, 43),
+    "GETROTATEDTILEVARIANT": (17, 0x4BFA, 45),
+    "ISREGIONTILECLEAR": (2, 0x1EFA, 51),
+    "ADDFINANCEACCOUNTVALUE": (14, 0x1419, 57),
+    "CONTROLCONTAINSPOINT": (24, 0x006B, 72),
+    "GETACTORBALANCE": (15, 0x0191, 84),
+    "RESETMIDIPLAYLIST": (3, 0x37DE, 54),
+    "INITIALIZEAUCTIONBIDLIMITS": (21, 0x0373, 51),
+    "FREEPLACEMENTLIST": (13, 0x24BD, 68),
+    "ENTERCELL": (22, 0x239A, 29),
+    "REDRAWTOPMAPROWS": (10, 0x26AE, 26),
+    "CLEARMOUSEHISTORYHOLD": (3, 0x399A, 25),
+    "WRITEMODEBUTTONSTATES": (2, 0x2FCE, 28),
+    "CLEARCOORDINATEQUEUE": (6, 0x0E15, 45),
+    "POINTININFOBOXBUTTON": (7, 0x2478, 76),
+    "RELEASEBYTEBUFFER": (6, 0x0C29, 25),
+    "READCOORDINATEQUEUE": (6, 0x0EAB, 60),
+    "INITIALIZECOORDINATEQUEUE": (6, 0x0C82, 45),
+    "RESETMODEBUTTONSTATES": (2, 0x2FA9, 37),
+    "HASVALIDLISTSELECTION": (24, 0x0409, 40),
+    "STOPOVERVIEWHORIZONTALSCROLL": (23, 0x2971, 49),
 }
-
-
-def _index(data: bytes, pos: int) -> tuple[int, int]:
-    if data[pos] & 0x80:
-        return ((data[pos] & 0x7F) << 8) | data[pos + 1], pos + 2
-    return data[pos], pos + 1
-
-
-def read_omf(path: Path) -> dict[str, bytes]:
-    """Return {public name: code bytes} for every public in a 16-bit OMF object."""
-    raw = path.read_bytes()
-    code: dict[int, bytearray] = {}
-    publics: list[tuple[int, int, str]] = []
-    pos = 0
-    while pos < len(raw):
-        kind, length = raw[pos], struct.unpack_from("<H", raw, pos + 1)[0]
-        body = raw[pos + 3:pos + 2 + length]  # drop checksum
-        pos += 3 + length
-        if kind == LEDATA:
-            seg, p = _index(body, 0)
-            offset = struct.unpack_from("<H", body, p)[0]
-            buf = code.setdefault(seg, bytearray())
-            data = body[p + 2:]
-            buf[len(buf):] = bytes(max(0, offset + len(data) - len(buf)))
-            buf[offset:offset + len(data)] = data
-        elif kind == PUBDEF:
-            _, p = _index(body, 0)
-            seg, p = _index(body, p)
-            if seg == 0:
-                p += 2
-            while p < len(body):
-                name = body[p + 1:p + 1 + body[p]].decode()
-                p += 1 + body[p]
-                offset = struct.unpack_from("<H", body, p)[0]
-                _, p = _index(body, p + 2)
-                publics.append((seg, offset, name))
-        elif kind in (LEDATA32, PUBDEF32):
-            raise ValueError("32-bit OMF record; compile 16-bit")
-    out = {}
-    publics.sort()
-    for i, (seg, offset, name) in enumerate(publics):
-        end = publics[i + 1][1] if i + 1 < len(publics) and publics[i + 1][0] == seg else len(code[seg])
-        out[name] = bytes(code[seg][offset:end])
-    return out
-
-
-def mask_far_calls(code: bytes) -> bytes:
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
-    out = bytearray(code)
-    for ins in md.disasm(code, 0):
-        if ins.bytes[0] == FAR_CALL:
-            out[ins.address + 1:ins.address + 5] = b"\0\0\0\0"
-    return bytes(out)
-
-
-def listing(code: bytes) -> list[str]:
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
-    return [f"{i.bytes.hex():<14} {i.mnemonic} {i.op_str}" for i in md.disasm(code, 0)]
 
 
 def main() -> int:
@@ -98,14 +58,15 @@ def main() -> int:
     image = NeImage(ORIGINAL)
     candidates = read_omf(Path(sys.argv[1]))
     show = "--show" in sys.argv
-    exact = set()
-    for cname, code in sorted(candidates.items()):
+    exact, seen = set(), set()
+    for cname, (code, relocated, _) in sorted(candidates.items()):
         name = cname.split("_V")[0]
         if name not in TARGETS:
             continue
+        seen.add(name)
         seg, offset, size = TARGETS[name]
-        want = mask_far_calls(logical_segment_bytes(image, seg)[offset:offset + size])
-        got = mask_far_calls(code)
+        want = mask(mask_far_calls(logical_segment_bytes(image, seg)[offset:offset + size]), relocated)
+        got = mask(mask_far_calls(code), relocated)
         prefix = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
         if want == got:
             exact.add(name)
@@ -115,7 +76,7 @@ def main() -> int:
             for left, right in zip(listing(want) + [""] * 40, listing(got) + [""] * 40):
                 if left or right:
                     print(f"    {left:42} | {right}")
-    print(f"exact {len(exact)}/{len(TARGETS)}")
+    print(f"exact {len(exact)}/{len(seen)}")
     return 0
 
 

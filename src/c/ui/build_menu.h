@@ -1,0 +1,57 @@
+/* build_menu.h: routines of BAUMENU.PAS the C calls. */
+#ifndef BUILD_MENU_H
+#define BUILD_MENU_H
+
+#include "types.h"
+#include "vcl.h"
+
+/* BAUMENU.TBuildMenuState: the build menu form (TBaumenue) through its private fields. Mode-indexed
+   arrays run over modes 9..20. */
+typedef struct TBuildMenuState {
+    TFormFields Form;
+    void *MenuImage;         /* TImage */
+    uint8_t *ChoiceCounts;   /* ^array[9..20] of Byte */
+    uint8_t *ChoiceVariants; /* ^array[9..20, 0..19, 0..3] of Integer */
+    struct {
+        void *GrassBackground, *SandBackground, *FirstLayoutBackground, *SecondLayoutBackground, *PressedButton,
+            *RotationButton, *PressedRotationButton, *PressedScrollUp, *PressedScrollDown; /* TBitmap */
+    } MenuBitmaps;
+    uint8_t BuildMode;
+    uint8_t MainMenuItem;
+    int SelectedChoice[12];
+    int SelectableCount[12];
+    uint8_t ChoiceRotation[12];
+    uint8_t CanRotateChoice;
+    uint8_t PressedControl;
+    uint8_t LayoutIndex;      /* 1 or 2 */
+    int *FirstVisibleChoice;  /* ^array[9..20] of Integer */
+    uint8_t *ControlCaptions; /* ^array[0..9] of string[255] */
+    uint8_t *ModeCaptions;    /* ^array[9..20] of string[255] */
+    uint8_t TitleDoubleClick;
+    TRect (*ControlBounds)[32]; /* ^array[1..2, 0..31] of TRect */
+    uint8_t ActiveToolLayoutShown;
+} TBuildMenuState;
+
+extern void RestoreBuildMenuControlBitmap(int8_t ControlIndex, void *Obj);
+extern void RestoreBuildRotationButton(TBuildMenuState *Obj);
+extern void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *Caption, void *Obj);
+extern void DrawSelectedBuildingDetails(void *Menu);
+extern void DrawBuildMenuChoiceList(void *Obj);
+extern void RefreshSelectedBuildingPreview(TBuildMenuState *Menu);
+extern void ShowBuildMenuForActiveTool(void *Menu);
+extern void TBaumenue__CollapseBuildMenu(TBuildMenuState *Self);
+extern void InitializeBuildMenu(void *Obj);
+extern void ReleaseBuildMenuTables(TBuildMenuState *Obj);
+extern void SetMidiOutputVolume(int32_t VolumePercent);
+extern void ResetMidiPlaylist(void);
+extern void CloseMidiPlayer(void);
+extern void StartMusicPlayback(void);
+extern void StopMusicPlayback(void);
+extern void UpdateHoveredMainMenuItem(void);
+extern void ClearMouseHistoryHold(void);
+extern void UpdateHoveredMapTile(void);
+extern void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint);
+extern void ReadCursorMapCell(void *OutputPoint);
+extern void ReadCursorMapCellAbovePointer(void *OutputPoint);
+
+#endif
