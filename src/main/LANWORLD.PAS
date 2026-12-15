@@ -216,7 +216,7 @@ begin
   Header.Day := Calendar^.Day;
   Header.Month := Calendar^.Month;
   Header.Year := Calendar^.Year;
-  for I := 1 to 8 do Header.OwnerColors[I] := PlayerColorOrder[I - 1];
+  for I := 1 to 8 do Header.OwnerColors[I] := OwnerColorState.PlayerColorOrder[I - 1];
   for I := 1 to Header.CompanyCount do
   begin
     Header.PlayerNames[I] := TileOwnerDisplayNames[I];
@@ -690,7 +690,7 @@ begin
   Calendar^.Day := Header.Day;
   Calendar^.Month := Header.Month;
   Calendar^.Year := Header.Year;
-  for I := 1 to 8 do PlayerColorOrder[I - 1] := Header.OwnerColors[I];
+  for I := 1 to 8 do OwnerColorState.PlayerColorOrder[I - 1] := Header.OwnerColors[I];
   for I := 1 to 8 do
   begin
     if I <= 2 then TileOwnerDisplayNames[I] := LanCompanyName(I)

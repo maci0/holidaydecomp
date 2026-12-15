@@ -88,7 +88,7 @@ procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 
 var
-  ReplayDelayTableBase: Word absolute CREDIT.SoundReplayDelayHeadBytes;
+  ReplayDelayTableBase: Word absolute CREDIT.{$IFDEF HD_WIN32}SoundReplayDelayBytes{$ELSE}SoundReplayDelayHeadBytes{$ENDIF};
   SoundLoadedFlags: array[0..41] of Byte absolute CREDIT.SoundLoadedFlagBytes;
 
 implementation
@@ -636,7 +636,7 @@ type
     InitiatingActor, TargetOwner: Byte;
     Kind: ShortInt;
     case Byte of
-      0: (X, Y: Integer; Delay: Word; Used: Byte);
+      0: (X, Y: SmallInt; Delay: Word; Used: Byte);
       { The native calls push Y:X as one LongInt. }
       1: (XY: LongInt);
   end;
@@ -645,12 +645,15 @@ type
   TBuildingEventDispatchView = packed record
     Kind: Byte;
     case Byte of
-      0: (X, Y: Integer; Delay: Word; Used: Byte);
+      0: (X, Y: SmallInt; Delay: Word; Used: Byte);
       { The native calls push Y:X as one LongInt. }
       1: (XY: LongInt);
   end;
   TBuildingEventDispatchTable = array[1..BuildingEventSlotCount] of TBuildingEventDispatchView;
   PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
+const
+  SabotageDispatchSizeCheck = 1 div Ord(SizeOf(TSabotageEventDispatchView) = SizeOf(TSabotageEventSlot));
+  BuildingDispatchSizeCheck = 1 div Ord(SizeOf(TBuildingEventDispatchView) = SizeOf(TBuildingEventSlot));
 var
   EventIndex: Integer;
   Node: SCHLUSS.PPlacementNode;

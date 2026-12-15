@@ -117,11 +117,16 @@ Win32 uses its own VCL controls and resources. The port replaces segmented
 pointers, widens window and bitmap handles and retains 16-bit fields in saved
 records. Gameplay and save compatibility still need testing.
 
-Under Docker Wine 8, Win32 HD can show a `Division by zero.` dialog behind
-the game window after mid-January in the first Pier Trade challenge. This
-reproduces before and after the HD typography change with the RGB pack,
-`/skipintro /size=1440x1080 /fixes`, and both English at 2× and German at 1×.
-Win16 continues through the same date.
+The Win32 linker pads each typed constant to four bytes, drops unreferenced
+ones and reorders units, and `Integer` is 32 bits wide. Win32 builds therefore
+declare each data table as one constant, and `src/main/SPANDATA.PAS` assembles
+the tables that span several retail data chunks at startup. Packed map points
+are built with `GFX.PackTile` instead of a `LongInt` laid over two stack words.
+`tools/test_win32_data.py` checks all three rules. Before this, Win32 games
+raised access violations and repeated `Division by zero.` dialogs from January.
+
+Known issue: in Win32 HD at sea, a moving whale can leave copies of its sprite
+on each tile it passes until the view is redrawn.
 
 Use the pack's `WAVEMIX` runtime for Win32. The [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm)
 ships `WAVMIX32.DLL` with different ordinals for all ten imports and a 24-byte

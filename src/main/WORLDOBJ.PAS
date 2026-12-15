@@ -40,9 +40,6 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 
 implementation
 
-{$IFDEF MULTIPLAYER}{$DEFINE PACK_CLASSIFIED_TILE}{$ENDIF}
-{$IFDEF HD}{$IFDEF HD_WIN32}{$DEFINE PACK_CLASSIFIED_TILE}{$ENDIF}{$ENDIF}
-
 {$IFDEF ENGLISH}
 uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
   UEMAP2;
@@ -655,7 +652,7 @@ var
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF PACK_CLASSIFIED_TILE}
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
@@ -664,7 +661,7 @@ begin
   FindClassifiedNodeAtPoint := nil;
 {$ENDIF}
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF PACK_CLASSIFIED_TILE}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -728,14 +725,14 @@ var
   SecondChild: PSecondRegionChildView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF PACK_CLASSIFIED_TILE}
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
   FirstHead: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF PACK_CLASSIFIED_TILE}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   CountOrPercent := 0;
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
@@ -827,12 +824,12 @@ var
   FirstChild, SecondChild: PClassifiedNodeStateView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF PACK_CLASSIFIED_TILE}
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF PACK_CLASSIFIED_TILE}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -902,7 +899,7 @@ end;
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 type
-  TPositionWords = packed record X, Y: {$IFDEF MULTIPLAYER}SmallInt{$ELSE}Integer{$ENDIF}; end;
+  TPositionWords = packed record X, Y: SmallInt; end;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var
@@ -1040,7 +1037,7 @@ function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Last
 var
   LastX, LastY: Byte;
   Cost, NewlyOwnedTileCount: LongInt;
-{$IFDEF MULTIPLAYER}
+{$IFDEF HD_WIN32}
   PackedStart, PackedEnd: LongInt;
 {$ELSE}
   { The Win16 stack packs each X and Y pair. }
@@ -1049,7 +1046,7 @@ var
 {$ENDIF}
 begin
   TryPlaceConstructionLine := False;
-{$IFDEF MULTIPLAYER}
+{$IFDEF HD_WIN32}
   PackedStart := GFX.PackTile(StartX, StartY);
   PackedEnd := GFX.PackTile(EndX, EndY);
 {$ENDIF}
@@ -1157,7 +1154,9 @@ var
   Node: PPlacementView;
   BridgeDemolitionCost: LongInt;
   TargetPoint: TPoint absolute PackedPoint;
+{$IFNDEF HD_WIN32}
   ScanPoint: TPoint absolute ScanX;
+{$ENDIF}
 
 {$F-}
   { ADDRESS: MAIN 0x000f276f }
@@ -1325,7 +1324,12 @@ begin
       begin
         { kept: BridgeDemolitionCost sums DemolitionPerTile for every bridge tile but is never charged. }
         BridgeDemolitionCost := 0;
+{$IFDEF HD_WIN32}
+        ScanX := TargetPoint.X;
+        ScanY := TargetPoint.Y;
+{$ELSE}
         ScanPoint := TargetPoint;
+{$ENDIF}
         FirstPoint := TargetPoint;
         case MAP.TileVisualVariantMap^[TargetPoint.X, TargetPoint.Y] of
           2, 4:
@@ -1335,7 +1339,12 @@ begin
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
               begin
                 ClearDemolitionSegmentTile(ScanY, ScanX);
+{$IFDEF HD_WIN32}
+                FirstPoint.X := ScanX;
+                FirstPoint.Y := ScanY;
+{$ELSE}
                 FirstPoint := ScanPoint;
+{$ENDIF}
                 Dec(ScanX);
               end;
             end;
@@ -1346,12 +1355,22 @@ begin
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
               begin
                 ClearDemolitionSegmentTile(ScanY, ScanX);
+{$IFDEF HD_WIN32}
+                FirstPoint.X := ScanX;
+                FirstPoint.Y := ScanY;
+{$ELSE}
                 FirstPoint := ScanPoint;
+{$ENDIF}
                 Inc(ScanY);
               end;
             end;
         end;
+{$IFDEF HD_WIN32}
+        ScanX := TargetPoint.X;
+        ScanY := TargetPoint.Y;
+{$ELSE}
         ScanPoint := TargetPoint;
+{$ENDIF}
         case MAP.TileVisualVariantMap^[TargetPoint.X, TargetPoint.Y] of
           0, 4:
             begin

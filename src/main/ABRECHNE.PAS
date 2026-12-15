@@ -352,7 +352,6 @@ end;
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 var
-  SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
 {$IFDEF MULTIPLAYER}
@@ -372,7 +371,7 @@ begin
       if (DATEN.ScenarioStateFlags[1] = 0) and (DATEN.EndingFinanceColorState[0] = 0) then
       begin
         Score.RatingScore := DATEN.ComputePlayerRatingScore(1);
-        HIGHSCOR.RecordCurrentHighScore(SessionLabel.Text, DateToStr(Date),
+        HIGHSCOR.RecordCurrentHighScore(DATEN.TileOwnerDisplayNames[1], DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
           Score.RatingScore, @MAP.HighscoreFormPtr^);
         Score.HasRecordedHighScore := 1;
@@ -1994,13 +1993,18 @@ type
   end;
   PAccountingFinanceWindowView = ^TAccountingFinanceWindowView;
   TRenovationPeriodOwnerView = packed record
-    Pad0: array[0..104] of Byte;
     { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
+{$IFDEF HD_WIN32}
+    ByOwnerId: array[1..8] of Byte;
+{$ELSE}
+    Pad0: array[0..104] of Byte;
     ByOwnerId: array[0..8] of Byte;
+{$ENDIF}
   end;
 var
   UnusedFrameWord: Word;
-  RenovationPeriodView: TRenovationPeriodOwnerView absolute DATEN.PadData1200_00CA;
+  RenovationPeriodView: TRenovationPeriodOwnerView absolute
+    DATEN.{$IFDEF HD_WIN32}RenovationPeriods{$ELSE}PadData1200_00CA{$ENDIF};
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
   FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;

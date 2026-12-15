@@ -234,8 +234,8 @@ type
       1: (Skip: array[0..431] of Byte; SpriteOffsets: array[0..61] of Word);
   end;
   TSpawnVehicle = packed record
-    FirstOffsetX, FirstOffsetY, UnusedFirstWord1, UnusedFirstWord2, KindSpecificSelector: Integer;
-    SecondOffsetX, SecondOffsetY, UnusedSecondWord1, UnusedSecondWord2: Integer;
+    FirstOffsetX, FirstOffsetY, UnusedFirstWord1, UnusedFirstWord2, KindSpecificSelector: SmallInt;
+    SecondOffsetX, SecondOffsetY, UnusedSecondWord1, UnusedSecondWord2: SmallInt;
   end;
   TSpawnVehicles = packed record
     Prefix: array[0..463] of Byte;
@@ -981,7 +981,7 @@ end;
 function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;
 begin
   MAP.SpawnOriginPosition := OriginPosition;
-  SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);
+  SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(SpawnX, SpawnY){$ELSE}MAP.PLongIntValue(@SpawnX)^{$ENDIF}, ActorKind);
   if SpawnOriginLowWord = UnassignedSpawnOrigin then
     TrySpawnOriginLinkedActor := True
   else
@@ -1298,7 +1298,9 @@ type
   TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
   PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record
+{$IFNDEF HD_WIN32}
     Prefix: array[0..1] of Byte;
+{$ENDIF}
     SpriteBase: array[0..9] of Byte;
     Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt;
   end;
@@ -1314,7 +1316,7 @@ var
   Ground: TGroundSpriteView absolute MAP.GraphicResourceStorage;
   Terrain: TTerrainSpriteTables absolute MAP.TerrainPositionPointerStorage;
   Patterns: PRenderPatterns absolute MAP.BuildingPositionPointerStorage;
-  TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
+  TileData: TTileDrawParametersView absolute DATEN.{$IFDEF HD_WIN32}TerrainSlopeTableOffsets{$ELSE}PadData1200_0000{$ENDIF};
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin
   SampleX := TileX;
@@ -2133,7 +2135,7 @@ var
   Origin: GFX.TMapPoint;
   CellY, CellX: Integer;
   OffsetX, OffsetY: Integer;
-{$IFNDEF MULTIPLAYER}
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
   PackedCell: LongInt absolute CellX;
 {$ENDIF}
@@ -2146,14 +2148,14 @@ begin
   if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and
     (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
-    GFX.NormalizeMapPoint({$IFDEF MULTIPLAYER}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Origin);
+    GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Origin);
     FootprintKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
     for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Width - 1 do
       for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Height - 1 do
       begin
         CellX := Integer(Origin.X) + OffsetX;
         CellY := Integer(Origin.Y) + OffsetY;
-        SpawnActorAtPosition({$IFDEF MULTIPLAYER}GFX.PackTile(CellX, CellY){$ELSE}PackedCell{$ENDIF},
+        SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(CellX, CellY){$ELSE}PackedCell{$ENDIF},
           MAP.DemolitionActorKind);
         PrimaryActorTileStateMap^[CellX, CellY] := 255;
         SecondaryActorTileStateMap^[CellX, CellY] := 255;

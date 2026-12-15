@@ -1199,7 +1199,9 @@ end;
 procedure DrawFinanceAccountValues(var Window: TFinanceInteractionView);
 const
   FinanceCaptionBanksSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionBanks) = 96);
+{$IFNDEF HD_WIN32}
   RenovationStorageSizeCheck = 1 div Ord(SizeOf(DATEN.PadData1200_00CA) = 128);
+{$ENDIF}
   AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = 168);
   RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = 126);
 var

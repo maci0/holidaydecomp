@@ -75,7 +75,7 @@ begin
   BlockWrite(StateFile, GameFeatureFlags[4], 1);
   BlockWrite(StateFile, GameFeatureFlags[5], 1);
   BlockWrite(StateFile, NewsAudioAndPauseFlags[0], 1);
-  BlockWrite(StateFile, DATEN.PlayerColorOrder, SizeOf(DATEN.PlayerColorOrder));
+  BlockWrite(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
@@ -198,7 +198,7 @@ begin
   BlockRead(StateFile, DATEN.GameFeatureFlags[4], 1);
   BlockRead(StateFile, DATEN.GameFeatureFlags[5], 1);
   BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[0], 1);
-  BlockRead(StateFile, DATEN.PlayerColorOrder, SizeOf(DATEN.PlayerColorOrder));
+  BlockRead(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockRead(StateFile, DATEN.MapFacing, 1);
   BlockRead(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
   BlockRead(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
@@ -420,9 +420,9 @@ begin
   else
     MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmhi\';
   ReadLn(SetupFile, SetupLine);
-  DATEN.WaveAudioInstalled := Ord(SetupLine <> 'N');
+  DATEN.GameFeatureFlags[2] := Ord(SetupLine <> 'N');
   MAP.GraphicResources.LowQualitySound := 0;
-  if DATEN.WaveAudioInstalled <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
     if SetupLine = 'L' then
     begin
       MAP.MapScenarioSoundPaths.SoundDirectory := 'SoundLo\';
@@ -522,14 +522,14 @@ begin
   EndingFinanceColorState[0] := 0;
   EndingFinanceColorState[1] := 0;
   EndingFinanceColorState[2] := 0;
-  DATEN.PlayerColorOrder[0] := 1;
-  DATEN.PlayerColorOrder[1] := 2;
-  DATEN.PlayerColorOrder[2] := 3;
-  DATEN.PlayerColorOrder[3] := 4;
-  DATEN.PlayerColorOrder[4] := 5;
-  DATEN.PlayerColorOrder[5] := 6;
-  DATEN.PlayerColorOrder[6] := 7;
-  DATEN.PlayerColorOrder[7] := 8;
+  DATEN.OwnerColorState.PlayerColorOrder[0] := 1;
+  DATEN.OwnerColorState.PlayerColorOrder[1] := 2;
+  DATEN.OwnerColorState.PlayerColorOrder[2] := 3;
+  DATEN.OwnerColorState.PlayerColorOrder[3] := 4;
+  DATEN.OwnerColorState.PlayerColorOrder[4] := 5;
+  DATEN.OwnerColorState.PlayerColorOrder[5] := 6;
+  DATEN.OwnerColorState.PlayerColorOrder[6] := 7;
+  DATEN.OwnerColorState.PlayerColorOrder[7] := 8;
   MapFacing := 0;
   DATEN.TerrainEventFlags.StormSurgeActive := 0;
   DATEN.TerrainEventFlags.EarthquakeActive := 0;
@@ -549,6 +549,11 @@ begin
   DATEN.TerrainSlopeHeights.LeadWord := 1;
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;
+{$IFDEF HD_WIN32}
+  DATEN.MapImageWidthWord := 624;
+  DATEN.MapImageHeightWord := 405;
+{$ELSE}
   DATEN.PackedMapImageDimensions := (LongInt(405) shl 16) or 624;
+{$ENDIF}
 end;
 end.

@@ -1251,8 +1251,8 @@ var
   CursorPos: TPoint;
   Found: Boolean;
   Hints: TTimerHints absolute Data1600;
-  StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
-  FramePhase: Integer absolute DATEN.ScheduledEventPhaseBytes;
+  StatusTicks: SmallInt absolute DATEN.StatusMessageTicksBytes;
+  FramePhase: SmallInt absolute DATEN.ScheduledEventPhaseBytes;
 begin
 {$IFDEF MULTIPLAYER}
   if not LanGuest and LanSimulationPaused then Exit;

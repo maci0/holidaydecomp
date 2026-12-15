@@ -201,6 +201,9 @@ const
 {$F-}
 procedure WriteWindowStates(var StateFile: file);
 type
+{$IFDEF HD_WIN32}
+  TWindowStateTable = array[0..16] of TForm;
+{$ELSE}
   TWindowStateView = packed record
     Pad: array[0..29] of Byte;
     Left, Top, Width, Height: Integer;
@@ -209,6 +212,7 @@ type
   end;
   PWindowStateView = ^TWindowStateView;
   TWindowStateTable = array[0..16] of PWindowStateView;
+{$ENDIF}
   PWindowStateTable = ^TWindowStateTable;
 var
   WindowIndex: ShortInt;
@@ -218,7 +222,7 @@ begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
-      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
+      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF HD_WIN32}^{$ENDIF} do
       begin
         GeometryValue := 0;
         SavedFlag := 0;
@@ -238,9 +242,9 @@ begin
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Visible);
         BlockWrite(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Enabled);
         BlockWrite(StateFile, SavedFlag, 1);
       end;
   {$I+}

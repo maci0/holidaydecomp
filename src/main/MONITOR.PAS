@@ -869,8 +869,8 @@ var
   EntryIndex, TemplateIndex: Word;
   Line: string;
   DataFile: Text;
-  ScreenHeight: Integer absolute MAP.DisplayHeight;
-  ScreenWidth: Integer absolute MAP.DisplayWidth;
+  ScreenHeight: SmallInt absolute MAP.DisplayHeight;
+  ScreenWidth: SmallInt absolute MAP.DisplayWidth;
   Templates: array[0..2] of PSharedMonitorTemplateTable absolute MAP.NewsTemplateTablePtrs;
   MonitorBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;

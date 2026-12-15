@@ -467,7 +467,8 @@ begin
 {$ELSE}
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
 {$ENDIF}
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
 {$IFDEF HD_WIN32}
           DATEN.StartMenuEconomyLevelSnapshot :=
             UIBASE.TOptionWords(START.PStartWindowStateView(MAP.StartFormPtr)^.EconomyLevelSlider.Value);
@@ -628,7 +629,8 @@ begin
             13: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             0:
@@ -932,7 +934,8 @@ begin
         if Byte(ScenarioModeFlag) <> 0 then
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
           DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
         end;
         TObject(MAP.StartFormPtr).Free;
@@ -1057,7 +1060,8 @@ begin
             6: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             0:

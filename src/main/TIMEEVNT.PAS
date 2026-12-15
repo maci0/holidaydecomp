@@ -29,7 +29,8 @@ begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := MAP.PLongIntValue(@PositionX)^;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition :=
+    {$IFDEF HD_WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
 procedure AdvanceTimedEvents;

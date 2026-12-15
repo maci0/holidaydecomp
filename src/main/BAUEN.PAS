@@ -1263,7 +1263,7 @@ type
     Condition: Byte;
     Next: PFirstRegionChildView;
     RequestedCount: LongInt;
-    ClassZeroCount: Integer;
+    ClassZeroCount: SmallInt;
     Fee: LongInt;
   end;
   PSecondRegionChildView = ^TSecondRegionChildView;

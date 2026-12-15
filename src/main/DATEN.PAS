@@ -55,12 +55,13 @@ type
 const
   TerrainEventFlagsSizeCheck = 1 div Ord(SizeOf(TTerrainEventFlags) = 3);
 type
-  TSessionLabelView = packed record
-    UnusedPrefixBytes: array[0..1] of Byte;
-    Text: string;
+  { The flags and the owner colors are one table: element 3 is the color of owner 0. }
+  TOwnerColorState = packed record
+    EndingAndFinanceFlags: array[0..3] of Byte;
+    PlayerColorOrder: array[0..7] of Byte;
   end;
 const
-  SessionLabelViewSizeCheck = 1 div Ord(SizeOf(TSessionLabelView) = 258);
+  OwnerColorStateSizeCheck = 1 div Ord(SizeOf(TOwnerColorState) = 12);
 type
   TEndingScoreStateView = packed record
     RatingScore: LongInt;
@@ -1373,10 +1374,10 @@ begin
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
 {$IFDEF HD_WIN32}
   with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
-    if ValueToggle.Selected <> FinanceToggleSelection then
+    if ValueToggle.Selected <> EndingFinanceColorState[2] then
       UIBASE.ToggleBitmapSelection(Image, ValueToggle);
 {$ELSE}
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
     UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
       PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
 {$ENDIF}
@@ -1442,10 +1443,10 @@ begin
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
 {$IFDEF HD_WIN32}
   with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
-    if ValueToggle.Selected <> FinanceToggleSelection then
+    if ValueToggle.Selected <> EndingFinanceColorState[2] then
       UIBASE.ToggleBitmapSelection(Image, ValueToggle);
 {$ELSE}
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
     UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
       PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
 {$ENDIF}
@@ -1812,7 +1813,8 @@ begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := MAP.PLongIntValue(@PositionX)^;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition :=
+    {$IFDEF HD_WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00023084 }

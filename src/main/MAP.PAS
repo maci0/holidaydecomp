@@ -1097,7 +1097,7 @@ var
   EditResult: Word;
   FailureY: Word;
   FailureX: Word;
-  PackedFailurePosition: LongInt absolute FailureX;
+  PackedFailurePosition: LongInt{$IFNDEF HD_WIN32} absolute FailureX{$ENDIF};
   PackedBlockedTile: LongInt absolute BlockedTileX;
   RaisedCells: PWordValue;
   DirtyMinX: Byte;
@@ -1290,6 +1290,9 @@ begin
     EditResult := StatusWaterTooDeep;
   if EditResult <> 0 then
   begin
+{$IFDEF HD_WIN32}
+    PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
+{$ENDIF}
     SpawnActorAtPosition(PackedFailurePosition, 42);
     PackedBlockedTile := PackedFailurePosition;
   end;
@@ -1471,7 +1474,7 @@ var
   EditResult: Word;
   FailureY: Word;
   FailureX: Word;
-  PackedFailurePosition: LongInt absolute FailureX;
+  PackedFailurePosition: LongInt{$IFNDEF HD_WIN32} absolute FailureX{$ENDIF};
   PackedBlockedTile: LongInt absolute BlockedTileX;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
@@ -1666,6 +1669,9 @@ begin
     EditResult := StatusAlreadyDeep;
   if EditResult <> 0 then
   begin
+{$IFDEF HD_WIN32}
+    PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
+{$ENDIF}
     SpawnActorAtPosition(PackedFailurePosition, 42);
     PackedBlockedTile := PackedFailurePosition;
   end;
@@ -2394,7 +2400,7 @@ type
     X, Y: Integer;
   end;
   PTerrainPresetSignedGrid = ^TTerrainPresetSignedGrid;
-  TTerrainPresetSignedGrid = array[0..4, 0..4] of Integer;
+  TTerrainPresetSignedGrid = array[0..4, 0..4] of SmallInt;
 var
   PathPoints: array[0..PathSegmentCount] of TTerrainPathPoint;
   SegmentPercent: Integer;
@@ -3088,10 +3094,14 @@ var
   BaseHeight: Byte;
   Cost: LongInt;
   Outcome: Byte;
-  InputPoint: WORLDOBJ.TConstructionPoint absolute X;
+  InputPoint: WORLDOBJ.TConstructionPoint{$IFNDEF HD_WIN32} absolute X{$ENDIF};
 begin
   if (X > 0) and (X < LastMapTileIndex) and (Y > 0) and (Y < LastMapTileIndex) then
   begin
+{$IFDEF HD_WIN32}
+    InputPoint.X := X;
+    InputPoint.Y := Y;
+{$ENDIF}
     FirstPoint := InputPoint;
     SecondPoint := InputPoint;
     case Direction of

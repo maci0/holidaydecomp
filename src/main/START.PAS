@@ -652,7 +652,7 @@ type
   PStartWindowTextView = ^TStartWindowTextView;
   PStartFormSlot = ^Pointer;
   PStartWindowStateView = ^TStartWindowStateView;
-  { Indexed by owner id: element N is DATEN.PlayerColorOrder[N - 1]. }
+  { Indexed by owner id: element N is DATEN.OwnerColorState.PlayerColorOrder[N - 1]. }
   TOwnerPaletteIndices = array[0..8] of Byte;
   POwnerPaletteIndices = ^TOwnerPaletteIndices;
 {$IFDEF MULTIPLAYER}
@@ -867,11 +867,9 @@ end;
 
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
-var
-  SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
   DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
-  SessionLabel.Text := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
+  DATEN.TileOwnerDisplayNames[1] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
 {$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
@@ -1100,8 +1098,8 @@ begin
   for OwnerIndex := 2 to 8 do
     if POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] = SelectedColor then
     begin
-      POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] := DATEN.PlayerColorOrder[0];
-      DATEN.PlayerColorOrder[0] := SelectedColor;
+      POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] := DATEN.OwnerColorState.PlayerColorOrder[0];
+      DATEN.OwnerColorState.PlayerColorOrder[0] := SelectedColor;
     end;
 end;
 {$F+}
@@ -1801,8 +1799,6 @@ end;
 { ADDRESS: ENGLISH 0x000b378f }
 { ADDRESS: MAIN 0x000b27e6 }
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
-var
-  SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
   Window.BackgroundBitmap := TBitmap.Create;
   Window.SliderDecreaseBitmap := TBitmap.Create;
@@ -1925,7 +1921,7 @@ begin
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 260, 118, 16);
   DATEN.PNativeStartTextInput(@Window.PlayerNameInput)^.Initialize(
-    12, SessionLabel.Text, 9, 11, 74, 174, 156, 16);
+    12, DATEN.TileOwnerDisplayNames[1], 9, 11, 74, 174, 156, 16);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, 74, 194, 16, 16);
   PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
