@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.22.0
 
+- Fix Win32 access violations and division-by-zero dialogs caused by the retail data and stack layout.
+- Add the Pascal to C conversion tooling and update Rebrew to 6.148.2.
 - Make the committed Pascal the source: remove the template generator and its tools; native bindings come from the source address comments.
 - Condense Markdown and comments; add `tools/token_check.py` to catch dropped addresses, numbers, spans and links.
 - Run the Python suite in parallel under pytest-xdist and add `make coverage` (slipcover).

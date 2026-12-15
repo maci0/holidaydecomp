@@ -275,5 +275,5 @@ The committed Pascal in `src/main` is the source; edit it directly and rebuild
 
 ## Release
 
-Current release: **v0.21.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current release: **v0.22.0**. See [CHANGELOG.md](CHANGELOG.md).
 There is no production service to deploy.
