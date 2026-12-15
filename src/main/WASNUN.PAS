@@ -7,7 +7,7 @@ unit Wasnun;
 interface
 
 {$IFDEF ENGLISH}
-uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   UIBASE;
@@ -30,15 +30,20 @@ type
     ProgressMessageText: string;
     ProgressMessageBuffer: Pointer;
     ProgressBackgroundBitmap, ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
+{$IFDEF HD_WIN32}
+    ProgressIndicator: UIBASE.TBitmapPercentIndicator;
+{$ELSE}
     ProgressIndicator: TProgressIndicatorPrefix;
     ProgressIndicatorPercent: LongInt;
+{$ENDIF}
   end;
 
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP,
-  UIBASE;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP
+  {$IFNDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}
@@ -67,9 +72,9 @@ procedure InitializeProgressWindow(var Window: TProgressWindowView);
 begin
   GetMem(TWasNunForm(@Window).ProgressMessageBuffer, SizeOf(TProgressMessageTable));
   LoadProgressMessages(@Window);
-  TWasNunForm(@Window).ProgressBackgroundBitmap := TBitmap.Create;
-  TWasNunForm(@Window).ProgressPercentBaseBitmap := TBitmap.Create;
-  TWasNunForm(@Window).ProgressPercentOverlayBitmap := TBitmap.Create;
+  TWasNunForm(@Window).ProgressBackgroundBitmap := Graphics.TBitmap.Create;
+  TWasNunForm(@Window).ProgressPercentBaseBitmap := Graphics.TBitmap.Create;
+  TWasNunForm(@Window).ProgressPercentOverlayBitmap := Graphics.TBitmap.Create;
   TWasNunForm(@Window).ProgressBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'WasNun.bmp');
   TWasNunForm(@Window).ProgressPercentBaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Prozent.bmp');
   TWasNunForm(@Window).ProgressPercentOverlayBitmap.LoadFromFile(MAP.BitmapDirectory + 'Prozentp.bmp');
@@ -85,6 +90,11 @@ begin
     Top := 0;
     Left := 0;
   end;
+{$IFDEF HD}
+  TForm(@Window).Caption := Application.Title;
+  PrepareScaledBitmap(TWasNunForm(@Window).Bild);
+  ScaleImage(TWasNunForm(@Window).Bild);
+{$ENDIF}
   TForm(@Window).Height := TWasNunForm(@Window).Bild.Height;
   TForm(@Window).Width := TWasNunForm(@Window).Bild.Width;
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
@@ -120,10 +130,26 @@ procedure DrawProgressWindow(MessageText: string; Percent: Word; var Window: TPr
 begin
   TWasNunForm(@Window).ProgressPercent := Percent;
   TWasNunForm(@Window).ProgressMessageText := MessageText;
+{$IFDEF HD}
+  LogicalCanvas(TWasNunForm(@Window).Bild).Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ELSE}
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ENDIF}
+{$IFDEF HD_WIN32}
+  TWasNunForm(@Window).ProgressIndicator.Percent := Percent;
+  TWasNunForm(@Window).ProgressIndicator.Draw(TWasNunForm(@Window).Bild);
+  DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, TWasNunForm(@Window).ProgressBackgroundBitmap.Width,
+    1, 1, TWasNunForm(@Window).ProgressMessageText);
+{$ELSE}
   TWasNunForm(@Window).ProgressIndicatorPercent := Integer(TWasNunForm(@Window).ProgressPercent);
   PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Draw(TWasNunForm(@Window).Bild);
+{$IFDEF HD}
+  DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, TWasNunForm(@Window).ProgressBackgroundBitmap.Width,
+    1, 1, TWasNunForm(@Window).ProgressMessageText);
+{$ELSE}
   DrawBitmapText(TWasNunForm(@Window).Bild, 9, 0, 21, Window.MessageDrawWidth, 1, 1, TWasNunForm(@Window).ProgressMessageText);
+{$ENDIF}
+{$ENDIF}
   TWasNunForm(@Window).Bild.Refresh;
 end;
 
@@ -131,8 +157,16 @@ end;
 procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
   InitializeProgressWindow(Window);
+{$IFDEF HD}
+  LogicalCanvas(TWasNunForm(@Window).Bild).Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ELSE}
   TWasNunForm(@Window).Bild.Canvas.Draw(0, 0, TWasNunForm(@Window).ProgressBackgroundBitmap);
+{$ENDIF}
+{$IFDEF HD_WIN32}
+  TWasNunForm(@Window).ProgressIndicator.Enable(TWasNunForm(@Window).Bild);
+{$ELSE}
   PMenuControlDispatchView(@TWasNunForm(@Window).ProgressIndicator)^.Enable(TWasNunForm(@Window).Bild);
+{$ENDIF}
   DrawProgressWindow('', 0, Window);
   TForm(@Window).Show;
 end;

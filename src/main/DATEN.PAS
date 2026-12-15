@@ -7,6 +7,20 @@ interface
 
 uses MPlayer, Controls, Forms, SysUtils, UIBASE;
 
+{$IFDEF MULTIPLAYER}
+const
+  LocalCompanyCount = 2;
+var
+  LanMatch, LanGuest, LanWaitingForGuest: Boolean;
+  ActiveCompany, LanOutcome: Byte;
+  LanResumeFile: AnsiString;
+function IsHumanCompany(Actor: Byte): Boolean;
+function LanCompanyName(Actor: Byte): string;
+{$ELSE}
+const
+  ActiveCompany = 1;
+{$ENDIF}
+
 const
 {$IFDEF ENGLISH}
   CommonMenuCaptionCount = 25;
@@ -41,12 +55,13 @@ type
 const
   TerrainEventFlagsSizeCheck = 1 div Ord(SizeOf(TTerrainEventFlags) = 3);
 type
-  TSessionLabelView = packed record
-    UnusedPrefixBytes: array[0..1] of Byte;
-    Text: string;
+  { The flags and the owner colors are one table: element 3 is the color of owner 0. }
+  TOwnerColorState = packed record
+    EndingAndFinanceFlags: array[0..3] of Byte;
+    PlayerColorOrder: array[0..7] of Byte;
   end;
 const
-  SessionLabelViewSizeCheck = 1 div Ord(SizeOf(TSessionLabelView) = 258);
+  OwnerColorStateSizeCheck = 1 div Ord(SizeOf(TOwnerColorState) = 12);
 type
   TEndingScoreStateView = packed record
     RatingScore: LongInt;
@@ -174,6 +189,19 @@ uses DIALOGS, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, BAUMENU, SCHIR
 uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
+{$ENDIF}
+
+{$IFDEF MULTIPLAYER}
+function IsHumanCompany(Actor: Byte): Boolean;
+begin
+  IsHumanCompany := (Actor = 1) or (LanMatch and (Actor = 2));
+end;
+
+function LanCompanyName(Actor: Byte): string;
+begin
+  if MAP.LocaleMode = 0 then LanCompanyName := 'Spieler ' + IntToStr(Actor)
+  else LanCompanyName := 'Player ' + IntToStr(Actor);
+end;
 {$ENDIF}
 
 type
@@ -808,6 +836,7 @@ type
     add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
+{$IFNDEF HD_WIN32}
   TListItemsView = packed record
     Top, Left, Width: Word;
     HeightThroughBackgroundBitmap: array[0..8] of Byte;
@@ -817,8 +846,13 @@ type
     SelectedIndex: Integer;
     ItemCount, FirstVisibleIndex: Integer;
   end;
+{$ENDIF}
 var
+{$IFDEF HD_WIN32}
+  ListState: UIBASE.TBitmapList absolute Self;
+{$ELSE}
   ListState: TListItemsView absolute Self;
+{$ENDIF}
   ItemIndex: Integer;
   VisibleRow: Word;
 begin
@@ -861,7 +895,7 @@ begin
     if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, Condition) then
     begin
       WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);
-      if Actor = 1 then
+      if Actor = ActiveCompany then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition),
           @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -869,7 +903,7 @@ begin
       end;
       Condition := 127;
     end
-    else if Actor = 1 then
+    else if Actor = ActiveCompany then
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
@@ -888,14 +922,14 @@ begin
                   GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
               LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
-      if Actor = 1 then
+      if Actor = ActiveCompany then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice,
           @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
         ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
       end;
     end
-  else if Actor = 1 then
+  else if Actor = ActiveCompany then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
@@ -1244,6 +1278,13 @@ var
 {$ENDIF}
 begin
   MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+{$IFDEF MULTIPLAYER}
+  if LanGuest then
+  begin
+    Application.Terminate;
+    Exit;
+  end;
+{$ENDIF}
   for WindowIndex := 0 to 16 do
     if (WindowIndex <> 11) and (WindowIndex <> 10) then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
@@ -1265,10 +1306,17 @@ begin
   until RequiredMediaPresent;
 {$ENDIF}
   MONITOR.InitializeSessionOptions;
+{$IFDEF HD}
+  TControl(MAP.BackgroundFormPtr).Show;
+{$ENDIF}
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+{$IFDEF HD_WIN32}
+  if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
+{$ELSE}
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+{$ENDIF}
 {$IFDEF ENGLISH}
   TControl(MAP.BackgroundFormPtr).Enabled := False;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled := False;
@@ -1289,6 +1337,7 @@ end;
 
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
+{$IFNDEF HD_WIN32}
 type
   TSessionMain = packed record
     Pad: array[0..387] of Byte;
@@ -1307,34 +1356,52 @@ type
     ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
+{$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
+  else BACKGROU.TryOpenMidiPlayer;
+{$ELSE}
   if MusicOptionsView.Enabled = 0 then
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+{$ENDIF}
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
+{$IFDEF HD_WIN32}
+  with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
+    if ValueToggle.Selected <> EndingFinanceColorState[2] then
+      UIBASE.ToggleBitmapSelection(Image, ValueToggle);
+{$ELSE}
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
     UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
       PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
+{$ENDIF}
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap({$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMain(MAP.MainScreenFormPtr)^{$ENDIF});
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(3);
   RefreshModeButtonBar;
+{$IFDEF HD_WIN32}
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
+{$ELSE}
   PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
   PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
+{$ENDIF}
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
+{$IFNDEF HD_WIN32}
 type
   TSessionMain = packed record
     Pad: array[0..387] of Byte;
@@ -1353,33 +1420,53 @@ type
     ValueToggleSelected: Byte;
   end;
   PSessionMoney = ^TSessionMoney;
+{$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
+  else if not BACKGROU.IsMidiPlayerOpen then
+    if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
+{$ENDIF}
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
+{$IFNDEF HD_WIN32}
   if MusicOptionsView.Enabled = 0 then
   begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
   end;
+{$ENDIF}
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> FinanceToggleSelection then
+{$IFDEF HD_WIN32}
+  with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
+    if ValueToggle.Selected <> EndingFinanceColorState[2] then
+      UIBASE.ToggleBitmapSelection(Image, ValueToggle);
+{$ELSE}
+  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
     UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
       PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
+{$ENDIF}
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap({$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMain(MAP.MainScreenFormPtr)^{$ENDIF});
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(3);
   RefreshModeButtonBar;
+{$IFDEF HD_WIN32}
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+  TControl(MAP.MainScreenFormPtr).Enabled := True;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
+{$ELSE}
   PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
   TControl(MAP.MainScreenFormPtr).Enabled := True;
   PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
+{$ENDIF}
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;
 end;
@@ -1726,7 +1813,8 @@ begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := MAP.PLongIntValue(@PositionX)^;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition :=
+    {$IFDEF HD_WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00023084 }

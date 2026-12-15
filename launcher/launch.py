@@ -1,0 +1,169 @@
+"""Installed editions and their supported launch arguments."""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+from dataclasses import dataclass
+from ipaddress import IPv4Address
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Build:
+    executable: str
+    fixed_language: str = ""
+    hd: bool = False
+    win16: bool = True
+
+
+BUILDS = {
+    "german": Build("HOLIDAY.EXE", "Deutsch"),
+    "english": Build("HOLIDAYE.EXE", "English"),
+    "hd": Build("HOLIDAYHD.EXE", hd=True),
+    "classic32": Build("HOLIDAY32.EXE", win16=False),
+    "hd32": Build("HOLIDAY32HD.EXE", hd=True, win16=False),
+    "mp32": Build("HOLIDAY32MP.EXE", hd=True, win16=False),
+}
+VERSIONS = {"classic16": "16-bit Classic", "hd": "16-bit HD", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
+CLASSIC16_VARIANTS = {build.fixed_language: variant for variant, build in BUILDS.items() if build.fixed_language}
+ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
+LANGUAGES = {"Saved language": "", "Ask on startup": "/lang", "English": "/en", "Deutsch": "/de"}
+SOLO, HOST_LAN, JOIN_LAN = "Solo", "Host LAN", "Join LAN"
+PLAY_MODES = (SOLO, HOST_LAN, JOIN_LAN)
+LAN_PORT = 17492
+SCALES = ("1×", "2×")
+SIZES = (
+    "Game default", "640×480", "1024×768", "1280×720", "1280×960", "1600×1000", "1920×1080",
+    "2560×1080", "2560×1440", "3440×1440", "3840×1600", "3840×2160", "5120×1440", "5120×2160", "7680×4320",
+)
+MAX_DIMENSION = 8192
+MAX_PIXELS = 8192 * 4320
+PLAY_ROOT = Path(__file__).resolve().parent.parent / "play"
+WINE8_IMAGE = "rebrew/delphi:1.0-win16"
+
+
+def find_executable(directory: Path, build: Build) -> Path | None:
+    exact = directory / build.executable
+    if exact.is_file():
+        return exact
+    if directory.is_dir():
+        for candidate in directory.iterdir():
+            if candidate.name.casefold() == build.executable.casefold() and candidate.is_file():
+                return candidate
+    return None
+
+
+def default_profile(play_root: Path) -> tuple[str, str]:
+    for variant in ("hd", "german", "english", "hd32", "classic32", "mp32"):
+        build = BUILDS[variant]
+        packs = ("rgb", "free", "original") if build.hd else ("free", "original")
+        for pack in packs:
+            try:
+                if find_executable(play_root / f"{variant}-{pack}", build):
+                    return variant, pack
+            except OSError:
+                continue
+    return "hd", "rgb"
+
+
+def variant_for(version: str, language: str, *, mode: str = SOLO) -> str:
+    if version == "hd32" and mode != SOLO:
+        return "mp32"
+    return CLASSIC16_VARIANTS[language] if version == "classic16" else version
+
+
+def installation_name(variant: str, pack: str, original_text: bool) -> str:
+    suffix = "-text" if original_text and pack != "original" else ""
+    return f"{variant}-{pack}{suffix}"
+
+
+def launch_arguments(build: Build, language: str, size: str, scale: str,
+                     fixes: bool, skip_intro: bool, *, map_scale: str = "1×", mode: str = SOLO,
+                     host_address: str = "") -> list[str]:
+    if mode != SOLO and build != BUILDS["mp32"]:
+        raise ValueError("LAN play requires the multiplayer 32-bit HD build.")
+    if build.fixed_language:
+        return []
+
+    args = []
+    if language_option := LANGUAGES[language]:
+        args.append(language_option)
+    if build.hd:
+        if size != SIZES[0]:
+            dimensions = re.fullmatch(r"([0-9]{1,4})\s*[xX×]\s*([0-9]{1,4})", size.strip())
+            if dimensions is None:
+                raise ValueError("Enter the window size as width × height, for example 1280×720.")
+            width, height = (int(value) for value in dimensions.groups())
+            if not (640 <= width <= MAX_DIMENSION and 480 <= height <= MAX_DIMENSION):
+                raise ValueError(f"Window width must be 640–{MAX_DIMENSION} and height 480–{MAX_DIMENSION} pixels.")
+            if width * height > MAX_PIXELS:
+                raise ValueError(f"Window dimensions must fit within {MAX_PIXELS:,} pixels in total.")
+            if scale == "2×" and (width < 1280 or height < 960):
+                raise ValueError("2× interface scale requires a window of at least 1280×960.")
+            args.append(f"/size={width}x{height}")
+        args.append(f"/scale={scale[0]}")
+        if map_scale == "2×":
+            args.append("/mapscale=2")
+        args.append("/fixes" if fixes else "/original")
+    if skip_intro and mode != JOIN_LAN:
+        args.append("/skipintro")
+    if mode == HOST_LAN:
+        args.append("/host")
+    elif mode == JOIN_LAN:
+        try:
+            address = IPv4Address(host_address.strip())
+        except ValueError:
+            raise ValueError("Enter the host’s IPv4 address, such as 192.168.1.20.") from None
+        args.append(f"/join={address}")
+    return args
+
+
+def start_game(executable: Path, args: list[str]) -> subprocess.Popen[bytes]:
+    command = [str(executable), *args]
+    if os.name != "nt":
+        command.insert(0, "wine")
+    return subprocess.Popen(command, cwd=executable.parent)
+
+
+def start_wine8_game(executable: Path, args: list[str]) -> subprocess.Popen[bytes]:
+    display = os.environ.get("DISPLAY", "")
+    display_match = re.fullmatch(r"(?:unix/)?:(\d+)(?:\.\d+)?", display)
+    if not display_match:
+        raise ValueError("Docker Wine 8 needs a local X11 or XWayland display.")
+
+    records = subprocess.run(["xauth", "nlist", display], capture_output=True, text=True, timeout=5)
+    if records.returncode or not records.stdout.strip():
+        raise ValueError("Docker Wine 8 could not read the current X11 session cookie with xauth.")
+    # FamilyWild lets the existing display cookie work across container hostnames.
+    cookie = bytes.fromhex("".join("ffff" + record[4:] for record in records.stdout.splitlines()))
+    socket = f"/tmp/.X11-unix/X{display_match[1]}"
+    directory = str(executable.parent).replace('"', '""')
+    setup = ('umask 077; HOME=$(mktemp -d) && '
+             'export HOME XAUTHORITY="$HOME/Xauthority" WINEPREFIX="$HOME/wine" && '
+             'cat > "$XAUTHORITY" && exec wine "$@"')
+    uid, gid = os.getuid(), os.getgid()
+    command = [
+        "docker", "run", "--rm", "-i", "--pull=never", "--network=none", "--cap-drop=ALL",
+        "--security-opt=no-new-privileges", "--security-opt=seccomp=unconfined", "--ipc=host",
+        "--user", f"{uid}:{gid}",
+        "--mount", f'type=bind,"source={directory}",target=/game',
+        "--mount", f"type=bind,source={socket},target={socket},readonly",
+        "--workdir", "/game", "--env", f"DISPLAY={display}", "--env", "WINEARCH=win32",
+    ]
+    pulse = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{uid}")) / "pulse" / "native"
+    if pulse.is_socket():
+        pulse_source = str(pulse).replace('"', '""')
+        command.extend(["--mount", f'type=bind,"source={pulse_source}",target=/tmp/holiday-pulse,readonly',
+                        "--env", "PULSE_SERVER=unix:/tmp/holiday-pulse"])
+    command.extend(["--entrypoint", "/bin/sh", WINE8_IMAGE, "-c", setup, "holiday", f"/game/{executable.name}", *args])
+    process = subprocess.Popen(command, cwd=executable.parent, stdin=subprocess.PIPE)
+    assert process.stdin is not None
+    try:
+        with process.stdin as stream:
+            stream.write(cookie)
+    except BrokenPipeError:
+        # The launcher reports Docker's exit code if it closed stdin early.
+        pass
+    return process

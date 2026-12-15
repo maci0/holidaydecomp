@@ -1,0 +1,72 @@
+unit SPANDATA;
+{ The retail data segment holds the initialized chunks back to back, and several tables start in one chunk
+  and end in a later one. The Win32 linker pads each chunk to four bytes, drops unreferenced ones and moves
+  units around, so a table that spans chunks is assembled here in storage of its own before the game starts. }
+interface
+
+implementation
+uses SysUtils, SCHIRM, GFX, KOMPASS, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
+
+procedure CopyChunk(const Chunk; ChunkSize: Integer; var Table; TableSize, Offset: Integer);
+begin
+  if Offset + ChunkSize > TableSize then ChunkSize := TableSize - Offset;
+  if ChunkSize <= 0 then raise Exception.Create('Data chunk lies outside its table');
+  Move(Chunk, PChar(@Table)[Offset], ChunkSize);
+end;
+
+{ The chunks at 3200 to 3E24. The method tables between them stay zero. }
+procedure CopyAnimationChunks(var Table; TableSize, TableStart: Integer);
+
+  procedure Copy(const Chunk; ChunkSize, ChunkStart: Integer);
+  begin
+    if (ChunkStart >= TableStart) and (ChunkStart < TableStart + TableSize) then
+      CopyChunk(Chunk, ChunkSize, Table, TableSize, ChunkStart - TableStart);
+  end;
+
+begin
+  Copy(SCHLUSS.Data3200_L0000, SizeOf(SCHLUSS.Data3200_L0000), $3200);
+  Copy(GELDMENU.FinanceModeAndTaxCycleBytes, SizeOf(GELDMENU.FinanceModeAndTaxCycleBytes), $328E);
+  Copy(UBERMENU.Data3200_L017C, SizeOf(UBERMENU.Data3200_L017C), $337C);
+  Copy(UBERMENU.Data3400_L0000, SizeOf(UBERMENU.Data3400_L0000), $3400);
+  Copy(UBERMENU.SpawnOffsetBackingBytes, SizeOf(UBERMENU.SpawnOffsetBackingBytes), $34B0);
+  Copy(UBERMENU.Data3600_L0000, SizeOf(UBERMENU.Data3600_L0000), $3600);
+  Copy(UBERMENU.EventSiteBackingBytes, SizeOf(UBERMENU.EventSiteBackingBytes), $36A0);
+  Copy(UBERMENU.Data3800, SizeOf(UBERMENU.Data3800), $3800);
+  Copy(UBERMENU.Data3A00, SizeOf(UBERMENU.Data3A00), $3A00);
+  Copy(UBERMENU.Data3C00_L0000, SizeOf(UBERMENU.Data3C00_L0000), $3C00);
+  Copy(UBERMENU.TerrainPathPointBoundsBytes, SizeOf(UBERMENU.TerrainPathPointBoundsBytes), $3CF4);
+  Copy(CREDIT.Data3C00_L0180, SizeOf(CREDIT.Data3C00_L0180), $3D80);
+  Copy(CREDIT.SoundReplayDelayHeadBytes, SizeOf(CREDIT.SoundReplayDelayHeadBytes), $3DCE);
+  Copy(CREDIT.Data3E00_L0000, SizeOf(CREDIT.Data3E00_L0000), $3E00);
+end;
+
+{ The map header, playlist and actor lookup tables run on from a full 512-byte chunk, which the linker does not pad. }
+procedure CheckAdjacent(const First, Second);
+begin
+  if PChar(@Second) - PChar(@First) <> 512 then raise Exception.Create('Data chunks are not adjacent');
+end;
+
+initialization
+  CopyChunk(DATEN.MapImageHeightAndMenuBytes, SizeOf(DATEN.MapImageHeightAndMenuBytes),
+    DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), 0);
+  CopyChunk(DATEN.PadData1200_00CA_L0000, SizeOf(DATEN.PadData1200_00CA_L0000),
+    DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), SizeOf(DATEN.MapImageHeightAndMenuBytes));
+
+  CopyChunk(SCHIRM.PadData1600_0000_L0000, SizeOf(SCHIRM.PadData1600_0000_L0000),
+    SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), 0);
+  CopyChunk(GFX.PadData1600_0000_L014C, SizeOf(GFX.PadData1600_0000_L014C), SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), $14C);
+
+  CopyChunk(KOMPASS.NewsCategoryTableStartBytes, 30, KOMPASS.NewsCategoryByMessageKind, 180, 0);
+  CopyChunk(KOMPASS.NewsCategoryWords15And16Bytes, 4, KOMPASS.NewsCategoryByMessageKind, 180, 30);
+  CopyChunk(KOMPASS.NewsCategoryWords17To48Bytes, 64, KOMPASS.NewsCategoryByMessageKind, 180, 34);
+  CopyChunk(KOMPASS.Data1A00_0000, SizeOf(KOMPASS.Data1A00_0000), KOMPASS.NewsCategoryByMessageKind, 180, 98);
+
+  CopyAnimationChunks(SCHLUSS.Data3200, SizeOf(SCHLUSS.Data3200), $3200);
+  CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), $3600);
+  CopyAnimationChunks(UBERMENU.Data3C00, SizeOf(UBERMENU.Data3C00), $3C00);
+  CopyAnimationChunks(CREDIT.SoundReplayDelayBytes, SizeOf(CREDIT.SoundReplayDelayBytes), $3DCE);
+
+  CheckAdjacent(SCHLUSS.Data2E00, SCHLUSS.Data3000);
+  CheckAdjacent(SCHLUSS.Data3000, SCHLUSS.Data3200_L0000);
+  CheckAdjacent(UBERMENU.Data3A00, UBERMENU.Data3C00_L0000);
+end.

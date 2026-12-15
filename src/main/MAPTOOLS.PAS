@@ -21,7 +21,7 @@ procedure TryLowerTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
-  CursorCell: TPoint;
+  CursorCell: GFX.TSignedMapPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -50,7 +50,7 @@ procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
-  CursorCell: TPoint;
+  CursorCell: GFX.TSignedMapPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -85,7 +85,7 @@ end;
 
 procedure TryConstructionAtCursor(Actor: Byte);
 var
-  CursorCell: TPoint;
+  CursorCell: GFX.TSignedMapPoint;
   PlacementResult: Word;
   Cost: LongInt;
 begin
@@ -104,57 +104,57 @@ end;
 
 procedure TryConstructionForMapTool9;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool10;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool11;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool12;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool13;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool14;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool15;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool17;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool18;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool19;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure TryConstructionForMapTool20;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(ActiveCompany);
 end;
 
 procedure RequestSelectedSabotageAtCursor;
@@ -162,16 +162,16 @@ var
   SelectionState: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
   BAUMENU.UpdateHoveredMapTile;
-  SOUND.RequestSabotageAtTile(1, SelectionState.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
+  SOUND.RequestSabotageAtTile(ActiveCompany, SelectionState.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
 end;
 {$F+}
 
 procedure ApplySelectedMapTool;
 begin
   case MAP.ActiveMapToolMode of
-    6: TryRaiseTerrainAtCursor(1);
-    7: TryLowerTerrainAtCursor(1);
-    8: DemolishAtCursor(1);
+    6: TryRaiseTerrainAtCursor(ActiveCompany);
+    7: TryLowerTerrainAtCursor(ActiveCompany);
+    8: DemolishAtCursor(ActiveCompany);
     9: TryConstructionForMapTool9;
     10: TryConstructionForMapTool10;
     11: TryConstructionForMapTool11;

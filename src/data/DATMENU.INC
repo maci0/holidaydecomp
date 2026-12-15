@@ -50,4 +50,6 @@ var
   BytesFileListDownButtonVMT: array[0..35] of Byte absolute FileListDownButtonVMTAnchor;
   FileNameInputVMT: UIBASE.TControlVMT5 absolute FileNameInputVMTAnchor;
   BytesFileNameInputVMT: array[0..27] of Byte absolute FileNameInputVMTAnchor;
+{$IFNDEF HD_WIN32}
   EndMenuBoundsContinuation: array[0..169] of Byte absolute EndMenuBoundsContinuationBytes;
+{$ENDIF}

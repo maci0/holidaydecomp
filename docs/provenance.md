@@ -4666,3 +4666,30 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Evidence: the 2026-12-15 `zero_word_store` entry found Delphi storing immediates into globals in BAUMENU StartMusicPlayback and MONITOR StopMonitorVideo/HandleMonitorImageMouseUp; `--check --show` shows each of those is the low half of a LongInt constant (`mov [X],0` beside `mov [X+2],k`). `es:` fields keep their pins: `Info->LayoutWidth = 0;` in RedrawInfoBox changed bytes.
 - Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 132 passed.
 - Verified (full build, uv 0.13.10 from the scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-12: update rebrew to 6.147.0
+
+- Change: rebrew pin and `[tool.uv.sources]` tag tarball moved from 6.122.0 to 6.147.0; `uv lock` updated only rebrew. `uv.lock` is in the status fingerprint, so `status.json` and both status graphics were regenerated (`make status-measure`, `make status-graphics`): only `source_sha256` and the `rebrew` version label changed.
+- Evidence: https://github.com/maci0/rebrew/releases/tag/v6.147.0.
+- Decided by: user request to update all rebrew users to the latest release.
+- Verified: `uv run --frozen rebrew --version` printed `rebrew 6.147.0`; `./build.sh main` and `./build.sh english` rebuild `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 590 passed, 6 skipped.
+
+## 2026-12-12: status graph code accounting from status.json
+
+- Change: `make status-measure` records each edition's `accounted_text_bytes` and `total_text_bytes` in `status.json`, and `tools/gen_status_graphics.py` reads them from there instead of from Rebrew's live status. Code accounting needs `original/holiday.exe` and `original/holiday_en.exe`, which CI does not have, so CI rendered `0 / 0 bytes (N/A)` and `gen_status_graphics.py --check` failed every `make check` on main since the graphs were added.
+- Evidence: the CI render differed from `assets/reconstruction-status.svg` only in the two code-accounting bars; the measured values (407,191 / 601,310 and 61,977 / 616,896 bytes) equal those already in the committed graph, so both SVGs are unchanged.
+- Decided by: user request to fix the red CI.
+- Verified: both editions rebuild identical to the originals (`cmp`); with `original/` executables, `dist/`, `bin/` and `build/` removed, `make check` passes (237 passed, 360 skipped). New test `test_code_accounting_comes_from_status_json_not_the_original_binary` failed before the change.
+
+## 2026-12-15: update uv to 0.13.15 and ruff to 0.17.7
+
+- Change: uv moved from 0.13.10 to 0.13.15 in `required-version`, the CI workflow and the README; CI's `astral-sh/setup-uv` moved from v5 to v10.4.2; the ruff dev pin moved from 0.16.9 to 0.17.7, and `uv lock` changed only ruff. `uv.lock` is in the status fingerprint, so `status.json` was regenerated with `make status-measure`: only `source_sha256` changed.
+- Decided by: user request to update uv, ruff and ty across their repositories.
+- Verified: `./build.sh main` and `./build.sh english` rebuild `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` identical to `original/holiday.exe` and `original/holiday_en.exe` (`cmp`); `make check` 617 passed, 6 skipped.
+
+## 2026-12-15: Win32 gameplay crashes from data layout
+
+- Change: Win32 builds (`HD_WIN32`) give each data table one constant, assemble tables that span retail chunks in the new `src/main/SPANDATA.PAS`, narrow record fields over 16-bit storage from `Integer` to `SmallInt` (SOUND event dispatch views, ANIM, BAUEN, SCHIRM, MONITOR, WORLDOBJ, MAP), and pack map points with `GFX.PackTile` where Win16 laid a `LongInt` over two stack words (fixes formerly limited to `MULTIPLAYER`). Removed unused aliases `PlayerColorOrder`, `WaveAudioInstalled`, `FinanceToggleSelection` and `TSessionLabelView`; added `DATEN.OwnerColorState`. New `tools/test_win32_data.py`; probes and `gen_data.py` follow the removed aliases.
+- Why: user report: in CrossOver, b6ed712's `HOLIDAY32HD.EXE` raised an access violation at 0046F562 and then recurring division-by-zero dialogs from January. 0046F562 read the SOUND building-event table with a 12-byte stride over 8-byte slots; the division by zero (004C2465) read misplaced table data.
+- Decided by: user request to fix the bug.
+- Verified: `make win32` and `make multiplayer` build, and both retail EXEs stay identical (`cmp`). Under Wine at 1920x1080 with `/de`, b6ed712 raised division by zero within the first game month in scenarios 1 and 2 and free play; the fixed HD build ran scenarios 1, 2, 6 and free play with 7 rivals into April to August 1996 with no exception, and an info box opened on a building. The new test fails on b6ed712's source (105 subtests) and passes now; `make check` 620 passed, 6 skipped (2 status-graph failures fixed by `make status-measure`). Not verified: a run to scenario completion, CrossOver on macOS. Open: a moving whale in HD can leave sprite copies on the sea; whether b6ed712 shows it is unknown, because that build fails before reaching it.

@@ -39,6 +39,165 @@ make compare
 uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
 ```
 
+## Build Holiday Island HD
+
+With both references in `original/`, run `make hd` for Win16 NE or `make win32`
+for both experimental PE32 builds. Each command first rebuilds both retail
+executables and stops on any byte difference. Win16 HD produces
+`dist/HOLIDAYHD.EXE` and `dist/HOLIDAYHD.MAP`. All three bilingual builds use
+`ENGLISH`, `FREE_DATA` and `BILINGUAL`. The HD builds also define `HD`.
+
+For Win32, install Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK
+with `BIN/DCC32.EXE` and `LIB/Obj`. Set `DELPHI32` to the SDK root. The build
+compiles the tracked forms as Win32 resources and writes `HOLIDAY32.EXE` and
+`HOLIDAY32HD.EXE` with their maps in `dist/`. The earlier Free Pascal 3.2.2
+attempt stopped at the Delphi 1 `Forms` dependency.
+
+To prepare the [launcher](../launcher/README.md) with a sibling
+[free data checkout](https://github.com/maci0/holiday-free-data), choose the
+commands for the editions you want. Each installer needs a new directory. The
+two classic Win16 free builds work without retail references.
+
+```sh
+mkdir -p play
+./build.sh main --free-data
+./build.sh english --free-data
+../holiday-free-data/install.sh german dist/free-data/main/HOLIDAY.EXE play/german-free
+../holiday-free-data/install.sh english dist/free-data/english/HOLIDAYE.EXE play/english-free
+make hd
+../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-rgb
+../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-free free
+make win32
+../holiday-free-data/install.sh classic32 dist/HOLIDAY32.EXE play/classic32-free
+../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-rgb
+../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-free free
+python3 launcher/holiday.py
+```
+
+The bilingual installers stage German text and speech alongside the English
+data. Both languages share the English edition's twelve scenario slots and
+save layout. HD installs 24-bit bitmaps where the artwork exceeds 256 colors.
+Use `free` to keep indexed bitmaps. For a direct launch, run the executable
+from its installed game directory. Win16 HD has been tested with 32-bit Wine 8.0.
+
+```sh
+wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
+```
+
+- Choose Deutsch or English at first launch. A writable game directory keeps the
+  choice in `HOLHD.INI`. Use `/lang` to choose again or `/de` or `/en` to set it.
+- HD uses the desktop size by default. `/size=WIDTHxHEIGHT` requests a
+  centered window capped to the desktop. Enter any size from 640×480 with
+  at most 8192 pixels per axis and 35,389,440 pixels in total. Larger desktops
+  are fitted within these limits.
+- For native 4K use `/size=3840x2160 /scale=2`. On a 3840×2160 desktop
+  `/size=1920x1080` keeps the game in a centered 1920×1080 window.
+- `/scale=2` doubles bitmap controls independently of the map.
+  It needs at least 1280×960 and rounds odd dimensions down to even pixels.
+  Smaller windows use the default `/scale=1`.
+- `/mapscale=2` draws each 64-pixel tile at 128 pixels. The default
+  `/mapscale=1` shows more of the island. With a current `rgb` install,
+  the game reads double-size 24-bit map sheets from `GRAFIK2`. If a sheet
+  is missing or has the wrong format or dimensions, the game enlarges its
+  `GRAFIK` counterpart. Keep both directories from the same pack version.
+  For large sprites and controls use `/size=3840x2160 /scale=2 /mapscale=2`.
+- At both scales, Win16 and Win32 HD draw interface text with a Windows
+  TrueType font at the control's display resolution. Line breaks, alignment,
+  character advances and ink colors come from the installed font atlas and
+  metrics. Game symbols and unsupported glyphs use the atlas masks. The
+  selected font and antialiasing depend on the Windows or Wine installation.
+  Text painted into artwork scales with the artwork.
+- `/skipintro` skips the introductory movies and title splash.
+- HD defaults to `/fixes`, clearing overlapping land, road and river pixels
+  before painting. `/original` restores the original mask conditions and can
+  bring back visible seams. It leaves HD sizing and runtime compatibility
+  changes in place. Win32 classic accepts only the language and intro options.
+
+Win32 uses its own VCL controls and resources. The port replaces segmented
+pointers, widens window and bitmap handles and retains 16-bit fields in saved
+records. Gameplay and save compatibility still need testing.
+
+The Win32 linker pads each typed constant to four bytes, drops unreferenced
+ones and reorders units, and `Integer` is 32 bits wide. Win32 builds therefore
+declare each data table as one constant, and `src/main/SPANDATA.PAS` assembles
+the tables that span several retail data chunks at startup. Packed map points
+are built with `GFX.PackTile` instead of a `LongInt` laid over two stack words.
+`tools/test_win32_data.py` checks all three rules. Before this, Win32 games
+raised access violations and repeated `Division by zero.` dialogs from January.
+
+Known issue: in Win32 HD at sea, a moving whale can leave copies of its sprite
+on each tile it passes until the view is redrawn.
+
+Use the pack's `WAVEMIX` runtime for Win32. The [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm)
+ships `WAVMIX32.DLL` with different ordinals for all ten imports and a 24-byte
+playback record. Holiday expects 18 bytes. Renaming that DLL would call the
+wrong functions.
+
+### Win32 MIDI regression check
+
+- In WinPE without an MCI MIDI driver, run `HOLIDAY32MP.EXE /host /en /skipintro /size=1024x768`
+  from a complete installation. Start an island and open **Options**. The game reaches setup and
+  the map without a media error. Switching music on leaves it disabled and gameplay continues.
+- On the same system, run `HOLIDAY32MP.EXE /join=192.168.1.10 /de /skipintro /size=1024x768`
+  using a reachable host's address. The connection screen appears and the map opens after approval.
+- On a Windows system with working MCI MIDI, start a solo game. In **Options**, switch music off and
+  on, then select another enabled track. Confirm playback stops, resumes and switches tracks.
+
+### Win32 quit dialog regression check
+
+- Open a map and click the main window's top-left **X**. At 1024×768 the quit
+  dialog opens centered at 185×85. Drag its title strip, release it and
+  cancel. Open it again and confirm the quit button works.
+- Repeat at `/scale=2` on a desktop of at least 1280×960. The dialog opens at
+  370×170 and restores that height after dragging.
+- Confirm the game exits with code 0 after the movie. Repeat on WinPE without an AVI driver. The game should skip the movie and exit cleanly.
+
+## Play on a LAN
+
+`make multiplayer` rebuilds and compares both retail editions before writing
+`dist/HOLIDAY32MP.EXE` and `dist/HOLIDAY32MP.MAP`. It uses the Win32 HD toolchain.
+
+```sh
+make multiplayer
+../holiday-free-data/install.sh mp32 dist/HOLIDAY32MP.EXE play/mp32-rgb
+```
+
+Install the same build on both computers with the full data pack and
+`WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
+map scale, interface scale and language.
+
+1. From the installed directory, run `wine HOLIDAY32MP.EXE /host /en /skipintro`.
+   Choose **2 players** to generate an island. The host listens on TCP 17492
+   once the map opens.
+2. On the guest computer, run `wine HOLIDAY32MP.EXE /join=192.168.1.10 /de`
+   with the host's LAN IPv4 address. Joining skips the intro. Select **Allow Guest** on the host.
+3. The host controls Player 1 and the guest controls Player 2. Use **Pass turn**
+   to switch control. The host can select **Reclaim turn** or press Ctrl+Tab
+   and regains control if the guest disconnects.
+
+The host runs the simulation and sends an initial snapshot of the island.
+Later updates carry changes or a fresh snapshot. Each computer renders its
+own view and controls its camera. The host checks the guest's commands against
+the current turn and game rules. The companies share a calendar and keep
+separate land, buildings, balances, loans and accounts. Omit `/host` and
+`/join` for solo play.
+
+Use **Save LAN game** or Ctrl+S on the host during either player's turn. Choose
+**Load LAN game** from the host setup screen to resume a `.lan` save. LAN files
+are separate from the solo `.map` files. If Player 2 held the saved turn, the
+calendar waits for the guest to reconnect or the host to reclaim the turn.
+
+At the January 2056 accounting check, the company with higher net worth wins.
+Net worth is property value plus cash minus loans. Equal totals give a draw.
+Before then, one company wins if the other goes bankrupt.
+Bankruptcy requires net worth below the negative loan limit and a loss in the
+previous year's accounts. Both companies going bankrupt at the same check is a
+draw. The result freezes the match and can be saved.
+
+LAN play supports two human companies on a generated island. Scenarios, computer
+opponents, auctions, scripted disasters and insurance are unavailable. Use a
+trusted LAN. The connection sends game state and commands without encryption.
+
 ## Optional reference-based research
 
 To compare against a local game copy or derive the analysis-only data units,

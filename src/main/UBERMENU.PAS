@@ -16,7 +16,7 @@ type
     Condition: Byte;
     Next: PMenuEntryView;
     case Byte of
-      0: (RequestedQuantity: LongInt; ClassZeroCount: Integer; UnitFee: LongInt);
+      0: (RequestedQuantity: LongInt; ClassZeroCount: SmallInt; UnitFee: LongInt);
       1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
@@ -59,11 +59,15 @@ type
     SliderTailAfterValue: array[0..13] of Byte;
   end;
   TMenuWindowState = packed record
+{$IFDEF HD_WIN32}
+    FormFields: array[1..VclFormBytes] of Byte;
+{$ELSE}
     Pad0: array[0..33] of Byte;
     Width, Height: Integer;
     Pad26: array[0..2] of Byte;
     Visible: Byte;
     PadBeforeImage: array[0..337] of Byte;
+{$ENDIF}
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;
@@ -80,13 +84,17 @@ type
     CloseBitmap: Graphics.TBitmap;
     ClosePressedBitmap: Graphics.TBitmap;
     PercentGaugeBitmap: Graphics.TBitmap;
+{$IFDEF HD_WIN32}
+    RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: UIBASE.TBitmapButton;
+{$ELSE}
     RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
+{$ENDIF}
     TitleDragging: Byte;
     TitleDragOffset, TitleDragPosition: WinTypes.TPoint;
     TitleExpandedHeight: Word;
     TitleCollapsed: Byte;
     BackgroundBitmap: Graphics.TBitmap;
-    ScrollBar: TMenuScrollState;
+    ScrollBar: {$IFDEF HD_WIN32}TMenuScrollBar{$ELSE}TMenuScrollState{$ENDIF};
   end;
   PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
@@ -157,10 +165,12 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
 {$ELSE}
-uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
+  WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
 procedure TMenuControlCalls.Activate;
@@ -198,7 +208,7 @@ procedure RefreshMenu;
 var
   State: PMenuWindowState absolute MenuWindowOffset;
 begin
-  if State^.Visible <> 0 then
+  if {$IFDEF HD_WIN32}TForm(State).Visible{$ELSE}State^.Visible <> 0{$ENDIF} then
   begin
     DrawMenuRows(MenuMode);
     Tumenuform(State).bild.Refresh;
@@ -208,13 +218,25 @@ end;
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuRepairButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
   begin
-    RepairBuilding(Entries^[Selected], 1);
+{$IFDEF MULTIPLAYER}
+    if LanMatch then
+      with Entries^[Selected]^ do
+      begin
+        if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+        if LANPLAY.IsGuest then
+        begin
+          LANCMD.QueueBuildingAction(0, GFX.PackTile(TileX, TileY));
+          Exit;
+        end;
+      end;
+{$ENDIF}
+    RepairBuilding(Entries^[Selected], {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
     DrawMenuRows(MenuMode);
   end;
 end;
@@ -222,8 +244,8 @@ end;
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
@@ -234,12 +256,24 @@ end;
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
   begin
+{$IFDEF MULTIPLAYER}
+    if LanMatch then
+      with Entries^[Selected]^ do
+      begin
+        if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+        if LANPLAY.IsGuest then
+        begin
+          LANCMD.QueueBuildingAction(1, GFX.PackTile(TileX, TileY));
+          Exit;
+        end;
+      end;
+{$ENDIF}
     case MenuMode of
       0, 1:
         with Entries^[Selected]^ do
@@ -255,12 +289,24 @@ end;
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
 var
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
   begin
+{$IFDEF MULTIPLAYER}
+    if LanMatch then
+      with Entries^[Selected]^ do
+      begin
+        if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
+        if LANPLAY.IsGuest then
+        begin
+          LANCMD.QueueBuildingAction(2, GFX.PackTile(TileX, TileY));
+          Exit;
+        end;
+      end;
+{$ENDIF}
     case MenuMode of
       0, 1:
         with Entries^[Selected]^ do
@@ -298,15 +344,23 @@ var
   Count, Index: Integer;
   Menu: Tumenuform absolute MenuWindowOffset;
   Mode: Word absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
+  Selected: SmallInt absolute MenuSelectedIndex;
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
-  Last: Integer absolute MenuLastEntryIndex;
+  Last: SmallInt absolute MenuLastEntryIndex;
   FirstChildHead: PMenuEntryView absolute FirstRegionChildHeadOffset;
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   UnusedFrameWord := 0;
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+{$ENDIF}
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+{$ENDIF}
   case Mode of
     0, 1:
       begin
@@ -315,7 +369,8 @@ begin
         while FirstChild <> nil do
         begin
           with FirstChild^ do
-            if (Count <= 500) and (TileOwnerIdMap^[TileX, TileY] = 1) and
+            if (Count <= 500) and
+              (TileOwnerIdMap^[TileX, TileY] = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and
               (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
             begin
               Entries^[Count] := FirstChild;
@@ -330,7 +385,8 @@ begin
     while SecondChild <> nil do
     begin
       with SecondChild^ do
-        if (Count <= 500) and (TileOwnerIdMap^[TileX, TileY] = 1) and
+        if (Count <= 500) and
+          (TileOwnerIdMap^[TileX, TileY] = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
         begin
           Entries^[Count] := SecondChild;
@@ -352,7 +408,11 @@ begin
           begin
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
               BuildingShortNamesPtr^[BuildingKind]);
+{$IFDEF HD}
+            WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
+{$ELSE}
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
+{$ENDIF}
               Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(ClassZeroCount) * 100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
@@ -360,7 +420,11 @@ begin
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
               IntToStr(LongInt(ClassZeroCount) * 100 div
                   GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+{$IFDEF HD}
+            WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
+{$ELSE}
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
+{$ENDIF}
               Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
@@ -374,12 +438,20 @@ begin
         begin
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
             BuildingShortNamesPtr^[BuildingKind]);
+{$IFDEF HD}
+          WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
+{$ELSE}
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
+{$ENDIF}
             Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
             IntToStr(LongInt(AllocatedPercent)));
+{$IFDEF HD}
+          WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
+{$ELSE}
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
+{$ENDIF}
             Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
@@ -414,19 +486,33 @@ end;
 procedure DrawMenuModeHeader(SelectedMode: Integer);
 var
   ButtonIndex: Integer;
-  SourceDC: Word;
+  SourceDC: HDC;
   Menu: Tumenuform absolute MenuWindowOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
+{$IFDEF HD}
+      WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
+   ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
+{$ELSE}
       WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
+{$ENDIF}
     else
+{$IFDEF HD}
+      WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+{$ELSE}
       WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+{$ENDIF}
         SourceDC, (ButtonIndex + 1) * 25 + 264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
+   184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+{$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+{$ENDIF}
   case SelectedMode of
     0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
   else
@@ -435,14 +521,22 @@ begin
   end;
   if SelectedMode < 7 then
   begin
+{$IFDEF HD}
+    WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, SelectedMode * 25 + 8, 286, 25, 25,
+{$ELSE}
     WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode * 25 + 8, 286, 25, 25,
+{$ENDIF}
       SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
+{$IFDEF HD}
+    WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+{$ELSE}
     WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+{$ENDIF}
       SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
     Menu.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
@@ -469,9 +563,13 @@ var
   Menu: Pointer absolute MenuWindowOffset;
 begin
   InitializeMenu(State);
-  TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
+  TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
+{$IFDEF HD}
+  LogicalCanvas(TImage(State.Image)).Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
+{$ELSE}
   TImage(State.Image).Canvas.Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
+{$ENDIF}
   PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).RepairButton)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).LocateButton)^.Enable(State.Image);
@@ -530,15 +628,16 @@ end;
 { ADDRESS: MAIN 0x0010145f }
 procedure InitializeMenu(var State: TMenuWindowState);
 const
-  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = 278) and
-      (SizeOf(TMenuLocateButton) = 278) and (SizeOf(TMenuDecreaseButton) = 278) and
-      (SizeOf(TMenuIncreaseButton) = 278) and (SizeOf(TMenuCloseButton) = 278));
-  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62);
+  ButtonBytes = 278 + ControlExtraBytes;
+  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ButtonBytes) and
+      (SizeOf(TMenuLocateButton) = ButtonBytes) and (SizeOf(TMenuDecreaseButton) = ButtonBytes) and
+      (SizeOf(TMenuIncreaseButton) = ButtonBytes) and (SizeOf(TMenuCloseButton) = ButtonBytes));
+  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF HD_WIN32}76{$ELSE}62{$ENDIF});
 var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
-  Mode: Integer absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
 begin
   Mode := 0;
   Selected := 0;
@@ -599,8 +698,12 @@ begin
   TControl(State.Image).Width := 320;
   TControl(State.Image).Top := 0;
   TControl(State.Image).Left := 0;
-  TForm(@State).Top := (Integer(DisplayHeight) - State.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth) - State.Width) div 2;
+{$IFDEF HD}
+  PrepareScaledBitmap(TImage(State.Image));
+  ScalePanel(TForm(@State), TImage(State.Image));
+{$ENDIF}
+  TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
+  TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
@@ -633,8 +736,8 @@ end;
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  Mode: Integer absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
 {$IFDEF ENGLISH}
   PreviousMode: Integer;
 {$ENDIF}
@@ -677,7 +780,7 @@ begin
       if TitleCollapsed = 0 then
       begin
         TitleExpandedHeight := Height;
-        Height := 16;
+        Height := 16{$IFDEF HD} * UIScale{$ENDIF};
       end;
       TitleCollapsed := Byte(ssDouble in Shift);
     end;
@@ -718,9 +821,9 @@ end;
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   Menu: Tumenuform absolute MenuWindowOffset;
-  Mode: Integer absolute MenuMode;
-  Selected: Integer absolute MenuSelectedIndex;
-  Limit: Integer absolute MenuLastEntryIndex;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -1204,7 +1307,8 @@ var
   LastPoint: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X, LastPoint, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X,
+      LastPoint, {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x00103216 }
@@ -1405,7 +1509,7 @@ begin
         end;
       end;
   end;
-  if (Owner = 1) and Changed then
+  if (Owner = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and Changed then
     PlaySoundEffect(17);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;

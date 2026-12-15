@@ -34,15 +34,13 @@ type
     Values, XCoordinates, YCoordinates: Pointer;
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
-  { NormalizeMapPoint indexes this 16-byte record and reads Width (+6) and VariantSpan (+10)
-    as words. DARSTELL's TTileRenderDefinitionView splits +6 and +8 into bytes, so GFX keeps
-    its own. The fields are Integer because the body divides by them signed (cdq/idiv, not
-    xor dx,dx/div). }
+  { NormalizeMapPoint divides by signed words at +6 and +10 (cdq/idiv).
+    DARSTELL splits +6 and +8 into bytes in TTileRenderDefinitionView. }
   TMultiTileFootprintView = packed record
     VariantCount, QuarterTurnKind: Word;
-    FirstObjectIndex: Integer;
-    Width, Height: Integer;
-    VariantSpan, FramePeriod: Integer;
+    FirstObjectIndex: SmallInt;
+    Width, Height: SmallInt;
+    VariantSpan, FramePeriod: SmallInt;
     ObjectSheetIndex: Word;
   end;
   TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
@@ -77,14 +75,14 @@ type
     placement checks, and coarse-map scale at +$12. }
   TPlacementTileRuleView = packed record
     InitialCountdown: SmallInt;
-    BuildTime: Integer;
+    BuildTime: SmallInt;
     Category: Word;
     Capacity: SmallInt;
     BaseScore: TPlacementBaseScore;
     ClassID: Word;
     BuildChoiceExclusionCode: Word;
     TerrainPlacementRule, SlopePlacementRule: Word;
-    CoarseMapScalePercent: Integer;
+    CoarseMapScalePercent: SmallInt;
   end;
   TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
   PPlacementTileRuleTable = ^TPlacementTileRuleTable;
@@ -103,12 +101,12 @@ type
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   TBuildingSpritePosition = packed record
-    Height: Integer;
+    Height: SmallInt;
     case Byte of
-      0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
-          OverlayIndex, Behind, GroundFlag, Occlusion: Integer);
+      0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: SmallInt;
+          OverlayIndex, Behind, GroundFlag, Occlusion: SmallInt);
       1: (UnsignedWidth, SourceX, SourceY, MaskX, MaskY: Word;
-          Top: Integer; HalfWidth: Word; Overlay: Integer; Roof, Ground, Reserved: Word);
+          Top: SmallInt; HalfWidth: Word; Overlay: SmallInt; Roof, Ground, Reserved: Word);
   end;
   TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
 const
@@ -131,7 +129,7 @@ type
     constructor Initialize;
   end;
   TSignedMapPoint = packed record
-    X, Y: Integer;
+    X, Y: SmallInt;
   end;
   TGlyphByteTable = array[0..255] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
@@ -178,6 +176,9 @@ function FormatScaledInteger(Value: LongInt): string;
 function FormatScaledHundredths(Value: LongInt): string;
 procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
+{$IFDEF HD_WIN32}
+function PackTile(X, Y: Integer): LongInt;
+{$ENDIF}
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
@@ -214,18 +215,25 @@ procedure ReleaseGameSession;
 
 var
   MonateText6: string;
+{$IFDEF MULTIPLAYER}
+  LanCompanyStatus: string[255];
+  LanCompanyStatusSerial: LongWord;
+  LanCompanyStatusCode, LanCompanyStatusTileX, LanCompanyStatusTileY: Word;
+{$ENDIF}
 
 {$I GFX.INC}
 
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
+uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+  WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN,
   MAP, UEMAP2;
 {$ELSE}
-uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
+uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+  WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
   WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
@@ -400,7 +408,7 @@ begin
   end;
   Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
   if GetActorBalance(Actor) < Cost then
-    if Actor = 1 then
+    if Actor = ActiveCompany then
     begin
       ResultCode := MAP.StatusPlayerCannotAfford;
       goto Done;
@@ -416,13 +424,21 @@ ScanColumns:
   if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 < ScanX then
     goto NextRow;
   if ResultCode <> 0 then goto NextRow;
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (MAP.TileOwnerIdMap^[ScanX, ScanY] <> 0) and
+    (MAP.TileOwnerIdMap^[ScanX, ScanY] <> Actor) then
+  begin
+    ResultCode := MAP.StatusNotYourProperty;
+    goto AfterBaseChecks;
+  end;
+{$ENDIF}
   if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
       (BuildingKind <> MAP.PalmTreeTileKind) then
     begin
       Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
-        if Actor = 1 then
+        if Actor = ActiveCompany then
           ResultCode := MAP.StatusPlayerCannotAfford;
     end;
   if ResultCode <> 0 then goto AfterBaseChecks;
@@ -632,9 +648,11 @@ end;
 function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
+{$ENDIF}
 begin
-  if IsValidPackedMapPoint(PackedTile) then
+  if {$IFDEF HD_WIN32}IsValidMapPoint(TileX, TileY){$ELSE}IsValidPackedMapPoint(PackedTile){$ENDIF} then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
     if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index) and
@@ -866,6 +884,10 @@ begin
   MAP.BitmapCanvases.Building5Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap).Canvas.Handle;
   MAP.BitmapCanvases.AutoCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.AutoBitmap).Canvas.Handle;
   MAP.GroundAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.GroundAtlasBitmap).Canvas.Handle;
+{$IFDEF HD_WIN32}
+  MAP.BitmapCanvases.HouseCanvas := MAP.HouseAtlasDC;
+  MAP.BitmapCanvases.GroundCanvas := MAP.GroundAtlasDC;
+{$ENDIF}
   MAP.BitmapCanvases.Building9Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Canvas.Handle;
   MAP.BitmapCanvases.GroundAnimationCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
   MAP.BitmapCanvases.FlightCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Canvas.Handle;
@@ -880,6 +902,13 @@ begin
   else
     PointWithinBounds := False;
 end;
+
+{$IFDEF HD_WIN32}
+function PackTile(X, Y: Integer): LongInt;
+begin
+  PackTile := Word(X) or (LongInt(Word(Y)) shl 16);
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
@@ -1127,23 +1156,33 @@ end;
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage).Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
+{$ELSE}
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
     SourceDC, Left, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage).Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
+{$ELSE}
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
     SourceDC, Left, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00062211 }
@@ -1158,14 +1197,43 @@ end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText(S: string);
+{$IFDEF HD}
+var
+  Strip: TImage;
+  StripWidth: Integer;
+{$ENDIF}
 begin
+{$IFDEF HD}
+  Strip := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage;
+  StripWidth := Strip.Picture.Width div BitmapScale(Strip);
+  RestoreInfoImageStrip(StripWidth - 240, 240);
+  DrawBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, 2, S);
+{$ELSE}
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
+{$ENDIF}
 end;
+
+{$IFDEF MULTIPLAYER}
+function RelaysLanStatus: Boolean;
+begin
+  Result := DATEN.LanMatch and (DATEN.ActiveCompany = 2) and not LANPLAY.IsGuest;
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText(S: string);
 begin
+{$IFDEF MULTIPLAYER}
+  if RelaysLanStatus then
+  begin
+    LanCompanyStatus := S;
+    LanCompanyStatusCode := 0;
+    LanCompanyStatusTileX := 0;
+    LanCompanyStatusTileY := 0;
+    Inc(LanCompanyStatusSerial);
+  end;
+{$ENDIF}
   RestoreStatusImageStrip(0, 220);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, 200, 1, 1, S);
 end;
@@ -1175,6 +1243,9 @@ procedure ShowStatusMessage(MessageIndex: Word);
 begin
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
+{$IFDEF MULTIPLAYER}
+  if RelaysLanStatus then LanCompanyStatusCode := MessageIndex;
+{$ENDIF}
   PlaySoundEffect(12);
 end;
 
@@ -1192,6 +1263,14 @@ begin
     begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
+{$IFDEF MULTIPLAYER}
+      if RelaysLanStatus then
+      begin
+        LanCompanyStatusCode := $FFFF;
+        LanCompanyStatusTileX := TileX;
+        LanCompanyStatusTileY := TileY;
+      end;
+{$ENDIF}
       PlaySoundEffect(12);
     end;
   end
@@ -1209,13 +1288,24 @@ label
 type
   TTextLine = packed record EndIndex, OffsetX: Integer; end;
 var
+{$IFDEF HD}
+  TargetCanvasHandle: HDC;
+  CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
+  Advance, Glyph: Byte;
+  Render: TTextRender;
+{$ELSE}
   TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
+{$ENDIF}
   Lines: array[0..9] of TTextLine;
   NoWordBreak, FitsFirstLine: Byte;
 begin
   if Length(Text) <= 0 then
     goto Finish;
+{$IFDEF HD}
+  TargetCanvasHandle := LogicalCanvas(TImage(Image)).Handle;
+{$ELSE}
   TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
+{$ENDIF}
   MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
   CharacterIndex := 0;
   goto InitializeNextLine;
@@ -1239,6 +1329,9 @@ begin
   if Length(Text) <= 1 then
     goto AlignSingleCharacter;
 CheckRemainingText:
+{$IFDEF HD}
+  if LineIndex = High(Lines) then goto StoreLineCount;
+{$ENDIF}
   if Length(Text) <= CharacterIndex then
     goto StoreLineCount;
 ScanLineText:
@@ -1332,6 +1425,9 @@ StoreLineCount:
   SavedWidthOrLineCount := LineIndex;
   goto BeginRendering;
 AlignSingleCharacter:
+{$IFDEF HD}
+  SavedWidthOrLineCount := 1;
+{$ENDIF}
   LineIndex := 1;
   case TextAlignment of
     1: Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
@@ -1340,6 +1436,25 @@ AlignSingleCharacter:
     Lines[LineIndex].OffsetX := 0;
   end;
 BeginRendering:
+{$IFDEF HD}
+  BeginTextRender(Render, TargetCanvasHandle, MAP.FontCanvasHandle, BitmapScale(TImage(Image)), FontIndex);
+  try
+    for LineIndex := 1 to SavedWidthOrLineCount do
+    begin
+      WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
+      for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
+      begin
+        Glyph := PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])];
+        Advance := PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+        RenderGlyph(Render, WidthOrCursorX, Top, Advance, Glyph, Text[CharacterIndex]);
+        Inc(WidthOrCursorX, Advance);
+      end;
+      Inc(Top, 14);
+    end;
+  finally
+    EndTextRender(Render);
+  end;
+{$ELSE}
   LineIndex := 1;
   WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
   for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
@@ -1356,6 +1471,7 @@ BeginRendering:
     Top := Top + 14;
     WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
   end;
+{$ENDIF}
 RefreshImage:
   if RefreshAfterDraw <> 0 then
     TImage(@PByteValue(Image)^).Refresh;
@@ -1419,11 +1535,18 @@ begin
   GetMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
   GetMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
   LoadFontMetrics;
+{$IFDEF HD}
+  LoadOutlineInks(Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle,
+    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord('H')]);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00062b7e }
 procedure ReleaseFontResources;
 begin
+{$IFDEF HD}
+  ReleaseOutlineFonts;
+{$ENDIF}
   TObject(MAP.FontBitmap).Free;
   FreeMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
   FreeMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));

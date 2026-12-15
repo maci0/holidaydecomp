@@ -13,7 +13,7 @@ type
     procedure Activate; virtual;
   end;
   TCreditWindowStateView = packed record
-    FormFields: array[0..379] of Byte;
+    FormFields: array[1..VclFormBytes] of Byte;
     Image: TImage;
     BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
     CloseButton, CornerCloseButton: TCreditCloseButton;
@@ -40,7 +40,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
 {$ENDIF}
@@ -54,7 +55,7 @@ end;
 { ADDRESS: MAIN 0x00063c42 }
 procedure ShowCredits(var Window);
 const
-  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = 952);
+  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = VclFormBytes + 572 + 2 * ControlExtraBytes);
 begin
   TCreditform(@Window).CreditBackgroundBitmap := Graphics.TBitmap.Create;
   TCreditform(@Window).CreditButtonBitmap := Graphics.TBitmap.Create;
@@ -81,6 +82,9 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
   TCreditform(@Window).CreditCornerCloseButton.Enable(TCreditform(@Window).Bild);
+{$IFDEF HD}
+  ScalePanel(TForm(@Window), TCreditform(@Window).Bild);
+{$ENDIF}
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   TForm(@Window).Show;
 end;

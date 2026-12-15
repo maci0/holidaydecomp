@@ -5,6 +5,9 @@ interface
 procedure WriteTerrainSnapshot(var StateFile: file);
 procedure WriteCoreGameState(var StateFile: file);
 procedure ReadCoreGameState(var StateFile: file);
+{$IFDEF BILINGUAL}
+procedure ConfigureBilingualLaunch;
+{$ENDIF}
 procedure LoadAndValidateInstallationPaths;
 procedure GameResourceShutdownHook;
 procedure InitializeGameOptions;
@@ -13,7 +16,11 @@ implementation
 uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, DIALOGS, SESSION,
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
-  UBERMENU, SOUND, BAUEN, MAP, UEMAP2;
+  UBERMENU, SOUND, BAUEN, MAP, UEMAP2
+{$IFDEF BILINGUAL}
+  , HDVIEW
+{$ENDIF}
+  ;
 {$ELSE}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
@@ -68,7 +75,7 @@ begin
   BlockWrite(StateFile, GameFeatureFlags[4], 1);
   BlockWrite(StateFile, GameFeatureFlags[5], 1);
   BlockWrite(StateFile, NewsAudioAndPauseFlags[0], 1);
-  BlockWrite(StateFile, DATEN.PlayerColorOrder, SizeOf(DATEN.PlayerColorOrder));
+  BlockWrite(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
@@ -108,8 +115,13 @@ begin
   BlockWrite(StateFile, SavedOnlyWord6, 2);
   BlockWrite(StateFile, SavedOnlyWord7, 2);
   BlockWrite(StateFile, MainMenuItemWord, 1);
+{$IFDEF HD_WIN32}
+  WriteSavedPoint(StateFile, WindowDragCursor);
+  WriteSavedPoint(StateFile, WindowDragOffset);
+{$ELSE}
   BlockWrite(StateFile, WindowDragCursor, 4);
   BlockWrite(StateFile, WindowDragOffset, 4);
+{$ENDIF}
   BlockWrite(StateFile, SavedMapPointBits, 4);
   BlockWrite(StateFile, SavedOnlyCell, 4);
   BlockWrite(StateFile, HoldMouseHistory, 1);
@@ -186,7 +198,7 @@ begin
   BlockRead(StateFile, DATEN.GameFeatureFlags[4], 1);
   BlockRead(StateFile, DATEN.GameFeatureFlags[5], 1);
   BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[0], 1);
-  BlockRead(StateFile, DATEN.PlayerColorOrder, SizeOf(DATEN.PlayerColorOrder));
+  BlockRead(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockRead(StateFile, DATEN.MapFacing, 1);
   BlockRead(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
   BlockRead(StateFile, DATEN.TerrainEventFlags.EarthquakeActive, 1);
@@ -226,8 +238,13 @@ begin
   BlockRead(StateFile, MAP.SavedOnlyWord6, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord7, 2);
   BlockRead(StateFile, MAP.MainMenuItemWord, 1);
+{$IFDEF HD_WIN32}
+  ReadSavedPoint(StateFile, MAP.WindowDragCursor);
+  ReadSavedPoint(StateFile, MAP.WindowDragOffset);
+{$ELSE}
   BlockRead(StateFile, MAP.WindowDragCursor, 4);
   BlockRead(StateFile, MAP.WindowDragOffset, 4);
+{$ENDIF}
   BlockRead(StateFile, MAP.SavedMapPointBits, 4);
   BlockRead(StateFile, MAP.SavedOnlyCell, 4);
   BlockRead(StateFile, MAP.HoldMouseHistory, 1);
@@ -278,6 +295,13 @@ begin
   {$I+}
 end;
 
+{$IFDEF BILINGUAL}
+procedure ConfigureBilingualLaunch;
+begin
+  MAP.LocaleMode := ReadLaunchOptions;
+end;
+{$ENDIF}
+
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
@@ -302,7 +326,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case Byte(1) of
+    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
       0: MessageText := MissingSetupMessage;
       3: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       1, 2: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
@@ -330,13 +354,20 @@ begin
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
+{$IFDEF BILINGUAL}
+  if MAP.LocaleMode = 0 then
+  begin
+    PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';
+    MAP.UpgradeDirectoryPath := 'Deutsch\';
+  end;
+{$ENDIF}
 {$ENDIF}
   MAP.MapScenarioSoundPaths.ScenarioDirectory := MAP.InstallationDirectory + 'Szenario\';
   MAP.MapScenarioSoundPaths.SoundDirectory := 'Sound\';
   MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
-  case Byte(1) of
+  case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
     0:
       if SetupLine = '0' then
       begin
@@ -389,9 +420,9 @@ begin
   else
     MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmhi\';
   ReadLn(SetupFile, SetupLine);
-  DATEN.WaveAudioInstalled := Ord(SetupLine <> 'N');
+  DATEN.GameFeatureFlags[2] := Ord(SetupLine <> 'N');
   MAP.GraphicResources.LowQualitySound := 0;
-  if DATEN.WaveAudioInstalled <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
     if SetupLine = 'L' then
     begin
       MAP.MapScenarioSoundPaths.SoundDirectory := 'SoundLo\';
@@ -438,7 +469,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case Byte(1) of
+    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
       0: MessageText := MissingMediaMessage;
       3: MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
       1, 2: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
@@ -491,14 +522,14 @@ begin
   EndingFinanceColorState[0] := 0;
   EndingFinanceColorState[1] := 0;
   EndingFinanceColorState[2] := 0;
-  DATEN.PlayerColorOrder[0] := 1;
-  DATEN.PlayerColorOrder[1] := 2;
-  DATEN.PlayerColorOrder[2] := 3;
-  DATEN.PlayerColorOrder[3] := 4;
-  DATEN.PlayerColorOrder[4] := 5;
-  DATEN.PlayerColorOrder[5] := 6;
-  DATEN.PlayerColorOrder[6] := 7;
-  DATEN.PlayerColorOrder[7] := 8;
+  DATEN.OwnerColorState.PlayerColorOrder[0] := 1;
+  DATEN.OwnerColorState.PlayerColorOrder[1] := 2;
+  DATEN.OwnerColorState.PlayerColorOrder[2] := 3;
+  DATEN.OwnerColorState.PlayerColorOrder[3] := 4;
+  DATEN.OwnerColorState.PlayerColorOrder[4] := 5;
+  DATEN.OwnerColorState.PlayerColorOrder[5] := 6;
+  DATEN.OwnerColorState.PlayerColorOrder[6] := 7;
+  DATEN.OwnerColorState.PlayerColorOrder[7] := 8;
   MapFacing := 0;
   DATEN.TerrainEventFlags.StormSurgeActive := 0;
   DATEN.TerrainEventFlags.EarthquakeActive := 0;
@@ -518,6 +549,11 @@ begin
   DATEN.TerrainSlopeHeights.LeadWord := 1;
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;
+{$IFDEF HD_WIN32}
+  DATEN.MapImageWidthWord := 624;
+  DATEN.MapImageHeightWord := 405;
+{$ELSE}
   DATEN.PackedMapImageDimensions := (LongInt(405) shl 16) or 624;
+{$ENDIF}
 end;
 end.

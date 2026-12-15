@@ -9,11 +9,11 @@ type
 type
   TByteSet = set of 0..255;
   TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;
-  TModeButtonBounds = packed record Left, Right: Integer; end;
+  TModeButtonBounds = packed record Left, Right: SmallInt; end;
   TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;
   TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;
   TBuildMenuCycleKeys = packed record
-    VisibleRows: array[1..2] of Integer;
+    VisibleRows: array[1..2] of SmallInt;
     PreviousMode, NextMode: array[9..20] of Byte;
   end;
   TConstructionPreviewSprites = packed record

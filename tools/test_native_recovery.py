@@ -7816,7 +7816,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Region: ShortInt): Boolean;', decl)
         self.assertIn('Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;', body)
         shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
-        self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: Integer; end;\n'
+        self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;\n'
                       '  TSharedMonitorControlBounds = packed record\n'
                       '    Pad: array[0..81] of Byte;\n'
                       '    Regions: array[0..6] of TSharedMonitorBounds;\n', shared)
@@ -7997,7 +7997,13 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(counts, [2, 1, 2, 0x1cd8, 4, 1, 1, 1, 1])
             self.assertEqual([ins.op_str.split(', ')[-1] for ins in instructions if ins.mnemonic == 'lcall'], [target] * 9)
             self.assertIn('(var StateFile: file);', decl)
-            operands = re.findall(operation + r'\(StateFile,.*, (\d+|SizeOf\(TNewsQueueStorage\))\);', body)
+            before, _, conditional = body.partition('{$IFDEF HD_WIN32}')
+            win32, _, conditional = conditional.partition('{$ELSE}')
+            win16, _, after = conditional.partition('{$ENDIF}')
+            self.assertEqual(win32.split(), f'{operation}(StateFile, MAP.NewsWindowLeft, 2); '
+                                            f'{operation}(StateFile, MAP.NewsWindowTop, 2);'.split())
+            native_body = before + win16 + after
+            operands = re.findall(operation + r'\(StateFile,.*, (\d+|SizeOf\(TNewsQueueStorage\))\);', native_body)
             self.assertEqual(operands, ['2', '1', '2', 'SizeOf(TNewsQueueStorage)', '4', '1', '1', '1', '1'])
         self.assertEqual(image.segments[33].data[0xcb7:0xcb9], bytes.fromhex('b33f'))
         self.assertEqual(image.segments[33].data[0xcbe:0xcc0], bytes.fromhex('b340'))

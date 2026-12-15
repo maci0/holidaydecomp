@@ -6,7 +6,7 @@ unit MAP;
 {$F+}
 interface
 
-uses Classes;
+uses Classes{$IFDEF HD_WIN32}, Windows, UIBASE{$ENDIF};
 
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
@@ -23,8 +23,14 @@ const
   SoundEffectCount = 42;
   SoundEffect3Alias = 43;
   SoundEffect2Alias = 44;
+  AccountingHeaderBytes = 108;
+  AccountingBlockBytes = 384;
 
 type
+{$IFDEF HD_WIN32}
+  { Game data and file paths use length-prefixed strings. }
+  PString = ^ShortString;
+{$ENDIF}
   TGroundFrameEntry = packed record
     FrameCount: Word;
     FirstSprite: Word;
@@ -244,9 +250,9 @@ type
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
   PByteValue = ^Byte;
-  TViewportColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
-  TViewportRowOffsets = array[0..3, 0..1, 0..26] of Integer;
-  TViewportSteps = array[0..3, 0..1] of Integer;
+  TViewportColumnOffsets = array[0..3, 0..1, 0..19] of SmallInt;
+  TViewportRowOffsets = array[0..3, 0..1, 0..26] of SmallInt;
+  TViewportSteps = array[0..3, 0..1] of SmallInt;
   TBuildingNameRows = array[0..126] of string[255];
   PBuildingNameRows = ^TBuildingNameRows;
   TBuildingCategoryNameRows = array[0..7] of string[255];
@@ -277,7 +283,7 @@ type
     CellY: Byte;
   end;
   TBackgroundStartupModeView = packed record
-    Pad: array[0..399] of Byte;
+    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 19{$ELSE}399{$ENDIF}] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Byte;
   end;
@@ -340,7 +346,7 @@ procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
 type
   TPointerInputState = packed record
-    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;
+    MouseX, MouseY, PreviousMouseX, PreviousMouseY: SmallInt;
     ShiftBits, UnusedAfterShiftBits: Byte;
     DragStartTerrainKind, DragStartSlopeKind: Byte;
   end;
@@ -410,38 +416,38 @@ const
 type
   TSpriteRenderStateView = packed record
     Prefix: array[0..5] of Byte;
-    SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, Height, DrawHeight: Integer;
-    Sheet, Pattern, OffsetX, Elevation: Integer;
+    SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, Height, DrawHeight: SmallInt;
+    Sheet, Pattern, OffsetX, Elevation: SmallInt;
     UnusedBeforeKind: array[0..3] of Byte;
     Kind: Byte;
     UnusedAfterKind: Byte;
-    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: Integer;
+    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: SmallInt;
     UnusedBeforeClipPosition: array[0..1] of Byte;
-    ClipX, ClipY: Integer;
+    ClipX, ClipY: SmallInt;
   end;
   TSpriteBackgroundScratchView = packed record
     Prefix: array[0..39] of Byte;
     ClipHeight, ClipWidth, ClipSourceX, ClipSourceY: Word;
     SkippedBeforeScreen: array[0..5] of Byte;
-    ScreenX, ScreenY: Integer;
+    ScreenX, ScreenY: SmallInt;
     UnusedTail: array[0..1] of Byte;
   end;
   TBitmapCanvasHandles = packed record
     case Byte of
-      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: Word;
-          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: Word;
-          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: Word;
-          GroundAnimationCanvas: Word;
-          UnusedBeforeFlightCanvas: array[0..2] of Word;
-          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: Word);
-      1: (Values: array[0..17] of Word);
+      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          GroundAnimationCanvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          UnusedBeforeFlightCanvas: array[0..2] of {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF});
+      1: (Values: array[0..17] of {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF});
   end;
   TEndMenuResourceState = packed record
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnusedTail: Byte;
   end;
   TSavedWindowPosition = packed record
-    Left, Top: Integer;
+    Left, Top: SmallInt;
   end;
   TAuctionDecisionView = packed record
     SavedOnlyEventWord: Word;
@@ -450,7 +456,7 @@ type
     SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
     Selector: Word;
-    SkippedBeforeSabotageItem: array[0..73] of Byte;
+    SkippedBeforeSabotageItem: array[0..73{$IFDEF HD_WIN32} + 7 * (SizeOf(HDC) - SizeOf(Word)){$ENDIF}] of Byte;
     SelectedSabotageItem: ShortInt;
     SkippedTailByte: Byte;
   end;
@@ -473,10 +479,10 @@ type
   end;
   TActorLedgerAndWaveView = packed record
     Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
-    PrimaryWaveDivisor, SecondaryWaveDivisor: Integer;
+    PrimaryWaveDivisor, SecondaryWaveDivisor: SmallInt;
   end;
   TIsometricGridPoint = packed record
-    X, Y: Integer;
+    X, Y: SmallInt;
   end;
   TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
   TSharedTextPointerView = packed record
@@ -484,7 +490,7 @@ type
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
   end;
   TSharedBitmapSlots = packed record
-    BackgroundCanvasDC: Word;
+    BackgroundCanvasDC: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
     BuildingAtlas1Bitmap, BuildingAtlas6Bitmap, BuildingAtlas5Bitmap, BuildingAtlas9Bitmap: Pointer;
     SceneBackgroundBitmap, ButtonBitmap, DisabledButtonBitmap: Pointer;
@@ -520,7 +526,7 @@ type
     FormPtr: Pointer;
   end;
 const
-  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126);
+  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = {$IFDEF HD_WIN32}140{$ELSE}126{$ENDIF});
   ActorLedgerAndWaveSizeCheck = 1 div Ord(SizeOf(TActorLedgerAndWaveView) = 132);
   PlayerSetupSnapshotSizeCheck = 1 div Ord(SizeOf(TPlayerSetupSnapshotView) = 264);
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
@@ -541,10 +547,10 @@ const
   GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
-  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
+  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = {$IFDEF HD_WIN32}72{$ELSE}70{$ENDIF});
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
   WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
-  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = 36);
+  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = {$IFDEF HD_WIN32}72{$ELSE}36{$ENDIF});
   EndMenuResourceStateSizeCheck = 1 div Ord(SizeOf(TEndMenuResourceState) = 10);
   ConstructionCostsSizeCheck = 1 div Ord(SizeOf(TConstructionCosts) = 8);
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
@@ -556,9 +562,13 @@ var
 {$IFDEF ENGLISH}
   ModuleHandleWord: Word;
 {$ENDIF}
-  ProgramAndAccountingStorage: array[0..107] of Byte;
+{$IFDEF HD_WIN32}
+  ProgramAndAccountingStorage: array[0..AccountingHeaderBytes + AccountingBlockBytes - 1] of Byte;
+{$ELSE}
+  ProgramAndAccountingStorage: array[0..AccountingHeaderBytes - 1] of Byte;
   { The remaining 15 saved values overlap AccountingSaveTailAndBoundStorage. }
   AccountingSaveBlockHead: array[0..80] of LongInt;
+{$ENDIF}
   AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView;
   RegionAccountingCursor: Pointer;
   FirstChildReferenceCursor: Pointer;
@@ -572,29 +582,41 @@ var
   UnusedAfterAccountingRemainder: array[0..3] of Byte;
   AccountingValueBandIndex: Byte;
   UnusedAfterAccountingValueBandIndex: Byte;
-  AccountingLoopIndex: Integer;
-  AccountingFootprintX: Integer;
-  AccountingFootprintY: Integer;
+  AccountingLoopIndex: SmallInt;
+  AccountingFootprintX: SmallInt;
+  AccountingFootprintY: SmallInt;
   AccountingCategoryIndex: ShortInt;
   CategoryBandRemainders: array[0..2, 0..9] of LongInt;
   CategoryRemainders: array[3..9] of LongInt;
-  AccountingTileRating: Integer;
+  AccountingTileRating: SmallInt;
   AccountingRatingBandChanged: Boolean;
   UnusedAfterAccountingRatingBandChanged: Byte;
   FirstWeightedScore: LongInt;
   SecondWeightedScore: LongInt;
   InstallationDirectoryStorage: array[0..145] of Byte;
   InstallationDirectory: string[144] absolute InstallationDirectoryStorage;
+{$IFNDEF HD_WIN32}
   GameDataPathHead: array[0..0] of Char;
   GameDataPathTail: array[0..143] of Byte;
+{$ELSE}
+  GameDataPathHead: array[0..145] of Char;
+{$ENDIF}
   GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
   GameDataDirectory: string[144] absolute GameDataPathHead;
+{$IFNDEF HD_WIN32}
   TextFilesDirectory: array[0..22] of Char;
   TextFilesPathTail: Byte;
+{$ELSE}
+  TextFilesDirectory: array[0..144] of Char;
+{$ENDIF}
   MusicDirectoryStorage: array[0..267] of Byte;
   MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
+{$IFNDEF HD_WIN32}
   BitmapPathHead: array[0..3] of Char;
   BitmapPathTail: array[0..243] of Byte;
+{$ELSE}
+  BitmapPathHead: array[0..247] of Char;
+{$ENDIF}
   BitmapPathSpan: array[0..247] of Byte absolute BitmapPathHead;
   BitmapDirectory: string[144] absolute BitmapPathHead;
   MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
@@ -632,14 +654,18 @@ var
   HighestRegionId: Word;
   SavedOnlyWord1: array[0..1] of Byte;
   ViewportOriginX: Word;
-  ViewportOriginXSigned: Integer absolute ViewportOriginX;
+  ViewportOriginXSigned: SmallInt absolute ViewportOriginX;
   ViewportOriginY: Word;
-  ViewportOriginYSigned: Integer absolute ViewportOriginY;
+  ViewportOriginYSigned: SmallInt absolute ViewportOriginY;
   PackedViewportOrigin: LongInt absolute ViewportOriginX;
   ViewportParityBias: Word;
+{$IFDEF HD_WIN32}
+  IsometricGrid: TIsometricCoordinateGrid;
+{$ELSE}
   IsometricGridHead: array[0..609] of Byte;
   IsometricGridTail: array[0..2073] of Byte;
   IsometricGrid: TIsometricCoordinateGrid absolute IsometricGridHead;
+{$ENDIF}
   SavedOnlyWord2: Word;
   SavedOnlyWord3: Word;
   SavedOnlyWord4: Word;
@@ -648,6 +674,7 @@ var
   SavedOnlyWord7: Word;
   MainMenuItemWord: Word;
   MainMenuItemIndex: Byte absolute MainMenuItemWord;
+{$IFNDEF HD_WIN32}
   PalmAtlasDC: Word;
   HouseAtlasDC: Word;
   CanvasHandlesBeforeGround: array[0..9] of Byte;
@@ -656,15 +683,29 @@ var
   MainMapCanvasHandle: Word;
   BitmapCanvases: TBitmapCanvasHandles absolute PalmAtlasDC;
   SharedBitmapStorage: array[0..69] of Byte;
+{$ELSE}
+  BitmapCanvases: TBitmapCanvasHandles;
+  PalmAtlasDC: Windows.HDC absolute BitmapCanvases;
+  HouseAtlasDC, GroundAtlasDC, MainMapCanvasHandle: Windows.HDC;
+  SharedBitmapStorage: array[1..SizeOf(TSharedBitmapSlots)] of Byte;
+{$ENDIF}
   SharedBitmapSlots: TSharedBitmapSlots absolute SharedBitmapStorage;
   LeftScrollPressedBitmap: Pointer;
   RightScrollPressedBitmap: Pointer;
   AdditionalBitmapStorage: array[0..15] of Byte;
   AdditionalBitmapSlots: TAdditionalBitmapSlots absolute AdditionalBitmapStorage;
+{$IFDEF HD_WIN32}
+  WindowDragCursor, WindowDragOffset: Windows.TPoint;
+{$ELSE}
   WindowDragCursor: Pointer;
   WindowDragOffset: Pointer;
+{$ENDIF}
+{$IFDEF HD_WIN32}
+  ModeButtonCanvasHandle: Windows.HDC;
+{$ELSE}
   ModeButtonCanvasStorage: array[0..1] of Byte;
   ModeButtonCanvasHandle: Word absolute ModeButtonCanvasStorage;
+{$ENDIF}
   SavedMapPointBits: Pointer;
   SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
@@ -741,7 +782,7 @@ var
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
   EventClockStorage: LongInt;
-  AuctionStateStorage: array[0..125] of Byte;
+  AuctionStateStorage: array[0..SizeOf(TAuctionDecisionView) - 1] of Byte;
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
   SabotageWindowStorage: array[0..21] of Byte;
@@ -749,7 +790,7 @@ var
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
   FontBitmap: Pointer;
-  FontCanvasHandle: Word;
+  FontCanvasHandle: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
   InfoBoxTablesStorage: array[0..19] of Byte;
   InfoBoxTables: TInfoBoxTablePointers absolute InfoBoxTablesStorage;
   InfoBoxFormPtr: Pointer;
@@ -770,21 +811,20 @@ var
   SelectedNewsIndex: Word;
   NewsQueuePtr: Pointer;
   NewsTemplateTablePtrs: array[0..2] of Pointer;
-  NewsWindowLeft: Word;
-  NewsWindowTop: Word;
+  NewsWindowLeft, NewsWindowTop: {$IFDEF HD_WIN32}SmallInt{$ELSE}Word{$ENDIF};
   NewsPressedRegionStorage: array[0..1] of Byte;
   NewsWindowBackgroundBitmap: Pointer;
   NewsEntryPhotoPtrStorage: array[0..3] of Byte;
   NewsTitleBackgroundBitmap: Pointer;
-  NewsCanvasHandleBytes: array[0..5] of Byte;
+  NewsCanvasHandleBytes: array[0..{$IFDEF HD_WIN32}3 * SizeOf(HDC) - 1{$ELSE}5{$ENDIF}] of Byte;
   NewsMonitorCloseRequested: Byte;
   NewsMonitorInputReady: Byte;
   LatestNewsSlotIndex: Word;
   NewsButtonStripBitmap: Pointer;
-  NewsButtonStripCanvasHandleStorage: array[0..1] of Byte;
+  NewsButtonStripCanvasHandleStorage: array[0..{$IFDEF HD_WIN32}SizeOf(HDC) - 1{$ELSE}1{$ENDIF}] of Byte;
   NewsAnimationBitmap: Pointer;
-  NewsPlaybackStateBytes: array[0..5] of Byte;
-  NewsPlaybackStartTick: LongInt;
+  NewsPlaybackStateBytes: array[0..{$IFDEF HD_WIN32}SizeOf(HDC) + SizeOf(LongInt) - 1{$ELSE}5{$ENDIF}] of Byte;
+  NewsPlaybackStartTick: {$IFDEF HD_WIN32}DWORD{$ELSE}LongInt{$ENDIF};
   NewsSpeechStartStateBytes: array[0..1] of Byte;
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
@@ -852,6 +892,9 @@ var
   EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
 {$ENDIF}
   FinanceMenuFormPtr: PByteValue;
+{$IFDEF HD_WIN32}
+  PlacementHeadOffset, RegionHeadOffset, FirstRegionChildHeadOffset, SecondRegionChildHeadOffset: Pointer;
+{$ELSE}
   PlacementHeadOffset: Word;
   PlacementHeadSelector: Word;
   RegionHeadOffset: Word;
@@ -860,6 +903,7 @@ var
   FirstRegionChildHeadSelector: Word;
   SecondRegionChildHeadOffset: Word;
   SecondRegionChildHeadSelector: Word;
+{$ENDIF}
   PlacementNodeCount: Word;
   FirstRegionChildCount: Word;
   SecondRegionChildCount: Word;
@@ -868,13 +912,21 @@ var
   ActorLoanRequestFlags: array[0..7] of Byte;
   ActorLedgerAndWaveStorage: array[0..131] of Byte;
   ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;
+{$IFDEF HD_WIN32}
+  MenuWindowOffset: Pointer;
+{$ELSE}
   MenuWindowOffset: Word;
   MenuWindowSelector: array[0..1] of Byte;
+{$ENDIF}
   MenuMode: Word;
   MenuTextTablePointer: array[0..3] of Byte;
   MenuSelectedIndex: Word;
+{$IFDEF HD_WIN32}
+  MenuEntriesOffset: Pointer;
+{$ELSE}
   MenuEntriesOffset: Word;
   MenuEntriesSelector: array[0..1] of Byte;
+{$ENDIF}
   MenuLastEntryIndex: Word;
   CompactActorFrameTablePtr: Pointer;
   ActorRouteMask: Word;
@@ -888,7 +940,7 @@ var
   ActorCoordinateFrameTablePtr: Pointer;
   ActorSpriteHalfWidth: Word;
   SpriteHalfHeightStorage: array[0..1] of Byte;
-  SpriteHalfHeight: Integer absolute SpriteHalfHeightStorage;
+  SpriteHalfHeight: SmallInt absolute SpriteHalfHeightStorage;
   ActorSpriteMetricsTablePtr: Pointer;
   SpawnedWhaleCount: Word;
   SpawnedSharkCount: Word;
@@ -901,9 +953,14 @@ var
   VisibleActorsPtr: PActorSortEntries;
   SpriteRenderScratchStorage: array[0..59] of Byte;
   SpriteBackgroundScratch: TSpriteBackgroundScratchView absolute SpriteRenderScratchStorage;
+{$IFDEF HD_WIN32}
+  SpawnOriginPosition: LongInt;
+  SpawnOriginLowWord: Word absolute SpawnOriginPosition;
+{$ELSE}
   SpawnOriginLowWord: Word;
   SpawnOriginHighWord: Word;
   SpawnOriginPosition: LongInt absolute SpawnOriginLowWord;
+{$ENDIF}
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationAmount: LongInt;
@@ -911,10 +968,14 @@ var
   UnusedByteAfterCompensationFlag: Byte;
   OilSpillCenterX: Word;
   OilSpillCenterY: Word;
+{$IFDEF HD_WIN32}
+  SabotageEventSlotsOffset, BuildingEventSlotsOffset: Pointer;
+{$ELSE}
   SabotageEventSlotsOffset: Word;
   SabotageEventSlotsSelector: Word;
   { SOUND reads this word and the next as one far pointer, so its selector is AIWaitTicks[0]. }
   BuildingEventSlotsOffset: Word;
+{$ENDIF}
   AIWaitTicks: array[0..7] of Word;
   AIRedevelopmentTicks: array[0..7] of Word;
   AIConstructionStorage: array[0..69] of Byte;
@@ -996,13 +1057,47 @@ begin
 end;
 {$F+}
 
+{$IFDEF MULTIPLAYER}
+function TerrainEditCrossesProperty(X, Y: Integer; Actor: Byte): Boolean;
+var
+  ScanX, ScanY, CornerX, CornerY: Integer;
+  Owner: Byte;
+begin
+  Result := False;
+  for ScanX := Integer(GFX.MaxInt32(0, X - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, X + EditRadius)) do
+    for ScanY := Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
+    begin
+      Owner := TileOwnerIdMap^[ScanX, ScanY];
+      if (Owner <> 0) and (Owner <> Actor) and
+        (StructureTileKindMap^[ScanX, ScanY] <>
+          PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - X, ScanY - Y]) then
+      begin
+        Result := True;
+        Exit;
+      end;
+      if TerrainHeightMap^[ScanX, ScanY] <>
+        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y] then
+        for CornerX := ScanX to Integer(GFX.MinInt32(LastMapTileIndex, ScanX + 1)) do
+          for CornerY := ScanY to Integer(GFX.MinInt32(LastMapTileIndex, ScanY + 1)) do
+          begin
+            Owner := TileOwnerIdMap^[CornerX, CornerY];
+            if (Owner <> 0) and (Owner <> Actor) then
+            begin
+              Result := True;
+              Exit;
+            end;
+          end;
+    end;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x0016069f }
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 var
   EditResult: Word;
   FailureY: Word;
   FailureX: Word;
-  PackedFailurePosition: LongInt absolute FailureX;
+  PackedFailurePosition: LongInt{$IFNDEF HD_WIN32} absolute FailureX{$ENDIF};
   PackedBlockedTile: LongInt absolute BlockedTileX;
   RaisedCells: PWordValue;
   DirtyMinX: Byte;
@@ -1162,7 +1257,11 @@ begin
       DirtyMinY := Y;
       DirtyMaxY := Y;
       PropagateTerrainRaise(0, 0);
-      if ActorIndex = 1 then
+{$IFDEF MULTIPLAYER}
+      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = 0) then
+        if TerrainEditCrossesProperty(X, Y, ActorIndex) then EditResult := StatusNotYourProperty;
+{$ENDIF}
+      if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
@@ -1191,6 +1290,9 @@ begin
     EditResult := StatusWaterTooDeep;
   if EditResult <> 0 then
   begin
+{$IFDEF HD_WIN32}
+    PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
+{$ENDIF}
     SpawnActorAtPosition(PackedFailurePosition, 42);
     PackedBlockedTile := PackedFailurePosition;
   end;
@@ -1372,7 +1474,7 @@ var
   EditResult: Word;
   FailureY: Word;
   FailureX: Word;
-  PackedFailurePosition: LongInt absolute FailureX;
+  PackedFailurePosition: LongInt{$IFNDEF HD_WIN32} absolute FailureX{$ENDIF};
   PackedBlockedTile: LongInt absolute BlockedTileX;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
@@ -1535,7 +1637,11 @@ begin
       DirtyMinY := Y;
       DirtyMaxY := Y;
       PropagateTerrainLower(0, 0);
-      if ActorIndex = 1 then
+{$IFDEF MULTIPLAYER}
+      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = 0) then
+        if TerrainEditCrossesProperty(X, Y, ActorIndex) then EditResult := StatusNotYourProperty;
+{$ENDIF}
+      if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
       if EditResult = 0 then
@@ -1563,6 +1669,9 @@ begin
     EditResult := StatusAlreadyDeep;
   if EditResult <> 0 then
   begin
+{$IFDEF HD_WIN32}
+    PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
+{$ENDIF}
     SpawnActorAtPosition(PackedFailurePosition, 42);
     PackedBlockedTile := PackedFailurePosition;
   end;
@@ -2179,7 +2288,7 @@ end;
 { ADDRESS: MAIN 0x00163904 }
 procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
 type
-  TTerrainPolygonPoint = packed record X, Y: Integer; end;
+  TTerrainPolygonPoint = packed record X, Y: SmallInt; end;
 const
   PolygonRadiusLimit = 50;
   PolygonRaiseHeightLimit = 20;
@@ -2291,7 +2400,7 @@ type
     X, Y: Integer;
   end;
   PTerrainPresetSignedGrid = ^TTerrainPresetSignedGrid;
-  TTerrainPresetSignedGrid = array[0..4, 0..4] of Integer;
+  TTerrainPresetSignedGrid = array[0..4, 0..4] of SmallInt;
 var
   PathPoints: array[0..PathSegmentCount] of TTerrainPathPoint;
   SegmentPercent: Integer;
@@ -2985,10 +3094,14 @@ var
   BaseHeight: Byte;
   Cost: LongInt;
   Outcome: Byte;
-  InputPoint: WORLDOBJ.TConstructionPoint absolute X;
+  InputPoint: WORLDOBJ.TConstructionPoint{$IFNDEF HD_WIN32} absolute X{$ENDIF};
 begin
   if (X > 0) and (X < LastMapTileIndex) and (Y > 0) and (Y < LastMapTileIndex) then
   begin
+{$IFDEF HD_WIN32}
+    InputPoint.X := X;
+    InputPoint.Y := Y;
+{$ENDIF}
     FirstPoint := InputPoint;
     SecondPoint := InputPoint;
     case Direction of

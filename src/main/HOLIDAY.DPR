@@ -8,7 +8,8 @@ program HOLIDAY;
 uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
-  GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
+  GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE
+  {$IFDEF HD_WIN32}, SPANDATA{$ENDIF}{$IFDEF MULTIPLAYER}, LANGAME{$ENDIF};
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
@@ -23,6 +24,12 @@ uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM
 
 type
   PPointerSlot = ^Pointer;
+{$IFDEF HD_WIN32}
+var
+  InstanceLock: THandle;
+  SavedErrorMode: UINT;
+  FormIndex: Integer;
+{$ELSE}
   TModuleState = packed record
     Module: Word;
   end;
@@ -31,19 +38,55 @@ type
 var
   ModuleState: TModuleState absolute MAP.ModuleHandleWord;
   SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
+{$IFDEF BILINGUAL}
+  FormIndex: Integer;
+{$ENDIF}
 {$ELSE}
 var
   ModuleState: TModuleState absolute MAP.ProgramAndAccountingStorage;
 {$ENDIF}
 
+{$ENDIF}
 begin
+{$IFDEF MULTIPLAYER}
+  STATEIO.ConfigureBilingualLaunch;
+{$ENDIF}
+{$IFDEF HD_WIN32}
+{$IFDEF MULTIPLAYER}
+  if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island HD LAN Guest')
+  else
+{$ENDIF}
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}
+    {$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF});
+  if InstanceLock = 0 then Halt;
+  if GetLastError = ERROR_ALREADY_EXISTS then
+  begin
+    CloseHandle(InstanceLock);
+    Halt;
+  end;
+  SavedErrorMode := SetErrorMode($8001);
+  try
+{$ELSE}
 {$IFDEF ENGLISH}
   SavedErrorMode := SetErrorMode($8001);
 {$ENDIF}
   ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
   if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
   begin
+{$ENDIF}
+{$IFDEF HD}
+    Application.Title := 'Holiday Island HD'{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
+{$IFDEF MULTIPLAYER}
+    if LanGuest then Application.Title := 'Holiday Island LAN - Guest';
+{$ENDIF}
+{$ELSE}
     Application.Title := 'Holiday Island';
+{$ENDIF}
+{$IFDEF BILINGUAL}
+{$IFNDEF MULTIPLAYER}
+    STATEIO.ConfigureBilingualLaunch;
+{$ENDIF}
+{$ENDIF}
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
     Application.CreateForm(TAuktionsform, MAP.AuctionDecisions.FormPtr);
@@ -63,9 +106,22 @@ begin
     Application.CreateForm(TSchlussform, MAP.EndingFormPtr);
     Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
+{$IFDEF BILINGUAL}
+    for FormIndex := 0 to Screen.FormCount - 1 do
+      Screen.Forms[FormIndex].Caption := Application.Title;
+{$ENDIF}
     Application.Run;
+{$IFDEF HD_WIN32}
+  finally
+{$IFDEF MULTIPLAYER}
+    LANGAME.StopLanGame;
+{$ENDIF}
+    SetErrorMode(SavedErrorMode);
+    CloseHandle(InstanceLock);
+{$ELSE}
 {$IFDEF ENGLISH}
     SetErrorMode(SavedErrorMode);
+{$ENDIF}
 {$ENDIF}
   end;
 end.

@@ -6,7 +6,7 @@ unit Baumenu;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 
 const
   { Main-menu items are the mode-bar cells 0..22; this value means none. }
@@ -15,8 +15,8 @@ const
 type
   TBuildMenuHitCell = packed record
     case Byte of
-      0: (Left, Top, Right, Bottom: Integer);
-      1: (Coordinates: array[0..3] of Integer);
+      0: (Left, Top, Right, Bottom: SmallInt);
+      1: (Coordinates: array[0..3] of SmallInt);
   end;
   TBuildMenuHitTable = array[1..2, 0..31] of TBuildMenuHitCell;
   PBuildMenuHitTable = ^TBuildMenuHitTable;
@@ -27,13 +27,13 @@ type
   PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
   TBuildMenuModeBytes = array[9..20] of Byte;
   PBuildMenuModeBytes = ^TBuildMenuModeBytes;
-  TBuildMenuModeWords = array[9..20] of Integer;
+  TBuildMenuModeWords = array[9..20] of SmallInt;
   PBuildMenuModeWords = ^TBuildMenuModeWords;
-  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of SmallInt;
   PBuildMenuChoices = ^TBuildMenuChoices;
   TBuildMenuModeMap = packed record
     Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of Integer;
+    Modes: array[0..11] of SmallInt;
   end;
   TBuildMenuBitmaps = packed record
     GrassBackground, SandBackground: Graphics.TBitmap;
@@ -43,7 +43,7 @@ type
   end;
   { Field view of a whole TBaumenue instance: TForm fields, Baumenuebild, then PrivateStateStorage. }
   TBuildMenuState = packed record
-    InheritedFormFields: array[0..379] of Byte;
+    InheritedFormFields: array[0..{$IFDEF HD_WIN32}VclFormBytes - 1{$ELSE}379{$ENDIF}] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: PBuildMenuChoices;
@@ -143,7 +143,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
@@ -231,7 +232,7 @@ begin
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
     DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16;
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     PBuildMenuState(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
@@ -330,7 +331,11 @@ begin
   end;
   if (PBuildMenuState(Self)^.PressedControl = 2) and (PBuildMenuState(Self)^.TitleDoubleClick = 0) then
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight :=
+{$IFDEF HD}
+      Baumenuebild.Height;
+{$ELSE}
       PBuildMenuState(Self)^.ControlBounds^[PBuildMenuState(Self)^.LayoutIndex, 0].Bottom + 1;
+{$ENDIF}
   PBuildMenuState(Self)^.PressedControl := 0;
 end;
 
@@ -421,7 +426,7 @@ type
   TBuildPreviewDefinitions = GFX.TAllocatedFootprintTable;
   PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
 var
-  DestinationDC: Word;
+  DestinationDC: HDC;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
   FirstTile, VariantSpan, Pad10: Word;
   Column, Row: Integer;
@@ -490,7 +495,11 @@ var
 
 begin
   GFX.CacheBitmapCanvasHandles;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   Kind := MAP.SelectedConstructionKindByte;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
@@ -544,8 +553,8 @@ end;
 { ADDRESS: MAIN 0x000310a9 }
 procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
-  SelectedKind: Integer absolute MAP.SelectedConstructionKindStorage;
+  SourceDC, DestinationDC: HDC;
+  SelectedKind: SmallInt absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
   { The terrain placement rule also selects the preview background. }
@@ -553,7 +562,11 @@ begin
     SourceDC := Obj.MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := Obj.MenuBitmaps.GrassBackground.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
@@ -565,13 +578,17 @@ end;
 { ADDRESS: MAIN 0x000311ce }
 procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   case Obj.LayoutIndex of
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top,
@@ -584,10 +601,14 @@ end;
 { ADDRESS: MAIN 0x00031374 }
 procedure RestoreBuildRotationButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
@@ -599,13 +620,17 @@ end;
 { ADDRESS: MAIN 0x00031468 }
 procedure RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   case Obj.LayoutIndex of
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, SourceDC, X0, Y0, SRCCOPY);
 end;
 
@@ -759,10 +784,14 @@ end;
 { ADDRESS: MAIN 0x00031d7d }
 procedure DrawPressedBuildMenuCloseButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Top,
@@ -774,10 +803,14 @@ end;
 { ADDRESS: MAIN 0x00031e6d }
 procedure DrawPressedBuildRotationButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
@@ -789,10 +822,14 @@ end;
 { ADDRESS: MAIN 0x00031f61 }
 procedure DrawPressedBuildMenuKeepToolButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Top,
@@ -805,10 +842,14 @@ end;
 { ADDRESS: MAIN 0x00032069 }
 procedure DrawPressedBuildMenuCancelButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Top,
@@ -821,10 +862,14 @@ end;
 { ADDRESS: MAIN 0x00032171 }
 procedure DrawPressedBuildScrollUpButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Top,
@@ -842,10 +887,14 @@ end;
 { ADDRESS: MAIN 0x00032278 }
 procedure DrawPressedBuildScrollDownButton(var Obj: TBuildMenuState);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
+{$ELSE}
   DestinationDC := Obj.MenuImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Top,
@@ -929,7 +978,11 @@ begin
       (BuildingKind = Obj.ChoiceVariants^[Mode, ChoiceIndex, 3]) then
     begin
       FoundIndex := ChoiceIndex;
+{$IFDEF HD_WIN32}
+      Break;
+{$ELSE}
       ChoiceIndex := Integer(Obj.ChoiceCounts^[Mode]) - 1;
+{$ENDIF}
     end;
   if FoundIndex <> 255 then
   begin
@@ -973,6 +1026,11 @@ begin
   Obj.MenuImage.Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
+{$IFDEF HD}
+  PrepareScaledBitmap(Obj.MenuImage);
+  ScaleImage(Obj.MenuImage);
+  TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+{$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   DrawBuildMenuModeLabels(Obj);
   DrawSelectedBuildingDetails(Obj);
@@ -996,14 +1054,24 @@ begin
   Obj.MenuImage.Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
+{$IFDEF HD}
+  PrepareScaledBitmap(Obj.MenuImage);
+  ScaleImage(Obj.MenuImage);
+  TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+{$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   DrawBuildMenuModeLabels(Obj);
   DrawSelectedBuildingDetails(Obj);
   Obj.MenuImage.Refresh;
   TBaumenue(@Obj).BringToFront;
   Obj.ActiveToolLayoutShown := 1;
+{$IFDEF HD}
+  TBaumenue(@Obj).Height := Obj.MenuImage.Height;
+  RaiseGamePanel(TBaumenue(@Obj), TControl(MAP.MainScreenFormPtr));
+{$ELSE}
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left, Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
+{$ENDIF}
   PlaySoundEffect(13);
 end;
 
@@ -1066,9 +1134,18 @@ begin
   Obj.MenuImage.Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
+{$IFDEF HD}
+  PrepareScaledBitmap(Obj.MenuImage);
+  ScaleImage(Obj.MenuImage);
+  TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+{$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   Obj.ActiveToolLayoutShown := 0;
+{$IFDEF HD}
+  TBaumenue(@Obj).Top := TControl(MAP.MainScreenFormPtr).Top + 59 * UIScale;
+{$ELSE}
   TBaumenue(@Obj).Top := (Integer(MAP.DisplayHeight) - 480) div 2 + 59;
+{$ENDIF}
   TBaumenue(@Obj).Left := Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1;
 end;
 
@@ -1326,7 +1403,11 @@ begin
 {$ELSE}
       GetMainMenuItemUnderCursor := ItemIndex;
 {$ENDIF}
+{$IFDEF HD_WIN32}
+      Break;
+{$ELSE}
       ItemIndex := 22;
+{$ENDIF}
     end;
 {$IFDEF ENGLISH}
   if (DATEN.ScenarioIndex = 10) and (MenuItem = 10) then
@@ -1360,7 +1441,7 @@ end;
 procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 type
   TBuildMenuMapForm = packed record
-    Prefix: array[0..387] of Byte;
+    Prefix: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
     Image: TImage;
   end;
   PBuildMenuMapForm = ^TBuildMenuMapForm;
@@ -1376,26 +1457,34 @@ var
   Column, YOffset, TileTop, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
   WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels: Integer;
   Found: Boolean;
-  ResultPoint: TPoint absolute OutputPoint;
+  ResultPoint: GFX.TSignedMapPoint absolute OutputPoint;
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
-  X := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Width, X);
+  X := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Width{$IFDEF HD} - 1{$ENDIF}, X);
   Y := Y - TControl(MAP.MainScreenFormPtr).Top - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Top;
   Y := GFX.MaxInt32(0, Y);
-  Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height, Y);
+  Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height{$IFDEF HD} - 1{$ENDIF}, Y);
+{$IFDEF HD}
+  X := X div MapScale;
+  Y := Y div MapScale;
+{$ENDIF}
   Column := X div 32;
   GFX.CacheBitmapCanvasHandles;
   MouseY := Y;
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
+{$IFDEF HD}
+  DARSTELL.HDColumnOrigin(Column, Parity, WorldX, WorldY);
+{$ELSE}
   WorldX := PBuildMenuColumnOffsets(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
     MAP.ViewportOriginXSigned +
     PBuildMenuRowOffsets(MAP.RowTileXOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
   WorldY := PBuildMenuColumnOffsets(MAP.ColumnTileYOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
     MAP.ViewportOriginYSigned +
     PBuildMenuRowOffsets(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
+{$ENDIF}
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
@@ -1469,7 +1558,7 @@ var
   CursorPos: TPoint;
 begin
   WinProcs.GetCursorPos(CursorPos);
-  CursorPos.Y := CursorPos.Y - 16;
+  CursorPos.Y := CursorPos.Y - 16{$IFDEF HD} * MapScale{$ENDIF};
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 

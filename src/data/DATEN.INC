@@ -25,30 +25,43 @@ const
     $01, $01);
   NewsCategoryFlags23: array[0..1] of Byte = (
     $01, $01);
+{$IFDEF HD_WIN32}
+  { Each Win32 constant holds its whole table: the linker pads, drops and reorders separate constants. }
+  GameFeatureFlags: array[0..5] of Byte = (1, 1, 1, 1, 1, 1);
+{$ELSE}
   GameFeatureFlagHeadBytes: array[0..1] of Byte = (
     $01, $01);
   GameFeatureFlagTailBytes: array[0..3] of Byte = (
     $01, $01, $01, $01);
+{$ENDIF}
   NewsAudioAndPauseFlags: array[0..1] of Byte = (
     $01, $00);
   EndingScoreState: array[0..5] of Byte = (
     $00, $00, $00, $00, $00, $00);
   ScenarioStateFlags: array[0..1] of Byte = (
     $00, $00);
+{$IFDEF HD_WIN32}
+  EndingFinanceColorState: array[0..11] of Byte = (0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
+{$ELSE}
   EndingAndBalanceFlagBytes: array[0..1] of Byte = (
     $00, $00);
   FinanceSelectionFlagBytes: array[0..1] of Byte = (
     $00, $00);
   PlayerColorOrderBytes: array[0..7] of Byte = (
     $01, $02, $03, $04, $05, $06, $07, $08);
+{$ENDIF}
   MapFacingStorage: array[0..1] of Byte = (
     $00, $00);
   FacingRotationKeyBytes: array[0..7] of Byte = (
     $01, $02, $03, $00, $03, $00, $01, $02);
+{$IFDEF HD_WIN32}
+  TerrainEventFlagBytes: array[0..2] of Byte = (0, 0, 0);
+{$ELSE}
   TerrainEventFlagBytes: array[0..1] of Byte = (
     $00, $00);
   TerrainEventTailStorage: array[0..1] of Byte = (
     $00, $00);
+{$ENDIF}
   TerrainGeneratorBytes: array[0..1] of Byte = (
     $01, $00);
   EconomyDifficultyBytes: array[0..1] of Byte = (
@@ -61,10 +74,14 @@ const
     $05, $00);
   InitialPalmTreeChanceBytes: array[0..1] of Byte = (
     $14, $00);
+{$IFDEF HD_WIN32}
+  GameSpeedPeriodLowBytes: array[0..3] of Byte = (4, 0, 0, 0);
+{$ELSE}
   GameSpeedPeriodLowBytes: array[0..1] of Byte = (
     $04, $00);
   GameSpeedPeriodHighBytes: array[0..1] of Byte = (
     $00, $00);
+{$ENDIF}
   StatusMessageTicksBytes: array[0..1] of Byte = (
     $00, $00);
   UnusedHelpSettingBytes: array[0..1] of Byte = (
@@ -385,10 +402,15 @@ const
     $00, $00);
   MapOrientationSetFlagBytes: array[0..1] of Byte = (
     $00, $00);
+{$IFDEF HD_WIN32}
+  { Class 11 has no category of its own: it reads the first class slot index. }
+  ClassCategories: array[-1..11] of Byte = (3, 0, 0, 1, 1, 2, 2, 2, 3, 1, 2, 2, 2);
+{$ELSE}
   ClassCategoryHeadBytes: array[0..9] of Byte = (
     $03, $00, $00, $01, $01, $02, $02, $02, $03, $01);
   ClassCategoryTailBytes: array[0..1] of Byte = (
     $02, $02);
+{$ENDIF}
   ClassSlotIndexBytes: array[0..11] of Byte = (
     $02, $00, $00, $01, $03, $04, $05, $0A, $02, $06, $06, $00);
   TerrainLikeKindSetHeadBytes: array[0..17] of Byte = (
@@ -407,11 +429,15 @@ const
   BuildRouteSlopeKindBytes: array[0..31] of Byte = (
     $0F, $00, $01, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
+{$IFDEF HD_WIN32}
+  RestrictedLineTerrainKinds: UIBASE.TByteSet = [59..62];
+{$ELSE}
   RestrictedLineTerrainKindHeadBytes: array[0..7] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $78);
   Data1400_L0000: array[0..23] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00);
+{$ENDIF}
   RevenueRateCappedBuildingKindBytes: array[0..31] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $E1, $19, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
@@ -448,6 +474,20 @@ const
 const
   ComputerOpponentCountIndex = 0;
   LastConfiguredActorIndex = 1;
+{$IFDEF HD_WIN32}
+  { Signed corner deltas assembled from the three Win16 storage ranges. }
+  SlopeCornerHeightDeltas: array[0..18, 0..2] of SmallInt = (
+    (0, 1, 1), (-1, -1, 0), (0, -1, -1), (1, 1, 0),
+    (0, 1, 0), (0, 0, 1), (-1, -1, -1), (1, 0, 0),
+    (1, 2, 1), (-1, 0, 1), (-1, -2, -1), (1, 0, -1),
+    (1, 1, 1), (-1, 0, 0), (0, -1, 0), (0, 0, -1),
+    (0, 0, 0), (-1, 0, -1), (1, 0, 1));
+  PlayerNames: array[0..7] of string[255] = ('Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
+  TileOwnerDisplayNames: array[0..8] of string[255] = (
+    'keiner', 'Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
+  TerrainLikeStructureKinds: UIBASE.TByteSet = [12, 36, 255];
+  TerrainDisplayStructureKinds: UIBASE.TByteSet = [11, 12, 36, 52, 255];
+{$ENDIF}
 
 var
   AccountingScoreInput: ShortInt absolute AccountingScoreBytes;
@@ -455,10 +495,15 @@ var
   OwnershipOverlayFlag: ShortInt absolute MapOverlayFlags;
   NewsCategory0Flag: ShortInt absolute NewsCategoryFlags01;
   NewsCategory2Flag: ShortInt absolute NewsCategoryFlags23;
+{$IFNDEF HD_WIN32}
   GameFeatureFlags: array[0..5] of Byte absolute GameFeatureFlagHeadBytes;
+{$ENDIF}
   NewsAudioFlag: ShortInt absolute NewsAudioAndPauseFlags;
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
+{$IFNDEF HD_WIN32}
   EndingFinanceColorState: array[0..11] of Byte absolute EndingAndBalanceFlagBytes;
+{$ENDIF}
+  OwnerColorState: TOwnerColorState absolute EndingFinanceColorState;
   MapFacing: ShortInt absolute MapFacingStorage;
   StormSurgeActive: ShortInt absolute TerrainEventFlagBytes;
   TerrainGeneratorMode: Word absolute TerrainGeneratorBytes;
@@ -468,19 +513,22 @@ var
   StatusMessageTicks: Word absolute StatusMessageTicksBytes;
   ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
   LevelingMinHeightSeedByte: ShortInt absolute LevelingMinHeightSeedBytes;
+{$IFNDEF HD_WIN32}
   PadData1200_0000: array[0..137] of Byte absolute LastOwnerNameFinalBytes;
   SlopeAndDisplayStorage: array[0..31] of Byte absolute SlopeCornerDeltaTailBytes;
   PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;
   ClassSlotsAndTerrainKindStorage: array[0..31] of Byte absolute ClassCategoryTailBytes;
   AdjacentTerrainKindSetStorage: array[0..31] of Byte absolute TerrainLikeKindSetTailBytes;
   PadData1200_018A: array[0..117] of Byte absolute PadData1200_018A_L0000;
+{$ENDIF}
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
   BytesLabelVMT2: array[0..27] of Byte absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;
   BytesStartTextInputVMT: array[0..27] of Byte absolute StartTextInputVMTAnchor;
+{$IFNDEF HD_WIN32}
   Data1400: array[0..511] of Byte absolute Data1400_L0000;
+{$ENDIF}
   GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
-  PlayerColorOrder: array[0..7] of Byte absolute PlayerColorOrderBytes;
   FacingRotationTables: TFacingRotationTables absolute FacingRotationKeyBytes;
   InitialPalmTreeChance: Word absolute InitialPalmTreeChanceBytes;
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
@@ -489,45 +537,56 @@ var
   MapImageWidthWord: Word absolute MapImageWidthBytes;
   MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;
   TerrainSlopeTableOffsets: array[0..35] of Byte absolute TerrainSlopeTableOffsetBytes;
+{$IFNDEF HD_WIN32}
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute SlopeCornerDeltaHeadBytes;
+{$ENDIF}
+{$IFNDEF HD_WIN32}
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
+{$ENDIF}
   TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
-  WaveAudioInstalled: Byte absolute GameFeatureFlagTailBytes;
   MusicOptionsView: TMusicOptionsState absolute MusicOptionBytes;
-  FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
   RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;
+{$IFNDEF HD_WIN32}
   PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;
   TileOwnerDisplayNames: array[0..8] of string[255] absolute TileOwnerNamesFirstBytes;
+{$ENDIF}
   ActorCountBytes: array[0..1] of Byte absolute ActorCountStorage;
-  PlayerNameSelectionStrides: array[0..9] of Integer absolute PlayerNameSelectionStrideBytes;
+  PlayerNameSelectionStrides: array[0..9] of SmallInt absolute PlayerNameSelectionStrideBytes;
   SelectedMapFileName: string[12] absolute SelectedMapFileNameBytes;
   StartMenuEconomyLevelSnapshot: UIBASE.TOptionWords absolute StartMenuEconomyLevelSnapshotBytes;
   DeferBackgroundShowToTimer: Byte absolute DeferBackgroundShowToTimerBytes;
   RenovationPeriods: array[0..7] of Byte absolute RenovationPeriodBytes;
   PlayerRatingPenaltyFlag: Byte absolute PlayerRatingPenaltyFlagBytes;
   MapOrientationSetFlag: Byte absolute MapOrientationSetFlagBytes;
+{$IFNDEF HD_WIN32}
   ClassCategories: array[-1..11] of Byte absolute ClassCategoryHeadBytes;
+{$ENDIF}
   PalmGrowthTerrainKinds: UIBASE.TByteSet absolute PalmGrowthTerrainKindBytes;
   BuildRouteSlopeKinds: UIBASE.TByteSet absolute BuildRouteSlopeKindBytes;
+{$IFNDEF HD_WIN32}
   RestrictedLineTerrainKinds: UIBASE.TByteSet absolute RestrictedLineTerrainKindHeadBytes;
   TerrainLikeStructureKinds: UIBASE.TByteSet absolute TerrainLikeKindSetHeadBytes;
   TerrainDisplayStructureKinds: UIBASE.TByteSet absolute TerrainDisplayKindSetHeadBytes;
+{$ENDIF}
   ResetAmountBuildingKinds: UIBASE.TByteSet absolute ScenarioKindSetBytes;
   RevenueRateCappedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKindBytes;
   WindowGeometryRestoreExclusions: set of 0..16 absolute WindowGeometryRestoreExclusionBytes;
   ModeActivationButtonIndices: array[6..22] of ShortInt absolute ModeActivationButtonIndexBytes;
   ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute ModeDeactivationButtonIndexBytes;
-  ModeBarGeometry: UIBASE.TModeBarGeometry absolute MapImageHeightAndMenuBytes;
+  { SPANDATA assembles the Win32 table. }
+  ModeBarGeometry: UIBASE.TModeBarGeometry{$IFNDEF HD_WIN32} absolute MapImageHeightAndMenuBytes{$ENDIF};
   BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;
   ScenarioKindSets: packed record ResetAmount, Scenario11Objects: UIBASE.TByteSet; end absolute ScenarioKindSetBytes;
   ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;
+{$IFNDEF HD_WIN32}
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;
+{$ENDIF}
 
 type
-  TTerrainSlopeHeightTable = array[0..18] of Integer;
+  TTerrainSlopeHeightTable = array[0..18] of SmallInt;
   TTerrainSlopeHeightView = packed record
     LeadWord: Word;
     ThirdByte: Byte;

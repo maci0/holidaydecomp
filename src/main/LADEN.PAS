@@ -54,7 +54,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
   SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
@@ -129,7 +130,12 @@ begin
 end;
 
 var
+{$IFDEF HD_WIN32}
+  { The wider cache would overlap the options form pointer. }
+  MapFileCache: TMapFileNameCache;
+{$ELSE}
   MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x0007385b }
@@ -224,7 +230,7 @@ end;
 procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 type
   TMapLoaderLoadTimer = packed record
-    Pad0: array[0..387] of Byte;
+    Pad0: array[1..VclFormBytes + 8] of Byte;
     Timer: TTimer;
   end;
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
@@ -243,10 +249,11 @@ end;
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
 const
-  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = 278);
-  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = 278);
-  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = 278);
-  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = 278);
+  ButtonBytes = 278 + ControlExtraBytes;
+  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = ButtonBytes);
+  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = ButtonBytes);
+  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = ButtonBytes);
+  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = ButtonBytes);
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
@@ -269,7 +276,11 @@ begin
   Bild.Width := Width;
   Bild.Top := 0;
   Bild.Left := 0;
+{$IFDEF HD}
+  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+{$ELSE}
   Top := Integer(MAP.DisplayHeight) - Height;
+{$ENDIF}
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
   MapList.Enable(Bild);
@@ -279,6 +290,9 @@ begin
     DownButton.Enable(Bild);
   LoadButton.Enable(Bild);
   CancelButton.Enable(Bild);
+{$IFDEF HD}
+  ScalePanel(Self, Bild);
+{$ENDIF}
   Bild.Refresh;
   Show;
   BringToFront;

@@ -23,7 +23,8 @@ procedure ReadStateHook(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2, UIBASE;
@@ -46,6 +47,7 @@ begin
   Reset(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile, LocaleLetter);
+{$IFNDEF BILINGUAL}
   case LocaleLetter of
     'E': MAP.LocaleMode := 2;
     'A': MAP.LocaleMode := 1;
@@ -53,6 +55,7 @@ begin
   else
     MAP.LocaleMode := 0;
   end;
+{$ENDIF}
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
@@ -189,9 +192,18 @@ begin
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
 end;
 
+{$IFDEF HD}
+const
+  MainScreenWindowIndex = 13;
+  ScaledWindows = [0, 1, 3..9, 12, 15, 16];
+{$ENDIF}
+
 {$F-}
 procedure WriteWindowStates(var StateFile: file);
 type
+{$IFDEF HD_WIN32}
+  TWindowStateTable = array[0..16] of TForm;
+{$ELSE}
   TWindowStateView = packed record
     Pad: array[0..29] of Byte;
     Left, Top, Width, Height: Integer;
@@ -200,6 +212,7 @@ type
   end;
   PWindowStateView = ^TWindowStateView;
   TWindowStateTable = array[0..16] of PWindowStateView;
+{$ENDIF}
   PWindowStateTable = ^TWindowStateTable;
 var
   WindowIndex: ShortInt;
@@ -209,7 +222,7 @@ begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
-      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
+      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF HD_WIN32}^{$ENDIF} do
       begin
         GeometryValue := 0;
         SavedFlag := 0;
@@ -218,12 +231,20 @@ begin
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
+{$IFDEF HD}
+        if WindowIndex = MainScreenWindowIndex then GeometryValue := 640;
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
+{$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
+{$IFDEF HD}
+        if WindowIndex = MainScreenWindowIndex then GeometryValue := 479;
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
+{$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Visible;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Visible);
         BlockWrite(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Enabled;
+        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Enabled);
         BlockWrite(StateFile, SavedFlag, 1);
       end;
   {$I+}
@@ -237,22 +258,39 @@ type
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
-  GeometryValue: Integer;
+  GeometryValue: {$IFDEF HD_WIN32}SmallInt{$ELSE}Integer{$ENDIF};
   UnusedFramePointer: Pointer;
+{$IFDEF HD}
+  RestoreGeometry: Boolean;
+{$ENDIF}
 begin
   {$I-}
   for WindowIndex := 0 to 16 do
     if WindowIndex <> 2 then
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
+{$IFDEF HD}
+        RestoreGeometry := (WindowIndex <> MainScreenWindowIndex) and
+          not (WindowIndex in WindowGeometryRestoreExclusions);
+{$ENDIF}
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Top := GeometryValue;
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Top := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Left := GeometryValue;
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Left := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
+{$IFDEF HD}
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue * UIScale;
+{$ENDIF}
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Width := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
+{$IFDEF HD}
+        if WindowIndex in ScaledWindows then GeometryValue := GeometryValue * UIScale;
+{$ENDIF}
+        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+          Height := GeometryValue;
         if (WindowIndex <> 11) and (WindowIndex <> 10) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) - GFX.MaxInt32(LongInt(Height), 16));
@@ -272,7 +310,7 @@ begin
             end;
           end
           else if WindowIndex = 9 then
-            if Visible then MONITOR.CloseNewsMonitor;
+            if Visible then CloseNewsMonitor;
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
       end;
@@ -442,6 +480,16 @@ end;
 
 procedure ToggleSelectedModeButton;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (MAP.MainMenuItemIndex = 0) then
+  begin
+    if MAP.LocaleMode = 0 then GFX.DrawStatusText('Kein Speichern im LAN-Spiel')
+    else GFX.DrawStatusText('Saving is unavailable in LAN play');
+    DATEN.StatusMessageTicks := 30;
+    Exit;
+  end;
+  if LanMatch and (ActiveCompany = 2) and (MAP.MainMenuItemIndex in [1..3]) then Exit;
+{$ENDIF}
   if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
   begin
     PlaySoundEffect(9);

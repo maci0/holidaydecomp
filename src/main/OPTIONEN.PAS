@@ -231,7 +231,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF HD_WIN32}BACKGROU, {$ENDIF}
+  WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
   DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
@@ -307,6 +308,9 @@ begin
     StartMusicPlayback
   else
     StopMusicPlayback;
+{$IFDEF HD_WIN32}
+  Selected := DATEN.MusicOptionsView.Enabled;
+{$ENDIF}
 end;
 
 var
@@ -370,7 +374,10 @@ end;
 procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
   PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
-  TBackgroundMusicPlayerView = packed record Pad: array[0..391] of Byte; Player: TMediaPlayer; end;
+  TBackgroundMusicPlayerView = packed record
+    Pad: array[1..VclFormBytes + 12] of Byte;
+    Player: TMediaPlayer;
+  end;
 var
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
@@ -390,16 +397,25 @@ begin
     end;
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
+{$IFDEF HD_WIN32}
+      BACKGROU.CloseOpenMidiPlayer;
+{$ELSE}
       Music^.Player.Stop;
       Music^.Player.Eject;
       Music^.Player.Close;
+{$ENDIF}
     end;
     SelectedTrack := TrackNumber - 1;
     Music^.Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
+{$IFDEF HD_WIN32}
+      if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
+      TOptionenform(MAP.OptionsFormSlot.FormPtr).MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;
+{$ELSE}
       Music^.Player.Open;
       Music^.Player.Play;
+{$ENDIF}
     end;
   end
   else
@@ -653,7 +669,11 @@ begin
   OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[0];
   RatingOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
   NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
+{$IFDEF HD}
+  LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
+{$ELSE}
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
+{$ENDIF}
   CloseButton.Enable(bild);
   DoneButton.Enable(bild);
   ScoresButton.Enable(bild);
@@ -924,6 +944,10 @@ begin
   bild.Left := 0;
   Top := 0;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+{$IFDEF HD}
+  PrepareScaledBitmap(bild);
+  ScalePanel(Self, bild);
+{$ENDIF}
   LoadOptionsText;
 end;
 
@@ -996,7 +1020,7 @@ begin
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
-      Height := 16;
+      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;

@@ -29,7 +29,8 @@ begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
-  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition := MAP.PLongIntValue(@PositionX)^;
+  MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition :=
+    {$IFDEF HD_WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
 procedure AdvanceTimedEvents;
@@ -37,6 +38,9 @@ var
   Index: ShortInt;
   Position: MAP.TTimedEventWordPair;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then Exit;
+{$ENDIF}
   Inc(MAP.EventClockStorage);
   for Index := 0 to MAP.TimedEventCount - 1 do
     if MAP.TimedEventTablePtr^[Index].ElapsedTicks = 0 then

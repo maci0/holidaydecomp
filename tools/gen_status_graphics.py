@@ -32,6 +32,9 @@ def status_report(measurements: dict[str, Any]) -> dict[str, Any]:
         measured = measurements.get(key)
         if measured is None:
             raise SystemExit(f"status.json has no {key}; run make status-measure")
+        # Code accounting reads the original executable, which CI does not have.
+        target["accounted_text_bytes"] = measured["accounted_text_bytes"]
+        target["total_text_bytes"] = measured["total_text_bytes"]
         target["file"] = {
             "matched_bytes": measured["same_offset_bytes"],
             "total_bytes": measured["reference_bytes"],

@@ -153,7 +153,7 @@ LOGICAL_VIEWS = {
     0x328E: ('FinanceModeNameIndices', 'array[0..5] of ShortInt', 6),
     0x174C: ('CalendarMonthLengths', 'array[0..3, 1..12] of Byte', 48),
     0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
-    0x0074: ('PlayerColorOrder', 'array[0..7] of Byte', 8),
+    0x0070: ('OwnerColorState', 'DATEN.TOwnerColorState', 12),
     0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
     0x0094: ('InitialPalmTreeChance', 'Word', 2),
     0x0096: ('GameSpeedPeriod', 'LongInt', 4),
@@ -166,9 +166,7 @@ LOGICAL_VIEWS = {
     0x199E: ('NewsCategoryByMessageKind', 'array[0..89] of Word', 180),
     0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
     0x0086: ("TerrainEventFlags", "DATEN.TTerrainEventFlags", 3),
-    0x0062: ("WaveAudioInstalled", "Byte", 1),
     0x005A: ("MusicOptionsView", "DATEN.TMusicOptionsState", 2),
-    0x0072: ("FinanceToggleSelection", "Byte", 1),
     0x008C: ("EconomyDifficulty", "Word", 2),
     0x00A0: ("RestoreGameWindowsOnActivate", "Byte", 1),
     0x0102: ("PlayerNames", "array[0..7] of string[255]", 2048),
@@ -1362,7 +1360,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
             text += (
                 '\n'
                 'type\n'
-                '  TTerrainSlopeHeightTable = array[0..18] of Integer;\n'
+                '  TTerrainSlopeHeightTable = array[0..18] of SmallInt;\n'
                 '  TTerrainSlopeHeightView = packed record\n'
                 '    LeadWord: Word;\n'
                 '    ThirdByte: Byte;\n'
@@ -1380,7 +1378,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                 '\n'
                 'type\n'
                 '  TMainControlLayoutRow = packed record\n'
-                '    HideControl, Left, Top, Width, Height: Integer;\n'
+                '    HideControl, Left, Top, Width, Height: SmallInt;\n'
                 '  end;\n'
                 '  TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;\n'
                 'const\n'

@@ -118,7 +118,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 {$ENDIF}
@@ -224,7 +225,11 @@ var
   UnusedFrameWord: Word;
   RowIndex: Integer;
 begin
+{$IFDEF HD}
+  WinProcs.BitBlt(LogicalCanvas(Thighscoreform(Window).Bild).Handle, 0, 48, 640, 160,
+{$ELSE}
   WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle, 0, 48, 640, 160,
+{$ENDIF}
     Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle, 0, 48, SRCCOPY);
   for RowIndex := 0 to 9 do
   begin
@@ -620,7 +625,11 @@ begin
   InitializeHighScoreWindow(Window);
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
+{$IFDEF HD}
+  LogicalCanvas(Thighscoreform(@Window).Bild).Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
+{$ELSE}
   Thighscoreform(@Window).Bild.Canvas.Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
+{$ENDIF}
   Thighscoreform(@Window).CloseButton.Enable(Thighscoreform(@Window).Bild);
   Thighscoreform(@Window).BackButton.Enable(Thighscoreform(@Window).Bild);
   Thighscoreform(@Window).ClearButton.Enable(Thighscoreform(@Window).Bild);
@@ -733,11 +742,11 @@ var
   UnusedFrameWords: array[0..2] of Word;
 begin
   SortAndSaveHighScoreTables(@Window);
-  Thighscoreform(@Window).HighScoreBackgroundBitmap := TBitmap.Create;
-  Thighscoreform(@Window).ActionButtonBitmap := TBitmap.Create;
-  Thighscoreform(@Window).PressedActionButtonBitmap := TBitmap.Create;
-  Thighscoreform(@Window).CategoryToggleBitmap := TBitmap.Create;
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap := TBitmap.Create;
+  Thighscoreform(@Window).HighScoreBackgroundBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).ActionButtonBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).PressedActionButtonBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).CategoryToggleBitmap := Graphics.TBitmap.Create;
+  Thighscoreform(@Window).SelectedCategoryToggleBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
   Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
   Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
@@ -833,6 +842,10 @@ begin
   Thighscoreform(@Window).Bild.Width := 640;
   Thighscoreform(@Window).Bild.Top := 0;
   Thighscoreform(@Window).Bild.Left := 0;
+{$IFDEF HD}
+  PrepareScaledBitmap(Thighscoreform(@Window).Bild);
+  ScalePanel(TForm(@Window), Thighscoreform(@Window).Bild);
+{$ENDIF}
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
   case DATEN.ScenarioIndex of

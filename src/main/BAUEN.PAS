@@ -9,8 +9,8 @@ uses GFX;
 
 type
   TBuildCoordinate = packed record
-    X: Integer;
-    Y: Integer;
+    X: SmallInt;
+    Y: SmallInt;
   end;
   TActorByteTable = array[2..384] of Byte;
   PActorByteTable = ^TActorByteTable;
@@ -93,13 +93,32 @@ procedure InitializeActorBuildSeeds;
 var
   Actor: Byte;
   TileY, TileX: Integer;
+{$IFDEF HD_WIN32}
+  procedure FindFirstOwnedTile(Owner: Byte; var Seed: TBuildCoordinate);
+  var
+    X, Y: Integer;
+  begin
+    for X := 1 to MAP.LastMapTileIndex do
+      for Y := 1 to MAP.LastMapTileIndex do
+        if TileOwnerIdMap^[X, Y] = Owner then
+        begin
+          Seed.X := X;
+          Seed.Y := Y;
+          Exit;
+        end;
+  end;
+{$ELSE}
   TileCoord: TBuildCoordinate absolute TileX;
+{$ENDIF}
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
     PActorByteTable(AIInitialRouteFlags)^[Actor] := 0;
     PActorByteTable(AIBuildStateTablePtr)^[Actor] := 0;
     PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 0;
+{$IFDEF HD_WIN32}
+    FindFirstOwnedTile(Actor, PPConstructionActorPoints(@MAP.AIConstruction.CandidatePoints)^^[Actor]);
+{$ELSE}
     for TileX := 1 to MAP.LastMapTileIndex do
       for TileY := 1 to MAP.LastMapTileIndex do
         if TileOwnerIdMap^[TileX, TileY] = Actor then
@@ -109,6 +128,7 @@ begin
           TileCoord.X := MAP.LastMapTileIndex;
           TileCoord.Y := MAP.LastMapTileIndex;
         end;
+{$ENDIF}
   end;
   for TileX := 1 to MAP.LastMapTileIndex do
     for TileY := 1 to MAP.LastMapTileIndex do
@@ -284,9 +304,15 @@ end;
 function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
   TileClass: Byte;
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
+{$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  if not IsValidMapPoint(TileX, TileY) then
+{$ELSE}
   if not IsValidPackedMapPoint(PackedTile) then
+{$ENDIF}
     TileClass := 6
   else if not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) then
     TileClass := 3
@@ -1237,7 +1263,7 @@ type
     Condition: Byte;
     Next: PFirstRegionChildView;
     RequestedCount: LongInt;
-    ClassZeroCount: Integer;
+    ClassZeroCount: SmallInt;
     Fee: LongInt;
   end;
   PSecondRegionChildView = ^TSecondRegionChildView;

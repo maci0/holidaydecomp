@@ -135,11 +135,9 @@ over that same allocation: a four-byte rating, the recorded-high-score flag and
 an unresolved tail byte. The packed size and both byte offsets are checked by
 the compiler probe. The view introduces no storage and leaves the tail untouched.
 
-The start-screen input and high-score submission share TSessionLabelView
-over Data0A00. Its two leading bytes remain unresolved, and its Text field
-uses the existing 255-character short-string consumer type. The 258-byte
-view fits the unchanged 512-byte backing. The exact label role remains
-unresolved; its default text and constructor input limit are unchanged.
+The start-screen input and high-score submission both use
+`DATEN.TileOwnerDisplayNames[1]`, the 255-character name of the local player's
+company at DS `0A02`.
 
 ## Control lookup tables
 

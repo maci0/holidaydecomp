@@ -58,13 +58,17 @@ var
   BytesMainCloseButtonVMT: array[0..35] of Byte absolute MainCloseButtonVMTAnchor;
   MainMinimizeButtonVMT: UIBASE.TControlVMT7 absolute MainMinimizeButtonVMTAnchor;
   BytesMainMinimizeButtonVMT: array[0..35] of Byte absolute MainMinimizeButtonVMTAnchor;
+{$IFDEF HD_WIN32}
+  Data1600: array[0..393] of Byte; { assembled by SPANDATA }
+{$ELSE}
   PadData1600_0000: array[0..529] of Byte absolute PadData1600_0000_L0000;
   Data1600: array[0..511] of Byte absolute PadData1600_0000_L0000;
+{$ENDIF}
   InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;
 
 type
   TMainControlLayoutRow = packed record
-    HideControl, Left, Top, Width, Height: Integer;
+    HideControl, Left, Top, Width, Height: SmallInt;
   end;
   TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;
 const

@@ -8,6 +8,13 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
+{$IFDEF HD_WIN32}
+function IsMidiPlayerOpen: Boolean;
+function TryOpenMidiPlayer: Boolean;
+procedure PlayOpenMidiPlayer;
+procedure CloseOpenMidiPlayer;
+{$ENDIF}
+
 {$IFDEF FREE_DATA}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 {$ENDIF}
@@ -47,13 +54,63 @@ const
 implementation
 
 {$IFDEF ENGLISH}
-uses STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
+uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+  STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
 uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU,
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+var
+  MidiPlayerOpen: Boolean;
+
+function IsMidiPlayerOpen: Boolean;
+begin
+  Result := MidiPlayerOpen;
+end;
+
+procedure CloseOpenMidiPlayer;
+begin
+  if not MidiPlayerOpen then Exit;
+  MidiPlayerOpen := False;
+  try
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+  except
+    on EMCIDeviceError do ;
+  end;
+end;
+
+function TryOpenMidiPlayer: Boolean;
+begin
+  CloseOpenMidiPlayer;
+  with THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer do
+    try
+      Open;
+      MidiPlayerOpen := Error = 0;
+    except
+      on EMCIDeviceError do MidiPlayerOpen := False;
+    end;
+  Result := MidiPlayerOpen;
+  if not Result then DATEN.MusicOptionsView.Enabled := 0;
+end;
+
+procedure PlayOpenMidiPlayer;
+begin
+  if not MidiPlayerOpen then Exit;
+  with THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer do
+    try
+      Play;
+      if Error = 0 then Exit;
+    except
+      on EMCIDeviceError do ;
+    end;
+  CloseOpenMidiPlayer;
+  DATEN.MusicOptionsView.Enabled := 0;
+end;
 {$ENDIF}
 
 {$IFDEF FREE_DATA}
@@ -174,10 +231,24 @@ begin
     110:
       begin
         DeactivateWaveMixer;
+{$IFDEF HD}
+        WindowState := wsNormal;
+        MAP.DisplayWidth := Screen.Width;
+        MAP.DisplayHeight := Screen.Height;
+        SetBounds((Screen.Width - HDVIEW.WindowWidth) div 2, (Screen.Height - HDVIEW.WindowHeight) div 2,
+          HDVIEW.WindowWidth, HDVIEW.WindowHeight);
+        backgroundimage.Stretch := True;
+{$ELSE}
+{$IFDEF BILINGUAL}
+        WindowState := wsNormal;
+        SetBounds(0, 0, HDVIEW.WindowWidth, HDVIEW.WindowHeight);
+{$ENDIF}
+{$ENDIF}
         FilmPanel.Height := 320;
         FilmPanel.Width := 432;
         FilmPanel.Top := (Height - FilmPanel.Height) div 2;
         FilmPanel.Left := (Width - FilmPanel.Width) div 2;
+{$IFNDEF HD}
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
           MAP.DisplayWidth := 800;
@@ -208,11 +279,38 @@ begin
           MAP.DisplayWidth := Width;
           MAP.DisplayHeight := Height;
         end;
+{$ENDIF}
+{$IFDEF HD}
+        if LongInt(Width) * 4 > LongInt(Height) * 5 then
+        begin
+          backgroundimage.Height := Height;
+          backgroundimage.Width := LongInt(Height) * 5 div 4;
+        end
+        else
+        begin
+          backgroundimage.Width := Width;
+          backgroundimage.Height := LongInt(Width) * 4 div 5;
+        end;
+        backgroundimage.Left := (Width - backgroundimage.Width) div 2;
+        backgroundimage.Top := (Height - backgroundimage.Height) div 2;
+{$ELSE}
         backgroundimage.Width := MAP.DisplayWidth;
         backgroundimage.Height := MAP.DisplayHeight;
         backgroundimage.Top := 0;
         backgroundimage.Left := 0;
+{$ENDIF}
+{$IFDEF BILINGUAL}
+        if SkipIntro then
+        begin
+          FilmPanel.Hide;
+          Enabled := False;
+          backgroundimage.Enabled := False;
+          Timer1.Tag := 100;
+        end
+        else Timer1.Tag := 300;
+{$ELSE}
         Timer1.Tag := 300;
+{$ENDIF}
         Timer1.Interval := 1;
       end;
     300:
@@ -259,18 +357,37 @@ begin
     422:
       begin
         MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+{$IFDEF HD_WIN32}
+        TryOpenMidiPlayer;
+{$ELSE}
         MusikMediaPlayer.Open;
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 424;
       end;
     424:
       begin
+{$IFDEF HD_WIN32}
+        PlayOpenMidiPlayer;
+{$ELSE}
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
+{$ENDIF}
         Timer1.Interval := 1000;
         Timer1.Tag := 430;
+{$IFDEF BILINGUAL}
+        if SkipIntro then
+        begin
+          Timer1.Tag := 450;
+          Timer1.Interval := 1;
+          backgroundimage.Show;
+        end;
+{$ENDIF}
       end;
     430:
       begin
+{$IFDEF HD}
+        backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
+{$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
@@ -281,6 +398,7 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 440;
       end;
@@ -292,6 +410,9 @@ begin
       end;
     450:
       begin
+{$IFDEF HD}
+        backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
@@ -302,6 +423,7 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 500;
       end;
@@ -309,6 +431,19 @@ begin
       begin
         Timer1.Enabled := False;
         Enabled := False;
+{$IFDEF MULTIPLAYER}
+        if LanGuest then
+        begin
+          START.InitializeLanCompanies;
+          ActivateWaveMixer;
+          LoadMapFlag := 0;
+          ScenarioModeFlag := False;
+          Timer1.Tag := 1200;
+          Timer1.Interval := 1;
+          Timer1.Enabled := True;
+          Exit;
+        end;
+{$ENDIF}
         MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
         START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
         ActivateWaveMixer;
@@ -319,7 +454,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         GAMELOAD.GenerateMapWithBusyCursor;
-        MONITOR.SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
+        SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
@@ -327,12 +462,25 @@ begin
         START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
         if Byte(ScenarioModeFlag) <> 0 then
         begin
+{$IFDEF HD_WIN32}
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.PStartWindowStateView(MAP.StartFormPtr)^.PlayerNameInput.Text;
+{$ELSE}
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+{$ENDIF}
+          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
+{$IFDEF HD_WIN32}
+          DATEN.StartMenuEconomyLevelSnapshot :=
+            UIBASE.TOptionWords(START.PStartWindowStateView(MAP.StartFormPtr)^.EconomyLevelSlider.Value);
+{$ELSE}
           DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
+{$ENDIF}
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
+{$IFDEF BILINGUAL}
+        if SkipIntro then Timer1.Tag := 1200;
+{$ENDIF}
         Timer1.Interval := 1;
       end;
     1111:
@@ -379,6 +527,9 @@ begin
       end;
     1130:
       begin
+{$IFDEF HD}
+        backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck80x60.BMP')
         else if (MAP.DisplayWidth = 640) and (MAP.DisplayHeight = 480) then
@@ -389,6 +540,7 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck11x87.BMP')
         else if (MAP.DisplayWidth = 1280) and (MAP.DisplayHeight = 1024) then
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
+{$ENDIF}
         Timer1.Interval := 10;
         Timer1.Tag := 1140;
       end;
@@ -430,13 +582,31 @@ begin
       begin
         SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
         Timer1.Enabled := False;
+{$IFDEF MULTIPLAYER}
+        if LanMatch and (LanResumeFile <> '') then
+        begin
+          try
+            DATEN.RestoreMainMapScrollbarBackgrounds;
+            LoadSavedGame(LanResumeFile, True);
+            LanResumeFile := '';
+            DATEN.ApplyAudioAndRefreshWindows;
+          except
+            on E: Exception do
+            begin
+              MessageDlg(E.Message, mtError, [mbOK], 0);
+              Application.Terminate;
+              Exit;
+            end;
+          end;
+        end;
+{$ENDIF}
         if LoadMapFlag <> 0 then
         begin
           WASNUN.ShowProgressMessage(0, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
+          LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -445,21 +615,22 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
-            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
-            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
-            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
-            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
-            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
-            8: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
-            9: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
-            10: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
-            11: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
-            12: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
-            13: MONITOR.LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
+            1: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            2: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            3: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            4: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            5: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            6: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            8: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
+            9: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
+            10: LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
+            11: LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
+            12: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
+            13: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             0:
@@ -754,7 +925,7 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         GFX.GenerateMapWithBusyCursor;
-        MONITOR.SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
+        SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
       end;
     1000:
@@ -763,7 +934,8 @@ begin
         if Byte(ScenarioModeFlag) <> 0 then
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ := PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
           DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
         end;
         TObject(MAP.StartFormPtr).Free;
@@ -871,7 +1043,7 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-          MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
+          LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -880,15 +1052,16 @@ begin
           WASNUN.UpdateProgressPercent(100, @DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
-            1: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
-            2: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
-            3: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
-            4: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
-            5: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
-            6: MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            1: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            2: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            3: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            4: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            5: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            6: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ := PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^ :=
+            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             0:

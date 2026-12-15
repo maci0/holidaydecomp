@@ -7,6 +7,16 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics;
 
+const
+{$IFDEF HD_WIN32}
+  VclFormBytes = 752;
+  { Four wider coordinates and a four-byte virtual method table pointer. }
+  ControlExtraBytes = 10;
+{$ELSE}
+  VclFormBytes = 380;
+  ControlExtraBytes = 0;
+{$ENDIF}
+
 type
   TBooleanControlBoundsView = packed record
     Top: Integer;
@@ -16,15 +26,17 @@ type
     Enabled: Boolean;
   end;
   TControlBoundsView = packed record
-    Top, Left, Width, Height: SmallInt;
+    Top, Left, Width, Height: {$IFDEF HD_WIN32}Integer{$ELSE}SmallInt{$ENDIF};
     Enabled: Byte;
   end;
+{$IFNDEF HD_WIN32}
   TListSelectionView = packed record
     ListPrefixBeforeSelection: array[0..26] of Byte;
     SelectedIndex: Integer;
     ItemCount: Integer;
   end;
-  { Whole receiver view: VMT at +9; never instantiate this support type. }
+{$ENDIF}
+  { Win16 VMT at +9. Never instantiate this receiver view. }
   PBitmapControlCallView = ^TBitmapControlCallView;
   TBitmapControlCallView = object
     Top, Left, Width, Height: Integer;
@@ -166,6 +178,9 @@ type
     function CanScrollBackward: Boolean;
     function CanScrollForward: Boolean;
   end;
+{$IFDEF HD_WIN32}
+  TListSelectionView = TBitmapList;
+{$ENDIF}
   TBitmapControlBaseMethods = object(TBitmapControl)
     procedure CallBaseActivate;
     procedure CallBaseEnable(C: Pointer);
@@ -203,18 +218,26 @@ type
   PBitmapListBaseMethods = ^TBitmapListBaseMethods;
 
 procedure DrawControlBase(Image: Pointer; var ControlStorage);
+{$IFNDEF HD_WIN32}
 function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word;
   var ListStorage: TControlBoundsView): Boolean;
+{$ENDIF}
 procedure DrawBitmapListBase(Image: Pointer; var ListStorage);
+{$IFNDEF HD_WIN32}
 procedure NotifyListSelectionBase(ReceiverSelector, ReceiverOffset: Word);
+{$ENDIF}
 procedure DrawBitmapToggleBase(Image: Pointer; var ToggleStorage);
+{$IFNDEF HD_WIN32}
 procedure NotifyToggleStateBase(ReceiverSelector, ReceiverOffset: Word);
+{$ENDIF}
 procedure DrawBitmapButtonBase(Image: Pointer; var ButtonStorage);
 function HandleButtonMouseDownBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
 function HandleButtonMouseUpBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
+{$IFNDEF HD_WIN32}
 procedure NotifySliderArrowPressBase(ReceiverSelector, ReceiverOffset: Word);
 procedure NotifySliderReleaseBase(ReceiverSelector, ReceiverOffset: Word);
 procedure NotifySliderPageStepBase(ReceiverSelector, ReceiverOffset: Word);
+{$ENDIF}
 procedure DrawTextInputBase(Image: Pointer; var InputStorage);
 procedure MarkControlEnabled(var Bounds: TControlBoundsView);
 procedure MarkControlDisabled(var Bounds: TControlBoundsView);
@@ -238,9 +261,14 @@ procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WINPROCS{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
 {$ELSE}
-uses WinProcs;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs;
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+type
+  TBitmap = Graphics.TBitmap;
 {$ENDIF}
 
 const
@@ -434,6 +462,7 @@ begin
   Receiver.CallBaseDraw(Image);
 end;
 
+{$IFNDEF HD_WIN32}
 function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word;
   var ListStorage: TControlBoundsView): Boolean;
 var
@@ -443,6 +472,7 @@ begin
   HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(PointerX, PointerY, ShiftFlags, Image);
 end;
 
+{$ENDIF}
 procedure DrawBitmapListBase(Image: Pointer; var ListStorage);
 var
   Receiver: TBitmapListBaseMethods absolute ListStorage;
@@ -450,11 +480,13 @@ begin
   Receiver.CallBaseDraw(Image);
 end;
 
+{$IFNDEF HD_WIN32}
 procedure NotifyListSelectionBase(ReceiverSelector, ReceiverOffset: Word);
 begin
   PBitmapListBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnSelectionChange;
 end;
 
+{$ENDIF}
 procedure DrawBitmapToggleBase(Image: Pointer; var ToggleStorage);
 var
   Receiver: TBitmapToggleBaseMethods absolute ToggleStorage;
@@ -462,11 +494,13 @@ begin
   Receiver.CallBaseDraw(Image);
 end;
 
+{$IFNDEF HD_WIN32}
 procedure NotifyToggleStateBase(ReceiverSelector, ReceiverOffset: Word);
 begin
   PBitmapToggleBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnStateChange;
 end;
 
+{$ENDIF}
 procedure DrawBitmapButtonBase(Image: Pointer; var ButtonStorage);
 var
   Receiver: TBitmapButtonBaseMethods absolute ButtonStorage;
@@ -488,6 +522,7 @@ begin
   HandleButtonMouseUpBase := Receiver.CallBaseHandleMouseUp(PointerX, PointerY, Image);
 end;
 
+{$IFNDEF HD_WIN32}
 procedure NotifySliderArrowPressBase(ReceiverSelector, ReceiverOffset: Word);
 begin
   PBitmapSliderBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnArrowPress;
@@ -503,6 +538,7 @@ begin
   PBitmapSliderBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnPageStep;
 end;
 
+{$ENDIF}
 procedure DrawTextInputBase(Image: Pointer; var InputStorage);
 var
   Receiver: TTextInputBaseMethods absolute InputStorage;
@@ -587,9 +623,13 @@ end;
 { ADDRESS: MAIN 0x0018011d }
 procedure TBitmapControl.RestoreBackground(C: Pointer; var Back: TBitmap);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := Back.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, Left, Top, SRCCOPY);
 end;
@@ -609,9 +649,13 @@ end;
 { ADDRESS: MAIN 0x001801dc }
 procedure TBitmapPercentIndicator.Draw(C: Pointer);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := BaseBitmap^.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
   SourceDC := OverlayBitmap^.Canvas.Handle;
@@ -716,9 +760,13 @@ end;
 { ADDRESS: MAIN 0x001804ed }
 procedure TBitmapList.Draw(C: Pointer);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := BackgroundBitmap^.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
 end;
@@ -744,10 +792,14 @@ end;
 { ADDRESS: MAIN 0x001805d6 }
 procedure TBitmapToggle.Draw(C: Pointer);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
   Toggle: TBitmapToggle absolute Self;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   if Toggle.Selected <> 0 then
     SourceDC := Toggle.SelectedBitmap^.Canvas.Handle
   else
@@ -863,10 +915,14 @@ end;
 { ADDRESS: MAIN 0x001808cb }
 procedure TBitmapButton.Draw(C: Pointer);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
   Button: TBitmapButton absolute Self;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   if Button.Pressed <> 0 then
     SourceDC := Button.PressedBitmap^.Canvas.Handle
   else
@@ -942,10 +998,14 @@ end;
 { ADDRESS: MAIN 0x00180aec }
 procedure TBitmapSlider.Draw(C: Pointer);
 var
-  DestinationDC, SourceDC: Word;
+  DestinationDC, SourceDC: HDC;
   Slider: TBitmapSlider absolute Self;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TImage(C)).Handle;
+{$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
+{$ENDIF}
   SourceDC := Slider.Images[TrackImageSlot]^.Canvas.Handle;
   if Slider.Horizontal <> 0 then
     WinProcs.BitBlt(DestinationDC, Slider.Left + Slider.Height, Slider.Top, Slider.Width - 2 * Slider.Height, Slider.Height,
@@ -1353,4 +1413,9 @@ begin
     Insert(Char(CharacterCode), Input.Text, Input.Cursor);
   end;
 end;
+{$IFDEF HD_WIN32}
+initialization
+  if TForm.InstanceSize <> VclFormBytes then
+    raise Exception.Create('Unsupported Win32 VCL form layout');
+{$ENDIF}
 end.

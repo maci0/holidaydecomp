@@ -38,7 +38,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU,
   WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
@@ -49,10 +50,17 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DA
 
 type
   TEndMenuBounds = packed record
-    Left, Top, Right, Bottom: Integer;
+    Left, Top, Right, Bottom: SmallInt;
   end;
   TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
+
+{$IFDEF HD_WIN32}
+  PIntegerValue = ^SmallInt;
+var
+  { Win32 links the native prefixes and continuation separately. }
+  FileEndMenuBoundsBytes: array[0..DATEN.EndMenuBoundsOffset + SizeOf(TEndMenuBoundsRows) - 1] of Byte;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
@@ -69,10 +77,14 @@ end;
 { ADDRESS: MAIN 0x000434ca }
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TEndeform(Window).EndeImage).Handle;
+{$ELSE}
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
@@ -122,9 +134,13 @@ end;
 { ADDRESS: MAIN 0x000436ce }
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(TEndeform(Window).EndeImage).Handle;
+{$ELSE}
   DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+{$ENDIF}
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
@@ -182,7 +198,7 @@ begin
       WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
       PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X - Left;
       PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y - Top;
-      Height := 16;
+      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
 end;
 
@@ -236,14 +252,18 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+        SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
       { +6 is region 0 Bottom. }
+{$IFDEF HD}
+      Height := (PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1) * UIScale;
+{$ELSE}
       Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+{$ENDIF}
     MAP.EndMenuResources.PressedControlId := 0;
   end;
 end;
@@ -273,12 +293,18 @@ type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
-  { +4 and +6 are region 0 (the whole window) Right and Bottom. }
+{$IFDEF HD_WIN32}
+  Move(DATMENU.FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset], FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset],
+    SizeOf(TEndMenuBoundsRows) - SizeOf(EndMenuBoundsContinuationBytes));
+  Move(EndMenuBoundsContinuationBytes, FileEndMenuBoundsBytes[SizeOf(DATMENU.FileEndMenuBoundsBytes)],
+    SizeOf(EndMenuBoundsContinuationBytes));
+{$ENDIF}
+  { +4 and +6 are region 0 Right and Bottom. }
   Top := (Integer(MAP.DisplayHeight) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
   Left := (Integer(MAP.DisplayWidth) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
   Width := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
@@ -292,8 +318,16 @@ begin
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(EndeImage).Handle;
+{$ELSE}
   DestinationDC := EndeImage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
+{$IFDEF HD}
+  PrepareScaledBitmap(EndeImage);
+  ScalePanel(Self, EndeImage);
+{$ENDIF}
   DrawEndMenuCaptions(@PByteValue(Self)^);
   EndeImage.Refresh;
 end;
@@ -322,7 +356,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+        SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
         QuitInProgress := 0;
       end;

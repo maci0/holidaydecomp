@@ -4,11 +4,64 @@
 
 # holidaydecomp
 
-Object Pascal reconstruction of both Win16 **Holiday Island** editions.
-This source builds byte-identical German and English executables without the
+Object Pascal reconstruction of **Holiday Island**. Both retail Win16 builds
+reproduce the German and English executables byte for byte without the
 original game EXEs. Naming and annotations are still improving.
 
 [Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/forms/README.md)
+
+## Choose a version
+
+All versions build from [one Pascal source tree](src/main). The
+[pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the
+reconstruction before the HD changes.
+
+| Version | Executable in `dist/` | Language | Graphics | Terrain fixes | Build |
+| --- | --- | --- | --- | --- | --- |
+| Win16 Classic | `HOLIDAY.EXE` (DE) or `HOLIDAYE.EXE` (EN) | German or English | Classic | Retail | `./build.sh main` (DE) or `./build.sh english` (EN) |
+| Win16 HD | `HOLIDAYHD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make hd` |
+| Win32 classic (experimental) | `HOLIDAY32.EXE` | German or English | 640×480, indexed | Retail drawing order | `make win32` |
+| Win32 HD (experimental) | `HOLIDAY32HD.EXE` | German or English | 4K or custom, indexed or 24-bit | On or off | `make win32` |
+| Win32 HD, LAN (experimental) | `HOLIDAY32MP.EXE` | German or English per player | Local display settings | On or off | `make multiplayer` |
+
+`make hd`, `make win32` and `make multiplayer` **rebuild and byte-compare both
+retail editions** before compiling the requested version. Only the two retail builds reproduce
+the original files. For the classic Win16 free pack, use the separate
+[`--free-data` builds](docs/build.md#build-holiday-island-hd). Use Win16 HD
+for bilingual play. The Win32 ports still need full gameplay and save testing.
+
+### Graphical launcher
+
+Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Choose a version
+and asset pack. **Language** selects the matching executable and folder for
+16-bit Classic. **Original text** uses local game wording with the free artwork.
+HD defaults to the desktop size. Choose a preset or enter a
+[custom size](docs/build.md#build-holiday-island-hd). Set the map and interface
+scales independently and toggle terrain fixes. See [launcher setup](launcher/README.md) and the
+[free asset pack](https://github.com/maci0/holiday-free-data).
+
+![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
+
+For [two-player LAN play](docs/build.md#play-on-a-lan), select **32-bit HD**
+on both computers. Choose **Host LAN** to start an island with **2 players**
+or load a saved match. Once the map opens, choose **Join LAN** on the second
+computer and enter the host's IPv4 address. The host selects **Allow Guest**.
+Use **Pass turn** to switch control. Each computer renders its own view of
+the island. Only the host saves.
+Play on a trusted network because the connection is unencrypted.
+
+The company with the higher net worth in January 2056 wins. Equal net worth
+means a draw. An earlier bankruptcy can decide the match.
+
+**Win32 HD at 1280×720** with the [free 24-bit artwork](https://maci0.github.io/holiday-free-data/browser/).
+This in-game broadcast follows the windsurfing auction.
+
+![Island Dispatch over a palm-lined coast in the English Win32 HD game](assets/win32-hd-news.png)
+
+Compare the [3840×2160 island map](assets/win16-hd-4k.png) in Win16 HD with
+[2× map artwork](https://maci0.github.io/holiday-free-data/screenshots/hd-map-2x-4k-en.png).
+Both use 2× controls. Choose **Free · HD** and **Map scale → 2×** to see the
+larger sprites, or keep 1× to see more of the island.
 
 ## Reconstruction status
 
@@ -29,7 +82,7 @@ English address comments carry verdicts.
 
 ## Build the German EXE from a fresh checkout
 
-Tested on Linux x86-64. Requires Git, GNU Make, uv 0.13.10 and a running Docker
+Tested on Linux x86-64. Requires Git, GNU Make, uv 0.13.15 and a running Docker
 daemon accessible to your user.
 
 ```sh

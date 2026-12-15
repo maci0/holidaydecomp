@@ -1,0 +1,595 @@
+unit HDVIEW;
+{ Keep physical pixels out of the native control tables. }
+interface
+uses {$IFDEF HD_WIN32}Windows{$ELSE}WinTypes{$ENDIF},
+  Classes, Controls, Forms, ExtCtrls, Graphics;
+
+var
+  WindowWidth, WindowHeight, UIScale: Integer;
+  SkipIntro, FixTerrainMasks: Boolean;
+{$IFDEF HD}
+  MapScale: Integer;
+{$ENDIF}
+{$IFDEF MULTIPLAYER}
+  LanJoinAddress: string[15];
+{$ENDIF}
+
+function ReadLaunchOptions: Byte;
+procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
+procedure ScaleChild(Image: TImage);
+procedure RaiseGamePanel(Panel: TForm; Main: TControl);
+procedure ScaleImage(Image: TImage);
+procedure ScalePanel(Window: TForm; Image: TImage);
+{$IFDEF HD}
+type
+  TMapAtlasKind = (GroundMapAtlas, PalmMapAtlas, House1MapAtlas, House5MapAtlas, House6MapAtlas,
+    House9MapAtlas, GroundAnimationMapAtlas, GroundAnimation2MapAtlas, AutoMapAtlas, FlightMapAtlas);
+
+function LogicalCanvas(Image: TImage): TCanvas;
+function BitmapScale(Image: TImage): Integer;
+procedure PrepareScaledBitmap(Image: TImage);
+procedure BindMapImage(Image: TImage);
+procedure LoadMapAtlas(Kind: TMapAtlasKind; Original: Graphics.TBitmap; FileName: string);
+procedure BindMapAtlasHandle(Kind: TMapAtlasKind; SourceDC: HDC);
+procedure ReleaseMapAtlases;
+procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
+  RasterOp: LongInt);
+procedure MapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
+  RasterOp: LongInt);
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
+procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
+{$ENDIF}
+
+implementation
+uses SysUtils{$IFNDEF HD_WIN32}, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$ENDIF};
+
+{$IFDEF HD_WIN32}
+{ Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
+{$I-}
+procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
+begin
+  BlockWrite(Stream, Point.X, 2);
+  BlockWrite(Stream, Point.Y, 2);
+end;
+
+procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
+begin
+  BlockRead(Stream, Point.X, 2);
+  BlockRead(Stream, Point.Y, 2);
+  Point.X := SmallInt(Point.X);
+  Point.Y := SmallInt(Point.Y);
+end;
+{$I+}
+{$ENDIF}
+
+function ReadLaunchOptions: Byte;
+const
+  GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
+{$IFDEF HD}
+  MaxWindowDimension = 8192;
+  MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
+{$ENDIF}
+var
+  I, Language: Integer;
+{$IFDEF HD}
+  Split: Integer;
+  FitScale: Extended;
+{$ENDIF}
+  Option: string;
+  Settings: array[0..255] of Char;
+
+  procedure Usage;
+  begin
+{$IFDEF HD}
+    MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/mapscale=1 | /mapscale=2]' +
+      ' [/skipintro]' +
+      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /join=IPv4 | /solo]'{$ENDIF} +
+      #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
+      GameTitle, MB_OK);
+{$ELSE}
+    MessageBox(0, '[/en | /de | /lang] [/skipintro]', GameTitle, MB_OK);
+{$ENDIF}
+    Halt(1);
+  end;
+
+{$IFDEF HD}
+  function Dimension(Value: string; Minimum, Maximum: Integer): Integer;
+  var
+    N, Error, J: Integer;
+  begin
+    if (Length(Value) = 0) or (Length(Value) > 4) then Usage;
+    for J := 1 to Length(Value) do
+      if not (Value[J] in ['0'..'9']) then Usage;
+    Val(Value, N, Error);
+    if (Error <> 0) or (N < Minimum) or (N > Maximum) then Usage;
+    Dimension := N;
+  end;
+{$ENDIF}
+
+begin
+  StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
+  Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
+{$IFDEF HD}
+  MapScale := 1;
+  FixTerrainMasks := True;
+  WindowWidth := Screen.Width;
+  WindowHeight := Screen.Height;
+  if WindowWidth > MaxWindowDimension then WindowWidth := MaxWindowDimension;
+  if WindowHeight > MaxWindowDimension then WindowHeight := MaxWindowDimension;
+{$ELSE}
+  WindowWidth := 640;
+  WindowHeight := 480;
+{$ENDIF}
+  UIScale := 1;
+  SkipIntro := False;
+{$IFDEF MULTIPLAYER}
+  LanMatch := False;
+  LanJoinAddress := '';
+  ActiveCompany := 1;
+{$ENDIF}
+  for I := 1 to ParamCount do
+  begin
+    Option := UpperCase(ParamStr(I));
+    if Option = '/DE' then Language := 0
+    else if Option = '/EN' then Language := 1
+    else if Option = '/LANG' then Language := 2
+    else if Option = '/SKIPINTRO' then SkipIntro := True
+{$IFDEF MULTIPLAYER}
+    else if Option = '/HOST' then LanMatch := True
+    else if Option = '/SOLO' then LanMatch := False
+    else if Copy(Option, 1, 6) = '/JOIN=' then
+    begin
+      if (Length(Option) < 13) or (Length(Option) > 21) then Usage;
+      LanJoinAddress := Copy(Option, 7, 15);
+    end
+{$ENDIF}
+{$IFDEF HD}
+    else if Option = '/ORIGINAL' then FixTerrainMasks := False
+    else if Option = '/FIXES' then FixTerrainMasks := True
+    else if Copy(Option, 1, 7) = '/SCALE=' then
+      UIScale := Dimension(Copy(Option, 8, 255), 1, 2)
+    else if Copy(Option, 1, 10) = '/MAPSCALE=' then
+      MapScale := Dimension(Copy(Option, 11, 255), 1, 2)
+    else if Copy(Option, 1, 6) = '/SIZE=' then
+    begin
+      Split := Pos('X', Option);
+      if Split < 8 then Usage;
+      WindowWidth := Dimension(Copy(Option, 7, Split - 7), 640, MaxWindowDimension);
+      WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, MaxWindowDimension);
+      if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then Usage;
+    end
+{$ENDIF}
+    else Usage;
+  end;
+{$IFDEF HD}
+{$IFDEF MULTIPLAYER}
+  if LanMatch and (LanJoinAddress <> '') then Usage;
+  LanGuest := LanJoinAddress <> '';
+  if LanGuest then
+  begin
+    LanMatch := True;
+    SkipIntro := True;
+  end;
+{$ENDIF}
+  if WindowWidth > Screen.Width then WindowWidth := Screen.Width;
+  if WindowHeight > Screen.Height then WindowHeight := Screen.Height;
+  if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then
+  begin
+    FitScale := Sqrt(MaxWindowPixels / (LongInt(WindowWidth) * WindowHeight));
+    WindowWidth := Trunc(WindowWidth * FitScale);
+    WindowHeight := Trunc(WindowHeight * FitScale);
+  end;
+  if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
+  if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
+  WindowWidth := WindowWidth div UIScale * UIScale;
+  WindowHeight := WindowHeight div UIScale * UIScale;
+{$ENDIF}
+  if (Language <> 0) and (Language <> 1) then
+    case MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
+      GameTitle, MB_YESNOCANCEL or MB_ICONQUESTION) of
+      IDNO: Language := 0;
+      IDYES: Language := 1;
+    else
+      Halt(0);
+    end;
+  if Language = 0 then WritePrivateProfileString('Game', 'Language', '0', Settings)
+  else WritePrivateProfileString('Game', 'Language', '1', Settings);
+  ReadLaunchOptions := Language;
+end;
+
+procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
+var
+  Fitted: Graphics.TBitmap;
+  SourceDC, DestDC: HDC;
+begin
+  if W = Strip.Width then Exit;
+  Fitted := Graphics.TBitmap.Create;
+  try
+    Fitted.Width := W;
+    Fitted.Height := Strip.Height;
+    SourceDC := Strip.Canvas.Handle;
+    DestDC := Fitted.Canvas.Handle;
+    BitBlt(DestDC, 0, 0, L, Strip.Height, SourceDC, 0, 0, SRCCOPY);
+    StretchBlt(DestDC, L, 0, W-L-R, Strip.Height, SourceDC, L, 0, Strip.Width-L-R, Strip.Height, SRCCOPY);
+    BitBlt(DestDC, W-R, 0, R, Strip.Height, SourceDC, Strip.Width-R, 0, SRCCOPY);
+{$IFDEF HD_WIN32}
+    { Rebind the existing canvas to the resized bitmap. }
+    Strip.Handle := Fitted.ReleaseHandle;
+{$ELSE}
+    Strip.Assign(Fitted);
+{$ENDIF}
+  finally
+    Fitted.Free;
+  end;
+end;
+
+{ Image-owned handlers leave form field offsets and bitmap coordinates unchanged. }
+type
+{$IFDEF HD}
+  TScaledBitmap = class(Graphics.TBitmap)
+  protected
+    procedure Draw(DestCanvas: TCanvas; const Bounds: TRect); override;
+  end;
+{$ENDIF}
+  TScaledInput = class(TComponent)
+  public
+    Down, Up: TMouseEvent;
+    Move: TMouseMoveEvent;
+    procedure MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure MouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+  end;
+
+{$IFDEF HD}
+type
+  TMapAtlas = record
+{$IFDEF HD_WIN32}
+    Bitmap: Graphics.TBitmap;
+{$ELSE}
+    Bitmap, PreviousBitmap: HBitmap;
+{$ENDIF}
+    NativeDC, ScaledDC: HDC;
+  end;
+
+var
+  MainMapImage: TImage;
+  MapAtlases: array[TMapAtlasKind] of TMapAtlas;
+  HasMapAtlases: Boolean;
+
+procedure BindMapImage(Image: TImage);
+begin
+  MainMapImage := Image;
+end;
+
+procedure ReleaseMapAtlas(var Atlas: TMapAtlas);
+begin
+{$IFDEF HD_WIN32}
+  Atlas.Bitmap.Free;
+{$ELSE}
+  with Atlas do
+  begin
+    if ScaledDC <> 0 then
+    begin
+      if PreviousBitmap <> 0 then SelectObject(ScaledDC, PreviousBitmap);
+      DeleteDC(ScaledDC);
+    end;
+    if Bitmap <> 0 then DeleteObject(Bitmap);
+  end;
+{$ENDIF}
+  FillChar(Atlas, SizeOf(Atlas), 0);
+end;
+
+{$IFNDEF HD_WIN32}
+function LoadMapAtlasStrips(Stream: TFileStream; const Header: TBitmapInfoHeader; RowBytes: LongInt;
+  var Atlas: TMapAtlas): Boolean;
+const
+  MaxStripBytes = 32760;
+var
+  ScreenDC: HDC;
+  Strip: TBitmapInfo;
+  Buffer: Pointer;
+  Width, Rows, Remaining, RowsPerStrip, BufferBytes: Integer;
+  StripBytes: LongInt;
+begin
+  Result := False;
+  if (RowBytes > MaxStripBytes) or (Header.biHeight > MaxInt) then Exit;
+  Width := Header.biWidth;
+  Remaining := Header.biHeight;
+  RowsPerStrip := MaxStripBytes div RowBytes;
+  if RowsPerStrip > Remaining then RowsPerStrip := Remaining;
+  BufferBytes := RowsPerStrip * RowBytes;
+  Buffer := nil;
+  ScreenDC := GetDC(0);
+  if ScreenDC = 0 then Exit;
+  try
+    Atlas.ScaledDC := CreateCompatibleDC(ScreenDC);
+    if Atlas.ScaledDC = 0 then Exit;
+    Atlas.Bitmap := CreateCompatibleBitmap(ScreenDC, Width, Remaining);
+    if Atlas.Bitmap = 0 then Exit;
+    Atlas.PreviousBitmap := SelectObject(Atlas.ScaledDC, Atlas.Bitmap);
+    if Atlas.PreviousBitmap = 0 then Exit;
+    GetMem(Buffer, BufferBytes);
+    Strip.bmiHeader := Header;
+    { Bottom-up BMP strips keep each Win16 pixel buffer within a segment. }
+    while Remaining > 0 do
+    begin
+      Rows := RowsPerStrip;
+      if Rows > Remaining then Rows := Remaining;
+      Dec(Remaining, Rows);
+      StripBytes := Rows * RowBytes;
+      if Stream.Read(Buffer^, StripBytes) <> StripBytes then Exit;
+      Strip.bmiHeader.biHeight := Rows;
+      Strip.bmiHeader.biSizeImage := StripBytes;
+      if StretchDIBits(Atlas.ScaledDC, 0, Remaining, Width, Rows, 0, 0, Width, Rows,
+        Buffer, Strip, DIB_RGB_COLORS, SRCCOPY) <> Rows then Exit;
+    end;
+    Result := True;
+  finally
+    if Buffer <> nil then FreeMem(Buffer, BufferBytes);
+    ReleaseDC(0, ScreenDC);
+    if not Result then ReleaseMapAtlas(Atlas);
+  end;
+end;
+{$ENDIF}
+
+procedure LoadMapAtlas(Kind: TMapAtlasKind; Original: Graphics.TBitmap; FileName: string);
+var
+  Stream: TFileStream;
+  Header: TBitmapFileHeader;
+  Info: TBitmapInfoHeader;
+  PixelBytes, RowBytes: LongInt;
+{$IFDEF HD_WIN32}
+  Bitmap: Graphics.TBitmap;
+{$ENDIF}
+begin
+  if (MapScale <> 2) or not FileExists(FileName) then Exit;
+{$IFDEF HD_WIN32}
+  Bitmap := nil;
+{$ENDIF}
+  try
+    Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
+    try
+      if Stream.Read(Header, SizeOf(Header)) <> SizeOf(Header) then Exit;
+      if Stream.Read(Info, SizeOf(Info)) <> SizeOf(Info) then Exit;
+      if (Header.bfType <> $4D42) or (Header.bfSize <> Stream.Size) or
+        (Header.bfOffBits <> Stream.Position) or (Info.biSize <> SizeOf(Info)) or
+        (Info.biPlanes <> 1) or (Info.biBitCount <> 24) or (Info.biCompression <> BI_RGB) or
+        (Info.biClrUsed <> 0) then Exit;
+      if (Info.biWidth <> LongInt(Original.Width) * 2) or
+        (Info.biHeight <> LongInt(Original.Height) * 2) or (Info.biWidth <= 0) or (Info.biHeight <= 0) then Exit;
+      PixelBytes := Stream.Size - Stream.Position;
+      RowBytes := (Info.biWidth * 3 + 3) and not LongInt(3);
+      if (PixelBytes div Info.biHeight <> RowBytes) or (PixelBytes mod Info.biHeight <> 0) or
+        ((Info.biSizeImage <> 0) and (Info.biSizeImage <> PixelBytes)) then Exit;
+{$IFDEF HD_WIN32}
+      Stream.Position := 0;
+      Bitmap := Graphics.TBitmap.Create;
+      Bitmap.LoadFromStream(Stream);
+      if Bitmap.Handle <> 0 then
+      begin
+        MapAtlases[Kind].Bitmap := Bitmap;
+        HasMapAtlases := True;
+        Bitmap := nil;
+      end;
+{$ELSE}
+      if LoadMapAtlasStrips(Stream, Info, RowBytes, MapAtlases[Kind]) then HasMapAtlases := True;
+{$ENDIF}
+    finally
+      Stream.Free;
+    end;
+  except
+    { This atlas can still be drawn from the native bitmap. }
+  end;
+{$IFDEF HD_WIN32}
+  Bitmap.Free;
+{$ENDIF}
+end;
+
+procedure BindMapAtlasHandle(Kind: TMapAtlasKind; SourceDC: HDC);
+begin
+  with MapAtlases[Kind] do
+{$IFDEF HD_WIN32}
+    if Bitmap <> nil then
+    begin
+      NativeDC := SourceDC;
+      try
+        ScaledDC := Bitmap.Canvas.Handle;
+      except
+        ReleaseMapAtlas(MapAtlases[Kind]);
+      end;
+    end;
+{$ELSE}
+    if ScaledDC <> 0 then NativeDC := SourceDC;
+{$ENDIF}
+end;
+
+procedure ReleaseMapAtlases;
+var
+  Kind: TMapAtlasKind;
+begin
+  for Kind := Low(Kind) to High(Kind) do
+    ReleaseMapAtlas(MapAtlases[Kind]);
+  HasMapAtlases := False;
+end;
+
+procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
+  RasterOp: LongInt);
+var
+  Kind: TMapAtlasKind;
+begin
+  if MapScale = 1 then
+    BitBlt(DestDC, X, Y, W, H, SourceDC, SourceX, SourceY, RasterOp)
+  else
+  begin
+    X := X * 2;
+    Y := Y * 2;
+    if HasMapAtlases then
+      for Kind := Low(Kind) to High(Kind) do
+        with MapAtlases[Kind] do
+          if (NativeDC = SourceDC) and (ScaledDC <> 0) then
+            if BitBlt(DestDC, X, Y, W * 2, H * 2, ScaledDC, SourceX * 2, SourceY * 2, RasterOp) then Exit;
+    SetStretchBltMode(DestDC, COLORONCOLOR);
+    StretchBlt(DestDC, X, Y, W * 2, H * 2, SourceDC, SourceX, SourceY, W, H, RasterOp);
+  end;
+end;
+
+procedure MapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
+  RasterOp: LongInt);
+begin
+  BitBlt(DestDC, X * MapScale, Y * MapScale, W * MapScale, H * MapScale,
+    SourceDC, SourceX * MapScale, SourceY * MapScale, RasterOp);
+end;
+
+function BitmapScale(Image: TImage): Integer;
+begin
+  if Image = MainMapImage then BitmapScale := MapScale
+  else if Image.Picture.Graphic is TScaledBitmap then BitmapScale := UIScale
+  else BitmapScale := 1;
+end;
+
+function LogicalCanvas(Image: TImage): TCanvas;
+var
+  Canvas: TCanvas;
+  DC: HDC;
+begin
+  Canvas := Image.Canvas;
+  if Image.Picture.Graphic is TScaledBitmap then
+  begin
+    DC := Canvas.Handle;
+    if GetMapMode(DC) <> MM_ANISOTROPIC then
+    begin
+      SetMapMode(DC, MM_ANISOTROPIC);
+{$IFDEF HD_WIN32}
+      SetWindowExtEx(DC, 1, 1, nil);
+      SetViewportExtEx(DC, UIScale, UIScale, nil);
+{$ELSE}
+      SetWindowExt(DC, 1, 1);
+      SetViewportExt(DC, UIScale, UIScale);
+{$ENDIF}
+      SetStretchBltMode(DC, COLORONCOLOR);
+    end;
+  end;
+  LogicalCanvas := Canvas;
+end;
+
+procedure TScaledBitmap.Draw(DestCanvas: TCanvas; const Bounds: TRect);
+var
+  DC: HDC;
+  SavedDC: Integer;
+begin
+  DC := Canvas.Handle;
+  SavedDC := SaveDC(DC);
+  if SavedDC <> 0 then SetMapMode(DC, MM_TEXT);
+  try
+    inherited Draw(DestCanvas, Bounds);
+  finally
+    if SavedDC <> 0 then RestoreDC(DC, SavedDC);
+  end;
+end;
+
+procedure PrepareScaledBitmap(Image: TImage);
+var
+  Bitmap: TScaledBitmap;
+  W, H: Integer;
+  DC: HDC;
+begin
+  if UIScale = 1 then Exit;
+  W := Image.Width * UIScale;
+  H := Image.Height * UIScale;
+  if (BitmapScale(Image) > 1) and
+    (Image.Picture.Width = W) and (Image.Picture.Height = H) then Exit;
+  Bitmap := TScaledBitmap.Create;
+  try
+    Bitmap.Width := W;
+    Bitmap.Height := H;
+    DC := Bitmap.Canvas.Handle;
+    SetStretchBltMode(DC, COLORONCOLOR);
+    if Image.Canvas <> nil then
+      StretchBlt(DC, 0, 0, W, H, LogicalCanvas(Image).Handle, 0, 0,
+        Image.Width, Image.Height, SRCCOPY);
+    Image.Picture.Graphic := Bitmap;
+  finally
+    Bitmap.Free;
+  end;
+end;
+{$ENDIF}
+
+procedure TScaledInput.MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Down(Sender, Button, Shift, X div UIScale, Y div UIScale);
+end;
+
+procedure TScaledInput.MouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Up(Sender, Button, Shift, X div UIScale, Y div UIScale);
+end;
+
+procedure TScaledInput.MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+begin
+  Move(Sender, Shift, X div UIScale, Y div UIScale);
+end;
+
+procedure ScaleImage(Image: TImage);
+var
+  Input: TScaledInput;
+  I: Integer;
+begin
+  if UIScale = 1 then Exit;
+{$IFDEF HD}
+  if BitmapScale(Image) > 1 then
+    Image.Stretch := False
+  else
+{$ENDIF}
+  begin
+    { Canvas creates the bitmap. }
+    if Image.Canvas = nil then Exit;
+    Image.Picture.Graphic.Width := Image.Width;
+    Image.Picture.Graphic.Height := Image.Height;
+    Image.Stretch := True;
+  end;
+  Image.SetBounds(Image.Left, Image.Top, Image.Width * UIScale, Image.Height * UIScale);
+  for I := 0 to Image.ComponentCount - 1 do
+    if Image.Components[I] is TScaledInput then Exit;
+  Input := TScaledInput.Create(Image);
+  Input.Down := Image.OnMouseDown;
+  Input.Up := Image.OnMouseUp;
+  Input.Move := Image.OnMouseMove;
+  if Assigned(Input.Down) then Image.OnMouseDown := Input.MouseDown;
+  if Assigned(Input.Up) then Image.OnMouseUp := Input.MouseUp;
+  if Assigned(Input.Move) then Image.OnMouseMove := Input.MouseMove;
+end;
+
+procedure RaiseGamePanel(Panel: TForm; Main: TControl);
+begin
+  if Panel.Left + Panel.Width > Main.Left + WindowWidth then
+    Panel.Left := Main.Left + WindowWidth - Panel.Width;
+  if Panel.Top + Panel.Height > Main.Top + WindowHeight then
+    Panel.Top := Main.Top + WindowHeight - Panel.Height;
+  if Panel.Left < Main.Left then Panel.Left := Main.Left;
+  if Panel.Top < Main.Top then Panel.Top := Main.Top;
+  { Native panels start at zero height. Raise them after restoring their bounds. }
+  if Panel.Visible then
+    SetWindowPos(Panel.Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
+end;
+
+procedure ScaleChild(Image: TImage);
+begin
+  if UIScale = 1 then Exit;
+  Image.Left := Image.Left * UIScale;
+  Image.Top := Image.Top * UIScale;
+  ScaleImage(Image);
+end;
+
+procedure ScalePanel(Window: TForm; Image: TImage);
+begin
+  Window.Caption := Application.Title;
+  if UIScale = 1 then Exit;
+  ScaleImage(Image);
+  Window.SetBounds((Screen.Width - Image.Width) div 2, (Screen.Height - Image.Height) div 2,
+    Image.Width, Image.Height);
+end;
+
+end.

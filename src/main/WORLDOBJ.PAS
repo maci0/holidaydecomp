@@ -185,9 +185,10 @@ begin
     end
     else
       Balances[Actor] := Balances[Actor] + Amount;
-    if Actor = 1 then
-      GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balances[1]) + ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
-    if (Actor > 1) and (Amount < 0) then
+    if Actor = ActiveCompany then
+      GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balances[ActiveCompany]) + ' ' +
+        PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+    if ({$IFDEF MULTIPLAYER}not IsHumanCompany(Actor){$ELSE}Actor > 1{$ENDIF}) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
         1: Balances[Actor] := Balances[Actor] - Amount div 6;
         2: Balances[Actor] := Balances[Actor] - Amount div 3;
@@ -359,6 +360,9 @@ begin
       BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
     AdvertisingLevels[1] := 0;
+{$IFDEF MULTIPLAYER}
+    if LanMatch then AdvertisingLevels[2] := AdvertisingLevels[1];
+{$ENDIF}
   end;
 end;
 
@@ -626,7 +630,8 @@ var
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
-  if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+  if (Owner >= 2) {$IFDEF MULTIPLAYER}and not IsHumanCompany(Owner){$ENDIF} and
+      (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
     MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] :=
       MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] +
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
@@ -647,11 +652,16 @@ var
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
+{$ENDIF}
 begin
-  { Native leaves the result undefined when no matching class/node is found. }
+  { The native miss has an undefined result. }
+{$IFDEF HD}
+  FindClassifiedNodeAtPoint := nil;
+{$ENDIF}
   Found := False;
-  GFX.NormalizeMapPoint(PackedTile, Point);
+  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -715,12 +725,14 @@ var
   SecondChild: PSecondRegionChildView;
   Found: Boolean;
   Point: GFX.TMapPoint;
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
+{$ENDIF}
   FirstHead: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
-  GFX.NormalizeMapPoint(PackedTile, Point);
+  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   CountOrPercent := 0;
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
@@ -812,10 +824,12 @@ var
   FirstChild, SecondChild: PClassifiedNodeStateView;
   Found: Boolean;
   Point: GFX.TMapPoint;
+{$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
+{$ENDIF}
 begin
   Found := False;
-  GFX.NormalizeMapPoint(PackedTile, Point);
+  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -885,7 +899,7 @@ end;
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 type
-  TPositionWords = packed record X, Y: Integer; end;
+  TPositionWords = packed record X, Y: SmallInt; end;
   TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
   PConstructionMenuRules = ^TConstructionMenuRules;
 var
@@ -896,7 +910,7 @@ begin
   else
     InitializeConstructionFootprint(Kind, CoordinateWords.Y, CoordinateWords.X, Actor, CategoryIndex);
   AdjustActorBalance(-Amount, Actor);
-  if Actor = 1 then
+  if Actor = ActiveCompany then
   begin
     GELDMENU.AddFinanceAccountValue(FinanceAccountInvestments,
       -GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
@@ -905,7 +919,8 @@ begin
     ANIM.SpawnFloatingValueIndicator(Position, Amount);
   end;
   { Exclusion code 1 also removes the choice after placement. }
-  if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and (Actor = 1) then
+  if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
+    (Actor = ActiveCompany) then
   begin
     BAUMENU.RemoveBuildMenuChoice(Kind, PByteValue(MAP.BuildMenuFormPtr)^);
     MAP.MainMenuItemIndex := 22;
@@ -973,7 +988,8 @@ begin
   with PPlacementView(PlacementPtr)^ do
   begin
     Owner := MAP.TileOwnerIdMap^[CellX, CellY];
-    if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+    if (Owner >= 2) {$IFDEF MULTIPLAYER}and not IsHumanCompany(Owner){$ENDIF} and
+      (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
         LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
@@ -984,6 +1000,9 @@ begin
       MAP.ActorStatusPtr^.Ratings[Owner] := Byte(GFX.MinInt32(100, LongInt(MAP.ActorStatusPtr^.Ratings[Owner] + 30)));
   end;
   SCHLUSS.RemovePlacementNode(PlacementPtr);
+{$IFDEF MULTIPLAYER}
+  if LanMatch then DARSTELL.RenderFullMapView;
+{$ENDIF}
 end;
 
 {$F-}
@@ -1018,16 +1037,24 @@ function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Last
 var
   LastX, LastY: Byte;
   Cost, NewlyOwnedTileCount: LongInt;
-  { Each Y word was pushed above its X word, forming a packed coordinate. }
+{$IFDEF HD_WIN32}
+  PackedStart, PackedEnd: LongInt;
+{$ELSE}
+  { The Win16 stack packs each X and Y pair. }
   PackedStart: LongInt absolute StartX;
   PackedEnd: LongInt absolute EndX;
+{$ENDIF}
 begin
   TryPlaceConstructionLine := False;
+{$IFDEF HD_WIN32}
+  PackedStart := GFX.PackTile(StartX, StartY);
+  PackedEnd := GFX.PackTile(EndX, EndY);
+{$ENDIF}
   if GFX.IsValidPackedMapPoint(PackedStart) and GFX.IsValidPackedMapPoint(PackedEnd) then
   begin
-    if (Actor = 1) and
+    if (Actor = ActiveCompany) and
       (MAP.ConstructionCosts.LinePlacementPerTile * GFX.MaxInt32(GFX.MaxInt32(StartY, EndY) - GFX.MinInt32(StartY, EndY) + 1,
-          GFX.MaxInt32(StartX, EndX) - GFX.MinInt32(StartX, EndX) + 1) > GetActorBalance(1)) then
+          GFX.MaxInt32(StartX, EndX) - GFX.MinInt32(StartX, EndX) + 1) > GetActorBalance(ActiveCompany)) then
     begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
       MAP.DragPreviewActiveFlag := 0;
@@ -1042,7 +1069,7 @@ begin
         SmallInt(GFX.MaxInt32(StartX, LastX) + 1), SmallInt(GFX.MaxInt32(StartY, LastY) + 1));
       Cost := MAP.ConstructionCosts.LinePlacementPerTile * NewlyOwnedTileCount;
       AdjustActorBalance(-Cost, Actor);
-      if Actor = 1 then
+      if Actor = ActiveCompany then
       begin
         GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
           @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -1050,7 +1077,7 @@ begin
         ANIM.SpawnFloatingValueIndicator(PackedEnd, Cost);
       end;
     end
-    else if Actor = 1 then
+    else if Actor = ActiveCompany then
       if (MAP.StructureTileKindMap^[StartX, StartY] <> 255) and (MAP.StructureTileKindMap^[StartX, StartY] <> 11) and
         (MAP.StructureTileKindMap^[StartX, StartY] <> 52) then
         GFX.ShowTileStatusMessage(StartY, StartX)
@@ -1127,7 +1154,9 @@ var
   Node: PPlacementView;
   BridgeDemolitionCost: LongInt;
   TargetPoint: TPoint absolute PackedPoint;
+{$IFNDEF HD_WIN32}
   ScanPoint: TPoint absolute ScanX;
+{$ENDIF}
 
 {$F-}
   { ADDRESS: MAIN 0x000f276f }
@@ -1147,7 +1176,7 @@ var
 begin
   if not GFX.IsValidPackedMapPoint(LongInt(PackedPoint)) then
   begin
-    if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotPossible);
+    if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end
   else
   begin
@@ -1156,30 +1185,30 @@ begin
     begin
       if (Actor <> 0) and (MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] <> Actor) then
       begin
-        if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
+        if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
       else if Kind <> MAP.ConstructionSiteTileKind then
       begin
         if Kind in DATEN.RevenueRateCappedBuildingKinds then
         begin
-          if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusSpectatorsProtest);
+          if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusSpectatorsProtest);
         end
         else
         begin
           Cost := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
-          if (GetActorBalance(Actor) < Cost) and (Actor = 1) then
+          if (GetActorBalance(Actor) < Cost) and (Actor = ActiveCompany) then
             GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
           else
           begin
             AdjustActorBalance(-Cost, Actor);
-            if Actor = 1 then
+            if Actor = ActiveCompany then
             begin
               GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
                 @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
               GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
             end;
             GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
-            if Actor = 1 then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
+            if Actor = ActiveCompany then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
             ClearStoredNodeTouristTiles(Origin.Y, Origin.X);
             RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
             ANIM.ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
@@ -1225,7 +1254,7 @@ begin
           Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
             LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
           AdjustActorBalance(-Cost, Actor);
-          if Actor = 1 then
+          if Actor = ActiveCompany then
           begin
             GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
               @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -1248,15 +1277,15 @@ begin
     begin
       if (Actor <> 0) and (MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] <> Actor) then
       begin
-        if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
+        if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
-      else if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = 1) then
+      else if (GetActorBalance(Actor) < MAP.ConstructionCosts.DemolitionPerTile) and (Actor = ActiveCompany) then
         GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
       else
       begin
         AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile, Actor);
         ANIM.ClearTileActorsAndSpawnDemolition(TargetPoint.Y, TargetPoint.X);
-        if Actor = 1 then
+        if Actor = ActiveCompany then
         begin
           GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.ConstructionCosts.DemolitionPerTile,
             @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -1289,13 +1318,18 @@ begin
     begin
       if (Actor <> 0) and (MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] <> Actor) then
       begin
-        if Actor = 1 then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
+        if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
       else
       begin
         { kept: BridgeDemolitionCost sums DemolitionPerTile for every bridge tile but is never charged. }
         BridgeDemolitionCost := 0;
+{$IFDEF HD_WIN32}
+        ScanX := TargetPoint.X;
+        ScanY := TargetPoint.Y;
+{$ELSE}
         ScanPoint := TargetPoint;
+{$ENDIF}
         FirstPoint := TargetPoint;
         case MAP.TileVisualVariantMap^[TargetPoint.X, TargetPoint.Y] of
           2, 4:
@@ -1305,7 +1339,12 @@ begin
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
               begin
                 ClearDemolitionSegmentTile(ScanY, ScanX);
+{$IFDEF HD_WIN32}
+                FirstPoint.X := ScanX;
+                FirstPoint.Y := ScanY;
+{$ELSE}
                 FirstPoint := ScanPoint;
+{$ENDIF}
                 Dec(ScanX);
               end;
             end;
@@ -1316,12 +1355,22 @@ begin
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
               begin
                 ClearDemolitionSegmentTile(ScanY, ScanX);
+{$IFDEF HD_WIN32}
+                FirstPoint.X := ScanX;
+                FirstPoint.Y := ScanY;
+{$ELSE}
                 FirstPoint := ScanPoint;
+{$ENDIF}
                 Inc(ScanY);
               end;
             end;
         end;
+{$IFDEF HD_WIN32}
+        ScanX := TargetPoint.X;
+        ScanY := TargetPoint.Y;
+{$ELSE}
         ScanPoint := TargetPoint;
+{$ENDIF}
         case MAP.TileVisualVariantMap^[TargetPoint.X, TargetPoint.Y] of
           0, 4:
             begin
@@ -1358,7 +1407,7 @@ begin
           @PByteValue(MAP.OverviewMapFormPtr)^);
       end;
     end
-    else if Actor = 1 then
+    else if Actor = ActiveCompany then
       GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end;
 end;
@@ -1403,6 +1452,13 @@ begin
   end;
   Balances[1] := MAP.FinanceTerms.InitialFunds;
   SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
+{$IFDEF MULTIPLAYER}
+  if LanMatch then
+  begin
+    Balances[2] := Balances[1];
+    SetActorLoanBalance(Loans.Balances[1], 2);
+  end;
+{$ENDIF}
   for ActorIndex := 1 to 8 do
   begin
     SetActorClassZeroCount(0, Byte(ActorIndex));

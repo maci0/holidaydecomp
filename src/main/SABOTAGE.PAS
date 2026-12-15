@@ -37,7 +37,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
   WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, GELDMENU,
@@ -104,9 +105,13 @@ end;
 { ADDRESS: MAIN 0x00052c62 }
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   case ControlIndex of
     SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
@@ -157,7 +162,7 @@ begin
     GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TSabowin(SabotageWindowState.Form).Left;
     DragOffset.Y := DragOffset.Y - TSabowin(SabotageWindowState.Form).Top;
-    TSabowin(SabotageWindowState.Form).ClientHeight := 16;
+    TSabowin(SabotageWindowState.Form).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
   end
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
   begin
@@ -228,7 +233,11 @@ begin
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
   end
   else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
+{$IFDEF HD}
+    TSabowin(SabotageWindowState.Form).ClientHeight := (Tables.SabotageControlBounds[SabotageWindowRegion].Bottom) * UIScale;
+{$ELSE}
     TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00053079 }
@@ -236,7 +245,7 @@ procedure TSabowin.Textefestlegen;
 var
   ItemIndex: ShortInt;
   DisplayRow: Integer;
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   Schreibaufunpressedbutton(SabotageCancelRegion, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
   Schreibaufunpressedbutton(SabotageApplyRegion, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
@@ -290,7 +299,11 @@ begin
   SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[SelectionState.SelectedSabotageItem].ImageName);
   SourceDC := SabotageWindowState.PreviewBitmap.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[SabotagePreviewRegion].Left,
     Tables.SabotageControlBounds[SabotagePreviewRegion].Top,
     Tables.SabotageControlBounds[SabotagePreviewRegion].Right - Tables.SabotageControlBounds[SabotagePreviewRegion].Left,
@@ -303,10 +316,14 @@ end;
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
     Tables.SabotageControlBounds[ControlIndex].Top,
     Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
@@ -317,7 +334,7 @@ end;
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow(Sender: TObject);
 var
-  SourceDC, DestinationDC: Word;
+  SourceDC, DestinationDC: HDC;
 begin
   TSabowin(SabotageWindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
   TSabowin(SabotageWindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
@@ -328,12 +345,20 @@ begin
   SabotageWindowState.PressedButtonBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
   SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
+{$IFDEF HD}
+  DestinationDC := LogicalCanvas(Saboimage).Handle;
+{$ELSE}
   DestinationDC := Saboimage.Canvas.Handle;
+{$ENDIF}
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[SabotageWindowRegion].Left,
     Tables.SabotageControlBounds[SabotageWindowRegion].Top,
     Tables.SabotageControlBounds[SabotageWindowRegion].Right - Tables.SabotageControlBounds[SabotageWindowRegion].Left,
     Tables.SabotageControlBounds[SabotageWindowRegion].Bottom - Tables.SabotageControlBounds[SabotageWindowRegion].Top,
     SourceDC, 0, 0, SRCCOPY);
+{$IFDEF HD}
+  PrepareScaledBitmap(Saboimage);
+  ScalePanel(Self, Saboimage);
+{$ENDIF}
   Textefestlegen;
   Saboimage.Refresh;
   PlaySoundEffect(13);
