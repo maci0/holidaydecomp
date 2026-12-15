@@ -36,6 +36,7 @@ class Launcher:
         self.language = tk.StringVar(root, self.language_preference)
         self.size = tk.StringVar(root, launch.SIZES[0])
         self.scale = tk.StringVar(root, "1×")
+        self.map_scale = tk.StringVar(root, "1×")
         self.fixes = tk.BooleanVar(root, True)
         self.skip_intro = tk.BooleanVar(root, False)
         self.use_wine8 = tk.BooleanVar(root, False)
@@ -90,7 +91,8 @@ class Launcher:
         self.language_choice = self.option(options, 0, "Language", self.language, tuple(launch.LANGUAGES))
         self.size_choice = self.option(options, 1, "Window size", self.size, launch.SIZES, editable=True)
         self.size_choice.configure(height=len(launch.SIZES))
-        self.scale_choice = self.option(options, 2, "Interface scale", self.scale, ("1×", "2×"))
+        self.scale_choice = self.option(options, 2, "Interface scale", self.scale, launch.SCALES)
+        self.map_scale_choice = self.option(options, 3, "Map scale", self.map_scale, launch.SCALES)
 
         switches = ttk.Frame(body)
         switches.pack(fill="x", pady=(13, 0))
@@ -241,6 +243,7 @@ class Launcher:
         self.original_text_choice.configure(state="disabled" if self.assets.get() == "original" else "normal")
         self.size_choice.configure(state="normal" if build.hd else "disabled")
         self.scale_choice.configure(state="readonly" if build.hd else "disabled")
+        self.map_scale_choice.configure(state="readonly" if build.hd else "disabled")
         self.fixes_choice.configure(state="normal" if build.hd else "disabled")
         self.intro_choice.configure(state="disabled" if build.fixed_language else "normal")
         self.wine8_choice.configure(state="normal" if build.win16 else "disabled")
@@ -308,8 +311,8 @@ class Launcher:
             if executable is None:
                 raise ValueError(f"Choose an installation folder containing {build.executable}.")
             args = launch.launch_arguments(build, self.language.get(), self.size.get(), self.scale.get(),
-                                           self.fixes.get(), self.skip_intro.get(), mode=self.mode,
-                                           host_address=self.host_address.get())
+                                           self.fixes.get(), self.skip_intro.get(), map_scale=self.map_scale.get(),
+                                           mode=self.mode, host_address=self.host_address.get())
             start = launch.start_wine8_game if use_wine8 else launch.start_game
             process = start(executable, args)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:

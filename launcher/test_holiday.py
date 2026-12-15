@@ -17,7 +17,8 @@ class LaunchArgumentsTest(unittest.TestCase):
                 build = launch.BUILDS[variant]
                 self.assertEqual(build.executable, executable)
                 self.assertEqual(launch.installation_name(variant, "free", False), f"{variant}-free")
-                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", False, True), [])
+                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", False, True,
+                                                         map_scale="2×"), [])
 
     def test_bilingual_versions_keep_one_executable_for_all_languages(self):
         for version in ("hd", "classic32", "hd32"):
@@ -55,7 +56,8 @@ class LaunchArgumentsTest(unittest.TestCase):
         for language, flag in (("Saved language", []), ("Ask on startup", ["/lang"]),
                                ("English", ["/en"]), ("Deutsch", ["/de"])):
             with self.subTest(language=language):
-                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", False, True),
+                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", False, True,
+                                                         map_scale="2×"),
                                  [*flag, "/skipintro"])
 
     def test_hd_arguments_and_native_defaults(self):
@@ -70,6 +72,9 @@ class LaunchArgumentsTest(unittest.TestCase):
                                  ["/en", "/size=640x480", "/scale=1", "/fixes"])
                 self.assertEqual(launch.launch_arguments(build, "Ask on startup", "1920X1080", "2×", True, False),
                                  ["/lang", "/size=1920x1080", "/scale=2", "/fixes"])
+                self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
+                                                         map_scale="2×"),
+                                 ["/en", "/size=640x480", "/scale=1", "/mapscale=2", "/fixes"])
 
     def test_hd_large_presets_and_custom_windows(self):
         for variant in ("hd", "hd32"):

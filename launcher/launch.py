@@ -33,6 +33,7 @@ LANGUAGES = {"Saved language": "", "Ask on startup": "/lang", "English": "/en", 
 SOLO, HOST_LAN, JOIN_LAN = "Solo", "Host LAN", "Join LAN"
 PLAY_MODES = (SOLO, HOST_LAN, JOIN_LAN)
 LAN_PORT = 17492
+SCALES = ("1×", "2×")
 SIZES = (
     "Game default", "640×480", "1024×768", "1280×720", "1280×960", "1600×1000", "1920×1080",
     "2560×1080", "2560×1440", "3440×1440", "3840×1600", "3840×2160", "5120×1440", "5120×2160", "7680×4320",
@@ -79,7 +80,8 @@ def installation_name(variant: str, pack: str, original_text: bool) -> str:
 
 
 def launch_arguments(build: Build, language: str, size: str, scale: str,
-                     fixes: bool, skip_intro: bool, *, mode: str = SOLO, host_address: str = "") -> list[str]:
+                     fixes: bool, skip_intro: bool, *, map_scale: str = "1×", mode: str = SOLO,
+                     host_address: str = "") -> list[str]:
     if mode != SOLO and build != BUILDS["mp32"]:
         raise ValueError("LAN play requires the multiplayer 32-bit HD build.")
     if build.fixed_language:
@@ -101,7 +103,10 @@ def launch_arguments(build: Build, language: str, size: str, scale: str,
             if scale == "2×" and (width < 1280 or height < 960):
                 raise ValueError("2× interface scale requires a window of at least 1280×960.")
             args.append(f"/size={width}x{height}")
-        args.extend((f"/scale={scale[0]}", "/fixes" if fixes else "/original"))
+        args.append(f"/scale={scale[0]}")
+        if map_scale == "2×":
+            args.append("/mapscale=2")
+        args.append("/fixes" if fixes else "/original")
     if skip_intro and mode != JOIN_LAN:
         args.append("/skipintro")
     if mode == HOST_LAN:

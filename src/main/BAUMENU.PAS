@@ -1465,6 +1465,10 @@ begin
   Y := Y - TControl(MAP.MainScreenFormPtr).Top - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Top;
   Y := GFX.MaxInt32(0, Y);
   Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height{$IFDEF HD} - 1{$ENDIF}, Y);
+{$IFDEF HD}
+  X := X div MapScale;
+  Y := Y div MapScale;
+{$ENDIF}
   Column := X div 32;
   GFX.CacheBitmapCanvasHandles;
   MouseY := Y;
@@ -1554,7 +1558,7 @@ var
   CursorPos: TPoint;
 begin
   WinProcs.GetCursorPos(CursorPos);
-  CursorPos.Y := CursorPos.Y - 16;
+  CursorPos.Y := CursorPos.Y - 16{$IFDEF HD} * MapScale{$ENDIF};
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 

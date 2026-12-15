@@ -40,10 +40,10 @@ procedure AdvanceEventActors;
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
   OBJEKT, SOUND, MAP;
 {$ENDIF}
 
@@ -652,9 +652,21 @@ begin
   end;
 end;
 
+{$IFDEF HD}
+procedure RestoreMapActorBackground(SlotIndex: Word);
+var
+  X, Y: SmallInt;
+begin
+  X := SmallInt(Slots^[SlotIndex].ScreenLeft);
+  Y := SmallInt(Slots^[SlotIndex].ScreenTop);
+  HDVIEW.MapSurfaceBlt(MAP.MainMapCanvasHandle, X, Y, Slots^[SlotIndex].ScreenWidth,
+    Slots^[SlotIndex].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC, X, Y, WinTypes.SRCCOPY);
+end;
+{$ELSE}
 var
   DestinationDC: HDC absolute MAP.MainMapCanvasHandle;
   SourceDC: HDC absolute MAP.SharedBitmapStorage;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00121836 }
 procedure RestoreObjectBackgroundRects;
@@ -664,16 +676,24 @@ var
   PreviewActorCount: Word absolute MAP.ToolPreviewStorage;
 begin
   if Slots^[0].Kind <> 0 then
+{$IFDEF HD}
+    RestoreMapActorBackground(0);
+{$ELSE}
     WinProcs.BitBlt(DestinationDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
       Slots^[0].ScreenWidth, Slots^[0].ScreenHeight, SourceDC,
       Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
+{$ENDIF}
   if PreviewActorCount = 0 then
     goto Done;
   { The "+ 1 - 1" is kept: dropping it changes the generated code. }
   for SlotIndex := 1 to PreviewActorCount + 1 - 1 do
+{$IFDEF HD}
+    RestoreMapActorBackground(SlotIndex);
+{$ELSE}
     WinProcs.BitBlt(DestinationDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
       Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,
       Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
+{$ENDIF}
 Done:
 end;
 
@@ -684,12 +704,16 @@ var
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
+{$IFDEF HD}
+      RestoreMapActorBackground(VisibleActorsPtr^[SortedIndex].ActorIndex);
+{$ELSE}
       WinProcs.BitBlt(DestinationDC, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenWidth,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenHeight, SourceDC,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop, WinTypes.SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00121a25 }

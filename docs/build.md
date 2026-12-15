@@ -92,9 +92,15 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
   are fitted within these limits.
 - For native 4K use `/size=3840x2160 /scale=2`. On a 3840×2160 desktop
   `/size=1920x1080` keeps the game in a centered 1920×1080 window.
-- `/scale=2` doubles bitmap controls while keeping the map at native scale.
+- `/scale=2` doubles bitmap controls independently of the map.
   It needs at least 1280×960 and rounds odd dimensions down to even pixels.
   Smaller windows use the default `/scale=1`.
+- `/mapscale=2` draws each 64-pixel tile at 128 pixels. The default
+  `/mapscale=1` shows more of the island. With a current `rgb` install,
+  the game reads double-size 24-bit map sheets from `GRAFIK2`. If a sheet
+  is missing or has the wrong format or dimensions, the game enlarges its
+  `GRAFIK` counterpart. Keep both directories from the same pack version.
+  For large sprites and controls use `/size=3840x2160 /scale=2 /mapscale=2`.
 - At both scales, Win16 and Win32 HD draw interface text with a Windows
   TrueType font at the control's display resolution. Line breaks, alignment,
   character advances and ink colors come from the installed font atlas and
@@ -153,7 +159,7 @@ make multiplayer
 
 Install the same build on both computers with the full data pack and
 `WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
-interface scale and language.
+map scale, interface scale and language.
 
 1. From the installed directory, run `wine HOLIDAY32MP.EXE /host /en /skipintro`.
    Choose **2 players** to generate an island. The host listens on TCP 17492

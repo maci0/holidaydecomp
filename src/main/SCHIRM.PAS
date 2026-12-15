@@ -925,8 +925,8 @@ begin
     HasPointerShiftState := 0
   else
     HasPointerShiftState := 1;
-  MAP.PointerInput.MouseX := X;
-  MAP.PointerInput.MouseY := Y;
+  MAP.PointerInput.MouseX := X{$IFDEF HD} div MapScale{$ENDIF};
+  MAP.PointerInput.MouseY := Y{$IFDEF HD} div MapScale{$ENDIF};
   if Shift = [ssLeft] then
   begin
 {$IFDEF MULTIPLAYER}
@@ -958,8 +958,8 @@ begin
     WinProcs.GetCursorPos(CursorPos);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
 {$IFDEF HD}
-    ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / 32),
-      Round((CursorPos.Y - MapPanAnchor.Y) / 16), PMainWindowStateView(Self)^);
+    ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / (32 * MapScale)),
+      Round((CursorPos.Y - MapPanAnchor.Y) / (16 * MapScale)), PMainWindowStateView(Self)^);
 {$ELSE}
     ScrollMainMapViewport((-MapPanAnchor.X + CursorPos.X) div 32,
       (-MapPanAnchor.Y + CursorPos.Y) div 18, PMainWindowStateView(Self)^);
@@ -985,8 +985,8 @@ begin
     MAP.PointerInput.PreviousMouseX := MAP.PointerInput.MouseX;
     MAP.PointerInput.PreviousMouseY := MAP.PointerInput.MouseY;
   end;
-  MAP.PointerInput.MouseX := X;
-  MAP.PointerInput.MouseY := Y;
+  MAP.PointerInput.MouseX := X{$IFDEF HD} div MapScale{$ENDIF};
+  MAP.PointerInput.MouseY := Y{$IFDEF HD} div MapScale{$ENDIF};
   BAUMENU.ClearMouseHistoryHold;
 end;
 
@@ -998,6 +998,10 @@ begin
   else
     HasPointerShiftState := 1;
   Hauptbild.Cursor := crDefault;
+{$IFDEF HD}
+  if (MapScale > 1) and (MAP.ActiveMapToolMode = 16) and (Button = mbLeft) and (MAP.DragPreviewActiveFlag <> 0) then
+    BAUMENU.ReadCursorMapCell(MAP.DragPreviewEnd);
+{$ENDIF}
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then
 {$IFDEF MULTIPLAYER}
@@ -1071,21 +1075,33 @@ begin
 end;
 {$F+}
 
+{$IFDEF HD}
+function ViewportInset(Delta, PairSize: Integer): Integer;
+begin
+  if Delta < 0 then
+    ViewportInset := -((PairSize div 2 - 1 - Delta) div PairSize) * 2
+  else
+    ViewportInset := ((Delta + PairSize div 2) div PairSize) * 2;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00041ce9 }
 procedure ApplyMainWindowLayout(Window: Pointer);
 {$IFDEF HD}
 var
-  W, H: Integer;
+  W, H, MapPixelWidth, MapPixelHeight: Integer;
 {$ENDIF}
 begin
 {$IFDEF HD}
   W := HDVIEW.WindowWidth;
   H := HDVIEW.WindowHeight;
-  HDMapWidth := W - 16 * UIScale;
-  HDMapHeight := H - 75 * UIScale;
+  MapPixelWidth := W - 16 * UIScale;
+  MapPixelHeight := H - 75 * UIScale;
+  HDMapWidth := (MapPixelWidth + MapScale - 1) div MapScale;
+  HDMapHeight := (MapPixelHeight + MapScale - 1) div MapScale;
   HDLastColumn := (HDMapWidth - 1) div 32;
-  HDColumnInset := ((HDMapWidth - 624 + 64) div 128) * 2;
-  HDRowInset := ((HDMapHeight - 404 + 32) div 64) * 2;
+  HDColumnInset := ViewportInset(HDMapWidth - 624, 128);
+  HDRowInset := ViewportInset(HDMapHeight - 404, 64);
   MainControlLayoutRows[WindowRow].Width := W;
   MainControlLayoutRows[WindowRow].Height := H;
   MainControlLayoutRows[HeadingImageRow].Left := 16 * UIScale;
@@ -1095,17 +1111,17 @@ begin
   MainControlLayoutRows[ButtonImageRow].Left := (W - 640 * UIScale) div 2;
   MainControlLayoutRows[ButtonImageRow].Top := 34 * UIScale;
   MainControlLayoutRows[MainMapImageRow].Top := 59 * UIScale;
-  MainControlLayoutRows[MainMapImageRow].Width := HDMapWidth;
-  MainControlLayoutRows[MainMapImageRow].Height := HDMapHeight;
+  MainControlLayoutRows[MainMapImageRow].Width := MapPixelWidth;
+  MainControlLayoutRows[MainMapImageRow].Height := MapPixelHeight;
   MainControlLayoutRows[VerticalScrollbarRow].Top := 59 * UIScale;
-  MainControlLayoutRows[VerticalScrollbarRow].Left := HDMapWidth;
-  MainControlLayoutRows[VerticalScrollbarRow].Height := HDMapHeight div UIScale;
+  MainControlLayoutRows[VerticalScrollbarRow].Left := MapPixelWidth;
+  MainControlLayoutRows[VerticalScrollbarRow].Height := MapPixelHeight div UIScale;
   MainControlLayoutRows[StatusStripRow].Top := H - 16 * UIScale;
   MainControlLayoutRows[HorizontalScrollbarRow].Top := H - 16 * UIScale;
   MainControlLayoutRows[HorizontalScrollbarRow].Left := MainControlLayoutRows[StatusStripRow].Width * UIScale;
-  MainControlLayoutRows[HorizontalScrollbarRow].Width := HDMapWidth div UIScale -
+  MainControlLayoutRows[HorizontalScrollbarRow].Width := MapPixelWidth div UIScale -
     MainControlLayoutRows[StatusStripRow].Width;
-  MainControlLayoutRows[CompassButtonRow].Left := HDMapWidth;
+  MainControlLayoutRows[CompassButtonRow].Left := MapPixelWidth;
   MainControlLayoutRows[CompassButtonRow].Top := H - 16 * UIScale;
   with Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap) do
     TForm(Window).Color := WinProcs.GetPixel(Canvas.Handle, Width - 1, Height div 2);
@@ -1129,13 +1145,22 @@ begin
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Hauptbild, MainMapImageRow);
 {$IFDEF HD}
   try
+    BindMapImage(THauptschirm(Window).Hauptbild);
     with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
     begin
-      Width := HDMapWidth;
-      Height := HDMapHeight;
+      Width := HDMapWidth * MapScale;
+      Height := HDMapHeight * MapScale;
       MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;
     end;
-    MAP.MainMapCanvasHandle := THauptschirm(Window).Hauptbild.Canvas.Handle;
+    with THauptschirm(Window).Hauptbild do
+    begin
+      { Canvas creates the bitmap at the control's current size. }
+      if MapScale > 1 then
+        SetBounds(Left, Top, HDMapWidth * MapScale, HDMapHeight * MapScale);
+      MAP.MainMapCanvasHandle := Canvas.Handle;
+      if MapScale > 1 then
+        SetBounds(Left, Top, MapPixelWidth, MapPixelHeight);
+    end;
   except
     MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island HD', MB_OK);
     Halt(1);
@@ -1463,7 +1488,7 @@ begin
     Height := 16;
     Width := 16;
 {$IFDEF HD}
-    Left := HDMapWidth;
+    Left := MainControlLayoutRows[CompassButtonRow].Left;
 {$ELSE}
     Left := 624;
 {$ENDIF}

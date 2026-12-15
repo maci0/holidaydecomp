@@ -21,7 +21,9 @@ The launcher checks `play/<version>-<pack>/` for the executable, preferring 16-b
 
 Each version and pack uses its own game folder for settings, scores and saves. The launcher starts the installed EXE from that folder and leaves installation to the game's setup process or the pack installer. For example, `play/hd32-rgb/` needs `HOLIDAY32HD.EXE` alongside the prepared HD files.
 
-Both HD versions and 32-bit Classic support English, German, saved language, an on-startup language prompt and **Skip intro**. HD also offers 1× or 2× interface scaling and a terrain fixes toggle.
+Both HD versions and 32-bit Classic support English, German, saved language, a startup language prompt and **Skip intro**. HD adds a terrain fixes toggle and independent **Interface scale** and **Map scale** settings. Both default to 1×.
+
+Choose **Free · HD** and **Map scale → 2×** for larger terrain, buildings, palms and vehicles. A current RGB installation supplies double-size artwork in `GRAFIK2`. Older packs and other profiles enlarge the installed 1× graphics. **Interface scale** controls menus and buttons.
 
 **Window size** offers presets including 1920×1080, ultrawide 3440×1440 and 4K 3840×2160. You can type any width × height from 640×480 up to 8192 pixels per axis and 35,389,440 pixels total. **Game default** fits the primary desktop within those limits. The game clips explicit sizes to the desktop. The 2× interface requires at least 1280×960 after clipping and rounds odd dimensions down to the nearest even pixel.
 

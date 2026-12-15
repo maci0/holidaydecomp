@@ -48,6 +48,7 @@ const
 var
   HDMapWidth, HDMapHeight, HDColumnInset, HDRowInset, HDLastColumn: Integer;
 procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
+procedure RefreshMapAtlasHandles;
 {$ENDIF}
 
 procedure DrawActiveModeButton(ButtonIndex: ShortInt);
@@ -73,7 +74,7 @@ implementation
 {$IFDEF ENGLISH}
 uses WINPROCS, {$IFDEF HD}HDVIEW, {$ENDIF}DATEN, GFX, KOMPASS, START, MAP{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ELSE}
-uses WinProcs, DATEN, GFX, KOMPASS, START, MAP{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
+uses WinProcs, {$IFDEF HD}HDVIEW, {$ENDIF}DATEN, GFX, KOMPASS, START, MAP{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ENDIF}
 
 const
@@ -106,6 +107,43 @@ type
 begin
   X := ViewportOriginXSigned + Offset(ColumnTileXOffsetsPtr, RowStepXTablePtr);
   Y := ViewportOriginYSigned + Offset(ColumnTileYOffsetsPtr, RowStepYTablePtr);
+end;
+
+procedure LoadMapArt;
+var
+  Directory: string;
+  procedure Load(Kind: TMapAtlasKind; Original: Pointer; Name: string);
+  begin
+    LoadMapAtlas(Kind, Graphics.TBitmap(Original), Directory + Name);
+  end;
+begin
+  if MapScale <> 2 then Exit;
+  Directory := Copy(MAP.BitmapDirectory, 1, Length(MAP.BitmapDirectory) - 1) + '2\';
+  Load(GroundMapAtlas, MAP.SharedBitmapSlots.GroundAtlasBitmap, 'GFXGROUN.BMP');
+  Load(PalmMapAtlas, MAP.SharedBitmapSlots.PalmAtlasBitmap, 'GFXPALM2.BMP');
+  Load(House1MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas1Bitmap, 'GFXHAUS1.BMP');
+  Load(House5MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas5Bitmap, 'GFXHAUS5.BMP');
+  Load(House6MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas6Bitmap, 'GFXHAUS6.BMP');
+  Load(House9MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas9Bitmap, 'GFXHAUS9.BMP');
+  Load(GroundAnimationMapAtlas, MAP.AdditionalBitmapSlots.GroundAnimationBitmap, 'GROUNDAN.BMP');
+  Load(GroundAnimation2MapAtlas, MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap, 'GRANIM2.BMP');
+  Load(AutoMapAtlas, MAP.AdditionalBitmapSlots.AutoBitmap, 'AUTO.BMP');
+  Load(FlightMapAtlas, MAP.SharedBitmapSlots.AircraftAtlasBitmap, 'GFXFLUG.BMP');
+end;
+
+procedure RefreshMapAtlasHandles;
+begin
+  if MapScale <> 2 then Exit;
+  BindMapAtlasHandle(GroundMapAtlas, MAP.GroundAtlasDC);
+  BindMapAtlasHandle(PalmMapAtlas, MAP.PalmAtlasDC);
+  BindMapAtlasHandle(House1MapAtlas, MAP.HouseAtlasDC);
+  BindMapAtlasHandle(House5MapAtlas, MAP.BitmapCanvases.Building5Canvas);
+  BindMapAtlasHandle(House6MapAtlas, MAP.BitmapCanvases.Building6Canvas);
+  BindMapAtlasHandle(House9MapAtlas, MAP.BitmapCanvases.Building9Canvas);
+  BindMapAtlasHandle(GroundAnimationMapAtlas, MAP.BitmapCanvases.GroundAnimationCanvas);
+  BindMapAtlasHandle(GroundAnimation2MapAtlas, MAP.BitmapCanvases.GroundAnimation2Canvas);
+  BindMapAtlasHandle(AutoMapAtlas, MAP.BitmapCanvases.AutoCanvas);
+  BindMapAtlasHandle(FlightMapAtlas, MAP.BitmapCanvases.FlightCanvas);
 end;
 {$ENDIF}
 
@@ -175,12 +213,14 @@ begin
     Pixels := Abs(Across) * 32;
     if Across > 0 then
     begin
-      BitBlt(MainMapCanvasHandle, 0, 0, HDMapWidth - Pixels, HDMapHeight, MainMapCanvasHandle, Pixels, 0, SRCCOPY);
+      MapSurfaceBlt(MainMapCanvasHandle, 0, 0, HDMapWidth - Pixels, HDMapHeight,
+        MainMapCanvasHandle, Pixels, 0, SRCCOPY);
       RedrawMapColumnRange(HDLastColumn - Across - HDColumnInset, HDLastColumn - HDColumnInset);
     end
     else
     begin
-      BitBlt(MainMapCanvasHandle, Pixels, 0, HDMapWidth - Pixels, HDMapHeight, MainMapCanvasHandle, 0, 0, SRCCOPY);
+      MapSurfaceBlt(MainMapCanvasHandle, Pixels, 0, HDMapWidth - Pixels, HDMapHeight,
+        MainMapCanvasHandle, 0, 0, SRCCOPY);
       RedrawMapColumnRange(-HDColumnInset, -Across - 1 - HDColumnInset);
     end;
   end;
@@ -635,6 +675,9 @@ begin
 {$ENDIF}
   DATEN.ActorFrameEnabled := 0;
   CacheBitmapCanvasHandles;
+{$IFDEF HD}
+  RefreshMapAtlasHandles;
+{$ENDIF}
   MainMapCanvasHandle := PRenderImage(MainScreenFormPtr)^.Image.Canvas.Handle;
   if Shift < 0 then
     R.LimitY := (-Shift) * 16
@@ -650,6 +693,10 @@ begin
     StartRow := 0;
   R.ScreenX := First * 32;
   R.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
+{$IFDEF HD}
+  MapSurfaceBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
+    R.LimitY - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS);
+{$ELSE}
   if Shift < 0 then
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, (-Shift) * 16,
       MainMapCanvasHandle, 0, 0, BLACKNESS)
@@ -657,10 +704,6 @@ begin
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
       Size.Height - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
   else
-{$IFDEF HD}
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, HDMapHeight,
-      MainMapCanvasHandle, 0, 0, BLACKNESS);
-{$ELSE}
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
 {$ENDIF}
@@ -767,12 +810,14 @@ begin
               begin
                 if R.GroundMaskPending {$IFDEF HD}or FixTerrainMasks{$ENDIF} then
                 begin
-                  WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                  {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
                     Terrain.Road^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Terrain.Road^[SpriteIndex].MaskY, SRCAND);
                   R.GroundMaskPending := False;
                 end;
-                WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                   MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
                   Terrain.Road^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Terrain.Road^[SpriteIndex].ImageY, SRCPAINT);
                 Painted := 1;
@@ -786,12 +831,14 @@ begin
               begin
                 if R.GroundMaskPending {$IFDEF HD}or FixTerrainMasks{$ENDIF} then
                 begin
-                  WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                  {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
                     Terrain.River^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Terrain.River^[SpriteIndex].MaskY, SRCAND);
                   R.GroundMaskPending := False;
                 end;
-                WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                   MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
                   Terrain.River^[SpriteIndex].ImageX + Integer(R.RowParity) * 32,
                   Terrain.River^[SpriteIndex].ImageY, SRCPAINT);
@@ -824,12 +871,14 @@ begin
 {$ENDIF}
 {$ENDIF}
               begin
-                WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                   MinInt32(Roots.Ground^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
                   Roots.Ground^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Roots.Ground^[SpriteIndex].MaskY, SRCAND);
                 R.GroundMaskPending := False;
               end;
-              WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+              {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                 MinInt32(Roots.Ground^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
                 Roots.Ground^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Roots.Ground^[SpriteIndex].ImageY, SRCPAINT);
               Painted := 1;
@@ -848,10 +897,12 @@ begin
             R.DestinationY := R.ScreenY - ImageTop;
             if R.DestinationY <= R.LimitY then
             begin
-              WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+              {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                 MinInt32(R.LimitY - R.DestinationY, ImageHeight), HouseAtlasDC, Integer(R.RowParity) * 32 + Background.MaskX,
                 Background.MaskY, SRCAND);
-              WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+              {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                 MinInt32(R.LimitY - R.DestinationY, ImageHeight), HouseAtlasDC, Integer(R.RowParity) * 32 + Background.SourceX,
                 Background.SourceY, SRCPAINT);
               R.GroundMaskPending := True;
@@ -866,10 +917,12 @@ begin
           R.DestinationY := R.ScreenY - ImageTop;
           if R.DestinationY <= R.LimitY then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+            {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
               MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[ObjectSheet],
               Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].MaskY, SRCAND);
-            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+            {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
               MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[ObjectSheet],
               Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].SourceY, SRCINVERT);
             Painted := 1;
@@ -886,12 +939,14 @@ begin
               R.DestinationY := R.ScreenY - ImageTop;
               if R.DestinationY <= R.LimitY then
               begin
-                WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
                   MinInt32(R.LimitY - R.DestinationY, ImageHeight), GroundAtlasDC,
                   PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].MaskX +
                     (32 - R.HalfWidth) * R.RowParity,
                   PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].MaskY, SRCAND);
-                WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
                   MinInt32(R.LimitY - R.DestinationY, ImageHeight), GroundAtlasDC,
                   PRenderOwnerRects(R.OwnerMarks)^[Objects^[SpriteIndex].Overlay, Color].SourceX +
                     (32 - R.HalfWidth) * R.RowParity,
@@ -911,12 +966,14 @@ begin
               R.DestinationY := R.ScreenY - ImageTop;
               if R.DestinationY <= R.LimitY then
               begin
-                WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
                   MinInt32(R.LimitY - R.DestinationY, ImageHeight), GroundAtlasDC,
                   PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].MaskX +
                     (32 - R.HalfWidth) * R.RowParity,
                   PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].MaskY, SRCAND);
-                WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+                {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
                   MinInt32(R.LimitY - R.DestinationY, ImageHeight), GroundAtlasDC,
                   PRenderRatingRects(R.RatingMarks)^[Objects^[SpriteIndex].Overlay, RatingBand].SourceX +
                     (32 - R.HalfWidth) * R.RowParity,
@@ -932,7 +989,8 @@ begin
         if DATEN.StormSurgeActive <> 0 then R.DestinationY := R.DestinationY - 9;
         if R.DestinationY <= R.LimitY then
         begin
-          WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+          {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+            (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
             MinInt32(R.LimitY - R.DestinationY, 32), GroundAtlasDC,
             Integer(R.RowParity) * 32 + Roots.Graphic^.SourceX, Roots.Graphic^.SourceY, SRCPAINT);
           Painted := 1;
@@ -967,11 +1025,13 @@ begin
             R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
             R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].UnsignedWidth * R.RowParity);
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].ObjectSheetIndex;
-            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+            {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
               R.LimitY - R.DestinationY,
               DCs[ObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].MaskY, SRCAND);
-            WinProcs.BitBlt(MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+            {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
+              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
               R.LimitY - R.DestinationY,
               DCs[ObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].SourceY, SRCPAINT);
@@ -1379,11 +1439,17 @@ begin
   GetMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
   GetMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
   LoadRenderTablesFromFile;
+{$IFDEF HD}
+  LoadMapArt;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000a2df8 }
 procedure FreeRenderTables;
 begin
+{$IFDEF HD}
+  ReleaseMapAtlases;
+{$ENDIF}
   FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
   FreeMem(RotatedRiverTilesPtr, SizeOf(TRiverRotations));
   FreeMem(RotatedRoadTilesPtr, SizeOf(TRoadRotations));

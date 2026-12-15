@@ -35,9 +35,9 @@ for bilingual play. The Win32 ports still need full gameplay and save testing.
 Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Choose a version
 and asset pack. **Language** selects the matching executable and folder for
 16-bit Classic. **Original text** uses local game wording with the free artwork.
-HD defaults to the desktop size. Choose a preset or type a
-[custom size](docs/build.md#build-holiday-island-hd), then
-set the interface scale and terrain fixes. See [launcher setup](launcher/README.md) and the
+HD defaults to the desktop size. Choose a preset or enter a
+[custom size](docs/build.md#build-holiday-island-hd). Set the map and interface
+scales independently and toggle terrain fixes. See [launcher setup](launcher/README.md) and the
 [free asset pack](https://github.com/maci0/holiday-free-data).
 
 ![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
@@ -58,8 +58,10 @@ This in-game broadcast follows the windsurfing auction.
 
 ![Island Dispatch over a palm-lined coast in the English Win32 HD game](assets/win32-hd-news.png)
 
-[Open the full 3840×2160 island map](assets/win16-hd-4k.png) from Win16 HD.
-The 2× interface doubles the controls while the terrain stays at native scale.
+Compare the [3840×2160 island map](assets/win16-hd-4k.png) in Win16 HD with
+[2× map artwork](https://maci0.github.io/holiday-free-data/screenshots/hd-map-2x-4k-en.png).
+Both use 2× controls. Choose **Free · HD** and **Map scale → 2×** to see the
+larger sprites, or keep 1× to see more of the island.
 
 ## Reconstruction status
 

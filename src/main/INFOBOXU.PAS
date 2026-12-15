@@ -233,6 +233,9 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ,
 {$ENDIF}
 
 const
+{$IFDEF HD}
+  UntrackedBuildingInfoMode = -1;
+{$ENDIF}
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
   InfoBoxButtonBytes = SizeOf(TInfoBoxButtonTable);
   InfoBoxGroupButtonMaskBytes = SizeOf(TInfoBoxGroupButtonMaskTable);
@@ -271,6 +274,11 @@ begin
   ValueText := '';
   case RowIndex of
     0:
+{$IFDEF HD}
+      if Info.Building = nil then
+        ValueText := BuildingLongNamesPtr^[Info.Kind]
+      else
+{$ENDIF}
       case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
         0, 1, 2: ValueText := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) + '_*';
       else
@@ -775,9 +783,19 @@ begin
           GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[View.StructureKind].ClassID];
         if View.StructureKind <> ConstructionSiteTileKind then
         begin
+{$IFDEF HD}
+          View.ClassifiedNode := FindClassifiedNodeAtPoint(View.TileY, View.TileX);
+          if View.ClassifiedNode = nil then
+          begin
+            View.DisplayMode := UntrackedBuildingInfoMode;
+            Exit;
+          end;
+{$ENDIF}
           QueryClassifiedNodeValues(View.TileY, View.TileX, View.Condition,
             View.TotalValue, View.UnitValue, SmallInt(View.CountOrPercent), View.DistanceLookupValue, View.ValueRatioScore);
+{$IFNDEF HD}
           View.ClassifiedNode := FindClassifiedNodeAtPoint(View.TileY, View.TileX);
+{$ENDIF}
         end
         else
           View.Placement := FindPlacementContainingPoint(View.TileY, View.TileX);
@@ -811,6 +829,15 @@ var
 begin
   for ButtonIndex := 0 to 8 do
     PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible := 0;
+{$IFDEF HD}
+  if View.DisplayMode = UntrackedBuildingInfoMode then
+  begin
+    DrawInfoBoxTextRow(0, Info);
+    if MAP.WindowUiState.InfoBoxLatched <> 0 then
+      DrawInfoGroup(7, Info);
+    Exit;
+  end;
+{$ENDIF}
   for RowIndex := 0 to 16 do
     if View.RowVisibilityMasks^[View.DisplayMode, RowIndex] <> 0 then
       DrawInfoBoxTextRow(RowIndex, Info);

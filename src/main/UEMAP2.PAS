@@ -739,7 +739,7 @@ var
 {$IFDEF HD}
 function HDOverviewOutline(var Window: TOverviewWindowView): TRect;
 var
-  HorizontalGrowth, VerticalGrowth: Integer;
+  HorizontalGrowth, VerticalGrowth, HorizontalInset, VerticalInset: Integer;
 begin
   if MapFacing mod 2 = 0 then
   begin
@@ -751,15 +751,59 @@ begin
     HorizontalGrowth := (HDMapHeight - 404) div 8;
     VerticalGrowth := (HDMapWidth - 624) div 32;
   end;
+  HorizontalInset := HorizontalGrowth div 2;
+  VerticalInset := VerticalGrowth div 2;
+  { Quarter turns swap or reverse the logical viewport offsets on the overview. }
+  if MapScale > 1 then
+    case MapFacing of
+      0:
+        begin
+          HorizontalInset := HDColumnInset * 2;
+          VerticalInset := HDRowInset;
+        end;
+      1:
+        begin
+          HorizontalInset := HorizontalGrowth - HDRowInset * 2;
+          VerticalInset := HDColumnInset;
+        end;
+      2:
+        begin
+          HorizontalInset := HorizontalGrowth - HDColumnInset * 2;
+          VerticalInset := VerticalGrowth - HDRowInset;
+        end;
+      3:
+        begin
+          HorizontalInset := HDRowInset * 2;
+          VerticalInset := VerticalGrowth - HDColumnInset;
+        end;
+    end;
   with Result do
   begin
     Left := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1 -
-      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6] - HorizontalGrowth div 2;
+      Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6] - HorizontalInset;
     Top := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY -
-      Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7] - VerticalGrowth div 2;
+      Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7] - VerticalInset;
     Right := Left + OutlineGeometry.Rows[MapFacing, 0] + HorizontalGrowth;
     Bottom := Top + OutlineGeometry.Rows[MapFacing, 1] + VerticalGrowth;
   end;
+end;
+
+procedure CenterMainMapFromOverview(X, Y: Integer; var Window: TOverviewWindowView);
+var
+  Bounds: TRect;
+begin
+  with PMainViewportProjectionView(MainScreenFormPtr)^ do
+    if MapScale > 1 then
+    begin
+      Bounds := HDOverviewOutline(Window);
+      ScrollCoordinateX := (ScrollCoordinateX * 2 + X - Bounds.Left - (Bounds.Right - Bounds.Left) div 2) div 2;
+      ScrollCoordinateY := ScrollCoordinateY + Y - Bounds.Top - (Bounds.Bottom - Bounds.Top) div 2;
+    end
+    else
+    begin
+      ScrollCoordinateX := (X - OutlineGeometry.Rows[MapFacing, 8] + Integer(Window.MapScrollPixelX)) div 2;
+      ScrollCoordinateY := Y - OutlineGeometry.Rows[MapFacing, 9] + Integer(Window.MapScrollPixelY);
+    end;
 end;
 {$ENDIF}
 
@@ -813,8 +857,9 @@ var
 begin
   Bounds := HDOverviewOutline(Window);
   with Bounds do
-    if (Right > 0) and (Bottom > 0) then
-      DrawOverviewPixels(GFX.MaxInt32(0, Left - 1), GFX.MaxInt32(0, Top - 1), Right, Bottom, Window);
+    if (Right > 0) and (Bottom > 0) and (Left < Window.MapImageWidth) and (Top < Window.MapImageHeight) then
+      DrawOverviewPixels(GFX.MaxInt32(0, Left - 1), GFX.MaxInt32(0, Top - 1),
+        GFX.MinInt32(Right, Window.MapImageWidth), GFX.MinInt32(Bottom, Window.MapImageHeight), Window);
 {$ELSE}
   OutlineX, OutlineY: Integer;
 begin
@@ -1722,6 +1767,9 @@ begin
   if Shift = [ssLeft] then
   begin
     EraseOverviewViewportOutline(POverviewWindowView(Self)^);
+{$IFDEF HD}
+    CenterMainMapFromOverview(X, Y, POverviewWindowView(Self)^);
+{$ELSE}
     X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
     Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
@@ -1731,6 +1779,7 @@ begin
     { kept: X and Y are not read again, but dropping this restore changes the generated code. }
     X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
     Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
+{$ENDIF}
     DrawOverviewViewportOutline(POverviewWindowView(Self)^);
     TImage(POverviewWindowView(Self)^.MapImage).Refresh;
     RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
@@ -1770,6 +1819,9 @@ begin
   if Y > POverviewWindowView(Self)^.{$IFDEF HD}MapImageHeight{$ELSE}MapImage^.Height{$ENDIF} then Exit;
   if Shift <> [ssLeft] then Exit;
   EraseOverviewViewportOutline(POverviewWindowView(Self)^);
+{$IFDEF HD}
+  CenterMainMapFromOverview(X, Y, POverviewWindowView(Self)^);
+{$ELSE}
   X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
   Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
@@ -1779,6 +1831,7 @@ begin
   { kept: X and Y are not read again, but dropping this restore changes the generated code. }
   X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
   Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
+{$ENDIF}
   DrawOverviewViewportOutline(POverviewWindowView(Self)^);
   TImage(POverviewWindowView(Self)^.MapImage).Refresh;
   RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));

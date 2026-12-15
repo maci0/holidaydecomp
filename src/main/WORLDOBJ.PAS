@@ -40,6 +40,9 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 
 implementation
 
+{$IFDEF MULTIPLAYER}{$DEFINE PACK_CLASSIFIED_TILE}{$ENDIF}
+{$IFDEF HD}{$IFDEF HD_WIN32}{$DEFINE PACK_CLASSIFIED_TILE}{$ENDIF}{$ENDIF}
+
 {$IFDEF ENGLISH}
 uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
   UEMAP2;
@@ -652,16 +655,16 @@ var
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF MULTIPLAYER}
+{$IFNDEF PACK_CLASSIFIED_TILE}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
-  { The native miss has an undefined result. LAN commands need a checked lookup. }
-{$IFDEF MULTIPLAYER}
+  { The native miss has an undefined result. }
+{$IFDEF HD}
   FindClassifiedNodeAtPoint := nil;
 {$ENDIF}
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF MULTIPLAYER}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF PACK_CLASSIFIED_TILE}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -725,14 +728,14 @@ var
   SecondChild: PSecondRegionChildView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF MULTIPLAYER}
+{$IFNDEF PACK_CLASSIFIED_TILE}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
   FirstHead: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF MULTIPLAYER}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF PACK_CLASSIFIED_TILE}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   CountOrPercent := 0;
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
@@ -824,12 +827,12 @@ var
   FirstChild, SecondChild: PClassifiedNodeStateView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF MULTIPLAYER}
+{$IFNDEF PACK_CLASSIFIED_TILE}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF MULTIPLAYER}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF PACK_CLASSIFIED_TILE}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
