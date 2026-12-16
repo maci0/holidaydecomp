@@ -3,7 +3,7 @@ name = "holidaydecomp"
 version = "0.22.0"
 requires-python = ">=3.15"
 dependencies = [
-    "rebrew==6.148.2",
+    "rebrew==6.158.0",
 ]
 
 [tool.uv]
@@ -27,7 +27,7 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-rebrew = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.148.2.tar.gz" }
+rebrew = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.158.0.tar.gz" }
 
 [dependency-groups]
 dev = [
