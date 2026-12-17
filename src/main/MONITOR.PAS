@@ -129,6 +129,9 @@ var
 procedure PlayMonitorVideo(FileName: string);
 var
   SavedTimerEnabled, SavedMainEnabled: Boolean;
+{$IFDEF HD}
+  VideoDestination: TRect;
+{$ENDIF}
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   InfoBox: TForm absolute MAP.InfoBoxFormPtr;
 begin
@@ -152,6 +155,10 @@ begin
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
     TV.MediaPlayer1.Open;
+{$IFDEF HD}
+    SetRect(VideoDestination, 0, 0, TV.Panel1.Width, 256 * UIScale);
+    TV.MediaPlayer1.DisplayRect := VideoDestination;
+{$ENDIF}
     TV.MediaPlayer1.Play;
     Application.ProcessMessages;
     TV.Panel1.Height := 256{$IFDEF HD} * UIScale{$ENDIF};
