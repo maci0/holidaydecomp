@@ -125,14 +125,25 @@ async function buildSite(): Promise<string> {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
   const site = join(ROOT, "tools/fsm-atlas/src/site");
-  const result = await Bun.build({ entrypoints: [join(site, "app.ts")], outdir: dist, minify: true, target: "browser" });
+  const hash = (f: string): string => new Bun.CryptoHasher("sha256").update(new Uint8Array(readFileSync(join(dist, f)))).digest("hex").slice(0, 12);
+  cpSync(join(site, "banner.webp"), join(dist, "banner.webp"));
+  cpSync(join(site, "banner-small.webp"), join(dist, "banner-small.webp"));
+  const result = await Bun.build({
+    entrypoints: [join(site, "app.ts")],
+    outdir: dist,
+    minify: true,
+    target: "browser",
+    define: {
+      BANNER_URL: JSON.stringify(`banner.webp?v=${hash("banner.webp")}`),
+      BANNER_SMALL_URL: JSON.stringify(`banner-small.webp?v=${hash("banner-small.webp")}`),
+    },
+  });
   if (!result.success) {
     for (const l of result.logs) console.error(l);
     process.exit(1);
   }
   cpSync(join(site, "style.css"), join(dist, "style.css"));
   // Pages caches assets for 10 minutes; content-hashed URLs keep a new page from loading an old script.
-  const hash = (f: string): string => new Bun.CryptoHasher("sha256").update(readFileSync(join(dist, f), "utf8")).digest("hex").slice(0, 12);
   const html = readFileSync(join(site, "index.html"), "utf8")
     .replace('href="style.css"', `href="style.css?v=${hash("style.css")}"`)
     .replace('src="app.js"', `src="app.js?v=${hash("app.js")}"`);
@@ -149,7 +160,6 @@ async function buildSite(): Promise<string> {
   ];
   mkdirSync(join(dist, "fonts"), { recursive: true });
   for (const [src, dst] of fontFiles) cpSync(join(mods, src), join(dist, "fonts", dst));
-  cpSync(join(site, "banner.svg"), join(dist, "banner.svg"));
   return dist;
 }
 

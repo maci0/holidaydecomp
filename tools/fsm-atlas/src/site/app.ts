@@ -3,6 +3,9 @@ import { mermaidOf } from "../mermaid";
 import type { Curiosity, Machine, State, Transition } from "../schema";
 import { Sim, type Step } from "../sim";
 
+declare const BANNER_URL: string;
+declare const BANNER_SMALL_URL: string;
+
 type Entry = {
   id: string;
   title: string;
@@ -286,7 +289,19 @@ async function viewHome(): Promise<void> {
   const stat = (n: string, label: string): HTMLElement => h("div", { class: "stat" }, h("b", {}, n), h("span", {}, label));
   const top = index.filter((e) => e.level === 0).sort((a, b) => a.title.localeCompare(b.title));
   page(
-    h("img", { class: "banner", src: "banner.svg", alt: "Illustrated sunny tropical island with palm trees, a beach resort and a sailboat on a turquoise lagoon", width: 1600, height: 533 }),
+    h(
+      "a",
+      { href: BANNER_URL, style: "display: block", "aria-label": "Open the full-size Holiday Island resort image" },
+      h("img", {
+        class: "banner",
+        src: BANNER_SMALL_URL,
+        srcset: `${BANNER_SMALL_URL} 1728w, ${BANNER_URL} 4800w`,
+        sizes: "(max-width: 860px) calc(100vw - 36px), (min-width: 1472px) 1116px, calc(100vw - 356px)",
+        alt: "Holiday Island resort with a blue-striped pavilion, palms, a wooden jetty and a sailboat at sunset",
+        width: 4800,
+        height: 1600,
+      }),
+    ),
     h(
       "section",
       { class: "hero" },
