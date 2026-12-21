@@ -83,7 +83,7 @@ English address comments carry verdicts.
 
 ## Build the German EXE from a fresh checkout
 
-Tested on Linux x86-64. Requires Git, GNU Make, uv 0.13.15 and a running Docker
+Tested on Linux x86-64. Requires Git, GNU Make, uv 0.13.17 and a running Docker
 daemon accessible to your user.
 
 ```sh

@@ -420,10 +420,11 @@ CD under `wibo` in the recompile-toolchains `watcom-10.5-win16` image (release
 installs the CD's BINNT, BINW, H and LIB286:
 
 ```
-make holiuvbe WATCOM_IMAGE=rebrew/watcom:10.5-win16
+make holiuvbe
 ```
 
-The script exits nonzero unless the output SHA-256 equals the original. The
+`WATCOM_IMAGE` overrides the default image, `rebrew/watcom:10.5-win16`. The
+script exits nonzero unless the output SHA-256 equals the original. The
 CD is the WinWorld "Watcom C/C++ 10.x" ISO, SHA-256
 `e7d8275b71f05c782b69918365c770716bde8f56a08fcdc62fe23dc43d808b9b`. It has
 the `LIB286/WIN/CLIBL.LIB` runtime that the compiler-only archives lack. Its

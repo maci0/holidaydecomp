@@ -80,6 +80,7 @@ class Win32DataTest(unittest.TestCase):
                         with self.subTest(file=path.name, variable=name):
                             self.assertNotIn(owner[-1].lower(), {"integer", "smallint", "word"})
 
+    @unittest.skipUnless(decompile.ORIGINAL.is_file(), "local native executable required")
     def test_spanning_tables_copy_each_chunk_from_its_retail_address(self):
         text = (ROOT / "src/main/SPANDATA.PAS").read_text()
         copies = re.findall(r"  Copy\((\w+)\.(\w+), SizeOf\(\1\.\2\), \$(\w+)\);", text)

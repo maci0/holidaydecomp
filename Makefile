@@ -1,4 +1,5 @@
 UV ?= uv
+WATCOM_IMAGE ?= rebrew/watcom:10.5-win16
 BUN ?= bun
 ATLAS_DIR := tools/fsm-atlas
 ATLAS_PORT ?= 8000

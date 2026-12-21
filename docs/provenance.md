@@ -4693,3 +4693,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Why: user report: in CrossOver, b6ed712's `HOLIDAY32HD.EXE` raised an access violation at 0046F562 and then recurring division-by-zero dialogs from January. 0046F562 read the SOUND building-event table with a 12-byte stride over 8-byte slots; the division by zero (004C2465) read misplaced table data.
 - Decided by: user request to fix the bug.
 - Verified: `make win32` and `make multiplayer` build, and both retail EXEs stay identical (`cmp`). Under Wine at 1920x1080 with `/de`, b6ed712 raised division by zero within the first game month in scenarios 1 and 2 and free play; the fixed HD build ran scenarios 1, 2, 6 and free play with 7 rivals into April to August 1996 with no exception, and an info box opened on a building. The new test fails on b6ed712's source (105 subtests) and passes now; `make check` 620 passed, 6 skipped (2 status-graph failures fixed by `make status-measure`). Not verified: a run to scenario completion, CrossOver on macOS. Open: a moving whale in HD can leave sprite copies on the sea; whether b6ed712 shows it is unknown, because that build fails before reaching it.
+
+## 2026-12-21: fix the build entry points and CI
+
+- Change: the uv pin moves from 0.13.15 to 0.13.17 in `pyproject.toml`, the CI workflow and the README. `make holiuvbe` defaults `WATCOM_IMAGE` to `rebrew/watcom:10.5-win16`. `test_spanning_tables_copy_each_chunk_from_its_retail_address` skips without `original/holiday.exe`. `status.json` and both status graphs are regenerated.
+- Why: every uv command stopped on the installed uv 0.13.17; `make holiuvbe` without the variable ran `docker` with an empty image name; CI run 50739252136 failed on the missing executable and on a stale `status.json`.
+- Decided by: user request to fix all build failures.
+- Verified: `make hd`, `make win32`, `make multiplayer`, both `--free-data` builds, `make compare`, `make holiuvbe` and `make atlas-check` exit 0; `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` equal the originals (`cmp`); `make check` passes with and without the original executables.
