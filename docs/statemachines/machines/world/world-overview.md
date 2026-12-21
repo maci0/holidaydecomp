@@ -6,7 +6,7 @@ Generated from [`data/world/world-overview.json`](../../data/world/world-overvie
 
 Follow the entry points for terrain generation, live map tool use, computer opponents, and the overview window.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/world-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/world-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/world-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/app/app-ending-window.json`](../../data/app/app-ending-win
 
 TSchlussform plays either the game outcome movie (win movie per scenario, or ABPleite.avi on bankruptcy) followed by the score summary, or the farewell movie ABEnde.avi when the player quits. FilmPlaying and MovieExitMode decide what FinishEndingMovie does when the movie ends or is skipped: show the summary (mode 0) or shut the program down (mode 1). The summary buttons resume play, show high scores, return to the start menu or quit.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/app-ending-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-ending-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-ending-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

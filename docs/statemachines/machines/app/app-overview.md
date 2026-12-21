@@ -6,7 +6,7 @@ Generated from [`data/app/app-overview.json`](../../data/app/app-overview.json).
 
 Top-level path of a Holiday Island session: the program block creates the forms, the background form's startup timer plays the intro and opens the start window, the island is generated or loaded, and the main screen runs until the player quits through the exit menu or the game reaches an outcome. Each state links to the machine that details it.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/app-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

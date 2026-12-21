@@ -6,7 +6,7 @@ Generated from [`data/app/app-progress-window.json`](../../data/app/app-progress
 
 The 'what now' window shown while the island is generated and loaded. ShowProgressWindow allocates a four-line message table from WasNun.txt, loads WasNun.bmp and the percent bar bitmaps and shows the form. Messages and percent updates redraw it; UpdateProgressPercent pumps the message queue with the background timer tag zeroed. HideProgressWindow hides it and frees the message table; the startup timer then frees the form.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/app-progress-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-progress-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-progress-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

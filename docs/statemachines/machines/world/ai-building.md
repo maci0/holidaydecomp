@@ -6,7 +6,7 @@ Generated from [`data/world/ai-building.json`](../../data/world/ai-building.json
 
 Step the persistent per-company building state through island selection, placement retries, and road work.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ai-building)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ai-building) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ai-building)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

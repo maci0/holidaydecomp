@@ -2,11 +2,13 @@
 
 Generated from [`data/network/lan-world.json`](../../data/network/lan-world.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
 The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/lan-world)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-world)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

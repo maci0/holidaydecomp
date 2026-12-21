@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-bitmap-button.json`](../../data/ui/ui-bitmap-button.
 
 A bitmap button latches on an enabled hit; the next mouse-up redraws it released and activates only if the release hits its bounds.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-bitmap-button)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-bitmap-button) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-bitmap-button)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

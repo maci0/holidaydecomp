@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-building-overview.json`](../../data/ui/ui-building-o
 
 The building overview can locate, repair and reprice the selected row. Access to the selection is bounded by the last populated row.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-building-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-building-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-building-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

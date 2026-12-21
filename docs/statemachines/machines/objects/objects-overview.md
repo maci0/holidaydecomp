@@ -6,7 +6,7 @@ Generated from [`data/objects/objects-overview.json`](../../data/objects/objects
 
 Map of the things that live on the island map: animated actors, timed island events and disasters, buildings under construction, company loans, the map click tools and the sabotage window.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/objects-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/objects-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/objects-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

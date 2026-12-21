@@ -6,7 +6,7 @@ Generated from [`data/app/holiday-island.json`](../../data/app/holiday-island.js
 
 Explore how Holiday Island starts a session, draws and simulates the resort, handles construction and finances, and saves the result. Choose a topic, then open its linked diagram.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/holiday-island)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/holiday-island) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/holiday-island)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
@@ -57,7 +57,7 @@ stateDiagram-v2
 | Money and accounting |  | normal | Company finances, accounting phases and scenario outcomes. | [Holiday Island economy overview](../economy/economy-overview.md) |
 | Graphics and sound |  | normal | Drawing the island, animation and sound playback. | [Graphics, sound and presentation](../media/media-overview.md) |
 | Save and load |  | normal | How game settings and island state are written and restored. | [Files, state and resources](../storage/storage-overview.md) |
-| Experimental LAN |  | normal | The host and guest paths in the experimental Win32 HD multiplayer edition. | [LAN multiplayer](../network/network-overview.md) |
+| Experimental LAN |  | normal | The host and guest paths in the experimental Win32 HD multiplayer edition. | [LAN multiplayer](../network/network-overview.md) (HD / network mod only) |
 
 ## Transitions
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 - [Holiday Island economy overview](../economy/economy-overview.md) · Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).
 - [Interface interaction surfaces](../ui/ui-overview.md) · Map controls, Options and startup expose independent interface panels. Each link opens the corresponding local protocol or lifecycle.
 - [Island objects and events](../objects/objects-overview.md) · Map of the things that live on the island map: animated actors, timed island events and disasters, buildings under construction, company loans, the map click tools and the sabotage window.
-- [LAN multiplayer](../network/network-overview.md) · The host owns simulation and shares world snapshots. The guest receives state and sends commands while its turn token is active.
+- [LAN multiplayer](../network/network-overview.md) (HD / network mod only) · The host owns simulation and shares world snapshots. The guest receives state and sends commands while its turn token is active.
 - [World and map](../world/world-overview.md) · Follow the entry points for terrain generation, live map tool use, computer opponents, and the overview window.
 
 ## Notes

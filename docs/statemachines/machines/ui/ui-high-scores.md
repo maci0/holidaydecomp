@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-high-scores.json`](../../data/ui/ui-high-scores.json
 
 High scores opens with a caller-dependent return path, supports category changes and clears ten saved rows of the displayed category.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-high-scores)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-high-scores) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-high-scores)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/storage/file-menu.json`](../../data/storage/file-menu.json
 
 The file menu suspends the other windows and routes save and load commands through filename focus and row selection.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/file-menu)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/file-menu) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/file-menu)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

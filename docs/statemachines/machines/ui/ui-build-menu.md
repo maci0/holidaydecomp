@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-build-menu.json`](../../data/ui/ui-build-menu.json).
 
 The build palette chooses a per-tool layout, holds a pressed control until release, and can collapse with or without keeping the selected tool.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-build-menu)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-build-menu) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-build-menu)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

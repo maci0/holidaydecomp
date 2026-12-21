@@ -6,7 +6,7 @@ Generated from [`data/objects/road-traffic-step.json`](../../data/objects/road-t
 
 A car, bus or other road vehicle on the island roads. Each frame AdvanceEventActors reads the StepAction of the vehicle's frame table row (KindSpecificState, KindSpecificValue): animate, check the lane and try to advance, turn at a junction, or end a path segment. A vehicle whose road vanished explodes; a blocked vehicle honks and has a 1 in 100 chance to vanish.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/road-traffic-step)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/road-traffic-step) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/road-traffic-step)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

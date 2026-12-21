@@ -6,7 +6,7 @@ Generated from [`data/economy/accounting-month-phases.json`](../../data/economy/
 
 RunAccountingPhase maps the monthly Tick to one step: clear the owner ledger, charge advertising and interest, score regions, settle two income halves, update ratings, watch for bankruptcy, adjust rival fees and prices and record history. Ticks without a label drive the rival builder.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/accounting-month-phases)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/accounting-month-phases) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/accounting-month-phases)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

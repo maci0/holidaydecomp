@@ -6,7 +6,7 @@ Generated from [`data/economy/rival-bankruptcy-watch.json`](../../data/economy/r
 
 At tick 100 each rival resort whose net worth fell below -LoanLimit gets a liquidation auction armed once; then the player's net worth arms the first of the 100000, 1000000 and 10000000 milestone news events still pending.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/rival-bankruptcy-watch)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/rival-bankruptcy-watch) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/rival-bankruptcy-watch)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

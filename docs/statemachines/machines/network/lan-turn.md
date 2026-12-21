@@ -2,11 +2,13 @@
 
 Generated from [`data/network/lan-turn.json`](../../data/network/lan-turn.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
 The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/lan-turn)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-turn)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

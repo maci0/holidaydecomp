@@ -8,14 +8,16 @@ const SIMULATOR_URL = "https://maci0.github.io/holidaydecomp/";
 const LEVELS = ["Process", "Slice overview", "Feature", "Component", "Micro"];
 const cell = (s: string | undefined): string => (s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const code = (s: string | undefined): string => (s ? `\`${s.replace(/`/g, "'").replace(/\|/g, "\\|")}\`` : "");
-const link = (m: Machine, from: Machine | null): string =>
-  `[${m.title}](${from && from.subsystem === m.subsystem ? "" : `${from ? "../" : "machines/"}${m.subsystem}/`}${m.id}.md)`;
+const editionTag = (m: Machine, retailIds: ReadonlySet<string>): string =>
+  retailIds.has(m.id) ? "" : " (HD / network mod only)";
+const link = (m: Machine, from: Machine | null, retailIds: ReadonlySet<string>): string =>
+  `[${m.title}](${from && from.subsystem === m.subsystem ? "" : `${from ? "../" : "machines/"}${m.subsystem}/`}${m.id}.md)${editionTag(m, retailIds)}`;
 const transitionSource = (source: string | undefined): string => {
   const location = source?.match(/^([A-Z0-9_]+\.(?:PAS|DPR)):(\d+)$/i);
   return location ? `[${code(source)}](../../../../src/main/${location[1]}#L${location[2]})` : code(source);
 };
 
-export function machineMarkdown(m: Machine, all: Machine[]): string {
+export function machineMarkdown(m: Machine, all: Machine[], retailIds: ReadonlySet<string>): string {
   const byId = new Map(all.map((x) => [x.id, x]));
   const children = all.filter((x) => x.parent === m.id).sort((a, b) => a.title.localeCompare(b.title));
   const chain: Machine[] = [];
@@ -23,9 +25,14 @@ export function machineMarkdown(m: Machine, all: Machine[]): string {
   const L: string[] = [];
   L.push(`# ${m.title}`, "");
   L.push(`Generated from [\`data/${m.subsystem}/${m.id}.json\`](../../data/${m.subsystem}/${m.id}.json). Do not edit.`, "");
-  L.push(`[Atlas](../../README.md) / [${m.subsystem}](README.md)${chain.map((c) => ` / ${link(c, m)}`).join("")}`, "");
+  L.push(`[Atlas](../../README.md) / [${m.subsystem}](README.md)${chain.map((c) => ` / ${link(c, m, retailIds)}`).join("")}`, "");
   L.push(m.summary, "");
-  L.push(`[Open in the simulator](${SIMULATOR_URL}#/m/${m.id})`, "");
+  const modLink = `[HD / network mod simulator](${SIMULATOR_URL}?edition=mod#/m/${m.id})`;
+  if (retailIds.has(m.id)) {
+    L.push(`[Original game simulator](${SIMULATOR_URL}#/m/${m.id}) · ${modLink}`, "");
+  } else {
+    L.push("**HD / network mod only.**", "", modLink, "");
+  }
   L.push("| Kind | Level | States | Transitions | State variable |", "| --- | --- | ---: | ---: | --- |");
   L.push(`| ${m.kind} | ${m.level} (${LEVELS[m.level]}) | ${m.states.length} | ${m.transitions.length} | ${code(m.stateVar)} |`, "");
   L.push(`![${m.title}](../../svg/${m.subsystem}/${m.id}.svg)`, "");
@@ -35,7 +42,7 @@ export function machineMarkdown(m: Machine, all: Machine[]): string {
     const child = s.machine ? byId.get(s.machine) : undefined;
     const kind = s.id === m.initial ? `initial${s.kind && s.kind !== "normal" ? `, ${s.kind}` : ""}` : (s.kind ?? "normal");
     const entry = s.entry?.length ? ` Runs ${s.entry.map(code).join(", ")} on entry.` : "";
-    L.push(`| ${cell(s.label)} | ${code(s.value)} | ${kind} | ${cell(s.doc)}${entry} | ${child ? link(child, m) : ""} |`);
+    L.push(`| ${cell(s.label)} | ${code(s.value)} | ${kind} | ${cell(s.doc)}${entry} | ${child ? link(child, m, retailIds) : ""} |`);
   }
   L.push("");
   const label = new Map(m.states.map((s) => [s.id, s.label]));
@@ -72,7 +79,7 @@ export function machineMarkdown(m: Machine, all: Machine[]): string {
   L.push("");
   if (children.length) {
     L.push("## Sub-machines", "");
-    for (const c of children) L.push(`- ${link(c, m)} · ${c.summary}`);
+    for (const c of children) L.push(`- ${link(c, m, retailIds)} · ${c.summary}`);
     L.push("");
   }
   if (m.findings?.length) {
@@ -88,14 +95,14 @@ export function machineMarkdown(m: Machine, all: Machine[]): string {
   return L.join("\n");
 }
 
-export function sliceMarkdown(slice: string, list: Machine[], report: CoverageReport): string {
+export function sliceMarkdown(slice: string, list: Machine[], report: CoverageReport, retailIds: ReadonlySet<string>): string {
   const sc = report.slices.find((s) => s.slice === slice);
   const L = [`# ${slice} state machines`, "", "Generated. Do not edit.", "", "[Atlas](../../README.md) · [Coverage](../../coverage.md)", ""];
   if (sc) L.push(`${sc.machines} machines, ${sc.states} states, ${sc.transitions} transitions. ${sc.ruled} of ${sc.candidates} source files ruled on.`, "");
   const ids = new Set(list.map((m) => m.id));
   const kids = (id: string): Machine[] => list.filter((m) => m.parent === id).sort((a, b) => a.level - b.level || a.title.localeCompare(b.title));
   const walk = (m: Machine, depth: number): void => {
-    L.push(`${"  ".repeat(depth)}- [${m.title}](${m.id}.md) (${m.kind}, level ${m.level}, ${m.states.length} states)`);
+    L.push(`${"  ".repeat(depth)}- [${m.title}](${m.id}.md)${editionTag(m, retailIds)} (${m.kind}, level ${m.level}, ${m.states.length} states)`);
     for (const c of kids(m.id)) walk(c, depth + 1);
   };
   L.push("## Hierarchy", "");
@@ -103,19 +110,21 @@ export function sliceMarkdown(slice: string, list: Machine[], report: CoverageRe
   L.push("", "## All machines", "", "| Machine | Kind | Level | States | Transitions | Evidence | Summary |", "| --- | --- | ---: | ---: | ---: | --- | --- |");
   for (const m of [...list].sort((a, b) => a.title.localeCompare(b.title))) {
     const native = m.sources.some((s) => s.basis === "native");
-    L.push(`| [${cell(m.title)}](${m.id}.md) | ${m.kind} | ${m.level} | ${m.states.length} | ${m.transitions.length} | ${native ? "native" : "source"} | ${cell(m.summary)} |`);
+    L.push(`| [${cell(m.title)}](${m.id}.md)${editionTag(m, retailIds)} | ${m.kind} | ${m.level} | ${m.states.length} | ${m.transitions.length} | ${native ? "native" : "source"} | ${cell(m.summary)} |`);
   }
   return `${L.join("\n")}\n`;
 }
 
-export function indexMarkdown(machines: Machine[], report: CoverageReport): string {
+export function indexMarkdown(machines: Machine[], report: CoverageReport, retailIds: ReadonlySet<string>): string {
   const roots = machines.filter((m) => m.level <= 1).sort((a, b) => a.level - b.level || a.title.localeCompare(b.title));
   const L = [
     "# Holiday Island state machine atlas",
     "",
     "State machines, dispatchers and sequenced flows in the recovered Holiday Island source under `src/main/`.",
     "",
-    `**[Interactive simulator](${SIMULATOR_URL})** · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
+    `**[Original game simulator](${SIMULATOR_URL})** · [HD / network mod simulator](${SIMULATOR_URL}?edition=mod) · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
+    "",
+    "The simulator opens with the original game. Switch to the HD / network mod to explore the shared game and mod additions. The diagrams and coverage below include both editions.",
     "",
     "![Atlas](svg/atlas.svg)",
     "",
@@ -129,13 +138,13 @@ export function indexMarkdown(machines: Machine[], report: CoverageReport): stri
     "flowchart LR",
   ];
   const node = (id: string): string => id.replace(/-/g, "_");
-  for (const m of roots) L.push(`    ${node(m.id)}["${m.title.replace(/"/g, "'")}"]`);
+  for (const m of roots) L.push(`    ${node(m.id)}["${(m.title + editionTag(m, retailIds)).replace(/"/g, "'")}"]`);
   for (const m of roots) if (m.parent && roots.some((r) => r.id === m.parent)) L.push(`    ${node(m.parent)} --> ${node(m.id)}`);
   for (const m of roots) L.push(`    click ${node(m.id)} "machines/${m.subsystem}/${m.id}.md"`);
   L.push("```", "", "## Slices", "", "| Slice | Machines | States | Transitions | Overview |", "| --- | ---: | ---: | ---: | --- |");
   for (const s of report.slices) {
     const ov = machines.find((m) => m.id === `${s.slice}-overview`);
-    L.push(`| [${s.slice}](machines/${s.slice}/README.md) | ${s.machines} | ${s.states} | ${s.transitions} | ${ov ? `[${ov.title}](machines/${s.slice}/${ov.id}.md)` : ""} |`);
+    L.push(`| [${s.slice}](machines/${s.slice}/README.md) | ${s.machines} | ${s.states} | ${s.transitions} | ${ov ? `[${ov.title}](machines/${s.slice}/${ov.id}.md)${editionTag(ov, retailIds)}` : ""} |`);
   }
   L.push(
     "",
@@ -206,14 +215,14 @@ export function atlasSvg(machines: Machine[], report: CoverageReport): string {
   return `${out.join("\n")}\n`;
 }
 
-export function functionsMarkdown(machines: Machine[]): string {
+export function functionsMarkdown(machines: Machine[], retailIds: ReadonlySet<string>): string {
   const rows = machines.flatMap((m) => m.sources.map((s) => ({ s, m }))).sort((a, b) => a.s.function.localeCompare(b.s.function) || a.m.title.localeCompare(b.m.title));
   const L = ["# Function index", "", "Generated. Do not edit.", "", "Game functions cited as the source of a machine.", "", "| Procedure | Machine | Evidence |", "| --- | --- | --- |"];
-  for (const { s, m } of rows) L.push(`| ${code(s.function)} | ${link(m, null)} | ${s.basis === "native" ? "native" : "source"} |`);
+  for (const { s, m } of rows) L.push(`| ${code(s.function)} | ${link(m, null, retailIds)} | ${s.basis === "native" ? "native" : "source"} |`);
   return `${L.join("\n")}\n`;
 }
 
-export function questionsMarkdown(machines: Machine[]): string {
+export function questionsMarkdown(machines: Machine[], retailIds: ReadonlySet<string>): string {
   const L = [
     "# Open questions",
     "",
@@ -225,11 +234,11 @@ export function questionsMarkdown(machines: Machine[]): string {
     "",
   ];
   const sorted = [...machines].sort((a, b) => a.subsystem.localeCompare(b.subsystem) || a.title.localeCompare(b.title));
-  for (const m of sorted) for (const f of m.findings ?? []) L.push(`- ${link(m, null)} · ${f}`);
+  for (const m of sorted) for (const f of m.findings ?? []) L.push(`- ${link(m, null, retailIds)} · ${f}`);
   L.push("", "## Notes and unverified parts", "");
   for (const m of sorted) {
     if (!m.notes?.length) continue;
-    L.push(`### ${link(m, null)}`, "");
+    L.push(`### ${link(m, null, retailIds)}`, "");
     for (const n of m.notes) L.push(`- ${n}`);
     L.push("");
   }
@@ -254,7 +263,7 @@ export const BASIS_LABELS: Record<Curiosity["basis"], string> = {
   observed: "seen in a recorded game",
 };
 
-export function curiositiesMarkdown(list: Curiosity[], machines: Machine[]): string {
+export function curiositiesMarkdown(list: Curiosity[], machines: Machine[], retailIds: ReadonlySet<string>): string {
   const byId = new Map(machines.map((m) => [m.id, m]));
   const L = [
     "# Curiosities",
@@ -271,7 +280,7 @@ export function curiositiesMarkdown(list: Curiosity[], machines: Machine[]): str
     for (const c of items) {
       const links = [c.machine, ...(c.machines ?? [])].flatMap((id) => {
         const m = byId.get(id);
-        return m ? [link(m, null)] : [];
+        return m ? [link(m, null, retailIds)] : [];
       });
       L.push(`### ${c.title}`, "", c.text, "", `${links.join(", ")} · ${c.evidence.map(code).join(", ")} · ${BASIS_LABELS[c.basis]}`, "");
     }

@@ -6,7 +6,7 @@ Generated from [`data/storage/retail-save-stream.json`](../../data/storage/retai
 
 The retail reader and writer traverse a fixed sequence of subsystem records after the six-byte prefix.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/retail-save-stream)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/retail-save-stream) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/retail-save-stream)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

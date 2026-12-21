@@ -6,7 +6,7 @@ Generated from [`data/app/app-pause-window.json`](../../data/app/app-pause-windo
 
 Mode button 1 creates a TPauseform, stops the island animation timer, disables the other windows and shows Pause1.BMP centred on screen. Any key or a click on the picture closes it again, restores the windows, deactivates mode button 1 and resumes the animation.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/app-pause-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-pause-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-pause-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

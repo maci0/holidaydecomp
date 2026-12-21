@@ -6,7 +6,7 @@ Generated from [`data/world/terrain-generation.json`](../../data/world/terrain-g
 
 Set up blank terrain for a supplied map or build a new landscape in ordered passes.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/terrain-generation)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/terrain-generation) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/terrain-generation)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -3,11 +3,10 @@ import { dirname, join } from "node:path";
 import { ATLAS, ROOT, loadLedger, loadMachines } from "./cli";
 import { type CoverageReport, computeCoverage, coverageMarkdown, coverageSvg } from "./coverage";
 import { atlasSvg, curiositiesMarkdown, functionsMarkdown, glossaryMarkdown, indexMarkdown, machineMarkdown, questionsMarkdown, sliceMarkdown } from "./docs";
+import { type Term, retailCoverage, retailCuriosities, retailGlossary, retailMachines, validateRetailMachines } from "./editions";
 import { scan } from "./scan";
 import { type Curiosity, type Machine, validateCuriosities } from "./schema";
 import { renderSvg } from "./svg";
-
-export type Term = { term: string; meaning: string };
 
 function loadGlossary(): Term[] {
   const path = join(ATLAS, "glossary.json");
@@ -52,10 +51,16 @@ export async function main(cmd: string | undefined, args: string[]): Promise<voi
   errors.push(...ledger.errors);
   const report = computeCoverage(scanned, ledger.rows, machines);
   errors.push(...report.errors);
+  const retail = retailMachines(machines);
+  errors.push(...validateRetailMachines(retail));
+  const retailIds = new Set(retail.map((m) => m.id));
+  const retailReport = retailCoverage(scanned, ledger.rows, retail);
+  errors.push(...retailReport.errors.map((error) => `original: ${error}`));
   const curiosities = loadCuriosities();
   const curiosityErrors = validateCuriosities(curiosities, new Set(loaded.machines.map((m) => m.id)));
   errors.push(...curiosityErrors);
   const curiosityList = curiosityErrors.length ? [] : (curiosities as Curiosity[]);
+  const glossary = loadGlossary();
   for (const e of errors) console.error(e);
   console.log(
     `${machines.length} machines, ${report.ruled}/${report.candidates} files ruled (${report.pct.toFixed(1)}%), ${errors.length} errors`,
@@ -83,30 +88,42 @@ export async function main(cmd: string | undefined, args: string[]): Promise<voi
     const keepMd = new Set<string>();
     for (const m of machines) {
       write(join(ATLAS, "svg", m.subsystem, `${m.id}.svg`), svgs.get(m.id) as string);
-      write(join(ATLAS, "machines", m.subsystem, `${m.id}.md`), machineMarkdown(m, machines));
+      write(join(ATLAS, "machines", m.subsystem, `${m.id}.md`), machineMarkdown(m, machines, retailIds));
       keepSvg.add(`${m.subsystem}/${m.id}.svg`);
       keepMd.add(`${m.subsystem}/${m.id}.md`);
     }
     prune(join(ATLAS, "svg"), keepSvg, ".svg");
     prune(join(ATLAS, "machines"), keepMd, ".md");
-    for (const [slice, list] of bySlice) write(join(ATLAS, "machines", slice, "README.md"), sliceMarkdown(slice, list, report));
-    write(join(ATLAS, "README.md"), indexMarkdown(machines, report));
+    for (const [slice, list] of bySlice) write(join(ATLAS, "machines", slice, "README.md"), sliceMarkdown(slice, list, report, retailIds));
+    write(join(ATLAS, "README.md"), indexMarkdown(machines, report, retailIds));
     write(join(ATLAS, "coverage.md"), coverageMarkdown(report));
-    write(join(ATLAS, "functions.md"), functionsMarkdown(machines));
-    write(join(ATLAS, "open-questions.md"), questionsMarkdown(machines));
-    write(join(ATLAS, "GLOSSARY.md"), glossaryMarkdown(loadGlossary()));
-    write(join(ATLAS, "curiosities.md"), curiositiesMarkdown(curiosityList, machines));
+    write(join(ATLAS, "functions.md"), functionsMarkdown(machines, retailIds));
+    write(join(ATLAS, "open-questions.md"), questionsMarkdown(machines, retailIds));
+    write(join(ATLAS, "GLOSSARY.md"), glossaryMarkdown(glossary));
+    write(join(ATLAS, "curiosities.md"), curiositiesMarkdown(curiosityList, machines, retailIds));
     write(join(ATLAS, "svg", "coverage.svg"), coverageSvg(report));
     write(join(ATLAS, "svg", "atlas.svg"), atlasSvg(machines, report));
   }
-  await buildSite(machines, svgs, report, curiosityList);
+  const fullModels = new Map(machines.map((m) => [m.id, JSON.stringify(m)]));
+  const retailSvgs = new Map<string, string>();
+  for (const m of retail) {
+    try {
+      retailSvgs.set(m.id, fullModels.get(m.id) === JSON.stringify(m) ? svgs.get(m.id)! : await renderSvg(m));
+    } catch (err) {
+      console.error(`original/${m.id}: layout failed: ${String((err as Error).message).split("\n")[0]}`);
+      process.exit(1);
+    }
+  }
+  const dist = await buildSite();
+  writeSiteData(dist, retail, retailSvgs, retailReport, retailCuriosities(curiosityList, retailIds), retailGlossary(glossary));
+  writeSiteData(join(dist, "mod"), machines, svgs, report, curiosityList, glossary);
+  console.log(`site: ${dist}`);
 }
 
-async function buildSite(machines: Machine[], svgs: Map<string, string>, report: CoverageReport, curiosities: Curiosity[]): Promise<void> {
+async function buildSite(): Promise<string> {
   const dist = join(ROOT, "tools/fsm-atlas/dist");
   rmSync(dist, { recursive: true, force: true });
-  mkdirSync(join(dist, "data/m"), { recursive: true });
-  mkdirSync(join(dist, "svg"), { recursive: true });
+  mkdirSync(dist, { recursive: true });
   const site = join(ROOT, "tools/fsm-atlas/src/site");
   const result = await Bun.build({ entrypoints: [join(site, "app.ts")], outdir: dist, minify: true, target: "browser" });
   if (!result.success) {
@@ -133,6 +150,19 @@ async function buildSite(machines: Machine[], svgs: Map<string, string>, report:
   mkdirSync(join(dist, "fonts"), { recursive: true });
   for (const [src, dst] of fontFiles) cpSync(join(mods, src), join(dist, "fonts", dst));
   cpSync(join(site, "banner.svg"), join(dist, "banner.svg"));
+  return dist;
+}
+
+function writeSiteData(
+  dist: string,
+  machines: Machine[],
+  svgs: Map<string, string>,
+  report: CoverageReport,
+  curiosities: Curiosity[],
+  glossary: Term[],
+): void {
+  mkdirSync(join(dist, "data/m"), { recursive: true });
+  mkdirSync(join(dist, "svg"), { recursive: true });
   const index = machines.map((m) => ({
     id: m.id,
     title: m.title,
@@ -151,11 +181,10 @@ async function buildSite(machines: Machine[], svgs: Map<string, string>, report:
   writeFileSync(join(dist, "data/coverage.json"), JSON.stringify(report));
   const noted = machines.filter((m) => m.notes?.length || m.findings?.length);
   writeFileSync(join(dist, "data/notes.json"), JSON.stringify(noted.map((m) => ({ id: m.id, title: m.title, subsystem: m.subsystem, notes: m.notes ?? [], findings: m.findings ?? [] }))));
-  writeFileSync(join(dist, "data/glossary.json"), JSON.stringify(loadGlossary()));
+  writeFileSync(join(dist, "data/glossary.json"), JSON.stringify(glossary));
   writeFileSync(join(dist, "data/curiosities.json"), JSON.stringify(curiosities));
   for (const m of machines) {
     writeFileSync(join(dist, "data/m", `${m.id}.json`), JSON.stringify(m));
     writeFileSync(join(dist, "svg", `${m.id}.svg`), svgs.get(m.id) as string);
   }
-  console.log(`site: ${dist}`);
 }

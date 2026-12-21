@@ -6,7 +6,9 @@ Generated from [`data/media/map-atlas-blit.json`](../../data/media/map-atlas-bli
 
 Experimental HD map blits choose a native copy at scale 1, or try a bound 2× atlas before stretching the native bitmap.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/map-atlas-blit)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-atlas-blit)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

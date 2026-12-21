@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-common-text.json`](../../data/ui/ui-common-text.json
 
 Shared text loading allocates caption and hint tables, parses Sonstige.txt and derives currency text from common caption row 5.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-common-text)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-common-text) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-common-text)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

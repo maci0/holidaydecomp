@@ -6,7 +6,7 @@ Generated from [`data/economy/accounting-tick.json`](../../data/economy/accounti
 
 DispatchAccountingTick runs once per GameSpeedPeriod animation ticks. A calendar day change only advances construction countdowns; every other call increments the monthly Tick counter, resets it on day 1, runs the January rollover and scenario check, and hands Tick to RunAccountingPhase.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/accounting-tick)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/accounting-tick) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/accounting-tick)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

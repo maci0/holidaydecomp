@@ -2,7 +2,9 @@
 
 State machines, dispatchers and sequenced flows in the recovered Holiday Island source under `src/main/`.
 
-**[Interactive simulator](https://maci0.github.io/holidaydecomp/)** · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)
+**[Original game simulator](https://maci0.github.io/holidaydecomp/)** · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod) · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)
+
+The simulator opens with the original game. Switch to the HD / network mod to explore the shared game and mod additions. The diagrams and coverage below include both editions.
 
 ![Atlas](svg/atlas.svg)
 
@@ -21,7 +23,7 @@ flowchart LR
     economy_overview["Holiday Island economy overview"]
     ui_overview["Interface interaction surfaces"]
     objects_overview["Island objects and events"]
-    network_overview["LAN multiplayer"]
+    network_overview["LAN multiplayer (HD / network mod only)"]
     world_overview["World and map"]
     holiday_island --> storage_overview
     holiday_island --> media_overview
@@ -49,7 +51,7 @@ flowchart LR
 | [app](machines/app/README.md) | 11 | 84 | 132 | [Holiday Island application flow](machines/app/app-overview.md) |
 | [economy](machines/economy/README.md) | 12 | 80 | 163 | [Holiday Island economy overview](machines/economy/economy-overview.md) |
 | [media](machines/media/README.md) | 9 | 29 | 94 | [Graphics, sound and presentation](machines/media/media-overview.md) |
-| [network](machines/network/README.md) | 10 | 80 | 135 | [LAN multiplayer](machines/network/network-overview.md) |
+| [network](machines/network/README.md) | 10 | 80 | 135 | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) |
 | [objects](machines/objects/README.md) | 11 | 52 | 130 | [Island objects and events](machines/objects/objects-overview.md) |
 | [storage](machines/storage/README.md) | 12 | 67 | 106 | [Files, state and resources](machines/storage/storage-overview.md) |
 | [ui](machines/ui/README.md) | 15 | 67 | 230 | [Interface interaction surfaces](machines/ui/ui-overview.md) |

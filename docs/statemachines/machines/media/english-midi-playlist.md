@@ -6,7 +6,7 @@ Generated from [`data/media/english-midi-playlist.json`](../../data/media/englis
 
 The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/english-midi-playlist)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/english-midi-playlist) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/english-midi-playlist)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/economy/finance-ledger.json`](../../data/economy/finance-l
 
 AddFinanceAccountValue books amounts into the current year rows of the finance window; RollFinanceAccountValues moves them to the previous year at the new year; RecordFinanceHistorySample appends one point per month to four 120-sample ring buffers (cash minus loans, net worth, class-zero count, rating).
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/finance-ledger)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/finance-ledger) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/finance-ledger)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

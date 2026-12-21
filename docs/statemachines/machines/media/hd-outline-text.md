@@ -6,7 +6,9 @@ Generated from [`data/media/hd-outline-text.json`](../../data/media/hd-outline-t
 
 Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/hd-outline-text)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/hd-outline-text)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -21,6 +21,8 @@ type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | ((e: Event) => void) | undefined>;
 
 const REPO = "https://github.com/maci0/holidaydecomp/blob/main/";
+const isMod = new URLSearchParams(location.search).get("edition") === "mod";
+const assetRoot = isMod ? "mod/" : "";
 const LEVELS = ["Process", "Slice overview", "Feature", "Component", "Micro"];
 const KIND_COLORS: Record<string, string> = {
   fsm: "#ffbf3c",
@@ -61,6 +63,9 @@ const fitPlaceholder = (): void => {
 fitPlaceholder();
 narrow.addEventListener("change", fitPlaceholder);
 const results = document.getElementById("results") as HTMLUListElement;
+const originalLink = document.getElementById("edition-original") as HTMLAnchorElement;
+const modLink = document.getElementById("edition-mod") as HTMLAnchorElement;
+const editionScope = document.getElementById("edition-scope") as HTMLElement;
 
 let index: Entry[] = [];
 const byId = new Map<string, Entry>();
@@ -83,10 +88,37 @@ function fnLinks(names: string[], self: string): Child[] {
   });
 }
 
-async function getJson<T>(url: string): Promise<T> {
+async function getJson<T>(path: string, root = assetRoot): Promise<T> {
+  const url = root + path;
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return (await r.json()) as T;
+}
+
+let otherIndex: Promise<Entry[]> | undefined;
+let originalIndex: Entry[] = [];
+function loadOtherIndex(): Promise<Entry[]> {
+  otherIndex ??= getJson<Entry[]>("data/index.json", isMod ? "" : "mod/").catch((error) => {
+    otherIndex = undefined;
+    throw error;
+  });
+  return otherIndex;
+}
+
+function editionUrl(mod: boolean, hash = location.hash): URL {
+  const url = new URL(location.href);
+  if (mod) url.searchParams.set("edition", "mod");
+  else url.searchParams.delete("edition");
+  url.hash = hash;
+  return url;
+}
+
+function updateEditionLinks(kind: string, id?: string): void {
+  const hash = location.hash;
+  modLink.href = editionUrl(true, hash).href;
+  const modOnly = isMod && (kind === "m" || kind === "s") &&
+    !originalIndex.some((e) => (kind === "m" ? e.id : e.subsystem) === id);
+  originalLink.href = editionUrl(false, modOnly ? "#/" : hash).href;
 }
 
 const slices = (): string[] => [...new Set(index.map((e) => e.subsystem))].sort();
@@ -525,12 +557,21 @@ type View = { x: number; y: number; w: number; h: number };
 async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
   const entry = byId.get(id);
   if (!entry) {
+    const hash = location.hash;
+    const modEntry = !isMod && (await loadOtherIndex().catch(() => [])).find((e) => e.id === id);
+    if (location.hash !== hash) return;
+    if (modEntry) {
+      page(h("div", { class: "hero" }, h("h1", {}, modEntry.title),
+        h("p", {}, "This machine covers behavior added by the HD + network mod."),
+        h("p", {}, h("a", { class: "btn primary", href: editionUrl(true, hash).href }, "Open in HD + network mod"))));
+      return;
+    }
     notFound();
     return;
   }
   const [m, svgText, curios] = await Promise.all([
     getJson<Machine>(`data/m/${id}.json`),
-    fetch(`svg/${id}.svg`).then((r) => r.text()),
+    fetch(`${assetRoot}svg/${id}.svg`).then((r) => r.text()),
     loadCuriosities(),
   ]);
   const ownCurios = curios.filter((c) => machinesOf(c).includes(id));
@@ -755,7 +796,7 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
   const share = (): void => {
     const vars = m.variables.filter((v) => sim.env[v.name] !== v.init).map((v) => `${v.name}:${sim.env[v.name]}`);
     const qs = new URLSearchParams({ s: sim.state, ...(vars.length ? { v: vars.join(",") } : {}) });
-    const url = `${location.origin}${location.pathname}#/m/${m.id}?${qs}`;
+    const url = editionUrl(isMod, `#/m/${m.id}?${qs}`).href;
     navigator.clipboard?.writeText(url).then(
       () => toast("Link copied"),
       () => toast(url),
@@ -983,8 +1024,8 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
         h(
           "dd",
           { class: "controls" },
-          h("a", { class: "btn", href: `data/m/${m.id}.json`, download: `${m.id}.json` }, "JSON"),
-          h("a", { class: "btn", href: `svg/${m.id}.svg`, download: `${m.id}.svg` }, "SVG"),
+          h("a", { class: "btn", href: `${assetRoot}data/m/${m.id}.json`, download: `${m.id}.json` }, "JSON"),
+          h("a", { class: "btn", href: `${assetRoot}svg/${m.id}.svg`, download: `${m.id}.svg` }, "SVG"),
           h("button", { class: "btn", type: "button", onclick: () => navigator.clipboard?.writeText(mermaidOf(m)).then(() => toast("Mermaid copied"), () => toast("Clipboard unavailable")) }, "Copy Mermaid"),
         ),
       ),
@@ -1134,6 +1175,7 @@ async function route(): Promise<void> {
   results.hidden = true;
   for (const a of document.querySelectorAll(".nav a[data-nav]")) a.classList.toggle("on", a.getAttribute("data-nav") === (kind in pages ? kind : kind ? "" : "home"));
   try {
+    updateEditionLinks(kind, arg && decodeURIComponent(arg));
     if (!kind) {
       markSide(null, null);
       await viewHome();
@@ -1154,7 +1196,15 @@ async function route(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
-  index = await getJson<Entry[]>("data/index.json");
+  if (isMod) {
+    originalLink.removeAttribute("aria-current");
+    modLink.setAttribute("aria-current", "true");
+    editionScope.textContent = "Includes the project's HD and LAN multiplayer changes";
+  }
+  [index, originalIndex] = await Promise.all([
+    getJson<Entry[]>("data/index.json"),
+    isMod ? loadOtherIndex().catch(() => []) : [],
+  ]);
   for (const e of index) byId.set(e.id, e);
   for (const e of index) if (e.parent) kids.set(e.parent, [...(kids.get(e.parent) ?? []), e]);
   for (const e of [...index].sort((a, b) => b.level - a.level)) for (const f of e.functions) if (!fnMachine.has(f)) fnMachine.set(f, e.id);

@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-vertical-scrollbar.json`](../../data/ui/ui-vertical-
 
 A vertical scrollbar press either starts an arrow or page repeat or grabs the thumb. Mouse-up clears the drag and repeat flags.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-vertical-scrollbar)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-vertical-scrollbar) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-vertical-scrollbar)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

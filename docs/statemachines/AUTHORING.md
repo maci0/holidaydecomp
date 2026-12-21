@@ -2,7 +2,10 @@
 
 ## Simulator
 
-Open the [hosted simulator](https://maci0.github.io/holidaydecomp/).
+The hosted simulator opens in the [original game](https://maci0.github.io/holidaydecomp/).
+Switch to the [HD / network mod](https://maci0.github.io/holidaydecomp/?edition=mod)
+for the shared game and mod additions. Tracked Markdown and SVG diagrams cover
+both editions. Machine pages link to each available simulator version.
 
 With Bun and Python 3 installed, run `make atlas-serve` from the repository
 root and open <http://127.0.0.1:8000/>. Set `ATLAS_PORT` to use another port.
@@ -40,6 +43,12 @@ transition at the relevant line using the exact source basename, for example
 `UNIT.PAS:123` or `HOLIDAY.DPR:123`. Recheck citations after moving Pascal
 code. Describe what happens in the game in each state and transition's
 `doc`.
+
+The JSON files define the full models. The `retail-*.ts` modules under
+`tools/fsm-atlas/src/` derive the original game models by adjusting machines
+that differ by edition and excluding mod-only machines. The entire network
+slice belongs to the mod. When editing an edition-specific state or transition,
+check its original game projection too.
 
 ## Simulation semantics
 

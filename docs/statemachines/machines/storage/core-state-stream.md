@@ -6,7 +6,7 @@ Generated from [`data/storage/core-state-stream.json`](../../data/storage/core-s
 
 The core snapshot traverses options, terrain and actor grids, then viewport, render and scenario fields.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/core-state-stream)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/core-state-stream) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/core-state-stream)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

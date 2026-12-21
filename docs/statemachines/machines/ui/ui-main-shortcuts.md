@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-main-shortcuts.json`](../../data/ui/ui-main-shortcut
 
 Exact modifier combinations select mode buttons, pan or rotate the map, request exit or apply a hidden balance shortcut.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/ui-main-shortcuts)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-main-shortcuts) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-main-shortcuts)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/storage/news-monitor-playback.json`](../../data/storage/ne
 
 New stories enter the rolling news queue. Category options determine automatic presentation, and the monitor switches from narration or a timed wait to video or closure.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/news-monitor-playback)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/news-monitor-playback) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/news-monitor-playback)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

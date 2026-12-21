@@ -34,13 +34,13 @@ Game functions cited as the source of a machine.
 | `AllocateAndLoadTimedEvents` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `ApplyCompletedPlacementTiles` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ApplyDetectedSabotagePenalty` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
-| `ApplyGuestAction` | [Host action delivery](machines/network/lan-action.md) | source |
-| `ApplyGuestAction` | [Host turn control](machines/network/lan-turn.md) | source |
-| `ApplyGuestAction` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `ApplyGuestState` | [Guest world validation and install](machines/network/lan-world.md) | source |
-| `ApplyGuestState` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `ApplyLanCommand` | [Guest world commands](machines/network/lan-command.md) | source |
-| `ApplyLanCommand` | [LAN multiplayer](machines/network/network-overview.md) | source |
+| `ApplyGuestAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
+| `ApplyGuestAction` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `ApplyGuestAction` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `ApplyGuestState` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
+| `ApplyGuestState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `ApplyLanCommand` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
+| `ApplyLanCommand` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `ApplyLanFinanceAction` | [Finance actions tab](machines/economy/finance-actions.md) | source |
 | `ApplyNewsVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ApplyNewsVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -48,23 +48,23 @@ Game functions cited as the source of a machine.
 | `ApplySelectedMapTool` | [Island objects and events](machines/objects/objects-overview.md) | source |
 | `ApplySelectedMapTool` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
 | `ApplySuccessfulSabotageEffects` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
-| `ApplyWorld` | [Guest world validation and install](machines/network/lan-world.md) | source |
-| `ApplyWorld` | [LAN multiplayer](machines/network/network-overview.md) | source |
+| `ApplyWorld` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
+| `ApplyWorld` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `ArmTimedEvent` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `BeginAuction` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `BeginOilSpill` | [Oil spill location and cleanup](machines/world/oil-spill-picking.md) | source |
-| `BeginTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) | source |
-| `BindMapAtlasHandle` | [HD map sprite blit](machines/media/map-atlas-blit.md) | source |
-| `CanSelectBuilding` | [Guest world commands](machines/network/lan-command.md) | source |
-| `CaptureGameState` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `CaptureWorld` | [Guest world validation and install](machines/network/lan-world.md) | source |
+| `BeginTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
+| `BindMapAtlasHandle` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
+| `CanSelectBuilding` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
+| `CaptureGameState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `CaptureWorld` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
 | `ChargeAndAttemptSabotage` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
-| `CheckAdjacent` | [Win32 data span initialization](machines/storage/win32-data-spans.md) | source |
-| `CheckLanSave` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `CheckLanSave` | [LAN save envelope](machines/network/lan-save-check.md) | source |
-| `CheckSaveName` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) | source |
-| `CheckScenarioOutcome` | [LAN match outcome](machines/network/lan-outcome.md) | source |
-| `CheckScenarioOutcome` | [LAN multiplayer](machines/network/network-overview.md) | source |
+| `CheckAdjacent` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (HD / network mod only) | source |
+| `CheckLanSave` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `CheckLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only) | source |
+| `CheckSaveName` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (HD / network mod only) | source |
+| `CheckScenarioOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only) | source |
+| `CheckScenarioOutcome` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `CheckScenarioOutcome` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `ClearFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `CloseAuctionWindow` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
@@ -81,17 +81,17 @@ Game functions cited as the source of a machine.
 | `CompleteTimedPlacement` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ComputeActorPropertyValue` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `ComputeBuildingRepairCost` | [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) | source |
-| `Connected` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `CopyAnimationChunks` | [Win32 data span initialization](machines/storage/win32-data-spans.md) | source |
+| `Connected` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `CopyAnimationChunks` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (HD / network mod only) | source |
 | `CopyChunk` | [Files, state and resources](machines/storage/storage-overview.md) | source |
-| `CopyChunk` | [Win32 data span initialization](machines/storage/win32-data-spans.md) | source |
+| `CopyChunk` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (HD / network mod only) | source |
 | `DeactivateMappedModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateModeAndSelectDefault` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `DeactivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `DecideLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) | source |
-| `DecideLanOutcome` | [LAN multiplayer](machines/network/network-overview.md) | source |
+| `DecideLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only) | source |
+| `DecideLanOutcome` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `DeleteSelectedMapFile` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `DemolishAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `DemolishAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
@@ -100,14 +100,14 @@ Game functions cited as the source of a machine.
 | `DispatchAccountingTick` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `DispatchInfoBoxAction` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `DispatchInfoBoxAction` | [Map tile information box](machines/ui/ui-info-box.md) | source |
-| `DrawOutlineGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) | source |
+| `DrawOutlineGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `DrawOverviewPixelsForActiveLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `DrawProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
-| `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) | source |
+| `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `ExpandCompass` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `FinishEndingMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `FinishEndingMovie` | [Holiday Island application flow](machines/app/app-overview.md) | source |
-| `FinishLanSave` | [LAN save envelope](machines/network/lan-save-check.md) | source |
+| `FinishLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only) | source |
 | `FinishOilSpill` | [Oil spill location and cleanup](machines/world/oil-spill-picking.md) | source |
 | `GenerateMapWithBusyCursor` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `GenerateMapWithBusyCursor` | [World and map](machines/world/world-overview.md) | source |
@@ -140,34 +140,34 @@ Game functions cited as the source of a machine.
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `InvalidateGuestTurn` | [Host snapshot publication](machines/network/lan-publish.md) | source |
+| `InvalidateGuestTurn` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `IsActorNewlyBankrupt` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `IsActorNewlyBankrupt` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
-| `IsLanSave` | [LAN save envelope](machines/network/lan-save-check.md) | source |
+| `IsLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only) | source |
 | `IsNextActorStepBlocked` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `IsProjectedMapRangeVisible` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `IsValidSaveFileBaseName` | [In-game file menu](machines/storage/file-menu.md) | source |
-| `LanSimulationPaused` | [Host turn control](machines/network/lan-turn.md) | source |
+| `LanSimulationPaused` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
 | `LoadGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `LoadGameResources` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `LoadGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
-| `LoadMapAtlas` | [HD map sprite blit](machines/media/map-atlas-blit.md) | source |
+| `LoadMapAtlas` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
 | `LoadNewsMonitorResources` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `LoadProgressMessages` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
-| `LoadSavedGame` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) | source |
+| `LoadSavedGame` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (HD / network mod only) | source |
 | `LoadSavedGame` | [Files, state and resources](machines/storage/storage-overview.md) | source |
-| `LoadSavedGame` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `LoadSavedGame` | [LAN save envelope](machines/network/lan-save-check.md) | source |
+| `LoadSavedGame` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `LoadSavedGame` | [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only) | source |
 | `LoadSavedGame` | [Retail game save stream](machines/storage/retail-save-stream.md) | source |
 | `LoadSelectedFileMenuGame` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `LoadTimedEventsFromFile` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `LowerTerrainVertexWithCost` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
-| `MapSpriteBlt` | [HD map sprite blit](machines/media/map-atlas-blit.md) | source |
+| `MapSpriteBlt` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
 | `MatchesActorEventSite` | [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md) | source |
 | `MatchesActorStepTerrain` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `OpenFinanceView` | [Finance window](machines/economy/finance-window.md) | source |
 | `OpenFinanceView` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
-| `OpenLanRead` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) | source |
+| `OpenLanRead` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (HD / network mod only) | source |
 | `PauseMainAnimationTimer` | [Main animation timer tick](machines/ui/ui-main-animation-timer.md) | source |
 | `PlaceConstruction` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `PlaceConstruction` | [Holiday Island](machines/app/holiday-island.md) | source |
@@ -180,8 +180,8 @@ Game functions cited as the source of a machine.
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `PopulateMapLoaderList` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `QueueBuildingSpecialEvent` | [Venue event countdown](machines/media/building-special-event.md) | source |
-| `QueueCommand` | [Guest world commands](machines/network/lan-command.md) | source |
-| `QueueMapTool` | [Guest world commands](machines/network/lan-command.md) | source |
+| `QueueCommand` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
+| `QueueMapTool` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `QueueNewsMessage` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `QueueSelectedMapLoad` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `RaiseAuctionBid` | [Auction bidding and hammer](machines/economy/auction-hammer.md) | source |
@@ -195,15 +195,15 @@ Game functions cited as the source of a machine.
 | `RedrawMapRect` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `RefreshCompassModeSelection` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `RefreshFinanceTotalsIfVisible` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
-| `RefreshWorldActors` | [Guest world validation and install](machines/network/lan-world.md) | source |
+| `RefreshWorldActors` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
 | `ReleaseCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
 | `ReleaseContextHintBitmap` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `ReleaseGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseGameSession` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseGameSession` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
-| `ReleaseMapAtlases` | [HD map sprite blit](machines/media/map-atlas-blit.md) | source |
+| `ReleaseMapAtlases` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
 | `RemoveActorSlot` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
-| `RenderGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) | source |
+| `RenderGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `ReplaceBuildingFootprintKind` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `RequestSabotageAtTile` | [Sabotage target selection](machines/world/sabotage-target-selection.md) | source |
 | `RequestSelectedSabotageAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
@@ -225,10 +225,10 @@ Game functions cited as the source of a machine.
 | `RunAccountingPhase` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `RunAccountingPhase` | [World and map](machines/world/world-overview.md) | source |
 | `RunAnnualAccountingRollover` | [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) | source |
-| `SaveChecksum` | [LAN save envelope](machines/network/lan-save-check.md) | source |
+| `SaveChecksum` | [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only) | source |
 | `SaveGameToFile` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `SaveGameToFile` | [Retail game save stream](machines/storage/retail-save-stream.md) | source |
-| `SaveLanGame` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) | source |
+| `SaveLanGame` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (HD / network mod only) | source |
 | `SaveLanGame` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `SaveTerrainMapToFile` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `SaveTerrainMapToFile` | [Terrain map export](machines/storage/terrain-export.md) | source |
@@ -236,7 +236,7 @@ Game functions cited as the source of a machine.
 | `ScheduleAuction` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `ScheduleAuction` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `SelectOverviewLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
-| `SendAction` | [Host action delivery](machines/network/lan-action.md) | source |
+| `SendAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `SetFinanceViewMode` | [Finance window](machines/economy/finance-window.md) | source |
 | `SettleWinningAuctionBid` | [Auction settlement](machines/economy/auction-settlement.md) | source |
 | `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -250,26 +250,26 @@ Game functions cited as the source of a machine.
 | `ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `ShowGameOutcomeMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowHighScoreWindow` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
-| `ShowLanOutcome` | [Host turn control](machines/network/lan-turn.md) | source |
-| `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) | source |
+| `ShowLanOutcome` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only) | source |
 | `ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
 | `ShowNewsEntry` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `ShowPauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
 | `ShowProgressMessage` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `ShowProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `ShowQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
-| `ShowTileCommandStatus` | [Guest world commands](machines/network/lan-command.md) | source |
+| `ShowTileCommandStatus` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `SpawnActorAtPosition` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `SpawnFloatingValueIndicator` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `SpawnSurfChampionshipActors` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `StartLanGame` | [Holiday Island](machines/app/holiday-island.md) | source |
-| `StartLanGame` | [LAN multiplayer](machines/network/network-overview.md) | source |
+| `StartLanGame` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `StartMusicPlayback` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `StartMusicPlayback` | [German retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
 | `StepNextActorTask` | [Computer company AI task planner](machines/world/ai-planning.md) | source |
-| `StopLanGame` | [LAN multiplayer](machines/network/network-overview.md) | source |
+| `StopLanGame` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `StopMonitorVideo` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `StopMusicPlayback` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `StopMusicPlayback` | [German retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
@@ -365,36 +365,36 @@ Game functions cited as the source of a machine.
 | `TLadenForm.FormClose` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
-| `TLanGame.ChangeTurn` | [Host turn control](machines/network/lan-turn.md) | source |
-| `TLanGame.FilterHostInput` | [Host turn control](machines/network/lan-turn.md) | source |
-| `TLanGame.SaveButtonClick` | [Host turn control](machines/network/lan-turn.md) | source |
-| `TLanGame.TurnButtonClick` | [Host turn control](machines/network/lan-turn.md) | source |
-| `TLanGame.UpdateTurnButton` | [Host turn control](machines/network/lan-turn.md) | source |
-| `TLanPeer.AcceptGuest` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.ApproveClick` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.CheckConnect` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.DeclineClick` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.DeliverPacket` | [Guest snapshot receipt](machines/network/lan-receive.md) | source |
-| `TLanPeer.DeliverPacket` | [Host action delivery](machines/network/lan-action.md) | source |
-| `TLanPeer.DeliverPacket` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `TLanPeer.DeliverPacket` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.Dial` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.Drop` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.Listen` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.PacketIsAllowed` | [Guest snapshot receipt](machines/network/lan-receive.md) | source |
-| `TLanPeer.PublishState` | [Host snapshot publication](machines/network/lan-publish.md) | source |
-| `TLanPeer.PublishState` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `TLanPeer.Queue` | [Host snapshot publication](machines/network/lan-publish.md) | source |
-| `TLanPeer.ReadPackets` | [Guest snapshot receipt](machines/network/lan-receive.md) | source |
-| `TLanPeer.ReadPackets` | [Host action delivery](machines/network/lan-action.md) | source |
-| `TLanPeer.ReadPackets` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.ReceiveState` | [Guest snapshot receipt](machines/network/lan-receive.md) | source |
-| `TLanPeer.ReceiveState` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.Stop` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.Tick` | [Host snapshot publication](machines/network/lan-publish.md) | source |
-| `TLanPeer.Tick` | [LAN multiplayer](machines/network/network-overview.md) | source |
-| `TLanPeer.Tick` | [LAN peer connection](machines/network/lan-peer.md) | source |
-| `TLanPeer.TryDial` | [LAN peer connection](machines/network/lan-peer.md) | source |
+| `TLanGame.ChangeTurn` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `TLanGame.FilterHostInput` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `TLanGame.SaveButtonClick` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `TLanGame.TurnButtonClick` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `TLanGame.UpdateTurnButton` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `TLanPeer.AcceptGuest` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.ApproveClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.CheckConnect` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.DeclineClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.DeliverPacket` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanPeer.DeliverPacket` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
+| `TLanPeer.DeliverPacket` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `TLanPeer.DeliverPacket` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.Dial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.Drop` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.Listen` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.PacketIsAllowed` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanPeer.PublishState` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.PublishState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `TLanPeer.Queue` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.ReadPackets` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanPeer.ReadPackets` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
+| `TLanPeer.ReadPackets` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.ReceiveState` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanPeer.ReceiveState` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.Stop` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.Tick` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.Tick` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `TLanPeer.Tick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.TryDial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLoaderCancelButton.Activate` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLoaderLoadButton.Activate` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLoaderMapList.Activate` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
@@ -468,6 +468,6 @@ Game functions cited as the source of a machine.
 | `UpdateProgressPercent` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `WriteCoreGameState` | [Core game records](machines/storage/core-state-stream.md) | source |
 | `WriteCoreGameState` | [Holiday Island](machines/app/holiday-island.md) | source |
-| `WriteGameSave` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) | source |
+| `WriteGameSave` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (HD / network mod only) | source |
 | `WriteTerrainSnapshot` | [Terrain map export](machines/storage/terrain-export.md) | source |
 | `WriteWindowStates` | [Saved window table restore](machines/storage/window-state-restore.md) | source |

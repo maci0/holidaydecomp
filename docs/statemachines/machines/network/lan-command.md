@@ -2,11 +2,13 @@
 
 Generated from [`data/network/lan-command.json`](../../data/network/lan-command.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
 The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/lan-command)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-command)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

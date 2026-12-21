@@ -6,7 +6,7 @@ Generated from [`data/world/oil-spill-picking.json`](../../data/world/oil-spill-
 
 Sample a coastal site, advance a short water-only random walk, and keep the resulting location for oil spill effects and cleanup.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/oil-spill-picking)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/oil-spill-picking) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/oil-spill-picking)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

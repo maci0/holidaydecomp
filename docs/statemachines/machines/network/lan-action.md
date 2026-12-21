@@ -2,11 +2,13 @@
 
 Generated from [`data/network/lan-action.json`](../../data/network/lan-action.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
 Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/lan-action)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-action)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

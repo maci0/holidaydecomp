@@ -6,7 +6,9 @@ Generated from [`data/storage/lan-save-restore.json`](../../data/storage/lan-sav
 
 The multiplayer loader checks the LAN save before reading game data, then restores the saved multiplayer turn and active finance account.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/lan-save-restore)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-save-restore)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

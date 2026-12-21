@@ -6,7 +6,7 @@ Generated from [`data/app/app-start-window.json`](../../data/app/app-start-windo
 
 TStartform is the island setup screen. Its bitmap buttons start a free game or a scenario, open the load dialog, run the map generator or quit. The scenario button toggles MAP.StartScenarioModeActive, which greys out the terrain sliders and swaps the backdrop; Start copies the player name and hands control back to the background startup timer at tag 1000.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/app-start-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-start-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-start-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

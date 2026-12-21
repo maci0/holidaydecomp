@@ -6,7 +6,7 @@ Generated from [`data/objects/actor-slot-lifecycle.json`](../../data/objects/act
 
 One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. Kind 0 means free. Spawning writes a kind, AdvanceEventActors steps every slot each frame through AdvanceActorSlotState and AdvanceActorEventState, and RemoveActorSlot frees it and clears its tile reservations.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/actor-slot-lifecycle)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/actor-slot-lifecycle) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/actor-slot-lifecycle)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/economy/auction-lifecycle.json`](../../data/economy/auctio
 
 A timed event schedules an auction for a landmark, a resort or a bankrupt rival. Timer2 waits until no news speech is open, then BeginAuction either resolves a computer-only resort sale or opens the auction window. Passing or closing hands the lot to the computer bidders; a hammer fall settles with the high bidder.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/auction-lifecycle)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/auction-lifecycle) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/auction-lifecycle)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

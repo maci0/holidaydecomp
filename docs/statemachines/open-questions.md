@@ -170,11 +170,11 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - The transition sequence follows the German GFX definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events.
 
-### [HD map sprite blit](machines/media/map-atlas-blit.md)
+### [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only)
 
 - The atlas loader accepts only validated, uncompressed 24-bit BMPs with exactly twice the original dimensions. The simulator summarizes the atlas scan as whether a matching bound copy succeeds. Win32 loads one bitmap, whereas the Win16 HD branch attempts strips.
 
-### [HD outline text and bitmap fallback](machines/media/hd-outline-text.md)
+### [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only)
 
 - The outline drawing input represents character eligibility, metrics, font-width retries and the final text draw result. Win32 additionally checks its converted glyph index.
 
@@ -194,52 +194,52 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - This models the shared Win16 behavior. SOUND provides German implementations and WAVEFX provides English implementations. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime.
 
-### [Guest snapshot receipt](machines/network/lan-receive.md)
+### [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - Start after framing accepted a state or delta packet. The simulator takes the actual span-loop verdict as input. A false result is handled by ReadPackets.
 
-### [Guest world commands](machines/network/lan-command.md)
+### [Guest world commands](machines/network/lan-command.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - Map and finance mutations run in the called game routines. A handled action may return true after reporting a gameplay failure such as a blocked tile.
 
-### [Guest world validation and install](machines/network/lan-world.md)
+### [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - Validation flags summarize checks over snapshot records and grids. The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence.
 
-### [Host action delivery](machines/network/lan-action.md)
+### [Host action delivery](machines/network/lan-action.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - Model one action after PacketIsAllowed accepts its frame. Set FActions and Elapsed to explore the existing rate window. Sender queue pressure and length checks live in SendAction.
 
-### [Host snapshot publication](machines/network/lan-publish.md)
+### [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - State bytes and the span-building loop are represented by measured input predicates. Run one publication attempt at a time.
 
-### [Host turn control](machines/network/lan-turn.md)
+### [Host turn control](machines/network/lan-turn.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - The model starts on company one. Set ActiveCompany and Waiting on initialization to explore a loaded turn, where the native values come from the save. Connected is a sampled host connection condition. The guest is always locally simulation-paused.
 
-### [LAN match outcome](machines/network/lan-outcome.md)
+### [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - Net worth and the previous-period totals are inputs supplied by the caller. This model covers one evaluation.
 
-### [LAN multiplayer](machines/network/network-overview.md)
+### [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - Events provide entry points into independent submodels. Each listed source line anchors the operation and the navigation does not describe mandatory execution order.
 
-### [LAN peer connection](machines/network/lan-peer.md)
+### [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - The initial idle state assumes a peer object exists. The host listener remains available during and after a peer connection. Separate events expose outcomes observed on a timer tick.
 
-### [LAN save envelope](machines/network/lan-save-check.md)
+### [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
 - This model assumes a file opened with one-byte records and represents tag comparison and checksum equality as inputs. Decode and I/O exceptions are outside the model.
@@ -326,11 +326,11 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - The German retail entry points live in GFX. MULTIPLAYER adds StopLanGame on release. HD frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
 
-### [Experimental LAN save replacement](machines/storage/lan-save-replacement.md)
+### [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (HD / network mod only)
 
 - This is conditional MULTIPLAYER source. The temporary path cleanup executes in the finally block even after a successful move. The model groups write failures at the call boundary.
 
-### [Experimental LAN save restore](machines/storage/lan-save-restore.md)
+### [Experimental LAN save restore](machines/storage/lan-save-restore.md) (HD / network mod only)
 
 - This is conditional MULTIPLAYER source for ForLan = True. Filename validation for probes belongs to IsLanSave. A later read error can occur after game globals have already changed. The model groups exceptions at their I/O boundaries.
 
@@ -358,7 +358,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - The headers refer to adjacent backing data chunks. This export omits the two actor tile grids present in the full core save stream.
 
-### [Win32 data span initialization](machines/storage/win32-data-spans.md)
+### [Win32 data span initialization](machines/storage/win32-data-spans.md) (HD / network mod only)
 
 - HOLIDAY.DPR includes SPANDATA under HD_WIN32. The retail data segment supplies adjacent chunks directly. The adjacency input aggregates the three checks in their source order.
 

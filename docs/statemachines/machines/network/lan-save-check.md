@@ -2,11 +2,13 @@
 
 Generated from [`data/network/lan-save-check.json`](../../data/network/lan-save-check.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
 CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/lan-save-check)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-save-check)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

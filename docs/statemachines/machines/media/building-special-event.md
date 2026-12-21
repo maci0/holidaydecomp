@@ -6,7 +6,7 @@ Generated from [`data/media/building-special-event.json`](../../data/media/build
 
 A building special-event slot picks a venue-specific delay, then runs scheduled appearance, map, ratings, actor and news changes before the slot becomes free.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/building-special-event)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/building-special-event) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/building-special-event)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

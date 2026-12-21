@@ -6,7 +6,7 @@ Generated from [`data/objects/company-loan.json`](../../data/objects/company-loa
 
 A holiday company's bank loan. The player (finance window) or the AI takes or repays one AILoanStep at a time; the loan is capped by FinanceTerms.LoanLimit and the per-period interest charge is recomputed from the balance after every change.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/company-loan)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/company-loan) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/company-loan)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

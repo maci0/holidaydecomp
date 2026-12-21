@@ -6,7 +6,9 @@ Generated from [`data/network/network-overview.json`](../../data/network/network
 
 The host owns simulation and shares world snapshots. The guest receives state and sends commands while its turn token is active.
 
-[Open in the simulator](https://maci0.github.io/holidaydecomp/#/m/network-overview)
+**HD / network mod only.**
+
+[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/network-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
@@ -53,15 +55,15 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
 | Lan |  | initial | Select a host, guest, or saved-game operation to inspect. |  |
-| Lan peer |  | final | A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup. | [LAN peer connection](lan-peer.md) |
-| Lan publish |  | final | The host captures a world, chooses a full or delta message, and advances the baseline when it queues the packet. | [Host snapshot publication](lan-publish.md) |
-| Lan receive |  | final | An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds. | [Guest snapshot receipt](lan-receive.md) |
-| Lan action |  | final | Action receipt enforces the per-second window and current turn token before dispatching a pass or world command. | [Host action delivery](lan-action.md) |
-| Lan command |  | final | The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company. | [Guest world commands](lan-command.md) |
-| Lan turn |  | final | The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability. | [Host turn control](lan-turn.md) |
-| Lan outcome |  | final | At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy. | [LAN match outcome](lan-outcome.md) |
-| Lan save check |  | final | CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body. | [LAN save envelope](lan-save-check.md) |
-| Lan world |  | final | The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views. | [Guest world validation and install](lan-world.md) |
+| Lan peer |  | final | A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup. | [LAN peer connection](lan-peer.md) (HD / network mod only) |
+| Lan publish |  | final | The host captures a world, chooses a full or delta message, and advances the baseline when it queues the packet. | [Host snapshot publication](lan-publish.md) (HD / network mod only) |
+| Lan receive |  | final | An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds. | [Guest snapshot receipt](lan-receive.md) (HD / network mod only) |
+| Lan action |  | final | Action receipt enforces the per-second window and current turn token before dispatching a pass or world command. | [Host action delivery](lan-action.md) (HD / network mod only) |
+| Lan command |  | final | The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company. | [Guest world commands](lan-command.md) (HD / network mod only) |
+| Lan turn |  | final | The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability. | [Host turn control](lan-turn.md) (HD / network mod only) |
+| Lan outcome |  | final | At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy. | [LAN match outcome](lan-outcome.md) (HD / network mod only) |
+| Lan save check |  | final | CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body. | [LAN save envelope](lan-save-check.md) (HD / network mod only) |
+| Lan world |  | final | The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views. | [Guest world validation and install](lan-world.md) (HD / network mod only) |
 
 ## Transitions
 
@@ -112,15 +114,15 @@ stateDiagram-v2
 
 ## Sub-machines
 
-- [Guest snapshot receipt](lan-receive.md) · An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds.
-- [Guest world commands](lan-command.md) · The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.
-- [Guest world validation and install](lan-world.md) · The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views.
-- [Host action delivery](lan-action.md) · Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.
-- [Host snapshot publication](lan-publish.md) · The host captures a world, chooses a full or delta message, and advances the baseline when it queues the packet.
-- [Host turn control](lan-turn.md) · The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability.
-- [LAN match outcome](lan-outcome.md) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
-- [LAN peer connection](lan-peer.md) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
-- [LAN save envelope](lan-save-check.md) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
+- [Guest snapshot receipt](lan-receive.md) (HD / network mod only) · An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds.
+- [Guest world commands](lan-command.md) (HD / network mod only) · The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.
+- [Guest world validation and install](lan-world.md) (HD / network mod only) · The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views.
+- [Host action delivery](lan-action.md) (HD / network mod only) · Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.
+- [Host snapshot publication](lan-publish.md) (HD / network mod only) · The host captures a world, chooses a full or delta message, and advances the baseline when it queues the packet.
+- [Host turn control](lan-turn.md) (HD / network mod only) · The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability.
+- [LAN match outcome](lan-outcome.md) (HD / network mod only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
+- [LAN peer connection](lan-peer.md) (HD / network mod only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
+- [LAN save envelope](lan-save-check.md) (HD / network mod only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
 
 ## Notes
 
