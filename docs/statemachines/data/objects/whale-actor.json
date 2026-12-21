@@ -1,0 +1,170 @@
+{
+  "id": "whale-actor",
+  "title": "Whale actor",
+  "level": 3,
+  "parent": "actor-slot-lifecycle",
+  "subsystem": "objects",
+  "kind": "fsm",
+  "summary": "A whale in the sea off the island. It animates through a 28 frame cycle; at the start of each cycle it tries to move one tile in the direction set by the map facing, and it disappears when its lifetime runs out or the next tile is not free deep water inside the map.",
+  "stateVar": "Slot KindSpecificCounter (frame in life)",
+  "sources": [
+    {
+      "file": "src/main/OBJEKT.PAS",
+      "function": "AdvanceActorSlotState",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "animations_enabled",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "DATEN.ActorProcessingOptions.AnimationsEnabled; when off the whale is frozen."
+    },
+    {
+      "name": "counter",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "KindSpecificCounter: frames since the whale appeared."
+    },
+    {
+      "name": "limit",
+      "role": "input",
+      "type": "int",
+      "init": 280,
+      "min": 1,
+      "doc": "KindSpecificLimit: frames the whale lives."
+    },
+    {
+      "name": "probe_inside",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The probe tile is strictly inside 1..LastMapTileIndex-1."
+    },
+    {
+      "name": "probe_open_water",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The probe tile is WaterTerrainKind with slope kind 16 and no actor in the primary tile state map."
+    },
+    {
+      "name": "visible",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "IsPackedPositionVisible for the whale: the splash sound only plays on screen."
+    },
+    {
+      "name": "moves",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Tiles moved so far (simulator counter, not a game field)."
+    },
+    {
+      "name": "whale_count",
+      "role": "output",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "doc": "SpawnedWhaleCount, decremented when a whale is removed."
+    }
+  ],
+  "events": [
+    {
+      "id": "frame",
+      "label": "AdvanceActorSlotState (whale)",
+      "doc": "One animation frame for this slot."
+    }
+  ],
+  "initial": "swimming",
+  "states": [
+    {
+      "id": "swimming",
+      "label": "Swimming",
+      "doc": "The whale animates; its tile in PrimaryActorTileStateMap holds WhaleActorKind."
+    },
+    {
+      "id": "gone",
+      "label": "Gone",
+      "kind": "final",
+      "doc": "The slot was removed, the tile state cleared to 255 and the whale count lowered."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "swimming",
+      "to": "swimming",
+      "event": "frame",
+      "guard": "!animations_enabled",
+      "doc": "Animations off: the whale does not advance.",
+      "src": "OBJEKT.PAS:662"
+    },
+    {
+      "from": "swimming",
+      "to": "gone",
+      "event": "frame",
+      "guard": "counter + 1 >= limit",
+      "actions": [
+        "counter = counter + 1",
+        "whale_count = whale_count - 1"
+      ],
+      "calls": [
+        "RemoveActorSlot"
+      ],
+      "doc": "Its lifetime is over.",
+      "src": "OBJEKT.PAS:682"
+    },
+    {
+      "from": "swimming",
+      "to": "swimming",
+      "event": "frame",
+      "guard": "(counter + 1) % 28 == 0 && probe_inside && probe_open_water",
+      "actions": [
+        "counter = counter + 1",
+        "moves = moves + 1"
+      ],
+      "calls": [
+        "IsPackedPositionVisible",
+        "PlaySoundEffect"
+      ],
+      "doc": "Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen.",
+      "src": "OBJEKT.PAS:706"
+    },
+    {
+      "from": "swimming",
+      "to": "gone",
+      "event": "frame",
+      "guard": "(counter + 1) % 28 == 0",
+      "actions": [
+        "counter = counter + 1",
+        "whale_count = whale_count - 1"
+      ],
+      "calls": [
+        "RemoveActorSlot"
+      ],
+      "doc": "Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away.",
+      "src": "OBJEKT.PAS:713"
+    },
+    {
+      "from": "swimming",
+      "to": "swimming",
+      "event": "frame",
+      "actions": [
+        "counter = counter + 1"
+      ],
+      "doc": "Mid-cycle frame: the sprite follows the counter.",
+      "src": "OBJEKT.PAS:689"
+    }
+  ],
+  "notes": [
+    "The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:693).",
+    "On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:684)."
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "map-atlas-blit",
+  "title": "HD map sprite blit",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "dispatcher",
+  "summary": "Experimental HD map blits choose a native copy at scale 1, or try a bound 2× atlas before stretching the native bitmap.",
+  "sources": [
+    {
+      "file": "src/main/HDVIEW.PAS",
+      "function": "LoadMapAtlas",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HDVIEW.PAS",
+      "function": "BindMapAtlasHandle",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HDVIEW.PAS",
+      "function": "MapSpriteBlt",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HDVIEW.PAS",
+      "function": "ReleaseMapAtlases",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "scale",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "doc": "MapScale set by the experimental launch options.",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "bound",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "A loaded atlas entry has this NativeDC and a nonzero ScaledDC."
+    },
+    {
+      "name": "copy_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "BitBlt succeeds for a matching scaled atlas entry."
+    },
+    {
+      "name": "path",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Drawing route used for this blit, 1 native, 2 atlas, 3 stretch."
+    }
+  ],
+  "events": [
+    {
+      "id": "blit",
+      "label": "Blit",
+      "doc": "MapSpriteBlt receives a source region and raster operation."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The caller can request another terrain or sprite blit."
+    },
+    {
+      "id": "scaled",
+      "label": "Scaled",
+      "doc": "Double-size destination coordinates need a source bitmap.",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "ready",
+      "doc": "Copy the original sprite at its native size.",
+      "src": "HDVIEW.PAS:424",
+      "from": "ready",
+      "event": "blit",
+      "guard": "scale == 1",
+      "actions": [
+        "path = 1"
+      ],
+      "calls": [
+        "BitBlt"
+      ]
+    },
+    {
+      "to": "scaled",
+      "doc": "Double the destination origin before looking up an atlas.",
+      "src": "HDVIEW.PAS:427",
+      "from": "ready",
+      "event": "blit",
+      "guard": "scale == 2"
+    },
+    {
+      "to": "ready",
+      "doc": "Copy the doubled source rectangle from the matching atlas.",
+      "src": "HDVIEW.PAS:433",
+      "from": "scaled",
+      "guard": "bound && copy_ok",
+      "actions": [
+        "path = 2"
+      ],
+      "calls": [
+        "BitBlt"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Stretch the native bitmap when no scaled copy succeeds.",
+      "src": "HDVIEW.PAS:435",
+      "from": "scaled",
+      "guard": "!bound || !copy_ok",
+      "actions": [
+        "path = 3"
+      ],
+      "calls": [
+        "SetStretchBltMode",
+        "StretchBlt"
+      ]
+    }
+  ],
+  "notes": [
+    "The atlas loader accepts only validated, uncompressed 24-bit BMPs with exactly twice the original dimensions. The simulator summarizes the atlas scan as whether a matching bound copy succeeds. Win32 loads one bitmap, whereas the Win16 HD branch attempts strips."
+  ]
+}

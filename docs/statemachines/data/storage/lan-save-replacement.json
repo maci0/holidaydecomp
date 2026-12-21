@@ -1,0 +1,232 @@
+{
+  "id": "lan-save-replacement",
+  "title": "Experimental LAN save replacement",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "protocol",
+  "summary": "The multiplayer saver validates the destination, writes a temporary file in the same directory and replaces the destination after the write.",
+  "sources": [
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "SaveLanGame",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "CheckSaveName",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "WriteGameSave",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "validName",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The expanded destination is at most 255 characters and its extension equals .lan case-insensitively."
+    },
+    {
+      "name": "tempCreated",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The operating system returned a temporary filename."
+    },
+    {
+      "name": "tempFits",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The temporary path length is at most 255 characters."
+    },
+    {
+      "name": "writeSucceeded",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The game snapshot and LAN trailer were written successfully."
+    },
+    {
+      "name": "moveSucceeded",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The replacement move with write-through reported success."
+    }
+  ],
+  "events": [
+    {
+      "id": "save",
+      "label": "Save LAN game",
+      "doc": "Begin persisting the experimental multiplayer game."
+    },
+    {
+      "id": "create",
+      "label": "Create temp file",
+      "doc": "Return the result of creating a temporary save file."
+    },
+    {
+      "id": "write",
+      "label": "Write snapshot",
+      "doc": "Check the temporary name and attempt the snapshot write."
+    },
+    {
+      "id": "move",
+      "label": "Move snapshot",
+      "doc": "Return the result of replacing the target destination."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Awaiting save",
+      "doc": "The requested LAN destination has not been validated."
+    },
+    {
+      "id": "name-accepted",
+      "label": "Name accepted",
+      "doc": "The expanded destination fits the length limit and has a LAN extension."
+    },
+    {
+      "id": "temp-created",
+      "label": "Temporary file created",
+      "doc": "The temporary path exists in the destination directory."
+    },
+    {
+      "id": "written",
+      "label": "Save written",
+      "doc": "The temporary file now holds the complete LAN game snapshot."
+    },
+    {
+      "id": "replaced",
+      "label": "Destination replaced",
+      "doc": "The move replaced the destination and temporary cleanup ran.",
+      "kind": "final"
+    },
+    {
+      "id": "failed",
+      "label": "Save failed",
+      "doc": "A validation or file operation failed and the routine raises.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "failed",
+      "src": "MONITOR.PAS:1176",
+      "doc": "Reject a non-LAN extension or an overlong expanded destination path.",
+      "from": "idle",
+      "event": "save",
+      "guard": "!validName",
+      "calls": [
+        "CheckSaveName"
+      ]
+    },
+    {
+      "to": "name-accepted",
+      "src": "MONITOR.PAS:1411",
+      "doc": "Validate the destination and derive its parent directory.",
+      "from": "idle",
+      "event": "save",
+      "guard": "validName",
+      "calls": [
+        "CheckSaveName",
+        "ExpandFileName",
+        "ExtractFilePath"
+      ]
+    },
+    {
+      "to": "temp-created",
+      "src": "MONITOR.PAS:1414",
+      "doc": "Create the temporary file in the destination directory.",
+      "from": "name-accepted",
+      "event": "create",
+      "guard": "tempCreated",
+      "calls": [
+        "GetTempFileName"
+      ]
+    },
+    {
+      "to": "failed",
+      "src": "MONITOR.PAS:1414",
+      "doc": "Raise the operating system error if temporary file creation fails.",
+      "from": "name-accepted",
+      "event": "create",
+      "guard": "!tempCreated",
+      "calls": [
+        "RaiseLastOSError"
+      ]
+    },
+    {
+      "to": "failed",
+      "src": "MONITOR.PAS:1416",
+      "doc": "Reject the overlong temporary name and run cleanup.",
+      "from": "temp-created",
+      "event": "write",
+      "guard": "!tempFits",
+      "calls": [
+        "WinProcs.DeleteFile"
+      ]
+    },
+    {
+      "to": "failed",
+      "src": "MONITOR.PAS:1417",
+      "doc": "Propagate the write exception and run temporary cleanup.",
+      "from": "temp-created",
+      "event": "write",
+      "guard": "tempFits && !writeSucceeded",
+      "calls": [
+        "WriteGameSave",
+        "WinProcs.DeleteFile"
+      ]
+    },
+    {
+      "to": "written",
+      "src": "MONITOR.PAS:1377",
+      "doc": "Write the snapshot with LAN tag, finance accounts, company turn and outcome, and finalize the LAN save.",
+      "from": "temp-created",
+      "event": "write",
+      "guard": "tempFits && writeSucceeded",
+      "calls": [
+        "WriteGameSave",
+        "GELDMENU.WriteLanFinanceAccounts",
+        "LANSTATE.FinishLanSave"
+      ]
+    },
+    {
+      "to": "failed",
+      "src": "MONITOR.PAS:1418",
+      "doc": "Raise the move failure and run temporary cleanup.",
+      "from": "written",
+      "event": "move",
+      "guard": "!moveSucceeded",
+      "calls": [
+        "MoveFileEx",
+        "RaiseLastOSError",
+        "WinProcs.DeleteFile"
+      ]
+    },
+    {
+      "to": "replaced",
+      "src": "MONITOR.PAS:1418",
+      "doc": "Replace the destination and run the finally cleanup.",
+      "from": "written",
+      "event": "move",
+      "guard": "moveSucceeded",
+      "calls": [
+        "MoveFileEx",
+        "WinProcs.DeleteFile"
+      ]
+    }
+  ],
+  "notes": [
+    "This is conditional MULTIPLAYER source. The temporary path cleanup executes in the finally block even after a successful move. The model groups write failures at the call boundary."
+  ]
+}

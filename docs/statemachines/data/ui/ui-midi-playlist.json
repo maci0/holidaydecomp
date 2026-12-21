@@ -1,0 +1,216 @@
+{
+  "id": "ui-midi-playlist",
+  "title": "German retail MIDI playlist",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "protocol",
+  "summary": "Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.",
+  "initial": "off",
+  "sources": [
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "StartMusicPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "StopMusicPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "CloseMidiPlayer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "UpdateMidiPlayback",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "position",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Position exposed by the media player before an update."
+    },
+    {
+      "name": "afterPosition",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Position reported by the player after any reopen attempt."
+    },
+    {
+      "name": "saved",
+      "role": "internal",
+      "type": "int",
+      "init": 12345,
+      "doc": "Last sampled position or the reset sentinel 12345."
+    },
+    {
+      "name": "track",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Zero-based index of the selected MIDI playlist item.",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "previous",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Playlist index before the circular search began.",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "enabledMask",
+      "role": "input",
+      "type": "int",
+      "init": 127,
+      "doc": "Seven track enable bits, one bit per playlist index.",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "events": [
+    {
+      "id": "enable-music",
+      "label": "Enable music",
+      "doc": "Open the selected MIDI file, request play and set the option."
+    },
+    {
+      "id": "disable-music",
+      "label": "Disable music",
+      "doc": "Stop and close the media player and clear the option."
+    },
+    {
+      "id": "close-device",
+      "label": "Close device",
+      "doc": "Stop, eject and close the device while preserving the enable option."
+    },
+    {
+      "id": "sample-position",
+      "label": "Sample position",
+      "doc": "Poll the current MIDI playback position."
+    }
+  ],
+  "states": [
+    {
+      "id": "off",
+      "label": "Off",
+      "doc": "The music enable option is clear, so update leaves playback alone."
+    },
+    {
+      "id": "polling",
+      "label": "Polling",
+      "doc": "The music option is enabled and the game can sample player position."
+    },
+    {
+      "id": "choose-track",
+      "label": "Choose track",
+      "doc": "The old track is remembered while disabled alternatives are skipped.",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "off",
+      "to": "polling",
+      "doc": "Open the selected MIDI file, request play and set the option.",
+      "src": "BAUMENU.PAS:1337",
+      "event": "enable-music",
+      "actions": [
+        "saved = 12345"
+      ],
+      "calls": [
+        "MusikMediaPlayer.Open",
+        "MusikMediaPlayer.Play"
+      ]
+    },
+    {
+      "from": "polling",
+      "to": "off",
+      "doc": "Stop and close the media player and clear the option.",
+      "src": "BAUMENU.PAS:1348",
+      "event": "disable-music",
+      "calls": [
+        "MusikMediaPlayer.Stop",
+        "MusikMediaPlayer.Close"
+      ]
+    },
+    {
+      "from": "polling",
+      "to": "polling",
+      "doc": "Stop, eject and close the device while preserving the enable option.",
+      "src": "BAUMENU.PAS:1321",
+      "event": "close-device",
+      "calls": [
+        "MusikMediaPlayer.Stop",
+        "MusikMediaPlayer.Eject",
+        "MusikMediaPlayer.Close"
+      ]
+    },
+    {
+      "from": "polling",
+      "to": "polling",
+      "doc": "Save the changed position and let the running track continue.",
+      "src": "BAUMENU.PAS:1298",
+      "event": "sample-position",
+      "guard": "position != saved",
+      "actions": [
+        "saved = position"
+      ]
+    },
+    {
+      "from": "polling",
+      "to": "choose-track",
+      "doc": "Remember the old index and advance to the first candidate.",
+      "src": "BAUMENU.PAS:1279",
+      "event": "sample-position",
+      "guard": "position == saved",
+      "actions": [
+        "previous = track",
+        "track = (track + 1) % 7"
+      ]
+    },
+    {
+      "from": "choose-track",
+      "to": "choose-track",
+      "doc": "Skip a disabled candidate until the scan returns to its original index.",
+      "src": "BAUMENU.PAS:1283",
+      "guard": "track != previous && (enabledMask & (1 << track)) == 0",
+      "actions": [
+        "track = (track + 1) % 7"
+      ]
+    },
+    {
+      "from": "choose-track",
+      "to": "polling",
+      "doc": "Use the enabled candidate or the original index after a full circuit. Sample the new device position.",
+      "src": "BAUMENU.PAS:1291",
+      "guard": "track == previous || (enabledMask & (1 << track)) != 0",
+      "actions": [
+        "saved = afterPosition"
+      ],
+      "calls": [
+        "MusikMediaPlayer.Stop (if error clear)",
+        "MusikMediaPlayer.Eject (if error clear)",
+        "MusikMediaPlayer.Close",
+        "MusikMediaPlayer.Open (if error clear)",
+        "MusikMediaPlayer.Play (if error clear)"
+      ]
+    }
+  ],
+  "notes": [
+    "Media-player operations are recorded as calls. The enabled option stays set when CloseMidiPlayer closes the device. Actual playback success depends on the driver.",
+    "This is the non-English BAUMENU implementation. The English edition uses MIDIPLAY.",
+    "A stopped position sample triggers the same search whether the track ended or the position simply did not advance."
+  ]
+}

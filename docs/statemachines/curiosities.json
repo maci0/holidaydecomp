@@ -1,0 +1,86 @@
+[
+  {
+    "title": "A billion from the keyboard",
+    "category": "odd",
+    "machine": "ui-main-shortcuts",
+    "machines": ["scenario-outcome-check", "core-state-stream"],
+    "text": "Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.",
+    "evidence": ["src/main/SCHIRM.PAS:1775-1784", "src/main/WORLDOBJ.PAS:160-187", "src/main/STATEIO.PAS:169", "src/main/STATEIO.PAS:292", "src/main/ABRECHNE.PAS:367-384"],
+    "basis": "source"
+  },
+  {
+    "title": "Win the auction and get Stonehenge on the build menu",
+    "category": "odd",
+    "machine": "auction-settlement",
+    "text": "Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.",
+    "evidence": ["src/main/AUKTION.PAS:283-318", "src/main/AUKTION.PAS:327-337", "src/main/SOUND.PAS:289-314"],
+    "basis": "source"
+  },
+  {
+    "title": "Bankruptcy is tested differently for the player",
+    "category": "odd",
+    "machine": "scenario-outcome-check",
+    "machines": ["rival-bankruptcy-watch"],
+    "text": "For company 1, net worth below the negative loan limit only counts as a new bankruptcy if the previous finance total was already negative. Other companies only need to cross the net-worth threshold.",
+    "evidence": ["src/main/ABRECHNE.PAS:102-112"],
+    "basis": "source"
+  },
+  {
+    "title": "Tourist tiles wander away from their target",
+    "category": "odd",
+    "machine": "ui-main-animation-timer",
+    "text": "When a node has exactly its target number of tourist tiles, the next adjustment can still add one, remove one, or change an existing tile's appearance. At a target of zero, the add roll can even put a tourist tile back.",
+    "evidence": ["src/main/ABRECHNE.PAS:916-969"],
+    "basis": "source"
+  },
+  {
+    "title": "Piranhas reject some buildings in silence",
+    "category": "bug",
+    "machine": "sabotage-target-selection",
+    "text": "Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.",
+    "evidence": ["src/main/SOUND.PAS:917-945"],
+    "basis": "source"
+  },
+  {
+    "title": "The saboteur can leave because the queue is full",
+    "category": "odd",
+    "machine": "sabotage-attempt",
+    "text": "The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.",
+    "evidence": ["src/main/SOUND.PAS:858-894"],
+    "basis": "source"
+  },
+  {
+    "title": "A landing plane can hurry its own crash bulletin",
+    "category": "odd",
+    "machine": "plane-landing",
+    "machines": ["sabotage-attempt"],
+    "text": "A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.",
+    "evidence": ["src/main/EREIGN.PAS:1668-1715", "src/main/EREIGN.PAS:1877-1898", "src/main/SOUND.PAS:509-532", "src/main/SOUND.PAS:694-698"],
+    "basis": "source"
+  },
+  {
+    "title": "A whale follows the camera facing",
+    "category": "odd",
+    "machine": "whale-actor",
+    "text": "Every 28 animation steps, a whale takes a map step selected by the current view facing. If the next tile is outside the interior, occupied in the primary actor layer, or anything other than flat water, the whale disappears.",
+    "evidence": ["src/main/OBJEKT.PAS:676-725"],
+    "basis": "source"
+  },
+  {
+    "title": "The beach check that never moves a shark",
+    "category": "dead",
+    "machine": "ui-main-animation-timer",
+    "text": "After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.",
+    "evidence": ["src/main/EREIGN.PAS:970-992"],
+    "basis": "source"
+  },
+  {
+    "title": "An oil spill can fall back to the last random tile",
+    "category": "odd",
+    "machine": "oil-spill-picking",
+    "machines": ["island-disaster"],
+    "text": "The spill searches for flat water two tiles from sand. If all 1,001 attempts miss, the code still applies the area effect at the last sampled coordinate, which may be on land.",
+    "evidence": ["src/main/SOUND.PAS:327-366"],
+    "basis": "source"
+  }
+]

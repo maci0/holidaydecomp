@@ -1,0 +1,786 @@
+{
+  "id": "overview-layers",
+  "title": "Overview map layers",
+  "summary": "Select, deselect and repaint the map overlays while toggling the separate terrain rendering style.",
+  "kind": "fsm",
+  "sources": [
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "InitializeOverviewWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "SelectOverviewLayer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "DrawOverviewPixelsForActiveLayer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "TUebersichtsmap2.MenubildMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "TUebersichtsmap2.UmschaltbildMouseUp",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "terrain",
+      "label": "Terrain",
+      "doc": "Show terrain when no overlay button is selected.",
+      "value": "5"
+    },
+    {
+      "id": "ownership",
+      "label": "Ownership",
+      "doc": "Show the ownership overlay on the island.",
+      "value": "0"
+    },
+    {
+      "id": "structures",
+      "label": "Structures",
+      "doc": "Draw placed structures in the island overview.",
+      "value": "1"
+    },
+    {
+      "id": "coarse-values",
+      "label": "Coarse values",
+      "doc": "Draw the map\u2019s coarse values overlay.",
+      "value": "2"
+    },
+    {
+      "id": "structure-classes",
+      "label": "Structure classes",
+      "doc": "Draw the structure classification overlay.",
+      "value": "3"
+    },
+    {
+      "id": "tile-ratings",
+      "label": "Tile ratings",
+      "doc": "Draw the per-tile rating overlay.",
+      "value": "4"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ownership",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1626",
+      "doc": "Deselect ownership and restore the terrain display.",
+      "event": "select",
+      "guard": "control == 16",
+      "actions": [
+        "selectedControl = 10"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1634",
+      "doc": "Select the structures overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 17",
+      "actions": [
+        "selectedControl = 17"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1635",
+      "doc": "Select the coarse values overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 18",
+      "actions": [
+        "selectedControl = 18"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1636",
+      "doc": "Select the structure classes overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 19",
+      "actions": [
+        "selectedControl = 19"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1637",
+      "doc": "Select the tile ratings overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 20",
+      "actions": [
+        "selectedControl = 20"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1623",
+      "doc": "Control 10 refreshes the display and preserves the current layer.",
+      "event": "select",
+      "guard": "control == 10",
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1091",
+      "doc": "Switch to the slope rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && relief",
+      "actions": [
+        "relief = 0"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "ownership",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1093",
+      "doc": "Switch to the relief rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && !relief",
+      "actions": [
+        "relief = 1"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1633",
+      "doc": "Select the ownership overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 16",
+      "actions": [
+        "selectedControl = 16"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1626",
+      "doc": "Deselect structures and restore the terrain display.",
+      "event": "select",
+      "guard": "control == 17",
+      "actions": [
+        "selectedControl = 10"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1635",
+      "doc": "Select the coarse values overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 18",
+      "actions": [
+        "selectedControl = 18"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1636",
+      "doc": "Select the structure classes overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 19",
+      "actions": [
+        "selectedControl = 19"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1637",
+      "doc": "Select the tile ratings overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 20",
+      "actions": [
+        "selectedControl = 20"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1623",
+      "doc": "Control 10 refreshes the display and preserves the current layer.",
+      "event": "select",
+      "guard": "control == 10",
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1091",
+      "doc": "Switch to the slope rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && relief",
+      "actions": [
+        "relief = 0"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structures",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1093",
+      "doc": "Switch to the relief rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && !relief",
+      "actions": [
+        "relief = 1"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1633",
+      "doc": "Select the ownership overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 16",
+      "actions": [
+        "selectedControl = 16"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1634",
+      "doc": "Select the structures overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 17",
+      "actions": [
+        "selectedControl = 17"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1626",
+      "doc": "Deselect coarse values and restore the terrain display.",
+      "event": "select",
+      "guard": "control == 18",
+      "actions": [
+        "selectedControl = 10"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1636",
+      "doc": "Select the structure classes overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 19",
+      "actions": [
+        "selectedControl = 19"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1637",
+      "doc": "Select the tile ratings overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 20",
+      "actions": [
+        "selectedControl = 20"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1623",
+      "doc": "Control 10 refreshes the display and preserves the current layer.",
+      "event": "select",
+      "guard": "control == 10",
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1091",
+      "doc": "Switch to the slope rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && relief",
+      "actions": [
+        "relief = 0"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "coarse-values",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1093",
+      "doc": "Switch to the relief rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && !relief",
+      "actions": [
+        "relief = 1"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1633",
+      "doc": "Select the ownership overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 16",
+      "actions": [
+        "selectedControl = 16"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1634",
+      "doc": "Select the structures overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 17",
+      "actions": [
+        "selectedControl = 17"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1635",
+      "doc": "Select the coarse values overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 18",
+      "actions": [
+        "selectedControl = 18"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1626",
+      "doc": "Deselect structure classes and restore the terrain display.",
+      "event": "select",
+      "guard": "control == 19",
+      "actions": [
+        "selectedControl = 10"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1637",
+      "doc": "Select the tile ratings overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 20",
+      "actions": [
+        "selectedControl = 20"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1623",
+      "doc": "Control 10 refreshes the display and preserves the current layer.",
+      "event": "select",
+      "guard": "control == 10",
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1091",
+      "doc": "Switch to the slope rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && relief",
+      "actions": [
+        "relief = 0"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "structure-classes",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1093",
+      "doc": "Switch to the relief rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && !relief",
+      "actions": [
+        "relief = 1"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1633",
+      "doc": "Select the ownership overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 16",
+      "actions": [
+        "selectedControl = 16"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1634",
+      "doc": "Select the structures overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 17",
+      "actions": [
+        "selectedControl = 17"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1635",
+      "doc": "Select the coarse values overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 18",
+      "actions": [
+        "selectedControl = 18"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1636",
+      "doc": "Select the structure classes overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 19",
+      "actions": [
+        "selectedControl = 19"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1626",
+      "doc": "Deselect tile ratings and restore the terrain display.",
+      "event": "select",
+      "guard": "control == 20",
+      "actions": [
+        "selectedControl = 10"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1623",
+      "doc": "Control 10 refreshes the display and preserves the current layer.",
+      "event": "select",
+      "guard": "control == 10",
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1091",
+      "doc": "Switch to the slope rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && relief",
+      "actions": [
+        "relief = 0"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "tile-ratings",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1093",
+      "doc": "Switch to the relief rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && !relief",
+      "actions": [
+        "relief = 1"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "ownership",
+      "src": "UEMAP2.PAS:1633",
+      "doc": "Select the ownership overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 16",
+      "actions": [
+        "selectedControl = 16"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "structures",
+      "src": "UEMAP2.PAS:1634",
+      "doc": "Select the structures overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 17",
+      "actions": [
+        "selectedControl = 17"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "coarse-values",
+      "src": "UEMAP2.PAS:1635",
+      "doc": "Select the coarse values overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 18",
+      "actions": [
+        "selectedControl = 18"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "structure-classes",
+      "src": "UEMAP2.PAS:1636",
+      "doc": "Select the structure classes overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 19",
+      "actions": [
+        "selectedControl = 19"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "tile-ratings",
+      "src": "UEMAP2.PAS:1637",
+      "doc": "Select the tile ratings overlay and repaint the overview.",
+      "event": "select",
+      "guard": "control == 20",
+      "actions": [
+        "selectedControl = 20"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1623",
+      "doc": "Control 10 refreshes the display and preserves the current layer.",
+      "event": "select",
+      "guard": "control == 10",
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1091",
+      "doc": "Switch to the slope rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && relief",
+      "actions": [
+        "relief = 0"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    },
+    {
+      "from": "terrain",
+      "to": "terrain",
+      "src": "UEMAP2.PAS:1093",
+      "doc": "Switch to the relief rendering style for layers that support it.",
+      "event": "toggle-relief",
+      "guard": "inside && !relief",
+      "actions": [
+        "relief = 1"
+      ],
+      "calls": [
+        "RedrawWholeOverview"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "control",
+      "type": "int",
+      "role": "input",
+      "init": 16,
+      "doc": "Control passed into SelectOverviewLayer. Use 16 through 20 to select an overlay or 10 to refresh the current one.",
+      "values": {
+        "16": "ownership",
+        "17": "structures",
+        "18": "coarse-values",
+        "19": "structure-classes",
+        "20": "tile-ratings",
+        "10": "Refresh"
+      }
+    },
+    {
+      "name": "selectedControl",
+      "type": "int",
+      "role": "output",
+      "init": 10,
+      "doc": "Stored selection control. Ten indicates the terrain display."
+    },
+    {
+      "name": "inside",
+      "type": "bool",
+      "role": "input",
+      "init": 1,
+      "doc": "Whether the toggle release lands within its 16 by 16 bounds."
+    },
+    {
+      "name": "relief",
+      "type": "bool",
+      "role": "internal",
+      "init": 1,
+      "doc": "ReliefEnabled selects relief when set and slopes when clear."
+    }
+  ],
+  "events": [
+    {
+      "id": "select",
+      "label": "Select",
+      "doc": "Run the layer selection routine after a validated menu click or refresh."
+    },
+    {
+      "id": "toggle-relief",
+      "label": "Toggle relief",
+      "doc": "Release the left button on the rendering toggle after pressing it."
+    }
+  ],
+  "notes": [
+    "The layer selection event assumes a qualified menu release. The relief release assumes PressedControl = 4. A release outside the bounds changes no modeled state.",
+    "Ownership, structures, and terrain have distinct relief and slope drawing routines. Coarse values, structure classes and tile ratings share their renderers across both styles. Saved window state can change the initialized fields."
+  ],
+  "parent": "overview-window",
+  "level": 3,
+  "subsystem": "world",
+  "initial": "terrain",
+  "stateVar": "Window.LayerIndex"
+}

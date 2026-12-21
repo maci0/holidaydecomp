@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 848 1104" width="848" height="1104" role="img" aria-labelledby="t d" data-machine="storage-overview" data-body="0 74 848 1030">
+<title id="t">Files, state and resources</title><desc id="d">Storage entry points cover startup selection, the in-game File dialog, binary state streams, and resource allocation.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="848" height="1104" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 1 · storage · 12 states · 11 transitions</text>
+<text class="fa-title" x="24" y="53">Files, state and resources</text>
+<line class="fa-rule" x1="24" y1="66" x2="824" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,515.0 L84.0,515.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,515.0 L84.0,515.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M289.0,530.0 L307.0,530.0 Q325.0,530.0 325.0,548.0 L325.0,857.0 Q325.0,883.0 351.0,883.0 L588.0,883.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,530.0 L307.0,530.0 Q325.0,530.0 325.0,548.0 L325.0,857.0 Q325.0,883.0 351.0,883.0 L588.0,883.0"/>
+<rect class="fa-lbg" x="429.0" y="872.0" width="75" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="886.0" text-anchor="middle">file-menu</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M289.0,533.0 L300.0,533.0 Q311.0,533.0 311.0,544.0 L311.0,949.0 Q311.0,975.0 337.0,975.0 L588.0,975.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,533.0 L300.0,533.0 Q311.0,533.0 311.0,544.0 L311.0,949.0 Q311.0,975.0 337.0,975.0 L588.0,975.0"/>
+<rect class="fa-lbg" x="399.0" y="964.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="978.0" text-anchor="middle">startup-map-loader</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M289.0,497.0 L300.0,497.0 Q311.0,497.0 311.0,486.0 L311.0,81.0 Q311.0,55.0 337.0,55.0 L588.0,55.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,497.0 L300.0,497.0 Q311.0,497.0 311.0,486.0 L311.0,81.0 Q311.0,55.0 337.0,55.0 L588.0,55.0"/>
+<rect class="fa-lbg" x="399.0" y="44.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="58.0" text-anchor="middle">retail-save-stream</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M289.0,511.0 L341.0,511.0 Q367.0,511.0 367.0,485.0 L367.0,449.0 Q367.0,423.0 393.0,423.0 L588.0,423.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,511.0 L341.0,511.0 Q367.0,511.0 367.0,485.0 L367.0,449.0 Q367.0,423.0 393.0,423.0 L588.0,423.0"/>
+<rect class="fa-lbg" x="389.0" y="412.0" width="155" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="426.0" text-anchor="middle">news-monitor-playback</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M289.0,522.0 L327.0,522.0 Q353.0,522.0 353.0,548.0 L353.0,673.0 Q353.0,699.0 379.0,699.0 L588.0,699.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,522.0 L327.0,522.0 Q353.0,522.0 353.0,548.0 L353.0,673.0 Q353.0,699.0 379.0,699.0 L588.0,699.0"/>
+<rect class="fa-lbg" x="412.5" y="688.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="702.0" text-anchor="middle">terrain-export</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M289.0,526.0 L314.0,526.0 Q339.0,526.0 339.0,551.0 L339.0,765.0 Q339.0,791.0 365.0,791.0 L588.0,791.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,526.0 L314.0,526.0 Q339.0,526.0 339.0,551.0 L339.0,765.0 Q339.0,791.0 365.0,791.0 L588.0,791.0"/>
+<rect class="fa-lbg" x="402.5" y="780.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="794.0" text-anchor="middle">core-state-stream</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M289.0,519.0 L341.0,519.0 Q367.0,519.0 367.0,545.0 L367.0,581.0 Q367.0,607.0 393.0,607.0 L588.0,607.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,519.0 L341.0,519.0 Q367.0,519.0 367.0,545.0 L367.0,581.0 Q367.0,607.0 393.0,607.0 L588.0,607.0"/>
+<rect class="fa-lbg" x="392.5" y="596.0" width="148" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="610.0" text-anchor="middle">lan-save-replacement</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M289.0,504.0 L314.0,504.0 Q339.0,504.0 339.0,479.0 L339.0,265.0 Q339.0,239.0 365.0,239.0 L588.0,239.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,504.0 L314.0,504.0 Q339.0,504.0 339.0,479.0 L339.0,265.0 Q339.0,239.0 365.0,239.0 L588.0,239.0"/>
+<rect class="fa-lbg" x="406.0" y="228.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="242.0" text-anchor="middle">lan-save-restore</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M289.0,515.0 L588.0,515.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,515.0 L588.0,515.0"/>
+<rect class="fa-lbg" x="412.5" y="504.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="518.0" text-anchor="middle">game-resources</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M289.0,508.0 L327.0,508.0 Q353.0,508.0 353.0,482.0 L353.0,357.0 Q353.0,331.0 379.0,331.0 L588.0,331.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,508.0 L327.0,508.0 Q353.0,508.0 353.0,482.0 L353.0,357.0 Q353.0,331.0 379.0,331.0 L588.0,331.0"/>
+<rect class="fa-lbg" x="392.5" y="320.0" width="148" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="334.0" text-anchor="middle">window-state-restore</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M289.0,500.0 L307.0,500.0 Q325.0,500.0 325.0,482.0 L325.0,173.0 Q325.0,147.0 351.0,147.0 L588.0,147.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,500.0 L307.0,500.0 Q325.0,500.0 325.0,482.0 L325.0,173.0 Q325.0,147.0 351.0,147.0 L588.0,147.0"/>
+<rect class="fa-lbg" x="406.0" y="136.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="150.0" text-anchor="middle">win32-data-spans</text>
+</g>
+<circle class="fa-dot" cx="32" cy="515" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="84" y="493" width="205" height="44" rx="22"/>
+<text x="186.5" y="520" text-anchor="middle">Storage entry points</text>
+</g>
+<g class="fa-state fa-sub" data-id="file-menu" data-child="file-menu">
+<rect x="588" y="852" width="197" height="62" rx="31"/>
+<text x="686.5" y="879" text-anchor="middle">In-game File dialog</text>
+<text class="fa-child" x="686.5" y="897" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="startup-map-loader" data-child="startup-map-loader">
+<rect x="588" y="944" width="189" height="62" rx="31"/>
+<text x="682.5" y="971" text-anchor="middle">Startup map picker</text>
+<text class="fa-child" x="682.5" y="989" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="retail-save-stream" data-child="retail-save-stream">
+<rect x="588" y="24" width="189" height="62" rx="31"/>
+<text x="682.5" y="51" text-anchor="middle">Retail save stream</text>
+<text class="fa-child" x="682.5" y="69" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="news-monitor-playback" data-child="news-monitor-playback">
+<rect x="588" y="392" width="142" height="62" rx="31"/>
+<text x="659" y="419" text-anchor="middle">News monitor</text>
+<text class="fa-child" x="659" y="437" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="terrain-export" data-child="terrain-export">
+<rect x="588" y="668" width="158" height="62" rx="31"/>
+<text x="667" y="695" text-anchor="middle">Terrain export</text>
+<text class="fa-child" x="667" y="713" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="core-state-stream" data-child="core-state-stream">
+<rect x="588" y="760" width="174" height="62" rx="31"/>
+<text x="675" y="787" text-anchor="middle">Core game stream</text>
+<text class="fa-child" x="675" y="805" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="lan-save-replacement" data-child="lan-save-replacement">
+<rect x="588" y="576" width="213" height="62" rx="31"/>
+<text x="694.5" y="603" text-anchor="middle">Experimental LAN save</text>
+<text class="fa-child" x="694.5" y="621" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="lan-save-restore" data-child="lan-save-restore">
+<rect x="588" y="208" width="236" height="62" rx="31"/>
+<text x="706" y="235" text-anchor="middle">Experimental LAN restore</text>
+<text class="fa-child" x="706" y="253" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="game-resources" data-child="game-resources">
+<rect x="588" y="484" width="158" height="62" rx="31"/>
+<text x="667" y="511" text-anchor="middle">Game resources</text>
+<text class="fa-child" x="667" y="529" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="window-state-restore" data-child="window-state-restore">
+<rect x="588" y="300" width="189" height="62" rx="31"/>
+<text x="682.5" y="327" text-anchor="middle">Saved window table</text>
+<text class="fa-child" x="682.5" y="345" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="win32-data-spans" data-child="win32-data-spans">
+<rect x="588" y="116" width="174" height="62" rx="31"/>
+<text x="675" y="143" text-anchor="middle">Win32 data spans</text>
+<text class="fa-child" x="675" y="161" text-anchor="middle">▸ sub-machine</text>
+</g>
+</g></svg>

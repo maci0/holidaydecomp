@@ -1,0 +1,212 @@
+{
+  "id": "lan-save-check",
+  "title": "LAN save envelope",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "sequence",
+  "summary": "CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.",
+  "sources": [
+    {
+      "file": "src/main/LANSTATE.PAS",
+      "function": "CheckLanSave",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANSTATE.PAS",
+      "function": "SaveChecksum",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANSTATE.PAS",
+      "function": "FinishLanSave",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "IsLanSave",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "LoadSavedGame",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Size",
+      "role": "input",
+      "type": "int",
+      "init": 13,
+      "doc": "Save file length in bytes including the checksum."
+    },
+    {
+      "name": "TagMatches",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the first six bytes match the HILAN1 tag."
+    },
+    {
+      "name": "Company",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "doc": "Company number from the packed turn footer."
+    },
+    {
+      "name": "Outcome",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Outcome code from the packed turn footer."
+    },
+    {
+      "name": "ChecksumMatches",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the stored checksum matches the preceding bytes."
+    }
+  ],
+  "events": [
+    {
+      "id": "check",
+      "label": "Check",
+      "doc": "The caller asks CheckLanSave to validate the open file."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The caller has opened a prospective LAN save."
+    },
+    {
+      "id": "size",
+      "label": "Size",
+      "doc": "The save length must leave room for a body and fixed envelope.",
+      "kind": "choice"
+    },
+    {
+      "id": "tag",
+      "label": "Tag",
+      "doc": "The LAN marker must match the supported save format.",
+      "kind": "choice"
+    },
+    {
+      "id": "turn",
+      "label": "Turn",
+      "doc": "The two turn bytes must describe a legal company and outcome.",
+      "kind": "choice"
+    },
+    {
+      "id": "checksum",
+      "label": "Checksum",
+      "doc": "The file integrity check covers the preceding save bytes.",
+      "kind": "choice"
+    },
+    {
+      "id": "accepted",
+      "label": "Accepted",
+      "doc": "The save envelope passed and the file cursor is at zero.",
+      "kind": "final"
+    },
+    {
+      "id": "rejected",
+      "label": "Rejected",
+      "doc": "At least one envelope check failed.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "size",
+      "doc": "Read the file size before inspecting the envelope.",
+      "src": "LANSTATE.PAS:74",
+      "from": "ready",
+      "event": "check",
+      "calls": [
+        "FileSize"
+      ]
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject files without a body or larger than 64 MiB.",
+      "src": "LANSTATE.PAS:75",
+      "from": "size",
+      "guard": "Size <= 12 || Size > 67108864",
+      "returns": "False"
+    },
+    {
+      "to": "tag",
+      "doc": "Read the six-byte LAN save tag.",
+      "src": "LANSTATE.PAS:77",
+      "from": "size",
+      "guard": "Size > 12 && Size <= 67108864",
+      "calls": [
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject a file with a different save tag.",
+      "src": "LANSTATE.PAS:78",
+      "from": "tag",
+      "guard": "!TagMatches",
+      "returns": "False"
+    },
+    {
+      "to": "turn",
+      "doc": "Seek to and read the turn and stored checksum.",
+      "src": "LANSTATE.PAS:79",
+      "from": "tag",
+      "guard": "TagMatches",
+      "calls": [
+        "Seek",
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject impossible turn company or outcome values.",
+      "src": "LANSTATE.PAS:82",
+      "from": "turn",
+      "guard": "Company < 1 || Company > 2 || Outcome > 3",
+      "returns": "False"
+    },
+    {
+      "to": "checksum",
+      "doc": "Compute the checksum of the tag, body and turn and rewind the file.",
+      "src": "LANSTATE.PAS:83",
+      "from": "turn",
+      "guard": "Company >= 1 && Company <= 2 && Outcome <= 3",
+      "calls": [
+        "SaveChecksum",
+        "Seek"
+      ]
+    },
+    {
+      "to": "accepted",
+      "doc": "Accept the envelope when the checksums agree.",
+      "src": "LANSTATE.PAS:85",
+      "from": "checksum",
+      "guard": "ChecksumMatches",
+      "returns": "True"
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject the envelope when the checksum differs.",
+      "src": "LANSTATE.PAS:85",
+      "from": "checksum",
+      "guard": "!ChecksumMatches",
+      "returns": "False"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "This model assumes a file opened with one-byte records and represents tag comparison and checksum equality as inputs. Decode and I/O exceptions are outside the model."
+  ]
+}

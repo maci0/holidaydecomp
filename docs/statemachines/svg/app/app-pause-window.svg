@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 601 558" width="601" height="558" role="img" aria-labelledby="t d" data-machine="app-pause-window" data-body="0 74 601 484">
+<title id="t">Pause window</title><desc id="d">Mode button 1 creates a TPauseform, stops the island animation timer, disables the other windows and shows Pause1.BMP centred on screen. Any key or a click on the picture closes it again, restores the windows, deactivates mode button 1 and resumes the animation.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="601" height="558" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 3 · app · 3 states · 4 transitions</text>
+<text class="fa-title" x="24" y="53">Pause window</text>
+<line class="fa-rule" x1="24" y1="66" x2="577" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M301.0,40.0 C301.0,40.0 301.0,62.0 301.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301.0,40.0 C301.0,40.0 301.0,62.0 301.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M301.0,128.0 C301.0,150.0 301.0,169.5 301.0,189.0 C301.0,208.5 301.0,228.0 301.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301.0,128.0 C301.0,150.0 301.0,169.5 301.0,189.0 C301.0,208.5 301.0,228.0 301.0,250.0"/>
+<rect class="fa-lbg" x="213.0" y="172.0" width="175" height="34" rx="4"/>
+<text class="fa-ev" x="300.5" y="186.0" text-anchor="middle">pause-button</text>
+<text class="fa-ac" x="300.5" y="200.0" text-anchor="middle">/ animation_running = 0 …</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M350.0,294.0 C490.0,316.0 490.0,327.0 490.0,335.3 C490.0,343.7 490.0,349.3 490.0,355.0 C490.0,360.7 490.0,366.3 490.0,374.7 C490.0,383.0 490.0,394.0 345.0,416.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M350.0,294.0 C490.0,316.0 490.0,327.0 490.0,335.3 C490.0,343.7 490.0,349.3 490.0,355.0 C490.0,360.7 490.0,366.3 490.0,374.7 C490.0,383.0 490.0,394.0 345.0,416.0"/>
+<rect class="fa-lbg" x="402.0" y="338.0" width="175" height="34" rx="4"/>
+<text class="fa-ev" x="489.5" y="352.0" text-anchor="middle">key</text>
+<text class="fa-ac" x="489.5" y="366.0" text-anchor="middle">/ animation_running = 1 …</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M301.0,294.0 C301.0,316.0 301.0,335.5 301.0,355.0 C301.0,374.5 301.0,394.0 301.0,416.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301.0,294.0 C301.0,316.0 301.0,335.5 301.0,355.0 C301.0,374.5 301.0,394.0 301.0,416.0"/>
+<rect class="fa-lbg" x="213.0" y="338.0" width="175" height="34" rx="4"/>
+<text class="fa-ev" x="300.5" y="352.0" text-anchor="middle">click</text>
+<text class="fa-ac" x="300.5" y="366.0" text-anchor="middle">/ animation_running = 1 …</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M251.0,294.0 C112.0,316.0 112.0,327.0 112.0,335.3 C112.0,343.7 112.0,349.3 112.0,355.0 C112.0,360.7 112.0,366.3 112.0,374.7 C112.0,383.0 112.0,394.0 258.0,416.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M251.0,294.0 C112.0,316.0 112.0,327.0 112.0,335.3 C112.0,343.7 112.0,349.3 112.0,355.0 C112.0,360.7 112.0,366.3 112.0,374.7 C112.0,383.0 112.0,394.0 258.0,416.0"/>
+<rect class="fa-lbg" x="24.0" y="338.0" width="175" height="34" rx="4"/>
+<text class="fa-ev" x="111.5" y="352.0" text-anchor="middle">pause-button-again</text>
+<text class="fa-ac" x="111.5" y="366.0" text-anchor="middle">/ animation_running = 1 …</text>
+</g>
+<circle class="fa-dot" cx="301" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="running">
+<rect x="230" y="84" width="142" height="44" rx="22"/>
+<text x="301" y="111" text-anchor="middle">Game running</text>
+</g>
+<g class="fa-state" data-id="paused">
+<rect x="202" y="250" width="197" height="44" rx="22"/>
+<text x="300.5" y="277" text-anchor="middle">Pause picture shown</text>
+</g>
+<g class="fa-state fa-final" data-id="closed">
+<rect x="214" y="416" width="174" height="44" rx="22"/>
+<rect class="fa-inner" x="217.5" y="419.5" width="167" height="37" rx="18.5"/>
+<text x="301" y="443" text-anchor="middle">Pause form freed</text>
+</g>
+</g></svg>

@@ -1,0 +1,889 @@
+{
+  "id": "ui-main-shortcuts",
+  "title": "Main window keyboard shortcuts",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "dispatcher",
+  "summary": "Exact modifier combinations select mode buttons, pan or rotate the map, request exit or apply a hidden balance shortcut.",
+  "initial": "ready",
+  "sources": [
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.FormKeyDown",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "mods",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Decoded exact modifier group used by the shortcut handler.",
+      "min": 0,
+      "max": 4,
+      "values": {
+        "0": "None or Shift",
+        "1": "Ctrl",
+        "2": "Alt",
+        "3": "Shift + Alt + Ctrl",
+        "4": "Other"
+      }
+    },
+    {
+      "name": "pointerShift",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "HasPointerShiftState is set, suppressing keyboard scrolling.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "quitBusy",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "QuitInProgress already blocks a duplicate quit request.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "english",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Select the English retail conditional branches.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "scenario",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Scenario index tested by the English F2 branch."
+    },
+    {
+      "name": "lanMatch",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Select the LAN-match path of the experimental MULTIPLAYER build.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "modeIndex",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "MainMenuItemIndex assigned before dispatching the mode toggle.",
+      "min": 0,
+      "max": 22
+    },
+    {
+      "name": "keyResult",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Modified key result. Alt+F4 writes the sentinel 255.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "balanceChange",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Cumulative balance credited by the triple-modifier G shortcut."
+    },
+    {
+      "name": "scenarioFlag",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "ScenarioStateFlags[1] set by the hidden balance shortcut.",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "quit-key",
+      "label": "Quit key",
+      "doc": "Show the quit form on Escape or Q if a quit is not underway."
+    },
+    {
+      "id": "f4",
+      "label": "F4",
+      "doc": "Press F4 with the selected modifier group."
+    },
+    {
+      "id": "mode-0",
+      "label": "Mode 0",
+      "doc": "Press 1 or D on the main window."
+    },
+    {
+      "id": "mode-1",
+      "label": "Mode 1",
+      "doc": "Press 2, Pause or P on the main window."
+    },
+    {
+      "id": "mode-2",
+      "label": "Mode 2",
+      "doc": "Press 3 or O on the main window."
+    },
+    {
+      "id": "mode-3",
+      "label": "Mode 3",
+      "doc": "Press 4 or N on the main window."
+    },
+    {
+      "id": "mode-4",
+      "label": "Mode 4",
+      "doc": "Press 5 or G on the main window."
+    },
+    {
+      "id": "mode-5",
+      "label": "Mode 5",
+      "doc": "Press 6, U or key code 186 on the main window."
+    },
+    {
+      "id": "mode-6",
+      "label": "Mode 6",
+      "doc": "Press 7 or H on the main window."
+    },
+    {
+      "id": "mode-7",
+      "label": "Mode 7",
+      "doc": "Press 8 or S on the main window."
+    },
+    {
+      "id": "mode-8",
+      "label": "Mode 8",
+      "doc": "Press 9 or A on the main window."
+    },
+    {
+      "id": "mode-21",
+      "label": "Mode 21",
+      "doc": "Press 0 or Y on the main window."
+    },
+    {
+      "id": "mode-22",
+      "label": "Mode 22",
+      "doc": "Press I or key code 219 on the main window."
+    },
+    {
+      "id": "f1",
+      "label": "F1",
+      "doc": "Press F1 on the main window."
+    },
+    {
+      "id": "f2",
+      "label": "F2",
+      "doc": "Press F2 on the main window."
+    },
+    {
+      "id": "f3",
+      "label": "F3",
+      "doc": "Press F3 on the main window."
+    },
+    {
+      "id": "f5",
+      "label": "F5",
+      "doc": "Press F5 on the main window."
+    },
+    {
+      "id": "f6",
+      "label": "F6",
+      "doc": "Press F6 on the main window."
+    },
+    {
+      "id": "f7",
+      "label": "F7",
+      "doc": "Press F7 on the main window."
+    },
+    {
+      "id": "f8",
+      "label": "F8",
+      "doc": "Press F8 on the main window."
+    },
+    {
+      "id": "f9",
+      "label": "F9",
+      "doc": "Press F9 on the main window."
+    },
+    {
+      "id": "f10",
+      "label": "F10",
+      "doc": "Press F10 on the main window."
+    },
+    {
+      "id": "f11",
+      "label": "F11",
+      "doc": "Press F11 on the main window."
+    },
+    {
+      "id": "f12",
+      "label": "F12",
+      "doc": "Press F12 on the main window."
+    },
+    {
+      "id": "pan-southwest",
+      "label": "Pan southwest",
+      "doc": "Press the southwest cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-south",
+      "label": "Pan south",
+      "doc": "Press the south cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-southeast",
+      "label": "Pan southeast",
+      "doc": "Press the southeast cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-west",
+      "label": "Pan west",
+      "doc": "Press the west cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-east",
+      "label": "Pan east",
+      "doc": "Press the east cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-northwest",
+      "label": "Pan northwest",
+      "doc": "Press the northwest cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-north",
+      "label": "Pan north",
+      "doc": "Press the north cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "pan-northeast",
+      "label": "Pan northeast",
+      "doc": "Press the northeast cursor movement key or its numpad equivalent."
+    },
+    {
+      "id": "rotate-next",
+      "label": "Rotate next",
+      "doc": "Press Insert or numpad zero to advance map orientation."
+    },
+    {
+      "id": "rotate-previous",
+      "label": "Rotate previous",
+      "doc": "Press Delete or the decimal key to reverse map orientation."
+    },
+    {
+      "id": "triple-modifier-g",
+      "label": "Triple modifier g",
+      "doc": "Press G with the Shift, Alt and Ctrl keys held together."
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The main window is ready to dispatch a keyboard shortcut."
+    },
+    {
+      "id": "quit-requested",
+      "label": "Quit requested",
+      "doc": "The quit form was shown through the main window shortcut.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "quit-requested",
+      "doc": "Show the quit form on Escape or Q if a quit is not underway.",
+      "src": "SCHIRM.PAS:1714",
+      "event": "quit-key",
+      "guard": "mods == 0 && !quitBusy"
+    },
+    {
+      "from": "ready",
+      "to": "quit-requested",
+      "doc": "Consume Alt+F4 as 255 and show the quit form when allowed.",
+      "src": "SCHIRM.PAS:1772",
+      "event": "f4",
+      "guard": "mods == 2 && !quitBusy",
+      "actions": [
+        "keyResult = 255"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Consume Alt+F4 even while the quit form is already busy.",
+      "src": "SCHIRM.PAS:1770",
+      "event": "f4",
+      "guard": "mods == 2 && quitBusy",
+      "actions": [
+        "keyResult = 255"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 0.",
+      "src": "SCHIRM.PAS:1715",
+      "event": "mode-0",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 0"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 1.",
+      "src": "SCHIRM.PAS:1717",
+      "event": "mode-1",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 1"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 2.",
+      "src": "SCHIRM.PAS:1718",
+      "event": "mode-2",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 2"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 3.",
+      "src": "SCHIRM.PAS:1719",
+      "event": "mode-3",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 3"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 4.",
+      "src": "SCHIRM.PAS:1720",
+      "event": "mode-4",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 4"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 5.",
+      "src": "SCHIRM.PAS:1721",
+      "event": "mode-5",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 5"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 6.",
+      "src": "SCHIRM.PAS:1722",
+      "event": "mode-6",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 6"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 7.",
+      "src": "SCHIRM.PAS:1723",
+      "event": "mode-7",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 7"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 8.",
+      "src": "SCHIRM.PAS:1724",
+      "event": "mode-8",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 8"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 21.",
+      "src": "SCHIRM.PAS:1725",
+      "event": "mode-21",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 21"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 22.",
+      "src": "SCHIRM.PAS:1727",
+      "event": "mode-22",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 22"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 9.",
+      "src": "SCHIRM.PAS:1728",
+      "event": "f1",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 9"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 10.",
+      "src": "SCHIRM.PAS:1733",
+      "event": "f2",
+      "guard": "mods == 0 && (!english || scenario != 10)",
+      "actions": [
+        "modeIndex = 10"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 11.",
+      "src": "SCHIRM.PAS:1734",
+      "event": "f3",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 11"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 12.",
+      "src": "SCHIRM.PAS:1735",
+      "event": "f4",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 12"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 13.",
+      "src": "SCHIRM.PAS:1736",
+      "event": "f5",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 13"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 14.",
+      "src": "SCHIRM.PAS:1737",
+      "event": "f6",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 14"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 15.",
+      "src": "SCHIRM.PAS:1738",
+      "event": "f7",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 15"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 16.",
+      "src": "SCHIRM.PAS:1739",
+      "event": "f8",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 16"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 17.",
+      "src": "SCHIRM.PAS:1740",
+      "event": "f9",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 17"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 18.",
+      "src": "SCHIRM.PAS:1741",
+      "event": "f10",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 18"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 19.",
+      "src": "SCHIRM.PAS:1742",
+      "event": "f11",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 19"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Dispatch the mode bar toggle for item 20.",
+      "src": "SCHIRM.PAS:1743",
+      "event": "f12",
+      "guard": "mods == 0",
+      "actions": [
+        "modeIndex = 20"
+      ],
+      "calls": [
+        "ToggleModeButtonFromKeyboard"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Skip menu item 10 in English scenario 10.",
+      "src": "SCHIRM.PAS:1731",
+      "event": "f2",
+      "guard": "mods == 0 && english && scenario == 10"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan southwest by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1744",
+      "event": "pan-southwest",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(-2, 2)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan southwest by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1757",
+      "event": "pan-southwest",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(-6, 6)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan south by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1745",
+      "event": "pan-south",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(0, 2)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan south by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1758",
+      "event": "pan-south",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(0, 6)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan southeast by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1746",
+      "event": "pan-southeast",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(2, 2)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan southeast by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1759",
+      "event": "pan-southeast",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(6, 6)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan west by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1747",
+      "event": "pan-west",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(-2, 0)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan west by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1760",
+      "event": "pan-west",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(-6, 0)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan east by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1748",
+      "event": "pan-east",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(2, 0)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan east by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1761",
+      "event": "pan-east",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(6, 0)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan northwest by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1749",
+      "event": "pan-northwest",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(-2, -2)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan northwest by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1762",
+      "event": "pan-northwest",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(-6, -6)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan north by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1750",
+      "event": "pan-north",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(0, -2)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan north by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1763",
+      "event": "pan-north",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(0, -6)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan northeast by 2 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1751",
+      "event": "pan-northeast",
+      "guard": "mods == 0 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(2, -2)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Pan northeast by 6 units per active axis and redraw the viewport outline.",
+      "src": "SCHIRM.PAS:1764",
+      "event": "pan-northeast",
+      "guard": "mods == 1 && !pointerShift",
+      "calls": [
+        "ScrollMapFromKeyboard(6, -6)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Apply the next map-facing table entry and refresh the compass.",
+      "src": "SCHIRM.PAS:1752",
+      "event": "rotate-next",
+      "guard": "mods == 0",
+      "calls": [
+        "RotateMapAndRefreshCompass"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Apply the previous map-facing table entry and refresh the compass.",
+      "src": "SCHIRM.PAS:1753",
+      "event": "rotate-previous",
+      "guard": "mods == 0",
+      "calls": [
+        "RotateMapAndRefreshCompass"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Credit actor 1 by one billion and mark the scenario flag.",
+      "src": "SCHIRM.PAS:1782",
+      "event": "triple-modifier-g",
+      "guard": "mods == 3 && !lanMatch",
+      "actions": [
+        "balanceChange += 1000000000",
+        "scenarioFlag = 1"
+      ],
+      "calls": [
+        "WORLDOBJ.AdjustActorBalance(1000000000, 1)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "The experimental LAN-match branch exits before changing the balance.",
+      "src": "SCHIRM.PAS:1780",
+      "event": "triple-modifier-g",
+      "guard": "mods == 3 && lanMatch"
+    }
+  ],
+  "notes": [
+    "Key events group aliases; numpad direction keys share the directional pan events. DATEN.FacingRotationTables controls next and previous orientation.",
+    "The experimental MULTIPLAYER branch blocks the balance shortcut in LAN matches. The non-English build also exposes two timer-interval adjustments under the triple modifier combination."
+  ]
+}

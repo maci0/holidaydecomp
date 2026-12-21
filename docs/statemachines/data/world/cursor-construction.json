@@ -1,0 +1,111 @@
+{
+  "id": "cursor-construction",
+  "title": "Cursor construction",
+  "summary": "Validate a selected construction at the map cursor, then place it or report the precise kind of rejection.",
+  "kind": "sequence",
+  "sources": [
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "TryConstructionAtCursor",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "Await a construction command on the main map."
+    },
+    {
+      "id": "check",
+      "label": "Check",
+      "doc": "The cursor cell and construction kind have been submitted for validation.",
+      "kind": "choice"
+    },
+    {
+      "id": "placed",
+      "label": "Placed",
+      "doc": "Construction was passed to the world placement routine.",
+      "kind": "final"
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked",
+      "doc": "A blocking building is identified by its tile coordinates.",
+      "kind": "final"
+    },
+    {
+      "id": "rejected",
+      "label": "Rejected",
+      "doc": "A general placement status is shown to the player.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "check",
+      "src": "MAPTOOLS.PAS:93",
+      "doc": "Read the cursor and ask placement validation for status and cost.",
+      "event": "construct",
+      "calls": [
+        "ReadCursorMapCell",
+        "ValidateTilePlacement"
+      ]
+    },
+    {
+      "from": "check",
+      "to": "placed",
+      "src": "MAPTOOLS.PAS:94",
+      "doc": "Confirm the allowed placement with sound and create construction.",
+      "guard": "placementResult == 0",
+      "calls": [
+        "PlaySoundEffect(31)",
+        "PlaceConstruction (mode 11)"
+      ]
+    },
+    {
+      "from": "check",
+      "to": "blocked",
+      "src": "MAPTOOLS.PAS:99",
+      "doc": "Show a tile-specific status using the blocking coordinates.",
+      "guard": "placementResult == 1",
+      "calls": [
+        "ShowTileStatusMessage"
+      ]
+    },
+    {
+      "from": "check",
+      "to": "rejected",
+      "src": "MAPTOOLS.PAS:102",
+      "doc": "Report the placement status unchanged for other validation failures.",
+      "guard": "placementResult != 0 && placementResult != 1",
+      "calls": [
+        "ShowStatusMessage"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "placementResult",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Validation status for this cell, kind and actor. Zero allows placement and one is a building in the way."
+    }
+  ],
+  "events": [
+    {
+      "id": "construct",
+      "label": "Construct",
+      "doc": "Apply the construction tool and supply the validator result."
+    }
+  ],
+  "notes": [
+    "The validator computes cost and blocking coordinates from the live map. The simulator abstracts that calculation as an input status."
+  ],
+  "parent": "map-tool-dispatch-en",
+  "level": 3,
+  "subsystem": "world",
+  "initial": "ready"
+}

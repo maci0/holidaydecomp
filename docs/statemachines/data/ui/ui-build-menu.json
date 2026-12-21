@@ -1,0 +1,366 @@
+{
+  "id": "ui-build-menu",
+  "title": "Build menu",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "The build palette chooses a per-tool layout, holds a pressed control until release, and can collapse with or without keeping the selected tool.",
+  "initial": "collapsed",
+  "sources": [
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "ShowBuildMenuForActiveTool",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "TBaumenue.BaumenuebildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "TBaumenue.BaumenuebildMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "TBaumenue.FormKeyDown",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "tool",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Active map tool mode requested by the caller.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "mode",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Tool mode copied into the palette layout.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "layout",
+      "role": "output",
+      "type": "int",
+      "init": 1,
+      "doc": "Layout index selected for the copied tool mode.",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "hit",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Decoded pointer-down control number in the build palette.",
+      "min": 0,
+      "max": 31
+    },
+    {
+      "name": "canRotate",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The selected preview accepts a rotation click.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "inside",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The pointer releases inside the original control bounds.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "pressed",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Native PressedControl index for the tracked button.",
+      "min": 0,
+      "max": 31
+    },
+    {
+      "name": "rotation",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Quarter-turn preview orientation for the active tool mode.",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "events": [
+    {
+      "id": "open-build-menu",
+      "label": "Open build menu",
+      "doc": "Display the palette for the current construction or map tool."
+    },
+    {
+      "id": "press-palette-button",
+      "label": "Press palette button",
+      "doc": "Press the left mouse button on a tracked palette control."
+    },
+    {
+      "id": "release-palette-button",
+      "label": "Release palette button",
+      "doc": "Release the left mouse button after pressing a palette control."
+    },
+    {
+      "id": "enter",
+      "label": "Enter",
+      "doc": "Collapse the palette while keeping the selected tool."
+    },
+    {
+      "id": "escape",
+      "label": "Escape",
+      "doc": "Deactivate the active tool, select the default and collapse."
+    },
+    {
+      "id": "click-list",
+      "label": "Click list",
+      "doc": "Select the row at the pointer position and play the selection sound."
+    },
+    {
+      "id": "double-click-list",
+      "label": "Double click list",
+      "doc": "Select the row and collapse the palette on a double click."
+    }
+  ],
+  "states": [
+    {
+      "id": "collapsed",
+      "label": "Collapsed",
+      "doc": "The build palette has zero height and its active-tool layout flag is clear."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The layout is visible and no tracked button is pressed."
+    },
+    {
+      "id": "pressed",
+      "label": "Pressed",
+      "doc": "A tracked button was depressed and is awaiting pointer release."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "collapsed",
+      "to": "ready",
+      "doc": "Select the tool layout, reset the pressed control, draw and expose the palette.",
+      "src": "BAUMENU.PAS:1047",
+      "event": "open-build-menu",
+      "guard": "tool == 10 || tool == 18 || tool == 14",
+      "actions": [
+        "layout = 2",
+        "mode = tool",
+        "pressed = 0"
+      ],
+      "calls": [
+        "RestoreBuildMenuControlBitmap",
+        "DrawBuildMenuModeLabels",
+        "DrawSelectedBuildingDetails",
+        "PlaySoundEffect(13)"
+      ]
+    },
+    {
+      "from": "collapsed",
+      "to": "ready",
+      "doc": "Select the tool layout, reset the pressed control, draw and expose the palette.",
+      "src": "BAUMENU.PAS:1049",
+      "event": "open-build-menu",
+      "guard": "tool != 10 && tool != 18 && tool != 14",
+      "actions": [
+        "layout = 1",
+        "mode = tool",
+        "pressed = 0"
+      ],
+      "calls": [
+        "RestoreBuildMenuControlBitmap",
+        "DrawBuildMenuModeLabels",
+        "DrawSelectedBuildingDetails",
+        "PlaySoundEffect(13)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "pressed",
+      "doc": "Depress the close button and retain its control index.",
+      "src": "BAUMENU.PAS:179",
+      "event": "press-palette-button",
+      "guard": "hit == 1",
+      "actions": [
+        "pressed = 1"
+      ],
+      "calls": [
+        "DrawPressedBuildMenuCloseButton",
+        "PlaySoundEffect(8)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "pressed",
+      "doc": "Depress the rotation button and retain its control index.",
+      "src": "BAUMENU.PAS:186",
+      "event": "press-palette-button",
+      "guard": "hit == 10 && canRotate",
+      "actions": [
+        "pressed = 10"
+      ],
+      "calls": [
+        "DrawPressedBuildRotationButton",
+        "PlaySoundEffect(8)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "pressed",
+      "doc": "Depress the keeptool button and retain its control index.",
+      "src": "BAUMENU.PAS:216",
+      "event": "press-palette-button",
+      "guard": "hit == 31",
+      "actions": [
+        "pressed = 31"
+      ],
+      "calls": [
+        "DrawPressedBuildMenuKeepToolButton",
+        "PlaySoundEffect(8)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "pressed",
+      "doc": "Depress the cancel button and retain its control index.",
+      "src": "BAUMENU.PAS:223",
+      "event": "press-palette-button",
+      "guard": "hit == 29",
+      "actions": [
+        "pressed = 29"
+      ],
+      "calls": [
+        "DrawPressedBuildMenuCancelButton",
+        "PlaySoundEffect(8)"
+      ]
+    },
+    {
+      "from": "pressed",
+      "to": "collapsed",
+      "doc": "Release over Close or Cancel to restore the default tool and collapse the palette.",
+      "src": "BAUMENU.PAS:270",
+      "event": "release-palette-button",
+      "guard": "inside && (pressed == 1 || pressed == 29)",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "DeactivateModeAndSelectDefault",
+        "TBaumenue.CollapseBuildMenu"
+      ]
+    },
+    {
+      "from": "pressed",
+      "to": "collapsed",
+      "doc": "Release over Keep Tool to collapse while preserving the current tool selection.",
+      "src": "BAUMENU.PAS:290",
+      "event": "release-palette-button",
+      "guard": "inside && pressed == 31",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "TBaumenue.CollapseBuildMenu"
+      ]
+    },
+    {
+      "from": "pressed",
+      "to": "ready",
+      "doc": "Advance the quarter-turn preview and redraw the selected building.",
+      "src": "BAUMENU.PAS:299",
+      "event": "release-palette-button",
+      "guard": "inside && pressed == 10",
+      "actions": [
+        "rotation = (rotation + 1) % 4",
+        "pressed = 0"
+      ],
+      "calls": [
+        "ReleaseBuildRotationButton",
+        "DrawSelectedBuildingDetails"
+      ]
+    },
+    {
+      "from": "pressed",
+      "to": "ready",
+      "doc": "Release outside the original bounds and clear the pressed control.",
+      "src": "BAUMENU.PAS:339",
+      "event": "release-palette-button",
+      "guard": "!inside",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "PlaySoundEffect(10)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "collapsed",
+      "doc": "Collapse the palette while keeping the selected tool.",
+      "src": "BAUMENU.PAS:1207",
+      "event": "enter",
+      "calls": [
+        "TBaumenue.CollapseBuildMenu"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "collapsed",
+      "doc": "Deactivate the active tool, select the default and collapse.",
+      "src": "BAUMENU.PAS:1204",
+      "event": "escape",
+      "calls": [
+        "DeactivateModeAndSelectDefault",
+        "TBaumenue.CollapseBuildMenu"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "doc": "Select the row at the pointer position and play the selection sound.",
+      "src": "BAUMENU.PAS:207",
+      "event": "click-list",
+      "calls": [
+        "SelectBuildChoiceAtListY",
+        "PlaySoundEffect(8)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "collapsed",
+      "doc": "Select the row and collapse the palette on a double click.",
+      "src": "BAUMENU.PAS:212",
+      "event": "double-click-list",
+      "calls": [
+        "SelectBuildChoiceAtListY",
+        "TBaumenue.CollapseBuildMenu"
+      ]
+    }
+  ],
+  "notes": [
+    "Hit tests and button priority are exposed as a decoded control number. List selection and preview rendering are delegated to Pascal calls. Title drag and list scrolling are outside this model.",
+    "The English retail key handler skips menu item 10 when cycling in scenario 10. HD scaling and panel raising are conditional source paths."
+  ]
+}

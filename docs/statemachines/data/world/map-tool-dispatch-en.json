@@ -1,0 +1,292 @@
+{
+  "id": "map-tool-dispatch-en",
+  "title": "English map tool dispatch",
+  "summary": "Route one English-edition map action through the active tool selector.",
+  "kind": "dispatcher",
+  "sources": [
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "ApplySelectedMapTool",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "TryConstructionAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "TryRaiseTerrainAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "TryLowerTerrainAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "DemolishAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "RequestSelectedSabotageAtCursor",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The map action is waiting for the current tool mode."
+    },
+    {
+      "id": "route",
+      "label": "Route",
+      "doc": "The tool dispatcher examines the selected mode.",
+      "kind": "choice"
+    },
+    {
+      "id": "build",
+      "label": "Build",
+      "doc": "A construction wrapper uses the selected construction kind.",
+      "machine": "cursor-construction"
+    },
+    {
+      "id": "terrain",
+      "label": "Terrain",
+      "doc": "The active company applied a raise or lower action.",
+      "machine": "cursor-terrain-edit"
+    },
+    {
+      "id": "returned",
+      "label": "Returned",
+      "doc": "The selected action has finished or the mode was ignored."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "route",
+      "src": "MAPTOOLS.PAS:171",
+      "doc": "Read the active map tool before choosing a handler.",
+      "event": "apply"
+    },
+    {
+      "from": "route",
+      "to": "terrain",
+      "src": "MAPTOOLS.PAS:172",
+      "doc": "Raise the selected terrain vertex.",
+      "guard": "mode == 6",
+      "calls": [
+        "TryRaiseTerrainAtCursor"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "terrain",
+      "src": "MAPTOOLS.PAS:173",
+      "doc": "Lower the selected terrain vertex.",
+      "guard": "mode == 7",
+      "calls": [
+        "TryLowerTerrainAtCursor"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "returned",
+      "src": "MAPTOOLS.PAS:174",
+      "doc": "Use the cursor map cell to demolish a tile or building.",
+      "guard": "mode == 8",
+      "calls": [
+        "DemolishAtCursor"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "returned",
+      "src": "MAPTOOLS.PAS:187",
+      "doc": "Refresh the hovered tile and request the selected sabotage item.",
+      "guard": "mode == 21",
+      "calls": [
+        "RequestSelectedSabotageAtCursor"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:175",
+      "doc": "Construction tool 9 delegates to the common placement routine for the active company.",
+      "guard": "mode == 9",
+      "calls": [
+        "TryConstructionForMapTool9"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:176",
+      "doc": "Construction tool 10 delegates to the common placement routine for the active company.",
+      "guard": "mode == 10",
+      "calls": [
+        "TryConstructionForMapTool10"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:177",
+      "doc": "Construction tool 11 delegates to the common placement routine for the active company.",
+      "guard": "mode == 11",
+      "calls": [
+        "TryConstructionForMapTool11"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:178",
+      "doc": "Construction tool 12 delegates to the common placement routine for the active company.",
+      "guard": "mode == 12",
+      "calls": [
+        "TryConstructionForMapTool12"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:179",
+      "doc": "Construction tool 13 delegates to the common placement routine for the active company.",
+      "guard": "mode == 13",
+      "calls": [
+        "TryConstructionForMapTool13"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:180",
+      "doc": "Construction tool 14 delegates to the common placement routine for the active company.",
+      "guard": "mode == 14",
+      "calls": [
+        "TryConstructionForMapTool14"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:181",
+      "doc": "Construction tool 15 delegates to the common placement routine for the active company.",
+      "guard": "mode == 15",
+      "calls": [
+        "TryConstructionForMapTool15"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:183",
+      "doc": "Construction tool 17 delegates to the common placement routine for the active company.",
+      "guard": "mode == 17",
+      "calls": [
+        "TryConstructionForMapTool17"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:184",
+      "doc": "Construction tool 18 delegates to the common placement routine for the active company.",
+      "guard": "mode == 18",
+      "calls": [
+        "TryConstructionForMapTool18"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:185",
+      "doc": "Construction tool 19 delegates to the common placement routine for the active company.",
+      "guard": "mode == 19",
+      "calls": [
+        "TryConstructionForMapTool19"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "build",
+      "src": "MAPTOOLS.PAS:186",
+      "doc": "Construction tool 20 delegates to the common placement routine for the active company.",
+      "guard": "mode == 20",
+      "calls": [
+        "TryConstructionForMapTool20"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "returned",
+      "src": "MAPTOOLS.PAS:182",
+      "doc": "Tool 16 has an explicit empty handler.",
+      "guard": "mode == 16"
+    },
+    {
+      "from": "route",
+      "to": "returned",
+      "src": "MAPTOOLS.PAS:188",
+      "doc": "Return without calling a tool for selectors outside this dispatch range.",
+      "guard": "mode < 6 || mode > 21"
+    },
+    {
+      "from": "build",
+      "to": "ready",
+      "src": "MAPTOOLS.PAS:107",
+      "doc": "Allow another map action after the construction routine returns.",
+      "event": "next"
+    },
+    {
+      "from": "terrain",
+      "to": "ready",
+      "src": "MAPTOOLS.PAS:76",
+      "doc": "Allow another map action after the terrain routine returns.",
+      "event": "next"
+    },
+    {
+      "from": "returned",
+      "to": "ready",
+      "src": "MAPTOOLS.PAS:189",
+      "doc": "Allow another independent dispatch after the current action returns.",
+      "event": "next"
+    }
+  ],
+  "variables": [
+    {
+      "name": "mode",
+      "type": "int",
+      "role": "input",
+      "init": 6,
+      "doc": "ActiveMapToolMode selects how the main map click is applied.",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "events": [
+    {
+      "id": "apply",
+      "label": "Apply",
+      "doc": "Invoke the selected tool from the main map."
+    },
+    {
+      "id": "next",
+      "label": "Next",
+      "doc": "Start a new independent dispatch after the current action."
+    }
+  ],
+  "notes": [
+    "SCHIRM.PAS:935 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations."
+  ],
+  "parent": "world-overview",
+  "level": 2,
+  "subsystem": "world",
+  "initial": "ready"
+}

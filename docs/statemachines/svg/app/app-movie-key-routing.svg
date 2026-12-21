@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1033 272" width="1033" height="272" role="img" aria-labelledby="t d" data-machine="app-movie-key-routing" data-body="0 74 1033 198">
+<title id="t">Movie skip key routing through the dummy form</title><desc id="d">While a full-screen movie plays, keyboard focus sits on the invisible TDummyForm. Its FormKeyDown forwards every key to the ending form when that form is visible, otherwise to the background form, whose handler skips the logo or title movie when the startup timer is at tag 410 or 1113.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1033" height="272" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 3 · app · 3 states · 5 transitions</text>
+<text class="fa-title" x="24" y="53">Movie skip key routing through the dummy form</text>
+<line class="fa-rule" x1="24" y1="66" x2="1009" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M444.0,66.0 C444.0,66.0 466.0,70.5 488.0,111.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M444.0,66.0 C444.0,66.0 466.0,70.5 488.0,111.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M685.0,115.0 C707.0,80.0 718.0,80.0 735.1,80.0 C752.2,80.0 775.3,80.0 804.3,80.0 C833.2,80.0 868.0,80.0 890.0,80.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M685.0,115.0 C707.0,80.0 718.0,80.0 735.1,80.0 C752.2,80.0 775.3,80.0 804.3,80.0 C833.2,80.0 868.0,80.0 890.0,80.0"/>
+<rect class="fa-lbg" x="738.5" y="62.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="787.5" y="76.0" text-anchor="middle">key</text>
+<text class="fa-ac" x="787.5" y="90.0" text-anchor="middle">/ skipped = 0</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M890.0,91.0 C868.0,129.0 857.0,129.0 839.9,129.0 C822.8,129.0 799.7,129.0 770.7,129.0 C741.8,129.0 707.0,129.0 685.0,129.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M890.0,91.0 C868.0,129.0 857.0,129.0 839.9,129.0 C822.8,129.0 799.7,129.0 770.7,129.0 C741.8,129.0 707.0,129.0 685.0,129.0"/>
+<rect class="fa-lbg" x="729.0" y="111.0" width="117" height="34" rx="4"/>
+<text class="fa-gd" x="787.5" y="125.0" text-anchor="middle">[ending_visible]</text>
+<text class="fa-ac" x="787.5" y="139.0" text-anchor="middle">/ skipped = 2</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M890.0,69.0 C868.0,35.0 857.0,35.0 839.9,35.0 C822.8,35.0 799.7,35.0 776.5,35.0 C753.3,35.0 730.2,35.0 678.4,35.0 C626.7,35.0 546.3,35.0 488.8,35.0 C431.2,35.0 396.3,35.0 361.5,35.0 C326.7,35.0 291.8,35.0 268.9,35.0 C246.0,35.0 235.0,35.0 213.0,111.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M890.0,69.0 C868.0,35.0 857.0,35.0 839.9,35.0 C822.8,35.0 799.7,35.0 776.5,35.0 C753.3,35.0 730.2,35.0 678.4,35.0 C626.7,35.0 546.3,35.0 488.8,35.0 C431.2,35.0 396.3,35.0 361.5,35.0 C326.7,35.0 291.8,35.0 268.9,35.0 C246.0,35.0 235.0,35.0 213.0,111.0"/>
+<rect class="fa-lbg" x="525.0" y="24.0" width="123" height="20" rx="4"/>
+<text class="fa-gd" x="586.5" y="38.0" text-anchor="middle">[!ending_visible]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M213.0,122.0 C235.0,122.0 292.8,122.0 350.5,122.0 C408.3,122.0 466.0,122.0 488.0,122.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M213.0,122.0 C235.0,122.0 292.8,122.0 350.5,122.0 C408.3,122.0 466.0,122.0 488.0,122.0"/>
+<rect class="fa-lbg" x="257.0" y="104.0" width="187" height="34" rx="4"/>
+<text class="fa-gd" x="350.5" y="118.0" text-anchor="middle">[tag == 1113 || tag == 410]</text>
+<text class="fa-ac" x="350.5" y="132.0" text-anchor="middle">/ skipped = 1</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M213.0,133.0 C235.0,164.0 246.0,164.0 267.1,164.0 C288.2,164.0 319.3,164.0 350.5,164.0 C381.7,164.0 412.8,164.0 433.9,164.0 C455.0,164.0 466.0,164.0 488.0,133.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M213.0,133.0 C235.0,164.0 246.0,164.0 267.1,164.0 C288.2,164.0 319.3,164.0 350.5,164.0 C381.7,164.0 412.8,164.0 433.9,164.0 C455.0,164.0 466.0,164.0 488.0,133.0"/>
+<rect class="fa-lbg" x="257.0" y="153.0" width="187" height="20" rx="4"/>
+<text class="fa-gd" x="350.5" y="167.0" text-anchor="middle">[tag != 1113 &amp;&amp; tag != 410]</text>
+</g>
+<circle class="fa-dot" cx="436" cy="66" r="6"/>
+<g class="fa-state fa-initial" data-id="waiting">
+<rect x="488" y="100" width="197" height="44" rx="22"/>
+<text x="586.5" y="127" text-anchor="middle">Focus on dummy form</text>
+</g>
+<g class="fa-state fa-choice" data-id="route">
+<rect x="890" y="58" width="119" height="44" rx="22"/>
+<text x="949.5" y="85" text-anchor="middle">Route key</text>
+</g>
+<g class="fa-state fa-choice" data-id="background-key">
+<rect x="24" y="100" width="189" height="44" rx="22"/>
+<text x="118.5" y="127" text-anchor="middle">Background handler</text>
+</g>
+</g></svg>

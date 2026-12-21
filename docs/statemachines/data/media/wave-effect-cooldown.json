@@ -1,0 +1,187 @@
+{
+  "id": "wave-effect-cooldown",
+  "title": "Wave effect replay gate",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "fsm",
+  "summary": "Each sound effect has a replay countdown. The playback routine resolves aliases before checking readiness, and actor updates decrement positive countdowns.",
+  "sources": [
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "PlaySoundEffect",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "InitializeWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "PlaySoundEffect",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/EREIGN.PAS",
+      "function": "AdvanceEventActors",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "wave_feature",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "GameFeatureFlags[2] enables the wave device."
+    },
+    {
+      "name": "effects_feature",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "GameFeatureFlags[1] enables sound effects."
+    },
+    {
+      "name": "requested",
+      "role": "input",
+      "type": "int",
+      "init": 43,
+      "doc": "EffectIndex supplied by the caller, including aliases 43 and 44.",
+      "min": 1,
+      "max": 44
+    },
+    {
+      "name": "tracked",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "doc": "Canonical effect index tracked by this view.",
+      "min": 1,
+      "max": 42
+    },
+    {
+      "name": "replay_delay",
+      "role": "input",
+      "type": "int",
+      "init": 50,
+      "doc": "ReplayDelayTable entry for this effect.",
+      "min": 0,
+      "max": 32767
+    },
+    {
+      "name": "remaining",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "SoundReplayCountdownTable entry for the tracked effect.",
+      "min": 0,
+      "max": 32767
+    }
+  ],
+  "events": [
+    {
+      "id": "play",
+      "label": "Play",
+      "doc": "Submit a sound effect request with its effect index."
+    },
+    {
+      "id": "actor-tick",
+      "label": "Actor tick",
+      "doc": "Advance actor processing and decrement replay countdowns."
+    },
+    {
+      "id": "initialize",
+      "label": "Initialize",
+      "doc": "Initialize the wave mixer and clear sample countdowns."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The tracked effect is ready to be submitted to WAVEMIX."
+    },
+    {
+      "id": "cooldown",
+      "label": "Cooldown",
+      "doc": "The tracked effect has a positive replay countdown."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "cooldown",
+      "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
+      "src": "WAVEFX.PAS:241",
+      "from": "ready",
+      "event": "play",
+      "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay > 0",
+      "actions": [
+        "remaining = replay_delay"
+      ],
+      "calls": [
+        "WaveMixPlay"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
+      "src": "WAVEFX.PAS:241",
+      "from": "ready",
+      "event": "play",
+      "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay == 0",
+      "actions": [
+        "remaining = replay_delay"
+      ],
+      "calls": [
+        "WaveMixPlay"
+      ]
+    },
+    {
+      "to": "cooldown",
+      "doc": "Suppress repeated playback while the effect countdown is nonzero.",
+      "src": "WAVEFX.PAS:231",
+      "from": "cooldown",
+      "event": "play",
+      "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2))"
+    },
+    {
+      "to": "cooldown",
+      "doc": "Decrement a positive countdown with more than one tick left.",
+      "src": "EREIGN.PAS:1919",
+      "from": "cooldown",
+      "event": "actor-tick",
+      "guard": "remaining > 1",
+      "actions": [
+        "remaining--"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Reach zero on the last remaining countdown tick.",
+      "src": "EREIGN.PAS:1919",
+      "from": "cooldown",
+      "event": "actor-tick",
+      "guard": "remaining == 1",
+      "actions": [
+        "remaining = 0"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Reset the replay counter while opening each sample during mixer initialization.",
+      "src": "WAVEFX.PAS:208",
+      "from": "*",
+      "event": "initialize",
+      "guard": "wave_feature",
+      "actions": [
+        "remaining = 0"
+      ]
+    }
+  ],
+  "notes": [
+    "The model follows one countdown slot. Requests for other effects can change their own slots. The replay delay is a simulation input from the native table. Effect 3 defaults to 50 ticks from src/data/CREDIT.INC. WaveMixPlay has no success check before setting the countdown. The English playback provider is WAVEFX. SOUND provides German playback and EREIGN advances the shared countdown table."
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "id": "island-disaster",
+  "title": "Island disaster (storm surge, earthquake, oil spill)",
+  "level": 3,
+  "parent": "timed-event-row",
+  "subsystem": "objects",
+  "kind": "flags",
+  "summary": "The TerrainEventFlags raised when a kind 2 timed event starts and cleared when it completes. Storm surge redraws the map, the earthquake saves and later restores the main and news window positions (the screen shakes in between), and the oil spill starts and finishes its sound.",
+  "stateVar": "TerrainEventFlags.StormSurgeActive / EarthquakeActive / OilSpillActive",
+  "sources": [
+    {
+      "file": "src/main/TIMEEVNT.PAS",
+      "function": "AdvanceTimedEvents",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "news",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "values": {
+        "1": "MAP.NewsStormSurge",
+        "2": "MAP.NewsEarthquake",
+        "3": "MAP.NewsOilSpill"
+      },
+      "min": 1,
+      "max": 3,
+      "doc": "StartMessage.Lo of the kind 2 row: which disaster it is."
+    },
+    {
+      "name": "storm",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "TerrainEventFlags.StormSurgeActive: the sea is flooding the coast."
+    },
+    {
+      "name": "quake",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "TerrainEventFlags.EarthquakeActive: the island is shaking."
+    },
+    {
+      "name": "oil",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "TerrainEventFlags.OilSpillActive: an oil slick is on the beaches."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "kind 2 row starts",
+      "doc": "A disaster row won its start roll with GameFeatureFlags[5] set."
+    },
+    {
+      "id": "complete",
+      "label": "kind 2 row completes",
+      "doc": "The row's ElapsedTicks reached CompletionTick."
+    }
+  ],
+  "initial": "calm",
+  "states": [
+    {
+      "id": "calm",
+      "label": "Calm",
+      "doc": "No disaster flag is set."
+    },
+    {
+      "id": "storm-surge",
+      "label": "Storm surge",
+      "doc": "StormSurgeActive is 1 and the main map has been redrawn with the flood."
+    },
+    {
+      "id": "earthquake",
+      "label": "Earthquake",
+      "doc": "EarthquakeActive is 1; the main window position is saved in AuctionDecisions.SavedMainWindowPosition."
+    },
+    {
+      "id": "oil-spill",
+      "label": "Oil spill",
+      "doc": "OilSpillActive is 1 and the oil spill effect runs at the viewport origin."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "calm",
+      "to": "storm-surge",
+      "event": "start",
+      "guard": "news == 1",
+      "actions": [
+        "storm = 1"
+      ],
+      "calls": [
+        "SOUND.ApplyStormSurge",
+        "SCHIRM.RedrawMainMap"
+      ],
+      "doc": "A storm surge hits the island.",
+      "src": "TIMEEVNT.PAS:77"
+    },
+    {
+      "from": "calm",
+      "to": "earthquake",
+      "event": "start",
+      "guard": "news == 2",
+      "actions": [
+        "quake = 1"
+      ],
+      "calls": [
+        "SOUND.BeginEarthquake"
+      ],
+      "doc": "An earthquake starts; the window position is remembered so it can be restored.",
+      "src": "TIMEEVNT.PAS:83"
+    },
+    {
+      "from": "calm",
+      "to": "oil-spill",
+      "event": "start",
+      "guard": "news == 3",
+      "actions": [
+        "oil = 1"
+      ],
+      "calls": [
+        "SOUND.BeginOilSpill"
+      ],
+      "doc": "A tanker spills oil.",
+      "src": "TIMEEVNT.PAS:90"
+    },
+    {
+      "from": "storm-surge",
+      "to": "calm",
+      "event": "complete",
+      "actions": [
+        "storm = 0"
+      ],
+      "calls": [
+        "SOUND.CreditStormSurgeCompensation",
+        "SCHIRM.RedrawMainMap"
+      ],
+      "doc": "The surge ends and the companies get storm compensation.",
+      "src": "TIMEEVNT.PAS:148"
+    },
+    {
+      "from": "earthquake",
+      "to": "calm",
+      "event": "complete",
+      "actions": [
+        "quake = 0"
+      ],
+      "calls": [
+        "SOUND.CreditEarthquakeCompensation"
+      ],
+      "doc": "The quake ends: compensation is paid and the main and news windows move back to their saved places.",
+      "src": "TIMEEVNT.PAS:154"
+    },
+    {
+      "from": "oil-spill",
+      "to": "calm",
+      "event": "complete",
+      "actions": [
+        "oil = 0"
+      ],
+      "calls": [
+        "SOUND.FinishOilSpill"
+      ],
+      "doc": "The oil spill is cleaned up.",
+      "src": "TIMEEVNT.PAS:163"
+    }
+  ],
+  "notes": [
+    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:139). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
+    "Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1821) and DATEN.ArmTimedEvent (DATEN.PAS:1809) instead (SCHIRM.PAS:1357). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared."
+  ]
+}

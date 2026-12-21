@@ -1,0 +1,350 @@
+{
+  "id": "auction-hammer",
+  "title": "Auction bidding and hammer",
+  "level": 3,
+  "parent": "auction-lifecycle",
+  "subsystem": "economy",
+  "kind": "fsm",
+  "summary": "Timer3 drives the bidding: rivals with a higher limit bid at random, each bid raises the price 5% and resets the hammer, and after a quiet spell Random(20) advances the going-once, going-twice, sold strokes with sounds 26 to 28.",
+  "stateVar": "Auction.Phase",
+  "sources": [
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.Timer3Timer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "RaiseAuctionBid",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.knopfimageMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.knopfimageMouseUp",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "phase",
+      "role": "output",
+      "type": "int",
+      "init": 255,
+      "min": 0,
+      "max": 255,
+      "values": {
+        "255": "no bid yet",
+        "0": "bid placed",
+        "1": "going once",
+        "2": "going twice",
+        "3": "sold"
+      },
+      "doc": "Auction.Phase: 255 before any bid, 0 after a bid, 1..3 hammer strokes."
+    },
+    {
+      "name": "price",
+      "role": "output",
+      "type": "int",
+      "init": 1000,
+      "min": 0,
+      "doc": "Auction.Amounts[0]: the current bid."
+    },
+    {
+      "name": "playerLimit",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Auction.Amounts[1]: the most the player may bid."
+    },
+    {
+      "name": "rivalLimit",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Auction.Amounts[bidder] of the randomly picked rival 2..8."
+    },
+    {
+      "name": "bidder",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 8,
+      "doc": "Auction.Bidder: owner of the high bid; 1 is the player."
+    },
+    {
+      "name": "rivalIsBidder",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "1 when the random rival already holds the high bid."
+    },
+    {
+      "name": "quiet",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Auction.Ticks > Auction.Limit + 10: enough Timer3 ticks without a stroke."
+    },
+    {
+      "name": "roll20",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Random(20) = 1 on this tick."
+    },
+    {
+      "name": "roll30",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Random(30) = 1 on this tick."
+    }
+  ],
+  "events": [
+    {
+      "id": "timer3",
+      "label": "Timer3 tick",
+      "doc": "The bidding animation timer fires while Auction.Active."
+    },
+    {
+      "id": "player-bid",
+      "label": "Player bids",
+      "doc": "Release on the bid button (region 3) or Enter (MAIN only) with bidding active."
+    }
+  ],
+  "initial": "no-bid",
+  "states": [
+    {
+      "id": "no-bid",
+      "label": "No bid yet",
+      "doc": "Phase 255: the hammer does not move; only rivals or the player can open."
+    },
+    {
+      "id": "bid-standing",
+      "label": "Bid standing",
+      "doc": "Phase 0: a bid was placed and the quiet counter runs."
+    },
+    {
+      "id": "going-once",
+      "label": "Going once",
+      "doc": "Phase 1, sound 26."
+    },
+    {
+      "id": "going-twice",
+      "label": "Going twice",
+      "doc": "Phase 2, sound 27."
+    },
+    {
+      "id": "sold",
+      "label": "Sold",
+      "doc": "Phase 3, sound 28: the winner's name is drawn and Timer1 is enabled; further ticks place no bids.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "no-bid",
+      "to": "bid-standing",
+      "event": "timer3",
+      "guard": "rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 2"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "A rival whose limit exceeds the price bids.",
+      "src": "AUKTION.PAS:673"
+    },
+    {
+      "from": "no-bid",
+      "to": "bid-standing",
+      "event": "player-bid",
+      "guard": "price / 20 + price <= playerLimit",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 1"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "The player bids within the limit.",
+      "src": "AUKTION.PAS:844"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "event": "player-bid",
+      "guard": "price / 20 + price > playerLimit",
+      "calls": [
+        "GFX.ShowStatusMessage"
+      ],
+      "doc": "Bid above the player's limit: status message 'cannot afford' and no bid.",
+      "src": "AUKTION.PAS:792"
+    },
+    {
+      "from": "bid-standing",
+      "to": "bid-standing",
+      "event": "timer3",
+      "guard": "rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price && !(quiet != 0 && roll20 != 0)",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 2"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "A rival outbids; the hammer resets.",
+      "src": "AUKTION.PAS:673"
+    },
+    {
+      "from": "bid-standing",
+      "to": "bid-standing",
+      "event": "player-bid",
+      "guard": "price / 20 + price <= playerLimit",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 1"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "The player outbids.",
+      "src": "AUKTION.PAS:844"
+    },
+    {
+      "from": "bid-standing",
+      "to": "going-once",
+      "event": "timer3",
+      "guard": "quiet != 0 && roll20 != 0",
+      "actions": [
+        "phase = 1"
+      ],
+      "calls": [
+        "PlaySoundEffect"
+      ],
+      "doc": "Quiet long enough and Random(20) = 1.",
+      "src": "AUKTION.PAS:637"
+    },
+    {
+      "from": "going-once",
+      "to": "going-twice",
+      "event": "timer3",
+      "guard": "quiet != 0 && roll20 != 0",
+      "actions": [
+        "phase = 2"
+      ],
+      "calls": [
+        "PlaySoundEffect"
+      ],
+      "doc": "Second stroke.",
+      "src": "AUKTION.PAS:637"
+    },
+    {
+      "from": "going-once",
+      "to": "bid-standing",
+      "event": "player-bid",
+      "guard": "price / 20 + price <= playerLimit",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 1"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "A new bid resets the hammer.",
+      "src": "AUKTION.PAS:559"
+    },
+    {
+      "from": "going-once",
+      "to": "bid-standing",
+      "event": "timer3",
+      "guard": "!(quiet != 0 && roll20 != 0) && rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 2"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "A rival bid resets the hammer.",
+      "src": "AUKTION.PAS:673"
+    },
+    {
+      "from": "going-twice",
+      "to": "sold",
+      "event": "timer3",
+      "guard": "quiet != 0 && roll20 != 0",
+      "actions": [
+        "phase = 3"
+      ],
+      "calls": [
+        "PlaySoundEffect",
+        "GFX.DrawBitmapText"
+      ],
+      "doc": "Third stroke: Timer1 enabled, settlement follows in auction-lifecycle.",
+      "src": "AUKTION.PAS:660"
+    },
+    {
+      "from": "going-twice",
+      "to": "bid-standing",
+      "event": "player-bid",
+      "guard": "price / 20 + price <= playerLimit",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 1"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "A new bid resets the hammer.",
+      "src": "AUKTION.PAS:559"
+    },
+    {
+      "from": "going-twice",
+      "to": "bid-standing",
+      "event": "timer3",
+      "guard": "!(quiet != 0 && roll20 != 0) && rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price",
+      "actions": [
+        "price = price / 20 + price",
+        "phase = 0",
+        "bidder = 2"
+      ],
+      "calls": [
+        "RaiseAuctionBid"
+      ],
+      "doc": "A rival bid resets the hammer.",
+      "src": "AUKTION.PAS:673"
+    }
+  ],
+  "notes": [
+    "The bidder variable uses 2 for any rival; the source picks Random(7) + 2.",
+    "In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:633), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:665). The model lets a stroke win.",
+    "RaiseAuctionBid animates the bidder's paddle with a busy-wait loop on GetTickCount (25 ms steps) while Timer3 is disabled.",
+    "Rivals do not bid while the player holds a button (PressedRegion <> 0)."
+  ]
+}

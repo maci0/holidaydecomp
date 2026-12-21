@@ -1,0 +1,64 @@
+{
+  "id": "app-end-menu",
+  "title": "Exit confirmation menu (TEndeform)",
+  "level": 2,
+  "parent": "app-overview",
+  "subsystem": "app",
+  "kind": "fsm",
+  "summary": "The exit menu pauses the island and offers two cancel buttons (regions 1 and 5), a quit button (region 7) and a title bar (region 2) for dragging. MAP.EndMenuResources.PressedControlId remembers which region the left button went down on; the action fires only if the button is released over the same region. Quitting saves Last.map and plays the quit movie; QuitInProgress blocks Space and Escape meanwhile.",
+  "stateVar": "MAP.EndMenuResources.PressedControlId",
+  "sources": [
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.FormShow", "basis": "source" },
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.EndeImageMouseDown", "basis": "source" },
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.EndeImageMouseMove", "basis": "source" },
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.EndeImageMouseUp", "basis": "source" },
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.FormKeyDown", "basis": "source" },
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.FormHide", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "pressed", "role": "internal", "type": "int", "init": 0, "values": { "0": "none", "1": "cancel button A", "2": "title bar drag", "5": "cancel button B", "7": "quit button" }, "doc": "MAP.EndMenuResources.PressedControlId: region the left mouse button went down on." },
+    { "name": "release_inside", "role": "input", "type": "bool", "init": 1, "doc": "PointInEndMenuRegion(X, Y, pressed) at mouse-up: 1 when the button is released over the same region it was pressed on." },
+    { "name": "quit_in_progress", "role": "internal", "type": "bool", "init": 0, "doc": "TEndeform.QuitInProgress: 1 while Last.map is saved and the quit movie runs, so Space and Escape do nothing." }
+  ],
+  "events": [
+    { "id": "open", "label": "Exit menu opened", "doc": "The exit menu is shown (caller outside this slice); FormShow pauses the animation and disables the other windows." },
+    { "id": "down-cancel", "label": "Press cancel button", "doc": "Left button goes down on cancel region 1 (region 5 behaves the same)." },
+    { "id": "down-quit", "label": "Press quit button", "doc": "Left button goes down on quit region 7; button sound 8 plays." },
+    { "id": "down-title", "label": "Press title bar", "doc": "Left button goes down on region 2; the form shrinks to 16 pixels high for dragging." },
+    { "id": "drag", "label": "Move with left button", "doc": "Mouse moves with the left button held while dragging the title bar; the window follows, clamped to the screen." },
+    { "id": "up", "label": "Release left button", "doc": "Left button is released; the pressed region's action fires if release_inside." },
+    { "id": "key-cancel", "label": "Space or Escape", "doc": "The player presses Space or Escape." },
+    { "id": "key-enter", "label": "Return", "doc": "The player presses Return to quit." },
+    { "id": "movie-returned", "label": "Quit movie call returns", "doc": "ShowQuitMovie returned control to the end menu (only happens when the movie path does not halt the program)." }
+  ],
+  "initial": "hidden",
+  "states": [
+    { "id": "hidden", "label": "Hidden", "doc": "The exit menu is not on screen." },
+    { "id": "idle", "label": "Menu open", "doc": "Exitform.BMP is shown centred with its captions; the island animation is paused." },
+    { "id": "cancel-held", "label": "Cancel pressed", "doc": "A cancel button is drawn pressed." },
+    { "id": "quit-held", "label": "Quit pressed", "doc": "The quit button is drawn pressed." },
+    { "id": "dragging", "label": "Dragging", "doc": "The menu is collapsed to its 16-pixel title bar and follows the mouse." },
+    { "id": "quitting", "label": "Saving and quit movie", "doc": "The menu hid, the game is saved to Last.map in the map directory and SCHLUSS.ShowQuitMovie runs (see app-ending-window).", "machine": "app-ending-window" },
+    { "id": "closed", "label": "Closed, game resumes", "kind": "final", "doc": "The menu hid, bitmaps were freed, windows re-enabled and the animation timer resumed." }
+  ],
+  "transitions": [
+    { "from": "hidden", "to": "idle", "event": "open", "calls": ["PauseMainAnimationTimer", "DATEN.SaveAndDisableOtherWindows"], "doc": "Opening the menu pauses the island.", "src": "ENDE.PAS:298" },
+    { "from": "idle", "to": "cancel-held", "event": "down-cancel", "actions": ["pressed = 1"], "calls": ["DrawPressedEndMenuButton", "PlaySoundEffect"], "doc": "Cancel button goes down with sound 8.", "src": "ENDE.PAS:176" },
+    { "from": "idle", "to": "quit-held", "event": "down-quit", "actions": ["pressed = 7"], "calls": ["DrawPressedEndMenuButton", "PlaySoundEffect"], "doc": "Quit button goes down with sound 8.", "src": "ENDE.PAS:190" },
+    { "from": "idle", "to": "dragging", "event": "down-title", "actions": ["pressed = 2"], "doc": "Title bar grabbed; the cursor offset is stored and the window collapses to 16 pixels.", "src": "ENDE.PAS:197" },
+    { "from": "dragging", "to": "dragging", "event": "drag", "doc": "The window follows the cursor within the screen.", "src": "ENDE.PAS:211" },
+    { "from": "dragging", "to": "idle", "event": "up", "actions": ["pressed = 0"], "doc": "Releasing restores the full height.", "src": "ENDE.PAS:265" },
+    { "from": "cancel-held", "to": "closed", "event": "up", "guard": "release_inside", "actions": ["pressed = 0"], "calls": ["RestoreReleasedEndMenuButton", "ResumeMainAnimationTimer"], "doc": "Released on the cancel button: the menu hides and the game continues.", "src": "ENDE.PAS:228" },
+    { "from": "cancel-held", "to": "idle", "event": "up", "guard": "!release_inside", "actions": ["pressed = 0"], "doc": "Released elsewhere: the button pops up and nothing happens.", "src": "ENDE.PAS:225" },
+    { "from": "quit-held", "to": "quitting", "event": "up", "guard": "release_inside", "actions": ["pressed = 0", "quit_in_progress = 1"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "Released on quit: the island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:253" },
+    { "from": "quit-held", "to": "idle", "event": "up", "guard": "!release_inside", "actions": ["pressed = 0"], "doc": "Released elsewhere: quit is not triggered.", "src": "ENDE.PAS:245" },
+    { "from": "idle", "to": "closed", "event": "key-cancel", "guard": "!quit_in_progress", "calls": ["ResumeMainAnimationTimer"], "doc": "Space or Escape closes the menu and resumes the game.", "src": "ENDE.PAS:349" },
+    { "from": "idle", "to": "quitting", "event": "key-enter", "actions": ["quit_in_progress = 1"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "Return quits directly, saving Last.map first.", "src": "ENDE.PAS:357" },
+    { "from": "quitting", "to": "closed", "event": "movie-returned", "actions": ["quit_in_progress = 0"], "doc": "ShowQuitMovie returns while the movie plays; the flag is cleared. The program itself ends later in FinishEndingMovie.", "src": "ENDE.PAS:257" }
+  ],
+  "notes": [
+    "Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:181, ENDE.PAS:234); the model folds both into down-cancel.",
+    "FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:336); it runs on every Hide, including the quit path.",
+    "The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:201, ENDE.PAS:263)."
+  ]
+}

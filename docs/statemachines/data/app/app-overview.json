@@ -1,0 +1,73 @@
+{
+  "id": "app-overview",
+  "title": "Holiday Island application flow",
+  "level": 1,
+  "parent": "holiday-island",
+  "subsystem": "app",
+  "kind": "lifecycle",
+  "summary": "Top-level path of a Holiday Island session: the program block creates the forms, the background form's startup timer plays the intro and opens the start window, the island is generated or loaded, and the main screen runs until the player quits through the exit menu or the game reaches an outcome. Each state links to the machine that details it.",
+  "sources": [
+    { "file": "src/main/HOLIDAY.DPR", "function": "HOLIDAY", "basis": "source" },
+    { "file": "src/main/BACKGROU.PAS", "function": "THintergrund.Timer1Timer", "basis": "source" },
+    { "file": "src/main/START.PAS", "function": "TStartGameButton.Activate", "basis": "source" },
+    { "file": "src/main/ENDE.PAS", "function": "TEndeform.EndeImageMouseUp", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "FinishEndingMovie", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TEndingStartMenuButton.Activate", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "other_copy", "role": "input", "type": "bool", "init": 0, "doc": "Another Holiday Island process is already running, so this one exits before creating windows." },
+    { "name": "won", "role": "input", "type": "bool", "init": 1, "doc": "The game ended with the goal reached (1) or with bankruptcy (0); only a win lets the player continue on the island." },
+    { "name": "phase", "role": "output", "type": "int", "init": 0, "values": { "0": "boot", "1": "intro", "2": "start window", "3": "island", "4": "ending" }, "doc": "Coarse phase of the session, for display in the simulator." }
+  ],
+  "events": [
+    { "id": "launch", "label": "Program started", "doc": "Windows starts holiday.exe." },
+    { "id": "intro-done", "label": "Intro finished", "doc": "Logo movie, title music and splash are done and the startup timer reaches tag 500." },
+    { "id": "start-game", "label": "Start or load", "doc": "The player starts a free game or scenario, or picks a saved island, in the start window." },
+    { "id": "island-ready", "label": "Island ready", "doc": "Tag 1500 finished building or loading the island and activated the main screen." },
+    { "id": "exit-menu", "label": "Exit menu opened", "doc": "The player opens the exit confirmation menu from the main screen." },
+    { "id": "cancel", "label": "Exit cancelled", "doc": "A cancel button, Space or Escape closes the exit menu." },
+    { "id": "confirm-quit", "label": "Quit confirmed", "doc": "Quit button or Return: Last.map is saved and the farewell movie plays." },
+    { "id": "game-over", "label": "Game outcome", "doc": "Game rules outside this slice report a win or bankruptcy and the outcome movie plays." },
+    { "id": "resume", "label": "Keep playing", "doc": "After a win, the resume button on the summary returns to the island." },
+    { "id": "back-to-start", "label": "Back to start menu", "doc": "The start menu button on the summary closes the ending window." },
+    { "id": "exit", "label": "Exit from start window", "doc": "Exit button or Alt+F4 in the start window terminates the program." },
+    { "id": "movie-end", "label": "Farewell movie over", "doc": "The quit movie ends or is skipped and the program halts." }
+  ],
+  "initial": "not-running",
+  "states": [
+    { "id": "not-running", "label": "Not running", "doc": "holiday.exe has not started yet." },
+    { "id": "boot", "label": "Program block", "machine": "app-program-entry", "kind": "choice", "doc": "Single instance check and creation of the eighteen forms." },
+    { "id": "intro", "label": "Intro sequence", "machine": "app-startup-sequencer", "doc": "Logo movie, title music, splash and backdrop driven by the background timer; keys skip movies through app-movie-key-routing." },
+    { "id": "start-window", "label": "Start window", "machine": "app-start-window", "doc": "Island setup: free game, scenario, load, map generator or exit." },
+    { "id": "building", "label": "Building island", "machine": "app-progress-window", "doc": "Title movie, island generation and resource loading behind the progress window." },
+    { "id": "island", "label": "Main screen", "machine": "app-mode-button-bar", "doc": "The player builds the holiday resort; the mode bar opens windows such as the pause window and selects map tools." },
+    { "id": "exit-menu", "label": "Exit menu", "machine": "app-end-menu", "doc": "The island is paused under the exit confirmation menu." },
+    { "id": "ending", "label": "Outcome and summary", "machine": "app-ending-window", "doc": "Outcome movie, then score summary with resume, high scores, start menu and quit buttons." },
+    { "id": "quit-movie", "label": "Farewell movie", "machine": "app-ending-window", "doc": "ABEnde.avi plays before the program halts." },
+    { "id": "refused", "label": "Second copy refused", "kind": "final", "doc": "The program ended at once because Holiday Island was already running." },
+    { "id": "ended", "label": "Program ended", "kind": "final", "doc": "Application.Terminate or Halt(0) ended the process." }
+  ],
+  "transitions": [
+    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:73" },
+    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:74" },
+    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:113" },
+    { "from": "intro", "to": "start-window", "event": "intro-done", "actions": ["phase = 2"], "calls": ["START.ShowStartWindow"], "doc": "Tag 500 creates and shows the start window.", "src": "BACKGROU.PAS:450" },
+    { "from": "start-window", "to": "building", "event": "start-game", "calls": ["TStartGameButton.Activate"], "doc": "The start window hides and the timer resumes at tag 1000.", "src": "START.PAS:877" },
+    { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:1065" },
+    { "from": "building", "to": "island", "event": "island-ready", "actions": ["phase = 3"], "calls": ["SCHIRM.ActivateMainWindowAfterStartup"], "doc": "The island is on screen and playable.", "src": "BACKGROU.PAS:749" },
+    { "from": "island", "to": "exit-menu", "event": "exit-menu", "calls": ["TEndeform.FormShow"], "doc": "The exit menu pauses the island.", "src": "ENDE.PAS:298" },
+    { "from": "exit-menu", "to": "island", "event": "cancel", "calls": ["ResumeMainAnimationTimer"], "doc": "The player changes their mind and keeps playing.", "src": "ENDE.PAS:230" },
+    { "from": "exit-menu", "to": "quit-movie", "event": "confirm-quit", "actions": ["phase = 4"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "The island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:255" },
+    { "from": "island", "to": "ending", "event": "game-over", "actions": ["phase = 4"], "calls": ["ShowGameOutcomeMovie"], "doc": "The scenario goal or bankruptcy ends the game and the outcome movie plays.", "src": "SCHLUSS.PAS:631" },
+    { "from": "ending", "to": "island", "event": "resume", "guard": "won", "actions": ["phase = 3"], "calls": ["CloseEndingWindow", "SCHIRM.ResumeMainAnimationTimer"], "doc": "After a win the player keeps building.", "src": "SCHLUSS.PAS:198" },
+    { "from": "ending", "to": "start-window", "event": "back-to-start", "actions": ["phase = 2"], "calls": ["CloseEndingWindow", "DATEN.ReturnToStartMenu"], "doc": "The player goes back to the start menu; the return path inside DATEN is outside this slice.", "src": "SCHLUSS.PAS:224" },
+    { "from": "ending", "to": "quit-movie", "event": "confirm-quit", "calls": ["PlayQuitMovie"], "doc": "Quit or close on the summary plays the farewell movie.", "src": "SCHLUSS.PAS:217" },
+    { "from": "quit-movie", "to": "ended", "event": "movie-end", "calls": ["FinishEndingMovie", "ReleaseGameSession", "Halt"], "doc": "Retail halts the program after the farewell movie.", "src": "SCHLUSS.PAS:800" }
+  ],
+  "notes": [
+    "Retail German and English Win16 builds are the reference. Experimental HD, HD_WIN32, BILINGUAL and MULTIPLAYER builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.",
+    "Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.",
+    "The exit menu is shown from the file menu (DATMENU.PAS:704, DATMENU.PAS:786, DATMENU.PAS:1168) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.",
+    "The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer."
+  ]
+}

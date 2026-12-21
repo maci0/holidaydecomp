@@ -1,0 +1,427 @@
+{
+  "id": "accounting-month-phases",
+  "title": "Monthly accounting phases",
+  "level": 3,
+  "parent": "accounting-tick",
+  "subsystem": "economy",
+  "kind": "dispatcher",
+  "summary": "RunAccountingPhase maps the monthly Tick to one step: clear the owner ledger, charge advertising and interest, score regions, settle two income halves, update ratings, watch for bankruptcy, adjust rival fees and prices and record history. Ticks without a label drive the rival builder.",
+  "stateVar": "Phase",
+  "sources": [
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "RunAccountingPhase",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "phase",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 65535,
+      "doc": "Tick value passed by DispatchAccountingTick; selects the case label."
+    },
+    {
+      "name": "actorUpdate",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "min": 0,
+      "max": 1,
+      "doc": "DATEN.ActorUpdateFlags[1]: nonzero while computer resorts take building steps on idle ticks."
+    }
+  ],
+  "events": [],
+  "initial": "dispatch",
+  "states": [
+    {
+      "id": "dispatch",
+      "label": "Select phase",
+      "doc": "case Phase of in RunAccountingPhase.",
+      "kind": "choice"
+    },
+    {
+      "id": "clear-ledger",
+      "label": "Clear ledger rows (tick 2)",
+      "doc": "Rows 0..11 of OwnerLedgerRows are zeroed for every resort owner."
+    },
+    {
+      "id": "company-charge",
+      "label": "Advertising charge and loan interest (tick 4)",
+      "doc": "Row 8 takes the player's advertising charge, row 10 the loan interest (rivals pay a sixth); owners are charged and the finance rows 8, 10 and PeriodLast booked."
+    },
+    {
+      "id": "region-scores",
+      "label": "Region and building scores (tick 6)",
+      "doc": "Ticks 6 to 24 (even) walk the regions and buildings to compute value ratio and weighted scores."
+    },
+    {
+      "id": "first-half-rows",
+      "label": "First half rows (tick 26)",
+      "doc": "Ticks 26 and 28 fill ledger rows 0, 1, 4 and 5."
+    },
+    {
+      "id": "menu-refresh",
+      "label": "Menu refresh (tick 29)",
+      "doc": "Ticks 29 and 71 call UBERMENU.RefreshMenu."
+    },
+    {
+      "id": "occupancy",
+      "label": "Occupancy percent (tick 30)",
+      "doc": "Ticks 30 and 70 compute AllocatedQuantity * 100 div Capacity per building; 30 also redraws the map."
+    },
+    {
+      "id": "first-half-income",
+      "label": "First half settlement (tick 32)",
+      "doc": "Rows 0 + 1 minus 4 + 5 are credited to each owner, added to row 11 and booked to finance rows 0, 1, 4, 5."
+    },
+    {
+      "id": "statistics",
+      "label": "Tourist statistics (tick 34)",
+      "doc": "Ticks 34 to 40 and 50 to 68 (even), 57 and 72 update class counts and statistics vectors; 72 redraws the map."
+    },
+    {
+      "id": "second-half-rows",
+      "label": "Second half rows (tick 74)",
+      "doc": "Ticks 74 and 76 fill ledger rows 2, 3, 6 and 7."
+    },
+    {
+      "id": "second-half-income",
+      "label": "Second half settlement (tick 78)",
+      "doc": "Rows 2 + 3 minus 6 + 7 are credited to each owner, added to row 11 and booked to finance rows 2, 3, 6, 7."
+    },
+    {
+      "id": "decay",
+      "label": "Building decay (tick 80)",
+      "doc": "Ticks 80 and 82: each building with Condition > 0 loses one point when Random(100) is below its class decay probability."
+    },
+    {
+      "id": "ratings",
+      "label": "Ratings (tick 88)",
+      "doc": "Ticks 88, 90 and 92 total class values and blend each owner's rating toward the capacity and value-ratio scores."
+    },
+    {
+      "id": "bankruptcy-watch",
+      "label": "Bankruptcy and wealth milestones (tick 100)",
+      "doc": "Rival liquidation auctions and player wealth news are armed.",
+      "machine": "rival-bankruptcy-watch"
+    },
+    {
+      "id": "tourist-spawn",
+      "label": "Tourist origin adjustments (tick 120)",
+      "doc": "Road and water buildings nudge tourist origins with Random(2)."
+    },
+    {
+      "id": "rival-fees",
+      "label": "Rival fee adjustment (tick 130)",
+      "doc": "Rival buildings full to capacity raise their fee, under-rated ones lower it."
+    },
+    {
+      "id": "rival-prices",
+      "label": "Rival price adjustment (tick 132)",
+      "doc": "Rival shops at full capacity raise prices, under-rated ones lower them."
+    },
+    {
+      "id": "history-sample",
+      "label": "History sample (tick 139)",
+      "doc": "RecordFinanceHistorySample adds one point to the finance graphs."
+    },
+    {
+      "id": "step-actor",
+      "label": "Rival builder step",
+      "doc": "Any tick without a case label: when ActorUpdateFlags[1] is set, BAUEN.StepNextActorTask advances the computer resorts' building work."
+    },
+    {
+      "id": "returned",
+      "label": "Phase done",
+      "doc": "RunAccountingPhase returned to DispatchAccountingTick.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "dispatch",
+      "to": "clear-ledger",
+      "guard": "phase == 2",
+      "doc": "Rows 0..11 of OwnerLedgerRows are zeroed for every resort owner.",
+      "src": "ABRECHNE.PAS:1048"
+    },
+    {
+      "from": "clear-ledger",
+      "to": "returned",
+      "doc": "Clear ledger rows finished.",
+      "src": "ABRECHNE.PAS:1048"
+    },
+    {
+      "from": "dispatch",
+      "to": "company-charge",
+      "guard": "phase == 4",
+      "calls": [
+        "ComputeActorCompanyCharge",
+        "WORLDOBJ.GetActorLoanInterestCharge",
+        "WORLDOBJ.AdjustActorBalance",
+        "GELDMENU.AddFinanceAccountValue"
+      ],
+      "doc": "Row 8 takes the player's advertising charge, row 10 the loan interest (rivals pay a sixth); owners are charged and the finance rows 8, 10 and PeriodLast booked.",
+      "src": "ABRECHNE.PAS:1064"
+    },
+    {
+      "from": "company-charge",
+      "to": "returned",
+      "doc": "Advertising charge and loan interest finished.",
+      "src": "ABRECHNE.PAS:1064"
+    },
+    {
+      "from": "dispatch",
+      "to": "region-scores",
+      "guard": "phase >= 6 && phase <= 24 && phase % 2 == 0",
+      "doc": "Ticks 6 to 24 (even) walk the regions and buildings to compute value ratio and weighted scores.",
+      "src": "ABRECHNE.PAS:1103"
+    },
+    {
+      "from": "region-scores",
+      "to": "returned",
+      "doc": "Region and building scores finished.",
+      "src": "ABRECHNE.PAS:1103"
+    },
+    {
+      "from": "dispatch",
+      "to": "first-half-rows",
+      "guard": "phase == 26 || phase == 28",
+      "doc": "Ticks 26 and 28 fill ledger rows 0, 1, 4 and 5.",
+      "src": "ABRECHNE.PAS:1278"
+    },
+    {
+      "from": "first-half-rows",
+      "to": "returned",
+      "doc": "First half rows finished.",
+      "src": "ABRECHNE.PAS:1278"
+    },
+    {
+      "from": "dispatch",
+      "to": "menu-refresh",
+      "guard": "phase == 29 || phase == 71",
+      "doc": "Ticks 29 and 71 call UBERMENU.RefreshMenu.",
+      "src": "ABRECHNE.PAS:1308"
+    },
+    {
+      "from": "menu-refresh",
+      "to": "returned",
+      "doc": "Menu refresh finished.",
+      "src": "ABRECHNE.PAS:1308"
+    },
+    {
+      "from": "dispatch",
+      "to": "occupancy",
+      "guard": "phase == 30 || phase == 70",
+      "doc": "Ticks 30 and 70 compute AllocatedQuantity * 100 div Capacity per building; 30 also redraws the map.",
+      "src": "ABRECHNE.PAS:1309"
+    },
+    {
+      "from": "occupancy",
+      "to": "returned",
+      "doc": "Occupancy percent finished.",
+      "src": "ABRECHNE.PAS:1309"
+    },
+    {
+      "from": "dispatch",
+      "to": "first-half-income",
+      "guard": "phase == 32",
+      "calls": [
+        "WORLDOBJ.AdjustActorBalance",
+        "GELDMENU.AddFinanceAccountValue",
+        "GELDMENU.RefreshFinanceTotalsIfVisible"
+      ],
+      "doc": "Rows 0 + 1 minus 4 + 5 are credited to each owner, added to row 11 and booked to finance rows 0, 1, 4, 5.",
+      "src": "ABRECHNE.PAS:1336"
+    },
+    {
+      "from": "first-half-income",
+      "to": "returned",
+      "doc": "First half settlement finished.",
+      "src": "ABRECHNE.PAS:1336"
+    },
+    {
+      "from": "dispatch",
+      "to": "statistics",
+      "guard": "(phase >= 34 && phase <= 40 && phase % 2 == 0) || (phase >= 50 && phase <= 68 && phase % 2 == 0) || phase == 57 || phase == 72",
+      "doc": "Ticks 34 to 40 and 50 to 68 (even), 57 and 72 update class counts and statistics vectors; 72 redraws the map.",
+      "src": "ABRECHNE.PAS:1362"
+    },
+    {
+      "from": "statistics",
+      "to": "returned",
+      "doc": "Tourist statistics finished.",
+      "src": "ABRECHNE.PAS:1362"
+    },
+    {
+      "from": "dispatch",
+      "to": "second-half-rows",
+      "guard": "phase == 74 || phase == 76",
+      "doc": "Ticks 74 and 76 fill ledger rows 2, 3, 6 and 7.",
+      "src": "ABRECHNE.PAS:1751"
+    },
+    {
+      "from": "second-half-rows",
+      "to": "returned",
+      "doc": "Second half rows finished.",
+      "src": "ABRECHNE.PAS:1751"
+    },
+    {
+      "from": "dispatch",
+      "to": "second-half-income",
+      "guard": "phase == 78",
+      "calls": [
+        "WORLDOBJ.AdjustActorBalance",
+        "GELDMENU.AddFinanceAccountValue",
+        "GELDMENU.RefreshFinanceTotalsIfVisible"
+      ],
+      "doc": "Rows 2 + 3 minus 6 + 7 are credited to each owner, added to row 11 and booked to finance rows 2, 3, 6, 7.",
+      "src": "ABRECHNE.PAS:1783"
+    },
+    {
+      "from": "second-half-income",
+      "to": "returned",
+      "doc": "Second half settlement finished.",
+      "src": "ABRECHNE.PAS:1783"
+    },
+    {
+      "from": "dispatch",
+      "to": "decay",
+      "guard": "phase == 80 || phase == 82",
+      "doc": "Ticks 80 and 82: each building with Condition > 0 loses one point when Random(100) is below its class decay probability.",
+      "src": "ABRECHNE.PAS:1809"
+    },
+    {
+      "from": "decay",
+      "to": "returned",
+      "doc": "Building decay finished.",
+      "src": "ABRECHNE.PAS:1809"
+    },
+    {
+      "from": "dispatch",
+      "to": "ratings",
+      "guard": "phase >= 88 && phase <= 92 && phase % 2 == 0",
+      "doc": "Ticks 88, 90 and 92 total class values and blend each owner's rating toward the capacity and value-ratio scores.",
+      "src": "ABRECHNE.PAS:1832"
+    },
+    {
+      "from": "ratings",
+      "to": "returned",
+      "doc": "Ratings finished.",
+      "src": "ABRECHNE.PAS:1832"
+    },
+    {
+      "from": "dispatch",
+      "to": "bankruptcy-watch",
+      "guard": "phase == 100",
+      "calls": [
+        "IsActorNewlyBankrupt",
+        "ArmTimedEvent"
+      ],
+      "doc": "Rival liquidation auctions and player wealth news are armed.",
+      "src": "ABRECHNE.PAS:1890"
+    },
+    {
+      "from": "bankruptcy-watch",
+      "to": "returned",
+      "doc": "Bankruptcy and wealth milestones finished.",
+      "src": "ABRECHNE.PAS:1890"
+    },
+    {
+      "from": "dispatch",
+      "to": "tourist-spawn",
+      "guard": "phase == 120",
+      "doc": "Road and water buildings nudge tourist origins with Random(2).",
+      "src": "ABRECHNE.PAS:1918"
+    },
+    {
+      "from": "tourist-spawn",
+      "to": "returned",
+      "doc": "Tourist origin adjustments finished.",
+      "src": "ABRECHNE.PAS:1918"
+    },
+    {
+      "from": "dispatch",
+      "to": "rival-fees",
+      "guard": "phase == 130",
+      "calls": [
+        "DATEN.StepFeeUp",
+        "DATEN.StepFeeDown"
+      ],
+      "doc": "Rival buildings full to capacity raise their fee, under-rated ones lower it.",
+      "src": "ABRECHNE.PAS:1948"
+    },
+    {
+      "from": "rival-fees",
+      "to": "returned",
+      "doc": "Rival fee adjustment finished.",
+      "src": "ABRECHNE.PAS:1948"
+    },
+    {
+      "from": "dispatch",
+      "to": "rival-prices",
+      "guard": "phase == 132",
+      "calls": [
+        "DATEN.StepPriceUp",
+        "DATEN.StepPriceDown"
+      ],
+      "doc": "Rival shops at full capacity raise prices, under-rated ones lower them.",
+      "src": "ABRECHNE.PAS:1962"
+    },
+    {
+      "from": "rival-prices",
+      "to": "returned",
+      "doc": "Rival price adjustment finished.",
+      "src": "ABRECHNE.PAS:1962"
+    },
+    {
+      "from": "dispatch",
+      "to": "history-sample",
+      "guard": "phase == 139",
+      "calls": [
+        "GELDMENU.RecordFinanceHistorySample",
+        "GELDMENU.RefreshFinanceTotalsIfVisible"
+      ],
+      "doc": "RecordFinanceHistorySample adds one point to the finance graphs.",
+      "src": "ABRECHNE.PAS:1976"
+    },
+    {
+      "from": "history-sample",
+      "to": "returned",
+      "doc": "History sample finished.",
+      "src": "ABRECHNE.PAS:1976"
+    },
+    {
+      "from": "dispatch",
+      "to": "step-actor",
+      "guard": "!((phase == 2) || (phase == 4) || (phase >= 6 && phase <= 24 && phase % 2 == 0) || (phase == 26 || phase == 28) || (phase == 29 || phase == 71) || (phase == 30 || phase == 70) || (phase == 32) || ((phase >= 34 && phase <= 40 && phase % 2 == 0) || (phase >= 50 && phase <= 68 && phase % 2 == 0) || phase == 57 || phase == 72) || (phase == 74 || phase == 76) || (phase == 78) || (phase == 80 || phase == 82) || (phase >= 88 && phase <= 92 && phase % 2 == 0) || (phase == 100) || (phase == 120) || (phase == 130) || (phase == 132) || (phase == 139)) && actorUpdate != 0",
+      "calls": [
+        "BAUEN.StepNextActorTask"
+      ],
+      "doc": "No case label matches: the else branch runs the rival builder.",
+      "src": "ABRECHNE.PAS:1982"
+    },
+    {
+      "from": "dispatch",
+      "to": "returned",
+      "guard": "!((phase == 2) || (phase == 4) || (phase >= 6 && phase <= 24 && phase % 2 == 0) || (phase == 26 || phase == 28) || (phase == 29 || phase == 71) || (phase == 30 || phase == 70) || (phase == 32) || ((phase >= 34 && phase <= 40 && phase % 2 == 0) || (phase >= 50 && phase <= 68 && phase % 2 == 0) || phase == 57 || phase == 72) || (phase == 74 || phase == 76) || (phase == 78) || (phase == 80 || phase == 82) || (phase >= 88 && phase <= 92 && phase % 2 == 0) || (phase == 100) || (phase == 120) || (phase == 130) || (phase == 132) || (phase == 139)) && actorUpdate == 0",
+      "doc": "No case label matches and rival updates are off.",
+      "src": "ABRECHNE.PAS:1982"
+    },
+    {
+      "from": "step-actor",
+      "to": "returned",
+      "doc": "The rival builder step finished.",
+      "src": "ABRECHNE.PAS:1983"
+    }
+  ],
+  "notes": [
+    "Each state groups ticks with related bodies; exact per-tick effects inside a group (for example tick 24, whose loop body is an empty test kept for code generation) are not split out.",
+    "Ledger rows: 0..7 income and cost halves, 8 advertising charge, 9 a period amount booked at tick 4, 10 loan interest, 11 the running settlement total.",
+    "In MULTIPLAYER builds (experimental) tick 4 also charges the second human company and the finance bookings loop over LocalCompanyCount; tick 100 exits at once in a LAN match. Retail books only owner 1."
+  ]
+}

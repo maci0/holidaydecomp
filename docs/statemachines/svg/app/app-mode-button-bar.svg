@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2391 416" width="2391" height="416" role="img" aria-labelledby="t d" data-machine="app-mode-button-bar" data-body="0 74 2391 342">
+<title id="t">Main screen mode button bar</title><desc id="d">The 23 buttons along the main screen (file menu, pause, options, news monitor, finance, overview map, the build and terrain tools 6 to 20, sabotage 21 and the default pointer 22) keep a pressed flag in MAP.ModeButtonStates. ToggleSelectedModeButton opens the window or tool behind a released button and closes it for a pressed one. Tool buttons share MAP.ActiveMapToolMode; leaving a tool falls back to the build menu tool or to pointer mode 22.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="2391" height="416" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · app · 3 states · 11 transitions</text>
+<text class="fa-title" x="24" y="53">Main screen mode button bar</text>
+<line class="fa-rule" x1="24" y1="66" x2="2367" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M307.0,202.0 C307.0,202.0 325.8,238.0 495.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M307.0,202.0 C307.0,202.0 325.8,238.0 495.0,274.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M512.0,274.0 C369.0,238.0 369.0,220.0 369.0,208.2 C369.0,196.3 369.0,190.7 369.0,185.0 C369.0,179.3 369.0,173.7 369.0,158.3 C369.0,143.0 369.0,118.0 1135.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512.0,274.0 C369.0,238.0 369.0,220.0 369.0,208.2 C369.0,196.3 369.0,190.7 369.0,185.0 C369.0,179.3 369.0,173.7 369.0,158.3 C369.0,143.0 369.0,118.0 1135.0,68.0"/>
+<rect class="fa-lbg" x="345.0" y="175.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="369.0" y="189.0" text-anchor="middle">click</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M1699.0,274.0 C1566.0,238.0 1566.0,220.0 1566.0,208.2 C1566.0,196.3 1566.0,190.7 1566.0,185.0 C1566.0,179.3 1566.0,173.7 1566.0,158.3 C1566.0,143.0 1566.0,118.0 1214.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1699.0,274.0 C1566.0,238.0 1566.0,220.0 1566.0,208.2 C1566.0,196.3 1566.0,190.7 1566.0,185.0 C1566.0,179.3 1566.0,173.7 1566.0,158.3 C1566.0,143.0 1566.0,118.0 1214.0,68.0"/>
+<rect class="fa-lbg" x="1542.0" y="175.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="1566.0" y="189.0" text-anchor="middle">click</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M1149.0,68.0 C530.0,118.0 530.0,143.0 530.0,161.3 C530.0,179.7 530.0,191.3 530.0,205.9 C530.0,220.5 530.0,238.0 530.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1149.0,68.0 C530.0,118.0 530.0,143.0 530.0,161.3 C530.0,179.7 530.0,191.3 530.0,205.9 C530.0,220.5 530.0,238.0 530.0,274.0"/>
+<rect class="fa-lbg" x="407.0" y="168.0" width="245" height="34" rx="4"/>
+<text class="fa-gd" x="529.5" y="182.0" text-anchor="middle">[!pressed &amp;&amp; item &lt;= 5 &amp;&amp; tool == …]</text>
+<text class="fa-ac" x="529.5" y="196.0" text-anchor="middle">/ windows_open++</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M1228.0,68.0 C1727.0,118.0 1727.0,143.0 1727.0,161.3 C1727.0,179.7 1727.0,191.3 1727.0,205.9 C1727.0,220.5 1727.0,238.0 1727.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1228.0,68.0 C1727.0,118.0 1727.0,143.0 1727.0,161.3 C1727.0,179.7 1727.0,191.3 1727.0,205.9 C1727.0,220.5 1727.0,238.0 1727.0,274.0"/>
+<rect class="fa-lbg" x="1604.0" y="168.0" width="245" height="34" rx="4"/>
+<text class="fa-gd" x="1726.5" y="182.0" text-anchor="middle">[!pressed &amp;&amp; item &lt;= 5 &amp;&amp; tool != …]</text>
+<text class="fa-ac" x="1726.5" y="196.0" text-anchor="middle">/ windows_open++</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M1162.0,68.0 C789.0,118.0 789.0,143.0 789.0,158.3 C789.0,173.7 789.0,179.3 789.0,185.0 C789.0,190.7 789.0,196.3 789.0,208.2 C789.0,220.0 789.0,238.0 548.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1162.0,68.0 C789.0,118.0 789.0,143.0 789.0,158.3 C789.0,173.7 789.0,179.3 789.0,185.0 C789.0,190.7 789.0,196.3 789.0,208.2 C789.0,220.0 789.0,238.0 548.0,274.0"/>
+<rect class="fa-lbg" x="666.0" y="168.0" width="245" height="34" rx="4"/>
+<text class="fa-gd" x="788.5" y="182.0" text-anchor="middle">[pressed &amp;&amp; item &lt;= 5 &amp;&amp; tool == 22]</text>
+<text class="fa-ac" x="788.5" y="196.0" text-anchor="middle">/ windows_open = max(windows_open…</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M1241.0,68.0 C1986.0,118.0 1986.0,143.0 1986.0,158.3 C1986.0,173.7 1986.0,179.3 1986.0,185.0 C1986.0,190.7 1986.0,196.3 1986.0,208.2 C1986.0,220.0 1986.0,238.0 1755.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1241.0,68.0 C1986.0,118.0 1986.0,143.0 1986.0,158.3 C1986.0,173.7 1986.0,179.3 1986.0,185.0 C1986.0,190.7 1986.0,196.3 1986.0,208.2 C1986.0,220.0 1986.0,238.0 1755.0,274.0"/>
+<rect class="fa-lbg" x="1863.0" y="168.0" width="245" height="34" rx="4"/>
+<text class="fa-gd" x="1985.5" y="182.0" text-anchor="middle">[pressed &amp;&amp; item &lt;= 5 &amp;&amp; tool != 22]</text>
+<text class="fa-ac" x="1985.5" y="196.0" text-anchor="middle">/ windows_open = max(windows_open…</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M1254.0,68.0 C2245.0,118.0 2245.0,143.0 2245.0,158.3 C2245.0,173.7 2245.0,179.3 2245.0,185.0 C2245.0,190.7 2245.0,196.3 2245.0,208.2 C2245.0,220.0 2245.0,238.0 1782.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1254.0,68.0 C2245.0,118.0 2245.0,143.0 2245.0,158.3 C2245.0,173.7 2245.0,179.3 2245.0,185.0 C2245.0,190.7 2245.0,196.3 2245.0,208.2 C2245.0,220.0 2245.0,238.0 1782.0,274.0"/>
+<rect class="fa-lbg" x="2122.0" y="168.0" width="245" height="34" rx="4"/>
+<text class="fa-gd" x="2244.5" y="182.0" text-anchor="middle">[!pressed &amp;&amp; item &gt;= 6 &amp;&amp; item &lt;= …]</text>
+<text class="fa-ac" x="2244.5" y="196.0" text-anchor="middle">/ tool = item</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M1175.0,68.0 C1009.0,118.0 1009.0,143.0 1009.0,158.3 C1009.0,173.7 1009.0,179.3 1009.0,185.0 C1009.0,190.7 1009.0,196.3 1009.0,208.2 C1009.0,220.0 1009.0,238.0 566.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1175.0,68.0 C1009.0,118.0 1009.0,143.0 1009.0,158.3 C1009.0,173.7 1009.0,179.3 1009.0,185.0 C1009.0,190.7 1009.0,196.3 1009.0,208.2 C1009.0,220.0 1009.0,238.0 566.0,274.0"/>
+<rect class="fa-lbg" x="925.0" y="168.0" width="168" height="34" rx="4"/>
+<text class="fa-gd" x="1009.0" y="182.0" text-anchor="middle">[!pressed &amp;&amp; item == 22]</text>
+<text class="fa-ac" x="1009.0" y="196.0" text-anchor="middle">/ tool = 22</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M1188.0,68.0 C1188.0,118.0 1188.0,139.0 1188.0,156.5 C1188.0,174.0 1188.0,188.0 1188.0,204.0 C1188.0,220.0 1188.0,238.0 583.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1188.0,68.0 C1188.0,118.0 1188.0,139.0 1188.0,156.5 C1188.0,174.0 1188.0,188.0 1188.0,204.0 C1188.0,220.0 1188.0,238.0 583.0,274.0"/>
+<rect class="fa-lbg" x="1107.0" y="168.0" width="162" height="34" rx="4"/>
+<text class="fa-gd" x="1188.0" y="182.0" text-anchor="middle">[pressed &amp;&amp; item == 22]</text>
+<text class="fa-ac" x="1188.0" y="196.0" text-anchor="middle">/ tool = 22</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M1122.0,68.0 C147.0,118.0 147.0,143.0 147.0,158.3 C147.0,173.7 147.0,179.3 147.0,185.0 C147.0,190.7 147.0,196.3 147.0,208.2 C147.0,220.0 147.0,238.0 477.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1122.0,68.0 C147.0,118.0 147.0,143.0 147.0,158.3 C147.0,173.7 147.0,179.3 147.0,185.0 C147.0,190.7 147.0,196.3 147.0,208.2 C147.0,220.0 147.0,238.0 477.0,274.0"/>
+<rect class="fa-lbg" x="24.0" y="168.0" width="245" height="34" rx="4"/>
+<text class="fa-gd" x="146.5" y="182.0" text-anchor="middle">[pressed &amp;&amp; item &gt;= 6 &amp;&amp; item &lt;= 2…]</text>
+<text class="fa-ac" x="146.5" y="196.0" text-anchor="middle">/ tool = 22</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M1201.0,68.0 C1406.0,118.0 1406.0,143.0 1406.0,158.3 C1406.0,173.7 1406.0,179.3 1406.0,185.0 C1406.0,190.7 1406.0,196.3 1406.0,208.2 C1406.0,220.0 1406.0,238.0 1672.0,274.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1201.0,68.0 C1406.0,118.0 1406.0,143.0 1406.0,158.3 C1406.0,173.7 1406.0,179.3 1406.0,185.0 C1406.0,190.7 1406.0,196.3 1406.0,208.2 C1406.0,220.0 1406.0,238.0 1672.0,274.0"/>
+<rect class="fa-lbg" x="1283.0" y="175.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="1405.5" y="189.0" text-anchor="middle">[pressed &amp;&amp; item &gt;= 6 &amp;&amp; item &lt;= 2…]</text>
+</g>
+<circle class="fa-dot" cx="307" cy="194" r="6"/>
+<g class="fa-state fa-initial" data-id="pointer">
+<rect x="459" y="274" width="142" height="44" rx="22"/>
+<text x="530" y="301" text-anchor="middle">Pointer mode</text>
+</g>
+<g class="fa-state fa-choice" data-id="dispatch">
+<rect x="1109" y="24" width="158" height="44" rx="22"/>
+<text x="1188" y="51" text-anchor="middle">Dispatch click</text>
+</g>
+<g class="fa-state" data-id="tool-active">
+<rect x="1644" y="274" width="166" height="44" rx="22"/>
+<text x="1727" y="301" text-anchor="middle">Map tool active</text>
+</g>
+</g></svg>

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 749 802" width="749" height="802" role="img" aria-labelledby="t d" data-machine="app-end-menu" data-body="0 74 749 728">
+<title id="t">Exit confirmation menu (TEndeform)</title><desc id="d">The exit menu pauses the island and offers two cancel buttons (regions 1 and 5), a quit button (region 7) and a title bar (region 2) for dragging. MAP.EndMenuResources.PressedControlId remembers which region the left button went down on; the action fires only if the button is released over the same region. Quitting saves Last.map and plays the quit movie; QuitInProgress blocks Space and Escape meanwhile.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="749" height="802" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · app · 7 states · 13 transitions</text>
+<text class="fa-title" x="24" y="53">Exit confirmation menu (TEndeform)</text>
+<line class="fa-rule" x1="24" y1="66" x2="725" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M376.0,40.0 C376.0,40.0 376.0,62.0 376.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M376.0,40.0 C376.0,40.0 376.0,62.0 376.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M376.0,128.0 C376.0,150.0 376.0,174.8 376.0,199.5 C376.0,224.3 376.0,249.0 376.0,279.8" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M376.0,128.0 C376.0,150.0 376.0,174.8 376.0,199.5 C376.0,224.3 376.0,249.0 376.0,279.8"/>
+<rect class="fa-lbg" x="355.0" y="186.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="375.5" y="200.0" text-anchor="middle">open</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M395.0,279.8 C459.0,249.0 459.0,234.5 459.0,223.3 C459.0,212.0 459.0,204.0 459.0,196.0 C459.0,188.0 459.0,180.0 459.0,170.5 C459.0,161.0 459.0,150.0 545.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395.0,279.8 C459.0,249.0 459.0,234.5 459.0,223.3 C459.0,212.0 459.0,204.0 459.0,196.0 C459.0,188.0 459.0,180.0 459.0,170.5 C459.0,161.0 459.0,150.0 545.0,128.0"/>
+<rect class="fa-lbg" x="410.0" y="179.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="459.0" y="193.0" text-anchor="middle">down-cancel</text>
+<text class="fa-ac" x="459.0" y="207.0" text-anchor="middle">/ pressed = 1</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M336.0,279.8 C155.0,249.0 155.0,234.5 155.0,221.4 C155.0,208.3 155.0,196.7 155.0,182.1 C155.0,167.5 155.0,150.0 155.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M336.0,279.8 C155.0,249.0 155.0,234.5 155.0,221.4 C155.0,208.3 155.0,196.7 155.0,182.1 C155.0,167.5 155.0,150.0 155.0,128.0"/>
+<rect class="fa-lbg" x="106.0" y="179.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="155.0" y="193.0" text-anchor="middle">down-quit</text>
+<text class="fa-ac" x="155.0" y="207.0" text-anchor="middle">/ pressed = 7</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M364.0,323.8 C350.0,355.0 350.0,369.5 350.0,380.8 C350.0,392.0 350.0,400.0 350.0,408.0 C350.0,416.0 350.0,424.0 350.0,433.5 C350.0,443.0 350.0,454.0 405.0,476.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M364.0,323.8 C350.0,355.0 350.0,369.5 350.0,380.8 C350.0,392.0 350.0,400.0 350.0,408.0 C350.0,416.0 350.0,424.0 350.0,433.5 C350.0,443.0 350.0,454.0 405.0,476.0"/>
+<rect class="fa-lbg" x="301.0" y="391.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="350.0" y="405.0" text-anchor="middle">down-title</text>
+<text class="fa-ac" x="350.0" y="419.0" text-anchor="middle">/ pressed = 2</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M368.0,490.7 C358.0,490.7 355.0,494.3 355.0,498.0 C355.0,501.7 358.0,505.3 368.0,505.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M368.0,490.7 C358.0,490.7 355.0,494.3 355.0,498.0 C355.0,501.7 358.0,505.3 368.0,505.3"/>
+<rect class="fa-lbg" x="311.0" y="488.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="331.5" y="502.0" text-anchor="middle">drag</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M442.0,476.0 C462.0,454.0 462.0,443.0 462.0,433.5 C462.0,424.0 462.0,416.0 462.0,408.0 C462.0,400.0 462.0,392.0 462.0,380.8 C462.0,369.5 462.0,355.0 387.0,323.8" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M442.0,476.0 C462.0,454.0 462.0,443.0 462.0,433.5 C462.0,424.0 462.0,416.0 462.0,408.0 C462.0,400.0 462.0,392.0 462.0,380.8 C462.0,369.5 462.0,355.0 387.0,323.8"/>
+<rect class="fa-lbg" x="413.0" y="391.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="462.0" y="405.0" text-anchor="middle">up</text>
+<text class="fa-ac" x="462.0" y="419.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M624.0,128.0 C667.0,150.0 667.0,161.0 667.0,172.9 C667.0,184.8 667.0,197.7 667.0,210.5 C667.0,223.3 667.0,236.2 667.0,260.3 C667.0,284.3 667.0,319.7 667.0,345.6 C667.0,371.5 667.0,388.0 667.0,404.5 C667.0,421.0 667.0,437.5 667.0,463.4 C667.0,489.3 667.0,524.7 667.0,547.0 C667.0,569.3 667.0,578.7 667.0,588.0 C667.0,597.3 667.0,606.7 667.0,616.8 C667.0,627.0 667.0,638.0 628.0,660.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M624.0,128.0 C667.0,150.0 667.0,161.0 667.0,172.9 C667.0,184.8 667.0,197.7 667.0,210.5 C667.0,223.3 667.0,236.2 667.0,260.3 C667.0,284.3 667.0,319.7 667.0,345.6 C667.0,371.5 667.0,388.0 667.0,404.5 C667.0,421.0 667.0,437.5 667.0,463.4 C667.0,489.3 667.0,524.7 667.0,547.0 C667.0,569.3 667.0,578.7 667.0,588.0 C667.0,597.3 667.0,606.7 667.0,616.8 C667.0,627.0 667.0,638.0 628.0,660.0"/>
+<rect class="fa-lbg" x="608.0" y="384.0" width="117" height="48" rx="4"/>
+<text class="fa-ev" x="666.5" y="398.0" text-anchor="middle">up</text>
+<text class="fa-gd" x="666.5" y="412.0" text-anchor="middle">[release_inside]</text>
+<text class="fa-ac" x="666.5" y="426.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M584.0,128.0 C584.0,150.0 584.0,167.5 584.0,182.1 C584.0,196.7 584.0,208.3 584.0,221.4 C584.0,234.5 584.0,249.0 415.0,279.8" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M584.0,128.0 C584.0,150.0 584.0,167.5 584.0,182.1 C584.0,196.7 584.0,208.3 584.0,221.4 C584.0,234.5 584.0,249.0 415.0,279.8"/>
+<rect class="fa-lbg" x="522.0" y="172.0" width="123" height="48" rx="4"/>
+<text class="fa-ev" x="583.5" y="186.0" text-anchor="middle">up</text>
+<text class="fa-gd" x="583.5" y="200.0" text-anchor="middle">[!release_inside]</text>
+<text class="fa-ac" x="583.5" y="214.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M120.0,128.0 C83.0,150.0 83.0,161.0 83.0,172.9 C83.0,184.8 83.0,197.7 83.0,210.5 C83.0,223.3 83.0,236.2 83.0,260.2 C83.0,284.3 83.0,319.7 83.0,343.8 C83.0,367.8 83.0,380.7 83.0,393.5 C83.0,406.3 83.0,419.2 83.0,431.1 C83.0,443.0 83.0,454.0 139.0,476.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M120.0,128.0 C83.0,150.0 83.0,161.0 83.0,172.9 C83.0,184.8 83.0,197.7 83.0,210.5 C83.0,223.3 83.0,236.2 83.0,260.2 C83.0,284.3 83.0,319.7 83.0,343.8 C83.0,367.8 83.0,380.7 83.0,393.5 C83.0,406.3 83.0,419.2 83.0,431.1 C83.0,443.0 83.0,454.0 139.0,476.0"/>
+<rect class="fa-lbg" x="24.0" y="278.0" width="117" height="48" rx="4"/>
+<text class="fa-ev" x="82.5" y="292.0" text-anchor="middle">up</text>
+<text class="fa-gd" x="82.5" y="306.0" text-anchor="middle">[release_inside]</text>
+<text class="fa-ac" x="82.5" y="320.0" text-anchor="middle">/ pressed = 0 …</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M191.0,128.0 C280.0,150.0 280.0,161.0 280.0,170.5 C280.0,180.0 280.0,188.0 280.0,196.0 C280.0,204.0 280.0,212.0 280.0,223.3 C280.0,234.5 280.0,249.0 356.0,279.8" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M191.0,128.0 C280.0,150.0 280.0,161.0 280.0,170.5 C280.0,180.0 280.0,188.0 280.0,196.0 C280.0,204.0 280.0,212.0 280.0,223.3 C280.0,234.5 280.0,249.0 356.0,279.8"/>
+<rect class="fa-lbg" x="218.0" y="172.0" width="123" height="48" rx="4"/>
+<text class="fa-ev" x="279.5" y="186.0" text-anchor="middle">up</text>
+<text class="fa-gd" x="279.5" y="200.0" text-anchor="middle">[!release_inside]</text>
+<text class="fa-ac" x="279.5" y="214.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M411.0,323.8 C577.0,355.0 577.0,369.5 577.0,382.6 C577.0,395.7 577.0,407.3 577.0,419.0 C577.0,430.7 577.0,442.3 577.0,465.8 C577.0,489.3 577.0,524.7 577.0,548.8 C577.0,573.0 577.0,586.0 577.0,602.2 C577.0,618.5 577.0,638.0 577.0,660.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M411.0,323.8 C577.0,355.0 577.0,369.5 577.0,382.6 C577.0,395.7 577.0,407.3 577.0,419.0 C577.0,430.7 577.0,442.3 577.0,465.8 C577.0,489.3 577.0,524.7 577.0,548.8 C577.0,573.0 577.0,586.0 577.0,602.2 C577.0,618.5 577.0,638.0 577.0,660.0"/>
+<rect class="fa-lbg" x="509.0" y="490.0" width="136" height="34" rx="4"/>
+<text class="fa-ev" x="577.0" y="504.0" text-anchor="middle">key-cancel</text>
+<text class="fa-gd" x="577.0" y="518.0" text-anchor="middle">[!quit_in_progress]</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M340.0,323.8 C210.0,355.0 210.0,369.5 210.0,382.6 C210.0,395.7 210.0,407.3 210.0,421.9 C210.0,436.5 210.0,454.0 210.0,476.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M340.0,323.8 C210.0,355.0 210.0,369.5 210.0,382.6 C210.0,395.7 210.0,407.3 210.0,421.9 C210.0,436.5 210.0,454.0 210.0,476.0"/>
+<rect class="fa-lbg" x="132.0" y="391.0" width="155" height="34" rx="4"/>
+<text class="fa-ev" x="209.5" y="405.0" text-anchor="middle">key-enter</text>
+<text class="fa-ac" x="209.5" y="419.0" text-anchor="middle">/ quit_in_progress = 1</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M175.0,538.0 C478.0,560.0 478.0,571.0 478.0,579.3 C478.0,587.7 478.0,593.3 478.0,599.0 C478.0,604.7 478.0,610.3 478.0,618.7 C478.0,627.0 478.0,638.0 525.0,660.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M175.0,538.0 C478.0,560.0 478.0,571.0 478.0,579.3 C478.0,587.7 478.0,593.3 478.0,599.0 C478.0,604.7 478.0,610.3 478.0,618.7 C478.0,627.0 478.0,638.0 525.0,660.0"/>
+<rect class="fa-lbg" x="400.0" y="582.0" width="155" height="34" rx="4"/>
+<text class="fa-ev" x="477.5" y="596.0" text-anchor="middle">movie-returned</text>
+<text class="fa-ac" x="477.5" y="610.0" text-anchor="middle">/ quit_in_progress = 0</text>
+</g>
+<circle class="fa-dot" cx="376" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="hidden">
+<rect x="324" y="84" width="104" height="44" rx="22"/>
+<text x="376" y="111" text-anchor="middle">Hidden</text>
+</g>
+<g class="fa-state" data-id="idle">
+<rect x="316" y="279.77777777777777" width="119" height="44" rx="22"/>
+<text x="375.5" y="306.77777777777777" text-anchor="middle">Menu open</text>
+</g>
+<g class="fa-state" data-id="cancel-held">
+<rect x="505" y="84" width="158" height="44" rx="22"/>
+<text x="584" y="111" text-anchor="middle">Cancel pressed</text>
+</g>
+<g class="fa-state" data-id="quit-held">
+<rect x="84" y="84" width="142" height="44" rx="22"/>
+<text x="155" y="111" text-anchor="middle">Quit pressed</text>
+</g>
+<g class="fa-state" data-id="dragging">
+<rect x="368" y="476" width="111" height="44" rx="22"/>
+<text x="423.5" y="503" text-anchor="middle">Dragging</text>
+</g>
+<g class="fa-state fa-sub" data-id="quitting" data-child="app-ending-window">
+<rect x="68" y="476" width="213" height="62" rx="31"/>
+<text x="174.5" y="503" text-anchor="middle">Saving and quit movie</text>
+<text class="fa-child" x="174.5" y="521" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-final" data-id="closed">
+<rect x="474" y="660" width="205" height="44" rx="22"/>
+<rect class="fa-inner" x="477.5" y="663.5" width="198" height="37" rx="18.5"/>
+<text x="576.5" y="687" text-anchor="middle">Closed, game resumes</text>
+</g>
+</g></svg>

@@ -1,0 +1,238 @@
+{
+  "id": "accounting-annual-rollover",
+  "title": "Annual accounting rollover",
+  "level": 3,
+  "parent": "accounting-tick",
+  "subsystem": "economy",
+  "kind": "sequence",
+  "summary": "On January 1 RunAnnualAccountingRollover moves this year's finance rows to last year, optionally opens the finance window on tab 1, charges renovation for buildings whose owner's renovation period divides the year, and raises the loan limit by difficulty.",
+  "sources": [
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "RunAnnualAccountingRollover",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "ComputeBuildingRepairCost",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "RollFinanceAccountValues",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "showFinance",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "DATEN.GameFeatureFlags[4]: option to show the finance window at the new year."
+    },
+    {
+      "name": "difficulty",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 2,
+      "values": {
+        "0": "easy",
+        "1": "normal",
+        "2": "hard"
+      },
+      "doc": "DATEN.EconomyDifficulty: 0 easy, 1 normal, 2 hard."
+    },
+    {
+      "name": "loanLimit",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "MAP.FinanceTerms.LoanLimit: how far net worth may fall below zero before bankruptcy."
+    },
+    {
+      "name": "renovationDue",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "1 when a visited building's owner has a renovation period > 0 that divides the calendar year."
+    },
+    {
+      "name": "ownedByPlayer",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "1 when the building belongs to owner 1 (retail) or a human company (MULTIPLAYER)."
+    },
+    {
+      "name": "condition",
+      "role": "output",
+      "type": "int",
+      "init": 64,
+      "min": 0,
+      "max": 127,
+      "doc": "Building Condition byte; a renovation resets it to 127."
+    }
+  ],
+  "events": [
+    {
+      "id": "next-building",
+      "label": "Next building",
+      "doc": "The cursor moves to the next node in the first or second building list."
+    }
+  ],
+  "initial": "roll-accounts",
+  "states": [
+    {
+      "id": "roll-accounts",
+      "label": "Roll finance rows",
+      "doc": "RollFinanceAccountValues copies current rows to the previous-year rows and zeroes the current ones."
+    },
+    {
+      "id": "open-finance",
+      "label": "Open finance tab 1",
+      "doc": "OpenFinanceView(1) shows the finance window when the new-year option is on."
+    },
+    {
+      "id": "walk-buildings",
+      "label": "Walk buildings",
+      "doc": "Both building lists are visited; due buildings are renovated."
+    },
+    {
+      "id": "renovate",
+      "label": "Renovate",
+      "doc": "Condition returns to 127; the player's own buildings pay ComputeBuildingRepairCost."
+    },
+    {
+      "id": "raise-limit",
+      "label": "Raise loan limit",
+      "doc": "LoanLimit grows by 100000, 50000 or 10000 by difficulty."
+    },
+    {
+      "id": "done",
+      "label": "Year closed",
+      "doc": "Rollover returns to DispatchAccountingTick.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "roll-accounts",
+      "to": "open-finance",
+      "guard": "showFinance != 0",
+      "calls": [
+        "GELDMENU.RollFinanceAccountValues",
+        "GELDMENU.OpenFinanceView"
+      ],
+      "doc": "The finance window is shown on tab 1 at the new year.",
+      "src": "ABRECHNE.PAS:2016"
+    },
+    {
+      "from": "roll-accounts",
+      "to": "walk-buildings",
+      "guard": "showFinance == 0",
+      "calls": [
+        "GELDMENU.RollFinanceAccountValues"
+      ],
+      "doc": "The option is off; no window opens.",
+      "src": "ABRECHNE.PAS:2016"
+    },
+    {
+      "from": "open-finance",
+      "to": "walk-buildings",
+      "doc": "Start at the first building list.",
+      "src": "ABRECHNE.PAS:2018"
+    },
+    {
+      "from": "walk-buildings",
+      "to": "renovate",
+      "event": "next-building",
+      "guard": "renovationDue != 0",
+      "doc": "Renovation is due for this building.",
+      "src": "ABRECHNE.PAS:2022"
+    },
+    {
+      "from": "walk-buildings",
+      "to": "walk-buildings",
+      "event": "next-building",
+      "guard": "renovationDue == 0",
+      "doc": "Not due; skip the building.",
+      "src": "ABRECHNE.PAS:2022"
+    },
+    {
+      "from": "renovate",
+      "to": "walk-buildings",
+      "guard": "ownedByPlayer != 0",
+      "actions": [
+        "condition = 127"
+      ],
+      "calls": [
+        "WORLDOBJ.AdjustActorBalance",
+        "GELDMENU.AddFinanceAccountValue"
+      ],
+      "doc": "Player-owned: balance and finance PeriodLast row are charged; condition resets.",
+      "src": "ABRECHNE.PAS:2029"
+    },
+    {
+      "from": "renovate",
+      "to": "walk-buildings",
+      "guard": "ownedByPlayer == 0",
+      "actions": [
+        "condition = 127"
+      ],
+      "doc": "Rival-owned: renovated for free, condition resets.",
+      "src": "ABRECHNE.PAS:2034"
+    },
+    {
+      "from": "walk-buildings",
+      "to": "raise-limit",
+      "doc": "Both lists done.",
+      "src": "ABRECHNE.PAS:2058"
+    },
+    {
+      "from": "raise-limit",
+      "to": "done",
+      "guard": "difficulty == 0",
+      "actions": [
+        "loanLimit += 100000"
+      ],
+      "doc": "Easy adds 100000.",
+      "src": "ABRECHNE.PAS:2059"
+    },
+    {
+      "from": "raise-limit",
+      "to": "done",
+      "guard": "difficulty == 1",
+      "actions": [
+        "loanLimit += 50000"
+      ],
+      "doc": "Normal adds 50000.",
+      "src": "ABRECHNE.PAS:2060"
+    },
+    {
+      "from": "raise-limit",
+      "to": "done",
+      "guard": "difficulty == 2",
+      "actions": [
+        "loanLimit += 10000"
+      ],
+      "doc": "Hard adds 10000.",
+      "src": "ABRECHNE.PAS:2061"
+    }
+  ],
+  "notes": [
+    "Rival buildings get Condition 127 without paying: only the player's (or, in MULTIPLAYER, any human company's) balance is charged.",
+    "The renovation period table is indexed by owner id; Win16 reaches it through PadData1200_00CA, HD_WIN32 through RenovationPeriods. The period values come from the cycle tables the finance window steps through (finance-actions)."
+  ],
+  "findings": [
+    "Rival resorts renovate for free at the new year (ABRECHNE.PAS:2026 charges only the player)."
+  ]
+}

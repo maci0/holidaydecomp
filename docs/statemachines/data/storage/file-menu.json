@@ -1,0 +1,231 @@
+{
+  "id": "file-menu",
+  "title": "In-game file menu",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "fsm",
+  "summary": "The file menu suspends the other windows and routes save and load commands through filename focus and row selection.",
+  "sources": [
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "TDateimenue.FormShow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "TDateimenue.FormHide",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "ActivateFileMenuSave",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "IsValidSaveFileBaseName",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "LoadSelectedFileMenuGame",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "DeleteSelectedMapFile",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "focused",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The filename entry control currently owns focus."
+    },
+    {
+      "name": "validName",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The basename has one to eight characters, starts with an ASCII letter, and uses letters, digits or underscores after it."
+    },
+    {
+      "name": "validRow",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The selected row is between one and the list row count."
+    },
+    {
+      "name": "english",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The English build compiles the confirmed delete handler."
+    },
+    {
+      "name": "confirmDelete",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The user accepted the file deletion confirmation dialog."
+    }
+  ],
+  "events": [
+    {
+      "id": "show",
+      "label": "Show",
+      "doc": "The file menu form receives its show callback."
+    },
+    {
+      "id": "hide",
+      "label": "Hide",
+      "doc": "The file menu form receives its hide callback."
+    },
+    {
+      "id": "save",
+      "label": "Save",
+      "doc": "The save command reaches the filename activation handler."
+    },
+    {
+      "id": "load",
+      "label": "Load",
+      "doc": "The load command reaches the selected row handler."
+    },
+    {
+      "id": "delete",
+      "label": "Delete",
+      "doc": "The English file menu invokes the delete handler."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "The in-game file menu controls are closed."
+    },
+    {
+      "id": "visible",
+      "label": "Visible",
+      "doc": "The file menu is open while other game windows are disabled."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:1072",
+      "doc": "Pause animation, disable other windows, initialize the controls and rebuild the file list.",
+      "from": "hidden",
+      "event": "show",
+      "calls": [
+        "SCHIRM.PauseMainAnimationTimer",
+        "DATEN.SaveAndDisableOtherWindows",
+        "PopulateFileMenuMapList"
+      ]
+    },
+    {
+      "to": "hidden",
+      "src": "DATMENU.PAS:1120",
+      "doc": "Destroy the list, free the background and restore enabled states.",
+      "from": "visible",
+      "event": "hide",
+      "calls": [
+        "DATEN.RestoreWindowEnabledStates"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:886",
+      "doc": "Focus and redraw the filename field on the first save activation.",
+      "from": "visible",
+      "event": "save",
+      "guard": "!focused",
+      "actions": [
+        "focused = 1"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:865",
+      "doc": "Save the named map file, invalidate the cache and redraw the rebuilt list.",
+      "from": "visible",
+      "event": "save",
+      "guard": "focused && validName",
+      "calls": [
+        "MONITOR.SaveGameToFile",
+        "PopulateFileMenuMapList"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:873",
+      "doc": "Display an invalid filename error and refresh the image.",
+      "from": "visible",
+      "event": "save",
+      "guard": "focused && !validName",
+      "calls": [
+        "MessageDlg"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:902",
+      "doc": "Load the selected save, refresh the game windows and bring the file menu to the front.",
+      "from": "visible",
+      "event": "load",
+      "guard": "validRow",
+      "calls": [
+        "DATEN.RestoreMainMapScrollbarBackgrounds",
+        "MONITOR.LoadSavedGame",
+        "DATEN.RefreshGameWindowState"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:897",
+      "doc": "Leave the menu in place when there is no valid selected row.",
+      "from": "visible",
+      "event": "load",
+      "guard": "!validRow"
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:924",
+      "doc": "Dismiss the confirmation without deleting the map file.",
+      "from": "visible",
+      "event": "delete",
+      "guard": "english && validRow && !confirmDelete",
+      "calls": [
+        "MessageDlg"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:927",
+      "doc": "Attempt deletion, refresh the list and clear the filename field.",
+      "from": "visible",
+      "event": "delete",
+      "guard": "english && validRow && confirmDelete",
+      "calls": [
+        "DeleteFile",
+        "PopulateFileMenuMapList"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "DATMENU.PAS:916",
+      "doc": "Skip the deletion prompt when there is no valid selected row.",
+      "from": "visible",
+      "event": "delete",
+      "guard": "english && !validRow"
+    }
+  ],
+  "notes": [
+    "Focus is sampled from the filename control for each activation, including direct focus changes. The German retail build omits the English delete handler. The empty persistence hooks consume no bytes."
+  ]
+}

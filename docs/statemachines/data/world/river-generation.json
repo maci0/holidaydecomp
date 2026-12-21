@@ -1,0 +1,184 @@
+{
+  "id": "river-generation",
+  "title": "River generation",
+  "summary": "Place one river source and extend the channel until it reaches zero height or fails.",
+  "kind": "sequence",
+  "sources": [
+    {
+      "file": "src/main/MAP.PAS",
+      "function": "GenerateSingleRiver",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAP.PAS",
+      "function": "GenerateRivers",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "A single requested river attempt is ready to start."
+    },
+    {
+      "id": "source",
+      "label": "Source",
+      "doc": "A candidate cell is available for the source pair."
+    },
+    {
+      "id": "channel",
+      "label": "Channel",
+      "doc": "The placed source pair is ready for a downstream step."
+    },
+    {
+      "id": "discard",
+      "label": "Discard",
+      "doc": "An advance failed after source placement."
+    },
+    {
+      "id": "finished",
+      "label": "Finished",
+      "doc": "This river attempt has returned to its caller.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "source",
+      "src": "MAP.PAS:2939",
+      "doc": "A usable candidate lets the generator try to place its source pair.",
+      "event": "attempt",
+      "guard": "candidate",
+      "calls": [
+        "ChooseRiverSourceCandidate"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "finished",
+      "src": "MAP.PAS:2939",
+      "doc": "Skip this river when source selection finds no candidate.",
+      "event": "attempt",
+      "guard": "!candidate",
+      "calls": [
+        "ChooseRiverSourceCandidate"
+      ]
+    },
+    {
+      "from": "source",
+      "to": "channel",
+      "src": "MAP.PAS:2942",
+      "doc": "Begin downstream extension when source placement succeeds.",
+      "event": "place",
+      "guard": "result == 0",
+      "calls": [
+        "PlaceRiverSourcePair"
+      ]
+    },
+    {
+      "from": "source",
+      "to": "finished",
+      "src": "MAP.PAS:2942",
+      "doc": "Return after a source placement failure.",
+      "event": "place",
+      "guard": "result != 0",
+      "calls": [
+        "PlaceRiverSourcePair"
+      ]
+    },
+    {
+      "from": "channel",
+      "to": "channel",
+      "src": "MAP.PAS:2946",
+      "doc": "Keep extending while the downstream cell is above zero.",
+      "event": "advance",
+      "guard": "result == 0 && height != 0",
+      "calls": [
+        "AdvanceRiverOneTile",
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "from": "channel",
+      "to": "finished",
+      "src": "MAP.PAS:2946",
+      "doc": "Keep the channel when it reaches zero height without error.",
+      "event": "advance",
+      "guard": "result == 0 && height == 0",
+      "calls": [
+        "AdvanceRiverOneTile",
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "from": "channel",
+      "to": "discard",
+      "src": "MAP.PAS:2947",
+      "doc": "A failed advance requires erasing the channel, even at zero height.",
+      "event": "advance",
+      "guard": "result != 0",
+      "calls": [
+        "AdvanceRiverOneTile",
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "from": "discard",
+      "to": "finished",
+      "src": "MAP.PAS:2948",
+      "doc": "Erase the failed river using the cell and direction left by the advance.",
+      "calls": [
+        "EraseFailedRiver"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "candidate",
+      "type": "bool",
+      "role": "input",
+      "init": 1,
+      "doc": "Whether source selection found an eligible cell."
+    },
+    {
+      "name": "result",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Status of the current source placement or downstream advance. Zero means success."
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Maximum corner height of the cell after an advance."
+    }
+  ],
+  "events": [
+    {
+      "id": "attempt",
+      "label": "Attempt",
+      "doc": "Run the source selection for one river."
+    },
+    {
+      "id": "place",
+      "label": "Place",
+      "doc": "Supply the result of placing the two source cells."
+    },
+    {
+      "id": "advance",
+      "label": "Advance",
+      "doc": "Supply status and height after advancing the river by one tile."
+    }
+  ],
+  "notes": [
+    "GenerateRivers reruns this sequence for each requested attempt. Geometry and random selection stay inside the called routines."
+  ],
+  "parent": "terrain-generation",
+  "level": 3,
+  "subsystem": "world",
+  "initial": "ready"
+}

@@ -1,0 +1,286 @@
+{
+  "id": "lan-world",
+  "title": "Guest world validation and install",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "sequence",
+  "summary": "The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views.",
+  "sources": [
+    {
+      "file": "src/main/LANWORLD.PAS",
+      "function": "ApplyWorld",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANWORLD.PAS",
+      "function": "CaptureWorld",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANWORLD.PAS",
+      "function": "RefreshWorldActors",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "ApplyGuestState",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "HeaderValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether version, length, company ranges, calendar and record counts pass."
+    },
+    {
+      "name": "StatusValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the status code or tile and company color, name and advertising fields pass."
+    },
+    {
+      "name": "FinanceValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether renovation bounds and all populated finance samples pass."
+    },
+    {
+      "name": "GridValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether every tile and half-map region cell passes the grid checks."
+    },
+    {
+      "name": "ListsValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether footprints, coverage, building class and unique region IDs pass."
+    },
+    {
+      "name": "ActorsValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether actor kinds, occlusion flags, sprites and coordinates all pass."
+    }
+  ],
+  "events": [
+    {
+      "id": "snapshot",
+      "label": "Snapshot",
+      "doc": "The guest callback receives the assembled world bytes."
+    },
+    {
+      "id": "lists-ready",
+      "label": "Lists ready",
+      "doc": "All replacement list allocations and record copies completed."
+    },
+    {
+      "id": "install-world",
+      "label": "Install world",
+      "doc": "The guest swaps in the verified snapshot data."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The guest receives a reconstructed world from the transport."
+    },
+    {
+      "id": "header",
+      "label": "Header",
+      "doc": "The packed world header and total byte length are checked.",
+      "kind": "choice"
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "doc": "The status payload and all company display fields are checked.",
+      "kind": "choice"
+    },
+    {
+      "id": "finance",
+      "label": "Finance",
+      "doc": "The renovation periods and finance-series history are checked.",
+      "kind": "choice"
+    },
+    {
+      "id": "grid",
+      "label": "Grid",
+      "doc": "The world terrain, structure visuals and region grid are checked.",
+      "kind": "choice"
+    },
+    {
+      "id": "lists",
+      "label": "Lists",
+      "doc": "The placement, building and region records are checked against the map.",
+      "kind": "choice"
+    },
+    {
+      "id": "actors",
+      "label": "Actors",
+      "doc": "The actor records and four facing frames are checked.",
+      "kind": "choice"
+    },
+    {
+      "id": "allocate",
+      "label": "Allocate",
+      "doc": "Temporary placement, building and region lists are built."
+    },
+    {
+      "id": "install",
+      "label": "Install",
+      "doc": "The replacement lists are ready to become the live world."
+    },
+    {
+      "id": "applied",
+      "label": "Applied",
+      "doc": "The guest world and render actors have been updated.",
+      "kind": "final"
+    },
+    {
+      "id": "rejected",
+      "label": "Rejected",
+      "doc": "The guest rejects the snapshot with a WorldError reason.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "header",
+      "doc": "Set the initial diagnostic and begin checking the header.",
+      "src": "LANWORLD.PAS:398",
+      "from": "ready",
+      "event": "snapshot"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the header validation phase rejects the snapshot.",
+      "src": "LANWORLD.PAS:399",
+      "from": "header",
+      "guard": "!HeaderValid",
+      "returns": "False"
+    },
+    {
+      "to": "status",
+      "doc": "Continue to status after the header checks pass.",
+      "src": "LANWORLD.PAS:408",
+      "from": "header",
+      "guard": "HeaderValid"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the status validation phase rejects the snapshot.",
+      "src": "LANWORLD.PAS:411",
+      "from": "status",
+      "guard": "!StatusValid",
+      "returns": "False"
+    },
+    {
+      "to": "finance",
+      "doc": "Continue to finance after the status checks pass.",
+      "src": "LANWORLD.PAS:427",
+      "from": "status",
+      "guard": "StatusValid"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the finance validation phase rejects the snapshot.",
+      "src": "LANWORLD.PAS:429",
+      "from": "finance",
+      "guard": "!FinanceValid",
+      "returns": "False"
+    },
+    {
+      "to": "grid",
+      "doc": "Continue to grid after the finance checks pass.",
+      "src": "LANWORLD.PAS:441",
+      "from": "finance",
+      "guard": "FinanceValid"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the grid validation phase rejects the snapshot.",
+      "src": "LANWORLD.PAS:446",
+      "from": "grid",
+      "guard": "!GridValid",
+      "returns": "False"
+    },
+    {
+      "to": "lists",
+      "doc": "Continue to lists after the grid checks pass.",
+      "src": "LANWORLD.PAS:458",
+      "from": "grid",
+      "guard": "GridValid"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the lists validation phase rejects the snapshot.",
+      "src": "LANWORLD.PAS:468",
+      "from": "lists",
+      "guard": "!ListsValid",
+      "returns": "False"
+    },
+    {
+      "to": "actors",
+      "doc": "Continue to actors after the lists checks pass.",
+      "src": "LANWORLD.PAS:538",
+      "from": "lists",
+      "guard": "ListsValid"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the actors validation phase rejects the snapshot.",
+      "src": "LANWORLD.PAS:543",
+      "from": "actors",
+      "guard": "!ActorsValid",
+      "returns": "False"
+    },
+    {
+      "to": "allocate",
+      "doc": "Continue to allocate after the actors checks pass.",
+      "src": "LANWORLD.PAS:553",
+      "from": "actors",
+      "guard": "ActorsValid"
+    },
+    {
+      "to": "install",
+      "doc": "Free the current lists and transfer ownership from the completed temporary lists.",
+      "src": "LANWORLD.PAS:623",
+      "from": "allocate",
+      "event": "lists-ready",
+      "calls": [
+        "FreeRegionList",
+        "FreeFirstRegionChildList",
+        "FreeSecondRegionChildList",
+        "FreePlacementList"
+      ]
+    },
+    {
+      "to": "applied",
+      "doc": "Install the grids, game fields, finance and actors, then clear the rejection reason.",
+      "src": "LANWORLD.PAS:666",
+      "from": "install",
+      "event": "install-world",
+      "calls": [
+        "ApplyLanFinanceAccounts",
+        "RefreshWorldActors"
+      ],
+      "returns": "True"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "Validation flags summarize checks over snapshot records and grids. The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence."
+  ]
+}

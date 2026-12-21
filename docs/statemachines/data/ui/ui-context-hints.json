@@ -1,0 +1,174 @@
+{
+  "id": "ui-context-hints",
+  "title": "Context hint display",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "lifecycle",
+  "summary": "The hint is a height-collapsed form that redraws and repositions when the type changes or the hint is re-expanded.",
+  "initial": "uninitialized",
+  "sources": [
+    {
+      "file": "src/main/HELP.PAS",
+      "function": "InitializeContextHintWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HELP.PAS",
+      "function": "ShowContextHint",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HELP.PAS",
+      "function": "CollapseControlHeight",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HELP.PAS",
+      "function": "ReleaseContextHintBitmap",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "requested",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Caption row requested by the calling hover handler."
+    },
+    {
+      "name": "kind",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Index of the caption row drawn into the strip."
+    }
+  ],
+  "events": [
+    {
+      "id": "initialize-hints",
+      "label": "Initialize hints",
+      "doc": "Load the hint bitmap, size the backing image and show a zero-height form."
+    },
+    {
+      "id": "request-hint",
+      "label": "Request hint",
+      "doc": "Draw the requested caption at the bounded anchor and expand the hint."
+    },
+    {
+      "id": "collapse-hint",
+      "label": "Collapse hint",
+      "doc": "Set the hint control height to zero."
+    },
+    {
+      "id": "release-bitmap",
+      "label": "Release bitmap",
+      "doc": "Free the background bitmap on teardown."
+    }
+  ],
+  "states": [
+    {
+      "id": "uninitialized",
+      "label": "Uninitialized",
+      "doc": "The hint bitmap has yet to be loaded."
+    },
+    {
+      "id": "collapsed",
+      "label": "Collapsed",
+      "doc": "The hint form exists and has zero height."
+    },
+    {
+      "id": "visible",
+      "label": "Visible",
+      "doc": "The hint form is shown as a disabled strip."
+    },
+    {
+      "id": "released",
+      "label": "Released",
+      "doc": "The hint bitmap has been freed during teardown.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "uninitialized",
+      "to": "collapsed",
+      "doc": "Load the hint bitmap, size the backing image and show a zero-height form.",
+      "src": "HELP.PAS:57",
+      "event": "initialize-hints",
+      "calls": [
+        "Graphics.TBitmap.Create",
+        "HintBitmap.LoadFromFile"
+      ]
+    },
+    {
+      "from": "collapsed",
+      "to": "visible",
+      "doc": "Draw the requested caption at the bounded anchor and expand the hint.",
+      "src": "HELP.PAS:83",
+      "event": "request-hint",
+      "actions": [
+        "kind = requested"
+      ],
+      "calls": [
+        "GFX.DrawBitmapText",
+        "BringToFront"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Redraw and reposition for a different caption kind.",
+      "src": "HELP.PAS:70",
+      "event": "request-hint",
+      "guard": "kind != requested",
+      "actions": [
+        "kind = requested"
+      ],
+      "calls": [
+        "GFX.DrawBitmapText",
+        "BringToFront"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Keep the displayed caption and position when its kind is unchanged.",
+      "src": "HELP.PAS:86",
+      "event": "request-hint",
+      "guard": "kind == requested"
+    },
+    {
+      "from": "visible",
+      "to": "collapsed",
+      "doc": "Set the hint control height to zero.",
+      "src": "HELP.PAS:92",
+      "event": "collapse-hint"
+    },
+    {
+      "from": "collapsed",
+      "to": "released",
+      "doc": "Free the background bitmap on teardown.",
+      "src": "HELP.PAS:64",
+      "event": "release-bitmap",
+      "calls": [
+        "HintBitmap.Free"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "released",
+      "doc": "Free the background bitmap on teardown.",
+      "src": "HELP.PAS:64",
+      "event": "release-bitmap",
+      "calls": [
+        "HintBitmap.Free"
+      ]
+    }
+  ],
+  "notes": [
+    "The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.",
+    "HELP sets UnusedHelpSetting to 10 on every request. Its name and this assignment alone do not establish a timeout behavior."
+  ]
+}

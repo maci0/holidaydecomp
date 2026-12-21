@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/main/ANIM.PAS",
+    "verdict": "machine",
+    "machine": "actor-slot-lifecycle",
+    "reason": "Spawns actors into free slots (Kind 0) and frees them in RemoveActorSlot."
+  },
+  {
+    "file": "src/main/EREIGN.PAS",
+    "verdict": "machine",
+    "machine": "road-traffic-step",
+    "reason": "AdvanceEventActors steps road vehicles by frame table StepAction; AdvanceActorEventState drives plane-landing, including the runway soap crash. Both are children of actor-slot-lifecycle."
+  },
+  {
+    "file": "src/main/OBJEKT.PAS",
+    "verdict": "machine",
+    "machine": "whale-actor",
+    "reason": "AdvanceActorSlotState steps whales, effects and floating values; also the frame transitions of actor-slot-lifecycle."
+  },
+  {
+    "file": "src/main/SABOTAGE.PAS",
+    "verdict": "machine",
+    "machine": "sabotage-window",
+    "reason": "TSabowin pressed-control handling; ApplySelectedMapTool is the separate map-tool-dispatch machine."
+  },
+  {
+    "file": "src/main/TIMEEVNT.PAS",
+    "verdict": "machine",
+    "machine": "timed-event-row",
+    "reason": "AdvanceTimedEvents waits, starts and completes each ereignis.dat row; disasters in island-disaster."
+  },
+  {
+    "file": "src/main/WORLDOBJ.PAS",
+    "verdict": "machine",
+    "machine": "company-loan",
+    "reason": "Loan take and repay; PlaceConstruction and CompleteTimedPlacement form construction-placement."
+  }
+]

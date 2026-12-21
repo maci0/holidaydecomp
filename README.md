@@ -9,6 +9,7 @@ reproduce the German and English executables byte for byte without the
 original game EXEs. Naming and annotations are still improving.
 
 [Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/forms/README.md)
+· [State machine atlas](https://maci0.github.io/holidaydecomp/)
 
 ## Choose a version
 

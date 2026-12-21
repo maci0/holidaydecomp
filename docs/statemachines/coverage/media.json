@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/main/DARSTELL.PAS",
+    "verdict": "machine",
+    "machine": "map-rect-redraw",
+    "reason": "Projects dirty tile rectangles and dispatches visible spans to column redraw."
+  },
+  {
+    "file": "src/main/GFX.PAS",
+    "verdict": "machine",
+    "machine": "media-overview",
+    "reason": "Owns German game resource setup and teardown plus the shared calendar."
+  },
+  {
+    "file": "src/main/HDTEXT.PAS",
+    "verdict": "machine",
+    "machine": "hd-outline-text",
+    "reason": "Tracks a render context and falls back to atlas glyphs when needed."
+  },
+  {
+    "file": "src/main/HDVIEW.PAS",
+    "verdict": "machine",
+    "machine": "map-atlas-blit",
+    "reason": "Loads and binds optional scaled art and chooses the sprite blit route."
+  },
+  {
+    "file": "src/main/MIDIPLAY.PAS",
+    "verdict": "machine",
+    "machine": "english-midi-playlist",
+    "reason": "Tracks the English playlist index and detects when playback stalls."
+  },
+  {
+    "file": "src/main/SOUND.PAS",
+    "verdict": "machine",
+    "machine": "building-special-event",
+    "reason": "Dispatches building and sabotage tick effects and provides the German wave mixer."
+  },
+  {
+    "file": "src/main/WAVEFX.PAS",
+    "verdict": "machine",
+    "machine": "wave-effect-cooldown",
+    "reason": "Provides English wave mixer controls and per-effect replay gating."
+  }
+]

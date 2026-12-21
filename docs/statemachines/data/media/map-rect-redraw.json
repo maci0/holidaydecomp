@@ -1,0 +1,157 @@
+{
+  "id": "map-rect-redraw",
+  "title": "Projected map rectangle redraw",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "dispatcher",
+  "summary": "Project a changed tile rectangle in the current facing and redraw its column span if the projected bounds intersect the viewport.",
+  "sources": [
+    {
+      "file": "src/main/DARSTELL.PAS",
+      "function": "RedrawMapRect",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DARSTELL.PAS",
+      "function": "IsProjectedMapRangeVisible",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DARSTELL.PAS",
+      "function": "RedrawMapColumnRange",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "facing",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "DATEN.MapFacing as selected by the game.",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "visible",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "IsProjectedMapRangeVisible result for the computed rectangle."
+    },
+    {
+      "name": "redrawn",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether this invalidation reached the column redraw."
+    }
+  ],
+  "events": [
+    {
+      "id": "invalidate",
+      "label": "Invalidate",
+      "doc": "A caller requests a redraw of a tile rectangle."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "Ready for a rectangle invalidation request."
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "doc": "Project the rectangle and sample corner heights for its facing.",
+      "kind": "choice"
+    },
+    {
+      "id": "visibility",
+      "label": "Visibility",
+      "doc": "Cull the projected span against the viewport.",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "project",
+      "doc": "Start the facing-specific projection for the invalidated tiles.",
+      "src": "DARSTELL.PAS:1097",
+      "from": "ready",
+      "event": "invalidate",
+      "actions": [
+        "redrawn = 0"
+      ]
+    },
+    {
+      "to": "visibility",
+      "doc": "Use the direct row and column projection.",
+      "src": "DARSTELL.PAS:1100",
+      "from": "project",
+      "guard": "facing == 0",
+      "calls": [
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "to": "visibility",
+      "doc": "Project on swapped axes and reverse the row interval.",
+      "src": "DARSTELL.PAS:1120",
+      "from": "project",
+      "guard": "facing == 1",
+      "calls": [
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "to": "visibility",
+      "doc": "Mirror the direct projection in both axes.",
+      "src": "DARSTELL.PAS:1109",
+      "from": "project",
+      "guard": "facing == 2",
+      "calls": [
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "to": "visibility",
+      "doc": "Mirror the swapped column interval and use the direct difference for rows.",
+      "src": "DARSTELL.PAS:1130",
+      "from": "project",
+      "guard": "facing == 3",
+      "calls": [
+        "GetMaxCellHeight"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Redraw the projected columns when the range is visible.",
+      "src": "DARSTELL.PAS:1141",
+      "from": "visibility",
+      "guard": "visible",
+      "actions": [
+        "redrawn = 1"
+      ],
+      "calls": [
+        "IsProjectedMapRangeVisible",
+        "RedrawMapColumnRange"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Leave the viewport unchanged when the projected range is outside it.",
+      "src": "DARSTELL.PAS:1140",
+      "from": "visibility",
+      "guard": "!visible",
+      "calls": [
+        "IsProjectedMapRangeVisible"
+      ]
+    }
+  ],
+  "notes": [
+    "Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1077."
+  ]
+}

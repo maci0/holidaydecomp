@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593 548" width="593" height="548" role="img" aria-labelledby="t d" data-machine="ui-building-overview" data-body="0 74 593 474">
+<title id="t">Building overview menu</title><desc id="d">The building overview can locate, repair and reprice the selected row. Access to the selection is bounded by the last populated row.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="593" height="548" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 2 · ui · 2 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Building overview menu</text>
+<line class="fa-rule" x1="24" y1="66" x2="569" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M421.0,442.0 C421.0,442.0 443.0,438.3 465.0,405.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M421.0,442.0 C421.0,442.0 443.0,438.3 465.0,405.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M465.0,394.0 C443.0,394.0 410.5,394.0 383.4,394.0 C356.3,394.0 334.7,394.0 318.3,394.0 C302.0,394.0 291.0,394.0 198.5,373.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M465.0,394.0 C443.0,394.0 410.5,394.0 383.4,394.0 C356.3,394.0 334.7,394.0 318.3,394.0 C302.0,394.0 291.0,394.0 198.5,373.0"/>
+<rect class="fa-lbg" x="316.5" y="383.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="367.0" y="397.0" text-anchor="middle">show-overview</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M198.5,359.0 C291.0,359.0 323.5,359.0 350.6,359.0 C377.7,359.0 399.3,359.0 415.7,359.0 C432.0,359.0 443.0,359.0 465.0,383.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M198.5,359.0 C291.0,359.0 323.5,359.0 350.6,359.0 C377.7,359.0 399.3,359.0 415.7,359.0 C432.0,359.0 443.0,359.0 465.0,383.0"/>
+<rect class="fa-lbg" x="313.0" y="348.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="367.0" y="362.0" text-anchor="middle">close-overview</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M142.5,344.0 C142.5,334.0 144.5,331.0 146.5,331.0 C148.5,331.0 150.5,334.0 150.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142.5,344.0 C142.5,334.0 144.5,331.0 146.5,331.0 C148.5,331.0 150.5,334.0 150.5,344.0"/>
+<rect class="fa-lbg" x="72.0" y="294.0" width="149" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="308.0" text-anchor="middle">locate-building</text>
+<text class="fa-gd" x="146.5" y="322.0" text-anchor="middle">[selected &lt;= lastRow]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M134.5,344.0 C134.5,280.0 140.5,277.0 146.5,277.0 C152.5,277.0 158.5,280.0 158.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M134.5,344.0 C134.5,280.0 140.5,277.0 146.5,277.0 C152.5,277.0 158.5,280.0 158.5,344.0"/>
+<rect class="fa-lbg" x="72.0" y="240.0" width="149" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="254.0" text-anchor="middle">repair-building</text>
+<text class="fa-gd" x="146.5" y="268.0" text-anchor="middle">[selected &lt;= lastRow]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M126.5,344.0 C126.5,226.0 136.5,223.0 146.5,223.0 C156.5,223.0 166.5,226.0 166.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M126.5,344.0 C126.5,226.0 136.5,223.0 146.5,223.0 C156.5,223.0 166.5,226.0 166.5,344.0"/>
+<rect class="fa-lbg" x="24.0" y="186.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="200.0" text-anchor="middle">decrease-charge</text>
+<text class="fa-gd" x="146.5" y="214.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; (mode == 0…]</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M118.5,344.0 C118.5,172.0 132.5,169.0 146.5,169.0 C160.5,169.0 174.5,172.0 174.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M118.5,344.0 C118.5,172.0 132.5,169.0 146.5,169.0 C160.5,169.0 174.5,172.0 174.5,344.0"/>
+<rect class="fa-lbg" x="24.0" y="132.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="146.0" text-anchor="middle">decrease-charge</text>
+<text class="fa-gd" x="146.5" y="160.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; mode != 0 …]</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M110.5,344.0 C110.5,118.0 128.5,115.0 146.5,115.0 C164.5,115.0 182.5,118.0 182.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M110.5,344.0 C110.5,118.0 128.5,115.0 146.5,115.0 C164.5,115.0 182.5,118.0 182.5,344.0"/>
+<rect class="fa-lbg" x="24.0" y="78.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="92.0" text-anchor="middle">increase-charge</text>
+<text class="fa-gd" x="146.5" y="106.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; (mode == 0…]</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M102.5,344.0 C102.5,64.0 124.5,61.0 146.5,61.0 C168.5,61.0 190.5,64.0 190.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M102.5,344.0 C102.5,64.0 124.5,61.0 146.5,61.0 C168.5,61.0 190.5,64.0 190.5,344.0"/>
+<rect class="fa-lbg" x="24.0" y="24.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="38.0" text-anchor="middle">increase-charge</text>
+<text class="fa-gd" x="146.5" y="52.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; mode != 0 …]</text>
+</g>
+<circle class="fa-dot" cx="413" cy="442" r="6"/>
+<g class="fa-state fa-initial" data-id="hidden">
+<rect x="465" y="372" width="104" height="44" rx="22"/>
+<text x="517" y="399" text-anchor="middle">Hidden</text>
+</g>
+<g class="fa-state" data-id="shown">
+<rect x="94.5" y="344" width="104" height="44" rx="22"/>
+<text x="146.5" y="371" text-anchor="middle">Shown</text>
+</g>
+</g></svg>

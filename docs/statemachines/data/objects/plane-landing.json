@@ -1,0 +1,380 @@
+{
+  "id": "plane-landing",
+  "title": "Plane landing, parking and take-off (runway soap)",
+  "level": 3,
+  "parent": "actor-slot-lifecycle",
+  "subsystem": "objects",
+  "kind": "fsm",
+  "summary": "An aircraft actor (kinds 7, 8, 9 with its shadow at slot + 100) flying to an island airport. It circles through approach selectors 0..24, lands if the event site gate is free, rolls to its stand, waits about 100 frames and climbs out to the nearest map corner. A runway soaped by sabotage makes the landing plane skid off the runway end, explode and demolish the tile ahead.",
+  "stateVar": "Slot KindSpecificSelector",
+  "sources": [
+    {
+      "file": "src/main/EREIGN.PAS",
+      "function": "AdvanceActorEventState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/EREIGN.PAS",
+      "function": "MatchesActorEventSite",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OBJEKT.PAS",
+      "function": "GetNearestMapCorner",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "site_match",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "MatchesActorEventSite: the plane's origin tile is the gate of an airport building (structure kinds 40..51)."
+    },
+    {
+      "name": "gate_free",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "PrimaryActorTileStateMap at the origin tile is 255: no other plane holds the gate."
+    },
+    {
+      "name": "above_ground",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "ElevationPixels - 3 is still above the ground height of the tile under the plane."
+    },
+    {
+      "name": "on_airport",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The tile under the plane at touchdown is an airport structure (kinds 40..51)."
+    },
+    {
+      "name": "runway_end",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The tile's visual variant is the airport's primary or alternate descent variant."
+    },
+    {
+      "name": "soap",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "SOUND.HasSabotageKindAtPosition(..., MAP.SabotageRunwaySoap): a rival soaped this runway."
+    },
+    {
+      "name": "anim_done",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The frame counter passed the LastFrame of the current motion range."
+    },
+    {
+      "name": "wait",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "KindSpecificValue while parked: frames on the stand; take-off starts above 100."
+    },
+    {
+      "name": "ascent_tile",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "At ground level on the primary or alternate ascent variant of the runway: the plane lifts off."
+    },
+    {
+      "name": "elevation",
+      "role": "output",
+      "type": "int",
+      "init": 220,
+      "min": 0,
+      "max": 220,
+      "doc": "ElevationPixels: height above ground in pixels, cruise height 220."
+    },
+    {
+      "name": "approach_step",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 26,
+      "doc": "Approach selector 0..24 while circling."
+    }
+  ],
+  "events": [
+    {
+      "id": "frame",
+      "label": "AdvanceActorEventState (kinds 7..9)",
+      "doc": "One animation frame of the plane; AnimationsEnabled must be set."
+    }
+  ],
+  "initial": "approach",
+  "states": [
+    {
+      "id": "approach",
+      "label": "Approach (selectors 0..24)",
+      "doc": "The plane follows the approach path; the selector advances at each path waypoint."
+    },
+    {
+      "id": "descending",
+      "label": "Descending (26 or 32)",
+      "doc": "Gate reserved; the plane sinks 3 pixels per frame towards the runway."
+    },
+    {
+      "id": "rolling",
+      "label": "Rolling out (28 or 33)",
+      "doc": "Normal touchdown: the plane taxis to its stand."
+    },
+    {
+      "id": "parked",
+      "label": "Parked (27 or 35)",
+      "doc": "On the stand; tourists arrive while the wait counter runs."
+    },
+    {
+      "id": "climbing",
+      "label": "Climbing (29 or 34)",
+      "doc": "Take-off run and climb, 3 pixels per frame, heading for the nearest map corner."
+    },
+    {
+      "id": "departing",
+      "label": "Departing (30)",
+      "doc": "At cruise height 220, or turned away at the gate; flying to the nearest map corner."
+    },
+    {
+      "id": "skidding",
+      "label": "Skidding on soap (61 or 62)",
+      "doc": "The runway was soaped: the plane slides with no braking motion."
+    },
+    {
+      "id": "crashed",
+      "label": "Crashed",
+      "kind": "final",
+      "doc": "The slot is removed with an explosion; on a soap crash the tile one step ahead is demolished."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "approach",
+      "to": "approach",
+      "event": "frame",
+      "guard": "approach_step + 1 < 24",
+      "actions": [
+        "approach_step = approach_step + 1"
+      ],
+      "doc": "Next waypoint of the approach.",
+      "src": "EREIGN.PAS:1312"
+    },
+    {
+      "from": "approach",
+      "to": "descending",
+      "event": "frame",
+      "guard": "site_match && gate_free",
+      "actions": [
+        "approach_step = 26"
+      ],
+      "doc": "Final waypoint at a free gate: the gate is reserved and descent begins.",
+      "src": "EREIGN.PAS:1322"
+    },
+    {
+      "from": "approach",
+      "to": "approach",
+      "event": "frame",
+      "guard": "site_match",
+      "actions": [
+        "approach_step = 0"
+      ],
+      "doc": "Gate taken: the plane goes round and restarts the approach at selector 0.",
+      "src": "EREIGN.PAS:1332"
+    },
+    {
+      "from": "approach",
+      "to": "departing",
+      "event": "frame",
+      "doc": "Not over an airport gate: the plane gives up and leaves for the nearest corner.",
+      "src": "EREIGN.PAS:1346"
+    },
+    {
+      "from": "descending",
+      "to": "descending",
+      "event": "frame",
+      "guard": "above_ground",
+      "actions": [
+        "elevation = max(0, elevation - 3)"
+      ],
+      "doc": "Still above the runway.",
+      "src": "EREIGN.PAS:1651"
+    },
+    {
+      "from": "descending",
+      "to": "crashed",
+      "event": "frame",
+      "guard": "!on_airport",
+      "actions": [
+        "elevation = 0"
+      ],
+      "calls": [
+        "ANIM.SpawnActorAtPosition",
+        "ANIM.RemoveActorSlot"
+      ],
+      "doc": "Ground reached outside an airport: explosion and removal.",
+      "src": "EREIGN.PAS:1733"
+    },
+    {
+      "from": "descending",
+      "to": "skidding",
+      "event": "frame",
+      "guard": "runway_end && soap",
+      "actions": [
+        "elevation = 0"
+      ],
+      "calls": [
+        "SOUND.HasSabotageKindAtPosition"
+      ],
+      "doc": "Touchdown (sound 18) at the runway end of a soaped runway.",
+      "src": "EREIGN.PAS:1681"
+    },
+    {
+      "from": "descending",
+      "to": "rolling",
+      "event": "frame",
+      "guard": "runway_end",
+      "actions": [
+        "elevation = 0"
+      ],
+      "doc": "Normal touchdown at the runway end.",
+      "src": "EREIGN.PAS:1693"
+    },
+    {
+      "from": "descending",
+      "to": "descending",
+      "event": "frame",
+      "actions": [
+        "elevation = 0"
+      ],
+      "doc": "Touched down on airport ground but not on the runway end variant: elevation is snapped to ground and the plane keeps its selector.",
+      "src": "EREIGN.PAS:1662"
+    },
+    {
+      "from": "rolling",
+      "to": "parked",
+      "event": "frame",
+      "guard": "anim_done",
+      "actions": [
+        "wait = 0"
+      ],
+      "doc": "Roll-out animation finished.",
+      "src": "EREIGN.PAS:1295"
+    },
+    {
+      "from": "rolling",
+      "to": "rolling",
+      "event": "frame",
+      "doc": "The plane taxis towards its stand.",
+      "src": "EREIGN.PAS:1741"
+    },
+    {
+      "from": "parked",
+      "to": "climbing",
+      "event": "frame",
+      "guard": "wait + 1 > 100",
+      "calls": [
+        "OBJEKT.GetNearestMapCorner"
+      ],
+      "doc": "After more than 100 frames the plane heads for the nearest map corner.",
+      "src": "EREIGN.PAS:1812"
+    },
+    {
+      "from": "parked",
+      "to": "parked",
+      "event": "frame",
+      "actions": [
+        "wait = wait + 1"
+      ],
+      "doc": "Waiting on the stand.",
+      "src": "EREIGN.PAS:1266"
+    },
+    {
+      "from": "climbing",
+      "to": "climbing",
+      "event": "frame",
+      "guard": "!above_ground && ascent_tile",
+      "actions": [
+        "elevation = elevation + 3"
+      ],
+      "doc": "Lift-off on the ascent tile: the gate and tile are released, sound 24.",
+      "src": "EREIGN.PAS:1776"
+    },
+    {
+      "from": "climbing",
+      "to": "climbing",
+      "event": "frame",
+      "guard": "!above_ground",
+      "doc": "On the ground but not yet at the ascent tile: the plane keeps rolling.",
+      "src": "EREIGN.PAS:1760"
+    },
+    {
+      "from": "climbing",
+      "to": "departing",
+      "event": "frame",
+      "guard": "elevation + 3 >= 220",
+      "actions": [
+        "elevation = 220"
+      ],
+      "doc": "Cruise height reached.",
+      "src": "EREIGN.PAS:1795"
+    },
+    {
+      "from": "climbing",
+      "to": "climbing",
+      "event": "frame",
+      "actions": [
+        "elevation = elevation + 3"
+      ],
+      "doc": "Climbing 3 pixels per frame.",
+      "src": "EREIGN.PAS:1790"
+    },
+    {
+      "from": "departing",
+      "to": "departing",
+      "event": "frame",
+      "doc": "Flying towards the corner; the exit is handled by code not traced here.",
+      "src": "EREIGN.PAS:1266"
+    },
+    {
+      "from": "skidding",
+      "to": "crashed",
+      "event": "frame",
+      "guard": "anim_done",
+      "calls": [
+        "SOUND.ShortenRunwaySoapCountdown",
+        "ANIM.SpawnActorAtPosition",
+        "WORLDOBJ.DemolishTileOrBuilding",
+        "ANIM.RemoveActorSlot"
+      ],
+      "doc": "The skid ends: the soap countdown is shortened, the plane explodes one tile further on and that tile or building is demolished.",
+      "src": "EREIGN.PAS:1886"
+    },
+    {
+      "from": "skidding",
+      "to": "skidding",
+      "event": "frame",
+      "doc": "Sliding; selectors 61 and 62 have empty arms and wait for the motion range to end.",
+      "src": "EREIGN.PAS:1737"
+    }
+  ],
+  "notes": [
+    "Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).",
+    "The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1886).",
+    "EREIGN.PAS:1547 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.",
+    "Removal after departing (selector 30) is not traced in this slice.",
+    "The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:863); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:857).",
+    "Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1247) holds for both."
+  ]
+}

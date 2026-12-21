@@ -1,0 +1,218 @@
+{
+  "id": "company-loan",
+  "title": "Company bank loan",
+  "level": 2,
+  "parent": "objects-overview",
+  "subsystem": "objects",
+  "kind": "fsm",
+  "summary": "A holiday company's bank loan. The player (finance window) or the AI takes or repays one AILoanStep at a time; the loan is capped by FinanceTerms.LoanLimit and the per-period interest charge is recomputed from the balance after every change.",
+  "stateVar": "Loans.Balances[Actor] (0 = no loan)",
+  "sources": [
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "TryTakeActorLoan",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "TryRepayActorLoan",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "AdjustActorLoanBalance",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "AdjustActorBalance",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "GetActorBalance",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "amount",
+      "role": "input",
+      "type": "int",
+      "init": 100000,
+      "min": 1,
+      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:369) and the AI (BAUEN.PAS:1249)."
+    },
+    {
+      "name": "loan_limit",
+      "role": "input",
+      "type": "int",
+      "init": 1000000,
+      "min": 0,
+      "doc": "MAP.FinanceTerms.LoanLimit: the largest total loan the bank grants."
+    },
+    {
+      "name": "charge_factor",
+      "role": "input",
+      "type": "int",
+      "init": 5,
+      "min": 0,
+      "doc": "MAP.FinanceTerms.LoanChargeFactor used in the interest formula."
+    },
+    {
+      "name": "is_ai",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental MULTIPLAYER build)."
+    },
+    {
+      "name": "difficulty",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 2,
+      "doc": "DATEN.EconomyDifficulty. Values 1 and 2 hand AI companies back a sixth or a third of every debit."
+    },
+    {
+      "name": "finance_frozen",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "DATEN.EndingFinanceColorState[0] <> 0: the game is ending, AdjustActorBalance does nothing and GetActorBalance reports 100000000."
+    },
+    {
+      "name": "balance",
+      "role": "output",
+      "type": "int",
+      "init": 50000,
+      "doc": "Balances[Actor]: the company's cash, shown in the info bar for the active company."
+    },
+    {
+      "name": "loan",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Loans.Balances[Actor]: outstanding loan, never below 0."
+    },
+    {
+      "name": "charge",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "LoanCharges.Charges[Actor] = ((loan div 24) * LoanChargeFactor) div 50, the interest booked per period."
+    },
+    {
+      "name": "refused",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "LoanRequestFlags[Actor]: set when the bank refused a loan; cleared by a successful repayment."
+    }
+  ],
+  "events": [
+    {
+      "id": "take",
+      "label": "TryTakeActorLoan",
+      "doc": "The company asks the bank for another loan step."
+    },
+    {
+      "id": "repay",
+      "label": "TryRepayActorLoan",
+      "doc": "The company pays one step back."
+    }
+  ],
+  "initial": "no-loan",
+  "states": [
+    {
+      "id": "no-loan",
+      "label": "No loan",
+      "doc": "The company owes the bank nothing and pays no interest."
+    },
+    {
+      "id": "in-debt",
+      "label": "In debt",
+      "doc": "A loan is outstanding and interest is charged each period."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "in-debt",
+      "event": "take",
+      "guard": "loan_limit - amount >= loan",
+      "actions": [
+        "balance = finance_frozen ? balance : balance + amount",
+        "loan = loan + amount",
+        "charge = ((loan / 24) * charge_factor) / 50"
+      ],
+      "calls": [
+        "AdjustActorBalance",
+        "AdjustActorLoanBalance"
+      ],
+      "doc": "The bank grants the step: cash and loan both rise and the interest charge is recomputed.",
+      "src": "WORLDOBJ.PAS:244"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "event": "take",
+      "actions": [
+        "refused = 1"
+      ],
+      "doc": "Over the limit: the bank refuses and the refusal flag is set.",
+      "src": "WORLDOBJ.PAS:250"
+    },
+    {
+      "from": "in-debt",
+      "to": "no-loan",
+      "event": "repay",
+      "guard": "(finance_frozen ? 100000000 : balance) >= amount && loan - amount <= 0",
+      "actions": [
+        "balance = finance_frozen ? balance : balance - amount + (is_ai ? (difficulty == 1 ? amount / 6 : (difficulty == 2 ? amount / 3 : 0)) : 0)",
+        "loan = 0",
+        "charge = 0",
+        "refused = 0"
+      ],
+      "calls": [
+        "AdjustActorBalance",
+        "AdjustActorLoanBalance"
+      ],
+      "doc": "The last of the loan is paid. The loan clamps at 0 even if the step was larger. AI companies on difficulty 1 or 2 get part of the payment back.",
+      "src": "WORLDOBJ.PAS:258"
+    },
+    {
+      "from": "in-debt",
+      "to": "in-debt",
+      "event": "repay",
+      "guard": "(finance_frozen ? 100000000 : balance) >= amount",
+      "actions": [
+        "balance = finance_frozen ? balance : balance - amount + (is_ai ? (difficulty == 1 ? amount / 6 : (difficulty == 2 ? amount / 3 : 0)) : 0)",
+        "loan = loan - amount",
+        "charge = ((loan / 24) * charge_factor) / 50",
+        "refused = 0"
+      ],
+      "calls": [
+        "AdjustActorBalance",
+        "AdjustActorLoanBalance"
+      ],
+      "doc": "A partial repayment lowers the loan and its interest.",
+      "src": "WORLDOBJ.PAS:260"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "event": "repay",
+      "doc": "Not enough cash, or no loan to repay: nothing happens.",
+      "src": "WORLDOBJ.PAS:258"
+    }
+  ],
+  "notes": [
+    "AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:174); the simulator does not model the saturation.",
+    "The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:191) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.",
+    "While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:169), and GetActorBalance reports 100000000 so repayment always passes the cash check.",
+    "Retail uses Actor > 1 for the AI test; the experimental MULTIPLAYER build uses not IsHumanCompany(Actor)."
+  ]
+}

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 971 618" width="971" height="618" role="img" aria-labelledby="t d" data-machine="actor-slot-lifecycle" data-body="0 74 971 544">
+<title id="t">Animated actor slot</title><desc id="d">One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. Kind 0 means free. Spawning writes a kind, AdvanceEventActors steps every slot each frame through AdvanceActorSlotState and AdvanceActorEventState, and RemoveActorSlot frees it and clears its tile reservations.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="971" height="618" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · objects · 6 states · 13 transitions</text>
+<text class="fa-title" x="24" y="53">Animated actor slot</text>
+<line class="fa-rule" x1="24" y1="66" x2="947" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M247.0,178.0 C247.0,178.0 278.3,221.0 560.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M247.0,178.0 C247.0,178.0 278.3,221.0 560.0,264.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M577.0,264.0 C343.0,221.0 343.0,199.5 343.0,184.8 C343.0,170.0 343.0,162.0 343.0,154.0 C343.0,146.0 343.0,138.0 343.0,128.5 C343.0,119.0 343.0,108.0 405.0,86.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M577.0,264.0 C343.0,221.0 343.0,199.5 343.0,184.8 C343.0,170.0 343.0,162.0 343.0,154.0 C343.0,146.0 343.0,138.0 343.0,128.5 C343.0,119.0 343.0,108.0 405.0,86.0"/>
+<rect class="fa-lbg" x="285.0" y="137.0" width="115" height="34" rx="4"/>
+<text class="fa-ev" x="342.5" y="151.0" text-anchor="middle">spawn-indicator</text>
+<text class="fa-ac" x="342.5" y="165.0" text-anchor="middle">/ kind = 1 …</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M587.0,308.0 C587.0,337.0 587.0,356.3 587.0,372.3 C587.0,388.3 587.0,401.2 587.0,413.1 C587.0,425.0 587.0,436.0 572.0,458.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M587.0,308.0 C587.0,337.0 587.0,356.3 587.0,372.3 C587.0,388.3 587.0,401.2 587.0,413.1 C587.0,425.0 587.0,436.0 572.0,458.0"/>
+<rect class="fa-lbg" x="539.0" y="373.0" width="95" height="34" rx="4"/>
+<text class="fa-ev" x="586.5" y="387.0" text-anchor="middle">spawn-effect</text>
+<text class="fa-ac" x="586.5" y="401.0" text-anchor="middle">/ kind = 2 …</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M610.0,264.0 C610.0,221.0 610.0,198.2 610.0,179.3 C610.0,160.3 610.0,145.2 610.0,132.1 C610.0,119.0 610.0,108.0 676.0,86.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M610.0,264.0 C610.0,221.0 610.0,198.2 610.0,179.3 C610.0,160.3 610.0,145.2 610.0,132.1 C610.0,119.0 610.0,108.0 676.0,86.0"/>
+<rect class="fa-lbg" x="564.0" y="137.0" width="91" height="34" rx="4"/>
+<text class="fa-ev" x="609.5" y="151.0" text-anchor="middle">spawn-whale</text>
+<text class="fa-ac" x="609.5" y="165.0" text-anchor="middle">/ kind = 3 …</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M482.0,86.0 C482.0,108.0 482.0,125.5 482.0,140.1 C482.0,154.7 482.0,166.3 482.0,182.9 C482.0,199.5 482.0,221.0 594.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M482.0,86.0 C482.0,108.0 482.0,125.5 482.0,140.1 C482.0,154.7 482.0,166.3 482.0,182.9 C482.0,199.5 482.0,221.0 594.0,264.0"/>
+<rect class="fa-lbg" x="414.0" y="130.0" width="136" height="48" rx="4"/>
+<text class="fa-ev" x="482.0" y="144.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="482.0" y="158.0" text-anchor="middle">[offset_y - 1 == 0]</text>
+<text class="fa-ac" x="482.0" y="172.0" text-anchor="middle">/ offset_y = 0 …</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M329.0,56.7 C319.0,56.7 316.0,60.3 316.0,64.0 C316.0,67.7 319.0,71.3 329.0,71.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M329.0,56.7 C319.0,56.7 316.0,60.3 316.0,64.0 C316.0,67.7 319.0,71.3 329.0,71.3"/>
+<rect class="fa-lbg" x="138.0" y="47.0" width="175" height="34" rx="4"/>
+<text class="fa-ev" x="225.5" y="61.0" text-anchor="middle">frame</text>
+<text class="fa-ac" x="225.5" y="75.0" text-anchor="middle">/ offset_y = offset_y - 1</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M524.0,458.0 C438.0,436.0 438.0,425.0 438.0,415.5 C438.0,406.0 438.0,398.0 438.0,390.0 C438.0,382.0 438.0,374.0 438.0,362.8 C438.0,351.5 438.0,337.0 557.0,308.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M524.0,458.0 C438.0,436.0 438.0,425.0 438.0,415.5 C438.0,406.0 438.0,398.0 438.0,390.0 C438.0,382.0 438.0,374.0 438.0,362.8 C438.0,351.5 438.0,337.0 557.0,308.0"/>
+<rect class="fa-lbg" x="350.0" y="366.0" width="175" height="48" rx="4"/>
+<text class="fa-ev" x="437.5" y="380.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="437.5" y="394.0" text-anchor="middle">[counter + 1 &gt;= limit]</text>
+<text class="fa-ac" x="437.5" y="408.0" text-anchor="middle">/ counter = counter + 1 …</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M477.0,472.7 C467.0,472.7 464.0,476.3 464.0,480.0 C464.0,483.7 467.0,487.3 477.0,487.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M477.0,472.7 C467.0,472.7 464.0,476.3 464.0,480.0 C464.0,483.7 467.0,487.3 477.0,487.3"/>
+<rect class="fa-lbg" x="299.0" y="463.0" width="162" height="34" rx="4"/>
+<text class="fa-ev" x="380.0" y="477.0" text-anchor="middle">frame</text>
+<text class="fa-ac" x="380.0" y="491.0" text-anchor="middle">/ counter = counter + 1</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M710.0,86.0 C710.0,108.0 710.0,125.5 710.0,140.1 C710.0,154.7 710.0,166.3 710.0,182.9 C710.0,199.5 710.0,221.0 627.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M710.0,86.0 C710.0,108.0 710.0,125.5 710.0,140.1 C710.0,154.7 710.0,166.3 710.0,182.9 C710.0,199.5 710.0,221.0 627.0,264.0"/>
+<rect class="fa-lbg" x="669.0" y="137.0" width="81" height="34" rx="4"/>
+<text class="fa-ev" x="709.5" y="151.0" text-anchor="middle">whale-gone</text>
+<text class="fa-ac" x="709.5" y="165.0" text-anchor="middle">/ kind = 0</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M644.0,264.0 C808.0,221.0 808.0,199.5 808.0,184.8 C808.0,170.0 808.0,162.0 808.0,154.0 C808.0,146.0 808.0,138.0 808.0,128.5 C808.0,119.0 808.0,108.0 810.0,86.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M644.0,264.0 C808.0,221.0 808.0,199.5 808.0,184.8 C808.0,170.0 808.0,162.0 808.0,154.0 C808.0,146.0 808.0,138.0 808.0,128.5 C808.0,119.0 808.0,108.0 810.0,86.0"/>
+<rect class="fa-lbg" x="764.0" y="137.0" width="88" height="34" rx="4"/>
+<text class="fa-ev" x="808.0" y="151.0" text-anchor="middle">spawn-plane</text>
+<text class="fa-ac" x="808.0" y="165.0" text-anchor="middle">/ kind = 4</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M647.0,308.0 C808.0,337.0 808.0,351.5 808.0,362.8 C808.0,374.0 808.0,382.0 808.0,390.0 C808.0,398.0 808.0,406.0 808.0,415.5 C808.0,425.0 808.0,436.0 744.0,458.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M647.0,308.0 C808.0,337.0 808.0,351.5 808.0,362.8 C808.0,374.0 808.0,382.0 808.0,390.0 C808.0,398.0 808.0,406.0 808.0,415.5 C808.0,425.0 808.0,436.0 744.0,458.0"/>
+<rect class="fa-lbg" x="757.0" y="373.0" width="101" height="34" rx="4"/>
+<text class="fa-ev" x="807.5" y="387.0" text-anchor="middle">spawn-vehicle</text>
+<text class="fa-ac" x="807.5" y="401.0" text-anchor="middle">/ kind = 5</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M844.0,86.0 C907.0,108.0 907.0,119.0 907.0,128.5 C907.0,138.0 907.0,146.0 907.0,154.0 C907.0,162.0 907.0,170.0 907.0,184.8 C907.0,199.5 907.0,221.0 660.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M844.0,86.0 C907.0,108.0 907.0,119.0 907.0,128.5 C907.0,138.0 907.0,146.0 907.0,154.0 C907.0,162.0 907.0,170.0 907.0,184.8 C907.0,199.5 907.0,221.0 660.0,264.0"/>
+<rect class="fa-lbg" x="866.0" y="137.0" width="81" height="34" rx="4"/>
+<text class="fa-ev" x="906.5" y="151.0" text-anchor="middle">plane-gone</text>
+<text class="fa-ac" x="906.5" y="165.0" text-anchor="middle">/ kind = 0</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M696.0,458.0 C696.0,436.0 696.0,418.5 696.0,403.9 C696.0,389.3 696.0,377.7 696.0,364.6 C696.0,351.5 696.0,337.0 617.0,308.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M696.0,458.0 C696.0,436.0 696.0,418.5 696.0,403.9 C696.0,389.3 696.0,377.7 696.0,364.6 C696.0,351.5 696.0,337.0 617.0,308.0"/>
+<rect class="fa-lbg" x="648.0" y="373.0" width="95" height="34" rx="4"/>
+<text class="fa-ev" x="695.5" y="387.0" text-anchor="middle">vehicle-gone</text>
+<text class="fa-ac" x="695.5" y="401.0" text-anchor="middle">/ kind = 0</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M66.0,86.0 C164.0,108.0 164.0,119.0 164.0,128.5 C164.0,138.0 164.0,146.0 164.0,154.0 C164.0,162.0 164.0,170.0 164.0,184.8 C164.0,199.5 164.0,221.0 544.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M66.0,86.0 C164.0,108.0 164.0,119.0 164.0,128.5 C164.0,138.0 164.0,146.0 164.0,154.0 C164.0,162.0 164.0,170.0 164.0,184.8 C164.0,199.5 164.0,221.0 544.0,264.0"/>
+<rect class="fa-lbg" x="118.0" y="137.0" width="91" height="34" rx="4"/>
+<text class="fa-ev" x="163.5" y="151.0" text-anchor="middle">remove</text>
+<text class="fa-ac" x="163.5" y="165.0" text-anchor="middle">/ kind = 0 …</text>
+</g>
+<circle class="fa-dot" cx="247" cy="170" r="6"/>
+<g class="fa-any"><rect x="24" y="56" width="84" height="30" rx="15"/><text x="66" y="75" text-anchor="middle">any state</text></g>
+<g class="fa-state fa-initial" data-id="free">
+<rect x="527" y="264" width="150" height="44" rx="22"/>
+<text x="602" y="291" text-anchor="middle">Free (Kind 0)</text>
+</g>
+<g class="fa-state" data-id="floating-value">
+<rect x="329" y="42" width="229" height="44" rx="22"/>
+<text x="443.5" y="69" text-anchor="middle">Floating value (Kind 1)</text>
+</g>
+<g class="fa-state" data-id="timed-effect">
+<rect x="477" y="458" width="142" height="44" rx="22"/>
+<text x="548" y="485" text-anchor="middle">Timed effect</text>
+</g>
+<g class="fa-state fa-sub" data-id="whale" data-child="whale-actor">
+<rect x="641" y="24" width="104" height="62" rx="31"/>
+<text x="693" y="51" text-anchor="middle">Whale</text>
+<text class="fa-child" x="693" y="69" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="plane" data-child="plane-landing">
+<rect x="775" y="24" width="104" height="62" rx="31"/>
+<text x="827" y="51" text-anchor="middle">Plane</text>
+<text class="fa-child" x="827" y="69" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="road-vehicle" data-child="road-traffic-step">
+<rect x="649" y="458" width="142" height="62" rx="31"/>
+<text x="720" y="485" text-anchor="middle">Road vehicle</text>
+<text class="fa-child" x="720" y="503" text-anchor="middle">▸ sub-machine</text>
+</g>
+</g></svg>

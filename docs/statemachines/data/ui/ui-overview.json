@@ -1,0 +1,350 @@
+{
+  "id": "ui-overview",
+  "title": "Interface interaction surfaces",
+  "level": 1,
+  "parent": "holiday-island",
+  "subsystem": "ui",
+  "kind": "dispatcher",
+  "summary": "Map controls, Options and startup expose independent interface panels. Each link opens the corresponding local protocol or lifecycle.",
+  "initial": "main-map",
+  "sources": [
+    {
+      "file": "src/main/BAUMENU.PAS",
+      "function": "ShowBuildMenuForActiveTool",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsMusicEnabledToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/CREDIT.PAS",
+      "function": "TCreditform.BildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.HauptbildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/INFOBOXU.PAS",
+      "function": "DispatchInfoBoxAction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionenform.ShowOptionsWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsScoresButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsCreditsButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HELP.PAS",
+      "function": "ShowContextHint",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "TMainCompassToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.NSScrollBildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/COMMONTX.PAS",
+      "function": "InitializeCommonTextResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.FormKeyDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.AnimationsTimerTimer",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "visit-build-menu",
+      "label": "Visit build menu",
+      "doc": "Show the build palette for the active tool."
+    },
+    {
+      "id": "visit-midi-playlist",
+      "label": "Visit midi playlist",
+      "doc": "Dispatch the music toggle to the playlist player."
+    },
+    {
+      "id": "visit-bitmap-button",
+      "label": "Visit bitmap button",
+      "doc": "Delegate a click to the common bitmap button protocol."
+    },
+    {
+      "id": "visit-info-box",
+      "label": "Visit info box",
+      "doc": "Open tile information at the map cursor."
+    },
+    {
+      "id": "visit-building-overview",
+      "label": "Visit building overview",
+      "doc": "Open the overview from information-box action 8."
+    },
+    {
+      "id": "visit-options",
+      "label": "Visit options",
+      "doc": "Open Options and acquire control of other windows."
+    },
+    {
+      "id": "visit-high-scores",
+      "label": "Visit high scores",
+      "doc": "Open high scores from Options."
+    },
+    {
+      "id": "visit-credits",
+      "label": "Visit credits",
+      "doc": "Create the credits panel from Options."
+    },
+    {
+      "id": "visit-context-hints",
+      "label": "Visit context hints",
+      "doc": "Request a caption from the context hint form."
+    },
+    {
+      "id": "visit-compass",
+      "label": "Visit compass",
+      "doc": "Expand the compass using the selected main toggle."
+    },
+    {
+      "id": "visit-vertical-scrollbar",
+      "label": "Visit vertical scrollbar",
+      "doc": "Dispatch a left press to the vertical map scrollbar."
+    },
+    {
+      "id": "visit-common-text",
+      "label": "Visit common text",
+      "doc": "Load the shared caption and hint resources."
+    },
+    {
+      "id": "visit-main-shortcuts",
+      "label": "Visit main shortcuts",
+      "doc": "Dispatch shortcuts by the main window modifier state."
+    },
+    {
+      "id": "visit-main-animation-timer",
+      "label": "Visit main animation timer",
+      "doc": "Run a main animation timer callback."
+    }
+  ],
+  "states": [
+    {
+      "id": "main-map",
+      "label": "Main map",
+      "doc": "The main screen routes mouse input and owns map-facing interface controls."
+    },
+    {
+      "id": "build-menu",
+      "label": "Build menu",
+      "doc": "The build palette chooses a per-tool layout, holds a pressed control until release, and can collapse with or without keeping the selected tool.",
+      "machine": "ui-build-menu"
+    },
+    {
+      "id": "midi-playlist",
+      "label": "Midi playlist",
+      "doc": "Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.",
+      "machine": "ui-midi-playlist"
+    },
+    {
+      "id": "bitmap-button",
+      "label": "Bitmap button",
+      "doc": "A bitmap button latches on an enabled hit; the next mouse-up redraws it released and activates only if the release hits its bounds.",
+      "machine": "ui-bitmap-button"
+    },
+    {
+      "id": "info-box",
+      "label": "Info box",
+      "doc": "The information tool supports a momentary display on single click and a latched display on double click.",
+      "machine": "ui-info-box"
+    },
+    {
+      "id": "building-overview",
+      "label": "Building overview",
+      "doc": "The building overview can locate, repair and reprice the selected row. Access to the selection is bounded by the last populated row.",
+      "machine": "ui-building-overview"
+    },
+    {
+      "id": "options",
+      "label": "Options",
+      "doc": "Options pauses main animation, takes control of input and can temporarily hand input to either scores or credits.",
+      "machine": "ui-options"
+    },
+    {
+      "id": "high-scores",
+      "label": "High scores",
+      "doc": "High scores opens with a caller-dependent return path, supports category changes and clears ten saved rows of the displayed category.",
+      "machine": "ui-high-scores"
+    },
+    {
+      "id": "credits",
+      "label": "Credits",
+      "doc": "Credits is allocated on demand, disables Options while open and frees its bitmaps and form on normal closure.",
+      "machine": "ui-credits"
+    },
+    {
+      "id": "context-hints",
+      "label": "Context hints",
+      "doc": "The hint is a height-collapsed form that redraws and repositions when the type changes or the hint is re-expanded.",
+      "machine": "ui-context-hints"
+    },
+    {
+      "id": "compass",
+      "label": "Compass",
+      "doc": "The compass expands from the main window, marks the current map facing and offers four mutually exclusive orientation buttons.",
+      "machine": "ui-compass"
+    },
+    {
+      "id": "vertical-scrollbar",
+      "label": "Vertical scrollbar",
+      "doc": "A vertical scrollbar press either starts an arrow or page repeat or grabs the thumb. Mouse-up clears the drag and repeat flags.",
+      "machine": "ui-vertical-scrollbar"
+    },
+    {
+      "id": "common-text",
+      "label": "Common text",
+      "doc": "Shared text loading allocates caption and hint tables, parses Sonstige.txt and derives currency text from common caption row 5.",
+      "machine": "ui-common-text"
+    },
+    {
+      "id": "main-shortcuts",
+      "label": "Main shortcuts",
+      "doc": "Exact modifier combinations select mode buttons, pan or rotate the map, request exit or apply a hidden balance shortcut.",
+      "machine": "ui-main-shortcuts"
+    },
+    {
+      "id": "main-animation-timer",
+      "label": "Main animation timer",
+      "doc": "The timer services UI status, simulation counters, scheduled node events, scrolling and actor rendering in source order.",
+      "machine": "ui-main-animation-timer"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "main-map",
+      "to": "build-menu",
+      "doc": "Show the build palette for the active tool.",
+      "src": "BAUMENU.PAS:1043",
+      "event": "visit-build-menu"
+    },
+    {
+      "from": "options",
+      "to": "midi-playlist",
+      "doc": "Dispatch the music toggle to the playlist player.",
+      "src": "OPTIONEN.PAS:308",
+      "event": "visit-midi-playlist"
+    },
+    {
+      "from": "credits",
+      "to": "bitmap-button",
+      "doc": "Delegate a click to the common bitmap button protocol.",
+      "src": "CREDIT.PAS:106",
+      "event": "visit-bitmap-button"
+    },
+    {
+      "from": "main-map",
+      "to": "info-box",
+      "doc": "Open tile information at the map cursor.",
+      "src": "SCHIRM.PAS:941",
+      "event": "visit-info-box"
+    },
+    {
+      "from": "info-box",
+      "to": "building-overview",
+      "doc": "Open the overview from information-box action 8.",
+      "src": "INFOBOXU.PAS:1202",
+      "event": "visit-building-overview"
+    },
+    {
+      "from": "main-map",
+      "to": "options",
+      "doc": "Open Options and acquire control of other windows.",
+      "src": "OPTIONEN.PAS:623",
+      "event": "visit-options"
+    },
+    {
+      "from": "options",
+      "to": "high-scores",
+      "doc": "Open high scores from Options.",
+      "src": "OPTIONEN.PAS:289",
+      "event": "visit-high-scores"
+    },
+    {
+      "from": "options",
+      "to": "credits",
+      "doc": "Create the credits panel from Options.",
+      "src": "OPTIONEN.PAS:301",
+      "event": "visit-credits"
+    },
+    {
+      "from": "main-map",
+      "to": "context-hints",
+      "doc": "Request a caption from the context hint form.",
+      "src": "HELP.PAS:70",
+      "event": "visit-context-hints"
+    },
+    {
+      "from": "main-map",
+      "to": "compass",
+      "doc": "Expand the compass using the selected main toggle.",
+      "src": "SCHIRM.PAS:224",
+      "event": "visit-compass"
+    },
+    {
+      "from": "main-map",
+      "to": "vertical-scrollbar",
+      "doc": "Dispatch a left press to the vertical map scrollbar.",
+      "src": "SCHIRM.PAS:615",
+      "event": "visit-vertical-scrollbar"
+    },
+    {
+      "from": "main-map",
+      "to": "common-text",
+      "doc": "Load the shared caption and hint resources.",
+      "src": "COMMONTX.PAS:69",
+      "event": "visit-common-text"
+    },
+    {
+      "from": "main-map",
+      "to": "main-shortcuts",
+      "doc": "Dispatch shortcuts by the main window modifier state.",
+      "src": "SCHIRM.PAS:1710",
+      "event": "visit-main-shortcuts"
+    },
+    {
+      "from": "main-map",
+      "to": "main-animation-timer",
+      "doc": "Run a main animation timer callback.",
+      "src": "SCHIRM.PAS:1260",
+      "event": "visit-main-animation-timer"
+    }
+  ],
+  "notes": [
+    "This graph is a navigation index. Returning to the main map in a local panel depends on the child lifecycle. MIDI, bitmap controls and shared text are callable subsystems exposed as source dispatch points.",
+    "Retail English branches use ENGLISH. MULTIPLAYER and HD paths are conditional experimental functionality."
+  ]
+}

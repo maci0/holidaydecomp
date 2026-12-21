@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 756" width="826" height="756" role="img" aria-labelledby="t d" data-machine="sabotage-attempt" data-body="0 74 826 682">
+<title id="t">Paid sabotage attempt</title><desc id="d">Charge the initiator, resolve failure or detection, or attempt to reserve a slot for the action.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="826" height="756" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Sequence · level 3 · world · 7 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Paid sabotage attempt</text>
+<line class="fa-rule" x1="24" y1="66" x2="802" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M406.0,40.0 C406.0,40.0 406.0,62.0 406.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M406.0,40.0 C406.0,40.0 406.0,62.0 406.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M423.0,128.0 C571.0,150.0 571.0,161.0 571.0,170.5 C571.0,180.0 571.0,188.0 571.0,196.0 C571.0,204.0 571.0,212.0 571.0,221.5 C571.0,231.0 571.0,242.0 423.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M423.0,128.0 C571.0,150.0 571.0,161.0 571.0,170.5 C571.0,180.0 571.0,188.0 571.0,196.0 C571.0,204.0 571.0,212.0 571.0,221.5 C571.0,231.0 571.0,242.0 423.0,264.0"/>
+<rect class="fa-lbg" x="487.0" y="172.0" width="168" height="48" rx="4"/>
+<text class="fa-ev" x="571.0" y="186.0" text-anchor="middle">attempt</text>
+<text class="fa-gd" x="571.0" y="200.0" text-anchor="middle">[actor == activeCompany]</text>
+<text class="fa-ac" x="571.0" y="214.0" text-anchor="middle">/ balanceChange = -cost</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M389.0,128.0 C389.0,150.0 389.0,173.0 389.0,196.0 C389.0,219.0 389.0,242.0 389.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M389.0,128.0 C389.0,150.0 389.0,173.0 389.0,196.0 C389.0,219.0 389.0,242.0 389.0,264.0"/>
+<rect class="fa-lbg" x="305.0" y="172.0" width="168" height="48" rx="4"/>
+<text class="fa-ev" x="389.0" y="186.0" text-anchor="middle">attempt</text>
+<text class="fa-gd" x="389.0" y="200.0" text-anchor="middle">[actor != activeCompany]</text>
+<text class="fa-ac" x="389.0" y="214.0" text-anchor="middle">/ balanceChange = -cost</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M380.0,308.0 C147.0,330.0 147.0,341.0 147.0,351.2 C147.0,361.3 147.0,370.7 147.0,382.3 C147.0,394.0 147.0,408.0 147.0,432.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M380.0,308.0 C147.0,330.0 147.0,341.0 147.0,351.2 C147.0,361.3 147.0,370.7 147.0,382.3 C147.0,394.0 147.0,408.0 147.0,432.0"/>
+<rect class="fa-lbg" x="24.0" y="359.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="146.5" y="373.0" text-anchor="middle">[attemptRoll &lt; 30 &amp;&amp; failureRoll &lt;…]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M406.0,308.0 C406.0,330.0 406.0,344.0 406.0,355.7 C406.0,367.3 406.0,376.7 406.0,386.8 C406.0,397.0 406.0,408.0 327.0,432.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M406.0,308.0 C406.0,330.0 406.0,344.0 406.0,355.7 C406.0,367.3 406.0,376.7 406.0,386.8 C406.0,397.0 406.0,408.0 327.0,432.0"/>
+<rect class="fa-lbg" x="283.0" y="359.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="405.5" y="373.0" text-anchor="middle">[attemptRoll &lt; 30 &amp;&amp; failureRoll &gt;…]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M432.0,308.0 C610.0,330.0 610.0,341.0 610.0,351.2 C610.0,361.3 610.0,370.7 610.0,382.3 C610.0,394.0 610.0,408.0 610.0,432.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M432.0,308.0 C610.0,330.0 610.0,341.0 610.0,351.2 C610.0,361.3 610.0,370.7 610.0,382.3 C610.0,394.0 610.0,408.0 610.0,432.0"/>
+<rect class="fa-lbg" x="542.0" y="352.0" width="136" height="34" rx="4"/>
+<text class="fa-gd" x="610.0" y="366.0" text-anchor="middle">[attemptRoll &gt;= 30]</text>
+<text class="fa-ac" x="610.0" y="380.0" text-anchor="middle">/ slot = 1</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M593.0,476.0 C593.0,500.0 593.0,523.0 593.0,546.0 C593.0,569.0 593.0,592.0 593.0,614.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M593.0,476.0 C593.0,500.0 593.0,523.0 593.0,546.0 C593.0,569.0 593.0,592.0 593.0,614.0"/>
+<rect class="fa-lbg" x="547.0" y="522.0" width="91" height="48" rx="4"/>
+<text class="fa-ev" x="592.5" y="536.0" text-anchor="middle">inspect</text>
+<text class="fa-gd" x="592.5" y="550.0" text-anchor="middle">[!used]</text>
+<text class="fa-ac" x="592.5" y="564.0" text-anchor="middle">/ queued = 1</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M558.0,446.7 C548.0,446.7 545.0,450.3 545.0,454.0 C545.0,457.7 548.0,461.3 558.0,461.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M558.0,446.7 C548.0,446.7 545.0,450.3 545.0,454.0 C545.0,457.7 548.0,461.3 558.0,461.3"/>
+<rect class="fa-lbg" x="412.0" y="430.0" width="130" height="48" rx="4"/>
+<text class="fa-ev" x="477.0" y="444.0" text-anchor="middle">inspect</text>
+<text class="fa-gd" x="477.0" y="458.0" text-anchor="middle">[used &amp;&amp; slot &lt; 5]</text>
+<text class="fa-ac" x="477.0" y="472.0" text-anchor="middle">/ slot += 1</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M627.0,476.0 C720.0,500.0 720.0,511.0 720.0,520.5 C720.0,530.0 720.0,538.0 720.0,546.0 C720.0,554.0 720.0,562.0 720.0,571.5 C720.0,581.0 720.0,592.0 739.0,614.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M627.0,476.0 C720.0,500.0 720.0,511.0 720.0,520.5 C720.0,530.0 720.0,538.0 720.0,546.0 C720.0,554.0 720.0,562.0 720.0,571.5 C720.0,581.0 720.0,592.0 739.0,614.0"/>
+<rect class="fa-lbg" x="652.0" y="522.0" width="136" height="48" rx="4"/>
+<text class="fa-ev" x="720.0" y="536.0" text-anchor="middle">inspect</text>
+<text class="fa-gd" x="720.0" y="550.0" text-anchor="middle">[used &amp;&amp; slot == 5]</text>
+<text class="fa-ac" x="720.0" y="564.0" text-anchor="middle">/ slot += 1</text>
+</g>
+<circle class="fa-dot" cx="406" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="ready">
+<rect x="354" y="84" width="104" height="44" rx="22"/>
+<text x="406" y="111" text-anchor="middle">Ready</text>
+</g>
+<g class="fa-state fa-choice" data-id="roll">
+<rect x="354" y="264" width="104" height="44" rx="22"/>
+<text x="406" y="291" text-anchor="middle">Roll</text>
+</g>
+<g class="fa-state fa-final" data-id="failed">
+<rect x="95" y="432" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="98.5" y="435.5" width="97" height="37" rx="18.5"/>
+<text x="147" y="459" text-anchor="middle">Failed</text>
+</g>
+<g class="fa-state fa-final" data-id="detected">
+<rect x="271" y="432" width="111" height="44" rx="22"/>
+<rect class="fa-inner" x="274.5" y="435.5" width="104" height="37" rx="18.5"/>
+<text x="326.5" y="459" text-anchor="middle">Detected</text>
+</g>
+<g class="fa-state" data-id="scan">
+<rect x="558" y="432" width="104" height="44" rx="22"/>
+<text x="610" y="459" text-anchor="middle">Scan</text>
+</g>
+<g class="fa-state fa-final" data-id="queue-full">
+<rect x="675" y="614" width="127" height="44" rx="22"/>
+<rect class="fa-inner" x="678.5" y="617.5" width="120" height="37" rx="18.5"/>
+<text x="738.5" y="641" text-anchor="middle">Queue full</text>
+</g>
+<g class="fa-state fa-final" data-id="queued">
+<rect x="541" y="614" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="544.5" y="617.5" width="97" height="37" rx="18.5"/>
+<text x="593" y="641" text-anchor="middle">Queued</text>
+</g>
+</g></svg>

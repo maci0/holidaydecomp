@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2496 568" width="2496" height="568" role="img" aria-labelledby="t d" data-machine="finance-actions" data-body="0 74 2496 494">
+<title id="t">Finance actions tab</title><desc id="d">On tab 0 a button is pressed on mouse-down and acts on mouse-up only if the pointer is still over it: take or repay a loan step, step the renovation period forward or back, or move advertising between 0 and 7. In a LAN match (experimental) the action goes through ApplyLanFinanceAction or the guest command queue.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="2496" height="568" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 3 · economy · 3 states · 12 transitions</text>
+<text class="fa-title" x="24" y="53">Finance actions tab</text>
+<line class="fa-rule" x1="24" y1="66" x2="2472" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M2396.0,346.0 C2396.0,346.0 2396.0,385.8 2396.0,425.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M2396.0,346.0 C2396.0,346.0 2396.0,385.8 2396.0,425.5"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M2259.0,440.2 C2249.0,440.2 2246.0,443.9 2246.0,447.5 C2246.0,451.2 2249.0,454.9 2259.0,454.9" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M2259.0,440.2 C2249.0,440.2 2246.0,443.9 2246.0,447.5 C2246.0,451.2 2249.0,454.9 2259.0,454.9"/>
+<rect class="fa-lbg" x="2017.0" y="430.5" width="226" height="34" rx="4"/>
+<text class="fa-ev" x="2130.0" y="444.5" text-anchor="middle">mouse-down</text>
+<text class="fa-gd" x="2130.0" y="458.5" text-anchor="middle">[toggleHit != 0 &amp;&amp; lanMatch == 0]</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M2350.0,425.5 C2350.0,385.8 2350.0,322.4 2350.0,283.1 C2350.0,243.8 2350.0,228.7 2350.0,213.5 C2350.0,198.3 2350.0,183.2 2350.0,163.1 C2350.0,143.0 2350.0,118.0 1127.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M2350.0,425.5 C2350.0,385.8 2350.0,322.4 2350.0,283.1 C2350.0,243.8 2350.0,228.7 2350.0,213.5 C2350.0,198.3 2350.0,183.2 2350.0,163.1 C2350.0,143.0 2350.0,118.0 1127.0,68.0"/>
+<rect class="fa-lbg" x="2227.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2349.5" y="182.0" text-anchor="middle">mouse-down</text>
+<text class="fa-gd" x="2349.5" y="196.0" text-anchor="middle">[(toggleHit == 0 || lanMatch != 0)…]</text>
+<text class="fa-ac" x="2349.5" y="210.0" text-anchor="middle">/ pressed = hitButton</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M1012.0,68.0 C342.0,118.0 342.0,143.0 342.0,159.5 C342.0,176.0 342.0,184.0 342.0,192.0 C342.0,200.0 342.0,208.0 342.0,222.8 C342.0,237.5 342.0,259.0 1008.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1012.0,68.0 C342.0,118.0 342.0,143.0 342.0,159.5 C342.0,176.0 342.0,184.0 342.0,192.0 C342.0,200.0 342.0,208.0 342.0,222.8 C342.0,237.5 342.0,259.0 1008.0,302.0"/>
+<rect class="fa-lbg" x="283.0" y="168.0" width="117" height="48" rx="4"/>
+<text class="fa-ev" x="341.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="341.5" y="196.0" text-anchor="middle">[stillOver == 0]</text>
+<text class="fa-ac" x="341.5" y="210.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M1026.0,68.0 C537.0,118.0 537.0,143.0 537.0,159.5 C537.0,176.0 537.0,184.0 537.0,192.0 C537.0,200.0 537.0,208.0 537.0,222.8 C537.0,237.5 537.0,259.0 1023.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1026.0,68.0 C537.0,118.0 537.0,143.0 537.0,159.5 C537.0,176.0 537.0,184.0 537.0,192.0 C537.0,200.0 537.0,208.0 537.0,222.8 C537.0,237.5 537.0,259.0 1023.0,302.0"/>
+<rect class="fa-lbg" x="414.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="536.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="536.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch != 0 &amp;…]</text>
+<text class="fa-ac" x="536.5" y="210.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M1040.0,68.0 C796.0,118.0 796.0,143.0 796.0,159.5 C796.0,176.0 796.0,184.0 796.0,192.0 C796.0,200.0 796.0,208.0 796.0,222.8 C796.0,237.5 796.0,259.0 1039.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1040.0,68.0 C796.0,118.0 796.0,143.0 796.0,159.5 C796.0,176.0 796.0,184.0 796.0,192.0 C796.0,200.0 796.0,208.0 796.0,222.8 C796.0,237.5 796.0,259.0 1039.0,302.0"/>
+<rect class="fa-lbg" x="673.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="795.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="795.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch != 0 &amp;…]</text>
+<text class="fa-ac" x="795.5" y="210.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M1055.0,68.0 C1055.0,118.0 1055.0,153.3 1055.0,188.5 C1055.0,223.8 1055.0,259.0 1055.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1055.0,68.0 C1055.0,118.0 1055.0,153.3 1055.0,188.5 C1055.0,223.8 1055.0,259.0 1055.0,302.0"/>
+<rect class="fa-lbg" x="932.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1054.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="1054.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch == 0 &amp;…]</text>
+<text class="fa-ac" x="1054.5" y="210.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M1069.0,68.0 C1314.0,118.0 1314.0,143.0 1314.0,159.5 C1314.0,176.0 1314.0,184.0 1314.0,192.0 C1314.0,200.0 1314.0,208.0 1314.0,222.8 C1314.0,237.5 1314.0,259.0 1071.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1069.0,68.0 C1314.0,118.0 1314.0,143.0 1314.0,159.5 C1314.0,176.0 1314.0,184.0 1314.0,192.0 C1314.0,200.0 1314.0,208.0 1314.0,222.8 C1314.0,237.5 1314.0,259.0 1071.0,302.0"/>
+<rect class="fa-lbg" x="1191.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1313.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="1313.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch == 0 &amp;…]</text>
+<text class="fa-ac" x="1313.5" y="210.0" text-anchor="middle">/ pressed = 0</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M1084.0,68.0 C1573.0,118.0 1573.0,143.0 1573.0,159.5 C1573.0,176.0 1573.0,184.0 1573.0,192.0 C1573.0,200.0 1573.0,208.0 1573.0,222.8 C1573.0,237.5 1573.0,259.0 1087.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1084.0,68.0 C1573.0,118.0 1573.0,143.0 1573.0,159.5 C1573.0,176.0 1573.0,184.0 1573.0,192.0 C1573.0,200.0 1573.0,208.0 1573.0,222.8 C1573.0,237.5 1573.0,259.0 1087.0,302.0"/>
+<rect class="fa-lbg" x="1450.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1572.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="1572.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch == 0 &amp;…]</text>
+<text class="fa-ac" x="1572.5" y="210.0" text-anchor="middle">/ renovation = renovation == 0 … …</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M1098.0,68.0 C1832.0,118.0 1832.0,143.0 1832.0,159.5 C1832.0,176.0 1832.0,184.0 1832.0,192.0 C1832.0,200.0 1832.0,208.0 1832.0,222.8 C1832.0,237.5 1832.0,259.0 1102.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1098.0,68.0 C1832.0,118.0 1832.0,143.0 1832.0,159.5 C1832.0,176.0 1832.0,184.0 1832.0,192.0 C1832.0,200.0 1832.0,208.0 1832.0,222.8 C1832.0,237.5 1832.0,259.0 1102.0,302.0"/>
+<rect class="fa-lbg" x="1709.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1831.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="1831.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch == 0 &amp;…]</text>
+<text class="fa-ac" x="1831.5" y="210.0" text-anchor="middle">/ renovation = renovation == 0 … …</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M1112.0,68.0 C2091.0,118.0 2091.0,143.0 2091.0,159.5 C2091.0,176.0 2091.0,184.0 2091.0,192.0 C2091.0,200.0 2091.0,208.0 2091.0,222.8 C2091.0,237.5 2091.0,259.0 1118.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1112.0,68.0 C2091.0,118.0 2091.0,143.0 2091.0,159.5 C2091.0,176.0 2091.0,184.0 2091.0,192.0 C2091.0,200.0 2091.0,208.0 2091.0,222.8 C2091.0,237.5 2091.0,259.0 1118.0,302.0"/>
+<rect class="fa-lbg" x="1968.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2090.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="2090.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch == 0 &amp;…]</text>
+<text class="fa-ac" x="2090.5" y="210.0" text-anchor="middle">/ advertising = max(0, advertis… …</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M997.0,68.0 C147.0,118.0 147.0,143.0 147.0,159.5 C147.0,176.0 147.0,184.0 147.0,192.0 C147.0,200.0 147.0,208.0 147.0,222.8 C147.0,237.5 147.0,259.0 992.0,302.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M997.0,68.0 C147.0,118.0 147.0,143.0 147.0,159.5 C147.0,176.0 147.0,184.0 147.0,192.0 C147.0,200.0 147.0,208.0 147.0,222.8 C147.0,237.5 147.0,259.0 992.0,302.0"/>
+<rect class="fa-lbg" x="24.0" y="168.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="146.5" y="182.0" text-anchor="middle">mouse-up</text>
+<text class="fa-gd" x="146.5" y="196.0" text-anchor="middle">[stillOver != 0 &amp;&amp; lanMatch == 0 &amp;…]</text>
+<text class="fa-ac" x="146.5" y="210.0" text-anchor="middle">/ advertising = min(7, advertis… …</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M1055.0,346.0 C1055.0,346.0 1180.0,385.8 2305.0,425.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1055.0,346.0 C1055.0,346.0 1180.0,385.8 2305.0,425.5"/>
+</g>
+<circle class="fa-dot" cx="2396" cy="338" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="2259" y="425.54545454545456" width="182" height="44" rx="22"/>
+<text x="2350" y="452.54545454545456" text-anchor="middle">No button pressed</text>
+</g>
+<g class="fa-state" data-id="pressed">
+<rect x="983" y="24" width="158" height="44" rx="22"/>
+<text x="1062" y="51" text-anchor="middle">Button pressed</text>
+</g>
+<g class="fa-state" data-id="acted">
+<rect x="976" y="302" width="158" height="44" rx="22"/>
+<text x="1055" y="329" text-anchor="middle">Action applied</text>
+</g>
+</g></svg>

@@ -1,0 +1,188 @@
+{
+  "id": "app-progress-window",
+  "title": "Island build progress window (TWasNunForm)",
+  "level": 3,
+  "parent": "app-startup-sequencer",
+  "subsystem": "app",
+  "kind": "lifecycle",
+  "summary": "The 'what now' window shown while the island is generated and loaded. ShowProgressWindow allocates a four-line message table from WasNun.txt, loads WasNun.bmp and the percent bar bitmaps and shows the form. Messages and percent updates redraw it; UpdateProgressPercent pumps the message queue with the background timer tag zeroed. HideProgressWindow hides it and frees the message table; the startup timer then frees the form.",
+  "sources": [
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "ShowProgressWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "InitializeProgressWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "LoadProgressMessages",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "ShowProgressMessage",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "UpdateProgressPercent",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "DrawProgressWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "function": "HideProgressWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BACKGROU.PAS",
+      "function": "THintergrund.Timer1Timer",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "percent",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 100,
+      "doc": "TWasNunForm.ProgressPercent drawn on the percent bar."
+    },
+    {
+      "name": "message",
+      "role": "output",
+      "type": "int",
+      "init": -1,
+      "min": -1,
+      "max": 3,
+      "values": {
+        "-1": "empty text",
+        "0": "WasNun.txt line 1 (loading a saved or scenario island)",
+        "2": "WasNun.txt line 3 (loading game resources)"
+      },
+      "doc": "Index into the four lines read from WasNun.txt currently shown, or -1 for the empty string drawn at open."
+    },
+    {
+      "name": "buffer_allocated",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether ProgressMessageBuffer holds the GetMem'd message table."
+    }
+  ],
+  "events": [
+    {
+      "id": "show",
+      "label": "ShowProgressWindow",
+      "doc": "Startup tag 1200 creates the form and shows it."
+    },
+    {
+      "id": "message",
+      "label": "ShowProgressMessage",
+      "doc": "A step selects one of the WasNun.txt lines; percent is reset to 0 by the redraw."
+    },
+    {
+      "id": "percent",
+      "label": "UpdateProgressPercent",
+      "doc": "A step reports progress; the example sets 100, the only value passed in this slice."
+    },
+    {
+      "id": "hide",
+      "label": "HideProgressWindow",
+      "doc": "Startup tag 1500 finishes and closes the window."
+    }
+  ],
+  "initial": "absent",
+  "states": [
+    {
+      "id": "absent",
+      "label": "No window",
+      "doc": "No progress window exists."
+    },
+    {
+      "id": "visible",
+      "label": "Showing progress",
+      "doc": "The 200x100 window is centred on screen with a message line and a percent bar."
+    },
+    {
+      "id": "hidden",
+      "label": "Hidden and released",
+      "kind": "final",
+      "doc": "The form is hidden and its message table freed; the caller frees the form object."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "absent",
+      "to": "visible",
+      "event": "show",
+      "actions": [
+        "buffer_allocated = 1",
+        "percent = 0",
+        "message = -1"
+      ],
+      "calls": [
+        "InitializeProgressWindow",
+        "LoadProgressMessages",
+        "DrawProgressWindow"
+      ],
+      "doc": "Message table and bitmaps are loaded and an empty bar is drawn.",
+      "src": "WASNUN.PAS:159"
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "event": "message",
+      "actions": [
+        "message = 2",
+        "percent = 0"
+      ],
+      "calls": [
+        "DrawProgressWindow"
+      ],
+      "doc": "A new status line replaces the old one with the bar at zero.",
+      "src": "WASNUN.PAS:113"
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "event": "percent",
+      "actions": [
+        "percent = 100"
+      ],
+      "calls": [
+        "DrawProgressWindow",
+        "Application.ProcessMessages"
+      ],
+      "doc": "The bar is redrawn and pending window messages are processed with the startup timer tag temporarily zero, so a timer tick in between runs no step.",
+      "src": "WASNUN.PAS:123"
+    },
+    {
+      "from": "visible",
+      "to": "hidden",
+      "event": "hide",
+      "actions": [
+        "buffer_allocated = 0"
+      ],
+      "calls": [
+        "FreeProgressMessageBuffer"
+      ],
+      "doc": "Loading finished; the window disappears before the main screen activates.",
+      "src": "WASNUN.PAS:178"
+    }
+  ],
+  "notes": [
+    "LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:58-67): a missing WasNun.txt leaves the table entries unset.",
+    "Retail draws the percent bar through PMenuControlDispatchView; experimental HD_WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:138-152)."
+  ]
+}

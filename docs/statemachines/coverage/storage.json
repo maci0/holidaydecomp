@@ -1,0 +1,49 @@
+[
+  {
+    "file": "src/main/DATEN.PAS",
+    "verdict": "machine",
+    "reason": "Economy persistence delegates to the window record traversal and its special-slot branches.",
+    "machine": "window-state-restore"
+  },
+  {
+    "file": "src/main/DATMENU.PAS",
+    "verdict": "machine",
+    "reason": "Owns the in-game File dialog and its save, load and edition-specific delete behavior.",
+    "machine": "file-menu"
+  },
+  {
+    "file": "src/main/DATVIEWS.PAS",
+    "verdict": "lookup",
+    "reason": "Packed views describe form layout and dispatch storage without implementing execution flow."
+  },
+  {
+    "file": "src/main/GAMELOAD.PAS",
+    "verdict": "machine",
+    "reason": "Owns resource initialization, staged loading and teardown for the English build.",
+    "machine": "game-resources"
+  },
+  {
+    "file": "src/main/LADEN.PAS",
+    "verdict": "machine",
+    "reason": "Owns startup map enumeration and queues a requested map through the background timer.",
+    "machine": "startup-map-loader"
+  },
+  {
+    "file": "src/main/MONITOR.PAS",
+    "verdict": "machine",
+    "reason": "Owns the retail game stream alongside separate terrain export, experimental LAN persistence and news playback.",
+    "machine": "retail-save-stream"
+  },
+  {
+    "file": "src/main/SPANDATA.PAS",
+    "verdict": "machine",
+    "reason": "The HD Win32 initialization builds data spans and checks direct backing adjacency.",
+    "machine": "win32-data-spans"
+  },
+  {
+    "file": "src/main/STATEIO.PAS",
+    "verdict": "machine",
+    "reason": "Owns fixed core read and write traversal and the terrain snapshot payload.",
+    "machine": "core-state-stream"
+  }
+]

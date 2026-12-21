@@ -1,0 +1,604 @@
+{
+  "id": "ai-building",
+  "title": "Computer company building",
+  "summary": "Step the persistent per-company building state through island selection, placement retries, and road work.",
+  "kind": "fsm",
+  "sources": [
+    {
+      "file": "src/main/BAUEN.PAS",
+      "function": "AdvanceActorBuildingState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUEN.PAS",
+      "function": "ResetActorBuildStates",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "starting-island",
+      "label": "Starting island",
+      "doc": "Find a starting island for this computer company.",
+      "value": "9"
+    },
+    {
+      "id": "category",
+      "label": "Category",
+      "doc": "Choose what category of building the company will pursue.",
+      "value": "0"
+    },
+    {
+      "id": "building-choice",
+      "label": "Building choice",
+      "doc": "Select a building kind from the available choices.",
+      "value": "1"
+    },
+    {
+      "id": "seed",
+      "label": "Seed",
+      "doc": "Try to find an origin for the site search within the search budget.",
+      "value": "2"
+    },
+    {
+      "id": "site",
+      "label": "Site",
+      "doc": "Look for a usable footprint around the prepared search seed.",
+      "value": "3"
+    },
+    {
+      "id": "construct",
+      "label": "Construct",
+      "doc": "Try to place the selected building at its candidate coordinates.",
+      "value": "4"
+    },
+    {
+      "id": "level-site",
+      "label": "Level site",
+      "doc": "Run footprint leveling after a level-ground rejection.",
+      "value": "5"
+    },
+    {
+      "id": "equalize-height",
+      "label": "Equalize height",
+      "doc": "Run footprint leveling after an uneven-terrain rejection.",
+      "value": "6"
+    },
+    {
+      "id": "route-start",
+      "label": "Route start",
+      "doc": "Search for a valid start point for the next route extension.",
+      "value": "10"
+    },
+    {
+      "id": "route",
+      "label": "Route",
+      "doc": "Extend the route when a player drag preview is inactive.",
+      "value": "7"
+    },
+    {
+      "id": "change-island",
+      "label": "Change island",
+      "doc": "Try to find a different island after running out of road starts.",
+      "value": "8"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "starting-island",
+      "to": "building-choice",
+      "src": "BAUEN.PAS:1081",
+      "doc": "An available starter island allows the first building choice.",
+      "event": "advance",
+      "guard": "!bankrupt && found",
+      "actions": [
+        "category = 0",
+        "beforeCoverage = 1",
+        "initialRoute = 1"
+      ],
+      "calls": [
+        "FindActorStartingIsland"
+      ]
+    },
+    {
+      "from": "starting-island",
+      "to": "starting-island",
+      "src": "BAUEN.PAS:1081",
+      "doc": "Keep looking on future steps when no starting island is available.",
+      "event": "advance",
+      "guard": "!bankrupt && !found",
+      "calls": [
+        "FindActorStartingIsland"
+      ]
+    },
+    {
+      "from": "category",
+      "to": "building-choice",
+      "src": "BAUEN.PAS:1116",
+      "doc": "Choose a category before selecting a concrete building kind.",
+      "event": "advance",
+      "guard": "!bankrupt",
+      "calls": [
+        "ChooseActorBuildCategory"
+      ]
+    },
+    {
+      "from": "building-choice",
+      "to": "seed",
+      "src": "BAUEN.PAS:1122",
+      "doc": "A selected building receives a fresh seed search budget.",
+      "event": "advance",
+      "guard": "!bankrupt && found",
+      "actions": [
+        "seedAttempts = 0"
+      ],
+      "calls": [
+        "SelectActorBuildingChoice"
+      ]
+    },
+    {
+      "from": "building-choice",
+      "to": "category",
+      "src": "BAUEN.PAS:1129",
+      "doc": "Missing choices send the outer task to its wait state.",
+      "event": "advance",
+      "guard": "!bankrupt && !found",
+      "actions": [
+        "task = 4"
+      ],
+      "calls": [
+        "SelectActorBuildingChoice"
+      ]
+    },
+    {
+      "from": "seed",
+      "to": "route-start",
+      "src": "BAUEN.PAS:1143",
+      "doc": "An exhausted seed search switches to road-start work and normally returns control to the planner.",
+      "event": "advance",
+      "guard": "!bankrupt && seedAttempts >= budget && task != 1",
+      "actions": [
+        "seedAttempts += 1",
+        "task = 2"
+      ]
+    },
+    {
+      "from": "seed",
+      "to": "route-start",
+      "src": "BAUEN.PAS:1141",
+      "doc": "The special build task keeps its mode when the seed budget expires.",
+      "event": "advance",
+      "guard": "!bankrupt && seedAttempts >= budget && task == 1",
+      "actions": [
+        "seedAttempts += 1"
+      ]
+    },
+    {
+      "from": "seed",
+      "to": "site",
+      "src": "BAUEN.PAS:1145",
+      "doc": "A prepared seed enables the local footprint search.",
+      "event": "advance",
+      "guard": "!bankrupt && seedAttempts < budget && found",
+      "actions": [
+        "seedAttempts += 1"
+      ],
+      "calls": [
+        "PrepareActorBuildSearchSeed"
+      ]
+    },
+    {
+      "from": "seed",
+      "to": "seed",
+      "src": "BAUEN.PAS:1145",
+      "doc": "A seed failure uses one attempt and retries later.",
+      "event": "advance",
+      "guard": "!bankrupt && seedAttempts < budget && !found",
+      "actions": [
+        "seedAttempts += 1"
+      ],
+      "calls": [
+        "PrepareActorBuildSearchSeed"
+      ]
+    },
+    {
+      "from": "site",
+      "to": "construct",
+      "src": "BAUEN.PAS:1151",
+      "doc": "A footprint found near the seed starts a fresh placement attempt.",
+      "event": "advance",
+      "guard": "!bankrupt && found",
+      "actions": [
+        "attempts = 0"
+      ],
+      "calls": [
+        "FindActorBuildingPlacement"
+      ]
+    },
+    {
+      "from": "site",
+      "to": "seed",
+      "src": "BAUEN.PAS:1157",
+      "doc": "A failed footprint search goes back to the seed search.",
+      "event": "advance",
+      "guard": "!bankrupt && !found",
+      "calls": [
+        "FindActorBuildingPlacement"
+      ]
+    },
+    {
+      "from": "construct",
+      "to": "route-start",
+      "src": "BAUEN.PAS:1166",
+      "doc": "The first build before road coverage sends the company to find a road start.",
+      "event": "advance",
+      "guard": "!bankrupt && result == 0 && beforeCoverage",
+      "actions": [
+        "attempts += 1",
+        "task = 2",
+        "beforeCoverage = 0"
+      ],
+      "calls": [
+        "TryActorConstruction"
+      ]
+    },
+    {
+      "from": "construct",
+      "to": "category",
+      "src": "BAUEN.PAS:1174",
+      "doc": "After a regular successful placement the company returns to planning.",
+      "event": "advance",
+      "guard": "!bankrupt && result == 0 && !beforeCoverage",
+      "actions": [
+        "attempts += 1",
+        "task = 2"
+      ],
+      "calls": [
+        "TryActorConstruction"
+      ]
+    },
+    {
+      "from": "construct",
+      "to": "level-site",
+      "src": "BAUEN.PAS:1182",
+      "doc": "The initial level-ground rejection triggers footprint work.",
+      "event": "advance",
+      "guard": "!bankrupt && result == 20 && attempts == 0",
+      "actions": [
+        "attempts += 1"
+      ],
+      "calls": [
+        "TryActorConstruction"
+      ]
+    },
+    {
+      "from": "construct",
+      "to": "equalize-height",
+      "src": "BAUEN.PAS:1183",
+      "doc": "The initial uneven-terrain rejection triggers height equalization.",
+      "event": "advance",
+      "guard": "!bankrupt && result == 12 && attempts == 0",
+      "actions": [
+        "attempts += 1"
+      ],
+      "calls": [
+        "TryActorConstruction"
+      ]
+    },
+    {
+      "from": "construct",
+      "to": "seed",
+      "src": "BAUEN.PAS:1178",
+      "doc": "A repeated rejection or an unrelated failure sends the actor back to the seed search.",
+      "event": "advance",
+      "guard": "!bankrupt && result != 0 && (attempts >= 1 || (result != 20 && result != 12))",
+      "actions": [
+        "attempts += 1"
+      ],
+      "calls": [
+        "TryActorConstruction"
+      ]
+    },
+    {
+      "from": "level-site",
+      "to": "construct",
+      "src": "BAUEN.PAS:1191",
+      "doc": "Completion lets the actor retry construction on the adjusted site.",
+      "event": "advance",
+      "guard": "!bankrupt && found",
+      "calls": [
+        "StepActorFootprintLeveling"
+      ]
+    },
+    {
+      "from": "level-site",
+      "to": "level-site",
+      "src": "BAUEN.PAS:1191",
+      "doc": "Continue footprint leveling on subsequent building steps.",
+      "event": "advance",
+      "guard": "!bankrupt && !found",
+      "calls": [
+        "StepActorFootprintLeveling"
+      ]
+    },
+    {
+      "from": "equalize-height",
+      "to": "construct",
+      "src": "BAUEN.PAS:1197",
+      "doc": "Completion lets the actor retry construction on the adjusted site.",
+      "event": "advance",
+      "guard": "!bankrupt && found",
+      "calls": [
+        "StepActorFootprintLeveling"
+      ]
+    },
+    {
+      "from": "equalize-height",
+      "to": "equalize-height",
+      "src": "BAUEN.PAS:1197",
+      "doc": "Continue footprint leveling on subsequent building steps.",
+      "event": "advance",
+      "guard": "!bankrupt && !found",
+      "calls": [
+        "StepActorFootprintLeveling"
+      ]
+    },
+    {
+      "from": "route-start",
+      "to": "route",
+      "src": "BAUEN.PAS:1229",
+      "doc": "An eligible road point lets route extension run on the next step.",
+      "event": "advance",
+      "guard": "!bankrupt && roadAttempts < 20 && found",
+      "actions": [
+        "roadAttempts += 1"
+      ],
+      "calls": [
+        "TryFindActorRoadBuildPoint"
+      ]
+    },
+    {
+      "from": "route-start",
+      "to": "route-start",
+      "src": "BAUEN.PAS:1229",
+      "doc": "A failed road-point search consumes one of the twenty tries.",
+      "event": "advance",
+      "guard": "!bankrupt && roadAttempts < 20 && !found",
+      "actions": [
+        "roadAttempts += 1"
+      ],
+      "calls": [
+        "TryFindActorRoadBuildPoint"
+      ]
+    },
+    {
+      "from": "route-start",
+      "to": "change-island",
+      "src": "BAUEN.PAS:1234",
+      "doc": "After twenty searches the company starts looking for a different island.",
+      "event": "advance",
+      "guard": "!bankrupt && roadAttempts >= 20",
+      "actions": [
+        "roadAttempts = 0"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "route",
+      "src": "BAUEN.PAS:1203",
+      "doc": "A player drag preview suppresses route work for this step.",
+      "event": "advance",
+      "guard": "!bankrupt && drag"
+    },
+    {
+      "from": "route",
+      "to": "route-start",
+      "src": "BAUEN.PAS:1221",
+      "doc": "An unsuccessful route extension asks for a different starting point.",
+      "event": "advance",
+      "guard": "!bankrupt && !drag && !found",
+      "calls": [
+        "ExtendActorBuildRoute"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "seed",
+      "src": "BAUEN.PAS:1213",
+      "doc": "The special building task resumes its seed search after extending the road.",
+      "event": "advance",
+      "guard": "!bankrupt && !drag && found && task == 1",
+      "actions": [
+        "seedAttempts = 0",
+        "roadAttempts = 0",
+        "initialRoute = 0"
+      ],
+      "calls": [
+        "ExtendActorBuildRoute"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "category",
+      "src": "BAUEN.PAS:1208",
+      "doc": "Other road completions send the company back to its planner.",
+      "event": "advance",
+      "guard": "!bankrupt && !drag && found && task != 1",
+      "actions": [
+        "task = 2",
+        "roadAttempts = 0",
+        "initialRoute = 0"
+      ],
+      "calls": [
+        "ExtendActorBuildRoute"
+      ]
+    },
+    {
+      "from": "change-island",
+      "to": "building-choice",
+      "src": "BAUEN.PAS:1092",
+      "doc": "A different island opens a new pre-coverage building cycle.",
+      "event": "advance",
+      "guard": "!bankrupt && found",
+      "actions": [
+        "islandFailures = 0",
+        "category = 0",
+        "beforeCoverage = 1",
+        "initialRoute = 1"
+      ],
+      "calls": [
+        "FindDifferentIslandForActor"
+      ]
+    },
+    {
+      "from": "change-island",
+      "to": "change-island",
+      "src": "BAUEN.PAS:1102",
+      "doc": "An unsuccessful island search consumes a retry.",
+      "event": "advance",
+      "guard": "!bankrupt && !found && islandFailures < 99",
+      "actions": [
+        "islandFailures += 1"
+      ],
+      "calls": [
+        "FindDifferentIslandForActor"
+      ]
+    },
+    {
+      "from": "change-island",
+      "to": "building-choice",
+      "src": "BAUEN.PAS:1103",
+      "doc": "After one hundred failures the company starts a new building cycle anyway.",
+      "event": "advance",
+      "guard": "!bankrupt && !found && islandFailures >= 99",
+      "actions": [
+        "islandFailures = 0",
+        "category = 0",
+        "beforeCoverage = 1",
+        "initialRoute = 1"
+      ],
+      "calls": [
+        "FindDifferentIslandForActor"
+      ]
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "src": "BAUEN.PAS:1075",
+      "doc": "A bankruptcy event prevents further building work on this invocation.",
+      "event": "advance",
+      "guard": "bankrupt"
+    }
+  ],
+  "variables": [
+    {
+      "name": "bankrupt",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether this actor has already been issued a bankruptcy event."
+    },
+    {
+      "name": "found",
+      "type": "bool",
+      "role": "input",
+      "init": 1,
+      "doc": "Boolean result of the particular search, leveling, or route helper called in this step."
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "role": "input",
+      "init": 32,
+      "doc": "Seed attempt limit computed as four times the smaller of eight and the chosen building VariantSpan.",
+      "min": 0,
+      "max": 32
+    },
+    {
+      "name": "result",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Placement status. Zero is success, 12 is uneven terrain, and 20 requires level ground."
+    },
+    {
+      "name": "drag",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether the map drag preview suppresses road extension."
+    },
+    {
+      "name": "task",
+      "type": "int",
+      "role": "internal",
+      "init": 2,
+      "doc": "Outer AI task byte. One retains its special build path, two plans and four waits."
+    },
+    {
+      "name": "category",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Category byte set to zero on a new island. The category helper may choose another value."
+    },
+    {
+      "name": "beforeCoverage",
+      "type": "bool",
+      "role": "internal",
+      "init": 0,
+      "doc": "Whether a successful first build must start road work."
+    },
+    {
+      "name": "initialRoute",
+      "type": "bool",
+      "role": "internal",
+      "init": 0,
+      "doc": "Marks the initial route until extension succeeds."
+    },
+    {
+      "name": "seedAttempts",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Seed search attempts already consumed."
+    },
+    {
+      "name": "attempts",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Placement attempts made at this candidate footprint."
+    },
+    {
+      "name": "roadAttempts",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Road-point searches already consumed."
+    },
+    {
+      "name": "islandFailures",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Consecutive failures searching for a different island."
+    }
+  ],
+  "events": [
+    {
+      "id": "advance",
+      "label": "Advance",
+      "doc": "Run one building step for a company selected by the outer task."
+    }
+  ],
+  "notes": [
+    "Starts at the building byte written by ResetActorBuildStates. The budget and helper outcomes come from the game. The outer task interleaves its own actions between invocations.",
+    "State 11 displays the idle text. The modeled routine has no incoming assignment to 11, so this reset-rooted path excludes it."
+  ],
+  "parent": "ai-planning",
+  "level": 3,
+  "subsystem": "world",
+  "initial": "starting-island",
+  "stateVar": "AIBuildStateTablePtr[Actor]"
+}

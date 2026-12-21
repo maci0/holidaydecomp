@@ -1,0 +1,244 @@
+{
+  "id": "finance-ledger",
+  "title": "Finance ledger and history",
+  "level": 2,
+  "parent": "economy-overview",
+  "subsystem": "economy",
+  "kind": "flags",
+  "summary": "AddFinanceAccountValue books amounts into the current year rows of the finance window; RollFinanceAccountValues moves them to the previous year at the new year; RecordFinanceHistorySample appends one point per month to four 120-sample ring buffers (cash minus loans, net worth, class-zero count, rating).",
+  "sources": [
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "AddFinanceAccountValue",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "RollFinanceAccountValues",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "ClearFinanceAccountValues",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "RecordFinanceHistorySample",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "RefreshFinanceTotalsIfVisible",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "current",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Sum of the current-year AccountValues rows (FinanceAccountPeriodFirst..PeriodLast)."
+    },
+    {
+      "name": "previous",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "FinanceAccountPreviousTotal and the previous-year rows; used by the bankruptcy test."
+    },
+    {
+      "name": "amount",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Amount passed to AddFinanceAccountValue (negative for costs)."
+    },
+    {
+      "name": "count",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 120,
+      "doc": "Count of a history ring buffer; grows to 120 then First advances."
+    },
+    {
+      "name": "first",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 119,
+      "doc": "First index of the history ring buffer."
+    },
+    {
+      "name": "visible",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Finance window height > 0: totals are redrawn after changes."
+    },
+    {
+      "name": "lanMatch",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "MULTIPLAYER builds only: per-company LanFinanceAccounts replace the window rows."
+    }
+  ],
+  "events": [
+    {
+      "id": "book",
+      "label": "Book amount",
+      "doc": "Accounting, the annual renovation or an auction calls AddFinanceAccountValue."
+    },
+    {
+      "id": "year-end",
+      "label": "Year end",
+      "doc": "RunAnnualAccountingRollover calls RollFinanceAccountValues."
+    },
+    {
+      "id": "sample",
+      "label": "Monthly sample",
+      "doc": "Accounting tick 139 calls RecordFinanceHistorySample."
+    },
+    {
+      "id": "new-game",
+      "label": "New game",
+      "doc": "ClearFinanceAccountValues zeroes both years."
+    }
+  ],
+  "initial": "tracking",
+  "states": [
+    {
+      "id": "tracking",
+      "label": "Tracking",
+      "doc": "Rows accumulate the year's income and costs; graphs hold up to 120 samples (10 game years)."
+    },
+    {
+      "id": "lan-tracking",
+      "label": "LAN tracking (experimental)",
+      "doc": "MULTIPLAYER: bookings go to LanFinanceAccounts[company]; the window shows ActiveCompany's copy."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "tracking",
+      "to": "tracking",
+      "event": "book",
+      "guard": "lanMatch == 0",
+      "actions": [
+        "current += amount"
+      ],
+      "doc": "Retail: the amount is added to the window's row.",
+      "src": "GELDMENU.PAS:811"
+    },
+    {
+      "from": "tracking",
+      "to": "lan-tracking",
+      "event": "book",
+      "guard": "lanMatch != 0",
+      "actions": [
+        "current += amount"
+      ],
+      "doc": "LAN match: book per company (owner 0 means ActiveCompany).",
+      "src": "GELDMENU.PAS:805"
+    },
+    {
+      "from": "lan-tracking",
+      "to": "lan-tracking",
+      "event": "book",
+      "actions": [
+        "current += amount"
+      ],
+      "doc": "Further LAN bookings.",
+      "src": "GELDMENU.PAS:805"
+    },
+    {
+      "from": "tracking",
+      "to": "tracking",
+      "event": "year-end",
+      "guard": "lanMatch == 0",
+      "actions": [
+        "previous = current",
+        "current = 0"
+      ],
+      "calls": [
+        "RefreshFinanceAccountTotals",
+        "RefreshFinanceTotalsIfVisible"
+      ],
+      "doc": "Totals refreshed, current rows copied to previous and zeroed.",
+      "src": "GELDMENU.PAS:1190"
+    },
+    {
+      "from": "lan-tracking",
+      "to": "lan-tracking",
+      "event": "year-end",
+      "actions": [
+        "previous = current",
+        "current = 0"
+      ],
+      "calls": [
+        "SelectLanFinanceCompany"
+      ],
+      "doc": "Each LAN company's rows roll; the window reselects ActiveCompany.",
+      "src": "GELDMENU.PAS:1181"
+    },
+    {
+      "from": "tracking",
+      "to": "tracking",
+      "event": "sample",
+      "guard": "count < 120",
+      "actions": [
+        "count += 1"
+      ],
+      "doc": "Ring not full: append.",
+      "src": "GELDMENU.PAS:1078"
+    },
+    {
+      "from": "tracking",
+      "to": "tracking",
+      "event": "sample",
+      "guard": "count >= 120",
+      "actions": [
+        "first = (first + 1) % 120"
+      ],
+      "doc": "Ring full: overwrite the oldest sample.",
+      "src": "GELDMENU.PAS:1080"
+    },
+    {
+      "from": "lan-tracking",
+      "to": "lan-tracking",
+      "event": "sample",
+      "guard": "count < 120",
+      "actions": [
+        "count += 1"
+      ],
+      "doc": "Samples are taken the same way in LAN games.",
+      "src": "GELDMENU.PAS:1078"
+    },
+    {
+      "from": "*",
+      "to": "tracking",
+      "event": "new-game",
+      "actions": [
+        "current = 0",
+        "previous = 0"
+      ],
+      "doc": "New game clears both years (and LanFinanceAccounts in MULTIPLAYER).",
+      "src": "GELDMENU.PAS:1152"
+    }
+  ],
+  "notes": [
+    "History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.",
+    "Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.",
+    "Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1263.",
+    "One ring buffer is modelled; the source keeps one count and first per graph, all advanced together."
+  ]
+}

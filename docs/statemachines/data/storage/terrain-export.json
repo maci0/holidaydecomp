@@ -1,0 +1,95 @@
+{
+  "id": "terrain-export",
+  "title": "Terrain map export",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "sequence",
+  "summary": "Terrain export writes a distinct map envelope around the terrain snapshot.",
+  "sources": [
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "SaveTerrainMapToFile",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/STATEIO.PAS",
+      "function": "WriteTerrainSnapshot",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Ready",
+      "doc": "The procedure has yet to perform its first operation."
+    },
+    {
+      "id": "before-map",
+      "label": "Before map",
+      "doc": "Rewrite the destination and write the 256-byte before-map header."
+    },
+    {
+      "id": "terrain-layers",
+      "label": "Terrain layers",
+      "doc": "Write height, base kind, structure, slope, variant, owner and rating grids."
+    },
+    {
+      "id": "region-index",
+      "label": "Region index",
+      "doc": "Write coarse values, half-resolution region IDs and the highest region ID."
+    },
+    {
+      "id": "after-map",
+      "label": "After map",
+      "doc": "Write the 256-byte after-map header and close the file.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "before-map",
+      "src": "MONITOR.PAS:1442",
+      "doc": "Rewrite the destination and write the 256-byte before-map header.",
+      "from": "idle",
+      "calls": [
+        "Rewrite",
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "terrain-layers",
+      "src": "STATEIO.PAS:39",
+      "doc": "Write height, base kind, structure, slope, variant, owner and rating grids.",
+      "from": "before-map",
+      "calls": [
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "region-index",
+      "src": "STATEIO.PAS:46",
+      "doc": "Write coarse values, half-resolution region IDs and the highest region ID.",
+      "from": "terrain-layers",
+      "calls": [
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "after-map",
+      "src": "MONITOR.PAS:1444",
+      "doc": "Write the 256-byte after-map header and close the file.",
+      "from": "region-index",
+      "calls": [
+        "BlockWrite",
+        "Close"
+      ]
+    }
+  ],
+  "notes": [
+    "The headers refer to adjacent backing data chunks. This export omits the two actor tile grids present in the full core save stream."
+  ]
+}

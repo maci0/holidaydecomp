@@ -1,0 +1,243 @@
+{
+  "id": "ui-compass",
+  "title": "Compass panel and map facing",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "The compass expands from the main window, marks the current map facing and offers four mutually exclusive orientation buttons.",
+  "initial": "collapsed",
+  "sources": [
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "ExpandCompass",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "TMainCompassToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "TCompassCollapseButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "RefreshCompassModeSelection",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "TCompassSouthToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "TCompassEastToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "TCompassNorthToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/KOMPASS.PAS",
+      "function": "TCompassWestToggle.Activate",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "facing",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Current DATEN.MapFacing when the panel is shown.",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "selectedFacing",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Map-facing value shown by the selected compass button.",
+      "min": 0,
+      "max": 3,
+      "values": {
+        "0": "South",
+        "1": "West",
+        "2": "North",
+        "3": "East"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "expand-compass",
+      "label": "Expand compass",
+      "doc": "Draw the current facing selection and restore compass panel height."
+    },
+    {
+      "id": "toggle-compass-off",
+      "label": "Toggle compass off",
+      "doc": "The main compass toggle collapses the panel when cleared."
+    },
+    {
+      "id": "collapse-button",
+      "label": "Collapse button",
+      "doc": "Collapse the compass and clear the main window compass selection."
+    },
+    {
+      "id": "refresh-facing",
+      "label": "Refresh facing",
+      "doc": "Rebuild selection from the current DATEN.MapFacing and refresh the compass image."
+    },
+    {
+      "id": "face-south",
+      "label": "Face south",
+      "doc": "Orient the map south and clear the other three selections."
+    },
+    {
+      "id": "face-east",
+      "label": "Face east",
+      "doc": "Orient the map east and clear the other three selections."
+    },
+    {
+      "id": "face-north",
+      "label": "Face north",
+      "doc": "Orient the map north and clear the other three selections."
+    },
+    {
+      "id": "face-west",
+      "label": "Face west",
+      "doc": "Orient the map west and clear the other three selections."
+    }
+  ],
+  "states": [
+    {
+      "id": "collapsed",
+      "label": "Collapsed",
+      "doc": "The compass form height is zero and its controls are out of sight."
+    },
+    {
+      "id": "expanded",
+      "label": "Expanded",
+      "doc": "The compass form exposes its direction and collapse controls."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "collapsed",
+      "to": "expanded",
+      "doc": "Draw the current facing selection and restore compass panel height.",
+      "src": "KOMPASS.PAS:210",
+      "event": "expand-compass",
+      "actions": [
+        "selectedFacing = facing"
+      ],
+      "calls": [
+        "CollapseButton.Enable",
+        "ModeButtons.Draw"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "collapsed",
+      "doc": "The main compass toggle collapses the panel when cleared.",
+      "src": "SCHIRM.PAS:226",
+      "event": "toggle-compass-off",
+      "calls": [
+        "CollapseCompass"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "collapsed",
+      "doc": "Collapse the compass and clear the main window compass selection.",
+      "src": "KOMPASS.PAS:113",
+      "event": "collapse-button",
+      "calls": [
+        "CollapseCompass",
+        "ClearCompassSelection"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "expanded",
+      "doc": "Rebuild selection from the current DATEN.MapFacing and refresh the compass image.",
+      "src": "KOMPASS.PAS:229",
+      "event": "refresh-facing",
+      "actions": [
+        "selectedFacing = facing"
+      ],
+      "calls": [
+        "ModeButtons.Draw",
+        "Bild.Refresh"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "expanded",
+      "doc": "Orient the map south and clear the other three selections.",
+      "src": "KOMPASS.PAS:65",
+      "event": "face-south",
+      "actions": [
+        "selectedFacing = 0"
+      ],
+      "calls": [
+        "SetMapOrientation",
+        "ClearSelection on the other mode buttons"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "expanded",
+      "doc": "Orient the map east and clear the other three selections.",
+      "src": "KOMPASS.PAS:77",
+      "event": "face-east",
+      "actions": [
+        "selectedFacing = 3"
+      ],
+      "calls": [
+        "SetMapOrientation",
+        "ClearSelection on the other mode buttons"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "expanded",
+      "doc": "Orient the map north and clear the other three selections.",
+      "src": "KOMPASS.PAS:89",
+      "event": "face-north",
+      "actions": [
+        "selectedFacing = 2"
+      ],
+      "calls": [
+        "SetMapOrientation",
+        "ClearSelection on the other mode buttons"
+      ]
+    },
+    {
+      "from": "expanded",
+      "to": "expanded",
+      "doc": "Orient the map west and clear the other three selections.",
+      "src": "KOMPASS.PAS:101",
+      "event": "face-west",
+      "actions": [
+        "selectedFacing = 1"
+      ],
+      "calls": [
+        "SetMapOrientation",
+        "ClearSelection on the other mode buttons"
+      ]
+    }
+  ],
+  "notes": [
+    "Map facing can also change elsewhere. The facing input represents the current value when the compass reopens; the selected facing output tracks the displayed choice.",
+    "HD adds panel raising and HD_WIN32 changes how the collapse button clears the main compass toggle."
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "core-state-stream",
+  "title": "Core game records",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "protocol",
+  "summary": "The core snapshot traverses options, terrain and actor grids, then viewport, render and scenario fields.",
+  "sources": [
+    {
+      "file": "src/main/STATEIO.PAS",
+      "function": "WriteCoreGameState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/STATEIO.PAS",
+      "function": "ReadCoreGameState",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "writing",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The selected direction through the core snapshot records."
+    }
+  ],
+  "events": [
+    {
+      "id": "write",
+      "label": "Write core",
+      "doc": "Serialize the current map and runtime core state."
+    },
+    {
+      "id": "read",
+      "label": "Read core",
+      "doc": "Restore the map and runtime core state from a stream."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Ready",
+      "doc": "The parent save or load routine supplies an open stream."
+    },
+    {
+      "id": "options",
+      "label": "Options and names",
+      "doc": "Feature flags, audio, ownership, terrain parameters and names have been transferred."
+    },
+    {
+      "id": "grids",
+      "label": "World grids",
+      "doc": "Terrain, actors and region arrays have been transferred."
+    },
+    {
+      "id": "tail",
+      "label": "Core transfer complete",
+      "doc": "Viewport, render, drag and scenario records have been transferred.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "options",
+      "src": "STATEIO.PAS:56",
+      "doc": "Write the leading option, feature, generator and name fields.",
+      "from": "idle",
+      "event": "write",
+      "actions": [
+        "writing = 1"
+      ],
+      "calls": [
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "options",
+      "src": "STATEIO.PAS:179",
+      "doc": "Read the leading option, feature, generator and name fields.",
+      "from": "idle",
+      "event": "read",
+      "actions": [
+        "writing = 0"
+      ],
+      "calls": [
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "grids",
+      "src": "STATEIO.PAS:95",
+      "doc": "Write the terrain, two actor tile grids and region index data.",
+      "from": "options",
+      "guard": "writing",
+      "calls": [
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "grids",
+      "src": "STATEIO.PAS:218",
+      "doc": "Read the terrain, two actor tile grids and region index data.",
+      "from": "options",
+      "guard": "!writing",
+      "calls": [
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "tail",
+      "src": "STATEIO.PAS:107",
+      "doc": "Write the viewport grid and trailing window, render, drag and scenario fields.",
+      "from": "grids",
+      "guard": "writing",
+      "calls": [
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "tail",
+      "src": "STATEIO.PAS:230",
+      "doc": "Read the viewport grid and trailing window, render, drag and scenario fields.",
+      "from": "grids",
+      "guard": "!writing",
+      "calls": [
+        "BlockRead"
+      ]
+    }
+  ],
+  "notes": [
+    "These functions borrow an open stream and do not handle its header. SavedOnly names mark fields whose purpose remains unknown. HD_WIN32 adapts drag points via the saved-point helpers."
+  ]
+}

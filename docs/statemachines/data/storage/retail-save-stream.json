@@ -1,0 +1,177 @@
+{
+  "id": "retail-save-stream",
+  "title": "Retail game save stream",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "protocol",
+  "summary": "The retail reader and writer traverse a fixed sequence of subsystem records after the six-byte prefix.",
+  "sources": [
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "SaveGameToFile",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "LoadSavedGame",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "writing",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The current stream direction is writing game state."
+    }
+  ],
+  "events": [
+    {
+      "id": "write",
+      "label": "Save game",
+      "doc": "Open a retail file for writing a full game snapshot."
+    },
+    {
+      "id": "read",
+      "label": "Load game",
+      "doc": "Open a retail file and consume its full game snapshot."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Ready",
+      "doc": "No retail save stream has been opened."
+    },
+    {
+      "id": "header",
+      "label": "Prefix handled",
+      "doc": "The six-byte retail prefix has been read or written."
+    },
+    {
+      "id": "early",
+      "label": "First records handled",
+      "doc": "Core, region, economy and the remaining records through DATMENU are processed."
+    },
+    {
+      "id": "late",
+      "label": "Last records handled",
+      "doc": "Timed events through sabotage and building event state have been processed."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "The routine closes the file and re-enables I/O checking.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "header",
+      "src": "MONITOR.PAS:1331",
+      "doc": "Rewrite in byte mode and write the retail version bytes.",
+      "from": "idle",
+      "event": "write",
+      "actions": [
+        "writing = 1"
+      ],
+      "calls": [
+        "Rewrite",
+        "BlockWrite"
+      ]
+    },
+    {
+      "to": "header",
+      "src": "MONITOR.PAS:1244",
+      "doc": "Open in byte mode and consume six prefix bytes.",
+      "from": "idle",
+      "event": "read",
+      "actions": [
+        "writing = 0"
+      ],
+      "calls": [
+        "Reset",
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "early",
+      "src": "MONITOR.PAS:1336",
+      "doc": "Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook.",
+      "from": "header",
+      "guard": "writing",
+      "calls": [
+        "STATEIO.WriteCoreGameState",
+        "SCHLUSS.WriteRegionState",
+        "DATEN.WriteEconomyAndWindowStates",
+        "DATMENU.WriteStateHook"
+      ]
+    },
+    {
+      "to": "early",
+      "src": "MONITOR.PAS:1250",
+      "doc": "Read the corresponding subsystem records in their write order.",
+      "from": "header",
+      "guard": "!writing",
+      "calls": [
+        "STATEIO.ReadCoreGameState",
+        "SCHLUSS.ReadRegionState",
+        "DATEN.ReadEconomyAndWindowStates",
+        "DATMENU.ReadStateHook"
+      ]
+    },
+    {
+      "to": "late",
+      "src": "MONITOR.PAS:1352",
+      "doc": "Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state.",
+      "from": "early",
+      "guard": "writing",
+      "calls": [
+        "Close",
+        "Reset",
+        "Seek",
+        "DATEN.WriteTimedEventsState",
+        "WriteNewsMonitorState",
+        "SOUND.WriteSabotageAndBuildingEventState"
+      ]
+    },
+    {
+      "to": "late",
+      "src": "MONITOR.PAS:1262",
+      "doc": "Continue reading timed events, finance, calendar, news and remaining window and event state.",
+      "from": "early",
+      "guard": "!writing",
+      "calls": [
+        "DATEN.ReadTimedEventsState",
+        "ReadNewsMonitorState",
+        "SOUND.ReadSabotageAndBuildingEventState"
+      ]
+    },
+    {
+      "to": "closed",
+      "src": "MONITOR.PAS:1395",
+      "doc": "Close the retail save after the final write.",
+      "from": "late",
+      "guard": "writing",
+      "calls": [
+        "Close"
+      ]
+    },
+    {
+      "to": "closed",
+      "src": "MONITOR.PAS:1300",
+      "doc": "Close the retail save after the final read.",
+      "from": "late",
+      "guard": "!writing",
+      "calls": [
+        "Close"
+      ]
+    }
+  ],
+  "notes": [
+    "Retail I/O checking is disabled. The reader consumes the six-byte prefix without comparing it in this routine. Calls group consecutive records and leave detailed layouts to their source owners."
+  ]
+}

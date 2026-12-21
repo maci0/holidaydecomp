@@ -1,0 +1,105 @@
+{
+  "id": "overview-window",
+  "title": "Overview map window",
+  "summary": "Open the overview around the current main-map camera and return focus to the main map when closing it.",
+  "kind": "lifecycle",
+  "sources": [
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "InitializeOverviewWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "ActivateOverviewWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "CloseOverviewWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UEMAP2.PAS",
+      "function": "TUebersichtsmap2.MenubildMouseUp",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "The initialized overview has a height of zero."
+    },
+    {
+      "id": "open",
+      "label": "Open",
+      "doc": "The overview is visible and its layers can be selected.",
+      "machine": "overview-layers"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "closed",
+      "to": "open",
+      "src": "UEMAP2.PAS:2041",
+      "doc": "Center and clamp the overview scroll position, synchronize the controls and reveal the window.",
+      "event": "open",
+      "calls": [
+        "InitializeOverviewVerticalScroll",
+        "InitializeOverviewHorizontalScroll",
+        "SelectOverviewLayer(10)",
+        "SyncOverviewScrollThumbs",
+        "DrawOverviewCloseCaption",
+        "PlaySoundEffect(13)"
+      ]
+    },
+    {
+      "from": "open",
+      "to": "closed",
+      "src": "UEMAP2.PAS:1611",
+      "doc": "Accept the close control release, hide the window, and bring the main map forward.",
+      "event": "close",
+      "guard": "inside",
+      "calls": [
+        "CloseOverviewWindow"
+      ]
+    },
+    {
+      "from": "open",
+      "to": "open",
+      "src": "UEMAP2.PAS:1610",
+      "doc": "Leave the overview visible when the close button is released outside its bounds.",
+      "event": "close",
+      "guard": "!inside"
+    }
+  ],
+  "variables": [
+    {
+      "name": "inside",
+      "type": "bool",
+      "role": "input",
+      "init": 1,
+      "doc": "Whether release after the close-button press hits that same control."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Open",
+      "doc": "Activate the overview from the main toolbar."
+    },
+    {
+      "id": "close",
+      "label": "Close",
+      "doc": "Release an overview menu press that began on the close control."
+    }
+  ],
+  "notes": [
+    "Closing also plays sound 14 and deactivates main mode button 5. The model starts from fresh initialization and follows the menu close path. Layout resizing and saved window state are outside this lifecycle. HD builds additionally raise the game panel during activation."
+  ],
+  "parent": "world-overview",
+  "level": 2,
+  "subsystem": "world",
+  "initial": "closed"
+}

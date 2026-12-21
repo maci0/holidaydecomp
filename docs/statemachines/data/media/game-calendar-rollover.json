@@ -1,0 +1,124 @@
+{
+  "id": "game-calendar-rollover",
+  "title": "Game calendar rollover",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "fsm",
+  "summary": "Advance the date by a day using the native month-length table, wrapping the month and year when needed.",
+  "sources": [
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "TCalendarState.Initialize",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "AdvanceCalendarDay",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "day",
+      "role": "internal",
+      "type": "int",
+      "init": 1,
+      "doc": "Calendar.Day, the one-based day in the month.",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "month",
+      "role": "internal",
+      "type": "int",
+      "init": 1,
+      "doc": "Calendar.Month, the one-based month number.",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "year",
+      "role": "internal",
+      "type": "int",
+      "init": 1996,
+      "doc": "Calendar.Year, the current game year."
+    },
+    {
+      "name": "month_length",
+      "role": "internal",
+      "type": "int",
+      "init": 31,
+      "doc": "Month length selected by year mod 4 and month.",
+      "min": 28,
+      "max": 31
+    }
+  ],
+  "events": [
+    {
+      "id": "advance",
+      "label": "Advance",
+      "doc": "Advance the game calendar by one day."
+    }
+  ],
+  "initial": "current-date",
+  "states": [
+    {
+      "id": "current-date",
+      "label": "Current date",
+      "doc": "The calendar fields contain the date visible to the game."
+    },
+    {
+      "id": "day-incremented",
+      "label": "Day incremented",
+      "doc": "Day has advanced and is compared with the month limit.",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "day-incremented",
+      "doc": "Increment the stored day before testing month rollover.",
+      "src": "GFX.PAS:270",
+      "from": "current-date",
+      "event": "advance",
+      "actions": [
+        "day++",
+        "month_length = month == 2 ? (year % 4 == 0 ? 29 : 28) : (month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31)"
+      ]
+    },
+    {
+      "to": "current-date",
+      "doc": "The new date still fits in the same month.",
+      "src": "GFX.PAS:271",
+      "from": "day-incremented",
+      "guard": "day <= month_length"
+    },
+    {
+      "to": "current-date",
+      "doc": "Reset the day and move to the next month.",
+      "src": "GFX.PAS:273",
+      "from": "day-incremented",
+      "guard": "day > month_length && month < 12",
+      "actions": [
+        "day = 1",
+        "month++"
+      ]
+    },
+    {
+      "to": "current-date",
+      "doc": "Wrap December to January and increment the 16-bit year.",
+      "src": "GFX.PAS:277",
+      "from": "day-incremented",
+      "guard": "day > month_length && month == 12",
+      "actions": [
+        "day = 1",
+        "month = 1",
+        "year = (year + 1) & 65535"
+      ]
+    }
+  ],
+  "notes": [
+    "The month-length expression matches the four rows in src/data/GFX.INC. The initial date follows successful Monate.txt loading."
+  ]
+}

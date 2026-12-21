@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 973 410" width="973" height="410" role="img" aria-labelledby="t d" data-machine="whale-actor" data-body="0 74 973 336">
+<title id="t">Whale actor</title><desc id="d">A whale in the sea off the island. It animates through a 28 frame cycle; at the start of each cycle it tries to move one tile in the direction set by the map facing, and it disappears when its lifetime runs out or the next tile is not free deep water inside the map.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="973" height="410" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 3 · objects · 2 states · 5 transitions</text>
+<text class="fa-title" x="24" y="53">Whale actor</text>
+<line class="fa-rule" x1="24" y1="66" x2="949" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M692.0,40.0 C692.0,40.0 692.0,62.0 692.0,86.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M692.0,40.0 C692.0,40.0 692.0,62.0 692.0,86.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M636.0,104.9 C626.0,104.9 623.0,106.4 623.0,108.0 C623.0,109.6 626.0,111.1 636.0,111.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M636.0,104.9 C626.0,104.9 623.0,106.4 623.0,108.0 C623.0,109.6 626.0,111.1 636.0,111.1"/>
+<rect class="fa-lbg" x="471.0" y="91.0" width="149" height="34" rx="4"/>
+<text class="fa-ev" x="545.5" y="105.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="545.5" y="119.0" text-anchor="middle">[!animations_enabled]</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M710.0,130.0 C862.0,154.0 862.0,165.0 862.0,174.5 C862.0,184.0 862.0,192.0 862.0,200.0 C862.0,208.0 862.0,216.0 862.0,225.5 C862.0,235.0 862.0,246.0 707.0,268.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M710.0,130.0 C862.0,154.0 862.0,165.0 862.0,174.5 C862.0,184.0 862.0,192.0 862.0,200.0 C862.0,208.0 862.0,216.0 862.0,225.5 C862.0,235.0 862.0,246.0 707.0,268.0"/>
+<rect class="fa-lbg" x="774.0" y="176.0" width="175" height="48" rx="4"/>
+<text class="fa-ev" x="861.5" y="190.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="861.5" y="204.0" text-anchor="middle">[counter + 1 &gt;= limit]</text>
+<text class="fa-ac" x="861.5" y="218.0" text-anchor="middle">/ counter = counter + 1 …</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M636.0,98.6 C457.0,98.6 454.0,103.3 454.0,108.0 C454.0,112.7 457.0,117.4 636.0,117.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M636.0,98.6 C457.0,98.6 454.0,103.3 454.0,108.0 C454.0,112.7 457.0,117.4 636.0,117.4"/>
+<rect class="fa-lbg" x="206.0" y="84.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="328.5" y="98.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="328.5" y="112.0" text-anchor="middle">[(counter + 1) % 28 == 0 &amp;&amp; probe_…]</text>
+<text class="fa-ac" x="328.5" y="126.0" text-anchor="middle">/ counter = counter + 1 …</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M673.0,130.0 C673.0,154.0 673.0,177.0 673.0,200.0 C673.0,223.0 673.0,246.0 673.0,268.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,130.0 C673.0,154.0 673.0,177.0 673.0,200.0 C673.0,223.0 673.0,246.0 673.0,268.0"/>
+<rect class="fa-lbg" x="585.0" y="176.0" width="175" height="48" rx="4"/>
+<text class="fa-ev" x="672.5" y="190.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="672.5" y="204.0" text-anchor="middle">[(counter + 1) % 28 == 0]</text>
+<text class="fa-ac" x="672.5" y="218.0" text-anchor="middle">/ counter = counter + 1 …</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M636.0,92.3 C192.0,92.3 189.0,100.1 189.0,108.0 C189.0,115.9 192.0,123.7 636.0,123.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M636.0,92.3 C192.0,92.3 189.0,100.1 189.0,108.0 C189.0,115.9 192.0,123.7 636.0,123.7"/>
+<rect class="fa-lbg" x="24.0" y="91.0" width="162" height="34" rx="4"/>
+<text class="fa-ev" x="105.0" y="105.0" text-anchor="middle">frame</text>
+<text class="fa-ac" x="105.0" y="119.0" text-anchor="middle">/ counter = counter + 1</text>
+</g>
+<circle class="fa-dot" cx="692" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="swimming">
+<rect x="636" y="86" width="111" height="44" rx="22"/>
+<text x="691.5" y="113" text-anchor="middle">Swimming</text>
+</g>
+<g class="fa-state fa-final" data-id="gone">
+<rect x="638" y="268" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="641.5" y="271.5" width="97" height="37" rx="18.5"/>
+<text x="690" y="295" text-anchor="middle">Gone</text>
+</g>
+</g></svg>

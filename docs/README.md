@@ -46,6 +46,7 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | What has already failed or remains blocked? | [Codegen walls](codegen-walls.md) |
 | What allocates a global or record? | [Data ownership](data-ownership.md) |
 | What game concepts are understood? | [Game model](game-model.md) |
+| How does control flow through the game? | [State machine atlas](statemachines/README.md) |
 | Which concrete findings can be followed into source? | [Finding index](findings.md) |
 
 ## Maintenance

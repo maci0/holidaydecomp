@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1731 594" width="1731" height="594" role="img" aria-labelledby="t d" data-machine="road-traffic-step" data-body="0 74 1731 520">
+<title id="t">Road vehicle step (kinds 17..22)</title><desc id="d">A car, bus or other road vehicle on the island roads. Each frame AdvanceEventActors reads the StepAction of the vehicle's frame table row (KindSpecificState, KindSpecificValue): animate, check the lane and try to advance, turn at a junction, or end a path segment. A vehicle whose road vanished explodes; a blocked vehicle honks and has a 1 in 100 chance to vanish.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1731" height="594" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 3 · objects · 5 states · 13 transitions</text>
+<text class="fa-title" x="24" y="53">Road vehicle step (kinds 17..22)</text>
+<line class="fa-rule" x1="24" y1="66" x2="1707" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1321.0,40.0 C1321.0,40.0 1321.0,62.0 1321.0,86.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1321.0,40.0 C1321.0,40.0 1321.0,62.0 1321.0,86.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M1269.0,106.0 C1259.0,106.0 1256.0,107.0 1256.0,108.0 C1256.0,109.0 1259.0,110.0 1269.0,110.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1269.0,106.0 C1259.0,106.0 1256.0,107.0 1256.0,108.0 C1256.0,109.0 1259.0,110.0 1269.0,110.0"/>
+<rect class="fa-lbg" x="1008.0" y="91.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="1130.5" y="105.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="1130.5" y="119.0" text-anchor="middle">[step_action == 0 || (step_action …]</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M1269.0,102.0 C994.0,102.0 991.0,105.0 991.0,108.0 C991.0,111.0 994.0,114.0 1269.0,114.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1269.0,102.0 C994.0,102.0 991.0,105.0 991.0,108.0 C991.0,111.0 994.0,114.0 1269.0,114.0"/>
+<rect class="fa-lbg" x="781.0" y="84.0" width="207" height="48" rx="4"/>
+<text class="fa-ev" x="884.5" y="98.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="884.5" y="112.0" text-anchor="middle">[step_action == 1 &amp;&amp; !lane_ok]</text>
+<text class="fa-ac" x="884.5" y="126.0" text-anchor="middle">/ lost_road = 1</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M1269.0,98.0 C767.0,98.0 764.0,103.0 764.0,108.0 C764.0,113.0 767.0,118.0 1269.0,118.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1269.0,98.0 C767.0,98.0 764.0,103.0 764.0,108.0 C764.0,113.0 767.0,118.0 1269.0,118.0"/>
+<rect class="fa-lbg" x="522.0" y="91.0" width="239" height="34" rx="4"/>
+<text class="fa-ev" x="641.5" y="105.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="641.5" y="119.0" text-anchor="middle">[step_action == 1 &amp;&amp; !next_blocked]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M1321.0,130.0 C1321.0,161.0 1321.0,182.3 1321.0,203.5 C1321.0,224.8 1321.0,246.0 1321.0,270.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1321.0,130.0 C1321.0,161.0 1321.0,182.3 1321.0,203.5 C1321.0,224.8 1321.0,246.0 1321.0,270.0"/>
+<rect class="fa-lbg" x="1256.0" y="190.0" width="130" height="34" rx="4"/>
+<text class="fa-ev" x="1321.0" y="204.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="1321.0" y="218.0" text-anchor="middle">[step_action == 1]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M1304.0,314.0 C1304.0,338.0 1304.0,361.0 1304.0,384.0 C1304.0,407.0 1304.0,430.0 1304.0,452.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1304.0,314.0 C1304.0,338.0 1304.0,361.0 1304.0,384.0 C1304.0,407.0 1304.0,430.0 1304.0,452.0"/>
+<rect class="fa-lbg" x="1181.0" y="360.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1303.5" y="374.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="1303.5" y="388.0" text-anchor="middle">[next_blocked &amp;&amp; patience != 0 &amp;&amp; …]</text>
+<text class="fa-ac" x="1303.5" y="402.0" text-anchor="middle">/ patience = patience - 1</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M1252.0,287.6 C1242.0,287.6 1239.0,289.8 1239.0,292.0 C1239.0,294.2 1242.0,296.4 1252.0,296.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1252.0,287.6 C1242.0,287.6 1239.0,289.8 1239.0,292.0 C1239.0,294.2 1242.0,296.4 1252.0,296.4"/>
+<rect class="fa-lbg" x="1023.0" y="268.0" width="213" height="48" rx="4"/>
+<text class="fa-ev" x="1129.5" y="282.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="1129.5" y="296.0" text-anchor="middle">[next_blocked &amp;&amp; patience != 0]</text>
+<text class="fa-ac" x="1129.5" y="310.0" text-anchor="middle">/ patience = patience - 1</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M1252.0,278.8 C1009.0,278.8 1006.0,285.4 1006.0,292.0 C1006.0,298.6 1009.0,305.2 1252.0,305.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1252.0,278.8 C1009.0,278.8 1006.0,285.4 1006.0,292.0 C1006.0,298.6 1009.0,305.2 1252.0,305.2"/>
+<rect class="fa-lbg" x="899.0" y="275.0" width="104" height="34" rx="4"/>
+<text class="fa-ev" x="951.0" y="289.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="951.0" y="303.0" text-anchor="middle">[next_blocked]</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M1287.0,270.0 C1218.0,246.0 1218.0,235.0 1218.0,226.7 C1218.0,218.3 1218.0,212.7 1218.0,207.0 C1218.0,201.3 1218.0,195.7 1218.0,185.6 C1218.0,175.5 1218.0,161.0 1304.0,130.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1287.0,270.0 C1218.0,246.0 1218.0,235.0 1218.0,226.7 C1218.0,218.3 1218.0,212.7 1218.0,207.0 C1218.0,201.3 1218.0,195.7 1218.0,185.6 C1218.0,175.5 1218.0,161.0 1304.0,130.0"/>
+<rect class="fa-lbg" x="1194.0" y="197.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="1218.0" y="211.0" text-anchor="middle">frame</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M1356.0,130.0 C1585.0,161.0 1585.0,175.5 1585.0,187.4 C1585.0,199.3 1585.0,208.7 1585.0,220.3 C1585.0,232.0 1585.0,246.0 1585.0,270.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1356.0,130.0 C1585.0,161.0 1585.0,175.5 1585.0,187.4 C1585.0,199.3 1585.0,208.7 1585.0,220.3 C1585.0,232.0 1585.0,246.0 1585.0,270.0"/>
+<rect class="fa-lbg" x="1462.0" y="190.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="1584.5" y="204.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="1584.5" y="218.0" text-anchor="middle">[step_action &gt;= 2 &amp;&amp; step_action &lt;…]</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M1269.0,94.0 C508.0,94.0 505.0,101.0 505.0,108.0 C505.0,115.0 508.0,122.0 1269.0,122.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1269.0,94.0 C508.0,94.0 505.0,101.0 505.0,108.0 C505.0,115.0 508.0,122.0 1269.0,122.0"/>
+<rect class="fa-lbg" x="257.0" y="91.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="379.5" y="105.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="379.5" y="119.0" text-anchor="middle">[step_action &gt;= 2 &amp;&amp; step_action &lt;…]</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M1551.0,270.0 C1424.0,246.0 1424.0,235.0 1424.0,226.7 C1424.0,218.3 1424.0,212.7 1424.0,207.0 C1424.0,201.3 1424.0,195.7 1424.0,185.6 C1424.0,175.5 1424.0,161.0 1338.0,130.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1551.0,270.0 C1424.0,246.0 1424.0,235.0 1424.0,226.7 C1424.0,218.3 1424.0,212.7 1424.0,207.0 C1424.0,201.3 1424.0,195.7 1424.0,185.6 C1424.0,175.5 1424.0,161.0 1338.0,130.0"/>
+<rect class="fa-lbg" x="1400.0" y="197.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="1424.0" y="211.0" text-anchor="middle">frame</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M1269.0,90.0 C243.0,90.0 240.0,99.0 240.0,108.0 C240.0,117.0 243.0,126.0 1269.0,126.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1269.0,90.0 C243.0,90.0 240.0,99.0 240.0,108.0 C240.0,117.0 243.0,126.0 1269.0,126.0"/>
+<rect class="fa-lbg" x="24.0" y="84.0" width="213" height="48" rx="4"/>
+<text class="fa-ev" x="130.5" y="98.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="130.5" y="112.0" text-anchor="middle">[step_action == 255 &amp;&amp; lane_ok]</text>
+<text class="fa-ac" x="130.5" y="126.0" text-anchor="middle">/ patience = 0</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M1286.0,130.0 C1109.0,161.0 1109.0,175.5 1109.0,185.6 C1109.0,195.7 1109.0,201.3 1109.0,207.0 C1109.0,212.7 1109.0,218.3 1109.0,226.7 C1109.0,235.0 1109.0,246.0 814.0,270.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1286.0,130.0 C1109.0,161.0 1109.0,175.5 1109.0,185.6 C1109.0,195.7 1109.0,201.3 1109.0,207.0 C1109.0,212.7 1109.0,218.3 1109.0,226.7 C1109.0,235.0 1109.0,246.0 814.0,270.0"/>
+<rect class="fa-lbg" x="1037.0" y="190.0" width="143" height="34" rx="4"/>
+<text class="fa-ev" x="1108.5" y="204.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="1108.5" y="218.0" text-anchor="middle">[step_action == 255]</text>
+</g>
+<circle class="fa-dot" cx="1321" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="driving">
+<rect x="1269" y="86" width="104" height="44" rx="22"/>
+<text x="1321" y="113" text-anchor="middle">Driving</text>
+</g>
+<g class="fa-state" data-id="waiting">
+<rect x="1252" y="270" width="104" height="44" rx="22"/>
+<text x="1304" y="297" text-anchor="middle">Blocked</text>
+</g>
+<g class="fa-state" data-id="turning">
+<rect x="1516" y="270" width="104" height="44" rx="22"/>
+<text x="1568" y="297" text-anchor="middle">Turning</text>
+</g>
+<g class="fa-state fa-final" data-id="crashed">
+<rect x="758" y="270" width="111" height="44" rx="22"/>
+<rect class="fa-inner" x="761.5" y="273.5" width="104" height="37" rx="18.5"/>
+<text x="813.5" y="297" text-anchor="middle">Exploded</text>
+</g>
+<g class="fa-state fa-final" data-id="vanished">
+<rect x="1248" y="452" width="111" height="44" rx="22"/>
+<rect class="fa-inner" x="1251.5" y="455.5" width="104" height="37" rx="18.5"/>
+<text x="1303.5" y="479" text-anchor="middle">Vanished</text>
+</g>
+</g></svg>

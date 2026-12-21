@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 696" width="520" height="696" role="img" aria-labelledby="t d" data-machine="core-state-stream" data-body="0 74 520 622">
+<title id="t">Core game records</title><desc id="d">The core snapshot traverses options, terrain and actor grids, then viewport, render and scenario fields.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="696" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Protocol · level 2 · storage · 4 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">Core game records</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(118.5,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M115.0,40.0 C115.0,40.0 115.0,62.0 115.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M115.0,40.0 C115.0,40.0 115.0,62.0 115.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M132.0,128.0 C210.0,150.0 210.0,161.0 210.0,169.3 C210.0,177.7 210.0,183.3 210.0,189.0 C210.0,194.7 210.0,200.3 210.0,208.7 C210.0,217.0 210.0,228.0 158.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M132.0,128.0 C210.0,150.0 210.0,161.0 210.0,169.3 C210.0,177.7 210.0,183.3 210.0,189.0 C210.0,194.7 210.0,200.3 210.0,208.7 C210.0,217.0 210.0,228.0 158.0,250.0"/>
+<rect class="fa-lbg" x="161.0" y="172.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="210.0" y="186.0" text-anchor="middle">write</text>
+<text class="fa-ac" x="210.0" y="200.0" text-anchor="middle">/ writing = 1</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M98.0,128.0 C98.0,150.0 98.0,169.5 98.0,189.0 C98.0,208.5 98.0,228.0 98.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M98.0,128.0 C98.0,150.0 98.0,169.5 98.0,189.0 C98.0,208.5 98.0,228.0 98.0,250.0"/>
+<rect class="fa-lbg" x="49.0" y="172.0" width="98" height="34" rx="4"/>
+<text class="fa-ev" x="98.0" y="186.0" text-anchor="middle">read</text>
+<text class="fa-ac" x="98.0" y="200.0" text-anchor="middle">/ writing = 0</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M158.0,294.0 C187.0,316.0 187.0,327.0 187.0,334.2 C187.0,341.3 187.0,344.7 187.0,348.0 C187.0,351.3 187.0,354.7 187.0,361.8 C187.0,369.0 187.0,380.0 143.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M158.0,294.0 C187.0,316.0 187.0,327.0 187.0,334.2 C187.0,341.3 187.0,344.7 187.0,348.0 C187.0,351.3 187.0,354.7 187.0,361.8 C187.0,369.0 187.0,380.0 143.0,402.0"/>
+<rect class="fa-lbg" x="151.0" y="338.0" width="72" height="20" rx="4"/>
+<text class="fa-gd" x="187.0" y="352.0" text-anchor="middle">[writing]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M98.0,294.0 C98.0,316.0 98.0,332.0 98.0,348.0 C98.0,364.0 98.0,380.0 98.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M98.0,294.0 C98.0,316.0 98.0,332.0 98.0,348.0 C98.0,364.0 98.0,380.0 98.0,402.0"/>
+<rect class="fa-lbg" x="58.0" y="338.0" width="79" height="20" rx="4"/>
+<text class="fa-gd" x="97.5" y="352.0" text-anchor="middle">[!writing]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M143.0,446.0 C187.0,468.0 187.0,479.0 187.0,486.2 C187.0,493.3 187.0,496.7 187.0,500.0 C187.0,503.3 187.0,506.7 187.0,513.8 C187.0,521.0 187.0,532.0 171.0,554.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M143.0,446.0 C187.0,468.0 187.0,479.0 187.0,486.2 C187.0,493.3 187.0,496.7 187.0,500.0 C187.0,503.3 187.0,506.7 187.0,513.8 C187.0,521.0 187.0,532.0 171.0,554.0"/>
+<rect class="fa-lbg" x="151.0" y="490.0" width="72" height="20" rx="4"/>
+<text class="fa-gd" x="187.0" y="504.0" text-anchor="middle">[writing]</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M98.0,446.0 C98.0,468.0 98.0,484.0 98.0,500.0 C98.0,516.0 98.0,532.0 98.0,554.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M98.0,446.0 C98.0,468.0 98.0,484.0 98.0,500.0 C98.0,516.0 98.0,532.0 98.0,554.0"/>
+<rect class="fa-lbg" x="58.0" y="490.0" width="79" height="20" rx="4"/>
+<text class="fa-gd" x="97.5" y="504.0" text-anchor="middle">[!writing]</text>
+</g>
+<circle class="fa-dot" cx="115" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="63" y="84" width="104" height="44" rx="22"/>
+<text x="115" y="111" text-anchor="middle">Ready</text>
+</g>
+<g class="fa-state" data-id="options">
+<rect x="37" y="250" width="182" height="44" rx="22"/>
+<text x="128" y="277" text-anchor="middle">Options and names</text>
+</g>
+<g class="fa-state" data-id="grids">
+<rect x="53" y="402" width="135" height="44" rx="22"/>
+<text x="120.5" y="429" text-anchor="middle">World grids</text>
+</g>
+<g class="fa-state fa-final" data-id="tail">
+<rect x="24" y="554" width="221" height="44" rx="22"/>
+<rect class="fa-inner" x="27.5" y="557.5" width="214" height="37" rx="18.5"/>
+<text x="134.5" y="581" text-anchor="middle">Core transfer complete</text>
+</g>
+</g></svg>

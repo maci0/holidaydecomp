@@ -1,0 +1,486 @@
+{
+  "id": "ui-info-box",
+  "title": "Map tile information box",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "The information tool supports a momentary display on single click and a latched display on double click.",
+  "initial": "hidden",
+  "sources": [
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.HauptbildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.HauptbildMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/INFOBOXU.PAS",
+      "function": "TInfobox2.FormKeyDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/INFOBOXU.PAS",
+      "function": "DispatchInfoBoxAction",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "action",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Action index supplied by a visible information-box button.",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "retailAuctionIdle",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The building auction event has zero elapsed ticks.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lanMatch",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Experimental MULTIPLAYER build with a LAN match in progress.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lanGuest",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The local player is the guest in an experimental LAN match.",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "info-single-click",
+      "label": "Info single click",
+      "doc": "Click the main map once while the information tool is active."
+    },
+    {
+      "id": "info-double-click",
+      "label": "Info double click",
+      "doc": "Double-click the main map with the information tool active."
+    },
+    {
+      "id": "map-release",
+      "label": "Map release",
+      "doc": "Hide the box because the information click was momentary."
+    },
+    {
+      "id": "dismiss",
+      "label": "Dismiss",
+      "doc": "Close the box with Return or Escape when the monitor does not intercept the key."
+    },
+    {
+      "id": "activate-button",
+      "label": "Activate button",
+      "doc": "Release inside the visible information button that was pressed."
+    }
+  ],
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "The information box is collapsed to zero height."
+    },
+    {
+      "id": "momentary",
+      "label": "Momentary",
+      "doc": "The box is displayed while the information-tool click is held."
+    },
+    {
+      "id": "latched",
+      "label": "Latched",
+      "doc": "The box remains open after release and other windows are disabled."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "momentary",
+      "doc": "Clear the latch and show details for the pointed map tile.",
+      "src": "SCHIRM.PAS:940",
+      "event": "info-single-click",
+      "calls": [
+        "ShowInfoBoxAtCursor"
+      ]
+    },
+    {
+      "from": "hidden",
+      "to": "latched",
+      "doc": "Latch the box and show details while disabling other windows.",
+      "src": "SCHIRM.PAS:950",
+      "event": "info-double-click",
+      "calls": [
+        "ShowInfoBoxAtCursor",
+        "SaveAndDisableOtherWindows(7)"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Clear the latch and show details for the pointed map tile.",
+      "src": "SCHIRM.PAS:940",
+      "event": "info-single-click",
+      "calls": [
+        "ShowInfoBoxAtCursor"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "latched",
+      "doc": "Latch the box and show details while disabling other windows.",
+      "src": "SCHIRM.PAS:950",
+      "event": "info-double-click",
+      "calls": [
+        "ShowInfoBoxAtCursor",
+        "SaveAndDisableOtherWindows(7)"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "momentary",
+      "doc": "Clear the latch and show details for the pointed map tile.",
+      "src": "SCHIRM.PAS:940",
+      "event": "info-single-click",
+      "calls": [
+        "ShowInfoBoxAtCursor"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Latch the box and show details while disabling other windows.",
+      "src": "SCHIRM.PAS:950",
+      "event": "info-double-click",
+      "calls": [
+        "ShowInfoBoxAtCursor",
+        "SaveAndDisableOtherWindows(7)"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "hidden",
+      "doc": "Hide the box because the information click was momentary.",
+      "src": "SCHIRM.PAS:1011",
+      "event": "map-release",
+      "calls": [
+        "HideMainInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Leave the latched box open after the mouse button is released.",
+      "src": "SCHIRM.PAS:1011",
+      "event": "map-release"
+    },
+    {
+      "from": "momentary",
+      "to": "hidden",
+      "doc": "Close the box with Return or Escape when the monitor does not intercept the key.",
+      "src": "INFOBOXU.PAS:1250",
+      "event": "dismiss",
+      "calls": [
+        "HideInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Repair the classified building and redraw its details.",
+      "src": "INFOBOXU.PAS:1160",
+      "event": "activate-button",
+      "guard": "action == 0 && !lanMatch",
+      "calls": [
+        "DATEN.RepairBuilding",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Decrease the fee or category price, then redraw details.",
+      "src": "INFOBOXU.PAS:1165",
+      "event": "activate-button",
+      "guard": "action == 1 && !lanMatch",
+      "calls": [
+        "DATEN.StepFeeDown or DATEN.StepPriceDown",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Increase the fee or category price, then redraw details.",
+      "src": "INFOBOXU.PAS:1173",
+      "event": "activate-button",
+      "guard": "action == 2 && !lanMatch",
+      "calls": [
+        "DATEN.StepFeeUp or DATEN.StepPriceUp",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Pay for faster construction and redraw the building details.",
+      "src": "INFOBOXU.PAS:1193",
+      "event": "activate-button",
+      "guard": "action == 3 && !lanMatch",
+      "calls": [
+        "DATEN.PayForConstructionSpeedup",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Arm a building auction using the price or revenue basis, then redraw.",
+      "src": "INFOBOXU.PAS:1181",
+      "event": "activate-button",
+      "guard": "action == 4 && !lanMatch && retailAuctionIdle",
+      "calls": [
+        "ArmTimedEvent",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "Show the same tile using the stored screen position.",
+      "src": "INFOBOXU.PAS:1198",
+      "event": "activate-button",
+      "guard": "action == 7",
+      "calls": [
+        "TInfoBoxState.ShowAtStoredPosition"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "hidden",
+      "doc": "Hide the information box and show the building overview menu.",
+      "src": "INFOBOXU.PAS:1202",
+      "event": "activate-button",
+      "guard": "action == 8",
+      "calls": [
+        "HideInfoBox",
+        "UBERMENU.ShowMenu"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "hidden",
+      "doc": "Hide the information box for either dismiss action.",
+      "src": "INFOBOXU.PAS:1196",
+      "event": "activate-button",
+      "guard": "action == 5 || action == 6",
+      "calls": [
+        "HideInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "The LAN guest queues the building action for the host.",
+      "src": "INFOBOXU.PAS:1147",
+      "event": "activate-button",
+      "guard": "lanMatch && lanGuest && action <= 3",
+      "calls": [
+        "LANCMD.QueueBuildingAction"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "The LAN host applies the building action and redraws details.",
+      "src": "INFOBOXU.PAS:1150",
+      "event": "activate-button",
+      "guard": "lanMatch && !lanGuest && action <= 3",
+      "calls": [
+        "ApplyLanBuildingAction",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "LAN play drops the building-auction request.",
+      "src": "INFOBOXU.PAS:1144",
+      "event": "activate-button",
+      "guard": "lanMatch && action == 4"
+    },
+    {
+      "from": "momentary",
+      "to": "momentary",
+      "doc": "An already armed auction prevents a new one from starting.",
+      "src": "INFOBOXU.PAS:1181",
+      "event": "activate-button",
+      "guard": "!lanMatch && !retailAuctionIdle && action == 4"
+    },
+    {
+      "from": "latched",
+      "to": "hidden",
+      "doc": "Close the box with Return or Escape when the monitor does not intercept the key.",
+      "src": "INFOBOXU.PAS:1250",
+      "event": "dismiss",
+      "calls": [
+        "HideInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Repair the classified building and redraw its details.",
+      "src": "INFOBOXU.PAS:1160",
+      "event": "activate-button",
+      "guard": "action == 0 && !lanMatch",
+      "calls": [
+        "DATEN.RepairBuilding",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Decrease the fee or category price, then redraw details.",
+      "src": "INFOBOXU.PAS:1165",
+      "event": "activate-button",
+      "guard": "action == 1 && !lanMatch",
+      "calls": [
+        "DATEN.StepFeeDown or DATEN.StepPriceDown",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Increase the fee or category price, then redraw details.",
+      "src": "INFOBOXU.PAS:1173",
+      "event": "activate-button",
+      "guard": "action == 2 && !lanMatch",
+      "calls": [
+        "DATEN.StepFeeUp or DATEN.StepPriceUp",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Pay for faster construction and redraw the building details.",
+      "src": "INFOBOXU.PAS:1193",
+      "event": "activate-button",
+      "guard": "action == 3 && !lanMatch",
+      "calls": [
+        "DATEN.PayForConstructionSpeedup",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Arm a building auction using the price or revenue basis, then redraw.",
+      "src": "INFOBOXU.PAS:1181",
+      "event": "activate-button",
+      "guard": "action == 4 && !lanMatch && retailAuctionIdle",
+      "calls": [
+        "ArmTimedEvent",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "Show the same tile using the stored screen position.",
+      "src": "INFOBOXU.PAS:1198",
+      "event": "activate-button",
+      "guard": "action == 7",
+      "calls": [
+        "TInfoBoxState.ShowAtStoredPosition"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "hidden",
+      "doc": "Hide the information box and show the building overview menu.",
+      "src": "INFOBOXU.PAS:1202",
+      "event": "activate-button",
+      "guard": "action == 8",
+      "calls": [
+        "HideInfoBox",
+        "UBERMENU.ShowMenu"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "hidden",
+      "doc": "Hide the information box for either dismiss action.",
+      "src": "INFOBOXU.PAS:1196",
+      "event": "activate-button",
+      "guard": "action == 5 || action == 6",
+      "calls": [
+        "HideInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "The LAN guest queues the building action for the host.",
+      "src": "INFOBOXU.PAS:1147",
+      "event": "activate-button",
+      "guard": "lanMatch && lanGuest && action <= 3",
+      "calls": [
+        "LANCMD.QueueBuildingAction"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "The LAN host applies the building action and redraws details.",
+      "src": "INFOBOXU.PAS:1150",
+      "event": "activate-button",
+      "guard": "lanMatch && !lanGuest && action <= 3",
+      "calls": [
+        "ApplyLanBuildingAction",
+        "RedrawInfoBox"
+      ]
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "LAN play drops the building-auction request.",
+      "src": "INFOBOXU.PAS:1144",
+      "event": "activate-button",
+      "guard": "lanMatch && action == 4"
+    },
+    {
+      "from": "latched",
+      "to": "latched",
+      "doc": "An already armed auction prevents a new one from starting.",
+      "src": "INFOBOXU.PAS:1181",
+      "event": "activate-button",
+      "guard": "!lanMatch && !retailAuctionIdle && action == 4"
+    }
+  ],
+  "notes": [
+    "Click events model the information tool with active mode 22. Mouse-up only hides the momentary display while mode 22 is still active.",
+    "Button actions are modeled after the visibility, press and hit checks in INFOBOXU. Form key handling can forward to the monitor when it is visible."
+  ]
+}

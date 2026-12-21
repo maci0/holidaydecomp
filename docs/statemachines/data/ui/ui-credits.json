@@ -1,0 +1,113 @@
+{
+  "id": "ui-credits",
+  "title": "Credits window lifetime",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "lifecycle",
+  "summary": "Credits is allocated on demand, disables Options while open and frees its bitmaps and form on normal closure.",
+  "initial": "unallocated",
+  "sources": [
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsCreditsButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/CREDIT.PAS",
+      "function": "ShowCredits",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/CREDIT.PAS",
+      "function": "TCreditCloseButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/CREDIT.PAS",
+      "function": "TCreditform.FormClose",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "credits-click",
+      "label": "Credits click",
+      "doc": "Allocate a new credits form from the Options button handler."
+    },
+    {
+      "id": "close-credits",
+      "label": "Close credits",
+      "doc": "The shared activation handler closes credits for either close button."
+    }
+  ],
+  "states": [
+    {
+      "id": "unallocated",
+      "label": "Unallocated",
+      "doc": "A credits form instance has yet to be created for this visit."
+    },
+    {
+      "id": "allocated",
+      "label": "Allocated",
+      "doc": "Options created a credits form and passed it to ShowCredits."
+    },
+    {
+      "id": "visible",
+      "label": "Visible",
+      "doc": "The credits window is shown and the Options form is disabled."
+    },
+    {
+      "id": "closing",
+      "label": "Closing",
+      "doc": "The close activation hides credits, restores Options input and frees bitmaps."
+    },
+    {
+      "id": "freed",
+      "label": "Freed",
+      "doc": "The close handler requests destruction of the credits form.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "unallocated",
+      "to": "allocated",
+      "doc": "Allocate a new credits form from the Options button handler.",
+      "src": "OPTIONEN.PAS:300",
+      "event": "credits-click",
+      "calls": [
+        "TCreditform.Create"
+      ]
+    },
+    {
+      "from": "allocated",
+      "to": "visible",
+      "doc": "Draw and center the credits panel, disable Options and show credits.",
+      "src": "CREDIT.PAS:88",
+      "calls": [
+        "TCreditform.Show"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "closing",
+      "doc": "The shared activation handler closes credits for either close button.",
+      "src": "CREDIT.PAS:52",
+      "event": "close-credits",
+      "calls": [
+        "CloseCredits"
+      ]
+    },
+    {
+      "from": "closing",
+      "to": "freed",
+      "doc": "Set caFree so Delphi destroys the credits form.",
+      "src": "CREDIT.PAS:122"
+    }
+  ],
+  "notes": [
+    "This graph represents one credits instance. Reopening allocates a fresh form. The ENGLISH build loads the background from the upgrade directory and HD conditionally scales the panel."
+  ]
+}

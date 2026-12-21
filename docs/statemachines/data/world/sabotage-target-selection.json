@@ -1,0 +1,497 @@
+{
+  "id": "sabotage-target-selection",
+  "title": "Sabotage target selection",
+  "summary": "Check the requested tile and action requirements, then pass an eligible request to the paid attempt procedure.",
+  "kind": "dispatcher",
+  "sources": [
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "RequestSabotageAtTile",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "Await a player or computer company sabotage request."
+    },
+    {
+      "id": "select",
+      "label": "Select",
+      "doc": "Dispatch the requested sabotage kind after the common tests.",
+      "kind": "choice"
+    },
+    {
+      "id": "piranha-scan",
+      "label": "Piranha scan",
+      "doc": "Check the current entry in the allowed piranha building list."
+    },
+    {
+      "id": "outside",
+      "label": "Outside",
+      "doc": "The request coordinates failed map bounds validation.",
+      "kind": "final"
+    },
+    {
+      "id": "own-tile",
+      "label": "Own tile",
+      "doc": "The target tile belongs to the initiating actor.",
+      "kind": "final"
+    },
+    {
+      "id": "unaffordable",
+      "label": "Unaffordable",
+      "doc": "The active company cannot cover the action cost.",
+      "kind": "final"
+    },
+    {
+      "id": "invalid-target",
+      "label": "Invalid target",
+      "doc": "This action does not accept the selected type of tile.",
+      "kind": "final"
+    },
+    {
+      "id": "silent",
+      "label": "Silent",
+      "doc": "The piranha scan found no allowed structure and returned silently.",
+      "kind": "final"
+    },
+    {
+      "id": "attempt",
+      "label": "Attempt",
+      "doc": "The accepted target is ready for charging and outcome selection.",
+      "machine": "sabotage-attempt",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "outside",
+      "src": "SOUND.PAS:917",
+      "doc": "Reject coordinates outside the island grid.",
+      "event": "request",
+      "guard": "!valid",
+      "calls": [
+        "ShowStatusMessage(StatusOutsideMap)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "own-tile",
+      "src": "SOUND.PAS:919",
+      "doc": "Reject sabotage of the initiating company\u2019s own tile.",
+      "event": "request",
+      "guard": "valid && owner == actor",
+      "calls": [
+        "ShowStatusMessage(StatusAlreadyYours)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "unaffordable",
+      "src": "SOUND.PAS:921",
+      "doc": "Reject an active company request when the action exceeds its available balance.",
+      "event": "request",
+      "guard": "valid && owner != actor && actor == activeCompany && cost > balance",
+      "calls": [
+        "ShowStatusMessage(StatusPlayerCannotAfford)"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "select",
+      "src": "SOUND.PAS:925",
+      "doc": "Check the selected action\u2019s own terrain or structure requirements.",
+      "event": "request",
+      "guard": "valid && owner != actor && (actor != activeCompany || cost <= balance)"
+    },
+    {
+      "from": "select",
+      "to": "piranha-scan",
+      "src": "SOUND.PAS:929",
+      "doc": "Scan the six allowed building kinds for the selected structure.",
+      "guard": "kind == 0 && !terrainLike",
+      "actions": [
+        "index = 0"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:945",
+      "doc": "Piranhas on a terrain-like tile produce a rejection message.",
+      "guard": "kind == 0 && terrainLike",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "piranha-scan",
+      "to": "attempt",
+      "src": "SOUND.PAS:937",
+      "doc": "Normalize the matching building\u2019s origin and attempt paid sabotage with delay 120. The loop then exits.",
+      "event": "compare",
+      "guard": "matches",
+      "actions": [
+        "index = 6",
+        "delay = 120"
+      ],
+      "calls": [
+        "NormalizeMapPoint",
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "piranha-scan",
+      "to": "piranha-scan",
+      "src": "SOUND.PAS:939",
+      "doc": "Try the next entry in the list of allowed building kinds.",
+      "event": "compare",
+      "guard": "!matches && index < 5",
+      "actions": [
+        "index += 1"
+      ]
+    },
+    {
+      "from": "piranha-scan",
+      "to": "silent",
+      "src": "SOUND.PAS:942",
+      "doc": "An unmatched structure produces no status message because the index has already reached six.",
+      "event": "compare",
+      "guard": "!matches && index == 5",
+      "actions": [
+        "index += 1"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:955",
+      "doc": "Bombs require a structure and use its normalized origin.",
+      "guard": "kind == 1 && (!terrainLike)",
+      "actions": [
+        "delay = 10"
+      ],
+      "calls": [
+        "NormalizeMapPoint",
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:958",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 1 && !(!terrainLike)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:963",
+      "doc": "Stink bombs target the normalized origin of a structure.",
+      "guard": "kind == 2 && (!terrainLike)",
+      "actions": [
+        "delay = 90"
+      ],
+      "calls": [
+        "NormalizeMapPoint",
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:966",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 2 && !(!terrainLike)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:948",
+      "doc": "The shark diver requires a flat water tile.",
+      "guard": "kind == 3 && (slope == 16 && baseKind == 2)",
+      "actions": [
+        "delay = 120"
+      ],
+      "calls": [
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:950",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 3 && !(slope == 16 && baseKind == 2)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:971",
+      "doc": "Rats target the normalized origin of a structure.",
+      "guard": "kind == 4 && (!terrainLike)",
+      "actions": [
+        "delay = 90"
+      ],
+      "calls": [
+        "NormalizeMapPoint",
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:974",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 4 && !(!terrainLike)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:981",
+      "doc": "Runway soap requires a structure in building class nine.",
+      "guard": "kind == 5 && (!terrainLike && classId == 9)",
+      "actions": [
+        "delay = 90"
+      ],
+      "calls": [
+        "NormalizeMapPoint",
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:984",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 5 && !(!terrainLike && classId == 9)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:990",
+      "doc": "Construction delay requires the active construction-site tile kind.",
+      "guard": "kind == 6 && (structureKind == 31)",
+      "actions": [
+        "delay = 10"
+      ],
+      "calls": [
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:992",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 6 && !(structureKind == 31)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:995",
+      "doc": "A smear campaign uses the original structure coordinates.",
+      "guard": "kind == 7 && (!terrainLike)",
+      "actions": [
+        "delay = 10"
+      ],
+      "calls": [
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:997",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 7 && !(!terrainLike)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "attempt",
+      "src": "SOUND.PAS:1001",
+      "doc": "Road sabotage accepts the terrain-kind interval from roads through river bridges.",
+      "guard": "kind == 8 && (baseKind >= 10 && baseKind <= 58)",
+      "actions": [
+        "delay = 10"
+      ],
+      "calls": [
+        "ChargeAndAttemptSabotage"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "invalid-target",
+      "src": "SOUND.PAS:1003",
+      "doc": "Report that this action cannot be used on the selected target.",
+      "guard": "kind == 8 && !(baseKind >= 10 && baseKind <= 58)",
+      "calls": [
+        "ShowStatusMessage(StatusSabotageNotPossible)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "valid",
+      "type": "bool",
+      "role": "input",
+      "init": 1,
+      "doc": "Whether the packed tile coordinates pass the game\u2019s bounds helper."
+    },
+    {
+      "name": "actor",
+      "type": "int",
+      "role": "input",
+      "init": 1,
+      "doc": "Company requesting the sabotage."
+    },
+    {
+      "name": "owner",
+      "type": "int",
+      "role": "input",
+      "init": 2,
+      "doc": "Owner ID on the requested tile."
+    },
+    {
+      "name": "activeCompany",
+      "type": "int",
+      "role": "input",
+      "init": 1,
+      "doc": "Company currently controlled by the local player."
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Selected action cost in the actor\u2019s balance units."
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Current balance of the requesting actor."
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Sabotage action index in the nine-entry selection table.",
+      "min": 0,
+      "max": 8,
+      "values": {
+        "0": "Piranhas",
+        "1": "Bomb",
+        "2": "Stink bomb",
+        "3": "Shark diver",
+        "4": "Rats",
+        "5": "Runway soap",
+        "6": "Construction delay",
+        "7": "Smear campaign",
+        "8": "Road"
+      }
+    },
+    {
+      "name": "terrainLike",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether the requested tile\u2019s structure kind is in the game\u2019s terrain-like set."
+    },
+    {
+      "name": "structureKind",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Structure tile kind at the targeted map coordinate."
+    },
+    {
+      "name": "baseKind",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Base terrain kind at the targeted map coordinate."
+    },
+    {
+      "name": "slope",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Slope kind at the targeted map coordinate. Sixteen is required for the shark diver."
+    },
+    {
+      "name": "classId",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Building placement class for the targeted structure."
+    },
+    {
+      "name": "index",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Current index in the six-element allowed building table."
+    },
+    {
+      "name": "matches",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether the target structure kind matches AllowedBuildingKinds at the current index."
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Delay passed to the queued event for a valid target."
+    }
+  ],
+  "events": [
+    {
+      "id": "request",
+      "label": "Request",
+      "doc": "Request the selected sabotage action at a supplied tile."
+    },
+    {
+      "id": "compare",
+      "label": "Compare",
+      "doc": "Supply the comparison result for this allowed building entry."
+    }
+  ],
+  "notes": [
+    "For piranhas the simulator lets the user supply each table comparison and advance with the compare event. Each entry compares the same structure kind against a different allowed kind.",
+    "The request kind is assumed to be from the supported 0\u20138 range. The retail code can read the cost table before dispatch."
+  ],
+  "parent": "world-overview",
+  "level": 2,
+  "subsystem": "world",
+  "initial": "ready"
+}

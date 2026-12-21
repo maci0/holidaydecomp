@@ -1,0 +1,74 @@
+{
+  "id": "app-ending-window",
+  "title": "Ending window: outcome movie, summary and quit movie",
+  "level": 2,
+  "parent": "app-overview",
+  "subsystem": "app",
+  "kind": "fsm",
+  "summary": "TSchlussform plays either the game outcome movie (win movie per scenario, or ABPleite.avi on bankruptcy) followed by the score summary, or the farewell movie ABEnde.avi when the player quits. FilmPlaying and MovieExitMode decide what FinishEndingMovie does when the movie ends or is skipped: show the summary (mode 0) or shut the program down (mode 1). The summary buttons resume play, show high scores, return to the start menu or quit.",
+  "stateVar": "TEndingWindowView.MovieExitMode",
+  "sources": [
+    { "file": "src/main/SCHLUSS.PAS", "function": "ShowGameOutcomeMovie", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "ShowQuitMovie", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "PlayQuitMovie", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "FinishEndingMovie", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "ShowEndingSummary", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "CloseEndingWindow", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TSchlussform.Timer1Timer", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TSchlussform.FormKeyDown", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TSchlussform.Panel1Click", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TEndingResumeButton.Activate", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TEndingScoresButton.Activate", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TEndingQuitButton.Activate", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TEndingStartMenuButton.Activate", "basis": "source" },
+    { "file": "src/main/SCHLUSS.PAS", "function": "TEndingCloseButton.Activate", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "film_playing", "role": "internal", "type": "bool", "init": 0, "doc": "TEndingWindowView.FilmPlaying: 1 while an ending movie runs; FinishEndingMovie acts only when it is set, so a second key press is ignored." },
+    { "name": "exit_mode", "role": "internal", "type": "int", "init": 0, "values": { "0": "outcome movie, then summary", "1": "quit movie, then program exit" }, "doc": "TEndingWindowView.MovieExitMode chosen when the movie starts." },
+    { "name": "won", "role": "input", "type": "bool", "init": 1, "doc": "DATEN.EndingFinanceColorState[1] <> 0 and ScenarioStateFlags[1] = 0: the island goal was reached rather than bankruptcy. Picks gewonn.mid and the win movie, and enables the resume button on the summary." },
+    { "name": "music_active", "role": "internal", "type": "bool", "init": 0, "doc": "TEndingWindowView.MusicActive: the ending MIDI (gewonn.mid or pleite.mid, then endeloop.mid) is open and looping." }
+  ],
+  "events": [
+    { "id": "game-over", "label": "Game outcome reached", "doc": "Game rules outside this slice call ShowGameOutcomeMovie when the player wins or goes bankrupt." },
+    { "id": "quit", "label": "Quit from exit menu", "doc": "The exit menu saved Last.map and calls ShowQuitMovie." },
+    { "id": "movie-end", "label": "Movie at last frame", "doc": "Timer1Timer finds Filmplayer.Position equal to Length while film_playing." },
+    { "id": "skip", "label": "Key or click", "doc": "Any key (directly or routed by TDummyForm.FormKeyDown) or a click on the film panel ends the movie early." },
+    { "id": "music-end", "label": "Ending music finished", "doc": "Timer1Timer finds the MIDI at its end; it switches to endeloop.mid and plays again." },
+    { "id": "resume", "label": "Resume button", "doc": "Summary button 1, enabled only after a win: keep playing the island." },
+    { "id": "scores", "label": "High score button", "doc": "Opens the high score window and disables the ending window." },
+    { "id": "start-menu", "label": "Start menu button", "doc": "Closes the ending window and returns to the start menu through DATEN.ReturnToStartMenu." },
+    { "id": "quit-button", "label": "Quit or close button", "doc": "Summary quit or close button: hides the summary and plays the farewell movie." }
+  ],
+  "initial": "hidden",
+  "states": [
+    { "id": "hidden", "label": "Hidden", "doc": "The ending form exists but is not shown." },
+    { "id": "outcome-movie", "label": "Outcome movie", "doc": "A win movie (ABrente, ABgeld, ABleute, ABking, ABluxus, ABsurfer, ABoeko, plus English-only scenario movies) or ABPleite.avi plays with its music; the island is paused and other windows disabled." },
+    { "id": "summary", "label": "Score summary", "doc": "schluss.bmp with the result labels and buttons; label 8 appears only when a new high score was recorded." },
+    { "id": "high-scores", "label": "High score window", "doc": "The high score window is open on top of the disabled ending window; its close path is in HIGHSCOR.PAS." },
+    { "id": "quit-movie", "label": "Farewell movie", "doc": "ABEnde.avi plays in a 442x330 window before the program ends." },
+    { "id": "resumed", "label": "Back on the island", "kind": "final", "doc": "The ending window closed, the main screen is in front and the animation timer runs again; music restarts if it was on." },
+    { "id": "start-menu", "label": "Back to start menu", "kind": "final", "doc": "The ending window closed and DATEN.ReturnToStartMenu took over." },
+    { "id": "halted", "label": "Program ended", "kind": "final", "doc": "Retail: the window closes, ReleaseGameSession frees the game and Halt(0) ends the process." }
+  ],
+  "transitions": [
+    { "from": "hidden", "to": "outcome-movie", "event": "game-over", "actions": ["exit_mode = 0", "film_playing = 1", "music_active = 1"], "calls": ["SCHIRM.PauseMainAnimationTimer", "StopMusicPlayback", "MONITOR.CloseNewsMonitor", "DATEN.SaveAndDisableOtherWindows", "InitializeEndingWindow"], "doc": "The outcome movie and its music start.", "src": "SCHLUSS.PAS:631" },
+    { "from": "hidden", "to": "quit-movie", "event": "quit", "actions": ["exit_mode = 1", "film_playing = 1"], "calls": ["SCHIRM.PauseMainAnimationTimer", "MONITOR.CloseNewsMonitor", "InitializeEndingWindow", "PlayQuitMovie"], "doc": "The player quit from the exit menu; the farewell movie plays.", "src": "SCHLUSS.PAS:622" },
+    { "from": "outcome-movie", "to": "outcome-movie", "event": "music-end", "doc": "The outcome music ended and endeloop.mid loops in its place.", "src": "SCHLUSS.PAS:817" },
+    { "from": "outcome-movie", "to": "summary", "event": "movie-end", "guard": "film_playing && exit_mode == 0", "actions": ["film_playing = 0"], "calls": ["FinishEndingMovie", "ShowEndingSummary"], "doc": "The outcome movie ended and the score summary appears.", "src": "SCHLUSS.PAS:785" },
+    { "from": "outcome-movie", "to": "summary", "event": "skip", "guard": "film_playing && exit_mode == 0", "actions": ["film_playing = 0"], "calls": ["FinishEndingMovie", "ShowEndingSummary"], "doc": "The player skipped the outcome movie.", "src": "SCHLUSS.PAS:832" },
+    { "from": "summary", "to": "summary", "event": "music-end", "doc": "Ending music keeps looping on the summary.", "src": "SCHLUSS.PAS:817" },
+    { "from": "summary", "to": "resumed", "event": "resume", "guard": "won", "actions": ["music_active = 0"], "calls": ["CloseEndingWindow", "SCHIRM.ResumeMainAnimationTimer", "StartMusicPlayback"], "doc": "After a win the player may keep building the island.", "src": "SCHLUSS.PAS:198" },
+    { "from": "summary", "to": "high-scores", "event": "scores", "calls": ["HIGHSCOR.ShowHighScoreWindow"], "doc": "The high score table opens.", "src": "SCHLUSS.PAS:210" },
+    { "from": "summary", "to": "start-menu", "event": "start-menu", "actions": ["music_active = 0"], "calls": ["CloseEndingWindow", "DATEN.ReturnToStartMenu"], "doc": "The player starts over from the start menu.", "src": "SCHLUSS.PAS:224" },
+    { "from": "summary", "to": "quit-movie", "event": "quit-button", "actions": ["exit_mode = 1", "film_playing = 1"], "calls": ["PlayQuitMovie"], "doc": "The quit or close button hides the summary and plays the farewell movie.", "src": "SCHLUSS.PAS:217" },
+    { "from": "quit-movie", "to": "halted", "event": "movie-end", "guard": "film_playing && exit_mode == 1", "actions": ["film_playing = 0", "music_active = 0"], "calls": ["FinishEndingMovie", "CloseEndingWindow", "ReleaseGameSession", "Halt"], "doc": "The farewell movie ended; retail closes everything and halts.", "src": "SCHLUSS.PAS:800" },
+    { "from": "quit-movie", "to": "halted", "event": "skip", "guard": "film_playing && exit_mode == 1", "actions": ["film_playing = 0", "music_active = 0"], "calls": ["FinishEndingMovie", "Halt"], "doc": "Skipping the farewell movie also ends the program.", "src": "SCHLUSS.PAS:838" }
+  ],
+  "notes": [
+    "Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the English build (SCHLUSS.PAS:669-674). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:604-606).",
+    "Experimental: HD_WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:791). FREE_DATA uses AVIPlaybackFinished in Timer1Timer.",
+    "High score window closing is handled in HIGHSCOR.PAS, outside this slice, so high-scores has no modelled exit.",
+    "SCHLUSS.PAS also holds the region, child and placement linked lists (CreateRegion, MergeRegions, AddPlacementNode and their save/load). Those are data structures with no state variable and are not part of this machine."
+  ]
+}

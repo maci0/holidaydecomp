@@ -1,0 +1,393 @@
+{
+  "id": "auction-lifecycle",
+  "title": "Auction lifecycle",
+  "level": 2,
+  "parent": "economy-overview",
+  "subsystem": "economy",
+  "kind": "lifecycle",
+  "summary": "A timed event schedules an auction for a landmark, a resort or a bankrupt rival. Timer2 waits until no news speech is open, then BeginAuction either resolves a computer-only resort sale or opens the auction window. Passing or closing hands the lot to the computer bidders; a hammer fall settles with the high bidder.",
+  "stateVar": "Auction.Active / Timer1.Tag",
+  "sources": [
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "ScheduleAuction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.Timer2Timer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "BeginAuction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "CloseAuctionWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "ResolveAuctionWithComputerBid",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.Timer1Timer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.knopfimageMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.knopfimageMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.leisteMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.leisteMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "TAuktionsform.FormKeyDown",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "selector",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Auction.Selector: what is auctioned (21 resort sale, 22 bankrupt rival, others landmarks such as 10 Stonehenge)."
+    },
+    {
+      "name": "computerOnly",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "For selector 21: TimedEventTable[BuildingAuctionEventIndex].FirstNamePair = 1, a sale among computer resorts only."
+    },
+    {
+      "name": "speechOpen",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "MAP.NewsSpeechOpen: the news speaker is still talking."
+    },
+    {
+      "name": "startButton",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "DATEN.GameFeatureFlags[3]: the window opens idle and needs the start button before rivals bid."
+    },
+    {
+      "name": "active",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Auction.Active: bidding runs and Timer3 animates it."
+    },
+    {
+      "name": "closedTag",
+      "role": "output",
+      "type": "bool",
+      "init": 1,
+      "min": 0,
+      "max": 1,
+      "doc": "Timer1.Tag: 0 while the window is open, 1 after CloseAuctionWindow."
+    },
+    {
+      "name": "lanMatch",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "MULTIPLAYER builds only: a LAN match is running."
+    }
+  ],
+  "events": [
+    {
+      "id": "schedule",
+      "label": "Auction scheduled",
+      "doc": "A timed event in DATEN (MAIN) or TIMEEVNT (ENGLISH) calls ScheduleAuction with a selector and start price."
+    },
+    {
+      "id": "timer2",
+      "label": "Timer2 tick",
+      "doc": "The scheduling timer fires while an auction waits to open."
+    },
+    {
+      "id": "start-pressed",
+      "label": "Start pressed",
+      "doc": "The player releases the start button (region 3) or presses Enter (MAIN only) on an idle window."
+    },
+    {
+      "id": "pass",
+      "label": "Pass",
+      "doc": "The player presses the pass button (region 4); the computer bidders resolve the lot."
+    },
+    {
+      "id": "close-box",
+      "label": "Close box",
+      "doc": "The player clicks the title close box (region 6)."
+    },
+    {
+      "id": "escape",
+      "label": "Escape, Space or Alt+F4",
+      "doc": "Keyboard close: CloseAuctionWindow then ResolveAuctionWithComputerBid."
+    },
+    {
+      "id": "sold",
+      "label": "Hammer falls",
+      "doc": "Timer3 reached phase 3 and Timer1 fired."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "No auction",
+      "doc": "Nothing scheduled."
+    },
+    {
+      "id": "scheduled",
+      "label": "Waiting for news",
+      "doc": "ScheduleAuction stored the start price and selector and enabled Timer2."
+    },
+    {
+      "id": "begin",
+      "label": "Begin auction",
+      "doc": "BeginAuction sets the bid limits via BAUEN.InitializeAuctionBidLimits.",
+      "kind": "choice"
+    },
+    {
+      "id": "window-idle",
+      "label": "Window open, idle",
+      "doc": "The window shows the lot; with the start button option bidding has not begun."
+    },
+    {
+      "id": "bidding",
+      "label": "Bidding",
+      "doc": "Rivals and the player raise the bid in 5% steps.",
+      "machine": "auction-hammer"
+    },
+    {
+      "id": "computer-resolve",
+      "label": "Computer resolution",
+      "doc": "ResolveAuctionWithComputerBid lets a random rival with a high enough limit buy the lot.",
+      "machine": "auction-settlement"
+    },
+    {
+      "id": "settle",
+      "label": "Settle",
+      "doc": "SettleWinningAuctionBid charges the winner and applies the lot.",
+      "machine": "auction-settlement"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "idle",
+      "event": "schedule",
+      "guard": "lanMatch != 0",
+      "doc": "MULTIPLAYER (experimental): auctions are skipped in a LAN match.",
+      "src": "AUKTION.PAS:273"
+    },
+    {
+      "from": "idle",
+      "to": "scheduled",
+      "event": "schedule",
+      "guard": "lanMatch == 0",
+      "calls": [
+        "ScheduleAuction"
+      ],
+      "doc": "Start price and selector stored; Timer2 enabled.",
+      "src": "AUKTION.PAS:278"
+    },
+    {
+      "from": "scheduled",
+      "to": "scheduled",
+      "event": "timer2",
+      "guard": "speechOpen != 0",
+      "doc": "The news speech is still open; keep waiting.",
+      "src": "AUKTION.PAS:617"
+    },
+    {
+      "from": "scheduled",
+      "to": "begin",
+      "event": "timer2",
+      "guard": "speechOpen == 0",
+      "calls": [
+        "BeginAuction"
+      ],
+      "doc": "Speech done: Timer2 stops and BeginAuction runs.",
+      "src": "AUKTION.PAS:620"
+    },
+    {
+      "from": "begin",
+      "to": "computer-resolve",
+      "guard": "selector == 21 && computerOnly != 0",
+      "calls": [
+        "ResolveAuctionWithComputerBid"
+      ],
+      "doc": "Resort sale among computer owners: no window.",
+      "src": "AUKTION.PAS:427"
+    },
+    {
+      "from": "begin",
+      "to": "window-idle",
+      "guard": "!(selector == 21 && computerOnly != 0) && startButton != 0",
+      "actions": [
+        "active = 0",
+        "closedTag = 0"
+      ],
+      "calls": [
+        "SCHIRM.PauseMainAnimationTimer",
+        "DATEN.SaveAndDisableOtherWindows"
+      ],
+      "doc": "Window opens idle under the start button option; game animation pauses and other windows are disabled.",
+      "src": "AUKTION.PAS:503"
+    },
+    {
+      "from": "begin",
+      "to": "bidding",
+      "guard": "!(selector == 21 && computerOnly != 0) && startButton == 0",
+      "actions": [
+        "active = 1",
+        "closedTag = 0"
+      ],
+      "calls": [
+        "SCHIRM.PauseMainAnimationTimer",
+        "DATEN.SaveAndDisableOtherWindows"
+      ],
+      "doc": "Window opens with bidding already running.",
+      "src": "AUKTION.PAS:511"
+    },
+    {
+      "from": "window-idle",
+      "to": "bidding",
+      "event": "start-pressed",
+      "actions": [
+        "active = 1"
+      ],
+      "doc": "The player starts the auction.",
+      "src": "AUKTION.PAS:821"
+    },
+    {
+      "from": "window-idle",
+      "to": "computer-resolve",
+      "event": "pass",
+      "actions": [
+        "closedTag = 1"
+      ],
+      "calls": [
+        "ResolveAuctionWithComputerBid",
+        "CloseAuctionWindow"
+      ],
+      "doc": "Pass before starting: the computer resolves and the window closes on release.",
+      "src": "AUKTION.PAS:810"
+    },
+    {
+      "from": "bidding",
+      "to": "computer-resolve",
+      "event": "pass",
+      "actions": [
+        "closedTag = 1"
+      ],
+      "calls": [
+        "ResolveAuctionWithComputerBid",
+        "CloseAuctionWindow"
+      ],
+      "doc": "Pass: computer bidders resolve; mouse-up closes the window.",
+      "src": "AUKTION.PAS:810"
+    },
+    {
+      "from": "*",
+      "to": "computer-resolve",
+      "event": "close-box",
+      "actions": [
+        "closedTag = 1"
+      ],
+      "calls": [
+        "ResolveAuctionWithComputerBid",
+        "CloseAuctionWindow"
+      ],
+      "doc": "Close box: mouse-down resolves, mouse-up closes when still open.",
+      "src": "AUKTION.PAS:693"
+    },
+    {
+      "from": "*",
+      "to": "computer-resolve",
+      "event": "escape",
+      "actions": [
+        "closedTag = 1"
+      ],
+      "calls": [
+        "CloseAuctionWindow",
+        "ResolveAuctionWithComputerBid"
+      ],
+      "doc": "Keyboard close: the window closes first, then the computer resolves.",
+      "src": "AUKTION.PAS:923"
+    },
+    {
+      "from": "bidding",
+      "to": "settle",
+      "event": "sold",
+      "actions": [
+        "closedTag = 1"
+      ],
+      "calls": [
+        "CloseAuctionWindow",
+        "SettleWinningAuctionBid"
+      ],
+      "doc": "Timer1 fires after the third hammer stroke: the window closes if open and the high bidder pays.",
+      "src": "AUKTION.PAS:611"
+    },
+    {
+      "from": "computer-resolve",
+      "to": "idle",
+      "calls": [
+        "SCHIRM.ResumeMainAnimationTimer"
+      ],
+      "doc": "Resolution done; animation resumes after CloseAuctionWindow.",
+      "src": "AUKTION.PAS:419"
+    },
+    {
+      "from": "settle",
+      "to": "idle",
+      "doc": "Settlement done.",
+      "src": "AUKTION.PAS:389"
+    }
+  ],
+  "notes": [
+    "The pass and close-box buttons call ResolveAuctionWithComputerBid on mouse-down and CloseAuctionWindow on mouse-up, so the lot can go to a rival even if the player releases outside the button.",
+    "Timer1Timer always calls SettleWinningAuctionBid; Timer1.Tag only decides whether CloseAuctionWindow runs first. CloseAuctionWindow never disables Timer1, and FormKeyDown does not check Timer1.Enabled (knopfimageMouseDown does). By source reading, Escape during the hammer delay resolves to a rival and then settles again when Timer1 fires; not observed in a run.",
+    "ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, HD_WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.",
+    "Bid window scaling under {$IFDEF HD} is experimental only."
+  ],
+  "findings": [
+    "Escape during the hammer delay may settle the lot twice (AUKTION.PAS:610, 923): source reading only."
+  ]
+}

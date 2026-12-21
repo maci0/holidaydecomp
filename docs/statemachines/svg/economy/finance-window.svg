@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 922 516" width="922" height="516" role="img" aria-labelledby="t d" data-machine="finance-window" data-body="0 74 922 442">
+<title id="t">Finance window</title><desc id="d">The Geldmenu window is hidden by height 0 and shown by OpenFinanceView. Six tabs (FinanceViewMode 0..5) switch by menu items 9..14, keys 1..6 and the arrow keys; dragging the title collapses the window to 16 pixels; the close item, Return, Escape or Alt+F4 close it.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="922" height="516" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · economy · 3 states · 10 transitions</text>
+<text class="fa-title" x="24" y="53">Finance window</text>
+<line class="fa-rule" x1="24" y1="66" x2="898" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M641.0,132.0 C641.0,132.0 643.8,154.0 669.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M641.0,132.0 C641.0,132.0 643.8,154.0 669.0,176.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M669.0,220.0 C669.0,242.0 669.0,263.3 669.0,284.5 C669.0,305.8 669.0,327.0 669.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M669.0,220.0 C669.0,242.0 669.0,263.3 669.0,284.5 C669.0,305.8 669.0,327.0 669.0,356.0"/>
+<rect class="fa-lbg" x="591.0" y="264.0" width="155" height="34" rx="4"/>
+<text class="fa-ev" x="668.5" y="278.0" text-anchor="middle">open</text>
+<text class="fa-ac" x="668.5" y="292.0" text-anchor="middle">/ mode = requestedMode</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M627.0,383.6 C617.0,383.6 614.0,385.3 614.0,387.0 C614.0,388.7 617.0,390.4 627.0,390.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M627.0,383.6 C617.0,383.6 614.0,385.3 614.0,387.0 C614.0,388.7 617.0,390.4 627.0,390.4"/>
+<rect class="fa-lbg" x="456.0" y="370.0" width="155" height="34" rx="4"/>
+<text class="fa-ev" x="533.5" y="384.0" text-anchor="middle">open</text>
+<text class="fa-ac" x="533.5" y="398.0" text-anchor="middle">/ mode = requestedMode</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M627.0,376.7 C442.0,376.7 439.0,381.8 439.0,387.0 C439.0,392.2 442.0,397.3 627.0,397.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M627.0,376.7 C442.0,376.7 439.0,381.8 439.0,387.0 C439.0,392.2 442.0,397.3 627.0,397.3"/>
+<rect class="fa-lbg" x="274.0" y="363.0" width="162" height="48" rx="4"/>
+<text class="fa-ev" x="355.0" y="377.0" text-anchor="middle">select-tab</text>
+<text class="fa-gd" x="355.0" y="391.0" text-anchor="middle">[requestedMode != mode]</text>
+<text class="fa-ac" x="355.0" y="405.0" text-anchor="middle">/ mode = requestedMode</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M627.0,369.8 C260.0,369.8 257.0,378.4 257.0,387.0 C257.0,395.6 260.0,404.2 627.0,404.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M627.0,369.8 C260.0,369.8 257.0,378.4 257.0,387.0 C257.0,395.6 260.0,404.2 627.0,404.2"/>
+<rect class="fa-lbg" x="92.0" y="370.0" width="162" height="34" rx="4"/>
+<text class="fa-ev" x="173.0" y="384.0" text-anchor="middle">select-tab</text>
+<text class="fa-gd" x="173.0" y="398.0" text-anchor="middle">[requestedMode == mode]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M689.0,356.0 C784.0,327.0 784.0,312.5 784.0,302.4 C784.0,292.3 784.0,286.7 784.0,281.0 C784.0,275.3 784.0,269.7 784.0,261.3 C784.0,253.0 784.0,242.0 703.0,220.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M689.0,356.0 C784.0,327.0 784.0,312.5 784.0,302.4 C784.0,292.3 784.0,286.7 784.0,281.0 C784.0,275.3 784.0,269.7 784.0,261.3 C784.0,253.0 784.0,242.0 703.0,220.0"/>
+<rect class="fa-lbg" x="760.0" y="271.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="784.0" y="285.0" text-anchor="middle">close</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M648.0,356.0 C560.0,327.0 560.0,312.5 560.0,300.6 C560.0,288.7 560.0,279.3 560.0,270.0 C560.0,260.7 560.0,251.3 560.0,232.0 C560.0,212.7 560.0,183.3 560.0,165.2 C560.0,147.0 560.0,140.0 560.0,133.0 C560.0,126.0 560.0,119.0 560.0,110.0 C560.0,101.0 560.0,90.0 644.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M648.0,356.0 C560.0,327.0 560.0,312.5 560.0,300.6 C560.0,288.7 560.0,279.3 560.0,270.0 C560.0,260.7 560.0,251.3 560.0,232.0 C560.0,212.7 560.0,183.3 560.0,165.2 C560.0,147.0 560.0,140.0 560.0,133.0 C560.0,126.0 560.0,119.0 560.0,110.0 C560.0,101.0 560.0,90.0 644.0,68.0"/>
+<rect class="fa-lbg" x="516.0" y="188.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="560.0" y="202.0" text-anchor="middle">title-press</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M762.0,68.0 C833.0,90.0 833.0,101.0 833.0,110.0 C833.0,119.0 833.0,126.0 833.0,133.0 C833.0,140.0 833.0,147.0 833.0,165.2 C833.0,183.3 833.0,212.7 833.0,232.0 C833.0,251.3 833.0,260.7 833.0,270.0 C833.0,279.3 833.0,288.7 833.0,300.6 C833.0,312.5 833.0,327.0 710.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M762.0,68.0 C833.0,90.0 833.0,101.0 833.0,110.0 C833.0,119.0 833.0,126.0 833.0,133.0 C833.0,140.0 833.0,147.0 833.0,165.2 C833.0,183.3 833.0,212.7 833.0,232.0 C833.0,251.3 833.0,260.7 833.0,270.0 C833.0,279.3 833.0,288.7 833.0,300.6 C833.0,312.5 833.0,327.0 710.0,356.0"/>
+<rect class="fa-lbg" x="768.0" y="181.0" width="130" height="34" rx="4"/>
+<text class="fa-ev" x="833.0" y="195.0" text-anchor="middle">title-release</text>
+<text class="fa-gd" x="833.0" y="209.0" text-anchor="middle">[doubleClick == 0]</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M585.0,38.7 C575.0,38.7 572.0,42.3 572.0,46.0 C572.0,49.7 575.0,53.3 585.0,53.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M585.0,38.7 C575.0,38.7 572.0,42.3 572.0,46.0 C572.0,49.7 575.0,53.3 585.0,53.3"/>
+<rect class="fa-lbg" x="439.0" y="29.0" width="130" height="34" rx="4"/>
+<text class="fa-ev" x="504.0" y="43.0" text-anchor="middle">title-release</text>
+<text class="fa-gd" x="504.0" y="57.0" text-anchor="middle">[doubleClick != 0]</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M703.0,68.0 C703.0,90.0 703.0,106.0 703.0,122.0 C703.0,138.0 703.0,154.0 703.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M703.0,68.0 C703.0,90.0 703.0,106.0 703.0,122.0 C703.0,138.0 703.0,154.0 703.0,176.0"/>
+<rect class="fa-lbg" x="679.0" y="112.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="703.0" y="126.0" text-anchor="middle">close</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M627.0,362.9 C78.0,362.9 75.0,374.9 75.0,387.0 C75.0,399.1 78.0,411.1 627.0,411.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M627.0,362.9 C78.0,362.9 75.0,374.9 75.0,387.0 C75.0,399.1 78.0,411.1 627.0,411.1"/>
+<rect class="fa-lbg" x="24.0" y="377.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="48.0" y="391.0" text-anchor="middle">space</text>
+</g>
+<circle class="fa-dot" cx="641" cy="124" r="6"/>
+<g class="fa-state fa-initial" data-id="hidden">
+<rect x="634" y="176" width="104" height="44" rx="22"/>
+<text x="686" y="203" text-anchor="middle">Hidden</text>
+</g>
+<g class="fa-state fa-sub" data-id="shown" data-child="finance-actions">
+<rect x="627" y="356" width="104" height="62" rx="31"/>
+<text x="679" y="383" text-anchor="middle">Shown</text>
+<text class="fa-child" x="679" y="401" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state" data-id="collapsed">
+<rect x="585" y="24" width="236" height="44" rx="22"/>
+<text x="703" y="51" text-anchor="middle">Collapsed while dragging</text>
+</g>
+</g></svg>

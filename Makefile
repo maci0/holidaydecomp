@@ -1,6 +1,10 @@
 UV ?= uv
+BUN ?= bun
+ATLAS_DIR := tools/fsm-atlas
+ATLAS_PORT ?= 8000
 
 .PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 multiplayer holiuvbe compare coverage clean
+.PHONY: atlas atlas-check atlas-serve
 
 check:
 	$(UV) sync --frozen
@@ -29,6 +33,19 @@ docs:
 
 docs-check:
 	$(UV) run --frozen python tools/gen_docs_index.py --check
+
+atlas:
+	cd $(ATLAS_DIR) && $(BUN) install --frozen-lockfile
+	cd $(ATLAS_DIR) && $(BUN) run build
+
+atlas-check:
+	cd $(ATLAS_DIR) && $(BUN) install --frozen-lockfile
+	cd $(ATLAS_DIR) && $(BUN) test
+	cd $(ATLAS_DIR) && $(BUN) run typecheck
+	cd $(ATLAS_DIR) && $(BUN) run check
+
+atlas-serve: atlas
+	python3 -m http.server $(ATLAS_PORT) --bind 127.0.0.1 --directory $(ATLAS_DIR)/dist
 
 vault:
 	$(UV) run --frozen python tools/gen_docs_index.py --init-vault

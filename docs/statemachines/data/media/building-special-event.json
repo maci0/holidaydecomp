@@ -1,0 +1,486 @@
+{
+  "id": "building-special-event",
+  "title": "Venue event countdown",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "fsm",
+  "summary": "A building special-event slot picks a venue-specific delay, then runs scheduled appearance, map, ratings, actor and news changes before the slot becomes free.",
+  "sources": [
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "QueueBuildingSpecialEvent",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "AdvanceSabotageAndBuildingEvents",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ReplaceBuildingFootprintKind",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "SpawnSurfChampionshipActors",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "venue",
+      "role": "input",
+      "type": "int",
+      "init": 111,
+      "doc": "BuildingKind passed when requesting a venue event.",
+      "min": 111,
+      "max": 122
+    },
+    {
+      "name": "tile_kind",
+      "role": "input",
+      "type": "int",
+      "init": 111,
+      "doc": "Structure tile kind at the queued location when processed.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "kind",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Stored event kind, 0 tennis, 1 surfing, 2 Miss Holiday.",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "delay",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Remaining ticks before the slot clears, including effects before decrement.",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "rating",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Current rating of the tile owner.",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "new_tile_kind",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Last structure kind assigned by the event."
+    },
+    {
+      "name": "slot_available",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "This slot is the first free slot found by the bounded queue scan."
+    }
+  ],
+  "events": [
+    {
+      "id": "queue",
+      "label": "Queue",
+      "doc": "Queue a special event for the supplied venue tile."
+    },
+    {
+      "id": "event-tick",
+      "label": "Event tick",
+      "doc": "AdvanceSabotageAndBuildingEvents visits the occupied slot."
+    }
+  ],
+  "initial": "free",
+  "states": [
+    {
+      "id": "free",
+      "label": "Free",
+      "doc": "The modeled slot is available to queue a venue event."
+    },
+    {
+      "id": "pending",
+      "label": "Pending",
+      "doc": "The slot is used and its delay is evaluated once per event tick."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "pending",
+      "doc": "Queue the tennis event with a 60-tick delay.",
+      "src": "SOUND.PAS:215",
+      "from": "free",
+      "event": "queue",
+      "guard": "slot_available && (venue == 111)",
+      "actions": [
+        "kind = 0",
+        "delay = 60"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Queue the surfing event with a 60-tick delay.",
+      "src": "SOUND.PAS:220",
+      "from": "free",
+      "event": "queue",
+      "guard": "slot_available && (venue >= 113 && venue <= 116)",
+      "actions": [
+        "kind = 1",
+        "delay = 60"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Queue the Miss Holiday event with a 30-tick delay.",
+      "src": "SOUND.PAS:225",
+      "from": "free",
+      "event": "queue",
+      "guard": "slot_available && (venue == 121 || venue == 122)",
+      "actions": [
+        "kind = 2",
+        "delay = 30"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Swap the tennis venue to its event footprint.",
+      "src": "SOUND.PAS:733",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 55)",
+      "actions": [
+        "new_tile_kind = 112",
+        "tile_kind = new_tile_kind",
+        "delay--"
+      ],
+      "calls": [
+        "ReplaceBuildingFootprintKind"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Increase the local coarse map value around the tennis venue.",
+      "src": "SOUND.PAS:734",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 54)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "GFX.ScaleCoarseMapDiamondAndRedraw"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Increase the tennis venue owner rating by 50 up to 100.",
+      "src": "SOUND.PAS:736",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 53)",
+      "actions": [
+        "rating = min(100, rating + 50)",
+        "delay--"
+      ],
+      "calls": [
+        "GFX.MinInt32"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Queue the tennis crowd news item.",
+      "src": "SOUND.PAS:738",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 52)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "MONITOR.QueueNewsMessage"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Undo the earlier coarse-map increase scaling.",
+      "src": "SOUND.PAS:739",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 2)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "GFX.ScaleCoarseMapDiamondAndRedraw"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Restore the original tennis court footprint.",
+      "src": "SOUND.PAS:740",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 1)",
+      "actions": [
+        "new_tile_kind = 111",
+        "tile_kind = new_tile_kind",
+        "delay--"
+      ],
+      "calls": [
+        "ReplaceBuildingFootprintKind"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Swap the surf venue to its event footprint.",
+      "src": "SOUND.PAS:746",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 56)",
+      "actions": [
+        "new_tile_kind = tile_kind + 4",
+        "tile_kind = new_tile_kind",
+        "delay--"
+      ],
+      "calls": [
+        "ReplaceBuildingFootprintKind"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Increase the local coarse map value around the surf venue.",
+      "src": "SOUND.PAS:747",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 55)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "GFX.ScaleCoarseMapDiamondAndRedraw"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Spawn a surf actor on each of six consecutive ticks.",
+      "src": "SOUND.PAS:748",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay >= 49 && delay <= 54)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "SpawnSurfChampionshipActors"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Increase the surf venue owner rating by 50 up to 100.",
+      "src": "SOUND.PAS:755",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 43)",
+      "actions": [
+        "rating = min(100, rating + 50)",
+        "delay--"
+      ],
+      "calls": [
+        "GFX.MinInt32"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Queue the surf championship news item.",
+      "src": "SOUND.PAS:757",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 42)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "MONITOR.QueueNewsMessage"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Spawn more surf actors at the later scheduled countdown values.",
+      "src": "SOUND.PAS:758",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 36 || delay == 30 || delay == 20 || delay == 10)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "SpawnSurfChampionshipActors"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Undo the earlier coarse-map increase scaling.",
+      "src": "SOUND.PAS:762",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 3)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "GFX.ScaleCoarseMapDiamondAndRedraw"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Remove actors linked to the venue origin.",
+      "src": "SOUND.PAS:763",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 2)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "ANIM.RemoveOriginLinkedActors"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Restore the ordinary surf venue footprint.",
+      "src": "SOUND.PAS:764",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 1)",
+      "actions": [
+        "new_tile_kind = tile_kind - 4",
+        "tile_kind = new_tile_kind",
+        "delay--"
+      ],
+      "calls": [
+        "ReplaceBuildingFootprintKind"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Swap the Miss Holiday venue to its event footprint.",
+      "src": "SOUND.PAS:769",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 25)",
+      "actions": [
+        "new_tile_kind = tile_kind + 2",
+        "tile_kind = new_tile_kind",
+        "delay--"
+      ],
+      "calls": [
+        "ReplaceBuildingFootprintKind"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Increase the local coarse map value around the contest venue.",
+      "src": "SOUND.PAS:770",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 24)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "GFX.ScaleCoarseMapDiamondAndRedraw"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Increase the contest venue owner rating by 30 up to 100.",
+      "src": "SOUND.PAS:772",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 23)",
+      "actions": [
+        "rating = min(100, rating + 30)",
+        "delay--"
+      ],
+      "calls": [
+        "GFX.MinInt32"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Queue the contest announcement news item.",
+      "src": "SOUND.PAS:774",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 20)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "MONITOR.QueueNewsMessage"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Undo the earlier coarse-map increase scaling.",
+      "src": "SOUND.PAS:775",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 2)",
+      "actions": [
+        "delay--"
+      ],
+      "calls": [
+        "GFX.ScaleCoarseMapDiamondAndRedraw"
+      ]
+    },
+    {
+      "to": "pending",
+      "doc": "Restore the ordinary contest venue footprint.",
+      "src": "SOUND.PAS:776",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 1)",
+      "actions": [
+        "new_tile_kind = tile_kind - 2",
+        "tile_kind = new_tile_kind",
+        "delay--"
+      ],
+      "calls": [
+        "ReplaceBuildingFootprintKind"
+      ]
+    },
+    {
+      "to": "free",
+      "doc": "Clear Used at the zero-delay tick and free the slot.",
+      "src": "SOUND.PAS:780",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "delay == 0"
+    },
+    {
+      "to": "pending",
+      "doc": "Decrement the delay when the tick has no matching venue effect.",
+      "src": "SOUND.PAS:782",
+      "from": "pending",
+      "event": "event-tick",
+      "guard": "delay > 0",
+      "actions": [
+        "delay--"
+      ]
+    }
+  ],
+  "notes": [
+    "Only documented request kinds are modeled. The source sets Used and Location before branching on BuildingKind. The simulation tracks one slot and treats live tile kind and owner rating as inputs, since external changes can occur before the next tick. Footprint and rating outputs update those inputs until another caller changes them."
+  ]
+}

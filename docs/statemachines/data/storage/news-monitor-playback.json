@@ -1,0 +1,612 @@
+{
+  "id": "news-monitor-playback",
+  "title": "News monitor queue and playback",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "fsm",
+  "summary": "New stories enter the rolling news queue. Category options determine automatic presentation, and the monitor switches from narration or a timed wait to video or closure.",
+  "sources": [
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "LoadNewsMonitorResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "QueueNewsMessage",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "ShowNewsEntry",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "UpdateNewsMonitorPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "PlayMonitorVideo",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "StopMonitorVideo",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "CloseNewsMonitor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "HandleMonitorImageMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "TFernseher.FormKeyDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.AnimationsTimerTimer",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "category",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Category table result for the arriving story.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "elapsed",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Millis elapsed since the current automatic story began.",
+      "min": 0,
+      "max": 2147483647
+    },
+    {
+      "name": "slot",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "The first empty queue slot, or slot 25 if none of the first 25 slots is empty.",
+      "min": 0,
+      "max": 25
+    },
+    {
+      "name": "latest",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "The last inserted queue index written by the queue routine.",
+      "min": 0,
+      "max": 25
+    },
+    {
+      "name": "selected",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "The current queue index selected by insertion or browsing.",
+      "min": 0,
+      "max": 25
+    },
+    {
+      "name": "phase",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Playback phase written by show, video start, stop or history navigation.",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "nonempty",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The queue has received a story since initialization."
+    },
+    {
+      "name": "visible",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the news window was visible on entry to the queue call."
+    },
+    {
+      "name": "categoryEnabled",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the option for the incoming category from zero through three is enabled."
+    },
+    {
+      "name": "audioEnabled",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the game’s news speech option is enabled."
+    },
+    {
+      "name": "hasSound",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The selected story has a sound entry other than the kein sentinel."
+    },
+    {
+      "name": "hasVideo",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The selected story has a video entry other than the kein sentinel."
+    },
+    {
+      "name": "speechEnded",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The opened speech player reports that position equals length."
+    },
+    {
+      "name": "videoEnded",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The active video player reports that it has reached the end."
+    },
+    {
+      "name": "automatic",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The newly presented story enables automatic playback."
+    },
+    {
+      "name": "speechOpen",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The news narration media device is open."
+    },
+    {
+      "name": "speechStarted",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The speech start state byte was set by the timer."
+    },
+    {
+      "name": "videoPlaying",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The video player is open and marked playing."
+    },
+    {
+      "name": "paused",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The monitor’s flag requesting game pause while it displays news."
+    }
+  ],
+  "events": [
+    {
+      "id": "queue",
+      "label": "Queue story",
+      "doc": "A game event passes a news story to QueueNewsMessage."
+    },
+    {
+      "id": "show",
+      "label": "Show queued story",
+      "doc": "Open the monitor for a queued entry without starting automatic presentation."
+    },
+    {
+      "id": "tick",
+      "label": "Animation tick",
+      "doc": "Run the visible monitor’s automatic playback update."
+    },
+    {
+      "id": "key-back",
+      "label": "Left arrow",
+      "doc": "Browse to the previous entry from the keyboard."
+    },
+    {
+      "id": "key-forward",
+      "label": "Right arrow",
+      "doc": "Browse to the next entry from the keyboard."
+    },
+    {
+      "id": "mouse-back",
+      "label": "Previous control",
+      "doc": "Release over a matching pressed previous-story control."
+    },
+    {
+      "id": "mouse-forward",
+      "label": "Next control",
+      "doc": "Release over a matching pressed next-story control."
+    },
+    {
+      "id": "close",
+      "label": "Close monitor",
+      "doc": "Invoke close from an accepted monitor control."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "The monitor is hidden and its playback updater is not called by the main timer."
+    },
+    {
+      "id": "insert",
+      "label": "Insert story",
+      "doc": "The queue routine selects an empty slot or shifts the full queue.",
+      "kind": "choice"
+    },
+    {
+      "id": "category",
+      "label": "Category dispatch",
+      "doc": "The new story is selected and its category determines whether to present it.",
+      "kind": "choice"
+    },
+    {
+      "id": "visible",
+      "label": "Monitor visible",
+      "doc": "The monitor displays a story and can receive user controls and animation ticks."
+    },
+    {
+      "id": "tick",
+      "label": "Evaluate automatic playback",
+      "doc": "The playback tick evaluates speech start before the automatic presentation completion rules.",
+      "kind": "choice"
+    },
+    {
+      "id": "video-check",
+      "label": "Check video completion",
+      "doc": "The updater checks current video phase and completion after any start attempt.",
+      "kind": "choice"
+    },
+    {
+      "id": "check-playing",
+      "label": "Video started or already active",
+      "doc": "The updater can now test whether a video finished."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "insert",
+      "src": "MONITOR.PAS:338",
+      "doc": "Mark the news queue nonempty and search for a slot.",
+      "from": "hidden",
+      "event": "queue",
+      "actions": [
+        "visible = 0",
+        "nonempty = 1"
+      ]
+    },
+    {
+      "to": "insert",
+      "src": "MONITOR.PAS:338",
+      "doc": "Queue a new story while the monitor is already visible.",
+      "from": "visible",
+      "event": "queue",
+      "actions": [
+        "visible = 1",
+        "nonempty = 1"
+      ]
+    },
+    {
+      "to": "category",
+      "src": "MONITOR.PAS:340",
+      "doc": "Use the first empty slot up to index twenty-four and store the incoming story.",
+      "from": "insert",
+      "guard": "slot < 25",
+      "actions": [
+        "selected = slot",
+        "latest = slot"
+      ]
+    },
+    {
+      "to": "category",
+      "src": "MONITOR.PAS:344",
+      "doc": "Shift slots one through twenty-five down and store the new story at index twenty-five.",
+      "from": "insert",
+      "guard": "slot == 25",
+      "actions": [
+        "selected = 25",
+        "latest = 25"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:385",
+      "doc": "Show the story, optionally open its narration and start automatic timing for enabled categories zero to three.",
+      "from": "category",
+      "guard": "category < 4 && categoryEnabled",
+      "actions": [
+        "paused = 1",
+        "phase = 0",
+        "speechStarted = 0",
+        "automatic = 1",
+        "speechOpen = audioEnabled && hasSound"
+      ],
+      "calls": [
+        "ShowNewsEntry",
+        "PlaySoundEffect"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:470",
+      "doc": "Always show category four and start automatic timing, with narration subject to the audio option and media table.",
+      "from": "category",
+      "guard": "category == 4",
+      "actions": [
+        "paused = 1",
+        "phase = 0",
+        "speechStarted = 0",
+        "automatic = 1",
+        "speechOpen = audioEnabled && hasSound"
+      ],
+      "calls": [
+        "ShowNewsEntry",
+        "PlaySoundEffect"
+      ]
+    },
+    {
+      "to": "hidden",
+      "src": "MONITOR.PAS:375",
+      "doc": "Keep the new story in history without opening the hidden monitor.",
+      "from": "category",
+      "guard": "((category < 4 && !categoryEnabled) || category > 4) && !visible"
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:375",
+      "doc": "Keep the existing playback state while recording the filtered new story.",
+      "from": "category",
+      "guard": "((category < 4 && !categoryEnabled) || category > 4) && visible"
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:497",
+      "doc": "Manually show a queued story, resetting the playback phase without enabling automatic presentation.",
+      "from": "hidden",
+      "event": "show",
+      "guard": "nonempty",
+      "actions": [
+        "paused = 1",
+        "phase = 0",
+        "speechStarted = 0",
+        "automatic = 0"
+      ],
+      "calls": [
+        "ShowNewsEntry"
+      ]
+    },
+    {
+      "to": "hidden",
+      "src": "MONITOR.PAS:557",
+      "doc": "Deactivate the monitor mode button while the queue is empty.",
+      "from": "hidden",
+      "event": "show",
+      "guard": "!nonempty",
+      "calls": [
+        "DeactivateModeButton"
+      ]
+    },
+    {
+      "to": "tick",
+      "src": "MONITOR.PAS:769",
+      "doc": "Evaluate the current automatic story on the animation timer.",
+      "from": "visible",
+      "event": "tick",
+      "guard": "automatic"
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:769",
+      "doc": "Leave a manually opened story on screen without running the automatic checks.",
+      "from": "visible",
+      "event": "tick",
+      "guard": "!automatic"
+    },
+    {
+      "to": "video-check",
+      "src": "MONITOR.PAS:774",
+      "doc": "At three seconds, reduce competition from other sounds and start the opened narration.",
+      "from": "tick",
+      "guard": "elapsed >= 3000 && !speechStarted && hasSound && speechOpen",
+      "actions": [
+        "speechStarted = 1"
+      ],
+      "calls": [
+        "DeactivateWaveMixer",
+        "ApplyNewsVolume",
+        "TV.MediaPlayer2.Play"
+      ]
+    },
+    {
+      "to": "video-check",
+      "src": "MONITOR.PAS:780",
+      "doc": "At three seconds, mark speech start handled when the story has speech media but the player is closed.",
+      "from": "tick",
+      "guard": "elapsed >= 3000 && !speechStarted && hasSound && !speechOpen",
+      "actions": [
+        "speechStarted = 1"
+      ]
+    },
+    {
+      "to": "video-check",
+      "src": "MONITOR.PAS:788",
+      "doc": "Proceed to completion checks after updating the presenter artwork.",
+      "from": "tick",
+      "guard": "elapsed < 3000 || speechStarted || !hasSound"
+    },
+    {
+      "to": "hidden",
+      "src": "MONITOR.PAS:838",
+      "doc": "Close after speech completion or the six-second silent wait when the story has no video.",
+      "from": "video-check",
+      "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && !hasVideo",
+      "actions": [
+        "paused = 0",
+        "speechOpen = 0",
+        "videoPlaying = 0"
+      ],
+      "calls": [
+        "CloseNewsMonitor"
+      ]
+    },
+    {
+      "to": "check-playing",
+      "src": "MONITOR.PAS:823",
+      "doc": "When ready and in phase zero, start the story video and enter phase one.",
+      "from": "video-check",
+      "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && hasVideo && phase == 0",
+      "actions": [
+        "phase = 1",
+        "videoPlaying = 1"
+      ],
+      "calls": [
+        "PlayMonitorVideo"
+      ]
+    },
+    {
+      "to": "check-playing",
+      "src": "MONITOR.PAS:826",
+      "doc": "With a video entry and a nonzero phase, check the existing playback state.",
+      "from": "video-check",
+      "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && hasVideo && phase != 0"
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:817",
+      "doc": "Keep the story visible while the narration or silent interval is still underway.",
+      "from": "video-check",
+      "guard": "!((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000))"
+    },
+    {
+      "to": "hidden",
+      "src": "MONITOR.PAS:832",
+      "doc": "Stop completed video and close the monitor if the phase permits automatic closure.",
+      "from": "check-playing",
+      "guard": "phase != 2 && phase != 3 && videoPlaying && videoEnded",
+      "actions": [
+        "phase = 2",
+        "videoPlaying = 0",
+        "speechOpen = 0",
+        "paused = 0"
+      ],
+      "calls": [
+        "StopMonitorVideo",
+        "CloseNewsMonitor"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:826",
+      "doc": "Keep showing the story if playback is unfinished or the current phase excludes completion.",
+      "from": "check-playing",
+      "guard": "phase == 2 || phase == 3 || !videoPlaying || !videoEnded"
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:1046",
+      "doc": "Stop any playing video, clamp the selected history slot and redraw.",
+      "from": "visible",
+      "event": "key-back",
+      "actions": [
+        "speechOpen = videoPlaying ? 0 : speechOpen",
+        "videoPlaying = 0",
+        "selected = max(0, selected - 1)",
+        "phase = 3"
+      ],
+      "calls": [
+        "StopTV",
+        "DrawNewsEntry"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:1057",
+      "doc": "Stop any playing video, clamp the selected history slot and redraw.",
+      "from": "visible",
+      "event": "key-forward",
+      "actions": [
+        "speechOpen = videoPlaying ? 0 : speechOpen",
+        "videoPlaying = 0",
+        "selected = min(latest, selected + 1)",
+        "phase = 3"
+      ],
+      "calls": [
+        "StopTV",
+        "DrawNewsEntry"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:633",
+      "doc": "Clamp the selected history slot and redraw the story without issuing a video stop.",
+      "from": "visible",
+      "event": "mouse-back",
+      "actions": [
+        "selected = max(0, selected - 1)",
+        "phase = 3"
+      ],
+      "calls": [
+        "DrawNewsEntry"
+      ]
+    },
+    {
+      "to": "visible",
+      "src": "MONITOR.PAS:643",
+      "doc": "Clamp the selected history slot and redraw the story without issuing a video stop.",
+      "from": "visible",
+      "event": "mouse-forward",
+      "actions": [
+        "selected = min(latest, selected + 1)",
+        "phase = 3"
+      ],
+      "calls": [
+        "DrawNewsEntry"
+      ]
+    },
+    {
+      "to": "hidden",
+      "src": "MONITOR.PAS:269",
+      "doc": "Deactivate the monitor button, close any media, hide the monitor and clear the pause flag.",
+      "from": "visible",
+      "event": "close",
+      "actions": [
+        "phase = videoPlaying ? 2 : phase",
+        "videoPlaying = 0",
+        "speechOpen = 0",
+        "paused = 0"
+      ],
+      "calls": [
+        "CloseNewsMonitor"
+      ]
+    }
+  ],
+  "notes": [
+    "The insertion slot is sampled from the source scan. The index-25 branch shifts entries even when slot 25 is empty, so the model preserves the observed scan result as an input. Media-open, timing and completion cues model successful device operations. Mouse and keyboard browse differ: only the keyboard paths stop playing video first. The main animation callback calls the playback updater while the form is visible. FREE_DATA uses AVIPlaybackFinished for the video completion test."
+  ]
+}

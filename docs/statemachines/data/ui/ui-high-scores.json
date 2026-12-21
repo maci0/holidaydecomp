@@ -1,0 +1,508 @@
+{
+  "id": "ui-high-scores",
+  "title": "High-score display and categories",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "High scores opens with a caller-dependent return path, supports category changes and clears ten saved rows of the displayed category.",
+  "initial": "hidden",
+  "sources": [
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "ShowHighScoreWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsScoresButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory1Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory2Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory3Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory4Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory5Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory6Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory8Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory9Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory10Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory11Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory12Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory13Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCategory0Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreClearButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreBackButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "THighScoreCloseButton.Activate",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "category",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "SelectedHighScoreCategory index used for redraw and clear.",
+      "min": 0,
+      "max": 13
+    },
+    {
+      "name": "english",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The English retail build exposes additional category toggles.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "fromOptions",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "ReturnToOptions records whether closing restores Options.",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "show-scores",
+      "label": "Show scores",
+      "doc": "Initialize and show the scores form with its default return flag cleared."
+    },
+    {
+      "id": "show-from-options",
+      "label": "Show from options",
+      "doc": "Show scores and remember that closing returns input to Options."
+    },
+    {
+      "id": "category-1",
+      "label": "Category 1",
+      "doc": "Select category 1, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-2",
+      "label": "Category 2",
+      "doc": "Select category 2, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-3",
+      "label": "Category 3",
+      "doc": "Select category 3, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-4",
+      "label": "Category 4",
+      "doc": "Select category 4, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-5",
+      "label": "Category 5",
+      "doc": "Select category 5, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-6",
+      "label": "Category 6",
+      "doc": "Select category 6, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-8",
+      "label": "Category 8",
+      "doc": "Select category 8, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-9",
+      "label": "Category 9",
+      "doc": "Select category 9, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-10",
+      "label": "Category 10",
+      "doc": "Select category 10, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-11",
+      "label": "Category 11",
+      "doc": "Select category 11, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-12",
+      "label": "Category 12",
+      "doc": "Select category 12, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-13",
+      "label": "Category 13",
+      "doc": "Select category 13, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "category-0",
+      "label": "Category 0",
+      "doc": "Select category 0, clear the other toggles and redraw the rows."
+    },
+    {
+      "id": "clear-category",
+      "label": "Clear category",
+      "doc": "Clear ten entries for the selected category, write the files and redraw scores."
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "doc": "Activate the back or close button on the score display."
+    },
+    {
+      "id": "close-scores",
+      "label": "Close scores",
+      "doc": "Activate the back or close button on the score display."
+    }
+  ],
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "The high-score form is hidden and disabled."
+    },
+    {
+      "id": "visible",
+      "label": "Visible",
+      "doc": "The high-score form is enabled with rows for the selected category."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "visible",
+      "doc": "Initialize and show the scores form with its default return flag cleared.",
+      "src": "HIGHSCOR.PAS:669",
+      "event": "show-scores",
+      "actions": [
+        "fromOptions = 0"
+      ],
+      "calls": [
+        "InitializeHighScoreWindow",
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "hidden",
+      "to": "visible",
+      "doc": "Show scores and remember that closing returns input to Options.",
+      "src": "OPTIONEN.PAS:290",
+      "event": "show-from-options",
+      "actions": [
+        "fromOptions = 1"
+      ],
+      "calls": [
+        "HIGHSCOR.ShowHighScoreWindow"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 1, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:269",
+      "event": "category-1",
+      "actions": [
+        "category = 1"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 2, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:291",
+      "event": "category-2",
+      "actions": [
+        "category = 2"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 3, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:313",
+      "event": "category-3",
+      "actions": [
+        "category = 3"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 4, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:335",
+      "event": "category-4",
+      "actions": [
+        "category = 4"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 5, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:357",
+      "event": "category-5",
+      "actions": [
+        "category = 5"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 6, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:379",
+      "event": "category-6",
+      "actions": [
+        "category = 6"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 8, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:399",
+      "event": "category-8",
+      "guard": "english",
+      "actions": [
+        "category = 8"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 9, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:418",
+      "event": "category-9",
+      "guard": "english",
+      "actions": [
+        "category = 9"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 10, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:437",
+      "event": "category-10",
+      "guard": "english",
+      "actions": [
+        "category = 10"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 11, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:456",
+      "event": "category-11",
+      "guard": "english",
+      "actions": [
+        "category = 11"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 12, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:475",
+      "event": "category-12",
+      "guard": "english",
+      "actions": [
+        "category = 12"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 13, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:494",
+      "event": "category-13",
+      "guard": "english",
+      "actions": [
+        "category = 13"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Select category 0, clear the other toggles and redraw the rows.",
+      "src": "HIGHSCOR.PAS:517",
+      "event": "category-0",
+      "actions": [
+        "category = 0"
+      ],
+      "calls": [
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "visible",
+      "doc": "Clear ten entries for the selected category, write the files and redraw scores.",
+      "src": "HIGHSCOR.PAS:217",
+      "event": "clear-category",
+      "calls": [
+        "WriteHighScoreFiles",
+        "RedrawHighScoreRows"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "hidden",
+      "doc": "Hide scores, restore Options and release the score window bitmaps.",
+      "src": "HIGHSCOR.PAS:180",
+      "event": "back",
+      "guard": "fromOptions",
+      "actions": [
+        "fromOptions = 0"
+      ],
+      "calls": [
+        "HideHighScoreWindow",
+        "ReleaseHighScoreWindowBitmaps"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "hidden",
+      "doc": "Hide scores, enable the ending form and release score window bitmaps.",
+      "src": "HIGHSCOR.PAS:180",
+      "event": "back",
+      "guard": "!fromOptions",
+      "calls": [
+        "HideHighScoreWindow",
+        "ReleaseHighScoreWindowBitmaps"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "hidden",
+      "doc": "Hide scores, restore Options and release the score window bitmaps.",
+      "src": "HIGHSCOR.PAS:188",
+      "event": "close-scores",
+      "guard": "fromOptions",
+      "actions": [
+        "fromOptions = 0"
+      ],
+      "calls": [
+        "HideHighScoreWindow",
+        "ReleaseHighScoreWindowBitmaps"
+      ]
+    },
+    {
+      "from": "visible",
+      "to": "hidden",
+      "doc": "Hide scores, enable the ending form and release score window bitmaps.",
+      "src": "HIGHSCOR.PAS:188",
+      "event": "close-scores",
+      "guard": "!fromOptions",
+      "calls": [
+        "HideHighScoreWindow",
+        "ReleaseHighScoreWindowBitmaps"
+      ]
+    }
+  ],
+  "notes": [
+    "English is the English retail edition. Its additional category buttons cover 8 through 13. Category 7 has no toggle in this panel.",
+    "The category value starts at zero for simulation. Recording a current high score can change it before this panel is shown."
+  ]
+}

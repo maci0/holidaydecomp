@@ -1,0 +1,372 @@
+{
+  "id": "lan-command",
+  "title": "Guest world commands",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "dispatcher",
+  "summary": "The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.",
+  "sources": [
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "ApplyLanCommand",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "QueueCommand",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "QueueMapTool",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "CanSelectBuilding",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "ShowTileCommandStatus",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Bytes",
+      "role": "input",
+      "type": "int",
+      "init": 6,
+      "doc": "Length of the encoded command payload.",
+      "min": 0
+    },
+    {
+      "name": "ValidPoints",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether both encoded coordinate pairs are valid map points."
+    },
+    {
+      "name": "Operation",
+      "role": "input",
+      "type": "int",
+      "init": 66,
+      "doc": "ASCII code of the packed operation character.",
+      "min": 0
+    },
+    {
+      "name": "Argument",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Packed byte argument interpreted by the chosen operation.",
+      "min": 0
+    },
+    {
+      "name": "SelectableBuilding",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the build menu exposes this construction kind."
+    },
+    {
+      "name": "Status",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Placement or terrain edit validation code, where zero succeeds.",
+      "min": 0
+    },
+    {
+      "name": "SabotageCount",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "doc": "Number of available sabotage action definitions.",
+      "min": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "command",
+      "label": "Command",
+      "doc": "ApplyLanCommand receives the guest payload."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The host can receive a command from the guest action callback."
+    },
+    {
+      "id": "decode",
+      "label": "Decode",
+      "doc": "The encoded size must match the packed command record.",
+      "kind": "choice"
+    },
+    {
+      "id": "coordinates",
+      "label": "Coordinates",
+      "doc": "Both coordinate pairs must be within the playable map.",
+      "kind": "choice"
+    },
+    {
+      "id": "dispatch",
+      "label": "Dispatch",
+      "doc": "The operation byte determines the action.",
+      "kind": "choice"
+    },
+    {
+      "id": "building",
+      "label": "Building",
+      "doc": "The requested construction must be selectable and fit the tile.",
+      "kind": "choice"
+    },
+    {
+      "id": "terrain",
+      "label": "Terrain",
+      "doc": "The vertex edit reports a cost and status.",
+      "kind": "choice"
+    },
+    {
+      "id": "handled",
+      "label": "Handled",
+      "doc": "The operation was recognized with an allowed argument.",
+      "kind": "final"
+    },
+    {
+      "id": "invalid",
+      "label": "Invalid",
+      "doc": "The command was rejected before completing dispatch.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "decode",
+      "doc": "Initialize the return value to false.",
+      "src": "LANCMD.PAS:136",
+      "from": "ready",
+      "event": "command"
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject a command that is not six bytes long.",
+      "src": "LANCMD.PAS:137",
+      "from": "decode",
+      "guard": "Bytes != 6",
+      "returns": "False"
+    },
+    {
+      "to": "coordinates",
+      "doc": "Decode operation, argument and both coordinate pairs.",
+      "src": "LANCMD.PAS:138",
+      "from": "decode",
+      "guard": "Bytes == 6"
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject invalid coordinates even for non-map operations.",
+      "src": "LANCMD.PAS:141",
+      "from": "coordinates",
+      "guard": "!ValidPoints",
+      "returns": "False"
+    },
+    {
+      "to": "dispatch",
+      "doc": "Pack the first coordinate pair as a tile position.",
+      "src": "LANCMD.PAS:142",
+      "from": "coordinates",
+      "guard": "ValidPoints",
+      "calls": [
+        "PackTile"
+      ]
+    },
+    {
+      "to": "building",
+      "doc": "Look up the menu selection for a build command.",
+      "src": "LANCMD.PAS:144",
+      "from": "dispatch",
+      "guard": "Operation == 66",
+      "calls": [
+        "CanSelectBuilding"
+      ]
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject an unselectable building kind.",
+      "src": "LANCMD.PAS:146",
+      "from": "building",
+      "guard": "!SelectableBuilding",
+      "returns": "False"
+    },
+    {
+      "to": "handled",
+      "doc": "Play the confirmation sound and place the building when validation succeeds.",
+      "src": "LANCMD.PAS:148",
+      "from": "building",
+      "guard": "SelectableBuilding && Status == 0",
+      "calls": [
+        "GFX.ValidateTilePlacement",
+        "PlaySoundEffect",
+        "WORLDOBJ.PlaceConstruction"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "handled",
+      "doc": "Report the tile placement status while treating the operation as handled.",
+      "src": "LANCMD.PAS:154",
+      "from": "building",
+      "guard": "SelectableBuilding && Status != 0",
+      "calls": [
+        "GFX.ValidateTilePlacement",
+        "ShowTileCommandStatus"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "handled",
+      "doc": "Set the drag-start terrain kind and attempt to place a construction line.",
+      "src": "LANCMD.PAS:158",
+      "from": "dispatch",
+      "guard": "Operation == 67",
+      "calls": [
+        "DUMMY.ReadBoundedTerrainBaseKind",
+        "WORLDOBJ.TryPlaceConstructionLine"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "handled",
+      "doc": "Demolish the selected tile or building for the active company.",
+      "src": "LANCMD.PAS:161",
+      "from": "dispatch",
+      "guard": "Operation == 68",
+      "calls": [
+        "WORLDOBJ.DemolishTileOrBuilding"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject an argument outside the allowed action range.",
+      "src": "LANCMD.PAS:164",
+      "from": "dispatch",
+      "guard": "Operation == 70 && !((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
+      "returns": "False"
+    },
+    {
+      "to": "handled",
+      "doc": "Apply the selected finance-window action.",
+      "src": "LANCMD.PAS:165",
+      "from": "dispatch",
+      "guard": "Operation == 70 && ((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
+      "calls": [
+        "GELDMENU.ApplyLanFinanceAction"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject an argument outside the allowed action range.",
+      "src": "LANCMD.PAS:169",
+      "from": "dispatch",
+      "guard": "Operation == 73 && !(Argument <= 3)",
+      "returns": "False"
+    },
+    {
+      "to": "handled",
+      "doc": "Apply the selected building information action.",
+      "src": "LANCMD.PAS:170",
+      "from": "dispatch",
+      "guard": "Operation == 73 && (Argument <= 3)",
+      "calls": [
+        "INFOBOXU.ApplyLanBuildingAction"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject an argument outside the allowed action range.",
+      "src": "LANCMD.PAS:190",
+      "from": "dispatch",
+      "guard": "Operation == 83 && !(Argument < SabotageCount)",
+      "returns": "False"
+    },
+    {
+      "to": "handled",
+      "doc": "Request the selected sabotage at the target tile.",
+      "src": "LANCMD.PAS:191",
+      "from": "dispatch",
+      "guard": "Operation == 83 && (Argument < SabotageCount)",
+      "calls": [
+        "SOUND.RequestSabotageAtTile"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "terrain",
+      "doc": "Attempt to raise the selected terrain vertex.",
+      "src": "LANCMD.PAS:174",
+      "from": "dispatch",
+      "guard": "Operation == 82",
+      "calls": [
+        "MAP.RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "to": "terrain",
+      "doc": "Attempt to lower the selected terrain vertex.",
+      "src": "LANCMD.PAS:175",
+      "from": "dispatch",
+      "guard": "Operation == 76",
+      "calls": [
+        "MAP.LowerTerrainVertexWithCost"
+      ]
+    },
+    {
+      "to": "handled",
+      "doc": "Book the cost, refresh the finance totals and post the edit feedback.",
+      "src": "LANCMD.PAS:178",
+      "from": "terrain",
+      "guard": "Status == 0",
+      "calls": [
+        "WORLDOBJ.AdjustActorBalance",
+        "GELDMENU.AddFinanceAccountValue",
+        "GELDMENU.RefreshFinanceTotalsIfVisible",
+        "ANIM.SpawnFloatingValueIndicator",
+        "PlaySoundEffect"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "handled",
+      "doc": "Report the terrain validation failure and consume the command.",
+      "src": "LANCMD.PAS:186",
+      "from": "terrain",
+      "guard": "Status != 0",
+      "calls": [
+        "ShowTileCommandStatus"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "invalid",
+      "doc": "Reject any operation outside the supported command set.",
+      "src": "LANCMD.PAS:193",
+      "from": "dispatch",
+      "guard": "Operation != 66 && Operation != 67 && Operation != 68 && Operation != 70 && Operation != 73 && Operation != 76 && Operation != 82 && Operation != 83",
+      "returns": "False"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "Map and finance mutations run in the called game routines. A handled action may return true after reporting a gameplay failure such as a blocked tile."
+  ]
+}

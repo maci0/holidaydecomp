@@ -1,0 +1,124 @@
+{
+  "id": "win32-data-spans",
+  "title": "Win32 data span initialization",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "sequence",
+  "summary": "The Win32 initialization rebuilds selected cross-chunk data tables and checks adjacency where the original layout is still used directly.",
+  "sources": [
+    {
+      "file": "src/main/SPANDATA.PAS",
+      "function": "CopyChunk",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SPANDATA.PAS",
+      "function": "CopyAnimationChunks",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SPANDATA.PAS",
+      "function": "CheckAdjacent",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "adjacent",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "All three checked pairs have a forward pointer distance of exactly 512 bytes."
+    }
+  ],
+  "events": [
+    {
+      "id": "initialize",
+      "label": "Initialize unit",
+      "doc": "Enter the SPANDATA unit initialization block."
+    },
+    {
+      "id": "check",
+      "label": "Check direct spans",
+      "doc": "Evaluate the required linker layout for direct spans."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Before initialization",
+      "doc": "The Win32 unit has yet to rebuild the tables."
+    },
+    {
+      "id": "base-tables",
+      "label": "Base spans copied",
+      "doc": "Mode-bar geometry, screen data and news categories have been rebuilt."
+    },
+    {
+      "id": "animation-tables",
+      "label": "Animation spans copied",
+      "doc": "Animation data and sound replay delay tables have been rebuilt."
+    },
+    {
+      "id": "verified",
+      "label": "Adjacent spans verified",
+      "doc": "All three direct adjacency checks passed.",
+      "kind": "final"
+    },
+    {
+      "id": "failed",
+      "label": "Adjacency failure",
+      "doc": "A direct span lacks the required 512-byte separation.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "base-tables",
+      "src": "SPANDATA.PAS:50",
+      "doc": "Copy source chunks into the mode-bar, screen and news category tables.",
+      "from": "idle",
+      "event": "initialize",
+      "calls": [
+        "CopyChunk"
+      ]
+    },
+    {
+      "to": "animation-tables",
+      "src": "SPANDATA.PAS:64",
+      "doc": "Copy chunks whose start addresses fall within each animation or sound table.",
+      "from": "base-tables",
+      "calls": [
+        "CopyAnimationChunks",
+        "CopyChunk"
+      ]
+    },
+    {
+      "to": "verified",
+      "src": "SPANDATA.PAS:69",
+      "doc": "Verify direct map header, playlist and actor lookup backing adjacency.",
+      "from": "animation-tables",
+      "event": "check",
+      "guard": "adjacent",
+      "calls": [
+        "CheckAdjacent"
+      ]
+    },
+    {
+      "to": "failed",
+      "src": "SPANDATA.PAS:46",
+      "doc": "Raise if a checked pair lacks the required address difference.",
+      "from": "animation-tables",
+      "event": "check",
+      "guard": "!adjacent",
+      "calls": [
+        "CheckAdjacent"
+      ]
+    }
+  ],
+  "notes": [
+    "HOLIDAY.DPR includes SPANDATA under HD_WIN32. The retail data segment supplies adjacent chunks directly. The adjacency input aggregates the three checks in their source order."
+  ]
+}

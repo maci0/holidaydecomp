@@ -1,0 +1,274 @@
+{
+  "id": "lan-action",
+  "title": "Host action delivery",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "dispatcher",
+  "summary": "Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.",
+  "sources": [
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DeliverPacket",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ReadPackets",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "SendAction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "ApplyGuestAction",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Elapsed",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Milliseconds since the current host action window started."
+    },
+    {
+      "name": "FActions",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Number of received actions in the current host window."
+    },
+    {
+      "name": "Turn",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "doc": "Signed turn token prefixed to the action payload."
+    },
+    {
+      "name": "FTurn",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "doc": "Host token that currently grants the guest action permission."
+    },
+    {
+      "name": "GameExists",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the LAN game controller still exists."
+    },
+    {
+      "name": "ActiveCompany",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "doc": "The company whose turn the host currently simulates."
+    },
+    {
+      "name": "Connected",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the active host reports a connected peer."
+    },
+    {
+      "name": "Paused",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether waiting, saving or match end pauses host play."
+    },
+    {
+      "name": "PassTurn",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the payload is exactly the pass-turn command."
+    },
+    {
+      "name": "CommandAccepted",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the application accepts the decoded action."
+    }
+  ],
+  "events": [
+    {
+      "id": "action",
+      "label": "Action",
+      "doc": "The host receives a complete allowed MsgAction."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The host awaits a framed guest action."
+    },
+    {
+      "id": "window",
+      "label": "Window",
+      "doc": "The per-second action count may be reset.",
+      "kind": "choice"
+    },
+    {
+      "id": "token",
+      "label": "Token",
+      "doc": "The action count and turn token are checked.",
+      "kind": "choice"
+    },
+    {
+      "id": "dispatch",
+      "label": "Dispatch",
+      "doc": "The host decides whether game conditions permit the action.",
+      "kind": "choice"
+    },
+    {
+      "id": "apply-command",
+      "label": "Apply command",
+      "doc": "The world command handler decides whether the packet is valid.",
+      "kind": "choice"
+    },
+    {
+      "id": "passed",
+      "label": "Passed",
+      "doc": "The host reclaimed the turn for company one.",
+      "kind": "final"
+    },
+    {
+      "id": "ignored",
+      "label": "Ignored",
+      "doc": "The action had no game effect and returned success.",
+      "kind": "final"
+    },
+    {
+      "id": "applied",
+      "label": "Applied",
+      "doc": "The command handler accepted the action.",
+      "kind": "final"
+    },
+    {
+      "id": "rejected",
+      "label": "Rejected",
+      "doc": "DeliverPacket returns false and the reader drops the peer.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "window",
+      "doc": "Extract the turn token from the action payload.",
+      "src": "LANPLAY.PAS:538",
+      "from": "ready",
+      "event": "action"
+    },
+    {
+      "to": "token",
+      "doc": "Reset the window and count this as its first action.",
+      "src": "LANPLAY.PAS:540",
+      "from": "window",
+      "guard": "Elapsed >= 1000",
+      "actions": [
+        "FActions = 1"
+      ]
+    },
+    {
+      "to": "token",
+      "doc": "Count the action against the current window.",
+      "src": "LANPLAY.PAS:545",
+      "from": "window",
+      "guard": "Elapsed < 1000",
+      "actions": [
+        "FActions += 1"
+      ]
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject a nonpositive token or more than 200 actions in the window.",
+      "src": "LANPLAY.PAS:546",
+      "from": "token",
+      "guard": "Turn <= 0 || FActions > 200",
+      "returns": "False"
+    },
+    {
+      "to": "ignored",
+      "doc": "Ignore a stale turn token while keeping the peer connected.",
+      "src": "LANPLAY.PAS:547",
+      "from": "token",
+      "guard": "Turn > 0 && FActions <= 200 && Turn != FTurn",
+      "returns": "True"
+    },
+    {
+      "to": "dispatch",
+      "doc": "Pass the command to the host application callback.",
+      "src": "LANPLAY.PAS:548",
+      "from": "token",
+      "guard": "Turn > 0 && FActions <= 200 && Turn == FTurn",
+      "calls": [
+        "ApplyGuestAction"
+      ]
+    },
+    {
+      "to": "ignored",
+      "doc": "Ignore the action when the guest cannot play on the host.",
+      "src": "LANGAME.PAS:333",
+      "from": "dispatch",
+      "guard": "!(GameExists && ActiveCompany == 2 && Connected && !Paused)",
+      "returns": "True"
+    },
+    {
+      "to": "passed",
+      "doc": "Pass the turn back to company one.",
+      "src": "LANGAME.PAS:334",
+      "from": "dispatch",
+      "guard": "GameExists && ActiveCompany == 2 && Connected && !Paused && PassTurn",
+      "actions": [
+        "ActiveCompany = 1",
+        "FTurn = 0"
+      ],
+      "calls": [
+        "TLanGame.ChangeTurn"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "apply-command",
+      "doc": "Send other payloads to the world command dispatcher.",
+      "src": "LANGAME.PAS:335",
+      "from": "dispatch",
+      "guard": "GameExists && ActiveCompany == 2 && Connected && !Paused && !PassTurn",
+      "calls": [
+        "ApplyLanCommand"
+      ]
+    },
+    {
+      "to": "applied",
+      "doc": "Return success from the command handler.",
+      "src": "LANGAME.PAS:335",
+      "from": "apply-command",
+      "guard": "CommandAccepted",
+      "returns": "True"
+    },
+    {
+      "to": "rejected",
+      "doc": "Propagate the command validator failure.",
+      "src": "LANGAME.PAS:335",
+      "from": "apply-command",
+      "guard": "!CommandAccepted",
+      "returns": "False"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "Model one action after PacketIsAllowed accepts its frame. Set FActions and Elapsed to explore the existing rate window. Sender queue pressure and length checks live in SendAction."
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "id": "game-resources",
+  "title": "English game resource lifecycle",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "lifecycle",
+  "summary": "The English resource unit allocates shared storage, loads content and initialization tables, then releases the session and shared resources in order.",
+  "sources": [
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "InitializeGameResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "GenerateMapWithBusyCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "LoadGameResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "InitializeGameSubsystems",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "ReleaseGameSession",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "ReleaseGameResources",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "percent",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "The last outer resource-loading progress percentage.",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "events": [
+    {
+      "id": "initialize",
+      "label": "Initialize",
+      "doc": "Allocate base resources through the English initialization routine."
+    },
+    {
+      "id": "generate",
+      "label": "Generate terrain",
+      "doc": "Invoke the optional terrain generation wrapper with a busy cursor."
+    },
+    {
+      "id": "load",
+      "label": "Load resources",
+      "doc": "Begin loading the session tables, artwork and subsystems."
+    },
+    {
+      "id": "release",
+      "label": "Release session",
+      "doc": "Tear down the loaded English game session."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Unallocated",
+      "doc": "Session resource initialization has yet to allocate the base storage."
+    },
+    {
+      "id": "allocated",
+      "label": "Base resources allocated",
+      "doc": "Map grids, layers and game data storage are available."
+    },
+    {
+      "id": "tables",
+      "label": "Tables loaded",
+      "doc": "The data tables have been loaded and startup progress has reached seven percent."
+    },
+    {
+      "id": "art",
+      "label": "Bitmaps loaded",
+      "doc": "The bitmap load has completed and startup progress has reached fifty percent."
+    },
+    {
+      "id": "ready",
+      "label": "Subsystems ready",
+      "doc": "Session subsystems are initialized and progress reached one hundred percent."
+    },
+    {
+      "id": "releasing",
+      "label": "Releasing session",
+      "doc": "Actor frame updates and the animation timer have stopped during teardown."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "allocated",
+      "src": "GAMELOAD.PAS:254",
+      "doc": "Seed randomness and initialize the economy, map, font, audio and text resources.",
+      "from": "idle",
+      "event": "initialize",
+      "actions": [
+        "percent = 0"
+      ],
+      "calls": [
+        "InitializeMapDataGrids",
+        "AllocateMapLayers",
+        "InitializeGameDataTables",
+        "InitializeIsometricCoordinateGrid",
+        "InitializeFontResources",
+        "InitializeWaveMixer"
+      ]
+    },
+    {
+      "to": "allocated",
+      "src": "GAMELOAD.PAS:281",
+      "doc": "Set the busy cursor, generate map terrain and reset the cursor.",
+      "from": "allocated",
+      "event": "generate",
+      "calls": [
+        "MAP.InitializeMapTerrain"
+      ]
+    },
+    {
+      "to": "tables",
+      "src": "GAMELOAD.PAS:289",
+      "doc": "Report one percent, load the game data tables, then report seven percent.",
+      "from": "allocated",
+      "event": "load",
+      "actions": [
+        "percent = 7"
+      ],
+      "calls": [
+        "LoadGameDataTables",
+        "WASNUN.UpdateProgressPercent"
+      ]
+    },
+    {
+      "to": "art",
+      "src": "GAMELOAD.PAS:291",
+      "doc": "Load the bitmaps and update progress to fifty percent.",
+      "from": "tables",
+      "actions": [
+        "percent = 50"
+      ],
+      "calls": [
+        "LoadGameBitmaps",
+        "WASNUN.UpdateProgressPercent"
+      ]
+    },
+    {
+      "to": "ready",
+      "src": "GAMELOAD.PAS:293",
+      "doc": "Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent.",
+      "from": "art",
+      "actions": [
+        "percent = 100"
+      ],
+      "calls": [
+        "InitializeGameSubsystems",
+        "WASNUN.UpdateProgressPercent"
+      ]
+    },
+    {
+      "to": "releasing",
+      "src": "GAMELOAD.PAS:304",
+      "doc": "Disable actor frames, pause animation, hide the file menu and release session subsystems.",
+      "from": "ready",
+      "event": "release",
+      "calls": [
+        "SCHIRM.PauseMainAnimationTimer",
+        "MONITOR.FreeNewsMonitorResources",
+        "DARSTELL.FreeRenderTables"
+      ]
+    },
+    {
+      "to": "idle",
+      "src": "GAMELOAD.PAS:350",
+      "doc": "After freeing the session bitmaps, release shared tables, grids, audio and text resources.",
+      "from": "releasing",
+      "calls": [
+        "ReleaseGameResources"
+      ]
+    }
+  ],
+  "notes": [
+    "The German retail entry points live in GFX. MULTIPLAYER adds StopLanGame on release. HD frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations."
+  ]
+}

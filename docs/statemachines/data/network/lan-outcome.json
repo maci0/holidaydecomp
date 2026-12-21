@@ -1,0 +1,256 @@
+{
+  "id": "lan-outcome",
+  "title": "LAN match outcome",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "dispatcher",
+  "summary": "At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.",
+  "sources": [
+    {
+      "file": "src/main/LANSTATE.PAS",
+      "function": "DecideLanOutcome",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "ShowLanOutcome",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "CheckScenarioOutcome",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Year",
+      "role": "input",
+      "type": "int",
+      "init": 2056,
+      "doc": "Calendar year used to choose the victory rule."
+    },
+    {
+      "name": "FirstWorth",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Net worth of the first company."
+    },
+    {
+      "name": "SecondWorth",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Net worth of the second company."
+    },
+    {
+      "name": "LoanLimit",
+      "role": "input",
+      "type": "int",
+      "init": 100,
+      "doc": "Positive loan limit used as the bankruptcy threshold."
+    },
+    {
+      "name": "FirstPreviousTotal",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Previous-period total of the first company."
+    },
+    {
+      "name": "SecondPreviousTotal",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Previous-period total of the second company."
+    },
+    {
+      "name": "Outcome",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Outcome byte returned by the rule."
+    },
+    {
+      "name": "FirstBankrupt",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the first company meets both bankruptcy tests."
+    },
+    {
+      "name": "SecondBankrupt",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the second company meets both bankruptcy tests."
+    }
+  ],
+  "events": [
+    {
+      "id": "evaluate",
+      "label": "Evaluate",
+      "doc": "The game requests a match outcome from the current finances."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The game supplies year and company finances."
+    },
+    {
+      "id": "rule",
+      "label": "Rule",
+      "doc": "The calendar year selects a victory or bankruptcy comparison.",
+      "kind": "choice"
+    },
+    {
+      "id": "worth",
+      "label": "Worth",
+      "doc": "The calendar has reached the net-worth victory year.",
+      "kind": "choice"
+    },
+    {
+      "id": "bankruptcy",
+      "label": "Bankruptcy",
+      "doc": "The current worth and prior totals determine bankruptcy.",
+      "kind": "choice"
+    },
+    {
+      "id": "first-wins",
+      "label": "First wins",
+      "doc": "Company one wins the match.",
+      "kind": "final"
+    },
+    {
+      "id": "second-wins",
+      "label": "Second wins",
+      "doc": "Company two wins the match.",
+      "kind": "final"
+    },
+    {
+      "id": "draw",
+      "label": "Draw",
+      "doc": "The match ends without a winning company.",
+      "kind": "final"
+    },
+    {
+      "id": "in-progress",
+      "label": "In progress",
+      "doc": "The match continues with no outcome.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "rule",
+      "doc": "Evaluate the calendar cutoff before the bankruptcy rules.",
+      "src": "LANSTATE.PAS:33",
+      "from": "ready",
+      "event": "evaluate"
+    },
+    {
+      "to": "worth",
+      "doc": "At year 2056 or later compare net worth.",
+      "src": "LANSTATE.PAS:33",
+      "from": "rule",
+      "guard": "Year >= 2056"
+    },
+    {
+      "to": "bankruptcy",
+      "doc": "Compute bankruptcy from worth below the loan threshold and a negative prior total.",
+      "src": "LANSTATE.PAS:39",
+      "from": "rule",
+      "guard": "Year < 2056",
+      "actions": [
+        "FirstBankrupt = FirstWorth < -LoanLimit && FirstPreviousTotal < 0",
+        "SecondBankrupt = SecondWorth < -LoanLimit && SecondPreviousTotal < 0"
+      ]
+    },
+    {
+      "to": "first-wins",
+      "doc": "Award victory to the first company for greater net worth.",
+      "src": "LANSTATE.PAS:34",
+      "from": "worth",
+      "guard": "FirstWorth > SecondWorth",
+      "actions": [
+        "Outcome = 1"
+      ],
+      "returns": "1"
+    },
+    {
+      "to": "second-wins",
+      "doc": "Award victory to the second company for greater net worth.",
+      "src": "LANSTATE.PAS:35",
+      "from": "worth",
+      "guard": "SecondWorth > FirstWorth",
+      "actions": [
+        "Outcome = 2"
+      ],
+      "returns": "2"
+    },
+    {
+      "to": "draw",
+      "doc": "End the match in a draw when net worth is tied.",
+      "src": "LANSTATE.PAS:36",
+      "from": "worth",
+      "guard": "FirstWorth == SecondWorth",
+      "actions": [
+        "Outcome = 3"
+      ],
+      "returns": "3"
+    },
+    {
+      "to": "draw",
+      "doc": "End the match in a draw when both companies are bankrupt.",
+      "src": "LANSTATE.PAS:41",
+      "from": "bankruptcy",
+      "guard": "FirstBankrupt && SecondBankrupt",
+      "actions": [
+        "Outcome = 3"
+      ],
+      "returns": "3"
+    },
+    {
+      "to": "second-wins",
+      "doc": "Award victory to company two when only company one is bankrupt.",
+      "src": "LANSTATE.PAS:42",
+      "from": "bankruptcy",
+      "guard": "FirstBankrupt && !SecondBankrupt",
+      "actions": [
+        "Outcome = 2"
+      ],
+      "returns": "2"
+    },
+    {
+      "to": "first-wins",
+      "doc": "Award victory to company one when only company two is bankrupt.",
+      "src": "LANSTATE.PAS:43",
+      "from": "bankruptcy",
+      "guard": "!FirstBankrupt && SecondBankrupt",
+      "actions": [
+        "Outcome = 1"
+      ],
+      "returns": "1"
+    },
+    {
+      "to": "in-progress",
+      "doc": "Continue play when neither company is bankrupt.",
+      "src": "LANSTATE.PAS:44",
+      "from": "bankruptcy",
+      "guard": "!FirstBankrupt && !SecondBankrupt",
+      "actions": [
+        "Outcome = 0"
+      ],
+      "returns": "0"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "Net worth and the previous-period totals are inputs supplied by the caller. This model covers one evaluation."
+  ]
+}

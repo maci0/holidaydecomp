@@ -1,0 +1,335 @@
+{
+  "id": "app-start-window",
+  "title": "Start window: new island, scenario, load or quit",
+  "level": 2,
+  "parent": "app-overview",
+  "subsystem": "app",
+  "kind": "fsm",
+  "summary": "TStartform is the island setup screen. Its bitmap buttons start a free game or a scenario, open the load dialog, run the map generator or quit. The scenario button toggles MAP.StartScenarioModeActive, which greys out the terrain sliders and swaps the backdrop; Start copies the player name and hands control back to the background startup timer at tag 1000.",
+  "stateVar": "MAP.StartScenarioModeActive",
+  "sources": [
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartGameButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartScenarioModeButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartLoadButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartExitButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartform.MaperstButtonClick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartform.FormKeyDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartMode0Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BACKGROU.PAS",
+      "function": "THintergrund.Timer1Timer",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "scenario_mode",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "MAP.StartScenarioModeActive: 1 while the start window lists scenarios instead of free-game terrain settings."
+    },
+    {
+      "name": "scenario_index",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 13,
+      "doc": "DATEN.ScenarioIndex: 0 for a free game, 1 when scenario mode is switched on (the scenario toggles then pick 1 to 13)."
+    },
+    {
+      "name": "terrain_mode",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 2,
+      "values": {
+        "0": "mode 0",
+        "1": "mode 1",
+        "2": "mode 2"
+      },
+      "doc": "DATEN.TerrainGeneratorMode chosen with the three radio toggles; each toggle clears the other two."
+    },
+    {
+      "name": "load_map",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:242)."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Start window shown",
+      "doc": "The startup timer at tag 500 (or 700 after map generation) calls START.ShowStartWindow."
+    },
+    {
+      "id": "scenario-button",
+      "label": "Scenario button",
+      "doc": "The player clicks the scenario mode button, switching between free-game settings and the scenario list."
+    },
+    {
+      "id": "terrain-toggle",
+      "label": "Terrain mode toggle",
+      "doc": "The player picks one of the three terrain generator mode toggles; the example models mode 1."
+    },
+    {
+      "id": "start",
+      "label": "Start button",
+      "doc": "The player confirms the setup and starts the game."
+    },
+    {
+      "id": "load",
+      "label": "Load button",
+      "doc": "The player asks to load a saved island; the start form is disabled while the TLadenForm dialog is open."
+    },
+    {
+      "id": "load-cancel",
+      "label": "Load dialog closed",
+      "doc": "The player cancels the load dialog; TLoaderCancelButton.Activate re-enables the start form and closes the dialog."
+    },
+    {
+      "id": "make-map",
+      "label": "Map generator button",
+      "doc": "The player uses the Maperst button to generate and save a map file without starting a game."
+    },
+    {
+      "id": "exit",
+      "label": "Exit button or Alt+F4",
+      "doc": "The player clicks Exit or presses Alt+F4 on the start window."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Not shown",
+      "doc": "The start form does not exist yet or is hidden while the timer works."
+    },
+    {
+      "id": "free-game",
+      "label": "Free-game setup",
+      "doc": "Terrain preset, opponent count, river count, economy level, colour and player name can be edited."
+    },
+    {
+      "id": "scenario-setup",
+      "label": "Scenario setup",
+      "doc": "Terrain sliders and labels are disabled, the backdrop changes to the scenario picture and the scenario toggles are enabled."
+    },
+    {
+      "id": "load-dialog",
+      "label": "Load dialog open",
+      "doc": "The start form is disabled and a TLadenForm lists saved islands."
+    },
+    {
+      "id": "handed-to-timer",
+      "label": "Handed back to startup timer",
+      "kind": "final",
+      "doc": "The start form is hidden and the background timer continues at tag 1000 (start) or 700 (map generator)."
+    },
+    {
+      "id": "terminated",
+      "label": "Application terminated",
+      "kind": "final",
+      "doc": "Game resources are released and Application.Terminate ends the program."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "free-game",
+      "event": "open",
+      "actions": [
+        "scenario_mode = 0"
+      ],
+      "calls": [
+        "START.InitializeStartWindow",
+        "START.ShowStartWindow"
+      ],
+      "doc": "The setup screen opens in free-game mode; InitializeStartWindow clears the scenario flag.",
+      "src": "START.PAS:1996"
+    },
+    {
+      "from": "free-game",
+      "to": "scenario-setup",
+      "event": "scenario-button",
+      "guard": "scenario_mode == 0",
+      "actions": [
+        "scenario_mode = 1",
+        "scenario_index = 1"
+      ],
+      "doc": "Scenario mode greys out the island generator controls and selects the first scenario.",
+      "src": "START.PAS:899"
+    },
+    {
+      "from": "scenario-setup",
+      "to": "free-game",
+      "event": "scenario-button",
+      "actions": [
+        "scenario_mode = 0",
+        "scenario_index = 0"
+      ],
+      "doc": "Pressing the button again returns to free-game settings.",
+      "src": "START.PAS:951"
+    },
+    {
+      "from": "free-game",
+      "to": "free-game",
+      "event": "terrain-toggle",
+      "actions": [
+        "terrain_mode = 1"
+      ],
+      "doc": "A terrain generator mode toggle selects its mode and clears the other two.",
+      "src": "START.PAS:1079"
+    },
+    {
+      "from": "free-game",
+      "to": "handed-to-timer",
+      "event": "start",
+      "actions": [
+        "load_map = 0"
+      ],
+      "calls": [
+        "TStartGameButton.Activate"
+      ],
+      "doc": "Player name is copied to DATEN.PlayerNames[0], the form hides and the timer is armed with tag 1000.",
+      "src": "START.PAS:877"
+    },
+    {
+      "from": "scenario-setup",
+      "to": "handed-to-timer",
+      "event": "start",
+      "actions": [
+        "load_map = 0"
+      ],
+      "calls": [
+        "TStartGameButton.Activate"
+      ],
+      "doc": "Same as a free game, but ScenarioModeFlag is set so the scenario file is loaded later.",
+      "src": "START.PAS:879"
+    },
+    {
+      "from": "free-game",
+      "to": "load-dialog",
+      "event": "load",
+      "calls": [
+        "TLadenForm.InitializeMapLoader"
+      ],
+      "doc": "Retail load path: the start form is disabled and the saved-island dialog opens.",
+      "src": "START.PAS:1055"
+    },
+    {
+      "from": "scenario-setup",
+      "to": "load-dialog",
+      "event": "load",
+      "calls": [
+        "TLadenForm.InitializeMapLoader"
+      ],
+      "doc": "The load button works the same in scenario mode.",
+      "src": "START.PAS:1055"
+    },
+    {
+      "from": "load-dialog",
+      "to": "free-game",
+      "event": "load-cancel",
+      "guard": "scenario_mode == 0",
+      "calls": [
+        "TLoaderCancelButton.Activate",
+        "CloseMapLoader"
+      ],
+      "doc": "Cancel in the load dialog re-enables the start form; it was opened from free-game setup, so that setup is shown again.",
+      "src": "LADEN.PAS:121"
+    },
+    {
+      "from": "load-dialog",
+      "to": "scenario-setup",
+      "event": "load-cancel",
+      "guard": "scenario_mode != 0",
+      "calls": [
+        "TLoaderCancelButton.Activate",
+        "CloseMapLoader"
+      ],
+      "doc": "Cancel leaves MAP.StartScenarioModeActive untouched, so a dialog opened from scenario setup returns to scenario setup.",
+      "src": "LADEN.PAS:121"
+    },
+    {
+      "from": "load-dialog",
+      "to": "handed-to-timer",
+      "event": "start",
+      "actions": [
+        "load_map = 1"
+      ],
+      "doc": "The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag.",
+      "src": "LADEN.PAS:242"
+    },
+    {
+      "from": "free-game",
+      "to": "handed-to-timer",
+      "event": "make-map",
+      "calls": [
+        "TStartform.MaperstButtonClick"
+      ],
+      "doc": "The map generator button hides the form and arms the timer with tag 700.",
+      "src": "START.PAS:1589"
+    },
+    {
+      "from": "free-game",
+      "to": "terminated",
+      "event": "exit",
+      "calls": [
+        "ReleaseGameResources",
+        "Application.Terminate"
+      ],
+      "doc": "Exit button: the player leaves Holiday Island from the setup screen.",
+      "src": "START.PAS:1065"
+    },
+    {
+      "from": "scenario-setup",
+      "to": "terminated",
+      "event": "exit",
+      "calls": [
+        "ReleaseGameResources",
+        "Application.Terminate"
+      ],
+      "doc": "Alt+F4 on the start form also terminates, from either mode.",
+      "src": "START.PAS:2202"
+    }
+  ],
+  "notes": [
+    "Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:2091); German retail handles only toggles 1 to 6.",
+    "Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:1027-1050) and Start calls InitializeLanCompanies; those paths are not modelled.",
+    "TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:885, START.PAS:1595).",
+    "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:121, load at LADEN.PAS:242, which also clears ScenarioModeFlag (LADEN.PAS:243)."
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "id": "map-tool-dispatch",
+  "title": "Map click tool dispatch (German build)",
+  "level": 2,
+  "parent": "objects-overview",
+  "subsystem": "objects",
+  "kind": "dispatcher",
+  "summary": "ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.",
+  "stateVar": "MAP.ActiveMapToolMode",
+  "sources": [
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "ApplySelectedMapTool",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "TryRaiseTerrainAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "TryLowerTerrainAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "DemolishAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "TryConstructionAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "RequestSelectedSabotageAtCursor",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "mode",
+      "role": "input",
+      "type": "int",
+      "init": 9,
+      "min": 0,
+      "max": 22,
+      "values": {
+        "6": "raise terrain",
+        "7": "lower terrain",
+        "8": "demolish",
+        "9": "build (9..15, 17..20)",
+        "16": "no action",
+        "21": "sabotage target",
+        "22": "default pointer, no action"
+      },
+      "doc": "MAP.ActiveMapToolMode at the click."
+    },
+    {
+      "name": "result",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "success",
+        "1": "MAP.StatusBuildingInWay (symbolic)",
+        "2": "other status message"
+      },
+      "min": 0,
+      "max": 2,
+      "doc": "Status word from the terrain edit or ValidateTilePlacement: 0 success, StatusBuildingInWay names the blocking tile, anything else is a status text."
+    },
+    {
+      "name": "cost",
+      "role": "input",
+      "type": "int",
+      "init": 500,
+      "min": 0,
+      "doc": "Cost returned by the terrain or placement check."
+    },
+    {
+      "name": "balance",
+      "role": "output",
+      "type": "int",
+      "init": 100000,
+      "doc": "Company 1 cash after the click."
+    }
+  ],
+  "events": [
+    {
+      "id": "click",
+      "label": "ApplySelectedMapTool",
+      "doc": "The player clicks the island map with a tool selected (SCHIRM.PAS:935)."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Waiting for a click",
+      "doc": "No map tool action is running."
+    },
+    {
+      "id": "terrain",
+      "label": "Terrain edit",
+      "doc": "Raise or lower a vertex under the cursor, adjusted for the map facing."
+    },
+    {
+      "id": "build",
+      "label": "Build check",
+      "doc": "ValidateTilePlacement tests the selected construction kind at the cursor cell."
+    },
+    {
+      "id": "outcome",
+      "label": "Edit outcome",
+      "kind": "choice",
+      "doc": "Charge on success, or report why the edit failed."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "terrain",
+      "event": "click",
+      "guard": "mode == 6",
+      "calls": [
+        "TryRaiseTerrainAtCursor",
+        "MAP.RaiseTerrainVertexWithCost"
+      ],
+      "doc": "The raise tool lifts the vertex under the cursor.",
+      "src": "SABOTAGE.PAS:654"
+    },
+    {
+      "from": "idle",
+      "to": "terrain",
+      "event": "click",
+      "guard": "mode == 7",
+      "calls": [
+        "TryLowerTerrainAtCursor",
+        "MAP.LowerTerrainVertexWithCost"
+      ],
+      "doc": "The lower tool sinks the vertex under the cursor.",
+      "src": "SABOTAGE.PAS:655"
+    },
+    {
+      "from": "idle",
+      "to": "idle",
+      "event": "click",
+      "guard": "mode == 8",
+      "calls": [
+        "DemolishAtCursor",
+        "WORLDOBJ.DemolishTileOrBuilding"
+      ],
+      "doc": "Demolish whatever is at the cursor cell for company 1.",
+      "src": "SABOTAGE.PAS:656"
+    },
+    {
+      "from": "idle",
+      "to": "build",
+      "event": "click",
+      "guard": "(mode >= 9 && mode <= 15) || (mode >= 17 && mode <= 20)",
+      "calls": [
+        "TryConstructionAtCursor",
+        "GFX.ValidateTilePlacement"
+      ],
+      "doc": "Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind.",
+      "src": "SABOTAGE.PAS:657"
+    },
+    {
+      "from": "idle",
+      "to": "idle",
+      "event": "click",
+      "guard": "mode == 21",
+      "calls": [
+        "RequestSelectedSabotageAtCursor",
+        "SOUND.RequestSabotageAtTile"
+      ],
+      "doc": "Sabotage tool: ask the sabotage logic to act on the hovered tile.",
+      "src": "SABOTAGE.PAS:669"
+    },
+    {
+      "from": "idle",
+      "to": "idle",
+      "event": "click",
+      "doc": "Mode 16 has an empty case arm; other modes have none.",
+      "src": "SABOTAGE.PAS:664"
+    },
+    {
+      "from": "terrain",
+      "to": "outcome",
+      "doc": "The edit result is evaluated.",
+      "src": "SABOTAGE.PAS:502"
+    },
+    {
+      "from": "build",
+      "to": "idle",
+      "guard": "result == 0",
+      "calls": [
+        "WORLDOBJ.PlaceConstruction"
+      ],
+      "doc": "Placement accepted: sound 31 and the construction is placed in category 11.",
+      "src": "SABOTAGE.PAS:568"
+    },
+    {
+      "from": "build",
+      "to": "idle",
+      "guard": "result == 1",
+      "calls": [
+        "GFX.ShowTileStatusMessage"
+      ],
+      "doc": "A building is in the way: its tile is reported.",
+      "src": "SABOTAGE.PAS:571"
+    },
+    {
+      "from": "build",
+      "to": "idle",
+      "calls": [
+        "GFX.ShowStatusMessage"
+      ],
+      "doc": "Other rejection: a status text is shown.",
+      "src": "SABOTAGE.PAS:573"
+    },
+    {
+      "from": "outcome",
+      "to": "idle",
+      "guard": "result == 0",
+      "actions": [
+        "balance = balance - cost"
+      ],
+      "calls": [
+        "WORLDOBJ.AdjustActorBalance",
+        "GELDMENU.AddFinanceAccountValue",
+        "ANIM.SpawnFloatingValueIndicator"
+      ],
+      "doc": "Terrain changed: cost charged, booked and shown, sound 31.",
+      "src": "SABOTAGE.PAS:504"
+    },
+    {
+      "from": "outcome",
+      "to": "idle",
+      "guard": "result == 1",
+      "calls": [
+        "GFX.ShowTileStatusMessage"
+      ],
+      "doc": "A building blocks the vertex.",
+      "src": "SABOTAGE.PAS:512"
+    },
+    {
+      "from": "outcome",
+      "to": "idle",
+      "calls": [
+        "GFX.ShowStatusMessage"
+      ],
+      "doc": "Other failure, shown as a status message.",
+      "src": "SABOTAGE.PAS:514"
+    }
+  ],
+  "notes": [
+    "German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:485). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:935), outside this slice.",
+    "The actor is always 1, the human company, in every handler.",
+    "The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.",
+    "result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used."
+  ]
+}

@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6390 438" width="6390" height="438" role="img" aria-labelledby="t d" data-machine="building-special-event" data-body="0 74 6390 364">
+<title id="t">Venue event countdown</title><desc id="d">A building special-event slot picks a venue-specific delay, then runs scheduled appearance, map, ratings, actor and news changes before the slot becomes free.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="6390" height="438" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · media · 2 states · 26 transitions</text>
+<text class="fa-title" x="24" y="53">Venue event countdown</text>
+<line class="fa-rule" x1="24" y1="66" x2="6366" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M5742.0,40.0 C5742.0,40.0 5742.0,62.0 5742.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5742.0,40.0 C5742.0,40.0 5742.0,62.0 5742.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M5732.0,128.0 C5732.0,157.0 5732.0,183.5 5732.0,210.0 C5732.0,236.5 5732.0,263.0 5732.0,294.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5732.0,128.0 C5732.0,157.0 5732.0,183.5 5732.0,210.0 C5732.0,236.5 5732.0,263.0 5732.0,294.0"/>
+<rect class="fa-lbg" x="5616.0" y="186.0" width="232" height="48" rx="4"/>
+<text class="fa-ev" x="5732.0" y="200.0" text-anchor="middle">queue</text>
+<text class="fa-gd" x="5732.0" y="214.0" text-anchor="middle">[slot_available &amp;&amp; (venue == 111)]</text>
+<text class="fa-ac" x="5732.0" y="228.0" text-anchor="middle">/ kind = 0 …</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M5752.0,128.0 C5985.0,157.0 5985.0,171.5 5985.0,182.8 C5985.0,194.0 5985.0,202.0 5985.0,210.0 C5985.0,218.0 5985.0,226.0 5985.0,237.3 C5985.0,248.5 5985.0,263.0 5752.0,294.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5752.0,128.0 C5985.0,157.0 5985.0,171.5 5985.0,182.8 C5985.0,194.0 5985.0,202.0 5985.0,210.0 C5985.0,218.0 5985.0,226.0 5985.0,237.3 C5985.0,248.5 5985.0,263.0 5752.0,294.0"/>
+<rect class="fa-lbg" x="5862.0" y="186.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="5984.5" y="200.0" text-anchor="middle">queue</text>
+<text class="fa-gd" x="5984.5" y="214.0" text-anchor="middle">[slot_available &amp;&amp; (venue &gt;= 113 &amp;…]</text>
+<text class="fa-ac" x="5984.5" y="228.0" text-anchor="middle">/ kind = 1 …</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M5773.0,128.0 C6244.0,157.0 6244.0,171.5 6244.0,182.8 C6244.0,194.0 6244.0,202.0 6244.0,210.0 C6244.0,218.0 6244.0,226.0 6244.0,237.3 C6244.0,248.5 6244.0,263.0 5773.0,294.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5773.0,128.0 C6244.0,157.0 6244.0,171.5 6244.0,182.8 C6244.0,194.0 6244.0,202.0 6244.0,210.0 C6244.0,218.0 6244.0,226.0 6244.0,237.3 C6244.0,248.5 6244.0,263.0 5773.0,294.0"/>
+<rect class="fa-lbg" x="6121.0" y="186.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="6243.5" y="200.0" text-anchor="middle">queue</text>
+<text class="fa-gd" x="6243.5" y="214.0" text-anchor="middle">[slot_available &amp;&amp; (venue == 121 |…]</text>
+<text class="fa-ac" x="6243.5" y="228.0" text-anchor="middle">/ kind = 2 …</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M5690.0,315.5 C5680.0,315.5 5677.0,315.8 5677.0,316.0 C5677.0,316.2 5680.0,316.5 5690.0,316.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,315.5 C5680.0,315.5 5677.0,315.8 5677.0,316.0 C5677.0,316.2 5680.0,316.5 5690.0,316.5"/>
+<rect class="fa-lbg" x="5429.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="5551.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="5551.5" y="320.0" text-anchor="middle">[kind == 0 &amp;&amp; ((tile_kind == 111 |…]</text>
+<text class="fa-ac" x="5551.5" y="334.0" text-anchor="middle">/ new_tile_kind = 112 …</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M5690.0,314.5 C5415.0,314.5 5412.0,315.3 5412.0,316.0 C5412.0,316.7 5415.0,317.5 5690.0,317.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,314.5 C5415.0,314.5 5412.0,315.3 5412.0,316.0 C5412.0,316.7 5415.0,317.5 5690.0,317.5"/>
+<rect class="fa-lbg" x="5164.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="5286.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="5286.5" y="320.0" text-anchor="middle">[kind == 0 &amp;&amp; ((tile_kind == 111 |…]</text>
+<text class="fa-ac" x="5286.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M5690.0,313.6 C5150.0,313.6 5147.0,314.8 5147.0,316.0 C5147.0,317.2 5150.0,318.4 5690.0,318.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,313.6 C5150.0,313.6 5147.0,314.8 5147.0,316.0 C5147.0,317.2 5150.0,318.4 5690.0,318.4"/>
+<rect class="fa-lbg" x="4899.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="5021.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="5021.5" y="320.0" text-anchor="middle">[kind == 0 &amp;&amp; ((tile_kind == 111 |…]</text>
+<text class="fa-ac" x="5021.5" y="334.0" text-anchor="middle">/ rating = min(100, rating + 50) …</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M5690.0,312.6 C4885.0,312.6 4882.0,314.3 4882.0,316.0 C4882.0,317.7 4885.0,319.4 5690.0,319.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,312.6 C4885.0,312.6 4882.0,314.3 4882.0,316.0 C4882.0,317.7 4885.0,319.4 5690.0,319.4"/>
+<rect class="fa-lbg" x="4634.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="4756.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="4756.5" y="320.0" text-anchor="middle">[kind == 0 &amp;&amp; ((tile_kind == 111 |…]</text>
+<text class="fa-ac" x="4756.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M5690.0,311.6 C4620.0,311.6 4617.0,313.8 4617.0,316.0 C4617.0,318.2 4620.0,320.4 5690.0,320.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,311.6 C4620.0,311.6 4617.0,313.8 4617.0,316.0 C4617.0,318.2 4620.0,320.4 5690.0,320.4"/>
+<rect class="fa-lbg" x="4369.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="4491.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="4491.5" y="320.0" text-anchor="middle">[kind == 0 &amp;&amp; ((tile_kind == 111 |…]</text>
+<text class="fa-ac" x="4491.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M5690.0,310.6 C4355.0,310.6 4352.0,313.3 4352.0,316.0 C4352.0,318.7 4355.0,321.4 5690.0,321.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,310.6 C4355.0,310.6 4352.0,313.3 4352.0,316.0 C4352.0,318.7 4355.0,321.4 5690.0,321.4"/>
+<rect class="fa-lbg" x="4104.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="4226.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="4226.5" y="320.0" text-anchor="middle">[kind == 0 &amp;&amp; ((tile_kind == 111 |…]</text>
+<text class="fa-ac" x="4226.5" y="334.0" text-anchor="middle">/ new_tile_kind = 111 …</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M5690.0,309.6 C4090.0,309.6 4087.0,312.8 4087.0,316.0 C4087.0,319.2 4090.0,322.4 5690.0,322.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,309.6 C4090.0,309.6 4087.0,312.8 4087.0,316.0 C4087.0,319.2 4090.0,322.4 5690.0,322.4"/>
+<rect class="fa-lbg" x="3839.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="3961.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="3961.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="3961.5" y="334.0" text-anchor="middle">/ new_tile_kind = tile_kind + 4 …</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M5690.0,308.7 C3825.0,308.7 3822.0,312.3 3822.0,316.0 C3822.0,319.7 3825.0,323.3 5690.0,323.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,308.7 C3825.0,308.7 3822.0,312.3 3822.0,316.0 C3822.0,319.7 3825.0,323.3 5690.0,323.3"/>
+<rect class="fa-lbg" x="3574.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="3696.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="3696.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="3696.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M5690.0,307.7 C3560.0,307.7 3557.0,311.8 3557.0,316.0 C3557.0,320.2 3560.0,324.3 5690.0,324.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,307.7 C3560.0,307.7 3557.0,311.8 3557.0,316.0 C3557.0,320.2 3560.0,324.3 5690.0,324.3"/>
+<rect class="fa-lbg" x="3309.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="3431.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="3431.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="3431.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M5690.0,306.7 C3295.0,306.7 3292.0,311.4 3292.0,316.0 C3292.0,320.6 3295.0,325.3 5690.0,325.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,306.7 C3295.0,306.7 3292.0,311.4 3292.0,316.0 C3292.0,320.6 3295.0,325.3 5690.0,325.3"/>
+<rect class="fa-lbg" x="3044.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="3166.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="3166.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="3166.5" y="334.0" text-anchor="middle">/ rating = min(100, rating + 50) …</text>
+</g>
+<g class="fa-edge" data-i="13">
+<path class="fa-line" d="M5690.0,305.7 C3030.0,305.7 3027.0,310.9 3027.0,316.0 C3027.0,321.1 3030.0,326.3 5690.0,326.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,305.7 C3030.0,305.7 3027.0,310.9 3027.0,316.0 C3027.0,321.1 3030.0,326.3 5690.0,326.3"/>
+<rect class="fa-lbg" x="2779.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2901.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="2901.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="2901.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="14">
+<path class="fa-line" d="M5690.0,304.8 C2765.0,304.8 2762.0,310.4 2762.0,316.0 C2762.0,321.6 2765.0,327.2 5690.0,327.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,304.8 C2765.0,304.8 2762.0,310.4 2762.0,316.0 C2762.0,321.6 2765.0,327.2 5690.0,327.2"/>
+<rect class="fa-lbg" x="2514.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2636.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="2636.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="2636.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="15">
+<path class="fa-line" d="M5690.0,303.8 C2500.0,303.8 2497.0,309.9 2497.0,316.0 C2497.0,322.1 2500.0,328.2 5690.0,328.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,303.8 C2500.0,303.8 2497.0,309.9 2497.0,316.0 C2497.0,322.1 2500.0,328.2 5690.0,328.2"/>
+<rect class="fa-lbg" x="2249.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2371.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="2371.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="2371.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="16">
+<path class="fa-line" d="M5690.0,302.8 C2235.0,302.8 2232.0,309.4 2232.0,316.0 C2232.0,322.6 2235.0,329.2 5690.0,329.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,302.8 C2235.0,302.8 2232.0,309.4 2232.0,316.0 C2232.0,322.6 2235.0,329.2 5690.0,329.2"/>
+<rect class="fa-lbg" x="1984.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2106.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="2106.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="2106.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="17">
+<path class="fa-line" d="M5690.0,301.8 C1970.0,301.8 1967.0,308.9 1967.0,316.0 C1967.0,323.1 1970.0,330.2 5690.0,330.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,301.8 C1970.0,301.8 1967.0,308.9 1967.0,316.0 C1967.0,323.1 1970.0,330.2 5690.0,330.2"/>
+<rect class="fa-lbg" x="1719.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1841.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="1841.5" y="320.0" text-anchor="middle">[kind == 1 &amp;&amp; (tile_kind &gt;= 113 &amp;&amp;…]</text>
+<text class="fa-ac" x="1841.5" y="334.0" text-anchor="middle">/ new_tile_kind = tile_kind - 4 …</text>
+</g>
+<g class="fa-edge" data-i="18">
+<path class="fa-line" d="M5690.0,300.8 C1705.0,300.8 1702.0,308.4 1702.0,316.0 C1702.0,323.6 1705.0,331.2 5690.0,331.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,300.8 C1705.0,300.8 1702.0,308.4 1702.0,316.0 C1702.0,323.6 1705.0,331.2 5690.0,331.2"/>
+<rect class="fa-lbg" x="1454.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1576.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="1576.5" y="320.0" text-anchor="middle">[kind == 2 &amp;&amp; (tile_kind &gt;= 121 &amp;&amp;…]</text>
+<text class="fa-ac" x="1576.5" y="334.0" text-anchor="middle">/ new_tile_kind = tile_kind + 2 …</text>
+</g>
+<g class="fa-edge" data-i="19">
+<path class="fa-line" d="M5690.0,299.9 C1440.0,299.9 1437.0,307.9 1437.0,316.0 C1437.0,324.1 1440.0,332.1 5690.0,332.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,299.9 C1440.0,299.9 1437.0,307.9 1437.0,316.0 C1437.0,324.1 1440.0,332.1 5690.0,332.1"/>
+<rect class="fa-lbg" x="1189.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1311.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="1311.5" y="320.0" text-anchor="middle">[kind == 2 &amp;&amp; (tile_kind &gt;= 121 &amp;&amp;…]</text>
+<text class="fa-ac" x="1311.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="20">
+<path class="fa-line" d="M5690.0,298.9 C1175.0,298.9 1172.0,307.4 1172.0,316.0 C1172.0,324.6 1175.0,333.1 5690.0,333.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,298.9 C1175.0,298.9 1172.0,307.4 1172.0,316.0 C1172.0,324.6 1175.0,333.1 5690.0,333.1"/>
+<rect class="fa-lbg" x="924.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1046.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="1046.5" y="320.0" text-anchor="middle">[kind == 2 &amp;&amp; (tile_kind &gt;= 121 &amp;&amp;…]</text>
+<text class="fa-ac" x="1046.5" y="334.0" text-anchor="middle">/ rating = min(100, rating + 30) …</text>
+</g>
+<g class="fa-edge" data-i="21">
+<path class="fa-line" d="M5690.0,297.9 C910.0,297.9 907.0,307.0 907.0,316.0 C907.0,325.0 910.0,334.1 5690.0,334.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,297.9 C910.0,297.9 907.0,307.0 907.0,316.0 C907.0,325.0 910.0,334.1 5690.0,334.1"/>
+<rect class="fa-lbg" x="659.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="781.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="781.5" y="320.0" text-anchor="middle">[kind == 2 &amp;&amp; (tile_kind &gt;= 121 &amp;&amp;…]</text>
+<text class="fa-ac" x="781.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="22">
+<path class="fa-line" d="M5690.0,296.9 C645.0,296.9 642.0,306.5 642.0,316.0 C642.0,325.5 645.0,335.1 5690.0,335.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,296.9 C645.0,296.9 642.0,306.5 642.0,316.0 C642.0,325.5 645.0,335.1 5690.0,335.1"/>
+<rect class="fa-lbg" x="394.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="516.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="516.5" y="320.0" text-anchor="middle">[kind == 2 &amp;&amp; (tile_kind &gt;= 121 &amp;&amp;…]</text>
+<text class="fa-ac" x="516.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<g class="fa-edge" data-i="23">
+<path class="fa-line" d="M5690.0,296.0 C380.0,296.0 377.0,306.0 377.0,316.0 C377.0,326.0 380.0,336.0 5690.0,336.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,296.0 C380.0,296.0 377.0,306.0 377.0,316.0 C377.0,326.0 380.0,336.0 5690.0,336.0"/>
+<rect class="fa-lbg" x="129.0" y="292.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="251.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="251.5" y="320.0" text-anchor="middle">[kind == 2 &amp;&amp; (tile_kind &gt;= 121 &amp;&amp;…]</text>
+<text class="fa-ac" x="251.5" y="334.0" text-anchor="middle">/ new_tile_kind = tile_kind - 2 …</text>
+</g>
+<g class="fa-edge" data-i="24">
+<path class="fa-line" d="M5711.0,294.0 C5557.0,263.0 5557.0,248.5 5557.0,237.3 C5557.0,226.0 5557.0,218.0 5557.0,210.0 C5557.0,202.0 5557.0,194.0 5557.0,182.8 C5557.0,171.5 5557.0,157.0 5711.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5711.0,294.0 C5557.0,263.0 5557.0,248.5 5557.0,237.3 C5557.0,226.0 5557.0,218.0 5557.0,210.0 C5557.0,202.0 5557.0,194.0 5557.0,182.8 C5557.0,171.5 5557.0,157.0 5711.0,128.0"/>
+<rect class="fa-lbg" x="5511.0" y="193.0" width="91" height="34" rx="4"/>
+<text class="fa-ev" x="5556.5" y="207.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="5556.5" y="221.0" text-anchor="middle">[delay == 0]</text>
+</g>
+<g class="fa-edge" data-i="25">
+<path class="fa-line" d="M5690.0,295.0 C115.0,295.0 112.0,305.5 112.0,316.0 C112.0,326.5 115.0,337.0 5690.0,337.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M5690.0,295.0 C115.0,295.0 112.0,305.5 112.0,316.0 C112.0,326.5 115.0,337.0 5690.0,337.0"/>
+<rect class="fa-lbg" x="24.0" y="292.0" width="85" height="48" rx="4"/>
+<text class="fa-ev" x="66.5" y="306.0" text-anchor="middle">event-tick</text>
+<text class="fa-gd" x="66.5" y="320.0" text-anchor="middle">[delay &gt; 0]</text>
+<text class="fa-ac" x="66.5" y="334.0" text-anchor="middle">/ delay--</text>
+</g>
+<circle class="fa-dot" cx="5742" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="free">
+<rect x="5690" y="84" width="104" height="44" rx="22"/>
+<text x="5742" y="111" text-anchor="middle">Free</text>
+</g>
+<g class="fa-state" data-id="pending">
+<rect x="5690" y="294" width="104" height="44" rx="22"/>
+<text x="5742" y="321" text-anchor="middle">Pending</text>
+</g>
+</g></svg>

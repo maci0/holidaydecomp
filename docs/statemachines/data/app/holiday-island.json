@@ -1,0 +1,268 @@
+{
+  "id": "holiday-island",
+  "title": "Holiday Island",
+  "level": 0,
+  "parent": null,
+  "subsystem": "app",
+  "kind": "dispatcher",
+  "summary": "Explore how Holiday Island starts a session, draws and simulates the resort, handles construction and finances, and saves the result. Choose a topic, then open its linked diagram.",
+  "sources": [
+    {
+      "file": "src/main/HOLIDAY.DPR",
+      "function": "HOLIDAY",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.AnimationsTimerTimer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "PlaceConstruction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "DispatchAccountingTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "PlaySoundEffect",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/STATEIO.PAS",
+      "function": "WriteCoreGameState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "StartLanGame",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "explore-app",
+      "label": "Launch and session",
+      "doc": "Select launch and session in the atlas."
+    },
+    {
+      "id": "explore-ui",
+      "label": "Windows and controls",
+      "doc": "Select windows and controls in the atlas."
+    },
+    {
+      "id": "explore-world",
+      "label": "Island simulation",
+      "doc": "Select island simulation in the atlas."
+    },
+    {
+      "id": "explore-objects",
+      "label": "Construction and objects",
+      "doc": "Select construction and objects in the atlas."
+    },
+    {
+      "id": "explore-economy",
+      "label": "Money and accounting",
+      "doc": "Select money and accounting in the atlas."
+    },
+    {
+      "id": "explore-media",
+      "label": "Graphics and sound",
+      "doc": "Select graphics and sound in the atlas."
+    },
+    {
+      "id": "explore-storage",
+      "label": "Save and load",
+      "doc": "Select save and load in the atlas."
+    },
+    {
+      "id": "explore-network",
+      "label": "Experimental LAN",
+      "doc": "Select the experimental LAN topic in the atlas."
+    },
+    {
+      "id": "back",
+      "label": "Back to topics",
+      "doc": "Return to the topic selector in the atlas."
+    }
+  ],
+  "initial": "topics",
+  "states": [
+    {
+      "id": "topics",
+      "label": "Explore the island",
+      "doc": "Choose any topic to see where its behavior is modeled."
+    },
+    {
+      "id": "app",
+      "label": "Launch and session",
+      "doc": "Starting the program, setting up a game and closing the session.",
+      "machine": "app-overview"
+    },
+    {
+      "id": "ui",
+      "label": "Windows and controls",
+      "doc": "Main screen controls, map navigation and interaction.",
+      "machine": "ui-overview"
+    },
+    {
+      "id": "world",
+      "label": "Island simulation",
+      "doc": "The calendar, terrain and activity on the island.",
+      "machine": "world-overview"
+    },
+    {
+      "id": "objects",
+      "label": "Construction and objects",
+      "doc": "Placement, building footprints and projects under construction.",
+      "machine": "objects-overview"
+    },
+    {
+      "id": "economy",
+      "label": "Money and accounting",
+      "doc": "Company finances, accounting phases and scenario outcomes.",
+      "machine": "economy-overview"
+    },
+    {
+      "id": "media",
+      "label": "Graphics and sound",
+      "doc": "Drawing the island, animation and sound playback.",
+      "machine": "media-overview"
+    },
+    {
+      "id": "storage",
+      "label": "Save and load",
+      "doc": "How game settings and island state are written and restored.",
+      "machine": "storage-overview"
+    },
+    {
+      "id": "network",
+      "label": "Experimental LAN",
+      "doc": "The host and guest paths in the experimental Win32 HD multiplayer edition.",
+      "machine": "network-overview"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "app",
+      "event": "explore-app",
+      "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
+      "src": "HOLIDAY.DPR:113",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "HOLIDAY.DPR:113",
+      "from": "app"
+    },
+    {
+      "to": "ui",
+      "event": "explore-ui",
+      "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
+      "src": "HOLIDAY.DPR:105",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "HOLIDAY.DPR:105",
+      "from": "ui"
+    },
+    {
+      "to": "world",
+      "event": "explore-world",
+      "doc": "See when the resort calendar advances and how timed events update the island.",
+      "src": "SCHIRM.PAS:1365",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "SCHIRM.PAS:1365",
+      "from": "world"
+    },
+    {
+      "to": "objects",
+      "event": "explore-objects",
+      "doc": "Follow construction from placement and payment through to completion.",
+      "src": "WORLDOBJ.PAS:911",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "WORLDOBJ.PAS:911",
+      "from": "objects"
+    },
+    {
+      "to": "economy",
+      "event": "explore-economy",
+      "doc": "See how accounting processes company finances and checks scenario outcomes.",
+      "src": "ABRECHNE.PAS:2127",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "ABRECHNE.PAS:2127",
+      "from": "economy"
+    },
+    {
+      "to": "media",
+      "event": "explore-media",
+      "doc": "Follow map redraws, animated objects and the rules for playing sound effects.",
+      "src": "WAVEFX.PAS:240",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "WAVEFX.PAS:240",
+      "from": "media"
+    },
+    {
+      "to": "storage",
+      "event": "explore-storage",
+      "doc": "Trace how the game saves the island and restores it from a file.",
+      "src": "STATEIO.PAS:56",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "STATEIO.PAS:56",
+      "from": "storage"
+    },
+    {
+      "to": "network",
+      "event": "explore-network",
+      "doc": "See how the experimental Win32 HD edition connects a LAN guest and coordinates turns.",
+      "src": "LANGAME.PAS:344",
+      "from": "topics"
+    },
+    {
+      "to": "topics",
+      "event": "back",
+      "doc": "Return to the atlas topic selector.",
+      "src": "LANGAME.PAS:344",
+      "from": "network"
+    }
+  ],
+  "notes": [
+    "The steps on this page navigate the atlas. They do not run the game. Source links point to the code behind each topic.",
+    "The reconstructed Win16 editions are the basis for the retail game diagrams. HD display changes and experimental Win32 and LAN behavior apply to the builds that enable them."
+  ]
+}

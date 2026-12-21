@@ -1,0 +1,246 @@
+{
+  "id": "finance-window",
+  "title": "Finance window",
+  "level": 2,
+  "parent": "economy-overview",
+  "subsystem": "economy",
+  "kind": "fsm",
+  "summary": "The Geldmenu window is hidden by height 0 and shown by OpenFinanceView. Six tabs (FinanceViewMode 0..5) switch by menu items 9..14, keys 1..6 and the arrow keys; dragging the title collapses the window to 16 pixels; the close item, Return, Escape or Alt+F4 close it.",
+  "stateVar": "Height / FinanceViewMode",
+  "sources": [
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "OpenFinanceView",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "ShowFinanceWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "CloseFinanceWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "SetFinanceViewMode",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.FormKeyDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.MenuImageMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.MenuImageMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.UeberschriftImageMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.UeberschriftImageMouseUp",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "mode",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 5,
+      "doc": "FinanceViewMode: the selected tab; 0 is the actions tab with loan, advertising and renovation buttons, 1 is the tab opened at the new year."
+    },
+    {
+      "name": "requestedMode",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 5,
+      "doc": "Tab requested by OpenFinanceView, a menu item or a key."
+    },
+    {
+      "name": "doubleClick",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "FinanceTitleDoubleClick: the title press was a double click, so the window stays collapsed."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Open",
+      "doc": "The finance mode button (mode 4) or the annual rollover calls OpenFinanceView."
+    },
+    {
+      "id": "select-tab",
+      "label": "Select tab",
+      "doc": "A menu item 9..14, key 1..6 or Left/Right selects requestedMode."
+    },
+    {
+      "id": "close",
+      "label": "Close",
+      "doc": "Close item 15 or 5 released, Return, Escape, Alt+F4, or another mode button."
+    },
+    {
+      "id": "title-press",
+      "label": "Title pressed",
+      "doc": "Mouse-down on the title drag area (item 6)."
+    },
+    {
+      "id": "title-release",
+      "label": "Title released",
+      "doc": "Mouse-up after a title drag."
+    },
+    {
+      "id": "space",
+      "label": "Space",
+      "doc": "Brings the main screen to the front without closing."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "Height 0; the window still receives bookings and history samples."
+    },
+    {
+      "id": "shown",
+      "label": "Shown",
+      "doc": "Height restored, info box hidden, totals refreshed, sound 13 (37 for tab 1).",
+      "machine": "finance-actions"
+    },
+    {
+      "id": "collapsed",
+      "label": "Collapsed while dragging",
+      "doc": "Height 16: only the title bar follows the mouse, clamped to the screen."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "shown",
+      "event": "open",
+      "actions": [
+        "mode = requestedMode"
+      ],
+      "calls": [
+        "SetFinanceViewMode",
+        "ShowFinanceWindow"
+      ],
+      "doc": "Open on the requested tab; SetFinanceViewMode only when it differs.",
+      "src": "GELDMENU.PAS:1296"
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "event": "open",
+      "actions": [
+        "mode = requestedMode"
+      ],
+      "calls": [
+        "ShowFinanceWindow"
+      ],
+      "doc": "Reopening an open window refreshes it.",
+      "src": "GELDMENU.PAS:1298"
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "event": "select-tab",
+      "guard": "requestedMode != mode",
+      "actions": [
+        "mode = requestedMode"
+      ],
+      "calls": [
+        "SetFinanceViewMode",
+        "RedrawFinanceWindow",
+        "DrawFinanceMenuSelection"
+      ],
+      "doc": "Another tab: redraw and highlight the menu.",
+      "src": "GELDMENU.PAS:576"
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "event": "select-tab",
+      "guard": "requestedMode == mode",
+      "doc": "Same tab via menu or number key: nothing happens.",
+      "src": "GELDMENU.PAS:574"
+    },
+    {
+      "from": "shown",
+      "to": "hidden",
+      "event": "close",
+      "calls": [
+        "CloseFinanceWindow"
+      ],
+      "doc": "Close: sound 14, mode button 4 deactivated, height 0.",
+      "src": "GELDMENU.PAS:1328"
+    },
+    {
+      "from": "shown",
+      "to": "collapsed",
+      "event": "title-press",
+      "doc": "Title drag starts; the window shrinks to its title.",
+      "src": "GELDMENU.PAS:520"
+    },
+    {
+      "from": "collapsed",
+      "to": "shown",
+      "event": "title-release",
+      "guard": "doubleClick == 0",
+      "doc": "Release after a single click restores the height.",
+      "src": "GELDMENU.PAS:547"
+    },
+    {
+      "from": "collapsed",
+      "to": "collapsed",
+      "event": "title-release",
+      "guard": "doubleClick != 0",
+      "doc": "Release after a double click keeps it collapsed.",
+      "src": "GELDMENU.PAS:547"
+    },
+    {
+      "from": "collapsed",
+      "to": "hidden",
+      "event": "close",
+      "calls": [
+        "CloseFinanceWindow"
+      ],
+      "doc": "Escape or another close while collapsed.",
+      "src": "GELDMENU.PAS:1524"
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "event": "space",
+      "doc": "Space brings the main screen forward; the window stays open behind it.",
+      "src": "GELDMENU.PAS:1525"
+    }
+  ],
+  "notes": [
+    "Opened from DATEN.PAS:1703 (MAIN) and SESSION.PAS:559 (ENGLISH) as mode button 4; closed from DATEN.PAS:1648 and SESSION.PAS:504 when another mode is chosen.",
+    "Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.",
+    "Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1547).",
+    "What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger."
+  ]
+}

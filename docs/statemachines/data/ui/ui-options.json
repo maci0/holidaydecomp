@@ -1,0 +1,282 @@
+{
+  "id": "ui-options",
+  "title": "Options window and modal children",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "lifecycle",
+  "summary": "Options pauses main animation, takes control of input and can temporarily hand input to either scores or credits.",
+  "initial": "closed",
+  "sources": [
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionenform.ShowOptionsWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionenform.CloseOptionsWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsCloseButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsScoresButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsCreditsButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "function": "HideHighScoreWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/CREDIT.PAS",
+      "function": "CloseCredits",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsOwnershipOverlayToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsRatingOverlayToggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OPTIONEN.PAS",
+      "function": "TOptionsNoOverlayToggle.Activate",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "ownership",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Ownership overlay flag written by the overlay toggles.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "rating",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Rating overlay flag written by the overlay toggles.",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "open-options",
+      "label": "Open options",
+      "doc": "Save enabled-window states, hide the hint, pause animations and initialize the options controls."
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "doc": "Restore window input, deactivate the options mode and resume animations."
+    },
+    {
+      "id": "close-options",
+      "label": "Close options",
+      "doc": "Use the corner button to close Options and resume gameplay."
+    },
+    {
+      "id": "open-scores",
+      "label": "Open scores",
+      "doc": "Show high scores, mark Options as the return window and disable it."
+    },
+    {
+      "id": "open-credits",
+      "label": "Open credits",
+      "doc": "Create and show credits, which disables the options form."
+    },
+    {
+      "id": "return-from-scores",
+      "label": "Return from scores",
+      "doc": "Re-enable Options when closing scores with ReturnToOptions set."
+    },
+    {
+      "id": "return-from-credits",
+      "label": "Return from credits",
+      "doc": "Re-enable Options as the credits window closes."
+    },
+    {
+      "id": "ownership-overlay",
+      "label": "Ownership overlay",
+      "doc": "Select ownership shading for the map."
+    },
+    {
+      "id": "rating-overlay",
+      "label": "Rating overlay",
+      "doc": "Select rating shading for the map."
+    },
+    {
+      "id": "no-overlay",
+      "label": "No overlay",
+      "doc": "Disable both map overlay flags."
+    }
+  ],
+  "states": [
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "Options is hidden and the main animation timer can run."
+    },
+    {
+      "id": "options",
+      "label": "Options",
+      "doc": "Options has input and the main animation timer is paused."
+    },
+    {
+      "id": "scores",
+      "label": "Scores",
+      "doc": "High scores has input while Options remains visible and disabled."
+    },
+    {
+      "id": "credits",
+      "label": "Credits",
+      "doc": "Credits has input while Options remains visible and disabled."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "closed",
+      "to": "options",
+      "doc": "Save enabled-window states, hide the hint, pause animations and initialize the options controls.",
+      "src": "OPTIONEN.PAS:623",
+      "event": "open-options",
+      "calls": [
+        "DATEN.SaveAndDisableOtherWindows(10)",
+        "HELP.CollapseControlHeight",
+        "SCHIRM.PauseMainAnimationTimer",
+        "InitializeOptionsWindow"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "closed",
+      "doc": "Restore window input, deactivate the options mode and resume animations.",
+      "src": "OPTIONEN.PAS:734",
+      "event": "done",
+      "calls": [
+        "DATEN.RestoreWindowEnabledStates",
+        "DeactivateModeButton(2)",
+        "ReleaseOptionsBitmaps",
+        "SCHIRM.ResumeMainAnimationTimer",
+        "Close"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "closed",
+      "doc": "Use the corner button to close Options and resume gameplay.",
+      "src": "OPTIONEN.PAS:275",
+      "event": "close-options",
+      "calls": [
+        "TOptionenform.CloseOptionsWindow"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "scores",
+      "doc": "Show high scores, mark Options as the return window and disable it.",
+      "src": "OPTIONEN.PAS:290",
+      "event": "open-scores",
+      "calls": [
+        "HIGHSCOR.ShowHighScoreWindow"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "credits",
+      "doc": "Create and show credits, which disables the options form.",
+      "src": "OPTIONEN.PAS:301",
+      "event": "open-credits",
+      "calls": [
+        "TCreditform.Create",
+        "CREDIT.ShowCredits"
+      ]
+    },
+    {
+      "from": "scores",
+      "to": "options",
+      "doc": "Re-enable Options when closing scores with ReturnToOptions set.",
+      "src": "HIGHSCOR.PAS:170",
+      "event": "return-from-scores"
+    },
+    {
+      "from": "credits",
+      "to": "options",
+      "doc": "Re-enable Options as the credits window closes.",
+      "src": "CREDIT.PAS:96",
+      "event": "return-from-credits"
+    },
+    {
+      "from": "options",
+      "to": "options",
+      "doc": "Set the chosen map overlay, clear the competing toggles and redraw the main map.",
+      "src": "OPTIONEN.PAS:574",
+      "event": "ownership-overlay",
+      "actions": [
+        "ownership = 1",
+        "rating = 0"
+      ],
+      "calls": [
+        "ClearSelection on the other toggles",
+        "SCHIRM.RedrawMainMap",
+        "Hauptbild.Refresh"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "options",
+      "doc": "Set the chosen map overlay, clear the competing toggles and redraw the main map.",
+      "src": "OPTIONEN.PAS:588",
+      "event": "rating-overlay",
+      "actions": [
+        "ownership = 0",
+        "rating = 1"
+      ],
+      "calls": [
+        "ClearSelection on the other toggles",
+        "SCHIRM.RedrawMainMap",
+        "Hauptbild.Refresh"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "options",
+      "doc": "Set the chosen map overlay, clear the competing toggles and redraw the main map.",
+      "src": "OPTIONEN.PAS:602",
+      "event": "no-overlay",
+      "actions": [
+        "ownership = 0",
+        "rating = 0"
+      ],
+      "calls": [
+        "ClearSelection on the other toggles",
+        "SCHIRM.RedrawMainMap",
+        "Hauptbild.Refresh"
+      ]
+    }
+  ],
+  "notes": [
+    "The modal states summarize enabled-window changes. Saving and restoring enabled states is delegated to DATEN.",
+    "Map overlays are exclusive flags. Audio values and other setting handlers are outside this machine."
+  ]
+}

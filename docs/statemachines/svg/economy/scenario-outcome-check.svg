@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1021 748" width="1021" height="748" role="img" aria-labelledby="t d" data-machine="scenario-outcome-check" data-body="0 74 1021 674">
+<title id="t">Scenario outcome check</title><desc id="d">Once a year (January, Tick 5) CheckScenarioOutcome tests the scenario's win condition, then its loss condition. A win may record a high score; either outcome plays the ending movie.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1021" height="748" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 3 · economy · 7 states · 10 transitions</text>
+<text class="fa-title" x="24" y="53">Scenario outcome check</text>
+<line class="fa-rule" x1="24" y1="66" x2="997" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M393.0,40.0 C393.0,40.0 393.0,62.0 393.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M393.0,40.0 C393.0,40.0 393.0,62.0 393.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M393.0,128.0 C393.0,150.0 393.0,166.0 393.0,182.0 C393.0,198.0 393.0,214.0 393.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M393.0,128.0 C393.0,150.0 393.0,166.0 393.0,182.0 C393.0,198.0 393.0,214.0 393.0,236.0"/>
+<rect class="fa-lbg" x="337.0" y="172.0" width="111" height="20" rx="4"/>
+<text class="fa-gd" x="392.5" y="186.0" text-anchor="middle">[lanMatch != 0]</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M393.0,280.0 C170.0,316.0 170.0,334.0 170.0,347.7 C170.0,361.3 170.0,370.7 170.0,382.3 C170.0,394.0 170.0,408.0 170.0,430.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M393.0,280.0 C170.0,316.0 170.0,334.0 170.0,347.7 C170.0,361.3 170.0,370.7 170.0,382.3 C170.0,394.0 170.0,408.0 170.0,430.0"/>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M419.0,128.0 C569.0,150.0 569.0,161.0 569.0,168.2 C569.0,175.3 569.0,178.7 569.0,182.0 C569.0,185.3 569.0,188.7 569.0,195.8 C569.0,203.0 569.0,214.0 605.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419.0,128.0 C569.0,150.0 569.0,161.0 569.0,168.2 C569.0,175.3 569.0,178.7 569.0,182.0 C569.0,185.3 569.0,188.7 569.0,195.8 C569.0,203.0 569.0,214.0 605.0,236.0"/>
+<rect class="fa-lbg" x="462.0" y="172.0" width="213" height="20" rx="4"/>
+<text class="fa-gd" x="568.5" y="186.0" text-anchor="middle">[lanMatch == 0 &amp;&amp; decided == 0]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M367.0,128.0 C131.0,150.0 131.0,161.0 131.0,170.0 C131.0,179.0 131.0,186.0 131.0,193.0 C131.0,200.0 131.0,207.0 131.0,227.5 C131.0,248.0 131.0,282.0 131.0,306.7 C131.0,331.3 131.0,346.7 131.0,365.8 C131.0,385.0 131.0,408.0 131.0,430.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M367.0,128.0 C131.0,150.0 131.0,161.0 131.0,170.0 C131.0,179.0 131.0,186.0 131.0,193.0 C131.0,200.0 131.0,207.0 131.0,227.5 C131.0,248.0 131.0,282.0 131.0,306.7 C131.0,331.3 131.0,346.7 131.0,365.8 C131.0,385.0 131.0,408.0 131.0,430.0"/>
+<rect class="fa-lbg" x="24.0" y="248.0" width="213" height="20" rx="4"/>
+<text class="fa-gd" x="130.5" y="262.0" text-anchor="middle">[lanMatch == 0 &amp;&amp; decided != 0]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M616.0,280.0 C655.0,316.0 655.0,334.0 655.0,347.7 C655.0,361.3 655.0,370.7 655.0,382.3 C655.0,394.0 655.0,408.0 655.0,430.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M616.0,280.0 C655.0,316.0 655.0,334.0 655.0,347.7 C655.0,361.3 655.0,370.7 655.0,382.3 C655.0,394.0 655.0,408.0 655.0,430.0"/>
+<rect class="fa-lbg" x="545.0" y="352.0" width="219" height="34" rx="4"/>
+<text class="fa-gd" x="654.5" y="366.0" text-anchor="middle">[won != 0 &amp;&amp; scoreEligible != 0]</text>
+<text class="fa-ac" x="654.5" y="380.0" text-anchor="middle">/ decided = 1 …</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M638.0,280.0 C888.0,316.0 888.0,334.0 888.0,347.7 C888.0,361.3 888.0,370.7 888.0,380.0 C888.0,389.3 888.0,398.7 888.0,414.3 C888.0,430.0 888.0,452.0 888.0,468.5 C888.0,485.0 888.0,496.0 691.0,518.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M638.0,280.0 C888.0,316.0 888.0,334.0 888.0,347.7 C888.0,361.3 888.0,370.7 888.0,380.0 C888.0,389.3 888.0,398.7 888.0,414.3 C888.0,430.0 888.0,452.0 888.0,468.5 C888.0,485.0 888.0,496.0 691.0,518.0"/>
+<rect class="fa-lbg" x="778.0" y="352.0" width="219" height="34" rx="4"/>
+<text class="fa-gd" x="887.5" y="366.0" text-anchor="middle">[won != 0 &amp;&amp; scoreEligible == 0]</text>
+<text class="fa-ac" x="887.5" y="380.0" text-anchor="middle">/ decided = 1 …</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M655.0,474.0 C655.0,474.0 655.0,496.0 655.0,518.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M655.0,474.0 C655.0,474.0 655.0,496.0 655.0,518.0"/>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M593.0,280.0 C450.0,316.0 450.0,334.0 450.0,347.7 C450.0,361.3 450.0,370.7 450.0,380.0 C450.0,389.3 450.0,398.7 450.0,414.3 C450.0,430.0 450.0,452.0 450.0,468.5 C450.0,485.0 450.0,496.0 620.0,518.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M593.0,280.0 C450.0,316.0 450.0,334.0 450.0,347.7 C450.0,361.3 450.0,370.7 450.0,380.0 C450.0,389.3 450.0,398.7 450.0,414.3 C450.0,430.0 450.0,452.0 450.0,468.5 C450.0,485.0 450.0,496.0 620.0,518.0"/>
+<rect class="fa-lbg" x="369.0" y="352.0" width="162" height="34" rx="4"/>
+<text class="fa-gd" x="450.0" y="366.0" text-anchor="middle">[won == 0 &amp;&amp; lost != 0]</text>
+<text class="fa-ac" x="450.0" y="380.0" text-anchor="middle">/ decided = 0 …</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M571.0,280.0 C274.0,316.0 274.0,334.0 274.0,345.8 C274.0,357.7 274.0,363.3 274.0,369.0 C274.0,374.7 274.0,380.3 274.0,388.7 C274.0,397.0 274.0,408.0 210.0,430.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M571.0,280.0 C274.0,316.0 274.0,334.0 274.0,345.8 C274.0,357.7 274.0,363.3 274.0,369.0 C274.0,374.7 274.0,380.3 274.0,388.7 C274.0,397.0 274.0,408.0 210.0,430.0"/>
+<rect class="fa-lbg" x="193.0" y="359.0" width="162" height="20" rx="4"/>
+<text class="fa-gd" x="274.0" y="373.0" text-anchor="middle">[won == 0 &amp;&amp; lost == 0]</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M655.0,562.0 C655.0,562.0 655.0,584.0 655.0,606.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M655.0,562.0 C655.0,562.0 655.0,584.0 655.0,606.0"/>
+</g>
+<circle class="fa-dot" cx="393" cy="32" r="6"/>
+<g class="fa-state fa-initial fa-choice" data-id="start">
+<rect x="341" y="84" width="104" height="44" rx="22"/>
+<text x="393" y="111" text-anchor="middle">Check</text>
+</g>
+<g class="fa-state" data-id="lan-decide">
+<rect x="267" y="236" width="252" height="44" rx="22"/>
+<text x="393" y="263" text-anchor="middle">LAN outcome (experimental)</text>
+</g>
+<g class="fa-state fa-choice" data-id="test-win">
+<rect x="549" y="236" width="111" height="44" rx="22"/>
+<text x="604.5" y="263" text-anchor="middle">Win test</text>
+</g>
+<g class="fa-state" data-id="record-score">
+<rect x="564" y="430" width="182" height="44" rx="22"/>
+<text x="655" y="457" text-anchor="middle">Record high score</text>
+</g>
+<g class="fa-state" data-id="ending-movie">
+<rect x="584" y="518" width="142" height="44" rx="22"/>
+<text x="655" y="545" text-anchor="middle">Ending movie</text>
+</g>
+<g class="fa-state fa-final" data-id="no-change">
+<rect x="91" y="430" width="158" height="44" rx="22"/>
+<rect class="fa-inner" x="94.5" y="433.5" width="151" height="37" rx="18.5"/>
+<text x="170" y="457" text-anchor="middle">Game continues</text>
+</g>
+<g class="fa-state fa-final" data-id="ended">
+<rect x="580" y="606" width="150" height="44" rx="22"/>
+<rect class="fa-inner" x="583.5" y="609.5" width="143" height="37" rx="18.5"/>
+<text x="655" y="633" text-anchor="middle">Outcome shown</text>
+</g>
+</g></svg>

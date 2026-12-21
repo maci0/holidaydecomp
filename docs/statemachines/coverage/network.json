@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/main/LANCMD.PAS",
+    "verdict": "machine",
+    "machine": "lan-command",
+    "reason": "Guest payload construction and host world command dispatch."
+  },
+  {
+    "file": "src/main/LANGAME.PAS",
+    "verdict": "machine",
+    "machine": "lan-turn",
+    "reason": "Host and guest controller, turn handoff, pause and action callbacks."
+  },
+  {
+    "file": "src/main/LANPLAY.PAS",
+    "verdict": "machine",
+    "machine": "lan-peer",
+    "reason": "Peer lifecycle, host publication, guest receipt and action delivery."
+  },
+  {
+    "file": "src/main/LANSTATE.PAS",
+    "verdict": "machine",
+    "machine": "lan-outcome",
+    "reason": "Match result evaluation and the LAN save envelope checks."
+  },
+  {
+    "file": "src/main/LANWORLD.PAS",
+    "verdict": "machine",
+    "machine": "lan-world",
+    "reason": "Authoritative world capture, guest validation and snapshot installation."
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "file": "src/main/MAP.PAS",
+    "verdict": "machine",
+    "machine": "terrain-generation",
+    "reason": "Startup flags choose blank or generated terrain. The river child covers source placement, extension and cleanup."
+  },
+  {
+    "file": "src/main/MAPTOOLS.PAS",
+    "verdict": "machine",
+    "machine": "map-tool-dispatch-en",
+    "reason": "English map tool mode routes edits, construction and sabotage. The placement child covers validation feedback."
+  },
+  {
+    "file": "src/main/BAUEN.PAS",
+    "verdict": "machine",
+    "machine": "ai-planning",
+    "reason": "The per-company task byte controls planning and redevelopment. The building child follows the associated building and route state."
+  },
+  {
+    "file": "src/main/UEMAP2.PAS",
+    "verdict": "machine",
+    "machine": "overview-window",
+    "reason": "Overview activation and closure control the window lifecycle. The layer child records the selection and relief toggles."
+  },
+  {
+    "file": "src/main/REACH.PAS",
+    "verdict": "stateless",
+    "reason": "Unlinked compiler reachability probes exercise VCL and RTL calls. No retail world state is driven here."
+  }
+]

@@ -1,0 +1,203 @@
+{
+  "id": "window-state-restore",
+  "title": "Saved window table restore",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "protocol",
+  "summary": "The German economy-state reader restores window records in table order with reserved slots and special visibility handlers.",
+  "sources": [
+    {
+      "file": "src/main/DATEN.PAS",
+      "function": "ReadEconomyAndWindowStates",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATEN.PAS",
+      "function": "RestoreWindowStates",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATEN.PAS",
+      "function": "WriteWindowStates",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "windowIndex",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "The window-table slot indexed by RestoreWindowStates.",
+      "min": 0,
+      "max": 17
+    },
+    {
+      "name": "bytesRead",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "The number of window record bytes read after the economy block.",
+      "min": 0,
+      "max": 160
+    },
+    {
+      "name": "savedVisible",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the current slot’s saved visibility byte is nonzero."
+    },
+    {
+      "name": "currentlyVisible",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the form for the current slot is already visible."
+    }
+  ],
+  "events": [
+    {
+      "id": "restore",
+      "label": "Restore table",
+      "doc": "Read the economy block and begin restoring the window table."
+    },
+    {
+      "id": "slot",
+      "label": "Read slot",
+      "doc": "Advance through one slot of the saved window table."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Ready",
+      "doc": "The file pointer precedes the economy and window block."
+    },
+    {
+      "id": "slot",
+      "label": "Window slot",
+      "doc": "The reader is deciding whether the next table slot has a file record."
+    },
+    {
+      "id": "visibility",
+      "label": "Visibility byte",
+      "doc": "Geometry was consumed for this slot and the visibility byte is evaluated."
+    },
+    {
+      "id": "enabled",
+      "label": "Enabled byte",
+      "doc": "The reader consumes the slot’s final enabled byte."
+    },
+    {
+      "id": "done",
+      "label": "Table complete",
+      "doc": "All table slots have been visited.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "slot",
+      "src": "DATEN.PAS:545",
+      "doc": "After reading economy values and the enabled snapshot, enter the window table reader.",
+      "from": "idle",
+      "event": "restore",
+      "actions": [
+        "windowIndex = 0",
+        "bytesRead = 0"
+      ],
+      "calls": [
+        "RestoreWindowStates"
+      ]
+    },
+    {
+      "to": "done",
+      "src": "DATEN.PAS:439",
+      "doc": "Finish after visiting index sixteen.",
+      "from": "slot",
+      "guard": "windowIndex == 17"
+    },
+    {
+      "to": "slot",
+      "src": "DATEN.PAS:440",
+      "doc": "Skip slot two without consuming a file record.",
+      "from": "slot",
+      "event": "slot",
+      "guard": "windowIndex == 2",
+      "actions": [
+        "windowIndex += 1"
+      ]
+    },
+    {
+      "to": "visibility",
+      "src": "DATEN.PAS:443",
+      "doc": "Consume four two-byte geometry fields and the visibility byte, with display bounds applied where enabled.",
+      "from": "slot",
+      "event": "slot",
+      "guard": "windowIndex < 17 && windowIndex != 2",
+      "actions": [
+        "bytesRead += 9"
+      ],
+      "calls": [
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "enabled",
+      "src": "DATEN.PAS:460",
+      "doc": "Show an ordinary saved-visible window.",
+      "from": "visibility",
+      "guard": "windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && savedVisible",
+      "calls": [
+        "Show"
+      ]
+    },
+    {
+      "to": "enabled",
+      "src": "DATEN.PAS:465",
+      "doc": "Hide the already visible menu and release its resources for slot fifteen.",
+      "from": "visibility",
+      "guard": "windowIndex == 15 && currentlyVisible",
+      "calls": [
+        "UBERMENU.HideMenu",
+        "UBERMENU.ReleaseMenuResources"
+      ]
+    },
+    {
+      "to": "enabled",
+      "src": "DATEN.PAS:470",
+      "doc": "Close the already visible news monitor for slot nine.",
+      "from": "visibility",
+      "guard": "windowIndex == 9 && currentlyVisible",
+      "calls": [
+        "MONITOR.CloseNewsMonitor"
+      ]
+    },
+    {
+      "to": "enabled",
+      "src": "DATEN.PAS:457",
+      "doc": "Leave visibility handling unchanged for reserved slots, ordinary invisible records and closed special windows.",
+      "from": "visibility",
+      "guard": "windowIndex == 10 || windowIndex == 11 || ((windowIndex == 9 || windowIndex == 15) && !currentlyVisible) || (windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && !savedVisible)"
+    },
+    {
+      "to": "slot",
+      "src": "DATEN.PAS:471",
+      "doc": "Consume the enabled byte and apply it except for slots ten and eleven.",
+      "from": "enabled",
+      "actions": [
+        "bytesRead += 1",
+        "windowIndex += 1"
+      ],
+      "calls": [
+        "BlockRead"
+      ]
+    }
+  ],
+  "notes": [
+    "The English build uses SESSION for the economy block. Window geometry assignment also follows WindowGeometryRestoreExclusions. The simulator models record traversal and flag dispatch. Geometry and actual VCL state live outside it."
+  ]
+}

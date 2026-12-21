@@ -1,0 +1,151 @@
+{
+  "id": "media-overview",
+  "title": "Graphics, sound and presentation",
+  "level": 1,
+  "parent": "holiday-island",
+  "subsystem": "media",
+  "kind": "lifecycle",
+  "summary": "The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.",
+  "sources": [
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "InitializeGameResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "LoadGameResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "InitializeGameSubsystems",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "ReleaseGameSession",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "initialize",
+      "label": "Initialize",
+      "doc": "Initialize the application-level game resources."
+    },
+    {
+      "id": "load",
+      "label": "Load",
+      "doc": "Load session resources and report startup progress."
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "doc": "Release the resources for the running game session."
+    }
+  ],
+  "initial": "unallocated",
+  "states": [
+    {
+      "id": "unallocated",
+      "label": "Unallocated",
+      "doc": "Application resources have yet to be initialized."
+    },
+    {
+      "id": "base-resources",
+      "label": "Base resources",
+      "doc": "Core grids, fonts and wave output have been initialized.",
+      "machine": "wave-mixer-lifecycle"
+    },
+    {
+      "id": "session-bitmaps",
+      "label": "Session bitmaps",
+      "doc": "Game bitmaps have been loaded during session startup.",
+      "machine": "map-atlas-blit"
+    },
+    {
+      "id": "session-renderer",
+      "label": "Session renderer",
+      "doc": "Render tables are loaded and the session can draw map rectangles.",
+      "machine": "map-rect-redraw"
+    },
+    {
+      "id": "session-ready",
+      "label": "Session ready",
+      "doc": "Session resources and animation subsystems have been initialized."
+    },
+    {
+      "id": "released",
+      "label": "Released",
+      "doc": "ReleaseGameSession has finished freeing session and application resources.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "base-resources",
+      "doc": "Initialize grids, the coordinate mapping, fonts and the wave mixer.",
+      "src": "GFX.PAS:1804",
+      "from": "unallocated",
+      "event": "initialize",
+      "calls": [
+        "InitializeMapDataGrids",
+        "AllocateMapLayers",
+        "InitializeGameDataTables",
+        "InitializeIsometricCoordinateGrid",
+        "InitializeFontResources",
+        "InitializeWaveMixer",
+        "ENDE.InitializeCommonTextResources"
+      ]
+    },
+    {
+      "to": "session-bitmaps",
+      "doc": "Load game data tables and bitmap assets, then report 50 percent.",
+      "src": "GFX.PAS:1841",
+      "from": "base-resources",
+      "event": "load",
+      "calls": [
+        "LoadGameDataTables",
+        "LoadGameBitmaps"
+      ]
+    },
+    {
+      "to": "session-renderer",
+      "doc": "Allocate render tables after the subsystem initialization reaches the rendering stage.",
+      "src": "GFX.PAS:1783",
+      "from": "session-bitmaps",
+      "calls": [
+        "DARSTELL.AllocateAndLoadRenderTables"
+      ]
+    },
+    {
+      "to": "session-ready",
+      "doc": "Finish subsystem startup and report 100 percent.",
+      "src": "GFX.PAS:1844",
+      "from": "session-renderer",
+      "calls": [
+        "SOUND.AllocateSabotageAndBuildingEventBuffers",
+        "BAUMENU.ResetMidiPlaylist",
+        "WASNUN.UpdateProgressPercent"
+      ]
+    },
+    {
+      "to": "released",
+      "doc": "Close MIDI, free render tables and bitmaps, and shut down the application resources.",
+      "src": "GFX.PAS:1864",
+      "from": "session-ready",
+      "event": "release",
+      "calls": [
+        "BAUMENU.CloseMidiPlayer",
+        "SOUND.FreeSabotageBuffer",
+        "DARSTELL.FreeRenderTables",
+        "ReleaseGameResources"
+      ]
+    }
+  ],
+  "notes": [
+    "The transition sequence follows the German GFX definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events."
+  ]
+}

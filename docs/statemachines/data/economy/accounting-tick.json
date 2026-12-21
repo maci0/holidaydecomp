@@ -1,0 +1,256 @@
+{
+  "id": "accounting-tick",
+  "title": "Accounting tick",
+  "level": 2,
+  "parent": "economy-overview",
+  "subsystem": "economy",
+  "kind": "fsm",
+  "summary": "DispatchAccountingTick runs once per GameSpeedPeriod animation ticks. A calendar day change only advances construction countdowns; every other call increments the monthly Tick counter, resets it on day 1, runs the January rollover and scenario check, and hands Tick to RunAccountingPhase.",
+  "stateVar": "AccountingClock.Tick",
+  "sources": [
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "DispatchAccountingTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "AdvancePlacementCountdowns",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.AnimationsTimerTimer",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "day",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 1,
+      "max": 31,
+      "doc": "Calendar day of month from GetCalendarDay."
+    },
+    {
+      "name": "month",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 1,
+      "max": 12,
+      "doc": "Calendar month from GetCalendarMonth; 1 is January."
+    },
+    {
+      "name": "dayMark",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 31,
+      "doc": "AccountingClock.DayMark: the day seen by the last day-change call (saved with the game)."
+    },
+    {
+      "name": "tick",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 65535,
+      "doc": "AccountingClock.Tick: calls since the counter last reset on day 1; RunAccountingPhase uses it as the phase number."
+    }
+  ],
+  "events": [
+    {
+      "id": "accounting-timer",
+      "label": "Accounting timer fires",
+      "doc": "AnimationsTimerTimer reached GameSpeedPeriod ticks and called DispatchAccountingTick."
+    },
+    {
+      "id": "day-changed",
+      "label": "New calendar day seen",
+      "doc": "The calendar day differs from the stored DayMark."
+    }
+  ],
+  "initial": "waiting",
+  "states": [
+    {
+      "id": "waiting",
+      "label": "Waiting for timer",
+      "doc": "Between calls; the main screen counts animation ticks in AccountingTicks."
+    },
+    {
+      "id": "check-day",
+      "label": "Day changed?",
+      "doc": "Compares the calendar day with AccountingClock.DayMark.",
+      "kind": "choice"
+    },
+    {
+      "id": "advance-countdowns",
+      "label": "Construction countdowns",
+      "doc": "AdvancePlacementCountdowns decrements each pending placement; those at zero complete via WORLDOBJ.CompleteTimedPlacement and close an info box over their footprint."
+    },
+    {
+      "id": "count-tick",
+      "label": "Count tick",
+      "doc": "Tick was incremented; checks for the day-1 reset."
+    },
+    {
+      "id": "annual-check",
+      "label": "January?",
+      "doc": "Tick was reset on day 1; in January the annual rollover runs.",
+      "kind": "choice"
+    },
+    {
+      "id": "annual-rollover",
+      "label": "Annual rollover",
+      "doc": "RunAnnualAccountingRollover.",
+      "machine": "accounting-annual-rollover"
+    },
+    {
+      "id": "scenario-check-gate",
+      "label": "Scenario check due?",
+      "doc": "January and Tick = 5 trigger CheckScenarioOutcome.",
+      "kind": "choice"
+    },
+    {
+      "id": "scenario-check",
+      "label": "Scenario check",
+      "doc": "CheckScenarioOutcome.",
+      "machine": "scenario-outcome-check"
+    },
+    {
+      "id": "run-phase",
+      "label": "Run phase Tick",
+      "doc": "RunAccountingPhase(Tick) performs the step scheduled for this tick.",
+      "machine": "accounting-month-phases"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "waiting",
+      "to": "check-day",
+      "event": "accounting-timer",
+      "doc": "The accounting timer fires.",
+      "src": "SCHIRM.PAS:1373"
+    },
+    {
+      "from": "check-day",
+      "to": "advance-countdowns",
+      "guard": "day != dayMark",
+      "calls": [
+        "AdvancePlacementCountdowns"
+      ],
+      "doc": "A new day: countdowns advance and no phase runs on this call.",
+      "src": "ABRECHNE.PAS:2112"
+    },
+    {
+      "from": "advance-countdowns",
+      "to": "waiting",
+      "actions": [
+        "dayMark = day"
+      ],
+      "doc": "DayMark takes the current day.",
+      "src": "ABRECHNE.PAS:2116"
+    },
+    {
+      "from": "check-day",
+      "to": "count-tick",
+      "guard": "day == dayMark",
+      "actions": [
+        "tick += 1"
+      ],
+      "doc": "Same day: Tick is incremented.",
+      "src": "ABRECHNE.PAS:2120"
+    },
+    {
+      "from": "count-tick",
+      "to": "annual-check",
+      "guard": "tick > 12 && day == 1",
+      "actions": [
+        "tick = 0"
+      ],
+      "doc": "After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0.",
+      "src": "ABRECHNE.PAS:2123"
+    },
+    {
+      "from": "count-tick",
+      "to": "scenario-check-gate",
+      "guard": "!(tick > 12 && day == 1)",
+      "doc": "No reset on this call.",
+      "src": "ABRECHNE.PAS:2121"
+    },
+    {
+      "from": "annual-check",
+      "to": "annual-rollover",
+      "guard": "month == 1",
+      "calls": [
+        "RunAnnualAccountingRollover"
+      ],
+      "doc": "January 1: the year closes.",
+      "src": "ABRECHNE.PAS:2124"
+    },
+    {
+      "from": "annual-check",
+      "to": "scenario-check-gate",
+      "guard": "month != 1",
+      "doc": "Any other month: no rollover.",
+      "src": "ABRECHNE.PAS:2124"
+    },
+    {
+      "from": "annual-rollover",
+      "to": "scenario-check-gate",
+      "doc": "Rollover finished.",
+      "src": "ABRECHNE.PAS:2126"
+    },
+    {
+      "from": "scenario-check-gate",
+      "to": "scenario-check",
+      "guard": "month == 1 && tick == 5",
+      "calls": [
+        "CheckScenarioOutcome"
+      ],
+      "doc": "January at Tick 5: the win and loss conditions are checked once a year.",
+      "src": "ABRECHNE.PAS:2126"
+    },
+    {
+      "from": "scenario-check-gate",
+      "to": "run-phase",
+      "guard": "!(month == 1 && tick == 5)",
+      "calls": [
+        "RunAccountingPhase"
+      ],
+      "doc": "Not the yearly check tick.",
+      "src": "ABRECHNE.PAS:2127"
+    },
+    {
+      "from": "scenario-check",
+      "to": "run-phase",
+      "calls": [
+        "RunAccountingPhase"
+      ],
+      "doc": "Phase 5 runs after the scenario check.",
+      "src": "ABRECHNE.PAS:2127"
+    },
+    {
+      "from": "run-phase",
+      "to": "waiting",
+      "doc": "RunAccountingPhase returns.",
+      "src": "ABRECHNE.PAS:2128"
+    },
+    {
+      "from": "*",
+      "to": "advance-countdowns",
+      "event": "day-changed",
+      "doc": "The calendar day moved on.",
+      "src": "ABRECHNE.PAS:2112"
+    }
+  ],
+  "notes": [
+    "Tick counts calls, not days: the month's phase schedule runs as fast as GameSpeedPeriod lets the timer fire, and phases above the number of calls a month gets are skipped. How many calls a month gets at each speed is not established.",
+    "The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.",
+    "AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1253."
+  ]
+}

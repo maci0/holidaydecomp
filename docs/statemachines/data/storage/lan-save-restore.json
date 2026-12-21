@@ -1,0 +1,240 @@
+{
+  "id": "lan-save-restore",
+  "title": "Experimental LAN save restore",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "protocol",
+  "summary": "The multiplayer loader checks the LAN save before reading game data, then restores the saved multiplayer turn and active finance account.",
+  "sources": [
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "OpenLanRead",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "LoadSavedGame",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "canOpen",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The read-only open operation succeeded."
+    },
+    {
+      "name": "acceptedTag",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The LAN validation and subsequent tag read both succeeded."
+    },
+    {
+      "name": "coreRead",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The game-state sequence completed with zero IOResult."
+    },
+    {
+      "name": "turnRead",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The multiplayer trailer was read and finance selection completed."
+    },
+    {
+      "name": "inProgress",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The saved multiplayer outcome equals LanInProgress."
+    },
+    {
+      "name": "company",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "doc": "The company identifier read from the saved multiplayer turn.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "waitingForGuest",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The restored turn belongs to company two in an ongoing LAN match."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Open file",
+      "doc": "Attempt to open the experimental LAN file in byte mode."
+    },
+    {
+      "id": "validate",
+      "label": "Validate save",
+      "doc": "Check the save format and read its leading tag."
+    },
+    {
+      "id": "read",
+      "label": "Read snapshot",
+      "doc": "Restore game-wide records and ask Pascal for the resulting I/O status."
+    },
+    {
+      "id": "turn",
+      "label": "Apply turn",
+      "doc": "Read the multiplayer extension and apply the saved turn."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Ready",
+      "doc": "The caller requested a LAN restore, with no opened stream yet."
+    },
+    {
+      "id": "open",
+      "label": "Opened read-only",
+      "doc": "The save is open in byte mode with sharing that denies writes."
+    },
+    {
+      "id": "validated",
+      "label": "Validated",
+      "doc": "The LAN header was checked and its tag was consumed."
+    },
+    {
+      "id": "snapshot",
+      "label": "Snapshot restored",
+      "doc": "Core and subsystem records have been read and checked for I/O errors."
+    },
+    {
+      "id": "restored",
+      "label": "Turn restored",
+      "doc": "The finance accounts and saved turn are applied and the file is closed.",
+      "kind": "final"
+    },
+    {
+      "id": "open-error",
+      "label": "Open failed",
+      "doc": "Opening the LAN stream raised an I/O error.",
+      "kind": "final"
+    },
+    {
+      "id": "stream-error",
+      "label": "Read failed",
+      "doc": "An open stream was closed before propagating the load exception.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "open",
+      "src": "MONITOR.PAS:1229",
+      "doc": "Open the save and restore the caller’s original FileMode afterward.",
+      "from": "idle",
+      "event": "open",
+      "guard": "canOpen",
+      "calls": [
+        "OpenLanRead"
+      ]
+    },
+    {
+      "to": "open-error",
+      "src": "MONITOR.PAS:1188",
+      "doc": "Propagate the failed open after restoring FileMode.",
+      "from": "idle",
+      "event": "open",
+      "guard": "!canOpen",
+      "calls": [
+        "OpenLanRead"
+      ]
+    },
+    {
+      "to": "validated",
+      "src": "MONITOR.PAS:1231",
+      "doc": "Validate the LAN save and consume its LAN tag.",
+      "from": "open",
+      "event": "validate",
+      "guard": "acceptedTag",
+      "calls": [
+        "LANSTATE.CheckLanSave",
+        "BlockRead"
+      ]
+    },
+    {
+      "to": "stream-error",
+      "src": "MONITOR.PAS:1235",
+      "doc": "Close the LAN save and re-raise a validation or tag-read exception.",
+      "from": "open",
+      "event": "validate",
+      "guard": "!acceptedTag",
+      "calls": [
+        "CloseFile"
+      ]
+    },
+    {
+      "to": "snapshot",
+      "src": "MONITOR.PAS:1250",
+      "doc": "Read the game’s core and subsystem state before reading the LAN extension.",
+      "from": "validated",
+      "event": "read",
+      "guard": "coreRead",
+      "calls": [
+        "STATEIO.ReadCoreGameState",
+        "SCHLUSS.ReadRegionState",
+        "SOUND.ReadSabotageAndBuildingEventState"
+      ]
+    },
+    {
+      "to": "stream-error",
+      "src": "MONITOR.PAS:1280",
+      "doc": "Raise an I/O error for the snapshot and close through the LAN finally block.",
+      "from": "validated",
+      "event": "read",
+      "guard": "!coreRead",
+      "calls": [
+        "IOResult",
+        "CloseFile"
+      ]
+    },
+    {
+      "to": "restored",
+      "src": "MONITOR.PAS:1281",
+      "doc": "Read the finance accounts and turn, select the active finance company and close.",
+      "from": "snapshot",
+      "event": "turn",
+      "guard": "turnRead",
+      "actions": [
+        "waitingForGuest = company == 2 && inProgress"
+      ],
+      "calls": [
+        "GELDMENU.ReadLanFinanceAccounts",
+        "BlockRead",
+        "GELDMENU.SelectLanFinanceCompany",
+        "CloseFile"
+      ]
+    },
+    {
+      "to": "stream-error",
+      "src": "MONITOR.PAS:1296",
+      "doc": "Close through the LAN finally block when trailer processing raises.",
+      "from": "snapshot",
+      "event": "turn",
+      "guard": "!turnRead",
+      "calls": [
+        "CloseFile"
+      ]
+    }
+  ],
+  "notes": [
+    "This is conditional MULTIPLAYER source for ForLan = True. Filename validation for probes belongs to IsLanSave. A later read error can occur after game globals have already changed. The model groups exceptions at their I/O boundaries."
+  ]
+}

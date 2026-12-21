@@ -1,0 +1,262 @@
+{
+  "id": "hd-outline-text",
+  "title": "HD outline text and bitmap fallback",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "lifecycle",
+  "summary": "Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered.",
+  "sources": [
+    {
+      "file": "src/main/HDTEXT.PAS",
+      "function": "BeginTextRender",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HDTEXT.PAS",
+      "function": "DrawOutlineGlyph",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HDTEXT.PAS",
+      "function": "RenderGlyph",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/HDTEXT.PAS",
+      "function": "EndTextRender",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "dc_saved",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "SaveDC succeeded for the target device context."
+    },
+    {
+      "name": "scale_requested",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "doc": "Scale supplied to BeginTextRender.",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "scale",
+      "role": "internal",
+      "type": "int",
+      "init": 1,
+      "doc": "Effective glyph scale, reset to one on SaveDC failure."
+    },
+    {
+      "name": "font_ready",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Valid band ink, TrueType font selection and usable metrics."
+    },
+    {
+      "name": "glyph",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "doc": "Atlas glyph index, where zero bypasses outline drawing.",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "outline_drawn",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "DrawOutlineGlyph succeeds for this character and scaled advance."
+    },
+    {
+      "name": "used_outline",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The latest glyph was drawn with the outline font."
+    },
+    {
+      "name": "restore_dc",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the active render saved the original GDI state."
+    }
+  ],
+  "events": [
+    {
+      "id": "begin",
+      "label": "Begin",
+      "doc": "Begin a text draw with a target, atlas, scale and color band."
+    },
+    {
+      "id": "glyph",
+      "label": "Glyph",
+      "doc": "Draw the next character and its atlas glyph."
+    },
+    {
+      "id": "end",
+      "label": "End",
+      "doc": "Finish drawing this string and restore saved GDI state."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "There is no active text render context."
+    },
+    {
+      "id": "setup",
+      "label": "Setup",
+      "doc": "Saving GDI state and preparing outline drawing.",
+      "kind": "choice"
+    },
+    {
+      "id": "bitmap",
+      "label": "Bitmap",
+      "doc": "The render context draws each glyph from the bitmap atlas."
+    },
+    {
+      "id": "outline",
+      "label": "Outline",
+      "doc": "The render context can attempt outline glyph drawing."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "setup",
+      "doc": "Save the target DC and record whether restoration is needed.",
+      "src": "HDTEXT.PAS:91",
+      "from": "idle",
+      "event": "begin",
+      "actions": [
+        "restore_dc = dc_saved",
+        "scale = scale_requested"
+      ],
+      "calls": [
+        "SaveDC"
+      ]
+    },
+    {
+      "to": "bitmap",
+      "doc": "Force scale one if the DC cannot be saved.",
+      "src": "HDTEXT.PAS:94",
+      "from": "setup",
+      "guard": "!restore_dc",
+      "actions": [
+        "scale = 1"
+      ]
+    },
+    {
+      "to": "bitmap",
+      "doc": "Retain the atlas path when any outline prerequisite fails.",
+      "src": "HDTEXT.PAS:99",
+      "from": "setup",
+      "guard": "restore_dc && !font_ready"
+    },
+    {
+      "to": "outline",
+      "doc": "Enable outline drawing after setting transparent background, alignment and ink.",
+      "src": "HDTEXT.PAS:114",
+      "from": "setup",
+      "guard": "restore_dc && font_ready",
+      "calls": [
+        "OutlineFont",
+        "SelectObject",
+        "GetTextMetrics",
+        "SetTextColor"
+      ]
+    },
+    {
+      "to": "outline",
+      "doc": "Draw the glyph as an outline and skip both atlas blits.",
+      "src": "HDTEXT.PAS:182",
+      "from": "outline",
+      "event": "glyph",
+      "guard": "glyph != 0 && outline_drawn",
+      "actions": [
+        "used_outline = 1"
+      ],
+      "calls": [
+        "DrawOutlineGlyph"
+      ]
+    },
+    {
+      "to": "outline",
+      "doc": "Use the atlas mask and ink after an unavailable or failed outline.",
+      "src": "HDTEXT.PAS:183",
+      "from": "outline",
+      "event": "glyph",
+      "guard": "glyph == 0 || !outline_drawn",
+      "actions": [
+        "used_outline = 0"
+      ],
+      "calls": [
+        "StretchBlt",
+        "StretchBlt"
+      ]
+    },
+    {
+      "to": "bitmap",
+      "doc": "Use the bitmap mask followed by the selected band ink.",
+      "src": "HDTEXT.PAS:183",
+      "from": "bitmap",
+      "event": "glyph",
+      "actions": [
+        "used_outline = 0"
+      ],
+      "calls": [
+        "StretchBlt",
+        "StretchBlt"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Restore the target DC saved at the start of the render.",
+      "src": "HDTEXT.PAS:191",
+      "from": "bitmap",
+      "event": "end",
+      "guard": "restore_dc",
+      "actions": [
+        "restore_dc = 0"
+      ],
+      "calls": [
+        "RestoreDC"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Restore the target DC saved at the start of the render.",
+      "src": "HDTEXT.PAS:191",
+      "from": "outline",
+      "event": "end",
+      "guard": "restore_dc",
+      "actions": [
+        "restore_dc = 0"
+      ],
+      "calls": [
+        "RestoreDC"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Finish drawing when SaveDC did not provide a context to restore.",
+      "src": "HDTEXT.PAS:191",
+      "from": "bitmap",
+      "event": "end",
+      "guard": "!restore_dc"
+    }
+  ],
+  "notes": [
+    "The outline drawing input represents character eligibility, metrics, font-width retries and the final text draw result. Win32 additionally checks its converted glyph index."
+  ]
+}

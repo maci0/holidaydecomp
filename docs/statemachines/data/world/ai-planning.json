@@ -1,0 +1,262 @@
+{
+  "id": "ai-planning",
+  "title": "Computer company AI task planner",
+  "summary": "Run one persistent company task step, with a loan check, randomized redevelopment, and counted waits.",
+  "kind": "fsm",
+  "sources": [
+    {
+      "file": "src/main/BAUEN.PAS",
+      "function": "StepNextActorTask",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUEN.PAS",
+      "function": "AdvanceActorTaskState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/BAUEN.PAS",
+      "function": "ResetActorBuildStates",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "plan",
+      "label": "Plan",
+      "doc": "Review loans and decide the next company task.",
+      "value": "2"
+    },
+    {
+      "id": "build",
+      "label": "Build",
+      "doc": "Delegate to the persistent building substate.",
+      "value": "0",
+      "machine": "ai-building"
+    },
+    {
+      "id": "wait",
+      "label": "Wait",
+      "doc": "Count this company\u2019s idle steps before reevaluating.",
+      "value": "4"
+    },
+    {
+      "id": "redevelop",
+      "label": "Redevelop",
+      "doc": "Pace the search for a poorly performing property.",
+      "value": "5"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "plan",
+      "to": "wait",
+      "src": "BAUEN.PAS:1361",
+      "doc": "A company in loan trouble usually waits instead of building.",
+      "event": "tick",
+      "guard": "!bankrupt && loanTrouble && randomRoll >= 1",
+      "calls": [
+        "BalanceActorLoans"
+      ]
+    },
+    {
+      "from": "plan",
+      "to": "redevelop",
+      "src": "BAUEN.PAS:1358",
+      "doc": "A zero roll chooses redevelopment after the loan check.",
+      "event": "tick",
+      "guard": "!bankrupt && randomRoll == 0",
+      "calls": [
+        "BalanceActorLoans"
+      ]
+    },
+    {
+      "from": "plan",
+      "to": "build",
+      "src": "BAUEN.PAS:1364",
+      "doc": "Without loan trouble the normal nonzero roll returns to building.",
+      "event": "tick",
+      "guard": "!bankrupt && !loanTrouble && randomRoll >= 1",
+      "calls": [
+        "BalanceActorLoans"
+      ]
+    },
+    {
+      "from": "wait",
+      "to": "wait",
+      "src": "BAUEN.PAS:1406",
+      "doc": "Count one more wait step for this actor.",
+      "event": "tick",
+      "guard": "!bankrupt && waitTicks < 10",
+      "actions": [
+        "waitTicks += 1"
+      ]
+    },
+    {
+      "from": "wait",
+      "to": "plan",
+      "src": "BAUEN.PAS:1407",
+      "doc": "The eleventh wait step sends the company back to planning.",
+      "event": "tick",
+      "guard": "!bankrupt && waitTicks >= 10",
+      "actions": [
+        "waitTicks = 0"
+      ]
+    },
+    {
+      "from": "redevelop",
+      "to": "redevelop",
+      "src": "BAUEN.PAS:1372",
+      "doc": "Wait until the redevelopment scan is due.",
+      "event": "tick",
+      "guard": "!bankrupt && redevelopmentTicks < 1",
+      "actions": [
+        "redevelopmentTicks += 1"
+      ]
+    },
+    {
+      "from": "redevelop",
+      "to": "wait",
+      "src": "BAUEN.PAS:1400",
+      "doc": "Wait if there is no eligible poorly performing property.",
+      "event": "tick",
+      "guard": "!bankrupt && redevelopmentTicks >= 1 && !eligible",
+      "actions": [
+        "redevelopmentTicks = 0"
+      ],
+      "calls": [
+        "FindLowestEligibleBuildingPercent"
+      ]
+    },
+    {
+      "from": "redevelop",
+      "to": "plan",
+      "src": "BAUEN.PAS:1397",
+      "doc": "Handle the target and return to planning. The action can be an auction attempt or demolition.",
+      "event": "tick",
+      "guard": "!bankrupt && redevelopmentTicks >= 1 && eligible",
+      "actions": [
+        "redevelopmentTicks = 0"
+      ],
+      "calls": [
+        "FindLowestEligibleBuildingPercent",
+        "ArmTimedEvent or DemolishTileOrBuilding"
+      ]
+    },
+    {
+      "from": "build",
+      "to": "build",
+      "src": "BAUEN.PAS:1350",
+      "doc": "Keep the building task when its substate does not change the outer task.",
+      "event": "tick",
+      "guard": "!bankrupt && buildTask == 0",
+      "calls": [
+        "AdvanceActorBuildingState"
+      ]
+    },
+    {
+      "from": "build",
+      "to": "plan",
+      "src": "BAUEN.PAS:1350",
+      "doc": "Return to planning when the building step signals a planning handoff.",
+      "event": "tick",
+      "guard": "!bankrupt && buildTask == 2",
+      "calls": [
+        "AdvanceActorBuildingState"
+      ]
+    },
+    {
+      "from": "build",
+      "to": "wait",
+      "src": "BAUEN.PAS:1350",
+      "doc": "Wait when the building choice substate signals no available choice.",
+      "event": "tick",
+      "guard": "!bankrupt && buildTask == 4",
+      "calls": [
+        "AdvanceActorBuildingState"
+      ]
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "src": "BAUEN.PAS:1348",
+      "doc": "Leave the task and its counters unchanged for a bankrupt company.",
+      "event": "tick",
+      "guard": "bankrupt"
+    }
+  ],
+  "variables": [
+    {
+      "name": "bankrupt",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether the selected actor was issued a bankruptcy event."
+    },
+    {
+      "name": "loanTrouble",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether a loan request is flagged and the balance remains negative after loan handling."
+    },
+    {
+      "name": "randomRoll",
+      "type": "int",
+      "role": "input",
+      "init": 1,
+      "doc": "Random(100) in loan trouble, otherwise Random(1000). Zero picks redevelopment.",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "eligible",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether the redevelopment search found an eligible property."
+    },
+    {
+      "name": "buildTask",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Task byte left by the building step. The reset-rooted model uses zero, two or four.",
+      "values": {
+        "0": "Build",
+        "2": "Plan",
+        "4": "Wait"
+      }
+    },
+    {
+      "name": "waitTicks",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Wait steps elapsed for this actor."
+    },
+    {
+      "name": "redevelopmentTicks",
+      "type": "int",
+      "role": "internal",
+      "init": 0,
+      "doc": "Steps elapsed since the last redevelopment search."
+    }
+  ],
+  "events": [
+    {
+      "id": "tick",
+      "label": "Tick",
+      "doc": "Step this computer company on its next turn in the rotating scheduler."
+    }
+  ],
+  "notes": [
+    "StepNextActorTask increments TaskIteration before selecting actor 2 plus its remainder modulo the computer opponent count. With no opponents it calls no task.",
+    "This model starts at reset task 2. The task dispatcher also handles byte 1 as another building entry and byte 3 as a sell label. The modeled reset-rooted transitions assign neither byte.",
+    "Redevelopment uses a separate random roll and target checks inside the abstract action."
+  ],
+  "parent": "world-overview",
+  "level": 2,
+  "subsystem": "world",
+  "initial": "plan"
+}

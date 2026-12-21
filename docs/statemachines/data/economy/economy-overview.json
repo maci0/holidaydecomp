@@ -1,0 +1,153 @@
+{
+  "id": "economy-overview",
+  "title": "Holiday Island economy overview",
+  "level": 1,
+  "parent": "holiday-island",
+  "subsystem": "economy",
+  "kind": "dispatcher",
+  "summary": "Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).",
+  "sources": [
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "DispatchAccountingTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "ScheduleAuction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "OpenFinanceView",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "AddFinanceAccountValue",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-accounting-tick",
+      "label": "Accounting tick",
+      "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick."
+    },
+    {
+      "id": "to-auction-lifecycle",
+      "label": "Auction window",
+      "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival."
+    },
+    {
+      "id": "to-finance-window",
+      "label": "Finance window",
+      "doc": "The player presses the finance mode button, or the January rollover opens tab 1."
+    },
+    {
+      "id": "to-finance-ledger",
+      "label": "Finance ledger and history",
+      "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139."
+    },
+    {
+      "id": "done",
+      "label": "part finished",
+      "doc": "The active part has done its work and returns to the code that called it."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Island economy at rest",
+      "doc": "No accounting step, auction or finance window action is running; the resort game continues on the map."
+    },
+    {
+      "id": "accounting-tick",
+      "label": "Accounting tick",
+      "doc": "Per-tick accounting clock: daily construction countdowns, the monthly phase counter, the January rollover and the scenario check.",
+      "machine": "accounting-tick"
+    },
+    {
+      "id": "auction-lifecycle",
+      "label": "Auction window",
+      "doc": "Auction from scheduling through the bidding window to settlement or the computer-only resolution.",
+      "machine": "auction-lifecycle"
+    },
+    {
+      "id": "finance-window",
+      "label": "Finance window",
+      "doc": "The finance (Geldmenu) window: open, collapsed while dragged, tab selection and closing.",
+      "machine": "finance-window"
+    },
+    {
+      "id": "finance-ledger",
+      "label": "Finance ledger and history",
+      "doc": "Current and previous year account rows and the 120-sample history graphs shown in the finance window.",
+      "machine": "finance-ledger"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "accounting-tick",
+      "event": "to-accounting-tick",
+      "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
+      "src": "SCHIRM.PAS:1373"
+    },
+    {
+      "from": "accounting-tick",
+      "to": "idle",
+      "event": "done",
+      "doc": "Accounting tick has finished its step and control returns to the caller.",
+      "src": "ABRECHNE.PAS:2129"
+    },
+    {
+      "from": "idle",
+      "to": "auction-lifecycle",
+      "event": "to-auction-lifecycle",
+      "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival.",
+      "src": "AUKTION.PAS:278"
+    },
+    {
+      "from": "auction-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "Auction window has finished its step and control returns to the caller.",
+      "src": "AUKTION.PAS:221"
+    },
+    {
+      "from": "idle",
+      "to": "finance-window",
+      "event": "to-finance-window",
+      "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
+      "src": "DATEN.PAS:1703"
+    },
+    {
+      "from": "finance-window",
+      "to": "idle",
+      "event": "done",
+      "doc": "Finance window has finished its step and control returns to the caller.",
+      "src": "GELDMENU.PAS:1328"
+    },
+    {
+      "from": "idle",
+      "to": "finance-ledger",
+      "event": "to-finance-ledger",
+      "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
+      "src": "ABRECHNE.PAS:1976"
+    },
+    {
+      "from": "finance-ledger",
+      "to": "idle",
+      "event": "done",
+      "doc": "Finance ledger and history has finished its step and control returns to the caller.",
+      "src": "GELDMENU.PAS:1195"
+    }
+  ],
+  "notes": [
+    "A map of the parts below it. The accounting tick, an open auction and the finance window can all be active in the game at once; the map follows one at a time.",
+    "Retail means the Win16 MAIN (German) and ENGLISH editions. Code under {$IFDEF MULTIPLAYER} or {$IFDEF HD_WIN32} belongs to the experimental LAN and Win32 builds of this reconstruction and is not part of either retail EXE."
+  ]
+}

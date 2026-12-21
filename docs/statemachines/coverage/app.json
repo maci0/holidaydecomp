@@ -1,0 +1,11 @@
+[
+  { "file": "src/main/HOLIDAY.DPR", "verdict": "machine", "machine": "app-program-entry", "reason": "Program block: single instance check, eighteen CreateForm calls and Application.Run." },
+  { "file": "src/main/BACKGROU.PAS", "verdict": "machine", "machine": "app-startup-sequencer", "reason": "THintergrund.Timer1Timer is a case over Timer1.Tag that sequences intro, start window, island build and game entry." },
+  { "file": "src/main/DUMMY.PAS", "verdict": "part-of", "machine": "app-movie-key-routing", "reason": "TDummyForm.FormKeyDown routes movie skip keys to the ending or background form; the bounded map readers in the same unit are stateless." },
+  { "file": "src/main/START.PAS", "verdict": "machine", "machine": "app-start-window", "reason": "Start window buttons toggle MAP.StartScenarioModeActive and hand control to the startup timer (tags 1000 and 700) or terminate." },
+  { "file": "src/main/SESSION.PAS", "verdict": "machine", "machine": "app-mode-button-bar", "reason": "ToggleSelectedModeButton toggles MAP.ModeButtonStates and MAP.ActiveMapToolMode for the 23 main screen mode buttons." },
+  { "file": "src/main/PAUSE.PAS", "verdict": "machine", "machine": "app-pause-window", "reason": "Pause window lifecycle: show stops the animation timer, any key or click closes it and resumes." },
+  { "file": "src/main/ENDE.PAS", "verdict": "machine", "machine": "app-end-menu", "reason": "Exit menu tracks MAP.EndMenuResources.PressedControlId across mouse down and up, and QuitInProgress during the quit save." },
+  { "file": "src/main/SCHLUSS.PAS", "verdict": "machine", "machine": "app-ending-window", "reason": "FilmPlaying and MovieExitMode drive outcome movie, summary and farewell movie; the region linked lists in the unit are data structures." },
+  { "file": "src/main/WASNUN.PAS", "verdict": "machine", "machine": "app-progress-window", "reason": "Progress window lifecycle: show allocates the WasNun.txt message table, messages and percent redraw, hide frees it." }
+]

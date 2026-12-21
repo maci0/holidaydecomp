@@ -1,0 +1,208 @@
+{
+  "id": "ui-building-overview",
+  "title": "Building overview menu",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "dispatcher",
+  "summary": "The building overview can locate, repair and reprice the selected row. Access to the selection is bounded by the last populated row.",
+  "initial": "hidden",
+  "sources": [
+    {
+      "file": "src/main/UBERMENU.PAS",
+      "function": "ShowMenu",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UBERMENU.PAS",
+      "function": "TMenuCloseButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UBERMENU.PAS",
+      "function": "TMenuLocateButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UBERMENU.PAS",
+      "function": "TMenuRepairButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UBERMENU.PAS",
+      "function": "TMenuDecreaseButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/UBERMENU.PAS",
+      "function": "TMenuIncreaseButton.Activate",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "selected",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Zero-based selected row index used by the action handlers."
+    },
+    {
+      "name": "lastRow",
+      "role": "input",
+      "type": "int",
+      "init": -1,
+      "doc": "Index of the last populated overview row; -1 means an empty list."
+    },
+    {
+      "name": "mode",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Overview mode. Modes 0 and 1 change the unit fee."
+    }
+  ],
+  "events": [
+    {
+      "id": "show-overview",
+      "label": "Show overview",
+      "doc": "Initialize, center and draw the building overview."
+    },
+    {
+      "id": "close-overview",
+      "label": "Close overview",
+      "doc": "Hide the building overview after activation of the close button."
+    },
+    {
+      "id": "locate-building",
+      "label": "Locate building",
+      "doc": "Recenter the main viewport on the selected building."
+    },
+    {
+      "id": "repair-building",
+      "label": "Repair building",
+      "doc": "Repair the selected building and redraw the overview rows."
+    },
+    {
+      "id": "decrease-charge",
+      "label": "Decrease charge",
+      "doc": "Decrease the fee or price for the selected building."
+    },
+    {
+      "id": "increase-charge",
+      "label": "Increase charge",
+      "doc": "Increase the fee or price for the selected building."
+    }
+  ],
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "The building overview form is hidden."
+    },
+    {
+      "id": "shown",
+      "label": "Shown",
+      "doc": "The building overview rows and action controls are displayed."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "shown",
+      "doc": "Initialize, center and draw the building overview.",
+      "src": "UBERMENU.PAS:588",
+      "event": "show-overview",
+      "calls": [
+        "InitializeMenu",
+        "DrawMenuModeHeader",
+        "DrawMenuRows"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "hidden",
+      "doc": "Hide the building overview after activation of the close button.",
+      "src": "UBERMENU.PAS:329",
+      "event": "close-overview",
+      "calls": [
+        "HideMenu"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "doc": "Recenter the main viewport on the selected building.",
+      "src": "UBERMENU.PAS:253",
+      "event": "locate-building",
+      "guard": "selected <= lastRow",
+      "calls": [
+        "RecenterMainMapViewport"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "doc": "Repair the selected building and redraw the overview rows.",
+      "src": "UBERMENU.PAS:239",
+      "event": "repair-building",
+      "guard": "selected <= lastRow",
+      "calls": [
+        "RepairBuilding",
+        "DrawMenuRows"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "doc": "Decrease the selected building unit fee and redraw.",
+      "src": "UBERMENU.PAS:280",
+      "event": "decrease-charge",
+      "guard": "selected <= lastRow && (mode == 0 || mode == 1)",
+      "calls": [
+        "StepFeeDown",
+        "DrawMenuRows"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "doc": "Decrease the selected building category price and redraw.",
+      "src": "UBERMENU.PAS:283",
+      "event": "decrease-charge",
+      "guard": "selected <= lastRow && mode != 0 && mode != 1",
+      "calls": [
+        "StepPriceDown",
+        "DrawMenuRows"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "doc": "Increase the selected building unit fee and redraw.",
+      "src": "UBERMENU.PAS:313",
+      "event": "increase-charge",
+      "guard": "selected <= lastRow && (mode == 0 || mode == 1)",
+      "calls": [
+        "StepFeeUp",
+        "DrawMenuRows"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "doc": "Increase the selected building category price and redraw.",
+      "src": "UBERMENU.PAS:316",
+      "event": "increase-charge",
+      "guard": "selected <= lastRow && mode != 0 && mode != 1",
+      "calls": [
+        "StepPriceUp",
+        "DrawMenuRows"
+      ]
+    }
+  ],
+  "notes": [
+    "This model covers retail handlers. The experimental MULTIPLAYER code adds ownership checks and sends guest building actions to the host. Locate remains local.",
+    "Table construction, scrolling and row hit tests provide the selection and mode inputs."
+  ]
+}

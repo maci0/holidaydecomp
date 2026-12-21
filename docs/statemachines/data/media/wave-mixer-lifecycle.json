@@ -1,0 +1,412 @@
+{
+  "id": "wave-mixer-lifecycle",
+  "title": "Wave mixer lifecycle",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "lifecycle",
+  "summary": "The mixer is gated by a game feature flag. Initialization builds sample handles and requests activation, while later calls can deactivate, reactivate or free the mixer.",
+  "sources": [
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "InitializeWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ActivateWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "DeactivateWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ShutdownWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "SetWaveOutputVolume",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ApplyNewsVolume",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "InitializeWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "ActivateWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "DeactivateWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "ShutdownWaveMixer",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "SetWaveOutputVolume",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "ApplyNewsVolume",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "feature",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "GameFeatureFlags[2] enables WAVEMIX device work."
+    },
+    {
+      "name": "session_nonzero",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "WaveMixConfigureInit returned a nonzero session handle."
+    },
+    {
+      "name": "activation_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "WaveMixActivate returns zero for the requested change."
+    },
+    {
+      "name": "device_level",
+      "role": "input",
+      "type": "int",
+      "init": 100,
+      "doc": "Volume percentage sampled by startup from waveOutGetVolume."
+    },
+    {
+      "name": "saved_level",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "SavedOutputVolume captured during startup."
+    },
+    {
+      "name": "effects_request",
+      "role": "input",
+      "type": "int",
+      "init": 100,
+      "doc": "Volume argument to SetWaveOutputVolume as a percentage."
+    },
+    {
+      "name": "effects_level",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "WaveEffectsVolume retained as the ordinary effects setting."
+    },
+    {
+      "name": "news_level",
+      "role": "input",
+      "type": "int",
+      "init": 100,
+      "doc": "NewsVolume supplied from the game options."
+    },
+    {
+      "name": "output_level",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Last requested waveOut volume in percent before packing the stereo word."
+    }
+  ],
+  "events": [
+    {
+      "id": "initialize",
+      "label": "Initialize",
+      "doc": "Initialize wave resources and attempt activation."
+    },
+    {
+      "id": "activate",
+      "label": "Activate",
+      "doc": "Request activation on an inactive mixer."
+    },
+    {
+      "id": "deactivate",
+      "label": "Deactivate",
+      "doc": "Flush all channels and request deactivation."
+    },
+    {
+      "id": "shutdown",
+      "label": "Shutdown",
+      "doc": "Restore the original output setting and release wave resources."
+    },
+    {
+      "id": "effects-volume",
+      "label": "Effects volume",
+      "doc": "Apply the effects volume setting to wave output."
+    },
+    {
+      "id": "news-volume",
+      "label": "News volume",
+      "doc": "Apply the news volume setting to wave output."
+    }
+  ],
+  "initial": "uninitialized",
+  "states": [
+    {
+      "id": "uninitialized",
+      "label": "Uninitialized",
+      "doc": "Mixer startup has yet to be requested."
+    },
+    {
+      "id": "inactive",
+      "label": "Inactive",
+      "doc": "The mixer Active field is false after startup or deactivation."
+    },
+    {
+      "id": "active",
+      "label": "Active",
+      "doc": "WaveMixActivate has marked the mixer active."
+    },
+    {
+      "id": "shutdown",
+      "label": "Shutdown",
+      "doc": "The shutdown call has finished, possibly restoring output volume and freeing handles.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "active",
+      "doc": "Load samples and activate a successfully enabled mixer.",
+      "src": "SOUND.PAS:1226",
+      "from": "uninitialized",
+      "event": "initialize",
+      "guard": "feature && activation_ok",
+      "actions": [
+        "saved_level = device_level",
+        "effects_level = device_level",
+        "output_level = device_level"
+      ],
+      "calls": [
+        "waveOutGetVolume",
+        "WaveMixGetInfo",
+        "WaveMixConfigureInit",
+        "WaveMixOpenWave",
+        "WaveMixOpenChannel",
+        "ActivateWaveMixer"
+      ]
+    },
+    {
+      "to": "inactive",
+      "doc": "Load samples, then keep the mixer inactive when activation fails.",
+      "src": "SOUND.PAS:1225",
+      "from": "uninitialized",
+      "event": "initialize",
+      "guard": "feature && !activation_ok",
+      "actions": [
+        "saved_level = device_level",
+        "effects_level = device_level",
+        "output_level = device_level"
+      ],
+      "calls": [
+        "waveOutGetVolume",
+        "WaveMixGetInfo",
+        "WaveMixConfigureInit",
+        "WaveMixOpenWave",
+        "WaveMixOpenChannel",
+        "ActivateWaveMixer"
+      ]
+    },
+    {
+      "to": "uninitialized",
+      "doc": "Skip initialization with wave device support disabled.",
+      "src": "SOUND.PAS:1195",
+      "from": "uninitialized",
+      "event": "initialize",
+      "guard": "!feature"
+    },
+    {
+      "to": "active",
+      "doc": "Set the Active flag when WaveMixActivate returns zero.",
+      "src": "SOUND.PAS:1090",
+      "from": "inactive",
+      "event": "activate",
+      "guard": "feature && activation_ok",
+      "calls": [
+        "WaveMixActivate"
+      ]
+    },
+    {
+      "to": "inactive",
+      "doc": "Keep the Active flag clear after a failed activation.",
+      "src": "SOUND.PAS:1090",
+      "from": "inactive",
+      "event": "activate",
+      "guard": "feature && !activation_ok",
+      "calls": [
+        "WaveMixActivate"
+      ]
+    },
+    {
+      "to": "inactive",
+      "doc": "Flush channels and clear Active after successful deactivation.",
+      "src": "SOUND.PAS:1080",
+      "from": "active",
+      "event": "deactivate",
+      "guard": "feature && activation_ok",
+      "calls": [
+        "WaveMixFlushChannel",
+        "WaveMixActivate"
+      ]
+    },
+    {
+      "to": "active",
+      "doc": "A failed deactivation leaves Active set after the flush.",
+      "src": "SOUND.PAS:1081",
+      "from": "active",
+      "event": "deactivate",
+      "guard": "feature && !activation_ok",
+      "calls": [
+        "WaveMixFlushChannel",
+        "WaveMixActivate"
+      ]
+    },
+    {
+      "to": "*",
+      "doc": "Remember the effects setting and write the packed stereo volume.",
+      "src": "SOUND.PAS:1053",
+      "from": "*",
+      "event": "effects-volume",
+      "guard": "feature",
+      "actions": [
+        "effects_level = effects_request",
+        "output_level = effects_request"
+      ],
+      "calls": [
+        "waveOutSetVolume"
+      ]
+    },
+    {
+      "to": "*",
+      "doc": "Write the news setting to the same device volume.",
+      "src": "SOUND.PAS:1068",
+      "from": "*",
+      "event": "news-volume",
+      "guard": "feature",
+      "actions": [
+        "output_level = news_level"
+      ],
+      "calls": [
+        "waveOutSetVolume"
+      ]
+    },
+    {
+      "to": "shutdown",
+      "doc": "Restore the saved volume, close channels and free loaded waves and session.",
+      "src": "SOUND.PAS:1108",
+      "from": "active",
+      "event": "shutdown",
+      "guard": "feature && session_nonzero",
+      "actions": [
+        "effects_level = saved_level",
+        "output_level = saved_level"
+      ],
+      "calls": [
+        "SetWaveOutputVolume",
+        "WaveMixCloseChannel",
+        "WaveMixFreeWave",
+        "WaveMixCloseSession"
+      ]
+    },
+    {
+      "to": "shutdown",
+      "doc": "Restore the saved volume and skip closing a zero session handle.",
+      "src": "SOUND.PAS:1102",
+      "from": "active",
+      "event": "shutdown",
+      "guard": "feature && !session_nonzero",
+      "actions": [
+        "effects_level = saved_level",
+        "output_level = saved_level"
+      ],
+      "calls": [
+        "SetWaveOutputVolume"
+      ]
+    },
+    {
+      "to": "shutdown",
+      "doc": "Skip mixer work after the wave device feature is disabled.",
+      "src": "SOUND.PAS:1099",
+      "from": "active",
+      "event": "shutdown",
+      "guard": "!feature"
+    },
+    {
+      "to": "shutdown",
+      "doc": "Restore the saved volume, close channels and free loaded waves and session.",
+      "src": "SOUND.PAS:1108",
+      "from": "inactive",
+      "event": "shutdown",
+      "guard": "feature && session_nonzero",
+      "actions": [
+        "effects_level = saved_level",
+        "output_level = saved_level"
+      ],
+      "calls": [
+        "SetWaveOutputVolume",
+        "WaveMixCloseChannel",
+        "WaveMixFreeWave",
+        "WaveMixCloseSession"
+      ]
+    },
+    {
+      "to": "shutdown",
+      "doc": "Restore the saved volume and skip closing a zero session handle.",
+      "src": "SOUND.PAS:1102",
+      "from": "inactive",
+      "event": "shutdown",
+      "guard": "feature && !session_nonzero",
+      "actions": [
+        "effects_level = saved_level",
+        "output_level = saved_level"
+      ],
+      "calls": [
+        "SetWaveOutputVolume"
+      ]
+    },
+    {
+      "to": "shutdown",
+      "doc": "Skip mixer work after the wave device feature is disabled.",
+      "src": "SOUND.PAS:1099",
+      "from": "inactive",
+      "event": "shutdown",
+      "guard": "!feature"
+    },
+    {
+      "to": "shutdown",
+      "doc": "Finish with no output operation while the wave feature is disabled.",
+      "src": "SOUND.PAS:1099",
+      "from": "uninitialized",
+      "event": "shutdown",
+      "guard": "!feature"
+    }
+  ],
+  "notes": [
+    "This models the shared Win16 behavior. SOUND provides German implementations and WAVEFX provides English implementations. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime."
+  ]
+}

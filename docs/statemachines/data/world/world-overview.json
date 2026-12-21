@@ -1,0 +1,235 @@
+{
+  "id": "world-overview",
+  "title": "World and map",
+  "summary": "Follow the entry points for terrain generation, live map tool use, computer opponents, and the overview window.",
+  "kind": "dispatcher",
+  "sources": [
+    {
+      "file": "src/main/GFX.PAS",
+      "function": "GenerateMapWithBusyCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.HauptbildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "RunAccountingPhase",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SESSION.PAS",
+      "function": "ToggleSelectedModeButton",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATEN.PAS",
+      "function": "ToggleSelectedModeButton",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/TIMEEVNT.PAS",
+      "function": "AdvanceTimedEvents",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "RequestSelectedSabotageAtCursor",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "entry-points",
+      "label": "Entry points",
+      "doc": "Choose one of the source-backed world operation entry points."
+    },
+    {
+      "id": "terrain-generation",
+      "label": "Terrain generation",
+      "doc": "Terrain setup runs during map initialization.",
+      "machine": "terrain-generation"
+    },
+    {
+      "id": "map-tool-dispatch-en",
+      "label": "Map tool dispatch en",
+      "doc": "World tools are applied from the main map interaction.",
+      "machine": "map-tool-dispatch-en"
+    },
+    {
+      "id": "ai-planning",
+      "label": "Ai planning",
+      "doc": "The accounting phase can advance one computer opponent.",
+      "machine": "ai-planning"
+    },
+    {
+      "id": "overview-window",
+      "label": "Overview window",
+      "doc": "Main mode button five opens the overview window.",
+      "machine": "overview-window"
+    },
+    {
+      "id": "oil-spill-picking",
+      "label": "Oil spill picking",
+      "doc": "A terrain event triggers coastal oil placement and later cleanup.",
+      "machine": "oil-spill-picking"
+    },
+    {
+      "id": "sabotage-target-selection",
+      "label": "Sabotage target selection",
+      "doc": "A sabotage tool request submits the selection and hovered tile.",
+      "machine": "sabotage-target-selection"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "entry-points",
+      "to": "terrain-generation",
+      "src": "GFX.PAS:1831",
+      "doc": "Terrain setup runs during map initialization.",
+      "event": "initialize-terrain",
+      "calls": [
+        "InitializeMapTerrain"
+      ]
+    },
+    {
+      "from": "entry-points",
+      "to": "map-tool-dispatch-en",
+      "src": "SCHIRM.PAS:935",
+      "doc": "World tools are applied from the main map interaction.",
+      "event": "apply-map-tool",
+      "calls": [
+        "ApplySelectedMapTool"
+      ]
+    },
+    {
+      "from": "entry-points",
+      "to": "ai-planning",
+      "src": "ABRECHNE.PAS:1983",
+      "doc": "The accounting phase can advance one computer opponent.",
+      "event": "run-ai-task",
+      "calls": [
+        "StepNextActorTask"
+      ]
+    },
+    {
+      "from": "entry-points",
+      "to": "overview-window",
+      "src": "SESSION.PAS:560",
+      "doc": "Main mode button five opens the overview window.",
+      "event": "open-overview",
+      "calls": [
+        "ActivateOverviewWindow"
+      ]
+    },
+    {
+      "from": "terrain-generation",
+      "to": "entry-points",
+      "src": "GFX.PAS:1831",
+      "doc": "Return to the atlas entry points after inspecting this world operation.",
+      "event": "return"
+    },
+    {
+      "from": "map-tool-dispatch-en",
+      "to": "entry-points",
+      "src": "SCHIRM.PAS:935",
+      "doc": "Return to the atlas entry points after inspecting this world operation.",
+      "event": "return"
+    },
+    {
+      "from": "ai-planning",
+      "to": "entry-points",
+      "src": "ABRECHNE.PAS:1983",
+      "doc": "Return to the atlas entry points after inspecting this world operation.",
+      "event": "return"
+    },
+    {
+      "from": "overview-window",
+      "to": "entry-points",
+      "src": "SESSION.PAS:560",
+      "doc": "Return to the atlas entry points after inspecting this world operation.",
+      "event": "return"
+    },
+    {
+      "from": "entry-points",
+      "to": "oil-spill-picking",
+      "src": "TIMEEVNT.PAS:91",
+      "doc": "A terrain event triggers coastal oil placement and later cleanup.",
+      "event": "begin-oil-spill",
+      "calls": [
+        "BeginOilSpill"
+      ]
+    },
+    {
+      "from": "oil-spill-picking",
+      "to": "entry-points",
+      "src": "TIMEEVNT.PAS:91",
+      "doc": "Return to the atlas operation selection after inspecting the operation.",
+      "event": "return"
+    },
+    {
+      "from": "entry-points",
+      "to": "sabotage-target-selection",
+      "src": "MAPTOOLS.PAS:165",
+      "doc": "A sabotage tool request submits the selection and hovered tile.",
+      "event": "request-sabotage",
+      "calls": [
+        "RequestSabotageAtTile"
+      ]
+    },
+    {
+      "from": "sabotage-target-selection",
+      "to": "entry-points",
+      "src": "MAPTOOLS.PAS:165",
+      "doc": "Return to the atlas operation selection after inspecting the operation.",
+      "event": "return"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "initialize-terrain",
+      "label": "Initialize terrain",
+      "doc": "Invoke terrain initialization through the busy-cursor wrapper."
+    },
+    {
+      "id": "apply-map-tool",
+      "label": "Apply map tool",
+      "doc": "Deal with a left-only click on the main map in the English build."
+    },
+    {
+      "id": "run-ai-task",
+      "label": "Run ai task",
+      "doc": "Reach the accounting fallback with actor updates enabled."
+    },
+    {
+      "id": "open-overview",
+      "label": "Open overview",
+      "doc": "Activate the overview from the English session toolbar."
+    },
+    {
+      "id": "return",
+      "label": "Return",
+      "doc": "Resume browsing after inspecting a world operation."
+    },
+    {
+      "id": "begin-oil-spill",
+      "label": "Begin oil spill",
+      "doc": "A terrain event triggers coastal oil placement and later cleanup."
+    },
+    {
+      "id": "request-sabotage",
+      "label": "Request sabotage",
+      "doc": "A sabotage tool request submits the selection and hovered tile."
+    }
+  ],
+  "notes": [
+    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1704 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program."
+  ],
+  "parent": "holiday-island",
+  "level": 1,
+  "subsystem": "world",
+  "initial": "entry-points"
+}

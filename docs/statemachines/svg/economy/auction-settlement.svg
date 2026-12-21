@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2466 461" width="2466" height="461" role="img" aria-labelledby="t d" data-machine="auction-settlement" data-body="0 74 2466 387">
+<title id="t">Auction settlement</title><desc id="d">ResolveAuctionWithComputerBid tries up to 101 random rival offers when any rival limit beats the price; SettleWinningAuctionBid charges the winner, books the player's cost under investments and applies the lot by selector: a landmark or sponsorship, a resort changing owner, or a bankrupt rival bought out.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="2466" height="461" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 3 · economy · 9 states · 15 transitions</text>
+<text class="fa-title" x="24" y="53">Auction settlement</text>
+<line class="fa-rule" x1="24" y1="66" x2="2442" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,179.0 C40.0,179.0 62.0,179.0 84.0,179.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,179.0 C40.0,179.0 62.0,179.0 84.0,179.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M219.0,172.0 C241.0,172.0 276.8,172.0 306.5,172.0 C336.3,172.0 360.2,172.0 377.6,172.0 C395.0,172.0 406.0,172.0 428.0,124.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M219.0,172.0 C241.0,172.0 276.8,172.0 306.5,172.0 C336.3,172.0 360.2,172.0 377.6,172.0 C395.0,172.0 406.0,172.0 428.0,124.0"/>
+<rect class="fa-lbg" x="263.0" y="161.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="323.5" y="175.0" text-anchor="middle">computer-resolve</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M625.0,135.0 C654.0,135.0 728.0,135.0 802.0,135.0 C876.0,135.0 950.0,135.0 1019.3,135.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M625.0,135.0 C654.0,135.0 728.0,135.0 802.0,135.0 C876.0,135.0 950.0,135.0 1019.3,135.0"/>
+<rect class="fa-lbg" x="740.5" y="124.0" width="130" height="20" rx="4"/>
+<text class="fa-gd" x="805.5" y="138.0" text-anchor="middle">[maxRival &gt; price]</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M625.0,113.0 C654.0,58.0 668.5,58.0 696.2,58.0 C723.8,58.0 764.7,58.0 805.5,58.0 C846.3,58.0 887.2,58.0 913.1,58.0 C939.0,58.0 950.0,58.0 972.0,46.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M625.0,113.0 C654.0,58.0 668.5,58.0 696.2,58.0 C723.8,58.0 764.7,58.0 805.5,58.0 C846.3,58.0 887.2,58.0 913.1,58.0 C939.0,58.0 950.0,58.0 972.0,46.0"/>
+<rect class="fa-lbg" x="683.0" y="47.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="805.5" y="61.0" text-anchor="middle">[maxRival &lt;= price &amp;&amp; selector == …]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M625.0,124.0 C654.0,90.0 668.5,90.0 698.0,90.0 C727.5,90.0 772.0,90.0 816.5,90.0 C861.0,90.0 905.5,90.0 971.9,90.0 C1038.3,90.0 1126.7,90.0 1194.9,90.0 C1263.2,90.0 1311.3,90.0 1359.5,90.0 C1407.7,90.0 1455.8,90.0 1513.4,90.0 C1571.0,90.0 1638.0,90.0 1696.2,90.0 C1754.3,90.0 1803.7,90.0 1853.0,90.0 C1902.3,90.0 1951.7,90.0 2018.2,90.0 C2084.7,90.0 2168.3,90.0 2220.9,90.0 C2273.5,90.0 2295.0,90.0 2338.0,118.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M625.0,124.0 C654.0,90.0 668.5,90.0 698.0,90.0 C727.5,90.0 772.0,90.0 816.5,90.0 C861.0,90.0 905.5,90.0 971.9,90.0 C1038.3,90.0 1126.7,90.0 1194.9,90.0 C1263.2,90.0 1311.3,90.0 1359.5,90.0 C1407.7,90.0 1455.8,90.0 1513.4,90.0 C1571.0,90.0 1638.0,90.0 1696.2,90.0 C1754.3,90.0 1803.7,90.0 1853.0,90.0 C1902.3,90.0 1951.7,90.0 2018.2,90.0 C2084.7,90.0 2168.3,90.0 2220.9,90.0 C2273.5,90.0 2295.0,90.0 2338.0,118.0"/>
+<rect class="fa-lbg" x="1237.0" y="79.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="1359.5" y="93.0" text-anchor="middle">[maxRival &lt;= price &amp;&amp; selector != …]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M1169.3,142.0 C1215.0,165.0 1226.0,165.0 1251.9,165.0 C1277.8,165.0 1318.7,165.0 1359.5,165.0 C1400.3,165.0 1441.2,165.0 1467.1,165.0 C1493.0,165.0 1504.0,165.0 1526.0,190.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1169.3,142.0 C1215.0,165.0 1226.0,165.0 1251.9,165.0 C1277.8,165.0 1318.7,165.0 1359.5,165.0 C1400.3,165.0 1441.2,165.0 1467.1,165.0 C1493.0,165.0 1504.0,165.0 1526.0,190.0"/>
+<rect class="fa-lbg" x="1304.0" y="147.0" width="111" height="34" rx="4"/>
+<text class="fa-gd" x="1359.5" y="161.0" text-anchor="middle">[offerHit != 0]</text>
+<text class="fa-ac" x="1359.5" y="175.0" text-anchor="middle">/ bidder = 2</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M1169.3,128.0 C1215.0,124.0 1226.0,124.0 1253.7,124.0 C1281.5,124.0 1326.0,124.0 1370.5,124.0 C1415.0,124.0 1459.5,124.0 1515.2,124.0 C1571.0,124.0 1638.0,124.0 1696.2,124.0 C1754.3,124.0 1803.7,124.0 1853.0,124.0 C1902.3,124.0 1951.7,124.0 2049.8,124.0 C2148.0,124.0 2295.0,124.0 2338.0,124.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1169.3,128.0 C1215.0,124.0 1226.0,124.0 1253.7,124.0 C1281.5,124.0 1326.0,124.0 1370.5,124.0 C1415.0,124.0 1459.5,124.0 1515.2,124.0 C1571.0,124.0 1638.0,124.0 1696.2,124.0 C1754.3,124.0 1803.7,124.0 1853.0,124.0 C1902.3,124.0 1951.7,124.0 2049.8,124.0 C2148.0,124.0 2295.0,124.0 2338.0,124.0"/>
+<rect class="fa-lbg" x="1545.5" y="113.0" width="111" height="20" rx="4"/>
+<text class="fa-gd" x="1601.0" y="127.0" text-anchor="middle">[offerHit == 0]</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M219.0,186.0 C241.0,204.0 252.0,204.0 269.4,204.0 C286.8,204.0 310.7,204.0 334.5,204.0 C358.3,204.0 382.2,204.0 435.4,204.0 C488.7,204.0 571.3,204.0 637.3,204.0 C703.3,204.0 752.7,204.0 802.0,204.0 C851.3,204.0 900.7,204.0 969.5,204.0 C1038.3,204.0 1126.7,204.0 1194.9,204.0 C1263.2,204.0 1311.3,204.0 1371.5,204.0 C1431.7,204.0 1504.0,204.0 1526.0,204.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M219.0,186.0 C241.0,204.0 252.0,204.0 269.4,204.0 C286.8,204.0 310.7,204.0 334.5,204.0 C358.3,204.0 382.2,204.0 435.4,204.0 C488.7,204.0 571.3,204.0 637.3,204.0 C703.3,204.0 752.7,204.0 802.0,204.0 C851.3,204.0 900.7,204.0 969.5,204.0 C1038.3,204.0 1126.7,204.0 1194.9,204.0 C1263.2,204.0 1311.3,204.0 1371.5,204.0 C1431.7,204.0 1504.0,204.0 1526.0,204.0"/>
+<rect class="fa-lbg" x="755.0" y="193.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="805.5" y="207.0" text-anchor="middle">settle-direct</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M1676.0,193.0 C1705.0,193.0 1779.0,193.0 1853.0,193.0 C1927.0,193.0 2001.0,193.0 2023.0,193.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1676.0,193.0 C1705.0,193.0 1779.0,193.0 1853.0,193.0 C1927.0,193.0 2001.0,193.0 2023.0,193.0"/>
+<rect class="fa-lbg" x="1734.0" y="182.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="1856.5" y="196.0" text-anchor="middle">[selector == 7 || selector == 85 |…]</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M1676.0,201.0 C1705.0,228.0 1719.5,228.0 1747.2,228.0 C1774.8,228.0 1815.7,228.0 1856.5,228.0 C1897.3,228.0 1938.2,228.0 1964.1,228.0 C1990.0,228.0 2001.0,228.0 2035.0,267.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1676.0,201.0 C1705.0,228.0 1719.5,228.0 1747.2,228.0 C1774.8,228.0 1815.7,228.0 1856.5,228.0 C1897.3,228.0 1938.2,228.0 1964.1,228.0 C1990.0,228.0 2001.0,228.0 2035.0,267.0"/>
+<rect class="fa-lbg" x="1798.0" y="217.0" width="117" height="20" rx="4"/>
+<text class="fa-gd" x="1856.5" y="231.0" text-anchor="middle">[selector == 21]</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M1676.0,210.0 C1705.0,263.0 1719.5,263.0 1747.2,263.0 C1774.8,263.0 1815.7,263.0 1856.5,263.0 C1897.3,263.0 1938.2,263.0 1964.1,263.0 C1990.0,263.0 2001.0,263.0 2050.5,341.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1676.0,210.0 C1705.0,263.0 1719.5,263.0 1747.2,263.0 C1774.8,263.0 1815.7,263.0 1856.5,263.0 C1897.3,263.0 1938.2,263.0 1964.1,263.0 C1990.0,263.0 2001.0,263.0 2050.5,341.0"/>
+<rect class="fa-lbg" x="1798.0" y="252.0" width="117" height="20" rx="4"/>
+<text class="fa-gd" x="1856.5" y="266.0" text-anchor="middle">[selector == 22]</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M1676.0,184.0 C1705.0,158.0 1719.5,158.0 1747.2,158.0 C1774.8,158.0 1815.7,158.0 1856.5,158.0 C1897.3,158.0 1938.2,158.0 1962.3,158.0 C1986.3,158.0 1993.7,158.0 1997.3,156.3 C2001.0,154.7 2001.0,151.3 2004.7,149.7 C2008.3,148.0 2015.7,148.0 2057.5,148.0 C2099.3,148.0 2175.7,148.0 2224.6,148.0 C2273.5,148.0 2295.0,148.0 2338.0,129.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1676.0,184.0 C1705.0,158.0 1719.5,158.0 1747.2,158.0 C1774.8,158.0 1815.7,158.0 1856.5,158.0 C1897.3,158.0 1938.2,158.0 1962.3,158.0 C1986.3,158.0 1993.7,158.0 1997.3,156.3 C2001.0,154.7 2001.0,151.3 2004.7,149.7 C2008.3,148.0 2015.7,148.0 2057.5,148.0 C2099.3,148.0 2175.7,148.0 2224.6,148.0 C2273.5,148.0 2295.0,148.0 2338.0,129.0"/>
+<rect class="fa-lbg" x="1734.0" y="147.0" width="245" height="20" rx="4"/>
+<text class="fa-gd" x="1856.5" y="161.0" text-anchor="middle">[!(selector == 7 || selector == 85…]</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M2252.0,193.0 C2252.0,193.0 2295.0,187.2 2338.0,135.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M2252.0,193.0 C2252.0,193.0 2295.0,187.2 2338.0,135.0"/>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M2240.0,267.0 C2240.0,267.0 2295.0,254.3 2338.0,140.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M2240.0,267.0 C2240.0,267.0 2295.0,254.3 2338.0,140.0"/>
+</g>
+<g class="fa-edge" data-i="13">
+<path class="fa-line" d="M2224.5,341.0 C2224.5,341.0 2295.0,321.5 2338.0,146.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M2224.5,341.0 C2224.5,341.0 2295.0,321.5 2338.0,146.0"/>
+</g>
+<g class="fa-edge" data-i="14">
+<path class="fa-line" d="M1193.0,46.0 C1215.0,56.0 1226.0,56.0 1253.8,56.0 C1281.5,56.0 1326.0,56.0 1370.5,56.0 C1415.0,56.0 1459.5,56.0 1515.3,56.0 C1571.0,56.0 1638.0,56.0 1696.2,56.0 C1754.3,56.0 1803.7,56.0 1853.0,56.0 C1902.3,56.0 1951.7,56.0 2018.2,56.0 C2084.7,56.0 2168.3,56.0 2220.9,56.0 C2273.5,56.0 2295.0,56.0 2338.0,113.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1193.0,46.0 C1215.0,56.0 1226.0,56.0 1253.8,56.0 C1281.5,56.0 1326.0,56.0 1370.5,56.0 C1415.0,56.0 1459.5,56.0 1515.3,56.0 C1571.0,56.0 1638.0,56.0 1696.2,56.0 C1754.3,56.0 1803.7,56.0 1853.0,56.0 C1902.3,56.0 1951.7,56.0 2018.2,56.0 C2084.7,56.0 2168.3,56.0 2220.9,56.0 C2273.5,56.0 2295.0,56.0 2338.0,113.0"/>
+</g>
+<circle class="fa-dot" cx="32" cy="179" r="6"/>
+<g class="fa-state fa-initial" data-id="start">
+<rect x="84" y="157" width="135" height="44" rx="22"/>
+<text x="151.5" y="184" text-anchor="middle">Lot pending</text>
+</g>
+<g class="fa-state fa-choice" data-id="resolve">
+<rect x="428" y="102" width="197" height="44" rx="22"/>
+<text x="526.5" y="129" text-anchor="middle">Computer resolution</text>
+</g>
+<g class="fa-state" data-id="offers">
+<rect x="1019.3333333333334" y="113" width="150" height="44" rx="22"/>
+<text x="1094.3333333333335" y="140" text-anchor="middle">Random offers</text>
+</g>
+<g class="fa-state fa-choice" data-id="charge">
+<rect x="1526" y="175" width="150" height="44" rx="22"/>
+<text x="1601" y="202" text-anchor="middle">Charge winner</text>
+</g>
+<g class="fa-state" data-id="landmark">
+<rect x="2023" y="171" width="229" height="44" rx="22"/>
+<text x="2137.5" y="198" text-anchor="middle">Landmark or sponsorship</text>
+</g>
+<g class="fa-state" data-id="resort-sale">
+<rect x="2035" y="245" width="205" height="44" rx="22"/>
+<text x="2137.5" y="272" text-anchor="middle">Resort changes owner</text>
+</g>
+<g class="fa-state" data-id="buyout">
+<rect x="2050.5" y="319" width="174" height="44" rx="22"/>
+<text x="2137.5" y="346" text-anchor="middle">Rival bought out</text>
+</g>
+<g class="fa-state" data-id="liquidate">
+<rect x="972" y="24" width="221" height="44" rx="22"/>
+<text x="1082.5" y="51" text-anchor="middle">Rival property cleared</text>
+</g>
+<g class="fa-state fa-final" data-id="done">
+<rect x="2338" y="107" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="2341.5" y="110.5" width="97" height="37" rx="18.5"/>
+<text x="2390" y="134" text-anchor="middle">Settled</text>
+</g>
+</g></svg>

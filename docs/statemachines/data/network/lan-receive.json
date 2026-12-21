@@ -1,0 +1,271 @@
+{
+  "id": "lan-receive",
+  "title": "Guest snapshot receipt",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "protocol",
+  "summary": "An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds.",
+  "sources": [
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.PacketIsAllowed",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DeliverPacket",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ReceiveState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ReadPackets",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Size",
+      "role": "input",
+      "type": "int",
+      "init": 256,
+      "doc": "Decoded world length declared by the state header."
+    },
+    {
+      "name": "Turn",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Decoded turn token, where zero grants no guest turn."
+    },
+    {
+      "name": "PayloadBytes",
+      "role": "input",
+      "type": "int",
+      "init": 256,
+      "doc": "Number of bytes after the state header."
+    },
+    {
+      "name": "BaselineSize",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Length of the current guest world baseline."
+    },
+    {
+      "name": "FTurn",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Currently installed guest turn token."
+    },
+    {
+      "name": "Delta",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the message is MsgDelta."
+    },
+    {
+      "name": "SpansValid",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether all spans are complete, ordered, aligned and in bounds."
+    },
+    {
+      "name": "Applied",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the guest callback accepted the reconstructed world."
+    },
+    {
+      "name": "Stopping",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the callback requested teardown before baseline commit."
+    }
+  ],
+  "events": [
+    {
+      "id": "receive",
+      "label": "Receive",
+      "doc": "ReadPackets delivers a complete state or delta message."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "A framed state message is ready for delivery."
+    },
+    {
+      "id": "header",
+      "label": "Header",
+      "doc": "The decoded size and token determine whether decoding can continue.",
+      "kind": "choice"
+    },
+    {
+      "id": "encoding",
+      "label": "Encoding",
+      "doc": "The message is checked against its encoding constraints.",
+      "kind": "choice"
+    },
+    {
+      "id": "apply",
+      "label": "Apply",
+      "doc": "A complete snapshot is ready for the guest application callback.",
+      "kind": "choice"
+    },
+    {
+      "id": "rejected",
+      "label": "Rejected",
+      "doc": "ReceiveState returns false and the reader drops this connection.",
+      "kind": "final"
+    },
+    {
+      "id": "turn-only",
+      "label": "Turn only",
+      "doc": "Only the guest token has changed.",
+      "kind": "final"
+    },
+    {
+      "id": "committed",
+      "label": "Committed",
+      "doc": "The guest has accepted this snapshot and updated its baseline.",
+      "kind": "final"
+    },
+    {
+      "id": "stopping",
+      "label": "Stopping",
+      "doc": "The callback succeeded while the peer was stopping.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "header",
+      "doc": "Read the size and token from the state payload.",
+      "src": "LANPLAY.PAS:535",
+      "from": "ready",
+      "event": "receive",
+      "calls": [
+        "TLanPeer.ReceiveState"
+      ]
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject a nonpositive size, oversized snapshot or negative token.",
+      "src": "LANPLAY.PAS:695",
+      "from": "header",
+      "guard": "Size <= 0 || Size > 16777216 || Turn < 0",
+      "returns": "False"
+    },
+    {
+      "to": "encoding",
+      "doc": "Separate full snapshots from deltas.",
+      "src": "LANPLAY.PAS:697",
+      "from": "header",
+      "guard": "Size > 0 && Size <= 16777216 && Turn >= 0"
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject a full body whose byte count disagrees with the header.",
+      "src": "LANPLAY.PAS:699",
+      "from": "encoding",
+      "guard": "!Delta && PayloadBytes != Size",
+      "returns": "False"
+    },
+    {
+      "to": "apply",
+      "doc": "Copy the full snapshot for application.",
+      "src": "LANPLAY.PAS:700",
+      "from": "encoding",
+      "guard": "!Delta && PayloadBytes == Size"
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject a delta for an incompatible baseline or a delta as large as the full payload.",
+      "src": "LANPLAY.PAS:704",
+      "from": "encoding",
+      "guard": "Delta && (BaselineSize != Size || PayloadBytes >= Size)",
+      "returns": "False"
+    },
+    {
+      "to": "turn-only",
+      "doc": "Install the turn token without applying the world again.",
+      "src": "LANPLAY.PAS:707",
+      "from": "encoding",
+      "guard": "Delta && BaselineSize == Size && PayloadBytes < Size && PayloadBytes == 0",
+      "actions": [
+        "FTurn = Turn"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "rejected",
+      "doc": "Reject malformed, overlapping, out-of-bounds or misaligned spans.",
+      "src": "LANPLAY.PAS:719",
+      "from": "encoding",
+      "guard": "Delta && BaselineSize == Size && PayloadBytes < Size && PayloadBytes > 0 && !SpansValid",
+      "returns": "False"
+    },
+    {
+      "to": "apply",
+      "doc": "Apply the validated byte spans to a copy of the baseline.",
+      "src": "LANPLAY.PAS:723",
+      "from": "encoding",
+      "guard": "Delta && BaselineSize == Size && PayloadBytes < Size && PayloadBytes > 0 && SpansValid"
+    },
+    {
+      "to": "rejected",
+      "doc": "Return failure when the world callback rejects the candidate.",
+      "src": "LANPLAY.PAS:728",
+      "from": "apply",
+      "guard": "!Applied",
+      "calls": [
+        "FApply"
+      ],
+      "returns": "False"
+    },
+    {
+      "to": "committed",
+      "doc": "Store the applied snapshot and token and update connection status.",
+      "src": "LANPLAY.PAS:731",
+      "from": "apply",
+      "guard": "Applied && !Stopping",
+      "actions": [
+        "BaselineSize = Size",
+        "FTurn = Turn"
+      ],
+      "calls": [
+        "FApply",
+        "TLanPeer.SetStatus"
+      ],
+      "returns": "True"
+    },
+    {
+      "to": "stopping",
+      "doc": "Return success while teardown prevents committing the snapshot.",
+      "src": "LANPLAY.PAS:729",
+      "from": "apply",
+      "guard": "Applied && Stopping",
+      "calls": [
+        "FApply"
+      ],
+      "returns": "True"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "Start after framing accepted a state or delta packet. The simulator takes the actual span-loop verdict as input. A false result is handled by ReadPackets."
+  ]
+}

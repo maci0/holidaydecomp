@@ -1,0 +1,533 @@
+{
+  "id": "lan-peer",
+  "title": "LAN peer connection",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "lifecycle",
+  "summary": "A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.",
+  "sources": [
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Listen",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Dial",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.TryDial",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.CheckConnect",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.AcceptGuest",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ApproveClick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DeclineClick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DeliverPacket",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Drop",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ReadPackets",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Tick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Stop",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "Connected",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ReceiveState",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Hosting",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the peer owns the listening socket."
+    },
+    {
+      "name": "InTick",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether a timer callback is currently on the stack."
+    },
+    {
+      "name": "HasBaseline",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether a guest has applied its first world snapshot."
+    },
+    {
+      "name": "DialResult",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Outcome of the immediate socket attempt.",
+      "min": 0,
+      "max": 2,
+      "values": {
+        "0": "Would block",
+        "1": "Connected",
+        "2": "Failed"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "join",
+      "label": "Join",
+      "doc": "The guest starts a dial using its parsed IPv4 address."
+    },
+    {
+      "id": "accept",
+      "label": "Accept",
+      "doc": "A socket is accepted and made nonblocking."
+    },
+    {
+      "id": "retry-elapsed",
+      "label": "Retry elapsed",
+      "doc": "The three second reconnect delay has elapsed."
+    },
+    {
+      "id": "connect-ready",
+      "label": "Connect ready",
+      "doc": "The nonblocking connect completed without a socket error."
+    },
+    {
+      "id": "connect-failed",
+      "label": "Connect failed",
+      "doc": "The connection failed or its five second deadline elapsed."
+    },
+    {
+      "id": "hello",
+      "label": "Hello",
+      "doc": "A valid empty hello packet arrived."
+    },
+    {
+      "id": "approve",
+      "label": "Approve",
+      "doc": "The host operator clicks the approval button."
+    },
+    {
+      "id": "decline",
+      "label": "Decline",
+      "doc": "The host operator clicks the decline button."
+    },
+    {
+      "id": "approved",
+      "label": "Approved",
+      "doc": "The guest receives the approval reply."
+    },
+    {
+      "id": "denied",
+      "label": "Denied",
+      "doc": "The guest receives the host decline reply."
+    },
+    {
+      "id": "busy",
+      "label": "Busy",
+      "doc": "The guest receives the host busy reply."
+    },
+    {
+      "id": "baseline",
+      "label": "Baseline",
+      "doc": "The guest successfully applies a full world state."
+    },
+    {
+      "id": "lost",
+      "label": "Lost",
+      "doc": "The active connection closed, stalled or timed out."
+    },
+    {
+      "id": "invalid",
+      "label": "Invalid",
+      "doc": "The packet header or its delivered payload was rejected."
+    },
+    {
+      "id": "approval-timeout",
+      "label": "Approval timeout",
+      "doc": "The sixty second approval deadline elapsed."
+    },
+    {
+      "id": "hello-timeout",
+      "label": "Hello timeout",
+      "doc": "The five second hello deadline elapsed."
+    },
+    {
+      "id": "decline-drained",
+      "label": "Decline drained",
+      "doc": "The decline packet drained or the five second deadline elapsed."
+    },
+    {
+      "id": "stop",
+      "label": "Stop",
+      "doc": "The application stops the peer and disables its timer."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The peer has no connected socket.",
+      "value": "psIdle"
+    },
+    {
+      "id": "dial",
+      "label": "Dial",
+      "doc": "The first or next IPv4 socket attempt runs.",
+      "kind": "choice"
+    },
+    {
+      "id": "connecting",
+      "label": "Connecting",
+      "doc": "The pending socket connection is polled.",
+      "value": "psConnecting"
+    },
+    {
+      "id": "retry",
+      "label": "Retry",
+      "doc": "A guest waits before its next dial attempt.",
+      "value": "psRetry"
+    },
+    {
+      "id": "hello",
+      "label": "Hello",
+      "doc": "The host accepted a socket and awaits its hello.",
+      "value": "psHello"
+    },
+    {
+      "id": "approval",
+      "label": "Approval",
+      "doc": "The guest waits for the host, which can approve or decline.",
+      "value": "psApproval"
+    },
+    {
+      "id": "active",
+      "label": "Active",
+      "doc": "Packets can flow. A guest is publicly connected only once its baseline exists.",
+      "value": "psActive"
+    },
+    {
+      "id": "declining",
+      "label": "Declining",
+      "doc": "The host has queued its decline and is draining the send buffer.",
+      "value": "psDeclining"
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "The peer is stopping and is freed when its active tick exits.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "dial",
+      "doc": "Start the first guest socket attempt and enable timer polling.",
+      "src": "LANPLAY.PAS:317",
+      "from": "idle",
+      "guard": "!Hosting",
+      "event": "join",
+      "calls": [
+        "TLanPeer.TryDial"
+      ]
+    },
+    {
+      "to": "hello",
+      "doc": "Accept the guest socket and reset its connection timers.",
+      "src": "LANPLAY.PAS:399",
+      "from": "idle",
+      "guard": "Hosting",
+      "event": "accept",
+      "calls": [
+        "TLanPeer.OpenSocket"
+      ]
+    },
+    {
+      "to": "dial",
+      "doc": "Retry the address after the reconnect interval.",
+      "src": "LANPLAY.PAS:746",
+      "from": "retry",
+      "event": "retry-elapsed",
+      "calls": [
+        "TLanPeer.TryDial"
+      ]
+    },
+    {
+      "to": "connecting",
+      "doc": "Wait for the pending nonblocking connection.",
+      "src": "LANPLAY.PAS:336",
+      "from": "dial",
+      "guard": "DialResult == 0",
+      "calls": [
+        "TLanPeer.OpenSocket"
+      ]
+    },
+    {
+      "to": "approval",
+      "doc": "Queue a hello on the immediately connected socket.",
+      "src": "LANPLAY.PAS:340",
+      "from": "dial",
+      "guard": "DialResult == 1",
+      "calls": [
+        "TLanPeer.QueueEmpty"
+      ]
+    },
+    {
+      "to": "retry",
+      "doc": "Schedule a retry after a socket or connect failure.",
+      "src": "LANPLAY.PAS:344",
+      "from": "dial",
+      "guard": "DialResult == 2",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "approval",
+      "doc": "Reset the approval timer and queue the hello.",
+      "src": "LANPLAY.PAS:367",
+      "from": "connecting",
+      "event": "connect-ready",
+      "calls": [
+        "TLanPeer.QueueEmpty"
+      ]
+    },
+    {
+      "to": "retry",
+      "doc": "Close the failed socket and schedule another attempt.",
+      "src": "LANPLAY.PAS:364",
+      "from": "connecting",
+      "event": "connect-failed",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "approval",
+      "doc": "Start the approval wait and bring the host prompt forward.",
+      "src": "LANPLAY.PAS:521",
+      "from": "hello",
+      "event": "hello"
+    },
+    {
+      "to": "idle",
+      "doc": "Drop the socket that failed to send a hello.",
+      "src": "LANPLAY.PAS:752",
+      "from": "hello",
+      "event": "hello-timeout",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "active",
+      "doc": "Accept the guest, queue approval, and hide the host prompt.",
+      "src": "LANPLAY.PAS:405",
+      "from": "approval",
+      "guard": "Hosting && !InTick",
+      "event": "approve",
+      "calls": [
+        "TLanPeer.QueueEmpty"
+      ]
+    },
+    {
+      "to": "declining",
+      "doc": "Queue the decline and hide the host prompt.",
+      "src": "LANPLAY.PAS:415",
+      "from": "approval",
+      "guard": "Hosting && !InTick",
+      "event": "decline",
+      "calls": [
+        "TLanPeer.QueueEmpty"
+      ]
+    },
+    {
+      "to": "active",
+      "doc": "Accept approval and wait for the first world update.",
+      "src": "LANPLAY.PAS:530",
+      "from": "approval",
+      "guard": "!Hosting",
+      "event": "approved"
+    },
+    {
+      "to": "idle",
+      "doc": "Stop retrying after the host declines.",
+      "src": "LANPLAY.PAS:533",
+      "from": "approval",
+      "guard": "!Hosting",
+      "event": "denied",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "retry",
+      "doc": "Schedule another dial when the host is busy.",
+      "src": "LANPLAY.PAS:534",
+      "from": "approval",
+      "guard": "!Hosting",
+      "event": "busy",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Close the socket when approval takes too long.",
+      "src": "LANPLAY.PAS:754",
+      "from": "approval",
+      "event": "approval-timeout",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "active",
+      "doc": "Install a baseline so the guest can report connected.",
+      "src": "LANPLAY.PAS:731",
+      "from": "active",
+      "guard": "!Hosting",
+      "event": "baseline",
+      "actions": [
+        "HasBaseline = 1"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Close on invalid LAN framing or game data.",
+      "src": "LANPLAY.PAS:584",
+      "from": "hello",
+      "event": "invalid",
+      "actions": [
+        "HasBaseline = 0"
+      ],
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Close on invalid LAN framing or game data.",
+      "src": "LANPLAY.PAS:584",
+      "from": "approval",
+      "event": "invalid",
+      "actions": [
+        "HasBaseline = 0"
+      ],
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Close on invalid LAN framing or game data.",
+      "src": "LANPLAY.PAS:584",
+      "from": "active",
+      "event": "invalid",
+      "actions": [
+        "HasBaseline = 0"
+      ],
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Clear the connection and show the host window again.",
+      "src": "LANPLAY.PAS:437",
+      "from": "active",
+      "guard": "Hosting",
+      "event": "lost",
+      "actions": [
+        "HasBaseline = 0"
+      ],
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "retry",
+      "doc": "Clear the baseline and schedule guest reconnection.",
+      "src": "LANPLAY.PAS:444",
+      "from": "active",
+      "guard": "!Hosting",
+      "event": "lost",
+      "actions": [
+        "HasBaseline = 0"
+      ],
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "idle",
+      "doc": "Close after the decline drains or times out.",
+      "src": "LANPLAY.PAS:773",
+      "from": "declining",
+      "event": "decline-drained",
+      "calls": [
+        "TLanPeer.Drop"
+      ]
+    },
+    {
+      "to": "closed",
+      "doc": "Mark the peer for cleanup and disable the timer.",
+      "src": "LANPLAY.PAS:782",
+      "from": "*",
+      "event": "stop",
+      "actions": [
+        "HasBaseline = 0"
+      ]
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "The initial idle state assumes a peer object exists. The host listener remains available during and after a peer connection. Separate events expose outcomes observed on a timer tick."
+  ],
+  "stateVar": "FState"
+}

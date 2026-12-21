@@ -1,0 +1,280 @@
+{
+  "id": "storage-overview",
+  "title": "Files, state and resources",
+  "level": 1,
+  "parent": "holiday-island",
+  "subsystem": "storage",
+  "kind": "dispatcher",
+  "summary": "Storage entry points cover startup selection, the in-game File dialog, binary state streams, and resource allocation.",
+  "sources": [
+    {
+      "file": "src/main/DATMENU.PAS",
+      "function": "TDateimenue.FormShow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLadenForm.InitializeMapLoader",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "SaveGameToFile",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "UpdateNewsMonitorPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "SaveTerrainMapToFile",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/STATEIO.PAS",
+      "function": "ReadCoreGameState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "SaveLanGame",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MONITOR.PAS",
+      "function": "LoadSavedGame",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "function": "LoadGameResources",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/DATEN.PAS",
+      "function": "RestoreWindowStates",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SPANDATA.PAS",
+      "function": "CopyChunk",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "file-menu",
+      "label": "In-game File dialog",
+      "doc": "Open the in-game File dialog."
+    },
+    {
+      "id": "startup-map-loader",
+      "label": "Startup map picker",
+      "doc": "Open the picker from startup."
+    },
+    {
+      "id": "retail-save-stream",
+      "label": "Retail save stream",
+      "doc": "Inspect the retail full-game save and load record sequence."
+    },
+    {
+      "id": "news-monitor-playback",
+      "label": "News monitor",
+      "doc": "Inspect news history, speech timing and video playback."
+    },
+    {
+      "id": "terrain-export",
+      "label": "Terrain export",
+      "doc": "Inspect the terrain export record sequence."
+    },
+    {
+      "id": "core-state-stream",
+      "label": "Core game stream",
+      "doc": "Inspect the core record traversal inside full-game persistence."
+    },
+    {
+      "id": "lan-save-replacement",
+      "label": "Experimental LAN save",
+      "doc": "Inspect the multiplayer save replacement path."
+    },
+    {
+      "id": "lan-save-restore",
+      "label": "Experimental LAN restore",
+      "doc": "Inspect the multiplayer save restore path."
+    },
+    {
+      "id": "game-resources",
+      "label": "Game resources",
+      "doc": "Inspect loading and releasing the English game resources."
+    },
+    {
+      "id": "window-state-restore",
+      "label": "Saved window table",
+      "doc": "Inspect the German window state table restore."
+    },
+    {
+      "id": "win32-data-spans",
+      "label": "Win32 data spans",
+      "doc": "Inspect the HD Win32 data reconstruction."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Storage entry points",
+      "doc": "Choose the source operation to inspect."
+    },
+    {
+      "id": "file-menu",
+      "label": "In-game File dialog",
+      "doc": "Open the in-game File dialog.",
+      "machine": "file-menu"
+    },
+    {
+      "id": "startup-map-loader",
+      "label": "Startup map picker",
+      "doc": "Open the picker from startup.",
+      "machine": "startup-map-loader"
+    },
+    {
+      "id": "retail-save-stream",
+      "label": "Retail save stream",
+      "doc": "Inspect the retail full-game save and load record sequence.",
+      "machine": "retail-save-stream"
+    },
+    {
+      "id": "news-monitor-playback",
+      "label": "News monitor",
+      "doc": "Inspect news history, speech timing and video playback.",
+      "machine": "news-monitor-playback"
+    },
+    {
+      "id": "terrain-export",
+      "label": "Terrain export",
+      "doc": "Inspect the terrain export record sequence.",
+      "machine": "terrain-export"
+    },
+    {
+      "id": "core-state-stream",
+      "label": "Core game stream",
+      "doc": "Inspect the core record traversal inside full-game persistence.",
+      "machine": "core-state-stream"
+    },
+    {
+      "id": "lan-save-replacement",
+      "label": "Experimental LAN save",
+      "doc": "Inspect the multiplayer save replacement path.",
+      "machine": "lan-save-replacement"
+    },
+    {
+      "id": "lan-save-restore",
+      "label": "Experimental LAN restore",
+      "doc": "Inspect the multiplayer save restore path.",
+      "machine": "lan-save-restore"
+    },
+    {
+      "id": "game-resources",
+      "label": "Game resources",
+      "doc": "Inspect loading and releasing the English game resources.",
+      "machine": "game-resources"
+    },
+    {
+      "id": "window-state-restore",
+      "label": "Saved window table",
+      "doc": "Inspect the German window state table restore.",
+      "machine": "window-state-restore"
+    },
+    {
+      "id": "win32-data-spans",
+      "label": "Win32 data spans",
+      "doc": "Inspect the HD Win32 data reconstruction.",
+      "machine": "win32-data-spans"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "file-menu",
+      "src": "DATMENU.PAS:1072",
+      "doc": "Open the in-game File dialog.",
+      "from": "idle",
+      "event": "file-menu"
+    },
+    {
+      "to": "startup-map-loader",
+      "src": "LADEN.PAS:272",
+      "doc": "Open the picker from startup.",
+      "from": "idle",
+      "event": "startup-map-loader"
+    },
+    {
+      "to": "retail-save-stream",
+      "src": "MONITOR.PAS:1332",
+      "doc": "Inspect the retail full-game save and load record sequence.",
+      "from": "idle",
+      "event": "retail-save-stream"
+    },
+    {
+      "to": "news-monitor-playback",
+      "src": "MONITOR.PAS:769",
+      "doc": "Inspect news history, speech timing and video playback.",
+      "from": "idle",
+      "event": "news-monitor-playback"
+    },
+    {
+      "to": "terrain-export",
+      "src": "MONITOR.PAS:1443",
+      "doc": "Inspect the terrain export record sequence.",
+      "from": "idle",
+      "event": "terrain-export"
+    },
+    {
+      "to": "core-state-stream",
+      "src": "STATEIO.PAS:179",
+      "doc": "Inspect the core record traversal inside full-game persistence.",
+      "from": "idle",
+      "event": "core-state-stream"
+    },
+    {
+      "to": "lan-save-replacement",
+      "src": "MONITOR.PAS:1411",
+      "doc": "Inspect the multiplayer save replacement path.",
+      "from": "idle",
+      "event": "lan-save-replacement"
+    },
+    {
+      "to": "lan-save-restore",
+      "src": "MONITOR.PAS:1227",
+      "doc": "Inspect the multiplayer save restore path.",
+      "from": "idle",
+      "event": "lan-save-restore"
+    },
+    {
+      "to": "game-resources",
+      "src": "GAMELOAD.PAS:288",
+      "doc": "Inspect loading and releasing the English game resources.",
+      "from": "idle",
+      "event": "game-resources"
+    },
+    {
+      "to": "window-state-restore",
+      "src": "DATEN.PAS:439",
+      "doc": "Inspect the German window state table restore.",
+      "from": "idle",
+      "event": "window-state-restore"
+    },
+    {
+      "to": "win32-data-spans",
+      "src": "SPANDATA.PAS:50",
+      "doc": "Inspect the HD Win32 data reconstruction.",
+      "from": "idle",
+      "event": "win32-data-spans"
+    }
+  ],
+  "notes": [
+    "The events are atlas navigation across independent source entry points. They do not require any shared runtime dispatch or execution order."
+  ]
+}

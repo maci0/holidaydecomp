@@ -1,0 +1,266 @@
+{
+  "id": "terrain-generation",
+  "title": "Terrain generation",
+  "summary": "Set up blank terrain for a supplied map or build a new landscape in ordered passes.",
+  "kind": "sequence",
+  "sources": [
+    {
+      "file": "src/main/MAP.PAS",
+      "function": "InitializeMapTerrain",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "start",
+      "label": "Start",
+      "doc": "Terrain initialization is about to inspect startup flags."
+    },
+    {
+      "id": "choose-generator",
+      "label": "Choose generator",
+      "doc": "The layers are clear and the polygon work buffers are allocated.",
+      "kind": "choice"
+    },
+    {
+      "id": "smooth",
+      "label": "Smooth",
+      "doc": "The polygon work buffers can be released before smoothing."
+    },
+    {
+      "id": "slopes",
+      "label": "Slopes",
+      "doc": "The height grid has been smoothed."
+    },
+    {
+      "id": "variants",
+      "label": "Variants",
+      "doc": "Tile slopes are ready for variants and scenery."
+    },
+    {
+      "id": "rivers",
+      "label": "Rivers",
+      "doc": "The base terrain and palm trees have been populated.",
+      "machine": "river-generation"
+    },
+    {
+      "id": "regions",
+      "label": "Regions",
+      "doc": "All requested river attempts have finished."
+    },
+    {
+      "id": "coarse-effects",
+      "label": "Coarse effects",
+      "doc": "Land regions have been rebuilt after the river pass."
+    },
+    {
+      "id": "complete",
+      "label": "Complete",
+      "doc": "Terrain initialization reports 100 percent progress.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "start",
+      "to": "complete",
+      "src": "MAP.PAS:3053",
+      "doc": "Clear layers for a load or scenario and finish progress immediately.",
+      "event": "initialize",
+      "guard": "loadMap || scenario",
+      "actions": [
+        "progress = 100"
+      ],
+      "calls": [
+        "ShowProgressMessage(3)",
+        "ResetMapLayers",
+        "UpdateProgressPercent(100)"
+      ]
+    },
+    {
+      "from": "start",
+      "to": "choose-generator",
+      "src": "MAP.PAS:3062",
+      "doc": "Clear layers and allocate the two polygon work buffers.",
+      "event": "initialize",
+      "guard": "!loadMap && !scenario",
+      "actions": [
+        "progress = 5"
+      ],
+      "calls": [
+        "ShowProgressMessage(1)",
+        "ResetMapLayers",
+        "UpdateProgressPercent(5)",
+        "GetMem (mask and backup)"
+      ]
+    },
+    {
+      "from": "choose-generator",
+      "to": "smooth",
+      "src": "MAP.PAS:3068",
+      "doc": "Raise terrain along the closed path.",
+      "guard": "generator == 0",
+      "calls": [
+        "GenerateClosedPathTerrain"
+      ]
+    },
+    {
+      "from": "choose-generator",
+      "to": "smooth",
+      "src": "MAP.PAS:3069",
+      "doc": "Scatter twenty terrain groups around the map.",
+      "guard": "generator == 1",
+      "calls": [
+        "GenerateScatteredTerrain(20)"
+      ]
+    },
+    {
+      "from": "choose-generator",
+      "to": "smooth",
+      "src": "MAP.PAS:3070",
+      "doc": "Generate terrain around the central area.",
+      "guard": "generator == 2",
+      "calls": [
+        "GenerateCentralTerrain"
+      ]
+    },
+    {
+      "from": "choose-generator",
+      "to": "smooth",
+      "src": "MAP.PAS:3072",
+      "doc": "Proceed to smoothing when the selector matches no generator.",
+      "guard": "generator < 0 || generator > 2"
+    },
+    {
+      "from": "smooth",
+      "to": "slopes",
+      "src": "MAP.PAS:3072",
+      "doc": "Release both polygon buffers and smooth the height grid.",
+      "actions": [
+        "progress = 32"
+      ],
+      "calls": [
+        "FreeMem (mask and backup)",
+        "UpdateProgressPercent(26)",
+        "SmoothTerrainHeights",
+        "UpdateProgressPercent(32)"
+      ]
+    },
+    {
+      "from": "slopes",
+      "to": "variants",
+      "src": "MAP.PAS:3077",
+      "doc": "Recompute slopes across the map after smoothing.",
+      "actions": [
+        "progress = 48"
+      ],
+      "calls": [
+        "UpdateAllTerrainSlopes",
+        "UpdateProgressPercent(48)"
+      ]
+    },
+    {
+      "from": "variants",
+      "to": "rivers",
+      "src": "MAP.PAS:3079",
+      "doc": "Populate tile variants and palm trees before laying rivers.",
+      "actions": [
+        "progress = 51"
+      ],
+      "calls": [
+        "PopulateTerrainVariantsAndPalmTrees",
+        "UpdateProgressPercent(51)"
+      ]
+    },
+    {
+      "from": "rivers",
+      "to": "regions",
+      "src": "MAP.PAS:3081",
+      "doc": "Attempt the configured number of rivers.",
+      "actions": [
+        "progress = 70"
+      ],
+      "calls": [
+        "GenerateRivers",
+        "UpdateProgressPercent(70)"
+      ]
+    },
+    {
+      "from": "regions",
+      "to": "coarse-effects",
+      "src": "MAP.PAS:3083",
+      "doc": "Rebuild connected land regions for subsequent world logic.",
+      "actions": [
+        "progress = 74"
+      ],
+      "calls": [
+        "RebuildLandRegions",
+        "UpdateProgressPercent(74)"
+      ]
+    },
+    {
+      "from": "coarse-effects",
+      "to": "complete",
+      "src": "MAP.PAS:3085",
+      "doc": "Apply the initial coarse map effects and finish progress.",
+      "actions": [
+        "progress = 100"
+      ],
+      "calls": [
+        "ApplyInitialCoarseMapEffects",
+        "UpdateProgressPercent(100)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "loadMap",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Startup requests a supplied map."
+    },
+    {
+      "name": "scenario",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Startup is in scenario mode."
+    },
+    {
+      "name": "generator",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "TerrainGeneratorMode selects the polygon pass.",
+      "values": {
+        "0": "Closed path",
+        "1": "Scattered",
+        "2": "Central"
+      }
+    },
+    {
+      "name": "progress",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Most recent displayed progress percent.",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "events": [
+    {
+      "id": "initialize",
+      "label": "Initialize",
+      "doc": "Invoke terrain setup during world initialization."
+    }
+  ],
+  "notes": [
+    "The simulator treats the terrain grid and random generation routines as opaque calls."
+  ],
+  "parent": "world-overview",
+  "level": 2,
+  "subsystem": "world",
+  "initial": "start"
+}

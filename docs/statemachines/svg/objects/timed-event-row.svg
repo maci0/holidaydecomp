@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2185 672" width="2185" height="672" role="img" aria-labelledby="t d" data-machine="timed-event-row" data-body="0 74 2185 598">
+<title id="t">Timed island event (ereignis.dat row)</title><desc id="d">One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters. Each game tick AdvanceTimedEvents either rolls to start a waiting row inside its tick window or counts a running row towards its completion tick.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="2185" height="672" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · objects · 3 states · 17 transitions</text>
+<text class="fa-title" x="24" y="53">Timed island event (ereignis.dat row)</text>
+<line class="fa-rule" x1="24" y1="66" x2="2161" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1521.0,94.0 C1521.0,94.0 1521.0,116.0 1521.0,140.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1521.0,94.0 C1521.0,94.0 1521.0,116.0 1521.0,140.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M125.0,36.0 C115.0,36.0 112.0,38.5 112.0,41.0 C112.0,43.5 115.0,46.0 125.0,46.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M125.0,36.0 C115.0,36.0 112.0,38.5 112.0,41.0 C112.0,43.5 115.0,46.0 125.0,46.0"/>
+<rect class="fa-lbg" x="24.0" y="24.0" width="85" height="34" rx="4"/>
+<text class="fa-ev" x="66.5" y="38.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="66.5" y="52.0" text-anchor="middle">[lan_match]</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M1403.0,160.5 C1393.0,160.5 1390.0,161.3 1390.0,162.0 C1390.0,162.7 1393.0,163.5 1403.0,163.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,160.5 C1393.0,160.5 1390.0,161.3 1390.0,162.0 C1390.0,162.7 1393.0,163.5 1403.0,163.5"/>
+<rect class="fa-lbg" x="1346.0" y="152.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="1366.5" y="166.0" text-anchor="middle">load</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M1403.0,157.6 C1332.0,157.6 1329.0,159.8 1329.0,162.0 C1329.0,164.2 1332.0,166.4 1403.0,166.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,157.6 C1332.0,157.6 1329.0,159.8 1329.0,162.0 C1329.0,164.2 1332.0,166.4 1403.0,166.4"/>
+<rect class="fa-lbg" x="1145.0" y="145.0" width="181" height="34" rx="4"/>
+<text class="fa-ev" x="1235.5" y="159.0" text-anchor="middle">arm</text>
+<text class="fa-ac" x="1235.5" y="173.0" text-anchor="middle">/ start_threshold = 262140</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M1403.0,154.7 C1131.0,154.7 1128.0,158.3 1128.0,162.0 C1128.0,165.7 1131.0,169.3 1403.0,169.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,154.7 C1131.0,154.7 1128.0,158.3 1128.0,162.0 C1128.0,165.7 1131.0,169.3 1403.0,169.3"/>
+<rect class="fa-lbg" x="880.0" y="138.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1002.5" y="152.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1002.5" y="166.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="1002.5" y="180.0" text-anchor="middle">/ start_threshold = 0</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M1482.0,184.0 C1262.0,215.0 1262.0,229.5 1262.0,240.8 C1262.0,252.0 1262.0,260.0 1262.0,268.0 C1262.0,276.0 1262.0,284.0 1262.0,295.3 C1262.0,306.5 1262.0,321.0 1504.0,350.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1482.0,184.0 C1262.0,215.0 1262.0,229.5 1262.0,240.8 C1262.0,252.0 1262.0,260.0 1262.0,268.0 C1262.0,276.0 1262.0,284.0 1262.0,295.3 C1262.0,306.5 1262.0,321.0 1504.0,350.0"/>
+<rect class="fa-lbg" x="1139.0" y="244.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1261.5" y="258.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1261.5" y="272.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="1261.5" y="286.0" text-anchor="middle">/ start_threshold = 0 …</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M1521.0,184.0 C1521.0,215.0 1521.0,241.5 1521.0,268.0 C1521.0,294.5 1521.0,321.0 1521.0,350.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1521.0,184.0 C1521.0,215.0 1521.0,241.5 1521.0,268.0 C1521.0,294.5 1521.0,321.0 1521.0,350.0"/>
+<rect class="fa-lbg" x="1398.0" y="244.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1520.5" y="258.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1520.5" y="272.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="1520.5" y="286.0" text-anchor="middle">/ start_threshold = 0 …</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M1403.0,151.7 C866.0,151.7 863.0,156.9 863.0,162.0 C863.0,167.1 866.0,172.3 1403.0,172.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,151.7 C866.0,151.7 863.0,156.9 863.0,162.0 C863.0,167.1 866.0,172.3 1403.0,172.3"/>
+<rect class="fa-lbg" x="615.0" y="138.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="737.5" y="152.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="737.5" y="166.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="737.5" y="180.0" text-anchor="middle">/ start_threshold = 0</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M1560.0,184.0 C1780.0,215.0 1780.0,229.5 1780.0,240.8 C1780.0,252.0 1780.0,260.0 1780.0,268.0 C1780.0,276.0 1780.0,284.0 1780.0,295.3 C1780.0,306.5 1780.0,321.0 1538.0,350.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1560.0,184.0 C1780.0,215.0 1780.0,229.5 1780.0,240.8 C1780.0,252.0 1780.0,260.0 1780.0,268.0 C1780.0,276.0 1780.0,284.0 1780.0,295.3 C1780.0,306.5 1780.0,321.0 1538.0,350.0"/>
+<rect class="fa-lbg" x="1657.0" y="244.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1779.5" y="258.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1779.5" y="272.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="1779.5" y="286.0" text-anchor="middle">/ start_threshold = 0 …</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M1403.0,148.8 C601.0,148.8 598.0,155.4 598.0,162.0 C598.0,168.6 601.0,175.2 1403.0,175.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,148.8 C601.0,148.8 598.0,155.4 598.0,162.0 C598.0,168.6 601.0,175.2 1403.0,175.2"/>
+<rect class="fa-lbg" x="350.0" y="138.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="472.5" y="152.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="472.5" y="166.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="472.5" y="180.0" text-anchor="middle">/ start_threshold = 0</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M1600.0,184.0 C2039.0,215.0 2039.0,229.5 2039.0,240.8 C2039.0,252.0 2039.0,260.0 2039.0,268.0 C2039.0,276.0 2039.0,284.0 2039.0,295.3 C2039.0,306.5 2039.0,321.0 1556.0,350.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1600.0,184.0 C2039.0,215.0 2039.0,229.5 2039.0,240.8 C2039.0,252.0 2039.0,260.0 2039.0,268.0 C2039.0,276.0 2039.0,284.0 2039.0,295.3 C2039.0,306.5 2039.0,321.0 1556.0,350.0"/>
+<rect class="fa-lbg" x="1916.0" y="244.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="2038.5" y="258.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="2038.5" y="272.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="2038.5" y="286.0" text-anchor="middle">/ start_threshold = 0 …</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M1403.0,145.9 C336.0,145.9 333.0,153.9 333.0,162.0 C333.0,170.1 336.0,178.1 1403.0,178.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,145.9 C336.0,145.9 333.0,153.9 333.0,162.0 C333.0,170.1 336.0,178.1 1403.0,178.1"/>
+<rect class="fa-lbg" x="85.0" y="138.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="207.5" y="152.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="207.5" y="166.0" text-anchor="middle">[in_window &amp;&amp; roll &lt; start_thresho…]</text>
+<text class="fa-ac" x="207.5" y="180.0" text-anchor="middle">/ start_threshold = 0</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M1403.0,142.9 C71.0,142.9 68.0,152.5 68.0,162.0 C68.0,171.5 71.0,181.1 1403.0,181.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1403.0,142.9 C71.0,142.9 68.0,152.5 68.0,162.0 C68.0,171.5 71.0,181.1 1403.0,181.1"/>
+<rect class="fa-lbg" x="24.0" y="152.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="44.5" y="166.0" text-anchor="middle">tick</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M1538.0,394.0 C1763.0,416.0 1763.0,427.0 1763.0,436.5 C1763.0,446.0 1763.0,454.0 1763.0,462.0 C1763.0,470.0 1763.0,478.0 1763.0,487.5 C1763.0,497.0 1763.0,508.0 1560.0,530.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1538.0,394.0 C1763.0,416.0 1763.0,427.0 1763.0,436.5 C1763.0,446.0 1763.0,454.0 1763.0,462.0 C1763.0,470.0 1763.0,478.0 1763.0,487.5 C1763.0,497.0 1763.0,508.0 1560.0,530.0"/>
+<rect class="fa-lbg" x="1640.0" y="438.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1762.5" y="452.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1762.5" y="466.0" text-anchor="middle">[elapsed + 1 == completion_tick &amp;&amp;…]</text>
+<text class="fa-ac" x="1762.5" y="480.0" text-anchor="middle">/ elapsed = elapsed + 1</text>
+</g>
+<g class="fa-edge" data-i="13">
+<path class="fa-line" d="M1504.0,394.0 C1504.0,416.0 1504.0,439.0 1504.0,462.0 C1504.0,485.0 1504.0,508.0 1504.0,530.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1504.0,394.0 C1504.0,416.0 1504.0,439.0 1504.0,462.0 C1504.0,485.0 1504.0,508.0 1504.0,530.0"/>
+<rect class="fa-lbg" x="1381.0" y="438.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1503.5" y="452.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1503.5" y="466.0" text-anchor="middle">[elapsed + 1 == completion_tick &amp;&amp;…]</text>
+<text class="fa-ac" x="1503.5" y="480.0" text-anchor="middle">/ elapsed = elapsed + 1</text>
+</g>
+<g class="fa-edge" data-i="14">
+<path class="fa-line" d="M1486.0,350.0 C1003.0,321.0 1003.0,306.5 1003.0,295.3 C1003.0,284.0 1003.0,276.0 1003.0,268.0 C1003.0,260.0 1003.0,252.0 1003.0,240.8 C1003.0,229.5 1003.0,215.0 1442.0,184.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1486.0,350.0 C1003.0,321.0 1003.0,306.5 1003.0,295.3 C1003.0,284.0 1003.0,276.0 1003.0,268.0 C1003.0,260.0 1003.0,252.0 1003.0,240.8 C1003.0,229.5 1003.0,215.0 1442.0,184.0"/>
+<rect class="fa-lbg" x="880.0" y="244.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="1002.5" y="258.0" text-anchor="middle">tick</text>
+<text class="fa-gd" x="1002.5" y="272.0" text-anchor="middle">[elapsed + 1 == completion_tick &amp;&amp;…]</text>
+<text class="fa-ac" x="1002.5" y="286.0" text-anchor="middle">/ elapsed = 0</text>
+</g>
+<g class="fa-edge" data-i="15">
+<path class="fa-line" d="M1469.0,364.7 C1459.0,364.7 1456.0,368.3 1456.0,372.0 C1456.0,375.7 1459.0,379.3 1469.0,379.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1469.0,364.7 C1459.0,364.7 1456.0,368.3 1456.0,372.0 C1456.0,375.7 1459.0,379.3 1469.0,379.3"/>
+<rect class="fa-lbg" x="1291.0" y="355.0" width="162" height="34" rx="4"/>
+<text class="fa-ev" x="1372.0" y="369.0" text-anchor="middle">tick</text>
+<text class="fa-ac" x="1372.0" y="383.0" text-anchor="middle">/ elapsed = elapsed + 1</text>
+</g>
+<g class="fa-edge" data-i="16">
+<path class="fa-line" d="M1449.0,544.7 C1439.0,544.7 1436.0,548.3 1436.0,552.0 C1436.0,555.7 1439.0,559.3 1449.0,559.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1449.0,544.7 C1439.0,544.7 1436.0,548.3 1436.0,552.0 C1436.0,555.7 1439.0,559.3 1449.0,559.3"/>
+<rect class="fa-lbg" x="1271.0" y="535.0" width="162" height="34" rx="4"/>
+<text class="fa-ev" x="1352.0" y="549.0" text-anchor="middle">tick</text>
+<text class="fa-ac" x="1352.0" y="563.0" text-anchor="middle">/ elapsed = elapsed + 1</text>
+</g>
+<circle class="fa-dot" cx="1521" cy="86" r="6"/>
+<g class="fa-any"><rect x="125" y="26" width="84" height="30" rx="15"/><text x="167" y="45" text-anchor="middle">any state</text></g>
+<g class="fa-state fa-initial" data-id="waiting">
+<rect x="1403" y="140" width="236" height="44" rx="22"/>
+<text x="1521" y="167" text-anchor="middle">Waiting (ElapsedTicks 0)</text>
+</g>
+<g class="fa-state" data-id="running">
+<rect x="1469" y="350" width="104" height="44" rx="22"/>
+<text x="1521" y="377" text-anchor="middle">Running</text>
+</g>
+<g class="fa-state" data-id="spent">
+<rect x="1449" y="530" width="166" height="44" rx="22"/>
+<text x="1532" y="557" text-anchor="middle">Past completion</text>
+</g>
+</g></svg>

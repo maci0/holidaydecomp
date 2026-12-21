@@ -1,0 +1,299 @@
+{
+  "id": "road-traffic-step",
+  "title": "Road vehicle step (kinds 17..22)",
+  "level": 3,
+  "parent": "actor-slot-lifecycle",
+  "subsystem": "objects",
+  "kind": "fsm",
+  "summary": "A car, bus or other road vehicle on the island roads. Each frame AdvanceEventActors reads the StepAction of the vehicle's frame table row (KindSpecificState, KindSpecificValue): animate, check the lane and try to advance, turn at a junction, or end a path segment. A vehicle whose road vanished explodes; a blocked vehicle honks and has a 1 in 100 chance to vanish.",
+  "stateVar": "MAP.ActorFrameTable^[KindSpecificState, KindSpecificValue].StepAction",
+  "sources": [
+    {
+      "file": "src/main/EREIGN.PAS",
+      "function": "AdvanceEventActors",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "MatchesActorStepTerrain",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "IsNextActorStepBlocked",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "ReserveNextActorTileState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "UpdateActorMotionForTerrain",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "PlayActorSoundWithRemovalChance",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "step_action",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 255,
+      "values": {
+        "0": "animate only",
+        "1": "lane check and advance",
+        "2": "junction turn (2..9)",
+        "10": "animate only (10..13)",
+        "255": "end of path segment"
+      },
+      "doc": "StepAction of the current frame table row."
+    },
+    {
+      "name": "lane_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "MatchesActorStepTerrain for the lane direction: the road under the vehicle still matches its path."
+    },
+    {
+      "name": "next_blocked",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "IsNextActorStepBlocked: another actor holds the next tile."
+    },
+    {
+      "name": "turn_piece",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "At a junction action the road piece index under the vehicle allows this turn and the turn lane is clear."
+    },
+    {
+      "name": "patience",
+      "role": "output",
+      "type": "int",
+      "init": 15,
+      "min": 0,
+      "doc": "KindSpecificValue while blocked: frames the vehicle waits before giving up its honking; reset to 14 or 15 at segment ends."
+    },
+    {
+      "name": "vanish_roll",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Random(100) = 1 in PlayActorSoundWithRemovalChance: the blocked vehicle disappears."
+    },
+    {
+      "name": "visible",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "IsPackedPositionVisible: the vehicle is on screen, so the honk (and the removal roll) runs."
+    },
+    {
+      "name": "lost_road",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The lane check failed and the state switched to the leave-road states 24..39."
+    }
+  ],
+  "events": [
+    {
+      "id": "frame",
+      "label": "AdvanceEventActors (kinds 17..22)",
+      "doc": "One animation frame of the vehicle with animations enabled."
+    }
+  ],
+  "initial": "driving",
+  "states": [
+    {
+      "id": "driving",
+      "label": "Driving",
+      "doc": "The vehicle follows its frame table row and moves its sprite."
+    },
+    {
+      "id": "waiting",
+      "label": "Blocked",
+      "doc": "The next tile is taken; the vehicle counts patience down and may honk."
+    },
+    {
+      "id": "turning",
+      "label": "Turning",
+      "doc": "UpdateActorMotionForTerrain switched it to the turn motion for this junction."
+    },
+    {
+      "id": "crashed",
+      "label": "Exploded",
+      "kind": "final",
+      "doc": "At a segment end the road ahead was gone: explosion actor spawned and the slot removed."
+    },
+    {
+      "id": "vanished",
+      "label": "Vanished",
+      "kind": "final",
+      "doc": "Removed by the 1 in 100 roll while honking."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "driving",
+      "to": "driving",
+      "event": "frame",
+      "guard": "step_action == 0 || (step_action >= 10 && step_action <= 13)",
+      "calls": [
+        "ANIM.UpdateRoadTrafficSpriteOffsets"
+      ],
+      "doc": "Animate-only frame.",
+      "src": "EREIGN.PAS:1933"
+    },
+    {
+      "from": "driving",
+      "to": "driving",
+      "event": "frame",
+      "guard": "step_action == 1 && !lane_ok",
+      "actions": [
+        "lost_road = 1"
+      ],
+      "calls": [
+        "ANIM.ClearActorTileLayers"
+      ],
+      "doc": "The road under the vehicle changed: tile layers are cleared and it switches to the matching leave-road state 24..39 at frame 0.",
+      "src": "EREIGN.PAS:1941"
+    },
+    {
+      "from": "driving",
+      "to": "driving",
+      "event": "frame",
+      "guard": "step_action == 1 && !next_blocked",
+      "calls": [
+        "ANIM.ReserveNextActorTileState"
+      ],
+      "doc": "Lane free: the next tile is reserved and the vehicle moves on.",
+      "src": "EREIGN.PAS:2053"
+    },
+    {
+      "from": "driving",
+      "to": "waiting",
+      "event": "frame",
+      "guard": "step_action == 1",
+      "doc": "Next tile taken.",
+      "src": "EREIGN.PAS:2054"
+    },
+    {
+      "from": "waiting",
+      "to": "vanished",
+      "event": "frame",
+      "guard": "next_blocked && patience != 0 && visible && vanish_roll",
+      "actions": [
+        "patience = patience - 1"
+      ],
+      "calls": [
+        "ANIM.PlayActorSoundWithRemovalChance",
+        "ANIM.RemoveActorSlot"
+      ],
+      "doc": "Honking on screen, the 1 in 100 roll removes the vehicle.",
+      "src": "EREIGN.PAS:2058"
+    },
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "frame",
+      "guard": "next_blocked && patience != 0",
+      "actions": [
+        "patience = patience - 1"
+      ],
+      "calls": [
+        "ANIM.PlayActorSoundWithRemovalChance"
+      ],
+      "doc": "Still blocked: patience drops and the vehicle honks if visible (sound depends on kind).",
+      "src": "EREIGN.PAS:2056"
+    },
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "frame",
+      "guard": "next_blocked",
+      "doc": "Patience exhausted: the vehicle stays silently.",
+      "src": "EREIGN.PAS:2054"
+    },
+    {
+      "from": "waiting",
+      "to": "driving",
+      "event": "frame",
+      "calls": [
+        "ANIM.ReserveNextActorTileState"
+      ],
+      "doc": "The tile ahead is free again.",
+      "src": "EREIGN.PAS:2053"
+    },
+    {
+      "from": "driving",
+      "to": "turning",
+      "event": "frame",
+      "guard": "step_action >= 2 && step_action <= 9 && turn_piece",
+      "calls": [
+        "ANIM.UpdateActorMotionForTerrain",
+        "ANIM.UpdateRoadTrafficSpriteOffsets"
+      ],
+      "doc": "Junction action with a road piece that allows the turn.",
+      "src": "EREIGN.PAS:2094"
+    },
+    {
+      "from": "driving",
+      "to": "driving",
+      "event": "frame",
+      "guard": "step_action >= 2 && step_action <= 9",
+      "calls": [
+        "ANIM.UpdateRoadTrafficSpriteOffsets"
+      ],
+      "doc": "Junction action without a turn: the vehicle goes straight.",
+      "src": "EREIGN.PAS:2095"
+    },
+    {
+      "from": "turning",
+      "to": "driving",
+      "event": "frame",
+      "doc": "The turn motion continues as ordinary driving.",
+      "src": "EREIGN.PAS:1933"
+    },
+    {
+      "from": "driving",
+      "to": "driving",
+      "event": "frame",
+      "guard": "step_action == 255 && lane_ok",
+      "actions": [
+        "patience = 0"
+      ],
+      "doc": "Segment end on a matching road: the next path state comes from TerrainTransitions and the vehicle moves one tile.",
+      "src": "EREIGN.PAS:2165"
+    },
+    {
+      "from": "driving",
+      "to": "crashed",
+      "event": "frame",
+      "guard": "step_action == 255",
+      "calls": [
+        "ANIM.SpawnActorAtPosition",
+        "ANIM.RemoveActorSlot"
+      ],
+      "doc": "Segment end with no matching road ahead (for example a demolished road): explosion and removal.",
+      "src": "EREIGN.PAS:2172"
+    }
+  ],
+  "notes": [
+    "Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2229); the simulator folds them into the segment-end transition.",
+    "In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2116), and only for vehicles on screen, so off-screen jams never clear this way.",
+    "Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1055).",
+    "The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1406)."
+  ]
+}

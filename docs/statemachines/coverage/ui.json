@@ -1,0 +1,68 @@
+[
+  {
+    "file": "src/main/BAUMENU.PAS",
+    "verdict": "machine",
+    "machine": "ui-build-menu",
+    "reason": "Build palette layout, press and release, rotation and collapse. Also covers MIDI polling in ui-midi-playlist."
+  },
+  {
+    "file": "src/main/UBERMENU.PAS",
+    "verdict": "machine",
+    "machine": "ui-building-overview",
+    "reason": "Building overview visibility and selected-row commands."
+  },
+  {
+    "file": "src/main/OPTIONEN.PAS",
+    "verdict": "machine",
+    "machine": "ui-options",
+    "reason": "Options lifetime, modal children and map overlay controls."
+  },
+  {
+    "file": "src/main/HIGHSCOR.PAS",
+    "verdict": "machine",
+    "machine": "ui-high-scores",
+    "reason": "High-score visibility, category selection, clearing and return path."
+  },
+  {
+    "file": "src/main/CREDIT.PAS",
+    "verdict": "machine",
+    "machine": "ui-credits",
+    "reason": "Credits allocation, modal input and teardown."
+  },
+  {
+    "file": "src/main/HELP.PAS",
+    "verdict": "machine",
+    "machine": "ui-context-hints",
+    "reason": "Hint allocation, caption cache, collapse and release."
+  },
+  {
+    "file": "src/main/INFOBOXU.PAS",
+    "verdict": "machine",
+    "machine": "ui-info-box",
+    "reason": "Tile information box visibility, latch and button dispatch."
+  },
+  {
+    "file": "src/main/UIBASE.PAS",
+    "verdict": "machine",
+    "machine": "ui-bitmap-button",
+    "reason": "Shared bitmap button press, cancel and activation."
+  },
+  {
+    "file": "src/main/SCHIRM.PAS",
+    "verdict": "machine",
+    "machine": "ui-main-animation-timer",
+    "reason": "Main screen timer and simulation dispatch. Additional machines cover shortcuts, scrollbar, tile information and compass dispatch."
+  },
+  {
+    "file": "src/main/KOMPASS.PAS",
+    "verdict": "machine",
+    "machine": "ui-compass",
+    "reason": "Compass visibility, selection synchronization and orientation actions."
+  },
+  {
+    "file": "src/main/COMMONTX.PAS",
+    "verdict": "machine",
+    "machine": "ui-common-text",
+    "reason": "Shared caption and hint allocation, loading and release."
+  }
+]

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 873 460" width="873" height="460" role="img" aria-labelledby="t d" data-machine="economy-overview" data-body="0 74 873 386">
+<title id="t">Holiday Island economy overview</title><desc id="d">Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="873" height="460" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 1 · economy · 5 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Holiday Island economy overview</text>
+<line class="fa-rule" x1="24" y1="66" x2="849" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,174.0 C40.0,174.0 62.0,174.0 84.0,174.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,174.0 C40.0,174.0 62.0,174.0 84.0,174.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M305.0,181.0 C348.0,242.0 369.5,242.0 392.6,242.0 C415.7,242.0 440.3,242.0 465.0,242.0 C489.7,242.0 514.3,242.0 533.9,242.0 C553.5,242.0 568.0,242.0 597.0,249.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305.0,181.0 C348.0,242.0 369.5,242.0 392.6,242.0 C415.7,242.0 440.3,242.0 465.0,242.0 C489.7,242.0 514.3,242.0 533.9,242.0 C553.5,242.0 568.0,242.0 597.0,249.0"/>
+<rect class="fa-lbg" x="397.5" y="231.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="245.0" text-anchor="middle">to-accounting-tick</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M597.0,229.0 C568.0,207.0 553.5,207.0 533.9,207.0 C514.3,207.0 489.7,207.0 465.0,207.0 C440.3,207.0 415.7,207.0 392.6,207.0 C369.5,207.0 348.0,207.0 305.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M597.0,229.0 C568.0,207.0 553.5,207.0 533.9,207.0 C514.3,207.0 489.7,207.0 465.0,207.0 C440.3,207.0 415.7,207.0 392.6,207.0 C369.5,207.0 348.0,207.0 305.0,176.0"/>
+<rect class="fa-lbg" x="444.5" y="196.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="210.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M305.0,191.0 C348.0,312.0 369.5,312.0 392.6,312.0 C415.7,312.0 440.3,312.0 465.0,312.0 C489.7,312.0 514.3,312.0 533.9,312.0 C553.5,312.0 568.0,312.0 597.0,341.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305.0,191.0 C348.0,312.0 369.5,312.0 392.6,312.0 C415.7,312.0 440.3,312.0 465.0,312.0 C489.7,312.0 514.3,312.0 533.9,312.0 C553.5,312.0 568.0,312.0 597.0,341.0"/>
+<rect class="fa-lbg" x="391.0" y="301.0" width="148" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="315.0" text-anchor="middle">to-auction-lifecycle</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M597.0,321.0 C568.0,277.0 553.5,277.0 533.9,277.0 C514.3,277.0 489.7,277.0 465.0,277.0 C440.3,277.0 415.7,277.0 392.6,277.0 C369.5,277.0 348.0,277.0 305.0,186.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M597.0,321.0 C568.0,277.0 553.5,277.0 533.9,277.0 C514.3,277.0 489.7,277.0 465.0,277.0 C440.3,277.0 415.7,277.0 392.6,277.0 C369.5,277.0 348.0,277.0 305.0,186.0"/>
+<rect class="fa-lbg" x="444.5" y="266.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="280.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M305.0,162.0 C348.0,102.0 369.5,102.0 392.6,102.0 C415.7,102.0 440.3,102.0 465.0,102.0 C489.7,102.0 514.3,102.0 533.9,102.0 C553.5,102.0 568.0,102.0 597.0,65.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305.0,162.0 C348.0,102.0 369.5,102.0 392.6,102.0 C415.7,102.0 440.3,102.0 465.0,102.0 C489.7,102.0 514.3,102.0 533.9,102.0 C553.5,102.0 568.0,102.0 597.0,65.0"/>
+<rect class="fa-lbg" x="401.0" y="91.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="105.0" text-anchor="middle">to-finance-window</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M597.0,45.0 C568.0,67.0 553.5,67.0 533.9,67.0 C514.3,67.0 489.7,67.0 465.0,67.0 C440.3,67.0 415.7,67.0 392.6,67.0 C369.5,67.0 348.0,67.0 305.0,157.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M597.0,45.0 C568.0,67.0 553.5,67.0 533.9,67.0 C514.3,67.0 489.7,67.0 465.0,67.0 C440.3,67.0 415.7,67.0 392.6,67.0 C369.5,67.0 348.0,67.0 305.0,157.0"/>
+<rect class="fa-lbg" x="444.5" y="56.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="70.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M305.0,172.0 C348.0,172.0 395.8,172.0 435.5,172.0 C475.3,172.0 507.2,172.0 530.3,172.0 C553.5,172.0 568.0,172.0 597.0,157.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305.0,172.0 C348.0,172.0 395.8,172.0 435.5,172.0 C475.3,172.0 507.2,172.0 530.3,172.0 C553.5,172.0 568.0,172.0 597.0,157.0"/>
+<rect class="fa-lbg" x="401.0" y="161.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="175.0" text-anchor="middle">to-finance-ledger</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M597.0,137.0 C568.0,137.0 523.7,137.0 486.9,137.0 C450.0,137.0 420.5,137.0 395.0,137.0 C369.5,137.0 348.0,137.0 305.0,167.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M597.0,137.0 C568.0,137.0 523.7,137.0 486.9,137.0 C450.0,137.0 420.5,137.0 395.0,137.0 C369.5,137.0 348.0,137.0 305.0,167.0"/>
+<rect class="fa-lbg" x="444.5" y="126.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="465.0" y="140.0" text-anchor="middle">done</text>
+</g>
+<circle class="fa-dot" cx="32" cy="174" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="84" y="152" width="221" height="44" rx="22"/>
+<text x="194.5" y="179" text-anchor="middle">Island economy at rest</text>
+</g>
+<g class="fa-state fa-sub" data-id="accounting-tick" data-child="accounting-tick">
+<rect x="597" y="208" width="166" height="62" rx="31"/>
+<text x="680" y="235" text-anchor="middle">Accounting tick</text>
+<text class="fa-child" x="680" y="253" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="auction-lifecycle" data-child="auction-lifecycle">
+<rect x="597" y="300" width="158" height="62" rx="31"/>
+<text x="676" y="327" text-anchor="middle">Auction window</text>
+<text class="fa-child" x="676" y="345" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="finance-window" data-child="finance-window">
+<rect x="597" y="24" width="158" height="62" rx="31"/>
+<text x="676" y="51" text-anchor="middle">Finance window</text>
+<text class="fa-child" x="676" y="69" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="finance-ledger" data-child="finance-ledger">
+<rect x="597" y="116" width="252" height="62" rx="31"/>
+<text x="723" y="143" text-anchor="middle">Finance ledger and history</text>
+<text class="fa-child" x="723" y="161" text-anchor="middle">▸ sub-machine</text>
+</g>
+</g></svg>

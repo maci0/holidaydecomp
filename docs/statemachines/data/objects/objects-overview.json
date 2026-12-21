@@ -1,0 +1,203 @@
+{
+  "id": "objects-overview",
+  "title": "Island objects and events",
+  "level": 1,
+  "parent": "holiday-island",
+  "subsystem": "objects",
+  "kind": "dispatcher",
+  "summary": "Map of the things that live on the island map: animated actors, timed island events and disasters, buildings under construction, company loans, the map click tools and the sabotage window.",
+  "sources": [
+    {
+      "file": "src/main/EREIGN.PAS",
+      "function": "AdvanceEventActors",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/TIMEEVNT.PAS",
+      "function": "AdvanceTimedEvents",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/WORLDOBJ.PAS",
+      "function": "PlaceConstruction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SABOTAGE.PAS",
+      "function": "ApplySelectedMapTool",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-timed-event-row",
+      "label": "Timed island event (ereignis.dat row)",
+      "doc": "One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters."
+    },
+    {
+      "id": "to-company-loan",
+      "label": "Company bank loan",
+      "doc": "A holiday company's bank loan."
+    },
+    {
+      "id": "to-construction-placement",
+      "label": "Construction site to finished building",
+      "doc": "A building placed on the island."
+    },
+    {
+      "id": "to-sabotage-window",
+      "label": "Sabotage window (TSabowin)",
+      "doc": "The German build's sabotage dialog."
+    },
+    {
+      "id": "to-map-tool-dispatch",
+      "label": "Map click tool dispatch (German build)",
+      "doc": "ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile."
+    },
+    {
+      "id": "to-actor-slot-lifecycle",
+      "label": "Animated actor slot",
+      "doc": "One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects."
+    },
+    {
+      "id": "done",
+      "label": "part finished",
+      "doc": "The active part has done its work and returns to the code that called it."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Island unchanged",
+      "doc": "No object, event or tool machine is active."
+    },
+    {
+      "id": "timed-event-row",
+      "label": "Timed island event (ereignis.dat row)",
+      "machine": "timed-event-row",
+      "doc": "One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters."
+    },
+    {
+      "id": "company-loan",
+      "label": "Company bank loan",
+      "machine": "company-loan",
+      "doc": "A holiday company's bank loan."
+    },
+    {
+      "id": "construction-placement",
+      "label": "Construction site to finished building",
+      "machine": "construction-placement",
+      "doc": "A building placed on the island."
+    },
+    {
+      "id": "sabotage-window",
+      "label": "Sabotage window (TSabowin)",
+      "machine": "sabotage-window",
+      "doc": "The German build's sabotage dialog."
+    },
+    {
+      "id": "map-tool-dispatch",
+      "label": "Map click tool dispatch (German build)",
+      "machine": "map-tool-dispatch",
+      "doc": "ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile."
+    },
+    {
+      "id": "actor-slot-lifecycle",
+      "label": "Animated actor slot",
+      "machine": "actor-slot-lifecycle",
+      "doc": "One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "timed-event-row",
+      "event": "to-timed-event-row",
+      "doc": "Enter Timed island event (ereignis.dat row).",
+      "src": "TIMEEVNT.PAS:42"
+    },
+    {
+      "from": "timed-event-row",
+      "to": "idle",
+      "event": "done",
+      "doc": "Timed island event (ereignis.dat row) finished its step.",
+      "src": "TIMEEVNT.PAS:42"
+    },
+    {
+      "from": "idle",
+      "to": "company-loan",
+      "event": "to-company-loan",
+      "doc": "Enter Company bank loan.",
+      "src": "WORLDOBJ.PAS:244"
+    },
+    {
+      "from": "company-loan",
+      "to": "idle",
+      "event": "done",
+      "doc": "Company bank loan finished its step.",
+      "src": "WORLDOBJ.PAS:244"
+    },
+    {
+      "from": "idle",
+      "to": "construction-placement",
+      "event": "to-construction-placement",
+      "doc": "Enter Construction site to finished building.",
+      "src": "WORLDOBJ.PAS:909"
+    },
+    {
+      "from": "construction-placement",
+      "to": "idle",
+      "event": "done",
+      "doc": "Construction site to finished building finished its step.",
+      "src": "WORLDOBJ.PAS:909"
+    },
+    {
+      "from": "idle",
+      "to": "sabotage-window",
+      "event": "to-sabotage-window",
+      "doc": "Enter Sabotage window (TSabowin).",
+      "src": "SABOTAGE.PAS:335"
+    },
+    {
+      "from": "sabotage-window",
+      "to": "idle",
+      "event": "done",
+      "doc": "Sabotage window (TSabowin) finished its step.",
+      "src": "SABOTAGE.PAS:335"
+    },
+    {
+      "from": "idle",
+      "to": "map-tool-dispatch",
+      "event": "to-map-tool-dispatch",
+      "doc": "Enter Map click tool dispatch (German build).",
+      "src": "SABOTAGE.PAS:654"
+    },
+    {
+      "from": "map-tool-dispatch",
+      "to": "idle",
+      "event": "done",
+      "doc": "Map click tool dispatch (German build) finished its step.",
+      "src": "SABOTAGE.PAS:654"
+    },
+    {
+      "from": "idle",
+      "to": "actor-slot-lifecycle",
+      "event": "to-actor-slot-lifecycle",
+      "doc": "Enter Animated actor slot.",
+      "src": "ANIM.PAS:214"
+    },
+    {
+      "from": "actor-slot-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "Animated actor slot finished its step.",
+      "src": "ANIM.PAS:214"
+    }
+  ],
+  "notes": [
+    "This is a map of the parts below it. Parts can be active at the same time in the game; the map follows one at a time.",
+    "Retail editions: German and English. TIMEEVNT is English-only and the SABOTAGE map tools are German-only; HD, HD_WIN32 and MULTIPLAYER branches belong to the experimental builds."
+  ]
+}

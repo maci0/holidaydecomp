@@ -1,0 +1,255 @@
+{
+  "id": "sabotage-attempt",
+  "title": "Paid sabotage attempt",
+  "summary": "Charge the initiator, resolve failure or detection, or attempt to reserve a slot for the action.",
+  "kind": "sequence",
+  "sources": [
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ChargeAndAttemptSabotage",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ApplySuccessfulSabotageEffects",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SOUND.PAS",
+      "function": "ApplyDetectedSabotagePenalty",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "A validated target and the delay are ready for charging."
+    },
+    {
+      "id": "roll",
+      "label": "Roll",
+      "doc": "The cost is charged and the random outcome is evaluated.",
+      "kind": "choice"
+    },
+    {
+      "id": "failed",
+      "label": "Failed",
+      "doc": "The news reports that the saboteur left the island.",
+      "kind": "final"
+    },
+    {
+      "id": "detected",
+      "label": "Detected",
+      "doc": "The detected sabotage penalty and kind-specific news are applied.",
+      "kind": "final"
+    },
+    {
+      "id": "scan",
+      "label": "Scan",
+      "doc": "Examine a prospective slot in the five-entry sabotage event queue."
+    },
+    {
+      "id": "queue-full",
+      "label": "Queue full",
+      "doc": "All five slots were occupied and the charge remains on the actor\u2019s balance.",
+      "kind": "final"
+    },
+    {
+      "id": "queued",
+      "label": "Queued",
+      "doc": "The action is queued with its delay and immediate effects are applied.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "roll",
+      "src": "SOUND.PAS:858",
+      "doc": "Charge the active company and post the finance and floating-value feedback.",
+      "event": "attempt",
+      "guard": "actor == activeCompany",
+      "actions": [
+        "balanceChange = -cost"
+      ],
+      "calls": [
+        "AdjustActorBalance",
+        "AddFinanceAccountValue",
+        "RefreshFinanceTotalsIfVisible",
+        "SpawnFloatingValueIndicator"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "roll",
+      "src": "SOUND.PAS:858",
+      "doc": "Charge the initiating company when it differs from the active company.",
+      "event": "attempt",
+      "guard": "actor != activeCompany",
+      "actions": [
+        "balanceChange = -cost"
+      ],
+      "calls": [
+        "AdjustActorBalance"
+      ]
+    },
+    {
+      "from": "roll",
+      "to": "failed",
+      "src": "SOUND.PAS:869",
+      "doc": "The failure branch reports that the saboteur left the island.",
+      "guard": "attemptRoll < 30 && failureRoll < 50",
+      "calls": [
+        "QueueNewsMessage(NewsSaboteurLeftIsland)"
+      ]
+    },
+    {
+      "from": "roll",
+      "to": "detected",
+      "src": "SOUND.PAS:871",
+      "doc": "The other failure branch invokes the detected sabotage penalty.",
+      "guard": "attemptRoll < 30 && failureRoll >= 50",
+      "calls": [
+        "ApplyDetectedSabotagePenalty"
+      ]
+    },
+    {
+      "from": "roll",
+      "to": "scan",
+      "src": "SOUND.PAS:875",
+      "doc": "A successful roll starts a search from the first event slot.",
+      "guard": "attemptRoll >= 30",
+      "actions": [
+        "slot = 1"
+      ]
+    },
+    {
+      "from": "scan",
+      "to": "queued",
+      "src": "SOUND.PAS:879",
+      "doc": "Use the first free slot, record actor, target owner, kind, location and delay, then apply the immediate effect.",
+      "event": "inspect",
+      "guard": "!used",
+      "actions": [
+        "queued = 1"
+      ],
+      "calls": [
+        "ApplySuccessfulSabotageEffects"
+      ]
+    },
+    {
+      "from": "scan",
+      "to": "scan",
+      "src": "SOUND.PAS:889",
+      "doc": "Skip an occupied slot and check the next queue entry.",
+      "event": "inspect",
+      "guard": "used && slot < 5",
+      "actions": [
+        "slot += 1"
+      ]
+    },
+    {
+      "from": "scan",
+      "to": "queue-full",
+      "src": "SOUND.PAS:891",
+      "doc": "When every slot is full, report that the saboteur left and keep the original charge.",
+      "event": "inspect",
+      "guard": "used && slot == 5",
+      "actions": [
+        "slot += 1"
+      ],
+      "calls": [
+        "QueueNewsMessage(NewsSaboteurLeftIsland)"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "actor",
+      "type": "int",
+      "role": "input",
+      "init": 1,
+      "doc": "Company that pays for the sabotage attempt."
+    },
+    {
+      "name": "activeCompany",
+      "type": "int",
+      "role": "input",
+      "init": 1,
+      "doc": "Local active company whose finance view gets bookkeeping feedback."
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Money subtracted for this validated action."
+    },
+    {
+      "name": "balanceChange",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Signed debit already made before any failure or queue check."
+    },
+    {
+      "name": "attemptRoll",
+      "type": "int",
+      "role": "input",
+      "init": 30,
+      "doc": "First Random(100) result. Below thirty uses the failure branch.",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "failureRoll",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Second Random(100) result when the first roll failed. At least fifty invokes detection.",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "slot",
+      "type": "int",
+      "role": "internal",
+      "init": 1,
+      "doc": "Index being inspected in the five-entry queue."
+    },
+    {
+      "name": "used",
+      "type": "bool",
+      "role": "input",
+      "init": 0,
+      "doc": "Whether the current queue slot is occupied."
+    },
+    {
+      "name": "queued",
+      "type": "bool",
+      "role": "output",
+      "init": 0,
+      "doc": "Whether an event slot was allocated for this action."
+    }
+  ],
+  "events": [
+    {
+      "id": "attempt",
+      "label": "Attempt",
+      "doc": "Start the paid attempt for the validated tile."
+    },
+    {
+      "id": "inspect",
+      "label": "Inspect",
+      "doc": "Supply occupancy for the current event slot."
+    }
+  ],
+  "notes": [
+    "The debit remains on both random failure branches and when the queue is full. The detected penalty can affect the balance independently of this initial debit. Immediate and delayed effects depend on the kind."
+  ],
+  "parent": "sabotage-target-selection",
+  "level": 3,
+  "subsystem": "world",
+  "initial": "ready"
+}

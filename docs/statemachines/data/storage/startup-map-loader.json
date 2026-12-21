@@ -1,0 +1,174 @@
+{
+  "id": "startup-map-loader",
+  "title": "Startup map loader",
+  "level": 2,
+  "parent": "storage-overview",
+  "subsystem": "storage",
+  "kind": "fsm",
+  "summary": "The startup picker scans map basenames and defers a valid selection to the background startup timer.",
+  "sources": [
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLadenForm.InitializeMapLoader",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "PopulateMapLoaderList",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "ScanMapFiles",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLoaderMapList.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLoaderLoadButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLoaderCancelButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "QueueSelectedMapLoad",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "CloseMapLoader",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLadenForm.FormClose",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "validSelection",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The bitmap list currently reports a valid selected row."
+    },
+    {
+      "name": "timerTag",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "The tag written to the background startup timer.",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "loadMap",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The startup mode requests loading an existing map."
+    },
+    {
+      "name": "scenarioMode",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The startup mode requests scenario handling."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Open picker",
+      "doc": "Initialize and show the startup map loader."
+    },
+    {
+      "id": "accept",
+      "label": "Activate selection",
+      "doc": "Activate a list row or press the load button."
+    },
+    {
+      "id": "cancel",
+      "label": "Cancel",
+      "doc": "Activate the picker cancel button."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Closed",
+      "doc": "The startup picker has no live form in this interaction."
+    },
+    {
+      "id": "choosing",
+      "label": "Choosing a map",
+      "doc": "The picker lists the scan results and accepts a row selection."
+    },
+    {
+      "id": "queued",
+      "label": "Load queued",
+      "doc": "The picker has closed and the background timer owns the load request.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "choosing",
+      "src": "LADEN.PAS:271",
+      "doc": "Reset the cache flag, scan the map directory and show the picker.",
+      "from": "idle",
+      "event": "open",
+      "calls": [
+        "PopulateMapLoaderList",
+        "ScanMapFiles"
+      ]
+    },
+    {
+      "to": "queued",
+      "src": "LADEN.PAS:238",
+      "doc": "Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer.",
+      "from": "choosing",
+      "event": "accept",
+      "guard": "validSelection",
+      "actions": [
+        "timerTag = 1000",
+        "loadMap = 1",
+        "scenarioMode = 0"
+      ],
+      "calls": [
+        "QueueSelectedMapLoad",
+        "CloseMapLoader"
+      ]
+    },
+    {
+      "to": "choosing",
+      "src": "LADEN.PAS:128",
+      "doc": "Ignore load activation while the selection is invalid.",
+      "from": "choosing",
+      "event": "accept",
+      "guard": "!validSelection"
+    },
+    {
+      "to": "idle",
+      "src": "LADEN.PAS:121",
+      "doc": "Re-enable the start form and free the picker through its close callback.",
+      "from": "choosing",
+      "event": "cancel",
+      "calls": [
+        "CloseMapLoader",
+        "TLadenForm.FormClose"
+      ]
+    }
+  ],
+  "notes": []
+}

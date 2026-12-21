@@ -1,0 +1,312 @@
+{
+  "id": "finance-actions",
+  "title": "Finance actions tab",
+  "level": 3,
+  "parent": "finance-window",
+  "subsystem": "economy",
+  "kind": "fsm",
+  "summary": "On tab 0 a button is pressed on mouse-down and acts on mouse-up only if the pointer is still over it: take or repay a loan step, step the renovation period forward or back, or move advertising between 0 and 7. In a LAN match (experimental) the action goes through ApplyLanFinanceAction or the guest command queue.",
+  "stateVar": "FinancePressedButton",
+  "sources": [
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.BildimageMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.BildimageMouseUp",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "ApplyLanFinanceAction",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "pressed",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 24,
+      "doc": "FinancePressedButton: 0 none, 18/19 renovation next/previous, 20/21 advertising down/up, 23 take loan, 24 repay loan."
+    },
+    {
+      "name": "hitButton",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 24,
+      "doc": "Item under the pointer on mouse-down (HitTestFinanceItem), 0 when none."
+    },
+    {
+      "name": "stillOver",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "min": 0,
+      "max": 1,
+      "doc": "1 when the mouse-up lands on the pressed button."
+    },
+    {
+      "name": "advertising",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 7,
+      "doc": "ActorStatusPtr^.AdvertisingLevels[ActiveCompany]; scales ComputeActorCompanyCharge."
+    },
+    {
+      "name": "renovation",
+      "role": "output",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 5,
+      "values": {
+        "0": "never",
+        "1": "every year",
+        "2": "every 2 years",
+        "3": "every 3 years",
+        "4": "every 4 years",
+        "5": "every 5 years"
+      },
+      "doc": "DATEN.RenovationPeriods[ActiveCompany - 1]: renovation period in years (1..5); 0 means never, since the annual rollover renovates only when the period is > 0. The button order is 1, 2, 3, 4, 5, 0."
+    },
+    {
+      "name": "toggleHit",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "UIBASE.ToggleSelectionAtPoint consumed the click on a value toggle."
+    },
+    {
+      "name": "lanMatch",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "MULTIPLAYER builds only: a LAN match is running."
+    },
+    {
+      "name": "isGuest",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "MULTIPLAYER builds only: this machine is the LAN guest."
+    }
+  ],
+  "events": [
+    {
+      "id": "mouse-down",
+      "label": "Mouse down",
+      "doc": "Left button pressed on the window body (BildImage)."
+    },
+    {
+      "id": "mouse-up",
+      "label": "Mouse up",
+      "doc": "Left button released on the window body."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "No button pressed",
+      "doc": "Tab 0 waits for a click."
+    },
+    {
+      "id": "pressed",
+      "label": "Button pressed",
+      "doc": "The button image is drawn pressed with sound 8."
+    },
+    {
+      "id": "acted",
+      "label": "Action applied",
+      "doc": "Mouse-up handled with sound 10; the pressed state clears."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "idle",
+      "event": "mouse-down",
+      "guard": "toggleHit != 0 && lanMatch == 0",
+      "doc": "A value toggle consumed the click (retail, or outside a LAN match).",
+      "src": "GELDMENU.PAS:297"
+    },
+    {
+      "from": "idle",
+      "to": "pressed",
+      "event": "mouse-down",
+      "guard": "(toggleHit == 0 || lanMatch != 0) && (hitButton == 23 || hitButton == 24 || (hitButton >= 18 && hitButton <= 21))",
+      "actions": [
+        "pressed = hitButton"
+      ],
+      "calls": [
+        "DrawFinancePressedItem"
+      ],
+      "doc": "Mouse-down on a tab-0 button.",
+      "src": "GELDMENU.PAS:305"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver == 0",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "RestoreFinanceReleasedItem"
+      ],
+      "doc": "Released off the button: no action.",
+      "src": "GELDMENU.PAS:418"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch != 0 && isGuest != 0",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "LANCMD.QueueFinanceAction"
+      ],
+      "doc": "MULTIPLAYER (experimental) guest: the action is queued for the host.",
+      "src": "GELDMENU.PAS:402"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch != 0 && isGuest == 0",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "ApplyLanFinanceAction"
+      ],
+      "doc": "MULTIPLAYER (experimental) host: ApplyLanFinanceAction performs the same six actions and refreshes totals.",
+      "src": "GELDMENU.PAS:403"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch == 0 && pressed == 23",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "WORLDOBJ.TryTakeActorLoan",
+        "RefreshFinanceAccountSummary",
+        "DrawFinanceAccountValues"
+      ],
+      "doc": "Take loan: WORLDOBJ.TryTakeActorLoan(AILoanStep).",
+      "src": "GELDMENU.PAS:420"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch == 0 && pressed == 24",
+      "actions": [
+        "pressed = 0"
+      ],
+      "calls": [
+        "WORLDOBJ.TryRepayActorLoan",
+        "RefreshFinanceAccountSummary",
+        "DrawFinanceAccountValues"
+      ],
+      "doc": "Repay loan: WORLDOBJ.TryRepayActorLoan(AILoanStep).",
+      "src": "GELDMENU.PAS:432"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch == 0 && pressed == 18",
+      "actions": [
+        "renovation = renovation == 0 || renovation == 5 ? 0 : renovation + 1",
+        "pressed = 0"
+      ],
+      "calls": [
+        "DrawFinanceText"
+      ],
+      "doc": "Renovation period steps to RenovationCycles.Next: 1 to 2 to 3 to 4 to 5 to 0 (never), and 0 stays 0.",
+      "src": "GELDMENU.PAS:444"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch == 0 && pressed == 19",
+      "actions": [
+        "renovation = renovation == 0 ? 5 : max(1, renovation - 1)",
+        "pressed = 0"
+      ],
+      "calls": [
+        "DrawFinanceText"
+      ],
+      "doc": "Renovation period steps to RenovationCycles.Previous: 0 (never) to 5 to 4 to 3 to 2 to 1, and 1 stays 1.",
+      "src": "GELDMENU.PAS:457"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch == 0 && pressed == 20",
+      "actions": [
+        "advertising = max(0, advertising - 1)",
+        "pressed = 0"
+      ],
+      "calls": [
+        "ComputeActorCompanyCharge",
+        "DrawFinanceText"
+      ],
+      "doc": "Advertising down, not below 0; the charge caption is redrawn.",
+      "src": "GELDMENU.PAS:470"
+    },
+    {
+      "from": "pressed",
+      "to": "acted",
+      "event": "mouse-up",
+      "guard": "stillOver != 0 && lanMatch == 0 && pressed == 21",
+      "actions": [
+        "advertising = min(7, advertising + 1)",
+        "pressed = 0"
+      ],
+      "calls": [
+        "ComputeActorCompanyCharge",
+        "DrawFinanceText"
+      ],
+      "doc": "Advertising up, not above 7.",
+      "src": "GELDMENU.PAS:485"
+    },
+    {
+      "from": "acted",
+      "to": "idle",
+      "doc": "Ready for the next click.",
+      "src": "GELDMENU.PAS:495"
+    }
+  ],
+  "notes": [
+    "RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.",
+    "The captions for each period come from CaptionBanks.RenovationCaptions and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2022.",
+    "The LAN host path (ApplyLanFinanceAction, MULTIPLAYER only) reads the same tables through its own Cycles view (GELDMENU.PAS:360).",
+    "The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.",
+    "The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4."
+  ]
+}

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 531 848" width="531" height="848" role="img" aria-labelledby="t d" data-machine="app-program-entry" data-body="0 74 531 774">
+<title id="t">HOLIDAY.DPR program block: single instance, form creation, Run</title><desc id="d">The program block refuses a second running copy, sets the application title, creates the eighteen auto-created forms (background form first, then installation path validation, then the game windows) and enters Application.Run. Retail Win16 builds detect a second copy through GetModuleUsage; the experimental Win32 build uses a named mutex and restores the error mode in a finally block.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="531" height="848" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · app · 6 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">HOLIDAY.DPR program block: single instance, f…</text>
+<line class="fa-rule" x1="24" y1="66" x2="507" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M265.0,40.0 C265.0,40.0 265.0,62.0 265.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M265.0,40.0 C265.0,40.0 265.0,62.0 265.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M265.0,128.0 C265.0,150.0 265.0,166.0 265.0,182.0 C265.0,198.0 265.0,214.0 265.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M265.0,128.0 C265.0,150.0 265.0,166.0 265.0,182.0 C265.0,198.0 265.0,214.0 265.0,236.0"/>
+<rect class="fa-lbg" x="237.0" y="172.0" width="55" height="20" rx="4"/>
+<text class="fa-ev" x="264.5" y="186.0" text-anchor="middle">launch</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M265.0,280.0 C265.0,302.0 265.0,316.0 265.0,327.7 C265.0,339.3 265.0,348.7 265.0,358.8 C265.0,369.0 265.0,380.0 249.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M265.0,280.0 C265.0,302.0 265.0,316.0 265.0,327.7 C265.0,339.3 265.0,348.7 265.0,358.8 C265.0,369.0 265.0,380.0 249.0,402.0"/>
+<rect class="fa-lbg" x="187.0" y="331.0" width="155" height="20" rx="4"/>
+<text class="fa-gd" x="264.5" y="345.0" text-anchor="middle">[other_copy &amp;&amp; !win32]</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M211.0,280.0 C99.0,302.0 99.0,313.0 99.0,321.3 C99.0,329.7 99.0,335.3 99.0,341.0 C99.0,346.7 99.0,352.3 99.0,360.7 C99.0,369.0 99.0,380.0 184.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M211.0,280.0 C99.0,302.0 99.0,313.0 99.0,321.3 C99.0,329.7 99.0,335.3 99.0,341.0 C99.0,346.7 99.0,352.3 99.0,360.7 C99.0,369.0 99.0,380.0 184.0,402.0"/>
+<rect class="fa-lbg" x="24.0" y="331.0" width="149" height="20" rx="4"/>
+<text class="fa-gd" x="98.5" y="345.0" text-anchor="middle">[other_copy &amp;&amp; win32]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M318.0,280.0 C424.0,302.0 424.0,313.0 424.0,323.2 C424.0,333.3 424.0,342.7 424.0,354.3 C424.0,366.0 424.0,380.0 424.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M318.0,280.0 C424.0,302.0 424.0,313.0 424.0,323.2 C424.0,333.3 424.0,342.7 424.0,354.3 C424.0,366.0 424.0,380.0 424.0,402.0"/>
+<rect class="fa-lbg" x="356.0" y="324.0" width="136" height="34" rx="4"/>
+<text class="fa-gd" x="424.0" y="338.0" text-anchor="middle">[!other_copy]</text>
+<text class="fa-ac" x="424.0" y="352.0" text-anchor="middle">/ forms_created = 1</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M424.0,446.0 C424.0,468.0 424.0,484.0 424.0,500.0 C424.0,516.0 424.0,532.0 424.0,554.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M424.0,446.0 C424.0,468.0 424.0,484.0 424.0,500.0 C424.0,516.0 424.0,532.0 424.0,554.0"/>
+<rect class="fa-lbg" x="352.0" y="490.0" width="143" height="20" rx="4"/>
+<text class="fa-ac" x="423.5" y="504.0" text-anchor="middle">/ forms_created = 18</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M424.0,598.0 C424.0,620.0 424.0,636.0 424.0,652.0 C424.0,668.0 424.0,684.0 424.0,706.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M424.0,598.0 C424.0,620.0 424.0,636.0 424.0,652.0 C424.0,668.0 424.0,684.0 424.0,706.0"/>
+<rect class="fa-lbg" x="403.0" y="642.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="423.5" y="656.0" text-anchor="middle">quit</text>
+</g>
+<circle class="fa-dot" cx="265" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="loaded">
+<rect x="174" y="84" width="182" height="44" rx="22"/>
+<text x="265" y="111" text-anchor="middle">Executable loaded</text>
+</g>
+<g class="fa-state fa-choice" data-id="instance-check">
+<rect x="158" y="236" width="213" height="44" rx="22"/>
+<text x="264.5" y="263" text-anchor="middle">Single instance check</text>
+</g>
+<g class="fa-state fa-final" data-id="already-running">
+<rect x="118" y="402" width="197" height="44" rx="22"/>
+<rect class="fa-inner" x="121.5" y="405.5" width="190" height="37" rx="18.5"/>
+<text x="216.5" y="429" text-anchor="middle">Second copy refused</text>
+</g>
+<g class="fa-state" data-id="create-forms">
+<rect x="345" y="402" width="158" height="44" rx="22"/>
+<text x="424" y="429" text-anchor="middle">Creating forms</text>
+</g>
+<g class="fa-state" data-id="running">
+<rect x="341" y="554" width="166" height="44" rx="22"/>
+<text x="424" y="581" text-anchor="middle">Application.Run</text>
+</g>
+<g class="fa-state fa-final" data-id="shutdown">
+<rect x="368" y="706" width="111" height="44" rx="22"/>
+<rect class="fa-inner" x="371.5" y="709.5" width="104" height="37" rx="18.5"/>
+<text x="423.5" y="733" text-anchor="middle">Shutdown</text>
+</g>
+</g></svg>

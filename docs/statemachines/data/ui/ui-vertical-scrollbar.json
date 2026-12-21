@@ -1,0 +1,228 @@
+{
+  "id": "ui-vertical-scrollbar",
+  "title": "Main map vertical scrollbar",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "protocol",
+  "summary": "A vertical scrollbar press either starts an arrow or page repeat or grabs the thumb. Mouse-up clears the drag and repeat flags.",
+  "initial": "idle",
+  "sources": [
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.NSScrollBildMouseDown",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.NSScrollbildMouseMove",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/SCHIRM.PAS",
+      "function": "THauptschirm.NSScrollBildMouseUp",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "hit",
+      "role": "input",
+      "type": "int",
+      "init": 5,
+      "doc": "Decoded press region: arrow up, page up, page down, arrow down or thumb.",
+      "min": 1,
+      "max": 5,
+      "values": {
+        "1": "Up arrow",
+        "2": "Above thumb",
+        "3": "Below thumb",
+        "4": "Down arrow",
+        "5": "Thumb"
+      }
+    },
+    {
+      "name": "timerTag",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Animation timer repeat selector set by the vertical scrollbar.",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "leftHeld",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The move event shift state includes the left mouse button.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "interior",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Pointer Y falls between the two arrow regions in the retail drag check.",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "hd",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Experimental HD build uses the HD drag branch.",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "events": [
+    {
+      "id": "left-press",
+      "label": "Left press",
+      "doc": "Press only the left mouse button on the vertical scrollbar."
+    },
+    {
+      "id": "pointer-move",
+      "label": "Pointer move",
+      "doc": "Apply the retail movement derived from the change in thumb offset."
+    },
+    {
+      "id": "release",
+      "label": "Release",
+      "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat."
+    }
+  ],
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "Neither a thumb grab nor a vertical scroll repeat is in progress."
+    },
+    {
+      "id": "repeat",
+      "label": "Repeat",
+      "doc": "The animation timer Tag identifies the repeat movement."
+    },
+    {
+      "id": "dragging",
+      "label": "Dragging",
+      "doc": "VerticalThumbDragging is set and the grab offset anchors pointer motion."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "repeat",
+      "doc": "Step by -1 and arm animation-based repeat for the pressed region.",
+      "src": "SCHIRM.PAS:624",
+      "event": "left-press",
+      "guard": "hit == 1",
+      "actions": [
+        "timerTag = 1"
+      ],
+      "calls": [
+        "StepVerticalMapScrollbar(-1)"
+      ]
+    },
+    {
+      "from": "idle",
+      "to": "repeat",
+      "doc": "Step by -16 and arm animation-based repeat for the pressed region.",
+      "src": "SCHIRM.PAS:639",
+      "event": "left-press",
+      "guard": "hit == 2",
+      "actions": [
+        "timerTag = 2"
+      ],
+      "calls": [
+        "StepVerticalMapScrollbar(-16)"
+      ]
+    },
+    {
+      "from": "idle",
+      "to": "repeat",
+      "doc": "Step by 16 and arm animation-based repeat for the pressed region.",
+      "src": "SCHIRM.PAS:645",
+      "event": "left-press",
+      "guard": "hit == 3",
+      "actions": [
+        "timerTag = 3"
+      ],
+      "calls": [
+        "StepVerticalMapScrollbar(16)"
+      ]
+    },
+    {
+      "from": "idle",
+      "to": "repeat",
+      "doc": "Step by 1 and arm animation-based repeat for the pressed region.",
+      "src": "SCHIRM.PAS:634",
+      "event": "left-press",
+      "guard": "hit == 4",
+      "actions": [
+        "timerTag = 4"
+      ],
+      "calls": [
+        "StepVerticalMapScrollbar(1)"
+      ]
+    },
+    {
+      "from": "idle",
+      "to": "dragging",
+      "doc": "Grab the thumb and retain the pointer offset within it.",
+      "src": "SCHIRM.PAS:650",
+      "event": "left-press",
+      "guard": "hit == 5"
+    },
+    {
+      "from": "dragging",
+      "to": "dragging",
+      "doc": "Apply the retail movement derived from the change in thumb offset.",
+      "src": "SCHIRM.PAS:672",
+      "event": "pointer-move",
+      "guard": "leftHeld && interior && !hd",
+      "calls": [
+        "StepVerticalMapScrollbar"
+      ]
+    },
+    {
+      "from": "dragging",
+      "to": "dragging",
+      "doc": "Apply the HD drag calculation to the current pointer position.",
+      "src": "SCHIRM.PAS:662",
+      "event": "pointer-move",
+      "guard": "leftHeld && hd",
+      "calls": [
+        "HDDragDelta",
+        "StepVerticalMapScrollbar"
+      ]
+    },
+    {
+      "from": "dragging",
+      "to": "idle",
+      "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat.",
+      "src": "SCHIRM.PAS:701",
+      "event": "release",
+      "actions": [
+        "timerTag = 0"
+      ]
+    },
+    {
+      "from": "repeat",
+      "to": "idle",
+      "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat.",
+      "src": "SCHIRM.PAS:701",
+      "event": "release",
+      "actions": [
+        "timerTag = 0"
+      ]
+    }
+  ],
+  "notes": [
+    "Press input is the hit result after the left-only Shift check and the arrow/track/thumb boundary tests. Drag movement is delegated to the native helper.",
+    "Retail drag accepts only interior pointer Y positions. HD uses a different position calculation and thumb size."
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "id": "actor-slot-lifecycle",
+  "title": "Animated actor slot",
+  "level": 2,
+  "parent": "objects-overview",
+  "subsystem": "objects",
+  "kind": "lifecycle",
+  "summary": "One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. Kind 0 means free. Spawning writes a kind, AdvanceEventActors steps every slot each frame through AdvanceActorSlotState and AdvanceActorEventState, and RemoveActorSlot frees it and clears its tile reservations.",
+  "stateVar": "MAP.Slots^[ActorIndex].Kind (0 = free)",
+  "sources": [
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "SpawnFloatingValueIndicator",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "SpawnActorAtPosition",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ANIM.PAS",
+      "function": "RemoveActorSlot",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/OBJEKT.PAS",
+      "function": "AdvanceActorSlotState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/EREIGN.PAS",
+      "function": "AdvanceEventActors",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "animations_enabled",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "DATEN.ActorProcessingOptions.AnimationsEnabled: the animation option. When off, the first kind switch in AdvanceActorSlotState is skipped."
+    },
+    {
+      "name": "offset_y",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Slot PixelOffsetY. A floating value indicator starts at 15 and rises one pixel per frame."
+    },
+    {
+      "name": "counter",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Slot KindSpecificCounter: frames the effect has played."
+    },
+    {
+      "name": "limit",
+      "role": "input",
+      "type": "int",
+      "init": 12,
+      "min": 1,
+      "doc": "Slot KindSpecificLimit: frames before an effect removes itself."
+    },
+    {
+      "name": "kind",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "free",
+        "1": "floating value indicator"
+      },
+      "doc": "Slot Kind. 0 free, 1 floating value, other values name the actor type."
+    }
+  ],
+  "events": [
+    {
+      "id": "spawn-indicator",
+      "label": "SpawnFloatingValueIndicator",
+      "doc": "A cost or income is shown as a number rising from a map position."
+    },
+    {
+      "id": "spawn-effect",
+      "label": "SpawnActorAtPosition (timed effect kind)",
+      "doc": "An explosion, demolition dust, tennis players or similar timed effect appears."
+    },
+    {
+      "id": "spawn-whale",
+      "label": "SpawnActorAtPosition (whale)",
+      "doc": "A whale surfaces in open water."
+    },
+    {
+      "id": "frame",
+      "label": "AdvanceEventActors",
+      "doc": "One animation frame; each slot past LastReservedActorSlot is advanced (SCHIRM.PAS:1406)."
+    },
+    {
+      "id": "whale-gone",
+      "label": "whale removed",
+      "doc": "The whale child machine removed its slot."
+    },
+    {
+      "id": "spawn-plane",
+      "label": "SpawnActorAtPosition (kinds 7..9)",
+      "doc": "An aircraft and its shadow slot at index + 100 appear on the approach to an airport."
+    },
+    {
+      "id": "spawn-vehicle",
+      "label": "SpawnActorAtPosition (kinds 17..22)",
+      "doc": "A road vehicle appears on an island road, linked to its origin tile."
+    },
+    {
+      "id": "vehicle-gone",
+      "label": "vehicle removed",
+      "doc": "The road vehicle exploded, vanished, or was cleared with its origin."
+    },
+    {
+      "id": "plane-gone",
+      "label": "plane removed",
+      "doc": "The plane crashed or was removed together with its shadow slot."
+    },
+    {
+      "id": "remove",
+      "label": "RemoveActorSlot",
+      "doc": "Other game code removes the actor, for example when the tile under it is demolished."
+    }
+  ],
+  "initial": "free",
+  "states": [
+    {
+      "id": "free",
+      "label": "Free (Kind 0)",
+      "doc": "The slot is unused and can be taken by the next spawn."
+    },
+    {
+      "id": "floating-value",
+      "label": "Floating value (Kind 1)",
+      "doc": "A money amount floats up from a map position."
+    },
+    {
+      "id": "timed-effect",
+      "label": "Timed effect",
+      "doc": "An effect counts frames up to its limit and then frees itself; explosion and demolition sprites follow the counter."
+    },
+    {
+      "id": "whale",
+      "label": "Whale",
+      "machine": "whale-actor",
+      "doc": "A whale swims and dives; detailed in the whale machine."
+    },
+    {
+      "id": "plane",
+      "label": "Plane",
+      "machine": "plane-landing",
+      "doc": "An aircraft flying, landing, parked or taking off; detailed in the plane machine."
+    },
+    {
+      "id": "road-vehicle",
+      "label": "Road vehicle",
+      "machine": "road-traffic-step",
+      "doc": "A car or bus on the roads; detailed in the road traffic machine."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "free",
+      "to": "floating-value",
+      "event": "spawn-indicator",
+      "actions": [
+        "kind = 1",
+        "offset_y = 15"
+      ],
+      "doc": "The first free slot between the reserved slots and ActorSlotHighWaterStart takes the indicator.",
+      "src": "ANIM.PAS:214"
+    },
+    {
+      "from": "free",
+      "to": "timed-effect",
+      "event": "spawn-effect",
+      "actions": [
+        "kind = 2",
+        "counter = 0"
+      ],
+      "calls": [
+        "SpawnActorAtPosition"
+      ],
+      "doc": "A spawn picks a free slot below 1400 in the high-water range.",
+      "src": "ANIM.PAS:258"
+    },
+    {
+      "from": "free",
+      "to": "whale",
+      "event": "spawn-whale",
+      "actions": [
+        "kind = 3",
+        "counter = 0"
+      ],
+      "calls": [
+        "SpawnActorAtPosition"
+      ],
+      "doc": "A whale spawn takes a free slot.",
+      "src": "ANIM.PAS:258"
+    },
+    {
+      "from": "floating-value",
+      "to": "free",
+      "event": "frame",
+      "guard": "offset_y - 1 == 0",
+      "actions": [
+        "offset_y = 0",
+        "kind = 0"
+      ],
+      "calls": [
+        "RemoveActorSlot"
+      ],
+      "doc": "The number has risen 15 pixels and disappears. This runs even with animations off.",
+      "src": "OBJEKT.PAS:1550"
+    },
+    {
+      "from": "floating-value",
+      "to": "floating-value",
+      "event": "frame",
+      "actions": [
+        "offset_y = offset_y - 1"
+      ],
+      "doc": "The number rises one pixel.",
+      "src": "OBJEKT.PAS:1549"
+    },
+    {
+      "from": "timed-effect",
+      "to": "free",
+      "event": "frame",
+      "guard": "counter + 1 >= limit",
+      "actions": [
+        "counter = counter + 1",
+        "kind = 0"
+      ],
+      "calls": [
+        "RemoveActorSlot"
+      ],
+      "doc": "The effect has played all its frames.",
+      "src": "OBJEKT.PAS:1532"
+    },
+    {
+      "from": "timed-effect",
+      "to": "timed-effect",
+      "event": "frame",
+      "actions": [
+        "counter = counter + 1"
+      ],
+      "doc": "Next effect frame.",
+      "src": "OBJEKT.PAS:1529"
+    },
+    {
+      "from": "whale",
+      "to": "free",
+      "event": "whale-gone",
+      "actions": [
+        "kind = 0"
+      ],
+      "doc": "The whale machine removed the slot.",
+      "src": "OBJEKT.PAS:682"
+    },
+    {
+      "from": "free",
+      "to": "plane",
+      "event": "spawn-plane",
+      "actions": [
+        "kind = 4"
+      ],
+      "calls": [
+        "SpawnActorAtPosition"
+      ],
+      "doc": "With animations on, a plane takes the first free slot in 1400..1500; its shadow uses index + 100.",
+      "src": "ANIM.PAS:858"
+    },
+    {
+      "from": "free",
+      "to": "road-vehicle",
+      "event": "spawn-vehicle",
+      "actions": [
+        "kind = 5"
+      ],
+      "calls": [
+        "SpawnActorAtPosition"
+      ],
+      "doc": "A vehicle spawn takes a free slot in the high-water range.",
+      "src": "ANIM.PAS:258"
+    },
+    {
+      "from": "plane",
+      "to": "free",
+      "event": "plane-gone",
+      "actions": [
+        "kind = 0"
+      ],
+      "doc": "RemoveActorSlot clears both the plane and its shadow slot.",
+      "src": "ANIM.PAS:1052"
+    },
+    {
+      "from": "road-vehicle",
+      "to": "free",
+      "event": "vehicle-gone",
+      "actions": [
+        "kind = 0"
+      ],
+      "doc": "RemoveActorSlot lowers the origin tile counter and clears the transition tile layers.",
+      "src": "ANIM.PAS:1065"
+    },
+    {
+      "from": "*",
+      "to": "free",
+      "event": "remove",
+      "actions": [
+        "kind = 0",
+        "counter = 0",
+        "offset_y = 0"
+      ],
+      "calls": [
+        "RemoveActorSlot"
+      ],
+      "doc": "Removal releases tile reservations (origin counters for traffic, tile state maps otherwise) and sets Kind to 0.",
+      "src": "ANIM.PAS:1090"
+    }
+  ],
+  "notes": [
+    "kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.",
+    "Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1512), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:664) and the whale are inside it and freeze when animations are off.",
+    "Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1557).",
+    "Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1052). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1926); see plane-landing and road-traffic-step.",
+    "The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:223). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1406)."
+  ]
+}

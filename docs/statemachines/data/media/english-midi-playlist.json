@@ -1,0 +1,372 @@
+{
+  "id": "english-midi-playlist",
+  "title": "English MIDI playlist",
+  "level": 2,
+  "parent": "media-overview",
+  "subsystem": "media",
+  "kind": "fsm",
+  "summary": "The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.",
+  "sources": [
+    {
+      "file": "src/main/MIDIPLAY.PAS",
+      "function": "StartMusicPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MIDIPLAY.PAS",
+      "function": "UpdateMidiPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MIDIPLAY.PAS",
+      "function": "ResetMidiPlaylist",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MIDIPLAY.PAS",
+      "function": "StopMusicPlayback",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MIDIPLAY.PAS",
+      "function": "CloseMidiPlayer",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "hd_win32",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Use the experimental HD Win32 media-player branch."
+    },
+    {
+      "name": "player_open",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "HD player device is currently open."
+    },
+    {
+      "name": "track",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "SelectedMusicTrack, the playlist index.",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "previous_track",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Track selection at the start of the current search.",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "enabled_mask",
+      "role": "input",
+      "type": "int",
+      "init": 127,
+      "doc": "One bit for each enabled MusicTrackEnabledFlags entry.",
+      "min": 0,
+      "max": 127
+    },
+    {
+      "name": "position",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Position read when the player is first polled."
+    },
+    {
+      "name": "position_after_play",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Position read after opening and playing another track."
+    },
+    {
+      "name": "saved_position",
+      "role": "internal",
+      "type": "int",
+      "init": 12345,
+      "doc": "SavedMusicPosition retained from the last poll."
+    },
+    {
+      "name": "reopen_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "HD player is still open after the selected track is opened and played."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Start",
+      "doc": "The player enables background music."
+    },
+    {
+      "id": "stop",
+      "label": "Stop",
+      "doc": "The caller stops background music."
+    },
+    {
+      "id": "poll",
+      "label": "Poll",
+      "doc": "The game polls the media player position."
+    },
+    {
+      "id": "reset",
+      "label": "Reset",
+      "doc": "ResetMidiPlaylist restores all seven tracks."
+    },
+    {
+      "id": "close",
+      "label": "Close",
+      "doc": "Session cleanup requests closing the media player."
+    }
+  ],
+  "initial": "off",
+  "states": [
+    {
+      "id": "off",
+      "label": "Off",
+      "doc": "The music option is disabled."
+    },
+    {
+      "id": "on",
+      "label": "On",
+      "doc": "The music option is enabled and polls can update playback."
+    },
+    {
+      "id": "find-track",
+      "label": "Find track",
+      "doc": "Search forward through the circular playlist.",
+      "kind": "choice"
+    },
+    {
+      "id": "try-track",
+      "label": "Try track",
+      "doc": "Assign the selected track and attempt playback.",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "to": "on",
+      "doc": "Retail opens and plays the selected file and sets the enabled flag.",
+      "src": "MIDIPLAY.PAS:128",
+      "from": "off",
+      "event": "start",
+      "guard": "!hd_win32",
+      "actions": [
+        "saved_position = 12345"
+      ],
+      "calls": [
+        "MusikMediaPlayer.Open",
+        "MusikMediaPlayer.Play"
+      ]
+    },
+    {
+      "to": "on",
+      "doc": "HD enables music when its player remains open after playback starts.",
+      "src": "MIDIPLAY.PAS:124",
+      "from": "off",
+      "event": "start",
+      "guard": "hd_win32 && reopen_ok",
+      "actions": [
+        "saved_position = 12345",
+        "player_open = 1"
+      ],
+      "calls": [
+        "TryOpenMidiPlayer",
+        "PlayOpenMidiPlayer"
+      ]
+    },
+    {
+      "to": "off",
+      "doc": "HD keeps music disabled when its startup attempt fails.",
+      "src": "MIDIPLAY.PAS:122",
+      "from": "off",
+      "event": "start",
+      "guard": "hd_win32 && !reopen_ok",
+      "actions": [
+        "saved_position = 12345",
+        "player_open = 0"
+      ],
+      "calls": [
+        "TryOpenMidiPlayer",
+        "PlayOpenMidiPlayer"
+      ]
+    },
+    {
+      "to": "off",
+      "doc": "Retail stops and closes the player, then clears the music option.",
+      "src": "MIDIPLAY.PAS:144",
+      "from": "on",
+      "event": "stop",
+      "guard": "!hd_win32",
+      "calls": [
+        "MusikMediaPlayer.Stop",
+        "MusikMediaPlayer.Close"
+      ]
+    },
+    {
+      "to": "off",
+      "doc": "HD closes any open player and clears the music option.",
+      "src": "MIDIPLAY.PAS:137",
+      "from": "on",
+      "event": "stop",
+      "guard": "hd_win32",
+      "actions": [
+        "player_open = 0"
+      ],
+      "calls": [
+        "CloseOpenMidiPlayer"
+      ]
+    },
+    {
+      "to": "on",
+      "doc": "HD skips the update when there is no open MIDI device.",
+      "src": "MIDIPLAY.PAS:45",
+      "from": "on",
+      "event": "poll",
+      "guard": "hd_win32 && !player_open"
+    },
+    {
+      "to": "on",
+      "doc": "Save the media position when playback has advanced.",
+      "src": "MIDIPLAY.PAS:80",
+      "from": "on",
+      "event": "poll",
+      "guard": "(!hd_win32 || player_open) && position != saved_position",
+      "actions": [
+        "saved_position = position"
+      ]
+    },
+    {
+      "to": "find-track",
+      "doc": "Save the old track and advance with wraparound.",
+      "src": "MIDIPLAY.PAS:51",
+      "from": "on",
+      "event": "poll",
+      "guard": "(!hd_win32 || player_open) && position == saved_position",
+      "actions": [
+        "previous_track = track",
+        "track = (track + 1) % 7"
+      ]
+    },
+    {
+      "to": "find-track",
+      "doc": "Skip another disabled track while away from the starting index.",
+      "src": "MIDIPLAY.PAS:56",
+      "from": "find-track",
+      "guard": "(enabled_mask & (1 << track)) == 0 && track != previous_track",
+      "actions": [
+        "track = (track + 1) % 7"
+      ]
+    },
+    {
+      "to": "try-track",
+      "doc": "Use an enabled track or stop searching once the scan comes full circle.",
+      "src": "MIDIPLAY.PAS:54",
+      "from": "find-track",
+      "guard": "(enabled_mask & (1 << track)) != 0 || track == previous_track"
+    },
+    {
+      "to": "on",
+      "doc": "Assign the selected file, attempt retail playback and sample the position.",
+      "src": "MIDIPLAY.PAS:72",
+      "from": "try-track",
+      "guard": "!hd_win32",
+      "actions": [
+        "saved_position = position_after_play"
+      ],
+      "calls": [
+        "MusikMediaPlayer.Stop",
+        "MusikMediaPlayer.Eject",
+        "MusikMediaPlayer.Close",
+        "MusikMediaPlayer.Open",
+        "MusikMediaPlayer.Play"
+      ]
+    },
+    {
+      "to": "on",
+      "doc": "HD exits early on a failed playback attempt and retains the previous position.",
+      "src": "MIDIPLAY.PAS:65",
+      "from": "try-track",
+      "guard": "hd_win32 && !reopen_ok",
+      "actions": [
+        "player_open = 0"
+      ],
+      "calls": [
+        "CloseOpenMidiPlayer",
+        "TryOpenMidiPlayer",
+        "PlayOpenMidiPlayer"
+      ]
+    },
+    {
+      "to": "on",
+      "doc": "HD samples the new position after successfully opening and playing the next track.",
+      "src": "MIDIPLAY.PAS:80",
+      "from": "try-track",
+      "guard": "hd_win32 && reopen_ok",
+      "actions": [
+        "player_open = 1",
+        "saved_position = position_after_play"
+      ],
+      "calls": [
+        "CloseOpenMidiPlayer",
+        "TryOpenMidiPlayer",
+        "PlayOpenMidiPlayer"
+      ]
+    },
+    {
+      "to": "*",
+      "doc": "Enable every track and restore the initial playlist position.",
+      "src": "MIDIPLAY.PAS:89",
+      "from": "*",
+      "event": "reset",
+      "actions": [
+        "enabled_mask = 127",
+        "track = 0",
+        "saved_position = 12345"
+      ]
+    },
+    {
+      "to": "on",
+      "doc": "Retail stops, ejects and closes while the option stays enabled.",
+      "src": "MIDIPLAY.PAS:104",
+      "from": "on",
+      "event": "close",
+      "guard": "!hd_win32",
+      "calls": [
+        "MusikMediaPlayer.Stop",
+        "MusikMediaPlayer.Eject",
+        "MusikMediaPlayer.Close"
+      ]
+    },
+    {
+      "to": "*",
+      "doc": "HD closes the open player without clearing the user option.",
+      "src": "MIDIPLAY.PAS:100",
+      "from": "*",
+      "event": "close",
+      "guard": "hd_win32",
+      "actions": [
+        "player_open = 0"
+      ],
+      "calls": [
+        "CloseOpenMidiPlayer"
+      ]
+    }
+  ],
+  "notes": [
+    "Retail uses successive MPlayer.Error checks around Stop, Eject, Open and Play. The simulator groups those calls. HD Win32 gates polls on player_open, and the reopen_ok input models whether the player remains open after an attempt. CloseMidiPlayer is a resource cleanup routine and leaves the music option untouched."
+  ]
+}

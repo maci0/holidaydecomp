@@ -1,0 +1,233 @@
+{
+  "id": "scenario-outcome-check",
+  "title": "Scenario outcome check",
+  "level": 3,
+  "parent": "accounting-tick",
+  "subsystem": "economy",
+  "kind": "fsm",
+  "summary": "Once a year (January, Tick 5) CheckScenarioOutcome tests the scenario's win condition, then its loss condition. A win may record a high score; either outcome plays the ending movie.",
+  "sources": [
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "CheckScenarioOutcome",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "HasPlayerWonScenario",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "HasPlayerLostScenario",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/ABRECHNE.PAS",
+      "function": "IsActorNewlyBankrupt",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "decided",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "DATEN.EndingFinanceColorState[1]: 1 after the scenario was won; while 1 no further check runs."
+    },
+    {
+      "name": "won",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Result of HasPlayerWonScenario for the active scenario (ScenarioStateFlags[0])."
+    },
+    {
+      "name": "lost",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Result of HasPlayerLostScenario: a year limit or the player's bankruptcy, by scenario."
+    },
+    {
+      "name": "scoreEligible",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "min": 0,
+      "max": 1,
+      "doc": "ScenarioStateFlags[1] = 0 and EndingFinanceColorState[0] = 0: the game qualifies for the high score list."
+    },
+    {
+      "name": "highScoreRecorded",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "Score.HasRecordedHighScore shown by the ending screen."
+    },
+    {
+      "name": "lanMatch",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "min": 0,
+      "max": 1,
+      "doc": "MULTIPLAYER builds only: a LAN match is running."
+    }
+  ],
+  "events": [],
+  "initial": "start",
+  "states": [
+    {
+      "id": "start",
+      "label": "Check",
+      "doc": "CheckScenarioOutcome entered.",
+      "kind": "choice"
+    },
+    {
+      "id": "lan-decide",
+      "label": "LAN outcome (experimental)",
+      "doc": "DecideLanOutcome compares year, both companies' net worth, loan limit and previous totals; ShowLanOutcome when decided."
+    },
+    {
+      "id": "test-win",
+      "label": "Win test",
+      "doc": "Runs only while the scenario is undecided.",
+      "kind": "choice"
+    },
+    {
+      "id": "record-score",
+      "label": "Record high score",
+      "doc": "Rating from ComputePlayerRatingScore; RecordCurrentHighScore stores name, date and net worth."
+    },
+    {
+      "id": "ending-movie",
+      "label": "Ending movie",
+      "doc": "SCHLUSS.ShowGameOutcomeMovie plays the win or loss ending."
+    },
+    {
+      "id": "no-change",
+      "label": "Game continues",
+      "doc": "No outcome this year.",
+      "kind": "final"
+    },
+    {
+      "id": "ended",
+      "label": "Outcome shown",
+      "doc": "The ending sequence took over.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "start",
+      "to": "lan-decide",
+      "guard": "lanMatch != 0",
+      "calls": [
+        "DecideLanOutcome",
+        "LANGAME.ShowLanOutcome"
+      ],
+      "doc": "LAN match: the shared outcome logic decides instead.",
+      "src": "ABRECHNE.PAS:358"
+    },
+    {
+      "from": "lan-decide",
+      "to": "no-change",
+      "doc": "Exit after the LAN decision.",
+      "src": "ABRECHNE.PAS:364"
+    },
+    {
+      "from": "start",
+      "to": "test-win",
+      "guard": "lanMatch == 0 && decided == 0",
+      "doc": "Retail path: the scenario was not won before.",
+      "src": "ABRECHNE.PAS:367"
+    },
+    {
+      "from": "start",
+      "to": "no-change",
+      "guard": "lanMatch == 0 && decided != 0",
+      "doc": "Already won: nothing to check.",
+      "src": "ABRECHNE.PAS:367"
+    },
+    {
+      "from": "test-win",
+      "to": "record-score",
+      "guard": "won != 0 && scoreEligible != 0",
+      "actions": [
+        "decided = 1",
+        "highScoreRecorded = 1"
+      ],
+      "calls": [
+        "HasPlayerWonScenario",
+        "DATEN.ComputePlayerRatingScore",
+        "HIGHSCOR.RecordCurrentHighScore"
+      ],
+      "doc": "Won and eligible for the high score list.",
+      "src": "ABRECHNE.PAS:371"
+    },
+    {
+      "from": "test-win",
+      "to": "ending-movie",
+      "guard": "won != 0 && scoreEligible == 0",
+      "actions": [
+        "decided = 1",
+        "highScoreRecorded = 0"
+      ],
+      "doc": "Won without high score eligibility.",
+      "src": "ABRECHNE.PAS:381"
+    },
+    {
+      "from": "record-score",
+      "to": "ending-movie",
+      "calls": [
+        "SCHLUSS.ShowGameOutcomeMovie"
+      ],
+      "doc": "Play the winning ending.",
+      "src": "ABRECHNE.PAS:384"
+    },
+    {
+      "from": "test-win",
+      "to": "ending-movie",
+      "guard": "won == 0 && lost != 0",
+      "actions": [
+        "decided = 0",
+        "highScoreRecorded = 0"
+      ],
+      "calls": [
+        "HasPlayerLostScenario",
+        "SCHLUSS.ShowGameOutcomeMovie"
+      ],
+      "doc": "Lost: decided stays 0, no score.",
+      "src": "ABRECHNE.PAS:386"
+    },
+    {
+      "from": "test-win",
+      "to": "no-change",
+      "guard": "won == 0 && lost == 0",
+      "doc": "Neither won nor lost this year.",
+      "src": "ABRECHNE.PAS:386"
+    },
+    {
+      "from": "ending-movie",
+      "to": "ended",
+      "doc": "The ending screen owns the game from here.",
+      "src": "ABRECHNE.PAS:391"
+    }
+  ],
+  "notes": [
+    "Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:273): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. ENGLISH adds 8..13.",
+    "Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:315): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and ENGLISH 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].",
+    "Scenario 0 (free play) wins only in 2056; its loss is bankruptcy.",
+    "The LAN branch is MULTIPLAYER only (experimental)."
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "file": "src/main/ABRECHNE.PAS",
+    "verdict": "machine",
+    "machine": "accounting-tick",
+    "reason": "Accounting clock, monthly phases, annual rollover, scenario outcome and bankruptcy watch (also accounting-month-phases, accounting-annual-rollover, scenario-outcome-check, rival-bankruptcy-watch)."
+  },
+  {
+    "file": "src/main/AUKTION.PAS",
+    "verdict": "machine",
+    "machine": "auction-lifecycle",
+    "reason": "Auction scheduling, window, bidding timers and settlement (also auction-hammer, auction-settlement)."
+  },
+  {
+    "file": "src/main/GELDMENU.PAS",
+    "verdict": "machine",
+    "machine": "finance-window",
+    "reason": "Finance window, tab-0 actions and ledger bookings and history (also finance-actions, finance-ledger)."
+  }
+]

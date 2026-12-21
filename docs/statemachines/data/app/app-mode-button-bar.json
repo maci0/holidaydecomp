@@ -1,0 +1,55 @@
+{
+  "id": "app-mode-button-bar",
+  "title": "Main screen mode button bar",
+  "level": 2,
+  "parent": "app-overview",
+  "subsystem": "app",
+  "kind": "fsm",
+  "summary": "The 23 buttons along the main screen (file menu, pause, options, news monitor, finance, overview map, the build and terrain tools 6 to 20, sabotage 21 and the default pointer 22) keep a pressed flag in MAP.ModeButtonStates. ToggleSelectedModeButton opens the window or tool behind a released button and closes it for a pressed one. Tool buttons share MAP.ActiveMapToolMode; leaving a tool falls back to the build menu tool or to pointer mode 22.",
+  "stateVar": "MAP.ActiveMapToolMode",
+  "sources": [
+    { "file": "src/main/SESSION.PAS", "function": "ToggleSelectedModeButton", "basis": "source" },
+    { "file": "src/main/SESSION.PAS", "function": "HandleModeButtonClick", "basis": "source" },
+    { "file": "src/main/SESSION.PAS", "function": "ActivateModeButton", "basis": "source" },
+    { "file": "src/main/SESSION.PAS", "function": "DeactivateModeButton", "basis": "source" },
+    { "file": "src/main/SESSION.PAS", "function": "RestoreBuildOrDefaultMode", "basis": "source" },
+    { "file": "src/main/SESSION.PAS", "function": "DeactivateMappedModeButton", "basis": "source" },
+    { "file": "src/main/SESSION.PAS", "function": "DeactivateModeAndSelectDefault", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "item", "role": "input", "type": "int", "init": 22, "min": 0, "max": 22, "values": { "0": "file menu", "1": "pause", "2": "options", "3": "news monitor", "4": "finance", "5": "overview map", "6": "tool 6", "17": "tool 17", "21": "sabotage", "22": "pointer" }, "doc": "MAP.MainMenuItemIndex: the mode button under the cursor when the click is handled." },
+    { "name": "pressed", "role": "input", "type": "bool", "init": 0, "doc": "MAP.ModeButtonStates[item] = 1 before the click: the button is already pressed, so the click releases it." },
+    { "name": "build_menu_shown", "role": "input", "type": "bool", "init": 0, "doc": "TBuildMenuState.ActiveToolLayoutShown: the build menu is expanded for the current tool when a tool button is released." },
+    { "name": "tool", "role": "output", "type": "int", "init": 22, "min": 0, "max": 22, "doc": "MAP.ActiveMapToolMode: current map tool, 22 for the plain pointer." },
+    { "name": "windows_open", "role": "output", "type": "int", "init": 0, "doc": "Count of window buttons (0 to 5) currently pressed in this model; each opens its own window." }
+  ],
+  "events": [
+    { "id": "click", "label": "Mode button clicked", "doc": "HandleModeButtonClick: the hovered item is updated and toggled; button sound 9 plays unless no item is hovered." }
+  ],
+  "initial": "pointer",
+  "states": [
+    { "id": "pointer", "label": "Pointer mode", "doc": "ActiveMapToolMode is 22: clicks on the island select rather than build." },
+    { "id": "dispatch", "label": "Dispatch click", "kind": "choice", "doc": "The pressed state and item index decide which window or tool is toggled." },
+    { "id": "tool-active", "label": "Map tool active", "doc": "A build, terrain or sabotage tool (6 to 21) owns the map cursor; the build menu may show its options." }
+  ],
+  "transitions": [
+    { "from": "pointer", "to": "dispatch", "event": "click", "doc": "A click in pointer mode is dispatched.", "src": "SESSION.PAS:478" },
+    { "from": "tool-active", "to": "dispatch", "event": "click", "doc": "A click while a tool is active is dispatched.", "src": "SESSION.PAS:478" },
+    { "from": "dispatch", "to": "pointer", "guard": "!pressed && item <= 5 && tool == 22", "actions": ["windows_open++"], "calls": ["ActivateModeButton", "PAUSE.ShowPauseWindow", "OPTIONEN.TOptionenform.ShowOptionsWindow"], "doc": "A window button opens its window (file menu, pause, options, news, finance or overview map); the tool is unchanged.", "src": "SESSION.PAS:543" },
+    { "from": "dispatch", "to": "tool-active", "guard": "!pressed && item <= 5 && tool != 22", "actions": ["windows_open++"], "calls": ["ActivateModeButton"], "doc": "A window opens while a tool stays active.", "src": "SESSION.PAS:543" },
+    { "from": "dispatch", "to": "pointer", "guard": "pressed && item <= 5 && tool == 22", "actions": ["windows_open = max(windows_open - 1, 0)"], "calls": ["DeactivateModeButton", "PAUSE.ClosePauseWindow", "MONITOR.CloseNewsMonitor"], "doc": "Releasing a window button closes that window.", "src": "SESSION.PAS:500" },
+    { "from": "dispatch", "to": "tool-active", "guard": "pressed && item <= 5 && tool != 22", "actions": ["windows_open = max(windows_open - 1, 0)"], "calls": ["DeactivateModeButton"], "doc": "Releasing a window button closes the window; the tool stays.", "src": "SESSION.PAS:500" },
+    { "from": "dispatch", "to": "tool-active", "guard": "!pressed && item >= 6 && item <= 21", "actions": ["tool = item"], "calls": ["ActivateModeButton", "DeactivateMappedModeButton", "BAUMENU.ShowBuildMenuForActiveTool"], "doc": "A tool button replaces the previous tool, releases its button and (for build tools) shows the build menu; sabotage shows the sabotage window.", "src": "SESSION.PAS:539" },
+    { "from": "dispatch", "to": "pointer", "guard": "!pressed && item == 22", "actions": ["tool = 22"], "calls": ["ActivateModeButton", "DeactivateMappedModeButton"], "doc": "The pointer button ends the current tool.", "src": "SESSION.PAS:633" },
+    { "from": "dispatch", "to": "pointer", "guard": "pressed && item == 22", "actions": ["tool = 22"], "calls": ["ActivateModeButton"], "doc": "Clicking the already pressed pointer button keeps pointer mode.", "src": "SESSION.PAS:532" },
+    { "from": "dispatch", "to": "pointer", "guard": "pressed && item >= 6 && item <= 21 && (build_menu_shown || tool < 9 || tool == 16 || tool > 20)", "actions": ["tool = 22"], "calls": ["DeactivateModeButton", "RestoreBuildOrDefaultMode", "TBaumenue.CollapseBuildMenu"], "doc": "Releasing a tool button falls back to pointer mode; an expanded build menu is collapsed.", "src": "SESSION.PAS:437" },
+    { "from": "dispatch", "to": "tool-active", "guard": "pressed && item >= 6 && item <= 21 && !build_menu_shown && tool >= 9 && tool <= 20 && tool != 16", "calls": ["DeactivateModeButton", "RestoreBuildOrDefaultMode", "BAUMENU.ShowBuildMenuForActiveTool"], "doc": "For build tools 9 to 15 and 17 to 20 with the menu collapsed, releasing re-opens the build menu and re-presses the tool's mapped button instead.", "src": "SESSION.PAS:445" }
+  ],
+  "notes": [
+    "The model keeps one tool and a window counter; the real bar stores 23 independent pressed flags in MAP.ModeButtonStates, redrawn by RefreshModeButtonBar (SESSION.PAS:408).",
+    "Release of a tool button calls RestoreBuildOrDefaultMode with the current ActiveMapToolMode (SESSION.PAS:433), which tests 9..15 and 17..20. Item 17 also clears DragPreviewActiveFlag; item 21 hides the sabotage window first.",
+    "Experimental: under MULTIPLAYER a LAN match refuses the file menu (status text 'Saving is unavailable in LAN play') and ignores items 1 to 3 for company 2 (SESSION.PAS:484-492).",
+    "The pause button's window is detailed in app-pause-window.",
+    "SESSION.PAS also holds economy table loading and window-state save/load (WriteEconomyAndWindowStates, ReadEconomyAndWindowStates); those are file I/O without a state variable and are not modelled."
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "id": "cursor-terrain-edit",
+  "title": "Paid terrain editing",
+  "summary": "Adjust the target vertex for map facing, apply a raise or lower, and charge only for a successful edit.",
+  "kind": "sequence",
+  "sources": [
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "TryRaiseTerrainAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "function": "TryLowerTerrainAtCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAP.PAS",
+      "function": "RaiseTerrainVertexWithCost",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/MAP.PAS",
+      "function": "LowerTerrainVertexWithCost",
+      "basis": "source"
+    }
+  ],
+  "states": [
+    {
+      "id": "cursor",
+      "label": "Cursor",
+      "doc": "The terrain tool is ready to read the cell above the pointer."
+    },
+    {
+      "id": "raise-vertex",
+      "label": "Raise vertex",
+      "doc": "Apply the raise helper to the vertex selected by map facing."
+    },
+    {
+      "id": "lower-vertex",
+      "label": "Lower vertex",
+      "doc": "Apply the lower helper to the vertex selected by map facing."
+    },
+    {
+      "id": "raise-result",
+      "label": "Raise result",
+      "doc": "The raise helper returned its edit status and cost.",
+      "kind": "choice"
+    },
+    {
+      "id": "lower-result",
+      "label": "Lower result",
+      "doc": "The lower helper returned its edit status and cost.",
+      "kind": "choice"
+    },
+    {
+      "id": "charged",
+      "label": "Charged",
+      "doc": "The active company paid the edit cost and received audiovisual feedback.",
+      "kind": "final"
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked",
+      "doc": "The blocking building is reported using its tile coordinates.",
+      "kind": "final"
+    },
+    {
+      "id": "rejected",
+      "label": "Rejected",
+      "doc": "The terrain edit\u2019s general status is shown to the player.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "cursor",
+      "to": "raise-vertex",
+      "src": "MAPTOOLS.PAS:55",
+      "doc": "Read the cursor cell above the pointer before adjusting it for map facing.",
+      "event": "raise",
+      "calls": [
+        "ReadCursorMapCellAbovePointer"
+      ]
+    },
+    {
+      "from": "raise-vertex",
+      "to": "raise-result",
+      "src": "MAPTOOLS.PAS:57",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 0",
+      "actions": [
+        "vertexX = cursorX + (0)",
+        "vertexY = cursorY + (0)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "raise-vertex",
+      "to": "raise-result",
+      "src": "MAPTOOLS.PAS:58",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 1",
+      "actions": [
+        "vertexX = cursorX + (-1)",
+        "vertexY = cursorY + (0)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "raise-vertex",
+      "to": "raise-result",
+      "src": "MAPTOOLS.PAS:59",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 2",
+      "actions": [
+        "vertexX = cursorX + (-1)",
+        "vertexY = cursorY + (-1)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "raise-vertex",
+      "to": "raise-result",
+      "src": "MAPTOOLS.PAS:60",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 3",
+      "actions": [
+        "vertexX = cursorX + (0)",
+        "vertexY = cursorY + (-1)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "raise-result",
+      "to": "charged",
+      "src": "MAPTOOLS.PAS:63",
+      "doc": "Book the cost, refresh visible totals, and display and play the successful edit feedback.",
+      "guard": "editStatus == 0",
+      "actions": [
+        "balanceChange = -cost"
+      ],
+      "calls": [
+        "AdjustActorBalance",
+        "AddFinanceAccountValue",
+        "RefreshFinanceTotalsIfVisible",
+        "SpawnFloatingValueIndicator",
+        "PlaySoundEffect(31)"
+      ]
+    },
+    {
+      "from": "raise-result",
+      "to": "blocked",
+      "src": "MAPTOOLS.PAS:72",
+      "doc": "Use the obstructing building\u2019s map coordinates for the status message.",
+      "guard": "editStatus == 1",
+      "calls": [
+        "ShowTileStatusMessage"
+      ]
+    },
+    {
+      "from": "raise-result",
+      "to": "rejected",
+      "src": "MAPTOOLS.PAS:75",
+      "doc": "Pass any other terrain edit status through to the generic message.",
+      "guard": "editStatus != 0 && editStatus != 1",
+      "calls": [
+        "ShowStatusMessage"
+      ]
+    },
+    {
+      "from": "cursor",
+      "to": "lower-vertex",
+      "src": "MAPTOOLS.PAS:26",
+      "doc": "Read the cursor cell above the pointer before adjusting it for map facing.",
+      "event": "lower",
+      "calls": [
+        "ReadCursorMapCellAbovePointer"
+      ]
+    },
+    {
+      "from": "lower-vertex",
+      "to": "lower-result",
+      "src": "MAPTOOLS.PAS:28",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 0",
+      "actions": [
+        "vertexX = cursorX + (0)",
+        "vertexY = cursorY + (0)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "LowerTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "lower-vertex",
+      "to": "lower-result",
+      "src": "MAPTOOLS.PAS:29",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 1",
+      "actions": [
+        "vertexX = cursorX + (-1)",
+        "vertexY = cursorY + (0)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "LowerTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "lower-vertex",
+      "to": "lower-result",
+      "src": "MAPTOOLS.PAS:30",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 2",
+      "actions": [
+        "vertexX = cursorX + (-1)",
+        "vertexY = cursorY + (-1)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "LowerTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "lower-vertex",
+      "to": "lower-result",
+      "src": "MAPTOOLS.PAS:31",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 3",
+      "actions": [
+        "vertexX = cursorX + (0)",
+        "vertexY = cursorY + (-1)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "LowerTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "lower-result",
+      "to": "charged",
+      "src": "MAPTOOLS.PAS:34",
+      "doc": "Book the cost, refresh visible totals, and display and play the successful edit feedback.",
+      "guard": "editStatus == 0",
+      "actions": [
+        "balanceChange = -cost"
+      ],
+      "calls": [
+        "AdjustActorBalance",
+        "AddFinanceAccountValue",
+        "RefreshFinanceTotalsIfVisible",
+        "SpawnFloatingValueIndicator",
+        "PlaySoundEffect(31)"
+      ]
+    },
+    {
+      "from": "lower-result",
+      "to": "blocked",
+      "src": "MAPTOOLS.PAS:43",
+      "doc": "Use the obstructing building\u2019s map coordinates for the status message.",
+      "guard": "editStatus == 1",
+      "calls": [
+        "ShowTileStatusMessage"
+      ]
+    },
+    {
+      "from": "lower-result",
+      "to": "rejected",
+      "src": "MAPTOOLS.PAS:46",
+      "doc": "Pass any other terrain edit status through to the generic message.",
+      "guard": "editStatus != 0 && editStatus != 1",
+      "calls": [
+        "ShowStatusMessage"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "name": "facing",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Map orientation used to choose the correct vertex relative to the cursor cell.",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "cursorX",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "X coordinate of the map cell above the pointer."
+    },
+    {
+      "name": "cursorY",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Y coordinate of the map cell above the pointer."
+    },
+    {
+      "name": "vertexX",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "X coordinate sent to the terrain helper."
+    },
+    {
+      "name": "vertexY",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Y coordinate sent to the terrain helper."
+    },
+    {
+      "name": "editStatus",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Status returned by the terrain edit helper. Zero means success and one means a blocking building."
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "role": "input",
+      "init": 0,
+      "doc": "Edit cost computed by the terrain helper."
+    },
+    {
+      "name": "balanceChange",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Signed change applied to the active company\u2019s cash balance."
+    },
+    {
+      "name": "slotKind",
+      "type": "int",
+      "role": "output",
+      "init": 0,
+      "doc": "Kind of the first preview slot. The edit clears it to zero."
+    }
+  ],
+  "events": [
+    {
+      "id": "raise",
+      "label": "Raise",
+      "doc": "Apply the player\u2019s raise-terrain tool."
+    },
+    {
+      "id": "lower",
+      "label": "Lower",
+      "doc": "Apply the player\u2019s lower-terrain tool."
+    },
+    {
+      "id": "edit",
+      "label": "Edit",
+      "doc": "Supply the orientation and the edit helper\u2019s result for this vertex."
+    }
+  ],
+  "notes": [
+    "The simulator covers the English MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset."
+  ],
+  "parent": "map-tool-dispatch-en",
+  "level": 3,
+  "subsystem": "world",
+  "initial": "cursor"
+}

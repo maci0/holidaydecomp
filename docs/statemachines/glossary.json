@@ -1,0 +1,90 @@
+[
+  {
+    "term": "State",
+    "meaning": "A named situation in a diagram. A transition describes when the model leaves it."
+  },
+  {
+    "term": "Event",
+    "meaning": "A stimulus such as a click, timer tick or incoming message that the model can respond to."
+  },
+  {
+    "term": "Guard",
+    "meaning": "A condition that must be true before a transition can be taken."
+  },
+  {
+    "term": "Action",
+    "meaning": "An assignment that runs when the transition is taken or a state is entered."
+  },
+  {
+    "term": "Choice state",
+    "meaning": "A decision point that takes the first eligible outgoing transition immediately."
+  },
+  {
+    "term": "Input",
+    "meaning": "A value the model reads, such as a setting or the result of a routine it calls."
+  },
+  {
+    "term": "Internal value",
+    "meaning": "A value the model keeps between steps, such as a counter or the phase of a routine."
+  },
+  {
+    "term": "Output",
+    "meaning": "A value the model writes for the surrounding code to use."
+  },
+  {
+    "term": "Dispatcher",
+    "meaning": "Code that selects which handler to run based on a mode, event or phase."
+  },
+  {
+    "term": "Source evidence",
+    "meaning": "A reference to reconstructed Pascal source. A line on a transition points to the relevant statement."
+  },
+  {
+    "term": "Native evidence",
+    "meaning": "A reference to the shipped program’s machine code or data."
+  },
+  {
+    "term": "Form",
+    "meaning": "A Delphi window or dialog with controls and event handlers."
+  },
+  {
+    "term": "Unit",
+    "meaning": "A Pascal source module. In this project, .PAS files define units and HOLIDAY.DPR defines the program."
+  },
+  {
+    "term": "Packed record",
+    "meaning": "A Pascal record with fields laid out without alignment padding, used for fixed-format data and storage views."
+  },
+  {
+    "term": "Conditional compilation",
+    "meaning": "A Pascal directive such as IFDEF that selects code for an edition or build, such as ENGLISH or MULTIPLAYER."
+  },
+  {
+    "term": "Actor",
+    "meaning": "A company taking actions such as building or paying costs, or a moving simulation object in animation and event code."
+  },
+  {
+    "term": "Active company",
+    "meaning": "The company whose finances and construction choices are shown in the local interface."
+  },
+  {
+    "term": "Tile",
+    "meaning": "One cell of the island map. A building’s footprint can cover several tiles."
+  },
+  {
+    "term": "Viewport",
+    "meaning": "The visible portion of the island map in the main window."
+  },
+  {
+    "term": "Accounting tick",
+    "meaning": "A scheduled call that processes a phase of game accounting or advances placement countdowns when the day changes."
+  },
+  {
+    "term": "LAN host",
+    "meaning": "The machine that runs the multiplayer simulation in the experimental Win32 HD build."
+  },
+  {
+    "term": "LAN guest",
+    "meaning": "The player connected to the host in the experimental Win32 HD build."
+  }
+]
