@@ -4751,3 +4751,9 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Evidence: `convert.py` over every unit: 2 EXACT (this routine; `GetConstructionBankOffset`, which still needs the routine before it in C), 42 diff, 553 blocked; variant records no longer appear among the reasons (top three now: `string` type 76, `file` type 68, sets 45).
 - Decided by: user request to continue with the conversion tool.
 - Verified: `tools/c_build.py --check` 636 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 158 passed; full build with uv 0.13.17: HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 636 routines from C.
+
+## 2026-12-22: update uv to 0.14.0
+
+- Change: `required-version`, the CI workflow and the README move from uv 0.13.17 to 0.14.0. `uv lock` left `uv.lock` unchanged.
+- Decided by: user request.
+- Verified: both retail editions rebuild identical to the originals (`cmp`); `make check` 791 passed.

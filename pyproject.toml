@@ -7,7 +7,7 @@ dependencies = [
 ]
 
 [tool.uv]
-required-version = "==0.13.17"
+required-version = "==0.14.0"
 package = false
 # Qualified wheels are CPython 3.15 on four platform tuples. Other interpreters,
 # including PyPy 3.15, and other Python versions or platforms keep Rebrew's
