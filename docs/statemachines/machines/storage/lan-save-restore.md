@@ -55,8 +55,8 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | open | `canOpen` | Opened read-only | Open the save and restore the caller’s original FileMode afterward. |  | `OpenLanRead` | [`MONITOR.PAS:1229`](../../../../src/main/MONITOR.PAS#L1229) |
-| 1 | Ready | open | `!canOpen` | Open failed | Propagate the failed open after restoring FileMode. |  | `OpenLanRead` | [`MONITOR.PAS:1188`](../../../../src/main/MONITOR.PAS#L1188) |
+| 0 | Ready | open | `canOpen` | Opened read-only | Open the save and restore the caller’s original FileMode afterward. |  | `OpenSaveRead` | [`MONITOR.PAS:1229`](../../../../src/main/MONITOR.PAS#L1229) |
+| 1 | Ready | open | `!canOpen` | Open failed | Propagate the failed open after restoring FileMode. |  | `OpenSaveRead` | [`MONITOR.PAS:1188`](../../../../src/main/MONITOR.PAS#L1188) |
 | 2 | Opened read-only | validate | `acceptedTag` | Validated | Validate the LAN save and consume its LAN tag. |  | `LANSTATE.CheckLanSave` `BlockRead` | [`MONITOR.PAS:1231`](../../../../src/main/MONITOR.PAS#L1231) |
 | 3 | Opened read-only | validate | `!acceptedTag` | Read failed | Close the LAN save and re-raise a validation or tag-read exception. |  | `CloseFile` | [`MONITOR.PAS:1235`](../../../../src/main/MONITOR.PAS#L1235) |
 | 4 | Validated | read | `coreRead` | Snapshot restored | Read the game’s core and subsystem state before reading the LAN extension. |  | `STATEIO.ReadCoreGameState` `SCHLUSS.ReadRegionState` `SOUND.ReadSabotageAndBuildingEventState` | [`MONITOR.PAS:1250`](../../../../src/main/MONITOR.PAS#L1250) |
@@ -89,7 +89,7 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `OpenLanRead` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
+| `OpenSaveRead` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 
 ## Notes

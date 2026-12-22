@@ -167,7 +167,7 @@ Game functions cited as the source of a machine.
 | `MatchesActorStepTerrain` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `OpenFinanceView` | [Finance window](machines/economy/finance-window.md) | source |
 | `OpenFinanceView` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
-| `OpenLanRead` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (HD / network mod only) | source |
+| `OpenSaveRead` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (HD / network mod only) | source |
 | `PauseMainAnimationTimer` | [Main animation timer tick](machines/ui/ui-main-animation-timer.md) | source |
 | `PlaceConstruction` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `PlaceConstruction` | [Holiday Island](machines/app/holiday-island.md) | source |
