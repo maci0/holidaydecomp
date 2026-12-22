@@ -36,9 +36,7 @@ void CreditStormSurgeCompensation(void)
 /* ADDRESS: MAIN 0x00140d09 */
 void BeginEarthquake(void)
 {
-    _AX = 0;
-    LOW_WORD(EventCompensationAmount) = _AX;
-    HIGH_WORD(EventCompensationAmount) = _AX;
+    EventCompensationAmount = 0;
     EventCompensationEnabled = EndingFinanceColorState[2];
 }
 #endif

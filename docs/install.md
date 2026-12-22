@@ -46,3 +46,24 @@ launch the game or change the host system.
 The available German CD cannot supply the English build's speech directories,
 additional ending movies or Upgrade resources such as `DATWIN1D.BMP`. The
 installer reports this limitation when given the English EXE.
+
+## Assemble a German Win32 HD directory
+
+Build `dist/HOLIDAY32HD.EXE` with `make win32`. Copy it and a compatible
+[PE32 WaveMix runtime](build.md#build-holiday-island-hd) into a writable
+directory with these unmodified German CD directories.
+
+```text
+DATA FILMHI FILMLO GRAFIK MAPS MUSIK SOUND SOUNDLO
+SPRADEU1 SPRADEU2 SPRADEU3 SZENARIO TEXTE
+```
+
+Keep the retail `TEXTE` name and use the CRLF `setup.dat` above. Start from
+this directory with `/de`. The same EXE accepts `/en` in an English install.
+An existing bilingual installation with `Deutsch/START.TXT` keeps its
+twelve-scenario layout.
+
+For roughly 720p, use `/de /size=1280x720 /scale=1 /mapscale=1`. The separate
+scenario chooser is 500×334 at scale 1. If the reported desktop leaves too
+little space, try `/size=1152x648`. The in-game **Musik** checkbox controls
+MIDI playback. AVI audio can play with music disabled.

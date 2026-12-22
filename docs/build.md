@@ -53,6 +53,10 @@ compiles the tracked forms as Win32 resources and writes `HOLIDAY32.EXE` and
 `HOLIDAY32HD.EXE` with their maps in `dist/`. The earlier Free Pascal 3.2.2
 attempt stopped at the Delphi 1 `Forms` dependency.
 
+The same `HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-german-win32-hd-directory)
+with `/de` and English media with `/en`. The original German layout uses six
+scenarios.
+
 To prepare the [launcher](../launcher/README.md) with a sibling
 [free data checkout](https://github.com/maci0/holiday-free-data), choose the
 commands for the editions you want. Each installer needs a new directory. The

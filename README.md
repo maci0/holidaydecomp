@@ -230,7 +230,7 @@ the NE relocation chains, so they may call System helpers and sit anywhere in a
 unit (the English EXE keeps their Pascal). First the full build runs
 `tools/cbuild/callees.py`, which fails unless every call and data name in the C
 resolves to the original's target and every routine's relocated sites equal the
-original's. Currently 631 routines in 35 units build from
+original's. Currently 636 routines in 35 units build from
 C, none spliced, with both EXEs matching. Known limits: DCC rejects every System
 standard routine as an EXTRN (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`,
 `Random`: "Error 52: Invalid EXTRN definition"), and string, file and LongInt

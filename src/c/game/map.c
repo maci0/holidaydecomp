@@ -19,15 +19,31 @@ void NEAR SwapMapCells(TObject *FirstCell, TObject *SecondCell)
 /* ADDRESS: MAIN 0x00164560 */
 void NEAR StepCellInCardinalDirection(uint16_t *Cell, uint8_t Direction)
 {
-    _AL = Direction;
-    if (_AL == 0)
+    if (Direction == 0)
         Cell[1]++;
-    else if (_AL == 1)
+    else if (Direction == 1)
         Cell[0]++;
-    else if (_AL == 2)
+    else if (Direction == 2)
         Cell[1]--;
-    else if (_AL == 3)
+    else if (Direction == 3)
         Cell[0]--;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00164786 */
+uint8_t NEAR HasAdjacentRiverTile(int TileX, int TileY)
+{
+    uint8_t Result;
+    /* Delphi loads each column index into DX first; 0x37 is FirstRiverBridgeTerrainKind */
+    if ((_DX = TileY, TerrainBaseKindMap[TileX - 1][_DX]) >= 0x37 ||
+        (_DX = TileY, TerrainBaseKindMap[TileX + 1][_DX]) >= 0x37 ||
+        (_DX = TileY - 1, TerrainBaseKindMap[TileX][_DX]) >= 0x37 ||
+        (_DX = TileY + 1, TerrainBaseKindMap[TileX][_DX]) >= 0x37)
+        Result = 1;
+    else
+        Result = 0;
+    return Result;
 }
 #endif
 
@@ -48,10 +64,9 @@ void NEAR GenerateRivers(uint16_t RiverCount)
     uint16_t RiverIndex;
     uint16_t Last;
     Last = RiverCount;
-    _AX = 1;
-    if (_AX > Last)
+    RiverIndex = 1;
+    if (RiverIndex > Last)
         return;
-    RiverIndex = _AX;
     for (;; RiverIndex++) {
         GenerateSingleRiver();
         if (RiverIndex == Last)

@@ -55,10 +55,9 @@ void TSabowin__Schreibaufunpressedbutton(int8_t Index, uint8_t *CaptionArg, TSab
 void TSabowin__Malbuttonunpressed(int8_t ControlIndex, TSabowin *Self)
 {
     TSabowin__ErneuerFenster(ControlIndex, Self);
-    _AL = ControlIndex;
-    if (_AL == 4)
+    if (ControlIndex == 4)
         TSabowin__Schreibaufunpressedbutton(ControlIndex, SabotageCancelPtr, Self);
-    else if (_AL == 6)
+    else if (ControlIndex == 6)
         TSabowin__Schreibaufunpressedbutton(ControlIndex, SabotageApplyPtr, Self);
 }
 #endif
@@ -83,10 +82,9 @@ void TSabowin__Malbuttonpressed(int8_t ControlIndex, TSabowin *Self)
            DISTANCE(SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][2]),
            DISTANCE(SabotageControlBounds[ControlIndex][1], SabotageControlBounds[ControlIndex][3]), L.SourceDC, 0, 0,
            0x00CC0020L);
-    _AL = ControlIndex;
-    if (_AL == 4)
+    if (ControlIndex == 4)
         TSabowin__Schreibaufpressedbutton(ControlIndex, SabotageCancelPtr, Self);
-    else if (_AL == 6)
+    else if (ControlIndex == 6)
         TSabowin__Schreibaufpressedbutton(ControlIndex, SabotageApplyPtr, Self);
 }
 #endif

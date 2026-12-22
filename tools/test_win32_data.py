@@ -57,6 +57,46 @@ def constants(text: str) -> dict[str, tuple[int, str]]:
 
 
 class Win32DataTest(unittest.TestCase):
+    def test_hd_scenario_load_retains_configured_main_window_dimensions(self):
+        source = ROOT / "src/main"
+        for defines in EDITIONS[1:]:
+            session = compiled(source / "SESSION.PAS", defines)
+            self.assertIn("RestoreGeometry := (WindowIndex <> MainScreenWindowIndex)", session)
+            for dimension in ("Width", "Height"):
+                self.assertRegex(session, rf"if RestoreGeometry then\s+{dimension} := GeometryValue;")
+            screen = compiled(source / "SCHIRM.PAS", defines)
+            self.assertIn(
+                "SetBounds(Left, Top, MainControlLayoutRows[WindowRow].Width, MainControlLayoutRows[WindowRow].Height);",
+                screen,
+            )
+            activation = screen.split("procedure ActivateMainWindowAfterStartup(Window: Pointer);")[-1]
+            self.assertLess(activation.index("    Show;"), activation.index("    AnimationsTimer.Enabled := True;"))
+
+    def test_german_retail_media_is_selected_only_in_single_player_win32_hd(self):
+        state = ROOT / "src/main/STATEIO.PAS"
+        for defines in EDITIONS:
+            text = compiled(state, defines)
+            with self.subTest(defines=defines):
+                self.assertEqual("MAP.GermanRetailMedia :=" in text, "HD" in defines and "MULTIPLAYER" not in defines)
+                self.assertIn("FileExists(MAP.GameDataDirectory + 'Modatyp.dat')", text)
+
+    def test_win32_scenario_saves_open_read_only(self):
+        for defines in EDITIONS:
+            monitor = compiled(ROOT / "src/main/MONITOR.PAS", defines)
+            self.assertRegex(monitor, r"FileMode := fmOpenRead or fmShareDenyWrite;\s+try\s+Reset\(StateFile, 1\);")
+            self.assertRegex(monitor, r"OpenSaveRead\(StateFile, FileName\);\s+try\s+BlockRead\(StateFile, Header, 6\);")
+
+    def test_single_tile_overview_updates_use_tile_endpoints(self):
+        source = ROOT / "src/main"
+        for defines in EDITIONS:
+            data = compiled(source / "DATEN.PAS", defines)
+            self.assertEqual(data.count("RefreshOverviewChangedArea(TileX, TileY, TileX, TileY,"), 2)
+            self.assertIn("RefreshOverviewPlacementArea(XY.X, XY.Y, XY.X, XY.Y,", data)
+            overview = compiled(source / "UEMAP2.PAS", defines)
+            self.assertIn("if (FirstCellX > LastCellX) or (FirstCellY > LastCellY) then Exit;", overview)
+            self.assertIn("RightPixel := MinInt32(Overview^.MapImageWidth,", overview)
+            self.assertIn("if (LeftPixel <= RightPixel) and (TopPixel <= BottomPixel) then", overview)
+
     def test_views_stay_inside_their_constant(self):
         for defines in EDITIONS:
             for path in sorted((ROOT / "src/data").glob("*.INC")):

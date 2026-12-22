@@ -28,6 +28,7 @@ class Output:
     externs: dict[str, str] = field(default_factory=dict)  # C name -> declaration
     structs: dict[str, str] = field(default_factory=dict)  # struct name -> definition, in dependency order
     struct_names: dict[int, str] = field(default_factory=dict)  # id(Type) -> its struct name
+    variants: set[str] = field(default_factory=set)  # structs laid out as views (see define_struct)
 
 
 def scalar(t: Type) -> str:
@@ -65,6 +66,8 @@ class Translator:
         space = f" {name}" if name else ""
         if t.kind in ("int", "bool", "char", "enum"):
             return f"{scalar(t)}{space}"
+        if t.kind == "set" and t.size in (1, 2):  # a small set is its bit mask
+            return f"{'uint8_t' if t.size == 1 else 'uint16_t'}{space}"
         if t.kind == "pointer":
             if t.target is None or t.target.kind in ("untyped",) or t.name.lower() == "pointer":
                 return f"void *{name}"
@@ -108,12 +111,14 @@ class Translator:
             raise
 
     def define_struct(self, t: Type, name: str) -> str:
+        fields = sorted(t.fields.items(), key=lambda kv: (kv[1][0] if kv[1][0] is not None else -1))
+        if any(off is not None and off < prev[0] + prev[1].size
+               for (_, prev), (_, (off, _)) in zip(fields, fields[1:]) if prev[0] is not None):
+            return self.define_variant(t, name, fields)
         members, offset, pad = [], 0, 0
-        for fname, (off, ft) in sorted(t.fields.items(), key=lambda kv: (kv[1][0] if kv[1][0] is not None else -1)):
+        for fname, (off, ft) in fields:
             if off is None:
                 raise Unsupported("class layout with an external parent")
-            if off < offset:
-                raise Unsupported("variant record")
             if off > offset:
                 members.append(f"uint8_t Pad{pad}[{off - offset}];")
                 pad += 1
@@ -123,6 +128,22 @@ class Translator:
             members.append(f"uint8_t Pad{pad}[{t.size - offset}];")
         del self.out.structs[name]
         self.out.structs[name] = f"struct {name} {{ {' '.join(members)} }};"
+        return name
+
+    def define_variant(self, t: Type, name: str, fields: list) -> str:
+        """A variant record: one union `v` of per-field views, each padded to its field's offset (C89 has no
+        anonymous members); a field reads as `X.v.F.F`."""
+        if t.kind != "record":
+            raise Unsupported("variant record")
+        views = []
+        for fname, (off, ft) in fields:
+            c = self.field_name(fname, t)
+            pad = f"uint8_t Pad[{off}]; " if off else ""
+            views.append(f"struct {{ {pad}{self.ctype(ft, c)}; }} {c};")
+        views.append(f"uint8_t Size[{t.size}];")
+        del self.out.structs[name]
+        self.out.structs[name] = f"struct {name} {{ union {{ {' '.join(views)} }} v; }};"
+        self.out.variants.add(name)
         return name
 
     def field_name(self, key: str, t: Type) -> str:
@@ -283,7 +304,43 @@ class Translator:
                 f"body{n}: {self.block(body)}", f"if ({v} != {bound}) goto next{n};"]
 
     def case(self, s: tuple) -> list[str]:
-        raise Unsupported("case")
+        """Three spellings: a C switch, an else-if chain on the selector, or one through AL/AX (Delphi loads
+        the selector once)."""
+        _, e, arms, other = s
+        selector, st = self.expr(e, None)
+        if st.size not in (1, 2):
+            raise Unsupported("case on a LongInt")
+        spelling = self.choose(3)
+        if spelling == 0:
+            body = []
+            for labels, arm in arms:
+                for label in labels:
+                    if label[0] != "range":
+                        body.append(f"case {self.expr(label, st)[0]}:")
+                        continue
+                    lo, hi = (self.p.fold(self.unit, x, self.scope) for x in label[1:])
+                    if not (isinstance(lo, int) and isinstance(hi, int) and 0 <= hi - lo < 32):
+                        raise Unsupported("case range in a switch")
+                    body += [f"case {v}:" for v in range(lo, hi + 1)]
+                body.append(f"{self.block(arm)} break;")
+            if other is not None:
+                body.append(f"default: {self.block(other)} break;")
+            return [f"switch ({selector}) {{ {' '.join(body)} }}"]
+        pin = ("_AL" if st.size == 1 else "_AX") if spelling == 2 else None
+        v = pin or selector
+        out = [f"{pin} = {selector};"] if pin else []
+        text = ""
+        for k, (labels, arm) in enumerate(arms):
+            tests = []
+            for label in labels:
+                if label[0] == "range":
+                    tests.append(f"({v} >= {self.expr(label[1], st)[0]} && {v} <= {self.expr(label[2], st)[0]})")
+                else:
+                    tests.append(f"{v} == {self.expr(label, st)[0]}")
+            text += f"{'else ' if k else ''}if ({' || '.join(tests)}) {self.block(arm)} "
+        if other is not None:
+            text += f"else {self.block(other)}"
+        return out + [text.strip()]
 
     def call_stmt(self, e: object) -> str:
         text, t = self.expr(e, None, statement=True)
@@ -491,7 +548,10 @@ class Translator:
         if t.kind == "record":
             if key not in t.fields:
                 raise Unsupported(f"no field {name}")
-            return f"{text}.{self.field_name(key, t)}", t.fields[key][1]
+            c = self.field_name(key, t)
+            if self.struct(t) in self.out.variants:
+                return f"{text}.v.{c}.{c}", t.fields[key][1]
+            return f"{text}.{c}", t.fields[key][1]
         if t.kind == "pointer" and t.target is not None and t.target.kind == "record":
             raise Unsupported("implicit dereference")
         if t.kind == "class" and not t.is_object:

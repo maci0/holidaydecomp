@@ -1532,6 +1532,7 @@ begin
   TControl(MAP.BackgroundFormPtr).Hide;
   with THauptschirm(Window) do
   begin
+    SetBounds(Left, Top, MainControlLayoutRows[WindowRow].Width, MainControlLayoutRows[WindowRow].Height);
     TControl(MAP.CompassFormPtr).Left := Left + Width - TControl(MAP.CompassFormPtr).Width;
     TControl(MAP.CompassFormPtr).Top := Top;
     TControl(MAP.BuildMenuFormPtr).Left := Left + Width - TControl(MAP.BuildMenuFormPtr).Width - 1;
@@ -1539,8 +1540,14 @@ begin
   end;
 {$ENDIF}
   DATEN.RestoreGameWindowsOnActivate := 1;
+{$IFDEF HD_WIN32}
+  THauptschirm(Window).AnimationsTimer.Enabled := False;
+{$ELSE}
   THauptschirm(Window).AnimationsTimer.Enabled := True;
+{$ENDIF}
+{$IFNDEF HD}
   TControl(Window).Height := MainControlLayoutRows[WindowRow].Height;
+{$ENDIF}
 {$IFDEF HD_WIN32}
   WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
@@ -1552,6 +1559,7 @@ begin
     Show;
     SetWindowPos(Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
     SetForegroundWindow(Handle);
+    AnimationsTimer.Enabled := True;
   end;
 {$IFDEF MULTIPLAYER}
   if not LanGuest then StartLanGame;

@@ -93,9 +93,9 @@ extern TObject NEAR BuildingPositionsPtr;
 extern uint8_t NEAR SabotageTargetSelectionFlag;
 extern uint16_t NEAR DisplayWidth;
 extern uint16_t NEAR DisplayHeight; /* MAP */
-extern TObject NEAR TerrainHeightMap;
 /* a 251 x 251 byte map grid, indexed [X][Y] */
 typedef uint8_t TMapRow[251];
+extern TMapRow *NEAR TerrainHeightMap;
 extern TMapRow *NEAR TerrainBaseKindMap;
 extern TMapRow *NEAR StructureTileKindMap;
 extern TMapRow *NEAR TerrainSlopeKindMap;

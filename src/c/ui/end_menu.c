@@ -70,10 +70,9 @@ void DrawReleasedEndMenuButtonCaption(int8_t ButtonIndex, uint8_t *CaptionArg, T
 void RestoreReleasedEndMenuButton(int8_t ButtonIndex, void *Window)
 {
     RestoreEndMenuButtonBackground(ButtonIndex, Window);
-    _AL = ButtonIndex;
-    if (_AL == 6)
+    if (ButtonIndex == 6)
         DrawReleasedEndMenuButtonCaption(ButtonIndex, CommonCaptionsPtr[3], Window);
-    else if (_AL == 4)
+    else if (ButtonIndex == 4)
         DrawReleasedEndMenuButtonCaption(ButtonIndex, CommonCaptionsPtr[4], Window);
 }
 #endif
@@ -96,10 +95,9 @@ void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
     BitBlt(L.DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
            EXTENT(EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][2]),
            EXTENT(EndMenuBounds[ButtonIndex][1], EndMenuBounds[ButtonIndex][3]), L.SourceDC, 0, 0, 0x00CC0020L);
-    _AL = ButtonIndex;
-    if (_AL == 6)
+    if (ButtonIndex == 6)
         DrawPressedEndMenuButtonCaption(ButtonIndex, CommonCaptionsPtr[3], Window);
-    else if (_AL == 4)
+    else if (ButtonIndex == 4)
         DrawPressedEndMenuButtonCaption(ButtonIndex, CommonCaptionsPtr[4], Window);
 }
 #endif

@@ -2,7 +2,24 @@
 #include "rtl.h"
 #include "data.h"
 #include "game/game_data.h"
+#include "render/graphics.h"
 #include "game/accounting.h"
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0001179f */
+uint8_t NEAR IsClearGroundTileInRegion(uint16_t RegionId, int X, int Y)
+{
+    uint8_t Result, IsClear;
+    IsClear = 0;
+    /* base kind 0: sand */
+    if (IsValidMapPoint(X, Y) && GetRegionIdAtCell(X, Y) == RegionId && TerrainBaseKindMap[X][Y] == 0 &&
+        TerrainSlopeKindMap[X][Y] == 16 && StructureTileKindMap[X][Y] == 255 && TileOwnerIdMap[X][Y] == 0 &&
+        TerrainHeightMap[X][Y] == 1)
+        IsClear = 1;
+    Result = IsClear;
+    return Result;
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011a52 */
@@ -26,9 +43,7 @@ void InitializeAccountingTables(void)
     BoundsPercentUpper = (TObject)GetMem(0x98);
     LoadAccountingTablesFromFile();
     AccountingDayMark = 0;
-    _AX = 0;
-    ((uint16_t NEAR *)&AccountingTick)[0] = _AX;
-    ((uint16_t NEAR *)&AccountingTick)[1] = _AX;
+    AccountingTick = 0;
 }
 #endif
 

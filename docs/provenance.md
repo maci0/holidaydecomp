@@ -4700,3 +4700,54 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Why: every uv command stopped on the installed uv 0.13.17; `make holiuvbe` without the variable ran `docker` with an empty image name; CI run 50739252136 failed on the missing executable and on a stale `status.json`.
 - Decided by: user request to fix all build failures.
 - Verified: `make hd`, `make win32`, `make multiplayer`, both `--free-data` builds, `make compare`, `make holiuvbe` and `make atlas-check` exit 0; `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` equal the originals (`cmp`); `make check` passes with and without the original executables.
+
+## 2026-12-18: asmopt `case_register` for byte case chains
+
+- Change: new asmopt rule `case_register`. An else-if chain of `cmp byte ptr [bp±n],imm` compares, each later compare at a label only the previous `jne` names after an arm's `jmp`, becomes `mov al,V` once plus `cmp al,imm`. Six `_AL = X;` pins dropped for plain `if (X == a) ... else if (X == b)`: `StepCellInCardinalDirection` (map.c), `RestoreFileMenuButton` and `DrawPressedFileMenuButton` (file_menu.c), `RestoreReleasedEndMenuButton` and `DrawPressedEndMenuButton` (end_menu.c), `TSabowin__Malbuttonunpressed` and `TSabowin__Malbuttonpressed` (sabotage.c). Tests `test_case_chain_loads_byte_once` and `test_single_compare_left_in_memory`.
+- Evidence: applied to every compare chain, the rule broke 12 routines; limited to label-linked chains, 7. Delphi kept memory compares for chains on globals (ENDE `EndeImageMouseUp`, DATMENU, SABOTAGE `SaboImageMouseUp`) and on word locals (SABOTAGE `TryConstructionAtCursor`, `TryLowerTerrainAtCursor`, `TryRaiseTerrainAtCursor`), so the rule only takes byte parameters and locals. Chains with `||` arms keep their pins.
+- Decided by: user request to keep making the C idiomatic.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 134 passed.
+- Verified (full build, uv 0.13.15 from a scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-18: asmopt `for_entry` for constant `for` starts
+
+- Change: new asmopt rule `for_entry`. `mov I,K; mov ax,I; cmp ax,E; jcc O` on a frame word I becomes Delphi's `mov ax,K; cmp ax,E; jcc O; mov I,ax`; Borland's long `jle X; jmp O; X:` form is left alone. `HasAnyActorAtTile` (animation.c) and `GenerateRivers` (map.c) drop their `_AX = K; if (_AX > E) ...; I = _AX;` pins for `I = K; if (I > E) ...`. Tests `test_for_entry_tests_start_in_ax` and `test_for_entry_leaves_long_branch`.
+- Evidence: `HideFilteredActorKinds` and `ShowFilteredActorKinds` keep their pins: their `goto e; goto body;` entry compiles to the long form, and a `for (;;)` rewrite with an `||` condition lost Delphi's per-arm `jmp` to the loop end.
+- Decided by: user request to keep making the C idiomatic.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 136 passed.
+- Verified (full build, uv 0.13.15 from a scratch venv): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-21: plain LongInt zero stores
+
+- Change: `BeginEarthquake` (sound.c) and the accounting init in accounting.c write `EventCompensationAmount = 0;` and `AccountingTick = 0;` instead of `_AX = 0;` plus two half-word stores.
+- Evidence: the optimized listing already has Delphi's `xor ax,ax; mov X,ax; mov X+2,ax`. Kept pins: `Info->LayoutHeight += 2` in RedrawInfoBox (Borland adds in memory) and the scroll clamps in overview_map.c (Borland swaps the compare operands).
+- Decided by: user request to keep making the C idiomatic.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; full build with uv 0.13.15: HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-21: asmopt `field_add` for word field increments
+
+- Change: new asmopt rule `field_add`: `add|sub word ptr es:[...],K` becomes `mov ax,F; add|sub ax,K; mov F,ax` where AX is dead afterwards. `RedrawInfoBox` (info_box.c) writes `Info->LayoutHeight += 2;` instead of an `_AX` load, add and store. Test `test_field_add_goes_through_ax`.
+- Evidence: this corrects the kept-pin note in the 2026-12-21 LongInt entry: with the rule, `Info->LayoutHeight += 2` matches. No other routine changed (`--check` stayed 631 EXACT with the rule applied to every unit).
+- Decided by: user request to keep making the C idiomatic.
+- Verified: `tools/c_build.py --check` 631 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild/test_asmopt.py` 137 passed; full build with uv 0.13.15: HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 631 routines from C.
+
+## 2026-12-21: converter runs again; four routines from its output
+
+- Change: `sema.Program` parses only the units `HOLIDAY.DPR` reaches under the active defines (every `.PAS` when a directory has no `HOLIDAY.DPR`, as in the tests). `tools/cbuild/convert.py` stopped at a `ParseError` in `LANGAME.PAS` and `LANPLAY.PAS`, MULTIPLAYER-only units in later Delphi syntax. Four EXACT translations join `src/c`: `IsClearGroundTileInRegion` (accounting.c), `GetRegionRoadOrBridgeFlag` (graphics.c), `HasAdjacentRiverTile` (map.c, with the converter's `_DX` column loads; plain indexing differs) and `CanPlaceConstructionCrossingTile` (top_menu.c). `data.h` declares `TerrainHeightMap` as a `TMapRow` map like the other layers, `graphics.h` declares `GetRegionIdAtCell`, and README's count is 635.
+- Evidence: `convert.py` over every unit: 4 EXACT, 24 diff, 573 blocked (leading reasons: variant record 81, `file` type 68, `string` type 63, `case` 46, sets 45).
+- Decided by: user request to continue with the conversion tool.
+- Verified: `tools/c_build.py --check` 635 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 155 passed; full build with uv 0.13.15: HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 635 routines from C.
+
+## 2026-12-21: converter translates Pascal `case`
+
+- Change: `translate.py` translates `case` (no longer a blocked construct) in three spellings the converter tries: a C `switch` (ranges up to 32 values expanded into labels), an else-if chain on the selector, and one through `_AL`/`_AX`. asmopt `switch_dispatch` also takes a selector already in AX with no `sub` (`cmp ax,N; ja; mov bx,ax`), and new `switch_arm_copies` replaces Borland's lone `jmp X` table arm (an arm whose body equals another's) with a copy of X's body, as Delphi compiles each arm. `convert.py` accepts bytes between a routine's code and the next routine when they are that routine's jump table (every word inside its span), and marks an EXACT `switch` whose preceding routine has no C. Tests `test_case_spellings` and `test_switch_on_a_result_in_ax_and_arm_copies`.
+- Evidence: `GetConstructionBankOffset` (UBERMENU 0x001022be) translates EXACT but was taken back out of `top_menu.c`: Delphi places its jump table at the end of the routine before (`Tumenuform.FormKeyDown`, 0x0010202b, Pascal), so in C the table lengthened the preceding C routine `HideMenu`, which `c_build.py` then spliced and `build.sh main` failed. A first version of the table check accepted the two bytes after `GetActorBalance` (`01 20`, not a table); requiring entries inside the next routine's span rejects them. Converter totals: 28 diff, 1 EXACT (the one above), 568 blocked; `case` no longer appears among the reasons.
+- Decided by: user request to continue with the conversion tool.
+- Verified: `tools/c_build.py --check` 635 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 157 passed; full build with uv 0.13.17 (the pin another change in this tree moved to): HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 635 routines from C.
+
+## 2026-12-21: converter lays out variant records; NextTileMatchesAnyLayerState from C
+
+- Change: `translate.py` translates variant records instead of blocking them: such a record becomes a struct holding one union `v` of per-field views, each padded to its field's offset (C89 has no anonymous members), and a field reads as `X.v.F.F`. `NextTileMatchesAnyLayerState` (ANIM 0x00114f4f) joins `animation.c`, written with a `NEXT_TILE(Map)` macro that keeps the converter's `_DX` column loads and a `CONTROL_DELTAS` view of ControlData's direction deltas. README's count is 636. Test `test_variant_record_is_a_union_of_offset_views`.
+- Evidence: `convert.py` over every unit: 2 EXACT (this routine; `GetConstructionBankOffset`, which still needs the routine before it in C), 42 diff, 553 blocked; variant records no longer appear among the reasons (top three now: `string` type 76, `file` type 68, sets 45).
+- Decided by: user request to continue with the conversion tool.
+- Verified: `tools/c_build.py --check` 636 EXACT; `tools/cbuild/lint-c.sh` exit 0; `pytest tools/cbuild` 158 passed; full build with uv 0.13.17: HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 636 routines from C.

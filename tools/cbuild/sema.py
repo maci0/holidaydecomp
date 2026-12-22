@@ -95,9 +95,22 @@ class Program:
         self.units: dict[str, Unit] = {}
         self.pending: list = []  # (pointer type, unit, target node, scope): resolved after a section
         self.classes: list = []  # (class type, unit, scope): laid out after all units are declared
-        for path in sorted(directory.glob("*.PAS")):
-            unit = parse(path.read_bytes().decode("latin-1"), defines, directory)
-            self.units[unit.name.lower()] = unit
+        # Only the units HOLIDAY.DPR reaches under these defines: src/main also holds units of other builds
+        # (the LAN units of MULTIPLAYER) written in later Delphi syntax.
+        files = {path.stem.lower(): path for path in directory.glob("*.PAS")}
+        dpr = directory / "HOLIDAY.DPR"
+        if dpr.is_file():
+            todo = [u.lower() for u in parse(dpr.read_bytes().decode("latin-1"), defines, directory).uses]
+        else:  # a test directory: every unit
+            todo = list(files)
+        while todo:
+            name = todo.pop()
+            if name in self.units or name not in files:
+                continue
+            unit = parse(files[name].read_bytes().decode("latin-1"), defines, directory)
+            self.units[name] = unit
+            todo += [u.lower() for u in unit.uses]
+        self.units = dict(sorted(self.units.items()))
         self.scopes: dict[str, dict[str, Symbol]] = {}  # unit -> its interface and implementation names
         self.public: dict[str, dict[str, Symbol]] = {}  # unit -> its interface names
         self.types_done: dict[int, Type] = {}

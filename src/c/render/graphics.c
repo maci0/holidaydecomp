@@ -393,6 +393,21 @@ uint8_t PointWithinBounds(int X, int Y, int MinX, int MinY, int MaxX, int MaxY)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000616a2 */
+uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY)
+{
+    uint8_t Result, RoadOrBridgeFlag;
+    RoadOrBridgeFlag = 0;
+    /* 0x0A..0x3A: FirstRoadTerrainKind..LastRiverBridgeTerrainKind */
+    if (IsValidMapPoint(TileX, TileY) && GetRegionIdAtCell(TileX, TileY) == RegionId &&
+        TerrainBaseKindMap[TileX][TileY] >= 0x0A && TerrainBaseKindMap[TileX][TileY] <= 0x3A)
+        RoadOrBridgeFlag = 1;
+    Result = RoadOrBridgeFlag;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00061daa */
 void ScaleCoarseMapAtPoint(int TileX, int TileY, int32_t ScalePercent)
 {
@@ -590,7 +605,7 @@ void NEAR AllocateMapLayers(void)
 /* ADDRESS: MAIN 0x00062ceb */
 void NEAR ReleaseMapLayers(void)
 {
-    FreeMem(TerrainHeightMap, 0xF619);
+    FreeMem(*(TObject NEAR *)&TerrainHeightMap, 0xF619);
     FreeMem(*(TObject NEAR *)&TerrainSlopeKindMap, 0xF619);
     FreeMem(*(TObject NEAR *)&TerrainBaseKindMap, 0xF619);
     FreeMem(*(TObject NEAR *)&StructureTileKindMap, 0xF619);

@@ -17,7 +17,7 @@ Link to each topic’s sole owner for rules, measurements and findings.
 
 ## Workflow
 
-- [Game asset extraction](assets.md) covers CD and folder inputs, manifests, and optional companions.
+- [Game asset extraction](assets.md) covers CD and folder inputs, manifests, and optional companions. See [soundtrack titles and sources](assets.md#soundtrack-titles-and-sources) for credits and MIDI rights.
 
 | Topic | Canonical page |
 | --- | --- |

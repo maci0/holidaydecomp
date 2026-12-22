@@ -120,6 +120,24 @@ void HideMenu(void *Window)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00102a82 */
+uint8_t CanPlaceConstructionCrossingTile(uint16_t TileX, uint16_t TileY)
+{
+    uint8_t Result;
+    if (ReadBoundedTerrainBaseKind(TileX, TileY) == 3 || ReadBoundedTerrainBaseKind(TileX, TileY) == 2) /* Water */
+        if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 16 || ReadBoundedTerrainSlopeKind(TileX, TileY) == 0 ||
+            ReadBoundedTerrainSlopeKind(TileX, TileY) == 1 || ReadBoundedTerrainSlopeKind(TileX, TileY) == 2 ||
+            ReadBoundedTerrainSlopeKind(TileX, TileY) == 3)
+            Result = 1;
+        else
+            Result = 0;
+    else
+        Result = 0;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00103195 */
 void BeginConstructionLineDrag(void)
 {

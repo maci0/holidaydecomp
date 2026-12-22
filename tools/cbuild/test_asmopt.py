@@ -1084,3 +1084,54 @@ def test_global_word_zero_goes_through_ax_but_long_halves_stay() -> None:
 def test_adjacent_zero_stores_to_two_words_each_go_through_ax() -> None:
     body = "\tmov\tword ptr DGROUP:A,0\n\tmov\tword ptr DGROUP:B,0\n\tret\n"
     assert run(body, VOID)[:4] == ["xor ax,ax", "mov word ptr DGROUP:A,ax", "xor ax,ax", "mov word ptr DGROUP:B,ax"]
+
+
+def test_case_chain_loads_byte_once() -> None:
+    body = """
+\tcmp\tbyte ptr [bp+10],8
+\tjne\tshort @1@86
+\tpush\tword ptr [bp+6]
+\tcall\tfar ptr G
+\tjmp\tshort @1@200
+@1@86:
+\tcmp\tbyte ptr [bp+10],10
+\tjne\tshort @1@200
+\tpush\tword ptr [bp+6]
+\tcall\tfar ptr G
+@1@200:
+\tret
+"""
+    out = run(body, VOID + "void far pascal G(Word);\n")
+    assert out[:2] == ["mov al,byte ptr [bp+10]", "cmp al,8"] and "cmp al,10" in out
+
+
+def test_single_compare_left_in_memory() -> None:
+    body = "\tcmp\tbyte ptr [bp+10],8\n\tjne\tshort @1@86\n\tpush\tax\n@1@86:\n\tret\n"
+    assert run(body, VOID)[0] == "cmp byte ptr [bp+10],8"
+
+
+def test_for_entry_tests_start_in_ax() -> None:
+    body = "\tmov\tword ptr [bp-4],47\n\tmov\tax,word ptr [bp-4]\n\tcmp\tax,word ptr [bp-6]\n\tjg\tshort @1@9\n@1@9:\n\tret\n"
+    assert run(body, VOID)[:4] == ["mov ax,47", "cmp ax,word ptr [bp-6]", "jg short @1@9", "mov word ptr [bp-4],ax"]
+
+
+def test_for_entry_leaves_long_branch() -> None:
+    body = "\tmov\tword ptr [bp-4],47\n\tmov\tax,word ptr [bp-4]\n\tcmp\tax,word ptr [bp-6]\n\tjle\tshort @1@9\n\tjmp\t@1@20\n@1@9:\n\tret\n@1@20:\n\tret\n"
+    assert run(body, VOID)[0] == "mov word ptr [bp-4],47"
+
+
+def test_field_add_goes_through_ax() -> None:
+    body = "\tles\tdi,dword ptr [bp+6]\n\tadd\tword ptr es:[di+4],2\n\tret\n"
+    out = run(body, VOID)  # a later pass turns `add ax,2` into Delphi's `inc ax; inc ax`
+    assert out[1] == "mov ax,word ptr es:[di+4]" and out[-2] == "mov word ptr es:[di+4],ax"
+
+
+def test_switch_on_a_result_in_ax_and_arm_copies() -> None:
+    body = ("\tcall\tfar ptr G\n\tmov\tbx,ax\n\tcmp\tbx,2\n\tja\tshort @1@9\n\tshl\tbx,1\n"
+            "\tjmp\tword ptr cs:@1@C1[bx]\n@1@2:\n\tjmp\tshort @1@9\n@1@3:\n\tmov\tword ptr [bp-2],15\n"
+            "\tjmp\tshort @1@10\n@1@9:\n\tmov\tword ptr [bp-2],0\n@1@10:\n\tmov\tax,word ptr [bp-2]\n\tret\n")
+    out = run(body, VOID + "void far pascal G(void);\n")
+    assert out[1:5] == ["cmp ax,2", "ja short @1@9", "mov bx,ax", "shl bx,1"]
+    # case 0 had Borland's stub into the default; Delphi compiles its own copy of the arm
+    at = out.index("@1@2:")
+    assert out[at + 1:at + 4] == ["xor ax,ax", "mov word ptr [bp-2],ax", "jmp @1@10"]

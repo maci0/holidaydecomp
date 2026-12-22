@@ -1177,10 +1177,14 @@ begin
     raise EInOutError.Create('Use a .lan filename with a path no longer than 255 characters.');
 end;
 
-procedure OpenLanRead(var StateFile: file; const FileName: AnsiString);
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+procedure OpenSaveRead(var StateFile: file; const FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$ENDIF});
 var
   SavedMode: Byte;
 begin
+  IOResult;
   AssignFile(StateFile, FileName);
   SavedMode := FileMode;
   FileMode := fmOpenRead or fmShareDenyWrite;
@@ -1191,6 +1195,9 @@ begin
   end;
 end;
 
+{$ENDIF}
+
+{$IFDEF MULTIPLAYER}
 function IsLanSave(const FileName: AnsiString): Boolean;
 var
   StateFile: file;
@@ -1198,7 +1205,7 @@ begin
   Result := False;
   try
     CheckSaveName(FileName);
-    OpenLanRead(StateFile, FileName);
+    OpenSaveRead(StateFile, FileName);
     try
       Result := LANSTATE.CheckLanSave(StateFile);
     finally
@@ -1226,7 +1233,7 @@ begin
 {$IFDEF MULTIPLAYER}
   if ForLan then
   begin
-    OpenLanRead(StateFile, FileName);
+    OpenSaveRead(StateFile, FileName);
     try
       if not LANSTATE.CheckLanSave(StateFile) then
         raise EInOutError.Create('The LAN save is damaged or uses an unsupported version.');
@@ -1239,10 +1246,20 @@ begin
   else
   begin
 {$ENDIF}
+{$IFDEF HD_WIN32}
+  OpenSaveRead(StateFile, FileName);
+  try
+    BlockRead(StateFile, Header, 6);
+  except
+    CloseFile(StateFile);
+    raise;
+  end;
+{$ELSE}
   {$I-}
   Assign(StateFile, FileName);
   Reset(StateFile, 1);
   BlockRead(StateFile, Header, 6);
+{$ENDIF}
 {$IFDEF MULTIPLAYER}
   end;
   try
@@ -1651,7 +1668,18 @@ var
 begin
   {$I-}
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if MAP.GermanRetailMedia then
+  begin
+  Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat');
+  end
+  else
+  begin
+{$ENDIF}
   Assign(DataFile, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ELSE}
   Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat');
 {$ENDIF}

@@ -18,6 +18,59 @@ directories `SPRACHE1`, `SPRACHE2`, and `SPRACHE3` and additional media under
 recycle-bin content, and Windows runtime installers are listed as skipped.
 Run this on your own game media. Keep the local outputs out of source control.
 
+## Soundtrack titles and sources
+
+The ten titles below follow a fan gamerip uploaded by `richmaster1343`. Its
+“PC-98” label is catalog metadata. MobyGames lists the 1996 release under
+Windows and Windows 16-bit. [Fan catalog](https://downloads.khinsider.com/game-soundtracks/album/holiday-island-pc-98-gamerip-1996) · [MobyGames release and credits](https://www.mobygames.com/game/2290/holiday-island/credits/win3x/)
+
+The file column uses the German CD's `MUSIK` directory. Matching names support
+the listed associations. The startup and ending records corroborate the title
+and ending filenames. [Startup sequence](statemachines/machines/app/app-startup-sequencer.md) · [Ending window](statemachines/machines/app/app-ending-window.md)
+
+These three associations rest on filenames and durations, not on title
+metadata. A visual check of the German `MUSIK` directory found `CUBAN.MID`,
+`SAMBA.MID`, and `DUB.MID`. Each name abbreviates one catalog title, and VLC
+shows the separate jv1010 OGG renditions `CUBAN.OGG`, `SAMBA.OGG`, and
+`DUB.OGG` at 5:52, 6:30, and 5:29, within four seconds of the catalog's 5:51,
+6:28, and 5:25. No decisive audio match is claimed, and no official source naming
+these files was found.
+
+| Catalog title | German CD file |
+| --- | --- |
+| Holiday Island | `HOLIDAY.MID` |
+| Cuban Memories | `CUBAN.MID` |
+| Ukanchi | `UKANCHI.MID` |
+| Samba Do | `SAMBA.MID` |
+| Floatin' | `FLOATIN'.MID` |
+| Dub'o'What | `DUB.MID` |
+| Anotrian | `ANOTRIAN.MID` |
+| Pleite | `PLEITE.MID` |
+| Gewonnen | `GEWONN.MID` |
+| Endeloop | `ENDELOOP.MID` |
+
+MobyGames credits Andreas Wehrhahn and Björn Teubner for Music and Sound.
+A reported fan upload attributes “Cuban Memories” to both. The upload citation,
+individual track authorship, and current rights holder remain unverified. No
+public-domain dedication was found in the sources reviewed. [Game credits](https://www.mobygames.com/game/2290/holiday-island/credits/win3x/)
+
+Nordischsound's separate *Holiday Island Remastered* release (6 April 2023)
+contains “Holiday Island - Holiday Island” and “Holiday Island - Dub'o'What.”
+The release page marks it “all rights reserved.” The page establishes the terms
+stated for that release only. [Bandcamp release](https://nordischsound.bandcamp.com/album/holiday-island-remastered)
+
+### MIDI and copyright
+
+For U.S. registration, the Copyright Office says standard MIDI encodes a
+musical score and playback instructions without fixing a specific series of
+sounds. The Office may accept standard MIDI for a musical-work claim and
+declines it as a sound-recording deposit. [U.S. Copyright Office Compendium, chapter 800, § 803.4(C)](https://www.copyright.gov/comp3/chap800/ch800-performing-arts.pdf#page=38)
+
+The underlying composition can remain protected in MIDI form. An original
+arrangement or a rendered recording with copyrightable authorship may carry
+separate rights. Reuse depends on the rights involved, permission, or an
+applicable exception under the relevant jurisdiction. [U.S. Copyright Office Circular 14](https://www.copyright.gov/circs/circ14.pdf) · [Circular 56A](https://www.copyright.gov/circs/circ56a.pdf)
+
 ## Build with the replacement pack
 
 From this source checkout, build each edition with the free-data switch.

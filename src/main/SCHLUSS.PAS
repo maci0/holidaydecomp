@@ -283,14 +283,87 @@ begin
   begin
     ReadLn(CaptionFile, TextLine);
     Window.SummaryLabels[4].Text := TextLine;
+    {$IFDEF HD_WIN32}
+    if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 16)
+    else SkipEndingTextLines(@CaptionFile, 28);
+{$ELSE}
     SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}28{$ELSE}16{$ENDIF});
+{$ENDIF}
   end
   else
   begin
     ReadLn(CaptionFile);
     if DATEN.EndingFinanceColorState[1] = 0 then
-      SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
+      {$IFDEF HD_WIN32}
+    if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
+    else SkipEndingTextLines(@CaptionFile, 14);
+{$ELSE}
+    SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
+{$ENDIF}
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if MAP.GermanRetailMedia then
+  begin
+    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+      0:
+        begin
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 7);
+        end;
+      7:
+        begin
+          ReadLn(CaptionFile);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 6);
+        end;
+      1:
+        begin
+          SkipEndingTextLines(@CaptionFile, 2);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 5);
+        end;
+      2:
+        begin
+          SkipEndingTextLines(@CaptionFile, 3);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 4);
+        end;
+      3:
+        begin
+          SkipEndingTextLines(@CaptionFile, 4);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 3);
+        end;
+      4:
+        begin
+          SkipEndingTextLines(@CaptionFile, 5);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 2);
+        end;
+      5:
+        begin
+          SkipEndingTextLines(@CaptionFile, 6);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(@CaptionFile, 1);
+        end;
+      6:
+        begin
+          SkipEndingTextLines(@CaptionFile, 7);
+          ReadLn(CaptionFile, TextLine);
+          Window.SummaryLabels[4].Text := TextLine;
+        end;
+    end;
+  end
+  else
+  begin
+{$ENDIF}
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
         begin
@@ -389,6 +462,9 @@ begin
           Window.SummaryLabels[4].Text := TextLine;
         end;
     end;
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ELSE}
     case ShortInt(DATEN.ScenarioStateFlags[0]) of
       0:
@@ -448,7 +524,12 @@ begin
     end;
 {$ENDIF}
     if DATEN.EndingFinanceColorState[1] <> 0 then
-      SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
+      {$IFDEF HD_WIN32}
+    if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
+    else SkipEndingTextLines(@CaptionFile, 14);
+{$ELSE}
+    SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
+{$ENDIF}
   end;
   ReadLn(CaptionFile, TextLine);
   Window.SummaryLabels[5].Text := TextLine + ' ' + GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));

@@ -25,6 +25,7 @@ extern int32_t MaxInt32(int32_t Left, int32_t Right);
 extern int32_t MinInt32(int32_t Left, int32_t Right);
 /* STRING RESULT */ extern void FormatScaledInteger(uint8_t *Result, int32_t Value); /* GFX */
 extern uint8_t PointWithinBounds(int X, int Y, int MinX, int MinY, int MaxX, int MaxY);
+extern uint16_t GetRegionIdAtCell(int TileX, int TileY);
 extern uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY);
 extern uint8_t GetCoarseMapValue(int X, int Y);
 extern void NEAR ScaleCoarseMapDiamond(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t Backward);

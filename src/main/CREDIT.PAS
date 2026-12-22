@@ -61,7 +61,18 @@ begin
   TCreditform(@Window).CreditButtonBitmap := Graphics.TBitmap.Create;
   TCreditform(@Window).CreditPressedButtonBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if MAP.GermanRetailMedia then
+  begin
+  TCreditform(@Window).CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
+  end
+  else
+  begin
+{$ENDIF}
   TCreditform(@Window).CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ELSE}
   TCreditform(@Window).CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
 {$ENDIF}

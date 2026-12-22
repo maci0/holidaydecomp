@@ -30,6 +30,9 @@ var
   CaptionIndex: ShortInt;
   UnusedFrameByte: Byte;
   HintIndex: ShortInt;
+{$IFDEF HD_WIN32}
+  CaptionCount: Integer;
+{$ENDIF}
 begin
   {$I-}
 {$IFDEF ENGLISH}
@@ -40,7 +43,17 @@ begin
   Reset(CaptionFile);
   ReadLn(CaptionFile);
   ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
+{$IFDEF HD_WIN32}
+  CaptionCount := DATEN.CommonMenuCaptionCount;
+  if MAP.GermanRetailMedia then
+  begin
+    Dec(CaptionCount);
+    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionCount] := '';
+  end;
+  for CaptionIndex := 0 to CaptionCount - 1 do
+{$ELSE}
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
+{$ENDIF}
   begin
     ReadLn(CaptionFile);
     ReadLn(CaptionFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);

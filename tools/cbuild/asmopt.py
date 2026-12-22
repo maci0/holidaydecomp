@@ -68,7 +68,10 @@ the registers it touches:
   the construct's own end) and restore `-O` after it.
 - Pascal `for` loops: C writes `for (;;) { S; if (I == E) break; I++; }`; `rotate_loops`
   moves the increment before the body, with Delphi's entry jump and bottom `jne`.
+- a `case` written as `if (V == a) ... else if (V == b)`: `case_register` loads V into AL/AX once, as Delphi does.
+- a `for` entry `I = K; if (I > E) goto out;`: `for_entry` tests K in AX and stores I after the jump.
 - `Map[X][Y]` on a 251 x 251 map: `map_index_dx` loads Y into DX first, as Delphi does.
+- `F += K` on a word field through ES: `field_add` loads, adds and stores through AX, as Delphi does.
 - `X = 0` on a word: `zero_word_store` emits Delphi's `xor ax, ax; mov X, ax` where AX is dead.
 - cross-jumps: Borland merges identical arm tails; `uncross` copies the tail
   back into each forward `jmp` (see `uncross`).
@@ -1900,19 +1903,57 @@ def _drop_label(lines: list[str], name: str) -> list[str]:
     return lines if k is None else lines[:k] + lines[k + 1:]
 
 
+def switch_arm_copies(lines: list[str]) -> list[str]:
+    """A `switch` arm whose body equals a later arm's (or the default's): Borland leaves the table entry on a
+    lone `jmp X` (a label no jump in the procedure names); Delphi compiles each `case` arm in full. The stub becomes a copy of X's body, which must end
+    in a `jmp` or fall into a label (then the copy jumps there); a body reaching `ret` is the switch's end."""
+    out = list(lines)
+    used = {r[1][0].split()[-1] for x in out if (r := parse(x)) and r[1]}
+    targets = {m.group(1) for x in out if (m := LABEL.match(x)) and m.group(1) not in used}  # reached by the table
+    for i, line in enumerate(out[:-1]):
+        m = LABEL.match(line)
+        q = parse(out[i + 1])
+        if not (m and m.group(1) in targets and q and q[0] == "jmp" and not q[1][0].startswith("word ptr")):
+            continue
+        x = label_index(out, q[1][0].split()[-1])
+        if x is None or x == i:
+            continue
+        body, k = [], x + 1
+        while k < len(out) and len(body) <= UNCROSS_LIMIT:
+            r, lm = parse(out[k]), LABEL.match(out[k])
+            if lm:
+                body.append(f"\tjmp\t{lm.group(1)}")
+                break
+            if not r or r[0] in ("ret", "retf", "leave") or "proc" in out[k] or "endp" in out[k]:
+                body = []
+                break
+            body.append(out[k])
+            if r[0] == "jmp":
+                break
+            k += 1
+        if body and parse(body[-1])[0] == "jmp":
+            return switch_arm_copies(out[:i + 1] + body + out[i + 2:])
+    return out
+
+
 def switch_dispatch(lines: list[str]) -> list[str]:
     """Borland's `switch` through a jump table, reshaped to Delphi's `case`.
 
-    Delphi computes the index in AX and copies it to BX before `shl bx, 1`, and every
+    Delphi computes the index in AX (where a function result already is) and copies it to BX before
+    `shl bx, 1`, and every
     arm jumps straight to the end, where Borland chains arms through an earlier arm's `jmp`.
     """
     out = list(lines)
-    for i in range(len(out) - 5):
+    for i in range(len(out) - 4):
         q = [parse(x) for x in out[i:i + 6]]
-        if all(q) and q[0][0] == "mov" and q[0][1][0] == "bx" and q[1][0] == "sub" and q[1][1][0] == "bx" \
-                and q[2][0] == "cmp" and q[2][1][0] == "bx" and q[3][0] == "ja" and q[4] == ("shl", ["bx", "1"]) \
-                and q[5][0] == "jmp" and "cs:" in q[5][1][0]:
-            out[i:i + 5] = [x.replace("\tbx,", "\tax,") for x in out[i:i + 3]] + [out[i + 3], "\tmov\tbx,ax", out[i + 4]]
+        n = 3 if q[1] and q[1][0] == "sub" and q[1][1][0] == "bx" else 2  # selector, [sub], cmp
+        if all(q[:n + 3]) and q[0][0] == "mov" and q[0][1][0] == "bx" and q[n - 1][0] == "cmp" \
+                and q[n - 1][1][0] == "bx" and q[n][0] == "ja" and q[n + 1] == ("shl", ["bx", "1"]) \
+                and q[n + 2][0] == "jmp" and "cs:" in q[n + 2][1][0]:
+            head = [x.replace("\tbx,", "\tax,") for x in out[i:i + n]]
+            if q[0][1][1] == "ax":  # the selector is already in AX (a function result)
+                head = head[1:]
+            out[i:i + n + 2] = head + [out[i + n], "\tmov\tbx,ax", out[i + n + 1]]
             break
     else:
         return lines
@@ -2346,14 +2387,96 @@ def map_index_dx(body: list[str]) -> list[str]:
     return out
 
 
+def case_register(body: list[str]) -> list[str]:
+    """A Pascal `case` on a byte parameter or local, written in C as `if (V == a) ... else if (V == b)`: Borland
+    compares memory each time (`cmp byte ptr V,a; jne L1; ... L1: cmp byte ptr V,b`), Delphi loads V once
+    (`mov al,V; cmp al,a; ... L1: cmp al,b`). Each later compare must sit at a label only the previous compare's
+    `jne` names, after an arm's `jmp` (an `||` or `&&` chain falls through and keeps Delphi's memory compares).
+    AX must be dead where the chain starts. Globals and words keep memory compares, as Delphi does for if-chains."""
+    out = list(body)
+    i = 0
+    while i < len(out):
+        q = parse(out[i])
+        if not (q and q[0] == "cmp" and len(q[1]) == 2 and re.fullmatch(r"byte ptr \[bp.+", q[1][0])
+                and re.fullmatch(r"-?\d+", q[1][1]) and i + 1 < len(out)
+                and (j := parse(out[i + 1])) and j[0] in ("je", "jne")):
+            i += 1
+            continue
+        operand = q[1][0]
+        chain, k = [i], i
+        while True:
+            jump = parse(out[k + 1])
+            nxt = None
+            if jump[0] == "jne":
+                target = jump[1][0].split()[-1]
+                at = next((m for m, x in enumerate(out) if (lm := LABEL.match(x)) and lm.group(1) == target), None)
+                refs = sum(1 for x in out if (r := parse(x)) and r[1] and r[1][0].split()[-1] == target)
+                before = parse(out[at - 1]) if at else None
+                if at is not None and refs == 1 and before and before[0] in ("jmp", "ret", "retf") \
+                        and at + 1 < len(out) and (r := parse(out[at + 1])) and r[0] == "cmp" and r[1][0] == operand:
+                    nxt = at + 1
+            if nxt is None or nxt + 1 >= len(out) or not (r := parse(out[nxt + 1])) or r[0] not in ("je", "jne") \
+                    or not re.fullmatch(r"-?\d+", parse(out[nxt])[1][1]):
+                break
+            chain.append(nxt)
+            k = nxt
+        if len(chain) < 2 or not dead(out, i, {"ax"}):
+            i += 1
+            continue
+        for c in chain:
+            out[c] = f"\tcmp\tal,{parse(out[c])[1][1]}"
+        out.insert(i, f"\tmov\tal,{operand}")
+        i = max(chain) + 2
+    return out
+
+
+def for_entry(body: list[str]) -> list[str]:
+    """A Pascal `for I := K to E` entry written in C as `I = K; if (I > E) goto out;`: Borland stores K and
+    reloads it (`mov I,K; mov ax,I; cmp ax,E; jg O`), Delphi compares in AX and stores after the test
+    (`mov ax,K; cmp ax,E; jg O; mov I,ax`).
+    I must be a frame word, E must not name it, and the test must not be Borland's long `jle X; jmp O` form."""
+    out = list(body)
+    for i in range(len(out) - 3):
+        a, b, c, d = (parse(x) for x in out[i:i + 4])
+        if not (a and b and c and d and a[0] == "mov" and b[0] == "mov" and c[0] == "cmp" and len(a[1]) == 2):
+            continue
+        var, start = a[1]
+        if not (re.fullmatch(r"word ptr \[bp[-+]\d+\]", var) and re.fullmatch(r"-?\d+", start)
+                and b[1] == ["ax", var] and c[1][0] == "ax" and var not in c[1][1]
+                and d[0] in ("jg", "jl", "ja", "jb", "jge", "jle", "jae", "jbe")
+                and not (i + 5 < len(out) and (e := parse(out[i + 4])) and e[0] == "jmp"
+                        and (m := LABEL.match(out[i + 5])) and m.group(1) == d[1][0].split()[-1])):
+            continue
+        out[i:i + 4] = [f"\tmov\tax,{start}", out[i + 2], out[i + 3], f"\tmov\t{var},ax"]
+    return out
+
+
+def field_add(body: list[str]) -> list[str]:
+    """`F := F + K` on a word field through ES: Borland adds in memory (`add word ptr es:[di+n],K`), Delphi
+    loads, adds and stores through AX. Only where AX is dead after the add."""
+    out = list(body)
+    i = 0
+    while i < len(out):
+        q = parse(out[i])
+        if q and q[0] in ("add", "sub") and len(q[1]) == 2 and q[1][0].startswith("word ptr es:") \
+                and re.fullmatch(r"-?\d+", q[1][1]) and dead(out, i + 1, {"ax"}):
+            field, k = q[1]
+            out[i:i + 1] = [f"\tmov\tax,{field}", f"\t{q[0]}\tax,{k}", f"\tmov\t{field},ax"]
+            i += 3
+            continue
+        i += 1
+    return out
+
+
 def rewrite_proc(body: list[str], result: set[str], pointers: set[int], frame: int | None = None) -> list[str]:
     global RESULT, POINTERS  # read by dead() and far_args(); one procedure is rewritten at a time
     RESULT, POINTERS = result, pointers
-    body = assembler_forms(map_index_dx(zero_word_store(rotate_loops(body))), frame)
+    body = assembler_forms(field_add(case_register(map_index_dx(zero_word_store(for_entry(rotate_loops(body)))))), frame)
     rules = [delphi_arith, collapse_branches, boolean_increment, reload_pass, uncross, back_tail, arm_duplication, nested_string_result, long_order, index_order, store_order, with_temporary, sink_les, rename_bx, long_spill, constant_minus_long, indexed_far_arg, with_pointer_copy,
              divide_order, embedded_self_call, far_args, frame_pointer_args, virtual_self, far_field_args, lambda x: reload_pass(x, frame_only=True), unspilled_with, idioms, store_tail, long_pair_names, subtract_order, index_order, repeat_address, string_param, string_result_reuse, indexed_long_store, near_element_arg, unthread, empty_compare_arm, times_six, abs_encoding, code_literal, class_reference, far_global_index, stored_pointer_reload, unread_with, far_table_2d]
     if any(re.search(r"\bjmp\tword ptr cs:", x) for x in body):
         rules[rules.index(rename_bx)] = switch_dispatch  # Delphi's `case` dispatch keeps BX
+        body = switch_arm_copies(body)
     for rule in rules:
         body = rule(body)
     return body

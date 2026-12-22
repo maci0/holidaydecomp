@@ -589,7 +589,7 @@ begin
     MAP.TileVisualVariantMap^[TileX, TileY] *
     Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod) + 8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
+  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF}, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -599,7 +599,7 @@ begin
   MAP.TileVisualVariantMap^[TileX, TileY] :=
     Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, 1, 1, @MAP.OverviewMapFormPtr^);
+  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF}, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -611,7 +611,7 @@ begin
   MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
   MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
   DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
-  UEMAP2.RefreshOverviewPlacementArea(XY.X, XY.Y, 1, 1, @MAP.OverviewMapFormPtr^);
+  UEMAP2.RefreshOverviewPlacementArea(XY.X, XY.Y, {$IFDEF HD_WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF}, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }

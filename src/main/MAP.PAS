@@ -624,6 +624,9 @@ var
   MapScenarioSoundPaths: TMapScenarioSoundPaths absolute MapScenarioSoundPathStorage;
 {$IFDEF ENGLISH}
   UpgradeDirectoryPath: string[144];
+{$IFDEF HD_WIN32}
+  GermanRetailMedia: Boolean;
+{$ENDIF}
 {$ENDIF}
   PendingGeneratedMapFileName: string[144];
   SpeechDirectoryPaths: array[0..2] of string[144];

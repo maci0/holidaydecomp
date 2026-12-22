@@ -931,13 +931,38 @@ end;
 { ADDRESS: MAIN 0x00171684 }
 procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
   ExpandLayerBounds: Byte; Window: Pointer);
+{$IFDEF HD_WIN32}
+var
+  Overview: POverviewWindowView;
+  LeftPixel, TopPixel, RightPixel, BottomPixel, Expansion: Integer;
+{$ENDIF}
 begin
+{$IFDEF HD_WIN32}
+  if (FirstCellX > LastCellX) or (FirstCellY > LastCellY) then Exit;
+  Overview := POverviewWindowView(Window);
+  Expansion := 0;
+  if ExpandLayerBounds <> 0 then
+    case Overview^.LayerIndex of
+      2: Expansion := CoarseMapEffectExtent;
+      3: Expansion := Byte(StructureClassEffectExtent);
+    end;
+  LeftPixel := MaxInt32(0, SmallInt(ProjectOverviewPixelX(FirstCellX, FirstCellY, Window)) -
+    (LastCellY - FirstCellY) * 2 - Expansion);
+  TopPixel := MaxInt32(0, SmallInt(ProjectOverviewPixelY(FirstCellX, FirstCellY, Window)) - Expansion);
+  RightPixel := MinInt32(Overview^.MapImageWidth, (LastCellY - FirstCellY) * 2 +
+    SmallInt(ProjectOverviewPixelX(LastCellX, LastCellY, Window)) + Expansion);
+  BottomPixel := MinInt32(Overview^.MapImageHeight,
+    SmallInt(ProjectOverviewPixelY(LastCellX, LastCellY, Window)) + 1 + Expansion);
+  if (LeftPixel <= RightPixel) and (TopPixel <= BottomPixel) then
+    RedrawOverviewPixelRect(LayerMask, LeftPixel, TopPixel, RightPixel, BottomPixel, 0, Overview^);
+{$ELSE}
   RedrawOverviewPixelRect(LayerMask,
     ProjectOverviewPixelX(FirstCellX, FirstCellY, @POverviewWindowView(Window)^) - (LastCellY - FirstCellY) * 2,
     ProjectOverviewPixelY(FirstCellX, FirstCellY, @POverviewWindowView(Window)^),
     (LastCellY - FirstCellY) * 2 + ProjectOverviewPixelX(LastCellX, LastCellY, @POverviewWindowView(Window)^),
     ProjectOverviewPixelY(LastCellX, LastCellY, @POverviewWindowView(Window)^) + 1,
     ExpandLayerBounds, POverviewWindowView(Window)^);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x001716fa }

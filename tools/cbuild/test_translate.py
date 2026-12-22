@@ -17,9 +17,16 @@ type
   TPair = record Flag: Byte; Value: Word; end;
   PCells = ^TCells;
   TCells = array[1..4] of TCell;
+  TShape = packed record
+    Tag: Byte;
+    case Boolean of
+      False: (Width: Word);
+      True: (Low, High: Byte);
+  end;
 var
   Cells: PCells;
   Total: LongInt;
+  Shape: TShape;
 function Twice(Value: Integer): Integer;
 implementation
 {$F+}
@@ -46,6 +53,22 @@ end;
 procedure Pick(Flag: Boolean);
 begin
   if Flag then Total := 1 else Total := 2;
+end;
+{ ADDRESS: MAIN 0x00010070 }
+procedure Classify(Kind: Byte);
+begin
+  case Kind of
+    1: Total := 1;
+    2, 3: Total := 2;
+    4..5: Total := 3;
+  else
+    Total := 0;
+  end;
+end;
+{ ADDRESS: MAIN 0x00010090 }
+procedure SetHigh;
+begin
+  Shape.High := Shape.Tag;
 end;
 end.
 """
@@ -130,3 +153,22 @@ def test_unsupported_construct_names_itself(prog: Program) -> None:
     tr = Translator(prog, "demo", routines(r)[0], Output(), lambda s: True)
     with pytest.raises(Unsupported, match="statement with"):
         tr.translate()
+
+
+def test_case_spellings(prog: Program) -> None:
+    switch, _, tr = translate(prog, "Classify")
+    assert tr.points == 1
+    assert "switch (Kind) { case 1: Total = 1; break; case 2: case 3: Total = 2; break; case 4: case 5:" in switch
+    assert "default: { Total = 0; } break;" in switch
+    chain, _, _ = translate(prog, "Classify", (1,))
+    assert "if (Kind == 1) Total = 1; else if (Kind == 2 || Kind == 3) Total = 2; else if ((Kind >= 4 && Kind <= 5))" in chain
+    pinned, _, _ = translate(prog, "Classify", (2,))
+    assert "_AL = Kind;\n  if (_AL == 1)" in pinned
+
+
+def test_variant_record_is_a_union_of_offset_views(prog: Program) -> None:
+    text, out, _ = translate(prog, "SetHigh")
+    assert "Shape.v.high.high = Shape.v.tag.tag;" in text
+    assert out.structs["TShape"] == ("struct TShape { union { struct { uint8_t tag; } tag; struct { uint8_t Pad[1]; "
+                                     "uint16_t width; } width; struct { uint8_t Pad[1]; uint8_t low; } low; "
+                                     "struct { uint8_t Pad[2]; uint8_t high; } high; uint8_t Size[3]; } v; };")

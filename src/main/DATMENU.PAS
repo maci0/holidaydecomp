@@ -547,7 +547,7 @@ begin
       Dateimenuebild.Refresh;
       PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, 14) then
+    else if {$IFDEF HD_WIN32}not MAP.GermanRetailMedia and {$ENDIF}IsFileMenuRegionHit(X, Y, 14) then
     begin
       MAP.FileMenuState.PressedRegion := 14;
       DrawPressedFileMenuButton(13, @PByteValue(Self)^);
@@ -1080,7 +1080,18 @@ begin
   Dateimenuebild.Height := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1;
   MAP.FileMenuState.BackgroundBitmapPtr := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if MAP.GermanRetailMedia then
+  begin
+  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
+  end
+  else
+  begin
+{$ENDIF}
   Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ELSE}
   Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
 {$ENDIF}

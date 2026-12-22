@@ -357,8 +357,22 @@ begin
 {$IFDEF BILINGUAL}
   if MAP.LocaleMode = 0 then
   begin
-    PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';
-    MAP.UpgradeDirectoryPath := 'Deutsch\';
+{$IFDEF HD_WIN32}
+{$IFDEF HD}
+{$IFNDEF MULTIPLAYER}
+    MAP.GermanRetailMedia :=
+      FileExists(MAP.InstallationDirectory + 'Texte\Start.txt') and
+      not FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt');
+    if MAP.GermanRetailMedia then
+      MAP.UpgradeDirectoryPath := MAP.InstallationDirectory + 'Texte\'
+    else
+{$ENDIF}
+{$ENDIF}
+{$ENDIF}
+    begin
+      PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';
+      MAP.UpgradeDirectoryPath := 'Deutsch\';
+    end;
   end;
 {$ENDIF}
 {$ENDIF}
@@ -434,12 +448,15 @@ begin
   { The repeated store is kept: dropping it changes the generated code. }
   AdditionalEndingMoviesAvailable := True;
   AdditionalEndingMoviesAvailable :=
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABFries.avi') and
+{$IFDEF HD_WIN32}
+    MAP.GermanRetailMedia or
+{$ENDIF}
+    (FileExists(MAP.MovieDirectoryView.Directory + 'ABFries.avi') and
     FileExists(MAP.MovieDirectoryView.Directory + 'ABCamper.avi') and
     FileExists(MAP.MovieDirectoryView.Directory + 'ABBBonly.avi') and
     FileExists(MAP.MovieDirectoryView.Directory + 'ABPRWund.avi') and
     FileExists(MAP.MovieDirectoryView.Directory + 'ABHurry.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABChalle.avi');
+    FileExists(MAP.MovieDirectoryView.Directory + 'ABChalle.avi'));
   if not (AdditionalEndingMoviesAvailable and
 {$ELSE}
   if not (

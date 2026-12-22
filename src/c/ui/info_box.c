@@ -163,9 +163,7 @@ void RedrawInfoBox(TInfoBoxState *Info)
     Info->LayoutWidth = _AX;
     Info->LayoutHeight = 3; /* LayoutWidth, LayoutHeight */
     DrawVisibleInfoBoxSections(Info);
-    _AX = Info->LayoutHeight;
-    _AX += 2;
-    Info->LayoutHeight = _AX;
+    Info->LayoutHeight += 2;
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[8]));
     BitBlt(L.DestinationDC, Info->LayoutWidth - 3, 0, 4, Info->LayoutHeight, L.SourceDC, 283, 0, 0x00CC0020L);

@@ -921,7 +921,18 @@ begin
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if MAP.GermanRetailMedia then
+  begin
+      BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
+  end
+  else
+  begin
+{$ENDIF}
       BackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'startsz1.bmp');
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ELSE}
       BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
 {$ENDIF}
@@ -938,12 +949,19 @@ begin
       Scenario5Toggle.Enable(StartImage);
       Scenario6Toggle.Enable(StartImage);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+      if not MAP.GermanRetailMedia then
+      begin
+{$ENDIF}
       Scenario8Toggle.Enable(StartImage);
       Scenario9Toggle.Enable(StartImage);
       Scenario10Toggle.Enable(StartImage);
       Scenario11Toggle.Enable(StartImage);
       Scenario12Toggle.Enable(StartImage);
       Scenario13Toggle.Enable(StartImage);
+{$IFDEF HD_WIN32}
+      end;
+{$ENDIF}
 {$ENDIF}
     end
     else
@@ -958,12 +976,19 @@ begin
       Scenario5Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       Scenario6Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+      if not MAP.GermanRetailMedia then
+      begin
+{$ENDIF}
       Scenario8Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       Scenario9Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       Scenario10Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       Scenario11Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       Scenario12Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
       Scenario13Toggle.Disable(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+{$IFDEF HD_WIN32}
+      end;
+{$ENDIF}
 {$ENDIF}
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
@@ -1767,6 +1792,10 @@ begin
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioModeCaption := Line;
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   ReadLn(CaptionFile, Line);
   Window^.{$IFDEF HD_WIN32}Scenario8Toggle.Text{$ELSE}Scenario8ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
@@ -1791,6 +1820,9 @@ begin
   Window^.{$IFDEF HD_WIN32}Scenario13Toggle.Text{$ELSE}Scenario13ToggleText{$ENDIF} := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[11] := Line;
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   Close(CaptionFile);
   {$I+}
@@ -1843,8 +1875,15 @@ begin
   Window.ModeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
   Window.ModeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Window.ScenarioToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
   Window.ScenarioToggleSelectedBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   Window.YellowToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgelb.bmp');
   Window.OrangeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'storan.bmp');
@@ -1939,6 +1978,26 @@ begin
   PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
     @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, 214, 194, 16, 16);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if MAP.GermanRetailMedia then
+  begin
+  DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
+  PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 220, 130, 16);
+  PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 240, 130, 16);
+  PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 179, 220, 130, 16);
+  PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 179, 240, 130, 16);
+  PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 220, 130, 16);
+  PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 240, 130, 16);
+  end
+  else
+  begin
+{$ENDIF}
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 269, 468, 30);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 219, 111, 13);
@@ -1964,6 +2023,9 @@ begin
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 236, 120, 13);
   PNativeStartScenario13Toggle(@Window.Scenario13Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 253, 120, 13);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ELSE}
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
@@ -2119,12 +2181,21 @@ begin
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario4Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario5Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario6Toggle) or
+{$IFDEF HD_WIN32}
+      ((not MAP.GermanRetailMedia) and
+       (UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario8Toggle) or
+{$ELSE}
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario8Toggle) or
+{$ENDIF}
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario9Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario10Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario11Toggle) or
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario12Toggle) or
+{$IFDEF HD_WIN32}
+      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario13Toggle))) or
+{$ELSE}
       UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario13Toggle) or
+{$ENDIF}
       UIBASE.HandleTextInputPointer(X, Y, Bild, BackgroundBitmap, PlayerNameInput) then
       TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}

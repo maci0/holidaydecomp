@@ -109,18 +109,17 @@ void DrawFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateimenue *W
 void RestoreFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 {
     RestoreFileMenuRegionBackground(RegionIndex, Window);
-    _AL = RegionIndex; /* German case order; the English build keeps its Pascal */
-    if (_AL == 8)
+    if (RegionIndex == 8) /* German case order; the English build keeps its Pascal */
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[7], Window);
-    else if (_AL == 10)
+    else if (RegionIndex == 10)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[8], Window);
-    else if (_AL == 13)
+    else if (RegionIndex == 13)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[9], Window);
-    else if (_AL == 15)
+    else if (RegionIndex == 15)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[10], Window);
-    else if (_AL == 19)
+    else if (RegionIndex == 19)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[3], Window);
-    else if (_AL == 17)
+    else if (RegionIndex == 17)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[4], Window);
 }
 #endif
@@ -143,18 +142,17 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
     BitBlt(L.DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
            EXTENT(FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][2]),
            EXTENT(FileMenuBounds[RegionIndex][1], FileMenuBounds[RegionIndex][3]), L.SourceDC, 0, 0, 0x00CC0020L);
-    _AL = RegionIndex;
-    if (_AL == 8)
+    if (RegionIndex == 8)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[7], Window);
-    else if (_AL == 10)
+    else if (RegionIndex == 10)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[8], Window);
-    else if (_AL == 13)
+    else if (RegionIndex == 13)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[9], Window);
-    else if (_AL == 15)
+    else if (RegionIndex == 15)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[10], Window);
-    else if (_AL == 19)
+    else if (RegionIndex == 19)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[3], Window);
-    else if (_AL == 17)
+    else if (RegionIndex == 17)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[4], Window);
 }
 #endif

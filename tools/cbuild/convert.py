@@ -48,6 +48,15 @@ def choice_vectors(points: int) -> list[tuple[int, ...]]:
     return [zero, (1,) * points] + [zero[:b] + (1,) + zero[b + 1:] for b in range(points)]
 
 
+def next_case_table(rest: bytes, end: int, after: int) -> bool:
+    """True when the bytes after a routine's code, up to the next routine at segment offset `end`, are none or
+    that routine's `case` jump table (Delphi places it before the routine): words all inside [end, after),
+    the next routine's span."""
+    if len(rest) % 2:
+        return False
+    return all(end <= (rest[k] | rest[k + 1] << 8) < after for k in range(0, len(rest), 2))
+
+
 def addressed(program: Program) -> list[tuple[str, Routine]]:
     out = []
     for name, unit in program.units.items():
@@ -144,12 +153,22 @@ def main() -> int:
                 code, relocated, _ = hit
                 if shown is None:
                     shown = (text, code)
-                if len(code) == len(want) and mask(mask_far_calls(want), relocated) == mask(mask_far_calls(code), relocated):
+                head, rest = want[:len(code)], want[len(code):]
+                end = (r.address & 0xFFFF) + len(want)
+                after = end + len(reference((r.address & ~0xFFFF) | end))
+                if len(code) <= len(want) and next_case_table(rest, end, after) \
+                        and mask(mask_far_calls(head), relocated) == mask(mask_far_calls(code), relocated):
                     verdict, shown = "EXACT", (text, code)
                     break
+            note = ""
+            before = max((a for a in starts if a < r.address and a >> 16 == r.address >> 16), default=None)
+            if verdict == "EXACT" and "switch (" in shown[0] and before not in done:
+                # Delphi puts the jump table before the entry, at the end of the routine before; c_build can
+                # link it into a filler only when that routine is C too
+                note = f" (jump table: needs the routine at {before:#010x} in C)"
             results[verdict] += 1
             print(f"  {unit}:{r.address:#010x} {r.header.name:40} {verdict}"
-                  + (f" (variant {v + 1} of {len(variants)})" if verdict == "EXACT" and v else ""))
+                  + (f" (variant {v + 1} of {len(variants)})" if verdict == "EXACT" and v else "") + note)
             if r.header.name in args.show and shown is not None:
                 print(shown[0])
                 for a, b in zip(listing(want) + [""] * 80, listing(shown[1]) + [""] * 80):

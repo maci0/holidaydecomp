@@ -71,10 +71,9 @@ uint8_t HasAnyActorAtTile(uint16_t TileY, uint16_t TileX)
     int ActorIndex, Limit;
     Result = 0;
     Limit = ActorSlotHighWater;
-    _AX = 47; /* ActorSlotHighWaterStart */
-    if ((int)_AX > Limit)
+    ActorIndex = 47; /* ActorSlotHighWaterStart */
+    if (ActorIndex > Limit)
         goto e;
-    ActorIndex = _AX;
     for (;; ActorIndex++) {
         if (Slots[ActorIndex].Kind != 0 && Slots[ActorIndex].TileX == TileX && Slots[ActorIndex].TileY == TileY)
             Result = 1;
@@ -143,6 +142,55 @@ void ClearToolPreviewActors(void)
     PreviewKindStorage = 0;
 }
 #endif
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00114f4f */
+/* ControlData.Deltas: one step in each direction, at byte 46 of ANIM's ControlData */
+typedef struct {
+    int X, Y;
+} TDirectionDelta;
+#define CONTROL_DELTAS ((TDirectionDelta NEAR *)&Data3C00[46])
+/* the next tile of Map in Direction; Delphi loads the column index into DX first */
+#define NEXT_TILE(Map)                                                                                                 \
+    (_DX = Slots[ActorIndex].TileY + CONTROL_DELTAS[Direction].Y,                                                      \
+     Map[Slots[ActorIndex].TileX + CONTROL_DELTAS[Direction].X][_DX])
+uint8_t NextTileMatchesAnyLayerState(uint16_t Direction, uint16_t ActorIndex, uint8_t State1, uint8_t State2,
+                                     uint8_t State3, uint8_t State4, uint8_t State5, uint8_t State6)
+{
+    uint8_t Result;
+    Result = 0;
+    if (NEXT_TILE(SecondaryActorTileStateMap) == 0xFF) {
+        if (NEXT_TILE(PrimaryActorTileStateMap) == State1)
+            Result = 1;
+        if (NEXT_TILE(PrimaryActorTileStateMap) == State2)
+            Result = 1;
+        if (NEXT_TILE(PrimaryActorTileStateMap) == State3)
+            Result = 1;
+        if (NEXT_TILE(PrimaryActorTileStateMap) == State4)
+            Result = 1;
+        if (NEXT_TILE(PrimaryActorTileStateMap) == State5)
+            Result = 1;
+        if (NEXT_TILE(PrimaryActorTileStateMap) == State6)
+            Result = 1;
+    }
+    if (NEXT_TILE(PrimaryActorTileStateMap) == 0xFF) {
+        if (NEXT_TILE(SecondaryActorTileStateMap) == State1)
+            Result = 1;
+        if (NEXT_TILE(SecondaryActorTileStateMap) == State2)
+            Result = 1;
+        if (NEXT_TILE(SecondaryActorTileStateMap) == State3)
+            Result = 1;
+        if (NEXT_TILE(SecondaryActorTileStateMap) == State4)
+            Result = 1;
+        if (NEXT_TILE(SecondaryActorTileStateMap) == State5)
+            Result = 1;
+        if (NEXT_TILE(SecondaryActorTileStateMap) == State6)
+            Result = 1;
+    }
+    return Result;
+}
+#undef NEXT_TILE
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00117ee3 */
 /* FRAME 4 */
