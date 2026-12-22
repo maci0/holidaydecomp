@@ -346,6 +346,17 @@ e:
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00060f8d */
+/* FRAME 4 */
+int32_t SquareInt32(int32_t Value)
+{
+    int32_t Result;
+    Result = Value * Value;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00060f53 */
 /* FRAME 4 */
 int32_t MinInt32(int32_t Left, int32_t Right)

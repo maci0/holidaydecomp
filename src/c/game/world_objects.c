@@ -28,6 +28,23 @@ void SetActorClassZeroCount(int32_t Count, uint8_t Actor)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000f0191 */
+/* FRAME 4 */
+int32_t GetActorBalance(uint8_t Actor)
+{
+    int32_t Result;
+    if (EndingFinanceColorState[0] == 0) {
+        if (Actor >= 1 && Actor <= ActorCountBytes[1]) /* [LastConfiguredActorIndex] */
+            Result = ActorBalances[Actor];
+        else
+            Result = 100000000L;
+    } else
+        Result = 100000000L;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000f057a */
 int32_t GetActorLoanBalance(uint8_t Actor)
 {

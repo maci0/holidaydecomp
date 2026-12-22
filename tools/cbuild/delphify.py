@@ -72,11 +72,15 @@ def _rename_bx(code: bytearray, start: int, end: int, md: capstone.Cs) -> bool:
     if JMP_CS_TABLE in code[start:end]:
         return False
     edits: list[tuple[int, int]] = []
+    bx_argument = False  # BX written by the instruction before: a register argument when a call follows
     for ins in md.disasm(bytes(code[start:end]), start):
         read, written = ins.regs_access()
         regs = set(read) | set(written)
         if regs & FORBIDDEN:
             return False
+        if ins.mnemonic in ("call", "lcall") and bx_argument:
+            return False  # System's LongInt helpers take an operand in BX:CX
+        bx_argument = x86.X86_REG_BX in written
         if x86.X86_REG_BX not in regs:
             continue
         if not ins.modrm_offset:

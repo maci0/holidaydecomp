@@ -70,6 +70,8 @@ the registers it touches:
   moves the increment before the body, with Delphi's entry jump and bottom `jne`.
 - a `case` written as `if (V == a) ... else if (V == b)`: `case_register` loads V into AL/AX once, as Delphi does.
 - a `for` entry `I = K; if (I > E) goto out;`: `for_entry` tests K in AX and stores I after the jump.
+- `A * B` on LongInts: `long_mul_args` loads the operands for System's multiply in Delphi's order.
+- LongInt compares and `F + K`: `long_compare_order` and `long_add_const` use Delphi's branch order and register roles.
 - `Map[X][Y]` on a 251 x 251 map: `map_index_dx` loads Y into DX first, as Delphi does.
 - `F += K` on a word field through ES: `field_add` loads, adds and stores through AX, as Delphi does.
 - `X = 0` on a word: `zero_word_store` emits Delphi's `xor ax, ax; mov X, ax` where AX is dead.
@@ -1447,6 +1449,74 @@ def idioms(lines: list[str]) -> list[str]:
 RESULT: set[str] = set()
 
 
+def long_mul_args(lines: list[str]) -> list[str]:
+    """Before `call far ptr F_LXMUL@` Borland loads the right operand into CX:BX and the left into DX:AX, in any
+    order; Delphi's System multiply takes the right one in BX:CX and loads AX, DX, CX, BX in that order."""
+    out = list(lines)
+    for i in range(4, len(out)):
+        q = parse(out[i])
+        if not (q and q[0] == "call" and q[1][0].endswith("F_LXMUL@")):
+            continue
+        loads = {r[1][0]: x.replace("\tdi,", "\tbx,") for x in out[i - 4:i] if (r := parse(x)) and r[0] == "mov"}
+        loads = {("bx" if k == "di" else k): v for k, v in loads.items()}  # undo rename_bx's BX -> DI
+        if set(loads) == {"ax", "dx", "cx", "bx"}:  # Borland's right operand is CX:BX, Delphi's BX:CX
+            out[i - 4:i] = [loads["ax"], loads["dx"], loads["bx"].replace("\tbx,", "\tcx,"),
+                            loads["cx"].replace("\tcx,", "\tbx,")]
+    return out
+
+
+def jump_to_next(lines: list[str]) -> list[str]:
+    """`jmp L` right before `L:`: left by `#pragma option -O-` (no jump optimization); Delphi emits none
+    except after the last arm of a jump-table `case`."""
+    if any(re.search(r"\bjmp\tword ptr cs:", x) for x in lines):
+        return lines
+    return [x for k, x in enumerate(lines)
+            if not ((q := parse(x)) and q[0] == "jmp" and k + 1 < len(lines)
+                    and (m := LABEL.match(lines[k + 1])) and q[1][0].split()[-1] == m.group(1))]
+
+
+def long_compare_order(lines: list[str]) -> list[str]:
+    """A LongInt compare with a constant tests the high word with two jumps, then the low word (`cmp; jcc`).
+    Delphi puts first the jump to the label right after that low-word test, e.g. `jg T; jl F` for `> K`.
+    Elsewhere `idioms` orders `jl` first (a compare with a variable keeps that order)."""
+    out = list(lines)
+    for i in range(1, len(out) - 4):
+        h, a, b, c, d = (parse(x) for x in out[i - 1:i + 4])
+        m = LABEL.match(out[i + 4])
+        if not (h and a and b and c and d and m and h[0] == "cmp" and c[0] == "cmp" and d[0].startswith("j")
+                and {a[0], b[0]} == {"jl", "jg"} and re.fullmatch(r"-?\d+", c[1][1])):
+            continue
+        if b[1][0].split()[-1] == m.group(1):
+            out[i:i + 2] = [out[i + 1], out[i]]
+    return out
+
+
+def long_add_const(lines: list[str]) -> list[str]:
+    """`F + K` or `F - K` on a LongInt: Borland loads the high word into AX and the low word into DX, adds
+    (`add dx,k; adc ax,c`, K = Word(k) + c * 65536) and stores or pushes AX and DX; Delphi has
+    the low word in AX: `mov ax,lo; mov dx,hi; add|sub ax,K lo; adc|sbb dx,K hi`, the same stores or pushes
+    with the registers swapped."""
+    out = list(lines)
+    for i in range(len(out) - 5):
+        q = [parse(x) for x in out[i:i + 6]]
+        if not (all(q) and [x[0] for x in q[:2]] == ["mov", "mov"] and q[2][0] == "add"
+                and q[3][0] == "adc" and q[0][1][0] == "ax" and q[1][1][0] == "dx" and q[2][1][0] == "dx"
+                and q[3][1][0] == "ax" and re.fullmatch(r"-?\d+", q[2][1][1]) and re.fullmatch(r"-?\d+", q[3][1][1])):
+            continue
+        tail = q[4:6]
+        if all(x[0] == "mov" and len(x[1]) == 2 for x in tail) and {x[1][1] for x in tail} == {"ax", "dx"}:
+            after = [f"\tmov\t{x[1][0]},{'dx' if x[1][1] == 'ax' else 'ax'}" for x in tail]
+        elif [x[0] for x in tail] == ["push", "push"] and [x[1][0] for x in tail] == ["ax", "dx"]:
+            after = ["\tpush\tdx", "\tpush\tax"]
+        else:
+            continue
+        delta = (int(q[2][1][1]) & 0xFFFF) + int(q[3][1][1]) * 65536
+        op, carry, v = ("add", "adc", delta) if delta >= 0 else ("sub", "sbb", -delta)
+        out[i:i + 6] = [f"\tmov\tax,{q[1][1][1]}", f"\tmov\tdx,{q[0][1][1]}", f"\t{op}\tax,{v & 0xFFFF}",
+                        f"\t{carry}\tdx,{v >> 16}"] + after
+    return out
+
+
 def rename_bx(lines: list[str]) -> list[str]:
     """BX -> DI when the procedure never uses DI, BL, BH, XLAT or a BX+index address."""
     text = "\n".join(x for x in lines if parse(x))
@@ -2472,8 +2542,8 @@ def rewrite_proc(body: list[str], result: set[str], pointers: set[int], frame: i
     global RESULT, POINTERS  # read by dead() and far_args(); one procedure is rewritten at a time
     RESULT, POINTERS = result, pointers
     body = assembler_forms(field_add(case_register(map_index_dx(zero_word_store(for_entry(rotate_loops(body)))))), frame)
-    rules = [delphi_arith, collapse_branches, boolean_increment, reload_pass, uncross, back_tail, arm_duplication, nested_string_result, long_order, index_order, store_order, with_temporary, sink_les, rename_bx, long_spill, constant_minus_long, indexed_far_arg, with_pointer_copy,
-             divide_order, embedded_self_call, far_args, frame_pointer_args, virtual_self, far_field_args, lambda x: reload_pass(x, frame_only=True), unspilled_with, idioms, store_tail, long_pair_names, subtract_order, index_order, repeat_address, string_param, string_result_reuse, indexed_long_store, near_element_arg, unthread, empty_compare_arm, times_six, abs_encoding, code_literal, class_reference, far_global_index, stored_pointer_reload, unread_with, far_table_2d]
+    rules = [long_add_const, delphi_arith, collapse_branches, boolean_increment, reload_pass, uncross, back_tail, arm_duplication, nested_string_result, long_order, index_order, store_order, with_temporary, sink_les, rename_bx, long_spill, constant_minus_long, indexed_far_arg, with_pointer_copy,
+             divide_order, embedded_self_call, far_args, frame_pointer_args, virtual_self, far_field_args, lambda x: reload_pass(x, frame_only=True), unspilled_with, idioms, store_tail, long_pair_names, subtract_order, index_order, repeat_address, string_param, string_result_reuse, indexed_long_store, near_element_arg, unthread, empty_compare_arm, times_six, abs_encoding, code_literal, class_reference, far_global_index, stored_pointer_reload, unread_with, far_table_2d, long_mul_args, long_compare_order, jump_to_next]
     if any(re.search(r"\bjmp\tword ptr cs:", x) for x in body):
         rules[rules.index(rename_bx)] = switch_dispatch  # Delphi's `case` dispatch keeps BX
         body = switch_arm_copies(body)

@@ -295,6 +295,7 @@ extern uint16_t NEAR FirstRegionChildCount;
 extern uint16_t NEAR SecondRegionChildCount;
 extern TObject NEAR GlobalStatisticsState;
 extern TObject NEAR ActorStatusPtr;
+extern int32_t NEAR ActorBalances[]; /* MAP.ActorLedgerAndWave.Balances, [1..8] */
 extern int32_t NEAR LoanBalances[];
 extern int32_t NEAR LoanCharges[];
 extern int32_t NEAR ClassZeroCounts[];

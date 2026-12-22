@@ -4757,3 +4757,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `required-version`, the CI workflow and the README move from uv 0.13.17 to 0.14.0. `uv lock` left `uv.lock` unchanged.
 - Decided by: user request.
 - Verified: both retail editions rebuild identical to the originals (`cmp`); `make check` 791 passed.
+
+## 2026-12-22: five LongInt routines from C; converter compiles in parallel
+
+- Change: `StepPriceDown` (0x00021c86), `StepFeeUp` (0x00021d62) and `StepFeeDown` (0x00021e05) join `game_data.c`, `GetActorBalance` (0x000f0191) `world_objects.c`, `SquareInt32` (0x00060f8d) `graphics.c`. `asmopt.py` gains `long_mul_args` (operand registers of System's LongInt multiply), `long_compare_order` (jump order of a compare with a constant), `long_add_const` (`F + K` with the low word in AX) and `jump_to_next` (drops a `jmp` to the next line, except in procedures with a jump table). `delphify.py` leaves BX alone when it is a register argument of a call. `convert.py` runs up to four compiler containers at once. README's count is 641.
+- Evidence: `convert.py UBERMENU` prints the same report before and after the parallel change; other units were not compared. The new `asmopt.py` rules have no unit tests of their own; the routine comparison covers them.
+- Decided by: user request to commit and push the tree.
+- Verified: `tools/c_build.py` HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 641 routines from C, `callees.py` 0 conflicts; `./build.sh` main and english identical to the originals (`cmp`); `tools/cbuild/lint-c.sh` exit 0; `make check` and `make atlas-check` exit 0.

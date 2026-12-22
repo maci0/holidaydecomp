@@ -224,6 +224,70 @@ void TListCallbacks__OnSelectionChange(TBitmapList *Self)
 #endif
 
 #ifdef SPLICE
+#pragma option -O- /* -O cross-jumps the arm tails */
+/* ADDRESS: MAIN 0x00021c86 */
+/* FRAME 4 */
+int32_t StepPriceDown(int32_t Price)
+{
+    int32_t Result;
+    if (Price > 163840L)
+        Result = Price - 40960L;
+    else if (Price > 40960L)
+        Result = Price - 10240;
+    else if (Price > 10240)
+        Result = Price - 2560;
+    else if (Price > 2560)
+        Result = Price - 640;
+    else if (Price > 640)
+        Result = Price - 160;
+    else
+        Result = MaxInt32(0, Price - 40);
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00021d62 */
+/* FRAME 4 */
+int32_t StepFeeUp(int32_t Fee)
+{
+    int32_t Result;
+    if (Fee < 80)
+        Result = Fee + 4;
+    else if (Fee < 200)
+        Result = Fee + 8;
+    else if (Fee < 400)
+        Result = Fee + 20;
+    else if (Fee <= 1560)
+        Result = Fee + 40;
+    else
+        Result = 1600;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00021e05 */
+/* FRAME 4 */
+int32_t StepFeeDown(int32_t Fee)
+{
+    int32_t Result;
+    if (Fee > 400)
+        Result = Fee - 40;
+    else if (Fee > 200)
+        Result = Fee - 20;
+    else if (Fee > 80)
+        Result = Fee - 8;
+    else if (Fee >= 4)
+        Result = Fee - 4;
+    else
+        Result = 0;
+    return Result;
+}
+#pragma option -O
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00021ea5 */
 /* FRAME 2 */
 uint8_t NEAR AreMapTileLayersClear(uint16_t TileX, uint16_t TileY)

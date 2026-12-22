@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import collections
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
@@ -36,6 +37,7 @@ PUBLIC_NAME = 32  # Borland C++ keeps the first 32 characters of an identifier
 WORK = ROOT / ".scratch" / "convert"
 
 
+COMPILERS = 4  # compiler containers run at once; each batch has its own file names
 MAX_VARIANTS = 64  # choice vectors tried per routine: all of them up to this many, else a sample
 
 
@@ -117,8 +119,9 @@ def main() -> int:
         frame = f"/* FRAME {ref[1] | ref[2] << 8} */\n" if ref and ref[0] == ENTER else ""
         by_unit[unit].append((len(by_unit[unit]), r, variants, frame))
     batches = [(unit, unit.upper(), items) for unit, items in sorted(by_unit.items())]
-    while batches:
-        unit, stem, items = batches.pop(0)
+    def build(batch: tuple) -> dict | str:
+        """The batch's compiled routines, or the compiler's output when it rejects the file."""
+        unit, stem, items = batch
         structs: dict[str, str] = {}
         externs: dict[str, str] = {}
         body = []
@@ -133,16 +136,27 @@ def main() -> int:
         source.write_text(PRELUDE + "\n".join(structs.values()) + "\n" + "\n".join(externs.values()) + "\n\n"
                           + "\n".join(body), encoding="latin-1")
         try:
-            obj = compile_unit(ROOT, source, stem.lower(), WORK, ("SPLICE",))
+            return read_omf(compile_unit(ROOT, source, stem.lower(), WORK, ("SPLICE",)))
         except SystemExit as e:
-            if len(items) > 1:  # find the routines Borland rejects: compile each alone
-                batches += [(unit, f"{stem[:5]}{k:03d}", [item]) for k, item in enumerate(items)]
-                continue
-            errors = [line for line in str(e).splitlines() if line.startswith("Error")]
+            return str(e)
+
+    built = []
+    with ThreadPoolExecutor(COMPILERS) as pool:
+        while batches:
+            retry = []
+            for (unit, stem, items), objects in zip(batches, pool.map(build, batches)):
+                if isinstance(objects, str) and len(items) > 1:  # find the routines Borland rejects: each alone
+                    retry += [(unit, f"{stem[:5]}{k:03d}", [item]) for k, item in enumerate(items)]
+                else:
+                    built.append((unit, items, objects))
+            batches = retry
+    for unit, items, objects in built:
+        if isinstance(objects, str):
+            errors = [line for line in objects.splitlines() if "rror" in line]
             print(f"  {unit}:{items[0][1].address:#010x} {items[0][1].header.name:40} compile failed: {errors[:1]}")
             blocked["C compile error"] += 1
             continue
-        compiled = {k.upper(): v for k, v in read_omf(obj).items()}
+        compiled = {k.upper(): v for k, v in objects.items()}
         for k, r, variants, _ in items:
             want = reference(r.address)
             verdict, shown = "diff", None
