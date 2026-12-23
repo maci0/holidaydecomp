@@ -25,7 +25,7 @@ flatpak run io.github.maci0.HolidayIsland
 
 Afterwards **Holiday Island** is also in the application menu. The first start takes a few seconds longer while Wine sets itself up. Games and saves are in `~/.var/app/io.github.maci0.HolidayIsland/data/game/play`.
 
-The Flatpak needs a 64-bit x86 computer. It can read, but not change, your home folder and mounted CDs. Music is MIDI: without a synthesizer such as FluidSynth on the Linux side, the game plays sounds and speech but no music.
+The Flatpak needs a 64-bit x86 computer. It can read, but not change, your home folder and mounted CDs. It includes FluidSynth and a soundfont for the MIDI music. Wine ignores the game's music volume slider: set the volume of FluidSynth in your desktop's sound settings instead.
 
 To update, run the `curl` and `flatpak install` commands again. To remove the game with all saves:
 

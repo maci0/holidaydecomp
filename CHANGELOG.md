@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.1
+
+- Play music in the Flatpak, which now includes the FluidSynth synthesizer and a soundfont.
+
 ## 0.24.0
 
 - Build 982 routines in 35 units from C, up from 768. Both retail executables remain byte-identical.

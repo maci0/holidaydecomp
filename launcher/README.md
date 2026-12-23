@@ -65,7 +65,7 @@ Both players need the same `HOLIDAY32MP.EXE`; the lobby compares its checksum. A
 
 ## Flatpak
 
-`flatpak/build.sh` packs `dist/LAUNCHER.EXE` with the Wine base from Flathub into `dist/HolidayIsland.flatpak`. It needs `flatpak-builder` and the Flathub remote for the user.
+`flatpak/build.sh` packs `dist/LAUNCHER.EXE` with the Wine base from Flathub, FluidSynth and the FluidR3 Mono soundfont into `dist/HolidayIsland.flatpak`. It needs `flatpak-builder` and the Flathub remote for the user.
 
 ## Python launcher
 

@@ -4922,3 +4922,13 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `c_build.py` stages `src/data/*.INC` before `data_reads` looks for typed constants. In a fresh clone it found none, so DCC dropped 45 bytes of data and `HOLIDAY.EXE` did not match. Trees where `build.sh` had already run were not affected.
 - Decided by: user request to commit, push and release.
 - Verified: a fresh clone of 48bf721e with this change builds both editions with 982 routines from C, and both hashes match.
+
+## 2026-12-23: music in the Flatpak
+
+- Reason: the user reported that the Flatpak plays no music. Wine 11.0 has no MIDI synthesizer, and its MIDI mapper takes the first ALSA sequencer port. In a recording of 0.23.0's title screen Wine's MIDI output was connected to nothing and the sound was silent (-91 dB).
+- Change: the Flatpak builds FluidSynth 2.6.4 (LGPL-2.1-or-later) without its network server and contains `FluidR3Mono_GM.sf3` from MuseScore 2.3.2 (MIT, 14.6 MB). `holiday-island.sh` starts it, names its port in Wine's `MIDIMap` key, also in existing installations, and stops it after the last Wine process.
+- Change: the gain is 1. At FluidSynth's default of 0.2 the ten free tunes peak between -18 and -25 dB.
+- Evidence: at the end of its input FluidSynth without readline used 99% of a core and did not quit. After `quit` it waited forever for an audio device that was gone. The script therefore keeps the input open and ends it with a signal.
+- Decided by: user report.
+- Verified: with the 0.23.0 Flatpak, the new script and FluidSynth built from the manifest, **Play** in the launcher starts a game whose title music is audible in the synthesizer's stream (mean -26 dB, peak -9 dB). Wine passes over another MIDI program that started first. The music goes on when the launcher closes, and the synthesizer and the sandbox end 5 seconds after the game, also without its audio device.
+- Not verified: a complete package (its build was stopped before the last module, which copies the script, launcher and icon), the tunes of the original CDs, and music during an island.
