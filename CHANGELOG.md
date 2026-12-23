@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.25.0
 
 - Play LAN games with the German CD, the English CD, the free assets or a mix, different on each side. The guest uses the host's prices and rules. The LAN protocol changed, so earlier releases cannot join.
 - From this release on, different releases can play together while the LAN protocol stays the same: the lobby compares the protocol, not the program file.
@@ -10,10 +10,10 @@
 - The launcher finds installed games in subfolders and images in `Downloads`, takes sources from installed games, chooses a new target folder by itself and answers clicks while it searches.
 - Everything in the launcher is translated, including errors. A lost download continues where it stopped.
 - The German LAN game has German window titles. **Save LAN game** no longer covers the title, and long texts are no longer cut off.
-
-## 0.24.1
-
 - Play music in the Flatpak, which now includes the FluidSynth synthesizer and a soundfont.
+- News videos fill the scaled TV panel in the HD editions.
+- The Win16 free-data build draws terrain behind buildings that cover parts of adjacent tiles.
+- Both retail executables remain byte-identical.
 
 ## 0.24.0
 

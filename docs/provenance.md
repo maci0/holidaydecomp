@@ -4944,3 +4944,15 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `tas.py` takes `--guest-game`, waits for German window titles and has `build`, which tries several tiles because the island's slopes depend on the host's data. It frees its port at the end.
 - Decision: the archive.org buttons open the upload's page in the browser, as before. The launcher does not download the original CDs itself.
 - Decided by: user request to review the launcher and LAN play and fix every problem.
+- Verified: the LAN state and launcher checks pass. `play.tas` passes for host/guest free/English, English/German, free/German, German/free, free/free and, with the protocol name, mixed/free; `save.tas` for German/English and `latency.tas` for free/free. Two launchers under Wine 11.23 start and join a game with mixed and German data and different builds of one protocol. With another protocol name the lobby and the host refuse the guest.
+- Failed once: `play.tas` mixed/free stopped at line 10 (`balance2` lower by 10,499) and passed when repeated; cause not proven.
+- Not verified: `play.tas` German/mixed (the guest container did not start within 300 s on the busy host), Windows itself, and two separate computers.
+
+## 2026-12-24: merge the remaining branches; release 0.25.0
+
+- Change: `hd-tv-rect` fits the news video's `DisplayRect` to the scaled TV panel in the HD editions.
+- Change: `ready/current-native-frame-renderer` draws all terrain before the buildings in the free-data build and limits object sprites to their own height. The branch predates Win32 and HD, which have their own terrain masks since then, so the additional terrain pass applies only to the Win16 free-data build (`FREE_TERRAIN_PASS` in `DARSTELL.PAS`). The older variants `free-data-native-building-geometry`, `ready/native-building-geometry` and `ready/native-building-geometry-current` resolve to the same code.
+- Change: `experiment/holiday-hd-win32` and `feature/holiday-multiplayer` are merged with main's files unchanged. Main already held every added line of the first; the second is the first LAN design, which streamed pictures and was replaced by the current protocol.
+- Decided by: user request to merge everything, drop the old workspaces and release.
+- Verified: both retail executables match in the merged tree; the Win32, HD and LAN editions and both Win16 free-data builds compile. The Win16 free-data game before and after the terrain change has identical state for the first 600 ticks of the Money Maker mission, and its three screenshots differ only in animation frames and dates.
+- Not verified: a view in which the additional terrain pass visibly closes a gap, and a news video in the HD editions after this merge.
