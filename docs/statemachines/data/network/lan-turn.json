@@ -134,7 +134,7 @@
     {
       "to": "running",
       "doc": "Show the end form once the match has an outcome.",
-      "src": "LANGAME.PAS:142",
+      "src": "LANGAME.PAS:164",
       "from": "running",
       "guard": "LanOutcome != 0",
       "event": "turn-button",
@@ -145,7 +145,7 @@
     {
       "to": "running",
       "doc": "Switch control to the other company and invalidate the prior turn token.",
-      "src": "LANGAME.PAS:147",
+      "src": "LANGAME.PAS:169",
       "from": "running",
       "guard": "LanOutcome == 0 && (Connected || Waiting)",
       "event": "turn-button",
@@ -161,7 +161,7 @@
     {
       "to": "running",
       "doc": "Clear the saved-turn wait on the first connected poll.",
-      "src": "LANGAME.PAS:89",
+      "src": "LANGAME.PAS:99",
       "from": "running",
       "guard": "Connected && !WasConnected",
       "event": "poll",
@@ -173,7 +173,7 @@
     {
       "to": "running",
       "doc": "Reclaim a guest turn automatically when the connected guest has gone.",
-      "src": "LANGAME.PAS:95",
+      "src": "LANGAME.PAS:105",
       "from": "running",
       "guard": "ActiveCompany == 2 && !Connected && !Waiting && LanOutcome == 0",
       "event": "poll",
@@ -188,7 +188,7 @@
     {
       "to": "running",
       "doc": "Keep the company turn and update the previous connection sample.",
-      "src": "LANGAME.PAS:93",
+      "src": "LANGAME.PAS:103",
       "from": "running",
       "guard": "!(Connected && !WasConnected) && !(ActiveCompany == 2 && !Connected && !Waiting && LanOutcome == 0)",
       "event": "poll",
@@ -199,7 +199,7 @@
     {
       "to": "running",
       "doc": "Allow the guest to return company control to the host during live play.",
-      "src": "LANGAME.PAS:334",
+      "src": "LANGAME.PAS:412",
       "from": "running",
       "guard": "ActiveCompany == 2 && Connected && !Waiting && LanOutcome == 0",
       "event": "guest-pass",
@@ -213,7 +213,7 @@
     {
       "to": "running",
       "doc": "Reclaim company one through the host keyboard shortcut.",
-      "src": "LANGAME.PAS:270",
+      "src": "LANGAME.PAS:297",
       "from": "running",
       "guard": "ActiveCompany == 2 && LanOutcome == 0",
       "event": "reclaim-key",
@@ -228,7 +228,7 @@
     {
       "to": "saving",
       "doc": "Pause host simulation and revoke the guest token while saving.",
-      "src": "LANGAME.PAS:155",
+      "src": "LANGAME.PAS:178",
       "from": "running",
       "event": "save",
       "calls": [
@@ -239,7 +239,7 @@
     {
       "to": "running",
       "doc": "Free the dialog and clear the saving flag even after failure or cancellation.",
-      "src": "LANGAME.PAS:176",
+      "src": "LANGAME.PAS:199",
       "from": "saving",
       "event": "save-return",
       "calls": [

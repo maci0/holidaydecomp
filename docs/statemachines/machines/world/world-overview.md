@@ -20,7 +20,7 @@ stateDiagram-v2
     state "Entry points" as s0
     state "Terrain generation" as s1
     state "Map tool dispatch en" as s2
-    state "Ai planning" as s3
+    state "AI planning" as s3
     state "Overview window" as s4
     state "Oil spill picking" as s5
     state "Sabotage target selection" as s6
@@ -46,7 +46,7 @@ stateDiagram-v2
 | Entry points |  | initial | Choose one of the source-backed world operation entry points. |  |
 | Terrain generation |  | normal | Terrain setup runs during map initialization. | [Terrain generation](terrain-generation.md) |
 | Map tool dispatch en |  | normal | World tools are applied from the main map interaction. | [English map tool dispatch](map-tool-dispatch-en.md) |
-| Ai planning |  | normal | The accounting phase can advance one computer opponent. | [Computer company AI task planner](ai-planning.md) |
+| AI planning |  | normal | The accounting phase can advance one computer opponent. | [Computer company AI task planner](ai-planning.md) |
 | Overview window |  | normal | Main mode button five opens the overview window. | [Overview map window](overview-window.md) |
 | Oil spill picking |  | normal | A terrain event triggers coastal oil placement and later cleanup. | [Oil spill location and cleanup](oil-spill-picking.md) |
 | Sabotage target selection |  | normal | A sabotage tool request submits the selection and hovered tile. | [Sabotage target selection](sabotage-target-selection.md) |
@@ -56,12 +56,12 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GFX.PAS:1831`](../../../../src/main/GFX.PAS#L1831) |
-| 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:935`](../../../../src/main/SCHIRM.PAS#L935) |
-| 2 | Entry points | run-ai-task |  | Ai planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1983`](../../../../src/main/ABRECHNE.PAS#L1983) |
+| 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:936`](../../../../src/main/SCHIRM.PAS#L936) |
+| 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1983`](../../../../src/main/ABRECHNE.PAS#L1983) |
 | 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`SESSION.PAS:560`](../../../../src/main/SESSION.PAS#L560) |
 | 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GFX.PAS:1831`](../../../../src/main/GFX.PAS#L1831) |
-| 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:935`](../../../../src/main/SCHIRM.PAS#L935) |
-| 6 | Ai planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1983`](../../../../src/main/ABRECHNE.PAS#L1983) |
+| 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:936`](../../../../src/main/SCHIRM.PAS#L936) |
+| 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1983`](../../../../src/main/ABRECHNE.PAS#L1983) |
 | 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SESSION.PAS:560`](../../../../src/main/SESSION.PAS#L560) |
 | 8 | Entry points | begin-oil-spill |  | Oil spill picking | A terrain event triggers coastal oil placement and later cleanup. |  | `BeginOilSpill` | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
 | 9 | Oil spill picking | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |

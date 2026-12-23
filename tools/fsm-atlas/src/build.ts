@@ -4,6 +4,7 @@ import { ATLAS, ROOT, loadLedger, loadMachines } from "./cli";
 import { type CoverageReport, computeCoverage, coverageMarkdown, coverageSvg } from "./coverage";
 import { atlasSvg, curiositiesMarkdown, functionsMarkdown, glossaryMarkdown, indexMarkdown, machineMarkdown, questionsMarkdown, sliceMarkdown } from "./docs";
 import { type Term, retailCoverage, retailCuriosities, retailGlossary, retailMachines, validateRetailMachines } from "./editions";
+import { buildKnowledgeGraph } from "./graph";
 import { scan } from "./scan";
 import { type Curiosity, type Machine, validateCuriosities } from "./schema";
 import { renderSvg } from "./svg";
@@ -193,6 +194,7 @@ function writeSiteData(
   writeFileSync(join(dist, "data/notes.json"), JSON.stringify(noted.map((m) => ({ id: m.id, title: m.title, subsystem: m.subsystem, notes: m.notes ?? [], findings: m.findings ?? [] }))));
   writeFileSync(join(dist, "data/glossary.json"), JSON.stringify(glossary));
   writeFileSync(join(dist, "data/curiosities.json"), JSON.stringify(curiosities));
+  writeFileSync(join(dist, "data/graph.json"), JSON.stringify(buildKnowledgeGraph(machines, curiosities)));
   for (const m of machines) {
     writeFileSync(join(dist, "data/m", `${m.id}.json`), JSON.stringify(m));
     writeFileSync(join(dist, "svg", `${m.id}.svg`), svgs.get(m.id) as string);

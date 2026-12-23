@@ -53,8 +53,8 @@ stateDiagram-v2
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `start` | kind 2 row starts | A disaster row won its start roll with GameFeatureFlags[5] set. |
-| `complete` | kind 2 row completes | The row's ElapsedTicks reached CompletionTick. |
+| `start` | Kind 2 row starts | A disaster row won its start roll with GameFeatureFlags[5] set. |
+| `complete` | Kind 2 row completes | The row's ElapsedTicks reached CompletionTick. |
 
 ## Variables
 
@@ -74,4 +74,4 @@ stateDiagram-v2
 ## Notes
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:139). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1821) and DATEN.ArmTimedEvent (DATEN.PAS:1809) instead (SCHIRM.PAS:1357). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1821) and DATEN.ArmTimedEvent (DATEN.PAS:1809) instead (SCHIRM.PAS:1367). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.

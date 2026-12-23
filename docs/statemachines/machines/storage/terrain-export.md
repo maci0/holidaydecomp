@@ -43,10 +43,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | automatic |  | Before map | Rewrite the destination and write the 256-byte before-map header. |  | `Rewrite` `BlockWrite` | [`MONITOR.PAS:1442`](../../../../src/main/MONITOR.PAS#L1442) |
+| 0 | Ready | automatic |  | Before map | Rewrite the destination and write the 256-byte before-map header. |  | `Rewrite` `BlockWrite` | [`MONITOR.PAS:1446`](../../../../src/main/MONITOR.PAS#L1446) |
 | 1 | Before map | automatic |  | Terrain layers | Write height, base kind, structure, slope, variant, owner and rating grids. |  | `BlockWrite` | [`STATEIO.PAS:39`](../../../../src/main/STATEIO.PAS#L39) |
 | 2 | Terrain layers | automatic |  | Region index | Write coarse values, half-resolution region IDs and the highest region ID. |  | `BlockWrite` | [`STATEIO.PAS:46`](../../../../src/main/STATEIO.PAS#L46) |
-| 3 | Region index | automatic |  | After map | Write the 256-byte after-map header and close the file. |  | `BlockWrite` `Close` | [`MONITOR.PAS:1444`](../../../../src/main/MONITOR.PAS#L1444) |
+| 3 | Region index | automatic |  | After map | Write the 256-byte after-map header and close the file. |  | `BlockWrite` `Close` | [`MONITOR.PAS:1448`](../../../../src/main/MONITOR.PAS#L1448) |
 
 ## Sources
 

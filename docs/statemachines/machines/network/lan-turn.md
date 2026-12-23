@@ -43,15 +43,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Running | turn-button | `LanOutcome != 0` | Running | Show the end form once the match has an outcome. |  | `TForm.Show` | [`LANGAME.PAS:142`](../../../../src/main/LANGAME.PAS#L142) |
-| 1 | Running | turn-button | `LanOutcome == 0 && (Connected \|\| Waiting)` | Running | Switch control to the other company and invalidate the prior turn token. | `ActiveCompany = 3 - ActiveCompany`<br>`Waiting = 0` | `TLanGame.ChangeTurn` `InvalidateGuestTurn` | [`LANGAME.PAS:147`](../../../../src/main/LANGAME.PAS#L147) |
-| 2 | Running | poll | `Connected && !WasConnected` | Running | Clear the saved-turn wait on the first connected poll. | `Waiting = 0`<br>`WasConnected = 1` |  | [`LANGAME.PAS:89`](../../../../src/main/LANGAME.PAS#L89) |
-| 3 | Running | poll | `ActiveCompany == 2 && !Connected && !Waiting && LanOutcome == 0` | Running | Reclaim a guest turn automatically when the connected guest has gone. | `ActiveCompany = 1`<br>`WasConnected = 0` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:95`](../../../../src/main/LANGAME.PAS#L95) |
-| 4 | Running | poll | `!(Connected && !WasConnected) && !(ActiveCompany == 2 && !Connected && !Waiting && LanOutcome == 0)` | Running | Keep the company turn and update the previous connection sample. | `WasConnected = Connected` |  | [`LANGAME.PAS:93`](../../../../src/main/LANGAME.PAS#L93) |
-| 5 | Running | guest-pass | `ActiveCompany == 2 && Connected && !Waiting && LanOutcome == 0` | Running | Allow the guest to return company control to the host during live play. | `ActiveCompany = 1` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:334`](../../../../src/main/LANGAME.PAS#L334) |
-| 6 | Running | reclaim-key | `ActiveCompany == 2 && LanOutcome == 0` | Running | Reclaim company one through the host keyboard shortcut. | `ActiveCompany = 1`<br>`Waiting = 0` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:270`](../../../../src/main/LANGAME.PAS#L270) |
-| 7 | Running | save |  | Saving | Pause host simulation and revoke the guest token while saving. |  | `InvalidateGuestTurn` `TSaveDialog.Create` | [`LANGAME.PAS:155`](../../../../src/main/LANGAME.PAS#L155) |
-| 8 | Saving | save-return |  | Running | Free the dialog and clear the saving flag even after failure or cancellation. |  | `TSaveDialog.Free` | [`LANGAME.PAS:176`](../../../../src/main/LANGAME.PAS#L176) |
+| 0 | Running | turn-button | `LanOutcome != 0` | Running | Show the end form once the match has an outcome. |  | `TForm.Show` | [`LANGAME.PAS:164`](../../../../src/main/LANGAME.PAS#L164) |
+| 1 | Running | turn-button | `LanOutcome == 0 && (Connected \|\| Waiting)` | Running | Switch control to the other company and invalidate the prior turn token. | `ActiveCompany = 3 - ActiveCompany`<br>`Waiting = 0` | `TLanGame.ChangeTurn` `InvalidateGuestTurn` | [`LANGAME.PAS:169`](../../../../src/main/LANGAME.PAS#L169) |
+| 2 | Running | poll | `Connected && !WasConnected` | Running | Clear the saved-turn wait on the first connected poll. | `Waiting = 0`<br>`WasConnected = 1` |  | [`LANGAME.PAS:99`](../../../../src/main/LANGAME.PAS#L99) |
+| 3 | Running | poll | `ActiveCompany == 2 && !Connected && !Waiting && LanOutcome == 0` | Running | Reclaim a guest turn automatically when the connected guest has gone. | `ActiveCompany = 1`<br>`WasConnected = 0` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:105`](../../../../src/main/LANGAME.PAS#L105) |
+| 4 | Running | poll | `!(Connected && !WasConnected) && !(ActiveCompany == 2 && !Connected && !Waiting && LanOutcome == 0)` | Running | Keep the company turn and update the previous connection sample. | `WasConnected = Connected` |  | [`LANGAME.PAS:103`](../../../../src/main/LANGAME.PAS#L103) |
+| 5 | Running | guest-pass | `ActiveCompany == 2 && Connected && !Waiting && LanOutcome == 0` | Running | Allow the guest to return company control to the host during live play. | `ActiveCompany = 1` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:412`](../../../../src/main/LANGAME.PAS#L412) |
+| 6 | Running | reclaim-key | `ActiveCompany == 2 && LanOutcome == 0` | Running | Reclaim company one through the host keyboard shortcut. | `ActiveCompany = 1`<br>`Waiting = 0` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:297`](../../../../src/main/LANGAME.PAS#L297) |
+| 7 | Running | save |  | Saving | Pause host simulation and revoke the guest token while saving. |  | `InvalidateGuestTurn` `TSaveDialog.Create` | [`LANGAME.PAS:178`](../../../../src/main/LANGAME.PAS#L178) |
+| 8 | Saving | save-return |  | Running | Free the dialog and clear the saving flag even after failure or cancellation. |  | `TSaveDialog.Free` | [`LANGAME.PAS:199`](../../../../src/main/LANGAME.PAS#L199) |
 
 ## Events
 

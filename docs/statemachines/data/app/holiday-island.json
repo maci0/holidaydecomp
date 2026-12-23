@@ -180,14 +180,14 @@
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1365",
+      "src": "SCHIRM.PAS:1375",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1365",
+      "src": "SCHIRM.PAS:1375",
       "from": "world"
     },
     {
@@ -250,14 +250,14 @@
       "to": "network",
       "event": "explore-network",
       "doc": "See how the experimental Win32 HD edition connects a LAN guest and coordinates turns.",
-      "src": "LANGAME.PAS:344",
+      "src": "LANGAME.PAS:422",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "LANGAME.PAS:344",
+      "src": "LANGAME.PAS:422",
       "from": "network"
     }
   ],

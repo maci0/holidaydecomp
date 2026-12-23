@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds.",
+  "summary": "An active guest decodes the changes to its world, turn token and figures and commits the baseline after the application callback succeeds.",
   "sources": [
     {
       "file": "src/main/LANPLAY.PAS",
@@ -24,7 +24,27 @@
     },
     {
       "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DecodeState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeWorld",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeFigures",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
       "function": "TLanPeer.ReadPackets",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.PlayTick",
       "basis": "source"
     }
   ],
@@ -34,7 +54,7 @@
       "role": "input",
       "type": "int",
       "init": 256,
-      "doc": "Decoded world length declared by the state header."
+      "doc": "Decoded world length."
     },
     {
       "name": "Turn",
@@ -42,13 +62,6 @@
       "type": "int",
       "init": 0,
       "doc": "Decoded turn token, where zero grants no guest turn."
-    },
-    {
-      "name": "PayloadBytes",
-      "role": "input",
-      "type": "int",
-      "init": 256,
-      "doc": "Number of bytes after the state header."
     },
     {
       "name": "BaselineSize",
@@ -65,25 +78,18 @@
       "doc": "Currently installed guest turn token."
     },
     {
-      "name": "Delta",
-      "role": "input",
-      "type": "bool",
-      "init": 0,
-      "doc": "Whether the message is MsgDelta."
-    },
-    {
-      "name": "SpansValid",
+      "name": "Decodes",
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether all spans are complete, ordered, aligned and in bounds."
+      "doc": "Whether the message ends where its changes end and every change stays inside the world and figure limits."
     },
     {
       "name": "Applied",
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether the guest callback accepted the reconstructed world."
+      "doc": "Whether the guest callbacks accepted the reconstructed world and figures."
     },
     {
       "name": "Stopping",
@@ -97,7 +103,7 @@
     {
       "id": "receive",
       "label": "Receive",
-      "doc": "ReadPackets delivers a complete state or delta message."
+      "doc": "ReadPackets delivers a complete state message."
     }
   ],
   "initial": "ready",
@@ -108,15 +114,9 @@
       "doc": "A framed state message is ready for delivery."
     },
     {
-      "id": "header",
-      "label": "Header",
-      "doc": "The decoded size and token determine whether decoding can continue.",
-      "kind": "choice"
-    },
-    {
-      "id": "encoding",
-      "label": "Encoding",
-      "doc": "The message is checked against its encoding constraints.",
+      "id": "decode",
+      "label": "Decode",
+      "doc": "The coder has read the turn, the world and the figures of each tick.",
       "kind": "choice"
     },
     {
@@ -132,15 +132,9 @@
       "kind": "final"
     },
     {
-      "id": "turn-only",
-      "label": "Turn only",
-      "doc": "Only the guest token has changed.",
-      "kind": "final"
-    },
-    {
       "id": "committed",
       "label": "Committed",
-      "doc": "The guest has accepted this snapshot and updated its baseline.",
+      "doc": "The guest has accepted this snapshot and updated its baseline. It shows the figures one tick at a time.",
       "kind": "final"
     },
     {
@@ -152,83 +146,35 @@
   ],
   "transitions": [
     {
-      "to": "header",
-      "doc": "Read the size and token from the state payload.",
-      "src": "LANPLAY.PAS:535",
+      "to": "decode",
+      "doc": "Decode the turn, world and figures from the message.",
+      "src": "LANPLAY.PAS:619",
       "from": "ready",
       "event": "receive",
       "calls": [
-        "TLanPeer.ReceiveState"
+        "TLanPeer.ReceiveState",
+        "TLanPeer.DecodeState"
       ]
     },
     {
       "to": "rejected",
-      "doc": "Reject a nonpositive size, oversized snapshot or negative token.",
-      "src": "LANPLAY.PAS:695",
-      "from": "header",
-      "guard": "Size <= 0 || Size > 16777216 || Turn < 0",
-      "returns": "False"
-    },
-    {
-      "to": "encoding",
-      "doc": "Separate full snapshots from deltas.",
-      "src": "LANPLAY.PAS:697",
-      "from": "header",
-      "guard": "Size > 0 && Size <= 16777216 && Turn >= 0"
-    },
-    {
-      "to": "rejected",
-      "doc": "Reject a full body whose byte count disagrees with the header.",
-      "src": "LANPLAY.PAS:699",
-      "from": "encoding",
-      "guard": "!Delta && PayloadBytes != Size",
+      "doc": "Reject a damaged message, an oversized world or a negative token.",
+      "src": "LANPLAY.PAS:832",
+      "from": "decode",
+      "guard": "!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)",
       "returns": "False"
     },
     {
       "to": "apply",
-      "doc": "Copy the full snapshot for application.",
-      "src": "LANPLAY.PAS:700",
-      "from": "encoding",
-      "guard": "!Delta && PayloadBytes == Size"
-    },
-    {
-      "to": "rejected",
-      "doc": "Reject a delta for an incompatible baseline or a delta as large as the full payload.",
-      "src": "LANPLAY.PAS:704",
-      "from": "encoding",
-      "guard": "Delta && (BaselineSize != Size || PayloadBytes >= Size)",
-      "returns": "False"
-    },
-    {
-      "to": "turn-only",
-      "doc": "Install the turn token without applying the world again.",
-      "src": "LANPLAY.PAS:707",
-      "from": "encoding",
-      "guard": "Delta && BaselineSize == Size && PayloadBytes < Size && PayloadBytes == 0",
-      "actions": [
-        "FTurn = Turn"
-      ],
-      "returns": "True"
-    },
-    {
-      "to": "rejected",
-      "doc": "Reject malformed, overlapping, out-of-bounds or misaligned spans.",
-      "src": "LANPLAY.PAS:719",
-      "from": "encoding",
-      "guard": "Delta && BaselineSize == Size && PayloadBytes < Size && PayloadBytes > 0 && !SpansValid",
-      "returns": "False"
-    },
-    {
-      "to": "apply",
-      "doc": "Apply the validated byte spans to a copy of the baseline.",
-      "src": "LANPLAY.PAS:723",
-      "from": "encoding",
-      "guard": "Delta && BaselineSize == Size && PayloadBytes < Size && PayloadBytes > 0 && SpansValid"
+      "doc": "Continue with the decoded world, a changed copy of the baseline.",
+      "src": "LANPLAY.PAS:832",
+      "from": "decode",
+      "guard": "Decodes && Size > 0 && Size <= 8388608 && Turn >= 0"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the world callback rejects the candidate.",
-      "src": "LANPLAY.PAS:728",
+      "src": "LANPLAY.PAS:844",
       "from": "apply",
       "guard": "!Applied",
       "calls": [
@@ -239,7 +185,7 @@
     {
       "to": "committed",
       "doc": "Store the applied snapshot and token and update connection status.",
-      "src": "LANPLAY.PAS:731",
+      "src": "LANPLAY.PAS:850",
       "from": "apply",
       "guard": "Applied && !Stopping",
       "actions": [
@@ -255,7 +201,7 @@
     {
       "to": "stopping",
       "doc": "Return success while teardown prevents committing the snapshot.",
-      "src": "LANPLAY.PAS:729",
+      "src": "LANPLAY.PAS:845",
       "from": "apply",
       "guard": "Applied && Stopping",
       "calls": [
@@ -266,6 +212,7 @@
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "Start after framing accepted a state or delta packet. The simulator takes the actual span-loop verdict as input. A false result is handled by ReadPackets."
+    "Start after framing accepted a state packet. The simulator takes the verdict of TLanPeer.DecodeState as input. A false result is handled by ReadPackets.",
+    "The world callback runs only if the world changed. The guest keeps the figures of each tick and shows one per own tick, two when more than thirteen wait. It shows only the last of more than thirty, and of the first message."
   ]
 }

@@ -42,13 +42,13 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | invalidate |  | Project | Start the facing-specific projection for the invalidated tiles. | `redrawn = 0` |  | [`DARSTELL.PAS:1097`](../../../../src/main/DARSTELL.PAS#L1097) |
-| 1 | Project | automatic | `facing == 0` | Visibility | Use the direct row and column projection. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1100`](../../../../src/main/DARSTELL.PAS#L1100) |
-| 2 | Project | automatic | `facing == 1` | Visibility | Project on swapped axes and reverse the row interval. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1120`](../../../../src/main/DARSTELL.PAS#L1120) |
-| 3 | Project | automatic | `facing == 2` | Visibility | Mirror the direct projection in both axes. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1109`](../../../../src/main/DARSTELL.PAS#L1109) |
-| 4 | Project | automatic | `facing == 3` | Visibility | Mirror the swapped column interval and use the direct difference for rows. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1130`](../../../../src/main/DARSTELL.PAS#L1130) |
-| 5 | Visibility | automatic | `visible` | Ready | Redraw the projected columns when the range is visible. | `redrawn = 1` | `IsProjectedMapRangeVisible` `RedrawMapColumnRange` | [`DARSTELL.PAS:1141`](../../../../src/main/DARSTELL.PAS#L1141) |
-| 6 | Visibility | automatic | `!visible` | Ready | Leave the viewport unchanged when the projected range is outside it. |  | `IsProjectedMapRangeVisible` | [`DARSTELL.PAS:1140`](../../../../src/main/DARSTELL.PAS#L1140) |
+| 0 | Ready | invalidate |  | Project | Start the facing-specific projection for the invalidated tiles. | `redrawn = 0` |  | [`DARSTELL.PAS:1114`](../../../../src/main/DARSTELL.PAS#L1114) |
+| 1 | Project | automatic | `facing == 0` | Visibility | Use the direct row and column projection. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1117`](../../../../src/main/DARSTELL.PAS#L1117) |
+| 2 | Project | automatic | `facing == 1` | Visibility | Project on swapped axes and reverse the row interval. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1137`](../../../../src/main/DARSTELL.PAS#L1137) |
+| 3 | Project | automatic | `facing == 2` | Visibility | Mirror the direct projection in both axes. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1126`](../../../../src/main/DARSTELL.PAS#L1126) |
+| 4 | Project | automatic | `facing == 3` | Visibility | Mirror the swapped column interval and use the direct difference for rows. |  | `GetMaxCellHeight` | [`DARSTELL.PAS:1147`](../../../../src/main/DARSTELL.PAS#L1147) |
+| 5 | Visibility | automatic | `visible` | Ready | Redraw the projected columns when the range is visible. | `redrawn = 1` | `IsProjectedMapRangeVisible` `RedrawMapColumnRange` | [`DARSTELL.PAS:1158`](../../../../src/main/DARSTELL.PAS#L1158) |
+| 6 | Visibility | automatic | `!visible` | Ready | Leave the viewport unchanged when the projected range is outside it. |  | `IsProjectedMapRangeVisible` | [`DARSTELL.PAS:1157`](../../../../src/main/DARSTELL.PAS#L1157) |
 
 ## Events
 
@@ -74,4 +74,4 @@ stateDiagram-v2
 
 ## Notes
 
-- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1077.
+- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1083.

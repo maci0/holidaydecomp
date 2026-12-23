@@ -64,5 +64,15 @@
     "verdict": "machine",
     "machine": "ui-common-text",
     "reason": "Shared caption and hint allocation, loading and release."
+  },
+  {
+    "file": "src/main/PERFVIEW.PAS",
+    "verdict": "stateless",
+    "reason": "HD only. Ctrl+F8 shows or hides graphs of frame times and LAN traffic. It changes no game state."
+  },
+  {
+    "file": "src/main/FRAMES.PAS",
+    "verdict": "stateless",
+    "reason": "Win32 HD only. Draws figures between game ticks from copies of their slots. It changes no game state."
   }
 ]

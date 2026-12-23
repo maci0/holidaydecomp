@@ -115,7 +115,7 @@
 </g>
 <g class="fa-state fa-sub" data-id="midi-playlist" data-child="ui-midi-playlist">
 <rect x="84" y="862" width="150" height="62" rx="31"/>
-<text x="159" y="889" text-anchor="middle">Midi playlist</text>
+<text x="159" y="889" text-anchor="middle">MIDI playlist</text>
 <text class="fa-child" x="159" y="907" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="bitmap-button" data-child="ui-bitmap-button">

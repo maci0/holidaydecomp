@@ -195,7 +195,6 @@ Game functions cited as the source of a machine.
 | `RedrawMapRect` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `RefreshCompassModeSelection` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `RefreshFinanceTotalsIfVisible` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
-| `RefreshWorldActors` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
 | `ReleaseCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
 | `ReleaseContextHintBitmap` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `ReleaseGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
@@ -365,6 +364,10 @@ Game functions cited as the source of a machine.
 | `TLadenForm.FormClose` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
+| `TLanCoder.CodeFigures` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanCoder.CodeFigures` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.CodeWorld` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanCoder.CodeWorld` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanGame.ChangeTurn` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
 | `TLanGame.FilterHostInput` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
 | `TLanGame.SaveButtonClick` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
@@ -374,14 +377,17 @@ Game functions cited as the source of a machine.
 | `TLanPeer.ApproveClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.CheckConnect` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.DeclineClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.DecodeState` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.Dial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.Drop` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.EndTick` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.Listen` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.PacketIsAllowed` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanPeer.PlayTick` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.PublishState` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.PublishState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `TLanPeer.Queue` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |

@@ -6,10 +6,21 @@
     "reason": "Guest payload construction and host world command dispatch."
   },
   {
+    "file": "src/main/LANCODE.PAS",
+    "verdict": "machine",
+    "machine": "lan-publish",
+    "reason": "Coding and decoding of worlds and figures for the LAN connection."
+  },
+  {
     "file": "src/main/LANGAME.PAS",
     "verdict": "machine",
     "machine": "lan-turn",
     "reason": "Host and guest controller, turn handoff, pause and action callbacks."
+  },
+  {
+    "file": "src/main/LANINFO.PAS",
+    "verdict": "stateless",
+    "reason": "Status strip and network icon drawing."
   },
   {
     "file": "src/main/LANPLAY.PAS",

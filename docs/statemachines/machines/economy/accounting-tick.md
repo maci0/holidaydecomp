@@ -61,7 +61,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1373`](../../../../src/main/SCHIRM.PAS#L1373) |
+| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1383`](../../../../src/main/SCHIRM.PAS#L1383) |
 | 1 | Day changed? | automatic | `day != dayMark` | Construction countdowns | A new day: countdowns advance and no phase runs on this call. |  | `AdvancePlacementCountdowns` | [`ABRECHNE.PAS:2112`](../../../../src/main/ABRECHNE.PAS#L2112) |
 | 2 | Construction countdowns | automatic |  | Waiting for timer | DayMark takes the current day. | `dayMark = day` |  | [`ABRECHNE.PAS:2116`](../../../../src/main/ABRECHNE.PAS#L2116) |
 | 3 | Day changed? | automatic | `day == dayMark` | Count tick | Same day: Tick is incremented. | `tick += 1` |  | [`ABRECHNE.PAS:2120`](../../../../src/main/ABRECHNE.PAS#L2120) |

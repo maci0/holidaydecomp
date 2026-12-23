@@ -47,7 +47,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1373`](../../../../src/main/SCHIRM.PAS#L1373) |
+| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1383`](../../../../src/main/SCHIRM.PAS#L1383) |
 | 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2129`](../../../../src/main/ABRECHNE.PAS#L2129) |
 | 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:278`](../../../../src/main/AUKTION.PAS#L278) |
 | 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:221`](../../../../src/main/AUKTION.PAS#L221) |
@@ -64,7 +64,7 @@ stateDiagram-v2
 | `to-auction-lifecycle` | Auction window | A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival. |
 | `to-finance-window` | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |
 | `to-finance-ledger` | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |
-| `done` | part finished | The active part has done its work and returns to the code that called it. |
+| `done` | Part finished | The active part has done its work and returns to the code that called it. |
 
 ## Sources
 

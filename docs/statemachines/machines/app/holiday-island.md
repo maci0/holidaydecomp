@@ -67,8 +67,8 @@ stateDiagram-v2
 | 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:113`](../../../../src/main/HOLIDAY.DPR#L113) |
 | 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:105`](../../../../src/main/HOLIDAY.DPR#L105) |
 | 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:105`](../../../../src/main/HOLIDAY.DPR#L105) |
-| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1365`](../../../../src/main/SCHIRM.PAS#L1365) |
-| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1365`](../../../../src/main/SCHIRM.PAS#L1365) |
+| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1375`](../../../../src/main/SCHIRM.PAS#L1375) |
+| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1375`](../../../../src/main/SCHIRM.PAS#L1375) |
 | 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
 | 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
@@ -77,8 +77,8 @@ stateDiagram-v2
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:240`](../../../../src/main/WAVEFX.PAS#L240) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:56`](../../../../src/main/STATEIO.PAS#L56) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:56`](../../../../src/main/STATEIO.PAS#L56) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:344`](../../../../src/main/LANGAME.PAS#L344) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:344`](../../../../src/main/LANGAME.PAS#L344) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:422`](../../../../src/main/LANGAME.PAS#L422) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:422`](../../../../src/main/LANGAME.PAS#L422) |
 
 ## Events
 

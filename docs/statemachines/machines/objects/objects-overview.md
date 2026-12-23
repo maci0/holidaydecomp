@@ -65,8 +65,8 @@ stateDiagram-v2
 | 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:335`](../../../../src/main/SABOTAGE.PAS#L335) |
 | 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:654`](../../../../src/main/SABOTAGE.PAS#L654) |
 | 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch (German build) finished its step. |  |  | [`SABOTAGE.PAS:654`](../../../../src/main/SABOTAGE.PAS#L654) |
-| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:214`](../../../../src/main/ANIM.PAS#L214) |
-| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:214`](../../../../src/main/ANIM.PAS#L214) |
+| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:217`](../../../../src/main/ANIM.PAS#L217) |
+| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:217`](../../../../src/main/ANIM.PAS#L217) |
 
 ## Events
 
@@ -78,7 +78,7 @@ stateDiagram-v2
 | `to-sabotage-window` | Sabotage window (TSabowin) | The German build's sabotage dialog. |
 | `to-map-tool-dispatch` | Map click tool dispatch (German build) | ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. |
 | `to-actor-slot-lifecycle` | Animated actor slot | One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. |
-| `done` | part finished | The active part has done its work and returns to the code that called it. |
+| `done` | Part finished | The active part has done its work and returns to the code that called it. |
 
 ## Sources
 

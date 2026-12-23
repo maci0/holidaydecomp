@@ -32,9 +32,9 @@ stateDiagram-v2
     s0 --> s1: action
     s1 --> s2: [Elapsed ≥ 1000]
     s1 --> s2: [Elapsed ＜ 1000]
-    s2 --> s8: [Turn ≤ 0 || FActions ＞ 200]
-    s2 --> s6: [Turn ＞ 0 && FActions ≤ 200 && Turn != FTurn]
-    s2 --> s3: [Turn ＞ 0 && FActions ≤ 200 && Turn == FTurn]
+    s2 --> s8: [FActions ＞ 200]
+    s2 --> s6: [FActions ≤ 200 && (FTurn == 0 || Turn != FTurn)]
+    s2 --> s3: [FActions ≤ 200 && FTurn != 0 && Turn == FTurn]
     s3 --> s6: [!(GameExists && ActiveCompany == 2 && Connected…]
     s3 --> s5: [GameExists && ActiveCompany == 2 && Connected &…]
     s3 --> s4: [GameExists && ActiveCompany == 2 && Connected &…]
@@ -64,17 +64,17 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | action |  | Window | Extract the turn token from the action payload. |  |  | [`LANPLAY.PAS:538`](../../../../src/main/LANPLAY.PAS#L538) |
-| 1 | Window | automatic | `Elapsed >= 1000` | Token | Reset the window and count this as its first action. | `FActions = 1` |  | [`LANPLAY.PAS:540`](../../../../src/main/LANPLAY.PAS#L540) |
-| 2 | Window | automatic | `Elapsed < 1000` | Token | Count the action against the current window. | `FActions += 1` |  | [`LANPLAY.PAS:545`](../../../../src/main/LANPLAY.PAS#L545) |
-| 3 | Token | automatic | `Turn <= 0 \|\| FActions > 200` | Rejected | Reject a nonpositive token or more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:546`](../../../../src/main/LANPLAY.PAS#L546) |
-| 4 | Token | automatic | `Turn > 0 && FActions <= 200 && Turn != FTurn` | Ignored | Ignore a stale turn token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:547`](../../../../src/main/LANPLAY.PAS#L547) |
-| 5 | Token | automatic | `Turn > 0 && FActions <= 200 && Turn == FTurn` | Dispatch | Pass the command to the host application callback. |  | `ApplyGuestAction` | [`LANPLAY.PAS:548`](../../../../src/main/LANPLAY.PAS#L548) |
-| 6 | Dispatch | automatic | `!(GameExists && ActiveCompany == 2 && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:333`](../../../../src/main/LANGAME.PAS#L333) |
-| 7 | Dispatch | automatic | `GameExists && ActiveCompany == 2 && Connected && !Paused && PassTurn` | Passed | Pass the turn back to company one. | `ActiveCompany = 1`<br>`FTurn = 0`<br>returns `True` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:334`](../../../../src/main/LANGAME.PAS#L334) |
-| 8 | Dispatch | automatic | `GameExists && ActiveCompany == 2 && Connected && !Paused && !PassTurn` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:335`](../../../../src/main/LANGAME.PAS#L335) |
-| 9 | Apply command | automatic | `CommandAccepted` | Applied | Return success from the command handler. | returns `True` |  | [`LANGAME.PAS:335`](../../../../src/main/LANGAME.PAS#L335) |
-| 10 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:335`](../../../../src/main/LANGAME.PAS#L335) |
+| 0 | Ready | action |  | Window | Extract the turn token from the action payload. |  |  | [`LANPLAY.PAS:633`](../../../../src/main/LANPLAY.PAS#L633) |
+| 1 | Window | automatic | `Elapsed >= 1000` | Token | Reset the window and count this as its first action. | `FActions = 1` |  | [`LANPLAY.PAS:625`](../../../../src/main/LANPLAY.PAS#L625) |
+| 2 | Window | automatic | `Elapsed < 1000` | Token | Count the action against the current window. | `FActions += 1` |  | [`LANPLAY.PAS:630`](../../../../src/main/LANPLAY.PAS#L630) |
+| 3 | Token | automatic | `FActions > 200` | Rejected | Reject more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:631`](../../../../src/main/LANPLAY.PAS#L631) |
+| 4 | Token | automatic | `FActions <= 200 && (FTurn == 0 \|\| Turn != FTurn)` | Ignored | Ignore a stale turn token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:633`](../../../../src/main/LANPLAY.PAS#L633) |
+| 5 | Token | automatic | `FActions <= 200 && FTurn != 0 && Turn == FTurn` | Dispatch | Pass the command to the host application callback. |  | `ApplyGuestAction` | [`LANPLAY.PAS:635`](../../../../src/main/LANPLAY.PAS#L635) |
+| 6 | Dispatch | automatic | `!(GameExists && ActiveCompany == 2 && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:411`](../../../../src/main/LANGAME.PAS#L411) |
+| 7 | Dispatch | automatic | `GameExists && ActiveCompany == 2 && Connected && !Paused && PassTurn` | Passed | Pass the turn back to company one. | `ActiveCompany = 1`<br>`FTurn = 0`<br>returns `True` | `TLanGame.ChangeTurn` | [`LANGAME.PAS:412`](../../../../src/main/LANGAME.PAS#L412) |
+| 8 | Dispatch | automatic | `GameExists && ActiveCompany == 2 && Connected && !Paused && !PassTurn` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:413`](../../../../src/main/LANGAME.PAS#L413) |
+| 9 | Apply command | automatic | `CommandAccepted` | Applied | Return success from the command handler. | returns `True` |  | [`LANGAME.PAS:413`](../../../../src/main/LANGAME.PAS#L413) |
+| 10 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:413`](../../../../src/main/LANGAME.PAS#L413) |
 
 ## Events
 
@@ -88,7 +88,7 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `Elapsed` | input | int | 0 |  | Milliseconds since the current host action window started. |
 | `FActions` | internal | int | 0 |  | Number of received actions in the current host window. |
-| `Turn` | input | int | 1 |  | Signed turn token prefixed to the action payload. |
+| `Turn` | input | int | 1 |  | Turn token of the action. The packet carries its lowest byte. |
 | `FTurn` | input | int | 1 |  | Host token that currently grants the guest action permission. |
 | `GameExists` | input | bool | 1 |  | Whether the LAN game controller still exists. |
 | `ActiveCompany` | input | int | 2 |  | The company whose turn the host currently simulates. |

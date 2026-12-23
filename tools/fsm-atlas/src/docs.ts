@@ -122,7 +122,7 @@ export function indexMarkdown(machines: Machine[], report: CoverageReport, retai
     "",
     "State machines, dispatchers and sequenced flows in the recovered Holiday Island source under `src/main/`.",
     "",
-    `**[Original game simulator](${SIMULATOR_URL})** · [HD / network mod simulator](${SIMULATOR_URL}?edition=mod) · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
+    `**[Original game simulator](${SIMULATOR_URL})** · [HD / network mod simulator](${SIMULATOR_URL}?edition=mod) · **[Knowledge graph](${SIMULATOR_URL}#/graph)** · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
     "",
     "The simulator opens with the original game. Switch to the HD / network mod to explore the shared game and mod additions. The diagrams and coverage below include both editions.",
     "",

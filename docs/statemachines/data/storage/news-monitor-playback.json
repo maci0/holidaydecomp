@@ -529,7 +529,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:1046",
+      "src": "MONITOR.PAS:1050",
       "doc": "Stop any playing video, clamp the selected history slot and redraw.",
       "from": "visible",
       "event": "key-back",
@@ -546,7 +546,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:1057",
+      "src": "MONITOR.PAS:1061",
       "doc": "Stop any playing video, clamp the selected history slot and redraw.",
       "from": "visible",
       "event": "key-forward",

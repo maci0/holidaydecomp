@@ -166,7 +166,7 @@
     },
     {
       "id": "midi-playlist",
-      "label": "Midi playlist",
+      "label": "MIDI playlist",
       "doc": "Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.",
       "machine": "ui-midi-playlist"
     },
@@ -269,7 +269,7 @@
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:941",
+      "src": "SCHIRM.PAS:942",
       "event": "visit-info-box"
     },
     {
@@ -311,14 +311,14 @@
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:224",
+      "src": "SCHIRM.PAS:225",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:615",
+      "src": "SCHIRM.PAS:616",
       "event": "visit-vertical-scrollbar"
     },
     {
@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1710",
+      "src": "SCHIRM.PAS:1733",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1260",
+      "src": "SCHIRM.PAS:1270",
       "event": "visit-main-animation-timer"
     }
   ],

@@ -81,60 +81,60 @@
 <circle class="fa-dot" cx="32" cy="423" r="6"/>
 <g class="fa-state fa-initial" data-id="lan">
 <rect x="84" y="401" width="104" height="44" rx="22"/>
-<text x="136" y="428" text-anchor="middle">Lan</text>
+<text x="136" y="428" text-anchor="middle">LAN</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-peer" data-child="lan-peer">
 <rect x="426" y="668" width="111" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="671.5" width="104" height="55" rx="27.5"/>
-<text x="481.5" y="695" text-anchor="middle">Lan peer</text>
+<text x="481.5" y="695" text-anchor="middle">LAN peer</text>
 <text class="fa-child" x="481.5" y="713" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-publish" data-child="lan-publish">
 <rect x="426" y="760" width="135" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="763.5" width="128" height="55" rx="27.5"/>
-<text x="493.5" y="787" text-anchor="middle">Lan publish</text>
+<text x="493.5" y="787" text-anchor="middle">LAN publish</text>
 <text class="fa-child" x="493.5" y="805" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-receive" data-child="lan-receive">
 <rect x="426" y="24" width="135" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="27.5" width="128" height="55" rx="27.5"/>
-<text x="493.5" y="51" text-anchor="middle">Lan receive</text>
+<text x="493.5" y="51" text-anchor="middle">LAN receive</text>
 <text class="fa-child" x="493.5" y="69" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-action" data-child="lan-action">
 <rect x="426" y="208" width="127" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="211.5" width="120" height="55" rx="27.5"/>
-<text x="489.5" y="235" text-anchor="middle">Lan action</text>
+<text x="489.5" y="235" text-anchor="middle">LAN action</text>
 <text class="fa-child" x="489.5" y="253" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-command" data-child="lan-command">
 <rect x="426" y="484" width="135" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="487.5" width="128" height="55" rx="27.5"/>
-<text x="493.5" y="511" text-anchor="middle">Lan command</text>
+<text x="493.5" y="511" text-anchor="middle">LAN command</text>
 <text class="fa-child" x="493.5" y="529" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-turn" data-child="lan-turn">
 <rect x="426" y="576" width="111" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="579.5" width="104" height="55" rx="27.5"/>
-<text x="481.5" y="603" text-anchor="middle">Lan turn</text>
+<text x="481.5" y="603" text-anchor="middle">LAN turn</text>
 <text class="fa-child" x="481.5" y="621" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-outcome" data-child="lan-outcome">
 <rect x="426" y="392" width="135" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="395.5" width="128" height="55" rx="27.5"/>
-<text x="493.5" y="419" text-anchor="middle">Lan outcome</text>
+<text x="493.5" y="419" text-anchor="middle">LAN outcome</text>
 <text class="fa-child" x="493.5" y="437" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-save-check" data-child="lan-save-check">
 <rect x="426" y="116" width="158" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="119.5" width="151" height="55" rx="27.5"/>
-<text x="505" y="143" text-anchor="middle">Lan save check</text>
+<text x="505" y="143" text-anchor="middle">LAN save check</text>
 <text class="fa-child" x="505" y="161" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-world" data-child="lan-world">
 <rect x="426" y="300" width="119" height="62" rx="31"/>
 <rect class="fa-inner" x="429.5" y="303.5" width="112" height="55" rx="27.5"/>
-<text x="485.5" y="327" text-anchor="middle">Lan world</text>
+<text x="485.5" y="327" text-anchor="middle">LAN world</text>
 <text class="fa-child" x="485.5" y="345" text-anchor="middle">▸ sub-machine</text>
 </g>
 </g></svg>

@@ -82,47 +82,47 @@
   "events": [
     {
       "id": "lan-peer",
-      "label": "Lan peer",
+      "label": "LAN peer",
       "doc": "Start the LAN peer with capture and action callbacks."
     },
     {
       "id": "lan-publish",
-      "label": "Lan publish",
+      "label": "LAN publish",
       "doc": "Publish the active host snapshot on its polling interval."
     },
     {
       "id": "lan-receive",
-      "label": "Lan receive",
-      "doc": "Receive a state or delta packet on the active guest."
+      "label": "LAN receive",
+      "doc": "Receive a state packet on the active guest."
     },
     {
       "id": "lan-action",
-      "label": "Lan action",
+      "label": "LAN action",
       "doc": "Deliver an action carrying the current guest turn token."
     },
     {
       "id": "lan-command",
-      "label": "Lan command",
+      "label": "LAN command",
       "doc": "Apply a guest gameplay command on the host."
     },
     {
       "id": "lan-turn",
-      "label": "Lan turn",
+      "label": "LAN turn",
       "doc": "Wire the host turn control to the button click handler."
     },
     {
       "id": "lan-outcome",
-      "label": "Lan outcome",
+      "label": "LAN outcome",
       "doc": "Evaluate match outcome from calendar and company finances."
     },
     {
       "id": "lan-save-check",
-      "label": "Lan save check",
+      "label": "LAN save check",
       "doc": "Check the LAN save envelope before loading the world."
     },
     {
       "id": "lan-world",
-      "label": "Lan world",
+      "label": "LAN world",
       "doc": "Validate and copy the snapshot onto the guest world."
     }
   ],
@@ -130,68 +130,68 @@
   "states": [
     {
       "id": "lan",
-      "label": "Lan",
+      "label": "LAN",
       "doc": "Select a host, guest, or saved-game operation to inspect."
     },
     {
       "id": "lan-peer",
-      "label": "Lan peer",
+      "label": "LAN peer",
       "doc": "A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.",
       "kind": "final",
       "machine": "lan-peer"
     },
     {
       "id": "lan-publish",
-      "label": "Lan publish",
-      "doc": "The host captures a world, chooses a full or delta message, and advances the baseline when it queues the packet.",
+      "label": "LAN publish",
+      "doc": "The host collects the figures of each tick, encodes them with the world against what it sent last, and queues the packet.",
       "kind": "final",
       "machine": "lan-publish"
     },
     {
       "id": "lan-receive",
-      "label": "Lan receive",
+      "label": "LAN receive",
       "doc": "An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds.",
       "kind": "final",
       "machine": "lan-receive"
     },
     {
       "id": "lan-action",
-      "label": "Lan action",
+      "label": "LAN action",
       "doc": "Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.",
       "kind": "final",
       "machine": "lan-action"
     },
     {
       "id": "lan-command",
-      "label": "Lan command",
+      "label": "LAN command",
       "doc": "The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.",
       "kind": "final",
       "machine": "lan-command"
     },
     {
       "id": "lan-turn",
-      "label": "Lan turn",
+      "label": "LAN turn",
       "doc": "The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability.",
       "kind": "final",
       "machine": "lan-turn"
     },
     {
       "id": "lan-outcome",
-      "label": "Lan outcome",
+      "label": "LAN outcome",
       "doc": "At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.",
       "kind": "final",
       "machine": "lan-outcome"
     },
     {
       "id": "lan-save-check",
-      "label": "Lan save check",
+      "label": "LAN save check",
       "doc": "CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.",
       "kind": "final",
       "machine": "lan-save-check"
     },
     {
       "id": "lan-world",
-      "label": "Lan world",
+      "label": "LAN world",
       "doc": "The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views.",
       "kind": "final",
       "machine": "lan-world"
@@ -201,7 +201,7 @@
     {
       "to": "lan-peer",
       "doc": "Start the LAN peer with capture and action callbacks.",
-      "src": "LANGAME.PAS:416",
+      "src": "LANGAME.PAS:495",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -210,8 +210,8 @@
     },
     {
       "to": "lan-publish",
-      "doc": "Publish the active host snapshot on its polling interval.",
-      "src": "LANPLAY.PAS:766",
+      "doc": "Publish the world and the figures of the last game ticks.",
+      "src": "LANPLAY.PAS:922",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -220,8 +220,8 @@
     },
     {
       "to": "lan-receive",
-      "doc": "Receive a state or delta packet on the active guest.",
-      "src": "LANPLAY.PAS:535",
+      "doc": "Receive a state packet on the active guest.",
+      "src": "LANPLAY.PAS:619",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -231,7 +231,7 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action carrying the current guest turn token.",
-      "src": "LANPLAY.PAS:548",
+      "src": "LANPLAY.PAS:635",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -241,7 +241,7 @@
     {
       "to": "lan-command",
       "doc": "Apply a guest gameplay command on the host.",
-      "src": "LANGAME.PAS:335",
+      "src": "LANGAME.PAS:413",
       "from": "lan",
       "event": "lan-command",
       "calls": [
@@ -251,7 +251,7 @@
     {
       "to": "lan-turn",
       "doc": "Wire the host turn control to the button click handler.",
-      "src": "LANGAME.PAS:350",
+      "src": "LANGAME.PAS:428",
       "from": "lan",
       "event": "lan-turn",
       "calls": [
@@ -271,7 +271,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1231",
+      "src": "MONITOR.PAS:1235",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -280,8 +280,8 @@
     },
     {
       "to": "lan-world",
-      "doc": "Validate and copy the snapshot onto the guest world.",
-      "src": "LANGAME.PAS:289",
+      "doc": "Validate the snapshot and copy its changes onto the guest world.",
+      "src": "LANGAME.PAS:338",
       "from": "lan",
       "event": "lan-world",
       "calls": [

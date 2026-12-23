@@ -201,7 +201,7 @@ export function coverageSvg(r: CoverageReport): string {
   const barW = W - 64;
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="State machine coverage map">`,
-    `<style>.t{font:600 24px 'Bricolage Grotesque','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;fill:${T.ink}}.k{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.muted};letter-spacing:.12em;text-transform:uppercase}.big{font:600 44px 'Bricolage Grotesque','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;fill:${T.teal}}.s{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.ink}}.n{font:400 11px ui-monospace,Menlo,Consolas,monospace;fill:${T.muted}}</style>`,
+    `<style>.t{font:700 24px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.ink}}.k{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.muted};letter-spacing:.12em;text-transform:uppercase}.big{font:700 44px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.teal}}.s{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.ink}}.n{font:400 11px ui-monospace,Menlo,Consolas,monospace;fill:${T.muted}}</style>`,
     `<rect width="${W}" height="${H}" rx="10" fill="${T.bg}"/>`,
     `<text class="k" x="32" y="34">Coverage map · one cell per Pascal file</text>`,
     `<text class="t" x="32" y="66">${r.machines} machines, ${r.states} states, ${r.transitions} transitions</text>`,

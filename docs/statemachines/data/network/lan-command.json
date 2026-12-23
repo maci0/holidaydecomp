@@ -150,29 +150,29 @@
     {
       "to": "decode",
       "doc": "Initialize the return value to false.",
-      "src": "LANCMD.PAS:136",
+      "src": "LANCMD.PAS:139",
       "from": "ready",
       "event": "command"
     },
     {
       "to": "invalid",
-      "doc": "Reject a command that is not six bytes long.",
-      "src": "LANCMD.PAS:137",
+      "doc": "Reject a command that is empty or longer than six bytes.",
+      "src": "LANCMD.PAS:140",
       "from": "decode",
-      "guard": "Bytes != 6",
+      "guard": "Bytes < 1 || Bytes > 6",
       "returns": "False"
     },
     {
       "to": "coordinates",
-      "doc": "Decode operation, argument and both coordinate pairs.",
-      "src": "LANCMD.PAS:138",
+      "doc": "Decode operation, argument and both coordinate pairs. Final zero bytes are left out of the packet.",
+      "src": "LANCMD.PAS:142",
       "from": "decode",
-      "guard": "Bytes == 6"
+      "guard": "Bytes >= 1 && Bytes <= 6"
     },
     {
       "to": "invalid",
       "doc": "Reject invalid coordinates even for non-map operations.",
-      "src": "LANCMD.PAS:141",
+      "src": "LANCMD.PAS:145",
       "from": "coordinates",
       "guard": "!ValidPoints",
       "returns": "False"
@@ -180,7 +180,7 @@
     {
       "to": "dispatch",
       "doc": "Pack the first coordinate pair as a tile position.",
-      "src": "LANCMD.PAS:142",
+      "src": "LANCMD.PAS:146",
       "from": "coordinates",
       "guard": "ValidPoints",
       "calls": [
@@ -190,7 +190,7 @@
     {
       "to": "building",
       "doc": "Look up the menu selection for a build command.",
-      "src": "LANCMD.PAS:144",
+      "src": "LANCMD.PAS:148",
       "from": "dispatch",
       "guard": "Operation == 66",
       "calls": [
@@ -200,7 +200,7 @@
     {
       "to": "invalid",
       "doc": "Reject an unselectable building kind.",
-      "src": "LANCMD.PAS:146",
+      "src": "LANCMD.PAS:150",
       "from": "building",
       "guard": "!SelectableBuilding",
       "returns": "False"
@@ -208,7 +208,7 @@
     {
       "to": "handled",
       "doc": "Play the confirmation sound and place the building when validation succeeds.",
-      "src": "LANCMD.PAS:148",
+      "src": "LANCMD.PAS:152",
       "from": "building",
       "guard": "SelectableBuilding && Status == 0",
       "calls": [
@@ -221,7 +221,7 @@
     {
       "to": "handled",
       "doc": "Report the tile placement status while treating the operation as handled.",
-      "src": "LANCMD.PAS:154",
+      "src": "LANCMD.PAS:158",
       "from": "building",
       "guard": "SelectableBuilding && Status != 0",
       "calls": [
@@ -233,7 +233,7 @@
     {
       "to": "handled",
       "doc": "Set the drag-start terrain kind and attempt to place a construction line.",
-      "src": "LANCMD.PAS:158",
+      "src": "LANCMD.PAS:162",
       "from": "dispatch",
       "guard": "Operation == 67",
       "calls": [
@@ -245,7 +245,7 @@
     {
       "to": "handled",
       "doc": "Demolish the selected tile or building for the active company.",
-      "src": "LANCMD.PAS:161",
+      "src": "LANCMD.PAS:165",
       "from": "dispatch",
       "guard": "Operation == 68",
       "calls": [
@@ -256,7 +256,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:164",
+      "src": "LANCMD.PAS:168",
       "from": "dispatch",
       "guard": "Operation == 70 && !((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
       "returns": "False"
@@ -264,7 +264,7 @@
     {
       "to": "handled",
       "doc": "Apply the selected finance-window action.",
-      "src": "LANCMD.PAS:165",
+      "src": "LANCMD.PAS:169",
       "from": "dispatch",
       "guard": "Operation == 70 && ((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
       "calls": [
@@ -275,7 +275,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:169",
+      "src": "LANCMD.PAS:173",
       "from": "dispatch",
       "guard": "Operation == 73 && !(Argument <= 3)",
       "returns": "False"
@@ -283,7 +283,7 @@
     {
       "to": "handled",
       "doc": "Apply the selected building information action.",
-      "src": "LANCMD.PAS:170",
+      "src": "LANCMD.PAS:174",
       "from": "dispatch",
       "guard": "Operation == 73 && (Argument <= 3)",
       "calls": [
@@ -294,7 +294,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:190",
+      "src": "LANCMD.PAS:194",
       "from": "dispatch",
       "guard": "Operation == 83 && !(Argument < SabotageCount)",
       "returns": "False"
@@ -302,7 +302,7 @@
     {
       "to": "handled",
       "doc": "Request the selected sabotage at the target tile.",
-      "src": "LANCMD.PAS:191",
+      "src": "LANCMD.PAS:195",
       "from": "dispatch",
       "guard": "Operation == 83 && (Argument < SabotageCount)",
       "calls": [
@@ -313,7 +313,7 @@
     {
       "to": "terrain",
       "doc": "Attempt to raise the selected terrain vertex.",
-      "src": "LANCMD.PAS:174",
+      "src": "LANCMD.PAS:178",
       "from": "dispatch",
       "guard": "Operation == 82",
       "calls": [
@@ -323,7 +323,7 @@
     {
       "to": "terrain",
       "doc": "Attempt to lower the selected terrain vertex.",
-      "src": "LANCMD.PAS:175",
+      "src": "LANCMD.PAS:179",
       "from": "dispatch",
       "guard": "Operation == 76",
       "calls": [
@@ -333,7 +333,7 @@
     {
       "to": "handled",
       "doc": "Book the cost, refresh the finance totals and post the edit feedback.",
-      "src": "LANCMD.PAS:178",
+      "src": "LANCMD.PAS:182",
       "from": "terrain",
       "guard": "Status == 0",
       "calls": [
@@ -348,7 +348,7 @@
     {
       "to": "handled",
       "doc": "Report the terrain validation failure and consume the command.",
-      "src": "LANCMD.PAS:186",
+      "src": "LANCMD.PAS:190",
       "from": "terrain",
       "guard": "Status != 0",
       "calls": [
@@ -359,7 +359,7 @@
     {
       "to": "invalid",
       "doc": "Reject any operation outside the supported command set.",
-      "src": "LANCMD.PAS:193",
+      "src": "LANCMD.PAS:197",
       "from": "dispatch",
       "guard": "Operation != 66 && Operation != 67 && Operation != 68 && Operation != 70 && Operation != 73 && Operation != 76 && Operation != 82 && Operation != 83",
       "returns": "False"

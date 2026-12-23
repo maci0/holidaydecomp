@@ -52,7 +52,7 @@
     },
     {
       "id": "done",
-      "label": "part finished",
+      "label": "Part finished",
       "doc": "The active part has done its work and returns to the code that called it."
     }
   ],
@@ -94,7 +94,7 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1373"
+      "src": "SCHIRM.PAS:1383"
     },
     {
       "from": "accounting-tick",

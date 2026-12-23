@@ -60,7 +60,7 @@
     },
     {
       "id": "ai-planning",
-      "label": "Ai planning",
+      "label": "AI planning",
       "doc": "The accounting phase can advance one computer opponent.",
       "machine": "ai-planning"
     },
@@ -97,7 +97,7 @@
     {
       "from": "entry-points",
       "to": "map-tool-dispatch-en",
-      "src": "SCHIRM.PAS:935",
+      "src": "SCHIRM.PAS:936",
       "doc": "World tools are applied from the main map interaction.",
       "event": "apply-map-tool",
       "calls": [
@@ -134,7 +134,7 @@
     {
       "from": "map-tool-dispatch-en",
       "to": "entry-points",
-      "src": "SCHIRM.PAS:935",
+      "src": "SCHIRM.PAS:936",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },

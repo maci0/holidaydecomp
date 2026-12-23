@@ -86,4 +86,4 @@ stateDiagram-v2
 - For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:993); not modelled.
 - How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.
 - The experimental MULTIPLAYER build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:1004).
-- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1143) is not modelled here.
+- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1144) is not modelled here.

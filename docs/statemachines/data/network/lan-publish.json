@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "The host captures a world, chooses a full or delta message, and advances the baseline when it queues the packet.",
+  "summary": "The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.",
   "sources": [
     {
       "file": "src/main/LANPLAY.PAS",
@@ -18,6 +18,16 @@
       "basis": "source"
     },
     {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeWorld",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeFigures",
+      "basis": "source"
+    },
+    {
       "file": "src/main/LANPLAY.PAS",
       "function": "TLanPeer.Queue",
       "basis": "source"
@@ -25,6 +35,11 @@
     {
       "file": "src/main/LANPLAY.PAS",
       "function": "InvalidateGuestTurn",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.EndTick",
       "basis": "source"
     }
   ],
@@ -99,23 +114,23 @@
       "doc": "Whether the capture exactly matches the equal-size baseline."
     },
     {
-      "name": "DeltaFits",
+      "name": "FiguresChanged",
       "role": "input",
       "type": "bool",
-      "init": 1,
-      "doc": "Whether changed runs plus span headers fit below the full payload size."
+      "init": 0,
+      "doc": "Whether figures of finished ticks wait to be sent or have moved since the last message."
     }
   ],
   "events": [
     {
       "id": "capture",
       "label": "Capture",
-      "doc": "The state interval elapses while the host send queue is empty."
+      "doc": "The send queue is empty, and ten game ticks have passed (two if money, the turn, the result or a message changed), a guest action was applied, or 300 ms passed without a tick."
     },
     {
       "id": "queue",
       "label": "Queue",
-      "doc": "The state header and payload are appended to the socket buffer."
+      "doc": "The packet header and encoded update are appended to the socket buffer."
     }
   ],
   "initial": "ready",
@@ -138,14 +153,9 @@
       "kind": "choice"
     },
     {
-      "id": "queue-delta",
-      "label": "Queue delta",
-      "doc": "The message carries a turn-only update or changed byte spans."
-    },
-    {
-      "id": "queue-full",
-      "label": "Queue full",
-      "doc": "The message includes all world bytes."
+      "id": "queue-update",
+      "label": "Queue update",
+      "doc": "The message carries what changed: the turn token, the world and the figures of each tick, compressed."
     },
     {
       "id": "skipped",
@@ -156,7 +166,7 @@
     {
       "id": "dropped",
       "label": "Dropped",
-      "doc": "The captured state exceeds the protocol size limit.",
+      "doc": "The captured state is empty or exceeds the protocol size limit.",
       "kind": "final"
     },
     {
@@ -170,7 +180,7 @@
     {
       "to": "check",
       "doc": "Call the capture callback for world bytes and turn permission.",
-      "src": "LANPLAY.PAS:766",
+      "src": "LANPLAY.PAS:922",
       "from": "ready",
       "event": "capture",
       "calls": [
@@ -180,33 +190,26 @@
     {
       "to": "skipped",
       "doc": "Stop publishing when the capture marks the peer for teardown.",
-      "src": "LANPLAY.PAS:614",
+      "src": "LANPLAY.PAS:749",
       "from": "check",
       "guard": "Stopping"
     },
     {
       "to": "dropped",
-      "doc": "Close the connection when the snapshot exceeds sixteen MiB.",
-      "src": "LANPLAY.PAS:615",
+      "doc": "Close the connection when the snapshot is empty or exceeds eight MiB.",
+      "src": "LANPLAY.PAS:750",
       "from": "check",
-      "guard": "!Stopping && CapturedBytes > 16777216",
+      "guard": "!Stopping && (CapturedBytes == 0 || CapturedBytes > 8388608)",
       "calls": [
         "TLanPeer.Drop"
       ]
     },
     {
-      "to": "skipped",
-      "doc": "Skip the publication without any captured or baseline bytes.",
-      "src": "LANPLAY.PAS:624",
-      "from": "check",
-      "guard": "!Stopping && CapturedBytes == 0 && BaselineBytes == 0"
-    },
-    {
       "to": "select-encoding",
-      "doc": "Publish a zero token when the guest lacks permission or capture was empty.",
-      "src": "LANPLAY.PAS:628",
+      "doc": "Publish a zero token when the guest lacks permission.",
+      "src": "LANPLAY.PAS:756",
       "from": "check",
-      "guard": "!Stopping && CapturedBytes <= 16777216 && (CapturedBytes > 0 || BaselineBytes > 0) && (!CapturedTurn || CapturedBytes == 0)",
+      "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && !CapturedTurn",
       "actions": [
         "InfoTurn = 0"
       ]
@@ -214,9 +217,9 @@
     {
       "to": "select-encoding",
       "doc": "Retain the existing token for a continuing guest turn.",
-      "src": "LANPLAY.PAS:627",
+      "src": "LANPLAY.PAS:755",
       "from": "check",
-      "guard": "!Stopping && CapturedBytes <= 16777216 && CapturedBytes > 0 && CapturedTurn && FTurn > 0",
+      "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn > 0",
       "actions": [
         "InfoTurn = FTurn"
       ]
@@ -224,9 +227,9 @@
     {
       "to": "select-encoding",
       "doc": "Issue a new positive token and wrap the turn serial after the signed maximum.",
-      "src": "LANPLAY.PAS:629",
+      "src": "LANPLAY.PAS:757",
       "from": "check",
-      "guard": "!Stopping && CapturedBytes <= 16777216 && CapturedBytes > 0 && CapturedTurn && FTurn == 0",
+      "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn == 0",
       "actions": [
         "FTurnSerial = FTurnSerial == 2147483647 ? 1 : FTurnSerial + 1",
         "InfoTurn = FTurnSerial"
@@ -234,62 +237,30 @@
     },
     {
       "to": "skipped",
-      "doc": "Suppress the message when bytes and turn token are unchanged.",
-      "src": "LANPLAY.PAS:641",
+      "doc": "Suppress the message when world, figures and turn token are unchanged.",
+      "src": "LANPLAY.PAS:770",
       "from": "select-encoding",
-      "guard": "(CapturedBytes == 0 || (CapturedBytes == BaselineBytes && SameBytes)) && InfoTurn == FPublishedTurn"
+      "guard": "CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn"
     },
     {
-      "to": "queue-delta",
-      "doc": "Send only the new turn token when world bytes match.",
-      "src": "LANPLAY.PAS:642",
+      "to": "queue-update",
+      "doc": "Encode the changes. The first world is encoded against an empty baseline.",
+      "src": "LANPLAY.PAS:771",
       "from": "select-encoding",
-      "guard": "(CapturedBytes == 0 || (CapturedBytes == BaselineBytes && SameBytes)) && InfoTurn != FPublishedTurn"
-    },
-    {
-      "to": "queue-delta",
-      "doc": "Encode changed runs as spans of consecutive 256-byte blocks.",
-      "src": "LANPLAY.PAS:665",
-      "from": "select-encoding",
-      "guard": "CapturedBytes > 0 && CapturedBytes == BaselineBytes && !SameBytes && DeltaFits"
-    },
-    {
-      "to": "queue-full",
-      "doc": "Use the full state when the baseline has a different size.",
-      "src": "LANPLAY.PAS:637",
-      "from": "select-encoding",
-      "guard": "CapturedBytes > 0 && CapturedBytes != BaselineBytes"
-    },
-    {
-      "to": "queue-full",
-      "doc": "Fall back to the full state if encoding spans reaches the full body size.",
-      "src": "LANPLAY.PAS:662",
-      "from": "select-encoding",
-      "guard": "CapturedBytes > 0 && CapturedBytes == BaselineBytes && !SameBytes && !DeltaFits"
-    },
-    {
-      "to": "sent-to-queue",
-      "doc": "Queue the message and commit the corresponding baseline and token.",
-      "src": "LANPLAY.PAS:680",
-      "from": "queue-delta",
-      "event": "queue",
-      "actions": [
-        "BaselineBytes = CapturedBytes == 0 ? BaselineBytes : CapturedBytes",
-        "FTurn = InfoTurn",
-        "FPublishedTurn = InfoTurn"
-      ],
+      "guard": "!(CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn)",
       "calls": [
-        "TLanPeer.Queue"
+        "TLanCoder.CodeWorld",
+        "TLanCoder.CodeFigures"
       ]
     },
     {
       "to": "sent-to-queue",
       "doc": "Queue the message and commit the corresponding baseline and token.",
-      "src": "LANPLAY.PAS:680",
-      "from": "queue-full",
+      "src": "LANPLAY.PAS:783",
+      "from": "queue-update",
       "event": "queue",
       "actions": [
-        "BaselineBytes = CapturedBytes == 0 ? BaselineBytes : CapturedBytes",
+        "BaselineBytes = CapturedBytes",
         "FTurn = InfoTurn",
         "FPublishedTurn = InfoTurn"
       ],
@@ -300,6 +271,6 @@
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "State bytes and the span-building loop are represented by measured input predicates. Run one publication attempt at a time."
+    "State bytes and the encoding loop are represented by measured input predicates. Run one publication attempt at a time."
   ]
 }

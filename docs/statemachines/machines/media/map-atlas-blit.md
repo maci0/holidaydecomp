@@ -39,10 +39,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | blit | `scale == 1` | Ready | Copy the original sprite at its native size. | `path = 1` | `BitBlt` | [`HDVIEW.PAS:424`](../../../../src/main/HDVIEW.PAS#L424) |
-| 1 | Ready | blit | `scale == 2` | Scaled | Double the destination origin before looking up an atlas. |  |  | [`HDVIEW.PAS:427`](../../../../src/main/HDVIEW.PAS#L427) |
-| 2 | Scaled | automatic | `bound && copy_ok` | Ready | Copy the doubled source rectangle from the matching atlas. | `path = 2` | `BitBlt` | [`HDVIEW.PAS:433`](../../../../src/main/HDVIEW.PAS#L433) |
-| 3 | Scaled | automatic | `!bound \|\| !copy_ok` | Ready | Stretch the native bitmap when no scaled copy succeeds. | `path = 3` | `SetStretchBltMode` `StretchBlt` | [`HDVIEW.PAS:435`](../../../../src/main/HDVIEW.PAS#L435) |
+| 0 | Ready | blit | `scale == 1` | Ready | Copy the original sprite at its native size. | `path = 1` | `BitBlt` | [`HDVIEW.PAS:444`](../../../../src/main/HDVIEW.PAS#L444) |
+| 1 | Ready | blit | `scale == 2` | Scaled | Double the destination origin before looking up an atlas. |  |  | [`HDVIEW.PAS:447`](../../../../src/main/HDVIEW.PAS#L447) |
+| 2 | Scaled | automatic | `bound && copy_ok` | Ready | Copy the doubled source rectangle from the matching atlas. | `path = 2` | `BitBlt` | [`HDVIEW.PAS:453`](../../../../src/main/HDVIEW.PAS#L453) |
+| 3 | Scaled | automatic | `!bound \|\| !copy_ok` | Ready | Stretch the native bitmap when no scaled copy succeeds. | `path = 3` | `SetStretchBltMode` `StretchBlt` | [`HDVIEW.PAS:455`](../../../../src/main/HDVIEW.PAS#L455) |
 
 ## Events
 
