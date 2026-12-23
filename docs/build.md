@@ -81,7 +81,11 @@ The same `HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-g
 with `/de` and English media with `/en`. The original German layout uses six
 scenarios.
 
-To prepare the [launcher](../launcher/README.md) with a sibling
+`make launcher` builds the one-file [launcher and installer](../launcher/README.md) with the
+Delphi 6 SDK in `DELPHI32` and `i686-w64-mingw32-windres`, checks them, and adds
+`WAVEMIX.DLL` to `dist/` from a sibling free data checkout.
+
+To prepare the [Python launcher](../launcher/README.md#python-launcher) with a sibling
 [free data checkout](https://github.com/maci0/holiday-free-data), choose the
 commands for the editions you want. Each installer needs a new directory. The
 two classic Win16 free builds work without retail references. `--free-data`

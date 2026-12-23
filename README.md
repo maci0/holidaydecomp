@@ -33,18 +33,29 @@ for bilingual play. The Win32 ports still need full gameplay and save testing.
 
 ### Graphical launcher
 
-Run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Choose a version
+To play, download the launcher for Windows or the Flatpak for Linux and follow
+[Install and play](docs/play.md). It has screenshots and covers LAN games.
+
+`make launcher` builds `dist/LAUNCHER.EXE` for Windows and Wine. It installs the
+32-bit game from your original CD, its ISO image or the free assets, starts it,
+and finds other players on the LAN. Graphics, movies, sound, music, speech and
+rules can each come from either source. On Linux, `launcher/install.sh` installs
+from a terminal. See [launcher setup](launcher/README.md).
+
+![Holiday Island launcher with Play, LAN game, Settings and Install pages](launcher/native.png)
+
+For the 16-bit builds, run `python3 launcher/holiday.py` with Python 3.10+ and Tk. Choose a version
 and asset pack. **Language** selects the matching executable and folder for
 16-bit Classic. **Original text** uses local game wording with the free artwork.
 HD defaults to the desktop size. Choose a preset or enter a
 [custom size](docs/build.md#build-holiday-island-hd). Set the map and interface
-scales independently and toggle terrain fixes. See [launcher setup](launcher/README.md) and the
+scales independently and toggle terrain fixes. See the [Python launcher](launcher/README.md#python-launcher) and the
 [free asset pack](https://github.com/maci0/holiday-free-data).
 
 ![Holiday Island launcher with architecture, graphics, language and display settings](launcher/launcher.png)
 
-For [two-player LAN play](docs/build.md#play-on-a-lan), select **32-bit HD**
-on both computers. Choose **Host LAN** to start an island with **2 players**
+For [two-player LAN play](docs/build.md#play-on-a-lan), open the **LAN game** page on
+both computers. In the Python launcher, select **32-bit HD** on both. Choose **Host LAN** to start an island with **2 players**
 or load a saved match. Once the map opens, choose **Join LAN** on the second
 computer and enter the host's IPv4 address. The host selects **Allow Guest**.
 Use **Pass turn** to switch control. Each computer renders its own view of

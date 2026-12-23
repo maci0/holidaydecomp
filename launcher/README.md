@@ -1,6 +1,75 @@
 # Holiday Island launcher
 
-From the repository root, run `python launcher/holiday.py` with Python 3.10 or later and Tk. On Linux, use a compatible `wine` on `PATH` and set `WINEPREFIX` as needed. Wine 8.0 with 32-bit support has run the original 16-bit editions. On Windows, the launcher starts the EXE directly. The 16-bit builds require Windows with Win16 support.
+![Play page of the launcher](native.png)
+
+`LAUNCHER.EXE` runs on Windows and under Wine, in English and German. It installs and starts the 32-bit versions and has a lobby for LAN games. It also starts 16-bit builds it finds, where Windows or Wine can run them. To download it and play, see [Install and play](../docs/play.md).
+
+```sh
+make win32 multiplayer launcher    # DELPHI32 names the Delphi 6 SDK
+wine dist/LAUNCHER.EXE
+```
+
+`LAUNCHER.EXE` contains `HOLIDAY32HD.EXE`, `HOLIDAY32MP.EXE` and `WAVEMIX.DLL`: to move it to another computer, copy only that file into a writable folder. It unpacks them beside itself and updates older copies in the games under `play`. `LAUNCHER.INI` beside it keeps the settings, or `%APPDATA%\Holiday Island` if that folder is read-only.
+
+The launcher lists games in its own folder, in `play` inside and beside it, and in folders you add. `make clean` deletes `dist/` with everything installed there: in this repository, install to `play/`.
+
+## Install
+
+Until a game is installed, the launcher asks for an ISO image, a CD or folder, or offers to download the free assets. It takes the language from the CD. **Mix original and free assets** opens the full page described here.
+
+Add one or more sources on the **Install** page, or drop them on the window:
+
+- an original German or English CD, as a drive, a copied folder or an ISO image (`.iso`, or `.bin`, `.img` and `.mdf` with raw sectors)
+- a folder prepared by the [free asset pack](https://github.com/maci0/holiday-free-data)
+
+Then choose **Original** or **Free** for each type.
+
+| Type | Contents |
+| --- | --- |
+| Graphics | Bitmaps and the position tables that belong to them. Free graphics include the 2× map. |
+| Movies | `FILMHI` and `FILMLO` |
+| Sound effects | `SOUND` and `SOUNDLO` |
+| Music | `MUSIK` |
+| News speech | `SPRA*` |
+| Rules and texts | Prices, scenarios, tutorial and every text. They refer to each other and stay together. |
+
+Rules and texts decide the languages:
+
+| Source | Languages | LAN games |
+| --- | --- | --- |
+| Free | English and German | yes |
+| Both original CDs | English and German | yes |
+| Original English CD | English | yes |
+| Original German CD | German, only with `HOLIDAY32HD.EXE` | no |
+
+Where the chosen CD lacks a file, such as the later ending movies on the German CD, the installer takes it from the other sources. The target must be a new folder. A cancelled or failed installation is removed.
+
+On Linux, `install.sh` does the same from a terminal. It also accepts an unprepared free asset checkout, which needs Python, Pillow, FFmpeg and `DELPHI32`:
+
+```sh
+launcher/install.sh play/holiday german.iso
+launcher/install.sh play/mixed german.iso ../holiday-free-data --rules=free --music=free
+```
+
+The download is `dist/holiday-free.iso`, which `launcher/free-iso.sh` builds from a sibling free asset checkout. Its address is the constant `FreeUrl` in `MAINWIN.PAS` and names one release. Set `HOLIDAY_FREE_URL` to test another.
+
+On Windows, use `INSTALL.EXE play\holiday /from=D:\ /from=C:\free /rules=free`. Without arguments it lists its options.
+
+## LAN lobby
+
+1. One player selects **Open a lobby** on the **LAN game** page. The other selects it in the list, or enters the host's IPv4 address.
+2. The guest selects **I am ready**, then the host selects **Start the game**.
+3. The host chooses **2 players** or **Load LAN game** in the game. When the island opens, the guest's game starts and connects by itself. The host selects **Allow Guest**.
+
+Both players need the same `HOLIDAY32MP.EXE`; the lobby compares its checksum. Allow TCP 17492 and 17493 and UDP 17493 through the host's firewall, and UDP 17493 through the guest's to see the list. Names, chat and game data are unencrypted: use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan).
+
+## Flatpak
+
+`flatpak/build.sh` packs `dist/LAUNCHER.EXE` with the Wine base from Flathub into `dist/HolidayIsland.flatpak`. It needs `flatpak-builder` and the Flathub remote for the user.
+
+## Python launcher
+
+`holiday.py` starts the 16-bit builds, on Linux optionally in a Wine 8 container, and keeps one folder for each version and asset pack. From the repository root, run `python launcher/holiday.py` with Python 3.10 or later and Tk. On Linux, use a compatible `wine` on `PATH` and set `WINEPREFIX` as needed. Wine 8.0 with 32-bit support has run the original 16-bit editions. On Windows, the launcher starts the EXE directly. The 16-bit builds require Windows with Win16 support.
 
 Choose a game version, asset pack and **Language**. For **16-bit Classic**, switching between **Deutsch** and **English** selects the matching executable and installation folder. The other versions use one executable for both languages.
 
@@ -27,7 +96,7 @@ Choose **Free · HD** and **Map scale → 2×** for larger terrain, buildings, p
 
 **Window size** offers presets including 1920×1080, ultrawide 3440×1440 and 4K 3840×2160. You can type any width × height from 640×480 up to 8192 pixels per axis and 35,389,440 pixels total. **Game default** fits the primary desktop within those limits. The game clips explicit sizes to the desktop. The 2× interface requires at least 1280×960 after clipping and rounds odd dimensions down to the nearest even pixel.
 
-## LAN multiplayer
+### LAN multiplayer
 
 Select **32-bit HD** to choose between **Solo**, **Host LAN** and **Join LAN**. Both LAN modes use `HOLIDAY32MP.EXE` from `play/mp32-<pack>/`, with the `-text` suffix when using **Original text** with a free pack. The launcher prefers a solo installation when available and selects **Host LAN** if it finds only a multiplayer installation.
 
@@ -40,7 +109,7 @@ Both computers need a full installation. Each draws the shared island from
 its own assets. Use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan)
 for victory conditions, reconnection and unsupported modes.
 
-## Wine 8 on Linux
+### Wine 8 on Linux
 
 Wine 11.23 reached the Win16 HD menu and stalled at **Prepare game** in testing. Select **Wine 8 compatibility (Docker)** for a 16-bit build to use Wine 8.0 from the project's `rebrew/delphi:1.0-win16` image. This requires a local Docker daemon, `xauth`, and an X11 or XWayland display. If the image is missing, run `uv run --frozen rebrew toolchain pull delphi-1.0` from the repository root.
 
@@ -48,4 +117,8 @@ The container uses your user ID, a temporary Wine prefix and the selected instal
 
 Run the launcher tests with `python -m unittest discover -s launcher`.
 
-The banner crops the 1280×720 Westwind coast from the [Holiday Island free asset pack](https://github.com/maci0/holiday-free-data/blob/main/screenshots/hd-coast-de.png), published under [CC0](https://github.com/maci0/holiday-free-data/blob/main/LICENSE).
+## Artwork
+
+Both launchers use the colors and banner of the [state machine atlas](../docs/statemachines/README.md). `banner.jpg` and `banner.png` come from `banner.webp` in `tools/fsm-atlas/src/site/`. `icon.png` and `launcher.ico` are pixel art after the island in `assets/logo.png`.
+
+`SANS.TTF` and `SANSBOLD.TTF` are the 400 and 700 weights of the atlas's Latin IBM Plex Sans, without layout tables. IBM reserves the name Plex for its own release, so these modified copies, under the same [Open Font License](SANS-LICENSE.txt), are named Holiday Sans. `LAUNCHER.EXE` contains them. The Python launcher uses IBM Plex Sans if it is installed.

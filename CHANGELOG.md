@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0
+
+- Add a launcher for Windows and Wine that installs the 32-bit HD game from a German or English CD, its ISO image or free assets it downloads, and mixes original and free assets by type.
+- Add a LAN lobby with chat to the launcher.
+- Add a Flatpak with Wine for Linux.
+- Add an illustrated guide to [installing and playing](docs/play.md), alone or on a LAN.
+- Keep open dialogs above the title picture in the 32-bit builds when it is clicked.
+- Both retail executables remain byte-identical.
+
 ## 0.22.0
 
 - Fix Win32 access violations and division-by-zero dialogs caused by the retail data and stack layout.

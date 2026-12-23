@@ -1,0 +1,331 @@
+unit GAMES;
+{ Finds installed games, keeps the settings and builds the command line. }
+
+interface
+
+uses Classes;
+
+const
+  MaxDimension = 8192;
+  MaxPixels = MaxDimension * 4320;
+  MaxFrameLimit = 1000;
+
+type
+  TBuild = (gbHD32, gbLan, gbClassic32, gbHD16, gbEnglish16, gbGerman16);
+  TMode = (gmSolo, gmHost, gmJoin);
+  TBuildInfo = record
+    FileName, Title: string;
+    HD, Win32, Retail: Boolean; { Retail: one fixed language and no options }
+  end;
+  TSettings = record
+    Folder: string;
+    Build: TBuild;
+    German, Fixes, SkipIntro, VSync: Boolean;
+    Width, Height: Integer; { 0 is the desktop size }
+    Scale, MapScale, FrameLimit: Integer;
+    PlayerName, HostAddress: string;
+  end;
+
+const
+  Builds: array[TBuild] of TBuildInfo = (
+    (FileName: 'HOLIDAY32HD.EXE'; Title: '32-bit HD'; HD: True; Win32: True; Retail: False),
+    (FileName: 'HOLIDAY32MP.EXE'; Title: '32-bit HD, LAN'; HD: True; Win32: True; Retail: False),
+    (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic'; HD: False; Win32: True; Retail: False),
+    (FileName: 'HOLIDAYHD.EXE'; Title: '16-bit HD'; HD: True; Win32: False; Retail: False),
+    (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; HD: False; Win32: False; Retail: True),
+    (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; HD: False; Win32: False; Retail: True));
+
+function DefaultSettings: TSettings;
+procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
+procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings);
+{ Lists the folders with a game: Base, its subfolders, those of Base\play and of play beside Base, and Added. }
+procedure FindFolders(const Base: string; Added, Found: TStrings);
+function HasBuild(const Folder: string; Build: TBuild): Boolean;
+function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
+{ '' if the game can start, else what is missing. }
+function MissingPart(const Folder: string; Build: TBuild): string;
+function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
+function IsAddress(const Text: string): Boolean;
+function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string): string;
+function FileChecksum(const FileName: string): string;
+function WithSlash(const Folder: string): string;
+
+implementation
+
+uses Windows, SysUtils, IniFiles, FileCtrl;
+
+const
+  Section = 'Launcher';
+  RequiredFolders: array[0..6] of string = ('DATA', 'GRAFIK', 'MAPS', 'MUSIK', 'SOUND', 'SZENARIO', 'TEXTE');
+
+function WithSlash(const Folder: string): string;
+begin
+  Result := IncludeTrailingPathDelimiter(Folder);
+end;
+
+function DefaultSettings: TSettings;
+begin
+  Finalize(Result);
+  FillChar(Result, SizeOf(Result), 0);
+  Result.Build := gbHD32;
+  Result.German := (GetUserDefaultLangID and $3FF) = LANG_GERMAN;
+  Result.Fixes := True;
+  Result.VSync := True;
+  Result.Scale := 1;
+  Result.MapScale := 1;
+end;
+
+function Limited(Value, Low, High, Default: Integer): Integer;
+begin
+  if (Value < Low) or (Value > High) then Result := Default else Result := Value;
+end;
+
+procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
+var
+  Ini: TIniFile;
+  I: Integer;
+  Folder: string;
+begin
+  Settings := DefaultSettings;
+  Ini := TIniFile.Create(IniName);
+  try
+    with Settings do
+    begin
+      Folder := Ini.ReadString(Section, 'Folder', '');
+      Build := TBuild(Limited(Ini.ReadInteger(Section, 'Version', 0), 0, Ord(High(TBuild)), 0));
+      German := Ini.ReadBool(Section, 'German', German);
+      Fixes := Ini.ReadBool(Section, 'TerrainFixes', Fixes);
+      SkipIntro := Ini.ReadBool(Section, 'SkipIntro', SkipIntro);
+      VSync := Ini.ReadBool(Section, 'VSync', VSync);
+      if not ParseSize(Ini.ReadString(Section, 'Size', ''), Width, Height) then
+      begin
+        Width := 0;
+        Height := 0;
+      end;
+      Scale := Limited(Ini.ReadInteger(Section, 'Scale', 1), 1, 2, 1);
+      MapScale := Limited(Ini.ReadInteger(Section, 'MapScale', 1), 1, 2, 1);
+      FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
+      PlayerName := Ini.ReadString(Section, 'PlayerName', '');
+      HostAddress := Ini.ReadString(Section, 'HostAddress', '');
+    end;
+    Folders.Clear;
+    for I := 0 to Ini.ReadInteger('Folders', 'Count', 0) - 1 do
+    begin
+      Folder := Ini.ReadString('Folders', IntToStr(I), '');
+      if Folder = '' then Break;
+      Folders.Add(Folder);
+    end;
+  finally
+    Ini.Free;
+  end;
+end;
+
+procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings);
+var
+  Ini: TIniFile;
+  I: Integer;
+begin
+  Ini := TIniFile.Create(IniName);
+  try
+    with Settings do
+    begin
+      Ini.WriteString(Section, 'Folder', Folder);
+      Ini.WriteInteger(Section, 'Version', Ord(Build));
+      Ini.WriteBool(Section, 'German', German);
+      Ini.WriteBool(Section, 'TerrainFixes', Fixes);
+      Ini.WriteBool(Section, 'SkipIntro', SkipIntro);
+      Ini.WriteBool(Section, 'VSync', VSync);
+      if Width = 0 then Ini.WriteString(Section, 'Size', '')
+      else Ini.WriteString(Section, 'Size', Format('%dx%d', [Width, Height]));
+      Ini.WriteInteger(Section, 'Scale', Scale);
+      Ini.WriteInteger(Section, 'MapScale', MapScale);
+      Ini.WriteInteger(Section, 'FrameLimit', FrameLimit);
+      Ini.WriteString(Section, 'PlayerName', PlayerName);
+      Ini.WriteString(Section, 'HostAddress', HostAddress);
+    end;
+    Ini.EraseSection('Folders');
+    Ini.WriteInteger('Folders', 'Count', Folders.Count);
+    for I := 0 to Folders.Count - 1 do Ini.WriteString('Folders', IntToStr(I), Folders[I]);
+  finally
+    Ini.Free;
+  end;
+end;
+
+function HasBuild(const Folder: string; Build: TBuild): Boolean;
+begin
+  Result := (Folder <> '') and FileExists(WithSlash(Folder) + Builds[Build].FileName);
+end;
+
+procedure FindFolders(const Base: string; Added, Found: TStrings);
+var
+  I: Integer;
+
+  procedure Check(const Folder: string);
+  var
+    Build: TBuild;
+  begin
+    if Found.IndexOf(Folder) >= 0 then Exit;
+    for Build := Low(TBuild) to High(TBuild) do
+      if HasBuild(Folder, Build) and DirectoryExists(WithSlash(Folder) + 'DATA') then
+      begin
+        Found.Add(Folder);
+        Exit;
+      end;
+  end;
+
+  procedure CheckSubfolders(const Parent: string);
+  var
+    Search: TSearchRec;
+  begin
+    if FindFirst(Parent + '*', faDirectory, Search) <> 0 then Exit;
+    try
+      repeat
+        if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') then Check(Parent + Search.Name);
+      until FindNext(Search) <> 0;
+    finally
+      SysUtils.FindClose(Search);
+    end;
+  end;
+
+begin
+  Found.Clear;
+  Check(ExcludeTrailingPathDelimiter(Base));
+  CheckSubfolders(WithSlash(Base));
+  CheckSubfolders(WithSlash(Base) + 'play\');
+  { A launcher in the repository's dist finds the games in its play folder. }
+  CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Base)) + 'play\');
+  for I := 0 to Added.Count - 1 do Check(Added[I]);
+end;
+
+function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
+var
+  Root: string;
+begin
+  Root := WithSlash(Folder);
+  if Builds[Build].Retail then Result := German = (Build = gbGerman16)
+  else if not German then Result := DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Root + 'SPRACHE1')
+  else Result := FileExists(Root + 'DEUTSCH\START.TXT') or
+    { Only this build reads the German CD's own files. }
+    ((Build = gbHD32) and FileExists(Root + 'TEXTE\START.TXT') and DirectoryExists(Root + 'SPRADEU1'));
+end;
+
+function MissingPart(const Folder: string; Build: TBuild): string;
+const
+  Files: array[0..1] of string = ('setup.dat', 'WAVEMIX.DLL');
+var
+  I: Integer;
+begin
+  Result := '';
+  if not HasBuild(Folder, Build) then
+  begin
+    Result := Builds[Build].FileName;
+    Exit;
+  end;
+  for I := Low(Files) to High(Files) do
+    if not FileExists(WithSlash(Folder) + Files[I]) then
+    begin
+      Result := Files[I];
+      Exit;
+    end;
+  for I := Low(RequiredFolders) to High(RequiredFolders) do
+    if not DirectoryExists(WithSlash(Folder) + RequiredFolders[I]) then
+    begin
+      Result := RequiredFolders[I];
+      Exit;
+    end;
+end;
+
+function Digits(const Text: string; MaxLength: Integer): Boolean;
+var
+  I: Integer;
+begin
+  Result := (Text <> '') and (Length(Text) <= MaxLength);
+  for I := 1 to Length(Text) do
+    if not (Text[I] in ['0'..'9']) then Result := False;
+end;
+
+function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
+var
+  Clean: string;
+  I, Split: Integer;
+begin
+  Result := False;
+  Clean := '';
+  for I := 1 to Length(Text) do
+    if Text[I] = #215 then Clean := Clean + 'X'
+    else if Text[I] <> ' ' then Clean := Clean + UpCase(Text[I]);
+  Split := Pos('X', Clean);
+  if not Digits(Copy(Clean, 1, Split - 1), 4) or not Digits(Copy(Clean, Split + 1, MaxInt), 4) then Exit;
+  Width := StrToInt(Copy(Clean, 1, Split - 1));
+  Height := StrToInt(Copy(Clean, Split + 1, MaxInt));
+  Result := (Width >= 640) and (Height >= 480) and (Width <= MaxDimension) and (Height <= MaxDimension) and
+    (Width * Height <= MaxPixels);
+end;
+
+function IsAddress(const Text: string): Boolean;
+var
+  Rest, Part: string;
+  I, Dot: Integer;
+begin
+  Result := False;
+  Rest := Text + '.';
+  for I := 1 to 4 do
+  begin
+    Dot := Pos('.', Rest);
+    Part := Copy(Rest, 1, Dot - 1);
+    if not Digits(Part, 3) or (StrToInt(Part) > 255) or ((Length(Part) > 1) and (Part[1] = '0')) then Exit;
+    Delete(Rest, 1, Dot);
+  end;
+  Result := Rest = '';
+end;
+
+function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string): string;
+begin
+  Result := '';
+  if Builds[Build].Retail then Exit;
+  if Settings.German then Result := '/de' else Result := '/en';
+  if Builds[Build].HD then
+  begin
+    if Settings.Width > 0 then Result := Result + Format(' /size=%dx%d', [Settings.Width, Settings.Height]);
+    Result := Result + Format(' /scale=%d /mapscale=%d', [Settings.Scale, Settings.MapScale]);
+    if Settings.Fixes then Result := Result + ' /fixes' else Result := Result + ' /original';
+    if Builds[Build].Win32 then
+    begin
+      if Settings.VSync then Result := Result + ' /vsync' else Result := Result + ' /novsync';
+      Result := Result + Format(' /fps=%d', [Settings.FrameLimit]);
+    end;
+  end;
+  { The other player waits for a host; a guest's game never shows the intro. }
+  if (Mode = gmHost) or (Settings.SkipIntro and (Mode <> gmJoin)) then Result := Result + ' /skipintro';
+  case Mode of
+    gmHost: Result := Result + ' /host';
+    gmJoin:
+      begin
+        if not IsAddress(Address) then raise Exception.Create('Invalid address: ' + Address);
+        Result := Result + ' /join=' + Address;
+      end;
+  end;
+end;
+
+function FileChecksum(const FileName: string): string;
+var
+  Stream: TFileStream;
+  Buffer: array[0..65535] of Byte;
+  Hash: LongWord;
+  Count, I: Integer;
+begin
+  { FNV-1a tells two builds apart; it is no protection against tampering. }
+  Hash := $811C9DC5;
+  Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+  try
+    repeat
+      Count := Stream.Read(Buffer, SizeOf(Buffer));
+      for I := 0 to Count - 1 do Hash := (Hash xor Buffer[I]) * $01000193;
+    until Count = 0;
+  finally
+    Stream.Free;
+  end;
+  Result := IntToHex(Hash, 8);
+end;
+
+end.

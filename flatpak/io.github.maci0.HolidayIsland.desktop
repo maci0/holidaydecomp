@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Holiday Island
+Comment=Install and play Holiday Island, alone or on a LAN
+Comment[de]=Holiday Island installieren und spielen, allein oder im LAN
+Exec=holiday-island
+Icon=io.github.maci0.HolidayIsland
+Categories=Game;Simulation;
+StartupWMClass=launcher.exe

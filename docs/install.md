@@ -1,5 +1,9 @@
 # Assemble a German game directory
 
+To play the 32-bit HD game from a CD, ISO image or free assets, follow
+[Install and play](play.md). The steps below assemble the 16-bit
+retail edition and unmodified media folders.
+
 On the [Linux build host](../README.md), build the German edition for packaged
 `dist/HOLIDAY.EXE`. Supply German game media and verified `WAVEMIX.DLL` from a
 local installed copy. ISO extraction requires `bsdtar`.

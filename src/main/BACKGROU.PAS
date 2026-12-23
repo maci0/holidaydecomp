@@ -155,11 +155,26 @@ begin
 end;
 {$F+}
 
+{$IFDEF HD_WIN32}
+{ A window manager may raise the clicked picture over an open dialog. }
+procedure RaiseDialogsOverPicture;
+var
+  Index: Integer;
+begin
+  if Screen.ActiveCustomForm <> TForm(MAP.BackgroundFormPtr) then Exit;
+  for Index := Screen.FormCount - 1 downto 0 do
+    if Screen.Forms[Index].Visible and (Screen.Forms[Index].Parent = nil) and
+      (Screen.Forms[Index] <> TForm(MAP.BackgroundFormPtr)) and
+      (Screen.Forms[Index] <> TForm(MAP.DummyFormPtr)) then Screen.Forms[Index].BringToFront;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00002241 }
 procedure THintergrund.AppOnActivate(Sender: TObject);
 begin
   if DATEN.RestoreGameWindowsOnActivate <> 0 then
-    DATEN.RestoreAndFocusGameWindows;
+    DATEN.RestoreAndFocusGameWindows{$IFDEF HD_WIN32}
+  else RaiseDialogsOverPicture{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00002254 }

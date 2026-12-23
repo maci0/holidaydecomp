@@ -4818,3 +4818,32 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `make original OUT=DIRECTORY` (`tools/export_original.py`) writes the Win16 source of both retail editions without the HD, Win32, LAN, free-data and combined German/English (`BILINGUAL`) code. It resolves those conditionals, keeps the units `HOLIDAY.DPR` reaches or the function metadata names, and stops if a feature name is left. Staging for the feature builds moved from `tools/prepare_build_inputs.py` to `tools/prepare_feature_inputs.py`. Two source comments and two documentation sentences about features moved or were reworded.
 - Decided by: user request ("make it so i can always export a clean tree of the original decomp without the hd,win32,lan etc features i added").
 - Verified: `make original` builds HOLIDAY.EXE dfdfe07f... and HOLIDAYE.EXE cfdda08c... from the exported tree, about 25 s. `rebrew verify` of the German target in the export gives 1,267 of 1,268 functions EXACT, as in this repository; `ReadFinanceWindowState` (0x000e3bf8) stops in both because its recorded size is one byte too long. `make hd`, `make win32` and `make multiplayer` build, and both retail executables match. `make check` 864 passed; `make atlas-check` 0 errors.
+
+## 2026-12-23: native launcher, LAN lobby and installer
+
+- Change: `make launcher` builds `LAUNCHER.EXE` and `INSTALL.EXE` from new Delphi 6 sources in `launcher/`. The launcher installs and starts the game and has a LAN lobby. The installer reads original CDs, their ISO images and prepared free assets, each asset type from either source; `launcher/install.sh` runs it on Linux. Graphics stay with their position tables, and rules with every text, because each group refers to its own files. The lobby uses UDP and TCP port 17493, apart from the game's 17492; the game sources are unchanged. The Python launcher remains for the 16-bit builds.
+- Evidence: both CDs and the free assets use the same file names, and all bitmaps outside the map sheets have the same dimensions. A lobby refusal could be lost when the refused guest wrote first, so the host now speaks first.
+- Decided by: user requests ("native launcher", "also a lan play lobby", "can just point at original media iso or our free-data as an alternative. i also want to be able to mix and match by asset type").
+- Verified: `LAUNCHCHECK` passes (arguments, sizes, addresses, a lobby exchange with a third player, different builds and malformed lines). The German ISO and the same CD's extracted folder install identical files. Under Wine, German only, both CDs, and three original/free mixes each open an island in HOLIDAY32HD.EXE. Two launchers with separate Wine prefixes found each other, chatted, started a shared island, and returned to the lobby. A Docker container received the lobby announcement over its own network. Not tested: Windows, two computers, an English ISO image (only a folder was available).
+
+## 2026-12-23: launcher and installer tested with both CD images in Wine 8 containers
+
+- Change: the installer also reads CD images with 2448-byte sectors (raw sectors with subchannels), the format of the available English `.mdf` image, and the launcher's file dialog lists `.mdf`.
+- Decided by: user request ("test it with docker+wine and english and german isos").
+- Verified: in Wine 8.0 containers without a network, `INSTALL.EXE` installed the German ISO, the English `.mdf`, a plain ISO converted from it, the English CD's folder, both CDs, and two mixes with free assets. The three English sources give identical files. German only, English only, both CDs in each language, and both mixes open an island in `HOLIDAY32HD.EXE`. Two containers with their own addresses installed from the images through `LAUNCHER.EXE` (host English CD, guest both CDs in German), met in the lobby, played a shared island, passed the turn, and returned to the lobby. Windows remains untested.
+
+## 2026-12-23: launchers restyled after the state machine atlas
+
+- Change: `LAUNCHER.EXE` and `launcher/holiday.py` use the atlas's colors, banner and stripe. The native launcher also uses its typeface, rounded shapes and icon, and draws its own dropdown menus. The font is two static instances of IBM Plex Sans (SIL Open Font License), renamed Holiday Sans because IBM reserves the name "Plex" for its own release. The Install page now checks the target folder again each time it is opened. The atlas banner replaces the free asset pack's coast picture (`launcher/coast.png`).
+- Decided by: user request ("make the launcher design aligned with the rest").
+- Verified: `LAUNCHCHECK` and the Python launcher tests pass. Every native page was viewed in Wine 8.0 containers, in English, German or both, including a lobby with chat between two containers and an installation from the German ISO; the Python launcher was viewed in English on Linux. Windows remains untested.
+
+## 2026-12-23: first start, downloads and Flatpak for the launcher; dialogs stay above the picture
+
+- Change: until a game is installed, `LAUNCHER.EXE` asks for an ISO image, a CD or folder, offers the free assets as a 540 MB download, and links to the CD images on archive.org. It takes the language from the CD. It contains the two HD programs and `WAVEMIX.DLL`, and updates older copies in games under `play`. `launcher/free-iso.sh` builds the download.
+- Change: `flatpak/` packs the launcher with `org.winehq.Wine` stable-26.08 (Wine 11.0). It selects the ALSA driver, because the PulseAudio driver kept one core busy.
+- Change: the launcher window no longer belongs to Delphi's hidden application window; under Wine 11 with a window manager its text fields got no focus. `BACKGROU.PAS` raises open dialogs when the title picture gets the focus, only under `HD_WIN32`: a click on the picture could hide the setup dialog.
+- Change: `docs/play.md` is the illustrated guide. The launcher icon is pixel art after `assets/logo.png`.
+- Decided by: user requests for a first start that asks for the ISO or downloads the free assets, release downloads, a Flatpak, LAN play between Flatpaks and an illustrated guide.
+- Verified: installed from the German CD image, the English image of archive.org and the free download, from a local server. The Flatpak hosted and joined LAN matches with the launcher in a Wine 8 container; both sides saw the island and passed the turn. Both retail executables keep their hashes.
+- Not verified: Windows itself, and two separate computers. The Flatpak has no MIDI music without a synthesizer on the host.

@@ -1,0 +1,665 @@
+unit LOBBY;
+{ Finds games on the LAN and brings two players together before the game's own connection starts.
+
+  A host announces itself by UDP broadcast every second (HOLI1 full id name) and accepts one guest over TCP. Both speak in lines:
+    HOLI1 checksum name   first line of each side, the host's first; the checksum tells different game builds apart
+    BUSY                  instead of the host's first line: it has a guest
+    READY 0 | READY 1     the guest
+    SAY text              chat
+    SETUP                 the host has started its game
+    OPEN                  the host's island is open: the guest joins it
+    END                   the host's game has ended
+    PING                  every few seconds
+  Everything received is untrusted: lines are short, names and chat lose their control characters, and the guest takes
+  the address to join from the connection, never from a message. }
+
+interface
+
+uses Windows, WinSock, SysUtils, Classes;
+
+const
+  LobbyPort = 17493;
+  GamePort = 17492;
+  MaxName = 24;
+  MaxChat = 200;
+
+type
+  TLobbyState = (lsBrowsing, lsHosting, lsJoining, lsJoined);
+  TFoundGame = record
+    Name, Address, Id: string;
+    Full: Boolean;
+    Seen: DWORD;
+  end;
+  TLobbyLine = procedure(const Text: string) of object;
+  TLobby = class
+  private
+    FState: TLobbyState;
+    FListener, FPeer, FFinder: TSocket;
+    FInput, FAddress, FName, FChecksum, FId: string;
+    FPeerName, FPeerChecksum: string;
+    FReady, FHostStarted, FOpened: Boolean;
+    FHeard, FPinged, FAnnounced: DWORD;
+    FError: Integer;
+    FOnChange, FOnLaunch: TNotifyEvent;
+    FOnChat, FOnLeft: TLobbyLine;
+    procedure Accept;
+    procedure Announce;
+    procedure Changed;
+    procedure Connecting;
+    procedure DropPeer(const Reason: string);
+    procedure Find;
+    procedure Handle(const Line: string);
+    procedure OpenFinder;
+    procedure Read;
+    procedure Send(const Line: string);
+  public
+    Found: array of TFoundGame;
+    constructor Create;
+    destructor Destroy; override;
+    { Both raise Exception. }
+    procedure Host(const Name, Checksum: string);
+    procedure Join(const Address, Name, Checksum: string);
+    procedure Leave;
+    procedure Say(const Text: string);
+    procedure SetReady(Ready: Boolean);
+    procedure GameStarted;
+    procedure GameOpened;
+    procedure GameEnded;
+    { Call about ten times a second. }
+    procedure Tick;
+    function HasPeer: Boolean;
+    function SameGame: Boolean;
+    function CanStart: Boolean;
+    property State: TLobbyState read FState;
+    property PeerName: string read FPeerName;
+    property Address: string read FAddress; { the host's, for the guest }
+    property Ready: Boolean read FReady;
+    property HostStarted: Boolean read FHostStarted;
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
+    property OnLaunch: TNotifyEvent read FOnLaunch write FOnLaunch; { the guest starts its game }
+    property OnChat: TLobbyLine read FOnChat write FOnChat;
+    property OnLeft: TLobbyLine read FOnLeft write FOnLeft; { why the other player is gone }
+  end;
+
+function CleanText(const Text: string; MaxLength: Integer): string;
+procedure LocalAddresses(List: TStrings);
+{ True once a program on this computer accepts connections at Port. Connecting to find out would disturb the game. }
+function IsListening(Port: Word): Boolean;
+
+implementation
+
+const
+  Greeting = 'HOLI1 ';
+  MaxLine = 300;
+  AnnounceInterval = 1000;
+  ForgetAfter = 4000;
+  PingInterval = 4000;
+  GreetingTimeout = 5000;
+  SilenceTimeout = 20000;
+  MaxFound = 32;
+
+function CleanText(const Text: string; MaxLength: Integer): string;
+var
+  I: Integer;
+begin
+  Result := '';
+  for I := 1 to Length(Text) do
+    if (Text[I] >= ' ') and (Text[I] <> #127) then Result := Result + Text[I];
+  Result := Trim(Copy(Trim(Result), 1, MaxLength));
+end;
+
+type
+  TAddressRow = record
+    Address, Interface_, Mask, BroadcastBit, Largest: DWORD;
+    Unused, State: Word;
+  end;
+  PAddressTable = ^TAddressTable;
+  TAddressTable = record
+    Count: DWORD;
+    Rows: array[0..0] of TAddressRow;
+  end;
+
+function GetIpAddrTable(Table: PAddressTable; var Size: DWORD; Sorted: BOOL): DWORD; stdcall; external 'iphlpapi.dll';
+
+function ToText(Address: DWORD): string;
+begin
+  Result := inet_ntoa(TInAddr(Address));
+end;
+
+{ Lists this computer's addresses, or the broadcast address of the network behind each. }
+procedure ListNetworks(List: TStrings; Broadcast: Boolean);
+var
+  Table: PAddressTable;
+  Size: DWORD;
+  I: Integer;
+  Text: string;
+begin
+  List.Clear;
+  Size := 0;
+  if GetIpAddrTable(nil, Size, False) <> ERROR_INSUFFICIENT_BUFFER then Exit;
+  GetMem(Table, Size);
+  try
+    { A network that appears between the calls is found a second later. }
+    if GetIpAddrTable(Table, Size, False) <> 0 then Exit;
+    for I := 0 to Integer(Table^.Count) - 1 do
+{$R-}
+      with Table^.Rows[I] do
+      begin
+        if (Address and $FF = 127) or (Address = 0) then Continue;
+        if Broadcast then Text := ToText(Address or not Mask) else Text := ToText(Address);
+        if List.IndexOf(Text) < 0 then List.Add(Text);
+      end;
+  finally
+    FreeMem(Table);
+  end;
+end;
+
+procedure LocalAddresses(List: TStrings);
+begin
+  ListNetworks(List, False);
+end;
+
+type
+  TTcpRow = record
+    State, LocalAddress, LocalPort, RemoteAddress, RemotePort: DWORD;
+  end;
+  PTcpTable = ^TTcpTable;
+  TTcpTable = record
+    Count: DWORD;
+    Rows: array[0..0] of TTcpRow;
+  end;
+
+function GetTcpTable(Table: PTcpTable; var Size: DWORD; Sorted: BOOL): DWORD; stdcall; external 'iphlpapi.dll';
+
+function IsListening(Port: Word): Boolean;
+const
+  Listening = 2;
+var
+  Table: PTcpTable;
+  Size: DWORD;
+  I, Attempt: Integer;
+begin
+  Result := False;
+  Size := 0;
+  Table := nil;
+  try
+    { The table can grow between the calls. }
+    for Attempt := 1 to 3 do
+      case GetTcpTable(Table, Size, False) of
+        0: Break;
+        ERROR_INSUFFICIENT_BUFFER: ReallocMem(Table, Size);
+      else
+        Exit;
+      end;
+    if (Table = nil) or (GetTcpTable(Table, Size, False) <> 0) then Exit;
+    for I := 0 to Integer(Table^.Count) - 1 do
+{$R-}
+      if (Table^.Rows[I].State = Listening) and (Word(Table^.Rows[I].LocalPort) = htons(Port)) then Result := True;
+  finally
+    FreeMem(Table);
+  end;
+end;
+
+procedure Close(var Socket: TSocket);
+begin
+  if Socket <> INVALID_SOCKET then closesocket(Socket);
+  Socket := INVALID_SOCKET;
+end;
+
+function NewSocket(Kind: Integer): TSocket;
+var
+  NonBlocking: Integer;
+begin
+  Result := socket(AF_INET, Kind, 0);
+  if Result = INVALID_SOCKET then raise Exception.Create('No network: ' + SysErrorMessage(WSAGetLastError));
+  NonBlocking := 1;
+  ioctlsocket(Result, FIONBIO, NonBlocking);
+end;
+
+function SocketAddress(const Address: string; Port: Word): TSockAddrIn;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.sin_family := AF_INET;
+  Result.sin_port := htons(Port);
+  if Address <> '' then Result.sin_addr.S_addr := inet_addr(PChar(Address));
+end;
+
+procedure Allow(Socket: TSocket; Option: Integer);
+var
+  On_: Integer;
+begin
+  On_ := 1;
+  setsockopt(Socket, SOL_SOCKET, Option, PChar(@On_), SizeOf(On_));
+end;
+
+constructor TLobby.Create;
+var
+  Data: TWSAData;
+begin
+  inherited Create;
+  FListener := INVALID_SOCKET;
+  FPeer := INVALID_SOCKET;
+  FFinder := INVALID_SOCKET;
+  FError := WSAStartup($0101, Data);
+  if FError = 0 then OpenFinder;
+end;
+
+destructor TLobby.Destroy;
+begin
+  FOnChange := nil;
+  Close(FPeer);
+  Close(FListener);
+  Close(FFinder);
+  if FError = 0 then WSACleanup;
+  inherited Destroy;
+end;
+
+procedure TLobby.OpenFinder;
+var
+  Addr: TSockAddrIn;
+begin
+  Close(FFinder);
+  try
+    FFinder := NewSocket(SOCK_DGRAM);
+  except
+    Exit; { without it players still join by address }
+  end;
+  Allow(FFinder, SO_REUSEADDR);
+  Addr := SocketAddress('', LobbyPort);
+  if bind(FFinder, Addr, SizeOf(Addr)) <> 0 then Close(FFinder);
+end;
+
+procedure TLobby.Changed;
+begin
+  if Assigned(FOnChange) then FOnChange(Self);
+end;
+
+function TLobby.HasPeer: Boolean;
+begin
+  Result := FPeerName <> '';
+end;
+
+function TLobby.SameGame: Boolean;
+begin
+  Result := FPeerChecksum = FChecksum;
+end;
+
+function TLobby.CanStart: Boolean;
+begin
+  Result := (FState = lsHosting) and HasPeer and SameGame and FReady and not FHostStarted;
+end;
+
+procedure TLobby.Host(const Name, Checksum: string);
+var
+  Addr: TSockAddrIn;
+begin
+  Leave;
+  FListener := NewSocket(SOCK_STREAM);
+  Addr := SocketAddress('', LobbyPort);
+  if (bind(FListener, Addr, SizeOf(Addr)) <> 0) or (listen(FListener, 2) <> 0) then
+  begin
+    Close(FListener);
+    raise Exception.CreateFmt('TCP port %d is in use. Is another launcher already hosting?', [LobbyPort]);
+  end;
+  FName := CleanText(Name, MaxName);
+  FChecksum := Checksum;
+  FState := lsHosting;
+  FAnnounced := GetTickCount - AnnounceInterval;
+  Randomize;
+  FId := IntToHex(Random(MaxInt), 8);
+  Changed;
+end;
+
+procedure TLobby.Join(const Address, Name, Checksum: string);
+var
+  Addr: TSockAddrIn;
+begin
+  Leave;
+  FPeer := NewSocket(SOCK_STREAM);
+  Addr := SocketAddress(Address, LobbyPort);
+  if (connect(FPeer, Addr, SizeOf(Addr)) <> 0) and (WSAGetLastError <> WSAEWOULDBLOCK) then
+  begin
+    Close(FPeer);
+    raise Exception.Create(SysErrorMessage(WSAGetLastError));
+  end;
+  FName := CleanText(Name, MaxName);
+  FChecksum := Checksum;
+  FAddress := Address;
+  FHeard := GetTickCount;
+  FState := lsJoining;
+  Changed;
+end;
+
+procedure TLobby.Leave;
+begin
+  Close(FPeer);
+  Close(FListener);
+  FInput := '';
+  FPeerName := '';
+  FPeerChecksum := '';
+  FAddress := '';
+  FReady := False;
+  FHostStarted := False;
+  FOpened := False;
+  FState := lsBrowsing;
+  Changed;
+end;
+
+procedure TLobby.DropPeer(const Reason: string);
+begin
+  if FState = lsHosting then
+  begin
+    { A stranger that never greeted leaves without a word. }
+    Close(FPeer);
+    FInput := '';
+    if HasPeer then
+    begin
+      FPeerName := '';
+      FPeerChecksum := '';
+      FReady := False;
+      if Assigned(FOnLeft) then FOnLeft(Reason);
+    end;
+    Changed;
+  end
+  else
+  begin
+    Leave;
+    if Assigned(FOnLeft) then FOnLeft(Reason);
+  end;
+end;
+
+procedure TLobby.Send(const Line: string);
+var
+  Data: string;
+begin
+  if FPeer = INVALID_SOCKET then Exit;
+  Data := Line + #10;
+  if WinSock.send(FPeer, Data[1], Length(Data), 0) <> Length(Data) then DropPeer('connection lost');
+end;
+
+procedure TLobby.Say(const Text: string);
+var
+  Clean: string;
+begin
+  Clean := CleanText(Text, MaxChat);
+  if (Clean <> '') and HasPeer then Send('SAY ' + Clean);
+end;
+
+procedure TLobby.SetReady(Ready: Boolean);
+begin
+  if FState <> lsJoined then Exit;
+  FReady := Ready;
+  Send('READY ' + IntToStr(Ord(Ready)));
+  Changed;
+end;
+
+procedure TLobby.GameStarted;
+begin
+  FHostStarted := True;
+  Send('SETUP');
+  Changed;
+end;
+
+procedure TLobby.GameOpened;
+begin
+  FOpened := True;
+  if FReady then Send('OPEN');
+end;
+
+procedure TLobby.GameEnded;
+begin
+  if FState = lsHosting then
+  begin
+    FHostStarted := False;
+    FOpened := False;
+    FReady := False;
+    Send('END');
+  end
+  else if FState = lsJoined then SetReady(False);
+  Changed;
+end;
+
+procedure TLobby.Handle(const Line: string);
+var
+  Known: Boolean;
+begin
+  if not HasPeer then
+  begin
+    if (FState <> lsHosting) and (Line = 'BUSY') then DropPeer('the game is full')
+    else if (Copy(Line, 1, Length(Greeting)) <> Greeting) or (CleanText(Copy(Line, 16, MaxName), MaxName) = '') then
+      DropPeer('not a compatible launcher')
+    else
+    begin
+      FPeerChecksum := Copy(Line, 7, 8);
+      FPeerName := CleanText(Copy(Line, 16, MaxLine), MaxName);
+      if FState <> lsHosting then
+      begin
+        FState := lsJoined;
+        Send(Greeting + FChecksum + ' ' + FName);
+      end
+      else if FHostStarted then Send('SETUP');
+      Changed;
+    end;
+    Exit;
+  end;
+  Known := True;
+  if Copy(Line, 1, 4) = 'SAY ' then
+  begin
+    if Assigned(FOnChat) then FOnChat(CleanText(Copy(Line, 5, MaxLine), MaxChat));
+  end
+  else if Line = 'PING' then
+  else if FState = lsHosting then
+  begin
+    if Copy(Line, 1, 6) = 'READY ' then
+    begin
+      FReady := Line = 'READY 1';
+      { A guest can come back to a running game. }
+      if FReady and FOpened then Send('OPEN');
+    end
+    else Known := False;
+  end
+  else if Line = 'SETUP' then FHostStarted := True
+  else if Line = 'END' then
+  begin
+    FHostStarted := False;
+    FReady := False;
+  end
+  else if Line = 'OPEN' then
+  begin
+    { Only after this player pressed Ready does a host start a program here. }
+    if FReady and Assigned(FOnLaunch) then FOnLaunch(Self);
+  end
+  else Known := False;
+  if not Known then DropPeer('not a compatible launcher') else Changed;
+end;
+
+procedure TLobby.Read;
+var
+  Buffer: array[0..1023] of Char;
+  Count, Break_, Lines: Integer;
+  Line: string;
+begin
+  Count := recv(FPeer, Buffer, SizeOf(Buffer), 0);
+  if Count = 0 then
+  begin
+    DropPeer('left');
+    Exit;
+  end;
+  if Count < 0 then
+  begin
+    if WSAGetLastError <> WSAEWOULDBLOCK then DropPeer('connection lost');
+    Exit;
+  end;
+  FHeard := GetTickCount;
+  SetString(Line, Buffer, Count);
+  FInput := FInput + Line;
+  Lines := 0;
+  repeat
+    Break_ := Pos(#10, FInput);
+    if (Break_ > MaxLine) or ((Break_ = 0) and (Length(FInput) > MaxLine)) then
+    begin
+      DropPeer('not a compatible launcher');
+      Exit;
+    end;
+    if Break_ = 0 then Exit;
+    Line := Copy(FInput, 1, Break_ - 1);
+    Delete(FInput, 1, Break_);
+    Inc(Lines);
+    Handle(Line);
+  until (FPeer = INVALID_SOCKET) or (Lines > 200);
+end;
+
+procedure TLobby.Accept;
+var
+  Socket: TSocket;
+  Addr: TSockAddrIn;
+  Size, NonBlocking: Integer;
+  Busy: string;
+begin
+  Size := SizeOf(Addr);
+  Socket := WinSock.accept(FListener, @Addr, @Size);
+  if Socket = INVALID_SOCKET then Exit;
+  NonBlocking := 1;
+  ioctlsocket(Socket, FIONBIO, NonBlocking);
+  if FPeer <> INVALID_SOCKET then
+  begin
+    Busy := 'BUSY'#10;
+    WinSock.send(Socket, Busy[1], Length(Busy), 0);
+    closesocket(Socket);
+    Exit;
+  end;
+  FPeer := Socket;
+  FInput := '';
+  FHeard := GetTickCount;
+  Send(Greeting + FChecksum + ' ' + FName);
+end;
+
+procedure TLobby.Announce;
+var
+  Socket: TSocket;
+  Target: TSockAddrIn;
+  Networks: TStringList;
+  I: Integer;
+  Message: string;
+begin
+  Message := Greeting + Char(Ord('0') + Ord(FPeer <> INVALID_SOCKET)) + ' ' + FId + ' ' + FName;
+  Socket := WinSock.socket(AF_INET, SOCK_DGRAM, 0);
+  if Socket = INVALID_SOCKET then Exit;
+  Networks := TStringList.Create;
+  try
+    Allow(Socket, SO_BROADCAST);
+    { 255.255.255.255 would leave through one network only. }
+    ListNetworks(Networks, True);
+    for I := 0 to Networks.Count - 1 do
+    begin
+      Target := SocketAddress(Networks[I], LobbyPort);
+      sendto(Socket, Message[1], Length(Message), 0, Target, SizeOf(Target));
+    end;
+  finally
+    Networks.Free;
+    closesocket(Socket);
+  end;
+end;
+
+procedure TLobby.Find;
+var
+  Buffer: array[0..255] of Char;
+  Addr: TSockAddrIn;
+  Size, Count, I, At: Integer;
+  Text, Name, From, Id: string;
+  Full, Difference: Boolean;
+begin
+  Difference := False;
+  while True do
+  begin
+    Size := SizeOf(Addr);
+    Count := recvfrom(FFinder, Buffer, SizeOf(Buffer), 0, Addr, Size);
+    if Count < 0 then Break;
+    SetString(Text, Buffer, Count);
+    if Copy(Text, 1, Length(Greeting)) <> Greeting then Continue;
+    Full := Copy(Text, 7, 1) = '1';
+    Id := Copy(Text, 9, 8);
+    Name := CleanText(Copy(Text, 18, MaxLine), MaxName);
+    From := inet_ntoa(Addr.sin_addr);
+    if Name = '' then Continue;
+    At := -1;
+    for I := 0 to High(Found) do
+      if (Found[I].Address = From) or (Found[I].Id = Id) then At := I;
+    { A host heard through several networks is one game: the first address stays until it falls silent. }
+    if (At >= 0) and (Found[At].Address <> From) then Continue;
+    if At < 0 then
+    begin
+      if Length(Found) >= MaxFound then Continue;
+      At := Length(Found);
+      SetLength(Found, At + 1);
+      Found[At].Address := From;
+      Difference := True;
+    end;
+    Difference := Difference or (Found[At].Name <> Name) or (Found[At].Full <> Full);
+    Found[At].Name := Name;
+    Found[At].Id := Id;
+    Found[At].Full := Full;
+    Found[At].Seen := GetTickCount;
+  end;
+  I := 0;
+  while I < Length(Found) do
+    if GetTickCount - Found[I].Seen > ForgetAfter then
+    begin
+      for At := I to High(Found) - 1 do Found[At] := Found[At + 1];
+      SetLength(Found, Length(Found) - 1);
+      Difference := True;
+    end
+    else Inc(I);
+  if Difference then Changed;
+end;
+
+procedure TLobby.Connecting;
+var
+  Writable, Failed: TFDSet;
+  Wait: TTimeVal;
+begin
+  FD_ZERO(Writable);
+  FD_SET(FPeer, Writable);
+  FD_ZERO(Failed);
+  FD_SET(FPeer, Failed);
+  FillChar(Wait, SizeOf(Wait), 0);
+  if select(0, nil, @Writable, @Failed, @Wait) <= 0 then Exit;
+  if FD_ISSET(FPeer, Failed) then DropPeer('no launcher is hosting there')
+  else
+  begin
+    FHeard := GetTickCount;
+    FPinged := FHeard;
+    FInput := '';
+    { Connected, but not greeted. The host speaks first, so that a guest it refuses can still read why. }
+    FPeerChecksum := '?';
+  end;
+end;
+
+procedure TLobby.Tick;
+var
+  Limit: DWORD;
+begin
+  if FError <> 0 then Exit;
+  if FFinder <> INVALID_SOCKET then Find;
+  if FState = lsHosting then
+  begin
+    Accept;
+    if GetTickCount - FAnnounced >= AnnounceInterval then
+    begin
+      FAnnounced := GetTickCount;
+      Announce;
+    end;
+  end;
+  if FPeer = INVALID_SOCKET then Exit;
+  if (FState = lsJoining) and (FPeerChecksum = '') then Connecting else Read;
+  if FPeer = INVALID_SOCKET then Exit;
+  if HasPeer then Limit := SilenceTimeout else Limit := GreetingTimeout;
+  if GetTickCount - FHeard > Limit then DropPeer('no answer')
+  else if HasPeer and (GetTickCount - FPinged > PingInterval) then
+  begin
+    FPinged := GetTickCount;
+    Send('PING');
+  end;
+end;
+
+end.

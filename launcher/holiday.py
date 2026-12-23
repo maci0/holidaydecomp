@@ -15,12 +15,12 @@ else:
     import launch
 
 
-BACKGROUND = "#10232b"
-SURFACE = "#192f3a"
-BORDER = "#36515b"
-TEXT = "#f1f5ee"
-MUTED = "#acc4c9"
-ACCENT = "#8ce2c0"
+BACKGROUND = "#05202b"
+SURFACE = "#0c3342"
+BORDER = "#2f6f80"
+TEXT = "#fff4de"
+MUTED = "#8db5b6"
+ACCENT = "#ffbf3c"
 
 
 class Launcher:
@@ -51,16 +51,11 @@ class Launcher:
         root.resizable(False, False)
         self.configure_style()
 
-        self.coast = tk.PhotoImage(file=Path(__file__).with_name("coast.png"))
-        hero = tk.Canvas(root, width=self.coast.width(), height=self.coast.height(),
+        self.banner = tk.PhotoImage(file=Path(__file__).with_name("banner.png"))
+        hero = tk.Canvas(root, width=self.banner.width(), height=self.banner.height(),
                          bd=0, highlightthickness=0, background=BACKGROUND)
         hero.pack(fill="x")
-        hero.create_image(0, 0, anchor="nw", image=self.coast)
-        hero.create_line(32, 57, 62, 57, fill=ACCENT, width=3)
-        hero.create_text(32, 81, anchor="w", text="GAME LAUNCHER", fill=ACCENT,
-                         font=(self.family, 10, "bold"))
-        hero.create_text(30, 125, anchor="w", text="Holiday Island", fill="#faf9ee",
-                         font=(self.display_family, 36, "bold"))
+        hero.create_image(0, 0, anchor="nw", image=self.banner)
 
         body = ttk.Frame(root, padding=(32, 21, 32, 19))
         body.pack(fill="x")
@@ -132,47 +127,45 @@ class Launcher:
 
     def configure_style(self) -> None:
         installed = set(font.families(self.root))
-        self.family = next(family for family in ("Inter", "Segoe UI", "DejaVu Sans", "TkDefaultFont")
+        self.family = next(family for family in ("IBM Plex Sans", "Segoe UI", "DejaVu Sans", "TkDefaultFont")
                            if family in installed or family == "TkDefaultFont")
-        self.display_family = next((family for family in ("Georgia", "DejaVu Serif") if family in installed),
-                                   self.family)
         style = ttk.Style(self.root)
         style.theme_use("clam")
         style.configure(".", background=BACKGROUND, foreground=TEXT, font=(self.family, 10),
                         bordercolor=BORDER, lightcolor=BORDER, darkcolor=BORDER, focuscolor=ACCENT)
-        style.map(".", foreground=[("disabled", "#829aa0")])
+        style.map(".", foreground=[("disabled", "#6c8c90")])
         style.configure("Heading.TLabel", font=(self.family, 10, "bold"))
         style.configure("Muted.TLabel", foreground=MUTED, font=(self.family, 9))
         style.configure("TSeparator", background=BORDER)
         for name in ("TEntry", "TCombobox"):
             style.configure(name, padding=7, fieldbackground=SURFACE, insertcolor=TEXT, arrowcolor=ACCENT)
             style.map(name, fieldbackground=[("readonly", SURFACE), ("disabled", BACKGROUND)],
-                      bordercolor=[("focus", ACCENT)], selectbackground=[("!disabled", "#276050")],
+                      bordercolor=[("focus", ACCENT)], selectbackground=[("!disabled", "#2f6f80")],
                       selectforeground=[("!disabled", TEXT)])
         self.root.option_add("*TCombobox*Listbox.background", SURFACE)
         self.root.option_add("*TCombobox*Listbox.foreground", TEXT)
-        self.root.option_add("*TCombobox*Listbox.selectBackground", "#276050")
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#2f6f80")
         self.root.option_add("*TCombobox*Listbox.font", (self.family, 10))
         style.configure("TButton", background=SURFACE, padding=(12, 7), relief="flat")
-        style.map("TButton", background=[("disabled", BACKGROUND), ("active", "#274653")],
+        style.map("TButton", background=[("disabled", BACKGROUND), ("active", "#134456")],
                   bordercolor=[("focus", ACCENT)])
         style.layout("Choice.TRadiobutton", style.layout("Toolbutton"))
         style.configure("Choice.TRadiobutton", background=SURFACE, padding=(9, 8), relief="flat",
                         font=(self.family, 10, "bold"))
-        style.map("Choice.TRadiobutton", foreground=[("disabled", "#829aa0"), ("selected", ACCENT)],
-                  background=[("disabled", BACKGROUND), ("selected", "#1e443e"), ("active", "#274653")],
-                  bordercolor=[("focus", ACCENT), ("selected", "#5d9d8a")])
-        style.configure("TCheckbutton", indicatorbackground=SURFACE, indicatorforeground="#102a24",
+        style.map("Choice.TRadiobutton", foreground=[("disabled", "#6c8c90"), ("selected", ACCENT)],
+                  background=[("disabled", BACKGROUND), ("selected", "#2d392e"), ("active", "#134456")],
+                  bordercolor=[("focus", ACCENT), ("selected", ACCENT)])
+        style.configure("TCheckbutton", indicatorbackground=SURFACE, indicatorforeground="#062430",
                         indicatormargin=(0, 0, 7, 0))
         style.map("TCheckbutton", background=[("disabled", BACKGROUND), ("active", BACKGROUND)],
                   indicatorbackground=[("selected", "!disabled", ACCENT)])
-        style.configure("Footer.TFrame", background="#0c1c23")
-        style.configure("Status.TLabel", background="#0c1c23", foreground=MUTED)
-        style.configure("Ready.TLabel", background="#0c1c23", foreground=ACCENT)
-        style.configure("Play.TButton", background=ACCENT, foreground="#102a24", padding=(20, 10),
+        style.configure("Footer.TFrame", background="#082a37")
+        style.configure("Status.TLabel", background="#082a37", foreground=MUTED)
+        style.configure("Ready.TLabel", background="#082a37", foreground=ACCENT)
+        style.configure("Play.TButton", background=ACCENT, foreground="#062430", padding=(20, 10),
                         font=(self.family, 10, "bold"))
-        style.map("Play.TButton", background=[("disabled", SURFACE), ("active", "#b1f1d6")],
-                  bordercolor=[("focus", "#edf9e8")])
+        style.map("Play.TButton", background=[("disabled", SURFACE), ("active", "#ffdc7e")],
+                  bordercolor=[("focus", "#fff4de")])
 
     def choices(self, parent: ttk.Frame, labels: dict[str, str], variable: tk.StringVar) -> dict[str, ttk.Radiobutton]:
         row = ttk.Frame(parent)
