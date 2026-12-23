@@ -9,7 +9,7 @@ build_free_win16() {
     defines=$4
     mkdir -p "$work"
     stage=$(mktemp -d "$work/source.XXXXXX")
-    uv run --frozen python tools/prepare_build_inputs.py "$target" --free-data --win16-dir "$stage"
+    uv run --frozen python tools/prepare_feature_inputs.py win16 "$stage" "$target"
     exec uv run --frozen rebrew build delphi "$stage/HOLIDAY.DPR" --target "$target" \
         "--dcc-args=$defines" --output "$output.EXE" --map "$output.MAP" --work-dir "$work"
 }
@@ -31,7 +31,7 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ] || [ "$1" = multiplayer
         else
             names='HOLIDAY32 HOLIDAY32HD'
         fi
-        uv run --frozen python tools/prepare_build_inputs.py english --free-data --win32-dir "$work"
+        uv run --frozen python tools/prepare_feature_inputs.py win32 "$work"
         (
             cd "$work"
             i686-w64-mingw32-windres -J rc -O res -i HOLIDAYE.rc -o HOLIDAYE.RES

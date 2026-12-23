@@ -9,6 +9,7 @@ import unittest
 from rebrew.formats import dfm
 
 from gen_forms import load_forms
+import prepare_feature_inputs
 from prepare_build_inputs import ROOT, icon_resources, prepare
 
 
@@ -38,7 +39,7 @@ class SourceBuildInputsTest(unittest.TestCase):
             retail_inputs = {path.name: path.read_bytes() for path in source.iterdir()}
             for target, name in (('main', 'HOLIDAY.RES'), ('english', 'HOLIDAYE.RES')):
                 win16 = root / f'win16-{target}'
-                prepare(root, target=target, free_data=True, win16_dir=win16)
+                prepare_feature_inputs.prepare('win16', win16, target, root)
                 free = (win16 / name).read_bytes()
                 self.assertNotEqual(free, retail_inputs[name])
                 self.assertTrue(free.startswith(replacement_prefix))
@@ -47,7 +48,7 @@ class SourceBuildInputsTest(unittest.TestCase):
                 for filename in ('GRAPHICS.PAS', 'SDKPRIM.INC', 'DATEN.INC'):
                     self.assertEqual((win16 / filename).read_bytes(), retail_inputs[filename])
             win32 = root / 'win32'
-            prepare(root, target='english', free_data=True, win32_dir=win32)
+            prepare_feature_inputs.prepare('win32', win32, root=root)
             for filename in ('HOLIDAY.DPR', 'DATEN.PAS', 'DATEN.INC'):
                 self.assertEqual((win32 / filename).read_bytes(), retail_inputs[filename])
             self.assertFalse((win32 / 'GRAPHICS.PAS').exists())
@@ -69,15 +70,13 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertEqual((source / name).read_bytes(), (root / 'src/runtime' / name).read_bytes())
             self.assertFalse(list(root.rglob('*.EXE')))
 
-    def test_win32_requires_free_data_and_english_layout(self):
-        for target, free_data in (('main', True), ('english', False)):
-            with self.subTest(target=target, free_data=free_data), self.assertRaises(ValueError):
-                prepare(Path('unused'), target=target, free_data=free_data, win32_dir=Path('unused'))
+    def test_win32_requires_the_english_layout(self):
+        with self.assertRaisesRegex(ValueError, 'English'):
+            prepare_feature_inputs.prepare('win32', Path('unused'), 'main', Path('unused'))
 
-    def test_free_data_requires_a_separate_staging_directory(self):
-        for directory in (None, Path('unused/src/main')):
-            with self.subTest(directory=directory), self.assertRaisesRegex(ValueError, 'staging directory'):
-                prepare(Path('unused'), free_data=True, win16_dir=directory)
+    def test_feature_builds_require_a_separate_staging_directory(self):
+        with self.assertRaisesRegex(ValueError, 'staging directory'):
+            prepare_feature_inputs.prepare('win16', Path('unused/src/main'), root=Path('unused'))
 
     def test_malformed_icon_is_rejected(self):
         model = json.loads((ROOT / 'src/data/icon.json').read_text())

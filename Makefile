@@ -4,7 +4,7 @@ BUN ?= bun
 ATLAS_DIR := tools/fsm-atlas
 ATLAS_PORT ?= 8000
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 multiplayer holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 multiplayer original holiuvbe compare coverage clean
 .PHONY: atlas atlas-check atlas-serve
 
 check:
@@ -68,6 +68,9 @@ build:
 
 hd win32 multiplayer:
 	./build.sh $@
+
+original:
+	$(UV) run --frozen python tools/export_original.py "$(or $(OUT),$(error Set OUT to a new directory))"
 
 holiuvbe:
 	$(UV) run --frozen python tools/build_holiuvbe.py --image "$(WATCOM_IMAGE)"

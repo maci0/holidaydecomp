@@ -31,16 +31,16 @@ class VerifyTest(unittest.TestCase):
             build.write_bytes((Path(__file__).resolve().parent.parent / "build.sh").read_bytes())
             build.chmod(0o755)
             tools = {
-                "uv": '''set -eu
+                "uv": r'''set -eu
 case "$*" in
-    *--win16-dir*) touch "$8/HOLIDAY.DPR" ;;
-    *--win32-dir*) touch win32-prepared ;;
+    *prepare_feature_inputs.py\ win16*) touch "$6/HOLIDAY.DPR" ;;
+    *prepare_feature_inputs.py\ win32*) touch win32-prepared ;;
     *--dcc-args=*FREE_DATA*)
         test -f "$6"
         test "$6" != src/main/HOLIDAY.DPR
         status=${DCC_STATUS:-0}
         if [ "$status" -ne 0 ]; then exit "$status"; fi
-        printf '%s\\n' "$@" > compiler-options
+        printf '%s\n' "$@" > compiler-options
         while [ "$1" != --output ]; do shift; done
         mkdir -p "$(dirname "$2")"
         mv compiler-options "$2"

@@ -574,7 +574,9 @@ var
   WindowGeometryRestoreExclusions: set of 0..16 absolute WindowGeometryRestoreExclusionBytes;
   ModeActivationButtonIndices: array[6..22] of ShortInt absolute ModeActivationButtonIndexBytes;
   ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute ModeDeactivationButtonIndexBytes;
-  { SPANDATA assembles the Win32 table. }
+{$IFDEF HD_WIN32}
+  { SPANDATA assembles this table. }
+{$ENDIF}
   ModeBarGeometry: UIBASE.TModeBarGeometry{$IFNDEF HD_WIN32} absolute MapImageHeightAndMenuBytes{$ENDIF};
   BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;

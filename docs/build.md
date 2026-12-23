@@ -39,6 +39,28 @@ make compare
 uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
 ```
 
+## Export the original source
+
+```sh
+make original OUT=../holiday-original
+```
+
+writes the Win16 decompilation of both retail editions, without the HD, Win32,
+LAN, free-data and combined German/English code, to a new or empty directory.
+The `ENGLISH` conditional stays: it selects the retail edition. It takes tracked
+files with their uncommitted edits, builds both editions in a copy and compares
+them with the original hashes; the originals are not needed.
+`uv run --frozen python tools/export_original.py --no-build DIRECTORY` skips the
+build.
+
+The export resolves the `HD`, `HD_WIN32`, `MULTIPLAYER`, `FREE_DATA` and
+`BILINGUAL` conditionals in the Pascal source and drops units that only those
+features use. It fails if a feature name is left, so new feature code needs
+one of these conditionals, or a new one listed in `FEATURES` in
+[export_original.py](../tools/export_original.py). `INCLUDED` there lists the other exported
+files; the README, Makefile and build script come from `tools/original`.
+Tests, the C sources, the launcher and the state machine atlas are left out.
+
 ## Build Holiday Island HD
 
 With both references in `original/`, run `make hd` for Win16 NE or `make win32`
@@ -62,7 +84,8 @@ scenarios.
 To prepare the [launcher](../launcher/README.md) with a sibling
 [free data checkout](https://github.com/maci0/holiday-free-data), choose the
 commands for the editions you want. Each installer needs a new directory. The
-two classic Win16 free builds work without retail references.
+two classic Win16 free builds work without retail references. `--free-data`
+uses the icon in `src/data/free-data-icon.json`.
 
 ```sh
 mkdir -p play
