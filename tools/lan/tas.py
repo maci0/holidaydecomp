@@ -1,17 +1,23 @@
 """Replay a two-player input script against HOLIDAY32MP.EXE and check the shared world.
 
-    uv run --frozen python tools/lan/tas.py --game DIR [--exe EXE] [--out DIR] tools/lan/scripts/*.tas
+    uv run --frozen python tools/lan/tas.py --game DIR [--guest-game DIR] [--exe EXE] [--out DIR] tools/lan/scripts/*.tas
 
 Host and guest each run under Wine in their own container on a private Docker network, with their own
 Xvfb display on this machine. The guest joins a proxy here, which forwards to the host, decodes the
 protocol (wire.py), records it and can cut the line. The test copy of the EXE gets a constant random
-seed, so a script always plays the same island. The game clock still follows real time.
+seed, so a script plays the same island whenever the host has the same data. The game clock follows real time.
+The players may have different data. A game without English texts (the German CD) runs with /de instead of /en,
+and the runner waits for the German titles of its windows.
 
 Script lines, `#` starts a comment, quotes group words:
     start host|guest [ARGUMENT...]    run the game (/host or /join is added)
     stop PLAYER                       kill that game
-    window PLAYER TITLE WxH           wait for a visible window and send later input to it
+    window PLAYER TITLE WxH           wait for a visible window and send later input to it; the size may have
+                                      wildcards, as some windows are as wide as their picture
     click|right|move PLAYER X Y       pointer input relative to that window
+    build PLAYER X,Y...               click the points in turn until the selected building stands; the island's slopes
+                                      depend on the host's data
+    click PLAYER built                click where the last `build` succeeded
     drag PLAYER X Y X2 Y2             press, move, release
     key PLAYER KEYS                   as xdotool, e.g. ctrl+s
     type PLAYER TEXT
@@ -25,7 +31,8 @@ Script lines, `#` starts a comment, quotes group words:
     connected | disconnected [SECONDS]
     file PLAYER PATH [SECONDS]        a non-empty file exists in that player's game directory
     alive PLAYER
-    same X Y WIDTH HEIGHT PERCENT     both selected windows show the same area, up to PERCENT of its pixels
+    same X Y WIDTH HEIGHT PERCENT     both selected windows show the same area, up to PERCENT of its pixels; skipped
+                                      with --guest-game
     second                            another guest calls the host and must be told it is busy
     latency FIELD X Y X Y COUNT       guest clicks the two points in turn, COUNT times; prints how long FIELD took to change
     inject PLAYER HEX                 send raw bytes to that player, as if from the other
@@ -38,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import fnmatch
 import json
 import operator
 import os
@@ -65,14 +73,17 @@ WAIT = 60.0
 OPERATORS = {"<": operator.lt, ">": operator.gt, "==": operator.eq, "!=": operator.ne,
              "<=": operator.le, ">=": operator.ge}
 PLAYERS = ("host", "guest")
+GERMAN = {"/en": "/de", "Holiday Island LAN - Host": "Holiday Island LAN - Gastgeber",
+          "Holiday Island LAN - Guest": "Holiday Island LAN - Gast", "Save LAN game": "LAN-Spiel speichern",
+          "Load LAN game": "LAN-Spiel laden"}
 
 
 class Failure(Exception):
     pass
 
 
-def run(*command: str, env: dict[str, str] | None = None, check: bool = True) -> str:
-    result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
+def run(*command: str, env: dict[str, str] | None = None, check: bool = True, seconds: float = 300) -> str:
+    result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=seconds)
     if check and result.returncode:
         raise Failure(f"{shlex.join(command)}: {result.stderr.strip() or result.returncode}")
     return result.stdout
@@ -189,6 +200,7 @@ class Player:
     def __init__(self, name: str, session: Session) -> None:
         self.name, self.session = name, session
         self.directory = session.work / name
+        self.words = {} if (self.directory / "UPGRADE").is_dir() else GERMAN
         self.container = f"holiday-tas-{os.getpid()}-{name}"
         self.window = self.title = self.size = ""
         read, write = os.pipe()
@@ -205,6 +217,7 @@ class Player:
 
     def start(self, arguments: list[str]) -> None:
         display_socket = f"/tmp/.X11-unix/X{self.number}"
+        arguments = [self.words.get(argument, argument) for argument in arguments]
         setup = 'HOME=$(mktemp -d); export HOME WINEPREFIX="$HOME/wine"; exec wine "$@"'
         run("docker", "run", "-d", "--name", self.container, "--pull=never", "--init",
             f"--network={self.session.network}", "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -242,7 +255,7 @@ class Player:
 
     def select(self, title: str, size: str) -> bool:
         for window, name, found in self.windows():
-            if name == title and size in ("*", found):
+            if name == self.words.get(title, title) and fnmatch.fnmatchcase(found, size):
                 self.window, self.title, self.size = window, title, size
                 return True
         return False
@@ -267,14 +280,15 @@ class Player:
 
 
 class Session:
-    def __init__(self, game: Path, exe: Path, symbols: Path, out: Path, seed: int) -> None:
+    def __init__(self, games: dict[str, Path], exe: Path, symbols: Path, out: Path, seed: int) -> None:
         self.cleanup = contextlib.ExitStack()
-        self.game, self.exe, self.symbols, self.out, self.seed = game, exe, symbols, out, seed
+        self.games, self.exe, self.symbols, self.out, self.seed = games, exe, symbols, out, seed
         self.work = out / "play"
         self.reader_exe = exe.with_name("LANREAD.EXE")
         self.network = f"holiday-tas-{os.getpid()}"
         self.proxy: Proxy | None = None
         self.marked: dict[str, int] = {}
+        self.built = ""
         self.reported = (0, 0, 0.0)
         self.traffic: dict[str, dict[str, float]] = {}
 
@@ -284,7 +298,7 @@ class Session:
         self.cleanup.callback(shutil.rmtree, self.work, ignore_errors=True)
         try:
             for name in PLAYERS:
-                run("cp", "-a", "--reflink=auto", str(self.game), str(self.work / name))
+                run("cp", "-a", "--reflink=auto", str(self.games[name]), str(self.work / name), seconds=1200)
                 shutil.copyfile(self.exe, self.work / name / EXE)
                 fix_seed(self.work / name / EXE, self.symbols, self.seed)
             run("docker", "network", "create", "--internal", self.network)
@@ -303,6 +317,7 @@ class Session:
     def __exit__(self, *_: object) -> None:
         if self.proxy:
             self.proxy.cut()
+            self.proxy.listener.shutdown(socket.SHUT_RDWR)  # wakes accept(), which would keep the port
             self.proxy.listener.close()
         self.cleanup.close()
 
@@ -376,6 +391,19 @@ class Session:
                 time.sleep(0.3)
             case "click", [_, x, y]:
                 player.pointer(f"{x},{y}", "down1", "up1")
+            case "build", [_, *points]:
+                before = self.line().values()["placements"]
+                for point in points:
+                    player.pointer(point, "down1", "up1")
+                    try:
+                        self.until(3, lambda: self.line().values()["placements"] > before, lambda: point)
+                    except Failure:
+                        continue
+                    self.built = point
+                    return
+                raise Failure(f"nothing built at {' '.join(points)}")
+            case "click", [_, "built"]:
+                player.pointer(self.built, "down1", "up1")
             case "right", [_, x, y]:
                 player.pointer(f"{x},{y}", "down3", "up3")
             case "move", [_, x, y]:
@@ -420,6 +448,8 @@ class Session:
             case "alive", [_]:
                 if not player.alive():
                     raise Failure(f"{player.name} is not running")
+            case "same", [_, _, _, _, _] if self.games["host"] != self.games["guest"]:
+                print("  windows not compared: the players have different data", flush=True)
             case "same", [x, y, width, height, percent]:
                 areas = [self.out / f"same-{name}.png" for name in PLAYERS]
                 for other, area in zip(self.players.values(), areas):
@@ -497,6 +527,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("scripts", nargs="+", type=Path)
     parser.add_argument("--game", type=Path, required=True, help="installed multiplayer game (copied, not changed)")
+    parser.add_argument("--guest-game", type=Path, help="the guest's, if it has other data")
     parser.add_argument("--exe", type=Path, default=ROOT / "dist" / EXE, help="its .MAP file and LANREAD.EXE must sit beside it")
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch" / "lan-tas")
     parser.add_argument("--seed", type=int, default=SEED)
@@ -504,11 +535,12 @@ def main() -> int:
     for needed in (args.exe, args.exe.with_suffix(".MAP"), args.exe.with_name("LANREAD.EXE")):
         if not needed.is_file():
             parser.error(f"{needed} is missing; run make multiplayer")
+    games = {"host": args.game.resolve(), "guest": (args.guest_game or args.game).resolve()}
     ok = True
     for script in args.scripts:
         out = args.out.resolve() / script.stem
         out.mkdir(parents=True, exist_ok=True)
-        ok &= play(script, Session(args.game.resolve(), args.exe.resolve(), args.exe.resolve().with_suffix(".MAP"), out, args.seed))
+        ok &= play(script, Session(games, args.exe.resolve(), args.exe.resolve().with_suffix(".MAP"), out, args.seed))
     return 0 if ok else 1
 
 

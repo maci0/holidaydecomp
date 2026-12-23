@@ -12,13 +12,13 @@ PORT = 17492
 MAX_HEADER = 4  # bytes: kind + size * 8, seven bits to a byte, lowest first
 REPLY = struct.Struct("<3i")
 MAX_STATE = 8 * 1024 * 1024
-MAGIC = b"HIL4"
+HELLO = b"Holiday LAN protocol HILAN005"  # WireHello in LANPLAY.PAS
 KINDS = {1: "hello", 2: "approved", 3: "declined", 4: "busy", 5: "state", 6: "action", 7: "ping"}
 MAP_SIDE = 251
 GRID = MAP_SIDE * MAP_SIDE
 COARSE = 126 * 126
 GRIDS = ("height", "ground", "structure", "slope", "variant", "owner", "rating")
-HEADER_BYTES = 16340
+HEADER_BYTES = 21182
 WORLD_MAP_BYTES = GRID * len(GRIDS) + COARSE + 126 * MAP_SIDE * 2
 RECORD_BYTES = {"placements": 8, "first": 15, "second": 15, "regions": 9}
 
@@ -43,7 +43,7 @@ class World:
         counts = struct.unpack_from("<4H", self.data, HEADER_BYTES - 8)
         self.counts = dict(zip(RECORD_BYTES, counts))
         expected = HEADER_BYTES + WORLD_MAP_BYTES + sum(n * RECORD_BYTES[k] for k, n in self.counts.items())
-        if self.version != 4 or len(self.data) != expected:
+        if self.version != 5 or len(self.data) != expected:
             raise ValueError(f"world version {self.version}, {len(self.data)} bytes, expected {expected}")
 
     def grid(self, name: str) -> bytes:
@@ -97,7 +97,7 @@ class StateReader:
         assert self.process.stdin
         with contextlib.suppress(OSError):
             self.process.stdin.close()
-        self.process.wait(timeout=10)
+        self.process.wait(timeout=300)  # a busy Docker removes containers slowly
 
 
 @dataclass
@@ -129,7 +129,7 @@ class Decoder:
             body = bytes(self.buffer[start:start + size])
             del self.buffer[:start + size]
             kind = KINDS[number]
-            if kind == "hello" and body != MAGIC:
+            if kind == "hello" and body != HELLO:
                 raise ValueError(f"unknown version {body!r}")
             self.packets[kind] += 1
             self.traffic[kind] += start + size

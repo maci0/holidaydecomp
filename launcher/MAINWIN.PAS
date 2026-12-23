@@ -7,6 +7,7 @@ uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, StdCtrls, 
 
 const
   WM_REBUILD = WM_USER + 1;
+  WM_FINDSOURCES = WM_USER + 2;
 
 type
   TPage = (pgPlay, pgLan, pgSettings, pgInstall);
@@ -14,18 +15,24 @@ type
   TMainForm = class(TForm)
   private
     FBase, FIniName: string;
+    FHome: string; { for programs, games and downloads: FBase if it can be written }
     FSettings: TSettings;
     FAdded, FFolders: TStringList;
     FLobby: TLobby;
     FInstaller: TInstaller;
+    FCandidates: TStringList; { sources still to try }
+    FSearching: Boolean;
+    FPreferOriginal: Boolean; { no source was chosen before the search }
     FOriginal: TAssetTypes;
-    FTarget: string;
+    FTarget: string; { chosen for the next installation, else '' }
+    FLanFolder: string; { of the lobby }
+    FFindText: string; { why there is no lobby, or '' }
     FPage: TPage;
     FTimer: TTimer;
     FTicks: Integer;
     FGame: THandle;
     FMode: TMode;
-    FOpened, FInstalling, FStop: Boolean;
+    FOpened, FInstalling, FStop, FClosing: Boolean;
     FMenu: TPopupMenu;
     FMenuHandler: TChosen;
     FMenuWidth: Integer;
@@ -39,21 +46,24 @@ type
     FFind, FRoom: TPanel;
     FName, FAddress, FSay: TEdit;
     FGames, FChat: TListBox;
-    FCreateGame, FJoinGame, FJoinAddress, FReadyButton, FStart: TFlat;
-    FHostLine, FGuestLine, FRoomNote, FFindNote: TLabel;
+    FCreateGame, FJoinGame, FJoinAddress, FReadyButton, FStart, FSend: TFlat;
+    FHostLine, FGuestLine, FRoomNote, FFindNote, FLanGame: TLabel;
     FChatLines: TStringList;
     { Settings }
     FSize, FScale, FMapScale, FFrames: TFlat;
     FVSync, FFixes, FIntro: TFlat;
     { Install }
     FSourceLines: array[TSourceKind] of TLabel;
+    FSourceButtons: array[TSourceKind] of TFlat;
+    FAdders: array[0..2] of TFlat;
     FAssets: array[TAssetType, Boolean] of TFlat;
+    FAll: array[Boolean] of TFlat;
     FTargetLine, FInstallNote: TLabel;
     FInstallButton, FCancel: TFlat;
     FProgress: TProgress;
     { First start: the Install page asks one question instead. }
     FWelcome: TPanel;
-    FDownload: TFlat;
+    FWelcomeNote: TLabel;
     FOptions: Boolean;
     function T(const English, German: string): string;
     function AddLabel(Parent: TWinControl; X, Y, W: Integer; const Text: string; Size: Integer = 10;
@@ -70,13 +80,16 @@ type
     procedure BuildPlay(Page: TPanel);
     procedure BuildSettings(Page: TPanel);
     procedure Rebuild(var Msg: TMessage); message WM_REBUILD;
+    procedure FindSources(var Msg: TMessage); message WM_FINDSOURCES;
+    procedure TrySource(Sender: TObject; var Done: Boolean);
+    function HasOriginal: Boolean;
     procedure ShowPage(Page: TPage);
     procedure Refresh_;
     procedure RefreshInstall;
     procedure Redraw;
     procedure RefreshLobby(Sender: TObject);
     procedure Scan;
-    procedure UnpackPrograms(const Folder: string; Existing: Boolean);
+    procedure UnpackPrograms(const Folder: string);
     procedure UpdateGames;
     function PickFolder(const Title: string; var Folder: string): Boolean;
     procedure Offer(Button: TFlat; const Items: array of string; Selected: Integer; Handler: TChosen);
@@ -84,8 +97,11 @@ type
     procedure MeasureMenu(Sender: TObject; Canvas: TCanvas; var Width, Height: Integer);
     procedure DrawMenu(Sender: TObject; Canvas: TCanvas; Area: TRect; Selected: Boolean);
     function ShortPath(const Path: string): string;
+    procedure ShowPath(Where: TLabel; const Path: string);
     function SoloBuild: TBuild;
     function LanFolder: string;
+    function Target: string;
+    function GameLanguage(const Folder: string; Build: TBuild; var German: Boolean): Boolean;
     procedure Launch(const Folder: string; Build: TBuild; Mode: TMode; const Address: string);
     procedure GameOver;
     procedure Fail(const Text: string);
@@ -106,6 +122,9 @@ type
     procedure StartClick(Sender: TObject);
     procedure LeaveClick(Sender: TObject);
     procedure SayKey(Sender: TObject; var Key: Char);
+    procedure SayClick(Sender: TObject);
+    procedure AddressKey(Sender: TObject; var Key: Char);
+    procedure AddressChange(Sender: TObject);
     procedure GameSelect(Sender: TObject);
     procedure NameChange(Sender: TObject);
     function LobbyReady: Boolean;
@@ -124,14 +143,15 @@ type
     procedure SourceClick(Sender: TObject);
     function AddSource(const Path: string): Boolean;
     procedure AddFirst(const Path: string);
-    procedure InstallFirst;
     procedure OptionsClick(Sender: TObject);
+    procedure SourceButtonClick(Sender: TObject);
     procedure ArchiveClick(Sender: TObject);
     procedure ArchiveChosen(Index: Integer);
     procedure DownloadClick(Sender: TObject);
     function DownloadProgress(Done, Total: Int64): Boolean;
     procedure DropFiles(var Msg: TWMDropFiles); message WM_DROPFILES;
     procedure AssetClick(Sender: TObject);
+    procedure AllClick(Sender: TObject);
     procedure TargetClick(Sender: TObject);
     procedure InstallClick(Sender: TObject);
     procedure CancelClick(Sender: TObject);
@@ -149,7 +169,7 @@ type
 
 implementation
 
-uses ActiveX, Dialogs, JPEG, ShellAPI, ShlObj, FETCH;
+uses ActiveX, Dialogs, JPEG, ShellAPI, ShlObj, FileCtrl, FETCH;
 
 const
   WindowWide = 800;
@@ -161,7 +181,6 @@ const
     '3440x1440', '3840x2160', '7680x4320');
   FrameChoices: array[0..6] of Integer = (0, 10, 30, 60, 120, 144, 240);
   TicksPerSecond = 10;
-  InstallToo = 1; { WM_REBUILD }
   FreeImage = 'holiday-free.iso';
   FreeUrl = 'https://github.com/maci0/holidaydecomp/releases/download/v0.23.0/' + FreeImage;
 
@@ -197,26 +216,42 @@ begin
   Text := LoadFont;
   if Text = '' then Text := Installed(['Segoe UI', 'Tahoma', 'DejaVu Sans', 'Arial']);
   Font.Name := Text;
-  Font.Size := 10;
+  Font.Height := FontHeight(10);
   Font.Color := clText;
+  { An empty CD drive is no reason for a message. }
+  SetErrorMode(SEM_FAILCRITICALERRORS);
   FBase := ExtractFilePath(ParamStr(0));
+  FHome := FBase;
   FIniName := FBase + 'LAUNCHER.INI';
   Test := FileOpen(FIniName, fmOpenReadWrite or fmShareDenyNone);
   if Test < 0 then Test := FileCreate(FIniName);
   if Test >= 0 then FileClose(Test)
   else
   begin
-    { Beside a launcher in a protected folder nothing can be saved. }
+    { The launcher is in a protected folder. }
     FIniName := GetEnvironmentVariable('APPDATA') + '\Holiday Island';
     ForceDirectories(FIniName);
     FIniName := FIniName + '\LAUNCHER.INI';
+    FHome := GetEnvironmentVariable('LOCALAPPDATA');
+    if FHome = '' then FHome := GetEnvironmentVariable('APPDATA');
+    FHome := FHome + '\Holiday Island\';
+    ForceDirectories(FHome);
+  end;
+  { The 16-bit game in this folder needs its own WAVEMIX.DLL. }
+  if (FHome = FBase) and DirectoryExists(FBase + 'DATA') and (HasBuild(FBase, gbHD16) or HasBuild(FBase, gbEnglish16) or
+    HasBuild(FBase, gbGerman16)) and not HasBuild(FBase, gbHD32) then
+  begin
+    FHome := FBase + 'Launcher\';
+    ForceDirectories(FHome);
   end;
   FAdded := TStringList.Create;
   FFolders := TStringList.Create;
   FChatLines := TStringList.Create;
   FInstaller := TInstaller.Create;
+  FCandidates := TStringList.Create;
   FLobby := TLobby.Create;
   LoadSettings(FIniName, FSettings, FAdded);
+  GermanMessages := FSettings.German;
   if FSettings.PlayerName = '' then FSettings.PlayerName := CleanText(GetEnvironmentVariable('USERNAME'), MaxName);
   if FSettings.PlayerName = '' then FSettings.PlayerName := T('Player', 'Spieler');
   FMenu := TPopupMenu.Create(Self);
@@ -233,7 +268,7 @@ begin
     Stream.Free;
     Picture.Free;
   end;
-  UnpackPrograms(FBase, False);
+  UnpackPrograms(FHome);
   Scan;
   UpdateGames;
   if FFolders.Count = 0 then FPage := pgInstall;
@@ -241,11 +276,12 @@ begin
   FLobby.OnChat := LobbyChat;
   FLobby.OnLeft := LobbyLeft;
   FLobby.OnLaunch := LobbyLaunch;
-  FTarget := FBase + 'play\holiday';
   BuildPages;
   { Images and folders dropped on the launcher's icon arrive as arguments. }
   if ParamCount > 0 then ShowPage(pgInstall);
   for I := 1 to ParamCount do AddSource(ParamStr(I));
+  FSearching := True;
+  PostMessage(Handle, WM_FINDSOURCES, 0, 0);
   FTimer := TTimer.Create(Self);
   FTimer.Interval := 1000 div TicksPerSecond;
   FTimer.OnTimer := Tick;
@@ -255,6 +291,7 @@ destructor TMainForm.Destroy;
 begin
   if FGame <> 0 then CloseHandle(FGame);
   FLobby.Free;
+  FCandidates.Free;
   FInstaller.Free;
   FChatLines.Free;
   FAdded.Free;
@@ -280,12 +317,19 @@ end;
 function TMainForm.CloseQuery: Boolean;
 begin
   Result := not FInstalling;
+  { The window closes once the installation has cleaned up. }
+  FClosing := not Result;
   if not Result then CancelClick(nil);
   Save;
 end;
 
 procedure TMainForm.Save;
+var
+  Kind: TSourceKind;
 begin
+  for Kind := Low(TSourceKind) to High(TSourceKind) do
+    if not FSearching or (FInstaller.SourcePath(Kind) <> '') then
+      FSettings.Sources[Ord(Kind)] := FInstaller.SourcePath(Kind);
   try
     SaveSettings(FIniName, FSettings, FAdded);
   except
@@ -297,7 +341,7 @@ end;
 
 function TMainForm.T(const English, German: string): string;
 begin
-  if FSettings.German then Result := German else Result := English;
+  Result := Local(English, German);
 end;
 
 function TMainForm.AddLabel(Parent: TWinControl; X, Y, W: Integer; const Text: string; Size: Integer; Color: TColor;
@@ -309,7 +353,7 @@ begin
   Result.WordWrap := True;
   Result.ShowAccelChar := False;
   Result.Transparent := True;
-  Result.Font.Size := Size;
+  Result.Font.Height := FontHeight(Size);
   Result.Font.Color := Color;
   if Bold then Result.Font.Style := [fsBold];
   Result.SetBounds(X, Y, W, Size * 2 + 5);
@@ -350,6 +394,7 @@ begin
   Result.Color := clPanel;
   Result.Font.Color := clText;
   Result.MaxLength := MaxLength;
+  Result.Font.Height := FontHeight(10);
   Result.SetBounds(10, 6, W - 20, 19);
   Result.Text := Text;
 end;
@@ -361,7 +406,7 @@ begin
   Frame := TFrameBox.Create(Parent);
   Frame.Parent := Parent;
   Frame.SetBounds(X, Y, W, H);
-  Result := TListBox.Create(Frame);
+  Result := TPlainList.Create(Frame);
   Result.Parent := Frame;
   Result.BorderStyle := bsNone;
   Result.Color := clPanel;
@@ -384,7 +429,6 @@ begin
     end;
     Canvas.FillRect(Area);
     Canvas.TextOut(Area.Left + 6, Area.Top + 3, Items[Index]);
-    if (odFocused in State) and (Control <> FChat) and (Index < Items.Count) then Canvas.DrawFocusRect(Area);
   end;
 end;
 
@@ -428,7 +472,6 @@ begin
   Strip.Free;
   BuildPages;
   Redraw;
-  if Msg.WParam = InstallToo then InstallClick(nil);
 end;
 
 procedure TMainForm.ShowPage(Page: TPage);
@@ -454,13 +497,13 @@ procedure TMainForm.BuildPlay(Page: TPanel);
 const
   Right = 440;
 begin
-  FReady := AddLabel(Page, Left_, 34, 370, '', 18, clGoldLight, True);
-  FSummary := AddLabel(Page, Left_, 76, 370, '', 10, clMuted);
-  FSummary.Height := 40;
-  FPlay := AddFlat(Page, fkPrimary, Left_, 134, 300, 66, T('Play', 'Spielen'), PlayClick);
-  FPlay.Font.Size := 16;
+  FReady := AddLabel(Page, Left_, 28, 370, '', 18, clGoldLight, True);
+  FSummary := AddLabel(Page, Left_, 68, 390, '', 10, clMuted);
+  FSummary.Height := 60;
+  FPlay := AddFlat(Page, fkPrimary, Left_, 142, 300, 66, T('Play', 'Spielen'), PlayClick);
+  FPlay.Font.Height := FontHeight(16);
   FPlay.Font.Style := [fsBold];
-  FPlayNote := AddLabel(Page, Left_, 220, 370, '', 10, clMuted);
+  FPlayNote := AddLabel(Page, Left_, 226, 370, '', 10, clMuted);
   FPlayNote.Height := 80;
   AddLabel(Page, Right, 36, 320, T('Language', 'Sprache'), 10, clText, True);
   FLanguages[False] := AddFlat(Page, fkChoice, Right, 60, 158, 36, 'English', LanguageClick, 0);
@@ -484,9 +527,13 @@ begin
   AddLabel(FFind, Left_, 160, 340, T('Or enter the host''s IPv4 address', 'Oder IPv4-Adresse des Gastgebers eingeben'), 10,
     clText, True);
   FAddress := AddEdit(FFind, Left_, 184, 200, 15, FSettings.HostAddress);
+  FAddress.OnChange := AddressChange;
+  FAddress.OnKeyPress := AddressKey;
   FJoinAddress := AddFlat(FFind, fkPlain, Left_ + 208, 184, 132, 30, T('Join', 'Beitreten'), AddressClick);
-  FFindNote := AddLabel(FFind, Left_, 234, 340, '', 9, clMuted);
-  FFindNote.Height := 110;
+  FFindNote := AddLabel(FFind, Left_, 228, 348, '', 9, clSoft);
+  FFindNote.Height := 70;
+  FLanGame := AddLabel(FFind, Left_, 304, 348, '', 9, clMuted);
+  FLanGame.Height := 36;
   AddLabel(FFind, Middle, 24, 340, T('Lobbies on this network', 'Lobbys in diesem Netzwerk'), 10, clText, True);
   FGames := AddList(FFind, Middle, 48, 348, 240);
   FGames.OnClick := GameSelect;
@@ -508,8 +555,10 @@ begin
   AddLabel(FRoom, Middle, 24, 340, 'Chat', 10, clText, True);
   FChat := AddList(FRoom, Middle, 48, 348, 240);
   FChat.Items := FChatLines;
-  FSay := AddEdit(FRoom, Middle, 298, 348, MaxChat, '');
+  FChat.TopIndex := FChat.Items.Count - 1;
+  FSay := AddEdit(FRoom, Middle, 298, 244, MaxChat, '');
   FSay.OnKeyPress := SayKey;
+  FSend := AddFlat(FRoom, fkPlain, Middle + 252, 298, 96, 30, T('Send', 'Senden'), SayClick);
 end;
 
 procedure TMainForm.BuildSettings(Page: TPanel);
@@ -539,52 +588,51 @@ var
   Kind: TSourceKind;
   Asset: TAssetType;
   Titles: array[TSourceKind] of string;
-  Names: array[TAssetType] of string;
-  X, Y: Integer;
+  X, Y, Row: Integer;
+
+  procedure Choice(const Name: string; var Original, Free: TFlat; Click: TNotifyEvent; Tag: Integer);
+  begin
+    X := Left_ + (Row div 4) * Half;
+    Y := 142 + (Row mod 4) * 30;
+    AddLabel(Page, X, Y + 5, 150, Name);
+    Original := AddFlat(Page, fkChoice, X + 152, Y, 96, 26, 'Original', Click, Tag + 1);
+    Free := AddFlat(Page, fkChoice, X + 254, Y, 96, 26, T('Free', 'Frei'), Click, Tag);
+    Inc(Row);
+  end;
+
 begin
   Titles[skGerman] := T('Original, German', 'Original, deutsch');
   Titles[skEnglish] := T('Original, English', 'Original, englisch');
   Titles[skFree] := T('Free assets', 'Freie Daten');
-  AddFlat(Page, fkPlain, 560, 14, 100, 30, 'ISO...', ImageClick);
-  AddFlat(Page, fkPlain, 668, 14, 100, 30, T('Folder...', 'Ordner...'), SourceClick);
-  AddLabel(Page, Left_, 19, 520, T('Add your original CD, its ISO image, or a folder with the free assets',
-    'Original-CD, ISO-Abbild oder freie Daten hinzuf'#252'gen'), 10, clText, True);
+  AddLabel(Page, Left_, 17, 440, T('Take the game from', 'Quellen f'#252'r das Spiel'), 10, clText, True);
+  FAdders[0] := AddFlat(Page, fkPlain, 480, 12, 136, 28, T('ISO image...', 'ISO-Abbild...'), ImageClick);
+  FAdders[1] := AddFlat(Page, fkPlain, 624, 12, 144, 28, T('CD or folder...', 'CD oder Ordner...'), SourceClick);
   for Kind := Low(TSourceKind) to High(TSourceKind) do
   begin
-    Y := 52 + Ord(Kind) * 22;
-    AddLabel(Page, Left_, Y, 140, Titles[Kind], 9, clMuted);
-    FSourceLines[Kind] := AddLabel(Page, 176, Y, 592, '', 9);
+    Y := 46 + Ord(Kind) * 30;
+    AddLabel(Page, Left_, Y + 5, 140, Titles[Kind], 9, clMuted);
+    FSourceLines[Kind] := AddLabel(Page, 176, Y + 5, 440, '', 9);
     FSourceLines[Kind].WordWrap := False;
+    FSourceButtons[Kind] := AddFlat(Page, fkPlain, 624, Y, 144, 26, '', SourceButtonClick, Ord(Kind));
   end;
-  Names[atGraphics] := T('Graphics', 'Grafik');
-  Names[atMovies] := T('Movies', 'Filme');
-  Names[atSound] := T('Sound effects', 'Ger'#228'usche');
-  Names[atMusic] := T('Music', 'Musik');
-  Names[atSpeech] := T('News speech', 'Nachrichtensprecher');
-  Names[atRules] := T('Rules and texts', 'Regeln und Texte');
+  Row := 0;
+  Choice(T('Everything', 'Alles'), FAll[True], FAll[False], AllClick, 0);
   for Asset := Low(TAssetType) to High(TAssetType) do
-  begin
-    X := Left_ + (Ord(Asset) div 3) * Half;
-    Y := 130 + (Ord(Asset) mod 3) * 36;
-    AddLabel(Page, X, Y + 6, 150, Names[Asset]);
-    FAssets[Asset, True] := AddFlat(Page, fkChoice, X + 152, Y, 96, 30, 'Original', AssetClick, Ord(Asset) * 2 + 1);
-    FAssets[Asset, False] := AddFlat(Page, fkChoice, X + 254, Y, 96, 30, T('Free', 'Frei'), AssetClick, Ord(Asset) * 2);
-  end;
-  AddLabel(Page, Left_, 249, 90, T('Install to', 'Ziel'), 10, clText, True);
-  FTargetLine := AddLabel(Page, Left_ + 90, 249, 540, '', 10);
+    Choice(AssetTitle(Asset), FAssets[Asset, True], FAssets[Asset, False], AssetClick, Ord(Asset) * 2);
+  AddLabel(Page, Left_, 273, 90, T('Install to', 'Ziel'), 10, clText, True);
+  FTargetLine := AddLabel(Page, Left_ + 90, 273, 490, '', 10);
   FTargetLine.WordWrap := False;
-  AddFlat(Page, fkPlain, 668, 244, 100, 30, T('Change...', #196'ndern...'), TargetClick);
-  FInstallButton := AddFlat(Page, fkPrimary, 588, 288, 180, 46, T('Install', 'Installieren'), InstallClick);
+  FAdders[2] := AddFlat(Page, fkPlain, 624, 268, 144, 28, T('Change...', #196'ndern...'), TargetClick);
+  FInstallButton := AddFlat(Page, fkPrimary, 588, 306, 180, 44, T('Install', 'Installieren'), InstallClick);
   FInstallButton.Font.Style := [fsBold];
-  FCancel := AddFlat(Page, fkPlain, 588, 288, 180, 46, T('Cancel', 'Abbrechen'), CancelClick);
+  FCancel := AddFlat(Page, fkPlain, 588, 306, 180, 44, T('Cancel', 'Abbrechen'), CancelClick);
   FCancel.Visible := False;
-  FInstallNote := AddLabel(Page, Left_, 288, 540, '', 10, clMuted);
-  FInstallNote.Height := 44;
+  FInstallNote := AddLabel(Page, Left_, 304, 540, '', 10, clMuted);
+  FInstallNote.Height := 38;
   FProgress := TProgress.Create(Page);
   FProgress.Parent := Page;
-  FProgress.SetBounds(Left_, 338, 540, 6);
+  FProgress.SetBounds(Left_, 346, 540, 6);
   FProgress.Visible := False;
-  FDownload := AddFlat(Page, fkPlain, 668, 94, 100, 26, T('Download', 'Laden'), DownloadClick);
   BuildWelcome(Page);
 end;
 
@@ -609,7 +657,7 @@ begin
     'Neue Grafik, Filme, Ger'#228'usche, Sprache und Texte auf Deutsch und Englisch. 540 MB.'), 9, clMuted).Height := 36;
   AddFlat(FWelcome, fkPlain, Right, 220, 328, 36, T('Mix original and free assets...', 'Original und freie Daten mischen...'),
     OptionsClick);
-  AddLabel(FWelcome, Left_, 320, 736, T('You can also drop an ISO image or a folder on this window.',
+  FWelcomeNote := AddLabel(FWelcome, Left_, 320, 736, T('You can also drop an ISO image or a folder on this window.',
     'Sie k'#246'nnen ein ISO-Abbild oder einen Ordner auch auf dieses Fenster ziehen.'), 9, clMuted);
 end;
 
@@ -691,45 +739,53 @@ end;
 function TMainForm.ShortPath(const Path: string): string;
 begin
   Result := Path;
-  if CompareText(Copy(Path, 1, Length(FBase)), FBase) = 0 then Result := Copy(Path, Length(FBase) + 1, MaxInt)
-  else if CompareText(WithSlash(Path), FBase) = 0 then Result := T('This folder', 'Dieser Ordner');
+  if CompareText(WithSlash(Path), FBase) = 0 then Result := T('This folder', 'Dieser Ordner')
+  else if CompareText(Copy(Path, 1, Length(FHome)), FHome) = 0 then Result := Copy(Path, Length(FHome) + 1, MaxInt)
+  else if CompareText(Copy(Path, 1, Length(FBase)), FBase) = 0 then Result := Copy(Path, Length(FBase) + 1, MaxInt);
+end;
+
+{ Leaves out folders in the middle of a path that is too long. }
+procedure TMainForm.ShowPath(Where: TLabel; const Path: string);
+begin
+  Canvas.Font := Where.Font;
+  Where.Caption := MinimizeName(Path, Canvas, Where.Width);
 end;
 
 procedure TMainForm.Scan;
 begin
-  FindFolders(FBase, FAdded, FFolders);
+  FindFolders(FBase, FHome, FAdded, FFolders);
   if FFolders.IndexOf(FSettings.Folder) < 0 then
     if FFolders.Count > 0 then FSettings.Folder := FFolders[0] else FSettings.Folder := '';
 end;
 
-{ The launcher carries the programs. Existing: only replace what Folder has. A program newer than the launcher, such as a
-  fresh build, stays. }
-procedure TMainForm.UnpackPrograms(const Folder: string; Existing: Boolean);
+{ The launcher carries the programs. One that is newer than the launcher, such as a fresh build, stays. }
+procedure TMainForm.UnpackPrograms(const Folder: string);
 const
   Names: array[0..2] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32MP.EXE', 'WAVEMIX.DLL');
 var
-  I: Integer;
+  I, Age: Integer;
   Name: string;
   Program_: TResourceStream;
   Current: TMemoryStream;
 begin
+  Age := FileAge(ParamStr(0));
   for I := Low(Names) to High(Names) do
   begin
     Name := WithSlash(Folder) + Names[I];
-    if FileExists(Name) then
-    begin
-      if FileAge(Name) > FileAge(ParamStr(0)) then Continue;
-    end
-    else if Existing then Continue;
+    if FileExists(Name) and (FileAge(Name) > Age) then Continue;
     Program_ := TResourceStream.CreateFromID(HInstance, I + 1, RT_RCDATA);
     Current := TMemoryStream.Create;
     try
       try
         if FileExists(Name) then Current.LoadFromFile(Name);
         if (Current.Size <> Program_.Size) or not CompareMem(Current.Memory, Program_.Memory, Current.Size) then
+        begin
           Program_.SaveToFile(Name);
+          { So that the next launcher replaces it. }
+          FileSetDate(Name, Age);
+        end;
       except
-        { A protected folder or a running game: Install and the LAN page say what is missing. }
+        { A protected folder or a running game: the pages say what is missing. }
         on EStreamError do;
       end;
     finally
@@ -739,13 +795,41 @@ begin
   end;
 end;
 
-{ Both LAN players need the same program, so games installed here follow the launcher. }
+{ Games with a program of the launcher get the current one, which also keeps LAN players on one version. }
 procedure TMainForm.UpdateGames;
 var
   I: Integer;
 begin
   for I := 0 to FFolders.Count - 1 do
-    if CompareText(Copy(FFolders[I], 1, Length(FBase) + 5), FBase + 'play\') = 0 then UnpackPrograms(FFolders[I], True);
+    if HasBuild(FFolders[I], gbHD32) or HasBuild(FFolders[I], gbLan) then UnpackPrograms(FFolders[I]);
+end;
+
+{ The chosen language if Folder has it, else the other one. False if this build can use neither. }
+function TMainForm.GameLanguage(const Folder: string; Build: TBuild; var German: Boolean): Boolean;
+begin
+  German := FSettings.German;
+  Result := HasLanguage(Folder, Build, German);
+  if Result then Exit;
+  Result := HasLanguage(Folder, Build, not German);
+  if Result then German := not German;
+end;
+
+{ The folder for the next installation, such as play\holiday-german. }
+function TMainForm.Target: string;
+var
+  Number: Integer;
+  Name: string;
+begin
+  Result := FTarget;
+  if Result <> '' then Exit;
+  Name := FHome + 'play\holiday-' + FInstaller.ShortName(FOriginal);
+  Result := Name;
+  Number := 1;
+  while DirectoryExists(Result) or FileExists(Result) do
+  begin
+    Inc(Number);
+    Result := Name + '-' + IntToStr(Number);
+  end;
 end;
 
 function TMainForm.SoloBuild: TBuild;
@@ -761,11 +845,19 @@ end;
 function TMainForm.LanFolder: string;
 var
   I: Integer;
+
+  function Playable(const Folder: string): Boolean;
+  var
+    German: Boolean;
+  begin
+    Result := (MissingPart(Folder, gbLan) = '') and GameLanguage(Folder, gbLan, German);
+  end;
+
 begin
   Result := FSettings.Folder;
-  if MissingPart(Result, gbLan) = '' then Exit;
+  if Playable(Result) then Exit;
   for I := 0 to FFolders.Count - 1 do
-    if MissingPart(FFolders[I], gbLan) = '' then
+    if Playable(FFolders[I]) then
     begin
       Result := FFolders[I];
       Exit;
@@ -775,53 +867,74 @@ end;
 
 procedure TMainForm.Refresh_;
 var
-  Build: TBuild;
-  Missing, Display: string;
-  German, HD: Boolean;
-  Busy: Boolean;
+  Build, Other: TBuild;
+  Missing, Display, Languages: string;
+  German, Speaks, Busy: Boolean;
+  Data: TGameData;
+  Count: Integer;
 begin
   Busy := FGame <> 0;
   Build := SoloBuild;
-  HD := Builds[Build].HD;
   if FSettings.Width = 0 then Display := T('full desktop', 'ganzer Desktop')
   else Display := Format('%d x %d', [FSettings.Width, FSettings.Height]);
-  FSize.Caption := Display;
+  if FSettings.Width = 0 then FSize.Caption := T('Full desktop', 'Ganzer Desktop') else FSize.Caption := Display;
+  Missing := '';
+  Speaks := False;
+  Count := 0;
+  FPlayNote.Caption := '';
   if FSettings.Folder = '' then
   begin
     FReady.Caption := T('No game yet', 'Noch kein Spiel');
     FSummary.Caption := T('Install it from your original CD, an ISO image or the free assets.',
       'Installieren Sie es von Ihrer Original-CD, einem ISO-Abbild oder mit den freien Daten.');
     FPlay.Caption := T('Install...', 'Installieren...');
-    FPlayNote.Caption := '';
     FFolderDrop.Caption := T('Add a folder...', 'Ordner hinzuf'#252'gen...');
     FBuildDrop.Caption := '';
   end
   else
   begin
+    for Other := Low(TBuild) to High(TBuild) do
+      if (Other <> gbLan) and HasBuild(FSettings.Folder, Other) then Inc(Count);
     Missing := MissingPart(FSettings.Folder, Build);
-    FReady.Caption := T('Ready to play', 'Bereit');
-    FSummary.Caption := Builds[Build].Title;
-    if HD then FSummary.Caption := FSummary.Caption + ', ' + Display;
+    Speaks := GameLanguage(FSettings.Folder, Build, German);
+    Data := GameData(FSettings.Folder);
     FPlay.Caption := T('Play', 'Spielen');
-    if Busy then
+    if Busy then FReady.Caption := T('The game is running', 'Das Spiel l'#228'uft')
+    else if (Missing <> '') or not Speaks then FReady.Caption := T('Not complete', 'Unvollst'#228'ndig')
+    else FReady.Caption := T('Ready to play', 'Bereit');
+    FSummary.Caption := BuildTitle(FSettings.Folder, Build);
+    if Builds[Build].HD then FSummary.Caption := FSummary.Caption + ', ' + Display;
+    if Missing <> '' then
     begin
-      FReady.Caption := T('The game is running', 'Das Spiel l'#228'uft');
+      FSummary.Caption := FSummary.Caption + #13#10 + T('Missing: ', 'Es fehlt: ') + Missing;
+      if (Length(Missing) > 2) and (Missing[2] = ':') then
+        FPlayNote.Caption := T('This copy reads files from the CD. Insert it, or install the whole game on the Install page.',
+          'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel unter Installieren.');
     end
-    else if Missing <> '' then
+    else
     begin
-      FReady.Caption := T('Not complete', 'Unvollst'#228'ndig');
-      FSummary.Caption := T('Missing: ', 'Es fehlt: ') + Missing;
-    end
-    else if not HasLanguage(FSettings.Folder, Build, FSettings.German) then
-      FSummary.Caption := FSummary.Caption + #13#10 +
-        T('This installation has no English.', 'Diese Installation hat kein Deutsch.');
+      FSummary.Caption := FSummary.Caption + #13#10 + T('Data: ', 'Daten: ') + DataTitle(Data);
+      if not Speaks then Languages := T('This version cannot use the German CD. Choose 32-bit HD.',
+        'Diese Version kann die deutsche CD nicht nutzen. W'#228'hlen Sie 32-bit HD.')
+      else if German <> FSettings.German then
+        Languages := T('In German: this installation has no English.', 'Auf Englisch: diese Installation hat kein Deutsch.')
+      else if HasLanguage(FSettings.Folder, Build, not German) then
+        Languages := T('Languages: ', 'Sprachen: ') + 'English, Deutsch'
+      else Languages := T('Language: English', 'Sprache: Deutsch');
+      FSummary.Caption := FSummary.Caption + #13#10 + Languages;
+      FPlayNote.Caption := DataDetails(Data);
+    end;
     FFolderDrop.Caption := ShortPath(FSettings.Folder);
-    FBuildDrop.Caption := Builds[Build].Title;
+    FBuildDrop.Caption := BuildTitle(FSettings.Folder, Build);
   end;
-  FBuildDrop.Enabled := FSettings.Folder <> '';
-  FPlay.Enabled := not Busy and not FInstalling and ((FSettings.Folder = '') or
-    ((MissingPart(FSettings.Folder, Build) = '') and HasLanguage(FSettings.Folder, Build, FSettings.German)));
-  for German := False to True do FLanguages[German].Checked := FSettings.German = German;
+  FFolderDrop.Enabled := not Busy and not FInstalling;
+  FBuildDrop.Enabled := FFolderDrop.Enabled and (Count > 1);
+  FPlay.Enabled := not Busy and not FInstalling and ((FSettings.Folder = '') or ((Missing = '') and Speaks));
+  for German := False to True do
+  begin
+    FLanguages[German].Checked := FSettings.German = German;
+    FLanguages[German].Enabled := not FInstalling;
+  end;
   FScale.Caption := IntToStr(FSettings.Scale) + 'x';
   FMapScale.Caption := IntToStr(FSettings.MapScale) + 'x';
   if FSettings.FrameLimit = 0 then FFrames.Caption := T('None', 'Keine')
@@ -845,18 +958,23 @@ var
   Process: TProcessInformation;
   Command, Text: string;
   Error: DWORD;
+  Settings: TSettings;
 begin
   Save;
-  Command := '"' + WithSlash(Folder) + Builds[Build].FileName + '" ' + Arguments(FSettings, Build, Mode, Address);
+  PrepareFolder(Folder);
+  Settings := FSettings;
+  GameLanguage(Folder, Build, Settings.German);
+  Command := '"' + WithSlash(Folder) + Builds[Build].FileName + '" ' + Arguments(Settings, Build, Mode, Address);
   FillChar(Startup, SizeOf(Startup), 0);
   Startup.cb := SizeOf(Startup);
-  if not CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, PChar(Folder), Startup, Process) then
+  if not CreateProcess(nil, PChar(Command), nil, nil, False, CREATE_DEFAULT_ERROR_MODE, nil, PChar(Folder), Startup, Process) then
   begin
     Error := GetLastError;
     Text := SysErrorMessage(Error);
     if not Builds[Build].Win32 and (Error in [ERROR_BAD_EXE_FORMAT, ERROR_EXE_MACHINE_TYPE_MISMATCH]) then
-      Text := T('This Windows cannot run 16-bit programs. Choose a 32-bit version.',
-        'Dieses Windows kann keine 16-Bit-Programme starten. W'#228'hlen Sie eine 32-Bit-Version.');
+      Text := T('This Windows cannot run 16-bit programs. Choose a 32-bit version, or install one from this folder.',
+        'Dieses Windows kann keine 16-Bit-Programme starten. W'#228'hlen Sie eine 32-Bit-Version oder installieren Sie ' +
+        'eine aus diesem Ordner.');
     raise Exception.Create(Builds[Build].FileName + ': ' + Text);
   end;
   CloseHandle(Process.hThread);
@@ -871,16 +989,20 @@ end;
 procedure TMainForm.GameOver;
 var
   Code: DWORD;
+  Text: string;
 begin
   GetExitCodeProcess(FGame, Code);
   CloseHandle(FGame);
   FGame := 0;
   if FMode <> gmSolo then FLobby.GameEnded;
   ShowWindow(Handle, SW_RESTORE);
+  Text := '';
+  if Code <> 0 then Text := Format(T('The game ended with error %d.', 'Das Spiel endete mit Fehler %d.'), [Code]);
+  if (FMode <> gmSolo) and (Text <> '') then
+    if FLobby.State = lsBrowsing then FFindText := Text else Note(Text);
   Refresh_;
   RefreshLobby(nil);
-  FPlayNote.Caption := '';
-  if Code <> 0 then FPlayNote.Caption := Format(T('The game ended with error %d.', 'Das Spiel endete mit Fehler %d.'), [Code]);
+  if (FMode = gmSolo) and (Text <> '') then FPlayNote.Caption := Text;
 end;
 
 procedure TMainForm.Tick(Sender: TObject);
@@ -897,16 +1019,24 @@ begin
 end;
 
 procedure TMainForm.PlayClick(Sender: TObject);
+var
+  Build: TBuild;
 begin
   if FSettings.Folder = '' then
   begin
     ShowPage(pgInstall);
     Exit;
   end;
+  Build := SoloBuild;
   try
-    Launch(FSettings.Folder, SoloBuild, gmSolo, '');
+    Launch(FSettings.Folder, Build, gmSolo, '');
   except
-    on E: Exception do Fail(E.Message);
+    on E: Exception do
+    begin
+      Fail(E.Message);
+      if not Builds[Build].Win32 and not HasBuild(FSettings.Folder, gbHD32) and AddSource(FSettings.Folder) then
+        ShowPage(pgInstall);
+    end;
   end;
 end;
 
@@ -916,8 +1046,10 @@ var
   I: Integer;
 begin
   Scan;
+  Refresh_;
   SetLength(Items, FFolders.Count + 1);
-  for I := 0 to FFolders.Count - 1 do Items[I] := ShortPath(FFolders[I]);
+  for I := 0 to FFolders.Count - 1 do
+    Items[I] := ShortPath(FFolders[I]) + '  -  ' + DataTitle(GameData(FFolders[I]));
   Items[FFolders.Count] := T('Add a folder...', 'Ordner hinzuf'#252'gen...');
   Offer(FFolderDrop, Items, FFolders.IndexOf(FSettings.Folder), FolderChosen);
 end;
@@ -925,20 +1057,34 @@ end;
 procedure TMainForm.FolderChosen(Index: Integer);
 var
   Folder: string;
+  I, Known, Chosen: Integer;
 begin
   if Index < FFolders.Count then FSettings.Folder := FFolders[Index]
   else
   begin
     if not PickFolder(T('Folder with an installed game', 'Ordner mit einem installierten Spiel'), Folder) then Exit;
-    FAdded.Add(Folder);
-    Scan;
-    if FFolders.IndexOf(Folder) < 0 then
+    Folder := ExcludeTrailingPathDelimiter(Folder);
+    Known := FFolders.IndexOf(Folder);
+    if Known < 0 then
     begin
-      FAdded.Delete(FAdded.Count - 1);
-      Fail(T('There is no Holiday Island game in ', 'Kein Holiday-Island-Spiel in ') + Folder);
+      if FAdded.IndexOf(Folder) < 0 then FAdded.Add(Folder);
+      Scan;
+      { The game itself, or the first one in a subfolder. }
+      Known := FFolders.IndexOf(Folder);
+      for I := FFolders.Count - 1 downto 0 do
+        if (FFolders.IndexOf(Folder) < 0) and (CompareText(Copy(FFolders[I], 1, Length(Folder) + 1), Folder + '\') = 0) then
+          Known := I;
+    end;
+    if Known < 0 then
+    begin
+      Chosen := FAdded.IndexOf(Folder);
+      if Chosen >= 0 then FAdded.Delete(Chosen);
+      { Perhaps a CD or its copy. }
+      if AddSource(Folder) then ShowPage(pgInstall);
       Exit;
     end;
-    FSettings.Folder := Folder;
+    FSettings.Folder := FFolders[Known];
+    UpdateGames;
   end;
   Refresh_;
   RefreshLobby(nil);
@@ -955,7 +1101,7 @@ begin
     if (Build <> gbLan) and HasBuild(FSettings.Folder, Build) then
     begin
       SetLength(Items, Length(Items) + 1);
-      Items[High(Items)] := Builds[Build].Title;
+      Items[High(Items)] := BuildTitle(FSettings.Folder, Build);
       if Build = SoloBuild then Selected := High(Items);
     end;
   if Length(Items) > 0 then Offer(FBuildDrop, Items, Selected, BuildChosen);
@@ -976,8 +1122,10 @@ end;
 
 procedure TMainForm.LanguageClick(Sender: TObject);
 begin
-  if FSettings.German = (TFlat(Sender).Tag = 1) then Exit;
+  if FInstalling or (FSettings.German = (TFlat(Sender).Tag = 1)) then Exit;
   FSettings.German := not FSettings.German;
+  GermanMessages := FSettings.German;
+  FFindText := '';
   { The clicked button is about to be replaced. }
   PostMessage(Handle, WM_REBUILD, 0, 0);
 end;
@@ -987,12 +1135,24 @@ begin
   FSettings.PlayerName := CleanText(FName.Text, MaxName);
 end;
 
+procedure TMainForm.AddressChange(Sender: TObject);
+begin
+  FSettings.HostAddress := Trim(FAddress.Text);
+end;
+
+procedure TMainForm.AddressKey(Sender: TObject; var Key: Char);
+begin
+  if Key <> #13 then Exit;
+  Key := #0;
+  if FJoinAddress.Enabled and (FLobby.State = lsBrowsing) then AddressClick(nil);
+end;
+
 procedure TMainForm.RefreshLobby(Sender: TObject);
 var
   I, Selected: Integer;
-  Line, Address: string;
+  Line, Address, Folder: string;
   Addresses: TStringList;
-  Hosting, Browsing: Boolean;
+  Hosting, Browsing, Free: Boolean;
 
   function Player(const Name: string; Ready: Boolean): string;
   begin
@@ -1025,13 +1185,26 @@ begin
     end;
     FGames.ItemIndex := Selected;
     FGames.Items.EndUpdate;
-    if FLobby.State = lsJoining then FFindNote.Caption := T('Connecting to ', 'Verbinde mit ') + FLobby.Address + '...';
-    if (FFindNote.Caption = '') and (LanFolder = '') then
-      FFindNote.Caption := T('LAN games need the English CD or the free assets. Add one on the Install page and install to a new folder.',
-        'LAN-Spiele brauchen die englische CD oder die freien Daten. F'#252'gen Sie sie unter Installieren hinzu und ' +
-        'installieren Sie in einen neuen Ordner.');
-    FCreateGame.Enabled := (LanFolder <> '') and (FLobby.State = lsBrowsing) and (FGame = 0);
-    FJoinAddress.Enabled := FCreateGame.Enabled;
+    Folder := LanFolder;
+    if FLobby.State = lsJoining then FFindNote.Caption := T('Connecting to ', 'Verbinde mit ') + FLobby.Address + '...'
+    else if FFindText <> '' then FFindNote.Caption := FFindText
+    else if Folder = '' then
+      FFindNote.Caption := T('First install the game on the Install page. A CD or the free assets will do.',
+        'Installieren Sie zuerst das Spiel unter Installieren. Eine CD oder die freien Daten gen'#252'gen.')
+    else if Length(FLobby.Found) = 0 then
+      FFindNote.Caption := T('No lobby in the list? Both computers must be in the same network, and their firewalls must allow ' +
+        'the launcher and the game.', 'Keine Lobby in der Liste? Beide Computer m'#252'ssen im selben Netzwerk sein und ihre ' +
+        'Firewalls den Launcher und das Spiel zulassen.')
+    else FFindNote.Caption := '';
+    FLanGame.Caption := '';
+    if Folder <> '' then
+      FLanGame.Caption := T('Your game: ', 'Ihr Spiel: ') + ShortPath(Folder) + ', ' + DataTitle(GameData(Folder)) + #13#10 +
+        T('The other player''s data may differ.', 'Der andere Spieler darf andere Daten haben.');
+    Free := (Folder <> '') and (FGame = 0) and not FInstalling;
+    FCreateGame.Enabled := Free and (FLobby.State = lsBrowsing);
+    FJoinAddress.Enabled := Free;
+    if FLobby.State = lsJoining then FJoinAddress.Caption := T('Cancel', 'Abbrechen')
+    else FJoinAddress.Caption := T('Join', 'Beitreten');
     GameSelect(nil);
     Exit;
   end;
@@ -1046,15 +1219,17 @@ begin
     FHostLine.Caption := '1   ' + Player(FLobby.PeerName, True);
     FGuestLine.Caption := '2   ' + Player(FSettings.PlayerName, FLobby.Ready);
   end;
+  FSend.Enabled := FLobby.HasPeer;
   FStart.Visible := Hosting;
   FStart.Enabled := FLobby.CanStart and (FGame = 0);
   FReadyButton.Visible := not Hosting;
   FReadyButton.Enabled := FLobby.SameGame and (FGame = 0);
-  if FLobby.Ready then FReadyButton.Caption := T('Not ready', 'Nicht bereit')
+  if FLobby.Ready then FReadyButton.Caption := T('I am not ready', 'Ich bin nicht bereit')
   else FReadyButton.Caption := T('I am ready', 'Ich bin bereit');
   if FLobby.HasPeer and not FLobby.SameGame then
-    FRoomNote.Caption := T('The two computers have different versions of HOLIDAY32MP.EXE. Install the same one on both.',
-      'Die beiden Computer haben verschiedene Versionen von HOLIDAY32MP.EXE. Installieren Sie auf beiden dieselbe.')
+    FRoomNote.Caption := T('The two games have different LAN versions and cannot play together. Get the same release on both ' +
+      'computers and start it once.', 'Die beiden Spiele haben verschiedene LAN-Versionen und k'#246'nnen nicht zusammen ' +
+      'spielen. Laden Sie auf beiden Computern dieselbe Version und starten Sie sie einmal.')
   else if FLobby.HostStarted and Hosting then
     FRoomNote.Caption := T('Choose 2 players or load a LAN game. When the map opens, the other player joins: select Allow Guest.',
       'W'#228'hlen Sie 2 Spieler oder laden Sie ein LAN-Spiel. '#214'ffnet sich die Karte, tritt der andere Spieler bei: ' +
@@ -1062,6 +1237,11 @@ begin
   else if FLobby.HostStarted then
     FRoomNote.Caption := T('The host is setting up the island. Your game starts by itself once you are ready.',
       'Der Gastgeber bereitet die Insel vor. Ihr Spiel startet von selbst, sobald Sie bereit sind.')
+  else if FLobby.CanStart then
+    FRoomNote.Caption := T('Both players are ready. Start the game.', 'Beide Spieler sind bereit. Starten Sie das Spiel.')
+  else if Hosting and FLobby.HasPeer then
+    FRoomNote.Caption := T('You can start the game once the other player is ready.',
+      'Sie k'#246'nnen das Spiel starten, sobald der andere Spieler bereit ist.')
   else if Hosting then
   begin
     Addresses := TStringList.Create;
@@ -1077,37 +1257,37 @@ begin
     finally
       Addresses.Free;
     end;
+    if Line = '' then Line := T('none, this computer has no network', 'keine, dieser Computer hat kein Netzwerk');
     FRoomNote.Caption := T('Others on this network see the lobby in their list. Your address: ',
       'Andere in diesem Netzwerk sehen die Lobby in ihrer Liste. Ihre Adresse: ') + Line;
   end
-  else FRoomNote.Caption := T('The host starts when you are ready.', 'Der Gastgeber startet, sobald Sie bereit sind.');
+  else if FLobby.Ready then
+    FRoomNote.Caption := T('Waiting for the host to start the game.', 'Warte darauf, dass der Gastgeber das Spiel startet.')
+  else FRoomNote.Caption := T('The host can start once you are ready.', 'Der Gastgeber kann starten, sobald Sie bereit sind.');
 end;
 
 function TMainForm.LobbyReady: Boolean;
 begin
-  Result := LanFolder <> '';
-  if FSettings.PlayerName = '' then
-  begin
-    FFindNote.Caption := T('Enter your name.', 'Geben Sie Ihren Namen ein.');
-    Result := False;
-  end
-  else if Result and not HasLanguage(LanFolder, gbLan, FSettings.German) then
-  begin
-    FFindNote.Caption := T('The LAN installation has no English.', 'Die LAN-Installation hat kein Deutsch.');
-    Result := False;
-  end
-  else if Result then FFindNote.Caption := '';
+  FLanFolder := LanFolder;
+  FFindText := '';
+  if FSettings.PlayerName = '' then FFindText := T('Enter your name.', 'Geben Sie Ihren Namen ein.');
+  Result := (FLanFolder <> '') and (FFindText = '');
   FChatLines.Clear;
   FChat.Items.Clear;
+  RefreshLobby(nil);
 end;
 
 procedure TMainForm.CreateClick(Sender: TObject);
 begin
   if not LobbyReady then Exit;
   try
-    FLobby.Host(FSettings.PlayerName, FileChecksum(WithSlash(LanFolder) + Builds[gbLan].FileName));
+    FLobby.Host(FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbLan].FileName));
   except
-    on E: Exception do FFindNote.Caption := E.Message;
+    on E: Exception do
+    begin
+      FFindText := E.Message;
+      RefreshLobby(nil);
+    end;
   end;
 end;
 
@@ -1115,9 +1295,13 @@ procedure TMainForm.JoinHost(const Address: string);
 begin
   if not LobbyReady then Exit;
   try
-    FLobby.Join(Address, FSettings.PlayerName, FileChecksum(WithSlash(LanFolder) + Builds[gbLan].FileName));
+    FLobby.Join(Address, FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbLan].FileName));
   except
-    on E: Exception do FFindNote.Caption := E.Message;
+    on E: Exception do
+    begin
+      FFindText := E.Message;
+      RefreshLobby(nil);
+    end;
   end;
 end;
 
@@ -1134,17 +1318,18 @@ begin
 end;
 
 procedure TMainForm.AddressClick(Sender: TObject);
-var
-  Address: string;
 begin
-  Address := Trim(FAddress.Text);
-  if not IsAddress(Address) then
+  if FLobby.State = lsJoining then
   begin
-    FFindNote.Caption := T('Enter an address such as 192.168.1.20.', 'Geben Sie eine Adresse wie 192.168.1.20 ein.');
-    Exit;
+    FFindText := '';
+    FLobby.Leave;
+  end
+  else if IsAddress(FSettings.HostAddress) then JoinHost(FSettings.HostAddress)
+  else
+  begin
+    FFindText := T('Enter an address such as 192.168.1.20.', 'Geben Sie eine Adresse wie 192.168.1.20 ein.');
+    RefreshLobby(nil);
   end;
-  FSettings.HostAddress := Address;
-  JoinHost(Address);
 end;
 
 procedure TMainForm.ReadyClick(Sender: TObject);
@@ -1159,7 +1344,7 @@ begin
     if IsListening(GamePort) then
       raise Exception.CreateFmt(T('TCP port %d is in use. Close the other game first.',
         'TCP-Port %d ist belegt. Schlie'#223'en Sie zuerst das andere Spiel.'), [GamePort]);
-    Launch(LanFolder, gbLan, gmHost, '');
+    Launch(FLanFolder, gbLan, gmHost, '');
     FLobby.GameStarted;
   except
     on E: Exception do Fail(E.Message);
@@ -1168,7 +1353,7 @@ end;
 
 procedure TMainForm.LeaveClick(Sender: TObject);
 begin
-  FFindNote.Caption := '';
+  FFindText := '';
   FLobby.Leave;
 end;
 
@@ -1206,6 +1391,11 @@ procedure TMainForm.SayKey(Sender: TObject; var Key: Char);
 begin
   if Key <> #13 then Exit;
   Key := #0;
+  SayClick(nil);
+end;
+
+procedure TMainForm.SayClick(Sender: TObject);
+begin
   if not FLobby.HasPeer or (CleanText(FSay.Text, MaxChat) = '') then Exit;
   FLobby.Say(FSay.Text);
   Note(FSettings.PlayerName + ': ' + CleanText(FSay.Text, MaxChat));
@@ -1213,26 +1403,20 @@ begin
 end;
 
 procedure TMainForm.LobbyLeft(const Text: string);
-var
-  Reason: string;
 begin
-  Reason := Text;
-  if FSettings.German then
-    if Text = 'left' then Reason := 'hat die Lobby verlassen'
-    else if Text = 'connection lost' then Reason := 'Verbindung verloren'
-    else if Text = 'the game is full' then Reason := 'die Lobby ist voll'
-    else if Text = 'no launcher is hosting there' then Reason := 'dort ist keine Lobby offen'
-    else if Text = 'no answer' then Reason := 'keine Antwort'
-    else if Text = 'not a compatible launcher' then Reason := 'kein passender Launcher';
-  if FLobby.State = lsHosting then Note(T('The other player: ', 'Der andere Spieler: ') + Reason)
-  else FFindNote.Caption := T('Lobby closed: ', 'Lobby geschlossen: ') + Reason;
+  if FLobby.State = lsHosting then Note(T('The other player: ', 'Der andere Spieler: ') + Text)
+  else
+  begin
+    FFindText := T('Lobby closed: ', 'Lobby geschlossen: ') + Text;
+    RefreshLobby(nil);
+  end;
 end;
 
 procedure TMainForm.LobbyLaunch(Sender: TObject);
 begin
   if FGame <> 0 then Exit;
   try
-    Launch(LanFolder, gbLan, gmJoin, FLobby.Address);
+    Launch(FLanFolder, gbLan, gmJoin, FLobby.Address);
   except
     on E: Exception do Fail(E.Message);
   end;
@@ -1271,6 +1455,7 @@ begin
     else
     begin
       Text := '1600x900';
+      if FSettings.Width > 0 then Text := Format('%dx%d', [FSettings.Width, FSettings.Height]);
       if not InputQuery('Holiday Island', T('Width x height, from 640x480:', 'Breite x H'#246'he, ab 640x480:'), Text) then Exit;
     end;
     if not ParseSize(Text, Width, Height) then
@@ -1287,7 +1472,8 @@ end;
 
 procedure TMainForm.ScaleClick(Sender: TObject);
 begin
-  if TFlat(Sender).Tag = 0 then Offer(FScale, ['1x', T('2x (from 1280 x 960)', '2x (ab 1280 x 960)')], FSettings.Scale - 1, ScaleChosen)
+  if TFlat(Sender).Tag = 0 then
+    Offer(FScale, ['1x', T('2x (from 1280 x 960)', '2x (ab 1280 x 960)')], FSettings.Scale - 1, ScaleChosen)
   else Offer(FMapScale, ['1x', '2x'], FSettings.MapScale - 1, MapScaleChosen);
 end;
 
@@ -1345,68 +1531,143 @@ procedure TMainForm.RefreshInstall;
 var
   Kind: TSourceKind;
   Asset: TAssetType;
-  HasOriginal, HasFree: Boolean;
+  HasFree, Original, Possible: Boolean;
   Problem: string;
+  I: Integer;
 begin
-  HasOriginal := (FInstaller.SourcePath(skGerman) <> '') or (FInstaller.SourcePath(skEnglish) <> '');
   HasFree := FInstaller.SourcePath(skFree) <> '';
+  if not HasOriginal then FOriginal := []
+  else if not HasFree then FOriginal := AllAssets;
   for Kind := Low(TSourceKind) to High(TSourceKind) do
   begin
-    FSourceLines[Kind].Caption := FInstaller.SourcePath(Kind);
-    FSourceLines[Kind].Font.Color := clText;
-    if FSourceLines[Kind].Caption = '' then
+    if FInstaller.SourcePath(Kind) <> '' then
     begin
-      FSourceLines[Kind].Caption := T('not added', 'nicht hinzugef'#252'gt');
+      ShowPath(FSourceLines[Kind], ShortPath(FInstaller.SourcePath(Kind)));
+      FSourceLines[Kind].Font.Color := clText;
+      FSourceButtons[Kind].Caption := T('Remove', 'Entfernen');
+    end
+    else
+    begin
+      if FSearching then FSourceLines[Kind].Caption := T('searching...', 'wird gesucht...')
+      else FSourceLines[Kind].Caption := T('not added', 'nicht hinzugef'#252'gt');
       FSourceLines[Kind].Font.Color := clMuted;
+      if Kind = skFree then FSourceButtons[Kind].Caption := T('Download', 'Herunterladen')
+      else FSourceButtons[Kind].Caption := T('Find on archive.org', 'archive.org '#246'ffnen');
     end;
+    FSourceButtons[Kind].Enabled := not FInstalling;
   end;
-  for Asset := Low(TAssetType) to High(TAssetType) do
+  for I := Low(FAdders) to High(FAdders) do FAdders[I].Enabled := not FInstalling;
+  for Original := False to True do
   begin
-    FAssets[Asset, True].Enabled := HasOriginal and not FInstalling;
-    FAssets[Asset, False].Enabled := HasFree and not FInstalling;
-    FAssets[Asset, True].Checked := HasOriginal and (Asset in FOriginal);
-    FAssets[Asset, False].Checked := HasFree and not (Asset in FOriginal);
+    if Original then Possible := HasOriginal else Possible := HasFree;
+    for Asset := Low(TAssetType) to High(TAssetType) do
+    begin
+      FAssets[Asset, Original].Enabled := Possible and not FInstalling;
+      FAssets[Asset, Original].Checked := Possible and ((Asset in FOriginal) = Original);
+    end;
+    FAll[Original].Enabled := Possible and not FInstalling;
+    if Original then FAll[Original].Checked := Possible and (FOriginal = AllAssets)
+    else FAll[Original].Checked := Possible and (FOriginal = []);
   end;
-  FTargetLine.Caption := ShortPath(FTarget);
   FInstallButton.Visible := not FInstalling;
   FCancel.Visible := FInstalling;
   FProgress.Visible := FInstalling;
-  FDownload.Visible := not HasFree and not FInstalling;
   FWelcome.Visible := (FFolders.Count = 0) and not (HasOriginal or HasFree or FInstalling or FOptions);
   if FInstalling then Exit;
+  ShowPath(FTargetLine, ShortPath(Target));
   FInstallButton.Enabled := False;
   if not HasOriginal and not HasFree then
   begin
-    FInstallNote.Caption := T('Add at least one source first.', 'F'#252'gen Sie zuerst eine Quelle hinzu.');
+    FInstallNote.Caption := T('Add a CD, an ISO image or the free assets first.',
+      'F'#252'gen Sie zuerst eine CD, ein ISO-Abbild oder die freien Daten hinzu.');
     Exit;
   end;
-  Problem := FInstaller.Problem(FBase, FOriginal);
-  if (Problem = '') and (DirectoryExists(FTarget) or FileExists(FTarget)) then
+  Problem := FInstaller.Problem(FHome, FOriginal);
+  if (Problem = '') and (DirectoryExists(Target) or FileExists(Target)) then
     Problem := T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
   FInstallButton.Enabled := Problem = '';
   if Problem <> '' then FInstallNote.Caption := Problem
-  else
+  else FInstallNote.Caption := T('Languages: ', 'Sprachen: ') + FInstaller.Languages(FOriginal) +
+    T('. For one player and LAN games.', '. F'#252'r einen Spieler und LAN-Spiele.');
+end;
+
+function Downloads: string;
+begin
+  Result := GetEnvironmentVariable('USERPROFILE') + '\Downloads';
+end;
+
+{ Fills the source lines without being asked: from the last session, images beside the launcher and its games and in
+  Downloads, the installed games and CD drives. }
+procedure TMainForm.FindSources(var Msg: TMessage);
+var
+  I: Integer;
+  Drive: Char;
+
+  procedure AddImages(const Folder: string);
+  var
+    Search: TSearchRec;
+    Extension: string;
   begin
-    FInstallNote.Caption := T('Languages: ', 'Sprachen: ') + FInstaller.Languages(FOriginal);
-    if FInstaller.AllowsLan(FOriginal) then FInstallNote.Caption := FInstallNote.Caption + T('. LAN games: yes.', '. LAN-Spiele: ja.')
-    else FInstallNote.Caption := FInstallNote.Caption + T('. LAN games need the English CD or free rules.',
-      '. LAN-Spiele brauchen die englische CD oder freie Regeln.');
+    if FindFirst(Folder + '*', 0, Search) <> 0 then Exit;
+    repeat
+      Extension := '|' + LowerCase(ExtractFileExt(Search.Name)) + '|';
+      if Pos(Extension, '|.iso|.mdf|.img|.bin|') > 0 then FCandidates.Add(Folder + Search.Name);
+    until FindNext(Search) <> 0;
+    SysUtils.FindClose(Search);
   end;
+
+begin
+  FPreferOriginal := not HasOriginal and (FInstaller.SourcePath(skFree) = '');
+  for I := Low(FSettings.Sources) to High(FSettings.Sources) do
+    if FSettings.Sources[I] <> '' then FCandidates.Add(FSettings.Sources[I]);
+  AddImages(FHome + 'play\');
+  AddImages(FHome);
+  AddImages(FBase);
+  AddImages(Downloads + '\');
+  for I := 0 to FFolders.Count - 1 do FCandidates.Add(FFolders[I]);
+  for Drive := 'A' to 'Z' do
+    if GetDriveType(PChar(Drive + ':\')) = DRIVE_CDROM then FCandidates.Add(Drive + ':\');
+  Application.OnIdle := TrySource;
+end;
+
+{ One at a time while there is nothing else to do: on a slow disk or a CD the window still answers. }
+procedure TMainForm.TrySource(Sender: TObject; var Done: Boolean);
+var
+  Had: Boolean;
+  Count: Integer;
+begin
+  if FInstalling or not FSearching then Exit;
+  Had := HasOriginal;
+  Count := FInstaller.Count;
+  if FCandidates.Count > 0 then
+  begin
+    FInstaller.Offer(FCandidates[0]);
+    FCandidates.Delete(0);
+  end;
+  if FPreferOriginal and not Had and HasOriginal then FOriginal := AllAssets;
+  FSearching := (FCandidates.Count > 0) and not FInstaller.Complete;
+  Done := not FSearching;
+  if Done or (FInstaller.Count > Count) then RefreshInstall;
+end;
+
+function TMainForm.HasOriginal: Boolean;
+begin
+  Result := (FInstaller.SourcePath(skGerman) <> '') or (FInstaller.SourcePath(skEnglish) <> '');
 end;
 
 function TMainForm.AddSource(const Path: string): Boolean;
 var
   Kind: TSourceKind;
+  HadOriginal: Boolean;
 begin
   Result := False;
+  HadOriginal := HasOriginal;
   Screen.Cursor := crHourGlass;
   try
     try
       Kind := FInstaller.Add(Path);
-      { The first source of a sort sets the choices; later ones leave them alone. }
-      if (Kind <> skFree) and (FInstaller.SourcePath(skFree) = '') then FOriginal := [Low(TAssetType)..High(TAssetType)];
-      if (Kind = skFree) and (FInstaller.SourcePath(skGerman) = '') and (FInstaller.SourcePath(skEnglish) = '') then
-        FOriginal := [];
+      { Who adds the first CD wants to use it. }
+      if (Kind <> skFree) and not HadOriginal then FOriginal := AllAssets;
       Result := True;
     finally
       Screen.Cursor := crDefault;
@@ -1423,21 +1684,7 @@ var
   First: Boolean;
 begin
   First := FWelcome.Visible;
-  if AddSource(Path) and First then InstallFirst;
-end;
-
-procedure TMainForm.InstallFirst;
-var
-  German: Boolean;
-begin
-  German := FSettings.German;
-  { A CD decides the language; the free assets have both. }
-  if FInstaller.SourcePath(skFree) = '' then
-    if FInstaller.SourcePath(skGerman) = '' then FSettings.German := False
-    else if FInstaller.SourcePath(skEnglish) = '' then FSettings.German := True;
-  if FSettings.German = German then InstallClick(nil)
-  { The clicked button is about to be replaced. }
-  else PostMessage(Handle, WM_REBUILD, InstallToo, 0);
+  if AddSource(Path) and First then InstallClick(nil);
 end;
 
 procedure TMainForm.OptionsClick(Sender: TObject);
@@ -1446,44 +1693,70 @@ begin
   RefreshInstall;
 end;
 
+procedure TMainForm.SourceButtonClick(Sender: TObject);
+var
+  Kind: TSourceKind;
+begin
+  if FInstalling then Exit;
+  Kind := TSourceKind(TFlat(Sender).Tag);
+  if FInstaller.SourcePath(Kind) <> '' then
+  begin
+    FInstaller.Remove(Kind);
+    FOptions := True;
+    RefreshInstall;
+  end
+  else if Kind = skFree then DownloadClick(Sender)
+  else ArchiveChosen(Ord(Kind));
+end;
+
 procedure TMainForm.ArchiveClick(Sender: TObject);
 begin
-  Offer(TFlat(Sender), [T('English CD', 'Englische CD'), T('German CD', 'Deutsche CD')], -1, ArchiveChosen);
+  Offer(TFlat(Sender), [T('German CD', 'Deutsche CD'), T('English CD', 'Englische CD')], -1, ArchiveChosen);
 end;
 
 procedure TMainForm.ArchiveChosen(Index: Integer);
 const
-  Pages: array[0..1] of string = ('holiday_island_iso_eng', 'Holiday_Island_1996_Bomico_DE');
+  Pages: array[0..1] of string = ('Holiday_Island_1996_Bomico_DE', 'holiday_island_iso_eng'); { as in TSourceKind }
 var
   Url: string;
 begin
   Url := 'https://archive.org/details/' + Pages[Index];
-  if ShellExecute(Handle, 'open', PChar(Url), nil, nil, SW_SHOWNORMAL) <= 32 then Fail(Url);
+  if ShellExecute(Handle, 'open', PChar(Url), nil, nil, SW_SHOWNORMAL) <= 32 then
+    Fail(T('Open this page in your browser: ', #214'ffnen Sie diese Seite in Ihrem Browser: ') + Url);
+  FInstallNote.Caption := T('Download the ISO image from the page in your browser, then add it here with ISO image.',
+    'Laden Sie das ISO-Abbild von der Seite in Ihrem Browser und f'#252'gen Sie es hier mit ISO-Abbild hinzu.');
+  FWelcomeNote.Caption := T('Download the ISO image from the page in your browser, then select Choose the ISO image.',
+    'Laden Sie das ISO-Abbild von der Seite in Ihrem Browser und w'#228'hlen Sie dann ISO-Abbild w'#228'hlen.');
 end;
 
 function TMainForm.DownloadProgress(Done, Total: Int64): Boolean;
 const
   MB = 1024 * 1024;
 begin
-  if Total > 0 then FProgress.Percent := Done * 100 div Total;
-  FInstallNote.Caption := Format(T('Downloading the free assets: %d of %d MB', 'Freie Daten werden geladen: %d von %d MB'),
-    [Done div MB, Total div MB]);
+  if Total > 0 then
+  begin
+    FProgress.Percent := Done * 100 div Total;
+    FInstallNote.Caption := Format(T('Downloading the free assets: %d of %d MB', 'Freie Daten werden geladen: %d von %d MB'),
+      [Done div MB, Total div MB]);
+  end
+  else
+    FInstallNote.Caption := Format(T('Downloading the free assets: %d MB', 'Freie Daten werden geladen: %d MB'), [Done div MB]);
   Application.ProcessMessages;
   Result := not FStop;
 end;
 
 procedure TMainForm.DownloadClick(Sender: TObject);
 var
-  Target, Url, Text: string;
+  Image, Url, Text: string;
   First: Boolean;
 begin
   if FInstalling then Exit;
   First := FWelcome.Visible;
-  Target := FBase + 'play\' + FreeImage;
+  Image := FHome + 'play\' + FreeImage;
   Url := GetEnvironmentVariable('HOLIDAY_FREE_URL');
   if Url = '' then Url := FreeUrl;
   Text := '';
-  if not FileExists(Target) then
+  if not FileExists(Image) then
   begin
     FInstalling := True;
     FStop := False;
@@ -1492,8 +1765,8 @@ begin
     Redraw;
     try
       try
-        ForceDirectories(FBase + 'play');
-        Download(Url, Target, DownloadProgress);
+        ForceDirectories(FHome + 'play');
+        Download(Url, Image, DownloadProgress);
       finally
         FInstalling := False;
       end;
@@ -1507,9 +1780,11 @@ begin
     end;
     Refresh_;
     RefreshInstall;
+    RefreshLobby(nil);
   end;
-  if Text <> '' then FInstallNote.Caption := Text
-  else if AddSource(Target) and First then InstallFirst;
+  if FClosing then PostMessage(Handle, WM_CLOSE, 0, 0)
+  else if Text <> '' then FInstallNote.Caption := Text
+  else if AddSource(Image) and First then InstallClick(nil);
 end;
 
 procedure TMainForm.DropFiles(var Msg: TWMDropFiles);
@@ -1527,7 +1802,7 @@ begin
       DragQueryFile(Msg.Drop, I, Path, SizeOf(Path));
       AddSource(Path);
     end;
-    if First and not FWelcome.Visible then InstallFirst;
+    if First and not FWelcome.Visible then InstallClick(nil);
   end;
   DragFinish(Msg.Drop);
 end;
@@ -1539,9 +1814,9 @@ begin
   if FInstalling then Exit;
   Dialog := TOpenDialog.Create(Self);
   try
-    Dialog.Filter := T('CD images', 'CD-Abbilder') + ' (*.iso, *.bin, *.img, *.mdf)|*.iso;*.bin;*.img;*.mdf';
+    Dialog.Filter := T('CD images', 'CD-Abbilder') + ' (*.iso, *.bin, *.cue, *.img, *.mdf)|*.iso;*.bin;*.cue;*.img;*.mdf';
     Dialog.Options := [ofFileMustExist, ofHideReadOnly, ofNoChangeDir];
-    Dialog.InitialDir := GetEnvironmentVariable('USERPROFILE') + '\Downloads';
+    Dialog.InitialDir := Downloads;
     if Dialog.Execute then AddFirst(Dialog.FileName);
   finally
     Dialog.Free;
@@ -1566,16 +1841,23 @@ begin
   RefreshInstall;
 end;
 
+procedure TMainForm.AllClick(Sender: TObject);
+begin
+  if TFlat(Sender).Tag = 1 then FOriginal := AllAssets else FOriginal := [];
+  RefreshInstall;
+end;
+
 procedure TMainForm.TargetClick(Sender: TObject);
 var
   Folder: string;
 begin
   if FInstalling then Exit;
-  Folder := FTarget;
-  if InputQuery('Holiday Island', T('New folder for the game:', 'Neuer Ordner f'#252'r das Spiel:'), Folder) and (Trim(Folder) <> '') then
+  Folder := Target;
+  if InputQuery('Holiday Island', T('New folder for the game:', 'Neuer Ordner f'#252'r das Spiel:'), Folder) and
+    (Trim(Folder) <> '') then
   begin
     Folder := Trim(Folder);
-    if (ExtractFileDrive(Folder) = '') and (Folder[1] <> '\') then Folder := FBase + Folder;
+    if (ExtractFileDrive(Folder) = '') and (Folder[1] <> '\') then Folder := FHome + Folder;
     FTarget := ExcludeTrailingPathDelimiter(ExpandFileName(Folder));
   end;
   RefreshInstall;
@@ -1591,35 +1873,44 @@ end;
 
 procedure TMainForm.InstallClick(Sender: TObject);
 var
-  Text: string;
+  Text, Into: string;
 begin
   if FInstalling then Exit;
+  Into := Target;
   FInstalling := True;
   FStop := False;
   RefreshInstall;
   Refresh_;
+  RefreshLobby(nil);
   Redraw;
   Text := '';
   try
     try
-      FInstaller.Install(FBase, FTarget, FOriginal, InstallProgress);
-      if not FInstaller.AllowsLan(FOriginal) then FSettings.Build := gbHD32;
+      UnpackPrograms(FHome);
+      FInstaller.Install(FHome, Into, FOriginal, InstallProgress);
+      FTarget := '';
       Scan;
-      if FFolders.IndexOf(FTarget) < 0 then FAdded.Add(FTarget);
+      if FFolders.IndexOf(Into) < 0 then FAdded.Add(Into);
       Scan;
-      FSettings.Folder := FTarget;
+      FSettings.Folder := Into;
     finally
       FInstalling := False;
     end;
   except
     on EAbort do Text := T('Installation cancelled.', 'Installation abgebrochen.');
-    on E: Exception do Text := E.Message;
+    on E: Exception do
+    begin
+      Text := E.Message;
+      Fail(Text);
+    end;
   end;
+  FFindText := '';
   Refresh_;
   RefreshInstall;
-  FFindNote.Caption := '';
   RefreshLobby(nil);
-  if Text = '' then ShowPage(pgPlay)
+  Save;
+  if FClosing then PostMessage(Handle, WM_CLOSE, 0, 0)
+  else if Text = '' then ShowPage(pgPlay)
   else FInstallNote.Caption := Text;
 end;
 

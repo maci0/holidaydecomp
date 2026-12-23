@@ -359,14 +359,12 @@ begin
   begin
 {$IFDEF HD_WIN32}
 {$IFDEF HD}
-{$IFNDEF MULTIPLAYER}
     MAP.GermanRetailMedia :=
       FileExists(MAP.InstallationDirectory + 'Texte\Start.txt') and
       not FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt');
     if MAP.GermanRetailMedia then
       MAP.UpgradeDirectoryPath := MAP.InstallationDirectory + 'Texte\'
     else
-{$ENDIF}
 {$ENDIF}
 {$ENDIF}
     begin

@@ -1,8 +1,9 @@
 program LAUNCHCHECK;
-{ build.sh runs this after each build. It opens a lobby on this computer for about a second. }
+{ build.sh runs this after each build. It opens a lobby on this computer for about a second and makes small game folders in
+  the temporary folder. }
 {$APPTYPE CONSOLE}
 
-uses Windows, WinSock, SysUtils, Classes, GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS';
+uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS';
 
 type
   TEars = class
@@ -65,6 +66,125 @@ begin
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
 end;
 
+procedure MakeFile(const Name: string; Bytes: Integer);
+var
+  Stream: TFileStream;
+begin
+  ForceDirectories(ExtractFileDir(Name));
+  Stream := TFileStream.Create(Name, fmCreate);
+  Stream.Size := Bytes;
+  Stream.Free;
+end;
+
+{ The kind of source Path makes, or -1. }
+function SourceKind(const Path: string): Integer;
+var
+  Source: TAssetSource;
+begin
+  Result := -1;
+  try
+    Source := TAssetSource.Create(Path);
+    Result := Ord(Source.Kind);
+    Source.Free;
+  except
+    on Exception do;
+  end;
+end;
+
+procedure CheckData;
+const
+  Folders: array[0..6] of string = ('TEXTE', 'SZENARIO', 'FILMHI', 'GRAFIK', 'MAPS', 'SPRADEU1', 'SOUND');
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Base, Game: string;
+  I: Integer;
+  Asset: TAssetType;
+  Added, Found: TStringList;
+  Installer: TInstaller;
+begin
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Base := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId);
+  Game := Base + '\one\game';
+  Added := TStringList.Create;
+  Found := TStringList.Create;
+  Installer := TInstaller.Create;
+  try
+    { The German CD's files without setup.dat. }
+    for I := Low(Folders) to High(Folders) do ForceDirectories(Game + '\' + Folders[I]);
+    for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], MarkSizes[Asset]);
+    MakeFile(Game + '\TEXTE\START.TXT', 5);
+    for I := 0 to 2 do MakeFile(Game + '\' + Builds[TBuild(I)].FileName, 9);
+    Check(MissingPart(Game, gbLan) = 'WAVEMIX.DLL', 'missing WAVEMIX.DLL');
+    MakeFile(Game + '\WAVEMIX.DLL', 9);
+    Check(MissingPart(Game, gbLan) = '', 'game without setup.dat');
+    PrepareFolder(Game);
+    Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbLan) = ''), 'made setup.dat');
+    Check(DataTitle(GameData(Game)) = 'German CD', 'German data');
+    Check(HasLanguage(Game, gbLan, True) and not HasLanguage(Game, gbLan, False), 'German CD on the LAN');
+    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbClassic32, True), 'German CD and builds');
+    Check(SourceKind(Game) = Ord(skGerman), 'German source');
+    Check(SourceKind(Game + '\TEXTE') = Ord(skGerman), 'source from a subfolder');
+    { Another edition of the CD. }
+    MakeFile(Game + '\' + MarkNames[atRules], 1700);
+    Check((DataTitle(GameData(Game)) = 'German CD') and (SourceKind(Game) = Ord(skGerman)), 'another German edition');
+    MakeFile(Game + '\' + MarkNames[atRules], MarkSizes[atRules]);
+    Check(SourceKind(Base + '\one') = Ord(skGerman), 'source from the folder above');
+    Check(SourceKind(Base) = -1, 'no source');
+    Installer.Offer(Game);
+    Installer.Offer(Base);
+    Check((Installer.SourcePath(skGerman) = Game) and not Installer.Complete, 'offered source');
+    Check((Installer.ShortName(AllAssets) = 'german') and (Installer.ShortName([atMusic]) = 'mixed') and
+      (Installer.ShortName([]) = 'free'), 'folder names');
+    Installer.Remove(skGerman);
+    { English, with German speech from elsewhere. }
+    MakeFile(Game + '\UPGRADE\SZENARIO.TXT', 5);
+    ForceDirectories(Game + '\SPRACHE1');
+    Check(DataTitle(GameData(Game)) = 'English CD', 'English data');
+    Check(HasLanguage(Game, gbLan, False) and not HasLanguage(Game, gbLan, True), 'German speech without German texts');
+    Check(SourceKind(Game) = Ord(skEnglish), 'English source');
+    MakeFile(Game + '\DEUTSCH\START.TXT', 5);
+    Check(DataTitle(GameData(Game)) = 'both CDs', 'data of both CDs');
+    Check(HasLanguage(Game, gbClassic32, False) and HasLanguage(Game, gbClassic32, True), 'two languages');
+    Check(SourceKind(Game) = Ord(skEnglish), 'source of both CDs');
+    Installer.Add(Game);
+    Check(Installer.Languages(AllAssets) = 'English, Deutsch', 'languages of a copy of both CDs');
+    { A mix, then only free files. }
+    MakeFile(Game + '\' + MarkNames[atMusic], 100);
+    Check(DataTitle(GameData(Game)) = 'original and free mixed', 'mixed data');
+    Check(Pos('Music', DataDetails(GameData(Game))) = 0, 'mixed details');
+    Check(SourceKind(Game) = -1, 'a mix is no source');
+    for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], 100);
+    Check(DataTitle(GameData(Game)) = 'free assets', 'free data');
+    Check(SourceKind(Game) = Ord(skFree), 'free source');
+    SysUtils.DeleteFile(Game + '\' + MarkNames[atMusic]);
+    Check(DataTitle(GameData(Game)) = 'incomplete', 'incomplete data');
+    { The original installer leaves files on the CD. }
+    MakeFile(Base + '\two\setup.dat', 0);
+    with TStringList.Create do
+    try
+      Text := Base + '\one\game\'#13#10'1'#13#10'1'#13#10'H'#13#10'H';
+      SaveToFile(Base + '\two\setup.dat');
+    finally
+      Free;
+    end;
+    MakeFile(Base + '\two\HOLIDAY.EXE', EnglishRetailBytes);
+    MakeFile(Base + '\two\WAVEMIX.DLL', 9);
+    Check(MissingPart(Base + '\two', gbGerman16) = 'MAPS', 'files on the CD');
+    Check(BuildTitle(Base + '\two', gbGerman16) = '16-bit Classic, English', 'English retail program');
+    Check(HasLanguage(Base + '\two', gbGerman16, False) and not HasLanguage(Base + '\two', gbGerman16, True),
+      'English retail language');
+    Added.Add(Base + '\one');
+    FindFolders(Base, Base, Added, Found);
+    Check((Found.Count = 2) and (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
+  finally
+    Installer.Free;
+    Found.Free;
+    Added.Free;
+    RemoveTree(Base);
+  end;
+  Check(not DirectoryExists(Base), 'removed folder');
+end;
+
 var
   Host, Guest, Third: TLobby;
   HostEars, GuestEars, ThirdEars: TEars;
@@ -105,6 +225,20 @@ begin
   Run(10);
 end;
 
+procedure CheckProtocol;
+var
+  Protocol: string;
+begin
+  Protocol := LanProtocol('HOLIDAY32MP.EXE');
+  Check((Length(Protocol) = 8) and (Copy(Protocol, 1, 5) = 'HILAN') and (StrToIntDef(Copy(Protocol, 6, 3), 0) > 0), 'LAN protocol');
+  try
+    LanProtocol('WAVEMIX.DLL');
+    Check(False, 'protocol of another program');
+  except
+    on E: Exception do Check(Pos('WAVEMIX.DLL does not belong', E.Message) = 1, 'message for another program');
+  end;
+end;
+
 procedure CheckLobby;
 const
   Hello = 'HOLI1 0123ABCD Eve'#10;
@@ -117,6 +251,7 @@ begin
   Run(20);
   Check((Guest.State = lsJoined) and (Guest.PeerName = 'Anna') and (Host.PeerName = 'Bert'), 'greeting');
   Check(Length(Third.Found) <= 1, 'one entry for each lobby');
+  Check(Length(Host.Found) = 0, 'own lobby not listed');
   Check(not Host.CanStart, 'no start before the guest is ready');
   Third.Join('127.0.0.1', 'Carl', '0123ABCD');
   Run(20);
@@ -152,7 +287,7 @@ begin
   Run(20);
   Guest.SetReady(True);
   Run(10);
-  Check(Host.HasPeer and not Host.SameGame and not Host.CanStart, 'different builds');
+  Check(Host.HasPeer and not Host.SameGame and not Host.CanStart, 'different protocols');
   Host.Leave;
   Run(10);
   Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'left'), 'host left');
@@ -172,6 +307,12 @@ end;
 
 begin
   CheckGames;
+  try
+    CheckData;
+    CheckProtocol;
+  except
+    on E: Exception do Check(False, E.Message);
+  end;
   Host := NewLobby(HostEars);
   Guest := NewLobby(GuestEars);
   Third := NewLobby(ThirdEars);

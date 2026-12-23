@@ -107,6 +107,9 @@ begin
     Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
 {$IFDEF BILINGUAL}
+{$IFDEF MULTIPLAYER}
+    if LanGuest and (MAP.LocaleMode = 0) then Application.Title := 'Holiday Island LAN - Gast';
+{$ENDIF}
     for FormIndex := 0 to Screen.FormCount - 1 do
       Screen.Forms[FormIndex].Caption := Application.Title;
 {$ENDIF}

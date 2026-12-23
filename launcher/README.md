@@ -9,18 +9,19 @@ make win32 multiplayer launcher    # DELPHI32 names the Delphi 6 SDK
 wine dist/LAUNCHER.EXE
 ```
 
-`LAUNCHER.EXE` contains `HOLIDAY32HD.EXE`, `HOLIDAY32MP.EXE` and `WAVEMIX.DLL`: to move it to another computer, copy only that file into a writable folder. It unpacks them beside itself and updates older copies in the games under `play`. `LAUNCHER.INI` beside it keeps the settings, or `%APPDATA%\Holiday Island` if that folder is read-only.
+`LAUNCHER.EXE` contains `HOLIDAY32HD.EXE`, `HOLIDAY32MP.EXE` and `WAVEMIX.DLL`: to move it to another computer, copy only that file into a writable folder. It unpacks them beside itself and updates older copies in every game it lists; a program newer than the launcher stays. `LAUNCHER.INI` beside it keeps the settings. If the launcher's folder is read-only, the settings are in `%APPDATA%\Holiday Island` and the programs, games and downloads in `%LOCALAPPDATA%\Holiday Island`. Beside a 16-bit game, which needs its own `WAVEMIX.DLL`, it uses the subfolder `Launcher`.
 
-The launcher lists games in its own folder, in `play` inside and beside it, and in folders you add. `make clean` deletes `dist/` with everything installed there: in this repository, install to `play/`.
+The launcher lists games in its own folder, in `play` inside and beside it, and in folders you add, with their subfolders. For each it shows the data (German CD, English CD, both CDs, free assets, a mix, or incomplete) and the languages. It tells original from free data by the size of one file of each type. `make clean` deletes `dist/` with everything installed there: in this repository, install to `play/`.
 
 ## Install
 
-Until a game is installed, the launcher asks for an ISO image, a CD or folder, or offers to download the free assets. It takes the language from the CD. **Mix original and free assets** opens the full page described here.
+Until a game is installed, the launcher asks for an ISO image, a CD or folder, or offers to download the free assets. **Mix original and free assets** opens the full page described here.
 
-Add one or more sources on the **Install** page, or drop them on the window:
+The **Install** page has a line for each source: the German original, the English original and the free assets. The launcher fills them with the sources of the last session, images beside itself, in `play` and in `Downloads`, CD drives and installed games. For a missing source, the line's button opens the CD's page on archive.org or downloads the free assets. To add a source, select it or drop it on the window:
 
 - an original German or English CD, as a drive, a copied folder or an ISO image (`.iso`, or `.bin`, `.img` and `.mdf` with raw sectors)
 - a folder prepared by the [free asset pack](https://github.com/maci0/holiday-free-data)
+- an installed game with only original or only free data
 
 Then choose **Original** or **Free** for each type.
 
@@ -35,14 +36,16 @@ Then choose **Original** or **Free** for each type.
 
 Rules and texts decide the languages:
 
-| Source | Languages | LAN games |
-| --- | --- | --- |
-| Free | English and German | yes |
-| Both original CDs | English and German | yes |
-| Original English CD | English | yes |
-| Original German CD | German, only with `HOLIDAY32HD.EXE` | no |
+| Source | Languages |
+| --- | --- |
+| Free | English and German |
+| Both original CDs | English and German |
+| Original English CD | English |
+| Original German CD | German, only with `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE` |
 
-Where the chosen CD lacks a file, such as the later ending movies on the German CD, the installer takes it from the other sources. The target must be a new folder. A cancelled or failed installation is removed.
+A game without the launcher's language starts in the one it has.
+
+Where the chosen CD lacks a file, such as the later ending movies on the German CD, the installer takes it from the other sources. The target must be a new folder; without a choice it is `play\holiday-german`, `-english`, `-original` (both CDs), `-free` or `-mixed`. A cancelled or failed installation is removed.
 
 On Linux, `install.sh` does the same from a terminal. It also accepts an unprepared free asset checkout, which needs Python, Pillow, FFmpeg and `DELPHI32`:
 
@@ -61,7 +64,7 @@ On Windows, use `INSTALL.EXE play\holiday /from=D:\ /from=C:\free /rules=free`. 
 2. The guest selects **I am ready**, then the host selects **Start the game**.
 3. The host chooses **2 players** or **Load LAN game** in the game. When the island opens, the guest's game starts and connects by itself. The host selects **Allow Guest**.
 
-Both players need the same `HOLIDAY32MP.EXE`; the lobby compares its checksum. Allow TCP 17492 and 17493 and UDP 17493 through the host's firewall, and UDP 17493 through the guest's to see the list. Names, chat and game data are unencrypted: use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan).
+The lobby reads the LAN protocol's name from each player's `HOLIDAY32MP.EXE` and only lets a game start if they are the same; the builds may differ. See [when the protocol changes](../docs/build.md#play-on-a-lan). The players' data may differ too: the host sends its prices and rules, and each game draws the island from its own files. Allow TCP 17492 and 17493 and UDP 17493 through the host's firewall, and UDP 17493 through the guest's to see the list. Names, chat and game data are unencrypted: use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan).
 
 ## Flatpak
 

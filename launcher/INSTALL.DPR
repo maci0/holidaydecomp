@@ -26,7 +26,7 @@ begin
   WriteLn;
   WriteLn('TARGET    a new folder for the game');
   WriteLn('/from     an original CD, its ISO image, an installed copy, or the free assets; repeat for several');
-  WriteLn('/programs the folder with HOLIDAY32HD.EXE and WAVEMIX.DLL; default: this program''s');
+  WriteLn('/programs the folder with HOLIDAY32HD.EXE, HOLIDAY32MP.EXE and WAVEMIX.DLL; default: this program''s');
   WriteLn('/TYPE     graphics, movies, sound, music, speech, rules or all; default: original if a /from has it');
   Halt(2);
 end;
@@ -82,8 +82,7 @@ begin
         if not Known then Usage;
       end;
       Installer.Install(Programs, Target, Original, Console.Progress);
-      Write('Installed in ', Target, '. Languages: ', Installer.Languages(Original), '. LAN games: ');
-      if Installer.AllowsLan(Original) then WriteLn('yes') else WriteLn('no, they need the English CD or free rules');
+      WriteLn('Installed in ', Target, '. Languages: ', Installer.Languages(Original), '.');
     except
       on E: Exception do
       begin

@@ -72,12 +72,12 @@ class Win32DataTest(unittest.TestCase):
             activation = screen.split("procedure ActivateMainWindowAfterStartup(Window: Pointer);")[-1]
             self.assertLess(activation.index("    Show;"), activation.index("    AnimationsTimer.Enabled := True;"))
 
-    def test_german_retail_media_is_selected_only_in_single_player_win32_hd(self):
+    def test_german_retail_media_is_selected_in_win32_hd_and_multiplayer(self):
         state = ROOT / "src/main/STATEIO.PAS"
         for defines in EDITIONS:
             text = compiled(state, defines)
             with self.subTest(defines=defines):
-                self.assertEqual("MAP.GermanRetailMedia :=" in text, "HD" in defines and "MULTIPLAYER" not in defines)
+                self.assertEqual("MAP.GermanRetailMedia :=" in text, "HD" in defines)
                 self.assertIn("FileExists(MAP.GameDataDirectory + 'Modatyp.dat')", text)
 
     def test_win32_scenario_saves_open_read_only(self):

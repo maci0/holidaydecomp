@@ -6,12 +6,10 @@ unit ASSETS;
 
 interface
 
-uses Windows, SysUtils, Classes;
+uses Windows, SysUtils, Classes, GAMES;
 
 type
-  TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
-  TAssetTypes = set of TAssetType;
-  TSourceKind = (skGerman, skEnglish, skFree);
+  TSourceKind = (skGerman, skEnglish, skFree); { an installed copy of both CDs counts as English }
   { Reads a folder or an ISO 9660 image. }
   TAssetSource = class
   private
@@ -22,11 +20,15 @@ type
     FSectorSize, FDataOffset: Integer;
     procedure ListFolder(const Folder: string);
     procedure ListImage(Sector, Size: LongWord; const Folder: string; Depth: Integer);
+    procedure FindRoot;
+    procedure Identify;
     procedure OpenImage;
+    procedure Release;
     procedure ReadSector(Sector: LongWord; var Buffer);
     function Index(const Name: string): Integer;
   public
-    { Raises Exception if Path has no game files. }
+    { Path is an image, a CD, a game's folder, one of its subfolders, or a folder with one of these. Raises Exception if it
+      has no game files. }
     constructor Create(const Path: string);
     destructor Destroy; override;
     function Has(const Name: string): Boolean;
@@ -48,6 +50,10 @@ type
     destructor Destroy; override;
     { Replaces the source of the same kind. }
     function Add(const Path: string): TSourceKind;
+    { Adds only a kind that has no source yet, without raising exceptions. }
+    procedure Offer(const Path: string);
+    function Complete: Boolean;
+    function Count: Integer;
     procedure Remove(Kind: TSourceKind);
     function SourcePath(Kind: TSourceKind): string;
     { Original lists the types to take from the CDs. Programs has HOLIDAY32*.EXE and WAVEMIX.DLL. Target must not
@@ -55,18 +61,21 @@ type
     procedure Install(const Programs, Target: string; Original: TAssetTypes; Progress: TInstallProgress);
     { '' if Install can start with these choices, else why not. }
     function Problem(const Programs: string; Original: TAssetTypes): string;
-    { What the finished game can do. }
+    { Of the finished game. }
     function Languages(Original: TAssetTypes): string;
-    function AllowsLan(Original: TAssetTypes): Boolean;
+    { A word for the name of its folder. }
+    function ShortName(Original: TAssetTypes): string;
   end;
 
 const
   AssetNames: array[TAssetType] of string = ('graphics', 'movies', 'sound', 'music', 'speech', 'rules');
   SourceNames: array[TSourceKind] of string = ('original German', 'original English', 'free');
 
+procedure RemoveTree(const Folder: string);
+
 implementation
 
-uses FileCtrl, GAMES;
+uses FileCtrl;
 
 type
   TEntry = class
@@ -81,19 +90,92 @@ const
     'GFXPOS|GROUNDNR|GROUNPOS|HAUSNR|HAUSPOS|INFOBOX|NEINTRAG|PALMEPOS|STRASPOS|UEBERMAP|';
   Extensions = '|.AVI|.BMP|.DAT|.HIS|.MAP|.MID|.TXT|.WAV|';
   Challenges = 6;
+  Images: array[0..3] of string = ('.iso', '.mdf', '.img', '.bin');
+
+function IsGameFolder(const Folder: string): Boolean;
+begin
+  Result := FileExists(Folder + '\DATA\MODATYP.DAT');
+end;
+
+{ Lets a folder stand for the game or the one image inside it, a game's subfolder for the game, and a cue sheet for its
+  image. }
+procedure TAssetSource.FindRoot;
+var
+  Search: TSearchRec;
+  Image, Parent, Extension: string;
+  I: Integer;
+begin
+  Extension := LowerCase(ExtractFileExt(FPath));
+  if FileExists(FPath) and ((Extension = '.cue') or (Extension = '.ccd') or (Extension = '.mds')) then
+    for I := Low(Images) to High(Images) do
+      if FileExists(ChangeFileExt(FPath, Images[I])) then
+      begin
+        FPath := ChangeFileExt(FPath, Images[I]);
+        Exit;
+      end;
+  if not DirectoryExists(FPath) or IsGameFolder(FPath) then Exit;
+  Parent := ExcludeTrailingPathDelimiter(ExtractFilePath(FPath));
+  if IsGameFolder(Parent) then
+  begin
+    FPath := Parent;
+    Exit;
+  end;
+  Image := '';
+  if FindFirst(FPath + '\*', faAnyFile, Search) <> 0 then Exit;
+  try
+    repeat
+      if Search.Attr and faDirectory <> 0 then
+      begin
+        if (Search.Name[1] <> '.') and IsGameFolder(FPath + '\' + Search.Name) then
+        begin
+          FPath := FPath + '\' + Search.Name;
+          Exit;
+        end;
+      end
+      else
+        for I := Low(Images) to High(Images) do
+          if LowerCase(ExtractFileExt(Search.Name)) = Images[I] then
+            if Image = '' then Image := FPath + '\' + Search.Name
+            else Image := '?';
+    until FindNext(Search) <> 0;
+  finally
+    SysUtils.FindClose(Search);
+  end;
+  if (Image <> '') and (Image <> '?') then FPath := Image;
+end;
 
 constructor TAssetSource.Create(const Path: string);
 begin
   inherited Create;
   FPath := ExcludeTrailingPathDelimiter(ExpandFileName(Path));
   FFiles := TStringList.Create;
+  FindRoot;
   if DirectoryExists(FPath) then ListFolder('')
   else if FileExists(FPath) then OpenImage
-  else raise Exception.Create(FPath + ' does not exist.');
+  else raise Exception.Create(FPath + Local(' does not exist.', ' ist nicht vorhanden.'));
+  Release;
   FFiles.Sorted := True;
   if not Has('DATA\MODATYP.DAT') or not Has('TEXTE\START.TXT') then
-    raise Exception.Create(FPath + ' is not a Holiday Island CD, image or game folder.');
-  if Has('DEUTSCH\START.TXT') then FKind := skFree
+    raise Exception.Create(FPath + Local(' is not a Holiday Island CD, image or game folder.',
+      ' ist keine CD, kein Abbild und kein Spielordner von Holiday Island.'));
+  Identify;
+end;
+
+procedure TAssetSource.Identify;
+var
+  Sizes: TMarkSizes;
+  Asset: TAssetType;
+  Original: TAssetTypes;
+begin
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if Has(MarkNames[Asset]) then Sizes[Asset] := Size(MarkNames[Asset]) else Sizes[Asset] := 0;
+  Original := OriginalTypes(Sizes, Has('DEUTSCH\START.TXT'));
+  { A copy may lack a type, but must not have another kind's. }
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if (Sizes[Asset] > 0) and ((Asset in Original) <> (atRules in Original)) then
+      raise Exception.Create(FPath + Local(' mixes original and free data. Add the CDs, images or free assets it was made from.',
+        ' mischt originale und freie Daten. F'#252'gen Sie die CDs, Abbilder oder freien Daten hinzu, aus denen es entstand.'));
+  if not (atRules in Original) then FKind := skFree
   else if Has('UPGRADE\SZENARIO.TXT') then FKind := skEnglish
   else FKind := skGerman;
 end;
@@ -152,8 +234,15 @@ end;
 
 procedure TAssetSource.ReadSector(Sector: LongWord; var Buffer);
 begin
+  if FImage = nil then FImage := TFileStream.Create(FPath, fmOpenRead or fmShareDenyWrite);
   if FImage.Seek(Int64(Sector) * FSectorSize + FDataOffset, soBeginning) < 0 then Abort;
   FImage.ReadBuffer(Buffer, SectorBytes);
+end;
+
+{ An image stays closed until it is read again, so that the player can move or delete it. }
+procedure TAssetSource.Release;
+begin
+  FreeAndNil(FImage);
 end;
 
 procedure TAssetSource.OpenImage;
@@ -179,7 +268,7 @@ begin
       Exit;
     end;
   end;
-  raise Exception.Create(FPath + ' is not a CD image (ISO 9660).');
+  raise Exception.Create(FPath + Local(' is not a CD image (ISO 9660).', ' ist kein CD-Abbild (ISO 9660).'));
 end;
 
 procedure TAssetSource.ListImage(Sector, Size: LongWord; const Folder: string; Depth: Integer);
@@ -249,7 +338,7 @@ var
   Left, Count: Integer;
   Sector: LongWord;
 begin
-  if FImage = nil then
+  if FSectorSize = 0 then
   begin
     if not CopyFile(PChar(FPath + '\' + Name), PChar(Target), True) then
       raise Exception.Create(FPath + '\' + Name + ': ' + SysErrorMessage(GetLastError));
@@ -285,7 +374,7 @@ var
   Part: string;
 begin
   Entry := TEntry(FFiles.Objects[Index(Name)]);
-  if FImage = nil then
+  if FSectorSize = 0 then
   begin
     Input := TFileStream.Create(FPath + '\' + Name, fmOpenRead or fmShareDenyNone);
     try
@@ -328,6 +417,31 @@ begin
   FSources[Result] := Source;
 end;
 
+procedure TInstaller.Offer(const Path: string);
+var
+  Source: TAssetSource;
+begin
+  try
+    Source := TAssetSource.Create(Path);
+  except
+    on Exception do Exit; { not a source }
+  end;
+  if FSources[Source.Kind] = nil then FSources[Source.Kind] := Source else Source.Free;
+end;
+
+function TInstaller.Complete: Boolean;
+begin
+  Result := Count = Ord(High(TSourceKind)) + 1;
+end;
+
+function TInstaller.Count: Integer;
+var
+  Kind: TSourceKind;
+begin
+  Result := 0;
+  for Kind := Low(TSourceKind) to High(TSourceKind) do if FSources[Kind] <> nil then Inc(Result);
+end;
+
 procedure TInstaller.Remove(Kind: TSourceKind);
 begin
   FreeAndNil(FSources[Kind]);
@@ -357,7 +471,7 @@ end;
 procedure TInstaller.Plan(Original: TAssetTypes);
 var
   Kind: TSourceKind;
-  GermanOnly, German: Boolean;
+  GermanOnly, German, Bilingual: Boolean;
   I: Integer;
   Name, Folder: string;
 
@@ -419,7 +533,8 @@ begin
   FreeAndNil(FPlan);
   FPlan := TStringList.Create;
   GermanOnly := (atRules in Original) and (FSources[skEnglish] = nil);
-  German := not (atRules in Original) or (FSources[skGerman] <> nil);
+  Bilingual := (FSources[skEnglish] <> nil) and FSources[skEnglish].Has('DEUTSCH\START.TXT');
+  German := not (atRules in Original) or (FSources[skGerman] <> nil) or Bilingual;
   { The English CD has more movies and pictures. }
   Take(skEnglish);
   Take(skGerman);
@@ -433,7 +548,7 @@ begin
     if (ExtractFileDir(Name) = 'UPGRADE') and (ExtractFileExt(Name) <> '.TXT') then
       TakeGerman('DEUTSCH\' + ExtractFileName(Name), Name);
   end;
-  if atRules in Original then
+  if (atRules in Original) and not Bilingual then
   begin
     with FSources[skGerman] do
       for I := 0 to FFiles.Count - 1 do
@@ -453,7 +568,7 @@ var
     I: Integer;
   begin
     if (Rows.Count < First) or (English.Count < First + Count) then
-      raise Exception.Create(Name + ' does not have the expected rows.');
+      raise Exception.Create(Name + Local(' does not have the expected rows.', ' hat nicht die erwarteten Zeilen.'));
     for I := First to First + Count - 1 do Rows.Insert(I, English[I]);
   end;
 
@@ -499,20 +614,24 @@ var
   procedure Need(const Name: string);
   begin
     if (Result = '') and (FPlan.IndexOfName(Name) < 0) then
-      Result := 'The chosen sources have no ' + Name + '.';
+      Result := Local('The chosen sources have no ', 'In den gew'#228'hlten Quellen fehlt ') + Name + ' (' +
+        AssetTitle(TypeOf(Name)) + ').';
   end;
 
 begin
   Result := '';
   for Asset := Low(TAssetType) to High(TAssetType) do
     if (Asset in Original) and (FSources[skGerman] = nil) and (FSources[skEnglish] = nil) then
-      Result := 'Add an original CD, ISO image or game folder for the ' + AssetNames[Asset] + '.'
+      Result := Local('Add an original CD or its ISO image for: ',
+        'F'#252'gen Sie eine Original-CD oder ihr ISO-Abbild hinzu f'#252'r: ') + AssetTitle(Asset) + '.'
     else if not (Asset in Original) and (FSources[skFree] = nil) then
-      Result := 'Add the free assets for the ' + AssetNames[Asset] + '.';
+      Result := Local('Add the free assets for: ', 'F'#252'gen Sie die freien Daten hinzu f'#252'r: ') + AssetTitle(Asset) + '.';
   if Result <> '' then Exit;
-  if not HasBuild(Programs, gbHD32) or not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
+  if not HasBuild(Programs, gbHD32) or not HasBuild(Programs, gbLan) or
+    not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
   begin
-    Result := 'HOLIDAY32HD.EXE and WAVEMIX.DLL are not in ' + Programs + '.';
+    Result := Local('HOLIDAY32HD.EXE, HOLIDAY32MP.EXE and WAVEMIX.DLL are not in ',
+      'HOLIDAY32HD.EXE, HOLIDAY32MP.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
     Exit;
   end;
   Plan(Original);
@@ -528,15 +647,20 @@ end;
 
 function TInstaller.Languages(Original: TAssetTypes): string;
 begin
-  if not (atRules in Original) or ((FSources[skGerman] <> nil) and (FSources[skEnglish] <> nil)) then
+  if not (atRules in Original) or ((FSources[skEnglish] <> nil) and
+    ((FSources[skGerman] <> nil) or FSources[skEnglish].Has('DEUTSCH\START.TXT'))) then
     Result := 'English, Deutsch'
   else if FSources[skEnglish] <> nil then Result := 'English'
   else Result := 'Deutsch';
 end;
 
-function TInstaller.AllowsLan(Original: TAssetTypes): Boolean;
+function TInstaller.ShortName(Original: TAssetTypes): string;
 begin
-  Result := Languages(Original) <> 'Deutsch';
+  if Original = [] then Result := 'free'
+  else if Original <> AllAssets then Result := 'mixed'
+  else if Languages(Original) = 'Deutsch' then Result := 'german'
+  else if Languages(Original) = 'English' then Result := 'english'
+  else Result := 'original';
 end;
 
 procedure WriteText(const FileName, Text: string);
@@ -551,7 +675,6 @@ begin
   end;
 end;
 
-{ Removes what this installation wrote; the folder did not exist before. }
 procedure RemoveTree(const Folder: string);
 var
   Search: TSearchRec;
@@ -577,6 +700,13 @@ var
   Build: TBuild;
   Source: TAssetSource;
 
+  procedure ReleaseSources;
+  var
+    Kind: TSourceKind;
+  begin
+    for Kind := Low(TSourceKind) to High(TSourceKind) do if FSources[Kind] <> nil then FSources[Kind].Release;
+  end;
+
   procedure CopyProgram(const Name: string);
   begin
     if not CopyFile(PChar(WithSlash(Programs) + Name), PChar(Into + '\' + Name), True) then
@@ -587,14 +717,17 @@ begin
   FileName := Problem(Programs, Original);
   if FileName <> '' then raise Exception.Create(FileName);
   Into := ExcludeTrailingPathDelimiter(ExpandFileName(Target));
-  if FileExists(Into) or DirectoryExists(Into) then raise Exception.Create(Into + ' already exists.');
+  if FileExists(Into) or DirectoryExists(Into) then
+    raise Exception.Create(Into + Local(' already exists.', ' ist schon vorhanden.'));
   Total := 1;
   for I := 0 to FPlan.Count - 1 do
     Total := Total + TAssetSource(FPlan.Objects[I]).Size(FPlan.Values[FPlan.Names[I]]);
-  if not ForceDirectories(Into) then raise Exception.Create('Cannot create ' + Into + '.');
+  if not ForceDirectories(Into) then
+    raise Exception.Create(Into + Local(' cannot be created.', ' kann nicht angelegt werden.'));
   try
     if GetDiskFreeSpaceEx(PChar(Into), Free, Whole, nil) and (Free < Total + 16 * 1024 * 1024) then
-      raise Exception.CreateFmt('The game needs %d MB of free space.', [Total div (1024 * 1024) + 16]);
+      raise Exception.CreateFmt(Local('The game needs %d MB of free space.', 'Das Spiel braucht %d MB freien Speicher.'),
+        [Total div (1024 * 1024) + 16]);
     Done := 0;
     for I := 0 to FPlan.Count - 1 do
     begin
@@ -612,15 +745,18 @@ begin
     end;
     for Build := gbHD32 to gbClassic32 do
       { The classic game reads neither the 24-bit graphics nor a German CD. }
-      if HasBuild(Programs, Build) and ((Build = gbHD32) or AllowsLan(Original)) and
-        ((Build <> gbClassic32) or not DirectoryExists(Into + '\GRAFIK2')) then CopyProgram(Builds[Build].FileName);
+      if HasBuild(Programs, Build) and ((Build <> gbClassic32) or
+        (not DirectoryExists(Into + '\GRAFIK2') and (Languages(Original) <> 'Deutsch'))) then
+        CopyProgram(Builds[Build].FileName);
     CopyProgram('WAVEMIX.DLL');
-    WriteText(Into + '\setup.dat', '.\'#13#10'0'#13#10'0'#13#10'H'#13#10'H'#13#10);
+    PrepareFolder(Into);
     Progress(100, '');
   except
+    ReleaseSources;
     RemoveTree(Into);
     raise;
   end;
+  ReleaseSources;
 end;
 
 end.

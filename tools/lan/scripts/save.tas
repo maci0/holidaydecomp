@@ -3,8 +3,7 @@ include new-game.inc
 click host 120 8
 expect turn > 0
 click guest 357 46
-click guest 300 150
-expect placements > 0
+build guest 300,150 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120
 key host ctrl+s
 sleep 1.5
 shot host save-dialog

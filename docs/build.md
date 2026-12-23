@@ -205,9 +205,10 @@ make multiplayer
 ../holiday-free-data/install.sh mp32 dist/HOLIDAY32MP.EXE play/mp32-rgb
 ```
 
-Install the same build on both computers with the full data pack and
-`WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
-map scale, interface scale and language.
+Install a build with the same LAN protocol on both computers, with the full data
+pack and `WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
+map scale, interface scale and language. The data may come from the German CD,
+the English CD, the free assets or a mix, different on each side.
 
 1. From the installed directory, run `wine HOLIDAY32MP.EXE /host /en /skipintro`.
    Choose **2 players** to generate an island. The host listens on TCP 17492
@@ -222,10 +223,23 @@ The host runs the simulation and sends the island when the guest joins.
 Later updates carry only what changed, compressed, once per ten game ticks. They
 leave after two ticks if money, the turn or a message changed, and at once after
 a guest's action. The guest shows figures about a second late, tick by tick, so
-they move evenly. Each computer renders its own view and controls its camera. The host checks the guest's commands against
-the current turn and game rules. The companies share a calendar and keep
-separate land, buildings, balances, loans and accounts. Omit `/host` and
-`/join` for solo play.
+they move evenly. Each computer renders its own view and controls its camera.
+The host checks the guest's commands against the current turn and game rules.
+The companies share a calendar and keep separate land, buildings, balances,
+loans and accounts. Omit `/host` and `/join` for solo play.
+
+The host also sends its prices, building data and economic rules (4842 bytes,
+`TWorldRules` in `LANWORLD.PAS`). The guest uses them instead of its own, so both
+see the same amounts even if their data differs. It refuses a host whose
+buildings have other classes or placement rules than its own data, because it
+draws and places them itself.
+
+The guest's first message, `WireHello` in `LANPLAY.PAS`, ends with the protocol's
+name of 8 characters, such as `HILAN005`. A host refuses a guest with another
+name, and the launcher's lobby compares the names found in both programs. Raise
+the number when the messages, the world data or the host's handling of a guest's
+actions change, and copy the text to `HELLO` in `tools/lan/wire.py`. Other changes
+keep it, so that different releases can play together.
 
 Use **Save LAN game** or Ctrl+S on the host during either player's turn. Choose
 **Load LAN game** from the host setup screen to resume a `.lan` save. LAN files
@@ -247,7 +261,8 @@ The strip beside the lower scroll bar shows the connection state and the bytes
 per second. The network icon at the right end of the tool buttons shows the state
 by color. A click on either works like Ctrl+F8, which on either computer graphs bytes per second in each direction, network
 jitter (how much the time between updates varies) and the time spent processing
-an update. The guest also sees how long the host takes to answer an action.
+an update. The guest also sees how long the host takes to answer an action, in
+milliseconds beside the bytes per second.
 
 ### LAN replays
 
@@ -272,9 +287,10 @@ uv run --frozen python tools/lan/tas.py --game play/mp32-rgb --exe dist/HOLIDAY3
 | `performance.tas` | The Ctrl+F8 display on both computers |
 | `latency.tas` | Time from a guest's click to the message, and from there to the changed world |
 
-The runner fixes the random seed in its copy of the EXE, so every run starts on
+The runner fixes the random seed in its copy of the EXE, so every run with the same host data starts on
 the same island. Timing follows the real clock, so worlds differ between runs.
-The verbs are listed at the top of `tas.py`. Screenshots and recorded traffic go
+`--guest-game DIR` gives the guest another installation, such as the German CD
+against the free assets. The verbs are listed at the top of `tas.py`. Screenshots and recorded traffic go
 to the `--out` directory. `make multiplayer` also runs
 `src/probes/lan/LANSTATECHECK.DPR`, which checks the update encoding on random
 worlds and damaged updates, LAN save files and the victory rules.

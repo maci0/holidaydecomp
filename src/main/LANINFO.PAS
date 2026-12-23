@@ -112,7 +112,7 @@ begin
     Color := Good;
     if Rate < 1024 then Text := IntToStr(Rate) + ' B/s' else Text := Format('%.1f KB/s', [Rate / 1024]);
     if LANPLAY.IsGuest and (LANPLAY.Traffic.Answers > 0) then
-      Text := Text + Format(', %s %.1f ms', [Local('answer', 'Antwort'), LANPLAY.Traffic.AnswerMicroseconds / 1000]);
+      Text := Text + Format(', %.0f ms', [LANPLAY.Traffic.AnswerMicroseconds / 1000]);
     Text := Local('Connected, ', 'Verbunden, ') + Text;
   end
   else if LANPLAY.IsGuest or (LanOutcome <> LanInProgress) then

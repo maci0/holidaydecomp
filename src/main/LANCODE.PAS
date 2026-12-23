@@ -15,7 +15,7 @@ const
   LanCoarseSide = 126;
   LanCoarseBytes = LanCoarseSide * LanCoarseSide;
   LanRegionBytes = LanCoarseSide * LanSide * SizeOf(Word);
-  LanHeaderBytes = 16340; { ends with the lengths of the four lists }
+  LanHeaderBytes = 21182; { ends with the lengths of the four lists }
   LastLanSlot = 1600;
   LastLanKind = 80;
   MaxLanSteps = 64;

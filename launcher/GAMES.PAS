@@ -1,5 +1,5 @@
 unit GAMES;
-{ Finds installed games, keeps the settings and builds the command line. }
+{ Finds installed games and tells what they hold, keeps the settings and builds the command line. }
 
 interface
 
@@ -13,6 +13,13 @@ const
 type
   TBuild = (gbHD32, gbLan, gbClassic32, gbHD16, gbEnglish16, gbGerman16);
   TMode = (gmSolo, gmHost, gmJoin);
+  TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
+  TAssetTypes = set of TAssetType;
+  TMarkSizes = array[TAssetType] of Integer; { 0 for a missing file }
+  TGameData = record
+    Original, Free: TAssetTypes; { a type in neither is missing }
+    English, German: Boolean; { the languages of the texts }
+  end;
   TBuildInfo = record
     FileName, Title: string;
     HD, Win32, Retail: Boolean; { Retail: one fixed language and no options }
@@ -24,6 +31,7 @@ type
     Width, Height: Integer; { 0 is the desktop size }
     Scale, MapScale, FrameLimit: Integer;
     PlayerName, HostAddress: string;
+    Sources: array[0..2] of string; { of the Install page }
   end;
 
 const
@@ -34,20 +42,44 @@ const
     (FileName: 'HOLIDAYHD.EXE'; Title: '16-bit HD'; HD: True; Win32: False; Retail: False),
     (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; HD: False; Win32: False; Retail: True),
     (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; HD: False; Win32: False; Retail: True));
+  AllAssets = [Low(TAssetType)..High(TAssetType)];
+  { One file of each type. Both CDs have it in this size, the free assets in another. }
+  MarkNames: array[TAssetType] of string = ('DATA\HAUSPOS.DAT', 'DATA\FILMNAME.DAT', 'SOUND\BREMS8B.WAV',
+    'MUSIK\HOLIDAY.MID', 'DATA\SOUNNAME.DAT', 'DATA\MODATYP.DAT');
+  MarkSizes: TMarkSizes = (61892, 1536, 36988, 33490, 2628, 1644);
+  EnglishRetailBytes = 689392; { both CDs name their program HOLIDAY.EXE }
+  { Every folder beside the program, films and sound in high quality. }
+  SetupText = '.\'#13#10'0'#13#10'0'#13#10'H'#13#10'H'#13#10;
 
+var
+  GermanMessages: Boolean;
+
+function Local(const English, German: string): string;
 function DefaultSettings: TSettings;
 procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
 procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings);
-{ Lists the folders with a game: Base, its subfolders, those of Base\play and of play beside Base, and Added. }
-procedure FindFolders(const Base: string; Added, Found: TStrings);
+{ Lists the folders with a game: Base, its subfolders, those of Base\play and of play beside Base, the same for Home, and
+  Added with its subfolders. }
+procedure FindFolders(const Base, Home: string; Added, Found: TStrings);
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
+function BuildTitle(const Folder: string; Build: TBuild): string;
 function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
-{ '' if the game can start, else what is missing. }
+{ '' if the game can start, else what is missing. PrepareFolder supplies a missing setup.dat. }
 function MissingPart(const Folder: string; Build: TBuild): string;
+procedure PrepareFolder(const Folder: string);
+{ The types whose file has the size it has on the CDs. Bilingual: the data has a DEUTSCH folder, as all free data does. }
+function OriginalTypes(const Sizes: TMarkSizes; Bilingual: Boolean): TAssetTypes;
+function GameData(const Folder: string): TGameData;
+{ Such as 'free assets' or 'German CD'. }
+function DataTitle(const Data: TGameData): string;
+{ For a mix: which types are original. }
+function DataDetails(const Data: TGameData): string;
+function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
 function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string): string;
-function FileChecksum(const FileName: string): string;
+{ Names the LAN messages the game program understands (WireHello in LANPLAY.PAS). Raises Exception. }
+function LanProtocol(const FileName: string): string;
 function WithSlash(const Folder: string): string;
 
 implementation
@@ -56,7 +88,16 @@ uses Windows, SysUtils, IniFiles, FileCtrl;
 
 const
   Section = 'Launcher';
-  RequiredFolders: array[0..6] of string = ('DATA', 'GRAFIK', 'MAPS', 'MUSIK', 'SOUND', 'SZENARIO', 'TEXTE');
+type
+  { Where setup.dat puts the files. The original installer can leave some on the CD. }
+  TLayout = record
+    Root, Graphics, Speech: string;
+  end;
+
+function Local(const English, German: string): string;
+begin
+  if GermanMessages then Result := German else Result := English;
+end;
 
 function WithSlash(const Folder: string): string;
 begin
@@ -107,6 +148,7 @@ begin
       FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
       PlayerName := Ini.ReadString(Section, 'PlayerName', '');
       HostAddress := Ini.ReadString(Section, 'HostAddress', '');
+      for I := Low(Sources) to High(Sources) do Sources[I] := Ini.ReadString('Sources', IntToStr(I), '');
     end;
     Folders.Clear;
     for I := 0 to Ini.ReadInteger('Folders', 'Count', 0) - 1 do
@@ -142,6 +184,7 @@ begin
       Ini.WriteInteger(Section, 'FrameLimit', FrameLimit);
       Ini.WriteString(Section, 'PlayerName', PlayerName);
       Ini.WriteString(Section, 'HostAddress', HostAddress);
+      for I := Low(Sources) to High(Sources) do Ini.WriteString('Sources', IntToStr(I), Sources[I]);
     end;
     Ini.EraseSection('Folders');
     Ini.WriteInteger('Folders', 'Count', Folders.Count);
@@ -156,7 +199,55 @@ begin
   Result := (Folder <> '') and FileExists(WithSlash(Folder) + Builds[Build].FileName);
 end;
 
-procedure FindFolders(const Base: string; Added, Found: TStrings);
+function FileBytes(const FileName: string): Integer;
+var
+  Search: TSearchRec;
+begin
+  Result := 0;
+  if FindFirst(FileName, faAnyFile, Search) <> 0 then Exit;
+  if Search.Attr and faDirectory = 0 then Result := Search.Size;
+  SysUtils.FindClose(Search);
+end;
+
+function EnglishRetail(const Folder: string): Boolean;
+begin
+  Result := FileBytes(WithSlash(Folder) + Builds[gbGerman16].FileName) = EnglishRetailBytes;
+end;
+
+function BuildTitle(const Folder: string; Build: TBuild): string;
+begin
+  Result := Builds[Build].Title;
+  if (Build = gbGerman16) and EnglishRetail(Folder) then Result := Builds[gbEnglish16].Title;
+end;
+
+function ReadLayout(const Folder: string): TLayout;
+var
+  Lines: TStringList;
+  Root: string;
+begin
+  Root := WithSlash(Folder);
+  Result.Root := Root;
+  Result.Graphics := Root;
+  Result.Speech := Root;
+  if not FileExists(Root + 'setup.dat') then Exit;
+  Lines := TStringList.Create;
+  try
+    try
+      Lines.LoadFromFile(Root + 'setup.dat');
+    except
+      on EStreamError do Exit;
+    end;
+    if Lines.Count < 3 then Exit;
+    if ExtractFileDrive(Lines[0]) <> '' then Result.Root := WithSlash(Lines[0])
+    else Result.Root := WithSlash(ExpandFileName(Root + Lines[0]));
+    if Lines[1] <> '0' then Result.Speech := Result.Root;
+    if Lines[2] <> '0' then Result.Graphics := Result.Root;
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure FindFolders(const Base, Home: string; Added, Found: TStrings);
 var
   I: Integer;
 
@@ -166,7 +257,8 @@ var
   begin
     if Found.IndexOf(Folder) >= 0 then Exit;
     for Build := Low(TBuild) to High(TBuild) do
-      if HasBuild(Folder, Build) and DirectoryExists(WithSlash(Folder) + 'DATA') then
+      if HasBuild(Folder, Build) and (DirectoryExists(WithSlash(Folder) + 'DATA') or
+        FileExists(WithSlash(Folder) + 'setup.dat')) then
       begin
         Found.Add(Folder);
         Exit;
@@ -187,33 +279,55 @@ var
     end;
   end;
 
+  procedure CheckAround(const Folder: string);
+  begin
+    Check(ExcludeTrailingPathDelimiter(Folder));
+    CheckSubfolders(WithSlash(Folder));
+    CheckSubfolders(WithSlash(Folder) + 'play\');
+    { A launcher in the repository's dist finds the games in its play folder. }
+    CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Folder)) + 'play\');
+  end;
+
 begin
   Found.Clear;
-  Check(ExcludeTrailingPathDelimiter(Base));
-  CheckSubfolders(WithSlash(Base));
-  CheckSubfolders(WithSlash(Base) + 'play\');
-  { A launcher in the repository's dist finds the games in its play folder. }
-  CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Base)) + 'play\');
-  for I := 0 to Added.Count - 1 do Check(Added[I]);
+  CheckAround(Base);
+  if CompareText(WithSlash(Home), WithSlash(Base)) <> 0 then CheckAround(Home);
+  for I := 0 to Added.Count - 1 do
+  begin
+    Check(Added[I]);
+    CheckSubfolders(WithSlash(Added[I]));
+  end;
 end;
 
 function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
 var
   Root: string;
+  Layout: TLayout;
 begin
   Root := WithSlash(Folder);
-  if Builds[Build].Retail then Result := German = (Build = gbGerman16)
-  else if not German then Result := DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Root + 'SPRACHE1')
-  else Result := FileExists(Root + 'DEUTSCH\START.TXT') or
-    { Only this build reads the German CD's own files. }
-    ((Build = gbHD32) and FileExists(Root + 'TEXTE\START.TXT') and DirectoryExists(Root + 'SPRADEU1'));
+  if Builds[Build].Retail then
+  begin
+    Result := German = ((Build = gbGerman16) and not EnglishRetail(Folder));
+    Exit;
+  end;
+  Layout := ReadLayout(Folder);
+  if not German then Result := DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1')
+  else Result := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
+    { These builds read the German CD's own files. An English installation can have German speech, but no German texts. }
+    ((Build in [gbHD32, gbLan]) and FileExists(Layout.Root + 'TEXTE\START.TXT') and
+    not DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
 end;
 
 function MissingPart(const Folder: string; Build: TBuild): string;
-const
-  Files: array[0..1] of string = ('setup.dat', 'WAVEMIX.DLL');
 var
-  I: Integer;
+  Layout: TLayout;
+
+  procedure Need(const Root, Name: string);
+  begin
+    if (Result = '') and not DirectoryExists(Root + Name) then
+      if CompareText(Root, WithSlash(Folder)) = 0 then Result := Name else Result := Root + Name;
+  end;
+
 begin
   Result := '';
   if not HasBuild(Folder, Build) then
@@ -221,18 +335,107 @@ begin
     Result := Builds[Build].FileName;
     Exit;
   end;
-  for I := Low(Files) to High(Files) do
-    if not FileExists(WithSlash(Folder) + Files[I]) then
+  if not FileExists(WithSlash(Folder) + 'WAVEMIX.DLL') then
+  begin
+    Result := 'WAVEMIX.DLL';
+    Exit;
+  end;
+  Layout := ReadLayout(Folder);
+  Need(Layout.Root, 'DATA');
+  Need(Layout.Root, 'TEXTE');
+  Need(Layout.Root, 'SZENARIO');
+  if not DirectoryExists(Layout.Root + 'FILMLO') then Need(Layout.Root, 'FILMHI');
+  Need(Layout.Graphics, 'GRAFIK');
+  Need(WithSlash(Folder), 'MAPS');
+  Need(WithSlash(Folder), 'MUSIK');
+  if not DirectoryExists(WithSlash(Folder) + 'SOUNDLO') then Need(WithSlash(Folder), 'SOUND');
+end;
+
+procedure PrepareFolder(const Folder: string);
+var
+  Output: TFileStream;
+  Text: string;
+begin
+  if FileExists(WithSlash(Folder) + 'setup.dat') then Exit;
+  Text := SetupText;
+  Output := TFileStream.Create(WithSlash(Folder) + 'setup.dat', fmCreate);
+  try
+    Output.WriteBuffer(Text[1], Length(Text));
+  finally
+    Output.Free;
+  end;
+end;
+
+function OriginalTypes(const Sizes: TMarkSizes; Bilingual: Boolean): TAssetTypes;
+var
+  Asset: TAssetType;
+  OtherEdition: Boolean;
+begin
+  Result := [];
+  OtherEdition := not Bilingual and (Sizes[atRules] <> MarkSizes[atRules]);
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if (Sizes[Asset] > 0) and (OtherEdition or (Sizes[Asset] = MarkSizes[Asset])) then Include(Result, Asset);
+end;
+
+function GameData(const Folder: string): TGameData;
+var
+  Sizes: TMarkSizes;
+  Asset: TAssetType;
+  Layout: TLayout;
+  Root: string;
+begin
+  Layout := ReadLayout(Folder);
+  for Asset := Low(TAssetType) to High(TAssetType) do
+  begin
+    Root := Layout.Root;
+    if Asset in [atSound, atMusic] then Root := WithSlash(Folder);
+    Sizes[Asset] := FileBytes(Root + MarkNames[Asset]);
+  end;
+  Result.Original := OriginalTypes(Sizes, FileExists(Layout.Root + 'DEUTSCH\START.TXT'));
+  Result.Free := [];
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if (Sizes[Asset] > 0) and not (Asset in Result.Original) then Include(Result.Free, Asset);
+  Result.English := DirectoryExists(WithSlash(Folder) + 'UPGRADE');
+  Result.German := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
+    (not Result.English and FileExists(Layout.Root + 'TEXTE\START.TXT'));
+end;
+
+function DataTitle(const Data: TGameData): string;
+begin
+  if Data.Original + Data.Free <> AllAssets then Result := Local('incomplete', 'unvollst'#228'ndig')
+  else if Data.Original = [] then Result := Local('free assets', 'freie Daten')
+  else if Data.Free <> [] then Result := Local('original and free mixed', 'Original und frei gemischt')
+  else if Data.English and Data.German then Result := Local('both CDs', 'beide CDs')
+  else if Data.English then Result := Local('English CD', 'englische CD')
+  else Result := Local('German CD', 'deutsche CD');
+end;
+
+function AssetTitle(Asset: TAssetType): string;
+begin
+  case Asset of
+    atGraphics: Result := Local('Graphics', 'Grafik');
+    atMovies: Result := Local('Movies', 'Filme');
+    atSound: Result := Local('Sound effects', 'Ger'#228'usche');
+    atMusic: Result := Local('Music', 'Musik');
+    atSpeech: Result := Local('News speech', 'Nachrichtensprecher');
+  else
+    Result := Local('Rules and texts', 'Regeln und Texte');
+  end;
+end;
+
+function DataDetails(const Data: TGameData): string;
+var
+  Asset: TAssetType;
+begin
+  Result := '';
+  if (Data.Original = []) or (Data.Free = []) then Exit;
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if Asset in Data.Original then
     begin
-      Result := Files[I];
-      Exit;
+      if Result <> '' then Result := Result + ', ';
+      Result := Result + AssetTitle(Asset);
     end;
-  for I := Low(RequiredFolders) to High(RequiredFolders) do
-    if not DirectoryExists(WithSlash(Folder) + RequiredFolders[I]) then
-    begin
-      Result := RequiredFolders[I];
-      Exit;
-    end;
+  Result := 'Original: ' + Result;
 end;
 
 function Digits(const Text: string; MaxLength: Integer): Boolean;
@@ -301,31 +504,32 @@ begin
     gmHost: Result := Result + ' /host';
     gmJoin:
       begin
-        if not IsAddress(Address) then raise Exception.Create('Invalid address: ' + Address);
+        if not IsAddress(Address) then raise Exception.Create(Local('Invalid address: ', 'Ung'#252'ltige Adresse: ') + Address);
         Result := Result + ' /join=' + Address;
       end;
   end;
 end;
 
-function FileChecksum(const FileName: string): string;
+function LanProtocol(const FileName: string): string;
+const
+  Mark = 'Holiday LAN protocol ';
+  Digits = 8;
 var
   Stream: TFileStream;
-  Buffer: array[0..65535] of Byte;
-  Hash: LongWord;
-  Count, I: Integer;
+  Data: string;
+  At: Integer;
 begin
-  { FNV-1a tells two builds apart; it is no protection against tampering. }
-  Hash := $811C9DC5;
   Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
   try
-    repeat
-      Count := Stream.Read(Buffer, SizeOf(Buffer));
-      for I := 0 to Count - 1 do Hash := (Hash xor Buffer[I]) * $01000193;
-    until Count = 0;
+    SetLength(Data, Stream.Size);
+    if Data <> '' then Stream.ReadBuffer(Data[1], Length(Data));
   finally
     Stream.Free;
   end;
-  Result := IntToHex(Hash, 8);
+  At := Pos(Mark, Data);
+  if At = 0 then
+    raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
+  Result := Copy(Data, At + Length(Mark), Digits);
 end;
 
 end.

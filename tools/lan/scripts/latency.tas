@@ -6,9 +6,9 @@ expect turn > 0
 key host ctrl+F8
 key guest ctrl+F8
 click guest 205 46                  # finance window
-window guest "Holiday Island LAN - Guest" 448x385
+window guest "Holiday Island LAN - Guest" 44?x385
 sleep 1
-latency loan2 291 223 291 250 30    # Borrow, Repay
-window guest "Holiday Island LAN - Guest" 448x385
+latency loan2 285 219 285 245 30    # Borrow, Repay
+window guest "Holiday Island LAN - Guest" 44?x385
 shot host latency-host
 shot guest latency-guest

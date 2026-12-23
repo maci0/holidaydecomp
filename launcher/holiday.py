@@ -265,8 +265,9 @@ class Launcher:
         hints = {
             "free": "8-bit replacement graphics, sound and scenarios.",
             "rgb": "24-bit replacement graphics and HD interface artwork.",
-            "original": "Use a prepared installation with both language packs."
-            if not build.fixed_language else "Use a prepared installation of the matching retail edition.",
+            "original": "Use a prepared installation of the matching retail edition." if build.fixed_language
+            else "Use a prepared installation with both language packs." if version != "hd32"
+            else "Use a prepared installation of one CD or both, and a language it has.",
         }
         self.asset_hint.set(hints[self.assets.get()])
         folder = self.installation()

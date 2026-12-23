@@ -4932,3 +4932,15 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user report.
 - Verified: with the 0.23.0 Flatpak, the new script and FluidSynth built from the manifest, **Play** in the launcher starts a game whose title music is audible in the synthesizer's stream (mean -26 dB, peak -9 dB). Wine passes over another MIDI program that started first. The music goes on when the launcher closes, and the synthesizer and the sandbox end 5 seconds after the game, also without its audio device.
 - Not verified: a complete package (its build was stopped before the last module, which copies the script, launcher and icon), the tunes of the original CDs, and music during an island.
+
+## 2026-12-23: LAN games with any data; launcher shows and finds the data
+
+- Reason: the user reported that the launcher did not detect the installed data and hid the archive.org page once free data was installed, and that LAN games should work with German, English, free or mixed data on either side.
+- Change: `HOLIDAY32MP.EXE` reads the German CD's own files like `HOLIDAY32HD.EXE` (`GermanRetailMedia` in `STATEIO.PAS`). Each world the host sends carries its prices, building data and economic rules (`TWorldRules`, 4842 bytes); the guest checks and uses them. World version 5; releases before this one cannot join.
+- Change: a guest's first message is the text `Holiday LAN protocol HILAN005` instead of four bytes (`HIL4`), and the lobby compares that name, found in `HOLIDAY32MP.EXE`, instead of the file's checksum. Every rebuild refused the other player although nothing in the protocol had changed.
+- Change: the launcher tells original from free data by the size of one file of each type (`MarkSizes` in `GAMES.PAS`) and names the data and languages of each game. A game without `setup.dat` counted as incomplete; now the launcher writes that file before the start. It follows `setup.dat` to files left on the CD, and uses installed games as sources.
+- Change: each missing source has its own button on the **Install** page. The launcher checks possible sources one at a time while it is idle. Before, it checked all of them at once and ignored clicks for 8 seconds on a busy disk.
+- Change: texts and errors of the launcher, the lobby and the LAN windows are translated and fit their fields; the host's **Save LAN game** button is right of the title.
+- Change: `tas.py` takes `--guest-game`, waits for German window titles and has `build`, which tries several tiles because the island's slopes depend on the host's data. It frees its port at the end.
+- Decision: the archive.org buttons open the upload's page in the browser, as before. The launcher does not download the original CDs itself.
+- Decided by: user request to review the launcher and LAN play and fix every problem.

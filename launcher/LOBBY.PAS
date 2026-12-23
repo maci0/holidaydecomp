@@ -2,7 +2,7 @@ unit LOBBY;
 { Finds games on the LAN and brings two players together before the game's own connection starts.
 
   A host announces itself by UDP broadcast every second (HOLI1 full id name) and accepts one guest over TCP. Both speak in lines:
-    HOLI1 checksum name   first line of each side, the host's first; the checksum tells different game builds apart
+    HOLI1 protocol name   first line of each side, the host's first; protocol is the game's LanProtocol, 8 characters
     BUSY                  instead of the host's first line: it has a guest
     READY 0 | READY 1     the guest
     SAY text              chat
@@ -35,10 +35,10 @@ type
   private
     FState: TLobbyState;
     FListener, FPeer, FFinder: TSocket;
-    FInput, FAddress, FName, FChecksum, FId: string;
-    FPeerName, FPeerChecksum: string;
+    FInput, FAddress, FName, FProtocol, FId: string;
+    FPeerName, FPeerProtocol: string;
     FReady, FHostStarted, FOpened: Boolean;
-    FHeard, FPinged, FAnnounced: DWORD;
+    FHeard, FPinged, FAnnounced, FFinderTried: DWORD;
     FError: Integer;
     FOnChange, FOnLaunch: TNotifyEvent;
     FOnChat, FOnLeft: TLobbyLine;
@@ -57,8 +57,8 @@ type
     constructor Create;
     destructor Destroy; override;
     { Both raise Exception. }
-    procedure Host(const Name, Checksum: string);
-    procedure Join(const Address, Name, Checksum: string);
+    procedure Host(const Name, Protocol: string);
+    procedure Join(const Address, Name, Protocol: string);
     procedure Leave;
     procedure Say(const Text: string);
     procedure SetReady(Ready: Boolean);
@@ -88,10 +88,13 @@ function IsListening(Port: Word): Boolean;
 
 implementation
 
+uses GAMES;
+
 const
   Greeting = 'HOLI1 ';
   MaxLine = 300;
   AnnounceInterval = 1000;
+  FinderInterval = 5000;
   ForgetAfter = 4000;
   PingInterval = 4000;
   GreetingTimeout = 5000;
@@ -211,7 +214,8 @@ var
   NonBlocking: Integer;
 begin
   Result := socket(AF_INET, Kind, 0);
-  if Result = INVALID_SOCKET then raise Exception.Create('No network: ' + SysErrorMessage(WSAGetLastError));
+  if Result = INVALID_SOCKET then
+    raise Exception.Create(Local('No network: ', 'Kein Netzwerk: ') + SysErrorMessage(WSAGetLastError));
   NonBlocking := 1;
   ioctlsocket(Result, FIONBIO, NonBlocking);
 end;
@@ -259,10 +263,11 @@ var
   Addr: TSockAddrIn;
 begin
   Close(FFinder);
+  FFinderTried := GetTickCount;
   try
     FFinder := NewSocket(SOCK_DGRAM);
   except
-    Exit; { without it players still join by address }
+    Exit; { players still join by address }
   end;
   Allow(FFinder, SO_REUSEADDR);
   Addr := SocketAddress('', LobbyPort);
@@ -281,7 +286,7 @@ end;
 
 function TLobby.SameGame: Boolean;
 begin
-  Result := FPeerChecksum = FChecksum;
+  Result := FPeerProtocol = FProtocol;
 end;
 
 function TLobby.CanStart: Boolean;
@@ -289,7 +294,7 @@ begin
   Result := (FState = lsHosting) and HasPeer and SameGame and FReady and not FHostStarted;
 end;
 
-procedure TLobby.Host(const Name, Checksum: string);
+procedure TLobby.Host(const Name, Protocol: string);
 var
   Addr: TSockAddrIn;
 begin
@@ -299,10 +304,11 @@ begin
   if (bind(FListener, Addr, SizeOf(Addr)) <> 0) or (listen(FListener, 2) <> 0) then
   begin
     Close(FListener);
-    raise Exception.CreateFmt('TCP port %d is in use. Is another launcher already hosting?', [LobbyPort]);
+    raise Exception.CreateFmt(Local('TCP port %d is in use. Is another launcher already hosting?',
+      'TCP-Port %d ist belegt. Hat schon ein anderer Launcher eine Lobby offen?'), [LobbyPort]);
   end;
   FName := CleanText(Name, MaxName);
-  FChecksum := Checksum;
+  FProtocol := Protocol;
   FState := lsHosting;
   FAnnounced := GetTickCount - AnnounceInterval;
   Randomize;
@@ -310,7 +316,7 @@ begin
   Changed;
 end;
 
-procedure TLobby.Join(const Address, Name, Checksum: string);
+procedure TLobby.Join(const Address, Name, Protocol: string);
 var
   Addr: TSockAddrIn;
 begin
@@ -323,7 +329,7 @@ begin
     raise Exception.Create(SysErrorMessage(WSAGetLastError));
   end;
   FName := CleanText(Name, MaxName);
-  FChecksum := Checksum;
+  FProtocol := Protocol;
   FAddress := Address;
   FHeard := GetTickCount;
   FState := lsJoining;
@@ -336,7 +342,7 @@ begin
   Close(FListener);
   FInput := '';
   FPeerName := '';
-  FPeerChecksum := '';
+  FPeerProtocol := '';
   FAddress := '';
   FReady := False;
   FHostStarted := False;
@@ -355,7 +361,7 @@ begin
     if HasPeer then
     begin
       FPeerName := '';
-      FPeerChecksum := '';
+      FPeerProtocol := '';
       FReady := False;
       if Assigned(FOnLeft) then FOnLeft(Reason);
     end;
@@ -374,7 +380,7 @@ var
 begin
   if FPeer = INVALID_SOCKET then Exit;
   Data := Line + #10;
-  if WinSock.send(FPeer, Data[1], Length(Data), 0) <> Length(Data) then DropPeer('connection lost');
+  if WinSock.send(FPeer, Data[1], Length(Data), 0) <> Length(Data) then DropPeer(Local('connection lost', 'Verbindung verloren'));
 end;
 
 procedure TLobby.Say(const Text: string);
@@ -425,17 +431,17 @@ var
 begin
   if not HasPeer then
   begin
-    if (FState <> lsHosting) and (Line = 'BUSY') then DropPeer('the game is full')
+    if (FState <> lsHosting) and (Line = 'BUSY') then DropPeer(Local('the game is full', 'die Lobby ist voll'))
     else if (Copy(Line, 1, Length(Greeting)) <> Greeting) or (CleanText(Copy(Line, 16, MaxName), MaxName) = '') then
-      DropPeer('not a compatible launcher')
+      DropPeer(Local('not a compatible launcher', 'kein passender Launcher'))
     else
     begin
-      FPeerChecksum := Copy(Line, 7, 8);
+      FPeerProtocol := Copy(Line, 7, 8);
       FPeerName := CleanText(Copy(Line, 16, MaxLine), MaxName);
       if FState <> lsHosting then
       begin
         FState := lsJoined;
-        Send(Greeting + FChecksum + ' ' + FName);
+        Send(Greeting + FProtocol + ' ' + FName);
       end
       else if FHostStarted then Send('SETUP');
       Changed;
@@ -470,7 +476,7 @@ begin
     if FReady and Assigned(FOnLaunch) then FOnLaunch(Self);
   end
   else Known := False;
-  if not Known then DropPeer('not a compatible launcher') else Changed;
+  if not Known then DropPeer(Local('not a compatible launcher', 'kein passender Launcher')) else Changed;
 end;
 
 procedure TLobby.Read;
@@ -482,12 +488,12 @@ begin
   Count := recv(FPeer, Buffer, SizeOf(Buffer), 0);
   if Count = 0 then
   begin
-    DropPeer('left');
+    DropPeer(Local('left', 'hat die Lobby verlassen'));
     Exit;
   end;
   if Count < 0 then
   begin
-    if WSAGetLastError <> WSAEWOULDBLOCK then DropPeer('connection lost');
+    if WSAGetLastError <> WSAEWOULDBLOCK then DropPeer(Local('connection lost', 'Verbindung verloren'));
     Exit;
   end;
   FHeard := GetTickCount;
@@ -498,7 +504,7 @@ begin
     Break_ := Pos(#10, FInput);
     if (Break_ > MaxLine) or ((Break_ = 0) and (Length(FInput) > MaxLine)) then
     begin
-      DropPeer('not a compatible launcher');
+      DropPeer(Local('not a compatible launcher', 'kein passender Launcher'));
       Exit;
     end;
     if Break_ = 0 then Exit;
@@ -531,7 +537,7 @@ begin
   FPeer := Socket;
   FInput := '';
   FHeard := GetTickCount;
-  Send(Greeting + FChecksum + ' ' + FName);
+  Send(Greeting + FProtocol + ' ' + FName);
 end;
 
 procedure TLobby.Announce;
@@ -581,7 +587,8 @@ begin
     Id := Copy(Text, 9, 8);
     Name := CleanText(Copy(Text, 18, MaxLine), MaxName);
     From := inet_ntoa(Addr.sin_addr);
-    if Name = '' then Continue;
+    { This launcher's own lobby, still on its way when it was closed. }
+    if (Name = '') or (Id = FId) then Continue;
     At := -1;
     for I := 0 to High(Found) do
       if (Found[I].Address = From) or (Found[I].Id = Id) then At := I;
@@ -624,14 +631,14 @@ begin
   FD_SET(FPeer, Failed);
   FillChar(Wait, SizeOf(Wait), 0);
   if select(0, nil, @Writable, @Failed, @Wait) <= 0 then Exit;
-  if FD_ISSET(FPeer, Failed) then DropPeer('no launcher is hosting there')
+  if FD_ISSET(FPeer, Failed) then DropPeer(Local('no launcher is hosting there', 'dort ist keine Lobby offen'))
   else
   begin
     FHeard := GetTickCount;
     FPinged := FHeard;
     FInput := '';
     { Connected, but not greeted. The host speaks first, so that a guest it refuses can still read why. }
-    FPeerChecksum := '?';
+    FPeerProtocol := '?';
   end;
 end;
 
@@ -640,7 +647,8 @@ var
   Limit: DWORD;
 begin
   if FError <> 0 then Exit;
-  if FFinder <> INVALID_SOCKET then Find;
+  if FFinder <> INVALID_SOCKET then Find
+  else if GetTickCount - FFinderTried >= FinderInterval then OpenFinder;
   if FState = lsHosting then
   begin
     Accept;
@@ -651,10 +659,10 @@ begin
     end;
   end;
   if FPeer = INVALID_SOCKET then Exit;
-  if (FState = lsJoining) and (FPeerChecksum = '') then Connecting else Read;
+  if (FState = lsJoining) and (FPeerProtocol = '') then Connecting else Read;
   if FPeer = INVALID_SOCKET then Exit;
   if HasPeer then Limit := SilenceTimeout else Limit := GreetingTimeout;
-  if GetTickCount - FHeard > Limit then DropPeer('no answer')
+  if GetTickCount - FHeard > Limit then DropPeer(Local('no answer', 'keine Antwort'))
   else if HasPeer and (GetTickCount - FPinged > PingInterval) then
   begin
     FPinged := GetTickCount;

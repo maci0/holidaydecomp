@@ -57,7 +57,11 @@ uses Windows, Messages, WinSock, SysUtils, Classes, Controls, Forms, ExtCtrls, S
 const
   Title = 'Holiday Island LAN';
   LanPort = 17492;
-  WireMagic: Integer = $344C4948; { HIL4: the body of the first message }
+  { The first message. The launcher finds this text in the program and lets only players with the same one start a game.
+    Raise the number, always three digits, when the messages, the world data or the host's handling of a guest's actions
+    change. }
+  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN005';
+  MaxHelloBytes = 64;
   MsgHello = 1;
   MsgApproved = 2;
   MsgDeclined = 3;
@@ -209,14 +213,13 @@ begin
       while Addr^ <> nil do
       begin
         IP := inet_ntoa(Addr^^);
-        if Length(Result) + Length(IP) > 106 then Break;
+        if Length(Result) + Length(IP) > 64 then Break; { two lines of the host window }
         if Result <> '' then Result := Result + ', ';
         Result := Result + IP;
         Inc(Addr);
       end;
     end;
   end;
-  if Result = '' then Result := 'your local IPv4 address';
 end;
 
 function MakeNonblocking(Socket: TSocket): Boolean;
@@ -312,6 +315,7 @@ procedure TLanPeer.Listen(Capture: TLanCapture; CaptureFigures: TLanCaptureFigur
   Act: TLanAction);
 var
   Addr: TSockAddrIn;
+  Own: string;
 begin
   FListener := NewSocket;
   if FListener = INVALID_SOCKET then
@@ -326,8 +330,10 @@ begin
   FCaptureFigures := CaptureFigures;
   FUrgent := Urgent;
   FAct := Act;
+  Own := Addresses;
+  if Own = '' then Own := Local('your local IPv4 address', 'Ihrer lokalen IPv4-Adresse');
   FInvite := Local('Listening on TCP ', 'Warte auf TCP-Port ') + IntToStr(LanPort) +
-    '.'#13#10 + Local('Guest joins ', 'Gast verbindet sich mit ') + Addresses + '.';
+    '.'#13#10 + Local('Guest joins ', 'Gast verbindet sich mit ') + Own + '.';
   CreateHostWindow;
   SetStatus(FInvite);
   FHostWindow.Show;
@@ -399,7 +405,7 @@ begin
   if connect(S, Addr, SizeOf(Addr)) = 0 then
   begin
     FState := psApproval;
-    Queue(MsgHello, WireMagic, SizeOf(WireMagic));
+    Queue(MsgHello, WireHello, SizeOf(WireHello));
     SetStatus(Local('Waiting for the host to approve.', 'Warte auf Zustimmung des Gastgebers.'));
   end
   else if WSAGetLastError <> WSAEWOULDBLOCK then
@@ -427,7 +433,7 @@ begin
   begin
     FState := psApproval;
     FOpened := GetTickCount;
-    Queue(MsgHello, WireMagic, SizeOf(WireMagic));
+    Queue(MsgHello, WireHello, SizeOf(WireHello));
     SetStatus(Local('Waiting for the host to approve.', 'Warte auf Zustimmung des Gastgebers.'));
   end;
 end;
@@ -565,7 +571,7 @@ function TLanPeer.PacketIsAllowed: Boolean;
 begin
   Result := False;
   case FKind of
-    MsgHello: Result := FHosting and (FState = psHello) and (FBytes = SizeOf(WireMagic));
+    MsgHello: Result := FHosting and (FState = psHello) and (FBytes <= MaxHelloBytes);
     MsgApproved, MsgDeclined, MsgBusy:
       Result := not FHosting and (FState = psApproval) and (FBytes = 0);
     MsgPing: Result := (FState = psActive) and (FBytes = 0);
@@ -597,8 +603,11 @@ begin
   case FKind of
     MsgHello:
       begin
-        Result := PInteger(FBody)^ = WireMagic;
-        if not Result then Exit;
+        if FBody <> WireHello then
+        begin
+          Drop(Local('The guest has another version of the game.', 'Der Gast hat eine andere Version des Spiels.'), False);
+          Exit;
+        end;
         FState := psApproval;
         FOpened := GetTickCount;
         SetStatus(Local('Allow the Holiday Island guest at ', 'Gast mit Adresse ') +
@@ -693,7 +702,10 @@ begin
     if Received <= 0 then
     begin
       if (Received = 0) or (WSAGetLastError <> WSAEWOULDBLOCK) then
-        Drop(Local('Connection closed.', 'Verbindung geschlossen.'), True);
+        if not FHosting and (FState = psApproval) then
+          Drop(Local('The host closed the connection. Both games need the same version.',
+            'Verbindung vom Gastgeber beendet. Beide Spiele brauchen dieselbe Version.'), True)
+        else Drop(Local('Connection closed.', 'Verbindung geschlossen.'), True);
       Exit;
     end;
     Inc(Traffic.Received.Bytes, Received);

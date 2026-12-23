@@ -40,26 +40,30 @@ flatpak uninstall --user --delete-data io.github.maci0.HolidayIsland
 The first start offers two ways. Either one installs the game and returns to the **Play** page.
 
 - **Download the free assets** fetches 540 MB of new graphics, movies, sounds, speech and texts, in English and German.
-- **Choose the ISO image** installs from an original CD. The launcher recognizes German and English CDs and sets its language to match. **CD drive or folder** does the same with a real CD.
+- **Choose the ISO image** installs from an original CD. The launcher recognizes German and English CDs, and the game speaks the language of its CD. **CD drive or folder** does the same with a real CD.
 
 Without a CD, **Find an ISO on archive.org** opens the matching page in your browser:
 
-| CD | Page | Size | LAN games |
-| --- | --- | --- | --- |
-| English | [Holiday Island ISO](https://archive.org/details/holiday_island_iso_eng) | 347 MB | yes |
-| German | [Holiday Island (1996, Bomico)](https://archive.org/details/Holiday_Island_1996_Bomico_DE) | 210 MB | no |
+| CD | Page | Size |
+| --- | --- | --- |
+| English | [Holiday Island ISO](https://archive.org/details/holiday_island_iso_eng) | 347 MB |
+| German | [Holiday Island (1996, Bomico)](https://archive.org/details/Holiday_Island_1996_Bomico_DE) | 210 MB |
 
 Download the `.iso` file there, then select it in the launcher. These uploads are not part of this project, and the original game is still under copyright. Check that you may use them where you live.
 
 **Mix original and free assets** chooses a source for each type, for example original graphics with free speech. See [launcher sources](../launcher/README.md#install).
 
+To add a game later, open the **Install** page. It lists the CDs, images and free assets the launcher found. Beside each one that is missing is a button for its archive.org page or the download, whatever is already installed.
+
+![The Install page with the free assets installed and both CDs missing](play/install.png)
+
 ![The game is ready to play](play/ready.png)
 
-Select **Play**. A click skips the opening movies. Window size, interface scale and map scale are on the **Settings** page.
+The **Play** page shows which data and languages the chosen game has. Select **Play**. A click skips the opening movies. Window size, interface scale and map scale are on the **Settings** page.
 
 ## Play on a LAN
 
-You need two computers on the same network, both with the launcher from the same release. Each needs the free assets or the English CD. They can differ: each player sees their own graphics and language, on Windows or Linux.
+You need two computers on the same network, both with the launcher, best from the same release. Any installed data will do: the German CD, the English CD, the free assets or a mix. The players' data can differ: each sees their own graphics and language, on Windows or Linux, and the host's prices apply to both.
 
 1. **Both:** open the **LAN game** page and enter a name.
 2. **Host:** select **Open a lobby**.
@@ -92,6 +96,6 @@ Only the host saves, with **Save LAN game** or Ctrl+S. The richer company in Jan
 - Otherwise open TCP 17492 and 17493 and UDP 17493 on the host, and UDP 17493 on the guest. With firewalld, run on both: `sudo firewall-cmd --add-port=17492-17493/tcp --add-port=17493/udp`. With ufw: `sudo ufw allow 17492:17493/tcp` and `sudo ufw allow 17493/udp`.
 - Guest Wi-Fi networks often keep devices apart. Use the normal network.
 - If the host shows several addresses, use the one that starts like the guest's own, often `192.168.`.
-- Different versions cannot play together. Install the same release on both computers.
+- If the lobby says that the LAN versions differ, install the same release on both computers.
 
 Names, chat and game data are not encrypted: play on a network you trust.

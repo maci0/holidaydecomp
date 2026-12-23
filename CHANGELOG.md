@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Play LAN games with the German CD, the English CD, the free assets or a mix, different on each side. The guest uses the host's prices and rules. The LAN protocol changed, so earlier releases cannot join.
+- From this release on, different releases can play together while the LAN protocol stays the same: the lobby compares the protocol, not the program file.
+- The launcher shows which data and languages each game has: German CD, English CD, both CDs, free assets, a mix, or incomplete. Games without `setup.dat`, or with files left on the CD, no longer count as incomplete.
+- Every missing source on the **Install** page has a button for its archive.org page or the download, whatever is already installed.
+- A game without the launcher's language starts in the one it has.
+- The launcher finds installed games in subfolders and images in `Downloads`, takes sources from installed games, chooses a new target folder by itself and answers clicks while it searches.
+- Everything in the launcher is translated, including errors. A lost download continues where it stopped.
+- The German LAN game has German window titles. **Save LAN game** no longer covers the title, and long texts are no longer cut off.
+
 ## 0.24.1
 
 - Play music in the Flatpak, which now includes the FluidSynth synthesizer and a soundfont.

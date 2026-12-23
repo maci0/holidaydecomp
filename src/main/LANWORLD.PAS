@@ -29,7 +29,7 @@ var
   WorldError: string;
   WorldBalanceChanged, WorldDateChanged: Boolean; { by the last world }
   { What else the last world changed. WorldMapChanged means the whole map, WorldTiles single tiles of it. }
-  WorldMapChanged, WorldFinanceChanged: Boolean;
+  WorldMapChanged, WorldFinanceChanged, WorldRulesChanged: Boolean;
   WorldTileCount: Integer;
   WorldTiles: array of TWorldTile;
 {$ENDIF}
@@ -40,14 +40,30 @@ implementation
 uses SysUtils, ANIM, DARSTELL, DATEN, GELDMENU, GFX, MAP, SCHLUSS;
 
 const
-  WorldVersion = 4;
+  WorldVersion = 5;
   LastBuildingKind = 126;
+  LastTimeUnit = 7;
+  LargestCurrencyFactor = 1000;
   LastActorSprite = 682;
   FirstWorldActor = ActorSlotHighWaterStart;
   MaxWorldActors = LastActorSlotIndex - FirstWorldActor + 1;
   MaxWorldNodes = (LastMapTileIndex + 1) * (LastMapTileIndex + 1);
 
 type
+  { The host's prices and building data. The players may have different game data: the German CD, the English CD, the free
+    assets or a mix. The guest shows and compares amounts with these. }
+  TWorldRules = packed record
+    Prices: GFX.TBuildingPriceTable;
+    Buildings: GFX.TPlacementTileRuleTable;
+    Finance: TFinanceTerms;
+    RaiseToOne, RaiseAboveOne, LowerToZero, LowerAboveZero: LongInt;
+    Construction: MAP.TConstructionCosts;
+    PalmRemoval, UnevenGround, FixedCharge, StatisticsDivisor: LongInt;
+    StatisticsMatrix: TEconomyStatisticsMatrix;
+    CurrencyFactor: LongInt;
+    CoarseExtent, StructureExtent: Byte;
+  end;
+
   TWorldHeader = packed record
     Version: Word;
     ActiveCompany, Outcome, CompanyCount, StormSurge: Byte;
@@ -63,6 +79,7 @@ type
     Renovation: array[0..1] of Byte;
     Accounts1, Accounts2: TFinanceAccountValues;
     History: TFinanceHistoryTable;
+    Rules: TWorldRules;
     PlacementCount, FirstCount, SecondCount, RegionCount: Word;
   end;
 
@@ -209,6 +226,68 @@ begin
   end;
 end;
 
+procedure CaptureRules(var Rules: TWorldRules);
+begin
+  Rules.Prices := GFX.PBuildingPriceTable(BuildingPricesPtr)^;
+  Rules.Buildings := GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^;
+  Rules.Finance := FinanceTerms;
+  Rules.RaiseToOne := TerrainRaiseToOneCost;
+  Rules.RaiseAboveOne := TerrainRaiseAboveOneCost;
+  Rules.LowerToZero := TerrainLowerToZeroCost;
+  Rules.LowerAboveZero := TerrainLowerAboveZeroCost;
+  Rules.Construction := MAP.ConstructionCosts;
+  Rules.PalmRemoval := PalmRemovalCost;
+  Rules.UnevenGround := EconomyModelState.Statistics.UnevenGroundCost;
+  Rules.FixedCharge := EconomyModelState.Statistics.FixedCharge;
+  Rules.StatisticsDivisor := EconomyModelState.Statistics.StatisticsDivisor;
+  Rules.StatisticsMatrix := EconomyModelState.Statistics.StatisticsMatrix^;
+  Rules.CurrencyFactor := CurrencyDisplayState.Factor;
+  Rules.CoarseExtent := CoarseMapEffectExtent;
+  Rules.StructureExtent := Byte(StructureClassEffectExtent);
+end;
+
+{ What a building is and where it may stand must match the guest's own data, which places and draws it. }
+function ValidRules(const Rules: TWorldRules): Boolean;
+var
+  Kind: Integer;
+begin
+  Result := False;
+  if (Rules.CurrencyFactor < 1) or (Rules.CurrencyFactor > LargestCurrencyFactor) or (Rules.StatisticsDivisor < 1) then Exit;
+  for Kind := 0 to LastBuildingKind do
+    with GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind] do
+      if (Rules.Buildings[Kind].ClassID <> ClassID) or
+        (Rules.Buildings[Kind].BuildChoiceExclusionCode <> BuildChoiceExclusionCode) or
+        (Rules.Buildings[Kind].TerrainPlacementRule <> TerrainPlacementRule) or
+        (Rules.Buildings[Kind].SlopePlacementRule <> SlopePlacementRule) or
+        ((Rules.Buildings[Kind].Capacity > 0) <> (Capacity > 0)) or
+        (Rules.Buildings[Kind].Category > LastTimeUnit) then
+      begin
+        WorldError := 'game data, building ' + IntToStr(Kind);
+        Exit;
+      end;
+  Result := True;
+end;
+
+procedure ApplyRules(const Rules: TWorldRules);
+begin
+  GFX.PBuildingPriceTable(BuildingPricesPtr)^ := Rules.Prices;
+  GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^ := Rules.Buildings;
+  FinanceTerms := Rules.Finance;
+  TerrainRaiseToOneCost := Rules.RaiseToOne;
+  TerrainRaiseAboveOneCost := Rules.RaiseAboveOne;
+  TerrainLowerToZeroCost := Rules.LowerToZero;
+  TerrainLowerAboveZeroCost := Rules.LowerAboveZero;
+  MAP.ConstructionCosts := Rules.Construction;
+  PalmRemovalCost := Rules.PalmRemoval;
+  EconomyModelState.Statistics.UnevenGroundCost := Rules.UnevenGround;
+  EconomyModelState.Statistics.FixedCharge := Rules.FixedCharge;
+  EconomyModelState.Statistics.StatisticsDivisor := Rules.StatisticsDivisor;
+  EconomyModelState.Statistics.StatisticsMatrix^ := Rules.StatisticsMatrix;
+  CurrencyDisplayState.Factor := Rules.CurrencyFactor;
+  CoarseMapEffectExtent := Rules.CoarseExtent;
+  StructureClassEffectExtent := Rules.StructureExtent;
+end;
+
 procedure CaptureWorld(var Data: AnsiString);
 var
   Header: TWorldHeader;
@@ -262,6 +341,7 @@ begin
   CopyLanFinanceAccounts(Header.Accounts1, Header.Accounts2);
   Finance := PFinanceWindowStateView(FinanceMenuFormPtr);
   Header.History := Finance^.HistoryGraphs^;
+  CaptureRules(Header.Rules);
   Header.PlacementCount := PlacementNodeCount;
   Header.FirstCount := FirstRegionChildCount;
   Header.SecondCount := SecondRegionChildCount;
@@ -621,6 +701,14 @@ begin
           if (Rows[(First + Sample) mod 120, Series] < MinValue) or
             (Rows[(First + Sample) mod 120, Series] > MaxValue) then Exit;
     end;
+  WorldRulesChanged := True;
+  if Previous <> '' then
+  begin
+    Move(Previous[1], Before, SizeOf(Before));
+    WorldRulesChanged := not CompareMem(@Before.Rules, @Header.Rules, SizeOf(Header.Rules));
+  end;
+  WorldError := 'game data';
+  if WorldRulesChanged and not ValidRules(Header.Rules) then Exit;
 
   Grids := PWorldMap(@Data[Cursor]);
   Inc(Cursor, SizeOf(TWorldMap));
@@ -633,7 +721,6 @@ begin
   WorldTileCount := 0;
   if Previous <> '' then
   begin
-    Move(Previous[1], Before, SizeOf(Before));
     SameKeys := SameBuildings(Data, Previous, Changes);
     WorldDateChanged := (Before.Day <> Header.Day) or (Before.Month <> Header.Month) or (Before.Year <> Header.Year);
     WorldBalanceChanged := Before.Ledger.Balances[ActiveCompany] <> Header.Ledger.Balances[ActiveCompany];
@@ -946,6 +1033,7 @@ begin
   Finance := PFinanceWindowStateView(FinanceMenuFormPtr);
   Finance^.HistoryGraphs^ := Header.History;
   for I := 0 to 1 do RenovationPeriods[I] := Header.Renovation[I];
+  if WorldRulesChanged then ApplyRules(Header.Rules);
   if WorldFinanceChanged then ApplyLanFinanceAccounts(Header.Accounts1, Header.Accounts2);
   WorldError := '';
   Result := True;

@@ -10,7 +10,7 @@ function LanSimulationPaused: Boolean;
 implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
-  DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANCODE, LANINFO, LANPLAY, LANSTATE, LANWORLD,
+  BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANCODE, LANINFO, LANPLAY, LANSTATE, LANWORLD,
   MAP, MONITOR, SCHIRM, SESSION, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
@@ -331,6 +331,7 @@ var
   PreviousOutcome: Byte;
   Info: ^INFOBOXU.TInfoBoxState;
   Overview: UEMAP2.POverviewWindowView;
+  BuildMenu: BAUMENU.PBuildMenuState;
   Main: THauptschirm;
   I: Integer;
 begin
@@ -394,6 +395,12 @@ begin
   if (WorldMapChanged or (WorldTileCount > 0)) and not (SmoothFrames and Main.AnimationsTimer.Enabled) then
     Main.Hauptbild.Invalidate;
   UBERMENU.RefreshMenu;
+  BuildMenu := MAP.BuildMenuFormPtr;
+  if WorldRulesChanged and (BuildMenu^.ActiveToolLayoutShown <> 0) then
+  begin
+    BAUMENU.DrawSelectedBuildingDetails(BuildMenu^);
+    BuildMenu^.MenuImage.Refresh;
+  end;
   Info := MAP.InfoBoxFormPtr;
   if Info^.InfoBoxActive <> 0 then
     if LanOutcome <> LanInProgress then INFOBOXU.HideInfoBox(Info)
@@ -471,7 +478,7 @@ begin
   begin
     Game.SaveButton := TButton.Create(Game);
     Game.SaveButton.Parent := Main;
-    Game.SaveButton.SetBounds(243 * UIScale, 0, 130 * UIScale, 16 * UIScale);
+    Game.SaveButton.SetBounds(Main.ClientWidth - 174 * UIScale, 0, 150 * UIScale, 16 * UIScale);
     if MAP.LocaleMode = 0 then Game.SaveButton.Caption := 'LAN-Spiel speichern'
     else Game.SaveButton.Caption := 'Save LAN game';
     Game.SaveButton.OnClick := Game.SaveButtonClick;

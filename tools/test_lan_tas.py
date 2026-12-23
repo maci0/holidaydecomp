@@ -22,7 +22,7 @@ def packet(kind: int, body: bytes = b"") -> bytes:
 
 @pytest.mark.parametrize("step", [1, 5, 4096])
 def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
-    sent = [("hello", wire.MAGIC), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("ping", b"")]
+    sent = [("hello", wire.HELLO), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("ping", b"")]
     numbers = {name: number for number, name in wire.KINDS.items()}
     stream = b"".join(packet(numbers[kind], body) for kind, body in sent)
     decoder = wire.Decoder()
@@ -31,7 +31,12 @@ def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
     assert decoder.traffic["state"] == 1 + 16 + 18 + 3003
 
 
-@pytest.mark.parametrize("data", [packet(1, b"HIL3"), packet(0), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
+def test_first_message_is_the_one_of_the_game() -> None:
+    source = (Path(__file__).resolve().parents[1] / "src/main/LANPLAY.PAS").read_text("latin-1")
+    assert f"WireHello: array[0..{len(wire.HELLO) - 1}] of Char = '{wire.HELLO.decode()}';" in source
+
+
+@pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO[:-1] + b"4"), packet(0), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
 def test_bad_packets_are_rejected(data: bytes) -> None:
     with pytest.raises(ValueError):
         wire.Decoder().feed(data)
@@ -48,7 +53,7 @@ while size := sys.stdin.buffer.read(4):
 """
 
 
-def world_bytes(version: int = 4) -> bytes:
+def world_bytes(version: int = 5) -> bytes:
     data = bytearray(wire.HEADER_BYTES + wire.WORLD_MAP_BYTES + 8)
     struct.pack_into("<HBB", data, 0, version, 2, 0)
     data[7], data[8] = 14, 2
@@ -68,7 +73,7 @@ def test_state_reader_returns_the_world_and_turn(tmp_path: Path) -> None:
         assert turn == 7
         values = found.values()
         assert (values["company"], values["date"], values["placements"], values["actors"]) == (2, 19960214, 1, 3)
-        old = world_bytes(version=3)
+        old = world_bytes(version=4)
         for damaged in (wire.REPLY.pack(-1, 0, 0), wire.REPLY.pack(len(old), 0, 0) + old):
             with pytest.raises(ValueError):
                 reader.decode(damaged)

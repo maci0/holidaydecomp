@@ -3,7 +3,7 @@ unit FLAT;
 
 interface
 
-uses Windows, Messages, Classes, Graphics, Controls, Forms;
+uses Windows, Messages, Classes, Graphics, Controls, Forms, StdCtrls;
 
 const
   clBack = TColor($2B2005);
@@ -53,6 +53,11 @@ type
   protected
     procedure Paint; override;
   end;
+  { Its frame shows the focus, so Windows' dotted rectangle stays away. }
+  TPlainList = class(TListBox)
+  private
+    procedure CNDrawItem(var Msg: TWMDrawItem); message CN_DRAWITEM;
+  end;
   TProgress = class(TGraphicControl)
   private
     FPercent: Integer;
@@ -63,6 +68,8 @@ type
     property Percent: Integer read FPercent write SetPercent;
   end;
 
+{ A font height that does not depend on the screen's dots per inch, as the window does not either. }
+function FontHeight(Points: Integer): Integer;
 { Registers the font inside the program and returns its name, or '' if Windows refuses it. }
 function LoadFont: string;
 
@@ -72,6 +79,11 @@ uses SysUtils;
 
 function AddFontMemResourceEx(Data: Pointer; Size: DWORD; Reserved: Pointer; var Count: DWORD): THandle; stdcall;
   external 'gdi32.dll';
+
+function FontHeight(Points: Integer): Integer;
+begin
+  Result := -MulDiv(Points, 96, 72);
+end;
 
 var
   { The focus frame is drawn once the keyboard is used. }
@@ -353,6 +365,12 @@ begin
   DrawText(Canvas.Handle, PChar(Caption), -1, Area,
     Align or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
   Canvas.Brush.Style := bsSolid;
+end;
+
+procedure TPlainList.CNDrawItem(var Msg: TWMDrawItem);
+begin
+  Msg.DrawItemStruct^.itemState := Msg.DrawItemStruct^.itemState and not ODS_FOCUS;
+  inherited;
 end;
 
 procedure TFrameBox.CMFocusChanged(var Msg: TCMFocusChanged);
