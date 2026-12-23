@@ -10,7 +10,7 @@ function ApplyLanCommand(const Action: AnsiString): Boolean;
 
 implementation
 
-uses ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANPLAY, MAP, SOUND, WAVEFX, WORLDOBJ;
+uses SysUtils, ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANPLAY, MAP, SOUND, WAVEFX, WORLDOBJ;
 
 type
   TCommand = packed record
@@ -25,6 +25,7 @@ const
 procedure QueueCommand(Operation: AnsiChar; Argument: Byte; X, Y, EndX, EndY: Integer);
 var
   Packet: TCommand;
+  Bytes: Integer;
   Encoded: AnsiString;
 begin
   if not LANPLAY.GuestTurn then Exit;
@@ -35,8 +36,10 @@ begin
   Packet.Y := Y;
   Packet.EndX := EndX;
   Packet.EndY := EndY;
-  SetLength(Encoded, SizeOf(Packet));
-  Move(Packet, Encoded[1], SizeOf(Packet));
+  Bytes := SizeOf(Packet);
+  while PByteArray(@Packet)^[Bytes - 1] = 0 do Dec(Bytes); { an operation is never zero }
+  SetLength(Encoded, Bytes);
+  Move(Packet, Encoded[1], Bytes);
   LANPLAY.SendAction(Encoded);
 end;
 
@@ -134,8 +137,9 @@ var
   LastPoint: TConstructionPoint;
 begin
   Result := False;
-  if Length(Action) <> SizeOf(Packet) then Exit;
-  Move(Action[1], Packet, SizeOf(Packet));
+  if (Action = '') or (Length(Action) > SizeOf(Packet)) then Exit;
+  FillChar(Packet, SizeOf(Packet), 0);
+  Move(Action[1], Packet, Length(Action));
   with Packet do
   begin
     if not IsValidMapPoint(X, Y) or not IsValidMapPoint(EndX, EndY) then Exit;

@@ -47,6 +47,14 @@ const
 {$IFDEF HD}
 var
   HDMapWidth, HDMapHeight, HDColumnInset, HDRowInset, HDLastColumn: Integer;
+{$IFDEF HD_WIN32}
+  MapRedrawn: Boolean; { the window may show an older map; FRAMES repaints it and clears this }
+{$ENDIF}
+{$IFDEF MULTIPLAYER}
+{ Between these two, RedrawMapRect only notes its columns. The second draws each noted column once. }
+procedure HoldMapColumns;
+procedure DrawHeldMapColumns;
+{$ENDIF}
 procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
 procedure RefreshMapAtlasHandles;
 {$ENDIF}
@@ -90,6 +98,12 @@ type
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
+
+{$IFDEF MULTIPLAYER}
+var
+  HoldingColumns: Boolean;
+  HeldColumns: array[0..1023] of Boolean;
+{$ENDIF}
 
 {$IFDEF HD}
 { Every two columns repeat the native parity pattern one tile farther along each axis. }
@@ -676,6 +690,9 @@ begin
   DATEN.ActorFrameEnabled := 0;
   CacheBitmapCanvasHandles;
 {$IFDEF HD}
+{$IFDEF HD_WIN32}
+  MapRedrawn := True;
+{$ENDIF}
   RefreshMapAtlasHandles;
 {$ENDIF}
   MainMapCanvasHandle := PRenderImage(MainScreenFormPtr)^.Image.Canvas.Handle;
@@ -1225,6 +1242,13 @@ begin
 {$IFDEF HD}
   Inc(FirstColumn, HDColumnInset);
   Inc(LastColumn, HDColumnInset);
+{$IFDEF MULTIPLAYER}
+  if HoldingColumns then
+  begin
+    for FirstColumn := MaxInt32(FirstColumn, 0) to MinInt32(LastColumn, HDLastColumn) do HeldColumns[FirstColumn] := True;
+    Exit;
+  end;
+{$ENDIF}
   if (LastColumn >= 0) and (FirstColumn <= HDLastColumn) then
     RenderMapColumns(MaxInt32(FirstColumn, 0), MinInt32(LastColumn, HDLastColumn), 0);
 {$ELSE}
@@ -1233,6 +1257,32 @@ begin
 {$ENDIF}
 end;
 
+{$IFDEF MULTIPLAYER}
+procedure HoldMapColumns;
+begin
+  HoldingColumns := HDLastColumn < High(HeldColumns);
+end;
+
+procedure DrawHeldMapColumns;
+var
+  First, Last: Integer;
+begin
+  HoldingColumns := False;
+  First := 0;
+  while First <= HDLastColumn do
+  begin
+    Last := First;
+    while (Last <= HDLastColumn) and HeldColumns[Last] do
+    begin
+      HeldColumns[Last] := False;
+      Inc(Last);
+    end;
+    if Last > First then RenderMapColumns(First, Last - 1, 0);
+    First := Last + 1;
+  end;
+end;
+
+{$ENDIF}
 { ADDRESS: MAIN 0x000a2700 }
 procedure RenderFullMapView;
 begin

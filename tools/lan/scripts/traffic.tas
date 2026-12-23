@@ -1,0 +1,29 @@
+# A busier island, to measure bytes on the wire: buildings, roads, and a minute of visitors and traffic.
+include new-game.inc
+bytes connect
+sleep 15
+bytes idle
+mark
+click host 357 46                   # holiday homes
+click host 300 150
+click host 420 180
+click host 180 110
+click host 360 110
+click host 524 100
+click host 407 46                   # food
+click host 330 200
+click host 240 190
+click host 432 46                   # shops
+click host 270 110
+click host 532 46                   # paths
+drag host 200 150 330 215
+drag host 330 215 470 145
+expect placements > mark
+bytes building
+sleep 40
+bytes running
+shot host busy-host
+shot guest busy-guest
+same 20 70 700 500 5
+alive host
+alive guest

@@ -898,6 +898,10 @@ begin
   for EntryIndex := 0 to 89 do
   begin
     ReadLn(DataFile, Line);
+{$IFDEF HD_WIN32}
+    { DOS ignored the blanks before some extensions; Win32 looks for them. }
+    while Pos(' .', Line) > 0 do Delete(Line, Pos(' .', Line), 1);
+{$ENDIF}
     PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Image := Line;
   end;
   Close(DataFile);

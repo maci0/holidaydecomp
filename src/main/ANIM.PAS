@@ -103,6 +103,9 @@ function RemoveFirstOriginLinkedActor(OriginY, OriginX: Word): Boolean;
 function RemoveOriginLinkedActors(OriginY, OriginX: Word): Boolean;
 procedure RemoveActorSlot(ActorIndex: Word);
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
+{$IFDEF HD_WIN32}
+procedure RefreshMapCanvasHandles;
+{$ENDIF}
 procedure CollectAndSortVisibleActors;
 procedure RenderSortedVisibleActors;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
@@ -1161,6 +1164,15 @@ begin
 {$ENDIF}
 end;
 {$F+}
+
+{$IFDEF HD_WIN32}
+{ The VCL may free a bitmap's DC once it has painted the bitmap, so handles kept across a repaint are stale. }
+procedure RefreshMapCanvasHandles;
+begin
+  MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
+  MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00113496 }
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
@@ -2563,6 +2575,9 @@ begin
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
         RestoreObjectBackgroundRects;
       RestoreSortedObjectBackgroundRects;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      DARSTELL.MapRedrawn := True;
+{$ENDIF}{$ENDIF}
     end;
   end
   else

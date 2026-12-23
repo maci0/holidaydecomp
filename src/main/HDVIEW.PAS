@@ -7,6 +7,10 @@ uses {$IFDEF HD_WIN32}Windows{$ELSE}WinTypes{$ENDIF},
 var
   WindowWidth, WindowHeight, UIScale: Integer;
   SkipIntro, FixTerrainMasks: Boolean;
+{$IFDEF HD_WIN32}
+  VSync: Boolean;
+  FrameLimit: Integer; { frames per second; 0 is the screen's rate with VSync and no limit without }
+{$ENDIF}
 {$IFDEF HD}
   MapScale: Integer;
 {$ENDIF}
@@ -70,6 +74,9 @@ const
   GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
 {$IFDEF HD}
   MaxWindowDimension = 8192;
+{$IFDEF HD_WIN32}
+  MaxFrameLimit = 1000;
+{$ENDIF}
   MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
 {$ENDIF}
 var
@@ -86,6 +93,9 @@ var
 {$IFDEF HD}
     MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/mapscale=1 | /mapscale=2]' +
       ' [/skipintro]' +
+{$IFDEF HD_WIN32}
+      ' [/fps=0 to /fps=1000] [/vsync | /novsync]' +
+{$ENDIF}
       ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /join=IPv4 | /solo]'{$ENDIF} +
       #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
       GameTitle, MB_OK);
@@ -115,6 +125,11 @@ begin
 {$IFDEF HD}
   MapScale := 1;
   FixTerrainMasks := True;
+{$IFDEF HD_WIN32}
+  VSync := GetPrivateProfileInt('Game', 'VSync', 1, Settings) <> 0;
+  FrameLimit := GetPrivateProfileInt('Game', 'FPS', 0, Settings);
+  if (FrameLimit < 0) or (FrameLimit > MaxFrameLimit) then FrameLimit := 0;
+{$ENDIF}
   WindowWidth := Screen.Width;
   WindowHeight := Screen.Height;
   if WindowWidth > MaxWindowDimension then WindowWidth := MaxWindowDimension;
@@ -147,6 +162,11 @@ begin
     end
 {$ENDIF}
 {$IFDEF HD}
+{$IFDEF HD_WIN32}
+    else if Option = '/VSYNC' then VSync := True
+    else if Option = '/NOVSYNC' then VSync := False
+    else if Copy(Option, 1, 5) = '/FPS=' then FrameLimit := Dimension(Copy(Option, 6, 255), 0, MaxFrameLimit)
+{$ENDIF}
     else if Option = '/ORIGINAL' then FixTerrainMasks := False
     else if Option = '/FIXES' then FixTerrainMasks := True
     else if Copy(Option, 1, 7) = '/SCALE=' then

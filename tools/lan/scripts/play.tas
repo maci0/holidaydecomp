@@ -1,0 +1,93 @@
+# Both players build, change terrain and use the finance window; each action must charge its own company.
+include new-game.inc
+bytes connect
+
+# not the guest's turn: its tools do nothing
+mark
+click guest 268 46                  # raise terrain
+click guest 150 130
+hold height == mark 1.5
+expect balance2 == mark
+
+click host 120 8                    # Pass turn
+expect turn > 0
+expect company == 2
+mark
+click guest 150 130                 # the raise tool is still selected
+expect height > mark
+expect balance2 < mark
+expect balance1 == mark
+mark
+click guest 294 46                  # lower terrain
+click guest 150 130
+expect height < mark
+expect balance2 < mark
+mark
+click guest 357 46                  # holiday homes, first choice
+click guest 300 150
+expect placements > mark
+expect balance2 < mark
+expect balance1 == mark
+mark
+click guest 532 46                  # paths
+drag guest 240 220 330 265
+expect ground != mark
+expect balance2 < mark
+mark
+click guest 319 46                  # demolish
+click guest 300 150
+expect placements < mark
+same 20 70 700 500 1
+shot guest guest-built
+bytes guest-turn
+
+# finance window: only company 2 changes
+mark
+click guest 205 46
+window guest "Holiday Island LAN - Guest" 448x385
+click guest 403 58
+expect advertising2 > mark
+click guest 403 106
+expect renovation2 != mark
+click guest 291 250                 # Repay
+expect loan2 < mark
+click guest 291 223                 # Borrow
+expect loan2 == mark
+expect loan1 == mark
+expect advertising1 == mark
+expect renovation1 == mark
+shot guest guest-finance
+click guest 392 366                 # Close
+window guest "Holiday Island LAN - Guest" 800x600
+
+# the host is locked out until it takes the turn back
+mark
+click host 357 46
+click host 420 180
+hold placements == mark 1.5
+expect balance1 == mark
+click guest 120 8                   # Pass turn
+expect company == 1
+expect turn == 0
+mark
+click host 357 46
+click host 420 180
+expect placements > mark
+expect balance1 < mark
+expect balance2 == mark
+click host 120 8
+expect turn > 0
+key host ctrl+Tab                   # reclaim
+expect company == 1
+expect turn == 0
+
+# the construction site becomes a building while the calendar runs
+mark
+expect first > mark 60
+expect date > mark
+same 20 70 700 500 1
+shot host host-end
+shot guest guest-end
+bytes host-turn
+alive host
+alive guest

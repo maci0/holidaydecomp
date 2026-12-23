@@ -10,11 +10,13 @@ function LanSimulationPaused: Boolean;
 implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
-  DATEN, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANPLAY, LANSTATE, LANWORLD, MAP, MONITOR, SCHIRM, SESSION,
-  UBERMENU, UEMAP2, WORLDOBJ;
+  DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANCODE, LANINFO, LANPLAY, LANSTATE, LANWORLD,
+  MAP, MONITOR, SCHIRM, SESSION, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
   PassTurnCommand = 'T';
+  AllOverviewLayers = 63;
+  MaxOverviewTiles = 128; { changed tiles worth redrawing one by one in the overview }
 
 type
   TLanGame = class(TComponent)
@@ -23,23 +25,31 @@ type
     ConnectionPanel: TPanel;
     ConnectionLabel: TLabel;
     OutcomeBanner: TImage;
-    Saving, WasConnected: Boolean;
+    Saving, WasConnected, OverviewOutdated: Boolean;
     PollTimer: TTimer;
     PreviousMessageHandler: TMessageEvent;
     LastWorldStatusSerial: LongWord;
     procedure ChangeTurn(Company: Byte);
+    procedure ReturnKeyboardFocus;
     procedure ConnectGuest(Sender: TObject);
     procedure LeaveGuest(Sender: TObject);
     procedure UpdateTurnButton(Sender: TObject);
+    procedure Poll(Sender: TObject);
     procedure TurnButtonClick(Sender: TObject);
     procedure SaveButtonClick(Sender: TObject);
     procedure FilterHostInput(var Msg: TMsg; var Handled: Boolean);
   end;
 
   TGameWindows = array[0..7] of TForm;
+  TNews = packed record
+    Company, Outcome: Byte;
+    Status: LongWord;
+    FirstBalance, SecondBalance: LongInt;
+  end;
 
 var
   Game: TLanGame;
+  LastNews: TNews; { as last sent }
 
 function LanSimulationPaused: Boolean;
 begin
@@ -108,6 +118,12 @@ begin
     else TurnButton.Caption := 'Waiting for player 2';
 end;
 
+procedure TLanGame.Poll(Sender: TObject);
+begin
+  UpdateTurnButton(nil);
+  RefreshNetworkStatus;
+end;
+
 procedure TLanGame.ChangeTurn(Company: Byte);
 var
   Main: THauptschirm;
@@ -137,6 +153,12 @@ begin
   UpdateTurnButton(nil);
 end;
 
+{ A clicked button would keep the keyboard focus and with it every game shortcut. }
+procedure TLanGame.ReturnKeyboardFocus;
+begin
+  TForm(Owner).ActiveControl := nil;
+end;
+
 procedure TLanGame.TurnButtonClick(Sender: TObject);
 begin
   if LanOutcome <> LanInProgress then TForm(MAP.EndFormPtr).Show
@@ -145,6 +167,7 @@ begin
     if LANPLAY.GuestTurn then LANPLAY.SendAction(PassTurnCommand);
   end
   else if LANPLAY.Connected or LanWaitingForGuest then ChangeTurn(3 - ActiveCompany);
+  ReturnKeyboardFocus;
 end;
 
 procedure TLanGame.SaveButtonClick(Sender: TObject);
@@ -174,6 +197,7 @@ begin
   finally
     Dialog.Free;
     Saving := False;
+    ReturnKeyboardFocus;
   end;
 end;
 
@@ -225,13 +249,13 @@ begin
   GameForms[7] := TForm(GFX.PPointerSlot(@MAP.MenuWindowOffset)^);
 end;
 
-function ApplyGuestState(const State: AnsiString): Boolean; forward;
+function ApplyGuestState(const State, Previous: AnsiString; Changes: TLanCoder): Boolean; forward;
 
 procedure TLanGame.ConnectGuest(Sender: TObject);
 begin
   LANPLAY.StopGuest;
   WorldError := '';
-  LANPLAY.StartGuest(LanJoinAddress, ApplyGuestState, MAP.LocaleMode = 0);
+  LANPLAY.StartGuest(LanJoinAddress, ApplyGuestState, LANWORLD.ShowFigures, MAP.LocaleMode = 0);
   UpdateTurnButton(nil);
 end;
 
@@ -263,6 +287,9 @@ begin
         if (Msg.lParam and $40000000) = 0 then SaveButtonClick(nil);
         Handled := True;
       end
+      else if (Msg.message = WM_KEYDOWN) and (Msg.wParam = VK_F8) and (GetKeyState(VK_CONTROL) < 0) then
+        Exit { the performance display changes nothing in the game }
+      else if IsNetworkControlClick(Msg) then Exit
       else if (ActiveCompany = 2) or (LanOutcome <> LanInProgress) then
       begin
         Handled := True;
@@ -273,20 +300,42 @@ begin
     end;
 end;
 
+procedure CaptureNews(var News: TNews);
+begin
+  FillChar(News, SizeOf(News), 0);
+  News.Company := ActiveCompany;
+  News.Outcome := LanOutcome;
+  News.Status := GFX.LanCompanyStatusSerial;
+  News.FirstBalance := ActorLedgerAndWave.Balances[1];
+  News.SecondBalance := ActorLedgerAndWave.Balances[2];
+end;
+
 procedure CaptureGameState(var State: AnsiString; var GuestTurn: Boolean);
 begin
   LANWORLD.CaptureWorld(State);
   GuestTurn := (ActiveCompany = 2) and LANPLAY.Connected and not LanSimulationPaused;
+  CaptureNews(LastNews);
 end;
 
-function ApplyGuestState(const State: AnsiString): Boolean;
+{ Money moved, the turn passed or a message came up. The rest may wait for the next full message. }
+function NewsIsUrgent: Boolean;
+var
+  News: TNews;
+begin
+  CaptureNews(News);
+  Result := not CompareMem(@News, @LastNews, SizeOf(News));
+end;
+
+function ApplyGuestState(const State, Previous: AnsiString; Changes: TLanCoder): Boolean;
 var
   PreviousOutcome: Byte;
   Info: ^INFOBOXU.TInfoBoxState;
   Overview: UEMAP2.POverviewWindowView;
+  Main: THauptschirm;
+  I: Integer;
 begin
   PreviousOutcome := LanOutcome;
-  Result := LANWORLD.ApplyWorld(State);
+  Result := LANWORLD.ApplyWorld(State, Previous, Changes);
   if not Result then
   begin
     OutputDebugString(PChar(AnsiString('Holiday Island LAN: game state rejected (' + WorldError + ')')));
@@ -308,13 +357,42 @@ begin
         GFX.ShowStatusMessage(WorldStatusCode);
       end;
   end;
-  WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
-  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
-  RedrawMainMap(nil);
-  THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Invalidate;
+  if WorldBalanceChanged then WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
+  if WorldDateChanged then
+    GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  Main := THauptschirm(MAP.MainScreenFormPtr);
   Overview := MAP.OverviewMapFormPtr;
-  UEMAP2.RedrawWholeOverview(Overview^);
-  TImage(Overview^.MapImage).Invalidate;
+  Game.OverviewOutdated := Game.OverviewOutdated or WorldMapChanged or
+    ((WorldTileCount > 0) and not TForm(Overview).Visible);
+  if WorldMapChanged then RedrawMainMap(nil)
+  else
+  begin
+    if WorldTileCount > MaxOverviewTiles then Game.OverviewOutdated := True;
+    DARSTELL.HoldMapColumns;
+    for I := 0 to WorldTileCount - 1 do
+      with WorldTiles[I] do
+      begin
+        if Terrain then
+        begin
+          DARSTELL.RedrawMapBetweenPoints(GFX.MaxInt32(X - 1, 0), GFX.MaxInt32(Y - 1, 0),
+            GFX.MinInt32(X + 1, LanSide - 1), GFX.MinInt32(Y + 1, LanSide - 1));
+          Game.OverviewOutdated := True;
+        end
+        else if not RatingOnly or (DATEN.MapOverlayFlags[1] <> 0) then DARSTELL.RedrawMapRect(X, Y, 1, 1);
+        if not Game.OverviewOutdated then
+          UEMAP2.RedrawOverviewMapCellRect(AllOverviewLayers, X, Y, X, Y, 1, Overview);
+      end;
+    DARSTELL.DrawHeldMapColumns;
+  end;
+  if TForm(Overview).Visible and (Game.OverviewOutdated or (WorldTileCount > 0)) then
+  begin
+    if Game.OverviewOutdated then UEMAP2.RedrawWholeOverview(Overview^);
+    Game.OverviewOutdated := False;
+    TImage(Overview^.MapImage).Invalidate;
+  end;
+  { The next frame or tick draws the map with its figures. }
+  if (WorldMapChanged or (WorldTileCount > 0)) and not (SmoothFrames and Main.AnimationsTimer.Enabled) then
+    Main.Hauptbild.Invalidate;
   UBERMENU.RefreshMenu;
   Info := MAP.InfoBoxFormPtr;
   if Info^.InfoBoxActive <> 0 then
@@ -404,7 +482,8 @@ begin
   Game.OutcomeBanner.Visible := False;
   Game.PollTimer := TTimer.Create(Game);
   Game.PollTimer.Interval := 250;
-  Game.PollTimer.OnTimer := Game.UpdateTurnButton;
+  Game.PollTimer.OnTimer := Game.Poll;
+  CreateNetworkStatus(Game);
   if LanGuest then Game.ConnectGuest(nil)
   else
   begin
@@ -413,7 +492,7 @@ begin
     GFX.LanCompanyStatusSerial := 0;
     Game.PreviousMessageHandler := Application.OnMessage;
     Application.OnMessage := Game.FilterHostInput;
-    LANPLAY.StartHost(CaptureGameState, ApplyGuestAction, MAP.LocaleMode = 0);
+    LANPLAY.StartHost(CaptureGameState, LANWORLD.CaptureFigures, NewsIsUrgent, ApplyGuestAction, MAP.LocaleMode = 0);
   end;
   Game.UpdateTurnButton(nil);
   ShowLanOutcome;

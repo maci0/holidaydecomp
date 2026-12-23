@@ -675,6 +675,9 @@ var
   SlotIndex: Integer;
   PreviewActorCount: Word absolute MAP.ToolPreviewStorage;
 begin
+{$IFDEF HD_WIN32}
+  ANIM.RefreshMapCanvasHandles;
+{$ENDIF}
   if Slots^[0].Kind <> 0 then
 {$IFDEF HD}
     RestoreMapActorBackground(0);
@@ -702,6 +705,9 @@ procedure RestoreSortedObjectBackgroundRects;
 var
   SortedIndex: Integer;
 begin
+{$IFDEF HD_WIN32}
+  ANIM.RefreshMapCanvasHandles;
+{$ENDIF}
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
 {$IFDEF HD}

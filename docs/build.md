@@ -50,7 +50,9 @@ executables and stops on any byte difference. Win16 HD produces
 For Win32, install Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK
 with `BIN/DCC32.EXE` and `LIB/Obj`. Set `DELPHI32` to the SDK root. The build
 compiles the tracked forms as Win32 resources and writes `HOLIDAY32.EXE` and
-`HOLIDAY32HD.EXE` with their maps in `dist/`. The earlier Free Pascal 3.2.2
+`HOLIDAY32HD.EXE` with their maps in `dist/`. SPANDATA, linked only into Win32
+builds, copies the retail data chunks of tables that span several chunks into
+one array at startup. The earlier Free Pascal 3.2.2
 attempt stopped at the Delphi 1 `Forms` dependency.
 
 The same `HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-german-win32-hd-directory)
@@ -111,6 +113,16 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
   metrics. Game symbols and unsupported glyphs use the atlas masks. The
   selected font and antialiasing depend on the Windows or Wine installation.
   Text painted into artwork scales with the artwork.
+- Ctrl+F8 shows or hides the performance display in every HD build: graphs of
+  the time between frames, how much it varies, and the time spent drawing one.
+  The LAN build adds network graphs.
+- Win32 HD draws figures between the game's ten ticks per second so that they
+  glide. The simulation is unchanged. By default it follows the screen's refresh
+  rate. `/fps=N` sets a limit up to 1000; 10 or less restores the original
+  motion. `/novsync` stops waiting for the screen, and without `/fps` then draws
+  as often as it can, using a full processor core. `/vsync` and `/fps=0` are the
+  defaults. `HOLHD.INI` takes the same settings as `VSync=0` or `1` and `FPS=N`
+  under `[Game]`; the command line wins. Win16 HD stays at ten frames.
 - `/skipintro` skips the introductory movies and title splash.
 - HD defaults to `/fixes`, clearing overlapping land, road and river pixels
   before painting. `/original` restores the original mask conditions and can
@@ -179,9 +191,11 @@ map scale, interface scale and language.
    to switch control. The host can select **Reclaim turn** or press Ctrl+Tab
    and regains control if the guest disconnects.
 
-The host runs the simulation and sends an initial snapshot of the island.
-Later updates carry changes or a fresh snapshot. Each computer renders its
-own view and controls its camera. The host checks the guest's commands against
+The host runs the simulation and sends the island when the guest joins.
+Later updates carry only what changed, compressed, once per ten game ticks. They
+leave after two ticks if money, the turn or a message changed, and at once after
+a guest's action. The guest shows figures about a second late, tick by tick, so
+they move evenly. Each computer renders its own view and controls its camera. The host checks the guest's commands against
 the current turn and game rules. The companies share a calendar and keep
 separate land, buildings, balances, loans and accounts. Omit `/host` and
 `/join` for solo play.
@@ -201,6 +215,63 @@ draw. The result freezes the match and can be saved.
 LAN play supports two human companies on a generated island. Scenarios, computer
 opponents, auctions, scripted disasters and insurance are unavailable. Use a
 trusted LAN. The connection sends game state and commands without encryption.
+
+The strip beside the lower scroll bar shows the connection state and the bytes
+per second. The network icon at the right end of the tool buttons shows the state
+by color. A click on either works like Ctrl+F8, which on either computer graphs bytes per second in each direction, network
+jitter (how much the time between updates varies) and the time spent processing
+an update. The guest also sees how long the host takes to answer an action.
+
+### LAN replays
+
+`tools/lan/tas.py` plays scripted matches between two copies of the game. Each
+copy runs under Wine in its own container on a private Docker network. The
+runner sends real mouse and keyboard input, decodes the traffic between them and
+checks the shared world after each step. `dist/LANREAD.EXE`, which
+`make multiplayer` builds from the game's own `LANCODE.PAS`, does the decoding. It needs Docker, the Delphi image,
+Xvfb, xdotool, an installed `mp32` game directory and the `.MAP` beside the EXE.
+
+```sh
+uv run --frozen python tools/lan/tas.py --game play/mp32-rgb --exe dist/HOLIDAY32MP.EXE \
+  --out .scratch/lan-tas tools/lan/scripts/play.tas
+```
+
+| Script | Checks |
+| --- | --- |
+| `play.tas` | Building, terrain, demolition and finance for both companies, and the turn rules |
+| `connection.tas` | Lost connections, reconnecting, and malformed messages to either side |
+| `save.tas` | Saving during a match, loading it and resuming |
+| `traffic.tas` | Bytes sent when joining, idle, building and running |
+| `performance.tas` | The Ctrl+F8 display on both computers |
+| `latency.tas` | Time from a guest's click to the message, and from there to the changed world |
+
+The runner fixes the random seed in its copy of the EXE, so every run starts on
+the same island. Timing follows the real clock, so worlds differ between runs.
+The verbs are listed at the top of `tas.py`. Screenshots and recorded traffic go
+to the `--out` directory. `make multiplayer` also runs
+`src/probes/lan/LANSTATECHECK.DPR`, which checks the update encoding on random
+worlds and damaged updates, LAN save files and the victory rules.
+
+### Mission replays
+
+`tools/mission/replay.py` plays the same scripted mission in two builds and
+compares all saved-game state after every tick. `money-maker.tas` plays Money
+Maker from the start window until it is won, in 18,300 ticks. With one EXE the
+run is only recorded, which is enough while writing a script. `tools/mission/build.py`
+makes the test copies. They need Docker, the Delphi image and a full install of
+the English game with its films (`--game`, copied and not changed); a Win32 copy
+also needs `DELPHI32` and the pack's `WAVEMIX.DLL` beside its EXE, and its
+directory name must end in `win32`. The script lines are listed at the top of
+`replay.py`. Some stripped installs have empty speech files and placeholder
+films; copy `FILMHI`, `FILMLO`, `MUSIK`, `SOUND`, `SOUNDLO` and `SPRACHE1` to
+`SPRACHE3` from the disc first, or Win16 stops at the first spoken report.
+
+```sh
+uv run --frozen python tools/mission/build.py .scratch/mission/win16 win16
+uv run --frozen python tools/mission/build.py .scratch/mission/win32 win32
+uv run --frozen python tools/mission/replay.py --game HOLIDAY_EN --out .scratch/mission/out \
+  tools/mission/scripts/money-maker.tas .scratch/mission/win16/HOLIDAY.EXE .scratch/mission/win32/HOLIDAY.EXE
+```
 
 ## Optional reference-based research
 

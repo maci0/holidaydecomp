@@ -46,6 +46,14 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ] || [ "$1" = multiplayer
                 mv HOLIDAY.exe "$name.EXE"
                 mv HOLIDAY.map "$name.MAP"
             done
+            if [ "$1" = multiplayer ]; then
+                cp ../../tools/lan/LANREAD.DPR ../../src/probes/lan/LANSTATECHECK.DPR .
+                for name in LANREAD LANSTATECHECK; do
+                    wine "$compiler" -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
+                done
+                wine LANSTATECHECK.exe
+                mv LANREAD.exe ../../dist/LANREAD.EXE
+            fi
         )
         mv "$work"/HOLIDAY32*.EXE "$work"/HOLIDAY32*.MAP dist/
         exit 0

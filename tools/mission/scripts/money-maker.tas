@@ -1,0 +1,2462 @@
+# Money Maker (GELD.HIS), played until it is won: net worth above 200,000,000 at a new year before 2017.
+# One computer opponent, 8,000,000 to start with. A day is 24 ticks at first and 6 at the fastest speed, set at tick 4.
+# Won on 2 January 2004, tick 18123. Tiles were chosen for their distance to a road and their location value.
+# The first two moves replace the pointer history of the start menu.
+menu 163 393
+menu 480 393
+1 move THauptschirm 300 250
+1 move THauptschirm 301 250
+2 auctions leave
+
+# options: fastest game speed
+4 key THauptschirm 79
+6 click TOptionenform 155 361
+9 click TOptionenform 155 361
+12 click TOptionenform 155 361
+17 click TOptionenform 253 354
+
+# finances: most advertising, regular renovation
+20 key THauptschirm 71
+23 click TGeldmenuform 384 63
+25 click TGeldmenuform 384 63
+27 click TGeldmenuform 384 63
+29 click TGeldmenuform 384 63
+31 click TGeldmenuform 384 63
+33 click TGeldmenuform 384 63
+35 click TGeldmenuform 384 63
+39 click TGeldmenuform 384 117
+41 click TGeldmenuform 384 117
+45 click TGeldmenuform 384 365
+
+# == the first services on the opponent's island
+
+# casino
+50 key THauptschirm 117
+51 click TBaumenue 60 34
+53 click TBaumenue 60 34
+55 click TBaumenue 60 34
+57 click TBaumenue 53 132
+59 click TBaumenue 425 232
+62 place 78 103 5
+65 place 30 110 4
+
+# cocktail bar
+68 key THauptschirm 114
+69 click TBaumenue 60 34
+71 click TBaumenue 60 34
+73 click TBaumenue 60 34
+75 click TBaumenue 53 117
+77 click TBaumenue 360 167
+80 place 36 103 2
+83 place 29 103 2
+86 place 27 104 2
+89 place 85 104 2
+92 place 39 97 2
+
+# minigolf
+95 key THauptschirm 116
+96 click TBaumenue 60 34
+98 click TBaumenue 60 34
+100 click TBaumenue 60 34
+102 click TBaumenue 53 147
+104 click TBaumenue 360 167
+107 place 32 107 4
+
+# car hire
+110 key THauptschirm 120
+111 click TBaumenue 60 34
+113 click TBaumenue 60 34
+115 click TBaumenue 60 34
+117 click TBaumenue 53 87
+119 click TBaumenue 360 167
+122 place 24 110 3
+
+# park
+125 key THauptschirm 118
+126 click TBaumenue 60 34
+128 click TBaumenue 60 34
+130 click TBaumenue 60 34
+132 click TBaumenue 53 147
+134 click TBaumenue 360 167
+137 place 47 110 5
+140 place 61 100 5
+143 place 71 104 8
+
+# power plant
+146 key THauptschirm 123
+147 click TBaumenue 60 34
+149 click TBaumenue 60 34
+151 click TBaumenue 60 34
+153 click TBaumenue 53 57
+155 click TBaumenue 360 167
+158 place 26 101 1
+
+# sewage works
+161 key THauptschirm 123
+162 click TBaumenue 60 34
+164 click TBaumenue 60 34
+166 click TBaumenue 60 34
+168 click TBaumenue 53 72
+170 click TBaumenue 360 167
+173 place 28 98 1
+
+# refuse dump
+176 key THauptschirm 123
+177 click TBaumenue 60 34
+179 click TBaumenue 60 34
+181 click TBaumenue 60 34
+183 click TBaumenue 53 87
+185 click TBaumenue 360 167
+188 place 48 88 2
+
+# old airport, large
+191 key THauptschirm 121
+192 click TBaumenue 60 34
+194 click TBaumenue 60 34
+196 click TBaumenue 60 34
+198 click TBaumenue 53 72
+200 click TBaumenue 425 232
+203 place 40 111 4
+
+# small villa
+206 key THauptschirm 112
+207 click TBaumenue 60 34
+209 click TBaumenue 60 34
+211 click TBaumenue 60 34
+213 click TBaumenue 53 117
+215 click TBaumenue 360 167
+218 place 87 93 1
+221 place 28 97 1
+224 place 87 97 1
+227 place 26 99 1
+230 place 37 89 1
+233 place 25 98 1
+236 place 82 110 2
+239 place 39 90 2
+242 place 88 105 1
+245 place 25 100 1
+248 place 23 109 3
+251 place 23 108 3
+254 place 37 90 2
+257 place 89 101 1
+260 place 83 98 1
+263 place 31 99 2
+266 place 74 108 7
+269 place 25 103 1
+272 place 48 96 6
+275 place 77 110 4
+278 place 74 109 6
+281 place 25 104 2
+284 place 45 98 6
+287 place 77 109 5
+
+# road
+290 key THauptschirm 119
+292 place 63 83 1
+
+# small villa
+295 key THauptschirm 112
+296 click TBaumenue 60 34
+298 click TBaumenue 60 34
+300 click TBaumenue 60 34
+302 click TBaumenue 53 117
+304 click TBaumenue 360 167
+307 place 64 83 1
+310 place 64 82 1
+313 place 62 82 1
+316 place 61 84 1
+319 place 61 83 1
+322 place 63 84 1
+325 place 65 81 1
+328 place 63 81 1
+331 place 61 85 1
+334 place 61 81 1
+337 place 63 85 1
+340 place 65 85 1
+343 place 65 84 1
+
+# road
+346 key THauptschirm 119
+348 place 70 119 1
+
+# small villa
+351 key THauptschirm 112
+352 click TBaumenue 60 34
+354 click TBaumenue 60 34
+356 click TBaumenue 60 34
+358 click TBaumenue 53 117
+360 click TBaumenue 360 167
+363 place 71 120 1
+366 place 69 120 1
+369 place 71 118 2
+372 place 71 119 2
+375 place 72 121 1
+378 place 70 121 1
+381 place 68 121 1
+
+# == more villas and casinos
+1000 place 68 119 1
+1003 place 69 118 2
+1006 place 67 120 1
+1009 place 72 117 2
+1012 place 70 117 2
+1015 place 68 117 2
+
+# road
+1018 key THauptschirm 119
+1020 place 46 105 6
+
+# small villa
+1023 key THauptschirm 112
+1024 click TBaumenue 60 34
+1026 click TBaumenue 60 34
+1028 click TBaumenue 60 34
+1030 click TBaumenue 53 117
+1032 click TBaumenue 360 167
+1035 place 47 106 6
+1038 place 47 105 6
+1041 place 46 104 6
+1044 place 47 107 6
+
+# casino
+1047 key THauptschirm 117
+1048 click TBaumenue 60 34
+1050 click TBaumenue 60 34
+1052 click TBaumenue 60 34
+1054 click TBaumenue 53 132
+1056 click TBaumenue 425 232
+1059 place 45 106 6
+1062 place 44 104 6
+1700 place 30 102 2
+1703 place 42 95 4
+
+# cocktail bar
+1706 key THauptschirm 114
+1707 click TBaumenue 60 34
+1709 click TBaumenue 60 34
+1711 click TBaumenue 60 34
+1713 click TBaumenue 53 117
+1715 click TBaumenue 360 167
+1718 place 29 102 1
+1721 place 27 103 2
+1724 place 31 101 2
+
+# small villa
+1727 key THauptschirm 112
+1728 click TBaumenue 60 34
+1730 click TBaumenue 60 34
+1732 click TBaumenue 60 34
+1734 click TBaumenue 53 117
+1736 click TBaumenue 360 167
+1739 place 46 103 6
+1742 place 48 103 7
+1745 place 44 103 6
+1748 place 48 104 7
+
+# road
+1751 key THauptschirm 119
+1753 place 31 127 1
+
+# small villa
+1756 key THauptschirm 112
+1757 click TBaumenue 60 34
+1759 click TBaumenue 60 34
+1761 click TBaumenue 60 34
+1763 click TBaumenue 53 117
+1765 click TBaumenue 360 167
+1768 place 31 128 1
+1771 place 29 128 1
+1774 place 29 127 1
+1777 place 29 126 1
+1780 place 31 129 1
+1783 place 29 129 1
+2400 place 29 125 1
+2403 place 31 126 1
+2406 place 33 129 1
+2409 place 33 128 1
+2412 place 32 127 1
+2415 place 31 125 1
+
+# road
+2418 key THauptschirm 119
+2420 place 52 101 7
+
+# small villa
+2423 key THauptschirm 112
+2424 click TBaumenue 60 34
+2426 click TBaumenue 60 34
+2428 click TBaumenue 60 34
+2430 click TBaumenue 53 117
+2432 click TBaumenue 360 167
+2435 place 53 101 7
+2438 place 53 100 7
+2441 place 53 102 8
+2444 place 51 102 8
+2447 place 51 100 7
+2450 place 50 101 7
+2453 place 49 100 6
+2456 place 49 102 7
+2459 place 53 99 6
+2462 place 52 103 9
+
+# road
+2465 key THauptschirm 119
+2467 place 70 102 8
+
+# small villa
+2470 key THauptschirm 112
+2471 click TBaumenue 60 34
+2473 click TBaumenue 60 34
+2475 click TBaumenue 60 34
+2477 click TBaumenue 53 117
+2479 click TBaumenue 360 167
+2482 place 69 101 8
+2485 place 71 103 8
+2488 place 68 102 8
+2491 place 72 102 7
+
+# == a larger airport, so more guests can arrive
+
+# airport
+3300 key THauptschirm 121
+3301 click TBaumenue 60 34
+3303 click TBaumenue 60 34
+3305 click TBaumenue 60 34
+3307 click TBaumenue 53 87
+3309 click TBaumenue 425 232
+3312 place 45 114 4
+
+# cocktail bar
+3315 key THauptschirm 114
+3316 click TBaumenue 60 34
+3318 click TBaumenue 60 34
+3320 click TBaumenue 60 34
+3322 click TBaumenue 53 117
+3324 click TBaumenue 360 167
+3327 place 85 101 2
+3330 place 32 98 2
+3333 place 39 95 2
+3336 place 34 95 2
+
+# casino
+3339 key THauptschirm 117
+3340 click TBaumenue 60 34
+3342 click TBaumenue 60 34
+3344 click TBaumenue 60 34
+3346 click TBaumenue 53 132
+3348 click TBaumenue 425 232
+3351 place 69 103 9
+
+# small villa
+3354 key THauptschirm 112
+3355 click TBaumenue 60 34
+3357 click TBaumenue 60 34
+3359 click TBaumenue 60 34
+3361 click TBaumenue 53 117
+3363 click TBaumenue 360 167
+3366 place 69 100 7
+3369 place 67 104 9
+3372 place 67 100 7
+3375 place 72 101 7
+3378 place 71 100 7
+3381 place 83 101 2
+
+# road
+3384 key THauptschirm 119
+3386 place 51 123 2
+
+# small villa
+3389 key THauptschirm 112
+3390 click TBaumenue 60 34
+3392 click TBaumenue 60 34
+3394 click TBaumenue 60 34
+3396 click TBaumenue 53 117
+3398 click TBaumenue 360 167
+3401 place 52 124 2
+3404 place 51 122 2
+3407 place 49 122 2
+3410 place 49 123 2
+3413 place 53 125 2
+3416 place 51 125 2
+3419 place 52 123 2
+3422 place 53 122 2
+3425 place 49 121 2
+3428 place 51 121 2
+
+# road
+3431 key THauptschirm 119
+3433 place 33 89 1
+
+# small villa
+3436 key THauptschirm 112
+3437 click TBaumenue 60 34
+3439 click TBaumenue 60 34
+3441 click TBaumenue 60 34
+3443 click TBaumenue 53 117
+3445 click TBaumenue 360 167
+3448 place 34 89 1
+3451 place 34 88 1
+3454 place 33 90 1
+3457 place 32 88 1
+
+# airport
+4000 key THauptschirm 121
+4001 click TBaumenue 60 34
+4003 click TBaumenue 60 34
+4005 click TBaumenue 60 34
+4007 click TBaumenue 53 87
+4009 click TBaumenue 425 232
+4012 place 51 114 4
+
+# small villa
+4015 key THauptschirm 112
+4016 click TBaumenue 60 34
+4018 click TBaumenue 60 34
+4020 click TBaumenue 60 34
+4022 click TBaumenue 53 117
+4024 click TBaumenue 360 167
+4027 place 31 90 1
+4030 place 31 89 1
+4033 place 32 87 1
+4036 place 33 91 2
+4039 place 35 90 1
+
+# road
+4042 key THauptschirm 119
+4044 place 37 128 1
+
+# small villa
+4047 key THauptschirm 112
+4048 click TBaumenue 60 34
+4050 click TBaumenue 60 34
+4052 click TBaumenue 60 34
+4054 click TBaumenue 53 117
+4056 click TBaumenue 360 167
+4059 place 38 129 1
+4062 place 38 128 1
+4065 place 36 129 1
+4068 place 35 128 1
+4071 place 37 127 2
+4074 place 35 127 2
+4077 place 37 126 2
+4080 place 35 126 2
+4083 place 39 126 2
+
+# road
+4086 key THauptschirm 119
+4088 place 62 99 5
+
+# small villa
+4091 key THauptschirm 112
+4092 click TBaumenue 60 34
+4094 click TBaumenue 60 34
+4096 click TBaumenue 60 34
+4098 click TBaumenue 53 117
+4100 click TBaumenue 360 167
+4103 place 60 99 5
+4106 place 63 99 5
+4109 place 61 98 5
+4112 place 63 98 5
+4115 place 59 101 5
+4118 place 59 100 5
+4121 place 61 97 4
+4124 place 64 101 5
+4127 place 64 100 5
+
+# road
+4130 key THauptschirm 119
+4132 place 65 119 1
+
+# small villa
+4135 key THauptschirm 112
+4136 click TBaumenue 60 34
+4138 click TBaumenue 60 34
+4140 click TBaumenue 60 34
+4142 click TBaumenue 53 117
+4144 click TBaumenue 360 167
+4147 place 63 120 2
+4150 place 65 120 1
+4153 place 62 121 2
+4156 place 66 119 1
+4159 place 66 118 1
+4162 place 64 118 1
+4165 place 63 119 2
+4168 place 62 118 2
+
+# road
+4171 key THauptschirm 119
+4173 place 48 109 5
+
+# small villa
+4176 key THauptschirm 112
+4177 click TBaumenue 60 34
+4179 click TBaumenue 60 34
+4181 click TBaumenue 60 34
+4183 click TBaumenue 53 117
+4185 click TBaumenue 360 167
+4188 place 49 109 5
+4191 place 49 108 6
+4194 place 46 109 5
+4197 place 47 108 6
+4200 place 50 111 5
+4203 place 45 110 5
+4206 place 45 111 5
+4209 place 45 108 6
+4212 place 50 107 7
+
+# casino
+4215 key THauptschirm 117
+4216 click TBaumenue 60 34
+4218 click TBaumenue 60 34
+4220 click TBaumenue 60 34
+4222 click TBaumenue 53 132
+4224 click TBaumenue 425 232
+4227 place 34 106 3
+4230 place 62 116 2
+
+# cocktail bar
+4233 key THauptschirm 114
+4234 click TBaumenue 60 34
+4236 click TBaumenue 60 34
+4238 click TBaumenue 60 34
+4240 click TBaumenue 53 117
+4242 click TBaumenue 360 167
+4245 place 40 97 2
+4248 place 30 101 1
+4251 place 38 95 2
+4254 place 34 97 2
+
+# car hire
+4257 key THauptschirm 120
+4258 click TBaumenue 60 34
+4260 click TBaumenue 60 34
+4262 click TBaumenue 60 34
+4264 click TBaumenue 53 87
+4266 click TBaumenue 360 167
+4269 place 43 107 5
+
+# airport
+5000 key THauptschirm 121
+5001 click TBaumenue 60 34
+5003 click TBaumenue 60 34
+5005 click TBaumenue 60 34
+5007 click TBaumenue 53 87
+5009 click TBaumenue 425 232
+5012 place 48 114 4
+
+# road
+5015 key THauptschirm 119
+5017 place 67 84 1
+
+# small villa
+5020 key THauptschirm 112
+5021 click TBaumenue 60 34
+5023 click TBaumenue 60 34
+5025 click TBaumenue 60 34
+5027 click TBaumenue 53 117
+5029 click TBaumenue 360 167
+5032 place 68 85 1
+5035 place 68 84 1
+5038 place 68 83 1
+5041 place 66 83 1
+5044 place 68 82 1
+5047 place 66 82 1
+5050 place 68 86 1
+5053 place 66 86 1
+
+# road
+5056 key THauptschirm 119
+5058 place 74 114 2
+
+# small villa
+5061 key THauptschirm 112
+5062 click TBaumenue 60 34
+5064 click TBaumenue 60 34
+5066 click TBaumenue 60 34
+5068 click TBaumenue 53 117
+5070 click TBaumenue 360 167
+5073 place 75 114 2
+5076 place 74 115 2
+5079 place 74 116 1
+5082 place 75 112 3
+5085 place 72 116 2
+5088 place 72 114 2
+5091 place 72 115 2
+5094 place 73 112 4
+
+# road
+5097 key THauptschirm 119
+5099 place 44 125 2
+
+# small villa
+5102 key THauptschirm 112
+5103 click TBaumenue 60 34
+5105 click TBaumenue 60 34
+5107 click TBaumenue 60 34
+5109 click TBaumenue 53 117
+5111 click TBaumenue 360 167
+5114 place 45 124 2
+5117 place 43 126 2
+5120 place 45 125 2
+5123 place 42 125 2
+5126 place 46 126 1
+
+# road
+5129 key THauptschirm 119
+5131 place 47 101 6
+
+# small villa
+5134 key THauptschirm 112
+5135 click TBaumenue 60 34
+5137 click TBaumenue 60 34
+5139 click TBaumenue 60 34
+5141 click TBaumenue 53 117
+5143 click TBaumenue 360 167
+5146 place 48 101 6
+5149 place 45 101 7
+5152 place 47 100 6
+5155 place 45 102 7
+5158 place 45 100 7
+5161 place 45 99 6
+
+# road
+5164 key THauptschirm 119
+5166 place 58 103 4
+
+# small villa
+5169 key THauptschirm 112
+5170 click TBaumenue 60 34
+5172 click TBaumenue 60 34
+5174 click TBaumenue 60 34
+5176 click TBaumenue 53 117
+5178 click TBaumenue 360 167
+5181 place 59 102 5
+5184 place 59 103 5
+5187 place 57 102 5
+
+# casino
+5190 key THauptschirm 117
+5191 click TBaumenue 60 34
+5193 click TBaumenue 60 34
+5195 click TBaumenue 60 34
+5197 click TBaumenue 53 132
+5199 click TBaumenue 425 232
+5202 place 51 98 6
+5205 place 57 100 5
+5208 place 60 105 4
+
+# road
+5211 key THauptschirm 119
+5213 place 63 93 4
+
+# minigolf
+5216 key THauptschirm 116
+5217 click TBaumenue 60 34
+5219 click TBaumenue 60 34
+5221 click TBaumenue 60 34
+5223 click TBaumenue 53 147
+5225 click TBaumenue 360 167
+5228 place 64 91 5
+5231 place 63 94 4
+
+# cocktail bar
+5234 key THauptschirm 114
+5235 click TBaumenue 60 34
+5237 click TBaumenue 60 34
+5239 click TBaumenue 60 34
+5241 click TBaumenue 53 117
+5243 click TBaumenue 360 167
+5246 place 29 101 1
+5249 place 83 100 2
+5252 place 86 102 1
+5255 place 35 97 2
+5258 place 46 91 2
+
+# airport
+6000 key THauptschirm 121
+6001 click TBaumenue 60 34
+6003 click TBaumenue 60 34
+6005 click TBaumenue 60 34
+6007 click TBaumenue 53 87
+6009 click TBaumenue 425 232
+6012 place 56 122 3
+
+# small villa
+6015 key THauptschirm 112
+6016 click TBaumenue 60 34
+6018 click TBaumenue 60 34
+6020 click TBaumenue 60 34
+6022 click TBaumenue 53 117
+6024 click TBaumenue 360 167
+6027 place 59 104 4
+6030 place 61 91 4
+6033 place 61 93 4
+6036 place 61 92 4
+
+# road
+6039 key THauptschirm 119
+6041 place 69 106 8
+
+# small villa
+6044 key THauptschirm 112
+6045 click TBaumenue 60 34
+6047 click TBaumenue 60 34
+6049 click TBaumenue 60 34
+6051 click TBaumenue 53 117
+6053 click TBaumenue 360 167
+6056 place 67 106 8
+6059 place 67 107 8
+6062 place 70 107 8
+6065 place 67 105 9
+6068 place 69 105 9
+6071 place 66 108 7
+
+# road
+6074 key THauptschirm 119
+6076 place 23 101 1
+
+# small villa
+6079 key THauptschirm 112
+6080 click TBaumenue 60 34
+6082 click TBaumenue 60 34
+6084 click TBaumenue 60 34
+6086 click TBaumenue 53 117
+6088 click TBaumenue 360 167
+6091 place 23 100 1
+6094 place 23 102 1
+6097 place 24 101 1
+6100 place 24 99 1
+6103 place 23 103 1
+
+# road
+6106 key THauptschirm 119
+6108 place 33 120 4
+
+# small villa
+6111 key THauptschirm 112
+6112 click TBaumenue 60 34
+6114 click TBaumenue 60 34
+6116 click TBaumenue 60 34
+6118 click TBaumenue 53 117
+6120 click TBaumenue 360 167
+6123 place 31 120 4
+6126 place 31 121 4
+6129 place 31 119 4
+6132 place 33 121 4
+6135 place 31 118 5
+
+# road
+6138 key THauptschirm 119
+6140 place 38 119 4
+
+# small villa
+6143 key THauptschirm 112
+6144 click TBaumenue 60 34
+6146 click TBaumenue 60 34
+6148 click TBaumenue 60 34
+6150 click TBaumenue 53 117
+6152 click TBaumenue 360 167
+6155 place 36 119 5
+6158 place 36 118 5
+6161 place 39 118 4
+6164 place 39 119 4
+6167 place 36 121 4
+
+# road
+6170 key THauptschirm 119
+6172 place 52 127 2
+
+# small villa
+6175 key THauptschirm 112
+6176 click TBaumenue 60 34
+6178 click TBaumenue 60 34
+6180 click TBaumenue 60 34
+6182 click TBaumenue 53 117
+6184 click TBaumenue 360 167
+6187 place 53 126 2
+6190 place 51 126 2
+6193 place 52 128 2
+6196 place 53 127 2
+
+# road
+6199 key THauptschirm 119
+6201 place 34 93 2
+
+# small villa
+6204 key THauptschirm 112
+6205 click TBaumenue 60 34
+6207 click TBaumenue 60 34
+6209 click TBaumenue 60 34
+6211 click TBaumenue 53 117
+6213 click TBaumenue 360 167
+6216 place 33 92 2
+6219 place 32 93 2
+6222 place 36 91 2
+6225 place 35 92 2
+
+# road
+6228 key THauptschirm 119
+6230 place 45 86 1
+
+# small villa
+6233 key THauptschirm 112
+6234 click TBaumenue 60 34
+6236 click TBaumenue 60 34
+6238 click TBaumenue 60 34
+6240 click TBaumenue 53 117
+6242 click TBaumenue 360 167
+6245 place 43 86 1
+6248 place 46 86 1
+6251 place 45 87 2
+6254 place 47 87 2
+
+# road
+6257 key THauptschirm 119
+6259 place 65 86 1
+
+# small villa
+6262 key THauptschirm 112
+6263 click TBaumenue 60 34
+6265 click TBaumenue 60 34
+6267 click TBaumenue 60 34
+6269 click TBaumenue 53 117
+6271 click TBaumenue 360 167
+6274 place 66 87 2
+6277 place 63 87 2
+6280 place 63 86 2
+
+# road
+6283 key THauptschirm 119
+6285 place 53 96 5
+
+# small villa
+6288 key THauptschirm 112
+6289 click TBaumenue 60 34
+6291 click TBaumenue 60 34
+6293 click TBaumenue 60 34
+6295 click TBaumenue 53 117
+6297 click TBaumenue 360 167
+6300 place 53 95 5
+6303 place 51 95 5
+6306 place 53 98 6
+
+# road
+6309 key THauptschirm 119
+6311 place 58 128 1
+
+# small villa
+6314 key THauptschirm 112
+6315 click TBaumenue 60 34
+6317 click TBaumenue 60 34
+6319 click TBaumenue 60 34
+6321 click TBaumenue 53 117
+6323 click TBaumenue 360 167
+6326 place 58 127 2
+6329 place 56 127 2
+6332 place 59 126 2
+
+# road
+6335 key THauptschirm 119
+6337 place 61 121 2
+
+# small villa
+6340 key THauptschirm 112
+6341 click TBaumenue 60 34
+6343 click TBaumenue 60 34
+6345 click TBaumenue 60 34
+6347 click TBaumenue 53 117
+6349 click TBaumenue 360 167
+6352 place 61 122 2
+6355 place 61 120 2
+6358 place 61 123 2
+
+# road
+6361 key THauptschirm 119
+6363 place 71 98 6
+
+# small villa
+6366 key THauptschirm 112
+6367 click TBaumenue 60 34
+6369 click TBaumenue 60 34
+6371 click TBaumenue 60 34
+6373 click TBaumenue 53 117
+6375 click TBaumenue 360 167
+6378 place 72 99 6
+
+# casino
+6381 key THauptschirm 117
+6382 click TBaumenue 60 34
+6384 click TBaumenue 60 34
+6386 click TBaumenue 60 34
+6388 click TBaumenue 53 132
+6390 click TBaumenue 425 232
+6393 place 34 119 5
+6396 place 69 97 6
+6399 place 71 96 6
+6402 place 51 96 6
+
+# cocktail bar
+6405 key THauptschirm 114
+6406 click TBaumenue 60 34
+6408 click TBaumenue 60 34
+6410 click TBaumenue 60 34
+6412 click TBaumenue 53 117
+6414 click TBaumenue 360 167
+6417 place 65 87 2
+6420 place 34 94 2
+6423 place 82 98 2
+6426 place 27 100 1
+6429 place 86 105 1
+
+# minigolf
+6432 key THauptschirm 116
+6433 click TBaumenue 60 34
+6435 click TBaumenue 60 34
+6437 click TBaumenue 60 34
+6439 click TBaumenue 53 147
+6441 click TBaumenue 360 167
+6444 place 59 119 2
+6447 place 40 116 4
+
+# car hire
+6450 key THauptschirm 120
+6451 click TBaumenue 60 34
+6453 click TBaumenue 60 34
+6455 click TBaumenue 60 34
+6457 click TBaumenue 53 87
+6459 click TBaumenue 360 167
+6462 place 65 93 5
+
+# == power, sewage and refuse for the larger resort
+
+# power plant
+7700 key THauptschirm 123
+7701 click TBaumenue 60 34
+7703 click TBaumenue 60 34
+7705 click TBaumenue 60 34
+7707 click TBaumenue 53 57
+7709 click TBaumenue 360 167
+7712 place 65 95 5
+7715 place 38 116 4
+
+# sewage works
+7718 key THauptschirm 123
+7719 click TBaumenue 60 34
+7721 click TBaumenue 60 34
+7723 click TBaumenue 60 34
+7725 click TBaumenue 53 72
+7727 click TBaumenue 360 167
+7730 place 38 121 3
+7733 place 61 95 3
+
+# road
+7736 key THauptschirm 119
+7738 place 55 114 4
+
+# refuse dump
+7741 key THauptschirm 123
+7742 click TBaumenue 60 34
+7744 click TBaumenue 60 34
+7746 click TBaumenue 60 34
+7748 click TBaumenue 53 87
+7750 click TBaumenue 360 167
+7753 place 56 115 4
+7756 place 54 115 4
+
+# small villa
+7759 key THauptschirm 112
+7760 click TBaumenue 60 34
+7762 click TBaumenue 60 34
+7764 click TBaumenue 60 34
+7766 click TBaumenue 53 117
+7768 click TBaumenue 360 167
+7771 place 72 98 6
+7774 place 73 97 5
+
+# road
+7777 key THauptschirm 119
+7779 place 77 111 3
+
+# small villa
+7782 key THauptschirm 112
+7783 click TBaumenue 60 34
+7785 click TBaumenue 60 34
+7787 click TBaumenue 60 34
+7789 click TBaumenue 53 117
+7791 click TBaumenue 360 167
+7794 place 79 112 2
+7797 place 78 113 2
+7800 place 75 111 4
+7803 place 74 110 5
+
+# road
+7806 key THauptschirm 119
+7808 place 78 95 2
+
+# small villa
+7811 key THauptschirm 112
+7812 click TBaumenue 60 34
+7814 click TBaumenue 60 34
+7816 click TBaumenue 60 34
+7818 click TBaumenue 53 117
+7820 click TBaumenue 360 167
+7823 place 79 95 2
+7826 place 77 93 2
+7829 place 75 95 4
+7832 place 75 97 4
+
+# road
+7835 key THauptschirm 119
+7837 place 19 110 1
+
+# small villa
+7840 key THauptschirm 112
+7841 click TBaumenue 60 34
+7843 click TBaumenue 60 34
+7845 click TBaumenue 60 34
+7847 click TBaumenue 53 117
+7849 click TBaumenue 360 167
+7852 place 20 110 2
+7855 place 20 111 2
+
+# road
+7858 key THauptschirm 119
+7860 place 25 97 1
+
+# small villa
+7863 key THauptschirm 112
+7864 click TBaumenue 60 34
+7866 click TBaumenue 60 34
+7868 click TBaumenue 60 34
+7870 click TBaumenue 53 117
+7872 click TBaumenue 360 167
+7875 place 26 97 1
+7878 place 25 96 1
+
+# road
+7881 key THauptschirm 119
+7883 place 39 124 2
+
+# small villa
+7886 key THauptschirm 112
+7887 click TBaumenue 60 34
+7889 click TBaumenue 60 34
+7891 click TBaumenue 60 34
+7893 click TBaumenue 53 117
+7895 click TBaumenue 360 167
+7898 place 40 124 2
+7901 place 40 125 2
+
+# road
+7904 key THauptschirm 119
+7906 place 44 110 5
+
+# small villa
+7909 key THauptschirm 112
+7910 click TBaumenue 60 34
+7912 click TBaumenue 60 34
+7914 click TBaumenue 60 34
+7916 click TBaumenue 53 117
+7918 click TBaumenue 360 167
+7921 place 44 109 5
+7924 place 42 109 5
+
+# road
+7927 key THauptschirm 119
+7929 place 53 109 5
+
+# small villa
+7932 key THauptschirm 112
+7933 click TBaumenue 60 34
+7935 click TBaumenue 60 34
+7937 click TBaumenue 60 34
+7939 click TBaumenue 53 117
+7941 click TBaumenue 360 167
+7944 place 51 109 5
+7947 place 51 108 6
+
+# road
+7950 key THauptschirm 119
+7952 place 60 87 1
+
+# small villa
+7955 key THauptschirm 112
+7956 click TBaumenue 60 34
+7958 click TBaumenue 60 34
+7960 click TBaumenue 60 34
+7962 click TBaumenue 53 117
+7964 click TBaumenue 360 167
+7967 place 60 86 1
+7970 place 61 87 2
+
+# road
+7973 key THauptschirm 119
+7975 place 61 104 4
+
+# small villa
+7978 key THauptschirm 112
+7979 click TBaumenue 60 34
+7981 click TBaumenue 60 34
+7983 click TBaumenue 60 34
+7985 click TBaumenue 53 117
+7987 click TBaumenue 360 167
+7990 place 61 103 5
+7993 place 62 104 5
+
+# road
+7996 key THauptschirm 119
+7998 place 65 108 7
+
+# small villa
+8001 key THauptschirm 112
+8002 click TBaumenue 60 34
+8004 click TBaumenue 60 34
+8006 click TBaumenue 60 34
+8008 click TBaumenue 53 117
+8010 click TBaumenue 360 167
+8013 place 64 107 7
+8016 place 66 109 7
+
+# road
+8019 key THauptschirm 119
+8021 place 69 115 2
+
+# small villa
+8024 key THauptschirm 112
+8025 click TBaumenue 60 34
+8027 click TBaumenue 60 34
+8029 click TBaumenue 60 34
+8031 click TBaumenue 53 117
+8033 click TBaumenue 360 167
+8036 place 70 116 2
+8039 place 68 116 2
+
+# road
+8042 key THauptschirm 119
+8044 place 22 103 1
+
+# small villa
+8047 key THauptschirm 112
+8048 click TBaumenue 60 34
+8050 click TBaumenue 60 34
+8052 click TBaumenue 60 34
+8054 click TBaumenue 53 117
+8056 click TBaumenue 360 167
+8059 place 22 104 1
+8062 place 21 105 2
+
+# casino
+8065 key THauptschirm 117
+8066 click TBaumenue 60 34
+8068 click TBaumenue 60 34
+8070 click TBaumenue 60 34
+8072 click TBaumenue 53 132
+8074 click TBaumenue 425 232
+8077 place 55 112 4
+8080 place 63 109 7
+
+# cocktail bar
+8083 key THauptschirm 114
+8084 click TBaumenue 60 34
+8086 click TBaumenue 60 34
+8088 click TBaumenue 60 34
+8090 click TBaumenue 53 117
+8092 click TBaumenue 360 167
+8095 place 70 115 2
+8098 place 39 125 2
+8101 place 68 115 2
+8104 place 38 125 2
+
+# minigolf
+8107 key THauptschirm 116
+8108 click TBaumenue 60 34
+8110 click TBaumenue 60 34
+8112 click TBaumenue 60 34
+8114 click TBaumenue 53 147
+8116 click TBaumenue 360 167
+8119 place 57 113 4
+
+# == a second resort, on the large empty island
+
+# airport
+9500 key THauptschirm 121
+9501 click TBaumenue 60 34
+9503 click TBaumenue 60 34
+9505 click TBaumenue 60 34
+9507 click TBaumenue 53 87
+9509 click TBaumenue 425 232
+9512 place 233 135 4
+
+# park
+9515 key THauptschirm 118
+9516 click TBaumenue 60 34
+9518 click TBaumenue 60 34
+9520 click TBaumenue 60 34
+9522 click TBaumenue 53 147
+9524 click TBaumenue 360 167
+9527 place 176 131 6
+9530 place 191 154 7
+
+# road
+9533 key THauptschirm 119
+9535 place 111 125 2
+
+# power plant
+9538 key THauptschirm 123
+9539 click TBaumenue 60 34
+9541 click TBaumenue 60 34
+9543 click TBaumenue 60 34
+9545 click TBaumenue 53 57
+9547 click TBaumenue 360 167
+9550 place 112 126 2
+
+# sewage works
+9553 key THauptschirm 123
+9554 click TBaumenue 60 34
+9556 click TBaumenue 60 34
+9558 click TBaumenue 60 34
+9560 click TBaumenue 53 72
+9562 click TBaumenue 360 167
+9565 place 112 124 2
+
+# refuse dump
+9568 key THauptschirm 123
+9569 click TBaumenue 60 34
+9571 click TBaumenue 60 34
+9573 click TBaumenue 60 34
+9575 click TBaumenue 53 87
+9577 click TBaumenue 360 167
+9580 place 110 126 2
+
+# small villa
+9583 key THauptschirm 112
+9584 click TBaumenue 60 34
+9586 click TBaumenue 60 34
+9588 click TBaumenue 60 34
+9590 click TBaumenue 53 117
+9592 click TBaumenue 360 167
+9595 place 109 123 2
+9598 place 109 124 2
+9601 place 109 125 2
+9604 place 111 123 2
+
+# road
+9607 key THauptschirm 119
+9609 place 123 186 1
+
+# small villa
+9612 key THauptschirm 112
+9613 click TBaumenue 60 34
+9615 click TBaumenue 60 34
+9617 click TBaumenue 60 34
+9619 click TBaumenue 53 117
+9621 click TBaumenue 360 167
+9624 place 123 187 1
+9627 place 121 187 1
+9630 place 121 186 1
+9633 place 121 185 1
+9636 place 125 188 1
+9639 place 123 188 1
+9642 place 121 188 1
+9645 place 124 186 1
+9648 place 121 184 2
+9651 place 125 187 1
+9654 place 123 185 1
+9657 place 123 184 2
+9660 place 125 185 1
+9663 place 125 184 2
+
+# road
+9666 key THauptschirm 119
+9668 place 157 119 1
+
+# small villa
+9671 key THauptschirm 112
+9672 click TBaumenue 60 34
+9674 click TBaumenue 60 34
+9676 click TBaumenue 60 34
+9678 click TBaumenue 53 117
+9680 click TBaumenue 360 167
+9683 place 157 120 1
+9686 place 157 118 1
+9689 place 155 120 1
+9692 place 155 119 1
+9695 place 155 118 1
+9698 place 158 119 1
+9701 place 159 117 1
+9704 place 157 121 1
+9707 place 157 117 1
+9710 place 155 121 1
+9713 place 155 117 1
+9716 place 159 118 1
+9719 place 159 121 1
+9722 place 159 120 1
+
+# road
+9725 key THauptschirm 119
+9727 place 159 139 1
+
+# small villa
+9730 key THauptschirm 112
+9731 click TBaumenue 60 34
+9733 click TBaumenue 60 34
+9735 click TBaumenue 60 34
+9737 click TBaumenue 53 117
+9739 click TBaumenue 360 167
+9742 place 160 139 1
+9745 place 160 138 1
+9748 place 158 138 1
+9751 place 157 139 1
+9754 place 159 140 2
+9757 place 157 140 2
+9760 place 161 137 1
+9763 place 159 137 1
+9766 place 158 141 2
+9769 place 157 137 1
+9772 place 161 141 1
+9775 place 161 140 1
+
+# road
+9778 key THauptschirm 119
+9780 place 191 224 1
+
+# small villa
+9783 key THauptschirm 112
+9784 click TBaumenue 60 34
+9786 click TBaumenue 60 34
+9788 click TBaumenue 60 34
+9790 click TBaumenue 53 117
+9792 click TBaumenue 360 167
+9795 place 191 225 1
+9798 place 189 225 1
+9801 place 189 224 1
+9804 place 189 223 1
+9807 place 191 223 1
+9810 place 191 226 1
+9813 place 189 226 1
+9816 place 189 222 1
+9819 place 193 226 1
+9822 place 192 224 1
+9825 place 191 222 1
+9828 place 193 225 1
+9831 place 193 223 1
+9834 place 193 222 1
+
+# road
+9837 key THauptschirm 119
+9839 place 202 201 1
+
+# small villa
+9842 key THauptschirm 112
+9843 click TBaumenue 60 34
+9845 click TBaumenue 60 34
+9847 click TBaumenue 60 34
+9849 click TBaumenue 53 117
+9851 click TBaumenue 360 167
+9854 place 203 201 1
+9857 place 203 200 1
+9860 place 201 202 1
+9863 place 201 200 1
+9866 place 200 201 1
+9869 place 204 199 1
+9872 place 202 199 1
+9875 place 201 203 1
+9878 place 200 199 1
+9881 place 199 200 1
+9884 place 204 203 2
+9887 place 204 202 2
+
+# road
+9890 key THauptschirm 119
+9892 place 112 107 2
+
+# casino
+9895 key THauptschirm 117
+9896 click TBaumenue 60 34
+9898 click TBaumenue 60 34
+9900 click TBaumenue 60 34
+9902 click TBaumenue 53 132
+9904 click TBaumenue 425 232
+9907 place 113 106 2
+9910 place 113 108 2
+9913 place 110 107 2
+
+# cocktail bar
+9916 key THauptschirm 114
+9917 click TBaumenue 60 34
+9919 click TBaumenue 60 34
+9921 click TBaumenue 60 34
+9923 click TBaumenue 53 117
+9925 click TBaumenue 360 167
+9928 place 111 124 2
+9931 place 112 106 2
+9934 place 112 108 2
+9937 place 111 106 2
+
+# minigolf
+9940 key THauptschirm 116
+9941 click TBaumenue 60 34
+9943 click TBaumenue 60 34
+9945 click TBaumenue 60 34
+9947 click TBaumenue 53 147
+9949 click TBaumenue 360 167
+9952 place 114 104 1
+9955 place 110 109 2
+
+# road
+9958 key THauptschirm 119
+9960 place 118 104 1
+
+# car hire
+9963 key THauptschirm 120
+9964 click TBaumenue 60 34
+9966 click TBaumenue 60 34
+9968 click TBaumenue 60 34
+9970 click TBaumenue 53 87
+9972 click TBaumenue 360 167
+9975 place 119 105 1
+
+# supermarket
+9978 key THauptschirm 115
+9979 click TBaumenue 60 34
+9981 click TBaumenue 60 34
+9983 click TBaumenue 60 34
+9985 click TBaumenue 53 117
+9987 click TBaumenue 360 167
+9990 place 116 104 1
+
+# great airport
+10010 key THauptschirm 121
+10011 click TBaumenue 60 34
+10013 click TBaumenue 60 34
+10015 click TBaumenue 60 34
+10017 click TBaumenue 53 117
+10019 click TBaumenue 425 232
+10022 place 218 133 4
+
+# small villa
+10025 key THauptschirm 112
+10026 click TBaumenue 60 34
+10028 click TBaumenue 60 34
+10030 click TBaumenue 60 34
+10032 click TBaumenue 53 117
+10034 click TBaumenue 360 167
+10037 place 119 103 1
+10040 place 117 103 1
+10043 place 120 102 1
+10046 place 120 104 1
+10049 place 115 103 1
+10052 place 115 102 1
+10055 place 118 102 1
+10058 place 111 105 2
+
+# road
+10061 key THauptschirm 119
+10063 place 231 115 1
+
+# small villa
+10066 key THauptschirm 112
+10067 click TBaumenue 60 34
+10069 click TBaumenue 60 34
+10071 click TBaumenue 60 34
+10073 click TBaumenue 53 117
+10075 click TBaumenue 360 167
+10078 place 232 115 1
+10081 place 232 114 1
+10084 place 231 116 1
+10087 place 230 114 1
+10090 place 229 116 1
+10093 place 229 115 1
+10096 place 233 113 1
+10099 place 231 117 1
+10102 place 231 113 1
+10105 place 229 117 1
+10108 place 229 113 1
+10111 place 233 117 1
+10114 place 233 116 1
+
+# road
+10117 key THauptschirm 119
+10119 place 115 136 1
+
+# small villa
+10122 key THauptschirm 112
+10123 click TBaumenue 60 34
+10125 click TBaumenue 60 34
+10127 click TBaumenue 60 34
+10129 click TBaumenue 53 117
+10131 click TBaumenue 360 167
+10134 place 116 137 1
+10137 place 116 136 1
+10140 place 116 135 1
+10143 place 114 137 1
+10146 place 114 135 1
+10149 place 113 136 1
+10152 place 116 138 1
+10155 place 114 138 1
+10158 place 113 134 1
+10161 place 112 135 1
+10164 place 117 134 2
+10167 place 115 134 2
+
+# road
+10170 key THauptschirm 119
+10172 place 141 182 1
+
+# small villa
+10175 key THauptschirm 112
+10176 click TBaumenue 60 34
+10178 click TBaumenue 60 34
+10180 click TBaumenue 60 34
+10182 click TBaumenue 53 117
+10184 click TBaumenue 360 167
+10187 place 142 183 1
+10190 place 142 182 1
+10193 place 142 181 1
+10196 place 140 183 1
+10199 place 140 184 1
+10202 place 138 184 1
+10205 place 143 180 2
+10208 place 140 181 1
+10211 place 139 182 1
+10214 place 138 183 1
+10217 place 141 180 2
+10220 place 139 180 1
+10223 place 138 181 1
+
+# road
+10226 key THauptschirm 119
+10228 place 175 171 1
+
+# small villa
+10231 key THauptschirm 112
+10232 click TBaumenue 60 34
+10234 click TBaumenue 60 34
+10236 click TBaumenue 60 34
+10238 click TBaumenue 53 117
+10240 click TBaumenue 360 167
+10243 place 173 172 1
+10246 place 173 171 1
+10249 place 173 170 1
+10252 place 175 172 1
+10255 place 175 170 1
+10258 place 173 173 1
+10261 place 173 169 1
+10264 place 175 173 1
+10267 place 177 173 1
+10270 place 177 172 1
+10273 place 176 171 1
+10276 place 175 169 1
+10279 place 177 170 1
+
+# road
+10282 key THauptschirm 119
+10284 place 219 197 1
+
+# small villa
+10287 key THauptschirm 112
+10288 click TBaumenue 60 34
+10290 click TBaumenue 60 34
+10292 click TBaumenue 60 34
+10294 click TBaumenue 53 117
+10296 click TBaumenue 360 167
+10299 place 220 198 1
+10302 place 218 198 1
+10305 place 220 197 1
+10308 place 220 196 2
+10311 place 217 197 1
+10314 place 217 196 1
+10317 place 220 199 1
+10320 place 218 199 1
+10323 place 216 199 1
+10326 place 217 195 2
+10329 place 220 195 2
+
+# road
+10332 key THauptschirm 119
+10334 place 232 153 2
+
+# small villa
+10337 key THauptschirm 112
+10338 click TBaumenue 60 34
+10340 click TBaumenue 60 34
+10342 click TBaumenue 60 34
+10344 click TBaumenue 53 117
+10346 click TBaumenue 360 167
+10349 place 233 153 2
+10352 place 233 152 2
+10355 place 232 154 2
+10358 place 230 154 2
+10361 place 231 152 2
+10364 place 230 153 2
+10367 place 229 152 2
+10370 place 234 154 2
+10373 place 233 155 2
+10376 place 231 155 2
+
+# casino
+10379 key THauptschirm 117
+10380 click TBaumenue 60 34
+10382 click TBaumenue 60 34
+10384 click TBaumenue 60 34
+10386 click TBaumenue 53 132
+10388 click TBaumenue 425 232
+10391 place 116 106 2
+10394 place 177 168 1
+10397 place 233 150 2
+10400 place 231 150 2
+10403 place 229 150 2
+
+# cocktail bar
+10406 key THauptschirm 114
+10407 click TBaumenue 60 34
+10409 click TBaumenue 60 34
+10411 click TBaumenue 60 34
+10413 click TBaumenue 53 117
+10415 click TBaumenue 360 167
+10418 place 119 104 1
+10421 place 118 105 1
+10424 place 219 196 2
+10427 place 203 202 1
+10430 place 113 123 2
+
+# road
+10433 key THauptschirm 119
+10435 place 120 112 1
+
+# minigolf
+10438 key THauptschirm 116
+10439 click TBaumenue 60 34
+10441 click TBaumenue 60 34
+10443 click TBaumenue 60 34
+10445 click TBaumenue 53 147
+10447 click TBaumenue 360 167
+10450 place 118 112 1
+10453 place 119 110 1
+10456 place 121 112 1
+
+# car hire
+10459 key THauptschirm 120
+10460 click TBaumenue 60 34
+10462 click TBaumenue 60 34
+10464 click TBaumenue 60 34
+10466 click TBaumenue 53 87
+10468 click TBaumenue 360 167
+10471 place 121 110 1
+
+# park
+10474 key THauptschirm 118
+10475 click TBaumenue 60 34
+10477 click TBaumenue 60 34
+10479 click TBaumenue 60 34
+10481 click TBaumenue 53 147
+10483 click TBaumenue 360 167
+10486 place 199 165 5
+10489 place 206 172 6
+
+# great airport
+11100 key THauptschirm 121
+11101 click TBaumenue 60 34
+11103 click TBaumenue 60 34
+11105 click TBaumenue 60 34
+11107 click TBaumenue 53 117
+11109 click TBaumenue 425 232
+11112 place 229 129 3
+
+# small villa
+11115 key THauptschirm 112
+11116 click TBaumenue 60 34
+11118 click TBaumenue 60 34
+11120 click TBaumenue 60 34
+11122 click TBaumenue 53 117
+11124 click TBaumenue 360 167
+11127 place 122 114 2
+
+# road
+11130 key THauptschirm 119
+11132 place 201 170 5
+
+# small villa
+11135 key THauptschirm 112
+11136 click TBaumenue 60 34
+11138 click TBaumenue 60 34
+11140 click TBaumenue 60 34
+11142 click TBaumenue 53 117
+11144 click TBaumenue 360 167
+11147 place 202 169 5
+11150 place 200 169 5
+11153 place 202 171 5
+11156 place 202 170 5
+11159 place 200 171 5
+11162 place 200 168 5
+11165 place 203 168 5
+11168 place 199 170 5
+11171 place 203 172 6
+11174 place 201 172 5
+11177 place 199 172 4
+11180 place 198 171 4
+11183 place 198 168 5
+
+# road
+11186 key THauptschirm 119
+11188 place 207 168 5
+
+# small villa
+11191 key THauptschirm 112
+11192 click TBaumenue 60 34
+11194 click TBaumenue 60 34
+11196 click TBaumenue 60 34
+11198 click TBaumenue 53 117
+11200 click TBaumenue 360 167
+11203 place 208 169 5
+11206 place 208 168 5
+11209 place 206 169 5
+11212 place 205 168 5
+11215 place 207 167 6
+11218 place 204 169 5
+11221 place 206 170 6
+11224 place 207 166 6
+11227 place 204 167 4
+11230 place 204 166 4
+11233 place 209 166 6
+11236 place 209 167 6
+11239 place 204 170 6
+11242 place 209 170 6
+
+# road
+11245 key THauptschirm 119
+11247 place 129 144 1
+
+# small villa
+11250 key THauptschirm 112
+11251 click TBaumenue 60 34
+11253 click TBaumenue 60 34
+11255 click TBaumenue 60 34
+11257 click TBaumenue 53 117
+11259 click TBaumenue 360 167
+11262 place 130 143 1
+11265 place 128 143 1
+11268 place 127 145 1
+11271 place 127 144 1
+11274 place 131 142 1
+11277 place 129 142 1
+11280 place 127 142 1
+11283 place 129 145 1
+11286 place 127 146 1
+11289 place 130 144 1
+
+# road
+11292 key THauptschirm 119
+11294 place 160 124 1
+
+# small villa
+11297 key THauptschirm 112
+11298 click TBaumenue 60 34
+11300 click TBaumenue 60 34
+11302 click TBaumenue 60 34
+11304 click TBaumenue 53 117
+11306 click TBaumenue 360 167
+11309 place 161 125 1
+11312 place 161 124 1
+11315 place 159 125 1
+11318 place 159 123 1
+11321 place 158 124 1
+11324 place 161 126 1
+11327 place 161 123 1
+11330 place 159 122 1
+11333 place 157 123 1
+11336 place 157 122 1
+11339 place 161 122 2
+
+# road
+11342 key THauptschirm 119
+11344 place 161 134 1
+
+# small villa
+11347 key THauptschirm 112
+11348 click TBaumenue 60 34
+11350 click TBaumenue 60 34
+11352 click TBaumenue 60 34
+11354 click TBaumenue 53 117
+11356 click TBaumenue 360 167
+11359 place 161 135 1
+11362 place 161 133 1
+11365 place 159 135 1
+11368 place 159 134 1
+11371 place 159 133 1
+11374 place 161 136 1
+11377 place 161 132 1
+11380 place 159 136 1
+11383 place 163 133 2
+11386 place 163 132 2
+11389 place 163 136 2
+11392 place 163 135 2
+11395 place 163 134 2
+
+# road
+11398 key THauptschirm 119
+11400 place 171 162 1
+
+# small villa
+11403 key THauptschirm 112
+11404 click TBaumenue 60 34
+11406 click TBaumenue 60 34
+11408 click TBaumenue 60 34
+11410 click TBaumenue 53 117
+11412 click TBaumenue 360 167
+11415 place 171 164 1
+11418 place 171 163 1
+11421 place 169 164 1
+11424 place 171 161 1
+11427 place 169 163 1
+11430 place 169 162 1
+11433 place 172 162 1
+11436 place 173 164 1
+11439 place 171 160 1
+11442 place 173 163 1
+11445 place 173 161 1
+
+# road
+11448 key THauptschirm 119
+11450 place 189 106 2
+
+# small villa
+11453 key THauptschirm 112
+11454 click TBaumenue 60 34
+11456 click TBaumenue 60 34
+11458 click TBaumenue 60 34
+11460 click TBaumenue 53 117
+11462 click TBaumenue 360 167
+11465 place 189 107 2
+11468 place 190 106 2
+11471 place 190 105 2
+11474 place 188 105 2
+11477 place 190 108 2
+11480 place 190 104 1
+11483 place 188 104 1
+11486 place 187 106 2
+11489 place 186 105 1
+11492 place 186 104 1
+11495 place 191 107 2
+
+# road
+11498 key THauptschirm 119
+11500 place 197 226 1
+
+# small villa
+11503 key THauptschirm 112
+11504 click TBaumenue 60 34
+11506 click TBaumenue 60 34
+11508 click TBaumenue 60 34
+11510 click TBaumenue 53 117
+11512 click TBaumenue 360 167
+11515 place 197 227 1
+11518 place 195 227 1
+11521 place 195 226 1
+11524 place 199 228 1
+11527 place 197 228 1
+11530 place 195 228 1
+11533 place 198 226 1
+11536 place 197 225 1
+11539 place 195 225 1
+11542 place 199 227 1
+11545 place 197 224 1
+11548 place 195 224 1
+
+# road
+11551 key THauptschirm 119
+11553 place 201 192 1
+
+# small villa
+11556 key THauptschirm 112
+11557 click TBaumenue 60 34
+11559 click TBaumenue 60 34
+11561 click TBaumenue 60 34
+11563 click TBaumenue 53 117
+11565 click TBaumenue 360 167
+11568 place 202 193 1
+11571 place 202 192 1
+11574 place 200 193 1
+11577 place 199 192 2
+11580 place 201 194 1
+11583 place 199 194 1
+11586 place 198 193 1
+11589 place 199 191 2
+11592 place 202 191 1
+11595 place 199 190 2
+11598 place 203 190 2
+
+# road
+11601 key THauptschirm 119
+11603 place 207 110 1
+
+# small villa
+11606 key THauptschirm 112
+11607 click TBaumenue 60 34
+11609 click TBaumenue 60 34
+11611 click TBaumenue 60 34
+11613 click TBaumenue 53 117
+11615 click TBaumenue 360 167
+11618 place 207 109 1
+11621 place 205 110 1
+11624 place 205 109 1
+11627 place 205 111 2
+11630 place 207 108 1
+11633 place 207 111 2
+11636 place 205 112 2
+11639 place 209 109 1
+11642 place 209 108 1
+11645 place 205 108 1
+11648 place 207 112 2
+11651 place 209 111 2
+11654 place 209 110 2
+
+# casino
+11657 key THauptschirm 117
+11658 click TBaumenue 60 34
+11660 click TBaumenue 60 34
+11662 click TBaumenue 60 34
+11664 click TBaumenue 53 132
+11666 click TBaumenue 425 232
+11669 place 169 160 1
+11672 place 119 114 2
+11675 place 199 224 1
+
+# road
+11678 key THauptschirm 119
+11680 place 190 161 9
+
+# casino
+11683 key THauptschirm 117
+11684 click TBaumenue 60 34
+11686 click TBaumenue 60 34
+11688 click TBaumenue 60 34
+11690 click TBaumenue 53 132
+11692 click TBaumenue 425 232
+11695 place 188 162 9
+11698 place 188 160 9
+11701 place 191 161 9
+
+# cocktail bar
+11704 key THauptschirm 114
+11705 click TBaumenue 60 34
+11707 click TBaumenue 60 34
+11709 click TBaumenue 60 34
+11711 click TBaumenue 53 117
+11713 click TBaumenue 360 167
+11716 place 120 113 1
+11719 place 162 134 1
+11722 place 201 191 2
+11725 place 208 110 1
+11728 place 188 107 2
+11731 place 130 146 2
+11734 place 118 114 2
+11737 place 118 111 1
+11740 place 121 114 2
+11743 place 118 110 1
+
+# minigolf
+11746 key THauptschirm 116
+11747 click TBaumenue 60 34
+11749 click TBaumenue 60 34
+11751 click TBaumenue 60 34
+11753 click TBaumenue 53 147
+11755 click TBaumenue 360 167
+11758 place 191 159 9
+11761 place 191 163 8
+11764 place 189 158 9
+
+# road
+11767 key THauptschirm 119
+11769 place 194 219 2
+
+# car hire
+11772 key THauptschirm 120
+11773 click TBaumenue 60 34
+11775 click TBaumenue 60 34
+11777 click TBaumenue 60 34
+11779 click TBaumenue 53 87
+11781 click TBaumenue 360 167
+11784 place 195 219 2
+
+# park
+11787 key THauptschirm 118
+11788 click TBaumenue 60 34
+11790 click TBaumenue 60 34
+11792 click TBaumenue 60 34
+11794 click TBaumenue 53 147
+11796 click TBaumenue 360 167
+11799 place 225 176 3
+11802 place 180 117 3
+
+# power plant
+11805 key THauptschirm 123
+11806 click TBaumenue 60 34
+11808 click TBaumenue 60 34
+11810 click TBaumenue 60 34
+11812 click TBaumenue 53 57
+11814 click TBaumenue 360 167
+11817 place 195 217 2
+11820 place 193 220 2
+
+# sewage works
+11823 key THauptschirm 123
+11824 click TBaumenue 60 34
+11826 click TBaumenue 60 34
+11828 click TBaumenue 60 34
+11830 click TBaumenue 53 72
+11832 click TBaumenue 360 167
+11835 place 193 217 2
+11838 place 196 221 2
+
+# refuse dump
+11841 key THauptschirm 123
+11842 click TBaumenue 60 34
+11844 click TBaumenue 60 34
+11846 click TBaumenue 60 34
+11848 click TBaumenue 53 87
+11850 click TBaumenue 360 167
+11853 place 191 220 1
+11856 place 191 218 1
+
+# == the last investments
+
+# small villa
+12500 key THauptschirm 112
+12501 click TBaumenue 60 34
+12503 click TBaumenue 60 34
+12505 click TBaumenue 60 34
+12507 click TBaumenue 53 117
+12509 click TBaumenue 360 167
+12512 place 191 217 2
+
+# road
+12515 key THauptschirm 119
+12517 place 212 172 5
+
+# small villa
+12520 key THauptschirm 112
+12521 click TBaumenue 60 34
+12523 click TBaumenue 60 34
+12525 click TBaumenue 60 34
+12527 click TBaumenue 53 117
+12529 click TBaumenue 360 167
+12532 place 213 171 5
+12535 place 213 172 5
+12538 place 212 173 5
+12541 place 210 171 6
+12544 place 213 170 5
+12547 place 210 173 6
+12550 place 210 172 6
+12553 place 214 173 6
+12556 place 212 174 5
+12559 place 209 174 6
+
+# road
+12562 key THauptschirm 119
+12564 place 213 204 1
+
+# small villa
+12567 key THauptschirm 112
+12568 click TBaumenue 60 34
+12570 click TBaumenue 60 34
+12572 click TBaumenue 60 34
+12574 click TBaumenue 53 117
+12576 click TBaumenue 360 167
+12579 place 214 205 1
+12582 place 214 204 1
+12585 place 214 203 1
+12588 place 212 203 1
+12591 place 212 205 1
+12594 place 215 202 1
+12597 place 214 206 1
+12600 place 213 202 1
+12603 place 211 202 1
+12606 place 210 203 1
+12609 place 211 204 1
+12612 place 212 206 1
+
+# road
+12615 key THauptschirm 119
+12617 place 216 218 2
+
+# small villa
+12620 key THauptschirm 112
+12621 click TBaumenue 60 34
+12623 click TBaumenue 60 34
+12625 click TBaumenue 60 34
+12627 click TBaumenue 53 117
+12629 click TBaumenue 360 167
+12632 place 217 219 2
+12635 place 217 218 2
+12638 place 216 217 2
+12641 place 217 220 2
+12644 place 215 220 2
+12647 place 215 219 2
+12650 place 214 218 2
+12653 place 213 220 2
+12656 place 216 216 2
+12659 place 214 217 2
+12662 place 214 216 2
+
+# road
+12665 key THauptschirm 119
+12667 place 134 184 1
+
+# small villa
+12670 key THauptschirm 112
+12671 click TBaumenue 60 34
+12673 click TBaumenue 60 34
+12675 click TBaumenue 60 34
+12677 click TBaumenue 53 117
+12679 click TBaumenue 360 167
+12682 place 135 185 1
+12685 place 135 184 1
+12688 place 133 185 1
+12691 place 132 184 2
+12694 place 132 186 1
+12697 place 135 183 1
+
+# luxury villa
+12700 key THauptschirm 112
+12701 click TBaumenue 60 34
+12703 click TBaumenue 60 34
+12705 click TBaumenue 60 34
+12707 click TBaumenue 53 147
+12709 click TBaumenue 360 167
+12712 place 132 182 2
+
+# road
+12715 key THauptschirm 119
+12717 place 207 200 1
+
+# luxury villa
+12720 key THauptschirm 112
+12721 click TBaumenue 60 34
+12723 click TBaumenue 60 34
+12725 click TBaumenue 60 34
+12727 click TBaumenue 53 147
+12729 click TBaumenue 360 167
+12732 place 208 200 1
+12735 place 208 198 1
+12738 place 206 198 1
+12741 place 205 200 1
+12744 place 208 202 2
+12747 place 206 202 2
+
+# road
+12750 key THauptschirm 119
+12752 place 239 148 1
+
+# luxury villa
+12755 key THauptschirm 112
+12756 click TBaumenue 60 34
+12758 click TBaumenue 60 34
+12760 click TBaumenue 60 34
+12762 click TBaumenue 53 147
+12764 click TBaumenue 360 167
+12767 place 240 148 1
+12770 place 240 146 1
+12773 place 238 146 2
+12776 place 236 150 2
+12779 place 237 148 2
+
+# road
+12782 key THauptschirm 119
+12784 place 155 145 2
+
+# luxury villa
+12787 key THauptschirm 112
+12788 click TBaumenue 60 34
+12790 click TBaumenue 60 34
+12792 click TBaumenue 60 34
+12794 click TBaumenue 53 147
+12796 click TBaumenue 360 167
+12799 place 157 143 1
+12802 place 156 146 2
+12805 place 154 143 2
+12808 place 154 146 2
+
+# road
+12811 key THauptschirm 119
+12813 place 166 115 2
+
+# luxury villa
+12816 key THauptschirm 112
+12817 click TBaumenue 60 34
+12819 click TBaumenue 60 34
+12821 click TBaumenue 60 34
+12823 click TBaumenue 53 147
+12825 click TBaumenue 360 167
+12828 place 166 113 2
+12831 place 164 113 2
+12834 place 164 115 2
+12837 place 167 115 2
+12840 place 168 117 2
+
+# road
+12843 key THauptschirm 119
+12845 place 199 139 2
+
+# luxury villa
+12848 key THauptschirm 112
+12849 click TBaumenue 60 34
+12851 click TBaumenue 60 34
+12853 click TBaumenue 60 34
+12855 click TBaumenue 53 147
+12857 click TBaumenue 360 167
+12860 place 197 139 2
+12863 place 200 137 2
+12866 place 196 136 1
+12869 place 200 139 2
+
+# road
+12872 key THauptschirm 119
+12874 place 229 177 3
+
+# luxury villa
+12877 key THauptschirm 112
+12878 click TBaumenue 60 34
+12880 click TBaumenue 60 34
+12882 click TBaumenue 60 34
+12884 click TBaumenue 53 147
+12886 click TBaumenue 360 167
+12889 place 230 178 3
+12892 place 230 176 3
+12895 place 228 178 3
+12898 place 228 175 3
+12901 place 226 179 4
+
+# road
+12904 key THauptschirm 119
+12906 place 236 115 1
+
+# luxury villa
+12909 key THauptschirm 112
+12910 click TBaumenue 60 34
+12912 click TBaumenue 60 34
+12914 click TBaumenue 60 34
+12916 click TBaumenue 53 147
+12918 click TBaumenue 360 167
+12921 place 236 113 1
+12924 place 237 115 1
+12927 place 234 114 1
+12930 place 235 116 1
+12933 place 237 117 1
+
+# road
+12936 key THauptschirm 119
+12938 place 115 170 1
+
+# luxury villa
+12941 key THauptschirm 112
+12942 click TBaumenue 60 34
+12944 click TBaumenue 60 34
+12946 click TBaumenue 60 34
+12948 click TBaumenue 53 147
+12950 click TBaumenue 360 167
+12953 place 113 169 1
+12956 place 116 170 2
+12959 place 113 167 2
+12962 place 117 172 2
+
+# road
+12965 key THauptschirm 119
+12967 place 121 179 1
+
+# luxury villa
+12970 key THauptschirm 112
+12971 click TBaumenue 60 34
+12973 click TBaumenue 60 34
+12975 click TBaumenue 60 34
+12977 click TBaumenue 53 147
+12979 click TBaumenue 360 167
+12982 place 119 178 1
+
+# casino
+12985 key THauptschirm 117
+12986 click TBaumenue 60 34
+12988 click TBaumenue 60 34
+12990 click TBaumenue 60 34
+12992 click TBaumenue 53 132
+12994 click TBaumenue 425 232
+12997 place 122 177 2
+13000 place 122 179 2
+13003 place 201 141 2
+13006 place 136 181 1
+13009 place 120 176 2
+13012 place 123 181 2
+
+# cocktail bar
+13015 key THauptschirm 114
+13016 click TBaumenue 60 34
+13018 click TBaumenue 60 34
+13020 click TBaumenue 60 34
+13022 click TBaumenue 53 117
+13024 click TBaumenue 360 167
+13027 place 193 219 2
+13030 place 154 145 2
+13033 place 199 140 2
+13036 place 166 116 2
+13039 place 116 169 2
+13042 place 134 183 2
+13045 place 156 145 2
+13048 place 199 138 2
+13051 place 121 178 2
+13054 place 156 144 2
+
+# park
+13057 key THauptschirm 118
+13058 click TBaumenue 60 34
+13060 click TBaumenue 60 34
+13062 click TBaumenue 60 34
+13064 click TBaumenue 53 147
+13066 click TBaumenue 360 167
+13069 place 181 129 6
+13072 place 212 147 4
+
+# minigolf
+13075 key THauptschirm 116
+13076 click TBaumenue 60 34
+13078 click TBaumenue 60 34
+13080 click TBaumenue 60 34
+13082 click TBaumenue 53 147
+13084 click TBaumenue 360 167
+13087 place 121 181 2
+13090 place 118 176 1
+
+# road
+13093 key THauptschirm 119
+13095 place 203 226 1
+
+# minigolf
+13098 key THauptschirm 116
+13099 click TBaumenue 60 34
+13101 click TBaumenue 60 34
+13103 click TBaumenue 60 34
+13105 click TBaumenue 53 147
+13107 click TBaumenue 360 167
+13110 place 204 225 2
+
+# == every tool once, some of it refused; auctions now run to their end
+13398 auctions attend
+13399 center 45 100
+# three Jolly Huts
+13410 key THauptschirm 112
+13414 click TBaumenue 53 72
+13418 click TBaumenue 360 167
+13424 move THauptschirm 110 290
+13426 click THauptschirm 110 290
+13434 move THauptschirm 200 235
+13436 click THauptschirm 200 235
+13444 move THauptschirm 330 240
+13446 click THauptschirm 330 240
+
+# The Hellton hotel
+13460 key THauptschirm 113
+13470 click TBaumenue 35 72
+13474 shot hotelmenu
+13476 click TBaumenue 425 232
+13484 move THauptschirm 70 330
+13486 click THauptschirm 70 330
+13500 shot hotel
+
+# restaurant
+13510 key THauptschirm 114
+13520 click TBaumenue 35 57
+13524 click TBaumenue 360 167
+13530 move THauptschirm 250 270
+13532 click THauptschirm 250 270
+13545 shot rest
+
+# shop
+13550 key THauptschirm 115
+13560 click TBaumenue 35 57
+13564 click TBaumenue 360 167
+13570 move THauptschirm 160 200
+13572 click THauptschirm 160 200
+13585 shot shop
+
+# tennis court
+13590 key THauptschirm 116
+13600 click TBaumenue 35 57
+13604 click TBaumenue 360 167
+13610 move THauptschirm 480 260
+13612 click THauptschirm 480 260
+13625 shot sport
+
+# palm tree
+13630 key THauptschirm 118
+13640 click TBaumenue 35 57
+13644 click TBaumenue 360 167
+13650 move THauptschirm 380 200
+13652 click THauptschirm 380 200
+13665 shot park
+
+# road, drawn with the button held
+13670 key THauptschirm 119
+13680 move THauptschirm 160 260
+13682 down THauptschirm 160 260
+13684 drag THauptschirm 200 280
+13686 drag THauptschirm 260 310
+13688 drag THauptschirm 290 325
+13690 up THauptschirm 290 325
+13700 shot road
+
+# power plant, refused: the ground is too steep
+13710 key THauptschirm 123
+13720 click TBaumenue 35 57
+13724 click TBaumenue 360 167
+13730 move THauptschirm 420 170
+13732 click THauptschirm 420 170
+13745 shot energy
+
+# raise the ground, then lower it
+13750 key THauptschirm 72
+13756 move THauptschirm 280 170
+13758 click THauptschirm 280 170
+13764 click THauptschirm 300 180
+13775 shot terrain
+13780 key THauptschirm 83
+13784 click THauptschirm 330 190
+13795 shot terrain2
+
+# borrow
+13810 key THauptschirm 71
+13825 click TGeldmenuform 290 218
+13840 shot loan
+13845 key THauptschirm 71
+
+# two more huts
+13850 key THauptschirm 112
+13854 click TBaumenue 35 72
+13858 click TBaumenue 360 167
+13864 move THauptschirm 540 260
+13866 click THauptschirm 540 260
+13874 move THauptschirm 560 230
+13876 click THauptschirm 560 230
+13890 shot houses
+
+# another hotel
+13900 key THauptschirm 113
+13906 click TBaumenue 35 57
+13910 click TBaumenue 425 232
+13916 move THauptschirm 60 210
+13918 click THauptschirm 60 210
+13930 shot hotel2
+14400 shot t1000
+
+# rotate the map and back, scroll away and back
+14410 key THauptschirm 45
+14430 shot rotated
+14440 key THauptschirm 46
+14460 key THauptschirm 39
+14470 key THauptschirm 40
+14480 shot scrolled
+14490 key THauptschirm 37
+14500 key THauptschirm 38
+
+# won, then the ending film
+18120 shot before
+18200 shot won
+18300 end won

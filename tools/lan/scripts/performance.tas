@@ -1,0 +1,24 @@
+# Ctrl+F8 shows the frame rate and the network traffic on either side, whoever has the turn, and hides them again.
+include new-game.inc
+key host ctrl+F8
+key guest ctrl+F8
+sleep 4
+shot host performance-host
+shot guest performance-guest
+
+# a click on the display reaches the map below
+mark
+click host 268 46                   # raise terrain
+click host 60 100
+expect height > mark
+
+click host 120 8                    # Pass turn: the host's other keys are blocked now
+expect company == 2
+key host ctrl+F8
+sleep 1.5
+shot host performance-hidden
+key host ctrl+F8
+sleep 2.5
+shot host performance-host-waiting
+alive host
+alive guest

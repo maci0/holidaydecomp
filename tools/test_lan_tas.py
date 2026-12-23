@@ -1,0 +1,104 @@
+"""Check the LAN replay runner's protocol decoder and its scripts. The replays themselves need Docker."""
+from pathlib import Path
+import struct
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lan"))
+import tas  # noqa: E402
+import wire  # noqa: E402
+
+SCRIPTS = sorted((Path(__file__).resolve().parent / "lan" / "scripts").glob("*.tas"))
+
+
+def packet(kind: int, body: bytes = b"") -> bytes:
+    header, rest = bytearray(), kind | len(body) << 3
+    while rest > 127:
+        header.append(rest & 127 | 128)
+        rest >>= 7
+    return bytes(header) + bytes([rest]) + body
+
+
+@pytest.mark.parametrize("step", [1, 5, 4096])
+def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
+    sent = [("hello", wire.MAGIC), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("ping", b"")]
+    numbers = {name: number for number, name in wire.KINDS.items()}
+    stream = b"".join(packet(numbers[kind], body) for kind, body in sent)
+    decoder = wire.Decoder()
+    assert [found for at in range(0, len(stream), step) for found in decoder.feed(stream[at:at + step])] == sent
+    assert decoder.packets["state"] == 4
+    assert decoder.traffic["state"] == 1 + 16 + 18 + 3003
+
+
+@pytest.mark.parametrize("data", [packet(1, b"HIL3"), packet(0), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
+def test_bad_packets_are_rejected(data: bytes) -> None:
+    with pytest.raises(ValueError):
+        wire.Decoder().feed(data)
+
+
+# Answers like LANREAD.EXE: the reply for each message is the message itself.
+ECHO = """
+import struct, sys
+while size := sys.stdin.buffer.read(4):
+    size, = struct.unpack("<i", size)
+    if size >= 0:
+        sys.stdout.buffer.write(sys.stdin.buffer.read(size))
+        sys.stdout.buffer.flush()
+"""
+
+
+def world_bytes(version: int = 4) -> bytes:
+    data = bytearray(wire.HEADER_BYTES + wire.WORLD_MAP_BYTES + 8)
+    struct.pack_into("<HBB", data, 0, version, 2, 0)
+    data[7], data[8] = 14, 2
+    struct.pack_into("<H", data, 275, 1996)
+    struct.pack_into("<H", data, wire.HEADER_BYTES - 8, 1)  # one placement
+    return bytes(data)
+
+
+def test_state_reader_returns_the_world_and_turn(tmp_path: Path) -> None:
+    program = tmp_path / "echo.py"
+    program.write_text(ECHO)
+    reader = wire.StateReader([sys.executable, str(program)])
+    try:
+        reader.restart()
+        world = world_bytes()
+        found, turn = reader.decode(wire.REPLY.pack(len(world), 7, 3) + world)
+        assert turn == 7
+        values = found.values()
+        assert (values["company"], values["date"], values["placements"], values["actors"]) == (2, 19960214, 1, 3)
+        old = world_bytes(version=3)
+        for damaged in (wire.REPLY.pack(-1, 0, 0), wire.REPLY.pack(len(old), 0, 0) + old):
+            with pytest.raises(ValueError):
+                reader.decode(damaged)
+    finally:
+        reader.close()
+
+
+def test_fixed_seed_replaces_randomize(tmp_path: Path) -> None:
+    exe, symbols = tmp_path / "GAME.EXE", tmp_path / "GAME.MAP"
+    image = bytearray(0x600)
+    struct.pack_into("<I", image, 60, 0x80)
+    struct.pack_into("<HI", image, 0x86, 2, 0)
+    struct.pack_into("<H", image, 0x80 + 20, 0xE0)
+    struct.pack_into("<I", image, 0x80 + 52, 0x400000)
+    for i, (name, address, offset) in enumerate([(b"CODE", 0x1000, 0x400), (b"DATA", 0x2000, 0x500)]):
+        struct.pack_into("<8s4I", image, 0x80 + 24 + 0xE0 + 40 * i, name, 0x100, address, 0x100, offset)
+    exe.write_bytes(image)
+    symbols.write_text(" 0001:00000010       Randomize\n 0002:00000008       RandSeed\n")
+    tas.fix_seed(exe, symbols, 5)
+    assert exe.read_bytes()[0x410:0x41B] == b"\xc7\x05" + struct.pack("<II", 0x402008, 5) + b"\xc3"
+
+
+@pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.stem)
+def test_scripts_parse_and_start_both_players(script: Path) -> None:
+    steps = [words for _, words in tas.parse(script)]
+    assert {tuple(words[:2]) for words in steps} >= {("start", "host"), ("start", "guest")}
+    assert {words[0] for words in steps} <= set(help_verbs())
+
+
+def help_verbs() -> list[str]:
+    """The verbs the runner's help lists."""
+    text = (tas.__doc__ or "").split("group words:")[1].split("Names:")[0].replace(" | ", "|").replace(" [SECONDS]", "")
+    return [verb for line in text.splitlines() if line.strip() for verb in line.split()[0].split("|")]

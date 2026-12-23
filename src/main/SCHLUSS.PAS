@@ -992,9 +992,10 @@ begin
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     ClassZeroCount := 0;
     RequestedCount := 0;
-    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
+      (GFX.FindEligibleRegionTileDistance(CellX, CellY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1))];
     Next := Head;
   end;
   Head := Node;
@@ -1028,9 +1029,10 @@ begin
     Kind := StructureKind;
     CellX := TileX;
     CellY := TileY;
-    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
+      (GFX.FindEligibleRegionTileDistance(CellX, CellY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1))];
     Condition := 127;
     Next := Head;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;

@@ -193,6 +193,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+  {$IFDEF HD}{$IFDEF HD_WIN32}FRAMES, {$ENDIF}PERFVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -1253,9 +1254,18 @@ var
   Hints: TTimerHints absolute Data1600;
   StatusTicks: SmallInt absolute DATEN.StatusMessageTicksBytes;
   FramePhase: SmallInt absolute DATEN.ScheduledEventPhaseBytes;
+{$IFDEF HD}
+  TickStarted: Extended;
+{$ENDIF}
 begin
 {$IFDEF MULTIPLAYER}
   if not LanGuest and LanSimulationPaused then Exit;
+{$ENDIF}
+{$IFDEF HD}
+  TickStarted := Milliseconds;
+{$IFDEF HD_WIN32}
+  BeginTick;
+{$ENDIF}
 {$ENDIF}
   DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
@@ -1403,7 +1413,7 @@ begin
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
-    {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.AdvanceEventActors;
+    {$IFDEF MULTIPLAYER}if LanGuest then LANPLAY.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
     if DATEN.ActorFrameEnabled = 1 then
     begin
       {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
@@ -1415,6 +1425,9 @@ begin
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
         (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
         EREIGN.RenderMapToolPreview;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      if not SmoothFrames then
+{$ENDIF}{$ENDIF}
       THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
         (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
@@ -1424,6 +1437,16 @@ begin
   end
   else
     THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
+{$IFDEF HD}
+{$IFDEF HD_WIN32}
+  EndTick;
+{$IFDEF MULTIPLAYER}
+  if not LanGuest then LANPLAY.EndHostTick;
+{$ENDIF}
+  if not SmoothFrames or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) then
+{$ENDIF}
+  CountFrame(Milliseconds - TickStarted);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000424a0 }
@@ -1715,6 +1738,13 @@ var
 {$F+}
 
 begin
+{$IFDEF HD}
+  if (Shift = [ssCtrl]) and (Key = VK_F8) then
+  begin
+    TogglePerformanceView(Hauptbild);
+    Exit;
+  end;
+{$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       VK_ESCAPE, Ord('Q'):

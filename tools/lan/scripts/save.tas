@@ -1,0 +1,37 @@
+# Save during the guest's turn, end both games, resume from the file.
+include new-game.inc
+click host 120 8
+expect turn > 0
+click guest 357 46
+click guest 300 150
+expect placements > 0
+key host ctrl+s
+sleep 1.5
+shot host save-dialog
+window host "Save LAN game" *
+key host Return
+file host MAPS/Holiday.lan
+sleep 1
+mark
+stop guest
+stop host
+sleep 1
+start host /en /size=800x600
+window host "Holiday Island HD Multiplayer" 500x334
+click host 250 316                  # Load LAN game
+window host "Load LAN game" *
+type host Holiday.lan
+key host Return
+window host "Holiday Island LAN - Host" 430x120
+start guest /en /size=800x600
+asked
+click host 245 92
+connected
+expect company == 2                 # Player 2 held the saved turn
+expect turn > 0
+expect tiles2 == mark
+expect balance2 <= mark
+window guest "Holiday Island LAN - Guest" 800x600
+shot guest resumed
+alive host
+alive guest
