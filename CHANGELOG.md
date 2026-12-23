@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0
+
+- Build 901 routines in 35 units from C, up from 768. Both retail executables remain byte-identical.
+- The Pascal to C converter handles strings, files, LongInt `mod` and more record, table and `case` forms, and compiles up to eight units at once.
+- Fix the Flatpak build, which could bundle an older local build. The game programs and the launcher are the same as in 0.23.0, so both releases can play together on a LAN.
+
 ## 0.23.0
 
 - Add a launcher for Windows and Wine that installs the 32-bit HD game from a German or English CD, its ISO image or free assets it downloads, and mixes original and free assets by type.

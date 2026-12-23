@@ -14,9 +14,10 @@ The launcher has been tested under Wine, not yet on Windows itself.
 
 ### Linux
 
-The Flatpak includes Wine. Download `HolidayIsland.flatpak`, then run in the download folder:
+The Flatpak includes Wine. These commands download the latest release, install it and start it:
 
 ```sh
+curl -fLO https://github.com/maci0/holidaydecomp/releases/latest/download/HolidayIsland.flatpak
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user ./HolidayIsland.flatpak
 flatpak run io.github.maci0.HolidayIsland
@@ -26,7 +27,7 @@ Afterwards **Holiday Island** is also in the application menu. The first start t
 
 The Flatpak needs a 64-bit x86 computer. It can read, but not change, your home folder and mounted CDs. Music is MIDI: without a synthesizer such as FluidSynth on the Linux side, the game plays sounds and speech but no music.
 
-To update, install the newer file the same way. To remove the game with all saves:
+To update, run the `curl` and `flatpak install` commands again. To remove the game with all saves:
 
 ```sh
 flatpak uninstall --user --delete-data io.github.maci0.HolidayIsland

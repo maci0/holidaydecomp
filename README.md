@@ -34,7 +34,14 @@ for bilingual play. The Win32 ports still need full gameplay and save testing.
 ### Graphical launcher
 
 To play, download the launcher for Windows or the Flatpak for Linux and follow
-[Install and play](docs/play.md). It has screenshots and covers LAN games.
+[Install and play](docs/play.md). It has screenshots and covers LAN games. On Linux:
+
+```sh
+curl -fLO https://github.com/maci0/holidaydecomp/releases/latest/download/HolidayIsland.flatpak
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./HolidayIsland.flatpak
+flatpak run io.github.maci0.HolidayIsland
+```
 
 `make launcher` builds `dist/LAUNCHER.EXE` for Windows and Wine. It installs the
 32-bit game from your original CD, its ISO image or the free assets, starts it,
