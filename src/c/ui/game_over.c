@@ -7,6 +7,7 @@
 #include "ui/high_scores.h"
 #include "ui/news_tv.h"
 #include "ui/main_window.h"
+#include "render/graphics.h"
 #include "ui/game_over.h"
 
 #ifdef SPLICE
@@ -161,6 +162,29 @@ void ResetSecondRegionChildReferences(void **Head)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000d1c7d */
+/* FRAME 8 */
+void AddPlacementNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind, uint8_t PlacementCategoryIndex)
+{
+    TPlacementNode *Node;
+    TPlacementNode *With; /* with Node^ */
+    *(void **)&Node = GetMem(sizeof(TPlacementNode));
+    With = Node;
+    With->CellX = TileX;
+    With->CellY = TileY;
+    if (EndingFinanceColorState[0] != 0)
+        With->TicksRemaining = 1;
+    else
+        With->TicksRemaining = PlacementRules[StructureKind].InitialCountdown;
+    With->Kind = StructureKind;
+    With->CategoryIndex = PlacementCategoryIndex;
+    With->Next = PlacementHead;
+    PlacementHead = Node;
+    PlacementNodeCount++;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1d05 */
 /* FRAME 8 */
 void PrependFirstRegionChildReference(TObject *Head, TObject ChildNode)
@@ -189,6 +213,126 @@ void PrependSecondRegionChildReference(TObject *Head, TObject ChildNode)
     *Head = (TObject)Node;
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000d1da5 */
+/* FRAME 4 */
+void AppendFirstRegionChildReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
+{
+    TRegionChildReference *Tail;
+    if (*Head == 0)
+        *Head = SourceHead;
+    else {
+        Tail = *Head;
+        for (;;) {
+            if (Tail->Next == 0)
+                break;
+            Tail = Tail->Next;
+        }
+        Tail->Next = SourceHead;
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000d1e09 */
+/* FRAME 4 */
+void AppendSecondRegionChildReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
+{
+    TRegionChildReference *Tail;
+    if (*Head == 0)
+        *Head = SourceHead;
+    else {
+        Tail = *Head;
+        for (;;) {
+            if (Tail->Next == 0)
+                break;
+            Tail = Tail->Next;
+        }
+        Tail->Next = SourceHead;
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000d2243 */
+/* FRAME 10 */
+void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
+{
+    TRegionChildReference *Node, *Previous;
+    uint8_t Found;
+    if (*Head != 0) {
+        Node = *Head;
+        Previous = *Head;
+        Found = 0;
+        if ((*Head)->Child == ChildNode) {
+            *Head = (*Head)->Next;
+            FreeMem(*(TObject *)&Node, 8);
+            Found = 1;
+        } else {
+            Node = (*Head)->Next;
+            for (;;) {
+                if (Node == 0 || Found != 0)
+                    break;
+                if (Node->Child == ChildNode)
+                    Found = 1;
+                else {
+                    Previous = Node;
+                    Node = Node->Next;
+                }
+            }
+            if (Found) {
+                Previous->Next = Node->Next;
+                FreeMem(*(TObject *)&Node, 8);
+            }
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000d233c */
+/* FRAME 10 */
+void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
+{
+    TRegionChildReference *Node, *Previous;
+    uint8_t Found;
+    if (*Head != 0) {
+        Node = *Head;
+        Previous = *Head;
+        Found = 0;
+        if ((*Head)->Child == ChildNode) {
+            *Head = (*Head)->Next;
+            FreeMem(*(TObject *)&Node, 8);
+            Found = 1;
+        } else {
+            Node = (*Head)->Next;
+            for (;;) {
+                if (Node == 0 || Found != 0)
+                    break;
+                if (Node->Child == ChildNode)
+                    Found = 1;
+                else {
+                    Previous = Node;
+                    Node = Node->Next;
+                }
+            }
+            if (Found) {
+                Previous->Next = Node->Next;
+                FreeMem(*(TObject *)&Node, 8);
+            }
+        }
+    }
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2435 */
@@ -269,6 +413,56 @@ void FreeSecondRegionChildReferences(TRegionChildReference **Head)
         Next = *(TObject *)&(*Head)->Next;
         FreeMem(*(TObject *)Head, sizeof(TRegionChildReference));
         *(TObject *)Head = Next;
+    }
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000d2591 */
+/* FRAME 10 */
+TRegionState *FindRegionById(uint16_t RegionId)
+{
+    TRegionState *Result, *Current;
+    uint8_t Found;
+    Found = 0;
+    Current = RegionHead;
+    for (;;) {
+        if (Found != 0 || Current == 0)
+            break;
+        if ((int32_t)Current->RegionId == (int32_t)RegionId)
+            Found = 1;
+        else
+            Current = Current->Next;
+    }
+    Result = Current;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000d25fd */
+/* FRAME 8 */
+void NEAR CountRegionLandAndPalmTiles(void)
+{
+    uint8_t TileX, TileY;
+    uint16_t RegionId;
+    TRegionState *Region;
+    for (TileY = 0;; TileY++) {
+        for (TileX = 0;; TileX++) {
+            RegionId = GetRegionIdAtCell(TileX, TileY);
+            if (RegionId > 0 && TerrainHeightMap[TileX][TileY] > 0) {
+                Region = FindRegionById(RegionId);
+                Region->LandTileCount++;
+                if (StructureTileKindMap[TileX][TileY] == 12)
+                    Region->PalmAndFootprintCount++;
+            }
+            if (TileX == 250)
+                break;
+        }
+        if (TileY == 250)
+            break;
     }
 }
 #endif

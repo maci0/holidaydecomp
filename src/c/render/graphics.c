@@ -29,6 +29,11 @@
 #include "game/world_objects.h"
 #include "render/graphics.h"
 
+/* The effect radius: a sixth of the scale's distance from 100 percent, 1 to half of CoarseMapEffectExtent. */
+#define COARSE_EFFECT_RADIUS(Kind)                                                                                     \
+    MaxInt32(1, MinInt32((int)((uint16_t)CoarseMapEffectExtent >> 1),                                                  \
+                         __abs__(PlacementRules[Kind].CoarseMapScalePercent - 100) / 6))
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000602ef */
 /* STRING RESULT */
@@ -404,6 +409,46 @@ uint8_t PointWithinBounds(int X, int Y, int MinX, int MinY, int MaxX, int MaxY)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x0006154c */
+#define FOOTPRINT_WIDTH(Kind) (*(int *)&TileRenderDefinitionsPtr[Kind].FootprintWidth)
+/* FRAME 8 */
+void NormalizeMapPoint(int32_t Position, TPoint *Point)
+{ /* the footprint origin of the tile at Position; Delphi evaluates right operands first */
+    int CellOffset;
+    uint16_t Kind;
+    int Width;
+    Kind = StructureTileKindMap[LOW_INT(Position)][HIGH_INT(Position)];
+    CellOffset = (_CX = TileRenderDefinitionsPtr[Kind].VariantSpan,
+                  TileVisualVariantMap[LOW_INT(Position)][HIGH_INT(Position)]) %
+                 (int)_CX;
+    Width = FOOTPRINT_WIDTH(Kind);
+    Point->X = (_DX = CellOffset % Width, LOW_INT(Position)) - (int)_DX;
+    Point->Y = (_DX = CellOffset / Width, HIGH_INT(Position)) - (int)_DX;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000615d2 */
+/* FRAME 2 */
+uint8_t NEAR IsRegionTileEligible(uint16_t RegionId, uint16_t TileX, uint16_t TileY)
+{
+    uint8_t Result, Eligible;
+    Eligible = 0;
+    if (IsValidMapPoint(TileX, TileY) && GetRegionIdAtCell(TileX, TileY) == RegionId) {
+        /* FirstRoadTerrainKind..LastRiverBridgeTerrainKind */
+        if (TerrainBaseKindMap[TileX][TileY] >= 10 && TerrainBaseKindMap[TileX][TileY] <= 58)
+            Eligible = 1;
+        else if (StructureTileKindMap[TileX][TileY] <= 127 &&
+                 (PlacementRules[StructureTileKindMap[TileX][TileY]].ClassID == 9 ||
+                  PlacementRules[StructureTileKindMap[TileX][TileY]].ClassID == 10))
+            Eligible = 1;
+    }
+    Result = Eligible;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000616a2 */
 uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY)
 {
@@ -419,10 +464,99 @@ uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00061706 */
+/* FRAME 14 */
+uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int LastY)
+{
+    uint16_t Result;
+    int RegionId, ScanX, ScanY, Distance;
+    uint8_t Found;
+    int LastScan;
+    RegionId = GetRegionIdAtCell(FirstX, FirstY);
+    Found = 0;
+    Distance = 1;
+    for (;;) {
+        if (Found != 0 || Distance >= 5)
+            break;
+        LastScan = LastX + Distance;
+        ScanX = FirstX - Distance;
+        if (ScanX <= LastScan) {
+            for (;; ScanX++) {
+                if (IsRegionTileEligible(RegionId, ScanX, FirstY - Distance)) {
+                    Found = 1;
+                    Result = Distance;
+                }
+                if (IsRegionTileEligible(RegionId, ScanX, LastY + Distance)) {
+                    Found = 1;
+                    Result = Distance;
+                }
+                if (ScanX == LastScan)
+                    break;
+            }
+        }
+        LastScan = LastY + Distance - 1;
+        ScanY = FirstY - Distance + 1;
+        if (ScanY <= LastScan) {
+            for (;; ScanY++) {
+                if (IsRegionTileEligible(RegionId, FirstX - Distance, ScanY)) {
+                    Found = 1;
+                    Result = Distance;
+                }
+                if (IsRegionTileEligible(RegionId, LastX + Distance, ScanY)) {
+                    Found = 1;
+                    Result = Distance;
+                }
+                if (ScanY == LastScan)
+                    break;
+            }
+        }
+        Distance++;
+    }
+    if (Found == 0)
+        Result = 0xFFFF;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006180d */
+/* FRAME 2 */
+uint8_t GetCoarseMapValue(int X, int Y)
+{
+    uint8_t Result;
+    if (X >= 0 && X <= 250 && Y >= 0 && Y <= 250)
+        Result = CoarseMapValues[X / 2][Y / 2];
+    else
+        Result = 0;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061d10 */
+void ApplyTileCoarseMapEffect(int TileX, int TileY, uint8_t BuildingKind, uint8_t ReverseScale)
+{
+    ScaleCoarseMapDiamond(Footprints[BuildingKind].Width / 2 + TileX, Footprints[BuildingKind].Height / 2 + TileY,
+                          PlacementRules[BuildingKind].CoarseMapScalePercent, COARSE_EFFECT_RADIUS(BuildingKind),
+                          ReverseScale);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00061daa */
 void ScaleCoarseMapAtPoint(int TileX, int TileY, int32_t ScalePercent)
 {
     ScaleCoarseMapDiamond(TileX, TileY, ScalePercent, 3, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061dc6 */
+void ApplyTileCoarseMapEffectAndRedraw(int TileX, int TileY, uint8_t BuildingKind, uint8_t ReverseScale)
+{
+    ScaleCoarseMapDiamondAndRedraw(
+        Footprints[BuildingKind].Width / 2 + TileX, Footprints[BuildingKind].Height / 2 + TileY,
+        PlacementRules[BuildingKind].CoarseMapScalePercent, COARSE_EFFECT_RADIUS(BuildingKind), ReverseScale);
 }
 #endif
 
@@ -445,6 +579,40 @@ uint8_t IsValidPackedMapPoint(int32_t Position)
 {
     uint8_t Result;
     Result = IsValidMapPoint(LOW_WORD(Position), HIGH_WORD(Position));
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061fdb */
+/* a vertex height as a LongInt argument; the tile's corners are its own vertex, its left, upper and upper left one */
+#define VERTEX_HEIGHT(X, Y) ((uint16_t)TerrainHeightMap[X][Y])
+/* FRAME 2 */
+uint8_t GetMaxCellHeight(int TileX, int TileY)
+{
+    uint8_t Result;
+    if (TileX <= 0 || TileX >= 250 || TileY <= 0 || TileY >= 250)
+        Result = 0;
+    else
+        Result = MaxInt32(VERTEX_HEIGHT(TileX, TileY),
+                          MaxInt32(VERTEX_HEIGHT(TileX - 1, TileY),
+                                   MaxInt32(VERTEX_HEIGHT(TileX, TileY - 1), VERTEX_HEIGHT(TileX - 1, TileY - 1))));
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006208d */
+/* FRAME 2 */
+uint8_t GetMinCellHeight(int TileX, int TileY)
+{
+    uint8_t Result;
+    if (TileX <= 0 || TileX >= 250 || TileY <= 0 || TileY >= 250)
+        Result = 0;
+    else
+        Result = MinInt32(VERTEX_HEIGHT(TileX, TileY),
+                          MinInt32(VERTEX_HEIGHT(TileX - 1, TileY),
+                                   MinInt32(VERTEX_HEIGHT(TileX, TileY - 1), VERTEX_HEIGHT(TileX - 1, TileY - 1))));
     return Result;
 }
 #endif
@@ -623,8 +791,8 @@ void NEAR ReleaseMapLayers(void)
     FreeMem(*(TObject NEAR *)&TileVisualVariantMap, 0xF619);
     FreeMem(*(TObject NEAR *)&TileOwnerIdMap, 0xF619);
     FreeMem(*(TObject NEAR *)&TileRatingMap, 0xF619);
-    FreeMem(TileRegionIdHalfMap, 0xF714);
-    FreeMem(CoarseMapValues, 0x3E04);
+    FreeMem(*(TObject NEAR *)&TileRegionIdHalfMap, 0xF714);
+    FreeMem(*(TObject NEAR *)&CoarseMapValues, 0x3E04);
 }
 #endif
 

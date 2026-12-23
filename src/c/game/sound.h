@@ -12,5 +12,6 @@ extern void ActivateWaveMixer(void);
 extern void ShutdownWaveMixer(void);
 extern void InitializeWaveMixer(void);
 extern void PlaySoundEffect(uint16_t EffectIndex);
+extern void ReplaceActorOwnershipGridValue(uint8_t OldOwner, uint8_t NewOwner);
 
 #endif

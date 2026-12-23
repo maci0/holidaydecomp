@@ -33,9 +33,11 @@ extern void RedrawMainMap(void *UnusedWindow);
 extern void HideMainInfoBox(void *UnusedWindow);
 extern void IslandInfoButtonHook(void *UnusedWindow);
 extern void GlobalInfoButtonHook(void *UnusedWindow);
-extern void RefreshMainMapScrollbars(void *Window);
+extern void SetViewportOriginFromScrollCoordinates(THauptschirm *Window);
+extern void SetRoundedViewportOriginFromScrollCoordinates(THauptschirm *Window);
+extern void RefreshMainMapScrollbars(THauptschirm *Window);
 extern void RestoreMapScrollbarBackgrounds(THauptschirm *Window);
-extern void SetScrollCoordinatesFromViewportOrigin(void *Window);
+extern void SetScrollCoordinatesFromViewportOrigin(THauptschirm *Window);
 extern void RecenterMainMapViewport(int MapX, int MapY, THauptschirm *Window);
 extern void DrawVerticalMapScrollbarThumb(void *Window);
 extern void RestoreVerticalMapScrollbarBackground(void *Window);
@@ -44,5 +46,6 @@ extern void RestoreHorizontalMapScrollbarBackground(void *Window);
 extern void PauseMainAnimationTimer(void);
 extern void ResumeMainAnimationTimer(void);
 extern void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self);
+extern void ScrollMainMapViewport(int DeltaX, int DeltaY, THauptschirm *Window);
 
 #endif

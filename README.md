@@ -197,8 +197,8 @@ bottom `jne`). The C is C89 (Borland C++ 3.1), so declarations open their block;
 `lint-c.sh` checks that with `-Wdeclaration-after-statement`. `tools/cbuild/translate.py` emits the same spelling.
 `tools/c_build.py` inlines the headers and compiles each file with Borland C++ 3.1
 (`-S -ml -p -2 -O -r-`), rewrites the assembly with
-`tools/cbuild/asmopt.py`, assembles it with Open Watcom `wasm`, patches it with
-`tools/cbuild/delphify.py`, and links the object into the Delphi build through
+`tools/cbuild/asmopt.py`, assembles it with Open Watcom `wasm`, lengthens the forward
+jumps Delphi would (`tools/cbuild/reach.py`), patches it with `tools/cbuild/delphify.py`, and links the object into the Delphi build through
 `external` declarations and `{$L}`:
 
 ```sh
@@ -229,8 +229,8 @@ game class references, so smart linking keeps what the Pascal kept), and
 the NE relocation chains, so they may call System helpers and sit anywhere in a
 unit (the English EXE keeps their Pascal). First the full build runs
 `tools/cbuild/callees.py`, which fails unless every call and data name in the C
-resolves to the original's target and every routine's relocated sites equal the
-original's. Currently 641 routines in 35 units build from
+resolves to the original's target and every routine's relocated sites and jump
+tables equal the original's. Currently 768 routines in 35 units build from
 C, none spliced, with both EXEs matching. Known limits: DCC rejects every System
 standard routine as an EXTRN (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`,
 `Random`: "Error 52: Invalid EXTRN definition"), and string, file and LongInt

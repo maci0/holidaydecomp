@@ -95,6 +95,8 @@ class Program:
         self.units: dict[str, Unit] = {}
         self.pending: list = []  # (pointer type, unit, target node, scope): resolved after a section
         self.classes: list = []  # (class type, unit, scope): laid out after all units are declared
+        self.laid: set[int] = set()  # ids of the classes laid out; self.classes keeps them alive
+        self.laid_classes = 0  # leading entries of self.classes laid out
         # Only the units HOLIDAY.DPR reaches under these defines: src/main also holds units of other builds
         # (the LAN units of MULTIPLAYER) written in later Delphi syntax.
         files = {path.stem.lower(): path for path in directory.glob("*.PAS")}
@@ -234,16 +236,15 @@ class Program:
         while self.pending:
             t, unit, target, scope = self.pending.pop()
             t.target = self.type_of(unit, target, scope)
-        done: set[int] = set()
+        owners = {id(c): (u, s) for c, u, s in self.classes}
         def lay(t: Type, unit: str, scope: dict) -> None:
-            if id(t) in done:
+            if id(t) in self.laid:
                 return
-            done.add(id(t))
+            self.laid.add(id(t))
             base = 0
             if t.parent is not None:
-                if t.parent.kind == "class" and any(c is t.parent for c, _, _ in self.classes):
-                    owner = next((u, s) for c, u, s in self.classes if c is t.parent)
-                    lay(t.parent, *owner)
+                if t.parent.kind == "class" and id(t.parent) in owners:
+                    lay(t.parent, *owners[id(t.parent)])
                     base = t.parent.lo  # instance size kept in lo
                     t.fields.update(t.parent.fields)
                     t.methods.update(t.parent.methods)
@@ -267,8 +268,9 @@ class Program:
                     t.properties[m[1].lower()] = (m[2], m[3], owner)
             if t.is_object:
                 t.size = t.lo
-        for t, unit, scope in self.classes:
+        for t, unit, scope in self.classes[self.laid_classes:]:
             lay(t, unit, scope)
+        self.laid_classes = len(self.classes)
         while self.pending:
             t, unit, target, scope = self.pending.pop()
             t.target = self.type_of(unit, target, scope)

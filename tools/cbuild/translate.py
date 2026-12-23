@@ -9,11 +9,13 @@ count what blocks each routine.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from pascal import Header, Routine
-from sema import BOOLEAN, INTEGER, LONGINT, WORD, Program, Symbol, Type, routine_scope
+from sema import BOOLEAN, BUILTINS, INTEGER, LONGINT, WORD, Program, Symbol, Type, routine_scope
 
+LONG_RIGHT_FIRST = {"+": "LONG_SUM", "-": "LONG_DIFFERENCE", "*": "LONG_PRODUCT", "div": "LONG_QUOTIENT"}  # rtl.h
 C_KEYWORDS = frozenset("auto break case char const continue default do double else enum extern float for goto if "
                        "int long register return short signed sizeof static struct switch typedef union unsigned "
                        "void volatile while far near pascal cdecl huge interrupt asm".split())
@@ -28,6 +30,7 @@ class Output:
     externs: dict[str, str] = field(default_factory=dict)  # C name -> declaration
     structs: dict[str, str] = field(default_factory=dict)  # struct name -> definition, in dependency order
     struct_names: dict[int, str] = field(default_factory=dict)  # id(Type) -> its struct name
+    types: list[Type] = field(default_factory=list)  # every type named, kept alive for struct_names
     variants: set[str] = field(default_factory=set)  # structs laid out as views (see define_struct)
 
 
@@ -45,19 +48,22 @@ class Translator:
                  choices: tuple[int, ...] = ()) -> None:
         """choices: the spelling picked at each decision point, in order (0 where absent); see choose."""
         self.p, self.unit, self.routine, self.out = program, unit, routine, out
-        self.choices, self.points = choices, 0
+        self.choices, self.points = choices, []
         self.far_of = far_of  # Symbol of a routine -> True when far
         self.scope = routine_scope(program, unit, routine)
         self.locals = {n for n, s in self.scope.items() if n not in program.scopes[unit] or s is not program.scopes[unit][n]}
         self.labels = 0
+        self.negative_adds: list[int] = []  # constants n of `X + (-n)` (see asmopt.py)
         self.result_type: Type | None = None
         self.method_class: Type | None = None
+        self.withs: list[tuple[str, Type]] = []  # open `with` records, innermost last: C lvalue and type
+        self.temps = 0  # compiler temporaries, each declared in the block that needs it: Delphi reuses the slots
 
-    def choose(self, options: int) -> int:
+    def choose(self, options: int, kind: str) -> int:
         """A decision point with options equivalent C spellings: the caller's choice, 0 by default.
-        self.points counts the points met, so a search can enumerate choice vectors."""
-        k = self.points
-        self.points += 1
+        self.points lists each point's option count and kind, so a search can enumerate choice vectors."""
+        k = len(self.points)
+        self.points.append((options, kind))
         return min(self.choices[k], options - 1) if k < len(self.choices) else 0
 
     # ---- types
@@ -68,6 +74,8 @@ class Translator:
             return f"{scalar(t)}{space}"
         if t.kind == "set" and t.size in (1, 2):  # a small set is its bit mask
             return f"{'uint8_t' if t.size == 1 else 'uint16_t'}{space}"
+        if t.kind == "set":
+            return f"uint8_t{space}[{t.size}]" if name and not name.startswith("*") else f"uint8_t{space}"
         if t.kind == "pointer":
             if t.target is None or t.target.kind in ("untyped",) or t.name.lower() == "pointer":
                 return f"void *{name}"
@@ -96,6 +104,7 @@ class Translator:
         same Pascal name (another unit's) gets a numbered name."""
         if not t.name:
             raise Unsupported("anonymous record")
+        self.out.types.append(t)  # keeps id(t) unique
         if id(t) in self.out.struct_names:
             return self.out.struct_names[id(t)]
         name, n = t.name, 1
@@ -187,8 +196,8 @@ class Translator:
             return self.ctype(t, f"*{name}")
         if t.kind in ("record", "array"):
             raise Unsupported("small record value parameter")
-        if t.kind == "real":
-            raise Unsupported("real")
+        if t.kind == "real" or t.kind == "set" and t.size > 2:
+            raise Unsupported(f"{t.kind} parameter")
         return self.ctype(t, name)
 
     def global_var(self, s: Symbol) -> str:
@@ -235,7 +244,8 @@ class Translator:
             body.append("return Result;")
         far = h.far_switch or "." in h.name or "far" in h.directives or "export" in h.directives \
             or h.name.lower() in {x.name.lower() for x in self.p.units[self.unit].interface if isinstance(x, Header)}
-        text = f"{result} {'' if far else 'NEAR '}{name}({params})\n{{ " + " ".join(decls)
+        tag = f"/* ADD NEGATIVE {' '.join(map(str, self.negative_adds))} */\n" if self.negative_adds else ""
+        text = tag + f"{result} {'' if far else 'NEAR '}{name}({params})\n{{ " + " ".join(decls)
         text += ("\n  " if decls else "") + "\n  ".join(body) + " }"
         return text
 
@@ -250,6 +260,11 @@ class Translator:
         lines = self.stmt(s)
         return lines[0] if len(lines) == 1 else "{ " + " ".join(lines) + " }"
 
+    def arm(self, s: object) -> str:
+        """block, an `if` braced: without an `else` it would take the next arm's."""
+        text = self.block(s)
+        return f"{{ {text} }}" if text.startswith("if ") else text
+
     def stmt(self, s: object) -> list[str]:
         kind = s[0]
         if kind == "block":
@@ -258,6 +273,14 @@ class Translator:
         if kind == "assign":
             target, ttype = self.lvalue(s[1])
             value, vtype = self.expr(s[2], ttype)
+            if "[" in target and ttype.kind in ("int", "bool", "char", "enum") and ttype.size <= 2 \
+                    and not isinstance(self.p.fold(self.unit, s[2], self.scope), int) and self.choose(2, "value") == 1:
+                # Delphi evaluates the value before the target's address
+                reg = ("_CL", "_CX") if "][" in target or "/" in target else ("_DL", "_DX")
+                pin = reg[ttype.size - 1]
+                if ttype.size == 1 and s[2][0] == "bin" and vtype.size == 2:  # computed as a word, stored as a byte
+                    return [f"_AX = {value};", f"{pin} = _AL;", f"{target} = {pin};"]
+                return [f"{pin} = {value};", f"{target} = {pin};"]
             return [f"{target} = {self.convert(value, vtype, ttype)};"]
         if kind == "expr":
             if s[1][0] == "name" and s[1][1].lower() == "exit":
@@ -265,7 +288,7 @@ class Translator:
             return [self.call_stmt(s[1])]
         if kind == "if":
             cond = self.cond(s[1])
-            if self.choose(2) == 1:  # Delphi's layout spelled out: inverted test, then-arm, jump over else-arm
+            if self.choose(2, "if") == 1:  # Delphi's layout spelled out: inverted test, then-arm, jump over else-arm
                 self.labels += 1
                 n = self.labels
                 then = self.block(s[2])
@@ -277,30 +300,66 @@ class Translator:
                 text += f" else {self.block(s[3])}"
             return [text]
         if kind == "while":
-            return [f"while ({self.cond(s[1])}) {self.block(s[2])}"]
+            cond = self.cond(s[1])  # Delphi tests at the top, a C while at the bottom
+            return [f"for (;;) {{ if (!({cond})) break; {self.block(s[2])} }}"]
         if kind == "repeat":
             return [f"do {{ {' '.join(self.stmts(s[1]))} }} while (!({self.cond(s[2])}));"]
         if kind == "for":
             return self.for_(s)
         if kind == "case":
             return self.case(s)
+        if kind == "with":
+            return self.with_(s)
+        if kind == "empty":
+            return [";"]
         raise Unsupported(f"statement {kind}")
+
+    def with_(self, s: tuple) -> list[str]:
+        """Delphi keeps the address of a record reached through a pointer in a frame temporary; a named one it addresses."""
+        _, subjects, body = s
+        decls: list[str] = []
+        out, opened = [], len(self.withs)
+        for subject in subjects:
+            text, t = self.expr(subject, None)
+            if t.kind != "record" and not (t.kind == "class" and t.fields):
+                raise Unsupported(f"with on {t.kind}")
+            if t.kind == "record" and ("*" in text or "[" in text):
+                self.temps += 1
+                name = f"With{self.temps}"
+                decls.append(f"struct {self.struct(t)} *{name};")
+                out.append(f"{name} = {text[2:-1] if text.startswith('(*') and text.endswith(')') else '&' + text};")
+                text = f"(*{name})"
+            self.withs.append((text, t))
+        out += self.stmts(body[1]) if body[0] == "block" else self.stmt(body)
+        del self.withs[opened:]
+        return ["{ " + " ".join(decls + out) + " }"]
 
     def for_(self, s: tuple) -> list[str]:
         _, var, a, direction, b, body = s
         v, vt = self.lvalue(var)
         start, st = self.expr(a, vt)
         bound = self.p.fold(self.unit, b, self.scope)
-        if not isinstance(bound, int) or not isinstance(self.p.fold(self.unit, a, self.scope), int):
-            raise Unsupported("for with a computed bound")
+        first = self.p.fold(self.unit, a, self.scope)
         self.labels += 1
         n = self.labels
         step = "++" if direction == "to" else "--"
-        first = self.p.fold(self.unit, a, self.scope)
+        if not isinstance(bound, int) or not isinstance(first, int):
+            limit, lt = self.expr(b, vt)
+            out = []
+            if not isinstance(bound, int):  # Delphi evaluates the bound once, into a temporary
+                self.temps += 1
+                name = f"Last{self.temps}"
+                if vt.size == 1 and b[0] == "bin" and lt.size == 2:
+                    out, limit = [f"{self.ctype(vt, name)}; _AX = {limit}; {name} = _AL;"], name
+                else:
+                    out, limit = [f"{self.ctype(vt, name)}; {name} = {self.convert(limit, lt, vt)};"], name
+            past = ">" if direction == "to" else "<"
+            loop = out + [f"{v} = {start};", f"if ({v} {past} {limit}) goto out{n};", f"goto body{n};", f"next{n}: {v}{step};",
+                          f"body{n}: {self.block(body)}", f"if ({v} != {limit}) goto next{n};", f"out{n}: ;"]
+            return ["{ " + " ".join(loop) + " }"]
         if (bound < first) if direction == "to" else (bound > first):
             return []
-        init = f"_AX = {start}; {v} = _AX;" if vt.size == 2 else f"{v} = {start};"
-        return [f"{init} goto body{n};", f"next{n}: {v}{step};",
+        return [f"{v} = {start}; goto body{n};", f"next{n}: {v}{step};",
                 f"body{n}: {self.block(body)}", f"if ({v} != {bound}) goto next{n};"]
 
     def case(self, s: tuple) -> list[str]:
@@ -310,7 +369,7 @@ class Translator:
         selector, st = self.expr(e, None)
         if st.size not in (1, 2):
             raise Unsupported("case on a LongInt")
-        spelling = self.choose(3)
+        spelling = self.choose(3, "case")
         if spelling == 0:
             body = []
             for labels, arm in arms:
@@ -337,9 +396,9 @@ class Translator:
                     tests.append(f"({v} >= {self.expr(label[1], st)[0]} && {v} <= {self.expr(label[2], st)[0]})")
                 else:
                     tests.append(f"{v} == {self.expr(label, st)[0]}")
-            text += f"{'else ' if k else ''}if ({' || '.join(tests)}) {self.block(arm)} "
+            text += f"{'else ' if k else ''}if ({' || '.join(tests)}) {self.arm(arm)} "
         if other is not None:
-            text += f"else {self.block(other)}"
+            text += f"else {self.arm(other)}"
         return out + [text.strip()]
 
     def call_stmt(self, e: object) -> str:
@@ -365,14 +424,31 @@ class Translator:
     def lookup(self, name: str) -> Symbol:
         key = name.lower()
         s = self.scope.get(key)
+        if s is None and key in BUILTINS:
+            return Symbol("type", name, self.unit, type=BUILTINS[key])
         if s is None:
             s = self.p.find_public(self.unit, key)
         if s is None and self.method_class is not None:
             if key in self.method_class.fields or key in self.method_class.methods:
                 return Symbol("member", name, self.unit)
+        if s is None and self.p.oracle is not None:  # a constant of a VCL or Windows unit
+            question = ("const", name)
+            self.p.oracle.ask([question])
+            value = self.p.oracle.get(question)
+            if isinstance(value, int):
+                return Symbol("const", name, self.unit, value=("num", value))
         if s is None:
             raise Unsupported(f"unknown name {name}")
         return s
+
+    def in_with(self, name: str) -> tuple[str, Type] | None:
+        """name as a field of the innermost open `with` record that has it."""
+        for text, t in reversed(self.withs):
+            if name.lower() in t.fields:
+                return self.field_of(text, t, name)
+            if name.lower() in t.methods:
+                raise Unsupported("method in a with")
+        return None
 
     def expr(self, e: object, want: Type | None, lvalue: bool = False, statement: bool = False) -> tuple[str, Type]:
         kind = e[0]
@@ -391,10 +467,12 @@ class Translator:
             return self.name_expr(e[1], statement)
         if kind == "un":
             text, t = self.expr(e[2], want)
+            if e[1] == "not" and e[2][0] == "bin" and e[2][1] == "in":
+                return text.removesuffix("!= 0") + "== 0", t  # one test of the element's bit
             if e[1] == "-":
                 return f"-{self.paren(text)}", t
             if t.kind == "bool":
-                return f"!{self.paren(text)}", t
+                return f"!{self.paren(text)}" if " && " in text or " || " in text else f"{self.paren(text)} == 0", t
             return f"~{self.paren(text)}", t
         if kind == "bin":
             return self.binary(e)
@@ -416,13 +494,19 @@ class Translator:
                 if t.kind != "array":
                     raise Unsupported(f"index into {t.kind}")
                 i, _ = self.expr(idx, INTEGER)
-                if t.lo:
+                if t.lo and not indexes and not i.lstrip("-").isdigit() and self.choose(2, "bound") == (t.lo > 0):
+                    text = f"({text} - {t.lo})"  # Delphi folds the lower bound into the displacement
+                elif t.lo:
                     i = f"{self.paren(i)} - {t.lo}"
                 indexes.append(i)
                 text, t = f"{text}[{i}]", t.target
-            if len(indexes) == 2 and not lvalue and self.choose(2) == 1:  # Delphi loads the last index into DX first
+            if len(indexes) == 2 and lvalue and not indexes[1].isalnum() and self.choose(2, "index") == 1:
                 head = text[:-len(f"[{indexes[0]}][{indexes[1]}]")]
-                text = f"(_DX = {indexes[1]}, {head}[{indexes[0]}][_DX])"
+                text = f"{head}[(_DX = {indexes[1]}, {indexes[0]})][_DX]"
+            if len(indexes) == 2 and not lvalue and self.choose(2, "index") == 1:  # Delphi loads the last index into DX first
+                head = text[:-len(f"[{indexes[0]}][{indexes[1]}]")]
+                reg = "_BX" if "/" in indexes[0] + indexes[1] else "_DX"  # a division clobbers DX
+                text = f"({reg} = {indexes[1]}, {head}[{indexes[0]}][{reg}])"
             return text, t
         if kind == "field":
             return self.field(e)
@@ -432,11 +516,21 @@ class Translator:
         raise Unsupported(f"expression {kind}")
 
     def paren(self, text: str) -> str:
-        return text if text.replace("_", "").isalnum() or text.startswith("(") and text.endswith(")") else f"({text})"
+        """text as one operand: bare when a name or number, or when its first `(` closes at its end."""
+        if text.replace("_", "").isalnum():
+            return text
+        depth = 0
+        for k, c in enumerate(text):
+            depth += (c == "(") - (c == ")")
+            if depth == 0:
+                break
+        return text if text.startswith("(") and k == len(text) - 1 else f"({text})"
 
     def binary(self, e: tuple) -> tuple[str, Type]:
         op = e[1]
-        if op in ("in", "is", "as", "/"):
+        if op == "in":
+            return self.member_of(e[2], e[3])
+        if op in ("is", "as", "/"):
             raise Unsupported(f"operator {op}")
         lt_text, lt = self.expr(e[2], None)
         rt_text, rt = self.expr(e[3], lt)
@@ -446,51 +540,103 @@ class Translator:
         cop = {"=": "==", "<>": "!=", "<": "<", ">": ">", "<=": "<=", ">=": ">=", "+": "+", "-": "-", "*": "*",
                "div": "/", "mod": "%", "shl": "<<", "shr": ">>",
                "and": "&&" if boolean else "&", "or": "||" if boolean else "|", "xor": "^" if not boolean else "!="}[op]
+        right = self.p.fold(self.unit, e[3], self.scope)
+        if op == "+" and isinstance(right, int) and right < 0:
+            self.negative_adds.append(-right)
         if op in ("=", "<>", "<", ">", "<=", ">="):
-            if lt.kind == "int" and rt.kind == "int" and lt.signed != rt.signed and lt.size == rt.size == 2:
-                raise Unsupported("mixed sign comparison")
+            if self.mixed(e, lt, rt):  # Delphi compares them as LongInts
+                lt_text, rt_text, lt, rt = f"(int32_t){self.paren(lt_text)}", f"(int32_t){self.paren(rt_text)}", LONGINT, LONGINT
             t = BOOLEAN
         elif boolean:
             t = BOOLEAN
         else:
-            if lt.kind == "int" and rt.kind == "int" and lt.size == rt.size == 2 and lt.signed != rt.signed \
-                    and op in ("+", "-", "*", "div", "mod"):
-                raise Unsupported("Integer and Word arithmetic widens to LongInt")
+            if op in ("+", "-", "*", "div", "mod") and self.mixed(e, lt, rt):
+                lt_text, rt_text, lt, rt = f"(int32_t){self.paren(lt_text)}", f"(int32_t){self.paren(rt_text)}", LONGINT, LONGINT
             t = lt if lt.size >= rt.size else rt
-            if t.kind == "int" and t.size == 4 and op in LONG_HELPERS:
-                return self.long_helper(op, e[2], e[3]), t
+            if t.kind == "int" and t.size == 2 and op in ("+", "-") and self.has_constant_term(e[2]):
+                # Delphi keeps each constant where it stands; Borland would fold or move it
+                lt_text = f"{'(int)' if t.signed else ''}(_AX = {lt_text})"
+        if op == "shr" and lt.kind == "int":  # Delphi's shift is logical, a promoted Byte's too
+            size = max(lt.size, 2)
+            text = f"({scalar(Type('int', size))}){self.paren(lt_text)} >> {self.paren(rt_text)}"
+            return (f"({scalar(Type('int', size, signed=True))})({text})", INTEGER if size == 2 else LONGINT) if lt.signed or lt.size == 1 else (text, lt)
+        if op == "mod" and isinstance(right, int) and right > 0 and right & (right - 1) == 0 and lt.kind == "int" \
+                and lt.size == 2 and not lt.signed:  # Delphi divides where Borland masks
+            return f"(_CX = {right}, {lt_text}) % _CX", t
+        if not boolean and rt.kind in ("int", "bool", "char", "enum") and rt.size <= 2 and self.computed(e[3], rt, lt, cop) \
+                and self.choose(2, "order") == 1:
+            return self.right_first(lt_text, cop, rt_text, lt, rt), t
+        if t.kind == "int" and t.size == 4 and op in LONG_RIGHT_FIRST and self.choose(2, "long") == 1:
+            self.out.externs[LONG_RIGHT_FIRST[op]] = f"extern int32_t {LONG_RIGHT_FIRST[op]}(int32_t Right, int32_t Left);"
+            rt_text, lt_text = (f"(uint16_t){self.paren(x)}" if xt.size == 1 and not xt.signed else x
+                                for x, xt in ((rt_text, rt), (lt_text, lt)))
+            return f"{LONG_RIGHT_FIRST[op]}({rt_text}, {lt_text})", t
         return f"{self.paren(lt_text)} {cop} {self.paren(rt_text)}", t
 
-    def long_helper(self, op: str, left: object, right: object) -> str:
-        """LongInt `*`, `div`, `mod` as Delphi compiles them: a System helper taking DX:AX and BX:CX."""
-        helper = LONG_HELPERS[op]
-        self.out.externs.setdefault(helper, f"extern int32_t {helper}(void);  /* System: DX:AX op BX:CX */")
-        steps = []
-        if self.long_nested(left):
-            steps.append(self.expr(left, LONGINT)[0])  # leaves its result in DX:AX
+    def member_of(self, element: object, members: object) -> tuple[str, Type]:
+        """`element in members` for a set variable; Delphi masks a constant element in place and calls System otherwise."""
+        if members[0] not in ("name", "field", "index", "deref"):
+            raise Unsupported("in a set expression")
+        s, t = self.expr(members, None)
+        if t.kind != "set":
+            raise Unsupported(f"in {t.kind}")
+        k = self.p.fold(self.unit, element, self.scope)
+        if isinstance(k, int):
+            byte = k // 8 - t.lo // 8
+            return (f"({s} & {1 << k % 8})" if t.size == 1 else f"(((uint8_t *)&{s})[{byte}] & {1 << k % 8})") + " != 0", BOOLEAN
+        if t.size <= 2 or t.lo >= 8:
+            raise Unsupported("in a small set")
+        text, _ = self.expr(element, None)
+        self.out.externs["SysSetMask"] = "extern void CDECL SysSetMask(void);"
+        return f"(_AL = {text}, _AH = 1, _DX = {t.size}, SysSetMask(), _BX = _DX, {s}[_BX] & _AL) != 0", BOOLEAN
+
+    def mixed(self, e: tuple, lt: Type, rt: Type) -> bool:
+        """An Integer and a Word operand; a constant both can hold takes the other's type."""
+        return lt.kind == rt.kind == "int" and lt.size == rt.size == 2 and lt.signed != rt.signed and not any(
+            isinstance(v := self.p.fold(self.unit, x, self.scope), int) and 0 <= v <= 32767 for x in e[2:4])
+
+    def computed(self, e: object, t: Type, other: Type, op: str) -> bool:
+        """Operand e needs code of its own: it is not a constant, nor a variable the instruction can name."""
+        if isinstance(self.p.fold(self.unit, e, self.scope), int):
+            return False
+        bytes_compared = t.size == other.size == 1 and op in ("==", "!=", "<", ">", "<=", ">=")
+        return e[0] != "name" or t.size == 1 and not bytes_compared or self.lookup(e[1]).kind == "routine"
+
+    def right_first(self, left: str, op: str, right: str, lt: Type, rt: Type) -> str:
+        """`left op right` with the right operand evaluated first and kept in the first register the left operand
+        leaves free: DX, CX, then SI (Delphi's BX, see asmopt.py); CX for a divisor. Where the left operand needs them
+        all, it goes first, into CX."""
+        def busy(text: str) -> set[str]:
+            used = {r for r in ("DX", "CX", "SI") if re.search(rf"_{r[0]}[XLHI]\b", text)}
+            used |= {"DX", "CX"} if "/" in text or "%" in text else {"DX"} if " * " in text else set()
+            return used | ({"DX"} if re.search(r"\]\[(?!\d)", text) else set())  # a map column
+        compare = {"==": "==", "!=": "!=", "<": ">", ">": "<", "<=": ">=", ">=": "<="}
+        if lt.size == rt.size == 1 and op in ("==", "!=") and left.endswith(")") and right.endswith(")") and "[" not in left + right:
+            return f"{self.paren(right)} {op} {self.paren(left)}"  # two calls
+        free = [r for r in (("CX",) if op in ("/", "%") else ("DX", "CX", "SI")) if r not in busy(left)]
+        if not free:
+            if op not in ("+", "*", *compare) or "CX" in busy(right):
+                return f"{self.paren(left)} {op} {self.paren(right)}"
+            left, right, lt, rt, op, free = right, left, rt, lt, compare.get(op, op), ["CX"]
+        if lt.size == rt.size == 1 and op in compare and free[0] != "SI":
+            pin = value = f"_{free[0][0]}L"
         else:
-            steps += self.long_halves(left, "_AX", "_DX")
-        if self.long_nested(right):
-            raise Unsupported("LongInt helper with a computed right operand")
-        steps += self.long_halves(right, "_CX", "_BX")
-        return f"({', '.join(steps + [helper + '()'])})"
+            pin = f"_{free[0]}"
+            unsigned = not lt.signed and lt.size == 2 or op == "*" and not (lt.signed and rt.signed)
+            value = pin if unsigned else f"(int){pin}"
+        return f"({pin} = {right}, {left}) {op} {value}"
 
-    def long_nested(self, e: object) -> bool:
-        return e[0] == "bin" and e[1] in LONG_HELPERS
-
-    def long_halves(self, e: object, low: str, high: str) -> list[str]:
-        v = self.p.fold(self.unit, e, self.scope)
-        if isinstance(v, int):
-            return [f"{low} = {v & 0xFFFF:#x}", f"{high} = {(v >> 16) & 0xFFFF:#x}"]
-        text, t = self.expr(e, LONGINT)
-        if not (t.kind == "int" and t.size == 4) or e[0] not in ("name", "index", "field", "deref"):
-            raise Unsupported("LongInt helper operand that is not a LongInt variable")
-        return [f"{low} = LOW_WORD({text})", f"{high} = HIGH_WORD({text})"]
+    def has_constant_term(self, e: object) -> bool:
+        """e is a sum or difference with a constant term."""
+        return e[0] == "bin" and e[1] in ("+", "-") and any(
+            isinstance(self.p.fold(self.unit, x, self.scope), int) or self.has_constant_term(x) for x in e[2:4])
 
     def name_expr(self, name: str, statement: bool) -> tuple[str, Type]:
         low = name.lower()
         if low in ("true", "false"):
             return ("1" if low == "true" else "0"), BOOLEAN
+        if (found := self.in_with(name)) is not None:
+            return found
         s = self.lookup(name)
         if s.kind == "member":
             return self.member(("name", "Self"), name)
@@ -498,7 +644,7 @@ class Translator:
             v = self.p.fold(s.unit, s.value, self.p.scopes[s.unit])
             if not isinstance(v, int):
                 raise Unsupported("non-integer constant")
-            return (str(v) if -10 < v < 10 else hex(v) if v >= 0 else str(v)), (s.type if s.type is not None else INTEGER)
+            return (str(v) if -10 < v < 10 else hex(v) if v >= 0 else str(v)), (s.type if s.type is not None else WORD if 32767 < v <= 65535 else INTEGER)
         if s.kind == "routine":
             return self.call(("call", ("name", name), []), statement)
         if s.kind in ("param", "local") or name.lower() in self.locals and s.kind == "var":
@@ -544,6 +690,9 @@ class Translator:
 
     def member(self, base: object, name: str) -> tuple[str, Type]:
         text, t = self.expr(base, None) if base != ("name", "Self") else ("Self", self.method_class)
+        return self.field_of(text, t, name)
+
+    def field_of(self, text: str, t: Type, name: str) -> tuple[str, Type]:
         key = name.lower()
         if t.kind == "record":
             if key not in t.fields:
@@ -573,6 +722,12 @@ class Translator:
         fn = e[1]
         if symbol is None:
             if fn[0] == "field":
+                base = fn[1]
+                if base[0] == "name" and base[1].lower() in self.p.public and base[1].lower() not in self.scope:  # Unit.Name(...)
+                    s = self.p.public[base[1].lower()].get(fn[2].lower())
+                    if s is None:
+                        raise Unsupported(f"unknown {base[1]}.{fn[2]}")
+                    return self.cast(s.type, e[2]) if s.kind == "type" else self.call(e, statement, symbol=s)
                 return self.method_call(fn, e[2])
             if fn[0] != "name":
                 raise Unsupported("call through an expression")
@@ -581,16 +736,7 @@ class Translator:
                 return INTRINSICS[low](self, e[2])
             s = self.lookup(fn[1])
             if s.kind == "type":
-                if len(e[2]) != 1:
-                    raise Unsupported("bad typecast")
-                text, t = self.expr(e[2][0], s.type)
-                if s.type.kind in ("int", "bool", "char", "enum") and t.kind in ("int", "bool", "char", "enum"):
-                    return (f"({scalar(s.type)})({text})" if t.size != s.type.size or t.signed != s.type.signed else text), s.type
-                if s.type.kind in ("class", "external", "pointer") and t.kind in ("class", "external", "pointer"):
-                    if s.type.kind == "pointer" and s.type is not t:
-                        return f"(({self.ctype(s.type)}){text})", s.type
-                    return text, s.type
-                raise Unsupported("typecast")
+                return self.cast(s.type, e[2])
             if s.kind == "member":
                 return self.method_call(("field", ("name", "Self"), fn[1]), e[2])
             symbol = s
@@ -604,6 +750,20 @@ class Translator:
         result = self.p.type_of(symbol.unit, header.result, self.p.scopes[symbol.unit]) if header.result is not None else None
         return f"{cname}({', '.join(args)})", result or Type("void", 0)
 
+    def cast(self, to: Type, values: list) -> tuple[str, Type]:
+        if len(values) != 1:
+            raise Unsupported("bad typecast")
+        text, t = self.expr(values[0], to)
+        if to.kind in ("int", "bool", "char", "enum") and t.kind in ("int", "bool", "char", "enum"):
+            if to.size == 1 and t.size == 2 and values[0][0] == "bin" and "_AX" not in text:  # Delphi computes in AX
+                return f"({scalar(to)})(_AX = {text})", to
+            return (f"({scalar(to)})({text})" if t.size != to.size or t.signed != to.signed else text), to
+        if to.kind in ("class", "external", "pointer") and t.kind in ("class", "external", "pointer"):
+            if to.kind == "pointer" and to is not t:
+                return f"(({self.ctype(to)}){text})", to
+            return text, to
+        raise Unsupported("typecast")
+
     def args(self, header: Header, unit: str, values: list) -> list[str]:
         params = [(p, n) for p in header.params for n in p.names]
         if len(params) != len(values):
@@ -615,6 +775,8 @@ class Translator:
                 raise Unsupported("untyped parameter")
             by_ref = prm.mode == "var" or prm.mode == "const" and t.size > 4 or t.kind in ("record", "array") and t.size > 4
             text, vt = self.expr(v, t)
+            if not by_ref and t.kind == "int" and t.size == 4 and vt.kind == "int" and vt.size == 1 and not vt.signed:
+                text = f"(uint16_t){self.paren(text)}"  # Delphi zero-extends; C would promote to a signed int
             if by_ref:
                 text = f"&{text}" if not text.startswith("(*") else text[2:-1]
             out.append(text)
@@ -640,9 +802,6 @@ class Translator:
         return f"{cname}({', '.join(args + [text])})", result
 
 
-LONG_HELPERS = {"*": "SysLongMul", "div": "SysLongDiv", "mod": "SysLongMod"}  # System's register-based helpers
-
-
 def intrinsic_inc(tr: Translator, args: list, op: str = "+") -> tuple[str, Type]:
     target, t = tr.lvalue(args[0])
     if len(args) == 1:
@@ -651,13 +810,61 @@ def intrinsic_inc(tr: Translator, args: list, op: str = "+") -> tuple[str, Type]
     return f"{target} {op}= {amount}", Type("void", 0)
 
 
+def intrinsic_abs(tr: Translator, args: list) -> tuple[str, Type]:
+    text, t = tr.expr(args[0], INTEGER)
+    if t.kind != "int" or t.size > 2:
+        raise Unsupported("Abs of a LongInt")
+    tr.out.externs["__abs__"] = "int CDECL __abs__(int);"
+    return f"__abs__({text})", INTEGER
+
+
 def intrinsic_ord(tr: Translator, args: list) -> tuple[str, Type]:
     text, t = tr.expr(args[0], None)
     return text, t
 
 
+def pointer_slot(tr: Translator, e: object) -> str:
+    text, t = tr.expr(e, None)
+    if t.kind not in ("pointer", "class", "external"):
+        raise Unsupported(f"heap call on {t.kind}")
+    return text
+
+
+def intrinsic_getmem(tr: Translator, args: list) -> tuple[str, Type]:
+    tr.out.externs["GetMem"] = "extern void *GetMem(uint16_t Size);"
+    slot = pointer_slot(tr, args[0])
+    size, _ = tr.expr(args[1], WORD)
+    return f"*(void **)&{slot} = GetMem({size})", Type("void", 0)
+
+
+def intrinsic_freemem(tr: Translator, args: list) -> tuple[str, Type]:
+    tr.out.externs["FreeMem"] = "extern void FreeMem(TObject P, uint16_t Size);"
+    slot = pointer_slot(tr, args[0])
+    size, _ = tr.expr(args[1], WORD)
+    return f"FreeMem(*(TObject *)&{slot}, {size})", Type("void", 0)
+
+
+def intrinsic_random(tr: Translator, args: list) -> tuple[str, Type]:
+    if len(args) != 1:
+        raise Unsupported("Random without a range")
+    tr.out.externs["Random"] = "extern uint16_t Random(uint16_t Range);"
+    return f"Random({tr.expr(args[0], WORD)[0]})", WORD
+
+
+def intrinsic_sizeof(tr: Translator, args: list) -> tuple[str, Type]:
+    size = tr.p.fold(tr.unit, ("call", ("name", "SizeOf"), args), tr.scope)
+    if not isinstance(size, int):
+        raise Unsupported("SizeOf an expression")
+    return hex(size), WORD
+
+
 INTRINSICS = {
+    "getmem": intrinsic_getmem,
+    "freemem": intrinsic_freemem,
+    "random": intrinsic_random,
+    "sizeof": intrinsic_sizeof,
     "inc": intrinsic_inc,
     "dec": lambda tr, a: intrinsic_inc(tr, a, "-"),
     "ord": intrinsic_ord,
+    "abs": intrinsic_abs,
 }

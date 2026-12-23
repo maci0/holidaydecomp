@@ -4,8 +4,8 @@
 
 For every addressed routine of src/main outside src/c, translate.py writes C; each unit's translations are
 compiled in one file through the c_build.py pipeline (Borland C++, asmopt, wasm, delphify) with SPLICE
-defined, and each routine's code is compared with the original EXE: same length as the span up to the
-next routine, same bytes outside relocated positions. Prints one line per routine: EXACT, diff, or the
+defined, and each routine's code is compared with the original EXE: the same bytes outside relocated
+positions, up to the return. Prints one line per routine: EXACT, diff, or the
 construct that blocked translation.
 """
 
@@ -13,6 +13,10 @@ from __future__ import annotations
 
 import argparse
 import collections
+import difflib
+import itertools
+import math
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -38,25 +42,40 @@ WORK = ROOT / ".scratch" / "convert"
 
 
 COMPILERS = 4  # compiler containers run at once; each batch has its own file names
+UNMERGED = "/* -O- */"  # ends the text of a variant compiled without -O
+BATCH_CODE = 24000  # bytes of original code times variants per compiled file
+MAX_CODE = 48000  # and per routine
 MAX_VARIANTS = 64  # choice vectors tried per routine: all of them up to this many, else a sample
 
 
-def choice_vectors(points: int) -> list[tuple[int, ...]]:
-    """Every 0/1 vector over the decision points when they fit MAX_VARIANTS; else all-zero, all-one and
-    each single flip of all-zero."""
-    if 2 ** points <= MAX_VARIANTS:
-        return [tuple((n >> b) & 1 for b in range(points)) for n in range(2 ** points)]
-    zero = (0,) * points
-    return [zero, (1,) * points] + [zero[:b] + (1,) + zero[b + 1:] for b in range(points)]
+def choice_vectors(points: list[tuple[int, str]]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
+    """Choice vectors over decision points (option count, kind): every combination that spells a kind alike throughout,
+    then all the others when they fit MAX_VARIANTS, else all-zero with one point changed."""
+    kinds = {kind: n for n, kind in points}
+    alike = [tuple(dict(zip(kinds, pick))[kind] for _, kind in points)
+             for pick in itertools.product(*map(range, kinds.values()))]
+    if math.prod(n for n, _ in points) <= MAX_VARIANTS:
+        others = list(itertools.product(*(range(n) for n, _ in points)))
+    else:
+        zero = (0,) * len(points)
+        others = [zero[:b] + (k,) + zero[b + 1:] for b, (n, _) in enumerate(points) for k in range(1, n)]
+    return alike, [v for v in others if v not in set(alike)]
 
 
-def next_case_table(rest: bytes, end: int, after: int) -> bool:
-    """True when the bytes after a routine's code, up to the next routine at segment offset `end`, are none or
-    that routine's `case` jump table (Delphi places it before the routine): words all inside [end, after),
-    the next routine's span."""
-    if len(rest) % 2:
-        return False
-    return all(end <= (rest[k] | rest[k + 1] << 8) < after for k in range(0, len(rest), 2))
+def code_length(code: bytes) -> int:
+    """The length up to and including the first return: Delphi and Borland code here has only one."""
+    size = 0
+    for line in listing(code):
+        encoded, op = line.split()[:2]
+        size += len(encoded) // 2
+        if op in ("ret", "retf"):
+            return size
+    return len(code)
+
+
+def mnemonics(code: bytes) -> list[str]:
+    """The listing without operand bytes, jump targets or data addresses, to compare spellings."""
+    return [re.sub(r"^(j\w+|l?call) .*|\[0x\w+\]|\[0\]", r"\1", " ".join(line.split()[1:])) for line in listing(code)]
 
 
 def addressed(program: Program) -> list[tuple[str, Routine]]:
@@ -93,8 +112,9 @@ def main() -> int:
     def is_far(symbol) -> bool:
         value = symbol.value
         if isinstance(value, Routine) and value.address is not None:
-            ref = reference(value.address)
-            return ref[-1] == 0xCB or len(ref) >= 3 and ref[-3] == 0xCA
+            # the first return: the next routine's jump table may follow the code
+            return next((op == "retf" for x in listing(reference(value.address))
+                         if (op := x.split()[1]) in ("ret", "retf")), True)
         return True
 
     WORK.mkdir(parents=True, exist_ok=True)
@@ -110,35 +130,66 @@ def main() -> int:
             first = Translator(program, unit, r, out, is_far)
             first.translate()
             variants = []
-            for choices in choice_vectors(first.points):
-                variants.append((choices, Translator(program, unit, r, out, is_far, choices).translate(), out))
+            alike, single = choice_vectors(first.points)
+            for vectors in (alike, single):
+                spelled = [(c, Translator(program, unit, r, out, is_far, c).translate(), out) for c in vectors]
+                if any(" else " in text or "goto" in text for _, text, _ in spelled):
+                    # Borland's -O merges equal arm tails and threads jumps
+                    spelled += [(c, f"{text}\n{UNMERGED}", o) for c, text, o in spelled]
+                seen = {text for _, text, _ in variants}
+                for spelling in spelled:
+                    if spelling[1] not in seen:
+                        seen.add(spelling[1])
+                        variants.append(spelling)
         except Unsupported as e:
             blocked[str(e)] += 1
             continue
         ref = reference(r.address)
+        del variants[max(1, MAX_CODE // max(1, len(ref))):]
         frame = f"/* FRAME {ref[1] | ref[2] << 8} */\n" if ref and ref[0] == ENTER else ""
         by_unit[unit].append((len(by_unit[unit]), r, variants, frame))
-    batches = [(unit, unit.upper(), items) for unit, items in sorted(by_unit.items())]
+    batches = []
+    for unit, items in sorted(by_unit.items()):  # one object holds under 64K of code
+        size = BATCH_CODE
+        for item in items:
+            code = len(reference(item[1].address)) * len(item[2])
+            if size + code > BATCH_CODE:
+                batches.append((unit, f"{unit.upper()[:6]}{len(batches):02d}", []))
+                size = 0
+            batches[-1][2].append(item)
+            size += code
     def build(batch: tuple) -> dict | str:
-        """The batch's compiled routines, or the compiler's output when it rejects the file."""
+        """The batch's compiled routines, or the compiler's output when it rejects the file. Spellings an error names
+        are dropped and the rest compiled again."""
         unit, stem, items = batch
         structs: dict[str, str] = {}
         externs: dict[str, str] = {}
-        body = []
+        bodies: dict[str, str] = {}
         for k, r, variants, frame in items:
             name = r.header.name.replace(".", "__")
+            chain = "" if "('case', " in repr(r.body) else "/* IF CHAIN */\n"  # asmopt.py may not make one a `case`
             for v, (_, text, out) in enumerate(variants):
                 structs.update(out.structs)
                 externs.update(out.externs)
                 text = text.replace(f" {name}(", f" CV{k}_{v}(", 1)  # one public per variant
-                body.append(f"#ifdef SPLICE\n/* ADDRESS: MAIN {r.address:#010x} */\n{frame}{text}\n#endif\n")
-        source = WORK / f"{stem}.c"
-        source.write_text(PRELUDE + "\n".join(structs.values()) + "\n" + "\n".join(externs.values()) + "\n\n"
-                          + "\n".join(body), encoding="latin-1")
-        try:
-            return read_omf(compile_unit(ROOT, source, stem.lower(), WORK, ("SPLICE",)))
-        except SystemExit as e:
-            return str(e)
+                unmerged = text.endswith(UNMERGED)
+                body = f"#ifdef SPLICE\n/* ADDRESS: MAIN {r.address:#010x} */\n{chain}{frame}{text}\n#endif\n"
+                bodies[f"CV{k}_{v}"] = f"#pragma option -O-\n{body}#pragma option -O\n" if unmerged else body
+        work = WORK / stem.lower()  # its own directory: the compiler's log has a fixed name
+        work.mkdir(exist_ok=True)
+        source = work / f"{stem}.c"
+        while True:
+            source.write_text(PRELUDE + "\n".join(structs.values()) + "\n" + "\n".join(externs.values()) + "\n\n"
+                              + "\n".join(bodies.values()), encoding="latin-1")
+            try:
+                return read_omf(compile_unit(ROOT, source, stem.lower(), work, ("SPLICE",), WORK / "listings"))
+            except SystemExit as e:
+                rejected = {n for line in str(e).splitlines() if "rror" in line or "FRAME" in line
+                            for n in re.findall(r"\bCV\d+_\d+\b", line)} & set(bodies)
+                if not rejected or len(rejected) == len(bodies):
+                    return str(e)
+                for n in rejected:
+                    del bodies[n]
 
     built = []
     with ThreadPoolExecutor(COMPILERS) as pool:
@@ -146,34 +197,37 @@ def main() -> int:
             retry = []
             for (unit, stem, items), objects in zip(batches, pool.map(build, batches)):
                 if isinstance(objects, str) and len(items) > 1:  # find the routines Borland rejects: each alone
-                    retry += [(unit, f"{stem[:5]}{k:03d}", [item]) for k, item in enumerate(items)]
+                    retry += [(unit, f"{stem[-2:]}R{k:03d}", [item]) for k, item in enumerate(items)]
                 else:
                     built.append((unit, items, objects))
             batches = retry
     for unit, items, objects in built:
         if isinstance(objects, str):
             errors = [line for line in objects.splitlines() if "rror" in line]
-            print(f"  {unit}:{items[0][1].address:#010x} {items[0][1].header.name:40} compile failed: {errors[:1]}")
+            print(f"  {unit}:{items[0][1].address:#010x} {items[0][1].header.name:40} compile failed: {(errors or objects.splitlines())[:1]}")
             blocked["C compile error"] += 1
             continue
         compiled = {k.upper(): v for k, v in objects.items()}
         for k, r, variants, _ in items:
             want = reference(r.address)
-            verdict, shown = "diff", None
+            verdict, shown, closest = "diff", None, -1.0
             for v, (choices, text, _) in enumerate(variants):
                 hit = compiled.get(f"CV{k}_{v}")
                 if hit is None:
                     continue
                 code, relocated, _ = hit
-                if shown is None:
-                    shown = (text, code)
-                head, rest = want[:len(code)], want[len(code):]
-                end = (r.address & 0xFFFF) + len(want)
-                after = end + len(reference((r.address & ~0xFFFF) | end))
-                if len(code) <= len(want) and next_case_table(rest, end, after) \
-                        and mask(mask_far_calls(head), relocated) == mask(mask_far_calls(code), relocated):
+                code = code[:code_length(code)]  # the next variant's jump table may follow
+                if shown is None or (r.header.name in args.show or args.show == ["all"]):  # show the spelling closest to the original
+                    likeness = difflib.SequenceMatcher(None, mnemonics(want), mnemonics(code), False).ratio()
+                    if likeness > closest:
+                        shown, closest = (text, code), likeness
+                # Delphi's only return ends the code; the next routine's jump table or constants may follow it
+                head = want[:len(code)]
+                if len(code) <= len(want) and mask(mask_far_calls(head), relocated) == mask(mask_far_calls(code), relocated):
                     verdict, shown = "EXACT", (text, code)
                     break
+            if shown is None:
+                verdict = "rejected"  # the compiler or asmopt refused every spelling
             note = ""
             before = max((a for a in starts if a < r.address and a >> 16 == r.address >> 16), default=None)
             if verdict == "EXACT" and "switch (" in shown[0] and before not in done:
@@ -183,7 +237,7 @@ def main() -> int:
             results[verdict] += 1
             print(f"  {unit}:{r.address:#010x} {r.header.name:40} {verdict}"
                   + (f" (variant {v + 1} of {len(variants)})" if verdict == "EXACT" and v else "") + note)
-            if r.header.name in args.show and shown is not None:
+            if (r.header.name in args.show or args.show == ["all"]) and shown is not None:
                 print(shown[0])
                 for a, b in zip(listing(want) + [""] * 80, listing(shown[1]) + [""] * 80):
                     if a or b:

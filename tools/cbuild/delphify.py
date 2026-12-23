@@ -72,6 +72,7 @@ def _rename_bx(code: bytearray, start: int, end: int, md: capstone.Cs) -> bool:
     if JMP_CS_TABLE in code[start:end]:
         return False
     edits: list[tuple[int, int]] = []
+    indexes = False  # Delphi keeps a mere value in BX too
     bx_argument = False  # BX written by the instruction before: a register argument when a call follows
     for ins in md.disasm(bytes(code[start:end]), start):
         read, written = ins.regs_access()
@@ -96,12 +97,15 @@ def _rename_bx(code: bytearray, start: int, end: int, md: capstone.Cs) -> bool:
             rm = REG_DI
         elif mod != MOD_REGISTER and rm == RM_BX_BASE and any(m.base == x86.X86_REG_BX for m in mem_ops):
             rm = RM_DI_BASE
+            indexes = True
         if reg == REG_BX and ins.opcode[0] not in REG_FIELD_NOT_GPR:
             reg = REG_DI
         new = (mod << 6) | (reg << 3) | rm
         if new == modrm:
             return False  # BX reached some other way; leave the function alone
         edits.append((ins.address + ins.modrm_offset, new))
+    if not indexes:
+        return False
     for at, value in edits:
         code[at] = value
     return True
@@ -144,12 +148,21 @@ def _idiom_fixes(code: bytearray, start: int, end: int, md: capstone.Cs) -> None
             modrm = ins.bytes[1]
             if modrm >> 6 == MOD_REGISTER and (modrm >> 3) & 7 == modrm & 7:
                 code[ins.address] = SAME_REGISTER_DIRECTION[ins.bytes[0]]
-        elif bytes(ins.bytes) == MOV_BX_AX_8B:
+        elif bytes(ins.bytes) == MOV_BX_AX_8B and instructions[i + 1].mnemonic == "shl":
             code[ins.address:ins.address + 2] = MOV_BX_AX_89
         elif len(ins.bytes) == 3 and ins.bytes[0] == 0x83 and ins.bytes[1] in AX_IMM8:
             code[ins.address:ins.address + 3] = bytes([AX_IMM8[ins.bytes[1]]]) + struct.pack("<h", struct.unpack("b", ins.bytes[2:3])[0])
         elif bytes(ins.bytes) == MOV_AH_ZERO and _flags_dead_after(instructions, i, targets):
             code[ins.address:ins.address + 2] = XOR_AH_AH
+
+
+def _tables(code: bytes) -> set[int]:
+    """Offsets of the jump tables the code dispatches through."""
+    out, at = set(), code.find(JMP_CS_TABLE)
+    while at >= 0:
+        out.add(struct.unpack_from("<H", code, at + len(JMP_CS_TABLE))[0])
+        at = code.find(JMP_CS_TABLE, at + 1)
+    return out
 
 
 def main() -> int:
@@ -177,8 +190,10 @@ def main() -> int:
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
     md.detail = True
     publics.sort()
+    tables = {seg: _tables(bytes(data)) for seg, data in code.items()}
     for i, (seg, start) in enumerate(publics):
         end = publics[i + 1][1] if i + 1 < len(publics) and publics[i + 1][0] == seg else len(code[seg])
+        end = min([end, *(t for t in tables[seg] if start < t < end)])  # the next routine's jump tables are data
         _rename_bx(code[seg], start, end, md)
         _frame_fixes(code[seg], start, end, md)
         _idiom_fixes(code[seg], start, end, md)

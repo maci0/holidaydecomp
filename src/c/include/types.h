@@ -47,10 +47,37 @@ typedef void (*TVirtualProc)(void *Self);
 typedef uint16_t (*TAtlasCoordinate)(uint16_t CellX, uint16_t CellY);
 typedef void (*TPlainMethod)(void *Self);
 
+#define IN_RANGE(Value, First, Last) ((Value) >= (First) && (Value) <= (Last))
+
 /* The 16-bit halves of a 32-bit variable, read or written in place. */
 #define LOW_WORD(Long) (((uint16_t *)&(Long))[0])
 #define HIGH_WORD(Long) (((uint16_t *)&(Long))[1])
+#define LOW_INT(Long) (((int *)&(Long))[0])
+#define HIGH_INT(Long) (((int *)&(Long))[1])
 #define LOW_BYTE(Value) (((uint8_t *)&(Value))[0])
+
+/* Point's X and Y as one 32-bit value. */
+#define POINT_BITS(Point) (*(int32_t *)&(Point))
+/* The int Sum, computed as written: Borland would move or fold a constant inside it. */
+#ifdef __BORLANDC__
+#define UNFOLDED(Sum) ((int)(_AX = (Sum)))
+#else
+#define UNFOLDED(Sum) ((int)(Sum))
+#endif
+/* Map[X][Y] with Y evaluated first, as Delphi does, and held in DX. */
+#ifdef __BORLANDC__
+#define MAP_CELL(Map, X, Y) Map[(_DX = (Y), (X))][_DX]
+#else
+#define MAP_CELL(Map, X, Y) Map[X][Y]
+#endif
+/* Left Op Right with Right evaluated first, as Delphi does, and held in Register; WORD_RIGHT_FIRST is unsigned. */
+#ifdef __BORLANDC__
+#define RIGHT_FIRST(Register, Left, Op, Right) ((Register = (Right), Left) Op(int) Register)
+#define WORD_RIGHT_FIRST(Register, Left, Op, Right) ((Register = (Right), Left) Op Register)
+#else
+#define RIGHT_FIRST(Register, Left, Op, Right) ((Left)Op(int)(Right))
+#define WORD_RIGHT_FIRST(Register, Left, Op, Right) ((Left)Op(uint16_t)(Right))
+#endif
 
 /* Borland needs the register spelling to reproduce the original code; other compilers get the plain
    expression. EXTENT and DISTANCE are Last - First + 1 and Last - First with First held in DX (EXTENT_CX:

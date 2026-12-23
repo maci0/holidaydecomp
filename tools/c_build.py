@@ -10,8 +10,8 @@ be a suffix of the unit: exactly the routines with the highest MAIN addresses
 (nested routines included), linked in address order. Anything else moves code
 and is refused before building.
 
-Per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm`,
-`cbuild/delphify.py`. The project is staged in .scratch/c-build; there each
+Per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm`
+(again while `cbuild/reach.py` lengthens jumps), `cbuild/delphify.py`. The project is staged in .scratch/c-build; there each
 C routine's Pascal body becomes `external` and the unit links the object.
 Each file is compiled twice, the second time with `-DENGLISH` for the English
 build; routines the Pascal keeps under `{$IFNDEF ENGLISH}` sit under
@@ -43,6 +43,7 @@ from cbuild.link import Routine, Segment, link_routine, read_symbols
 from cbuild.omf import SEGMENT_TARGET, fixup_targets, read_omf
 from cbuild.oracle import PROBE_USES, Oracle
 from cbuild.pascal import lex, string_value
+from cbuild.reach import widen
 from cbuild.sources import C_INCLUDE, C_ROOT, c_sources, unit_of
 
 BORLAND_IMAGE = "fx8-d2-fixed/borland:3.1-decompme-win16"
@@ -192,8 +193,10 @@ def flatten(source: Path, seen: set[str] | None = None) -> str:
     return INCLUDE.sub(inline, source.read_text(encoding="latin-1"))
 
 
-def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple[str, ...] = ()) -> Path:
-    """C file -> Delphi-shaped OMF object work/<name>[-<define initials>].obj, with each of defines `-D`efined."""
+def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple[str, ...] = (),
+                 cache: Path | None = None) -> Path:
+    """C file -> Delphi-shaped OMF object work/<name>[-<define initials>].obj, with each of defines `-D`efined.
+    cache: a directory of Borland listings and finished objects, by the hash of what makes them."""
     tools = root / "tools" / "cbuild"
     stem = name + "".join(f"-{d[0].lower()}" for d in defines)
     (work / f"{stem}.c").write_text(flatten(source), encoding="latin-1")
@@ -204,13 +207,47 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
             detail = result.stdout + result.stderr + (log.read_text(errors="replace") if log.is_file() else "")
             raise SystemExit(f"{source.name}: {argv[0]} {' '.join(argv[-2:])} failed\n{detail}")
     # Borland C++ and wasm are DOS/Linux tools in Docker images; no in-process API exists.
-    run("docker", "run", "--rm", "--entrypoint", "sh", "-v", f"{work}:/work", "-v", f"{tools}/bcc-asm.sh:/bcc-asm.sh",
-        "-w", "/work", BORLAND_IMAGE, "/bcc-asm.sh", f"{stem}.c", *BORLAND_FLAGS, *(f"-D{d}" for d in defines))
+    inputs = "\0".join([BORLAND_IMAGE, *BORLAND_FLAGS, *defines, (tools / "bcc-asm.sh").read_text(), (work / f"{stem}.c").read_text("latin-1")])
+    kept = cache / f"{hashlib.sha256(inputs.encode()).hexdigest()}.asm" if cache is not None else None
+    refused = kept.with_suffix(".log") if kept is not None else None
+    if refused is not None and refused.is_file():
+        raise SystemExit(refused.read_text())
+    if kept is not None and kept.is_file():
+        shutil.copyfile(kept, work / f"{stem}.asm")
+    else:
+        try:
+            run("docker", "run", "--rm", "--entrypoint", "sh", "-v", f"{work}:/work", "-v", f"{tools}/bcc-asm.sh:/bcc-asm.sh",
+                "-w", "/work", BORLAND_IMAGE, "/bcc-asm.sh", f"{stem}.c", *BORLAND_FLAGS, *(f"-D{d}" for d in defines))
+        except SystemExit as e:
+            if refused is not None and re.search(r"^Error ", str(e), re.M):  # the compiler's verdict, not Docker's
+                refused.parent.mkdir(parents=True, exist_ok=True)
+                refused.write_text(str(e))
+            raise
+        if kept is not None:
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            partial = kept.with_suffix(f".{stem}")
+            shutil.copyfile(work / f"{stem}.asm", partial)
+            partial.replace(kept)
+    key = "\0".join([inputs, WATCOM_IMAGE, *((tools / f).read_text() for f in ("asmopt.py", "reach.py", "delphify.py"))])
+    built = cache / f"{hashlib.sha256(key.encode()).hexdigest()}.obj" if cache is not None else None
+    if built is not None and built.is_file():
+        shutil.copyfile(built, work / f"{stem}.obj")  # callees.py reads the objects from work
+        return work / f"{stem}.obj"
     run(sys.executable, str(tools / "asmopt.py"), str(work / f"{stem}.asm"), str(work / f"{stem}-opt.asm"),
         str(work / f"{stem}.c"), *(["--splice"] if "SPLICE" in defines else []))
-    run("docker", "run", "--rm", "--entrypoint", "wasm", "-v", f"{work}:/w", "-w", "/w", WATCOM_IMAGE, "-q",
-        f"-fo=/w/{stem}-w.obj", f"{stem}-opt.asm")
+    listing = work / f"{stem}-opt.asm"
+    while True:  # each round only lengthens jumps, so it ends
+        run("docker", "run", "--rm", "--entrypoint", "wasm", "-v", f"{work}:/w", "-w", "/w", WATCOM_IMAGE, "-q",
+            f"-fo=/w/{stem}-w.obj", listing.name)
+        routines = {n: code for n, (code, _, _) in read_omf(work / f"{stem}-w.obj").items()}
+        if (longer := widen(listing.read_text("latin-1"), routines)) is None:
+            break
+        listing.write_text(longer, encoding="latin-1")
     run(sys.executable, str(tools / "delphify.py"), str(work / f"{stem}-w.obj"), str(work / f"{stem}.obj"))
+    if built is not None:
+        partial = built.with_suffix(f".{stem}")
+        shutil.copyfile(work / f"{stem}.obj", partial)
+        partial.replace(built)
     return work / f"{stem}.obj"
 
 
@@ -563,7 +600,7 @@ def main() -> int:
         raise SystemExit(f"no C for {', '.join(sorted(wanted - c_sources().keys()))}")
     sources = [s for u, s in c_sources().items() if not wanted or u in wanted]
     if args.check:
-        return 0 if check(root, {s: compile_unit(root, s, unit_of(s).lower(), work, ("SPLICE",)) for s in sources}, args.show) else 1
+        return 0 if check(root, {s: compile_unit(root, s, unit_of(s).lower(), work, ("SPLICE",), root / ".scratch" / "convert" / "listings") for s in sources}, args.show) else 1
     shutil.rmtree(stage, ignore_errors=True)
     shutil.copytree(root, stage, ignore=lambda d, names: SKIP & set(names) if Path(d) == root else ())
     total = 0

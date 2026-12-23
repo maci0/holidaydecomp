@@ -9,6 +9,28 @@
 #include "game/sound.h"
 #include "ui/overview_map.h"
 
+#define OVERVIEW_BOUND(Window, Control) (Window->LayoutControlBounds[Window->LayoutIndex][Control])
+#define IS_ROAD_OR_BRIDGE(Kind)                                                                                        \
+    (IN_RANGE(Kind, FIRST_ROAD_TERRAIN, LAST_RIVER_BRIDGE_TERRAIN) ||                                                  \
+     IN_RANGE(Kind, FIRST_BRIDGE_SPAN_TERRAIN, LAST_BRIDGE_SPAN_TERRAIN))
+#define IS_RIVER(Kind) ((Kind) > LAST_RIVER_BRIDGE_TERRAIN && (Kind) <= LAST_RIVER_TERRAIN)
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0017038d */
+/* FRAME 2 */
+void OverviewPixelsToMapCell(int PixelX, int PixelY, int *CellX, int *CellY, int *PixelRemainderX, int *PixelRemainderY,
+                             TOverviewWindowView *Window)
+{
+    int HalfProjectedX;
+    HalfProjectedX = (PixelX + Window->MapScrollPixelX) / 2;
+    /* biased by 1000 so negative halves round down */
+    *CellY = (UNFOLDED(PixelY + Window->MapScrollPixelY - HalfProjectedX + 250) + 1000) / 2 - 500;
+    *PixelRemainderY = (PixelY + Window->MapScrollPixelY - HalfProjectedX + 250) % 2;
+    *CellX = (UNFOLDED(PixelY + Window->MapScrollPixelY + HalfProjectedX - 250) + 1000) / 2 - 500;
+    *PixelRemainderX = (PixelX + Window->MapScrollPixelX) % 2;
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170422 */
 uint16_t ProjectOverviewPixelX(uint16_t CellX, uint16_t CellY, TOverviewWindowView *Window)
@@ -35,16 +57,31 @@ uint16_t ProjectOverviewPixelY(uint16_t CellX, uint16_t CellY, TOverviewWindowVi
 uint16_t GetOwnershipReliefAtlasX(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
-    if (TerrainBaseKindMap[CellX][CellY] != 1)
-        goto f;
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainLikeStructureKinds[_BX] & _AL) == 0)
-        goto f;
-    Result = 50;
-    goto e;
-f:
-    Result = 48;
-e:
+    if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN &&
+        IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = 50;
+    else
+        Result = 48;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001704b1 */
+/* FRAME 2 */
+uint16_t GetOwnershipReliefAtlasY(uint16_t CellX, uint16_t CellY)
+{
+    uint16_t Result;
+    if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY]))
+        Result = 24;
+    else if (IS_RIVER(TerrainBaseKindMap[CellX][CellY]))
+        Result = 26;
+    else if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = (OwnerPaletteIndices[TileOwnerIdMap[CellX][CellY]] - 1) * 2;
+    else if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
+        Result = (uint16_t)MinInt32((TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
+    else
+        Result = TerrainHeightMap[CellX][CellY] * 2 + 26;
     return Result;
 }
 #endif
@@ -55,28 +92,33 @@ e:
 uint16_t GetOwnershipSlopeAtlasX(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainLikeStructureKinds[_BX] & _AL) == 0)
-        goto other;
-    if (TerrainBaseKindMap[CellX][CellY] != 1)
-        goto sand;
-    Result = 54;
-    goto x;
-sand:
-    if (TerrainBaseKindMap[CellX][CellY] == 0)
-        goto s;
-    if (TerrainBaseKindMap[CellX][CellY] != 4)
-        goto n;
-s:
-    Result = 52;
-    goto x;
-n:
-    Result = 48;
-x:
-    goto e;
-other:
-    Result = 48;
-e:
+    if (IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY])) {
+        if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
+            Result = 54;
+        else if (TerrainBaseKindMap[CellX][CellY] == 0 || TerrainBaseKindMap[CellX][CellY] == 4)
+            Result = 52;
+        else
+            Result = 48;
+    } else
+        Result = 48;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00170684 */
+/* FRAME 2 */
+uint16_t GetOwnershipSlopeAtlasY(uint16_t CellX, uint16_t CellY)
+{
+    uint16_t Result;
+    if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY]))
+        Result = 24;
+    else if (IS_RIVER(TerrainBaseKindMap[CellX][CellY]))
+        Result = 26;
+    else if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = (OwnerPaletteIndices[TileOwnerIdMap[CellX][CellY]] - 1) * 2;
+    else
+        Result = TerrainSlopeKindMap[CellX][CellY] * 2;
     return Result;
 }
 #endif
@@ -92,6 +134,23 @@ uint16_t GetTerrainReliefAtlasX(uint16_t CellX, uint16_t CellY)
         Result = 50;
     else
         Result = 48;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001707df */
+/* FRAME 2 */
+uint16_t GetTerrainReliefAtlasY(uint16_t CellX, uint16_t CellY)
+{
+    uint16_t Result;
+    if (TerrainBaseKindMap[CellX][CellY] >= 55 && TerrainBaseKindMap[CellX][CellY] <= 94)
+        Result = 26;
+    else if (TerrainBaseKindMap[CellX][CellY] == 1 ||
+             (TerrainBaseKindMap[CellX][CellY] >= 25 && TerrainBaseKindMap[CellX][CellY] <= 39))
+        Result = MinInt32(((int)TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
+    else
+        Result = TerrainHeightMap[CellX][CellY] * 2 + 26;
     return Result;
 }
 #endif
@@ -133,22 +192,37 @@ uint16_t GetTerrainSlopeAtlasY(uint16_t CellX, uint16_t CellY)
 uint16_t GetStructureReliefAtlasX(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainDisplayStructureKinds[_BX] & _AL) != 0)
-        goto shown;
-    Result = 56;
-    goto e;
-shown:
-    if (TerrainBaseKindMap[CellX][CellY] != 1)
-        goto n;
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainLikeStructureKinds[_BX] & _AL) == 0)
-        goto n;
-    Result = 50;
-    goto e;
-n:
-    Result = 48;
-e:
+    if (!IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = 56;
+    else if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN &&
+             IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = 50;
+    else
+        Result = 48;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00170a0a */
+/* FRAME 2 */
+uint16_t GetStructureReliefAtlasY(uint16_t CellX, uint16_t CellY)
+{
+    uint16_t Result;
+    if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY])) {
+        Result = 24;
+        return Result;
+    }
+    if (IS_RIVER(TerrainBaseKindMap[CellX][CellY])) {
+        Result = 26;
+        return Result;
+    }
+    if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = (PlacementRules[StructureTileKindMap[CellX][CellY]].ClassID << 1) + 2;
+    else if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
+        Result = (uint16_t)MinInt32((TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
+    else
+        Result = TerrainHeightMap[CellX][CellY] * 2 + 26;
     return Result;
 }
 #endif
@@ -159,34 +233,39 @@ e:
 uint16_t GetStructureSlopeAtlasX(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainDisplayStructureKinds[_BX] & _AL) != 0)
-        goto shown;
-    Result = 56;
-    goto e;
-shown:
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainLikeStructureKinds[_BX] & _AL) == 0)
-        goto other;
-    if (TerrainBaseKindMap[CellX][CellY] != 1)
-        goto sand;
-    Result = 54;
-    goto x;
-sand:
-    if (TerrainBaseKindMap[CellX][CellY] == 0)
-        goto s;
-    if (TerrainBaseKindMap[CellX][CellY] != 4)
-        goto n;
-s:
-    Result = 52;
-    goto x;
-n:
-    Result = 48;
-x:
-    goto e;
-other:
-    Result = 48;
-e:
+    if (!IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = 56;
+    else if (IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY])) {
+        if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
+            Result = 54;
+        else if (TerrainBaseKindMap[CellX][CellY] == 0 || TerrainBaseKindMap[CellX][CellY] == 4)
+            Result = 52;
+        else
+            Result = 48;
+    } else
+        Result = 48;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00170c10 */
+/* FRAME 2 */
+uint16_t GetStructureSlopeAtlasY(uint16_t CellX, uint16_t CellY)
+{
+    uint16_t Result;
+    if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY])) {
+        Result = 24;
+        return Result;
+    }
+    if (IS_RIVER(TerrainBaseKindMap[CellX][CellY])) {
+        Result = 26;
+        return Result;
+    }
+    if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
+        Result = (PlacementRules[StructureTileKindMap[CellX][CellY]].ClassID << 1) + 2;
+    else
+        Result = TerrainSlopeKindMap[CellX][CellY] * 2;
     return Result;
 }
 #endif
@@ -231,8 +310,7 @@ uint16_t GetTileRatingAtlasX(uint16_t CellX, uint16_t CellY)
 uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
-    SET_BIT(32, StructureTileKindMap[CellX][CellY]);
-    if ((TerrainDisplayStructureKinds[_BX] & _AL) != 0) {
+    if (IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY])) {
         Result = 36;
     } else {
         _DX = CellY;
@@ -506,9 +584,6 @@ void RedrawWholeOverview(TOverviewWindowView *Window)
 }
 #endif
 
-int CDECL __abs__(int); /* Borland intrinsic, inline cwd/xor/sub */
-#define abs(x) __abs__(x)
-
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171a6e */
 /* WIDE SUB */
@@ -526,8 +601,8 @@ void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
     else if (Window->MapScrollPixelY + DeltaY < Window->VerticalScrollMinimum)
         DeltaY = Window->VerticalScrollMinimum - Window->MapScrollPixelY;
     BitBlt(DestinationDC, (uint16_t)ClampNonNegative(-DeltaX), (uint16_t)ClampNonNegative(-DeltaY),
-           DISTANCE(abs(DeltaX), Window->MapImageWidth), DISTANCE(abs(DeltaY), Window->MapImageHeight), DestinationDC,
-           (uint16_t)ClampNonNegative(DeltaX), (uint16_t)ClampNonNegative(DeltaY), 0x00CC0020L);
+           DISTANCE(__abs__(DeltaX), Window->MapImageWidth), DISTANCE(__abs__(DeltaY), Window->MapImageHeight),
+           DestinationDC, (uint16_t)ClampNonNegative(DeltaX), (uint16_t)ClampNonNegative(DeltaY), 0x00CC0020L);
     Window->MapScrollPixelX = (_AX = Window->MapScrollPixelX, _AX + DeltaX);
     Window->MapScrollPixelY = (_AX = Window->MapScrollPixelY, _AX + DeltaY);
     if (DeltaX > 0)
@@ -695,6 +770,46 @@ void SetOverviewHorizontalThumb(int Value, TOverviewWindowView *Window)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x001725cb */
+/* FRAME 28 */
+int32_t GetOverviewHorizontalThumbX(TOverviewWindowView *Window)
+{
+    int32_t Result, MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbX;
+    MinimumScrollValue = Window->HorizontalScrollMinimum;
+    MaximumScrollValue = Window->HorizontalScrollMaximum;
+    ScrollValue = Window->HorizontalScrollValue;
+    TrackStartX = 16;
+    TrackEndX = (int)EXTENT(OVERVIEW_BOUND(Window, 13).Left, OVERVIEW_BOUND(Window, 13).Right);
+    ThumbX = LONG_QUOTIENT(LONG_DIFFERENCE(MinimumScrollValue, MaximumScrollValue),
+                           LONG_SUM(LONG_PRODUCT(TrackStartX, LONG_DIFFERENCE(MinimumScrollValue, MaximumScrollValue)),
+                                    LONG_PRODUCT(LONG_DIFFERENCE(TrackStartX, TrackEndX),
+                                                 LONG_DIFFERENCE(MinimumScrollValue, ScrollValue))));
+    Result = ThumbX;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001726a8 */
+/* FRAME 28 */
+int32_t OverviewHorizontalThumbXToScrollValue(int32_t ThumbX, TOverviewWindowView *Window)
+{
+    int32_t Result, MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbPixelX;
+    MinimumScrollValue = Window->HorizontalScrollMinimum;
+    MaximumScrollValue = Window->HorizontalScrollMaximum;
+    ThumbPixelX = ThumbX;
+    TrackStartX = 16;
+    TrackEndX = (int)EXTENT(OVERVIEW_BOUND(Window, 13).Left, OVERVIEW_BOUND(Window, 13).Right);
+    ScrollValue = LONG_QUOTIENT(LONG_DIFFERENCE(TrackStartX, TrackEndX),
+                                LONG_SUM(LONG_PRODUCT(MinimumScrollValue, LONG_DIFFERENCE(TrackStartX, TrackEndX)),
+                                         LONG_PRODUCT(LONG_DIFFERENCE(MinimumScrollValue, MaximumScrollValue),
+                                                      LONG_DIFFERENCE(TrackStartX, ThumbPixelX))));
+    Result = ScrollValue;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00172785 */
 /* FRAME 4 */
 void DrawOverviewHorizontalThumb(TOverviewWindowView *Window)
@@ -705,8 +820,9 @@ void DrawOverviewHorizontalThumb(TOverviewWindowView *Window)
     } L;
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
-    BitBlt(L.DestinationDC, GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 0, 0, 0x008800C6L); /* SRCAND */
-    BitBlt(L.DestinationDC, GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 20, 0,
+    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 0, 0,
+           0x008800C6L); /* SRCAND */
+    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 20, 0,
            0x00660046L); /* SRCINVERT */
     TControl__Refresh(Window->MenuImage);
 }
@@ -789,7 +905,6 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 #endif
 
 /* Window.LayoutControlBounds^[Window.LayoutIndex, Control] */
-#define OVERVIEW_BOUND(Window, Control) (Window->LayoutControlBounds[Window->LayoutIndex][Control])
 /* The same for a variable control: Borland forms the control offset first */
 #ifdef __BORLANDC__
 #define CONTROL_BOUNDS(Window, Control)                                                                                \

@@ -44,9 +44,19 @@ typedef struct Tumenuform {
 } Tumenuform;
 
 extern void DrawMenuRows(uint16_t UnusedMode);
+extern void NEAR DrawMenuModeHeader(int SelectedMode);
 extern void HideMenu(void *Window);
 extern void ShowMenu(void *Window);
 extern void ReleaseMenuResources(void *Menu);
+extern void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, Tumenuform *Self);
+extern uint16_t NEAR GetConstructionBankOffset(uint16_t TileX, uint16_t TileY);
 extern void PlaceSelectedConstructionLine(void);
+extern uint8_t CanPlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY);
+extern uint8_t CanPlaceConstructionCrossingTile(uint16_t TileX, uint16_t TileY);
+extern uint16_t NEAR SelectConnectedConstructionTile(uint16_t TileX, uint16_t TileY);
+extern uint16_t NEAR SelectConstructionCrossingTile(uint16_t TileX, uint16_t TileY);
+extern void PlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY);
+extern void NEAR PlaceConstructionCrossingTile(uint16_t TileX, uint16_t TileY);
+extern void RefreshAdjacentConstructionTiles(uint16_t TileX, uint16_t TileY);
 
 #endif

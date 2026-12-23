@@ -6,6 +6,7 @@
 #include "ui/background.h"
 #include "ui/build_menu.h"
 #include "render/map_render.h"
+#include "game/animation.h"
 #include "game/game_data.h"
 #include "render/graphics.h"
 #include "ui/info_box.h"
@@ -132,11 +133,79 @@ void THauptschirm__MinimizeButtonClick(TObject Sender, THauptschirm *Self)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000405a7 */
+void RefreshMainMapScrollbars(THauptschirm *Window)
+{
+    if (MapOrientationSetFlag != 0)
+        SetRoundedViewportOriginFromScrollCoordinates(Window);
+    else
+        SetViewportOriginFromScrollCoordinates(Window);
+    RestoreVerticalMapScrollbarBackground(Window);
+    RestoreHorizontalMapScrollbarBackground(Window);
+    _AL = MapFacing;
+    if (_AL == 0) {
+        Window->VerticalPosition = Window->ScrollCoordinateY;
+        Window->HorizontalPosition = Window->ScrollCoordinateX;
+    } else if (_AL == 1) {
+        Window->VerticalPosition = Window->VerticalMaximum - Window->ScrollCoordinateX;
+        Window->HorizontalPosition = Window->ScrollCoordinateY;
+    } else if (_AL == 2) {
+        Window->VerticalPosition = Window->VerticalMaximum - Window->ScrollCoordinateY;
+        Window->HorizontalPosition = Window->HorizontalMaximum - Window->ScrollCoordinateX;
+    } else if (_AL == 3) {
+        Window->VerticalPosition = Window->ScrollCoordinateX;
+        Window->HorizontalPosition = Window->HorizontalMaximum - Window->ScrollCoordinateY;
+    }
+    DrawVerticalMapScrollbarThumb(Window);
+    DrawHorizontalMapScrollbarThumb(Window);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x0004067c */
 void RestoreMapScrollbarBackgrounds(THauptschirm *Window)
 {
     RestoreVerticalMapScrollbarBackground(Window);
     RestoreHorizontalMapScrollbarBackground(Window);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00040697 */
+/* ADD NEGATIVE 126 */
+void SetViewportOriginFromScrollCoordinates(THauptschirm *Window)
+{
+    ViewportOriginY =
+        UNFOLDED((UNFOLDED(Window->ScrollCoordinateY + 1000) - Window->ScrollCoordinateX) / 2 + 125) - 500;
+    ViewportOriginX =
+        UNFOLDED((UNFOLDED(UNFOLDED(Window->ScrollCoordinateX + 1000) + Window->ScrollCoordinateY) + 1) / 2 + (-126)) -
+        500;
+    ViewportParityBias = (UNFOLDED(Window->ScrollCoordinateX + 250) + Window->ScrollCoordinateY) % 2;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000406f1 */
+/* ADD NEGATIVE 126 */
+void SetRoundedViewportOriginFromScrollCoordinates(THauptschirm *Window)
+{
+    ViewportOriginY =
+        UNFOLDED((UNFOLDED(UNFOLDED(Window->ScrollCoordinateY + 1000) - Window->ScrollCoordinateX) + 1) / 2 + 125) -
+        500;
+    ViewportOriginX =
+        UNFOLDED((UNFOLDED(UNFOLDED(Window->ScrollCoordinateX + 1000) + Window->ScrollCoordinateY) + 2) / 2 + (-126)) -
+        500;
+    ViewportParityBias = (UNFOLDED(Window->ScrollCoordinateX + 250) + Window->ScrollCoordinateY) % 2;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0004074d */
+void SetScrollCoordinatesFromViewportOrigin(THauptschirm *Window)
+{
+    Window->ScrollCoordinateX =
+        LONG_DIFFERENCE((int32_t)ViewportOriginYSigned, LONG_SUM(250, (int32_t)ViewportOriginXSigned));
+    Window->ScrollCoordinateY = LONG_SUM((int32_t)ViewportOriginYSigned, (int32_t)ViewportOriginXSigned);
 }
 #endif
 
@@ -152,6 +221,53 @@ void RecenterMainMapViewport(int MapX, int MapY, THauptschirm *Window)
     RenderFullMapView();
     DrawOverviewViewportOutline(OverviewMapFormPtr);
     TControl__Refresh(OverviewMapFormPtr->MapImage);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000407dc */
+void ScrollMainMapViewport(int DeltaX, int DeltaY, THauptschirm *Window)
+{
+    ClearToolPreviewActors();
+    _AL = MapFacing;
+    if (_AL == 0) {
+        Window->ScrollCoordinateX = Window->ScrollCoordinateX + DeltaX;
+        Window->ScrollCoordinateY = Window->ScrollCoordinateY + DeltaY;
+        Window->ScrollCoordinateX =
+            MinInt32(MaxInt32(Window->ScrollCoordinateX, Window->HorizontalMinimum), Window->HorizontalMaximum);
+        Window->ScrollCoordinateY =
+            MinInt32(MaxInt32(Window->ScrollCoordinateY, Window->VerticalMinimum), Window->VerticalMaximum);
+        SetViewportOriginFromScrollCoordinates(Window);
+        ScrollMapView(DeltaX, DeltaY);
+    } else if (_AL == 1) {
+        Window->ScrollCoordinateX = Window->ScrollCoordinateX - DeltaY;
+        Window->ScrollCoordinateY = Window->ScrollCoordinateY + DeltaX;
+        Window->ScrollCoordinateX =
+            MinInt32(MaxInt32(Window->ScrollCoordinateX, Window->VerticalMinimum), Window->VerticalMaximum);
+        Window->ScrollCoordinateY =
+            MinInt32(MaxInt32(Window->ScrollCoordinateY, Window->HorizontalMinimum), Window->HorizontalMaximum);
+        SetViewportOriginFromScrollCoordinates(Window);
+        ScrollMapView(-DeltaY, DeltaX);
+    } else if (_AL == 2) {
+        Window->ScrollCoordinateX = Window->ScrollCoordinateX - DeltaX;
+        Window->ScrollCoordinateY = Window->ScrollCoordinateY - DeltaY;
+        Window->ScrollCoordinateX =
+            MinInt32(MaxInt32(Window->ScrollCoordinateX, Window->HorizontalMinimum), Window->HorizontalMaximum);
+        Window->ScrollCoordinateY =
+            MinInt32(MaxInt32(Window->ScrollCoordinateY, Window->VerticalMinimum), Window->VerticalMaximum);
+        SetViewportOriginFromScrollCoordinates(Window);
+        ScrollMapView(-DeltaX, -DeltaY);
+    } else if (_AL == 3) {
+        Window->ScrollCoordinateX = Window->ScrollCoordinateX + DeltaY;
+        Window->ScrollCoordinateY = Window->ScrollCoordinateY - DeltaX;
+        Window->ScrollCoordinateX =
+            MinInt32(MaxInt32(Window->ScrollCoordinateX, Window->VerticalMinimum), Window->VerticalMaximum);
+        Window->ScrollCoordinateY =
+            MinInt32(MaxInt32(Window->ScrollCoordinateY, Window->HorizontalMinimum), Window->HorizontalMaximum);
+        SetViewportOriginFromScrollCoordinates(Window);
+        ScrollMapView(DeltaY, -DeltaX);
+    }
+    RenderAnimationFrame();
 }
 #endif
 

@@ -62,7 +62,7 @@ extern void DrawOverviewVerticalThumb(TOverviewWindowView *Window);
 extern void EraseOverviewVerticalThumb(TOverviewWindowView *Window);
 /* REF ARGS */ extern void StepOverviewVerticalScroll(int ScrollDelta, TOverviewWindowView *Window);
 extern void SetOverviewHorizontalThumb(int Value, TOverviewWindowView *Window);
-extern int GetOverviewHorizontalThumbX(void *Window);
+extern int32_t GetOverviewHorizontalThumbX(TOverviewWindowView *Window);
 extern void DrawOverviewHorizontalThumb(TOverviewWindowView *Window);
 extern void EraseOverviewHorizontalThumb(TOverviewWindowView *Window);
 /* REF ARGS */ extern void StepOverviewHorizontalScroll(int ScrollDelta, TOverviewWindowView *Window);
@@ -84,5 +84,7 @@ extern uint16_t GetTerrainSlopeAtlasX(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetTerrainSlopeAtlasY(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetTileRatingAtlasX(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY);
+extern void OverviewPixelsToMapCell(int PixelX, int PixelY, int *CellX, int *CellY, int *PixelRemainderX,
+                                    int *PixelRemainderY, TOverviewWindowView *Window);
 
 #endif

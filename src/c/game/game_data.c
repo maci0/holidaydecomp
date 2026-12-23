@@ -353,6 +353,233 @@ uint8_t NEAR IsClearFlatWaterTile(uint16_t TileX, uint16_t TileY)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00021f8f */
+#define CHECK_RING_TILE(IsClear)                                                                                       \
+    if (IsClear) {                                                                                                     \
+        Found = 1;                                                                                                     \
+        Result = Radius;                                                                                               \
+    }
+/* FRAME 12 */
+uint16_t FindClearRegionRoadTileDistance(int MaxRadius, int MinX, int MinY, int MaxX, int MaxY, uint16_t *FoundX,
+                                         uint16_t *FoundY)
+{ /* the nearest matching tile on rings around the rectangle */
+    uint16_t Result;
+    int RegionId, TileX, TileY, Radius;
+    uint8_t Found;
+    RegionId = GetRegionIdAtCell(MinX, MinY);
+    Found = 0;
+    Radius = 1;
+    for (;;) {
+        if (Found != 0 || Radius > MaxRadius)
+            break;
+        TileX = MinX - Radius;
+        for (;;) { /* the ring's top and bottom rows */
+            if (Found != 0 || MaxX + Radius < TileX)
+                break;
+            if (Found == 0) {
+                TileY = MinY - Radius;
+                CHECK_RING_TILE(IsClearRegionRoadTile(RegionId, TileX, TileY))
+            }
+            if (Found == 0) {
+                TileY = MaxY + Radius;
+                CHECK_RING_TILE(IsClearRegionRoadTile(RegionId, TileX, TileY))
+            }
+            if (Found == 0)
+                TileX++;
+        }
+        if (Found == 0)
+            TileY = MinY - Radius + 1;
+        for (;;) { /* its left and right columns */
+            if (Found != 0 || MaxY + Radius - 1 < TileY)
+                break;
+            if (Found == 0) {
+                TileX = MinX - Radius;
+                CHECK_RING_TILE(IsClearRegionRoadTile(RegionId, TileX, TileY))
+            }
+            if (Found == 0) {
+                TileX = MaxX + Radius;
+                CHECK_RING_TILE(IsClearRegionRoadTile(RegionId, TileX, TileY))
+            }
+            if (Found == 0)
+                TileY++;
+        }
+        Radius++;
+    }
+    if (Found == 0)
+        Result = 0xFFFF;
+    else {
+        *FoundX = TileX;
+        *FoundY = TileY;
+    }
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000220e0 */
+/* FRAME 12 */
+uint16_t FindClearFlatWaterTileDistance(int MaxRadius, int MinX, int MinY, int MaxX, int MaxY, uint16_t *FoundX,
+                                        uint16_t *FoundY)
+{ /* as FindClearRegionRoadTileDistance; RegionId is not read */
+    uint16_t Result;
+    int RegionId, TileX, TileY, Radius;
+    uint8_t Found;
+    RegionId = GetRegionIdAtCell(MinX, MinY);
+    (void)RegionId;
+    Found = 0;
+    Radius = 1;
+    for (;;) {
+        if (Found != 0 || Radius > MaxRadius)
+            break;
+        TileX = MinX - Radius;
+        for (;;) { /* the ring's top and bottom rows */
+            if (Found != 0 || MaxX + Radius < TileX)
+                break;
+            if (Found == 0) {
+                TileY = MinY - Radius;
+                CHECK_RING_TILE(IsClearFlatWaterTile(TileX, TileY))
+            }
+            if (Found == 0) {
+                TileY = MaxY + Radius;
+                CHECK_RING_TILE(IsClearFlatWaterTile(TileX, TileY))
+            }
+            if (Found == 0)
+                TileX++;
+        }
+        if (Found == 0)
+            TileY = MinY - Radius + 1;
+        for (;;) { /* its left and right columns */
+            if (Found != 0 || MaxY + Radius - 1 < TileY)
+                break;
+            if (Found == 0) {
+                TileX = MinX - Radius;
+                CHECK_RING_TILE(IsClearFlatWaterTile(TileX, TileY))
+            }
+            if (Found == 0) {
+                TileX = MaxX + Radius;
+                CHECK_RING_TILE(IsClearFlatWaterTile(TileX, TileY))
+            }
+            if (Found == 0)
+                TileY++;
+        }
+        Radius++;
+    }
+    if (Found == 0)
+        Result = 0xFFFF;
+    else {
+        *FoundX = TileX;
+        *FoundY = TileY;
+    }
+    return Result;
+}
+#undef CHECK_RING_TILE
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00022225 */
+/* FRAME 410 */
+/* STRING RESULT */
+void AddRegionStatistics(TRegionStatistics *Result, TRegionStatistics *LeftArg, TRegionStatistics *RightArg)
+{
+    struct {
+        int8_t Row;
+        uint8_t Cell;
+        TRegionStatistics Right, Left;
+    } L;
+    RecordParam(&L.Left, LeftArg, sizeof L.Left);
+    RecordParam(&L.Right, RightArg, sizeof L.Right);
+    L.Left.Total = LONG_SUM(L.Right.Total, L.Left.Total);
+    for (L.Cell = 0;; L.Cell++) {
+        L.Left.Bands[L.Cell] = LONG_SUM(L.Right.Bands[L.Cell], L.Left.Bands[L.Cell]);
+        if (L.Cell == 9)
+            break;
+    }
+    for (L.Row = 0;; L.Row++) {
+        L.Left.CategoryRows[L.Row].Total =
+            LONG_SUM(L.Right.CategoryRows[L.Row].Total, L.Left.CategoryRows[L.Row].Total);
+        for (L.Cell = 0;; L.Cell++) {
+            L.Left.CategoryRows[L.Row].Bands[L.Cell] =
+                LONG_SUM(L.Right.CategoryRows[L.Row].Bands[L.Cell], L.Left.CategoryRows[L.Row].Bands[L.Cell]);
+            if (L.Cell == 9)
+                break;
+        }
+        if (L.Row == 2)
+            break;
+    }
+    for (L.Row = 3;; L.Row++) {
+        L.Left.CategoryValues[L.Row - 3] =
+            LONG_SUM(L.Right.CategoryValues[L.Row - 3], L.Left.CategoryValues[L.Row - 3]);
+        if (L.Row == 9)
+            break;
+    }
+    RecordStore(&L.Left, Result, sizeof L.Left);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000223d6 */
+/* FRAME 6 */
+void ClearRegionStatistics(TRegionStatistics *Statistics)
+{
+    uint8_t BandIndex;
+    int8_t CategoryIndex;
+    TRegionStatistics *With; /* with Statistics^ */
+    With = Statistics;
+    With->Total = 0;
+    for (BandIndex = 0;; BandIndex++) {
+        With->Bands[BandIndex] = 0;
+        if (BandIndex == 9)
+            break;
+    }
+    for (CategoryIndex = 0;; CategoryIndex++) {
+        With->CategoryRows[CategoryIndex].Total = 0;
+        for (BandIndex = 0;; BandIndex++) {
+            With->CategoryRows[CategoryIndex].Bands[BandIndex] = 0;
+            if (BandIndex == 9)
+                break;
+        }
+        if (CategoryIndex == 2)
+            break;
+    }
+    for (CategoryIndex = 3;; CategoryIndex++) {
+        (With->CategoryValues - 3)[CategoryIndex] = 0;
+        if (CategoryIndex == 9)
+            break;
+    }
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00022493 */
+/* FRAME 2 */
+uint8_t GetTileStatisticsCategory(uint8_t TileKind)
+{
+    uint8_t Result;
+    _AL = ClassCategories[(int)PlacementRules[TileKind].ClassID + 1];
+    if (_AL >= 1 && _AL <= 2) {
+        if ((int)PlacementRules[TileKind].ClassID >= 2 && (int)PlacementRules[TileKind].ClassID <= 10)
+            Result = ClassSlotIndices[(int)PlacementRules[TileKind].ClassID];
+        else if ((int)PlacementRules[TileKind].ClassID == 11) {
+            _AL = TileKind;
+            if (_AL == 28)
+                Result = 9;
+            else if (_AL == 32)
+                Result = 7;
+            else if (_AL == 33)
+                Result = 8;
+            else
+                Result = 10;
+        } else
+            Result = 10;
+    } else
+        Result = 10;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x0002254d */
 void SetMapOrientation(uint8_t Orientation)
 {
@@ -588,6 +815,18 @@ void WriteModeButtonStates(void *StateFile)
 void ReadModeButtonStates(void *StateFile)
 {
     BlockRead(StateFile, ModeButtonStates, 24, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00023006 */
+void ArmTimedEvent(uint16_t EventIndex, int32_t FirstNamePair, int32_t Unused2, int32_t Amount, int32_t Unused4,
+                   uint16_t PositionY, uint16_t PositionX)
+{
+    TimedEventTable[(int8_t)EventIndex].StartThreshold = 0x3FFFC; /* armed */
+    TimedEventTable[(int8_t)EventIndex].Amount = Amount;
+    TimedEventTable[(int8_t)EventIndex].FirstNamePair = FirstNamePair;
+    TimedEventTable[(int8_t)EventIndex].PackedPosition = MAKE_LONG(PositionX, PositionY);
 }
 #endif
 

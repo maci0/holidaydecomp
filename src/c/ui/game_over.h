@@ -80,5 +80,9 @@ extern void NEAR ReadPlacementNodes(void *F);
 extern void NEAR WritePlacementNodes(void *F);
 extern void NEAR ReadRegionNodes(void *F);
 extern void NEAR WriteRegionNodes(void *F);
+extern TRegionState *FindRegionById(uint16_t RegionId);
+extern void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode);
+extern void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode);
+extern void NEAR CountRegionLandAndPalmTiles(void);
 
 #endif

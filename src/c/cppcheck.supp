@@ -28,3 +28,28 @@ uninitvar:src/c/ui/sabotage.c
 variableScope:src/c/ui/auction.c
 variableScope:src/c/ui/top_menu.c
 unreadVariable:src/c/ui/info_box.c
+# Pascal arrays indexed from 1, as the original addresses them.
+pointerOutOfBounds:src/c/game/accounting.c
+pointerOutOfBounds:src/c/game/construction.c
+pointerOutOfBounds:src/c/game/sound.c
+# The original tests Found again after the loop condition has.
+knownConditionTrueFalse:src/c/game/game_data.c
+# The original looks the region up and never reads it.
+unreadVariable:src/c/game/game_data.c
+# The original leaves the frame unset when the facing is above 3 (kept bug).
+uninitvar:src/c/render/map_render.c
+# The original levels from an unset height when Direction is above 3 (kept bug).
+uninitvar:src/c/game/map.c
+# Locals keep the original's frame slots, which declarations in an inner block would not get.
+variableScope:src/c/game/construction.c
+variableScope:src/c/game/map.c
+variableScope:src/c/game/objects.c
+variableScope:src/c/game/sound.c
+variableScope:src/c/game/world_objects.c
+variableScope:src/c/render/graphics.c
+variableScope:src/c/ui/game_over.c
+# The original returns an unset result when the harbor heading or the node is not found (kept bug).
+uninitvar:src/c/game/objects.c
+uninitvar:src/c/game/world_objects.c
+# The original sets Found after unlinking the head and never reads it.
+unreadVariable:src/c/ui/game_over.c

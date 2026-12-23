@@ -27,6 +27,8 @@ var
   Cells: PCells;
   Total: LongInt;
   Shape: TShape;
+  Chosen: set of Byte;
+  Shift: Integer;
 function Twice(Value: Integer): Integer;
 implementation
 {$F+}
@@ -69,6 +71,21 @@ end;
 procedure SetHigh;
 begin
   Shape.High := Shape.Tag;
+end;
+{ ADDRESS: MAIN 0x000100b0 }
+procedure Mark(Kind: Byte);
+begin
+  if Kind in Chosen then Total := 1;
+  if not (Kind in Chosen) then Total := Kind shr 2;
+  Shape.Width := Abs(Shift) shr 1;
+end;
+{ ADDRESS: MAIN 0x000100d0 }
+procedure Nested(Kind: Byte);
+begin
+  case Kind of
+    1: if Total = 0 then Total := 1;
+    2: Total := 2;
+  end;
 end;
 end.
 """
@@ -132,32 +149,30 @@ def test_for_loop_uses_delphis_shape_and_low_bound_index(prog: Program) -> None:
     assert out.externs["Cells"] == "extern struct TCell *NEAR Cells;"
 
 
-def test_longint_multiply_calls_the_system_helper_with_delphis_registers(prog: Program) -> None:
-    text, out, _ = translate(prog, "Scale")
-    assert ("Total = (_AX = LOW_WORD(Total), _DX = HIGH_WORD(Total), "
-            "_CX = LOW_WORD(Factor), _BX = HIGH_WORD(Factor), SysLongMul());") in text
-    assert "SysLongMul" in out.externs
+def test_longint_multiply_is_a_plain_c_product(prog: Program) -> None:
+    text, _, _ = translate(prog, "Scale")
+    assert "Total * Factor" in text
     assert "Total = 0" not in text  # the ENGLISH arm is not compiled
 
 
 def test_if_has_a_goto_spelling_as_a_decision_point(prog: Program) -> None:
     plain, _, tr = translate(prog, "Pick")
-    assert tr.points == 1
+    assert tr.points == [(2, "if")]
     assert "if (Flag) Total = 1; else Total = 2;" in plain
     spelled, _, _ = translate(prog, "Pick", (1,))
     assert "if (!(Flag)) goto f1; Total = 1; goto e1; f1: Total = 2; e1: ;" in spelled.replace("\n  ", " ")
 
 
 def test_unsupported_construct_names_itself(prog: Program) -> None:
-    r = parse("unit Y; interface implementation procedure P; begin with X do ; end; end.")
+    r = parse("unit Y; interface implementation procedure P; label 1; begin goto 1; end; end.")
     tr = Translator(prog, "demo", routines(r)[0], Output(), lambda s: True)
-    with pytest.raises(Unsupported, match="statement with"):
+    with pytest.raises(Unsupported, match="statement goto|label"):
         tr.translate()
 
 
 def test_case_spellings(prog: Program) -> None:
     switch, _, tr = translate(prog, "Classify")
-    assert tr.points == 1
+    assert tr.points == [(3, "case")]
     assert "switch (Kind) { case 1: Total = 1; break; case 2: case 3: Total = 2; break; case 4: case 5:" in switch
     assert "default: { Total = 0; } break;" in switch
     chain, _, _ = translate(prog, "Classify", (1,))
@@ -172,3 +187,16 @@ def test_variant_record_is_a_union_of_offset_views(prog: Program) -> None:
     assert out.structs["TShape"] == ("struct TShape { union { struct { uint8_t tag; } tag; struct { uint8_t Pad[1]; "
                                      "uint16_t width; } width; struct { uint8_t Pad[1]; uint8_t low; } low; "
                                      "struct { uint8_t Pad[2]; uint8_t high; } high; uint8_t Size[3]; } v; };")
+
+
+def test_set_membership_abs_and_logical_shift(prog: Program) -> None:
+    text, _, _ = translate(prog, "Mark")
+    member = "(_AL = Kind, _AH = 1, _DX = 32, SysSetMask(), _BX = _DX, Chosen[_BX] & _AL)"
+    assert f"if ({member} != 0) Total = 1;" in text
+    assert f"if ({member} == 0) Total = (int)((uint16_t)Kind >> 2);" in text
+    assert "(int)((uint16_t)(__abs__(Shift)) >> 1)" in text
+
+
+def test_if_arm_of_a_case_chain_keeps_the_next_arm(prog: Program) -> None:
+    chain, _, _ = translate(prog, "Nested", (1,))
+    assert "if (Kind == 1) { if (Total == 0) Total = 1; } else if (Kind == 2) Total = 2;" in chain

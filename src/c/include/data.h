@@ -34,8 +34,11 @@ extern uint8_t NEAR DeferBackgroundShowToTimer;
 extern uint8_t NEAR RenovationPeriods[];
 extern uint8_t NEAR PlayerRatingPenaltyFlag;
 extern uint8_t NEAR MapOrientationSetFlag;
+extern uint16_t NEAR SlopeCornerHeightDeltas[19][4];        /* per slope kind, from the tile's own vertex */
 extern uint8_t NEAR CDECL TerrainLikeStructureKinds[32];    /* typed const set */
 extern uint8_t NEAR CDECL TerrainDisplayStructureKinds[32]; /* typed const set */
+extern uint8_t NEAR CDECL BuildRouteSlopeKinds[32];         /* typed const set */
+extern uint8_t NEAR CDECL RestrictedLineTerrainKinds[32];   /* typed const set */
 extern uint8_t NEAR
     ActorCountBytes[]; /* DATEN; [0x1478] ComputerOpponentCountIndex, [0x1479] LastConfiguredActorIndex */
 extern uint8_t NEAR ModeActivationButtonIndexBytes[]; /* ModeActivationButtonIndices[6..22] */
@@ -51,21 +54,31 @@ extern uint8_t NEAR SabotageRowToItem[];      /* Tables.SabotageRowToItem */
 extern uint8_t NEAR TCalendarState_VMT[];     /* object type reference: the VMT's DS offset */
 extern int NEAR FileMenuBounds[][4];          /* file menu region bounds: Left, Top, Right, Bottom */
 extern int NEAR FileEndMenuBounds[][4];       /* FileEndMenuBoundsBytes: Left, Top, Right, Bottom */
-extern int NEAR EndMenuBounds[][4];        /* FileEndMenuBoundsBytes[EndMenuBoundsOffset]: Left, Top, Right, Bottom */
+extern int NEAR EndMenuBounds[][4]; /* FileEndMenuBoundsBytes[EndMenuBoundsOffset]: Left, Top, Right, Bottom */
+extern uint8_t NEAR FourColumnFrameRotations[4][4]; /* KOMPASS, one row per map facing */
+extern uint8_t NEAR SixColumnFrameRotations[4][6];
 extern int NEAR MonitorControlBounds[][4]; /* KOMPASS shared monitor control bounds: Left, Top, Right, Bottom */
 extern uint8_t NEAR TrackFileNames[][13];  /* SCHLUSS.Data3000 playlist: string[12] each */
 extern uint8_t NEAR FinanceModeByItem[];   /* FinanceModeTables.ModeByItem, indexed by item */
 extern uint8_t NEAR Data3C00[];            /* UBERMENU.Data3C00: ANIM ControlData */
+extern TPoint NEAR StepDeltas[5];          /* ANIM.ControlData.Deltas */
+extern TPoint NEAR MotionDeltas[16];       /* ANIM.TAnimationMovementData.MotionDeltas in UBERMENU.Data3600 */
 extern int NEAR
     OutlineGeometry[][10]; /* UBERMENU.Data3C00 rows: Width, Height, AndX, AndY, XorX, XorY, OffsetX, OffsetY */
-extern int32_t NEAR AccountingTick;           /* .Tick */
-extern uint16_t NEAR AccountingDayMark;       /* ProgramAndAccountingStorage: TAccountingStateHeaderView.DayMark */
-extern TObject NEAR BoundsLower;              /* AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView.Lower */
-extern TObject NEAR BoundsUpper;              /* .Upper */
-extern TObject NEAR BoundsPercentLower;       /* .PercentLower */
-extern TObject NEAR BoundsPercentUpper;       /* .PercentUpper */
+extern int32_t NEAR AccountingTick;         /* .Tick */
+extern uint16_t NEAR AccountingDayMark;     /* ProgramAndAccountingStorage: TAccountingStateHeaderView.DayMark */
+extern int32_t NEAR BaseLowerTarget;        /* .BaseLower */
+extern int32_t NEAR BaseTargetRange;        /* .BaseTargetRange */
+extern int32_t NEAR CategoryLowerTargets[]; /* .CategoryLowerTargets, [0..10] */
+extern int32_t NEAR CategoryUpperTargets[]; /* .CategoryUpperTargets, [0..10] */
+extern int32_t *NEAR
+    WeightNumerators; /* AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView, [0..37] each */
+extern int32_t *NEAR WeightDenominators;
+extern int32_t *NEAR PercentLowerBounds;      /* .PercentLower */
+extern int32_t *NEAR PercentUpperBounds;      /* .PercentUpper */
 extern void *NEAR FirstChildAccountingCursor; /* node type depends on the reader */
-extern uint8_t NEAR MusicDirectory[];         /* MAP.MusicDirectoryView.Directory: string */
+extern void *NEAR SecondChildAccountingCursor;
+extern uint8_t NEAR MusicDirectory[]; /* MAP.MusicDirectoryView.Directory: string */
 extern uint8_t NEAR BitmapDirectory[];
 extern uint8_t NEAR MapDirectory[]; /* MAP.MapScenarioSoundPaths.MapDirectory */
 extern void *NEAR SharedButtonBitmaps[9];
@@ -77,6 +90,15 @@ extern TObject NEAR GroundNumberTablePtr;
 extern TObject NEAR RoadPositionsPtr;
 extern TObject NEAR RiverPositionsPtr;
 #define TOURIST_TILE_KIND 36 /* MAP.TouristTileKind */
+/* Terrain base kinds (MAP); roads, their bridges and rivers run on without gaps. */
+#define GRASS_TERRAIN 1
+#define WATER_TERRAIN 2
+#define FIRST_ROAD_TERRAIN 10
+#define LAST_RIVER_BRIDGE_TERRAIN 58
+#define LAST_RIVER_TERRAIN 94
+#define FIRST_BRIDGE_SPAN_TERRAIN 95
+#define LAST_BRIDGE_SPAN_TERRAIN 100
+#define TILE_DISTANCE_NOT_FOUND 0xFFFF /* DATEN.TileDistanceNotFound */
 
 /* DARSTELL.TTileRenderDefinitionView: one tile kind's render entry. */
 typedef struct {
@@ -105,12 +127,18 @@ extern TMapRow *NEAR TileRatingMap;
 extern TMapRow *NEAR PrimaryActorTileStateMap;
 extern uint8_t *NEAR ActorTileStateMaps[2]; /* PrimaryActorTileStateMap, SecondaryActorTileStateMap as one array */
 extern TMapRow *NEAR SecondaryActorTileStateMap;
-extern TObject NEAR CoarseMapValues; /* MAP layer pointers */
-extern TObject NEAR TileRegionIdHalfMap;
+typedef uint8_t TCoarseMapRow[126]; /* one value per 2 x 2 tiles */
+extern TCoarseMapRow *NEAR CoarseMapValues;
+extern uint8_t NEAR CoarseMapEffectExtent;
+extern uint8_t NEAR RoadConnectionConversions[]; /* by road tile distance, from -1 (not found) */
+typedef uint16_t TRegionIdRow[251];              /* one region id per 2 x 1 tiles */
+extern TRegionIdRow *NEAR TileRegionIdHalfMap;
+extern uint16_t NEAR HighestRegionId;
 extern uint16_t ViewportOriginX;
 extern int NEAR ViewportOriginXSigned;
 extern uint16_t ViewportOriginY;
 extern int NEAR ViewportOriginYSigned;
+extern uint16_t NEAR ViewportParityBias;
 extern TPoint IsometricGrid[11][61];
 extern int8_t NEAR MainMenuItemIndex;
 extern uint16_t NEAR PalmAtlasDC;
@@ -179,6 +207,15 @@ extern struct TBuildMenuState *NEAR BuildMenuFormPtr;
 extern uint8_t NEAR ModeButtonStates[24];
 extern uint8_t NEAR ModeButtonBarDirty;
 extern struct THauptschirm *NEAR MainScreenFormPtr;
+/* MAP.TTimedEventRow */
+typedef struct {
+    int32_t StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick, Amount;
+    int32_t StartMessage, EndMessage, UnusedMessage;
+    uint8_t BuildingKind, Pad25[3];
+    uint16_t Kind, KindHighWord;
+    int32_t FirstNamePair, PackedPosition;
+} TTimedEventRow;
+extern TTimedEventRow *NEAR TimedEventTable; /* MAP.TimedEventTablePtr */
 extern void *NEAR TimedEventTablePtr;
 extern uint8_t NEAR EventClockStorage[4];
 extern uint16_t NEAR SavedOnlyEventWord;        /* MAP.AuctionDecisions.SavedOnlyEventWord */
@@ -294,11 +331,25 @@ extern uint16_t NEAR PlacementNodeCount;
 extern uint16_t NEAR FirstRegionChildCount;
 extern uint16_t NEAR SecondRegionChildCount;
 extern TObject NEAR GlobalStatisticsState;
-extern TObject NEAR ActorStatusPtr;
+/* MAP.TActorStatusTable: per actor, 1..8. */
+typedef struct {
+    uint8_t AdvertisingLevels[8];
+    int32_t WeightedValueRatioAverages[8];
+    uint8_t ClassCapacityRatioScores[8], Ratings[8], UnusedActorValues[8];
+    int32_t ClassZeroValueTotals[8], ClassOneOrTwoValueTotals[8];
+    uint8_t BankruptcyEventIssued[8];
+} TActorStatusTable;
+extern TActorStatusTable *NEAR ActorStatusPtr;
+extern int32_t NEAR RepairCostFactor;        /* MAP.FinanceTerms */
+extern int32_t NEAR CompanyChargeMultiplier; /* MAP.FinanceTerms */
+extern int32_t NEAR AILoanStep;              /* MAP.FinanceTerms */
+extern int32_t NEAR LoanLimit;
+extern int32_t NEAR LoanChargeFactor;
 extern int32_t NEAR ActorBalances[]; /* MAP.ActorLedgerAndWave.Balances, [1..8] */
 extern int32_t NEAR LoanBalances[];
 extern int32_t NEAR LoanCharges[];
 extern int32_t NEAR ClassZeroCounts[];
+extern uint8_t NEAR ActorLoanRequestFlags[8];
 extern uint16_t NEAR PrimaryWaveDivisor;
 extern uint16_t NEAR SecondaryWaveDivisor;
 extern void *NEAR MenuWindowOffset;       /* the menu window slot */
@@ -309,13 +360,15 @@ extern struct TMenuEntryView **NEAR MenuEntries;
 extern int NEAR MenuLastEntryIndex;
 extern TObject NEAR CompactActorFrameTablePtr;
 extern uint16_t NEAR ToolPreviewActorCount; /* ToolPreviewState.ActorCount */
-/* MAP.TObjectSlotView: one 40-byte actor slot. */
+/* MAP.TActorRuntimeStateView: one 40-byte actor slot. */
 typedef struct {
     uint16_t TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex;
     uint16_t ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight;
     uint8_t UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible;
-    uint8_t Kind, LayerValue;
-    uint8_t Tail[15];
+    uint8_t Kind;
+    uint16_t KindSpecificState; /* the low byte is TObjectSlotView.LayerValue */
+    int32_t KindSpecificValue;
+    uint16_t KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord;
 } TObjectSlotView;
 extern TObjectSlotView *NEAR ToolPreviewSlots; /* reserved actor slots */
 extern TObjectSlotView *NEAR Slots;            /* MAP.Slots */
@@ -344,16 +397,27 @@ extern uint8_t NEAR DragStartSlopeKind;
 extern int32_t NEAR EventCompensationAmount;
 extern uint8_t NEAR EventCompensationEnabled;
 extern TObject NEAR SabotageEventSlotsOffset;
-extern int32_t *NEAR CandidatePointsPtr;  /* MAP.AIConstruction.CandidatePoints^, indexed from 2 */
-extern int32_t *NEAR SearchSeedPointsPtr; /* MAP.AIConstruction.SearchSeedPoints^, indexed from 2 */
+/* SOUND.TSabotageEventSlot */
+typedef struct {
+    uint8_t InitiatingActor, TargetOwner, Kind;
+    int32_t Location;
+    uint16_t Delay;
+    uint8_t Used;
+} TSabotageEventSlot;
+extern TSabotageEventSlot *NEAR SabotageEvents; /* MAP.SabotageEventSlotsOffset, indexed from 1 */
+extern int32_t *NEAR CandidatePointsPtr;        /* MAP.AIConstruction.CandidatePoints^, indexed from 2 */
+extern int32_t *NEAR SearchSeedPointsPtr;       /* MAP.AIConstruction.SearchSeedPoints^, indexed from 2 */
 extern TObject NEAR RouteStartPoints;
 extern TObject NEAR RouteStartDirections;
+extern TPoint *NEAR RouteStartCoordinates;     /* MAP.AIConstruction.RouteStartPoints^, indexed from 2 */
+extern uint8_t *NEAR RouteStartDirectionBytes; /* MAP.AIConstruction.RouteStartDirections^, indexed from 2 */
 extern TObject NEAR ConstructionActorWordTables[4];
 extern uint8_t *NEAR AIBuildStateTablePtr;
 extern uint8_t *NEAR AITaskStateTablePtr; /* PActorByteTable, indexed from 2 */
 extern TObject NEAR AIChosenCategoryTablePtr;
 extern TObject NEAR AIBuildBeforeCoverageFlags;
 extern TObject NEAR AIInitialRouteFlags;
+extern uint8_t *NEAR AIInitialRouteFlagBytes; /* AIInitialRouteFlags^, indexed from 2 */
 extern uint8_t *NEAR AIChosenBuildingTablePtr;
 extern TObject NEAR AIBuildStepStateTablePtr;
 extern TCoordinateQueue *NEAR FootprintRouteQueues;
@@ -363,6 +427,9 @@ extern void *NEAR MapWorkspacePointers[18];
 extern TObject NEAR MapWorkspaceGrids[18];       /* MapWorkspacePointers, as FreeMem arguments */
 extern struct TCreditform *NEAR CreditWindowPtr; /* MapWorkspacePointers[CreditWindowSlot] */
 extern struct TOverviewWindowView *NEAR OverviewMapFormPtr;
+extern int32_t NEAR WaveHandles[43];            /* wave mixer handles by sound effect, 1..42 used */
+extern uint16_t NEAR SoundReplayCountdowns[42]; /* by sound effect, from 1 */
+extern uint16_t NEAR SoundReplayDelays[43];     /* by sound effect, 1..42 used */
 extern uint16_t NEAR WaveMixSession;
 extern uint8_t NEAR WaveMixerActive;
 extern struct THelpform *NEAR ContextHintFormPointer; /* MAP.ContextHintFormSlot.FormPointer */
@@ -378,6 +445,32 @@ extern TObject NEAR BuildingShortNamesPtr;
 extern TObject NEAR BuildingLongNamesPtr;
 extern TObject NEAR BuildingPricesPtr;
 extern TObject NEAR BuildingAttributesPtr;
+/* GFX.TPlacementTileRuleView: one structure kind's building rules. */
+typedef struct {
+    int InitialCountdown, BuildTime;
+    uint16_t Category;
+    int Capacity;
+    uint16_t BaseScore, ClassID, BuildChoiceExclusionCode;
+    uint16_t TerrainPlacementRule, SlopePlacementRule;
+    int CoarseMapScalePercent;
+} TPlacementTileRule;
+extern TPlacementTileRule *NEAR PlacementRules; /* MAP.BuildingAttributesPtr */
+/* GFX.TBuildingPriceView */
+typedef struct {
+    int32_t BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate;
+} TBuildingPrice;
+extern TBuildingPrice *NEAR BuildingPrices; /* MAP.BuildingPricesPtr */
+/* GFX.TFootprintView */
+typedef struct {
+    uint16_t VariantCount, QuarterTurnKind;
+    int FirstObjectIndex;
+    int Width, Height;
+    int VariantSpan, FramePeriod;
+    uint16_t ObjectSheetIndex;
+} TFootprint;
+extern TFootprint *NEAR Footprints;      /* MAP.TileRenderDefinitionsPtr */
+extern uint8_t NEAR ClassCategories[13]; /* DATEN, by class id from -1 */
+extern int8_t NEAR ClassSlotIndices[12]; /* GFX */
 extern TObject NEAR UnusedTextBuffer;
 extern TObject NEAR ContextHints;
 extern void *NEAR Application;

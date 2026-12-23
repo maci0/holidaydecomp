@@ -5,12 +5,14 @@ This reads each `src/c` routine's far-call fixups (external name per call site) 
 objects of the last `c_build.py` run and the original EXE's relocation targets for the same sites,
 then requires one target per name and, for names that a C routine defines, its ADDRESS. Far calls
 resolve through the EXE's relocations (Windows imports included), near calls through their displacement,
-and 2-byte data offsets through the reference word less the C displacement.
+and 2-byte data offsets through the reference word less the C displacement. A `case` jump table's words must reach
+the same places in the original.
 
     uv run --frozen python tools/c_build.py --check     # writes build/c/*-s.obj
     uv run --frozen python tools/cbuild/callees.py
 """
 
+import bisect
 import re
 import sys
 from collections import defaultdict
@@ -55,7 +57,7 @@ def main() -> int:
                     calls[(segment.index, location - 3)] = (kind, fixup.target1, int.from_bytes(raw[location - 2:location], "little"))
     seen: dict[str, dict[tuple[int, int, int], list[str]]] = defaultdict(lambda: defaultdict(list))
     defined: dict[str, tuple[int, int, int]] = {}
-    unresolved = relocation_mismatches = compared = 0
+    unresolved = relocation_mismatches = table_mismatches = compared = 0
     for unit, source in c_sources().items():
         obj = ROOT / "build" / "c" / f"{unit.lower()}-s.obj"
         if not obj.is_file():
@@ -63,6 +65,7 @@ def main() -> int:
         addresses = [int(a, 16) for a in C_ADDRESS.findall(source.read_text(encoding="latin-1"))]
         routines = sorted(read_omf(obj).items(), key=lambda kv: kv[1][2])
         sites = fixup_targets(obj)
+        object_starts = [start for _, (_, _, start) in routines]
         at_offset = {start: name for name, (_, _, start) in routines}  # a far call within this object
         for address, (name, (code, positions, _)) in zip(addresses, routines, strict=True):
             segment, offset = (address >> 16) + 1, address & 0xFFFF
@@ -72,16 +75,27 @@ def main() -> int:
             compared += len(inside)
             missing = sorted(x for x in inside if x not in positions)
             # every C far call is relocated in the original: the far pointer (import) or its selector (internal)
-            extra = sorted(q for q in positions if q >= 1 and code[q - 1] == FAR_CALL
+            far = {p for p, _, location, _ in sites.get(name, ()) if location == LOCATION_FAR_POINTER}
+            extra = sorted(q for q in far if q >= 1 and code[q - 1] == FAR_CALL  # not a jump table's 9A byte
                            and not {offset + q, offset + q + 2} & relocated[segment])
             if missing or extra:
                 relocation_mismatches += 1
                 print(f"{unit}:{name}: relocations only in the original at {missing}, C far calls without one at {extra}")
             reference = image.seg_bytes(segment - 1)
             for position, callee, location, segment_relative in sites.get(name, ()):
+                if callee.startswith(SEGMENT_TARGET) and location == LOCATION_SEGMENT:
+                    continue  # this segment's selector
+                if callee.startswith(SEGMENT_TARGET) and location != LOCATION_FAR_POINTER:
+                    # a jump table's address or one of its entries: the same place in the original's routine
+                    within = int.from_bytes(code[position:position + 2], "little") + int(callee.partition("+")[2] or 0)
+                    owner = bisect.bisect_right(object_starts, within) - 1
+                    want = (addresses[owner] & 0xFFFF) + within - object_starts[owner]
+                    word = int.from_bytes(reference[offset + position:offset + position + 2], "little")
+                    if owner < 0 or word != want:
+                        table_mismatches += 1
+                        print(f"{unit}:{name}: jump table word at {position} is {word:#x} in the original, {want:#x} here")
+                    continue
                 if callee.startswith(SEGMENT_TARGET):
-                    if location != LOCATION_FAR_POINTER:
-                        continue  # an address inside this object other than a far call (a jump table)
                     within = int.from_bytes(code[position:position + 2], "little") + int(callee.partition("+")[2] or 0)
                     if within not in at_offset:
                         print(f"{unit}:{name}: far call at {position} into this object at {within:#x}, not a routine start")
@@ -135,7 +149,8 @@ def main() -> int:
     print(f"{len(seen)} callee names, {sum(len(t) for t in seen.values())} targets, "
           f"{conflicts} conflicts, {unresolved} far-call sites without a relocation")
     print(f"{relocation_mismatches} routines whose relocated sites differ from the original ({compared} original relocations compared)")
-    return 1 if conflicts or relocation_mismatches else 0
+    print(f"{table_mismatches} jump table words that differ from the original")
+    return 1 if conflicts or relocation_mismatches or table_mismatches else 0
 
 
 if __name__ == "__main__":

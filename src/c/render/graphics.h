@@ -29,9 +29,12 @@ extern uint16_t GetRegionIdAtCell(int TileX, int TileY);
 extern uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY);
 extern uint8_t GetCoarseMapValue(int X, int Y);
 extern void NEAR ScaleCoarseMapDiamond(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t Backward);
+extern void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePercent, int32_t Radius,
+                                           uint8_t Backward);
 extern uint8_t IsValidMapPoint(int X, int Y);
 extern uint8_t IsValidPackedMapPoint(int32_t Position);
 extern uint8_t GetMaxCellHeight(int TileX, int TileY);
+extern uint8_t GetMinCellHeight(int TileX, int TileY);
 extern void RestoreInfoImageStrip(uint16_t Left, uint16_t Width);
 extern void RestoreStatusImageStrip(uint16_t Left, uint16_t Width);
 extern void ShowStatusMessage(uint16_t MessageIndex);
@@ -51,5 +54,9 @@ extern void NEAR InitializeIsometricCoordinateGrid(void);
 extern void NEAR ReleaseGameDataTables(void);
 extern void NEAR ReleaseMapLayers(void);
 extern void NEAR AllocateGameDataTables(void);
+extern void NormalizeMapPoint(int32_t Position, TPoint *Point);
+extern void ApplyTileCoarseMapEffect(int TileX, int TileY, uint8_t BuildingKind, uint8_t ReverseScale);
+extern uint8_t NEAR IsRegionTileEligible(uint16_t RegionId, uint16_t TileX, uint16_t TileY);
+extern uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int LastY);
 
 #endif

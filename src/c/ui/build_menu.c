@@ -286,6 +286,26 @@ void ReleaseBuildMenuTables(TBuildMenuState *Obj)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000337de */
+/* FRAME 2 */
+void ResetMidiPlaylist(void)
+{
+    int TrackIndex;
+    for (TrackIndex = 0;; TrackIndex++) {
+        MusicTrackEnabledFlags[TrackIndex] = 1;
+        if (TrackIndex == 6)
+            break;
+    }
+    SelectedMusicTrack = 0;
+    SavedMusicPosition = 12345;
+    if (MusicEnabled != 0) { /* an empty statement in the original */
+    }
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033814 */
 void CloseMidiPlayer(void)

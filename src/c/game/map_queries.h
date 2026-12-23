@@ -18,5 +18,6 @@ extern uint16_t ReadBoundedActorTileState(uint16_t LayerIndex, int TileY, int Ti
 extern int ReadBoundedStructureTileKind(int TileX, int TileY);
 extern int ReadBoundedTerrainBaseKind(int TileX, int TileY);
 extern int ReadBoundedTerrainSlopeKind(int TileX, int TileY);
+extern int ReadBoundedTileVisualVariant(int TileX, int TileY);
 
 #endif
