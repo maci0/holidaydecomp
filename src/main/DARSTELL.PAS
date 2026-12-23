@@ -4,6 +4,15 @@ unit DARSTELL;
   Stock Printers code follows it in the native segment.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
+{$IFDEF FREE_DATA}
+{ The Win16 free-data build draws all terrain before the buildings. }
+{$IFNDEF HD}
+{$IFNDEF HD_WIN32}
+{$DEFINE FREE_TERRAIN_PASS}
+{$ENDIF}
+{$ENDIF}
+{$ENDIF}
+
 interface
 
 uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils;
@@ -644,6 +653,9 @@ const
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
+{$IFDEF FREE_TERRAIN_PASS}
+  BackdropOnly: Boolean;
+{$ENDIF}
 {$IFDEF HD_WIN32}
   ColumnIndex, ExtraRowIndex: Integer;
 {$ENDIF}
@@ -723,6 +735,13 @@ begin
   else
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
+{$ENDIF}
+{$IFDEF FREE_TERRAIN_PASS}
+  { Shared building frames can cover parts of adjacent tiles. }
+  for BackdropOnly := True downto False do
+  begin
+    R.ScreenX := First * 32;
+    R.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
 {$ENDIF}
   for {$IFDEF HD_WIN32}ColumnIndex{$ELSE}R.ColumnIndex{$ENDIF} := First to Last do
   begin
@@ -815,6 +834,13 @@ begin
           else
             AllowGround := False;
         end;
+{$IFDEF FREE_TERRAIN_PASS}
+        if BackdropOnly then
+        begin
+          AllowGround := True;
+          HasObject := False;
+        end;
+{$ENDIF}
         if AllowGround then
           if R.GroundKind >= FirstRoadTerrainKind then
           begin
@@ -825,7 +851,9 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
+{$IFNDEF FREE_TERRAIN_PASS}
                 if R.GroundMaskPending {$IFDEF HD}or FixTerrainMasks{$ENDIF} then
+{$ENDIF}
                 begin
                   {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
                     (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
@@ -846,7 +874,9 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
+{$IFNDEF FREE_TERRAIN_PASS}
                 if R.GroundMaskPending {$IFDEF HD}or FixTerrainMasks{$ENDIF} then
+{$ENDIF}
                 begin
                   {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
                     (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
@@ -879,12 +909,8 @@ begin
 {$IFDEF HD}
               if R.GroundMaskPending or FixTerrainMasks then
 {$ELSE}
-{$IFDEF HD_WIN32}
+{$IFNDEF FREE_TERRAIN_PASS}
               if R.GroundMaskPending then
-{$ELSE}
-{$IFNDEF FREE_DATA}
-              if R.GroundMaskPending then
-{$ENDIF}
 {$ENDIF}
 {$ENDIF}
               begin
@@ -1018,6 +1044,9 @@ begin
       R.WorldY := R.WorldY + PRenderSteps(R.Tables[4])^[MapFacing, R.RowParity];
       R.RowParity := 1 - R.RowParity;
     until Painted = 0;
+{$IFDEF FREE_TERRAIN_PASS}
+    if not BackdropOnly then
+{$ENDIF}
     for {$IFDEF HD_WIN32}ExtraRowIndex{$ELSE}R.ExtraRowIndex{$ENDIF} := 1 to 15 do
     begin
 {$IFDEF HD_WIN32}
@@ -1044,12 +1073,20 @@ begin
             ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].ObjectSheetIndex;
             {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+{$IFDEF FREE_DATA}
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height),
+{$ELSE}
               R.LimitY - R.DestinationY,
+{$ENDIF}
               DCs[ObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].MaskY, SRCAND);
             {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+{$IFDEF FREE_DATA}
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height),
+{$ELSE}
               R.LimitY - R.DestinationY,
+{$ENDIF}
               DCs[ObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].SourceY, SRCPAINT);
           end;
@@ -1063,6 +1100,9 @@ begin
     R.ScreenX := R.ScreenX + 32;
     R.ColumnParity := 1 - R.ColumnParity;
   end;
+{$IFDEF FREE_TERRAIN_PASS}
+  end;
+{$ENDIF}
 {$IFDEF HD_WIN32}
   RenderSpanWidth := R.SpanWidth;
   RenderHalfWidth := R.HalfWidth;
