@@ -665,6 +665,8 @@ def main() -> int:
             return 0 if check(root, dict(zip(sources, objects, strict=True)), args.show) else 1
     shutil.rmtree(stage, ignore_errors=True)
     shutil.copytree(root, stage, ignore=lambda d, names: SKIP & set(names) if Path(d) == root else ())
+    for include in (stage / "src" / "data").glob("*.INC"):  # build.sh copies them too, but data_reads needs them before
+        shutil.copyfile(include, stage / "src" / "main" / include.name)
     total = 0
     spliced: list[tuple[int, bytes, set[int]]] = []
     linked_c: list[Routine] = []
