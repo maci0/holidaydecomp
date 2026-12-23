@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 sys.path.insert(0, str(ROOT / "tools"))
 
-from cbuild.omf import SEGMENT_TARGET, fixup_targets, read_omf  # noqa: E402
+from cbuild.omf import SEGMENT_TARGET, detached_tables, fixup_targets, read_omf  # noqa: E402
 from cbuild.sources import c_sources  # noqa: E402
 from decompile import ORIGINAL  # noqa: E402
 from rebrew.formats.ne_analysis import NeImage  # noqa: E402
@@ -67,11 +67,19 @@ def main() -> int:
         sites = fixup_targets(obj)
         object_starts = [start for _, (_, _, start) in routines]
         at_offset = {start: name for name, (_, _, start) in routines}  # a far call within this object
-        for address, (name, (code, positions, _)) in zip(addresses, routines, strict=True):
+        detached = detached_tables(addresses, routines)
+
+        def original(index: int, at: int) -> int:
+            """The original's segment offset of position at in the object's routine index."""
+            if at < detached.get(index, at + 1):
+                return (addresses[index] & 0xFFFF) + at
+            return (addresses[index + 1] & 0xFFFF) + at - len(routines[index][1][0])
+
+        for number, (address, (name, (code, positions, _))) in enumerate(zip(addresses, routines, strict=True)):
             segment, offset = (address >> 16) + 1, address & 0xFFFF
             defined[name] = (0, segment, offset)
             # every relocation the original has inside this routine is a fixup in the C object
-            inside = [x - offset for x in relocated[segment] if offset <= x < offset + len(code)]
+            inside = [x - offset for x in relocated[segment] if offset <= x < offset + detached.get(number, len(code))]
             compared += len(inside)
             missing = sorted(x for x in inside if x not in positions)
             # every C far call is relocated in the original: the far pointer (import) or its selector (internal)
@@ -89,9 +97,10 @@ def main() -> int:
                     # a jump table's address or one of its entries: the same place in the original's routine
                     within = int.from_bytes(code[position:position + 2], "little") + int(callee.partition("+")[2] or 0)
                     owner = bisect.bisect_right(object_starts, within) - 1
-                    want = (addresses[owner] & 0xFFFF) + within - object_starts[owner]
-                    word = int.from_bytes(reference[offset + position:offset + position + 2], "little")
-                    if owner < 0 or word != want:
+                    want = original(owner, within - object_starts[owner]) if owner >= 0 else -1
+                    place = original(number, position)
+                    word = int.from_bytes(reference[place:place + 2], "little")
+                    if word != want:
                         table_mismatches += 1
                         print(f"{unit}:{name}: jump table word at {position} is {word:#x} in the original, {want:#x} here")
                     continue

@@ -8,6 +8,7 @@ extern void DrawActiveModeButton(int8_t ButtonIndex);
 extern void DrawInactiveModeButtons(int8_t ButtonIndex);
 extern uint8_t GetViewCornerHeight(int X, int Y);
 extern void NEAR RenderMapColumns(int First, int Last, int Shift);
+extern void RedrawMapBetweenPoints(int FirstX, int FirstY, int LastX, int LastY);
 extern void RedrawMapRect(int TileX, int TileY, int TileWidth, int TileHeight);
 extern uint8_t IsMapPointVisible(int X, int Y);
 extern void RenderFullMapView(void);
@@ -19,5 +20,7 @@ extern void RedrawMapColumnRange(int FirstColumn, int LastColumn);
 extern uint8_t NEAR IsProjectedMapRangeVisible(int FirstColumn, int LastColumn, int LowerRow, int UpperRow,
                                                int LowerBoundHeight, int UpperBoundHeight);
 extern uint8_t IsMapTileVisible(int TileX, int TileY);
+extern void ReadRenderState(void *StateFile);
+extern void WriteRenderState(void *StateFile);
 
 #endif

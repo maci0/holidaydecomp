@@ -6,7 +6,7 @@ from pathlib import Path
 import capstone
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cbuild.delphify import _rename_bx, _tables  # noqa: E402
+from cbuild.delphify import AX_IMM8, _rename_bx, _tables  # noqa: E402
 
 
 def rename(code: str) -> str:
@@ -27,3 +27,7 @@ def test_bx_holding_a_value_stays() -> None:
 
 def test_jump_table_offsets_are_found() -> None:
     assert _tables(bytes.fromhex("89c3d1e32effa73412c3")) == {0x1234}
+
+
+def test_small_constants_use_the_accumulator_forms() -> None:
+    assert {modrm >> 3 & 7: code for modrm, code in AX_IMM8.items()} == {0: 0x05, 4: 0x25, 5: 0x2D, 7: 0x3D}  # add, and, sub, cmp

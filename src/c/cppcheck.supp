@@ -2,12 +2,18 @@
 # Parameters keep the pointer types of the Pascal declarations and callback typedefs they implement.
 constParameterPointer
 # Frame-layout pad members place the live locals at the original BP offsets.
+unusedStructMember:src/c/game/animation.c
 unusedStructMember:src/c/game/construction.c
 unusedStructMember:src/c/ui/finance_menu.c
 unusedStructMember:src/c/render/graphics.c
 unusedStructMember:src/c/ui/high_scores.c
 unusedStructMember:src/c/ui/info_box.c
+unusedStructMember:src/c/ui/news_tv.c
+unusedStructMember:src/c/ui/progress.c
+unusedStructMember:src/c/ui/auction.c
+unusedStructMember:src/c/ui/end_menu.c
 unusedStructMember:src/c/game/objects.c
+unusedStructMember:src/c/game/world_objects.c
 # LOW_WORD/HIGH_WORD (types.h) read the halves of a 32-bit variable in place, as the original code does.
 objectIndex:src/c/game/animation.c
 objectIndex:src/c/render/graphics.c
@@ -21,8 +27,11 @@ pointerOutOfBounds:src/c/ui/build_menu.c
 legacyUninitvar:src/c/ui/sabotage.c
 # The original blits with SourceDC unset when the button index matches no case (kept bug).
 uninitvar:src/c/ui/build_menu.c
+uninitStructMember:src/c/ui/build_menu.c
 uninitvar:src/c/ui/end_menu.c
 uninitvar:src/c/ui/file_menu.c
+# The original returns an unset image for an item index outside its ranges (kept bug).
+uninitvar:src/c/ui/finance_menu.c
 uninitvar:src/c/ui/sabotage.c
 # The original keeps L at function scope and stores a frame slot it never reads.
 variableScope:src/c/ui/auction.c
@@ -32,6 +41,9 @@ unreadVariable:src/c/ui/info_box.c
 pointerOutOfBounds:src/c/game/accounting.c
 pointerOutOfBounds:src/c/game/construction.c
 pointerOutOfBounds:src/c/game/sound.c
+pointerOutOfBounds:src/c/game/world_objects.c
+# The original compares an unsigned delay with `<= 0`.
+unsignedLessThanZero:src/c/game/sound.c
 # The original tests Found again after the loop condition has.
 knownConditionTrueFalse:src/c/game/game_data.c
 # The original looks the region up and never reads it.
@@ -41,15 +53,25 @@ uninitvar:src/c/render/map_render.c
 # The original levels from an unset height when Direction is above 3 (kept bug).
 uninitvar:src/c/game/map.c
 # Locals keep the original's frame slots, which declarations in an inner block would not get.
+variableScope:src/c/game/animation.c
 variableScope:src/c/game/construction.c
+variableScope:src/c/game/game_data.c
 variableScope:src/c/game/map.c
 variableScope:src/c/game/objects.c
 variableScope:src/c/game/sound.c
 variableScope:src/c/game/world_objects.c
 variableScope:src/c/render/graphics.c
 variableScope:src/c/ui/game_over.c
+variableScope:src/c/ui/info_box.c
+# The original assigns LoanLimit to itself at medium difficulty.
+selfAssignment:src/c/game/world_objects.c
 # The original returns an unset result when the harbor heading or the node is not found (kept bug).
 uninitvar:src/c/game/objects.c
 uninitvar:src/c/game/world_objects.c
 # The original sets Found after unlinking the head and never reads it.
 unreadVariable:src/c/ui/game_over.c
+# The original returns an unset result for a leveling phase it does not know (kept bug).
+uninitvar:src/c/game/construction.c
+# Delphi reserves a frame byte that no code touches.
+unassignedVariable:src/c/game/construction.c
+unusedStructMember:src/c/game/map.c

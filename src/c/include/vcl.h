@@ -9,8 +9,8 @@ typedef struct {
     uint8_t Private1[0x1E];
     int Left, Top, Width, Height;
     uint8_t Private2[3];
-    uint8_t Visible;
-    uint8_t Private3[0x17C - 0x2A];
+    uint8_t Visible, Enabled;
+    uint8_t Private3[0x17C - 0x2B];
 } TFormFields;
 
 /* The TControl fields the original code reads from any control. */
@@ -31,6 +31,10 @@ typedef struct {
 /* virtual TWinControl.SetFocus: VMT slot 0x78 */
 #define TWinControl__SetFocus(Control) (*(TFarMethod *)(*(uint8_t **)(Control) + 0x78))(Control)
 #define COMPONENT_TAG(Component) (*(int32_t *)((uint8_t *)(Component) + 0xC)) /* TComponent.Tag */
+
+#define MEDIA_DEVICE_ID(Player) (*(uint16_t *)((uint8_t *)(Player) + 0x1AF)) /* TMediaPlayer.DeviceID */
+#define CURSOR_DEFAULT 0
+#define CURSOR_HOURGLASS (-11)
 
 /* A constructor's Alloc flag: allocate the instance. Delphi loads it as `mov al, 1; push ax`. */
 #define NEW_INSTANCE (_AL = 1, _AL)
@@ -60,6 +64,7 @@ extern void TControl__SetClientHeight(int Value, void *Self);
 extern void TControl__SetEnabled(uint8_t Value, void *Self);
 extern void TControl__SetCursor(int Value, void *Self);
 extern void TControl__BringToFront(void *Self);
+extern void TControl__Show(void *Self);
 extern void TControl__Hide(void *Self);
 extern void TControl__Refresh(void *Self);
 extern void *TForm__Create(TObject Owner, uint8_t Alloc,

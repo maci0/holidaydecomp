@@ -35,6 +35,37 @@
                          __abs__(PlacementRules[Kind].CoarseMapScalePercent - 100) / 6))
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000600eb */
+void AdvanceCalendarDay(TCalendarTextView *Calendar)
+{
+    Calendar->Day++;
+    if ((_SI = Calendar->Month, _CX = 4, (CalendarMonthLengths[Calendar->Year % _CX] - 1)[_SI]) < Calendar->Day) {
+        Calendar->Day = 1;
+        Calendar->Month++;
+        if (Calendar->Month > 12) {
+            Calendar->Year++;
+            Calendar->Month = 1;
+        }
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060263 */
+#define MONTH_WRAP_BIAS 0x1D4BF /* keeps the month non-negative before % 12 */
+/* STRING RESULT */
+void GetEarlierCalendarMonthName(uint8_t *Result, int32_t MonthsBefore, TCalendarTextView *Calendar)
+{
+    if (WORD_RIGHT_FIRST(_DX, (Calendar->Year - 1996) * 12, +, Calendar->Month) > MonthsBefore)
+        PStrStore((*(TMonthName **)&Calendar->MonthNames -
+                   1)[LONG_SUM(1, ((int32_t)(uint16_t)Calendar->Month + MONTH_WRAP_BIAS - MonthsBefore) % 12)],
+                  Result, 255);
+    else
+        PStrStore(Calendar->MonthNames, Result, 255);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000602ef */
 /* STRING RESULT */
 /* FRAME 256 */
@@ -118,6 +149,20 @@ void ReadCalendarDate(void *Stream, TCalendarTextView *Calendar)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00060465 */
+/* STRING RESULT */
+void GetMappedCategoryName(uint8_t *Result, uint8_t ClassID)
+{
+    if (ClassID >= 2 && ClassID != 7 && ClassID <= 11) {
+        if (ClassID <= 10)
+            PStrStore(InfoBoxCategoryNames[ClassSlotIndices[ClassID]], Result, 255);
+        else
+            PStrStore(InfoBoxCategoryNames[7], Result, 255);
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00060ad2 */
 void InitializeByteBuffer(uint8_t **Buffer)
 {
@@ -153,6 +198,32 @@ uint8_t GetByteBufferEntry(uint8_t **Buffer, uint8_t Index)
     if (GetByteBufferCount(Buffer) >= Index && Index > 0)
         Result = (*Buffer)[Index];
     else
+        Result = 255;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060b76 */
+/* FRAME 4 */
+uint8_t RemoveByteBufferEntry(uint8_t **Buffer, uint8_t Index)
+{
+    uint8_t Result, Cursor, Last;
+    if (GetByteBufferCount(Buffer) >= Index && Index > 0) {
+        Result = (*Buffer)[Index];
+        _AX = (uint16_t)GetByteBufferCount(Buffer);
+        Last = UNFOLDED(_AX - 1);
+        _AL = Index;
+        if (_AL <= Last) {
+            for (Cursor = _AL;; Cursor++) {
+                _DL = (*Buffer)[UNFOLDED(Cursor + 1)];
+                (*Buffer)[Cursor] = _DL;
+                if (Cursor == Last)
+                    break;
+            }
+        }
+        (**Buffer)--;
+    } else
         Result = 255;
     return Result;
 }
@@ -213,13 +284,13 @@ void InitializeCoordinateQueue(TCoordinateQueue *Queue)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060caf */
 /* FRAME 2 */
-uint8_t AppendCoordinateQueueEntry(uint8_t *Queue, uint16_t TileY, uint16_t TileX, uint8_t Value)
+uint8_t AppendCoordinateQueueEntry(TCoordinateQueue *Queue, uint16_t TileY, uint16_t TileX, uint8_t Value)
 {
-    uint8_t Result; /* Values at +0, XCoordinates at +4, YCoordinates at +8 */
+    uint8_t Result;
     if (IsValidPackedMapPoint(MAKE_LONG(TileX, TileY)) != 0) {
-        uint8_t Index = AppendByteBufferEntry((uint8_t **)Queue, Value);
-        if (Index != 255 && AppendByteBufferEntry((uint8_t **)(Queue + 4), (uint8_t)TileX) == Index &&
-            AppendByteBufferEntry((uint8_t **)(Queue + 8), (uint8_t)TileY) == Index)
+        uint8_t Index = AppendByteBufferEntry(&Queue->Values, Value);
+        if (Index != 255 && AppendByteBufferEntry(&Queue->XCoordinates, (uint8_t)TileX) == Index &&
+            AppendByteBufferEntry(&Queue->YCoordinates, (uint8_t)TileY) == Index)
             Result = Index;
         else
             Result = 255;
@@ -233,12 +304,12 @@ uint8_t AppendCoordinateQueueEntry(uint8_t *Queue, uint16_t TileY, uint16_t Tile
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060d20 */
 /* FRAME 2 */
-uint8_t GetCoordinateQueueEntry(uint8_t *Queue, uint8_t Index, uint16_t *Point)
+uint8_t GetCoordinateQueueEntry(TCoordinateQueue *Queue, uint8_t Index, TMapPoint *Point)
 {
     uint8_t Result;
-    Point[0] = GetByteBufferEntry((uint8_t **)(Queue + 4), Index);
-    Point[1] = GetByteBufferEntry((uint8_t **)(Queue + 8), Index);
-    Result = GetByteBufferEntry((uint8_t **)Queue, Index);
+    Point->X = GetByteBufferEntry(&Queue->XCoordinates, Index);
+    Point->Y = GetByteBufferEntry(&Queue->YCoordinates, Index);
+    Result = GetByteBufferEntry(&Queue->Values, Index);
     return Result;
 }
 #endif
@@ -246,13 +317,13 @@ uint8_t GetCoordinateQueueEntry(uint8_t *Queue, uint8_t Index, uint16_t *Point)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060d71 */
 /* FRAME 2 */
-uint8_t RemoveCoordinateQueueEntry(uint8_t *Queue, uint8_t Index)
+uint8_t RemoveCoordinateQueueEntry(TCoordinateQueue *Queue, uint8_t Index)
 {
     uint8_t Result;
     uint8_t EntryValue;
-    EntryValue = RemoveByteBufferEntry((uint8_t **)Queue, Index);
-    if (EntryValue != 255 && RemoveByteBufferEntry((uint8_t **)(Queue + 8), Index) != 255 &&
-        RemoveByteBufferEntry((uint8_t **)(Queue + 4), Index) != 255)
+    EntryValue = RemoveByteBufferEntry(&Queue->Values, Index);
+    if (EntryValue != 255 && RemoveByteBufferEntry(&Queue->YCoordinates, Index) != 255 &&
+        RemoveByteBufferEntry(&Queue->XCoordinates, Index) != 255)
         Result = EntryValue;
     else
         Result = 255;
@@ -263,12 +334,12 @@ uint8_t RemoveCoordinateQueueEntry(uint8_t *Queue, uint8_t Index)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060dcb */
 /* FRAME 2 */
-uint8_t GetCoordinateQueueCount(uint8_t *Queue)
+uint8_t GetCoordinateQueueCount(TCoordinateQueue *Queue)
 {
     uint8_t Result;
     uint8_t Count;
-    Count = GetByteBufferCount((uint8_t **)Queue);
-    if (GetByteBufferCount((uint8_t **)(Queue + 4)) == Count && GetByteBufferCount((uint8_t **)(Queue + 8)) == Count)
+    Count = GetByteBufferCount(&Queue->Values);
+    if (GetByteBufferCount(&Queue->XCoordinates) == Count && GetByteBufferCount(&Queue->YCoordinates) == Count)
         Result = Count;
     else
         Result = 255;
@@ -376,6 +447,29 @@ int32_t MinInt32(int32_t Left, int32_t Right)
 #endif
 
 #define CANVAS_HANDLE(Bitmap) TCanvas__GetHandle(TBitmap__GetCanvas(Bitmap))
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060fb2 */
+/* FRAME 4 */
+int32_t AbsDifference32(int32_t Left, int32_t Right)
+{
+    int32_t Result;
+    Result = LONG_ABS(Left - Right);
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000613da */
+/* FRAME 512 */
+/* STRING RESULT */
+void FormatScaledHundredths(uint8_t *Result, int32_t Value)
+{
+    uint8_t Number[256], Formatted[256];
+    FormatHundredthsString(Formatted, (IntToStr(Number, LONG_PRODUCT(CurrencyFactor, Value)), Number));
+    PStrStore(Formatted, Result, 255);
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061418 */
@@ -560,6 +654,42 @@ void ApplyTileCoarseMapEffectAndRedraw(int TileX, int TileY, uint8_t BuildingKin
 }
 #endif
 
+/* TileRegionIdHalfMap[Col / 2][Row], the row's offset formed first */
+#ifdef __BORLANDC__
+#define REGION_AT(Col, Row) (_SI = (Row) << 1, *(uint16_t *)((uint8_t *)TileRegionIdHalfMap[(Col) / 2] + _SI))
+#else
+#define REGION_AT(Col, Row) (TileRegionIdHalfMap[(Col) / 2][Row])
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061e62 */
+/* FRAME 2 */
+uint16_t GetRegionIdAtCell(int TileX, int TileY)
+{
+    uint16_t Result;
+    if (TileX < 0 || TileX > LAST_MAP_TILE || TileY < 0 || TileY > LAST_MAP_TILE)
+        Result = 0;
+    else if (REGION_AT(TileX, TileY) > 0)
+        Result = REGION_AT(TileX, TileY);
+    else {
+        _AL = TerrainSlopeKindMap[TileX][TileY];
+        if (_AL == 0)
+            Result = REGION_AT(TileX - 1, TileY);
+        else if (_AL == 1)
+            Result = REGION_AT(TileX, TileY + 1);
+        else if (_AL == 2)
+            Result = REGION_AT(TileX + 1, TileY);
+        else if (_AL == 3)
+            Result = REGION_AT(TileX, TileY - 1);
+        else
+            Result = 0;
+    }
+    return Result;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061f93 */
 uint8_t IsValidMapPoint(int X, int Y)
@@ -685,6 +815,79 @@ void ShowStatusMessage(uint16_t MessageIndex)
     StatusMessageTicks = 20;
     DrawStatusText((StatusMessagesPtr - 1)[MessageIndex]);
     PlaySoundEffect(12);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006235a */
+/* FRAME 258 */
+void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
+{
+    uint8_t Kind;
+    uint8_t Temp[256];
+    Kind = StructureTileKindMap[TileX][TileY];
+    if (Kind < 127) {
+        if (Kind != 12) { /* a palm tree */
+            StatusMessageTicks = 20;
+            PStrLoad(Temp, BuildingShortNames[Kind]);
+            PStrCat(Temp, CODE_LITERAL(0x2358)); /* a space */
+            PStrCat(Temp, (StatusMessagesPtr - 1)[30]);
+            DrawStatusText(Temp);
+            PlaySoundEffect(12);
+        }
+    } else
+        ShowStatusMessage(1);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00062972 */
+/* FRAME 772 */
+void NEAR LoadFontMetrics(void)
+{
+    struct {
+        uint8_t Temp[256], MetricLine[256];
+        TText MetricsFile;
+        int GlyphInLine, LineIndex;
+    } L;
+    AssignText(L.MetricsFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2958)), L.Temp)); /* fontdat1.dat */
+    ResetText(L.MetricsFile);
+    for (L.LineIndex = 0;; L.LineIndex++) {
+        if (Eof(L.MetricsFile) == 0)
+            READ_LINE(L.MetricsFile, L.MetricLine);
+        else
+            Halt(0);
+        for (L.GlyphInLine = 0;; L.GlyphInLine++) {
+            _DL = (uint8_t)StrToInt((SysCopy(L.Temp, L.MetricLine, 1, 5), L.Temp));
+            FontGlyphColumnBytes[UNFOLDED(L.LineIndex * 8 + L.GlyphInLine)] = _DL;
+            SysDelete(L.MetricLine, 1, 5);
+            if (L.GlyphInLine == 7)
+                break;
+        }
+        if (L.LineIndex == 31)
+            break;
+    }
+    CloseText(L.MetricsFile);
+    AssignText(L.MetricsFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2965)), L.Temp)); /* fontdat2.dat */
+    ResetText(L.MetricsFile);
+    for (L.LineIndex = 0;; L.LineIndex++) {
+        if (Eof(L.MetricsFile) == 0)
+            READ_LINE(L.MetricsFile, L.MetricLine);
+        else
+            Halt(0);
+        for (L.GlyphInLine = 0;; L.GlyphInLine++) {
+            _DL = (uint8_t)StrToInt((SysCopy(L.Temp, L.MetricLine, 1, 5), L.Temp));
+            FontGlyphAdvanceBytes[UNFOLDED(L.LineIndex * 8 + L.GlyphInLine)] = _DL;
+            SysDelete(L.MetricLine, 1, 5);
+            if (L.GlyphInLine == 7)
+                break;
+        }
+        if (L.LineIndex == 31)
+            break;
+    }
+    CloseText(L.MetricsFile);
 }
 #endif
 

@@ -22,6 +22,26 @@ void DrawActiveModeButton(int8_t ButtonIndex)
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000a0074 */
+#define ALL_MODE_BUTTONS 23
+void DrawInactiveModeButtons(int8_t ButtonIndex)
+{
+    if (ButtonIndex == ALL_MODE_BUTTONS) {
+        ModeButtonCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(DisabledButtonBitmap));
+        MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->ButtonImage));
+        BitBlt(MainMapCanvasHandle, 0, 0, 640, 25, ModeButtonCanvasHandle, 0, 0, SRCCOPY);
+    } else {
+        ModeButtonCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(DisabledButtonBitmap));
+        MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->ButtonImage));
+        BitBlt(MainMapCanvasHandle, ModeBarBounds[ButtonIndex][0], 0, 25, 25, ModeButtonCanvasHandle,
+               ModeBarBounds[ButtonIndex][0], 0, SRCCOPY);
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000a075e */
 /* FRAME 2 */
 uint8_t GetViewCornerHeight(int X, int Y)

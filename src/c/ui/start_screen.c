@@ -54,7 +54,7 @@ void TStartRiverCountSlider__Activate(TBitmapSlider *Self)
 /* ADDRESS: MAIN 0x000b0209 */
 void TStartEconomyLevelSlider__Activate(TBitmapSlider *Self)
 {
-    *(uint16_t *)EconomyDifficultyBytes = LOW_WORD(Self->Value);
+    EconomyDifficulty = LOW_WORD(Self->Value);
 }
 #endif
 

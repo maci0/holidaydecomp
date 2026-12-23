@@ -4838,6 +4838,63 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request ("make the launcher design aligned with the rest").
 - Verified: `LAUNCHCHECK` and the Python launcher tests pass. Every native page was viewed in Wine 8.0 containers, in English, German or both, including a lobby with chat between two containers and an installation from the German ISO; the Python launcher was viewed in English on Linux. Windows remains untested.
 
+## 2026-12-23: 56 more routines from C; strings, files and LongInt `mod` in the converter
+
+- Change: 56 routines are new in `src/c` (824 in total), 15 of them in `ui/game_over.c`, five each in `ui/overview_map.c` and `ui/finance_menu.c`. `translate.py` translates string assignment, concatenation, functions and value parameters, and `BlockRead`/`BlockWrite`. `/* REF ARGS 1 3 */` names reference parameters by position; `WORD_DIFFERENCE` is a Word difference whose left side is a call's result. `asmopt.py` gains rules for pointer reloads after compares and labels, nested `if` chains and `case`s at the end of a `case` arm, single function exits, LongInt sums, copies and `mod`, and `mul` by a word in memory; `test_asmopt_rules.py` tests them one by one. `HighScoreTablePtr` and the coordinate queue have their real types.
+- Change: `c_build.py` compiles up to eight units at once and `lint-c.sh` checks four; a full uncached `--check` takes 15 s instead of 92 s.
+- Evidence: HOLIDAY.EXE has four `mul word ptr es:[...]` and no one-operand `imul word ptr es:[...]`, so the `mul` rule applies everywhere. `HasActorSpawnConflict` (0x00114ae2), `ApplyDetectedSabotagePenalty` (0x00141b31) and `HasPlayerLostScenario` (0x0001042b) still wait for the routine before each.
+- Decided by: user requests to continue the converter, fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: `tools/c_build.py` HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 824 routines from C; `callees.py` 0 conflicts, 0 relocated-site and 0 jump table differences; `pytest tools/cbuild` 218 passed; `tools/cbuild/lint-c.sh` exit 0.
+
+## 2026-12-23: 16 more routines from C; the filler keeps data only C reads
+
+- Change: 16 routines are new in `src/c` (840 in total), among them the calendar step, river placement, terrain refresh and building repair. `rtl.h` gains `LONG_GREATER` and `LONG_AT_LEAST`, LongInt conditions whose right operand Delphi evaluates first. `asmopt.py` gains `/* WITH CALL */` for `with F()^`, and rules for `with` pointers to fields and elements, rows indexed by `X mod N`, arrays in the frame, elements passed by address, values kept in `_SI`, merged `switch` arms and stores Borland shares even under `-O-`.
+- Change: `c_build.py` (`data_reads`) lets a filler read each typed constant that only filled routines name.
+- Evidence: once `AdvanceCalendarDay` came from C, DCC dropped the month-length table with its last Pascal reader. Every later data address moved by 62 bytes, although each routine passed `--check`, which masks relocated words; only the hash of the linked EXE showed it.
+- Decided by: user requests to continue the converter and keep the C idiomatic.
+- Verified: `tools/c_build.py` HOLIDAY.EXE dfdfe07f... MATCH, HOLIDAYE.EXE cfdda08c... MATCH, 840 routines from C, `callees.py` included; `pytest tools launcher` 908 passed; `tools/cbuild/lint-c.sh`, ruff and the generator checks exit 0.
+
+## 2026-12-23: ten more routines from C, line placement among them
+
+- Change: ten routines are new in `src/c` (850 in total): construction line placement (`TryPlaceOwnedTileLine`, 1004 instructions, and `TryPlaceConstructionLine`), `UpdateTerrainSlopesInRect`, `RequestSabotageAtTile`, `PayForConstructionSpeedup`, `QueryClassifiedNodeValues`, `TriggerPhaseScheduledNodeEvents`, `RegisterPendingPlacement` and two build menu drawing routines. `rtl.h` gains `LONG_LESS` and `LONG_EQUAL`. The converter offers these LongInt conditions where the right operand calls a function. `asmopt.py` gains rules for LongInt products with a factor in memory, computed LongInts stored to table cells, LongInt increments, and call tails that Borland shares inside a loop.
+- Decided by: user requests to continue the converter and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 850 routines from C. `lint-c.sh` and ruff are clean, `pytest tools launcher` passes (914 tests), and the generated files are current.
+
+## 2026-12-23: 17 more routines from C; region statistics, visible actors and footprint leveling
+
+- Change: 17 routines are new in `src/c` (867 in total): five in `game/world_objects.c` for region membership and statistics, six in `game/animation.c` for sprite offsets and visible actors, four in `game/construction.c` for where and how computer players build, and one each in `ui/auction.c` and `ui/file_menu.c`. `types.h` gains `FAR_CELL`, a cell of a two-dimensional table whose column offset is formed first. `translate.py` offers that spelling for elements larger than a byte. `asmopt.py` copies a `With... = P;` temporary through ES and gains rules for LongInt sums, compares and stores, indexes times six, and remainders compared with zero.
+- Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 867 routines from C. `lint-c.sh` and ruff are clean, `pytest tools launcher` passes (926 tests), and the generated files are current.
+
+## 2026-12-23: 13 more routines from C; view rotation, plane and helicopter sprites, finance history
+
+- Change: 13 routines are new in `src/c` (880 in total). `game/animation.c` gains the plane, helicopter and view rotation updates and `ProjectActorToScreenCoords`; `game/map.c` gains `SmoothTerrainHeights` and `GenerateClosedPathTerrain`. The others are `MergeRegions`, `ResetActorBuildStates`, `DrawSelectedBuildingDetails`, `AddBuildMenuChoice`, `ReadMainWindowState`, `SortAndSaveHighScoreTables` and `RecordFinanceHistorySample`. `rtl.h` gains `LONG_STORE`, a LongInt computed before its destination's address, and `WORD_SUM`.
+- Change: `asmopt.py` compiles both arms of an `if` whose arms are equal (`equal_arms`) and every `case` arm that Borland merged into another, and gains rules for sums of LongInt fields, elements copied between tables, `P^.Table^[I]` and LongInt `and`. `byte_index` skipped lines after a rewrite; it no longer does.
+- Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 880 routines from C. `lint-c.sh`, ruff, `make docs-check` and the generator checks exit 0; `pytest tools launcher` passes (941 tests).
+
+## 2026-12-23: five more routines from C; the scenario checks and building replacement
+
+- Change: `ComputeWeightedRegionScore`, `HasPlayerWonScenario` and `HasPlayerLostScenario` in `game/accounting.c`, and `ReplaceBuildingFootprintKind` and `QueueBuildingSpecialEvent` in `game/sound.c`, are new in `src/c` (885 routines in total). `HasPlayerLostScenario` and `QueueBuildingSpecialEvent` had waited for the routine before each.
+- Change: `boolean_increment` in `asmopt.py` never saw other users of a label starting with `@` and deleted a label that `A and B` still needed; it now finds them, and `bool_or_value` compiles that form.
+- Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 885 routines from C. `lint-c.sh`, ruff, `make docs-check` and the generator checks exit 0; `pytest tools launcher` passes (943 tests).
+
+## 2026-12-23: five more routines from C; jump tables apart from the routine before
+
+- Change: `AdvanceSabotageAndBuildingEvents`, `ApplySuccessfulSabotageEffects` and `ApplyDetectedSabotagePenalty` in `game/sound.c`, `AdvanceActorBuildingState` in `game/construction.c` with named build states, and `HasActorSpawnConflict` in `game/animation.c` are new in `src/c` (890 routines in total). `asmopt.py` compiles a step of minus two as two `dec`s.
+- Change: a C routine with a `case` jump table no longer needs the routine before it in C, nor its string literals elsewhere. `omf.detached_tables` finds a table that does not follow the C routine before; the filler reserves the table's bytes with one more string literal, and `c_build.py` writes the table there. A Pascal-bodied filler of a function now leaves room for the function's result.
+- Evidence: `AdvanceActorBuildingState` has 256 bytes of string literals between the routine before and its table; `callees.py` found 13 differing table words until the table moved behind them.
+- Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 890 routines from C. `lint-c.sh`, ruff, `make docs-check` and the generator checks exit 0; `pytest tools launcher` passes (947 tests).
+
+## 2026-12-23: 11 more routines from C; the price steps, the player's rating and the oil spill
+
+- Change: 11 routines are new in `src/c` (901 in total): `GetSoundEffectFilePath` and `BeginOilSpill` in `game/sound.c`, `ComputePlayerRatingScore` and `StepPriceUp` in `game/game_data.c`, `GetMapFileNameAt` and `PopulateMapLoaderList` in `ui/map_loader.c`, and `ReserveNextActorTileState`, `ComputeBuildingCurrentValue`, `RemoveBuildMenuChoice`, `DrawInfoGroupFooter` and `AdjustActorBalance`. No routine the converter compiles still differs from the original.
+- Change: `LONG_STORE` in `asmopt.py` also takes a table element in the data segment. `string_result_reuse` removed the push of the argument after a string result as well; it now removes one push per call.
+- Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 901 routines from C. `lint-c.sh`, ruff, `make docs-check` and the generator checks exit 0; `pytest tools launcher` passes (951 tests).
+
 ## 2026-12-23: first start, downloads and Flatpak for the launcher; dialogs stay above the picture
 
 - Change: until a game is installed, `LAUNCHER.EXE` asks for an ISO image, a CD or folder, offers the free assets as a 540 MB download, and links to the CD images on archive.org. It takes the language from the CD. It contains the two HD programs and `WAVEMIX.DLL`, and updates older copies in games under `play`. `launcher/free-iso.sh` builds the download.
@@ -4847,3 +4904,13 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user requests for a first start that asks for the ISO or downloads the free assets, release downloads, a Flatpak, LAN play between Flatpaks and an illustrated guide.
 - Verified: installed from the German CD image, the English image of archive.org and the free download, from a local server. The Flatpak hosted and joined LAN matches with the launcher in a Wine 8 container; both sides saw the island and passed the turn. Both retail executables keep their hashes.
 - Not verified: Windows itself, and two separate computers. The Flatpak has no MIDI music without a synthesizer on the host.
+
+## 2026-12-23: 81 more routines from C; saved games, map scroll bars and resource loaders
+
+- Change: 81 routines are new in `src/c` (982 in total): in `ui/news_tv.c`, saving and loading a game and the loaders of its text resources; in `ui/main_window.c`, the map scroll bars; in `game/map.c`, river generation and the first coarse map effects. The rest are state readers and writers, file list scans and window helpers in 18 other files.
+- Change: `asmopt.py` compiles an element indexed by a field of its own object (`spilled_element`), a frame string passed before a field of a parameter's object (`local_reference`), and byte `case` selectors compared in AL.
+- Change: `oracle.py` asks for a name's unit first and answers for a scope without that unit without a probe. A failed batch splits at the line DCC names.
+- Change: `c_build.py` splices a routine whose Pascal has nested routines: a filler dropped them, and the callees only they name. It puts a filler after an `{$ENDIF}` that closes a conditional header, keeps the Pascal body of the only caller of `FileSize`, reuses compiled objects by input hash, and prints DCC's output when the link fails.
+- Evidence: 2,386 stored oracle answers are unchanged under the new order of questions. With fillers for `DispatchAccountingTick` and `ApplyInitialCoarseMapEffects`, DCC linked nine segments 28 to 1,795 bytes short.
+- Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
+- Verified: the full build matches both editions' hashes with 982 routines from C. `lint-c.sh`, ruff, `make docs-check` and the generator checks exit 0; `pytest tools launcher` passes (975 tests).

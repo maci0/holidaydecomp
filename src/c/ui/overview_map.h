@@ -34,6 +34,11 @@ typedef struct TOverviewWindowView {
     int8_t LayoutIndex;
 } TOverviewWindowView;
 
+extern uint16_t ProjectOverviewPixelX(uint16_t CellX, uint16_t CellY, TOverviewWindowView *Window);
+extern uint16_t ProjectOverviewPixelY(uint16_t CellX, uint16_t CellY, TOverviewWindowView *Window);
+extern void RedrawOverviewPixelRect(uint8_t LayerMask, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
+                                    uint16_t BottomPixel, uint8_t ExpandLayerBounds, TOverviewWindowView *Window);
+
 extern uint16_t GetOwnershipReliefAtlasY(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetOwnershipSlopeAtlasY(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetTerrainReliefAtlasY(uint16_t CellX, uint16_t CellY);
@@ -44,6 +49,10 @@ extern void BlitOverviewTiles(uint16_t Left, uint16_t Top, uint16_t Right, uint1
                               TAtlasCoordinate AtlasY, void *Window);
 extern void DrawOverviewViewportOutline(TOverviewWindowView *Window);
 extern void EraseOverviewViewportOutline(TOverviewWindowView *Window);
+extern void RefreshOverviewRouteArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX, uint16_t LastCellY,
+                                     TOverviewWindowView *Window);
+extern void RefreshOverviewPlacementArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,
+                                         uint16_t LastCellY, TOverviewWindowView *Window);
 extern void RefreshOverviewChangedArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX, uint16_t LastCellY,
                                        TOverviewWindowView *Window);
 extern void RedrawOverviewMapCellRect(uint8_t Layers, uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,
@@ -51,13 +60,14 @@ extern void RedrawOverviewMapCellRect(uint8_t Layers, uint16_t FirstCellX, uint1
 extern void DrawOverviewPixels(uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel, uint16_t BottomPixel,
                                TOverviewWindowView *Window);
 extern void RedrawOverviewPixelsWithOutline(uint8_t Layers, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
-                                            uint16_t BottomPixel, uint8_t ExpandLayerBounds, uint8_t Outline,
-                                            void *Window);
+                                            uint16_t BottomPixel, uint8_t ExpandLayerBounds, uint8_t EraseOldOutline,
+                                            TOverviewWindowView *Window);
 extern void DrawOverviewPixelsForActiveLayer(uint8_t Layers, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
                                              uint16_t BottomPixel, uint8_t ExpandLayerBounds, void *Window);
 extern void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window);
 extern void SetOverviewVerticalThumb(uint16_t Value, TOverviewWindowView *Window);
-extern int GetOverviewVerticalThumbY(void *Window);
+extern int32_t GetOverviewVerticalThumbY(TOverviewWindowView *Window);
+extern int32_t OverviewVerticalThumbYToScrollValue(int32_t ThumbY, TOverviewWindowView *Window);
 extern void DrawOverviewVerticalThumb(TOverviewWindowView *Window);
 extern void EraseOverviewVerticalThumb(TOverviewWindowView *Window);
 /* REF ARGS */ extern void StepOverviewVerticalScroll(int ScrollDelta, TOverviewWindowView *Window);
@@ -86,5 +96,7 @@ extern uint16_t GetTileRatingAtlasX(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY);
 extern void OverviewPixelsToMapCell(int PixelX, int PixelY, int *CellX, int *CellY, int *PixelRemainderX,
                                     int *PixelRemainderY, TOverviewWindowView *Window);
+extern void ReadOverviewWindowState(void *Stream, struct TOverviewWindowView *Window);
+extern void WriteOverviewWindowState(void *Stream, struct TOverviewWindowView *Window);
 
 #endif

@@ -11,6 +11,7 @@ Questions:
   ("method", Class, Member) -> how the call `X.Member` (no arguments) compiles: an access
   ("basm", Name, Uses)      -> "kind:segment:offset" (kind 0 internal, 1 or 2 import) a BASM `call Name` reaches with only the units Uses in scope,
                                None when BASM rejects it
+  ("unit", Name)            -> the unit a BASM `call Name` reaches with every probe unit in scope, None when BASM rejects it
 An access is ["field", offset, width] | ["call", target, words pushed incl. Self] | ["virtual", VMT slot].
 Targets are "segment:offset" in the probe EXE: equal targets are the same routine. A question DCC rejects
 is answered None.
@@ -21,6 +22,8 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from capstone import CS_ARCH_X86, CS_MODE_16, Cs
@@ -30,9 +33,15 @@ from rebrew.formats.ne_relocations import read_segment_fixups
 DELPHI_IMAGE = "192.168.0.100:5000/rebrew/delphi:1.0-win16"
 PROBE_USES = ("WinTypes", "WinProcs", "SysUtils", "Classes", "Graphics", "Controls", "Forms", "StdCtrls",
               "ExtCtrls", "Buttons", "Dialogs", "Menus", "FileCtrl", "MPlayer")
+PARALLEL_PROBES = 4
+LIBRARY_UNIT = "System"  # in every program's scope
+IMPORT_UNIT = "WinProcs"  # declares the Windows imports
+BASM_KINDS = ("basm", "unit")
 LINE_LIMIT = 120  # DCC rejects a source line over 127 characters (Error 11)
 PUBLIC = re.compile(r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+(\w+)\s*$", re.M)
 PROBE_NAME = re.compile(r"P(\d+)")
+UNIT_CODE = re.compile(r"^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+([0-9A-F]+)H\s+(\w+)\s+CODE\s*$", re.M)
+ERROR_LINE = re.compile(r"PROBE\.DPR\((\d+)\): Error")
 FIELD = re.compile(r"(byte|word|dword) ptr es:\[di(?: \+ (0x[0-9a-f]+|\d+))?\]")
 RESULT_SLOT = re.compile(r"word ptr \[bp - (\d+)\], (0x[0-9a-f]+|\d+)")
 WIDTH = {"byte": 1, "word": 2, "dword": 4}
@@ -51,7 +60,7 @@ def question_source(i: int, q: tuple) -> str:
         return f"procedure P{i}(X: {q[1]}); begin X.{q[2]} := X.{q[2]}; end;"
     if kind == "method":
         return f"procedure P{i}(X: {q[1]}); begin X.{q[2]}; end;"
-    if kind == "basm":
+    if kind in BASM_KINDS:
         return f"procedure P{i}; assembler; asm call {q[1]} end;"
     raise ValueError(f"unknown question {q}")
 
@@ -68,58 +77,105 @@ class Oracle:
         return self.answers.get(json.dumps(q))
 
     def ask(self, questions: list[tuple]) -> None:
+        """A BASM name's unit is asked first: a scope without that unit rejects the name, so no probe is spent on it."""
         todo = list(dict.fromkeys(q for q in questions if not self.known(q)))
+        names = {q[1] for q in todo if q[0] == "basm"}
+        if names:
+            self.ask([("unit", name) for name in sorted(names)])
+            for q in [q for q in todo if q[0] == "basm"]:
+                unit = self.get(("unit", q[1]))
+                if unit is None or unit != LIBRARY_UNIT and unit not in q[2]:
+                    self.answers[json.dumps(q)] = None
+                    todo.remove(q)
         if todo:
             groups: dict[tuple, list[tuple]] = {}
             for q in todo:  # one probe program per uses list
                 groups.setdefault(tuple(q[2]) if q[0] == "basm" else PROBE_USES, []).append(q)
-            for uses, group in groups.items():
-                self.run(group, uses)
+            batches = [(group, uses) for uses, group in groups.items()]
+            with ThreadPoolExecutor(PARALLEL_PROBES) as pool:
+                while batches:
+                    batches = [half for halves in pool.map(lambda batch: self.run(*batch), batches) for half in halves]
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             self.cache_path.write_text(json.dumps(self.answers, indent=0, sort_keys=True))
 
-    def run(self, todo: list[tuple], uses: tuple[str, ...]) -> None:
-        """One DCC run for the batch; DCC stops at the first error, so a failed batch is bisected."""
-        exe = self.compile(todo, uses)
-        if exe is None:
-            if len(todo) == 1:
-                self.answers[json.dumps(todo[0])] = None
-                return
-            half = len(todo) // 2
-            self.run(todo[:half], uses)
-            self.run(todo[half:], uses)
-            return
-        image = NeImage(exe)
-        found = PUBLIC.findall((self.work / "PROBE.MAP").read_text(errors="replace"))
+    def run(self, todo: list[tuple], uses: tuple[str, ...]) -> list[tuple[list[tuple], tuple[str, ...]]]:
+        """One DCC run for the batch. DCC stops at the first error: the parts around the question it names (the halves when it
+        names none) are returned to run next."""
+        self.work.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=self.work) as name:
+            work = Path(name)
+            if self.compile(todo, uses, work):
+                self.classify_all(todo, work)
+                return []
+            bad = rejected(todo, uses, work)
+        if len(todo) == 1:
+            bad = 0
+        if bad is None:
+            parts = [todo[:len(todo) // 2], todo[len(todo) // 2:]]
+        else:
+            self.answers[json.dumps(todo[bad])] = None
+            rest = todo[bad + 1:]
+            parts = [todo[:bad], rest[:len(rest) // 2], rest[len(rest) // 2:]]
+        return [(part, uses) for part in parts if part]
+
+    def classify_all(self, todo: list[tuple], work: Path) -> None:
+        image = NeImage(work / "PROBE.EXE")
+        text = (work / "PROBE.MAP").read_text(errors="replace")
+        found = PUBLIC.findall(text)
+        units = [(int(s, 16), int(o, 16), int(n, 16), unit) for s, o, n, unit in UNIT_CODE.findall(text)]
         starts = sorted((int(s, 16), int(o, 16), n) for s, o, n in found)  # every public bounds a routine
         for k, (segment, offset, name) in enumerate(starts):
             probe = PROBE_NAME.fullmatch(name)
             if probe:
                 index = int(probe.group(1))
                 end = next((o for s, o, _ in starts[k + 1:] if s == segment), None)
-                self.answers[json.dumps(todo[index])] = classify(image, segment, offset, end, todo[index])
+                answer = classify(image, segment, offset, end, todo[index])
+                self.answers[json.dumps(todo[index])] = unit_of(answer, units) if todo[index][0] == "unit" else answer
 
-    def compile(self, todo: list[tuple], uses: tuple[str, ...]) -> Path | None:
-        self.work.mkdir(parents=True, exist_ok=True)
-        for old in self.work.glob("PROBE.*"):
-            old.unlink()
+    def compile(self, todo: list[tuple], uses: tuple[str, ...], work: Path) -> bool:
         body = "\n".join(question_source(i, q) for i, q in enumerate(todo))
+        head = probe_head(uses)
         refs, line = [], "  "
         for i, q in enumerate(todo):  # reference every probe so smart linking keeps it
-            item = f"Keep(@P{i}); " if q[0] in ("member", "method", "instance", "basm") else f"if P{i} = 0 then; "
+            item = f"Keep(@P{i}); " if q[0] in ("member", "method", "instance", *BASM_KINDS) else f"if P{i} = 0 then; "
             if len(line) + len(item) > LINE_LIMIT:
                 refs.append(line)
                 line = "  "
             line += item
         refs.append(line)
-        text = ("program PROBE;\n{$F+,S-}\n" + ("uses\n  " + ",\n  ".join(uses) + ";\n" if uses else "")
-                + f"procedure Keep(P: Pointer); begin end;\n{body}\nbegin\n" + "\n".join(refs) + "\nend.\n")
-        (self.work / "PROBE.DPR").write_text(text, encoding="latin-1")
+        text = f"{head}{body}\nbegin\n" + "\n".join(refs) + "\nend.\n"
+        (work / "PROBE.DPR").write_text(text, encoding="latin-1")
         # DCC is a 16-bit DOS program in a Docker image; no in-process API exists
-        subprocess.run(["docker", "run", "--rm", "-v", f"{self.work}:/work", "-w", "/work", "--entrypoint", "dcc",
+        subprocess.run(["docker", "run", "--rm", "-v", f"{work}:/work", "-w", "/work", "--entrypoint", "dcc",
                         DELPHI_IMAGE, "-GD", "PROBE.DPR"], capture_output=True)
-        exe = self.work / "PROBE.EXE"
-        return exe if exe.is_file() and (self.work / "PROBE.MAP").is_file() else None
+        return (work / "PROBE.EXE").is_file() and (work / "PROBE.MAP").is_file()
+
+
+def probe_head(uses: tuple[str, ...]) -> str:
+    units = "uses\n  " + ",\n  ".join(uses) + ";\n" if uses else ""
+    return f"program PROBE;\n{{$F+,S-}}\n{units}procedure Keep(P: Pointer); begin end;\n"
+
+
+def rejected(todo: list[tuple], uses: tuple[str, ...], work: Path) -> int | None:
+    """The question whose line DCC's error message names, None when it names another line."""
+    log = work / "dccout.txt"
+    error = ERROR_LINE.search(log.read_text(errors="replace")) if log.is_file() else None
+    if error is None:
+        return None
+    line = int(error[1]) - probe_head(uses).count("\n")  # from 1 at the first question
+    owners = [i for i, q in enumerate(todo) for _ in question_source(i, q).splitlines()]
+    return owners[line - 1] if 0 < line <= len(owners) else None
+
+
+def unit_of(answer: object, units: list[tuple[int, int, int, str]]) -> str | None:
+    """The unit an answer to a BASM question lies in."""
+    if not isinstance(answer, str):
+        return None
+    kind, segment, offset = answer.split(":")
+    if kind != "0":
+        return IMPORT_UNIT
+    at = int(segment, 16), int(offset, 16)
+    return next((unit for s, o, size, unit in units if s == at[0] and o <= at[1] < o + size), None)
 
 
 def classify(image: NeImage, segment: int, start: int, end: int | None, q: tuple) -> object:
@@ -164,7 +220,7 @@ def classify(image: NeImage, segment: int, start: int, end: int | None, q: tuple
         return accesses[0][1] if accesses and accesses[0][0] == "field" else None
     if kind == "method":
         return accesses[-1] if accesses else None
-    if kind == "basm":  # BASM falls back to a same-named import when a method is out of scope: keep the kind
+    if kind in BASM_KINDS:  # BASM falls back to a same-named import when a method is out of scope: keep the kind
         site = next((k for i in code if i.mnemonic == "lcall"
                      for k in fixups if i.address <= k < i.address + i.size), None)
         return f"{fixups[site].flags & 3}:{accesses[0][1]}" if site is not None and accesses[0][0] == "call" else None

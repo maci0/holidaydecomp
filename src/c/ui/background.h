@@ -18,5 +18,7 @@ typedef struct THintergrund {
 
 /* REF ARGS */ extern void THintergrund__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THintergrund *Self);
 extern void THintergrund__FilmPanelClick(TObject Sender, THintergrund *Self);
+extern void BackgroundReadStateHook(void *StateFile);  /* ReadStateHook */
+extern void BackgroundWriteStateHook(void *StateFile); /* WriteStateHook */
 
 #endif

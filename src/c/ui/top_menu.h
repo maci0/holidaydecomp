@@ -52,11 +52,15 @@ extern void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift
 extern uint16_t NEAR GetConstructionBankOffset(uint16_t TileX, uint16_t TileY);
 extern void PlaceSelectedConstructionLine(void);
 extern uint8_t CanPlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY);
+extern uint8_t TryPlaceOwnedTileLine(uint8_t Owner, uint8_t StartX, uint8_t StartY, uint8_t EndX, uint8_t EndY,
+                                     uint8_t *LastX, uint8_t *LastY, int32_t *NewlyOwnedTileCount);
 extern uint8_t CanPlaceConstructionCrossingTile(uint16_t TileX, uint16_t TileY);
 extern uint16_t NEAR SelectConnectedConstructionTile(uint16_t TileX, uint16_t TileY);
 extern uint16_t NEAR SelectConstructionCrossingTile(uint16_t TileX, uint16_t TileY);
 extern void PlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY);
 extern void NEAR PlaceConstructionCrossingTile(uint16_t TileX, uint16_t TileY);
 extern void RefreshAdjacentConstructionTiles(uint16_t TileX, uint16_t TileY);
+extern void ReadConstructionDragState(void *StateFile);
+extern void WriteConstructionDragState(void *StateFile);
 
 #endif

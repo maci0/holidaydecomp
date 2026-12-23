@@ -18,6 +18,8 @@ typedef struct TLadenForm {
 extern uint8_t FAR CDECL TLadenForm_VMT[]; /* class reference: far pointer to the VMT */
 extern void QueueSelectedMapLoad(void *State);
 extern void TLadenForm__InitializeMapLoader(void *Self);
+extern void NEAR ScanMapFiles(void);
+extern void PopulateMapLoaderList(TLadenForm *Loader);
 extern void CloseMapLoader(TLadenForm *Loader);
 
 #endif

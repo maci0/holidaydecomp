@@ -11,12 +11,16 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.
 sys.path.insert(0, str(ROOT / "tools"))
 from c_build import (  # noqa: E402
     code_literals,
+    data_reads,
     fill_unit,
     literal_macros,
     own_imports,
     shorten_long_names,
+    table_literal,
     used_units,
 )
+from cbuild.omf import detached_tables  # noqa: E402
+from cbuild.pascal import lex, string_value  # noqa: E402
 
 UNIT = """unit Demo;
 interface
@@ -108,3 +112,46 @@ def test_shorten_long_names_renames_plain_routines_everywhere_and_keeps_methods(
     assert len(alias) <= 32 and alias != long_name
     assert f"A.{alias};" in b
     assert f"TForm1.{long_name}X" in a
+
+
+def test_a_typed_constant_only_filled_routines_read_gets_a_read_in_one_filler(unit_dir):
+    (unit_dir / "DEMO.INC").write_text(
+        "const\n  Raw: array[0..1] of Byte = (1, 2);\n  Shared: Byte = 3;\nvar\n  MonthDays: array[0..1] of Byte absolute Raw;\n",
+        encoding="latin-1")
+    text = UNIT.replace("  Beep;", "  Beep; Count := MonthDays[Shared];").replace("Caption(", "Use(Shared); { MonthDays } Caption(")
+    (unit_dir / "DEMO.PAS").write_text(text, encoding="latin-1")
+    assert data_reads(unit_dir, {0x10020}) == {0x10020: [("mov al, byte ptr Raw", 3)]}
+    assert data_reads(unit_dir, set()) == {}
+
+
+def test_a_jump_table_is_detached_only_when_something_precedes_it():
+    code = bytes(10)  # the routine before: six bytes and a table of two entries
+    user = b"\x2e\xff\xa7\x06\x00\xc3"
+    routines = [("BEFORE", (code, {6, 8}, 0)), ("USER", (user, {3}, 10))]
+    assert detached_tables([0x10000, 0x1000A], routines) == {}
+    assert detached_tables([0x10000, 0x10020], routines) == {0: 6}
+    assert detached_tables([0x10000, 0x10020], [routines[0], ("USER", (b"\xc3", set(), 10))]) == {}
+
+
+def test_a_table_literal_takes_the_tables_bytes():
+    spelled = table_literal(200)
+    assert "".join(string_value(t.text) for t in lex(spelled) if t.kind == "string") == "T" * 199
+    assert max(map(len, spelled.splitlines())) < 126
+    with pytest.raises(SystemExit):
+        table_literal(258)
+
+
+def test_a_functions_pascal_filler_leaves_room_for_its_result():
+    text = "implementation\n{ ADDRESS: MAIN 0x00010004 }\nfunction Busy(A: Word): Boolean;\nbegin\n  Busy := A = 1;\nend;\nend.\n"
+    out = fill_unit(text, {0x10004: 40}, {}, {0x10004: ["'TTT'"]}, {})
+    assert out.count("90h") == 40 - 7 - 4
+    with pytest.raises(SystemExit):
+        fill_unit(text.replace("Boolean", "Real"), {0x10004: 40}, {}, {0x10004: ["'TTT'"]}, {})
+
+
+def test_a_filler_follows_a_header_that_ends_a_conditional():
+    text = ("implementation\n{$IFDEF LAN}\nprocedure Load(A: Word; B: Byte);\n{$ELSE}\n{ ADDRESS: MAIN 0x00010004 }\n"
+            "procedure Load(A: Word);\n{$ENDIF}\nbegin\n  Use(A);\nend;\nend.\n")
+    out = fill_unit(text, {0x10004: 40}, {}, {}, {})
+    assert "procedure Load(A: Word);\n{$ENDIF}\n{$IFNDEF ENGLISH} assembler;" in out
+    assert out.count("{$IF") == out.count("{$ENDIF}")

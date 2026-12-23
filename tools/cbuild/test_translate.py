@@ -1,9 +1,12 @@
 """pascal.py, sema.py and translate.py on small hand-written units."""
 
+import shutil
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from convert import choice_vectors
 from pascal import ParseError, Routine, lex, parse, routines
 from sema import Program
 from translate import Output, Translator, Unsupported
@@ -29,7 +32,9 @@ var
   Shape: TShape;
   Chosen: set of Byte;
   Shift: Integer;
+  Grid: array[0..3, 0..4] of Word;
 function Twice(Value: Integer): Integer;
+function Funds(Owner: Byte): LongInt;
 implementation
 {$F+}
 { ADDRESS: MAIN 0x00010000 }
@@ -87,6 +92,22 @@ begin
     2: Total := 2;
   end;
 end;
+{ ADDRESS: MAIN 0x000100f0 }
+procedure ReadGrid(Row, Column: Integer);
+begin
+  Total := Grid[Row, Column];
+end;
+{ ADDRESS: MAIN 0x00010ef0 }
+function Funds(Owner: Byte): LongInt;
+begin
+  Funds := Total;
+end;
+{ ADDRESS: MAIN 0x00010f00 }
+procedure CompareCall(Price: LongInt);
+begin
+  if Price > Funds(1) then Total := 1;
+  if Price < Funds(1) then Total := 2;
+end;
 end.
 """
 
@@ -104,10 +125,16 @@ def translate(prog: Program, name: str, choices: tuple[int, ...] = ()) -> tuple[
 
 
 @pytest.fixture
-def prog() -> Program:
-    tmp = ROOT / ".scratch" / f"test_translate-{uuid.uuid4().hex}"
-    tmp.mkdir(parents=True)
-    return program(tmp)
+def folder() -> Iterator[Path]:
+    path = ROOT / ".scratch" / f"test_translate-{uuid.uuid4().hex}"
+    path.mkdir(parents=True)
+    yield path
+    shutil.rmtree(path)
+
+
+@pytest.fixture
+def prog(folder: Path) -> Program:
+    return program(folder)
 
 
 def test_lexer_drops_inactive_conditional_arms_and_keeps_addresses() -> None:
@@ -155,6 +182,14 @@ def test_longint_multiply_is_a_plain_c_product(prog: Program) -> None:
     assert "Total = 0" not in text  # the ENGLISH arm is not compiled
 
 
+def test_a_long_compared_with_a_call_can_evaluate_the_call_first(prog: Program) -> None:
+    plain, _, tr = translate(prog, "CompareCall")
+    assert "Price > " in plain and [kind for _, kind in tr.points].count("long") == 2
+    first, out, _ = translate(prog, "CompareCall", tuple(int(kind == "long") for _, kind in tr.points))
+    assert "LONG_GREATER(Funds(1), Price) != 0" in first and "LONG_LESS(Funds(1), Price) != 0" in first
+    assert out.externs["LONG_GREATER"] == "extern uint8_t LONG_GREATER(int32_t Right, int32_t Left);"
+
+
 def test_if_has_a_goto_spelling_as_a_decision_point(prog: Program) -> None:
     plain, _, tr = translate(prog, "Pick")
     assert tr.points == [(2, "if")]
@@ -200,3 +235,80 @@ def test_set_membership_abs_and_logical_shift(prog: Program) -> None:
 def test_if_arm_of_a_case_chain_keeps_the_next_arm(prog: Program) -> None:
     chain, _, _ = translate(prog, "Nested", (1,))
     assert "if (Kind == 1) { if (Total == 0) Total = 1; } else if (Kind == 2) Total = 2;" in chain
+
+
+TEXTS = """unit Demo;
+interface
+type TName = string[20];
+var Title: TName; Names: array[1..4] of string; Data: file; Count: Word;
+implementation
+{ ADDRESS: MAIN 0x00010000 }
+procedure SetTitle(const Text: string);
+begin
+  Title := Text;
+  Names[2] := Title + '!';
+end;
+{ ADDRESS: MAIN 0x00010010 }
+function Echo(Text: string): string;
+begin
+  Echo := Text;
+end;
+{ ADDRESS: MAIN 0x00010030 }
+procedure Load(var Total: LongInt; P: Pointer);
+begin
+  BlockRead(Data, Count, 2);
+  BlockRead(Data, Total, 4);
+end;
+{ ADDRESS: MAIN 0x00010040 }
+procedure Use;
+var N: LongInt;
+begin
+  Load(N, nil);
+  Title := Echo(Title);
+end;
+end.
+"""
+
+
+@pytest.fixture
+def texts(folder: Path) -> Program:
+    (folder / "DEMO.PAS").write_text(TEXTS, encoding="latin-1")
+    return Program(folder)
+
+
+def test_string_assignment_and_concatenation_use_the_runtime_calls(texts: Program) -> None:
+    text, out, _ = translate(texts, "SetTitle")
+    assert "PStrStore(Text, Title, 20);" in text
+    assert "PStrLoad(Temp1, Title); PStrCat(Temp1, CODE_LITERAL(0x0)); PStrStore(Temp1, Names[2 - 1], 255);" in text
+    assert out.externs["PStrCat"].startswith("/* STRING RESULT */")
+
+
+def test_string_function_writes_its_hidden_result_and_copies_a_value_parameter(texts: Program) -> None:
+    text, _, _ = translate(texts, "Echo")
+    assert text.startswith("/* STRING RESULT */\nvoid NEAR Echo(uint8_t *Result, uint8_t *TextArg)")
+    assert "StrParam(Text, TextArg);" in text and "PStrStore(Text, Result, 255);" in text
+
+
+def test_blockread_takes_addresses_and_a_nil_result(texts: Program) -> None:
+    text, _, _ = translate(texts, "Load")
+    assert "BlockRead(Data, &Count, 2, 0);" in text and "BlockRead(Data, Total, 4, 0);" in text
+
+
+def test_reference_parameters_are_named_by_position(texts: Program) -> None:
+    text, out, _ = translate(texts, "Use")
+    assert "Load(&N, 0);" in text and "Echo(Temp1, Title); PStrStore(Temp1, Title, 20);" in text
+    assert out.externs["Load"].startswith("/* REF ARGS 1 */ ")
+    assert out.externs["Echo"].startswith("/* STRING RESULT */ /* REF ARGS 1 */ ")
+
+
+def test_a_word_cell_can_form_its_columns_offset_first(prog: Program) -> None:
+    plain, _, tr = translate(prog, "ReadGrid")
+    assert "Grid[Row][Column]" in plain and (3, "index") in tr.points
+    scaled, _, _ = translate(prog, "ReadGrid", tuple(2 * (kind == "index") for _, kind in tr.points))
+    assert "(_DX = Column * 2, *(uint16_t NEAR *)&((uint8_t NEAR *)Grid)[Row * sizeof(Grid[0]) + _DX])" in scaled
+
+
+def test_choice_vectors_cover_the_largest_option_count_of_a_kind() -> None:
+    alike, others = choice_vectors([(2, "index"), (3, "index")])
+    assert alike == [(0, 0), (1, 1), (2, 2)]
+    assert (0, 2) in others and not set(alike) & set(others)

@@ -19,6 +19,28 @@
 #define CONTROL_BOUNDS(Obj, Control) (&MENU_BOUND(Obj, Control))
 #endif
 
+/* Obj.ChoiceVariants^[Obj.BuildMode, Choice, Variant]: a building kind */
+#ifdef __BORLANDC__ /* the variant's offset is formed first, in CX, then the choice's, in DX */
+#define CHOICE_VARIANT(Obj, Choice, Variant)                                                                           \
+    (_DX = (Choice) << 3, ((int *)((uint8_t *)((Obj)->ChoiceVariants - 9)[(Obj)->BuildMode] + _DX))[Variant])
+#define ROTATED_CHOICE_KIND(Obj, Choice, Rotation)                                                                     \
+    (_CX = (Rotation) << 1, _DX = (Choice) << 3,                                                                       \
+     *(int *)((uint8_t *)((Obj)->ChoiceVariants - 9)[(Obj)->BuildMode] + _DX + _CX))
+#else
+#define CHOICE_VARIANT(Obj, Choice, Variant) (((Obj)->ChoiceVariants - 9)[(Obj)->BuildMode][Choice][Variant])
+#define ROTATED_CHOICE_KIND CHOICE_VARIANT
+#endif
+#define CHOICE_KIND(Obj, Choice) CHOICE_VARIANT(Obj, Choice, 0)
+
+/* the variant of the choice after the mode's last */
+#ifdef __BORLANDC__ /* the choice's offset is formed first, in DX */
+#define NEW_CHOICE(Obj, Mode, Variant)                                                                                 \
+    (*(int *)(_DX = ((Obj)->ChoiceCounts - 9)[Mode] << 3,                                                              \
+              (uint8_t *)((Obj)->ChoiceVariants - 9)[Mode] + _DX + (Variant) * 2))
+#else
+#define NEW_CHOICE(Obj, Mode, Variant) (((Obj)->ChoiceVariants - 9)[Mode][((Obj)->ChoiceCounts - 9)[Mode]][Variant])
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0003015f */
 /* FRAME 2 */
@@ -82,6 +104,146 @@ void RestoreBuildMenuRect(int X0, int Y0, int X1, int Y1, TBuildMenuState *Obj)
     BitBlt(L.DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, L.SourceDC, X0, Y0, 0x00CC0020L);
 }
 #endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00031502 */
+/* FRAME 256 */
+void DrawBuildMenuControlText(int8_t ControlIndex, uint16_t Alignment, uint16_t FontIndex, uint8_t *TextArg,
+                              TBuildMenuState *Obj)
+{
+    uint8_t Text[256];
+    StrParam(Text, TextArg);
+    RestoreBuildMenuControlBitmap(ControlIndex, Obj);
+    DrawBitmapText(
+        *(TObject *)&Obj->MenuImage, FontIndex, CONTROL_BOUNDS(Obj, ControlIndex)->Left,
+        CONTROL_BOUNDS(Obj, ControlIndex)->Top - 1,
+        RIGHT_FIRST(_CX, CONTROL_BOUNDS(Obj, ControlIndex)->Right, -, CONTROL_BOUNDS(Obj, ControlIndex)->Left), 0,
+        Alignment, Text);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000315e1 */
+/* FRAME 256 */
+void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *CaptionArg, TBuildMenuState *Obj)
+{
+    uint8_t Caption[256];
+    StrParam(Caption, CaptionArg);
+    DrawBitmapText(
+        *(TObject *)&Obj->MenuImage, 9, CONTROL_BOUNDS(Obj, ControlIndex)->Left,
+        CONTROL_BOUNDS(Obj, ControlIndex)->Top + 1,
+        RIGHT_FIRST(_CX, CONTROL_BOUNDS(Obj, ControlIndex)->Right, -, CONTROL_BOUNDS(Obj, ControlIndex)->Left), 0, 1,
+        Caption);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000316c8 */
+#define SELECTED_CHOICE(Obj) (((Obj)->SelectedChoice - 9)[(Obj)->BuildMode])
+#define CHOICE_ROTATION(Obj) (((Obj)->ChoiceRotation - 9)[(Obj)->BuildMode])
+#define SELECTED_RULE PlacementRules[SelectedConstructionKind]
+#define SELECTED_PRICE BuildingPrices[SelectedConstructionKind]
+/* a detail line from a string function, evaluated between the arguments */
+#define DRAW_DETAIL(Control, Function, Value)                                                                          \
+    DrawBuildMenuControlText(Control, 2, 9, (Function(Temp, Value), Temp), Obj)
+/* FRAME 256 */
+void DrawSelectedBuildingDetails(TBuildMenuState *Obj)
+{
+    uint8_t Temp[256];
+    Obj->CanRotateChoice = 0;
+    switch (Obj->BuildMode) {
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+            if (CHOICE_VARIANT(Obj, SELECTED_CHOICE(Obj), 1) != -1)
+                Obj->CanRotateChoice = 1;
+            if (Obj->CanRotateChoice != 0)
+                SelectedConstructionKind = ROTATED_CHOICE_KIND(Obj, SELECTED_CHOICE(Obj), CHOICE_ROTATION(Obj));
+            else
+                SelectedConstructionKind = CHOICE_KIND(Obj, SELECTED_CHOICE(Obj));
+            break;
+    }
+    DrawBuildMenuControlText(11, 1, 10, BuildingLongNames[SelectedConstructionKind], Obj);
+    DRAW_DETAIL(14, FormatScaledInteger, SELECTED_PRICE.BasePrice);
+    DRAW_DETAIL(17, IntToStr, SELECTED_RULE.BuildTime);
+    DrawBuildMenuControlText(18, 0, 9, BuildingCategoryNames[SELECTED_RULE.Category], Obj);
+    DRAW_DETAIL(20, FormatScaledInteger, SELECTED_PRICE.MaintenanceCost);
+    DRAW_DETAIL(26, FormatScaledInteger, SELECTED_PRICE.RevenueRate);
+    DRAW_DETAIL(23, IntToStr, SELECTED_RULE.Capacity);
+    DrawBuildingPreviewBackground(Obj);
+    DrawBuildingPreview(Obj);
+    if (Obj->CanRotateChoice != 0)
+        RestoreBuildRotationButton(Obj);
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00031917 */
+/* FRAME 258 */
+void DrawBuildChoiceRow(int Row, uint8_t Selected, uint8_t *TextArg, TBuildMenuState *Obj)
+{
+    struct {
+        int RowTop;
+        uint8_t Text[256];
+    } L;
+    StrParam(L.Text, TextArg);
+    L.RowTop = RIGHT_FIRST(_DX, MENU_BOUND(Obj, 8).Top + 2, +, Row * 15);
+    RestoreBuildMenuRect(MENU_BOUND(Obj, 8).Left, L.RowTop + 1, MENU_BOUND(Obj, 8).Right, L.RowTop + 15, Obj);
+    if (Selected != 0)
+        DrawBitmapText(*(TObject *)&Obj->MenuImage, 10, MENU_BOUND(Obj, 8).Left + 2, L.RowTop, 200, 0, 0, L.Text);
+    else
+        DrawBitmapText(*(TObject *)&Obj->MenuImage, 9, MENU_BOUND(Obj, 8).Left + 2, L.RowTop, 200, 0, 0, L.Text);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00031a43 */
+/* FRAME 4 */
+/* ARM CALLS */
+void DrawBuildMenuChoiceList(TBuildMenuState *Obj)
+{
+    int ChoiceIndex, Row;
+    switch (Obj->BuildMode) {
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+            Row = 0;
+            ChoiceIndex = (Obj->FirstVisibleChoice - 9)[Obj->BuildMode];
+            for (;;) {
+                if (!((BuildMenuVisibleRows - 1)[Obj->LayoutIndex] > Row &&
+                      (int)(Obj->ChoiceCounts - 9)[Obj->BuildMode] > ChoiceIndex))
+                    break;
+                if ((Obj->SelectedChoice - 9)[Obj->BuildMode] == ChoiceIndex)
+                    DrawBuildChoiceRow(Row, 1, BuildingShortNames[CHOICE_KIND(Obj, ChoiceIndex)], Obj);
+                else
+                    DrawBuildChoiceRow(Row, 0, BuildingShortNames[CHOICE_KIND(Obj, ChoiceIndex)], Obj);
+                Row++;
+                ChoiceIndex++;
+            }
+            break;
+    }
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031cff */
@@ -236,6 +398,102 @@ void SelectBuildChoiceAtListY(int ListY, TBuildMenuState *Obj)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000323f8 */
+/* FRAME 2 */
+void AddBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj)
+{
+    int Mode;
+    Mode = ClassBuildModes[PlacementRules[BuildingKind].ClassID];
+    if ((Obj->ChoiceCounts - 9)[Mode] < 20) {
+        _CX = BuildingKind;
+        NEW_CHOICE(Obj, Mode, 0) = _CX;
+        _AL = BuildingKind;
+        if (_AL == 113 || _AL == 117 || _AL == 88 || _AL == 92 || _AL == 96 || _AL == 100 || _AL == 104) {
+            _CX = BuildingKind + 1;
+            NEW_CHOICE(Obj, Mode, 1) = _CX;
+            _CX = BuildingKind + 2;
+            NEW_CHOICE(Obj, Mode, 2) = _CX;
+            _CX = BuildingKind + 3;
+            NEW_CHOICE(Obj, Mode, 3) = _CX;
+        } else if (WORD_RIGHT_FIRST(_DX, Footprints[BuildingKind].QuarterTurnKind, !=, BuildingKind)) {
+            _CX = Footprints[BuildingKind].QuarterTurnKind;
+            NEW_CHOICE(Obj, Mode, 1) = _CX;
+            _CX = BuildingKind;
+            NEW_CHOICE(Obj, Mode, 2) = _CX;
+            _CX = Footprints[BuildingKind].QuarterTurnKind;
+            NEW_CHOICE(Obj, Mode, 3) = _CX;
+        } else {
+            NEW_CHOICE(Obj, Mode, 1) = -1;
+            NEW_CHOICE(Obj, Mode, 2) = -1;
+            NEW_CHOICE(Obj, Mode, 3) = -1;
+        }
+        (Obj->ChoiceCounts - 9)[Mode]++;
+        (Obj->SelectableCount - 9)[Mode]++;
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000326b9 */
+/* a choice's variant of any mode; the choice's offset is formed first, in DX */
+#ifdef __BORLANDC__
+#define MODE_CHOICE(Mode, Choice, Variant)                                                                             \
+    (*(int *)(_DX = (Choice) << 3, (uint8_t *)(Obj->ChoiceVariants - 9)[Mode] + _DX + (Variant) * 2))
+#else
+#define MODE_CHOICE(Mode, Choice, Variant) ((Obj->ChoiceVariants - 9)[Mode][Choice][Variant])
+#endif
+#define CHOICE_COUNT (Obj->ChoiceCounts - 9)[Mode]
+#define IS_CHOICE(Variant) WORD_RIGHT_FIRST(_DX, BuildingKind, ==, MODE_CHOICE(Mode, ChoiceIndex, Variant))
+#define MOVE_CHOICE_DOWN(Variant)                                                                                      \
+    _CX = MODE_CHOICE(Mode, ChoiceIndex + 1, Variant);                                                                 \
+    MODE_CHOICE(Mode, ChoiceIndex, Variant) = _CX
+/* FRAME 8 */
+void RemoveBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj)
+{
+    int Mode, FoundIndex, ChoiceIndex, Last;
+    FoundIndex = 255;
+    Mode = ClassBuildModes[PlacementRules[BuildingKind].ClassID];
+    Last = CHOICE_COUNT - 1;
+    ChoiceIndex = 0;
+    if (ChoiceIndex <= Last) {
+        for (;; ChoiceIndex++) {
+            if (IS_CHOICE(0) || IS_CHOICE(1) || IS_CHOICE(2) || IS_CHOICE(3)) {
+                FoundIndex = ChoiceIndex;
+                ChoiceIndex = CHOICE_COUNT - 1;
+            }
+            if (ChoiceIndex == Last)
+                break;
+        }
+    }
+    if (FoundIndex != 255) {
+        Last = CHOICE_COUNT - 2;
+        ChoiceIndex = FoundIndex;
+        if (ChoiceIndex <= Last) {
+            for (;; ChoiceIndex++) {
+                MOVE_CHOICE_DOWN(0);
+                MOVE_CHOICE_DOWN(1);
+                MOVE_CHOICE_DOWN(2);
+                MOVE_CHOICE_DOWN(3);
+                if (ChoiceIndex == Last)
+                    break;
+            }
+        }
+        MODE_CHOICE(Mode, CHOICE_COUNT - 1, 0) = -1;
+        MODE_CHOICE(Mode, CHOICE_COUNT - 1, 1) = -1;
+        MODE_CHOICE(Mode, CHOICE_COUNT - 1, 2) = -1;
+        MODE_CHOICE(Mode, CHOICE_COUNT - 1, 3) = -1;
+        CHOICE_COUNT--;
+        (Obj->SelectableCount - 9)[Mode]--;
+        (Obj->SelectedChoice - 9)[Mode] = 0;
+    }
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000329f7 */
 void RefreshSelectedBuildingPreview(TBuildMenuState *Menu)
@@ -283,6 +541,62 @@ void ReleaseBuildMenuTables(TBuildMenuState *Obj)
     FreeMem(*(TObject *)&Obj->ModeCaptions, 0xC00);
     FreeMem(*(TObject *)&Obj->ControlBounds, 0x200);
     TForm__Hide(Obj);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00033350 */
+void WriteBuildMenuState(void *StateFile, TBuildMenuState *Menu)
+{
+    BlockWrite(StateFile, Menu->ChoiceCounts, 12, 0);
+    BlockWrite(StateFile, Menu->ChoiceVariants, 12 * 20 * 4 * sizeof(int), 0);
+    BlockWrite(StateFile, &Menu->BuildMode, 1, 0);
+    BlockWrite(StateFile, &Menu->MainMenuItem, 1, 0);
+    BlockWrite(StateFile, Menu->SelectedChoice, sizeof Menu->SelectedChoice, 0);
+    BlockWrite(StateFile, Menu->SelectableCount, sizeof Menu->SelectableCount, 0);
+    BlockWrite(StateFile, Menu->ChoiceRotation, sizeof Menu->ChoiceRotation, 0);
+    BlockWrite(StateFile, &Menu->CanRotateChoice, 1, 0);
+    BlockWrite(StateFile, &Menu->PressedControl, 1, 0);
+    BlockWrite(StateFile, &Menu->LayoutIndex, 1, 0);
+    BlockWrite(StateFile, Menu->FirstVisibleChoice, 12 * sizeof(int), 0);
+    BlockWrite(StateFile, &Menu->TitleDoubleClick, 1, 0);
+    BlockWrite(StateFile, &Menu->ActiveToolLayoutShown, 1, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000334a0 */
+void ReadBuildMenuState(void *StateFile, TBuildMenuState *Menu)
+{
+    BlockRead(StateFile, Menu->ChoiceCounts, 12, 0);
+    BlockRead(StateFile, Menu->ChoiceVariants, 12 * 20 * 4 * sizeof(int), 0);
+    BlockRead(StateFile, &Menu->BuildMode, 1, 0);
+    BlockRead(StateFile, &Menu->MainMenuItem, 1, 0);
+    BlockRead(StateFile, Menu->SelectedChoice, sizeof Menu->SelectedChoice, 0);
+    BlockRead(StateFile, Menu->SelectableCount, sizeof Menu->SelectableCount, 0);
+    BlockRead(StateFile, Menu->ChoiceRotation, sizeof Menu->ChoiceRotation, 0);
+    BlockRead(StateFile, &Menu->CanRotateChoice, 1, 0);
+    BlockRead(StateFile, &Menu->PressedControl, 1, 0);
+    BlockRead(StateFile, &Menu->LayoutIndex, 1, 0);
+    BlockRead(StateFile, Menu->FirstVisibleChoice, 12 * sizeof(int), 0);
+    BlockRead(StateFile, &Menu->TitleDoubleClick, 1, 0);
+    BlockRead(StateFile, &Menu->ActiveToolLayoutShown, 1, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000335f0 */
+/* FRAME 2 */
+void SetMidiOutputVolume(int32_t VolumePercent)
+{
+    uint16_t MidiResultCode;
+    MidiVolumePercent = VolumePercent;
+    ScaledMidiVolume = LONG_SUM(LONG_PRODUCT(RIGHT_CHANNEL, LONG_PRODUCT(VOLUME_STEP, MidiVolumePercent)),
+                                LONG_PRODUCT(VOLUME_STEP, MidiVolumePercent));
+    MidiResultCode = midiOutSetVolume(MEDIA_DEVICE_ID(BackgroundFormPtr->MusikMediaPlayer), ScaledMidiVolume);
+    (void)MidiResultCode;
+    MidiResultCode = midiOutSetVolume(MEDIA_DEVICE_ID(BackgroundFormPtr->MusikMediaPlayer) + 1, ScaledMidiVolume);
+    (void)MidiResultCode;
 }
 #endif
 
@@ -349,12 +663,12 @@ void StopMusicPlayback(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000338f6 */
-void WriteStateHook(void *StateFile)
+void BuildMenuWriteStateHook(void *StateFile)
 {
 }
 
 /* ADDRESS: MAIN 0x000338fd */
-void ReadStateHook(void *StateFile)
+void BuildMenuReadStateHook(void *StateFile)
 {
 }
 #endif
@@ -396,6 +710,21 @@ int8_t GetMainMenuItemUnderCursor(void)
             break;
     }
     return L.Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0003399a */
+/* The original tests for the auction tool and then does nothing. */
+void ClearMouseHistoryHold(void)
+{
+    HoldMouseHistory = 0;
+    if (PointerShiftBits & 8) {
+        switch (ActiveMapToolMode) {
+            case 16:
+                break;
+        }
+    }
 }
 #endif
 

@@ -7,14 +7,39 @@
 /* STRING RESULT */ extern void IntToStr(uint8_t *Result, int32_t Value); /* SysUtils */
 extern void *GetMem(uint16_t Size);
 extern void FreeMem(TObject P, uint16_t Size);
-extern void BlockRead(void *F, void *Buf, uint16_t Count, uint16_t *Result);
-extern void BlockWrite(void *F, void *Buf, uint16_t Count, uint16_t *Result);
+/* REF ARGS */ extern void BlockRead(void *F, void *Buf, uint16_t Count, uint16_t *Result);
+/* REF ARGS */ extern void BlockWrite(void *F, void *Buf, uint16_t Count, uint16_t *Result);
+extern void AssignFile(void *F, uint8_t *FileName);
+extern void ResetFile(void *F, uint16_t RecordSize);
+extern void RewriteFile(void *F, uint16_t RecordSize);
+extern void CloseFile(void *F);
+extern int IOResult(void);
+extern void AssignText(void *F, uint8_t *FileName);
+extern void ResetText(void *F);
+extern void CloseText(void *F);
+/* Read and ReadLn on a Text: each item's routine leaves F on the stack for the next, ReadEnd or ReadLnEnd takes it */
+/* STRING RESULT */ extern void ReadString(void *F, uint8_t *S, uint16_t MaxLength);
+/* FILE STAYS */ extern int32_t ReadInteger(void *F);
+extern void ReadEnd(void *F);
+extern void ReadLnEnd(void *F);
+#define READ_LINE(File, Line) ReadLnEnd((ReadString(File, Line, 255), File)) /* ReadLn(File, Line) */
+extern uint8_t Eof(void *F);
+extern int32_t FileSize(void *F);
+extern void SeekFile(void *F, int32_t Position);
+extern void SysHalt(void); /* System.Halt, exit code in AX */
+#define Halt(Code) (_AX = (Code), SysHalt())
+/* STRING RESULT */ extern void SysCopy(uint8_t *Temp, uint8_t *S, int Index,
+                                        int Count);                           /* System: Copy(S, Index, Count) */
+extern int32_t StrToInt(uint8_t *S);                                          /* SysUtils */
+extern int FindFirst(uint8_t *Mask, uint16_t Attributes, TSearchRec *Search); /* SysUtils */
+extern int FindNext(TSearchRec *Search);
 extern int32_t SysLongDiv(void);                                          /* System: DX:AX / BX:CX, result in DX:AX */
 /* STRING RESULT */ extern void PStrLoad(uint8_t *Temp, uint8_t *Source); /* System: Temp := Source */
 /* REF ARGS */ extern void PStrStore(uint8_t *Source, uint8_t *Dest, uint8_t MaxLength); /* System string assignment */
 /* STRING RESULT */ extern void PStrCat(uint8_t *Temp, uint8_t *Source);           /* System: Temp := Temp + Source */
 /* STRING RESULT */ extern void SysCharStr(uint8_t *Dest, uint8_t Ch);             /* System: Char -> string */
 extern void SysInsert(uint8_t *Source, uint8_t *S, uint16_t MaxLength, int Index); /* System.Insert */
+extern void SysDelete(uint8_t *S, int Index, int Count);                           /* System.Delete */
 extern void CDECL
 SysSetMask(void); /* System: AL element, AH 1, DX set size -> DX byte index, AL bit mask; name unverified */
 /* Pascal `Element in Set`: Set is a byte array, one bit per element */
@@ -24,18 +49,47 @@ SysSetMask(void); /* System: AL element, AH 1, DX set size -> DX byte index, AL 
 #else
 #define IN_SET(Set, Element) (((Set)[(Element) >> 3] & 1 << ((Element) & 7)) != 0)
 #endif
+/* `Element in Set` for a one-byte set, its Element in _CL */
+#ifdef __BORLANDC__
+#define IN_SMALL_SET(Set, Element) ((Element) < 8 && (_AL = 1, _AL <<= (Element), (Set) & _AL))
+#else
+#define IN_SMALL_SET(Set, Element) ((Element) < 8 && ((Set) & 1 << (Element)))
+#endif
+/* A nested routine's hidden last argument: the enclosing routine's frame */
+#ifdef __BORLANDC__
+#define ENCLOSING_FRAME _BP
+#else
+#define ENCLOSING_FRAME 0
+#endif
 /* LongInt operators whose right operand Delphi evaluates first: pseudo-routines, expanded by asmopt */
 #ifdef __BORLANDC__
 extern int32_t LONG_SUM(int32_t Right, int32_t Left);
 extern int32_t LONG_DIFFERENCE(int32_t Right, int32_t Left);
 extern int32_t LONG_PRODUCT(int32_t Right, int32_t Left);
 extern int32_t LONG_QUOTIENT(int32_t Right, int32_t Left);
+extern uint16_t WORD_DIFFERENCE(uint16_t Right, uint16_t Left); /* the left operand is a call's result */
+extern uint16_t WORD_SUM(uint16_t Right, uint16_t Left);
+extern int32_t LONG_ABS(int32_t Value);
+extern void LONG_STORE(int32_t Value, int32_t *Dest);     /* *Dest = Value, the value formed first */
+extern uint8_t LONG_GREATER(int32_t Right, int32_t Left); /* conditions only */
+extern uint8_t LONG_AT_LEAST(int32_t Right, int32_t Left);
+extern uint8_t LONG_LESS(int32_t Right, int32_t Left);
+extern uint8_t LONG_EQUAL(int32_t Right, int32_t Left);
 #else
+#define LONG_GREATER(Right, Left) ((Left) > (Right))
+#define LONG_AT_LEAST(Right, Left) ((Left) >= (Right))
+#define LONG_LESS(Right, Left) ((Left) < (Right))
+#define LONG_EQUAL(Right, Left) ((Left) == (Right))
 #define LONG_SUM(Right, Left) ((Left) + (Right))
 #define LONG_DIFFERENCE(Right, Left) ((Left) - (Right))
 #define LONG_PRODUCT(Right, Left) ((Left) * (Right))
 #define LONG_QUOTIENT(Right, Left) ((Left) / (Right))
+#define WORD_DIFFERENCE(Right, Left) ((uint16_t)((Left) - (Right)))
+#define WORD_SUM(Right, Left) ((uint16_t)((Left) + (Right)))
+#define LONG_ABS(Value) ((Value) < 0 ? -(Value) : (Value))
+#define LONG_STORE(Value, Dest) (*(Dest) = (Value))
 #endif
+/* REF ARGS */ extern void FillChar(void *Dest, uint16_t Count, uint8_t Value);
 extern uint16_t Random(uint16_t Range);
 extern void Randomize(void);
 extern int CDECL __abs__(int); /* Borland intrinsic, inline cwd/xor/sub */

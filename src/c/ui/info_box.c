@@ -7,6 +7,7 @@
 #include "render/graphics.h"
 #include "game/sound.h"
 #include "ui/info_box.h"
+#include "ui/game_over.h"
 #include "ui/main_window.h"
 
 #ifdef SPLICE
@@ -81,6 +82,39 @@ void DrawInfoGroupHeader(int8_t Group, TInfoBoxState *Info)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00070c00 */
+/* Value, a space and the caption for money per period, evaluated between the arguments */
+#define DRAW_FOOTER(Temp, Function, Value)                                                                             \
+    DrawBitmapText(                                                                                                    \
+        *(TObject *)&Info->Image, 9, Layout->FooterLeft, Info->LayoutHeight, Layout->FooterWidth, 0, 1,                \
+        (Function(Temp, Value), PStrCat(Temp, CODE_LITERAL(0x0BFE)), PStrCat(Temp, CommonCaptionsPtr[5]), Temp))
+/* FRAME 264 */
+/* IF CHAIN */
+void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info)
+{
+    TInfoGroupLayout *Layout; /* with GroupLayouts^[Group] */
+    Layout = &InfoBoxGroupLayouts[Group];
+    _AL = Group;
+    if (_AL == 1) {
+        uint8_t Text[256];
+        DRAW_FOOTER(Text, FormatScaledInteger, ((TFirstRegionChild *)Info->Building)->Fee / 4);
+    } else if (_AL == 2) {
+        struct {
+            uint8_t Text[256];
+            const TSecondRegionChild *With;
+        } L; /* with Info.Building^ */
+        L.With = (TSecondRegionChild *)Info->Building;
+        DRAW_FOOTER(
+            L.Text, FormatScaledHundredths,
+            LONG_QUOTIENT((int32_t)PlacementRules[L.With->Node.StructureKind].Capacity, L.With->Price * 100 / 30));
+    }
+}
+#undef DRAW_FOOTER
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00070d3a */
 /* FRAME 6 */
@@ -145,6 +179,44 @@ void InitializeInfoBoxEntryBitmaps(void *UnusedWindow)
     L.With->PressedBitmapIndex = 7;
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00071a75 */
+/* FRAME 4 */
+void DrawVisibleInfoBoxSections(TInfoBoxState *Info)
+{
+    int8_t RowIndex, GroupIndex, ButtonIndex;
+    for (ButtonIndex = 0;; ButtonIndex++) {
+        InfoBoxButtonTable[ButtonIndex].Visible = 0;
+        if (ButtonIndex == 8)
+            break;
+    }
+    for (RowIndex = 0;; RowIndex++) {
+        if (MAP_CELL(Info->RowVisibilityMasks, (int8_t)Info->DisplayMode, RowIndex) != 0)
+            DrawInfoBoxTextRow(RowIndex, Info);
+        if (RowIndex == 16)
+            break;
+    }
+    if (InfoBoxLatched != 0) {
+        if (IsValidPackedMapPoint(Info->PackedMapPoint)) {
+            if (MAP_CELL(TileOwnerIdMap, LOW_INT(Info->PackedMapPoint), HIGH_INT(Info->PackedMapPoint)) <= 1 &&
+                MAP_CELL(TerrainBaseKindMap, LOW_INT(Info->PackedMapPoint), HIGH_INT(Info->PackedMapPoint)) !=
+                    WATER_TERRAIN) {
+                for (GroupIndex = 0;; GroupIndex++) {
+                    if (MAP_CELL(InfoBoxModeGroups, (int8_t)Info->DisplayMode, GroupIndex) != 0)
+                        DrawInfoGroup(GroupIndex, Info);
+                    if (GroupIndex == 7)
+                        break;
+                }
+            } else
+                DrawInfoGroup(7, Info);
+        } else
+            DrawInfoGroup(7, Info);
+    }
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00071b92 */

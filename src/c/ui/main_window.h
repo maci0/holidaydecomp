@@ -6,6 +6,9 @@
 #include "vcl.h"
 #include "render/bitmap_controls.h"
 
+#define SCROLL_ARROW_PIXELS 16 /* the main and overview windows' scrollbars */
+#define THUMB_TRAVEL_INSET 19
+
 /* SCHIRM.THauptschirm. */
 typedef struct THauptschirm {
     TFormFields Form;
@@ -39,13 +42,17 @@ extern void RefreshMainMapScrollbars(THauptschirm *Window);
 extern void RestoreMapScrollbarBackgrounds(THauptschirm *Window);
 extern void SetScrollCoordinatesFromViewportOrigin(THauptschirm *Window);
 extern void RecenterMainMapViewport(int MapX, int MapY, THauptschirm *Window);
-extern void DrawVerticalMapScrollbarThumb(void *Window);
-extern void RestoreVerticalMapScrollbarBackground(void *Window);
-extern void DrawHorizontalMapScrollbarThumb(void *Window);
-extern void RestoreHorizontalMapScrollbarBackground(void *Window);
+extern void DrawVerticalMapScrollbarThumb(THauptschirm *Window);
+extern void RestoreVerticalMapScrollbarBackground(THauptschirm *Window);
+extern void DrawHorizontalMapScrollbarThumb(THauptschirm *Window);
+extern void RestoreHorizontalMapScrollbarBackground(THauptschirm *Window);
+extern int32_t VerticalMapScrollbarThumbY(THauptschirm *Window);
+extern int32_t HorizontalMapScrollbarThumbX(THauptschirm *Window);
 extern void PauseMainAnimationTimer(void);
 extern void ResumeMainAnimationTimer(void);
 extern void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self);
 extern void ScrollMainMapViewport(int DeltaX, int DeltaY, THauptschirm *Window);
+extern void ReadMainWindowState(void *Stream, struct THauptschirm *Window);
+extern void WriteMainWindowState(void *Stream, struct THauptschirm *Window);
 
 #endif

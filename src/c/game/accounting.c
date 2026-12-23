@@ -6,12 +6,194 @@
 #include "game/world_objects.h"
 #include "game/animation.h"
 #include "render/map_render.h"
+#include "ui/finance_menu.h"
+#include "ui/game_over.h"
+#include "ui/info_box.h"
 #include "game/accounting.h"
 
 #define MAXIMUM_PERCENT 100
 /* Delphi computes the new count before the cell's address. */
 #define STORE_ACTOR_COUNT(Count)                                                                                       \
     (_AX = (Count), _CL = _AL, MAP_CELL(PrimaryActorTileStateMap, With->OriginTileX, With->OriginTileY) = _CL)
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010002 */
+/* FRAME 2 */
+uint8_t NEAR IsActorNewlyBankrupt(uint8_t ActorIndex)
+{
+    uint8_t Result;
+    if ((ActorStatusPtr->BankruptcyEventIssued - 1)[ActorIndex] != 0)
+        Result = 0;
+    else if (ActorIndex == 1)
+        Result = LONG_GREATER(ComputeActorNetWorth(ActorIndex), -LoanLimit) &&
+                 GetFinanceAccountValue(PREVIOUS_TOTAL_ACCOUNT, FinanceMenuFormPtr) < 0;
+    else
+        Result = LONG_GREATER(ComputeActorNetWorth(ActorIndex), -LoanLimit) != 0;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000100a2 */
+/* FRAME 8 */
+int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
+{
+    int32_t Result;
+    AccountingTotal = 0;
+    SecondChildAccountingCursor = SecondRegionChildHead;
+    for (;;) {
+        const TAccountingCategoryNode *With; /* with SecondChildAccountingCursor^ */
+        if (SecondChildAccountingCursor == 0)
+            break;
+        With = SecondChildAccountingCursor;
+        if (With->Kind == SURF_RENTAL_TILE_KIND && MAP_CELL(TileOwnerIdMap, With->TileX, With->TileY) == ActorIndex)
+            AccountingTotal = AccountingTotal + With->AllocatedQuantity;
+        SecondChildAccountingCursor = ((TAccountingCategoryNode *)SecondChildAccountingCursor)->Next;
+    }
+    Result = AccountingTotal;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010134 */
+/* FRAME 8 */
+int32_t NEAR SumActorClassZeroCountsAboveFee320(uint8_t ActorIndex)
+{
+    int32_t Result;
+    AccountingTotal = 0;
+    FirstChildAccountingCursor = FirstRegionChildHead;
+    for (;;) {
+        const TAccountingClassZeroNode *With; /* with FirstChildAccountingCursor^ */
+        if (FirstChildAccountingCursor == 0)
+            break;
+        With = FirstChildAccountingCursor;
+        if (MAP_CELL(TileOwnerIdMap, With->TileX, With->TileY) == ActorIndex && With->Fee > 320)
+            AccountingTotal = (int32_t)With->ClassZeroCount + AccountingTotal;
+        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+    }
+    Result = AccountingTotal;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000101d2 */
+/* the regions' composite percentages, weighted by land tiles and rounded */
+/* FRAME 16 */
+int32_t NEAR ComputeWeightedRegionScore(void)
+{
+    int32_t Result;
+    int32_t WeightedSum, TotalWeight;
+    WeightedSum = 0;
+    TotalWeight = 0;
+    RegionAccountingCursor = RegionHead;
+    for (;;) {
+        const TRegionState *With; /* with RegionAccountingCursor^ */
+        if (RegionAccountingCursor == 0)
+            break;
+        With = RegionAccountingCursor;
+        WeightedSum = LONG_PRODUCT((int32_t)With->LandTileCount, (int32_t)With->CompositePercent) + WeightedSum;
+        TotalWeight = (int32_t)With->LandTileCount + TotalWeight;
+        RegionAccountingCursor = ((TRegionState *)RegionAccountingCursor)->Next;
+    }
+    Result = (TotalWeight / 2 + WeightedSum) / TotalWeight;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010297 */
+#define BANKRUPT(Actor) (ActorStatusPtr->BankruptcyEventIssued[(Actor) - 1] != 0)
+/* FRAME 2 */
+uint8_t NEAR HasPlayerWonScenario(void)
+{
+    uint8_t Result, ScenarioWon;
+    switch (ScenarioStateFlags[0]) {
+        case 0:
+            ScenarioWon = GetCalendarYear(GameCalendar) == 2056;
+            break;
+        case 1:
+            ScenarioWon = ComputeActorNetWorth(PLAYER) >= 50000000;
+            break;
+        case 2:
+            ScenarioWon = SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) >= 120000;
+            break;
+        case 3:
+            ScenarioWon = !BANKRUPT(PLAYER) && BANKRUPT(2) && BANKRUPT(3) && BANKRUPT(4) && BANKRUPT(5) &&
+                          BANKRUPT(6) && BANKRUPT(7) && BANKRUPT(8);
+            break;
+        case 4:
+            ScenarioWon = SumActorClassZeroCountsAboveFee320(PLAYER) >= 4000;
+            break;
+        case 5:
+            ScenarioWon = SumActorSurfRentalQuantity(PLAYER) >= 4000;
+            break;
+        case 6:
+            ScenarioWon =
+                SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) >= 12000 && ComputeWeightedRegionScore() > 70;
+            break;
+        case 7:
+            ScenarioWon = (int)GetCalendarYear(GameCalendar) >= 2001 || ComputeActorNetWorth(PLAYER) >= 1000000;
+            break;
+    }
+    Result = ScenarioWon;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0001042b */
+/* FRAME 2 */
+uint8_t NEAR HasPlayerLostScenario(void)
+{
+    uint8_t Result, ScenarioLost;
+    switch (ScenarioStateFlags[0]) {
+        case 0:
+            ScenarioLost = IsActorNewlyBankrupt(PLAYER);
+            if (ScenarioLost)
+                ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
+            break;
+        case 1:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
+            break;
+        case 2:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
+            break;
+        case 3:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
+            break;
+        case 4:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2027;
+            break;
+        case 5:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2007;
+            break;
+        case 6:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
+            break;
+        case 7:
+            ScenarioLost = IsActorNewlyBankrupt(PLAYER);
+            if (ScenarioLost)
+                ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
+            break;
+    }
+    Result = ScenarioLost;
+    return Result;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000105d9 */
@@ -62,6 +244,21 @@ uint8_t NEAR ComputeClampedHalfPercentRatio(int32_t Numerator, int32_t Denominat
         Result = MinInt32(MAXIMUM_PERCENT, MaxInt32(0, Numerator * 50 / Denominator));
     else
         Result = 0;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010709 */
+/* FRAME 4 */
+int32_t NEAR InterpolateCategoryTargetValue(uint8_t Percent, int8_t CategoryIndex)
+{
+    int32_t Result;
+    Result =
+        LONG_SUM(LONG_PRODUCT(LONG_DIFFERENCE(CategoryLowerTargets[CategoryIndex], CategoryUpperTargets[CategoryIndex]),
+                              (int32_t)Percent) /
+                     100,
+                 CategoryLowerTargets[CategoryIndex]);
     return Result;
 }
 #endif
@@ -171,6 +368,66 @@ void NEAR ClearAccountingBoardTail(TRegionStatistics *Board)
     }
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010a56 */
+/* FRAME 8 */
+int32_t NEAR ComputeBuildingCurrentValue(TObject Node)
+{
+    int32_t Result;
+    const TRegionChildNode *With; /* with Node^ */
+    With = *(TRegionChildNode **)&Node;
+    if ((int)PlacementRules[With->StructureKind].BaseScore > 0)
+        Result = LONG_QUOTIENT(
+            (int32_t)(int)PlacementRules[With->StructureKind].BaseScore,
+            LONG_PRODUCT((uint16_t)With->WeightedTargetPercent, BuildingPrices[With->StructureKind].BasePrice));
+    else
+        Result = LONG_PRODUCT((uint16_t)With->Condition, BuildingPrices[With->StructureKind].BasePrice) / 127;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010b0b */
+/* adds Value for every node of the list whose tile Actor owns */
+#define SUM_OWNED_NODES(Cursor, Head, Value)                                                                           \
+    Cursor = Head;                                                                                                     \
+    for (;;) {                                                                                                         \
+        if (Cursor == 0)                                                                                               \
+            break;                                                                                                     \
+        if (MAP_CELL(TileOwnerIdMap, Cursor->X, Cursor->Y) == ActorIndex)                                              \
+            AccountingTotal = Value + AccountingTotal;                                                                 \
+        Cursor = Cursor->Next;                                                                                         \
+    }
+#define FIRST_CHILD (*(TRegionChildNode * NEAR *)&FirstChildAccountingCursor)
+#define SECOND_CHILD (*(TRegionChildNode * NEAR *)&SecondChildAccountingCursor)
+/* FRAME 8 */
+int32_t ComputeActorPropertyValue(uint8_t ActorIndex)
+{
+    int32_t Result;
+    AccountingTotal = 0;
+    SUM_OWNED_NODES(FIRST_CHILD, FirstRegionChildHead,
+                    ComputeBuildingCurrentValue(*(TObject NEAR *)&FirstChildAccountingCursor))
+    SUM_OWNED_NODES(SECOND_CHILD, SecondRegionChildHead,
+                    ComputeBuildingCurrentValue(*(TObject NEAR *)&SecondChildAccountingCursor))
+    PlacementValueCursor = PlacementHead;
+    for (;;) {
+        const TPlacementNode *With; /* with PlacementValueCursor^ */
+        if (PlacementValueCursor == 0)
+            break;
+        With = PlacementValueCursor;
+        if (MAP_CELL(TileOwnerIdMap, With->CellX, With->CellY) == ActorIndex)
+            AccountingTotal = BuildingPrices[With->Kind].BasePrice + AccountingTotal;
+        PlacementValueCursor = PlacementValueCursor->Next;
+    }
+    Result = AccountingTotal;
+    return Result;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010c6e */
@@ -304,6 +561,25 @@ uint8_t NEAR IsClearGroundTileInRegion(uint16_t RegionId, int X, int Y)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000119ea */
+/* FRAME 8 */
+void NEAR AddTouristTileNearNode(void)
+{
+    struct {
+        TTouristTileStorageView *With; /* with FirstChildAccountingCursor^ */
+        int32_t NewTilePosition;
+    } L;
+    L.With = FirstChildAccountingCursor;
+    if (FindClearGroundAroundFootprint(L.With->AnchorTileY, L.With->AnchorTileX, &L.NewTilePosition)) {
+        PlaceTouristTile(HIGH_WORD(L.NewTilePosition), LOW_WORD(L.NewTilePosition),
+                         MAP_CELL(TileOwnerIdMap, L.With->AnchorTileX, L.With->AnchorTileY));
+        L.With->TileCount++;
+        LONG_STORE(L.NewTilePosition, &L.With->TilePositions[L.With->TileCount]);
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00011a52 */
 /* FRAME 4 */
 void NEAR RemoveLastStoredTouristTile(void)
@@ -358,6 +634,130 @@ void NEAR AdjustStoredTouristTileCount(uint8_t TargetCount)
 }
 #endif
 #pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00011b4b */
+/* FRAME 4 */
+void UpdateClassZeroNodeTouristTiles(void)
+{
+    const TAccountingClassZeroNode *With; /* with FirstChildAccountingCursor^ */
+    FirstChildAccountingCursor = FirstRegionChildHeadOffset;
+    for (;;) {
+        if (FirstChildAccountingCursor == 0)
+            break;
+        With = FirstChildAccountingCursor;
+        if (Random(30) == 0) {
+            _AX = With->ClassZeroCount;
+            if (IN_RANGE((int)_AX, 0, 2))
+                AdjustStoredTouristTileCount(0);
+            else if (IN_RANGE((int)_AX, 3, 10))
+                AdjustStoredTouristTileCount(1);
+            else if (IN_RANGE((int)_AX, 11, 30))
+                AdjustStoredTouristTileCount(2);
+            else if (IN_RANGE((int)_AX, 31, 60))
+                AdjustStoredTouristTileCount(3);
+            else if (IN_RANGE((int)_AX, 61, 110))
+                AdjustStoredTouristTileCount(4);
+            else
+                AdjustStoredTouristTileCount(5);
+        }
+        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00015212 */
+/* Nested in DispatchAccountingTick. */
+/* FRAME 8 */
+void NEAR AdvancePlacementCountdowns(uint16_t Enclosing)
+{
+    struct {
+        TPlacementNode *Following, *Current;
+    } L;
+    L.Current = PlacementHead;
+    for (;;) {
+        if (L.Current == 0)
+            break;
+        L.Following = L.Current->Next;
+        L.Current->TicksRemaining = L.Current->TicksRemaining - 1;
+        if ((int)L.Current->TicksRemaining <= 0) {
+            if (InfoBoxFormPtr->InfoBoxActive != 0 && L.Current->CellX <= LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
+                L.Current->CellY <= HIGH_INT(InfoBoxFormPtr->PackedMapPoint) &&
+                Footprints[L.Current->Kind].Width + L.Current->CellX > LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
+                Footprints[L.Current->Kind].Height + L.Current->CellY > HIGH_INT(InfoBoxFormPtr->PackedMapPoint))
+                HideInfoBox(InfoBoxFormPtr);
+            CompleteTimedPlacement(L.Current);
+        }
+        L.Current = L.Following;
+    }
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00015307 */
+void DispatchAccountingTick(void)
+{
+    if (GetCalendarDay(GameCalendar) != AccountingDayMark) {
+        AdvancePlacementCountdowns(ENCLOSING_FRAME);
+        AccountingDayMark = GetCalendarDay(GameCalendar);
+    } else {
+        AccountingTick++;
+        if (AccountingTick > 12 && GetCalendarDay(GameCalendar) == 1) {
+            AccountingTick = 0;
+            if (GetCalendarMonth(GameCalendar) == 1)
+                RunAnnualAccountingRollover();
+        }
+        if (GetCalendarMonth(GameCalendar) == 1 && AccountingTick == 5)
+            CheckScenarioOutcome();
+        RunAccountingPhase((uint16_t)AccountingTick);
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0001539f */
+void ReadAccountingStateFromFile(void *StateFile)
+{
+    BlockRead(StateFile, AccountingScoreBytes, 1, 0);
+    BlockRead(StateFile, &AccountingDayMark, 2, 0);
+    BlockRead(StateFile, &AccountingTick, 4, 0);
+    BlockRead(StateFile, &BaseLowerTarget, 4, 0);
+    BlockRead(StateFile, &BaseUpperTarget, 4, 0);
+    BlockRead(StateFile, &BaseTargetRange, 4, 0);
+    BlockRead(StateFile, CategoryLowerTargets, 11 * sizeof(int32_t), 0);
+    BlockRead(StateFile, CategoryUpperTargets, 11 * sizeof(int32_t), 0);
+    BlockRead(StateFile, AccountingSaveBlock, 384, 0);
+    BlockRead(StateFile, WeightNumerators, 38 * sizeof(int32_t), 0);
+    BlockRead(StateFile, WeightDenominators, 38 * sizeof(int32_t), 0);
+    BlockRead(StateFile, PercentLowerBounds, 38 * sizeof(int32_t), 0);
+    BlockRead(StateFile, PercentUpperBounds, 38 * sizeof(int32_t), 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000154c0 */
+void WriteAccountingStateToFile(void *StateFile)
+{
+    BlockWrite(StateFile, AccountingScoreBytes, 1, 0);
+    BlockWrite(StateFile, &AccountingDayMark, 2, 0);
+    BlockWrite(StateFile, &AccountingTick, 4, 0);
+    BlockWrite(StateFile, &BaseLowerTarget, 4, 0);
+    BlockWrite(StateFile, &BaseUpperTarget, 4, 0);
+    BlockWrite(StateFile, &BaseTargetRange, 4, 0);
+    BlockWrite(StateFile, CategoryLowerTargets, 11 * sizeof(int32_t), 0);
+    BlockWrite(StateFile, CategoryUpperTargets, 11 * sizeof(int32_t), 0);
+    BlockWrite(StateFile, AccountingSaveBlock, 384, 0);
+    BlockWrite(StateFile, WeightNumerators, 38 * sizeof(int32_t), 0);
+    BlockWrite(StateFile, WeightDenominators, 38 * sizeof(int32_t), 0);
+    BlockWrite(StateFile, PercentLowerBounds, 38 * sizeof(int32_t), 0);
+    BlockWrite(StateFile, PercentUpperBounds, 38 * sizeof(int32_t), 0);
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000157dc */

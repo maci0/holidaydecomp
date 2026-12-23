@@ -21,6 +21,8 @@ typedef struct Thighscoreform {
     uint8_t ReturnToOptions;
 } Thighscoreform;
 
+extern void WriteHighScoreFiles(void *UnusedWindow);
+extern void SortAndSaveHighScoreTables(void *UnusedWindow);
 extern void HideHighScoreWindow(Thighscoreform *Window);
 extern void RedrawHighScoreRows(Thighscoreform *Window);
 extern void ReadHighScoreFiles(void *Window);

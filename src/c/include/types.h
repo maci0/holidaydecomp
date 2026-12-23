@@ -13,6 +13,9 @@ typedef struct {
 typedef struct {
     int X, Y;
 } TPoint;
+typedef struct {
+    uint16_t X, Y;
+} TMapPoint;
 /* GFX.TCoordinateQueuePointers: three 256-byte buffers, count first */
 typedef struct {
     uint8_t *Values, *XCoordinates, *YCoordinates;
@@ -20,6 +23,16 @@ typedef struct {
 typedef struct {
     int Left, Top, Right, Bottom;
 } TRect;
+/* System file variables: a typed or untyped `file`, and `Text` */
+typedef uint8_t TFile[128];
+typedef uint8_t TText[256];
+/* SysUtils.TSearchRec */
+typedef struct {
+    uint8_t Fill[21], Attributes;
+    int32_t Time, Size;
+    uint8_t Name[14]; /* string[12] */
+} TSearchRec;
+#define ANY_FILE 0x3F
 typedef void (*TLoadFromFile)(uint8_t *FileName, void *Self);
 typedef uint8_t (*TPointerMethod)(uint16_t X, uint16_t Y, TObject Image, void *Self);
 typedef void (*TDrawMethod)(TObject C, void *Self);
@@ -69,6 +82,13 @@ typedef void (*TPlainMethod)(void *Self);
 #define MAP_CELL(Map, X, Y) Map[(_DX = (Y), (X))][_DX]
 #else
 #define MAP_CELL(Map, X, Y) Map[X][Y]
+#endif
+/* Table[Row][Col] with the column's byte offset formed first, as Delphi does, and held in Register. */
+#ifdef __BORLANDC__
+#define FAR_CELL(Type, Table, Row, Col, Register)                                                                      \
+    (*(Type *)(Register = (Col) * sizeof(Type), (uint8_t *)(Table)[Row] + Register))
+#else
+#define FAR_CELL(Type, Table, Row, Col, Register) ((Table)[Row][Col])
 #endif
 /* Left Op Right with Right evaluated first, as Delphi does, and held in Register; WORD_RIGHT_FIRST is unsigned. */
 #ifdef __BORLANDC__

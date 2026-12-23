@@ -243,6 +243,7 @@ void FreeSabotageData(void)
 }
 #endif
 
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x0005394c */
 #pragma option -O-
 void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin *Self)
@@ -283,8 +284,9 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
     }
 }
 #pragma option -O
+#endif
 
-#ifndef ENGLISH /* the map-tool routines are {$IFNDEF ENGLISH} in SABOTAGE.PAS */
+#ifdef SPLICE /* the map-tool routines are {$IFNDEF ENGLISH} in SABOTAGE.PAS */
 #define TERRAIN_EDIT(NAME, EDIT)                                                                                       \
     void NEAR NAME(uint8_t Actor)                                                                                      \
     {                                                                                                                  \
@@ -437,12 +439,12 @@ void ApplySelectedMapTool(void)
 }
 
 /* ADDRESS: MAIN 0x00053e3a */
-void WriteStateHook(void *StateFile)
+void SabotageWriteStateHook(void *StateFile)
 {
 }
 
 /* ADDRESS: MAIN 0x00053e41 */
-void ReadStateHook(void *StateFile)
+void SabotageReadStateHook(void *StateFile)
 {
 }
 #endif

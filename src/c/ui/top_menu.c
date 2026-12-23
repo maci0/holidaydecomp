@@ -8,6 +8,7 @@
 #include "render/graphics.h"
 #include "ui/main_window.h"
 #include "game/world_objects.h"
+#include "game/sound.h"
 #include "ui/top_menu.h"
 
 #ifdef SPLICE
@@ -522,10 +523,120 @@ void BeginConstructionLineDrag(void)
 /* FRAME 4 */
 void PlaceSelectedConstructionLine(void)
 {
-    int32_t LastPoint;
+    TPoint LastPoint;
     if (DragPreviewActiveFlag != 0)
-        TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEndY, DragPreviewEndX,
-                                 (uint8_t *)&LastPoint, 1);
+        TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEndY, DragPreviewEndX, &LastPoint, 1);
+}
+#endif
+
+#define LINE_IS_WIDE() RIGHT_FIRST(_CX, __abs__(DISTANCE(StartX, EndX)), >, __abs__(DISTANCE(StartY, EndY)))
+#define PLACE_LINE(CanPlace, Place, Tile, Last, Within, Step)                                                          \
+    for (;;) {                                                                                                         \
+        if (!(CanPlace(TileX, TileY) && (Within)))                                                                     \
+            break;                                                                                                     \
+        if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FIRST_ROAD_TERRAIN ||                                          \
+             ReadBoundedTerrainBaseKind(TileX, TileY) > LAST_RIVER_BRIDGE_TERRAIN) &&                                  \
+            (ReadBoundedTileOwnerId(TileX, TileY) == 0 ||                                                              \
+             RIGHT_FIRST(_DX, Owner, ==, ReadBoundedTileOwnerId(TileX, TileY)))) {                                     \
+            if (TileOwnerIdMap[TileX][TileY] == 0)                                                                     \
+                (*NewlyOwnedTileCount)++;                                                                              \
+            Place(TileX, TileY);                                                                                       \
+            TileOwnerIdMap[TileX][TileY] = Owner;                                                                      \
+            Changed = 1;                                                                                               \
+        }                                                                                                              \
+        *Last = Tile;                                                                                                  \
+        Tile Step;                                                                                                     \
+    }
+#define FIND_CROSSING_END(Tile, Within, Step, Back)                                                                    \
+    for (;;) {                                                                                                         \
+        if (!(CanPlaceConstructionCrossingTile(TileX, TileY) && (Within)))                                             \
+            break;                                                                                                     \
+        Tile Step;                                                                                                     \
+    }                                                                                                                  \
+    Tile Back
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00103216 */
+/* FRAME 8 */
+uint8_t TryPlaceOwnedTileLine(uint8_t Owner, uint8_t StartX, uint8_t StartY, uint8_t EndX, uint8_t EndY, uint8_t *LastX,
+                              uint8_t *LastY, int32_t *NewlyOwnedTileCount)
+{
+    uint8_t Result, TileX, TileY, Changed;
+    int StartSlopeKind, EndSlopeKind;
+    *NewlyOwnedTileCount = 0;
+    ActorFrameEnabled = 0;
+    Changed = 0;
+    DragPreviewStartX = StartX;
+    DragPreviewStartY = StartY;
+    if (DragStartTerrainKind != WATER_TERRAIN && DragStartTerrainKind != 3) {
+        if (CanExtendConstructionDragLine(StartX, StartY)) {
+            TileX = StartX;
+            TileY = StartY;
+            if (LINE_IS_WIDE()) {
+                *LastY = StartY;
+                if (StartX < EndX)
+                    PLACE_LINE(CanExtendConstructionDragLine, PlaceConstructionGroundTile, TileX, LastX, TileX <= EndX,
+                               ++)
+                else
+                    PLACE_LINE(CanExtendConstructionDragLine, PlaceConstructionGroundTile, TileX, LastX, TileX >= EndX,
+                               --)
+            } else {
+                *LastX = StartX;
+                if (StartY < EndY)
+                    PLACE_LINE(CanExtendConstructionDragLine, PlaceConstructionGroundTile, TileY, LastY, TileY <= EndY,
+                               ++)
+                else
+                    PLACE_LINE(CanExtendConstructionDragLine, PlaceConstructionGroundTile, TileY, LastY, TileY >= EndY,
+                               --)
+            }
+        }
+    } else {
+        TileX = StartX;
+        TileY = StartY;
+        if (LINE_IS_WIDE()) {
+            if (StartX < EndX) {
+                FIND_CROSSING_END(TileX, TileX <= EndX, ++, --);
+            } else {
+                FIND_CROSSING_END(TileX, TileX >= EndX, --, ++);
+            }
+        } else if (StartY < EndY) {
+            FIND_CROSSING_END(TileY, TileY <= EndY, ++, --);
+        } else {
+            FIND_CROSSING_END(TileY, TileY >= EndY, --, ++);
+        }
+        StartSlopeKind = ReadBoundedTerrainSlopeKind(StartX, StartY);
+        EndSlopeKind = ReadBoundedTerrainSlopeKind(TileX, TileY);
+        Changed = 0;
+        if ((StartSlopeKind == 0 && EndSlopeKind == 2) || (StartSlopeKind == 2 && EndSlopeKind == 0) ||
+            (StartSlopeKind == 1 && EndSlopeKind == 3) || (StartSlopeKind == 3 && EndSlopeKind == 1))
+            if (CanPlaceConstructionCrossingTile(StartX, StartY)) {
+                TileX = StartX;
+                TileY = StartY;
+                if (LINE_IS_WIDE()) {
+                    *LastY = StartY;
+                    if (StartX < EndX)
+                        PLACE_LINE(CanPlaceConstructionCrossingTile, PlaceConstructionCrossingTile, TileX, LastX,
+                                   TileX <= EndX, ++)
+                    else
+                        PLACE_LINE(CanPlaceConstructionCrossingTile, PlaceConstructionCrossingTile, TileX, LastX,
+                                   TileX >= EndX, --)
+                } else {
+                    *LastX = StartX;
+                    if (StartY < EndY)
+                        PLACE_LINE(CanPlaceConstructionCrossingTile, PlaceConstructionCrossingTile, TileY, LastY,
+                                   TileY <= EndY, ++)
+                    else
+                        PLACE_LINE(CanPlaceConstructionCrossingTile, PlaceConstructionCrossingTile, TileY, LastY,
+                                   TileY >= EndY, --)
+                }
+            }
+    }
+    if (Owner == 1 && Changed)
+        PlaySoundEffect(17);
+    DragPreviewActiveFlag = 0;
+    ActorFrameEnabled = 1;
+    Result = Changed;
+    return Result;
 }
 #endif
 

@@ -41,7 +41,7 @@ PUBLIC_NAME = 32  # Borland C++ keeps the first 32 characters of an identifier
 WORK = ROOT / ".scratch" / "convert"
 
 
-COMPILERS = 4  # compiler containers run at once; each batch has its own file names
+COMPILERS = 8  # compiler containers run at once; each batch has its own file names
 UNMERGED = "/* -O- */"  # ends the text of a variant compiled without -O
 BATCH_CODE = 24000  # bytes of original code times variants per compiled file
 MAX_CODE = 48000  # and per routine
@@ -51,7 +51,9 @@ MAX_VARIANTS = 64  # choice vectors tried per routine: all of them up to this ma
 def choice_vectors(points: list[tuple[int, str]]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
     """Choice vectors over decision points (option count, kind): every combination that spells a kind alike throughout,
     then all the others when they fit MAX_VARIANTS, else all-zero with one point changed."""
-    kinds = {kind: n for n, kind in points}
+    kinds: dict[str, int] = {}
+    for n, kind in points:
+        kinds[kind] = max(n, kinds.get(kind, 0))  # a point with fewer options takes its last one (see choose)
     alike = [tuple(dict(zip(kinds, pick))[kind] for _, kind in points)
              for pick in itertools.product(*map(range, kinds.values()))]
     if math.prod(n for n, _ in points) <= MAX_VARIANTS:
@@ -107,7 +109,18 @@ def main() -> int:
         seg = address >> 16
         raw = segments.setdefault(seg, logical_segment_bytes(image, seg))
         end = next((a & 0xFFFF for a in starts if a > address and a >> 16 == seg), len(raw))
-        return raw[address & 0xFFFF:end]
+        return raw[address & 0xFFFF:end] + (b"\0\0" if end == len(raw) else b"")  # the file drops a segment's last zeros
+
+    def literals(address: int):
+        """text -> offset of the string constant Delphi put between the previous routine's code and address"""
+        seg, at = address >> 16, address & 0xFFFF
+        reference(address)
+        before = max((a & 0xFFFF for a in starts if a < address and a >> 16 == seg), default=0)
+        region = segments[seg][before:at]
+        def find(text: str) -> int | None:
+            k = region.rfind(bytes([len(text)]) + text.encode("latin-1")) if text else -1
+            return before + k if k >= 0 else None
+        return find
 
     def is_far(symbol) -> bool:
         value = symbol.value
@@ -127,13 +140,13 @@ def main() -> int:
             continue
         out = shared[unit]
         try:
-            first = Translator(program, unit, r, out, is_far)
+            first = Translator(program, unit, r, out, is_far, literal=literals(r.address))
             first.translate()
             variants = []
             alike, single = choice_vectors(first.points)
             for vectors in (alike, single):
-                spelled = [(c, Translator(program, unit, r, out, is_far, c).translate(), out) for c in vectors]
-                if any(" else " in text or "goto" in text for _, text, _ in spelled):
+                spelled = [(c, Translator(program, unit, r, out, is_far, c, literals(r.address)).translate(), out) for c in vectors]
+                if any(" else " in text or "goto" in text or "for (;;)" in text for _, text, _ in spelled):
                     # Borland's -O merges equal arm tails and threads jumps
                     spelled += [(c, f"{text}\n{UNMERGED}", o) for c, text, o in spelled]
                 seen = {text for _, text, _ in variants}
@@ -158,6 +171,8 @@ def main() -> int:
                 size = 0
             batches[-1][2].append(item)
             size += code
+    refusals: dict[tuple[str, str], str] = {}
+
     def build(batch: tuple) -> dict | str:
         """The batch's compiled routines, or the compiler's output when it rejects the file. Spellings an error names
         are dropped and the rest compiled again."""
@@ -175,7 +190,7 @@ def main() -> int:
                 unmerged = text.endswith(UNMERGED)
                 body = f"#ifdef SPLICE\n/* ADDRESS: MAIN {r.address:#010x} */\n{chain}{frame}{text}\n#endif\n"
                 bodies[f"CV{k}_{v}"] = f"#pragma option -O-\n{body}#pragma option -O\n" if unmerged else body
-        work = WORK / stem.lower()  # its own directory: the compiler's log has a fixed name
+        work = WORK / stem.lower()  # its own directory
         work.mkdir(exist_ok=True)
         source = work / f"{stem}.c"
         while True:
@@ -190,18 +205,19 @@ def main() -> int:
                     return str(e)
                 for n in rejected:
                     del bodies[n]
+                    refusals[n, stem] = next(x.strip() for x in str(e).splitlines() if re.search(rf"\b{n}\b", x))
 
     built = []
     with ThreadPoolExecutor(COMPILERS) as pool:
         while batches:
             retry = []
-            for (unit, stem, items), objects in zip(batches, pool.map(build, batches)):
+            for (unit, stem, items), objects in zip(batches, pool.map(build, batches), strict=True):
                 if isinstance(objects, str) and len(items) > 1:  # find the routines Borland rejects: each alone
                     retry += [(unit, f"{stem[-2:]}R{k:03d}", [item]) for k, item in enumerate(items)]
                 else:
-                    built.append((unit, items, objects))
+                    built.append((unit, stem, items, objects))
             batches = retry
-    for unit, items, objects in built:
+    for unit, stem, items, objects in built:
         if isinstance(objects, str):
             errors = [line for line in objects.splitlines() if "rror" in line]
             print(f"  {unit}:{items[0][1].address:#010x} {items[0][1].header.name:40} compile failed: {(errors or objects.splitlines())[:1]}")
@@ -228,15 +244,11 @@ def main() -> int:
                     break
             if shown is None:
                 verdict = "rejected"  # the compiler or asmopt refused every spelling
-            note = ""
-            before = max((a for a in starts if a < r.address and a >> 16 == r.address >> 16), default=None)
-            if verdict == "EXACT" and "switch (" in shown[0] and before not in done:
-                # Delphi puts the jump table before the entry, at the end of the routine before; c_build can
-                # link it into a filler only when that routine is C too
-                note = f" (jump table: needs the routine at {before:#010x} in C)"
             results[verdict] += 1
             print(f"  {unit}:{r.address:#010x} {r.header.name:40} {verdict}"
-                  + (f" (variant {v + 1} of {len(variants)})" if verdict == "EXACT" and v else "") + note)
+                  + (f" (variant {v + 1} of {len(variants)})" if verdict == "EXACT" and v else ""))
+            if shown is None:
+                print(f"      {refusals.get((f'CV{k}_0', stem), '')}")
             if (r.header.name in args.show or args.show == ["all"]) and shown is not None:
                 print(shown[0])
                 for a, b in zip(listing(want) + [""] * 80, listing(shown[1]) + [""] * 80):

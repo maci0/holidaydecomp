@@ -4,14 +4,26 @@
 
 #include "types.h"
 
+extern void QueueBuildingSpecialEvent(int32_t Position, uint8_t BuildingKind);
+extern void BeginOilSpill(TPoint *OutputPosition);
+extern void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X);
+extern void NEAR ChargeAndAttemptSabotage(uint8_t Actor, int8_t Kind, int Y, int X, uint16_t Delay);
 extern void AllocateSabotageAndBuildingEventBuffers(void);
 extern void FreeSabotageBuffer(void);
-extern void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X);
+extern void ClearActorOwnedMapObjects(uint8_t Actor);
+extern void DispatchBuildingChoiceForActor(uint8_t BuildingKind, uint8_t Actor);
+extern void SetBuildingFootprintOwner(int32_t Position, uint8_t Actor);
+extern void NEAR ApplyDetectedSabotagePenalty(uint8_t Actor, int8_t Kind, int Y, int X);
+extern void NEAR ApplySuccessfulSabotageEffects(uint8_t Actor, int8_t Kind, int Y, int X);
 extern void SetWaveOutputVolume(int32_t Volume);
 extern void ActivateWaveMixer(void);
 extern void ShutdownWaveMixer(void);
 extern void InitializeWaveMixer(void);
 extern void PlaySoundEffect(uint16_t EffectIndex);
 extern void ReplaceActorOwnershipGridValue(uint8_t OldOwner, uint8_t NewOwner);
+extern void SoundReadStateHook(void *StateFile);  /* ReadStateHook */
+extern void SoundWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void ReadSabotageAndBuildingEventState(void *StateFile);
+extern void WriteSabotageAndBuildingEventState(void *StateFile);
 
 #endif

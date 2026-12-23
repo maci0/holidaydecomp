@@ -234,14 +234,14 @@ and define Delphi methods (`Self` is the last parameter). Each file is
 compiled twice, the second time with `-DENGLISH`; routines that are German-only
 in the Pascal sit under `#ifndef ENGLISH`. Routines under `#ifdef SPLICE`
 skip the DCC link: in the German build their Pascal becomes a filler of the
-C code's exact size (BASM calls, a Pascal body for code-segment literals or
-game class references, so smart linking keeps what the Pascal kept), and
+C code's exact size (BASM calls, reads of typed constants only C uses, a Pascal
+body for code-segment literals or game class references, so smart linking keeps what the Pascal kept), and
 `tools/cbuild/link.py` writes the C code into it and threads its fixups into
 the NE relocation chains, so they may call System helpers and sit anywhere in a
 unit (the English EXE keeps their Pascal). First the full build runs
 `tools/cbuild/callees.py`, which fails unless every call and data name in the C
 resolves to the original's target and every routine's relocated sites and jump
-tables equal the original's. Currently 768 routines in 35 units build from
+tables equal the original's. Currently 982 routines in 35 units build from
 C, none spliced, with both EXEs matching. Known limits: DCC rejects every System
 standard routine as an EXTRN (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`,
 `Random`: "Error 52: Invalid EXTRN definition"), and string, file and LongInt

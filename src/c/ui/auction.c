@@ -4,6 +4,10 @@
 #include "win16.h"
 #include "data.h"
 #include "render/graphics.h"
+#include "game/sound.h"
+#include "game/world_objects.h"
+#include "ui/finance_menu.h"
+#include "ui/news_tv.h"
 #include "ui/auction.h"
 
 #ifdef SPLICE
@@ -29,6 +33,100 @@ void ScheduleAuction(int32_t Selector, int32_t Amount)
     TTimer__SetEnabled(1, AuctionForm->Timer2);
 }
 #endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000508e7 */
+/* TimedEventTable rows */
+#define BUILDING_AUCTION_EVENT 9
+#define ACTOR_LIQUIDATION_EVENT 10
+/* the news of a sponsored event or sold landmark, and the building it gives */
+#define AWARD_AUCTION(News, BuildingKind)                                                                              \
+    QueueNewsMessage(News, AuctionBidder, 0, AuctionAmount0, 0, ViewportPosition, 0);                                  \
+    DispatchBuildingChoiceForActor(BuildingKind, (uint8_t)AuctionBidder)
+/* FRAME 4 */
+void NEAR SettleWinningAuctionBid(void)
+{
+    int32_t ViewportPosition;
+    AdjustActorBalance(-AuctionAmount0, (uint8_t)AuctionBidder);
+    if (AuctionBidder == 1) {
+        AddFinanceAccountValue(0x67, -AuctionAmount0, FinanceMenuFormPtr);
+        RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr);
+    }
+    ViewportPosition = PackedViewportOrigin;
+    _AX = AuctionSelector;
+    if (_AX == 7) {
+        AWARD_AUCTION(NEWS_SURF_CHAMPIONSHIP_SPONSORED, 113);
+    } else if (_AX == 85) {
+        AWARD_AUCTION(NEWS_MISS_HOLIDAY_SPONSORED, 121);
+    } else if (_AX == 10) {
+        AWARD_AUCTION(NEWS_STONEHENGE_HANDED_OVER, 30);
+    } else if (_AX == 1) {
+        AWARD_AUCTION(NEWS_EASTER_STATUES_AUCTIONED, 29);
+    } else if (_AX == 6) {
+        QueueNewsMessage(NEWS_EARTHQUAKE_OVER, AuctionBidder, 0, AuctionAmount0, 0, ViewportPosition, 0);
+    } else if (_AX == 8) {
+        AWARD_AUCTION(NEWS_ISLAND_OPEN_SIGNED, 111);
+    } else if (_AX == 13) {
+        AWARD_AUCTION(NEWS_EIFFEL_TOWER_DISMANTLING, 60);
+    } else if (_AX == 16) {
+        AWARD_AUCTION(NEWS_STATUE_OF_LIBERTY_SOLD, 35);
+    } else if (_AX == 21) {
+        QueueNewsMessage(NEWS_RESORT_CHANGED_OWNER, LOW_WORD(TimedEventTable[BUILDING_AUCTION_EVENT].FirstNamePair),
+                         AuctionBidder, AuctionAmount0, 0, TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition, 1);
+        SetBuildingFootprintOwner(TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition, (uint8_t)AuctionBidder);
+        AdjustActorBalance(AuctionAmount0, (uint8_t)LOW_WORD(TimedEventTable[BUILDING_AUCTION_EVENT].FirstNamePair));
+    } else if (_AX == 22) {
+        QueueNewsMessage(NEWS_RESORT_BOUGHT_OUT, LOW_WORD(TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair),
+                         AuctionBidder, AuctionAmount0, 0, ViewportPosition, 0);
+        ReplaceActorOwnershipGridValue((uint8_t)LOW_WORD(TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair),
+                                       (uint8_t)AuctionBidder);
+    } else if (_AX == 60) {
+        AWARD_AUCTION(NEWS_BIG_BEN_SOLD, 110);
+    } else if (_AX == 51) {
+        AWARD_AUCTION(NEWS_SPHINX_SOLD, 108);
+    } else if (_AX == 19) {
+        AWARD_AUCTION(NEWS_LEANING_TOWER_SOLD, 37);
+    } else if (_AX == 57) {
+        AWARD_AUCTION(NEWS_BRANDENBURG_GATE_SOLD, 126);
+    } else if (_AX == 54) {
+        AWARD_AUCTION(NEWS_PYRAMID_SOLD, 125);
+    }
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00050c82 */
+/* FRAME 10 */
+void NEAR ResolveAuctionWithComputerBid(void)
+{
+    int Attempt;
+    int32_t Offer, Bidder;
+    if (MaxInt32(
+            AuctionAmounts[2],
+            MaxInt32(AuctionAmounts[3],
+                     MaxInt32(AuctionAmounts[4],
+                              MaxInt32(AuctionAmounts[5],
+                                       MaxInt32(AuctionAmounts[6], MaxInt32(AuctionAmounts[7], AuctionAmounts[8])))))) >
+        AuctionAmounts[0]) {
+        for (Attempt = 0;; Attempt++) {
+            Offer =
+                LONG_SUM(LONG_PRODUCT((int32_t)Random(20), LONG_QUOTIENT(20, AuctionAmounts[0])), AuctionAmounts[0]);
+            Bidder = Random(7) + 2;
+            if (AuctionAmounts[(int)Bidder] > Offer) {
+                Attempt = 100; /* leaves the loop */
+                AuctionBidder = (int)Bidder;
+                AuctionAmounts[0] = Offer;
+                SettleWinningAuctionBid();
+            }
+            if (Attempt == 100)
+                break;
+        }
+    } else if (AuctionSelector == 22)
+        ClearActorOwnedMapObjects((uint8_t)*(uint16_t *)&TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair);
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0005190d */
@@ -157,9 +255,74 @@ void TAuktionsform__knopfimageMouseUp(TObject Sender, uint8_t Button, uint8_t Sh
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00052449 */
+/* FRAME 770 */
+void LoadAuctionTextResources(void)
+{
+    struct {
+        uint8_t Path[256];
+        TText DataFile;
+        uint8_t Line[256], UnusedByte;
+        int8_t CaptionIndex;
+    } L;
+    AuctionTexts = GetMem(12 * sizeof(TAuctionText));
+    AssignText(L.DataFile,
+               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x243D)), L.Path)); /* auktion.txt */
+    ResetText(L.DataFile);
+    for (L.CaptionIndex = 0;; L.CaptionIndex++) {
+        READ_LINE(L.DataFile, L.Line);
+        PStrStore(L.Line, AuctionTexts[L.CaptionIndex], 30);
+        if (L.CaptionIndex == 11)
+            break;
+    }
+    CloseText(L.DataFile);
+    AuctionStageSpriteAnimating = 0;
+    AuctionSideSpriteAnimating = 0;
+    AuctionStageSpriteFrame = 0;
+    AuctionSideSpriteFrame = 0;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000524f1 */
 void FreeAuctionTextResources(void)
 {
     FreeMem((TObject)AuctionTexts, 0x174);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00052506 */
+void ReadAuctionState(void *StateFile)
+{
+    BlockRead(StateFile, &AuctionBidder, 2, 0);
+    BlockRead(StateFile, &AuctionAmount0, 4, 0);
+    BlockRead(StateFile, &AuctionBidderSeat, 2, 0);
+    BlockRead(StateFile, &AuctionSelector, 2, 0);
+    BlockRead(StateFile, &AuctionSavedOnlyByte, 1, 0);
+    BlockRead(StateFile, &AuctionPressedRegion, 1, 0);
+    BlockRead(StateFile, &AuctionTitleCollapsed, 1, 0);
+    BlockRead(StateFile, &AuctionLastBidAmount, 4, 0);
+    BlockRead(StateFile, &AuctionPhase, 2, 0);
+    BlockRead(StateFile, &AuctionTicks, 4, 0);
+    BlockRead(StateFile, &AuctionLimit, 4, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000525f4 */
+void WriteAuctionState(void *StateFile)
+{
+    BlockWrite(StateFile, &AuctionBidder, 2, 0);
+    BlockWrite(StateFile, &AuctionAmount0, 4, 0);
+    BlockWrite(StateFile, &AuctionBidderSeat, 2, 0);
+    BlockWrite(StateFile, &AuctionSelector, 2, 0);
+    BlockWrite(StateFile, &AuctionSavedOnlyByte, 1, 0);
+    BlockWrite(StateFile, &AuctionPressedRegion, 1, 0);
+    BlockWrite(StateFile, &AuctionTitleCollapsed, 1, 0);
+    BlockWrite(StateFile, &AuctionLastBidAmount, 4, 0);
+    BlockWrite(StateFile, &AuctionPhase, 2, 0);
+    BlockWrite(StateFile, &AuctionTicks, 4, 0);
+    BlockWrite(StateFile, &AuctionLimit, 4, 0);
 }
 #endif

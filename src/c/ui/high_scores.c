@@ -8,6 +8,50 @@
 #include "ui/high_scores.h"
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00081853 */
+#define SORTED_ENTRY(Row, Register) FAR_CELL(THighScoreEntry, HighScoreTablePtr, Row, L.CategoryIndex, Register)
+#define SWAP_TEXT(Field)                                                                                               \
+    PStrStore(HighScoreTablePtr[L.RowIndex][L.CategoryIndex].Field, L.SwapText, 255);                                  \
+    PStrStore(HighScoreTablePtr[L.RowIndex + 1][L.CategoryIndex].Field,                                                \
+              HighScoreTablePtr[L.RowIndex][L.CategoryIndex].Field, 20);                                               \
+    PStrStore(L.SwapText, HighScoreTablePtr[L.RowIndex + 1][L.CategoryIndex].Field, 20)
+/* FRAME 266 */
+void SortAndSaveHighScoreTables(void *UnusedWindow)
+{
+    struct {
+        uint8_t Unused;
+        int8_t CategoryIndex;
+        int RowIndex, Pass;
+        uint8_t SwapText[256];
+        int32_t SwapScore;
+    } L; /* the first field is the lowest */
+    for (L.CategoryIndex = 0;; L.CategoryIndex++) {
+        for (L.Pass = 0;; L.Pass++) {
+            for (L.RowIndex = 0;; L.RowIndex++) {
+                if (LONG_LESS(SORTED_ENTRY(L.RowIndex + 1, _DX).RatingScore,
+                              SORTED_ENTRY(L.RowIndex, _DX).RatingScore)) {
+                    L.SwapScore = SORTED_ENTRY(L.RowIndex, _DX).RatingScore;
+                    LONG_STORE(SORTED_ENTRY(L.RowIndex + 1, _DX).RatingScore,
+                               &SORTED_ENTRY(L.RowIndex, _CX).RatingScore);
+                    LONG_STORE(L.SwapScore, &SORTED_ENTRY(L.RowIndex + 1, _CX).RatingScore);
+                    SWAP_TEXT(EntryLabelText);
+                    SWAP_TEXT(NetWorthText);
+                    SWAP_TEXT(RecordedDateText);
+                }
+                if (L.RowIndex == 8)
+                    break;
+            }
+            if (L.Pass == 9)
+                break;
+        }
+        if (L.CategoryIndex == 6)
+            break;
+    }
+    WriteHighScoreFiles(HighscoreFormPtr);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00081b5c */
 void HideHighScoreWindow(Thighscoreform *Window)
 {
@@ -39,8 +83,26 @@ void THighScoreCloseButton__Activate(void *Self)
 }
 #endif
 
-/* HighScoreTablePtr^[Row, Category] */
-#define HIGHSCORE_ENTRY(Row) ((*(THighScoreRow * NEAR *)&HighScoreTablePtr)[Row][(int8_t)SelectedHighScoreCategory])
+#define HIGHSCORE_ENTRY(Row) (HighScoreTablePtr[Row][(int8_t)SelectedHighScoreCategory])
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00081bdf */
+/* FRAME 768 */
+void RecordCurrentHighScore(uint8_t *EntryLabelArg, uint8_t *RecordedDateArg, uint8_t *NetWorthTextArg, int32_t Score,
+                            void *Window)
+{
+    uint8_t EntryLabel[256], RecordedDate[256], NetWorthText[256];
+    StrParam(EntryLabel, EntryLabelArg);
+    StrParam(RecordedDate, RecordedDateArg);
+    StrParam(NetWorthText, NetWorthTextArg);
+    SelectedHighScoreCategory = ScenarioIndex;
+    HIGHSCORE_ENTRY(9).RatingScore = Score;
+    PStrStore(EntryLabel, HIGHSCORE_ENTRY(9).EntryLabelText, 20);
+    PStrStore(RecordedDate, HIGHSCORE_ENTRY(9).RecordedDateText, 20);
+    PStrStore(NetWorthText, HIGHSCORE_ENTRY(9).NetWorthText, 20);
+    SortAndSaveHighScoreTables(Window);
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00081d49 */
@@ -185,6 +247,46 @@ void THighScoreCategory0Toggle__Activate(void *Self)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000824a8 */
+/* FRAME 386 */
+void ReadHighScoreFiles(void *UnusedWindow)
+{
+    struct {
+        uint8_t Path[256];
+        int IoStatus;
+        TFile ScoreFile;
+    } L;
+    AssignFile(L.ScoreFile,
+               (PStrLoad(L.Path, SoundDirectory), PStrCat(L.Path, CODE_LITERAL(0x249B)), L.Path)); /* highscor.wav */
+    ResetFile(L.ScoreFile, 1);
+    BlockRead(L.ScoreFile, HighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(THighScoreRow), 0);
+    L.IoStatus = IOResult();
+    (void)L.IoStatus;
+    CloseFile(L.ScoreFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00082517 */
+/* FRAME 386 */
+void WriteHighScoreFiles(void *UnusedWindow)
+{
+    struct {
+        uint8_t Path[256];
+        int IoStatus;
+        TFile ScoreFile;
+    } L;
+    AssignFile(L.ScoreFile,
+               (PStrLoad(L.Path, SoundDirectory), PStrCat(L.Path, CODE_LITERAL(0x250A)), L.Path)); /* highscor.wav */
+    RewriteFile(L.ScoreFile, 1);
+    BlockWrite(L.ScoreFile, HighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(THighScoreRow), 0);
+    L.IoStatus = IOResult();
+    (void)L.IoStatus;
+    CloseFile(L.ScoreFile);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x0008310a */
 void ReleaseHighScoreWindowBitmaps(Thighscoreform *View)
 {
@@ -201,7 +303,7 @@ void ReleaseHighScoreWindowBitmaps(Thighscoreform *View)
 void ReleaseHighScoreResources(void *UnusedWindow)
 {
     FreeMem(HighScoreCaptionsPtr, 0x1000);
-    FreeMem(HighScoreTablePtr, 0x1252);
+    FreeMem(*(TObject NEAR *)&HighScoreTablePtr, 0x1252);
 }
 #endif
 
@@ -210,7 +312,7 @@ void ReleaseHighScoreResources(void *UnusedWindow)
 void InitializeHighScoreResources(void *Window)
 {
     HighScoreCaptionsPtr = (TObject)GetMem(0x1000);
-    HighScoreTablePtr = (TObject)GetMem(0x1252);
+    *(void *NEAR *)&HighScoreTablePtr = GetMem(0x1252);
     LoadHighScoreCaptions(Window);
     ReadHighScoreFiles(Window);
 }

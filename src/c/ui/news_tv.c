@@ -9,7 +9,25 @@
 #include "ui/main_window.h"
 #include "game/sound.h"
 #include "game/state_io.h"
+#include "game/accounting.h"
+#include "ui/auction.h"
+#include "ui/background.h"
+#include "ui/build_menu.h"
+#include "game/construction.h"
+#include "ui/end_menu.h"
+#include "ui/file_menu.h"
+#include "ui/finance_menu.h"
+#include "ui/game_over.h"
+#include "render/map_render.h"
+#include "ui/overview_map.h"
+#include "ui/sabotage.h"
+#include "ui/top_menu.h"
+#include "game/world_objects.h"
 #include "ui/news_tv.h"
+
+/* The data files hold numbers in columns of this width; NEXT_NUMBER reads the first one left in the line. */
+#define NUMBER_WIDTH 5
+#define NEXT_NUMBER StrToInt((SysCopy(L.Temp, L.DataLine, 1, NUMBER_WIDTH), L.Temp))
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009034f */
@@ -204,6 +222,38 @@ void FreeNewsMonitorResources(void)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00092524 */
+void WriteNewsMonitorState(void *StateFile)
+{
+    BlockWrite(StateFile, &LatestNewsSlotIndex, 2, 0);
+    BlockWrite(StateFile, &NewsQueueEmptyFlag, 1, 0);
+    BlockWrite(StateFile, &SelectedNewsIndex, 2, 0);
+    BlockWrite(StateFile, NewsQueuePtr, 26 * sizeof(TNewsQueueEntry), 0);
+    BlockWrite(StateFile, &NewsWindowLeft, 4, 0);
+    BlockWrite(StateFile, &NewsCenterOnEvent, 1, 0);
+    BlockWrite(StateFile, &NewsPressedRegion, 1, 0);
+    BlockWrite(StateFile, &NewsMonitorCloseRequested, 1, 0);
+    BlockWrite(StateFile, &NewsMonitorInputReady, 1, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000925ea */
+void ReadNewsMonitorState(void *StateFile)
+{
+    BlockRead(StateFile, &LatestNewsSlotIndex, 2, 0);
+    BlockRead(StateFile, &NewsQueueEmptyFlag, 1, 0);
+    BlockRead(StateFile, &SelectedNewsIndex, 2, 0);
+    BlockRead(StateFile, NewsQueuePtr, 26 * sizeof(TNewsQueueEntry), 0);
+    BlockRead(StateFile, &NewsWindowLeft, 4, 0);
+    BlockRead(StateFile, &NewsCenterOnEvent, 1, 0);
+    BlockRead(StateFile, &NewsPressedRegion, 1, 0);
+    BlockRead(StateFile, &NewsMonitorCloseRequested, 1, 0);
+    BlockRead(StateFile, &NewsMonitorInputReady, 1, 0);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000926b0 */
 void TFernseher__FormShow(void *Sender, void *Self)
 {
@@ -291,5 +341,495 @@ void InitializeSessionOptions(void)
     InitializeGameOptions();
     ResetSessionFlags();
     ClearMissHolidayActorSpawned();
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00092a19 */
+/* FRAME 640 */
+void LoadSavedGame(uint8_t *FileNameArg)
+{
+    struct {
+        uint8_t Header[256];
+        TFile StateFile;
+        uint8_t FileName[256];
+    } L;
+    StrParam(L.FileName, FileNameArg);
+    AssignFile(L.StateFile, L.FileName);
+    ResetFile(L.StateFile, 1);
+    BlockRead(L.StateFile, L.Header, 6, 0);
+    ReadCoreGameState(L.StateFile);
+    ReadRegionState(L.StateFile);
+    ReadEconomyAndWindowStates(L.StateFile);
+    ReadAccountingStateFromFile(L.StateFile);
+    ReadAnimationState(L.StateFile);
+    ReadAuctionState(L.StateFile);
+    ReadBuildMenuState(L.StateFile, BuildMenuFormPtr);
+    SabotageReadStateHook(L.StateFile);
+    ReadModeButtonStates(L.StateFile);
+    ReadBuildState(L.StateFile);
+    ReadRenderState(L.StateFile);
+    FileMenuReadStateHook(L.StateFile);
+    ReadTimedEventsState(L.StateFile);
+    ReadFinanceWindowState(L.StateFile, FinanceMenuFormPtr);
+    ReadGameCalendar(L.StateFile);
+    ReadCursorState(L.StateFile);
+    BuildMenuReadStateHook(L.StateFile);
+    ReadNewsMonitorState(L.StateFile);
+    BackgroundReadStateHook(L.StateFile);
+    ReadMainWindowState(L.StateFile, MainScreenFormPtr);
+    SoundReadStateHook(L.StateFile);
+    ReadFinanceAndStatisticsState(L.StateFile);
+    ReadConstructionDragState(L.StateFile);
+    EndMenuReadStateHook(L.StateFile);
+    ReadOverviewWindowState(L.StateFile, OverviewMapFormPtr);
+    ReadSabotageAndBuildingEventState(L.StateFile);
+    CloseFile(L.StateFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00092bae */
+/* FRAME 384 */
+void SaveGameToFile(uint8_t *FileNameArg)
+{
+    struct {
+        TFile StateFile;
+        uint8_t FileName[256];
+    } L;
+    StrParam(L.FileName, FileNameArg);
+    AssignFile(L.StateFile, L.FileName);
+    RewriteFile(L.StateFile, 1);
+    BlockWrite(L.StateFile, GameSaveVersionBytes, 6, 0);
+    WriteCoreGameState(L.StateFile);
+    WriteRegionState(L.StateFile);
+    WriteEconomyAndWindowStates(L.StateFile);
+    WriteAccountingStateToFile(L.StateFile);
+    WriteAnimationState(L.StateFile);
+    WriteAuctionState(L.StateFile);
+    WriteBuildMenuState(L.StateFile, BuildMenuFormPtr);
+    SabotageWriteStateHook(L.StateFile);
+    WriteModeButtonStates(L.StateFile);
+    WriteBuildState(L.StateFile);
+    WriteRenderState(L.StateFile);
+    FileMenuWriteStateHook(L.StateFile);
+    CloseFile(L.StateFile);
+    ResetFile(L.StateFile, 1);
+    SeekFile(L.StateFile, FileSize(L.StateFile));
+    WriteTimedEventsState(L.StateFile);
+    WriteFinanceWindowState(L.StateFile, FinanceMenuFormPtr);
+    WriteGameCalendar(L.StateFile);
+    WriteCursorState(L.StateFile);
+    BuildMenuWriteStateHook(L.StateFile);
+    WriteNewsMonitorState(L.StateFile);
+    BackgroundWriteStateHook(L.StateFile);
+    WriteMainWindowState(L.StateFile, MainScreenFormPtr);
+    SoundWriteStateHook(L.StateFile);
+    WriteFinanceAndStatisticsState(L.StateFile);
+    WriteConstructionDragState(L.StateFile);
+    EndMenuWriteStateHook(L.StateFile);
+    WriteOverviewWindowState(L.StateFile, OverviewMapFormPtr);
+    WriteSabotageAndBuildingEventState(L.StateFile);
+    CloseFile(L.StateFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00092d72 */
+/* FRAME 384 */
+void SaveTerrainMapToFile(uint8_t *FileNameArg)
+{
+    struct {
+        TFile StateFile;
+        uint8_t FileName[256];
+    } L;
+    StrParam(L.FileName, FileNameArg);
+    AssignFile(L.StateFile, L.FileName);
+    RewriteFile(L.StateFile, 1);
+    BlockWrite(L.StateFile, TerrainMapHeader, 256, 0);
+    WriteTerrainSnapshot(L.StateFile);
+    BlockWrite(L.StateFile, TerrainMapTrailer, 256, 0);
+    CloseFile(L.StateFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00092dff */
+/* FRAME 772 */
+void LoadBuildingPositions(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        uint8_t UnusedByte;
+        int8_t FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2DF3)), L.Temp)); /* Hauspos.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, BuildingPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 11)
+                break;
+        }
+        if (L.RowIndex == 672)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00092ed8 */
+/* FRAME 772 */
+void LoadBuildingNumbers(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        uint8_t UnusedByte;
+        int8_t FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2ECD)), L.Temp)); /* HausNr.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        else
+            Halt(0);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, FootprintRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 7)
+                break;
+        }
+        if (L.RowIndex == 126)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00092fbd */
+/* FRAME 772 */
+void LoadGroundPositions(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        int FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2FB0)), L.Temp)); /* grounpos.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, GroundPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 5)
+                break;
+        }
+        if (L.RowIndex == 140)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00093098 */
+/* FRAME 772 */
+void LoadGroundNumbers(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        uint8_t UnusedByte;
+        int8_t FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x308B)), L.Temp)); /* groundNr.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, GroundNumberRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 1)
+                break;
+        }
+        if (L.RowIndex == 94)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00093172 */
+/* FRAME 772 */
+void LoadGraphicPositions(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        int FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3167)), L.Temp)); /* gfxpos.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        else
+            Halt(0);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, GraphicPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 5)
+                break;
+        }
+        if (L.RowIndex == 132)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00093256 */
+/* FRAME 772 */
+void LoadRoadPositions(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        int FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3249)), L.Temp)); /* straspos.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        else
+            Halt(0);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, RoadPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 5)
+                break;
+        }
+        if (L.RowIndex == 44)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00093339 */
+/* FRAME 772 */
+void LoadRiverPositions(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        int FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x332C)), L.Temp)); /* Flusspos.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        if (Eof(L.DataFile) == 0)
+            READ_LINE(L.DataFile, L.DataLine);
+        else
+            Halt(0);
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)NEXT_NUMBER;
+            FAR_CELL(uint16_t, RiverPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
+            if (L.FieldIndex == 5)
+                break;
+        }
+        if (L.RowIndex == 39)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0009341c */
+/* FRAME 772 */
+void LoadBuildingPrices(void)
+{
+    struct {
+        uint8_t Path[256], Unused[256];
+        TText DataFile;
+        uint8_t UnusedByte;
+        int8_t FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Path, GameDataDirectory), PStrCat(L.Path, CODE_LITERAL(0x340F)), L.Path)); /* Hausprei.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            FAR_CELL(int32_t, BuildingPriceRows, L.RowIndex, L.FieldIndex, _CX) = ReadInteger(L.DataFile);
+            ReadEnd(L.DataFile);
+            if (L.FieldIndex == 2)
+                break;
+        }
+        BuildingPrices[L.RowIndex].InitialRevenueRate = BuildingPrices[L.RowIndex].RevenueRate;
+        ReadLnEnd(L.DataFile);
+        if (L.RowIndex == 126)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000934ee */
+/* FRAME 772 */
+void LoadBuildingData(void)
+{
+    struct {
+        uint8_t Path[256], Unused[256];
+        TText DataFile;
+        uint8_t UnusedByte;
+        int8_t FieldIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Path, GameDataDirectory), PStrCat(L.Path, CODE_LITERAL(0x34E1)), L.Path)); /* Hausdata.dat */
+    ResetText(L.DataFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        for (L.FieldIndex = 0;; L.FieldIndex++) {
+            _CX = (uint16_t)ReadInteger(L.DataFile);
+            FAR_CELL(uint16_t, BuildingAttributeRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
+            ReadEnd(L.DataFile);
+            if (L.FieldIndex == 9)
+                break;
+        }
+        ReadLnEnd(L.DataFile);
+        if (L.RowIndex == 126)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0009358f */
+#define END_OF_LIST (L.DataLine[1] == '*' && L.DataLine[2] == '*' && L.DataLine[3] == '*')
+/* FRAME 772 */
+void LoadBuildingNames(void)
+{
+    struct {
+        uint8_t Path[256], UnusedByte, Done, DataLine[256];
+        TText DataFile;
+        int NameIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x3582)), L.Path)); /* HausName.txt */
+    ResetText(L.DataFile);
+    L.NameIndex = 0;
+    L.Done = 0;
+    do {
+        READ_LINE(L.DataFile, L.DataLine);
+        if (END_OF_LIST)
+            L.Done = 1;
+        else if (L.NameIndex <= 126) {
+            PStrStore(L.DataLine, BuildingShortNames[L.NameIndex], 255);
+            L.NameIndex++;
+        }
+    } while (L.Done == 0);
+    L.NameIndex = 0;
+    L.Done = 0;
+    do {
+        READ_LINE(L.DataFile, L.DataLine);
+        if (END_OF_LIST || L.NameIndex > 126)
+            L.Done = 1;
+        else {
+            PStrStore(L.DataLine, BuildingLongNames[L.NameIndex], 255);
+            L.NameIndex++;
+        }
+    } while (L.Done == 0);
+    CloseText(L.DataFile);
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000936b2 */
+/* FRAME 770 */
+void LoadBuildingCategoryNames(void)
+{
+    struct {
+        uint8_t Path[256], DataLine[256];
+        TText DataFile;
+        int CategoryIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x36A6)), L.Path)); /* Auswahl.txt */
+    ResetText(L.DataFile);
+    READ_LINE(L.DataFile, L.DataLine);
+    for (L.CategoryIndex = 0;; L.CategoryIndex++) {
+        READ_LINE(L.DataFile, L.DataLine);
+        PStrStore(L.DataLine, BuildingCategoryNames[L.CategoryIndex], 255);
+        if (L.CategoryIndex == 7)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0009375e */
+/* FRAME 768 */
+void LoadSabotageText(void)
+{
+    struct {
+        uint8_t Path[256], DataLine[256];
+        TText DataFile;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x3751)), L.Path)); /* Sabotext.txt */
+    ResetText(L.DataFile);
+    READ_LINE(L.DataFile, L.DataLine);
+    READ_LINE(L.DataFile, L.DataLine);
+    PStrStore(L.DataLine, SabotageHeadingPtr, 255);
+    READ_LINE(L.DataFile, L.DataLine);
+    READ_LINE(L.DataFile, L.DataLine);
+    PStrStore(L.DataLine, SabotageCancelPtr, 255);
+    READ_LINE(L.DataFile, L.DataLine);
+    READ_LINE(L.DataFile, L.DataLine);
+    PStrStore(L.DataLine, SabotageApplyPtr, 255);
+    CloseText(L.DataFile);
 }
 #endif

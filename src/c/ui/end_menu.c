@@ -264,6 +264,40 @@ void TEndeform__FormHide(TObject Sender, void *Self)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00043dc4 */
+/* FRAME 516 */
+void NEAR LoadCommonTextResources(void)
+{
+    struct {
+        uint8_t Path[256], UnusedByte0;
+        int8_t HintIndex;
+        uint8_t UnusedByte;
+        int8_t CaptionIndex;
+        TText CaptionFile;
+    } L;
+    AssignText(L.CaptionFile,
+               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x3DB7)), L.Path)); /* Sonstige.txt */
+    ResetText(L.CaptionFile);
+    ReadLnEnd(L.CaptionFile);
+    CurrencyFactor = ReadInteger(L.CaptionFile);
+    ReadLnEnd(L.CaptionFile);
+    for (L.CaptionIndex = 0;; L.CaptionIndex++) {
+        ReadLnEnd(L.CaptionFile);
+        READ_LINE(L.CaptionFile, CommonCaptionsPtr[L.CaptionIndex]);
+        if (L.CaptionIndex == 23)
+            break;
+    }
+    ReadLnEnd(L.CaptionFile);
+    for (L.HintIndex = 0;; L.HintIndex++) {
+        ReadLnEnd((ReadString(L.CaptionFile, ContextHintRows[L.HintIndex], 30), L.CaptionFile));
+        if (L.HintIndex == 34)
+            break;
+    }
+    CloseText(L.CaptionFile);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00043ea6 */
 void InitializeCommonTextResources(void)
 {
@@ -287,14 +321,14 @@ void ReleaseCommonTextResources(void)
 }
 #endif
 
-#ifndef ENGLISH /* {$IFNDEF ENGLISH} in ENDE.PAS */
+#ifdef SPLICE /* {$IFNDEF ENGLISH} in ENDE.PAS */
 /* ADDRESS: MAIN 0x00043f47 */
-void WriteStateHook(void *StateFile)
+void EndMenuWriteStateHook(void *StateFile)
 {
 }
 
 /* ADDRESS: MAIN 0x00043f4e */
-void ReadStateHook(void *StateFile)
+void EndMenuReadStateHook(void *StateFile)
 {
 }
 #endif

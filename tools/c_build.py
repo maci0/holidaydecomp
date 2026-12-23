@@ -37,10 +37,11 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from cbuild.link import Routine, Segment, link_routine, read_symbols
-from cbuild.omf import SEGMENT_TARGET, fixup_targets, read_omf
+from cbuild.omf import SEGMENT_TARGET, detached_tables, fixup_targets, read_omf
 from cbuild.oracle import PROBE_USES, Oracle
 from cbuild.pascal import lex, string_value
 from cbuild.reach import widen
@@ -114,6 +115,8 @@ PASCAL_BARE_OVERHEAD = 5  # a Pascal body always has a frame: `push bp; mov bp, 
 # a live test of a type reference keeps its VMT linked: `mov ax, offset; mov dx, seg|ds; or ax, dx; jne $+2`
 CLASS_TEST_SIZE, OBJECT_TEST_SIZE = 10, 9
 KEEP_LITERAL = "procedure KeepLiteral(const S: string); begin end;"  # never called: smart linking drops it
+# a function's Pascal body reserves its result (`enter 2, 0`, a byte more than a bare frame) and loads it (3 bytes)
+RESULT_OVERHEAD = dict.fromkeys(("boolean", "byte", "shortint", "char", "word", "integer"), 4)
 FILLER_BYTE = "90h"
 # shortcut: DCC's BASM rejects a longer name (Error 3) though Pascal takes it; the filler skips such a call
 BASM_IDENTIFIER = 32
@@ -121,6 +124,8 @@ VMT_SUFFIX = "_VMT"  # the C name of a class reference (src/c/include: `extern u
 # DCC's BASM cannot call System's standard routines (FreeMem, GetMem) but can call this method, which
 # DCC places in the System segment: (its symbols.txt name, its BASM name)
 SYSTEM_STAND_IN = ("TOBJECT@FREE", "TObject.Free")
+# System routines no other linked code calls, so DCC links them only for a Pascal caller; such a caller keeps its Pascal
+SOLE_BUILTINS = {"FILESIZE"}
 FAR_CALL, FAR_CALL_SIZE = 0x9A, 5
 SOURCE_SELECTOR, SOURCE_FAR_POINTER = 2, 3  # NE relocation sources
 NEAR_CALL, NEAR_CALL_SIZE, PUSH_CS = 0xE8, 3, 0x0E
@@ -145,12 +150,19 @@ def fill_unit(text: str, fills: dict[int, int], calls: dict[int, list[tuple[str,
         if address not in fills:
             continue
         header_end, body_end, header = routine_span(text, m.start(2))
+        if closed := re.compile(r"\r?\n\{\$ENDIF\}").match(text, header_end):  # the header is a conditional's last arm
+            header_end = closed.end()
         name = header.split("(")[0]
         framed = "(" in header or "." in name or re.search(r":\s*string\s*;\s*$", header, re.I)
         kept = literals.get(address, [])
         statements = live.get(address, [])
         pascal = bool(kept or statements)
         size = fills[address] - (FRAME_OVERHEAD if framed else PASCAL_BARE_OVERHEAD if pascal else BARE_OVERHEAD)
+        returns = re.search(r":\s*(\w+)\s*;\s*$", header)
+        if pascal and returns and returns[1].lower() != "string":
+            if returns[1].lower() not in RESULT_OVERHEAD:
+                raise SystemExit(f"{address:#x}: a Pascal filler cannot return {returns[1]}")
+            size -= RESULT_OVERHEAD[returns[1].lower()]
         size -= sum(n for _, n in statements)
         size -= sum(n for _, n in calls.get(address, ()))
         if size < 0:
@@ -193,6 +205,9 @@ def flatten(source: Path, seen: set[str] | None = None) -> str:
     return INCLUDE.sub(inline, source.read_text(encoding="latin-1"))
 
 
+COMPILERS = 8  # compiler containers run at once; every file is named after its unit
+
+
 def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple[str, ...] = (),
                  cache: Path | None = None) -> Path:
     """C file -> Delphi-shaped OMF object work/<name>[-<define initials>].obj, with each of defines `-D`efined.
@@ -203,7 +218,7 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
     def run(*argv: str) -> None:
         result = subprocess.run(argv, capture_output=True, text=True)
         if result.returncode:
-            log = work / "bccout.txt"
+            log = work / f"{stem}.log"
             detail = result.stdout + result.stderr + (log.read_text(errors="replace") if log.is_file() else "")
             raise SystemExit(f"{source.name}: {argv[0]} {' '.join(argv[-2:])} failed\n{detail}")
     # Borland C++ and wasm are DOS/Linux tools in Docker images; no in-process API exists.
@@ -381,7 +396,7 @@ def filler_calls(units: Path, candidates: dict[int, tuple[Path, Routine]],
         for position, name, location, segment_relative in routine.fixups:
             kind, segment, offset = target_of(routine, position, name, symbols)
             code = routine.code[position - 1]
-            if kind == 0 and code in (NEAR_CALL, FAR_CALL) and (segment, offset) in names \
+            if name in SOLE_BUILTINS or kind == 0 and code in (NEAR_CALL, FAR_CALL) and (segment, offset) in names \
                     and (segment, offset) not in callable and (segment, offset) not in named:
                 unreachable.add(address)
                 break
@@ -466,6 +481,14 @@ def code_literals(text: str, address: int, gap: int | None) -> list[str] | None:
     return None
 
 
+def table_literal(size: int) -> str:
+    """The Pascal spelling of a string literal that takes size bytes, for a jump table to overwrite."""
+    text = "T" * (size - 1)  # DCC stores a length byte first
+    if not 1 < len(text) < 256:
+        raise SystemExit(f"a jump table of {size} bytes does not fit one string literal")
+    return "+\r\n      ".join(f"'{text[k:k + 64]}'" for k in range(0, len(text), 64))
+
+
 def literal_macros(c_text: str) -> re.Pattern[str]:
     """Matches a use of CODE_LITERAL or of a macro that expands to it."""
     names = {"CODE_LITERAL"}
@@ -506,6 +529,42 @@ def used_units(path: Path) -> list[str]:
         elif inside and token.kind == "name":
             names.append(token.text.lower())
     return list(dict.fromkeys(names))
+
+
+TYPED_CONSTANT = re.compile(r"^  (\w+): [^;=]*=", re.M)
+ALIAS = re.compile(r"^\s*(\w+)\s*:[^;]*\babsolute\s+(?:\w+\.)?(\w+)\s*;", re.M)
+DATA_READ_SIZE = 3  # mov al, moffs8
+
+
+def data_reads(units: Path, fills: set[int]) -> dict[int, list[tuple[str, int]]]:
+    """address -> a BASM read of each typed constant (UNIT.INC) that only filled routines name: without one,
+    smart linking drops the constant and every later data address moves."""
+    kept: list[str] = []  # code left in Pascal
+    filled: dict[str, dict[int, str]] = {}
+    for unit in units.glob("*.PAS"):
+        if unit.stem.upper() in ("DATAVAL", "SPANDATA"):  # extraction units, not linked into the game
+            continue
+        text, cursor = unit.read_bytes().decode("latin-1"), 0
+        for m in TOP_ROUTINE.finditer(text):
+            if (address := int(m.group(1), 16)) in fills:
+                _, end, _ = routine_span(text, m.start(2))
+                kept.append(text[cursor:m.start()])
+                filled.setdefault(unit.stem.upper(), {})[address] = text[m.start():end]
+                cursor = end
+        kept.append(text[cursor:])
+    left = {w.upper() for text in kept for w in re.findall(r"\w+", ALIAS.sub("", re.sub(r"\{[^$][^}]*\}", "", text)))}
+    out: dict[int, list[tuple[str, int]]] = {}
+    for include in units.glob("*.INC"):
+        text = include.read_bytes().decode("latin-1")
+        for constant in TYPED_CONSTANT.findall(text):
+            names = {constant.upper()} | {a.upper() for a, base in ALIAS.findall(text) if base.upper() == constant.upper()}
+            if names & left:
+                continue
+            reader = next((a for a, body in sorted(filled.get(include.stem.upper(), {}).items())
+                           if names & {w.upper() for w in re.findall(r"\w+", body)}), None)
+            if reader is not None:
+                out.setdefault(reader, []).append((f"mov al, byte ptr {constant}", DATA_READ_SIZE))
+    return out
 
 
 def record_keepers(candidates: dict[int, tuple[Path, Routine]], created: dict[int, set[tuple]]) -> set[int]:
@@ -599,16 +658,24 @@ def main() -> int:
     if wanted - c_sources().keys():
         raise SystemExit(f"no C for {', '.join(sorted(wanted - c_sources().keys()))}")
     sources = [s for u, s in c_sources().items() if not wanted or u in wanted]
+    cache = root / ".scratch" / "convert" / "listings"
     if args.check:
-        return 0 if check(root, {s: compile_unit(root, s, unit_of(s).lower(), work, ("SPLICE",), root / ".scratch" / "convert" / "listings") for s in sources}, args.show) else 1
+        with ThreadPoolExecutor(COMPILERS) as pool:
+            objects = pool.map(lambda s: compile_unit(root, s, unit_of(s).lower(), work, ("SPLICE",), cache), sources)
+            return 0 if check(root, dict(zip(sources, objects, strict=True)), args.show) else 1
     shutil.rmtree(stage, ignore_errors=True)
     shutil.copytree(root, stage, ignore=lambda d, names: SKIP & set(names) if Path(d) == root else ())
     total = 0
     spliced: list[tuple[int, bytes, set[int]]] = []
     linked_c: list[Routine] = []
     candidates: dict[int, tuple[Path, Routine]] = {}  # address -> (staged unit, C routine) for a filler
+    tables: dict[int, Routine] = {}  # address -> its jump tables, where they do not follow the C routine before
     literals: dict[int, list[str]] = {}  # address -> Pascal string literals a filler emits before its entry
     counts: dict[str, tuple[int, int]] = {}  # C file -> (routines, linked by DCC)
+    with ThreadPoolExecutor(COMPILERS) as pool:  # each unit as DCC links it, and with its spliced routines
+        jobs = [(s, defines) for s in sources for defines in ((), ("SPLICE",))]
+        objects = dict(zip(jobs, pool.map(lambda j: compile_unit(root, j[0], unit_of(j[0]).lower(), work, j[1], cache), jobs),
+                           strict=True))
     for source in sources:
         unit_name = unit_of(source)
         unit = stage / "src" / "main" / f"{unit_name}.PAS"
@@ -618,13 +685,15 @@ def main() -> int:
         # Rebrew stages only .pas/.dcu/.dfm/.res/.inc siblings, and DOSBox needs 8.3 names.
         # German-only routines sit under `#ifndef ENGLISH`, as their Pascal under {$IFNDEF ENGLISH}.
         german, english = f"C{unit_name[:7]}.INC", f"E{unit_name[:7]}.INC"
-        german_obj = compile_unit(root, source, unit_name.lower(), work)
+        german_obj = objects[source, ()]
         linked_names = set(read_omf(german_obj))
-        everything = sorted(read_omf(compile_unit(root, source, unit_name.lower(), work, ("SPLICE",))).items(), key=lambda kv: kv[1][2])
+        everything = sorted(read_omf(objects[source, ("SPLICE",)]).items(), key=lambda kv: kv[1][2])
         if len(everything) != len(addresses):
             raise SystemExit(f"{source.name}: {len(addresses)} ADDRESS comments, {len(everything)} routines with SPLICE")
         text = unit.read_bytes().decode("latin-1")
-        tops = {int(m.group(1), 16) for m in TOP_ROUTINE.finditer(text)}
+        # a filler would drop the routines nested in the Pascal body
+        tops = {int(m.group(1), 16) for m in TOP_ROUTINE.finditer(text)
+                if len(PAS_ADDRESS.findall(text, m.start(), routine_span(text, m.start(2))[1])) == 1}
         c_text = source.read_text(encoding="latin-1")
         bodies = dict(zip(addresses, C_ADDRESS.split(c_text)[2::2]))
         literal = literal_macros(c_text)
@@ -632,20 +701,33 @@ def main() -> int:
         starts = sorted(int(x, 16) for x in PAS_ADDRESS.findall(text))
         sites = fixup_targets(work / f"{unit_name.lower()}-s.obj")
         local = {start: ((a >> 16) + 1, a & 0xFFFF) for a, (_, (_, _, start)) in zip(addresses, everything)}
+        table_sizes: dict[int, int] = {}  # address -> bytes of jump tables its filler reserves before the entry
+        for i, cut in detached_tables(addresses, everything).items():
+            name, (code, relocated, start) = everything[i]
+            a, segment, size = addresses[i + 1], (addresses[i + 1] >> 16) + 1, len(code) - cut
+            table_sizes[a] = size
+            local[start + cut] = segment, (a & 0xFFFF) - size
+            tables[a] = Routine(segment, (a & 0xFFFF) - size, code[cut:],
+                                [(p - cut, *rest) for p, *rest in sites.get(name, []) if p >= cut], local,
+                                {p - cut for p in relocated if p >= cut})
+            sites[name] = [f for f in sites.get(name, []) if f[0] < cut]
+            everything[i] = name, (code[:cut], {p for p in relocated if p < cut}, start)
+            sizes[addresses[i]] = cut
         for a, (name, (code, relocated, _)) in zip(addresses, everything):
             if name in linked_names:
                 continue
-            nested = [x for x in map(lambda s: int(s, 16), PAS_ADDRESS.findall(text)) if x != a and a < x < a + len(code)]
             # a routine that uses a code-segment string literal keeps its Pascal: DCC places the literal
             # before the routine's entry, outside the span the filler replaces
             kept = None
-            if a in tops and not nested and literal.search(bodies[a].split("#endif")[0]):
+            if a in tops and literal.search(bodies[a].split("#endif")[0]):
                 # DCC places the literals in the gap after the routine before, so its size must be known
                 before = max((x for x in starts if x < a and x >> 16 == a >> 16), default=None)
-                gap = a - before - sizes[before] if before in sizes else None
+                gap = a - before - sizes[before] - table_sizes.get(a, 0) if before in sizes else None
                 if gap is None or gap > 0:
                     kept = code_literals(text, a, gap)
-            if a in tops and not nested and (kept or not literal.search(bodies[a].split("#endif")[0])):
+            if a in tops and (kept or not literal.search(bodies[a].split("#endif")[0])):
+                if a in table_sizes:
+                    kept = [*(kept or ()), table_literal(table_sizes[a])]
                 if kept:
                     literals[a] = kept
                 candidates[a] = (unit, Routine((a >> 16) + 1, a & 0xFFFF, code, sites.get(name, []), local, relocated))
@@ -657,13 +739,16 @@ def main() -> int:
         if not addresses:
             continue
         shutil.copy(german_obj, unit.parent / german)
-        english_obj = compile_unit(root, source, unit_name.lower(), work, ("ENGLISH",))
+        english_obj = compile_unit(root, source, unit_name.lower(), work, ("ENGLISH",), cache)
         if read_omf(english_obj):
             shutil.copy(english_obj, unit.parent / english)
             link = f"{{$IFDEF ENGLISH}}{{$L {english}}}{{$ELSE}}{{$L {german}}}{{$ENDIF}}"
         else:
             link = f"{{$IFNDEF ENGLISH}}{{$L {german}}}{{$ENDIF}}"
-        text = swap_unit(unit.read_bytes().decode("latin-1"), addresses, link)
+        try:
+            text = swap_unit(unit.read_bytes().decode("latin-1"), addresses, link)
+        except SystemExit as e:
+            raise SystemExit(f"{source.name}: {e}") from None
         unit.write_bytes(text.encode("latin-1"))
     # spliced routines keep the Pascal build's relocated bytes: require their calls, data names and
     # relocated sites to match the original first (reads the SPLICE objects compiled above)
@@ -678,10 +763,12 @@ def main() -> int:
     for address in sorted(unreachable | keepers):
         _, routine = candidates.pop(address)
         spliced.append((address, routine.code, routine.relocated))
+    for address, reads in data_reads(stage / "src" / "main", set(candidates)).items():
+        calls.setdefault(address, []).extend(reads)
     for unit in sorted({u for u, _ in candidates.values()}):
         fills = {a: len(r.code) for a, (u, r) in candidates.items() if u == unit}
         unit.write_bytes(fill_unit(unit.read_bytes().decode("latin-1"), fills, calls, literals, live).encode("latin-1"))
-    linked_c = [r for _, r in candidates.values()]
+    linked_c = [r for _, r in candidates.values()] + [t for a, t in tables.items() if a in candidates]
     for name, (count, by_dcc) in counts.items():
         filled = sum(u.stem == name for u, _ in candidates.values())
         print(f"{c_sources()[name].relative_to(C_ROOT)} ({name}.PAS): {count} routines from C, {by_dcc} linked by DCC, {filled} linked into fillers, "
@@ -691,7 +778,9 @@ def main() -> int:
     failed = False
     for target in args.target or list(TARGETS):
         key, exe = TARGETS[target]
-        subprocess.run(["./build.sh", target], cwd=stage, env=env, check=True, capture_output=True)
+        built = subprocess.run(["./build.sh", target], cwd=stage, env=env, capture_output=True, text=True, errors="replace")
+        if built.returncode:
+            raise SystemExit(f"build.sh {target} failed:\n{(built.stdout + built.stderr)[-3000:]}")
         if target == "main" and linked_c:
             link_into(stage / "dist" / exe, linked_c, read_symbols(work / "symbols.txt"))
         if target == "main" and spliced:

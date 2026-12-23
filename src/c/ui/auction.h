@@ -20,5 +20,7 @@ extern void NEAR BeginAuction(int32_t Selector, int32_t Amount);
 extern void NEAR RaiseAuctionBid(uint8_t Step);
 extern void LoadAuctionTextResources(void);
 extern void FreeAuctionTextResources(void);
+extern void ReadAuctionState(void *StateFile);
+extern void WriteAuctionState(void *StateFile);
 
 #endif

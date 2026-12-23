@@ -29,8 +29,8 @@ typedef struct TInfoBoxState {
     TFormFields Form;
     void *Image; /* TImage */
     uint8_t UseStoredScreenPosition;
-    void *RowVisibilityMasks;
-    uint8_t *TextRows; /* TInfoBoxTextRowLayouts */
+    uint8_t (*RowVisibilityMasks)[17]; /* by DisplayMode: one flag per text row */
+    uint8_t *TextRows;                 /* TInfoBoxTextRowLayouts */
     int *WidthRef, *HeightRef;
     uint8_t *TextPairs, *TextAlignments, *Labels;
     int LayoutHeight, LayoutWidth;
@@ -49,8 +49,11 @@ extern void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info);
 extern void DrawInfoGroupHeader(int8_t Group, TInfoBoxState *Info);
 extern void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info);
 extern void UpdateInfoBoxDescriptor(TInfoBoxState *Info);
+extern void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info);
+extern void DrawInfoGroup(int8_t Group, TInfoBoxState *Info);
 extern void DrawVisibleInfoBoxSections(TInfoBoxState *Info);
 extern void PositionAndShowInfoBox(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBoxState *Info);
+extern void ShowInfoBoxByCursor(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBoxState *Info);
 extern void HideInfoBox(TInfoBoxState *Info);
 extern void InitializeInfoBox(TInfoBoxState *Info);
 extern void FreeInfoBoxResources(TInfoBoxState *Window);

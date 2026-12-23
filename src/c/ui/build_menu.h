@@ -9,9 +9,9 @@
    arrays run over modes 9..20. */
 typedef struct TBuildMenuState {
     TFormFields Form;
-    void *MenuImage;         /* TImage */
-    uint8_t *ChoiceCounts;   /* ^array[9..20] of Byte */
-    uint8_t *ChoiceVariants; /* ^array[9..20, 0..19, 0..3] of Integer */
+    void *MenuImage;              /* TImage */
+    uint8_t *ChoiceCounts;        /* ^array[9..20] of Byte */
+    int (*ChoiceVariants)[20][4]; /* ^array[9..20, 0..19, 0..3] of Integer */
     struct {
         void *GrassBackground, *SandBackground, *FirstLayoutBackground, *SecondLayoutBackground, *PressedButton,
             *RotationButton, *PressedRotationButton, *PressedScrollUp, *PressedScrollDown; /* TBitmap */
@@ -34,9 +34,17 @@ typedef struct TBuildMenuState {
 
 extern void RestoreBuildMenuControlBitmap(int8_t ControlIndex, void *Obj);
 extern void RestoreBuildRotationButton(TBuildMenuState *Obj);
-extern void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *Caption, void *Obj);
-extern void DrawSelectedBuildingDetails(void *Menu);
-extern void DrawBuildMenuChoiceList(void *Obj);
+extern void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *Caption, TBuildMenuState *Obj);
+extern void DrawSelectedBuildingDetails(TBuildMenuState *Obj);
+extern void DrawBuildMenuControlText(int8_t ControlIndex, uint16_t Alignment, uint16_t FontIndex, uint8_t *Text,
+                                     TBuildMenuState *Obj);
+extern void DrawBuildingPreviewBackground(TBuildMenuState *Obj);
+extern void DrawBuildingPreview(TBuildMenuState *Obj);
+extern int NEAR BuildMenuVisibleRows[2]; /* DATEN.BuildMenuCycleKeys.VisibleRows, by layout from 1 */
+extern int NEAR ClassBuildModes[];       /* DATEN.RenderOptionStorage as BAUMENU.TBuildMenuModeMap.Modes */
+extern void RemoveBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj);
+extern void AddBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj);
+extern void DrawBuildMenuChoiceList(TBuildMenuState *Obj);
 extern void RefreshSelectedBuildingPreview(TBuildMenuState *Menu);
 extern void ShowBuildMenuForActiveTool(void *Menu);
 extern void TBaumenue__CollapseBuildMenu(TBuildMenuState *Self);
@@ -53,5 +61,11 @@ extern void UpdateHoveredMapTile(void);
 extern void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint);
 extern void ReadCursorMapCell(void *OutputPoint);
 extern void ReadCursorMapCellAbovePointer(void *OutputPoint);
+extern void BuildMenuReadStateHook(void *StateFile);  /* ReadStateHook */
+extern void BuildMenuWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void ReadCursorState(void *StateFile);
+extern void WriteCursorState(void *StateFile);
+extern void ReadBuildMenuState(void *Stream, struct TBuildMenuState *Menu);
+extern void WriteBuildMenuState(void *Stream, struct TBuildMenuState *Menu);
 
 #endif

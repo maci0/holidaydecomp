@@ -4,11 +4,13 @@
 #include "win16.h"
 #include "data.h"
 #include "game/game_data.h"
+#include "game/accounting.h"
 #include "render/graphics.h"
 #include "ui/info_box.h"
 #include "game/sound.h"
 #include "ui/top_menu.h"
 #include "render/bitmap_controls.h"
+#include "game/world_objects.h"
 #include "ui/finance_menu.h"
 
 #ifdef SPLICE
@@ -193,6 +195,22 @@ void TGeldmenuform__MenuImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000e0b76 */
+/* FRAME 4 */
+void *SelectFinanceItemImage(int8_t ItemIndex, TFinanceWindowState *Window)
+{
+    void *Result;
+    if (IN_RANGE(ItemIndex, 17, 117))
+        Result = Window->Image;
+    else if (IN_RANGE(ItemIndex, 8, 16))
+        Result = Window->Menu;
+    else if (IN_RANGE(ItemIndex, 4, 7))
+        Result = Window->Heading;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0c8b */
 uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 {
@@ -212,6 +230,55 @@ uint16_t GetFinanceItemBackgroundDC(uint8_t ItemIndex, void *Window)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1100 */
+void RestoreFinanceReleasedItem(uint8_t ItemIndex, TFinanceWindowState *Window)
+{
+    RestoreFinanceItemBackground(ItemIndex, Window);
+    _AL = ItemIndex;
+    if (_AL == 23)
+        DrawFinanceText(32, 9, Window->WindowLabels + 0x400, Window);
+    else if (_AL == 24)
+        DrawFinanceText(33, 9, Window->WindowLabels + 0x500, Window);
+    else if (_AL == 15)
+        DrawFinanceText(16, 9, Window->CloseLabelBank, Window);
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1345 */
+/* FRAME 16 */
+int32_t SumRecentFinanceHistory(uint8_t SeriesIndex, TFinanceWindowState *Window)
+{
+    int32_t Result;
+    struct {
+        int32_t Total;
+        uint8_t Unused, SampleIndex;
+    } L;
+    TFinanceHistory *With; /* with Window->HistoryGraphs[4] */
+    uint8_t LastSample;
+    With = &Window->HistoryGraphs[4 - 2];
+    L.Total = 0;
+    LastSample = MinInt32((uint16_t)With->Count, 12);
+    L.SampleIndex = 1;
+    if (L.SampleIndex <= LastSample) {
+        for (;; L.SampleIndex++) {
+            _SI = SeriesIndex << 2;
+            _CX = L.SampleIndex;
+            _DX = With->First;
+            L.Total = LONG_SUM(
+                L.Total, *(int32_t *)((uint8_t *)With->Rows[(With->Count + (int)_DX - (int)_CX) % 120] + _SI - 4));
+            if (L.SampleIndex == LastSample)
+                break;
+        }
+    }
+    Result = L.Total;
+    return Result;
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e13f1 */
 int32_t GetFinanceAccountValue(int8_t AccountIndex, TFinanceWindowState *Window)
@@ -227,6 +294,24 @@ int32_t GetFinanceAccountValue(int8_t AccountIndex, TFinanceWindowState *Window)
 void AddFinanceAccountValue(int8_t AccountIndex, int32_t Amount, TFinanceWindowState *Window)
 {
     ACCOUNT_VALUE(Window, AccountIndex) = ACCOUNT_VALUE(Window, AccountIndex) + Amount;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1452 */
+/* FRAME 2 */
+void RefreshFinanceAccountTotals(TFinanceWindowState *Window)
+{
+    int8_t AccountIndex;
+    ACCOUNT_VALUE(Window, PERIOD_TOTAL_ACCOUNT) = 0;
+    for (AccountIndex = FIRST_PERIOD_ACCOUNT;; AccountIndex++) {
+        ACCOUNT_VALUE(Window, PERIOD_TOTAL_ACCOUNT) =
+            ACCOUNT_VALUE(Window, AccountIndex) + ACCOUNT_VALUE(Window, PERIOD_TOTAL_ACCOUNT);
+        if (AccountIndex == LAST_PERIOD_ACCOUNT)
+            break;
+    }
+    RefreshFinanceAccountSummary(Window);
+    RedrawFinanceWindow(Window);
 }
 #endif
 
@@ -276,6 +361,85 @@ void SetFinanceViewMode(uint8_t Mode, TFinanceWindowState *Window)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e210a */
+/* the current sample of Actor's series */
+#define SAMPLE                                                                                                         \
+    (*(int32_t *)(_SI = ActorIndex << 2,                                                                               \
+                  (uint8_t *)With->Rows[RIGHT_FIRST(_DX, With->First, +, With->Count) % 120] + _SI - 4))
+#define ADVANCE_SAMPLE                                                                                                 \
+    if (With->Count < 120)                                                                                             \
+        With->Count++;                                                                                                 \
+    else                                                                                                               \
+        With->First = (With->First + 1) % 120
+/* a scale around zero */
+#define WIDEN_SCALE                                                                                                    \
+    With->MaxValue = MaxInt32(SAMPLE, With->MaxValue);                                                                 \
+    With->MinValue = MinInt32(SAMPLE, With->MinValue);                                                                 \
+    With->MaxValue = MaxInt32(-With->MinValue, With->MaxValue);                                                        \
+    With->MinValue = MinInt32(With->MinValue, -With->MaxValue)
+/* FRAME 8 */
+void RecordFinanceHistorySample(TFinanceWindowState *Window)
+{
+    uint8_t ActorIndex;
+    TFinanceHistory *With; /* with Window->HistoryGraphs^[K] */
+    uint8_t LastActor;
+    /* HistoryGraphs^[2]: the balances without the loans */
+    With = &Window->HistoryGraphs[0];
+    LastActor = ActorCountBytes[1];
+    ActorIndex = 1;
+    if (ActorIndex <= LastActor) {
+        for (;; ActorIndex++) {
+            LONG_STORE(LONG_DIFFERENCE(GetActorLoanBalance(ActorIndex), GetActorBalance(ActorIndex)), &SAMPLE);
+            WIDEN_SCALE;
+            if (ActorIndex == LastActor)
+                break;
+        }
+    }
+    ADVANCE_SAMPLE;
+    /* [3]: the net worths */
+    With = &Window->HistoryGraphs[1];
+    LastActor = ActorCountBytes[1];
+    ActorIndex = 1;
+    if (ActorIndex <= LastActor) {
+        for (;; ActorIndex++) {
+            LONG_STORE(ComputeActorNetWorth(ActorIndex), &SAMPLE);
+            WIDEN_SCALE;
+            if (ActorIndex == LastActor)
+                break;
+        }
+    }
+    ADVANCE_SAMPLE;
+    /* [4]: the class zero counts, under an even maximum */
+    With = &Window->HistoryGraphs[2];
+    LastActor = ActorCountBytes[1];
+    ActorIndex = 1;
+    if (ActorIndex <= LastActor) {
+        for (;; ActorIndex++) {
+            LONG_STORE(GetActorClassZeroCount(ActorIndex), &SAMPLE);
+            With->MaxValue = LONG_PRODUCT(2, (MaxInt32(SAMPLE, With->MaxValue) + 1) / 2);
+            if (ActorIndex == LastActor)
+                break;
+        }
+    }
+    ADVANCE_SAMPLE;
+    /* [5]: the ratings */
+    With = &Window->HistoryGraphs[3];
+    LastActor = ActorCountBytes[1];
+    ActorIndex = 1;
+    if (ActorIndex <= LastActor) {
+        for (;; ActorIndex++) {
+            LONG_STORE((uint16_t)ActorStatusPtr->Ratings[ActorIndex - 1], &SAMPLE);
+            if (ActorIndex == LastActor)
+                break;
+        }
+    }
+    ADVANCE_SAMPLE;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e2617 */
 /* FRAME 2 */
@@ -313,6 +477,37 @@ void ClearFinanceAccountValues(TFinanceWindowState *Window)
         PreviousIndex++;
         CurrentIndex++;
     }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e269d */
+/* FRAME 2 */
+void RollFinanceAccountValues(TFinanceWindowState *Window)
+{
+    int8_t PreviousIndex, CurrentIndex;
+    RefreshFinanceAccountTotals(Window);
+    PreviousIndex = FIRST_FINANCE_ACCOUNT;
+    CurrentIndex = FIRST_PERIOD_ACCOUNT;
+    for (;;) {
+        if (PreviousIndex > PREVIOUS_TOTAL_ACCOUNT)
+            break;
+        ACCOUNT_VALUE(Window, PreviousIndex) = ACCOUNT_VALUE(Window, CurrentIndex);
+        ACCOUNT_VALUE(Window, CurrentIndex) = 0;
+        PreviousIndex++;
+        CurrentIndex++;
+    }
+    RefreshFinanceTotalsIfVisible(Window);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e2ab8 */
+void RefreshFinanceAccountSummary(TFinanceWindowState *Window)
+{
+    ACCOUNT_VALUE(Window, 0x6C) = GetActorBalance(1);
+    ACCOUNT_VALUE(Window, 0x6D) = -GetActorLoanBalance(1);
+    ACCOUNT_VALUE(Window, 0x6E) = LONG_DIFFERENCE(GetActorLoanBalance(1), GetActorBalance(1));
 }
 #endif
 
@@ -376,5 +571,35 @@ void ReleaseFinanceWindowResources(TFinanceWindowState *Window)
     TObject__Free(Window->Bitmaps[8]);
     TObject__Free(Window->Bitmaps[9]);
     TObject__Free(Window->Bitmaps[10]);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e3b27 */
+void WriteFinanceWindowState(void *Stream, TFinanceWindowState *Window)
+{
+    BlockWrite(Stream, &Window->ViewMode, 1, 0);
+    BlockWrite(Stream, Window->AccountValues, sizeof Window->AccountValues, 0);
+    BlockWrite(Stream, &Window->PressedButton, 1, 0);
+    BlockWrite(Stream, &Window->DragOffset, 4, 0);
+    BlockWrite(Stream, &Window->DragPosition, 4, 0);
+    BlockWrite(Stream, &Window->SavedMainMenuItemIndex, 1, 0);
+    BlockWrite(Stream, &Window->TitleDoubleClick, 1, 0);
+    BlockWrite(Stream, Window->HistoryGraphs, 0x3C28, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e3bf8 */
+void ReadFinanceWindowState(void *Stream, TFinanceWindowState *Window)
+{
+    BlockRead(Stream, &Window->ViewMode, 1, 0);
+    BlockRead(Stream, Window->AccountValues, sizeof Window->AccountValues, 0);
+    BlockRead(Stream, &Window->PressedButton, 1, 0);
+    BlockRead(Stream, &Window->DragOffset, 4, 0);
+    BlockRead(Stream, &Window->DragPosition, 4, 0);
+    BlockRead(Stream, &Window->SavedMainMenuItemIndex, 1, 0);
+    BlockRead(Stream, &Window->TitleDoubleClick, 1, 0);
+    BlockRead(Stream, Window->HistoryGraphs, 0x3C28, 0);
 }
 #endif

@@ -29,6 +29,19 @@ typedef struct TRegionChildNode {
     uint8_t Condition;
     struct TRegionChildNode *Next;
 } TRegionChildNode;
+/* the rest of a first-list and of a second-list node, as far as the C reads them */
+typedef struct {
+    TRegionChildNode Node;
+    uint8_t Unread[4];
+    int ClassZeroCount;
+    int32_t Fee;
+    uint8_t ValueRatioScore;
+} TFirstRegionChild;
+typedef struct {
+    TRegionChildNode Node;
+    uint8_t Unread[9], AllocatedPercent;
+    int32_t Price;
+} TSecondRegionChild;
 #define FIRST_REGION_CHILD_NODE_BYTES 44
 #define SECOND_REGION_CHILD_NODE_BYTES 27
 
@@ -67,6 +80,26 @@ extern void ShowQuitMovie(void *EndingForm);
 extern void CloseEndingWindow(TEndingWindowView *WindowView);
 extern void FinishEndingMovie(void *WindowView);
 /* REF ARGS */ extern void TSchlussform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self);
+extern void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind);
+extern void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind);
+extern void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY);
+extern void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY);
+extern void AddPlacementNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind, uint8_t CategoryIndex);
+extern void ResetFirstRegionChildList(void);
+extern void ResetSecondRegionChildList(void);
+extern void ResetPlacementList(void);
+extern void InitializeRegionList(void);
+extern void RemovePlacementNode(TPlacementNode *Placement);
+/* REF ARGS */ extern void ResetFirstRegionChildReferences(TRegionChildReference **Head);
+/* REF ARGS */ extern void ResetSecondRegionChildReferences(TRegionChildReference **Head);
+/* REF ARGS 1 */ extern void PrependFirstRegionChildReference(TRegionChildReference **Head,
+                                                              TRegionChildNode *ChildNode);
+/* REF ARGS 1 */ extern void PrependSecondRegionChildReference(TRegionChildReference **Head,
+                                                               TRegionChildNode *ChildNode);
+/* REF ARGS 1 */ extern void AppendFirstRegionChildReferences(TRegionChildReference **Head,
+                                                              TRegionChildReference *Source);
+/* REF ARGS 1 */ extern void AppendSecondRegionChildReferences(TRegionChildReference **Head,
+                                                               TRegionChildReference *Source);
 extern void FreeFirstRegionChildList(void);
 extern void FreeSecondRegionChildList(void);
 extern void FreePlacementList(void);
@@ -81,8 +114,14 @@ extern void NEAR WritePlacementNodes(void *F);
 extern void NEAR ReadRegionNodes(void *F);
 extern void NEAR WriteRegionNodes(void *F);
 extern TRegionState *FindRegionById(uint16_t RegionId);
-extern void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode);
-extern void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode);
+extern uint16_t MergeRegions(uint16_t TargetId, uint16_t SourceId);
+extern uint16_t CreateRegion(void);
+extern void RemoveRegionAndCompactIds(uint16_t RegionId);
+/* REF ARGS 1 */ extern void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode);
+/* REF ARGS 1 */ extern void RemoveSecondRegionChildReference(TRegionChildReference **Head,
+                                                              TRegionChildNode *ChildNode);
 extern void NEAR CountRegionLandAndPalmTiles(void);
+extern void ReadRegionState(void *StateFile);
+extern void WriteRegionState(void *StateFile);
 
 #endif

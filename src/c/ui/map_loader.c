@@ -128,6 +128,92 @@ void NEAR PrependMapFileName(uint8_t *FileNameArg)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0007390d */
+/* FRAME 6 */
+/* STRING RESULT */
+void NEAR GetMapFileNameAt(uint8_t *Result, int FileIndex)
+{
+    int NodeIndex;
+    TMapFileNameNode *Node;
+    NodeIndex = 0;
+    Node = MapFileHead;
+    for (;;) {
+        if (NodeIndex >= FileIndex || Node == 0)
+            break;
+        NodeIndex++;
+        Node = Node->Next;
+    }
+    if (Node != 0)
+        PStrStore(Node->Text, Result, 255);
+    else
+        PStrStore(CODE_LITERAL(0x3904), Result, 255); /* Fehler!! */
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00073983 */
+/* FRAME 302 */
+void NEAR ScanMapFiles(void)
+{
+    struct {
+        uint8_t Mask[256];
+        int FileCount;
+        TSearchRec Search;
+    } L;
+    ClearMapFileList();
+    L.FileCount = 0;
+    if (FindFirst((PStrLoad(L.Mask, MapDirectory), PStrCat(L.Mask, CODE_LITERAL(0x397D)), L.Mask), ANY_FILE,
+                  &L.Search) == 0) {
+        /* *.map */
+        SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
+        PrependMapFileName(L.Search.Name);
+        L.FileCount = 1;
+        for (;;) {
+            if (FindNext(&L.Search) != 0)
+                break;
+            SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
+            PrependMapFileName(L.Search.Name);
+            L.FileCount++;
+        }
+    }
+    MapFileCount = L.FileCount;
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00073a13 */
+/* FRAME 264 */
+void PopulateMapLoaderList(TLadenForm *Loader)
+{
+    int RowIndex;
+    TBitmapList *With; /* with Loader->MapList */
+    int LastRow;
+    uint8_t Name[256];
+    if (MapFileListCached == 0) {
+        ScanMapFiles();
+        MapFileListCached = 1;
+    }
+    With = &Loader->MapList;
+    LastRow = MapFileCount;
+    RowIndex = 1;
+    if (RowIndex <= LastRow) {
+        for (;; RowIndex++) {
+            GetMapFileNameAt(Name, RowIndex - 1);
+            PStrStore(Name, ((uint8_t (*)[256])With->Items - 1)[RowIndex], 255);
+            if (RowIndex == LastRow)
+                break;
+        }
+    }
+    With->ItemCount = MapFileCount;
+    With->FirstVisibleIndex = 1;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073dfa */
 void CloseMapLoader(TLadenForm *Loader)

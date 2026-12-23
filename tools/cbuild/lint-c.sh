@@ -17,13 +17,12 @@ status=0
 # shellcheck disable=SC2086 # word splitting of the file lists is intended; paths have no spaces
 clang-format --dry-run -Werror --style="file:$c/.clang-format" $units $headers || status=1
 # shellcheck disable=SC2086
-cppcheck -q --std=c89 --language=c -I "$c" -I "$c/include" --enable=warning,style,portability \
+cppcheck -q -j 4 --std=c89 --language=c -I "$c" -I "$c/include" --enable=warning,style,portability \
     --suppressions-list="$c/cppcheck.supp" --error-exitcode=1 $units || status=1
 for define in "" SPLICE ENGLISH; do
-    for unit in $units; do
-        gcc -fsyntax-only -std=c99 -Wall -Wextra -Wdeclaration-after-statement -Werror -Wno-unused-parameter -Wno-unknown-pragmas \
-            -Wno-int-to-pointer-cast -Wno-pointer-to-int-cast ${define:+-D$define} -I "$c" -I "$c/include" \
-            "$unit" || status=1
-    done
+    # shellcheck disable=SC2086
+    printf '%s\n' $units | xargs -n 1 -P 4 gcc -fsyntax-only -std=c99 -Wall -Wextra -Wdeclaration-after-statement -Werror \
+        -Wno-unused-parameter -Wno-unknown-pragmas -Wno-int-to-pointer-cast -Wno-pointer-to-int-cast \
+        ${define:+-D$define} -I "$c" -I "$c/include" || status=1
 done
 exit $status

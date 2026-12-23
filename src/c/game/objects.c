@@ -33,6 +33,37 @@ uint16_t NEAR ResolveAdjacentHarborHeading(uint16_t ActorIndex)
 #pragma option -O
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x001300ef */
+/* The steps from Position to a map corner; the Y part is formed first. */
+#define CORNER_DISTANCE(Corner)                                                                                        \
+    RIGHT_FIRST(_CX, __abs__((int)LOW_WORD(Position) - (int)MapCorners[Corner][0]), +,                                 \
+                __abs__((int)HIGH_WORD(Position) - (int)MapCorners[Corner][1]))
+/* FRAME 18 */
+int32_t GetNearestMapCorner(int32_t Position)
+{
+    int32_t Result;
+    int CornerIndex;
+    int CornerDistances[4];
+    int BestDistance, BestCorner;
+    BestDistance = 5000;
+    CornerDistances[0] = CORNER_DISTANCE(0);
+    CornerDistances[1] = CORNER_DISTANCE(1);
+    CornerDistances[2] = CORNER_DISTANCE(2);
+    CornerDistances[3] = CORNER_DISTANCE(3);
+    for (CornerIndex = 0;; CornerIndex++) {
+        if (CornerDistances[CornerIndex] < BestDistance) {
+            BestDistance = CornerDistances[CornerIndex];
+            BestCorner = CornerIndex;
+        }
+        if (CornerIndex == 3)
+            break;
+    }
+    Result = ((int32_t NEAR *)MapCorners)[BestCorner];
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x001301c0 */
 /* FRAME 2 */
 uint8_t IsActorNavigationTileClear(uint16_t TileY, uint16_t TileX, uint16_t UnusedActorIndex)

@@ -43,9 +43,10 @@ def test_reload_kept_after_register_write() -> None:
 
 
 def test_reload_kept_across_label() -> None:
-    out = run("\tles\tbx,dword ptr [bp+6]\n@1@2:\n\tles\tbx,dword ptr [bp+6]\n\tmov\tal,byte ptr es:[bx]\n"
-              "\tret\t4", BYTE)
-    assert out.count("les di,dword ptr [bp+6]") == 2
+    code = ("\tles\tbx,dword ptr [bp+6]\n@1@2:\n\tles\tbx,dword ptr [bp+6]\n\tmov\tal,byte ptr es:[bx]\n"
+            "%s\tret\t4")
+    assert run(code % "\tcmp\tal,3\n\tje\t@1@2\n", BYTE).count("les di,dword ptr [bp+6]") == 2
+    assert run(code % "", BYTE).count("les di,dword ptr [bp+6]") == 1  # no jump reaches the label
 
 
 def test_index_order_needs_ax_dead() -> None:

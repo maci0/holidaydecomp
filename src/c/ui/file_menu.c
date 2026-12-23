@@ -9,6 +9,7 @@
 #include "game/sound.h"
 #include "render/bitmap_controls.h"
 #include "ui/file_menu.h"
+#include "ui/news_tv.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080180 */
@@ -253,6 +254,66 @@ void TDateimenue__EditierfensterKeyDown(TObject Sender, uint16_t *Key, uint8_t S
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00080d0f */
+#define IN_CHARS(C, First, Last) ((C) >= (First) && (C) <= (Last))
+/* FRAME 262 */
+uint8_t NEAR IsValidSaveFileBaseName(uint8_t *BaseNameArg)
+{
+    struct {
+        int Last, CharacterIndex;
+        uint8_t BaseName[257];
+        uint8_t Result;
+    } L; /* the first field is the lowest */
+    StrParam(L.BaseName, BaseNameArg);
+    L.Result = 1;
+    if (L.BaseName[0] < 1)
+        L.Result = 0;
+    else if (L.BaseName[0] > 8)
+        L.Result = 0;
+    else if (!(IN_CHARS(L.BaseName[1], 'a', 'z') || IN_CHARS(L.BaseName[1], 'A', 'Z')))
+        L.Result = 0;
+    else {
+        L.Last = L.BaseName[0];
+        L.CharacterIndex = 2;
+        if (L.CharacterIndex <= L.Last) {
+            for (;; L.CharacterIndex++) {
+                if (!(IN_CHARS(L.BaseName[L.CharacterIndex], 'a', 'z') ||
+                      IN_CHARS(L.BaseName[L.CharacterIndex], 'A', 'Z') ||
+                      IN_CHARS(L.BaseName[L.CharacterIndex], '0', '9') || L.BaseName[L.CharacterIndex] == '_'))
+                    L.Result = 0;
+                if (L.CharacterIndex == L.Last)
+                    break;
+            }
+        }
+    }
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00080f27 */
+/* FRAME 256 */
+void LoadSelectedFileMenuGame(TDateimenue *Window)
+{
+    uint8_t FileName[256];
+    if (Window->FileListState.SelectedIndex <= Window->FileListState.ItemCount &&
+        Window->FileListState.SelectedIndex >= 1) {
+        TScreen__SetCursor(CURSOR_HOURGLASS, Screen);
+        RestoreMainMapScrollbarBackgrounds();
+        LoadSavedGame(
+            (PStrLoad(FileName, MapDirectory),
+             PStrCat(FileName, ((TCaption *)Window->FileListState.Items - 1)[Window->FileListState.SelectedIndex]),
+             PStrCat(FileName, CODE_LITERAL(0xF22)), FileName)); /* .map */
+        TScreen__SetCursor(CURSOR_DEFAULT, Screen);
+        RefreshGameWindowState();
+        TControl__BringToFront(Window);
+    }
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080fb0 */
 void NEAR ClearFileMenuListHead(void)
@@ -292,6 +353,92 @@ void NEAR PrependFileMenuMapName(uint8_t *FileNameArg)
     FileMenuMapNameHead = L.Node;
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0008106f */
+/* FRAME 6 */
+/* STRING RESULT */
+void NEAR GetFileMenuMapNameAt(uint8_t *Result, int Index)
+{
+    int NodeIndex;
+    TMapFileNameNode *Node;
+    NodeIndex = 0;
+    Node = FileMenuMapNameHead;
+    for (;;) {
+        if (NodeIndex >= Index || Node == 0)
+            break;
+        NodeIndex++;
+        Node = Node->Next;
+    }
+    if (Node != 0)
+        PStrStore(Node->Text, Result, 255);
+    else
+        PStrStore(CODE_LITERAL(0x1066), Result, 255); /* Fehler!! */
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000810e5 */
+/* FRAME 302 */
+void NEAR ScanFileMenuMaps(void)
+{
+    struct {
+        uint8_t Mask[256];
+        int FileCount;
+        TSearchRec Search;
+    } L;
+    ClearFileMenuMapCache();
+    L.FileCount = 0;
+    if (FindFirst((PStrLoad(L.Mask, MapDirectory), PStrCat(L.Mask, CODE_LITERAL(0x10DF)), L.Mask), ANY_FILE,
+                  &L.Search) == 0) {
+        /* *.map */
+        SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
+        PrependFileMenuMapName(L.Search.Name);
+        L.FileCount = 1;
+        for (;;) {
+            if (FindNext(&L.Search) != 0)
+                break;
+            SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
+            PrependFileMenuMapName(L.Search.Name);
+            L.FileCount++;
+        }
+    }
+    FileMenuMapCount = L.FileCount;
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00081175 */
+/* FRAME 264 */
+void PopulateFileMenuMapList(TDateimenue *Window)
+{
+    int RowIndex;
+    TBitmapList *With; /* with Window->FileListState */
+    int LastRow;
+    uint8_t Name[256];
+    if (FileMenuMapListCached == 0) {
+        ScanFileMenuMaps();
+        FileMenuMapListCached = 1;
+    }
+    With = &Window->FileListState;
+    LastRow = FileMenuMapCount;
+    RowIndex = 1;
+    if (RowIndex <= LastRow) {
+        for (;; RowIndex++) {
+            GetFileMenuMapNameAt(Name, RowIndex - 1);
+            PStrStore(Name, ((uint8_t (*)[256])With->Items - 1)[RowIndex], 255);
+            if (RowIndex == LastRow)
+                break;
+        }
+    }
+    With->ItemCount = FileMenuMapCount;
+    With->FirstVisibleIndex = 1;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000811f2 */
@@ -333,12 +480,12 @@ void ResetFileMenuState(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00081564 */
-void ReadStateHook(void *StateFile)
+void FileMenuReadStateHook(void *StateFile)
 {
 }
 
 /* ADDRESS: MAIN 0x0008156b */
-void WriteStateHook(void *StateFile)
+void FileMenuWriteStateHook(void *StateFile)
 {
 }
 #endif

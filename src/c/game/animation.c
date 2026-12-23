@@ -4,9 +4,26 @@
 #include "render/map_render.h"
 #include "game/map_queries.h"
 #include "render/graphics.h"
+#include "game/sound.h"
 #include "game/animation.h"
 
 #define CONSTRUCTION_SITE_ACTOR 38 /* MAP.ConstructionSiteActorKind */
+
+/* Table[MapFacing][Structure - First] of a table of points, as FACING_CELL */
+#ifdef __BORLANDC__
+#define FACING_POINT(Table, Structure, First)                                                                          \
+    (*(TPoint NEAR *)(_DX = (Structure) << 2,                                                                          \
+                      &((uint8_t NEAR *)&(Table)[0][-(First)])[MapFacing * sizeof((Table)[0]) + _DX]))
+#else
+#define FACING_POINT(Table, Structure, First) ((Table)[MapFacing][(Structure) - (First)])
+#endif
+/* the first sprite of a kind from 53 on */
+#ifdef __BORLANDC__
+#define FACING_SPRITE_BASE(Kind)                                                                                       \
+    (_DX = (Kind) << 1, *(int NEAR *)&((uint8_t NEAR *)&FacingSpriteBases[0][-53])[MapFacing * 12 + _DX])
+#else
+#define FACING_SPRITE_BASE(Kind) FacingSpriteBases[MapFacing][(Kind) - 53]
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00110002 */
@@ -97,6 +114,46 @@ uint8_t TrySpawnOriginLinkedActor(int32_t OriginPosition, uint16_t SpawnY, uint1
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00112d2a */
+/* FRAME 10 */
+uint8_t RemoveOriginLinkedActors(uint16_t OriginY, uint16_t OriginX)
+{
+    struct {
+        TObjectSlotView *With; /* with Slots^[ActorIndex] */
+        int Limit, ActorIndex;
+        uint8_t Unused, Result;
+    } L;
+    L.Result = 0;
+    L.Limit = ActorSlotHighWater;
+    L.ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
+    if (L.ActorIndex <= L.Limit) {
+        for (;; L.ActorIndex++) {
+            L.With = &Slots[L.ActorIndex];
+            _AL = L.With->Kind;
+            if (_AL == 17 || _AL == 18 || _AL == 19 || _AL == 20 || _AL == 21 || _AL == 22) {
+                if (UNFOLDED(OriginX) == L.With->OriginTileX && UNFOLDED(OriginY) == L.With->OriginTileY) {
+                    ClearActorTransitionTileLayers(L.ActorIndex);
+                    RemoveActorSlot(L.ActorIndex);
+                    L.Result = 1;
+                }
+            } else if (_AL == 32 || _AL == 33) {
+                if (UNFOLDED(OriginX) == L.With->OriginTileX && UNFOLDED(OriginY) == L.With->OriginTileY) {
+                    MAP_CELL(PrimaryActorTileStateMap, L.With->TileX, L.With->TileY) = 255;
+                    RemoveActorSlot(L.ActorIndex);
+                    L.Result = 1;
+                }
+            }
+            if (L.ActorIndex == L.Limit)
+                break;
+        }
+    }
+    return L.Result;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00112df2 */
 void RemoveActorSlot(uint16_t ActorIndex)
@@ -146,6 +203,103 @@ void NEAR RecordActorSortEntry(uint16_t ActorIndex)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001130ba */
+#define VIEW_TILE_X ((int)Slots[ActorIndex].TileX - ViewportOriginXSigned)
+#define VIEW_TILE_Y ((int)Slots[ActorIndex].TileY - ViewportOriginYSigned)
+/* rounded down for the negative columns left of the view */
+#define HALVED_COLUMN(Sum) (((Sum) + 1000) / 2 - 500)
+/* IF CHAIN */
+void NEAR ProjectActorToScreenCoords(int *ScreenX, int *ScreenY, uint16_t ActorIndex)
+{
+    _AL = MapFacing;
+    if (_AL == 0) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_TILE_X, -, VIEW_TILE_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_TILE_X, +, VIEW_TILE_Y);
+        ProjectedPixelY = ProjectedTileRow << 4;
+        ProjectedPixelX = RIGHT_FIRST(_DX, ProjectedTileColumn << 6, +, (ProjectedTileRow & 1) << 5);
+        *ScreenX = RIGHT_FIRST(_DX, Slots[ActorIndex].PixelOffsetX + ProjectedPixelX - 32, +, ViewportParityBias << 5);
+        *ScreenY = Slots[ActorIndex].PixelOffsetY + ProjectedPixelY - 25 - ElevationPixelOffset;
+    } else if (_AL == 2) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_TILE_X, -, VIEW_TILE_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_TILE_X, +, VIEW_TILE_Y);
+        ProjectedTileColumn = 10 - ProjectedTileColumn;
+        ProjectedTileRow = 26 - ProjectedTileRow;
+        ProjectedPixelY = ProjectedTileRow << 4;
+        ProjectedPixelX = RIGHT_FIRST(_DX, ProjectedTileColumn << 6, -, (ProjectedTileRow & 1) << 5);
+        *ScreenX = RIGHT_FIRST(_DX, Slots[ActorIndex].PixelOffsetX + ProjectedPixelX - 32, -, ViewportParityBias << 5);
+        *ScreenY = Slots[ActorIndex].PixelOffsetY + ProjectedPixelY - 25 - ElevationPixelOffset;
+    } else if (_AL == 3) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_TILE_X, +, VIEW_TILE_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_TILE_X, -, VIEW_TILE_Y);
+        ProjectedTileColumn = 13 - ProjectedTileColumn;
+        ProjectedPixelY = ProjectedTileRow << 4;
+        ProjectedPixelX = RIGHT_FIRST(_DX, ProjectedTileColumn << 6, -, (ProjectedTileRow & 1) << 5);
+        *ScreenX = Slots[ActorIndex].PixelOffsetX + ProjectedPixelX - 32;
+        *ScreenY = RIGHT_FIRST(_DX, Slots[ActorIndex].PixelOffsetY + ProjectedPixelY - 25 - ElevationPixelOffset, +,
+                               ViewportParityBias << 4);
+    } else if (_AL == 1) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_TILE_X, +, VIEW_TILE_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_TILE_X, -, VIEW_TILE_Y);
+        ProjectedTileRow = 19 - ProjectedTileRow;
+        ProjectedPixelY = ProjectedTileRow << 4;
+        ProjectedPixelX =
+            RIGHT_FIRST(_DX, ProjectedTileColumn << 6, +, RIGHT_FIRST(_DX, 1, -, ProjectedTileRow & 1) << 5);
+        *ScreenX = Slots[ActorIndex].PixelOffsetX + ProjectedPixelX - 32;
+        *ScreenY = RIGHT_FIRST(_DX, Slots[ActorIndex].PixelOffsetY + ProjectedPixelY - 25 - ElevationPixelOffset, +,
+                               (1 - ViewportParityBias) << 4);
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00113727 */
+/* FRAME 14 */
+void NEAR SortVisibleActorSlots(void)
+{
+    int SortPass, EntryIndex;
+    struct {
+        uint16_t Unused, ActorIndex;
+        int Key;
+    } Saved;
+    int LastPass;
+    LastPass = VisibleActorCount - 1;
+    SortPass = 1;
+    if (SortPass <= LastPass) {
+        for (;; SortPass++) {
+            int LastEntry;
+            LastEntry = VisibleActorCount - 1;
+            EntryIndex = 1;
+            if (EntryIndex <= LastEntry) {
+                for (;; EntryIndex++) {
+                    if ((_DX = VisibleActorsPtr[EntryIndex + 1].Key, (int)VisibleActorsPtr[EntryIndex].Key) >
+                        (int)_DX) {
+                        Saved.Key = VisibleActorsPtr[EntryIndex].Key;
+                        Saved.ActorIndex = VisibleActorsPtr[EntryIndex].ActorIndex;
+                        _DX = VisibleActorsPtr[EntryIndex + 1].Key;
+                        VisibleActorsPtr[EntryIndex].Key = _DX;
+                        _DX = VisibleActorsPtr[EntryIndex + 1].ActorIndex;
+                        VisibleActorsPtr[EntryIndex].ActorIndex = _DX;
+                        _DX = Saved.Key;
+                        VisibleActorsPtr[EntryIndex + 1].Key = _DX;
+                        _DX = Saved.ActorIndex;
+                        VisibleActorsPtr[EntryIndex + 1].ActorIndex = _DX;
+                    }
+                    if (EntryIndex == LastEntry)
+                        break;
+                }
+            }
+            if (SortPass == LastPass)
+                break;
+        }
+    }
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0011385d */
 /* FRAME 2 */
@@ -166,6 +320,77 @@ void CollectAndSortVisibleActors(void)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001138c4 */
+/* FRAME 6 */
+void RenderSortedVisibleActors(void)
+{
+    struct {
+        uint16_t Unused;
+        int SortedIndex;
+    } L; /* Delphi frame: [bp-4], [bp-2] */
+    if ((int)VisibleActorCount > 0) {
+        int LastEntry;
+        LastEntry = VisibleActorCount;
+        L.SortedIndex = 1;
+        if (L.SortedIndex <= LastEntry) {
+            for (;; L.SortedIndex++) {
+                if (Slots[VisibleActorsPtr[L.SortedIndex].ActorIndex].Visible != 0)
+                    DrawSceneSprite(
+                        VisibleActorsPtr[L.SortedIndex].ActorIndex,
+                        Slots[VisibleActorsPtr[L.SortedIndex].ActorIndex].TileX,
+                        Slots[VisibleActorsPtr[L.SortedIndex].ActorIndex].TileY,
+                        (uint8_t)(Slots[VisibleActorsPtr[L.SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup == 0),
+                        5, 2, 1);
+                if (L.SortedIndex == LastEntry)
+                    break;
+            }
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00114ae2 */
+/* Kinds 17..22 occupy their tile's state map entry; any other kind conflicts with an actor of its kind there. */
+/* FRAME 6 */
+uint8_t HasActorSpawnConflict(uint16_t TileY, uint16_t TileX, uint16_t Kind, uint16_t Unused)
+{
+    uint8_t Result;
+    int ActorIndex, Limit;
+    Result = 0;
+    switch (Kind) {
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+            if (PrimaryActorTileStateMap[TileX][TileY] != 255 || SecondaryActorTileStateMap[TileX][TileY] != 255)
+                Result = 1;
+            break;
+        default:
+            Limit = ActorSlotHighWater;
+            ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
+            if (ActorIndex <= Limit) {
+                for (;; ActorIndex++) {
+                    if (Slots[ActorIndex].Kind == Kind && Slots[ActorIndex].TileX == TileX &&
+                        Slots[ActorIndex].TileY == TileY)
+                        Result = 1;
+                    if (ActorIndex == Limit)
+                        break;
+                }
+            }
+            break;
+    }
+    return Result;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00114b93 */
 /* FRAME 6 */
@@ -175,7 +400,7 @@ uint8_t HasAnyActorAtTile(uint16_t TileY, uint16_t TileX)
     int ActorIndex, Limit;
     Result = 0;
     Limit = ActorSlotHighWater;
-    ActorIndex = 47; /* ActorSlotHighWaterStart */
+    ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
     if (ActorIndex > Limit)
         goto e;
     for (;; ActorIndex++) {
@@ -212,6 +437,38 @@ uint8_t GetViewCornerHeightOrZero(uint16_t TileX, uint16_t TileY)
     else
         Result = 0;
     return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00114c55 */
+/* Table[MapFacing][Col], the column's offset formed first, as Delphi does, and held in DX */
+#ifdef __BORLANDC__
+#define FACING_CELL(Table, Col)                                                                                        \
+    (_DX = (Col) << 1, *(int NEAR *)&((uint8_t NEAR *)(Table))[MapFacing * sizeof((Table)[0]) + _DX])
+#else
+#define FACING_CELL(Table, Col) ((Table)[MapFacing][Col])
+#endif
+#define ROAD_FRAME(Row, Register)                                                                                      \
+    FAR_CELL(TByteAnimationFrame, ActorFrames, Row, (uint16_t)Slots[ActorIndex].KindSpecificValue, Register)
+/* FRAME 2 */
+void UpdateRoadTrafficSpriteOffsets(uint16_t ActorIndex)
+{
+    int TerrainKind;
+    _DX = (_CX = (Slots[ActorIndex].Kind - 17) * 8,
+           FACING_CELL(SpriteOffsets, ROAD_FRAME(Slots[ActorIndex].KindSpecificState, _DX).Direction) + 155 + _CX);
+    Slots[ActorIndex].SpriteIndex = _DX;
+    ActorSpriteHalfWidth = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2;
+    SpriteHalfHeight = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2;
+    _DX = ROAD_FRAME(FACING_CELL(FacingFrameRows, Slots[ActorIndex].KindSpecificState), _CX).X - ActorSpriteHalfWidth;
+    Slots[ActorIndex].PixelOffsetX = _DX;
+    _DX = ROAD_FRAME(FACING_CELL(FacingFrameRows, Slots[ActorIndex].KindSpecificState), _CX).Y - SpriteHalfHeight;
+    Slots[ActorIndex].PixelOffsetY = _DX;
+    TerrainKind = ReadBoundedTerrainBaseKind(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY);
+    if (TerrainKind == 96 || TerrainKind == 97 || TerrainKind == 99 || TerrainKind == 100) {
+        _DX = Slots[ActorIndex].PixelOffsetY - 9;
+        Slots[ActorIndex].PixelOffsetY = _DX;
+    }
 }
 #endif
 
@@ -350,7 +607,6 @@ uint8_t IsNextActorStepBlocked(uint16_t Direction, uint16_t ActorIndex)
     return Result;
 }
 #undef NEXT_TERRAIN_KIND
-#undef NEXT_TILE
 #endif
 #pragma option -O
 
@@ -370,6 +626,36 @@ void ClearActorTileLayers(uint16_t ActorIndex)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00115841 */
+/* clears the actor's own state from one tile of both layers, then the tile whatever it holds */
+#define CLEAR_LAYERS(X, Y)                                                                                             \
+    if (WORD_RIGHT_FIRST(_CX, MAP_CELL(PrimaryActorTileStateMap, X, Y), ==, Slots[ActorIndex].KindSpecificState))      \
+        MAP_CELL(PrimaryActorTileStateMap, X, Y) = 0xFF;                                                               \
+    if (WORD_RIGHT_FIRST(_CX, MAP_CELL(SecondaryActorTileStateMap, X, Y), ==, Slots[ActorIndex].KindSpecificState))    \
+        MAP_CELL(SecondaryActorTileStateMap, X, Y) = 0xFF;                                                             \
+    MAP_CELL(PrimaryActorTileStateMap, X, Y) = 0xFF;                                                                   \
+    MAP_CELL(SecondaryActorTileStateMap, X, Y) = 0xFF
+/* IF CHAIN */
+void ClearActorTransitionTileLayers(uint16_t ActorIndex)
+{
+    _AL = ROAD_FRAME(Slots[ActorIndex].KindSpecificState, _DX).StepAction;
+    if (_AL == 10) {
+        CLEAR_LAYERS(Slots[ActorIndex].TileX + 1, Slots[ActorIndex].TileY);
+    } else if (_AL == 11) {
+        CLEAR_LAYERS(Slots[ActorIndex].TileX - 1, Slots[ActorIndex].TileY);
+    } else if (_AL == 12) {
+        CLEAR_LAYERS(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY - 1);
+    } else if (_AL == 13) {
+        CLEAR_LAYERS(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY + 1);
+    } else {
+        CLEAR_LAYERS(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY);
+    }
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00115e73 */
 #define PLACE_ACTOR_STATE(Map) (_CL = LOW_BYTE(Slots[ActorIndex].KindSpecificState), ACTOR_TILE(Map) = _CL)
@@ -381,6 +667,53 @@ void PlaceActorStateInTileLayer(uint16_t ActorIndex)
         PLACE_ACTOR_STATE(SecondaryActorTileStateMap);
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00115f3e */
+#define NEXT_X (Slots[ActorIndex].TileX + CONTROL_DELTAS[Direction].X)
+#define NEXT_Y (Slots[ActorIndex].TileY + CONTROL_DELTAS[Direction].Y)
+/* a road's next tile takes the state of the path leading on in direction Step */
+#define RESERVE_NEXT_TILE(Map, Step)                                                                                   \
+    if (ReadBoundedTerrainBaseKind(NEXT_X, NEXT_Y) >= FIRST_ROAD_TERRAIN) {                                            \
+        _CL = NextPathStates[ReadBoundedTerrainBaseKind(NEXT_X, NEXT_Y) - FIRST_ROAD_TERRAIN][Step];                   \
+        _DX = NEXT_Y;                                                                                                  \
+        Map[NEXT_X][_DX] = _CL;                                                                                        \
+    }
+#define RESERVE_IN_DIRECTION(Map)                                                                                      \
+    _AX = Direction;                                                                                                   \
+    if (_AX == 0) {                                                                                                    \
+        RESERVE_NEXT_TILE(Map, 0);                                                                                     \
+    } else if (_AX == 1) {                                                                                             \
+        RESERVE_NEXT_TILE(Map, 1);                                                                                     \
+    } else if (_AX == 2) {                                                                                             \
+        RESERVE_NEXT_TILE(Map, 2);                                                                                     \
+    } else if (_AX == 3) {                                                                                             \
+        RESERVE_NEXT_TILE(Map, 3);                                                                                     \
+    }
+#define ACTOR_TILE(Map) MAP_CELL(Map, Slots[ActorIndex].TileX, Slots[ActorIndex].TileY)
+#define HOLDS_ACTOR_STATE(Map) ((_CX = Slots[ActorIndex].KindSpecificState, ACTOR_TILE(Map)) == _CX)
+/* moves an actor's tile reservation one step on, in the first layer free there */
+/* FRAME 2 */
+/* IF CHAIN */
+void ReserveNextActorTileState(uint16_t ActorIndex, uint16_t Direction)
+{
+    if (NEXT_TILE(PrimaryActorTileStateMap) == 255) {
+        RESERVE_IN_DIRECTION(PrimaryActorTileStateMap);
+    } else if (NEXT_TILE(SecondaryActorTileStateMap) == 255) {
+        RESERVE_IN_DIRECTION(SecondaryActorTileStateMap);
+    }
+    ACTOR_TILE(PrimaryActorTileStateMap) = 255;
+    ACTOR_TILE(SecondaryActorTileStateMap) = 255;
+    /* Both layers hold 255 here, so this only writes 255 again; the original does it too. */
+    if (HOLDS_ACTOR_STATE(PrimaryActorTileStateMap))
+        ACTOR_TILE(PrimaryActorTileStateMap) = 255;
+    else if (HOLDS_ACTOR_STATE(SecondaryActorTileStateMap))
+        ACTOR_TILE(SecondaryActorTileStateMap) = 255;
+}
+#undef NEXT_TILE
+#endif
+#pragma option -O
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
@@ -415,6 +748,38 @@ void UpdateActorMotionForTerrain(uint16_t ActorIndex, uint16_t MotionState, uint
 }
 #endif
 #pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001168f1 */
+/* ARM CALLS */
+void PlayActorSoundWithRemovalChance(uint16_t ActorIndex)
+{
+    if (Random(100) == 1)
+        RemoveActorSlot(ActorIndex);
+    switch (Slots[ActorIndex].Kind) {
+        case 21:
+        case 22:
+            _AX = Random(3);
+            if (_AX == 0)
+                PlaySoundEffect(2);
+            else if (_AX == 1)
+                PlaySoundEffect(15);
+            else if (_AX == 2)
+                PlaySoundEffect(44);
+            break;
+        case 17:
+            PlaySoundEffect(4);
+            break;
+        case 18:
+            PlaySoundEffect(43);
+            break;
+        case 19:
+        case 20:
+            PlaySoundEffect(3);
+            break;
+    }
+}
+#endif
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
@@ -487,7 +852,7 @@ void ClearTileActorsAndSpawnDemolition(int TileY, int TileX)
 void RemoveConstructionSiteActorsInFootprint(int TileY, int TileX, uint8_t TileKind)
 {
     uint16_t SlotIndex;
-    for (SlotIndex = 47;; SlotIndex++) {
+    for (SlotIndex = ACTOR_SLOT_HIGH_WATER_START;; SlotIndex++) {
         if ((int)Slots[SlotIndex].TileX >= TileX &&
             RIGHT_FIRST(_DX, (int)Slots[SlotIndex].TileX, <, Footprints[TileKind].Width + TileX) &&
             (int)Slots[SlotIndex].TileY >= TileY &&
@@ -531,6 +896,286 @@ void ClearToolPreviewActors(void)
     PreviewKindStorage = 0;
 }
 #endif
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00116cba */
+#define COMPACT_FRAME(Row, Register)                                                                                   \
+    FAR_CELL(TAnimationFrame, CompactActorFrames, Row, (uint16_t)Slots[ActorIndex].KindSpecificValue, Register)
+#define FACED_SPRITE(FirstSprite)                                                                                      \
+    (FACING_CELL(SpriteOffsets, COMPACT_FRAME(Slots[ActorIndex].KindSpecificSelector, _DX).Direction) + (FirstSprite))
+#define FACED_FRAME COMPACT_FRAME(FACING_CELL(SpriteOffsets, Slots[ActorIndex].KindSpecificSelector), _CX)
+/* IF CHAIN */
+void UpdateHarborActorSpriteOffsets(uint16_t ActorIndex)
+{
+    _AL = Slots[ActorIndex].Kind;
+    if (_AL == 34) {
+        _DX = FACED_SPRITE(307);
+        Slots[ActorIndex].SpriteIndex = _DX;
+    } else if (_AL == 35) {
+        _DX = (_AX = FACED_SPRITE(307), _AX + 8);
+        Slots[ActorIndex].SpriteIndex = _DX;
+    } else if (_AL == 36) {
+        _DX = (_AX = FACED_SPRITE(307), _AX + 16);
+        Slots[ActorIndex].SpriteIndex = _DX;
+    }
+    ActorSpriteHalfWidth = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2;
+    SpriteHalfHeight = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2;
+    _DX = FACED_FRAME.X - ActorSpriteHalfWidth;
+    Slots[ActorIndex].PixelOffsetX = _DX;
+    _DX = FACED_FRAME.Y - SpriteHalfHeight;
+    Slots[ActorIndex].PixelOffsetY = _DX;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00116ee7 */
+/* IF CHAIN */
+void UpdateSurfChampionshipSpriteOffsets(uint16_t ActorIndex)
+{
+    _AL = Slots[ActorIndex].Kind;
+    if (_AL == 32) {
+        _DX = FACED_SPRITE(291);
+        Slots[ActorIndex].SpriteIndex = _DX;
+    } else if (_AL == 33) {
+        _DX = (_AX = FACED_SPRITE(291), _AX + 8);
+        Slots[ActorIndex].SpriteIndex = _DX;
+    }
+    _DX = (_SI = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2, FACED_FRAME.X - (int)_SI);
+    Slots[ActorIndex].PixelOffsetX = _DX;
+    _DX = (_SI = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2, FACED_FRAME.Y - (int)_SI);
+    Slots[ActorIndex].PixelOffsetY = _DX;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001170ab */
+/* the sprite FirstSprite further than a frame's heading as the view shows it, and one of a later phase */
+#define HEADED_SPRITE(Frame, FirstSprite) (FACING_CELL(SpriteOffsets, (Frame).Direction) + (FirstSprite))
+#define LATER_PHASE(Sprite, Offset) (_AX = (Sprite), _AX + (Offset))
+#define SHOW_PLANE(Frame)                                                                                              \
+    _DX = HEADED_SPRITE(Frame, 107);                                                                                   \
+    Slots[ActorIndex].SpriteIndex = _DX;                                                                               \
+    _DX = HEADED_SPRITE(Frame, 131);                                                                                   \
+    Slots[ActorIndex + 100].SpriteIndex = _DX
+#define SHOW_LATER_PLANE(Frame, Offset)                                                                                \
+    _DX = LATER_PHASE(HEADED_SPRITE(Frame, 107), Offset);                                                              \
+    Slots[ActorIndex].SpriteIndex = _DX;                                                                               \
+    _DX = LATER_PHASE(HEADED_SPRITE(Frame, 131), Offset);                                                              \
+    Slots[ActorIndex + 100].SpriteIndex = _DX
+#define FLIGHT_FRAME                                                                                                   \
+    FAR_CELL(TAnimationFrame, CoordinateFrames, Slots[ActorIndex].KindSpecificState,                                   \
+             (uint16_t)Slots[ActorIndex].KindSpecificValue, _DX)
+/* IF CHAIN */
+void NEAR UpdatePlaneAndShadowSprites(uint16_t ActorIndex)
+{
+    _AX = Slots[ActorIndex].KindSpecificSelector;
+    if (_AX == 27) {
+        _AL = Slots[ActorIndex].Kind;
+        if (_AL == 7) {
+            SHOW_PLANE(CoordinateFrames[10][0]);
+        } else if (_AL == 8) {
+            SHOW_LATER_PLANE(CoordinateFrames[10][0], 8);
+        } else if (_AL == 9) {
+            SHOW_LATER_PLANE(CoordinateFrames[10][0], 16);
+        }
+    } else if (_AX == 35) {
+        _AL = Slots[ActorIndex].Kind;
+        if (_AL == 7) {
+            SHOW_PLANE(CoordinateFrames[13][0]);
+        } else if (_AL == 8) {
+            SHOW_LATER_PLANE(CoordinateFrames[13][0], 8);
+        } else if (_AL == 9) {
+            SHOW_LATER_PLANE(CoordinateFrames[13][0], 16);
+        }
+    } else {
+        _AL = Slots[ActorIndex].Kind;
+        if (_AL == 7) {
+            SHOW_PLANE(FLIGHT_FRAME);
+        } else if (_AL == 8) {
+            SHOW_LATER_PLANE(FLIGHT_FRAME, 8);
+        } else if (_AL == 9) {
+            SHOW_LATER_PLANE(FLIGHT_FRAME, 16);
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001175de */
+#define VIEWED_FRAME                                                                                                   \
+    FAR_CELL(TAnimationFrame, CoordinateFrames, FACING_CELL(MotionRows, Slots[ActorIndex].KindSpecificSelector),       \
+             (uint16_t)Slots[ActorIndex].KindSpecificValue, _CX)
+/* KindSpecificTailWord is the height above the ground */
+#define FLYING_OFFSET_Y                                                                                                \
+    (WORD_SUM(GetMaxCellHeight(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY),                                      \
+              (_SI = Slots[ActorIndex].KindSpecificTailWord, VIEWED_FRAME.Y - (int)_SI - 5)) -                         \
+     SpriteHalfHeight)
+void UpdateHelicopterSpritesAndOffsets(uint16_t ActorIndex)
+{
+    _DX = LONG_SUM(
+        LONG_PRODUCT(
+            8, LONG_SUM((int32_t)(int)Slots[ActorIndex].KindSpecificTailWord, Slots[ActorIndex].KindSpecificValue) & 1),
+        (int32_t)FACED_SPRITE(408));
+    Slots[ActorIndex].SpriteIndex = _DX;
+    ActorSpriteHalfWidth = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2;
+    SpriteHalfHeight = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2;
+    _DX = VIEWED_FRAME.X - ActorSpriteHalfWidth;
+    Slots[ActorIndex].PixelOffsetX = _DX;
+    if (Slots[ActorIndex].KindSpecificFirstWord == 1) { /* both arms are the same in the original too */
+        _DX = FLYING_OFFSET_Y;
+        Slots[ActorIndex].PixelOffsetY = _DX;
+    } else {
+        _DX = FLYING_OFFSET_Y;
+        Slots[ActorIndex].PixelOffsetY = _DX;
+    }
+    _DX = LATER_PHASE(FACED_SPRITE(408), 16);
+    Slots[ActorIndex + 100].SpriteIndex = _DX;
+    _DX = VIEWED_FRAME.X - ActorSpriteHalfWidth;
+    Slots[ActorIndex + 100].PixelOffsetX = _DX;
+    _DX = VIEWED_FRAME.Y - SpriteHalfHeight + 5;
+    Slots[ActorIndex + 100].PixelOffsetY = _DX;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00117a14 */
+#define PLACE_ACTOR_AT_VIEW_CORNER(Corner)                                                                             \
+    NormalizeMapPoint(POINT_BITS(Slots[ActorIndex].TileX), &Origin);                                                   \
+    _DX = FacingOffsets[MapFacing][Corner].X + Origin.X;                                                               \
+    Slots[ActorIndex].TileX = _DX;                                                                                     \
+    _DX = FacingOffsets[MapFacing][Corner].Y + Origin.Y;                                                               \
+    Slots[ActorIndex].TileY = _DX
+#define PLACE_ACTOR_BY_STRUCTURE(Table, First)                                                                         \
+    NormalizeMapPoint(POINT_BITS(Slots[ActorIndex].TileX), &Origin);                                                   \
+    RotatedX =                                                                                                         \
+        FACING_POINT(Table, ReadBoundedStructureTileKind(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY), First).X + \
+        Origin.X;                                                                                                      \
+    RotatedY =                                                                                                         \
+        FACING_POINT(Table, ReadBoundedStructureTileKind(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY), First).Y + \
+        Origin.Y;                                                                                                      \
+    _DX = RotatedX;                                                                                                    \
+    Slots[ActorIndex].TileX = _DX;                                                                                     \
+    _DX = RotatedY;                                                                                                    \
+    Slots[ActorIndex].TileY = _DX
+#define SHOW_FACING_SPRITE                                                                                             \
+    _DX = (_CX = Slots[ActorIndex].KindSpecificState, FACING_SPRITE_BASE(Slots[ActorIndex].Kind) + (int)_CX);          \
+    Slots[ActorIndex].SpriteIndex = _DX
+/* FRAME 10 */
+void NEAR RefreshActorsForViewRotation(void)
+{
+    uint16_t ActorIndex;
+    TPoint Origin;
+    int RotatedY, RotatedX;
+    for (ActorIndex = 0;; ActorIndex++) {
+        switch (Slots[ActorIndex].Kind) {
+            case 26:
+            case 27:
+            case 40:
+            case 49:
+            case 59:
+            case 63:
+            case 68:
+            case 69:
+            case 71:
+            case 72:
+            case 73:
+            case 74:
+            case 75:
+            case 76:
+                PLACE_ACTOR_AT_VIEW_CORNER(0);
+                break;
+            case 28:
+            case 29:
+            case 30:
+            case 31:
+            case 50:
+            case 52:
+            case 60:
+            case 61:
+            case 64:
+            case 77:
+            case 78:
+            case 79:
+            case 80:
+                PLACE_ACTOR_AT_VIEW_CORNER(1);
+                break;
+            case 62:
+                PLACE_ACTOR_AT_VIEW_CORNER(2);
+                break;
+            case 42:
+            case 70:
+                _DX = (uint16_t)GetRotatedSlopeKind(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY) + 380;
+                Slots[ActorIndex].SpriteIndex = _DX;
+                break;
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+                UpdateRoadTrafficSpriteOffsets(ActorIndex);
+                break;
+            case 32:
+            case 33:
+                UpdateSurfChampionshipSpriteOffsets(ActorIndex);
+                break;
+            case 34:
+            case 35:
+            case 36:
+                UpdateHarborActorSpriteOffsets(ActorIndex);
+                break;
+            case 7:
+            case 8:
+            case 9:
+                UpdatePlaneAndShadowSprites(ActorIndex);
+                break;
+            case 46: /* a helicopter */
+                UpdateHelicopterSpritesAndOffsets(ActorIndex);
+                break;
+            case 53:
+                UpdateActorNegativeYOffsets(ActorIndex);
+                SHOW_FACING_SPRITE;
+                break;
+            case 54:
+                UpdateActorNegativeXOffsets(ActorIndex);
+                SHOW_FACING_SPRITE;
+                break;
+            case 55:
+                UpdateActorTwoStepNegativeYOffsets(ActorIndex);
+                SHOW_FACING_SPRITE;
+                break;
+            case 56:
+                UpdateActorTwoStepNegativeXOffsets(ActorIndex);
+                SHOW_FACING_SPRITE;
+                break;
+            case 57:
+                SHOW_FACING_SPRITE;
+                break;
+            case 58:
+                SHOW_FACING_SPRITE;
+                break;
+            case 51:
+                PLACE_ACTOR_BY_STRUCTURE(StructureOffsets, 104);
+                break;
+            case 65:
+                PLACE_ACTOR_BY_STRUCTURE(MissHolidayOffsets, 0);
+                break;
+        }
+        if (ActorIndex == 1600)
+            break;
+    }
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00117ee3 */
 /* FRAME 4 */
@@ -538,7 +1183,7 @@ void HideFilteredActorKinds(void)
 {
     int ActorIndex, Limit;
     Limit = ActorSlotHighWater;
-    _AX = 47; /* ActorSlotHighWaterStart */
+    _AX = ACTOR_SLOT_HIGH_WATER_START;
     if ((int)_AX > Limit)
         goto e;
     ActorIndex = _AX;
@@ -583,7 +1228,7 @@ void ShowFilteredActorKinds(void)
 {
     int ActorIndex, Limit;
     Limit = ActorSlotHighWater;
-    _AX = 47; /* ActorSlotHighWaterStart */
+    _AX = ACTOR_SLOT_HIGH_WATER_START;
     if ((int)_AX > Limit)
         goto e;
     ActorIndex = _AX;
@@ -634,5 +1279,20 @@ void ReleaseAnimationSubsystem(void)
     FreeMem(ActorCoordinateFrameTablePtr, 0xBA0);
     FreeMem(*(TObject NEAR *)&VisibleActorsPtr, 0x258C);
     FreeMem(CompactActorFrameTablePtr, 0x300);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00118950 */
+void WriteAnimationState(void *StateFile)
+{
+    BlockWrite(StateFile, StepDeltas, sizeof(StepDeltas), 0);
+    BlockWrite(StateFile, Slots, (uint16_t)(1601 * sizeof(*Slots)), 0);
+    BlockWrite(StateFile, ActorFrames, 40 * sizeof(*ActorFrames), 0);
+    BlockWrite(StateFile, NextPathStates, 101 * sizeof(*NextPathStates), 0);
+    BlockWrite(StateFile, CoordinateFrames, 16 * sizeof(*CoordinateFrames), 0);
+    BlockWrite(StateFile, &ActorSlotHighWater, 2, 0);
+    BlockWrite(StateFile, &SpawnedWhaleCount, 2, 0);
+    BlockWrite(StateFile, &SpawnedSharkCount, 2, 0);
 }
 #endif

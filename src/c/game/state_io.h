@@ -7,4 +7,8 @@
 extern void GameResourceShutdownHook(void);
 extern void InitializeGameOptions(void);
 
+extern void WriteTerrainSnapshot(void *StateFile);
+extern void ReadCoreGameState(void *StateFile);
+extern void WriteCoreGameState(void *StateFile);
+
 #endif

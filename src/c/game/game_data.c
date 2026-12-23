@@ -10,9 +10,14 @@
 #include "game/sound.h"
 #include "ui/overview_map.h"
 #include "ui/info_box.h"
+#include "ui/finance_menu.h"
 #include "ui/game_over.h"
+#include "game/accounting.h"
+#include "game/world_objects.h"
 #include "render/bitmap_controls.h"
 #include "game/game_data.h"
+
+#define SPEEDUP_PRICE 5000L
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00020765 */
@@ -21,6 +26,43 @@ void FreeEconomyModelBuffers(void)
     FreeMem(StatisticsMatrix, 0xC8);
     FreeMem(AdvertisingCaptionsPtr, 0xA8);
     FreeMem(RenovationCaptionsPtr, 0x7E);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00020799 */
+/* windows 10 and 11 have no saved geometry */
+#define HAS_GEOMETRY(Index) (Index != 11 && Index != 10)
+#define WRITE_GEOMETRY(Field)                                                                                          \
+    if (HAS_GEOMETRY(WindowIndex))                                                                                     \
+        GeometryValue = With->Field;                                                                                   \
+    BlockWrite(StateFile, &GeometryValue, 2, 0)
+#define WRITE_FLAG(Field)                                                                                              \
+    if (HAS_GEOMETRY(WindowIndex))                                                                                     \
+        SavedFlag = With->Field;                                                                                       \
+    BlockWrite(StateFile, &SavedFlag, 1, 0)
+/* FRAME 10 */
+void NEAR WriteWindowStates(void *StateFile)
+{
+    int8_t WindowIndex;
+    int GeometryValue;
+    uint8_t SavedFlag;
+    for (WindowIndex = 0;; WindowIndex++) {
+        if (WindowIndex != 2) {
+            const TFormFields *With; /* with SessionControls[WindowIndex]^ */
+            With = SessionControls[WindowIndex];
+            GeometryValue = 0;
+            SavedFlag = 0;
+            WRITE_GEOMETRY(Top);
+            WRITE_GEOMETRY(Left);
+            WRITE_GEOMETRY(Width);
+            WRITE_GEOMETRY(Height);
+            WRITE_FLAG(Visible);
+            WRITE_FLAG(Enabled);
+        }
+        if (WindowIndex == 16)
+            break;
+    }
 }
 #endif
 
@@ -34,6 +76,52 @@ void ResetSessionFlags(void)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00020faa */
+#define CLAMP_PERCENT(Value) MinInt32(100, MaxInt32(0, Value))
+#define LOWER_SCORE(Points) Score = MaxInt32(Score / 2, MaxInt32(0, Score - (Points)))
+/* FRAME 8 */
+/* IF CHAIN */
+int32_t ComputePlayerRatingScore(uint16_t UnusedActor)
+{
+    int32_t Result, Score;
+    Score = CLAMP_PERCENT(LONG_SUM(CLAMP_PERCENT(ComputeActorNetWorth(PLAYER) / 90000),
+                                   LONG_SUM(CLAMP_PERCENT(SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) / 1800),
+                                            CLAMP_PERCENT((uint16_t)ActorStatusPtr->Ratings[PLAYER - 1]))) /
+                          3);
+    if (PlayerRatingPenaltyFlag != 0)
+        LOWER_SCORE(10);
+    _AX = EconomyDifficulty;
+    if (_AX == 0)
+        LOWER_SCORE(20);
+    else if (_AX == 1)
+        LOWER_SCORE(10);
+    Result = Score;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00021129 */
+/* FRAME 4 */
+void PlacePalmTree(uint16_t TileY, uint16_t TileX)
+{
+    TRegionState *Region;
+    Region = FindRegionById(GetRegionIdAtCell(TileX, TileY));
+    Region->PalmAndFootprintCount++;
+    MAP_CELL(StructureTileKindMap, TileX, TileY) = PALM_TREE_TILE_KIND;
+    ApplyTileCoarseMapEffect(TileX, TileY, PALM_TREE_TILE_KIND, 0);
+    _CL = UNFOLDED(
+        MAP_CELL(TileVisualVariantMap, TileX, TileY) * (uint16_t)Footprints[PALM_TREE_TILE_KIND].FramePeriod + 8);
+    _DX = TileY;
+    TileVisualVariantMap[TileX][_DX] = _CL;
+    RedrawMapRect(TileX, TileY, 1, 1);
+    RefreshOverviewChangedArea(TileX, TileY, 1, 1, OverviewMapFormPtr);
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000211cd */
 void PlaceTouristTile(uint16_t TileY, uint16_t TileX, uint8_t UnusedOwner)
@@ -43,6 +131,61 @@ void PlaceTouristTile(uint16_t TileY, uint16_t TileX, uint8_t UnusedOwner)
     TileVisualVariantMap[TileX][TileY] = _CL;
     RedrawMapRect(TileX, TileY, 1, 1);
     RefreshOverviewChangedArea(TileX, TileY, 1, 1, OverviewMapFormPtr);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0002122f */
+#define AT (*(TPoint *)&Position)
+void ClearTouristTileAtPosition(int32_t Position)
+{
+    MAP_CELL(StructureTileKindMap, AT.X, AT.Y) = 255;
+    _CL = Random(1);
+    _DX = AT.Y;
+    TileVisualVariantMap[AT.X][_DX] = _CL;
+    MAP_CELL(TileOwnerIdMap, AT.X, AT.Y) = 0;
+    RedrawMapRect(AT.X, AT.Y, 1, 1);
+    RefreshOverviewPlacementArea(AT.X, AT.Y, 1, 1, OverviewMapFormPtr);
+}
+#undef AT
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0002129e */
+/* FRAME 10 */
+void UpdatePalmTreeGrowth(void)
+{
+    int TileX, TileY, SampleIndex;
+    TPoint PalmTile;
+    for (SampleIndex = 1;; SampleIndex++) {
+        TileX = Random(LAST_MAP_TILE);
+        TileY = Random(LAST_MAP_TILE);
+        if (StructureTileKindMap[TileX][TileY] == PALM_TREE_TILE_KIND) {
+            _AX = TileVisualVariantMap[TileX][TileY] % Footprints[PALM_TREE_TILE_KIND].FramePeriod;
+            if (_AX == 8)
+                TileVisualVariantMap[TileX][TileY]++;
+            else if (_AX == 9) {
+                _AX = RIGHT_FIRST(_CX, TileVisualVariantMap[TileX][TileY] - 9, +, Random(8));
+                _CL = _AL;
+                TileVisualVariantMap[TileX][TileY] = _CL;
+            } else if (Random(100) < 60) {
+                _AX = TileVisualVariantMap[TileX][TileY] / Footprints[PALM_TREE_TILE_KIND].FramePeriod;
+                _CL = _AL;
+                TileVisualVariantMap[TileX][TileY] = _CL;
+                StructureTileKindMap[TileX][TileY] = 255;
+                ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, PALM_TREE_TILE_KIND, 1);
+            }
+            RedrawMapRect(TileX, TileY, 1, 1);
+        } else if (StructureTileKindMap[TileX][TileY] == 255)
+            if (IN_SET(PalmGrowthTerrainKinds, TerrainBaseKindMap[TileX][TileY]))
+                if (Random(100) < 30) {
+                    PalmTile.X = TileX;
+                    PalmTile.Y = TileY;
+                    PlacePalmTree(PalmTile.Y, PalmTile.X);
+                }
+        if (SampleIndex == 30)
+            break;
+    }
 }
 #endif
 
@@ -223,8 +366,8 @@ void TListCallbacks__OnSelectionChange(TBitmapList *Self)
 }
 #endif
 
-#ifdef SPLICE
 #pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00021c86 */
 /* FRAME 4 */
 int32_t StepPriceDown(int32_t Price)
@@ -245,7 +388,87 @@ int32_t StepPriceDown(int32_t Price)
     return Result;
 }
 #endif
+#pragma option -O
 
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00021931 */
+/* FRAME 4 */
+void RepairBuilding(TObject Item, uint8_t Actor)
+{
+    TRepairItemView *With; /* with Item^ */
+    With = (TRepairItemView *)Item;
+    if (LONG_AT_LEAST(ComputeBuildingRepairCost(With->Kind, With->Condition), GetActorBalance(Actor))) {
+        AdjustActorBalance(-ComputeBuildingRepairCost(With->Kind, With->Condition), Actor);
+        if (Actor == 1) {
+            AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -ComputeBuildingRepairCost(With->Kind, With->Condition),
+                                   FinanceMenuFormPtr);
+            SpawnFloatingValueIndicator(With->Position, ComputeBuildingRepairCost(With->Kind, With->Condition));
+        }
+        With->Condition = 127;
+    } else if (Actor == 1)
+        ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000219f1 */
+/* FRAME 4 */
+void PayForConstructionSpeedup(void *ConstructionItem, uint8_t Actor)
+{
+    TPlacementNode *With; /* with PPlacementNode(ConstructionItem)^ */
+    if (LONG_AT_LEAST(SPEEDUP_PRICE, GetActorBalance(Actor))) {
+        With = (TPlacementNode *)ConstructionItem;
+        With->TicksRemaining =
+            MinInt32((int)With->TicksRemaining,
+                     MaxInt32((int)(With->TicksRemaining - 10),
+                              LONG_SUM(ClampNonNegative((_DX = PlacementRules[With->Kind].InitialCountdown / 4,
+                                                         (int)With->TicksRemaining - (int)_DX) /
+                                                        2),
+                                       (int32_t)(PlacementRules[With->Kind].InitialCountdown / 4))));
+        AdjustActorBalance(-SPEEDUP_PRICE, Actor);
+        if (Actor == 1) {
+            AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -SPEEDUP_PRICE, FinanceMenuFormPtr);
+            SpawnFloatingValueIndicator(MAKE_LONG(With->CellX, With->CellY), SPEEDUP_PRICE);
+        }
+    } else if (Actor == 1)
+        ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00021ae2 */
+/* FRAME 8 */
+/* IF CHAIN */
+int32_t StepPriceUp(int32_t Price, uint8_t Kind)
+{
+    int32_t Result, SteppedPrice;
+    if (Price < 640)
+        SteppedPrice = Price + 40;
+    else if (Price < 2560)
+        SteppedPrice = Price + 160;
+    else if (Price < 10240)
+        SteppedPrice = Price + 640;
+    else if (Price < 40960L)
+        SteppedPrice = Price + 2560;
+    else if (Price < 163840L)
+        SteppedPrice = Price + 10240;
+    else
+        SteppedPrice = MinInt32(1000000, Price + 40960L);
+    _AX = PlacementRules[Kind].ClassID;
+    if (_AX == 9 || _AX == 10 || _AX == 11)
+        SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate);
+    else if (IN_SET(RevenueRateCappedBuildingKinds, Kind))
+        SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate);
+    else
+        SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate * 3);
+    Result = SteppedPrice;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021d62 */
 /* FRAME 4 */
@@ -265,7 +488,9 @@ int32_t StepFeeUp(int32_t Fee)
     return Result;
 }
 #endif
+#pragma option -O
 
+#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021e05 */
 /* FRAME 4 */

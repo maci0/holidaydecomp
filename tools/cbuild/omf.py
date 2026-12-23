@@ -1,5 +1,6 @@
 """Read 16-bit OMF objects: code per public symbol and relocated byte positions."""
 
+import re
 import struct
 from pathlib import Path
 
@@ -80,6 +81,23 @@ def read_omf(path: Path) -> dict[str, tuple[bytes, set[int], int]]:
         end = publics[i + 1][1] if i + 1 < len(publics) and publics[i + 1][0] == seg else len(code[seg])
         out[name] = (bytes(code[seg][offset:end]),
                      {x - offset for x in relocated.get(seg, ()) if offset <= x < end}, offset)
+    return out
+
+
+CASE_DISPATCH = b"\x2e\xff\xa7"  # jmp word ptr cs:[bx + table]
+
+
+def detached_tables(addresses: list[int], routines: list[tuple[str, tuple[bytes, set[int], int]]]) -> dict[int, int]:
+    """{i: position} where the code of routine i ends in the jump tables of routine i + 1 but the original has string
+    literals or another routine between the two. Delphi puts the tables right before the entry that uses them.
+    addresses and routines (read_omf entries) are both in code order."""
+    out = {}
+    for i in range(len(routines) - 1):
+        (_, (code, _, start)), (_, (user, _, entry)) = routines[i], routines[i + 1]
+        dispatches = [m.end() for m in re.finditer(re.escape(CASE_DISPATCH), user)]
+        tables = [t for t in (int.from_bytes(user[at:at + 2], "little") for at in dispatches) if start < t < entry]
+        if tables and addresses[i] + len(code) != addresses[i + 1]:
+            out[i] = min(tables) - start
     return out
 
 

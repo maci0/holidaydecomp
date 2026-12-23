@@ -17,8 +17,8 @@ records stay valid; only LEDATA bytes and their checksums change.
   opposite direction bit, the same operation.
 - `mov bx, ax` 8B D8 -> 89 C3, as in Delphi's `case` dispatch; other
   register moves keep 8B, which Delphi also emits.
-- `add`/`sub`/`cmp ax, imm8` (83 /0 /5 /7) -> the accumulator form with a
-  sign-extended imm16 (05/2D/3D), the same length.
+- `add`/`and`/`sub`/`cmp ax, imm8` (83 /0 /4 /5 /7) -> the accumulator form with a
+  sign-extended imm16 (05/25/2D/3D), the same length.
 - A function dispatching through `jmp word ptr cs:[bx+table]` keeps BX:
   Delphi's `case` indexes its jump table through BX.
 - `mov ah, 0` -> `xor ah, ah` where the flags are dead: the next flag access
@@ -44,8 +44,8 @@ REG_FIELD_NOT_GPR = {0x8C, 0x8E, 0x80, 0x81, 0x82, 0x83, 0x8F, 0xC0, 0xC1, 0xC6,
 SAME_REGISTER_DIRECTION = {0x0A: 0x08, 0x0B: 0x09, 0x22: 0x20, 0x23: 0x21, 0x2A: 0x28, 0x2B: 0x29, 0x32: 0x30, 0x33: 0x31}
 # `case` dispatch: Delphi encodes `mov bx, ax` as 89 C3 (other register moves keep 8B).
 MOV_BX_AX_8B, MOV_BX_AX_89 = b"\x8b\xd8", b"\x89\xc3"
-# 83 /n ib on AX -> accumulator opcode with imm16 (add, sub, cmp).
-AX_IMM8 = {0xC0: 0x05, 0xE8: 0x2D, 0xF8: 0x3D}
+# 83 /n ib on AX -> accumulator opcode with imm16 (add, and, sub, cmp).
+AX_IMM8 = {0xC0: 0x05, 0xE0: 0x25, 0xE8: 0x2D, 0xF8: 0x3D}
 JMP_CS_TABLE = b"\x2e\xff\xa7"  # jmp word ptr cs:[bx+disp16]
 MOV_AH_ZERO, XOR_AH_AH = b"\xb4\x00", b"\x30\xe4"
 FLAG_WRITERS = {"add", "sub", "and", "or", "xor", "cmp", "test", "neg"}

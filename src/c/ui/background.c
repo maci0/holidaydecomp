@@ -3,7 +3,27 @@
 #include "vcl.h"
 #include "data.h"
 #include "game/game_data.h"
+#include "ui/build_menu.h"
 #include "ui/background.h"
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000021a0 */
+void NEAR RemoveScenarioBuildingChoices(void)
+{
+    RemoveBuildMenuChoice(111, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(113, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(121, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(126, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(37, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(60, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(30, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(29, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(125, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(35, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(108, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(110, BuildMenuFormPtr);
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00002241 */
@@ -87,14 +107,14 @@ void THintergrund__FormClose(TObject Sender, uint8_t *Action, void *Self)
 } /* caFree */
 #endif
 
-#ifndef ENGLISH /* {$IFNDEF ENGLISH} in BACKGROU.PAS */
+#ifdef SPLICE /* {$IFNDEF ENGLISH} in BACKGROU.PAS */
 /* ADDRESS: MAIN 0x00003aff */
-void WriteStateHook(void *StateFile)
+void BackgroundWriteStateHook(void *StateFile)
 {
 }
 
 /* ADDRESS: MAIN 0x00003b06 */
-void ReadStateHook(void *StateFile)
+void BackgroundReadStateHook(void *StateFile)
 {
 }
 #endif

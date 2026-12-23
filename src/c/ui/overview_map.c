@@ -10,10 +10,29 @@
 #include "ui/overview_map.h"
 
 #define OVERVIEW_BOUND(Window, Control) (Window->LayoutControlBounds[Window->LayoutIndex][Control])
+#ifdef __BORLANDC__ /* the control offset is formed first, in DX */
+#define CONTROL_BOUNDS(Window, Control)                                                                                \
+    (_DX = (int)(Control) << 3, (TRect *)((uint8_t *)(Window)->LayoutControlBounds[(Window)->LayoutIndex] + _DX))
+#else
+#define CONTROL_BOUNDS(Window, Control) (&OVERVIEW_BOUND((Window), Control))
+#endif
 #define IS_ROAD_OR_BRIDGE(Kind)                                                                                        \
     (IN_RANGE(Kind, FIRST_ROAD_TERRAIN, LAST_RIVER_BRIDGE_TERRAIN) ||                                                  \
      IN_RANGE(Kind, FIRST_BRIDGE_SPAN_TERRAIN, LAST_BRIDGE_SPAN_TERRAIN))
 #define IS_RIVER(Kind) ((Kind) > LAST_RIVER_BRIDGE_TERRAIN && (Kind) <= LAST_RIVER_TERRAIN)
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001702e9 */
+/* FRAME 2 */
+uint8_t HitTestOverviewControl(uint16_t PixelX, uint16_t PixelY, int8_t ControlIndex, TOverviewWindowView *Window)
+{
+    uint8_t Result;
+    Result = PointWithinBounds(PixelX, PixelY, CONTROL_BOUNDS(Window, ControlIndex)->Left,
+                               CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Right,
+                               CONTROL_BOUNDS(Window, ControlIndex)->Bottom);
+    return Result;
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017038d */
@@ -331,6 +350,37 @@ uint16_t GetStructureClassesAtlasX(uint16_t CellX, uint16_t CellY)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00170dd2 */
+/* FRAME 2 */
+uint16_t GetStructureClassesAtlasY(uint16_t CellX, uint16_t CellY)
+{
+    uint16_t Result;
+    if (StructureTileKindMap[CellX][CellY] == PALM_TREE_TILE_KIND) {
+        Result = 30;
+        return Result;
+    }
+    if (!IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY])) {
+        if (PlacementRules[StructureTileKindMap[CellX][CellY]].ClassID == 6)
+            Result = 32;
+        else
+            Result = 34;
+    } else {
+        if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY])) {
+            Result = 34;
+            return Result;
+        }
+        if (IN_RANGE(TerrainBaseKindMap[CellX][CellY], FIRST_RIVER_BRIDGE_TERRAIN, LAST_RIVER_TERRAIN))
+            Result = 32;
+        else
+            Result = 36;
+    }
+    return Result;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001711b4 */
 void DrawOverviewOwnershipRelief(uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel, uint16_t BottomPixel,
@@ -549,6 +599,19 @@ void RefreshOverviewLayers1To4Area(uint16_t FirstCellX, uint16_t FirstCellY, uin
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00171684 */
+void RedrawOverviewMapCellRect(uint8_t LayerMask, uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,
+                               uint16_t LastCellY, uint8_t ExpandLayerBounds, void *Window)
+{
+    RedrawOverviewPixelRect(
+        LayerMask, WORD_DIFFERENCE((LastCellY - FirstCellY) * 2, ProjectOverviewPixelX(FirstCellX, FirstCellY, Window)),
+        ProjectOverviewPixelY(FirstCellX, FirstCellY, Window),
+        WORD_RIGHT_FIRST(_DX, (LastCellY - FirstCellY) * 2, +, ProjectOverviewPixelX(LastCellX, LastCellY, Window)),
+        ProjectOverviewPixelY(LastCellX, LastCellY, Window) + 1, ExpandLayerBounds, Window);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x001716fa */
 void DrawOverviewPixels(uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel, uint16_t BottomPixel,
                         TOverviewWindowView *Window)
@@ -573,6 +636,23 @@ void RedrawOverviewPixelRect(uint8_t LayerMask, uint16_t LeftPixel, uint16_t Top
 {
     RedrawOverviewPixelsWithOutline(LayerMask, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds, 1,
                                     Window);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00171765 */
+void RedrawOverviewPixelsWithOutline(uint8_t Layers, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
+                                     uint16_t BottomPixel, uint8_t ExpandLayerBounds, uint8_t EraseOldOutline,
+                                     TOverviewWindowView *Window)
+{
+    _CL = Window->LayerIndex;
+    if (IN_SMALL_SET(Layers, _CL)) {
+        if (EraseOldOutline != 0)
+            EraseOverviewViewportOutline(Window);
+        DrawOverviewPixelsForActiveLayer(Layers, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds,
+                                         Window);
+        DrawOverviewViewportOutline(Window);
+    }
 }
 #endif
 
@@ -650,6 +730,45 @@ void SetOverviewVerticalThumb(uint16_t Value, TOverviewWindowView *Window)
     EraseOverviewVerticalThumb(Window);
     Window->VerticalScrollValue = Value;
     DrawOverviewVerticalThumb(Window);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00171e96 */
+/* FRAME 28 */
+int32_t GetOverviewVerticalThumbY(TOverviewWindowView *Window)
+{
+    int32_t Result, Minimum, Maximum, ScrollValue, TrackStartY, TrackEndY, ThumbY;
+    Minimum = Window->VerticalScrollMinimum;
+    Maximum = Window->VerticalScrollMaximum;
+    ScrollValue = Window->VerticalScrollValue;
+    TrackStartY = SCROLL_ARROW_PIXELS;
+    TrackEndY =
+        UNFOLDED(((TControlFields *)Window->VerticalScrollImage)->Height - SCROLL_ARROW_PIXELS) - THUMB_TRAVEL_INSET;
+    ThumbY = LONG_QUOTIENT(Maximum - Minimum, LONG_SUM(LONG_PRODUCT(TrackStartY, Maximum - Minimum),
+                                                       LONG_PRODUCT(TrackEndY - TrackStartY, ScrollValue - Minimum)));
+    Result = ThumbY;
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00171f52 */
+/* FRAME 28 */
+int32_t OverviewVerticalThumbYToScrollValue(int32_t ThumbY, TOverviewWindowView *Window)
+{
+    int32_t Result, Minimum, Maximum, ScrollValue, TrackStartY, TrackEndY, ThumbPixelY;
+    Minimum = Window->VerticalScrollMinimum;
+    Maximum = Window->VerticalScrollMaximum;
+    ThumbPixelY = ThumbY;
+    TrackStartY = SCROLL_ARROW_PIXELS;
+    TrackEndY =
+        UNFOLDED(((TControlFields *)Window->VerticalScrollImage)->Height - SCROLL_ARROW_PIXELS) - THUMB_TRAVEL_INSET;
+    ScrollValue =
+        LONG_QUOTIENT(TrackEndY - TrackStartY, LONG_SUM(LONG_PRODUCT(Minimum, TrackEndY - TrackStartY),
+                                                        LONG_PRODUCT(Maximum - Minimum, ThumbPixelY - TrackStartY)));
+    Result = ScrollValue;
+    return Result;
 }
 #endif
 
@@ -904,15 +1023,6 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 }
 #endif
 
-/* Window.LayoutControlBounds^[Window.LayoutIndex, Control] */
-/* The same for a variable control: Borland forms the control offset first */
-#ifdef __BORLANDC__
-#define CONTROL_BOUNDS(Window, Control)                                                                                \
-    (_DX = (int)(Control) << 3, (TRect *)((uint8_t *)Window->LayoutControlBounds[Window->LayoutIndex] + _DX))
-#else
-#define CONTROL_BOUNDS(Window, Control) (&OVERVIEW_BOUND(Window, Control))
-#endif
-
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001731f8 */
 /* FRAME 4 */
@@ -1023,6 +1133,18 @@ void ResizeOverviewForLayout(TOverviewWindowView *Window)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00173eee */
+void DrawOverviewCloseCaption(TOverviewWindowView *Window)
+{
+    DrawBitmapText(*(TObject *)&Window->MenuImage, 9, Window->LayoutControlBounds[Window->LayoutIndex][21].Left,
+                   Window->LayoutControlBounds[Window->LayoutIndex][21].Top + 8,
+                   DISTANCE(Window->LayoutControlBounds[Window->LayoutIndex][21].Left,
+                            Window->LayoutControlBounds[Window->LayoutIndex][21].Right),
+                   0, 1, CommonCaptionsPtr[13]);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00173f7f */
 void CloseOverviewWindow(TOverviewWindowView *Window)
 {
@@ -1030,5 +1152,94 @@ void CloseOverviewWindow(TOverviewWindowView *Window)
     TControl__SetHeight(0, Window);
     DeactivateModeButton(5);
     TControl__BringToFront(MainScreenFormPtr);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00173fab */
+void ResetOverviewToLargeLayout(TOverviewWindowView *Window)
+{
+    Window->LayoutIndex = 0;
+    if (Window->Form.Height > 0) {
+        TControl__SetHeight(0, Window);
+        TControl__SetWidth(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1, Window);
+        LayoutOverviewControls(Window);
+        SelectOverviewLayer(10, Window);
+        SyncOverviewScrollThumbs(Window);
+        TControl__SetHeight(Window->LayoutControlBounds[Window->LayoutIndex][0].Bottom + 1, Window);
+    } else {
+        TControl__SetWidth(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1, Window);
+        LayoutOverviewControls(Window);
+        SelectOverviewLayer(10, Window);
+        SyncOverviewScrollThumbs(Window);
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00174e34 */
+void WriteOverviewWindowState(void *Stream, TOverviewWindowView *Window)
+{
+    BlockWrite(Stream, &Window->SelectedLayerControl, 1, 0);
+    BlockWrite(Stream, &Window->LayerIndex, 1, 0);
+    BlockWrite(Stream, &Window->PressedControl, 1, 0);
+    BlockWrite(Stream, &Window->MapImageWidth, 2, 0);
+    BlockWrite(Stream, &Window->MapImageHeight, 2, 0);
+    BlockWrite(Stream, &Window->ReliefEnabled, 1, 0);
+    BlockWrite(Stream, &Window->SavedOnlyFirstWord, 2, 0);
+    BlockWrite(Stream, &Window->SavedOnlySecondWord, 2, 0);
+    BlockWrite(Stream, &Window->LayoutIndex, 1, 0);
+    BlockWrite(Stream, &Window->SavedOnlyByte, 1, 0);
+    BlockWrite(Stream, &Window->DraggingVerticalThumb, 1, 0);
+    BlockWrite(Stream, &Window->ScrollUpPressed, 1, 0);
+    BlockWrite(Stream, &Window->ScrollDownPressed, 1, 0);
+    BlockWrite(Stream, &Window->MapScrollPixelX, 4, 0);
+    BlockWrite(Stream, &Window->HeadingDragOffsetBytes[0], 4, 0);
+    BlockWrite(Stream, &Window->HeadingDragOffsetBytes[4], 4, 0);
+    BlockWrite(Stream, &Window->HorizontalThumbGrabX, 2, 0);
+    BlockWrite(Stream, &Window->VerticalThumbGrabY, 2, 0);
+    BlockWrite(Stream, &Window->VerticalScrollMaximum, 2, 0);
+    BlockWrite(Stream, &Window->VerticalScrollMinimum, 2, 0);
+    BlockWrite(Stream, &Window->VerticalScrollValue, 2, 0);
+    BlockWrite(Stream, &Window->HorizontalScrollMaximum, 2, 0);
+    BlockWrite(Stream, &Window->HorizontalScrollMinimum, 2, 0);
+    BlockWrite(Stream, &Window->HorizontalScrollValue, 2, 0);
+    BlockWrite(Stream, &Window->PanAnchorX, 4, 0);
+    BlockWrite(Stream, &Window->SavedOnlyTailWord, 2, 0);
+    BlockWrite(Stream, &Window->HeadingDoubleClick, 1, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001750de */
+void ReadOverviewWindowState(void *Stream, TOverviewWindowView *Window)
+{
+    BlockRead(Stream, &Window->SelectedLayerControl, 1, 0);
+    BlockRead(Stream, &Window->LayerIndex, 1, 0);
+    BlockRead(Stream, &Window->PressedControl, 1, 0);
+    BlockRead(Stream, &Window->MapImageWidth, 2, 0);
+    BlockRead(Stream, &Window->MapImageHeight, 2, 0);
+    BlockRead(Stream, &Window->ReliefEnabled, 1, 0);
+    BlockRead(Stream, &Window->SavedOnlyFirstWord, 2, 0);
+    BlockRead(Stream, &Window->SavedOnlySecondWord, 2, 0);
+    BlockRead(Stream, &Window->LayoutIndex, 1, 0);
+    BlockRead(Stream, &Window->SavedOnlyByte, 1, 0);
+    BlockRead(Stream, &Window->DraggingVerticalThumb, 1, 0);
+    BlockRead(Stream, &Window->ScrollUpPressed, 1, 0);
+    BlockRead(Stream, &Window->ScrollDownPressed, 1, 0);
+    BlockRead(Stream, &Window->MapScrollPixelX, 4, 0);
+    BlockRead(Stream, &Window->HeadingDragOffsetBytes[0], 4, 0);
+    BlockRead(Stream, &Window->HeadingDragOffsetBytes[4], 4, 0);
+    BlockRead(Stream, &Window->HorizontalThumbGrabX, 2, 0);
+    BlockRead(Stream, &Window->VerticalThumbGrabY, 2, 0);
+    BlockRead(Stream, &Window->VerticalScrollMaximum, 2, 0);
+    BlockRead(Stream, &Window->VerticalScrollMinimum, 2, 0);
+    BlockRead(Stream, &Window->VerticalScrollValue, 2, 0);
+    BlockRead(Stream, &Window->HorizontalScrollMaximum, 2, 0);
+    BlockRead(Stream, &Window->HorizontalScrollMinimum, 2, 0);
+    BlockRead(Stream, &Window->HorizontalScrollValue, 2, 0);
+    BlockRead(Stream, &Window->PanAnchorX, 4, 0);
+    BlockRead(Stream, &Window->SavedOnlyTailWord, 2, 0);
+    BlockRead(Stream, &Window->HeadingDoubleClick, 1, 0);
 }
 #endif

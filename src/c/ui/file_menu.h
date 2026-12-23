@@ -16,7 +16,10 @@ typedef struct TDateimenue {
 } TDateimenue;
 
 extern void ActivateFileMenuSave(void *View);
-extern void LoadSelectedFileMenuGame(void *View);
+extern void LoadSelectedFileMenuGame(TDateimenue *Window);
 extern void ResetFileMenuState(void);
+extern void NEAR ScanFileMenuMaps(void);
+extern void FileMenuReadStateHook(void *StateFile);  /* ReadStateHook */
+extern void FileMenuWriteStateHook(void *StateFile); /* WriteStateHook */
 
 #endif
