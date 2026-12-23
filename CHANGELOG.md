@@ -2,7 +2,8 @@
 
 ## 0.24.0
 
-- Build 901 routines in 35 units from C, up from 768. Both retail executables remain byte-identical.
+- Build 982 routines in 35 units from C, up from 768. Both retail executables remain byte-identical.
+- Fix the C build in a fresh clone, where the German EXE did not match.
 - The Pascal to C converter handles strings, files, LongInt `mod` and more record, table and `case` forms, and compiles up to eight units at once.
 - Fix the Flatpak build, which could bundle an older local build. The game programs and the launcher are the same as in 0.23.0, so both releases can play together on a LAN.
 

@@ -4914,3 +4914,11 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Evidence: 2,386 stored oracle answers are unchanged under the new order of questions. With fillers for `DispatchAccountingTick` and `ApplyInitialCoarseMapEffects`, DCC linked nine segments 28 to 1,795 bytes short.
 - Decided by: user requests to fix the routines that do not convert exactly and keep the C idiomatic.
 - Verified: the full build matches both editions' hashes with 982 routines from C. `lint-c.sh`, ruff, `make docs-check` and the generator checks exit 0; `pytest tools launcher` passes (975 tests).
+
+## 2026-12-23: release 0.24.0; correction to a commit subject
+
+- Change: release 0.24.0 with the C conversion at 982 routines, `curl` in the Flatpak instructions, and a rebuilt Flatpak. The game programs and launcher are those of 0.23.0.
+- Correction: the subject of commit b1d6ad80 says 133 routines and 901 in total. The commit holds 214 more, 982 in total: the last batch of 81 arrived before the commit.
+- Change: `c_build.py` stages `src/data/*.INC` before `data_reads` looks for typed constants. In a fresh clone it found none, so DCC dropped 45 bytes of data and `HOLIDAY.EXE` did not match. Trees where `build.sh` had already run were not affected.
+- Decided by: user request to commit, push and release.
+- Verified: a fresh clone of 48bf721e with this change builds both editions with 982 routines from C, and both hashes match.
