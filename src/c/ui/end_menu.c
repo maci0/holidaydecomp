@@ -37,7 +37,7 @@ void RestoreEndMenuButtonBackground(int8_t ButtonIndex, void *Window)
     BitBlt(L.DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
            EXTENT(EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][2]),
            EXTENT(EndMenuBounds[ButtonIndex][1], EndMenuBounds[ButtonIndex][3]), L.SourceDC,
-           EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1], 0x00CC0020L);
+           EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1], SRCCOPY);
 }
 #endif
 
@@ -94,7 +94,7 @@ void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
         L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndPressedButtonsBitmapPtr));
     BitBlt(L.DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
            EXTENT(EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][2]),
-           EXTENT(EndMenuBounds[ButtonIndex][1], EndMenuBounds[ButtonIndex][3]), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(EndMenuBounds[ButtonIndex][1], EndMenuBounds[ButtonIndex][3]), L.SourceDC, 0, 0, SRCCOPY);
     if (ButtonIndex == 6)
         DrawPressedEndMenuButtonCaption(ButtonIndex, CommonCaptionsPtr[3], Window);
     else if (ButtonIndex == 4)
@@ -246,8 +246,7 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     TGraphic__LoadFromFile(L.Temp, EndPressedButtonsBitmapPtr);
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->EndeImage));
-    BitBlt(L.DestinationDC, 0, 0, Self->Form.Width, Self->Form.Height, L.SourceDC, 0, 0,
-           0x00CC0020L); /* Width, Height */
+    BitBlt(L.DestinationDC, 0, 0, Self->Form.Width, Self->Form.Height, L.SourceDC, 0, 0, SRCCOPY); /* Width, Height */
     DrawEndMenuCaptions(Self);
     TControl__Refresh(Self->EndeImage);
 }

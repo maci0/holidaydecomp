@@ -148,8 +148,13 @@ the registers it touches:
   Delphi's encoding (`result_pointer`).
 - `WORD_DIFFERENCE(Right, Left)`, `WORD_SUM` and `WORD_EQUAL` (conditions only): the right side waits on the stack while the left, a call's result, is
   computed (`word_right_first`).
-- `LONG_ABS(Value)` is Delphi's inline `Abs` of a LongInt (`long_abs`), `LONG_LOW_WORD(Value)` its `and $FFFF`
+- `LONG_ABS(Value)` is Delphi's inline `Abs` of a LongInt (`long_abs`), `LONG_NEGATED(Value)` its minus on a Word
+  (`long_negated`), `LONG_LOW_WORD(Value)` its `and $FFFF`
   (`long_low_word`), and a one-byte set's mask is rotated (`set_mask`).
+- Doubles: an argument is stored through BX = SP (`pushed_double`), integer operands pass through a temporary at the
+  bottom of FRAME (`double_temporary`), and `/` by an integer calls System's division (`double_division`);
+  System's Real and Double routines take registers (`system_reals`).
+- `METHOD_STORE(Dest, Code, Self)` is Pascal's `Event := Method` (`method_store`).
 - `LONG_STORE(Value, Dest)`: a LongInt computed before its destination's address waits on the stack (`long_store`), or
   in BX:CX when it is read from memory (`stacked_field_value`).
 - `if (C) S; else S;` with equal arms, and `case` arms merged into a whole other arm, are compiled in full (`equal_arms`,
@@ -545,6 +550,163 @@ def long_abs(lines: list[str]) -> list[str]:
                 out += [f"\tmov\tax,{low[1][0]}", f"\tmov\tdx,{high[1][0]}"]
             here = f"@abs@{next(UNCROSS_LABELS)}"
             out += ["\tor\tdx,dx", f"\tjns\t{here}", "\tnot\tdx", "\tneg\tax", "\tsbb\tdx,-1", f"{here}:"]
+        else:
+            out.append(x)
+    return out
+
+
+def long_negated(lines: list[str]) -> list[str]:
+    """rtl.h's LONG_NEGATED(Value) on a Word: Delphi negates all 32 bits, where Borland drops the high half of a result
+    stored in an Integer."""
+    out: list[str] = []
+    for x in lines:
+        q = parse(x)
+        if q and q[0] == "call" and q[1][0].split()[-1] == "LONG_NEGATED":
+            if [parse(y) for y in out[-2:]] != [("push", ["0"]), ("push", ["ax"])]:
+                raise ValueError("LONG_NEGATED: operand not a computed Word")
+            out[-2:] = ["\txor\tdx,dx", "\tnot\tdx", "\tneg\tax", "\tsbb\tdx,-1"]
+        else:
+            out.append(x)
+    return out
+
+
+def double_memory_operands(lines: list[str]) -> list[str]:
+    """Delphi loads an integer in memory straight onto the coprocessor's stack; Borland copies it to a temporary first."""
+    out: list[str] = []
+    for x in lines:
+        out.append(x)
+        q = [parse(y) for y in out[-5:]]
+        if x == "\tfild\tdword ptr [bp-4]" and len(q) == 5 and all(q) and [y[0] for y in q] == ["mov"] * 4 + ["fild"] \
+                and [y[1] for y in q[2:4]] == [["word ptr [bp-4]", "dx"], ["word ptr [bp-2]", "ax"]] and [y[1][0] for y in q[:2]] == ["ax", "dx"] \
+                and (low := split_disp(q[1][1][1])) and split_disp(q[0][1][1]) == (low[0], low[1] + 2) and is_mem(q[1][1][1]):
+            out[-5:] = [f"\tfild\td{q[1][1][1]}"]
+        elif x == "\tfild\tword ptr [bp-4]" and len(q) > 2 and q[-3] and q[-2] == ("mov", ["word ptr [bp-4]", "ax"]) and q[-3][0] == "mov" \
+                and q[-3][1][0] == "ax" and is_mem(q[-3][1][1]):
+            out[-3:] = [f"\tfild\t{q[-3][1][1]}"]
+    return out
+
+
+def double_table_element(lines: list[str]) -> list[str]:
+    """`Table[Row][Column]` where Row is `% N` in a Double's operand, or a rounded Double: Delphi scales Column and saves
+    it before it computes Row."""
+    out = list(lines)
+    for i in range(8, len(out)):
+        q = [parse(x) for x in out[i - 8:i + 1]]
+        if not all(q) or [x[0] for x in q] != ["call", "shl", "les", "add", "mov", "shl", "add", "fild", "fmul"] or not q[0][1][0].endswith("F_LMOD@") \
+                or q[3] != ("add", ["bx", "ax"]) or q[6] != q[3] or q[4][1][0] != "ax" or not q[4][1][1].startswith("word ptr [bp"):
+            continue
+        words, k = 4, i - 8  # back to the first push of the divisor
+        while words and k and (r := parse(out[k - 1])) and r[0][0] != "j":
+            k -= 1
+            words += {"push": -1, "pop": 1, "call": 4}.get(r[0], 0)
+            if r[0] == "call" and r[1][0].split()[-1] not in LONG_RIGHT_FIRST:
+                break
+        if not words:
+            out[k:i - 1] = [*out[i - 4:i - 2], "\tpush\tax", *out[k:i - 4], "\tpop\tax", out[i - 2]]
+    for i in range(7, len(out)):  # Row is a rounded Double
+        q = [parse(x) for x in out[i - 7:i + 1]]
+        if all(q) and [x[0] for x in q] == ["fld", "call", "imul", "les", "add", "mov", "shl", "add"] and q[1][1][0].endswith("F_FTOL@") \
+                and q[4] == q[7] == ("add", ["bx", "ax"]) and q[5][1][0] == "ax" and q[5][1][1].startswith("word ptr [bp"):
+            out[i - 7:i + 1] = [*out[i - 2:i], "\tpush\tax", *out[i - 7:i - 2], "\tpop\tax", out[i]]
+    return out
+
+
+def double_statements(lines: list[str], frame: int | None) -> list[str]:
+    """Double expressions as Delphi compiles them: a wait after every stored variable, a divisor in memory loaded for
+    System's division, and a comparison whose status word lies in the high half of the LongInt temporary loaded before."""
+    out: list[str] = []
+    temporary = 0
+    for k, x in enumerate(lines):
+        q, last = parse(x), parse(out[-1]) if out else None
+        if last and last[0] == "fstp" and last[1][0].startswith("qword ptr [bp") and q != ("fwait", []):
+            out.append("\tfwait\t")
+        if m := re.fullmatch(r"\tfild\tdword ptr \[bp-(\d+)\]", x):
+            temporary = int(m[1])
+        if q == ("fdivr", []) and (at := next((j for j in reversed(range(len(out))) if out[j].startswith("\tfld\tdword ptr cs:")), None)) is not None:
+            constant = parse(out.pop(at))[1][0]  # Borland loads a constant divisor before the dividend
+            out += [f"\tfld\t{constant}", "\tcall\tfar ptr SYSDIVIDEBYDOUBLE"]
+        elif q and q[0] == "fdiv" and len(q[1]) == 1:
+            out += [f"\tfld\t{q[1][0]}", "\tcall\tfar ptr SYSDIVIDEBYDOUBLE"]
+        elif q and q[0] == "fcomp" and last and last[0] == "fld" and "ptr cs:" in last[1][0] and re.match(r"\tj(n?e)\t", next(
+                (y for y in lines[k + 1:] if y.startswith("\tj")), "")):
+            out[-1:] = [f"\tfld\t{q[1][0]}", f"\tfcomp\t{last[1][0]}"]
+        elif x == "\tfstsw\tword ptr [bp-4]" and temporary:
+            out.append(f"\tfstsw\tword ptr [bp-{temporary - 2}]")
+        elif x == "\tmov\tax,word ptr [bp-4]" and temporary and (parse(lines[k + 1]) or [""])[0] == "sahf":
+            out.append(f"\tmov\tah,byte ptr [bp-{temporary - 3}]")
+        else:
+            out.append(x)
+    if temporary and f"\tenter\t{(frame or 0) + 4},0" in out and not any(parse(x) and re.search(r"\[bp-[1-4]\]", x) for x in out):  # its own temporary is gone
+        out = [re.sub(r"\[bp-(\d+)\]", lambda m: f"[bp-{int(m[1]) - 4}]", x) if parse(x) else x for x in out]
+        out = [f"\tenter\t{int(parse(x)[1][0]) - 4},0" if (parse(x) or [""])[0] == "enter" else x for x in out]
+    return out
+
+
+def double_temporary(lines: list[str], frame: int | None) -> list[str]:
+    """Integer operands of a Double expression pass through a LongInt temporary: Borland's lies above the locals, Delphi's
+    below them, at the bottom of FRAME."""
+    loads = {x for x in lines if re.fullmatch(r"\t(fild|fiadd|fisub|fisubr|fimul|fidiv|fidivr)\td?word ptr \[bp-4\]", x)}
+    uses = [x for x in lines if parse(x) and re.search(r"\[bp-[24]\]", x)]
+    at = next((k for k, x in enumerate(lines) if (q := parse(x)) and q[0] == "enter"), None)
+    if not loads or frame is None or at is None or any(x not in loads and not re.fullmatch(r"\tmov\tword ptr \[bp-[24]\],\w+", x) for x in uses):
+        return lines
+
+    def moved(m: re.Match[str]) -> str:
+        slot = int(m[1])
+        return f"[bp-{slot - 4 if slot > 4 else frame - 4 + slot}]"
+    size = int(parse(lines[at])[1][0])
+    out = [re.sub(r"\[bp-(\d+)\]", moved, x) if parse(x) else x for x in lines]
+    out[at] = f"\tenter\t{min(size, frame)},0"
+    k = 0
+    while k < len(out) - 2:  # a word already in memory needs no copy
+        a, b, c = (parse(x) for x in out[k:k + 3])
+        if a and b and c and a[0] == b[0] == "mov" and a[1][0] == b[1][1] == "ax" and is_mem(a[1][1]) and c == ("fild", [b[1][0]]) \
+                and b[1][0] == f"word ptr [bp-{frame}]":
+            out[k:k + 3] = [f"\tfild\t{a[1][1]}"]
+        k += 1
+    return out
+
+
+def double_division(lines: list[str]) -> list[str]:
+    """`A / I` on a Double and an integer: Delphi loads the divisor, then the dividend, and calls System's division."""
+    out: list[str] = []
+    for x in lines:
+        q = parse(x)
+        if q and q[0] == "fdivr" and out and (parse(out[-1]) or [""])[0] == "fild":
+            out += [f"\tfld\t{q[1][0]}", "\tcall\tfar ptr SYSDOUBLEDIVIDE"]
+        else:
+            out.append(x)
+    return out
+
+
+def system_reals(lines: list[str]) -> list[str]:
+    """System's routines for Real and Double take their operands in registers: a LongInt in DX:AX, Doubles on the
+    coprocessor's stack. Delphi does not wait after storing an intermediate result."""
+    out: list[str] = []
+    for x in lines:
+        q = parse(x)
+        callee = q[1][0].split()[-1] if q and q[0] == "call" else ""
+        if callee == "SYSLONGTOREAL":
+            (_, (high,)), (_, (low,)) = parse(out[-2]), parse(out[-1])
+            out[-2:] = [] if (high, low) == ("dx", "ax") else [f"\tmov\tax,{low}", f"\tmov\tdx,{high}"]
+        elif callee == "SYSSIN":
+            if not (parse(out[-3]) == ("sub", ["sp", "8"]) and out[-2].startswith("\tfstp\tqword") and parse(out[-1]) == ("fwait", [])):
+                raise ValueError("SYSSIN: operand not on the coprocessor's stack")
+            del out[-3:]
+        elif q == ("fwait", []) and out[-1].startswith("\tfstp\ttbyte"):
+            continue
+        elif q == ("fdivr", []) and out[-1].startswith("\tfld\ttbyte"):
+            x = "\tcall\tfar ptr SYSDOUBLEDIVIDE"
+        out.append(x)
+    return out
+
+
+def pushed_double(lines: list[str]) -> list[str]:
+    """A Double argument: Borland stores it at the slot's distance from BP, Delphi through BX = SP (`mov bx,sp` in its encoding)."""
+    out: list[str] = []
+    for x in lines:
+        if out and parse(out[-1]) == ("sub", ["sp", "8"]) and re.fullmatch(r"\tfstp\tqword ptr \[bp-\d+\]", x):
+            out += ["\tdb\t89h,0E3h", "\tfstp\tqword ptr ss:[bx]"]
         else:
             out.append(x)
     return out
@@ -2097,6 +2259,13 @@ def long_div_args(lines: list[str]) -> list[str]:
             i += 1
             continue
         high, low = dividend[0][1][0], dividend[1][1][0]
+        total = [n for n in range(max(i - 7, k + 1), i - 2) if (r := parse(out[n])) and r[0] != "les"]  # the sum of two variables
+        if (high, low) == ("ax", "dx") and [((r := parse(out[n]))[0], r[1][0]) for n in total[-4:]] == [("mov", "ax"), ("mov", "dx"), ("add", "dx"), ("adc", "ax")] \
+                and all(is_mem(parse(out[n])[1][1]) for n in total[-4:]):
+            for n in total[-4:]:
+                out[n] = re.sub(r"\t(ax|dx),", lambda m: "\tdx," if m[1] == "ax" else "\tax,", out[n])
+            out[total[-4]], out[total[-3]] = out[total[-3]], out[total[-4]]
+            high, low = "dx", "ax"
         load = [] if (high, low) == ("dx", "ax") else [f"\tmov\tax,{low}", f"\tmov\tdx,{high}"]
         load += [f"\txor\t{r},{r}" if v == "0" else f"\tmov\t{r},{v}"
                  for r, v in (("cx", divisor[1][1][0]), ("bx", divisor[0][1][0]))]
@@ -2292,6 +2461,27 @@ def long_store(lines: list[str]) -> list[str]:
             out[code[value - 1]] = "\txor\tdx,dx\n\tpush\tdx"
             out = "\n".join(out).split("\n")
         return long_store(out)
+    return out
+
+
+def method_store(lines: list[str]) -> list[str]:
+    """rtl.h's METHOD_STORE(Dest, Code, Self), Pascal's `Event := Method`: Self waits on the stack while Code is stored."""
+    out = list(lines)
+    for i, x in enumerate(lines):
+        q = parse(x)
+        if not (q and q[0] == "call" and q[1][0].split()[-1] == "METHOD_STORE"):
+            continue
+        code = [k for k in range(i) if parse(out[k])][-8:]
+        m = re.fullmatch(r"\tmov\tax,(?P<dest>.+)\n\tadd\tax,(?P<field>\d+)\n\tpush\t(?P<high>.+)\n\tpush\tax\n\tpush\tseg (?P<code>\w+)\n"
+                         r"\tpush\toffset (?P=code)\n\tpush\t(?P<top>.+)\n\tpush\t(?P<self>.+)", "\n".join(out[k] for k in code))
+        pairs = [(split_disp(m[low]), split_disp(m[high])) for low, high in (("dest", "high"), ("self", "top"))] if m else []
+        if not m or any(not low or high != (low[0], low[1] + 2) for low, high in pairs):
+            raise ValueError("METHOD_STORE: takes a field behind a pointer, a routine and an object in memory")
+        fields = [f"word ptr es:[bx+{int(m['field']) + k}]" for k in (0, 2, 4, 6)]
+        out[code[0]:i + 1] = [f"\tles\tbx,d{m['self']}", "\tpush\tes", "\tpush\tbx", f"\tmov\tax,offset {m['code']}", f"\tmov\tdx,seg {m['code']}",
+                              f"\tles\tbx,d{m['dest']}", f"\tmov\t{fields[0]},ax", f"\tmov\t{fields[1]},dx",
+                              f"\tpop\t{fields[2]}", f"\tpop\t{fields[3]}"]
+        return method_store(out)
     return out
 
 
@@ -3121,6 +3311,8 @@ def rename_bx(lines: list[str]) -> list[str]:
         return lines
     if "\tmov\tcx,ax\n\tmov\tbx,dx" in text:
         return lines  # a LongInt held in CX:BX
+    if "SYSLONGTOREAL" in text:
+        return lines  # a Real's middle word
     keep = kept_bx(lines)
     return [x if not parse(x) else re.sub(r"\[bx\b", "[di", x) if k in keep else re.sub(r"\bbx\b", "di", x)
             for k, x in enumerate(lines)]
@@ -4478,12 +4670,14 @@ def with_field_pointer(lines: list[str]) -> list[str]:
                 and (a := split_disp(q[1][1][0])) and split_disp(q[2][1][0]) == (a[0], a[1] + 2) and q[1][1][0].startswith("word ptr [bp-") \
                 and q[3][1] == ["di", f"d{q[1][1][0]}"] and WITH_CALL:
             out[i:i + 3] = ["\tdb\t89h,0C7h", "\tmov\tes,dx", f"\tmov\t{q[1][1][0]},di", f"\tmov\t{q[2][1][0]},es"]
-    for i in range(len(out) - 6):  # `with G^[Index]`: the scaled index is in AX
+    for i in range(len(out) - 6):  # `with G^[Index]`, `with P^.F^[Index]`: the scaled index is in AX
         q = [parse(x) for x in out[i:i + 7]]
+        if all(q[:2]) and q[0][0] == q[1][0] == "mov" and q[0][1][0] == "dx" and q[1][1][0] == "di":
+            q[:2] = q[1::-1]
         if not all(q) or [x[0] for x in q] != ["mov", "mov", "add", "sub", "mov", "mov", "les"] or not re.fullmatch(r"\d+", q[3][1][1]):
             continue
         low, high, ends = q[0][1][0], q[1][1][0], [split_disp(x) for x in (q[0][1][1], q[1][1][1], q[4][1][0], q[5][1][0])]
-        if all(ends) and q[0][1][1].startswith("word ptr DGROUP:") and q[4][1][0].startswith("word ptr [bp") and high == "dx" \
+        if all(ends) and q[0][1][1].startswith(("word ptr DGROUP:", "word ptr es:[di")) and q[4][1][0].startswith("word ptr [bp") and high == "dx" \
                 and [q[2][1], q[3][1][0], q[4][1][1], q[5][1][1]] == [[low, "ax"], low, low, high] and q[6][1] == [low, f"d{q[4][1][0]}"] \
                 and low == "di" and ends[1] == (ends[0][0], ends[0][1] + 2) and ends[3] == (ends[2][0], ends[2][1] + 2) and dead(out, i + 7, {"ax", "dx"}):
             k = -int(q[3][1][1]) & 0xFFFF
@@ -5227,42 +5421,66 @@ def approximate_size(line: str) -> int:
 
 def long_loops(body: list[str]) -> list[str]:
     """`for I := K to E` on LongInts, in C `I = K; if (I <= E) { for (;; I++) { S; if (I == E) break; } }`: Delphi tests K
-    in DX:AX before it stores it, steps I at the loop's head and enters behind the step."""
+    in DX:AX before it stores it, steps I at the loop's head and enters behind the step. `downto` steps by `I--`. K may be
+    a constant or a Word, E a constant."""
     out = list(body)
     word = r"word ptr \[bp([+-]\d+)\]"
     for i in range(len(out) - 12):
-        store = [re.fullmatch(rf"\tmov\t{word},{r}", x) for x, r in zip(out[i:], ("dx", "ax"))]
+        store = [re.fullmatch(rf"\tmov\t{word},(\w+)", x) for x in out[i:i + 2]]
         if not all(store) or int(store[0][1]) != int(store[1][1]) + 2:
             continue
-        high, low = (f"word ptr [bp{m[1]}]" for m in store)
-        test = parse(out[i + 4])
-        if out[i + 2:i + 4] != [f"\tmov\tax,{high}", f"\tmov\tdx,{low}"] or not test or test[0] != "cmp" or not (m := re.fullmatch(word, test[1][1])):
+        start = (store[0][2], store[1][2])
+        if start == ("0", "ax") and out[i - 1] == "\tmov\tah,0":
+            first = ["\txor\tdx,dx"]
+        elif start[0] == "0" and start[1].isdigit():
+            first = [f"\tmov\tax,{start[1]}", "\txor\tdx,dx"]
+        elif start == ("dx", "ax"):
+            first = []
+        else:
             continue
-        last_high, last_low = test[1][1], f"word ptr [bp{int(m[1]) - 2:+d}]"
+        high, low = (f"word ptr [bp{m[1]}]" for m in store)
+        loads = [f"\tmov\tax,{high}", f"\tmov\tdx,{low}"]
+        loaded = out[i + 2:i + 4] == loads
+        k = i + 4 if loaded else i + 2
+        test = parse(out[k])
+        if not test or test[0] != "cmp" or test[1][0] != ("ax" if loaded else high):
+            continue
+        last_high = test[1][1]
+        k += 1
         names: list[str] = []  # the labels and jump targets from here to the loop's top
-        k, shape = i + 5, []
-        while k < len(out) and ((m := LABEL.match(out[k])) or (q := parse(out[k])) and (q[0].startswith("j") or q == ("cmp", ["dx", last_low]))):
+        shape, last_low = [], ""
+        while k < len(out) and ((m := LABEL.match(out[k])) or (q := parse(out[k])) and (q[0].startswith("j") or q[0] == "cmp" and not last_low
+                                                                                       and q[1][0] == ("dx" if loaded else low))):
             shape.append(":" if m else q[0])
             names.append(m[1] if m else q[1][0].split()[-1])
+            if shape[-1] == "cmp":
+                last_low = q[1][1]
             k += 1
         tests = [x for x in shape if x not in (":", "jmp")]
-        if len(tests) != 4 or tests[1] != "jne" or tests[2] != "cmp" or shape[-1] != ":":
+        m = re.fullmatch(word, last_high)
+        if len(tests) != 4 or tests[1] != "jne" or tests[2] != "cmp" or shape[-1] != ":" \
+                or (last_low != f"word ptr [bp{int(m[1]) - 2:+d}]" if m else not (last_high.isdigit() and last_low.isdigit())):
             continue
         top = names[-1]
-        step = [f"\tadd\t{low},1", f"\tadc\t{high},0"]
-        end = next((e for e in range(k, len(out) - 3) if out[e:e + 2] == step and (q := parse(out[e + 2])) and q[0] == "jmp"
-                    and q[1][0].split()[-1] == top), None)
-        if end is None or not (leave := LABEL.match(out[end + 3])) or not LABEL.match(out[end - 1]):
+        steps = {"add": [f"\tadd\t{low},1", f"\tadc\t{high},0"], "sub": [f"\tsub\t{low},1", f"\tsbb\t{high},0"]}
+        end, way = next(((e, way) for e in range(k, len(out) - 3) for way, step in steps.items() if out[e:e + 2] == step
+                         and (q := parse(out[e + 2])) and q[0] == "jmp" and q[1][0].split()[-1] == top), (0, ""))
+        if not end or not (leave := LABEL.match(out[end + 3])) or not (again := LABEL.match(out[end - 1])):
             continue
-        tail = [parse(x) for x in out[end - 7:end - 1]]
-        if not all(tail) or [x[0] for x in tail] != ["mov", "mov", "cmp", "jne", "cmp", "je"]:
+        tail = [f"\tcmp\t{'ax' if loaded else high},{last_high}", f"\tjne\tshort {again[1]}", f"\tcmp\t{'dx' if loaded else low},{last_low}"]
+        tail = [*loads, *tail] if loaded else tail
+        at = next((end - 1 - len(x) for x in ([*tail, f"\tje\tshort {leave[1]}"], [*tail, f"\tjne\tshort {again[1]}", f"\tjmp\tshort {leave[1]}"])
+                   if out[end - 1 - len(x):end - 1] == x), None)
+        if at is None:
             continue
         body_label, next_label = f"{top}t", f"{top}n"
         STATEMENT_LABELS.update({body_label, next_label})
-        out[i:end + 3] = [f"\tcmp\tdx,{last_high}", f"\tjg\t{leave[1]}", f"\tjl\t{top}@for", f"\tcmp\tax,{last_low}", f"\tja\t{leave[1]}", f"{top}@for:",
-                          f"\tmov\t{low},ax", f"\tmov\t{high},dx", f"\tjmp\t{body_label}", f"{next_label}:", *step, f"{body_label}:", *out[k:end - 7],
-                          f"\tmov\tax,{low}", f"\tmov\tdx,{high}", f"\tcmp\tdx,{last_high}", f"\tjne\t{next_label}", f"\tcmp\tax,{last_low}",
-                          f"\tjne\t{next_label}"]
+        past, before, beyond = ("jg", "jl", "ja") if way == "add" else ("jl", "jg", "jb")
+        final = [f"\tmov\tax,{low}", f"\tmov\tdx,{high}"] if loaded else []
+        out[i:end + 3] = [*first, f"\tcmp\tdx,{last_high}", f"\t{past}\t{leave[1]}", f"\t{before}\t{top}@for", f"\tcmp\tax,{last_low}",
+                          f"\t{beyond}\t{leave[1]}", f"{top}@for:", f"\tmov\t{low},ax", f"\tmov\t{high},dx", f"\tjmp\t{body_label}",
+                          f"{next_label}:", *steps[way], f"{body_label}:", *out[k:at], *final, f"\tcmp\t{'dx' if loaded else high},{last_high}",
+                          f"\tjne\t{next_label}", f"\tcmp\t{'ax' if loaded else low},{last_low}", f"\tjne\t{next_label}"]
         return long_loops(out)
     return out
 
@@ -5293,11 +5511,12 @@ def rotate_loops(body: list[str]) -> list[str]:
         refs = [k for k, x in enumerate(out) if (q := parse(x)) and q[1] and q[1][0].split()[-1] == t]
         entry = i > 2 and refs[:1] == [i - 2] and (q := parse(out[i - 1])) and q[0] == "jmp"  # `jle T; jmp O; T:`
         refs = refs[entry:]
-        if len(refs) != 1 or refs[0] < i or out[refs[0]].split()[0] != "jmp" or refs[0] + 1 >= len(out) \
-                or not LABEL.match(out[refs[0] + 1]):
+        # refs before the last: a `repeat` that starts the body
+        if not refs or refs[0] < i or out[refs[-1]].split()[0] != "jmp" or refs[-1] + 1 >= len(out) \
+                or not LABEL.match(out[refs[-1] + 1]):
             i += 1
             continue
-        j, o = refs[0], LABEL.match(out[refs[0] + 1]).group(1)
+        j, o = refs[-1], LABEL.match(out[refs[-1] + 1]).group(1)
         c = next((k for k in range(j - 1, i, -1) if (q := parse(out[k])) and q[0] == "je"
                   and q[1][0].split()[-1] == o), None)
         step = out[c + 1:j] if c else []
@@ -5688,9 +5907,10 @@ def rewrite_proc(body: list[str], result: set[str], pointers: set[int], frame: i
     global RESULT, POINTERS  # read by dead() and far_args(); one procedure is rewritten at a time
     RESULT, POINTERS = result, pointers
     body = arm_ends(body)
-    body = assembler_forms(field_add((list if IF_CHAIN else case_register)(column_first(map_index_dx(zero_word_store(for_entry(rotate_loops(long_loops(near_long_store(long_result_compare(long_mul_operands(far_factors(long_div_args(divisor_in_cx(table_elements(long_store(record_elements(first_field(row_pointer_element(pointer_table_character(enclosing_self_reload(enclosing_local(byte_indexed_sum_marked(body))))))))))))))))))))))), frame)
+    body = system_reals(double_division(double_temporary(double_statements(double_table_element(double_memory_operands(body)), frame), frame)))
+    body = assembler_forms(field_add((list if IF_CHAIN else case_register)(column_first(map_index_dx(zero_word_store(for_entry(rotate_loops(long_loops(near_long_store(long_result_compare(long_mul_operands(far_factors(long_div_args(divisor_in_cx(table_elements(long_store(record_elements(first_field(row_pointer_element(pointer_table_character(enclosing_self_reload(enclosing_local(byte_indexed_sum_marked(method_store(body)))))))))))))))))))))))), frame)
     rules = [spilled_element, local_reference, long_add_const, delphi_arith, collapse_branches, boolean_increment, reload_pass, uncross, back_tail, arm_duplication, nested_string_result, long_order, swapped_long, index_order, store_order, with_temporary, sink_les, element_copy, rename_bx, byte_indexed_sum, with_field_pointer, remainder_row, frame_array_index, indexed_field_arg, long_spill, constant_minus_long, indexed_far_arg, with_pointer_copy,
-             divide_order, embedded_self_call, far_args, frame_pointer_args, with_temporary, virtual_self, far_field_args, lambda x: reload_pass(x, frame_only=True), unspilled_with, idioms, store_tail, store_order, long_pair_names, pair_copy_names, subtract_order, index_order, repeat_address, string_param, string_result_reuse, indexed_long_store, near_element_arg, unthread, unthread_arm, long_copy_names, empty_compare_arm, part_value, times_six, abs_encoding, code_literal, class_reference, far_global_index, stored_pointer_reload, unread_with, far_table_2d, stored_value_first, popped_compare, byte_below_zero, unsigned_product, zero_extended_arg, field_zero, variable_minus_ax, long_mul_args, long_right_first, long_abs, long_argument_names, long_low_word, set_mask, long_add_fields, stacked_long_store, stacked_field_value, long_value_first, word_right_first, long_call_compare, widened_store, long_field_names, long_compare_pair, long_compare_order, repeated_long_copy, jump_to_next, last_if_in_loop, remainder_operand, frame_array_index, long_add_element, near_table_2d, scale_by_six, result_pointer, record_param, single_exit, frame_array_sum, embedded_param_call, element_index_order, compare_through_ax, long_sum_order, left_before_pointer, held_divisor, global_compared_first, element_long_store, add_unsigned_low, label_les_reload, frame_les_reload, counted_loop_entry, shared_exit, zero_extended_compare, pointer_compare, pointer_copy, indexed_pointer_copy, stored_pointer_reload, with_reload, typecast_reload, set_test, long_and_constant, long_negate, byte_index, field_index_first, bool_store, bool_or_value, global_les_reload, object_lifetime, word_element_copy, long_test, enclosing_compare_order, enclosing_long_add, enclosing_operand_last, enclosing_frame_passed, enclosing_frame_kept, unshort_jumps]
+             divide_order, embedded_self_call, far_args, frame_pointer_args, with_temporary, virtual_self, far_field_args, lambda x: reload_pass(x, frame_only=True), unspilled_with, idioms, store_tail, store_order, long_pair_names, pair_copy_names, subtract_order, index_order, repeat_address, string_param, string_result_reuse, indexed_long_store, near_element_arg, unthread, unthread_arm, long_copy_names, empty_compare_arm, part_value, times_six, abs_encoding, code_literal, class_reference, far_global_index, stored_pointer_reload, unread_with, far_table_2d, stored_value_first, popped_compare, byte_below_zero, unsigned_product, zero_extended_arg, field_zero, variable_minus_ax, long_mul_args, long_right_first, long_abs, long_negated, pushed_double, long_argument_names, long_low_word, set_mask, long_add_fields, stacked_long_store, stacked_field_value, long_value_first, word_right_first, long_call_compare, widened_store, long_field_names, long_compare_pair, long_compare_order, repeated_long_copy, jump_to_next, last_if_in_loop, remainder_operand, frame_array_index, long_add_element, near_table_2d, scale_by_six, result_pointer, record_param, single_exit, frame_array_sum, embedded_param_call, element_index_order, compare_through_ax, long_sum_order, left_before_pointer, held_divisor, global_compared_first, element_long_store, add_unsigned_low, label_les_reload, frame_les_reload, counted_loop_entry, shared_exit, zero_extended_compare, pointer_compare, pointer_copy, indexed_pointer_copy, stored_pointer_reload, with_reload, typecast_reload, set_test, long_and_constant, long_negate, byte_index, field_index_first, bool_store, bool_or_value, global_les_reload, object_lifetime, word_element_copy, long_test, enclosing_compare_order, enclosing_long_add, enclosing_operand_last, enclosing_frame_passed, enclosing_frame_kept, unshort_jumps]
     if any(re.search(r"\bjmp\tword ptr cs:", x) for x in body):
         rules[rules.index(rename_bx)] = switch_dispatch  # Delphi's `case` dispatch keeps BX
         body = switch_tail_copies(switch_arm_copies(body))
@@ -5717,26 +5937,41 @@ def pretested_loops(lines: list[str]) -> list[str]:
             continue
         test, body = enter[1][0].split()[-1], top.group(1)
         at = next((k for k in range(i + 2, len(out)) if out[k] == f"{test}:" or re.search(r"\bendp\b", out[k])), len(out) - 1)
-        end = at + 1
-        while end < len(out) and ((q := parse(out[end])) or out[end].startswith("@@")):  # up to the jump back to the body
-            far = q and q[0] in INVERSE and end + 2 < len(out) and out[end + 2] == f"{q[1][0].split()[-1]}:" and parse(out[end + 1])
-            if q and q[0] in INVERSE and body in (q[1][0].split()[-1], far and far[1][0].split()[-1]):
-                break
+        end, last = at + 1, None
+        back = re.compile(rf"{re.escape(body)}(?![\w@])")
+        while end < len(out) and ((q := parse(out[end])) or (label := LABEL.match(out[end]))):  # up to the last jump back to the body
+            if not q and not label[1].startswith("@@"):  # a label of the condition itself: only the condition jumps there
+                named = re.compile(rf"{re.escape(label[1])}(?![\w@])")
+                if any(parse(x) and named.search(x) and not at < n < end for n, x in enumerate(out)):
+                    break
+            if q and q[0] in INVERSE:
+                target = q[1][0].split()[-1]
+                skips = end + 2 < len(out) and out[end + 2] == f"{target}:" and parse(out[end + 1])
+                if body in (target, skips and skips[1][0].split()[-1]):
+                    last = (end, skips, q[0])
+                    if not any(parse(x) and back.search(x) for x in out[end + (2 if skips else 1):]):
+                        break
             end += 1
-        else:
+        if last is None:
             i += 1
             continue
+        end, far, jump = last
         condition = out[at + 1:end]
         store = list(itertools.takewhile(lambda x: (q := parse(x)) and q[0] == "mov" and is_mem(q[1][0]) and q[1][1] in ("ax", "dx"), condition))
+        if not store and (q := parse(condition[0])) and q[0] in ("inc", "dec") and is_mem(q[1][0]):
+            store = condition[:1]  # `for (X--; C; X--)`
         named = re.compile(rf"{re.escape(test)}(?![\w@])")
         others = [n for n, x in enumerate(out) if n != i and parse(x) and named.search(x)]
-        if out[at] != f"{test}:" or others and (store or not all(i < n < at for n in others)):
+        early = [x for x in condition if parse(x) and back.search(x)]  # `Hi > A || Hi == A && Lo >= B`
+        if out[at] != f"{test}:" or others and (store or not all(n < at for n in others)) \
+                or early and (store or not all(parse(x)[0] in INVERSE for x in early)):
             i += 1
             continue
         leave, turn = f"{test}o", f"{test}e"  # an arm of the body ends at `turn`, Delphi's jump back
         STATEMENT_LABELS.update({test, leave, turn})
-        statements = [named.sub(turn, x) if parse(x) else x for x in out[i + 2:at]] + [f"{turn}:"] * bool(others)
-        out[i:end + (3 if far else 1)] = [*store, f"{test}:", *condition[len(store):], f"\t{q[0] if far else INVERSE[q[0]]}\t{leave}",
+        statements = [f"{body}:"] * bool(early) + [named.sub(turn, x) if parse(x) else x for x in out[i + 2:at]] \
+            + [f"{turn}:"] * any(n > i for n in others)
+        out[i:end + (3 if far else 1)] = [*store, f"{test}:", *condition[len(store):], f"\t{jump if far else INVERSE[jump]}\t{leave}",
                                           *statements, *store, f"\tjmp\t{test}", f"{leave}:"]
         i += len(store) + 1
     return out
@@ -5957,6 +6192,10 @@ def main() -> int:
     if small_frames:
         raise SystemExit("\n".join(small_frames))
     out = splice_parts(out)
+    for divide in ("SYSDOUBLEDIVIDE", "SYSDIVIDEBYDOUBLE"):
+        if any(x.endswith(f" {divide}") for x in out):
+            end = next(k for k in reversed(range(len(out))) if parse(out[k]) == ("end", []))
+            out.insert(end, f"\textrn\t{divide}:far")
     # A far call to a procedure in this file: wasm would shorten it to `push cs; call near`, Delphi keeps the
     # relocated `call far` (9A, then a segment:offset fixup).
     local_far = {m.group(1) for x in out if (m := re.match(r"^(\w+)\tproc\tfar$", x))}

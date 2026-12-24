@@ -5022,3 +5022,26 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: release 0.26.0 with the launcher review, 1260 routines from C and a rebuilt Flatpak. `origin/bun-1.5` is merged; main already held its change through pull request 1.
 - Decided by: user request to merge, release and update the Flatpak.
 - Verified: both retail executables match, the LAN state and launcher checks pass, and `make check` (1127 tests), the C lint and `make docs-check` pass. The game sources and the LAN protocol (`HILAN005`) are those of 0.25.0.
+
+## 2026-12-24: the last 7 routines from C; floating point
+
+- Reason: the user asked for the C conversion to continue until the whole codebase is idiomatic C, with the byte match kept.
+- Change: `THintergrund.FormCreate`, `CheckScenarioOutcome`, `ComputeCompositeSineWave`, `DrawFinanceGraphLine`, `DrawFinanceHistoryGraphs`, `RaiseRandomTerrainPolygon` and its nested `RasterizeTerrainPolygonEdge` are new in `src/c`. All 1267 routines with an address in `src/main` now have a C version, in 36 units. The main program block and unit initialization stay Pascal.
+- Change: `asmopt.py` turns Borland's floating-point code into Delphi's: division through System, integer operands loaded straight from memory, the place of the LongInt temporary, waits after stores, `Round`, and System's `Real` routines.
+- Change: further `asmopt.py` rules cover `Event := Method`, negated LongInts, and LongInt loops that count down or run between constants.
+- Change: the five routines with floating point are spliced over the Pascal build, so the operating system's fixup records for coprocessor instructions stay valid.
+- Change: `c_build.py` cuts names to 32 characters in the generated source. Borland misread a longer name that straddled its input buffer.
+- Decided by: user request.
+- Verified: a separate copy of this tree builds both editions with matching hashes and 1267 routines from C.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1140 tests, 3135 subtests).
+
+## 2026-12-24: ordinary loops and named constants in the C sources
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 81 loops written as `for (;;) { if (...) break; ... }` are now `while` loops. Three `for (;;)` remain: in `FindActorStartingIsland` and `EraseFailedRiver` Borland would merge the statements repeated before the loop and at its end, and the one in `map_render.c` does not begin with an exit test.
+- Change: `pretested_loops` in `asmopt.py` accepts loops that earlier code jumps to, conditions with labels of their own or with several jumps into the body, and a step that both ends of the loop share.
+- Change: raster operations and status messages use their names (`SRCCOPY`, `STATUS_ALREADY_YOURS`).
+- Change: `cppcheck.supp` lists two findings the loops brought to light, both in the original: `Found` is tested twice in the searches by rings, and the islands' average rating divides by zero on a map without islands.
+- Decided by: user request.
+- Verified: a separate copy of this tree builds both editions with matching hashes and 1267 routines from C. Each new loop form has a test.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1144 tests, 3135 subtests).

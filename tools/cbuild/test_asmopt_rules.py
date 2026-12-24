@@ -1395,3 +1395,136 @@ def test_reload_pass_loads_a_pointer_that_steps_along_a_list_again():
     lines = code("les di,dword ptr [bp-4]; mov ax,word ptr es:[di+4]; or ax,word ptr es:[di+6]; je @1@9; les di,dword ptr [bp-4]; "
                  "mov ax,word ptr es:[di+6]; mov dx,word ptr es:[di+4]; mov word ptr [bp-2],ax; mov word ptr [bp-4],dx; @1@9:; ret ")
     assert asmopt.reload_pass(lines) == lines
+
+
+METHOD_STORE = ("mov ax,word ptr DGROUP:A; add ax,149; push word ptr DGROUP:A+2; push ax; push seg M; push offset M; "
+                "push word ptr [bp+8]; push word ptr [bp+6]; call far ptr METHOD_STORE; ret ")
+
+
+def test_method_store_keeps_self_on_the_stack():
+    assert asmopt.method_store(code(METHOD_STORE)) == code(
+        "les bx,dword ptr [bp+6]; push es; push bx; mov ax,offset M; mov dx,seg M; les bx,dword ptr DGROUP:A; mov word ptr es:[bx+149],ax; "
+        "mov word ptr es:[bx+151],dx; pop word ptr es:[bx+153]; pop word ptr es:[bx+155]; ret ")
+
+
+def test_method_store_refuses_another_destination():
+    with pytest.raises(ValueError, match="METHOD_STORE"):
+        asmopt.method_store(code(METHOD_STORE.replace("A+2", "B+2")))
+
+
+def test_long_negated_keeps_the_high_word():
+    call = "push 0; push ax; call far ptr LONG_NEGATED; mov word ptr [bp-4],ax; ret "
+    assert asmopt.long_negated(code(call)) == code("xor dx,dx; not dx; neg ax; sbb dx,-1; mov word ptr [bp-4],ax; ret ")
+    with pytest.raises(ValueError, match="LONG_NEGATED"):
+        asmopt.long_negated(code(call.replace("push 0", "push dx")))
+
+
+def test_rotate_loops_allows_a_repeat_at_the_start_of_the_body():
+    out = asmopt.rotate_loops(code("mov word ptr [bp-2],ax; @1@1:; cmp word ptr [bp-4],3; jne @1@1; mov ax,word ptr [bp-2]; cmp ax,word ptr [bp-6]; "
+                                   "je @1@9; inc word ptr [bp-2]; jmp @1@1; @1@9:; ret "))
+    assert out == code("mov word ptr [bp-2],ax; jmp short @1@1; @1@1r:; inc word ptr [bp-2]; @1@1:; cmp word ptr [bp-4],3; jne @1@1; "
+                       "mov ax,word ptr [bp-2]; cmp ax,word ptr [bp-6]; jne short @1@1r; @1@9:; ret ")
+
+
+def test_pushed_double_is_stored_through_the_stack_pointer():
+    assert asmopt.pushed_double(code("sub sp,8; fstp qword ptr [bp-528]; fwait ")) == code("sub sp,8; db 89h,0E3h; fstp qword ptr ss:[bx]; fwait ")
+    local = code("mov ax,1; fstp qword ptr [bp-28]; fwait ")
+    assert asmopt.pushed_double(local) == local
+
+
+def test_double_temporary_moves_below_the_locals():
+    lines = code("enter 34,0; mov word ptr [bp-4],ax; mov word ptr [bp-2],dx; fild dword ptr [bp-4]; fstp qword ptr [bp-32]; "
+                 "mov ax,word ptr [bp+16]; mov word ptr [bp-4],ax; fild word ptr [bp-4]; inc word ptr [bp-6]; ret ")
+    assert asmopt.double_temporary(lines, 32) == code(
+        "enter 32,0; mov word ptr [bp-32],ax; mov word ptr [bp-30],dx; fild dword ptr [bp-32]; fstp qword ptr [bp-28]; "
+        "fild word ptr [bp+16]; inc word ptr [bp-2]; ret ")
+    used = [*lines[:-1], "\tinc\tword ptr [bp-4]"]
+    assert asmopt.double_temporary(used, 32) == used
+
+
+def test_double_division_calls_the_system_routine():
+    assert asmopt.double_division(code("fild dword ptr [bp-4]; fdivr qword ptr [bp-32]; ret ")) == code(
+        "fild dword ptr [bp-4]; fld qword ptr [bp-32]; call far ptr SYSDOUBLEDIVIDE; ret ")
+
+
+def test_system_reals_take_registers():
+    out = asmopt.system_reals(code(
+        "push word ptr [bp+8]; push word ptr [bp+6]; call far ptr SYSLONGTOREAL; cwd ; push dx; push ax; call far ptr SYSLONGTOREAL; "
+        "fstp tbyte ptr [bp-34]; fwait ; fld tbyte ptr [bp-34]; fdivr ; sub sp,8; fstp qword ptr [bp-62]; fwait ; call far ptr SYSSIN; ret "))
+    assert out == code("mov ax,word ptr [bp+6]; mov dx,word ptr [bp+8]; call far ptr SYSLONGTOREAL; cwd ; call far ptr SYSLONGTOREAL; "
+                       "fstp tbyte ptr [bp-34]; fld tbyte ptr [bp-34]; call far ptr SYSDOUBLEDIVIDE; call far ptr SYSSIN; ret ")
+    with pytest.raises(ValueError, match="SYSSIN"):
+        asmopt.system_reals(code("push ax; push ax; push ax; call far ptr SYSSIN; ret "))
+
+
+def test_an_integer_in_memory_is_loaded_without_a_temporary():
+    assert asmopt.double_memory_operands(code(
+        "mov ax,word ptr es:[bx+2]; mov dx,word ptr es:[bx]; mov word ptr [bp-4],dx; mov word ptr [bp-2],ax; fild dword ptr [bp-4]; ret ")) == code(
+        "fild dword ptr es:[bx]; ret ")
+    assert asmopt.double_memory_operands(code("mov ax,word ptr es:[bx+890]; mov word ptr [bp-4],ax; fild word ptr [bp-4]; ret ")) == code(
+        "fild word ptr es:[bx+890]; ret ")
+    other = code("mov ax,word ptr [bp-8]; mov dx,word ptr [bp-12]; mov word ptr [bp-4],dx; mov word ptr [bp-2],ax; fild dword ptr [bp-4]; ret ")
+    assert asmopt.double_memory_operands(other) == other
+
+
+def test_a_double_in_memory_divides_through_system_and_the_temporary_goes():
+    assert asmopt.double_statements(code(
+        "enter 36,0; fild dword ptr [bp-24]; fstp qword ptr [bp-32]; fwait ; fld qword ptr [bp-32]; fdiv qword ptr [bp-16]; ret "), 32) == code(
+        "enter 32,0; fild dword ptr [bp-20]; fstp qword ptr [bp-28]; fwait ; fld qword ptr [bp-28]; fld qword ptr [bp-12]; "
+        "call far ptr SYSDIVIDEBYDOUBLE; ret ")
+
+
+def test_the_column_of_a_double_table_element_is_saved_before_its_row():
+    row = ("push 0; push 120; mov ax,word ptr [bp-8]; push ax; push ax; call far ptr F_LMOD@; shl ax,5; les bx,dword ptr [bp-60]; add bx,ax; {}"
+           "add bx,ax; fild dword ptr es:[bx-4]; fmul qword ptr [bp-12]; ret ")
+    column = "mov ax,word ptr [bp-52]; shl ax,2; "
+    assert asmopt.double_table_element(code(row.format(column))) == code(column + "push ax; " + row.format("pop ax; "))
+    row = "fld qword ptr [bp-18]; call far ptr F_FTOL@; imul ax,ax,202; les bx,dword ptr DGROUP:TERRAINPOLYGONMASK; add bx,ax; {}add bx,ax; ret "
+    column = "mov ax,word ptr [bp-2]; shl ax,1; "
+    assert asmopt.double_table_element(code(row.format(column))) == code(column + "push ax; " + row.format("pop ax; "))
+
+
+def test_a_long_for_loop_counts_down_to_a_constant():
+    assert asmopt.long_loops(code(
+        "mov ah,0; mov word ptr [bp-6],0; mov word ptr [bp-8],ax; cmp word ptr [bp-6],0; jl short @1@9; jne short @1@3; cmp word ptr [bp-8],1; "
+        "jb short @1@9; @1@3:; call far ptr G; cmp word ptr [bp-6],0; jne short @1@5; cmp word ptr [bp-8],1; jne short @1@5; jmp short @1@9; "
+        "@1@5:; sub word ptr [bp-8],1; sbb word ptr [bp-6],0; jmp @1@3; @1@9:; ret ")) == code(
+        "mov ah,0; xor dx,dx; cmp dx,0; jl @1@9; jg @1@3@for; cmp ax,1; jb @1@9; @1@3@for:; mov word ptr [bp-8],ax; mov word ptr [bp-6],dx; "
+        "jmp @1@3t; @1@3n:; sub word ptr [bp-8],1; sbb word ptr [bp-6],0; @1@3t:; call far ptr G; cmp word ptr [bp-6],0; jne @1@3n; "
+        "cmp word ptr [bp-8],1; jne @1@3n; @1@9:; ret ")
+
+
+def test_a_divided_sum_of_two_long_variables_stays_in_place():
+    assert asmopt.long_div_args(code(
+        "push 0; push 2; mov ax,word ptr es:[bx+2]; mov dx,word ptr es:[bx]; les bx,dword ptr [bp-60]; add dx,word ptr es:[bx+4]; "
+        "adc ax,word ptr es:[bx+6]; push ax; push dx; call far ptr F_LDIV@; ret ")) == code(
+        "mov ax,word ptr es:[bx]; mov dx,word ptr es:[bx+2]; les bx,dword ptr [bp-60]; add ax,word ptr es:[bx+4]; "
+        "adc dx,word ptr es:[bx+6]; mov cx,2; xor bx,bx; call far ptr F_LDIV@; ret ")
+
+
+def test_a_while_loop_that_earlier_code_jumps_to_keeps_its_label_at_the_top():
+    assert asmopt.pretested_loops(code(
+        "je short @1@3; call far ptr F; jmp short @1@3; @1@2:; call far ptr G; @1@3:; cmp word ptr [bp-4],0; je short @1@2; ret ")) == code(
+        "je short @1@3; call far ptr F; @1@3:; cmp word ptr [bp-4],0; jne\t@1@3o; call far ptr G; jmp\t@1@3; @1@3o:; ret ")
+
+
+def test_a_while_condition_may_contain_its_own_labels():
+    assert asmopt.pretested_loops(code(
+        "jmp @1@3; @1@2:; call far ptr G; @1@3:; cmp word ptr [bp-6],0; jg short @1@5; jne short @1@4; cmp word ptr [bp-8],10; ja short @1@5; "
+        "@1@4:; cmp byte ptr [bp-2],0; jne @@1; jmp @1@2; @@1:; @1@5:; ret ")) == code(
+        "@1@3:; cmp word ptr [bp-6],0; jg short @1@5; jne short @1@4; cmp word ptr [bp-8],10; ja short @1@5; "
+        "@1@4:; cmp byte ptr [bp-2],0; jne\t@1@3o; call far ptr G; jmp\t@1@3; @1@3o:; @1@5:; ret ")
+
+
+def test_a_while_condition_may_enter_the_body_early():
+    assert asmopt.pretested_loops(code(
+        "jmp short @1@3; @1@2:; call far ptr G; @1@3:; cmp dx,word ptr [bp-2]; jg short @1@2; jl short @1@5; cmp ax,word ptr [bp-4]; "
+        "jae short @1@2; @1@5:; ret ")) == code(
+        "@1@3:; cmp dx,word ptr [bp-2]; jg short @1@2; jl short @1@5; cmp ax,word ptr [bp-4]; jb\t@1@3o; @1@2:; call far ptr G; jmp\t@1@3; "
+        "@1@3o:; @1@5:; ret ")
+
+
+def test_a_step_shared_by_both_ends_of_a_loop_is_repeated():
+    assert asmopt.pretested_loops(code(
+        "jmp short @1@3; @1@2:; call far ptr G; @1@3:; dec word ptr [bp-4]; cmp word ptr [bp-4],9; jg short @1@2; ret ")) == code(
+        "dec word ptr [bp-4]; @1@3:; cmp word ptr [bp-4],9; jle\t@1@3o; call far ptr G; dec word ptr [bp-4]; jmp\t@1@3; @1@3o:; ret ")

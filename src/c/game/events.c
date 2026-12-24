@@ -59,9 +59,7 @@
 /* the tiles from the drag's start on, Step along the axis until Passed or a tile that cannot take the line */
 #define PREVIEW_LINE(CanPlace, Shown, Scan, Start, X, Y, Within, Step)                                                 \
     Scan = Start;                                                                                                      \
-    for (;;) {                                                                                                         \
-        if (!(CanPlace(X, Y) == 1 && Scan Within))                                                                     \
-            break;                                                                                                     \
+    while (CanPlace(X, Y) == 1 && Scan Within) {                                                                       \
         if (Shown(X, Y)) {                                                                                             \
             L.SlotIndex = ToolPreviewActorCount + 1;                                                                   \
             SHOW_PREVIEW(X, Y, VALID_SPRITE);                                                                          \
@@ -159,9 +157,7 @@ void UpdateConstructionPreview(void)
                     case SABOTAGE_PIRANHAS:
                         if (ON_BUILDING) {
                             L.AllowedKindIndex = 0;
-                            for (;;) {
-                                if (L.AllowedKindIndex > 5)
-                                    break;
+                            while (L.AllowedKindIndex <= 5) {
                                 if (WORD_RIGHT_FIRST(_CX, ORIGIN_CELL(StructureTileKindMap), ==,
                                                      FAR_CELL(uint16_t, &SELECTED_ACTION.AllowedBuildingKinds, 0,
                                                               L.AllowedKindIndex, _DX))) {

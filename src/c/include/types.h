@@ -5,6 +5,10 @@
 #include "platform.h"
 
 typedef uint32_t TObject;
+/* A Pascal method pointer (`procedure(...) of object`) */
+typedef struct {
+    void *Code, *Self;
+} TMethod;
 typedef struct {
     uint16_t ActorIndex;
     uint16_t Unused;

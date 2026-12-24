@@ -214,10 +214,12 @@ extern TObject NEAR RiverPositionsPtr;
 #define STATUS_OUTSIDE_MAP 22
 #define STATUS_NOT_YOUR_PROPERTY 23
 #define STATUS_NOT_POSSIBLE 24
+#define STATUS_ALREADY_YOURS 25
 #define STATUS_SABOTAGE_NOT_POSSIBLE 26
 #define STATUS_PALM_ALREADY_HERE 27
 #define STATUS_ACTOR_IN_WAY 28
 #define STATUS_SPECTATORS_PROTEST 29
+#define STATUS_BRIDGE_NOT_POSSIBLE 31
 #define CONSTRUCTION_SITE_TILE_KIND 31
 #define TOURIST_TILE_KIND 36   /* MAP.TouristTileKind */
 #define LAST_INTERIOR_TILE 249 /* MAP.LastInteriorTileIndex */
@@ -841,6 +843,8 @@ extern void *NEAR MapWorkspacePointers[18];
 extern uint8_t (*NEAR EditHeights)[EDIT_GRID_SPAN];    /* MapWorkspacePointers[TerrainEditHeightSlot] */
 extern uint8_t (*NEAR EditStructures)[EDIT_GRID_SPAN]; /* MapWorkspacePointers[TerrainEditStructureSlot] */
 extern TObject NEAR MapWorkspaceGrids[18];             /* MapWorkspacePointers, as FreeMem arguments */
+extern uint16_t (*NEAR TerrainPolygonMask)[101];       /* MapWorkspacePointers[TerrainPolygonMaskSlot] */
+extern uint16_t (*NEAR TerrainPolygonBackup)[101];     /* MapWorkspacePointers[TerrainPolygonBackupSlot] */
 extern struct TCreditform *NEAR CreditWindowPtr;       /* MapWorkspacePointers[CreditWindowSlot] */
 extern struct TOverviewWindowView *NEAR OverviewMapFormPtr;
 extern int32_t NEAR WaveHandles[43];            /* wave mixer handles by sound effect, 1..42 used */

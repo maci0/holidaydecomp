@@ -104,10 +104,8 @@ void TLoaderLoadButton__Activate(void *Self)
 /* FRAME 4 */
 void NEAR ClearMapFileList(void)
 {
-    for (;;) {
+    while (MapFileHead != 0) {
         TObject FollowingNode;
-        if (MapFileHead == 0)
-            break;
         FollowingNode = *(TObject *)&MapFileHead->Next;
         FreeMem(*(TObject NEAR *)&MapFileHead, sizeof(TMapFileNameNode));
         *(TObject NEAR *)&MapFileHead = FollowingNode;
@@ -172,9 +170,7 @@ void NEAR ScanMapFiles(void)
         SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
         PrependMapFileName(L.Search.Name);
         L.FileCount = 1;
-        for (;;) {
-            if (FindNext(&L.Search) != 0)
-                break;
+        while (FindNext(&L.Search) == 0) {
             SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
             PrependMapFileName(L.Search.Name);
             L.FileCount++;

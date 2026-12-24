@@ -82,7 +82,7 @@ void TSabowin__Malbuttonpressed(int8_t ControlIndex, TSabowin *Self)
     BitBlt(L.DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
            DISTANCE(SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][2]),
            DISTANCE(SabotageControlBounds[ControlIndex][1], SabotageControlBounds[ControlIndex][3]), L.SourceDC, 0, 0,
-           0x00CC0020L);
+           SRCCOPY);
     if (ControlIndex == 4)
         TSabowin__Schreibaufpressedbutton(ControlIndex, SabotageCancelPtr, Self);
     else if (ControlIndex == 6)
@@ -257,7 +257,7 @@ void TSabowin__ErneuerFenster(int8_t ControlIndex, TSabowin *Self)
     BitBlt(L.DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
            DISTANCE(SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][2]),
            DISTANCE(SabotageControlBounds[ControlIndex][1], SabotageControlBounds[ControlIndex][3]), L.SourceDC,
-           SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1], 0x00CC0020L);
+           SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1], SRCCOPY);
 }
 #endif
 
@@ -287,7 +287,7 @@ void TSabowin__FormShow(TObject Sender, TSabowin *Self)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
     BitBlt(L.DestinationDC, SabotageControlBounds[0][0], SabotageControlBounds[0][1],
            SabotageControlBounds[0][2] - SabotageControlBounds[0][0],
-           SabotageControlBounds[0][3] - SabotageControlBounds[0][1], L.SourceDC, 0, 0, 0x00CC0020L);
+           SabotageControlBounds[0][3] - SabotageControlBounds[0][1], L.SourceDC, 0, 0, SRCCOPY);
     TSabowin__Textefestlegen(Self);
     TControl__Refresh(Self->Saboimage);
     PlaySoundEffect(13);

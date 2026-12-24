@@ -90,6 +90,12 @@ extern void TForm__Close(void *Self);
 extern void TForm__Hide(void *Self);
 extern void TForm__Show(void *Self);
 extern void TScreen__SetCursor(int Value, void *Self);
+/* TApplication, up to the event the game sets */
+typedef struct TApplicationFields {
+    uint8_t Unused[149];
+    TMethod OnActivate;
+} TApplicationFields;
+
 extern void TApplication__Minimize(void *Self);
 extern void TApplication__Restore(void *Self);
 extern void TApplication__ProcessMessages(void *Self);

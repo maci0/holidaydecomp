@@ -432,7 +432,7 @@ void RestoreBuildRotationButton(TBuildMenuState *Obj)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(L.DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
            EXTENT(MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Right),
-           EXTENT(MENU_BOUND(Obj, 10).Top, MENU_BOUND(Obj, 10).Bottom), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(MENU_BOUND(Obj, 10).Top, MENU_BOUND(Obj, 10).Bottom), L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -451,7 +451,7 @@ void RestoreBuildMenuRect(int X0, int Y0, int X1, int Y1, TBuildMenuState *Obj)
     else if (_AL == 2)
         L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.SecondLayoutBackground));
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, L.SourceDC, X0, Y0, 0x00CC0020L);
+    BitBlt(L.DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, L.SourceDC, X0, Y0, SRCCOPY);
 }
 #endif
 
@@ -578,10 +578,8 @@ void DrawBuildMenuChoiceList(TBuildMenuState *Obj)
         case 20:
             Row = 0;
             ChoiceIndex = (Obj->FirstVisibleChoice - 9)[Obj->BuildMode];
-            for (;;) {
-                if (!((BuildMenuVisibleRows - 1)[Obj->LayoutIndex] > Row &&
-                      (int)(Obj->ChoiceCounts - 9)[Obj->BuildMode] > ChoiceIndex))
-                    break;
+            while ((BuildMenuVisibleRows - 1)[Obj->LayoutIndex] > Row &&
+                   (int)(Obj->ChoiceCounts - 9)[Obj->BuildMode] > ChoiceIndex) {
                 if ((Obj->SelectedChoice - 9)[Obj->BuildMode] == ChoiceIndex)
                     DrawBuildChoiceRow(Row, 1, BuildingShortNames[CHOICE_KIND(Obj, ChoiceIndex)], Obj);
                 else
@@ -686,7 +684,7 @@ void DrawPressedBuildRotationButton(TBuildMenuState *Obj)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(L.DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
            EXTENT(MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Right),
-           EXTENT(MENU_BOUND(Obj, 10).Top, MENU_BOUND(Obj, 10).Bottom), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(MENU_BOUND(Obj, 10).Top, MENU_BOUND(Obj, 10).Bottom), L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -703,7 +701,7 @@ void DrawPressedBuildMenuKeepToolButton(TBuildMenuState *Obj)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(L.DestinationDC, MENU_BOUND(Obj, 30).Left, MENU_BOUND(Obj, 30).Top,
            EXTENT(MENU_BOUND(Obj, 30).Left, MENU_BOUND(Obj, 30).Right),
-           EXTENT(MENU_BOUND(Obj, 30).Top, MENU_BOUND(Obj, 30).Bottom), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(MENU_BOUND(Obj, 30).Top, MENU_BOUND(Obj, 30).Bottom), L.SourceDC, 0, 0, SRCCOPY);
     DrawBuildMenuButtonLabel(31, Obj->ControlCaptions + 0x900, Obj);
 } /* ControlCaptions^[9] */
 #endif
@@ -721,7 +719,7 @@ void DrawPressedBuildMenuCancelButton(TBuildMenuState *Obj)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(L.DestinationDC, MENU_BOUND(Obj, 28).Left, MENU_BOUND(Obj, 28).Top,
            EXTENT(MENU_BOUND(Obj, 28).Left, MENU_BOUND(Obj, 28).Right),
-           EXTENT(MENU_BOUND(Obj, 28).Top, MENU_BOUND(Obj, 28).Bottom), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(MENU_BOUND(Obj, 28).Top, MENU_BOUND(Obj, 28).Bottom), L.SourceDC, 0, 0, SRCCOPY);
     DrawBuildMenuButtonLabel(29, Obj->ControlCaptions + 0x800, Obj);
 } /* ControlCaptions^[8] */
 #endif
@@ -739,7 +737,7 @@ void DrawPressedBuildScrollUpButton(TBuildMenuState *Obj)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(L.DestinationDC, MENU_BOUND(Obj, 4).Left, MENU_BOUND(Obj, 4).Top,
            EXTENT(MENU_BOUND(Obj, 4).Left, MENU_BOUND(Obj, 4).Right),
-           EXTENT(MENU_BOUND(Obj, 4).Top, MENU_BOUND(Obj, 4).Bottom), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(MENU_BOUND(Obj, 4).Top, MENU_BOUND(Obj, 4).Bottom), L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -764,7 +762,7 @@ void DrawPressedBuildScrollDownButton(TBuildMenuState *Obj)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(L.DestinationDC, MENU_BOUND(Obj, 6).Left, MENU_BOUND(Obj, 6).Top,
            EXTENT(MENU_BOUND(Obj, 6).Left, MENU_BOUND(Obj, 6).Right),
-           EXTENT(MENU_BOUND(Obj, 6).Top, MENU_BOUND(Obj, 6).Bottom), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(MENU_BOUND(Obj, 6).Top, MENU_BOUND(Obj, 6).Bottom), L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -1151,9 +1149,7 @@ void UpdateMidiPlayback(void)
         if (TMediaPlayer__GetPosition(MUSIC_PLAYER) == SavedMusicPosition) {
             L.PreviousTrackIndex = SelectedMusicTrack;
             NEXT_TRACK();
-            for (;;) {
-                if (MusicTrackEnabledFlags[SelectedMusicTrack] != 0 || L.PreviousTrackIndex == SelectedMusicTrack)
-                    break;
+            while (MusicTrackEnabledFlags[SelectedMusicTrack] == 0 && L.PreviousTrackIndex != SelectedMusicTrack) {
                 NEXT_TRACK();
             }
             if (MEDIA_ERROR(MUSIC_PLAYER) == 0)

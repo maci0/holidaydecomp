@@ -119,7 +119,7 @@ void TBitmapControl__RestoreBackground(void *C, void **Back, TBitmapControl *Sel
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(C));
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Back));
     BitBlt(L.DestinationDC, Self->Left, Self->Top, Self->Width, Self->Height, L.SourceDC, Self->Left, Self->Top,
-           0x00CC0020L);
+           SRCCOPY);
 }
 #endif
 
@@ -294,7 +294,7 @@ void TBitmapList__Draw(void *C, TBitmapList *Self)
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(C));
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->BackgroundBitmap)); /* BackgroundBitmap^ */
     BitBlt(L.DestinationDC, Self->Control.Left, Self->Control.Top, Self->Control.Width, Self->Control.Height,
-           L.SourceDC, 0, 0, 0x00CC0020L);
+           L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -341,7 +341,7 @@ void TBitmapToggle__Draw(void *C, TBitmapToggle *Self)
         L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->NormalBitmap));
     /* the original passes Height for both the blit width and height */
     BitBlt(L.DestinationDC, Self->Label.Control.Left, Self->Label.Control.Top, Self->Label.Control.Height,
-           Self->Label.Control.Height, L.SourceDC, 0, 0, 0x00CC0020L);
+           Self->Label.Control.Height, L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -477,7 +477,7 @@ void TBitmapButton__Draw(void *C, TBitmapButton *Self)
     else
         L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->NormalBitmap));
     BitBlt(L.DestinationDC, Self->Control.Left, Self->Control.Top, Self->Control.Width, Self->Control.Height,
-           L.SourceDC, 0, 0, 0x00CC0020L);
+           L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 

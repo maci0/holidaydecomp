@@ -132,9 +132,7 @@ uint8_t NEAR IsRaisedTerrainCellQueued(uint8_t CellX, uint8_t CellY, uint16_t En
     } L;
     L.QueueIndex = 1;
     L.Found = 0;
-    for (;;) {
-        if (L.QueueIndex > RAISED_CELLS(Enclosing)->Count || L.Found != 0)
-            break;
+    while (L.QueueIndex <= RAISED_CELLS(Enclosing)->Count && L.Found == 0) {
         if (QUEUED_CELL(RAISED_CELLS(Enclosing), L.QueueIndex).X == CellX &&
             QUEUED_CELL(RAISED_CELLS(Enclosing), L.QueueIndex).Y == CellY) {
             L.Result = 1;
@@ -852,9 +850,7 @@ void NEAR FloodFillLandRegion(uint8_t StartTileX, uint8_t StartTileY, uint16_t E
     PendingCount = 0;
     FillFinished = 0;
     EnterCell(StartTileX, StartTileY, ENCLOSING_FRAME);
-    for (;;) {
-        if (FillFinished != 0)
-            break;
+    while (FillFinished == 0) {
         CurrentStep = ResumeStep;
         switch (CurrentStep) {
             case 0:
@@ -983,15 +979,11 @@ uint16_t LevelVertexToHeightWithCost(int X, int Y, int TargetHeight, uint8_t Act
     *TotalCost = 0;
     if (X > 0 && Y > 0 && X < 250 && Y < 250) {
         EditResult = 0;
-        for (;;) {
-            if (TerrainHeightMap[X][Y] >= TargetHeight || EditResult != 0)
-                break;
+        while (TerrainHeightMap[X][Y] < TargetHeight && EditResult == 0) {
             EditResult = RaiseTerrainVertexWithCost(X, Y, ActorIndex, &StepCost);
             *TotalCost = LONG_SUM(StepCost, *TotalCost);
         }
-        for (;;) {
-            if (TerrainHeightMap[X][Y] <= TargetHeight || EditResult != 0)
-                break;
+        while (TerrainHeightMap[X][Y] > TargetHeight && EditResult == 0) {
             EditResult = LowerTerrainVertexWithCost(X, Y, ActorIndex, &StepCost);
             *TotalCost = LONG_SUM(StepCost, *TotalCost);
         }
@@ -1035,14 +1027,10 @@ uint16_t NEAR LevelVertexToHeightFree(int VertexX, int VertexY, int TargetHeight
     uint16_t Result, EditResult;
     EditResult = 0;
     if (VertexX > 0 && VertexY > 0 && VertexX < 250 && VertexY < 250) {
-        for (;;) {
-            if (TerrainHeightMap[VertexX][VertexY] >= TargetHeight || EditResult != 0)
-                break;
+        while (TerrainHeightMap[VertexX][VertexY] < TargetHeight && EditResult == 0) {
             EditResult = RaiseTerrainVertexFree(VertexX, VertexY);
         }
-        for (;;) {
-            if (TerrainHeightMap[VertexX][VertexY] <= TargetHeight || EditResult != 0)
-                break;
+        while (TerrainHeightMap[VertexX][VertexY] > TargetHeight && EditResult == 0) {
             EditResult = LowerTerrainVertexFree(VertexX, VertexY);
         }
     } else
@@ -1217,11 +1205,9 @@ void UpdateTerrainSlopesInRect(uint8_t FirstTileX, uint8_t FirstTileY, uint8_t L
             if (TileX <= LastX) {
                 for (;; TileX++) {
                     SlopeKind = 0;
-                    for (;;) {
-                        if (!(!(CORNER_FITS(0, TileX, TileY - 1) && CORNER_FITS(1, TileX - 1, TileY - 1) &&
-                                CORNER_FITS(2, TileX - 1, TileY)) &&
-                              SlopeKind <= 18))
-                            break;
+                    while (!(CORNER_FITS(0, TileX, TileY - 1) && CORNER_FITS(1, TileX - 1, TileY - 1) &&
+                             CORNER_FITS(2, TileX - 1, TileY)) &&
+                           SlopeKind <= 18) {
                         SlopeKind++;
                     }
                     if (SlopeKind > 18)
@@ -1256,11 +1242,9 @@ void NEAR UpdateAllTerrainSlopes(void)
                 TerrainBaseKindMap[TileX][TileY] = 2;   /* water */
             } else {
                 SlopeKind = 0;
-                for (;;) {
-                    if (!(!(CORNER_FITS(0, TileX, TileY - 1) && CORNER_FITS(1, TileX - 1, TileY - 1) &&
-                            CORNER_FITS(2, TileX - 1, TileY)) &&
-                          SlopeKind <= 18))
-                        break;
+                while (!(CORNER_FITS(0, TileX, TileY - 1) && CORNER_FITS(1, TileX - 1, TileY - 1) &&
+                         CORNER_FITS(2, TileX - 1, TileY)) &&
+                       SlopeKind <= 18) {
                     SlopeKind++;
                 }
                 /* both arms store SlopeKind; the pin keeps Borland from merging them */
@@ -1295,6 +1279,169 @@ void NEAR SwapMapCells(TObject *FirstCell, TObject *SecondCell)
 
 /* MapWorkspacePointers[Slot] as the TMapDataGrid it points to, at the chosen terrain preset */
 #define PRESET(Slot) (((uint16_t (*)[5])MapWorkspacePointers[Slot])[TerrainPresetRow][TerrainPresetColumn])
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0016375a */
+/* the cell at (X, Y) from the centre of a polygon grid */
+#define POLYGON_CENTRE(Grid) ((uint16_t (*)[101]) & (Grid)[50][50])
+#define EDGE_CELL(X, Y) FAR_CELL(uint16_t, POLYGON_CENTRE(TerrainPolygonMask), X, Y, _DX)
+#define SWAP_EDGE_ENDS() SwapMapCells((TObject *)&EdgeStart, (TObject *)&EdgeEnd)
+/* FRAME 30 */
+void NEAR RasterizeTerrainPolygonEdge(TPoint EdgeStart, TPoint EdgeEnd, uint16_t Enclosing)
+{
+    struct {
+        union {
+            int32_t Difference;
+            struct {
+                int Unused, Last;
+            } Loop;
+        } Shared;
+        double Numerator, CrossAxis, Slope;
+        int AxisIndex;
+    } L;
+    (void)Enclosing;
+    if (RIGHT_FIRST(_CX, INT_ABS(EdgeEnd.Y - EdgeStart.Y), >, INT_ABS(EdgeEnd.X - EdgeStart.X))) {
+        if (EdgeStart.Y > EdgeEnd.Y)
+            SWAP_EDGE_ENDS();
+        L.Shared.Difference = EdgeEnd.X - EdgeStart.X;
+        L.Numerator = L.Shared.Difference;
+        L.Shared.Difference = EdgeEnd.Y - EdgeStart.Y;
+        L.Slope = L.Numerator / L.Shared.Difference;
+        L.CrossAxis = EdgeStart.X;
+        EDGE_CELL(EdgeStart.X, EdgeStart.Y) = 1;
+        L.Shared.Loop.Last = EdgeEnd.Y;
+        _AX = EdgeStart.Y + 1;
+        if ((int)_AX <= L.Shared.Loop.Last)
+            for (L.AxisIndex = _AX;; L.AxisIndex++) {
+                L.CrossAxis = L.CrossAxis + L.Slope;
+                POLYGON_CENTRE(TerrainPolygonMask)[(int)ROUND(L.CrossAxis)][L.AxisIndex] = 1;
+                if (L.AxisIndex == L.Shared.Loop.Last)
+                    break;
+            }
+    } else {
+        if (EdgeStart.X > EdgeEnd.X)
+            SWAP_EDGE_ENDS();
+        L.Shared.Difference = EdgeEnd.Y - EdgeStart.Y;
+        L.Numerator = L.Shared.Difference;
+        L.Shared.Difference = EdgeEnd.X - EdgeStart.X;
+        L.Slope = L.Numerator / L.Shared.Difference;
+        L.CrossAxis = EdgeStart.Y;
+        EDGE_CELL(EdgeStart.X, EdgeStart.Y) = 1;
+        L.Shared.Loop.Last = EdgeEnd.X;
+        _AX = EdgeStart.X + 1;
+        if ((int)_AX <= L.Shared.Loop.Last)
+            for (L.AxisIndex = _AX;; L.AxisIndex++) {
+                L.CrossAxis = L.CrossAxis + L.Slope;
+                EDGE_CELL(L.AxisIndex, (int)ROUND(L.CrossAxis)) = 1;
+                if (L.AxisIndex == L.Shared.Loop.Last)
+                    break;
+            }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00163904 */
+#define POLYGON_CELL(Grid) FAR_CELL(uint16_t, POLYGON_CENTRE(Grid), L.OffsetX, L.OffsetY, _DX)
+#define POLYGON_HEIGHT MAP_CELL(TerrainHeightMap, L.OffsetX + CenterX, L.OffsetY + CenterY)
+#define RASTERIZE_EDGE(Start, End) RasterizeTerrainPolygonEdge(L.Start, L.End, ENCLOSING_FRAME)
+/* FRAME 28 */
+void NEAR RaiseRandomTerrainPolygon(int CenterX, int CenterY, int Radius)
+{
+    struct {
+        int LastInner, LastOuter;
+        int OffsetY, OffsetX;
+        int LastEdgeX, FirstEdgeX;
+        TPoint PlusXPlusY, MinusXPlusY, PlusXMinusY, MinusXMinusY; /* corners */
+    } L;
+    Radius = MinInt32(Radius, 50);
+    if (CenterX > Radius && CenterY > Radius && LAST_MAP_TILE - Radius > CenterX && LAST_MAP_TILE - Radius > CenterY) {
+        L.LastOuter = Radius;
+        _AX = -Radius;
+        if ((int)_AX <= L.LastOuter)
+            for (L.OffsetX = _AX;; L.OffsetX++) {
+                L.LastInner = Radius;
+                _AX = -Radius;
+                if ((int)_AX <= L.LastInner)
+                    for (L.OffsetY = _AX;; L.OffsetY++) {
+                        POLYGON_CELL(TerrainPolygonMask) = 0;
+                        _CX = POLYGON_HEIGHT;
+                        POLYGON_CELL(TerrainPolygonBackup) = _CX;
+                        if (L.OffsetY == L.LastInner)
+                            break;
+                    }
+                if (L.OffsetX == L.LastOuter)
+                    break;
+            }
+        L.MinusXMinusY.X = (int)LONG_NEGATED(Random(Radius) + 1);
+        L.MinusXMinusY.Y = (int)LONG_NEGATED(Random(Radius) + 1);
+        L.PlusXMinusY.X = Random(Radius) + 1;
+        L.PlusXMinusY.Y = (int)LONG_NEGATED(Random(Radius) + 1);
+        L.MinusXPlusY.X = (int)LONG_NEGATED(Random(Radius) + 1);
+        L.MinusXPlusY.Y = Random(Radius) + 1;
+        L.PlusXPlusY.X = Random(Radius) + 1;
+        L.PlusXPlusY.Y = Random(Radius) + 1;
+        RASTERIZE_EDGE(MinusXMinusY, MinusXPlusY);
+        RASTERIZE_EDGE(PlusXMinusY, PlusXPlusY);
+        RASTERIZE_EDGE(MinusXMinusY, PlusXMinusY);
+        RASTERIZE_EDGE(MinusXPlusY, PlusXPlusY);
+        L.LastOuter = Radius;
+        _AX = -Radius;
+        if ((int)_AX <= L.LastOuter)
+            for (L.OffsetY = _AX;; L.OffsetY++) { /* fills each row between its outermost edges */
+                L.OffsetX = -Radius;
+                while (POLYGON_CELL(TerrainPolygonMask) == 0 && L.OffsetX <= Radius)
+                    L.OffsetX++;
+                if (L.OffsetX < Radius) {
+                    L.FirstEdgeX = L.OffsetX;
+                    L.OffsetX = Radius;
+                    while (POLYGON_CELL(TerrainPolygonMask) == 0 && L.OffsetX > L.FirstEdgeX)
+                        L.OffsetX--;
+                    L.LastEdgeX = L.OffsetX;
+                    L.LastInner = L.LastEdgeX;
+                    _AX = L.FirstEdgeX;
+                    if ((int)_AX <= L.LastInner)
+                        for (L.OffsetX = _AX;; L.OffsetX++) {
+                            POLYGON_CELL(TerrainPolygonMask) = 1;
+                            if (L.OffsetX == L.LastInner)
+                                break;
+                        }
+                }
+                if (L.OffsetY == L.LastOuter)
+                    break;
+            }
+        L.LastOuter = Radius;
+        _AX = -Radius;
+        if ((int)_AX <= L.LastOuter)
+            for (L.OffsetX = _AX;; L.OffsetX++) {
+                L.LastInner = Radius;
+                _AX = -Radius;
+                if ((int)_AX <= L.LastInner)
+                    for (L.OffsetY = _AX;; L.OffsetY++) {
+                        do {
+                        } while (RIGHT_FIRST(_SI,
+                                             (int)WORD_RIGHT_FIRST(_CX, POLYGON_CELL(TerrainPolygonMask), +,
+                                                                   POLYGON_CELL(TerrainPolygonBackup)),
+                                             >, POLYGON_HEIGHT) &&
+                                 POLYGON_HEIGHT < MAXIMUM_HEIGHT &&
+                                 RaiseHeightWithinBounds(L.OffsetX + CenterX, L.OffsetY + CenterY) == 0);
+                        if (L.OffsetY == L.LastInner)
+                            break;
+                    }
+                if (L.OffsetX == L.LastOuter)
+                    break;
+            }
+    }
+}
+#undef POLYGON_CENTRE
+#undef POLYGON_CELL
+#undef POLYGON_HEIGHT
+#undef RASTERIZE_EDGE
+#endif
+#pragma option -O
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE

@@ -135,7 +135,7 @@ void RedrawHighScoreRows(Thighscoreform *Window)
         uint16_t UnusedFrameWord;
     } L;
     BitBlt(TCanvas__GetHandle(TImage__GetCanvas(Window->Bild)), 0, 48, 640, 160,
-           TCanvas__GetHandle(TBitmap__GetCanvas(Window->HighScoreBackgroundBitmap)), 0, 48, 0x00CC0020L);
+           TCanvas__GetHandle(TBitmap__GetCanvas(Window->HighScoreBackgroundBitmap)), 0, 48, SRCCOPY);
     for (L.RowIndex = 0;; L.RowIndex++) {
         if (L.RowIndex != 9) {
             DrawBitmapText(*(TObject *)&Window->Bild, 9, 0, L.RowIndex * 16 + 48, 128, 0, 1,

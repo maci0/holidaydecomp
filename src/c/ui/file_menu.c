@@ -103,7 +103,7 @@ void RestoreFileMenuRegionBackground(int8_t RegionIndex, TDateimenue *Window)
     BitBlt(L.DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
            EXTENT(FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][2]),
            EXTENT(FileMenuBounds[RegionIndex][1], FileMenuBounds[RegionIndex][3]), L.SourceDC,
-           FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1], 0x00CC0020L);
+           FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1], SRCCOPY);
 }
 #endif
 
@@ -166,7 +166,7 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
         L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap3));
     BitBlt(L.DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
            EXTENT(FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][2]),
-           EXTENT(FileMenuBounds[RegionIndex][1], FileMenuBounds[RegionIndex][3]), L.SourceDC, 0, 0, 0x00CC0020L);
+           EXTENT(FileMenuBounds[RegionIndex][1], FileMenuBounds[RegionIndex][3]), L.SourceDC, 0, 0, SRCCOPY);
     if (RegionIndex == 8)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[7], Window);
     else if (RegionIndex == 10)
@@ -433,10 +433,8 @@ void NEAR ClearFileMenuListHead(void)
 /* FRAME 4 */
 void NEAR ClearFileMenuMapCache(void)
 {
-    for (;;) {
+    while (FileMenuMapNameHead != 0) {
         TObject FollowingNode;
-        if (FileMenuMapNameHead == 0)
-            break;
         FollowingNode = *(TObject *)&FileMenuMapNameHead->Next;
         FreeMem(*(TObject NEAR *)&FileMenuMapNameHead, sizeof(TMapFileNameNode));
         *(TObject NEAR *)&FileMenuMapNameHead = FollowingNode;
@@ -501,9 +499,7 @@ void NEAR ScanFileMenuMaps(void)
         SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
         PrependFileMenuMapName(L.Search.Name);
         L.FileCount = 1;
-        for (;;) {
-            if (FindNext(&L.Search) != 0)
-                break;
+        while (FindNext(&L.Search) == 0) {
             SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
             PrependFileMenuMapName(L.Search.Name);
             L.FileCount++;

@@ -31,10 +31,8 @@ void TriggerPhaseScheduledNodeEvents(int FramePhase)
     TFirstRegionChild *FirstChild;
     TSecondRegionChild *SecondChild;
     FirstChild = (TFirstRegionChild *)FirstRegionChildHead;
-    for (;;) {
+    while (FirstChild != 0) {
         const TFirstRegionChild *With; /* with FirstChild^ */
-        if (FirstChild == 0)
-            break;
         With = FirstChild;
         if (LONG_EQUAL(LONG_SUM((int32_t)(int)With->Node.Y, (int32_t)(int)With->Node.X) % 30, (int32_t)FramePhase))
             if (LONG_LESS(LONG_QUOTIENT((int32_t)PlacementRules[With->Node.StructureKind].Capacity,
@@ -44,10 +42,8 @@ void TriggerPhaseScheduledNodeEvents(int FramePhase)
         FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
     }
     SecondChild = (TSecondRegionChild *)SecondRegionChildHead;
-    for (;;) {
+    while (SecondChild != 0) {
         const TSecondRegionChild *With; /* with SecondChild^ */
-        if (SecondChild == 0)
-            break;
         With = SecondChild;
         if (LONG_EQUAL(LONG_PRODUCT((int32_t)(int)With->Node.Y, (int32_t)(int)With->Node.X) % 30, (int32_t)FramePhase))
             if (WORD_RIGHT_FIRST(_DX, With->AllocatedPercent, >, Random(100)))
@@ -201,6 +197,32 @@ void TryRepayActorLoan(int32_t Amount, uint8_t Actor)
     }
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000f0692 */
+/* FRAME 54 */
+uint8_t ComputeCompositeSineWave(int32_t WaveInput)
+{
+    struct {
+        long double FirstWave, SecondInput, FirstInput; /* intermediate results */
+        int32_t Rounded;
+        TReal InputValue, SecondaryDivisor, PrimaryDivisor;
+        uint8_t Unused, Result;
+    } L;
+    REAL_STORE(L.InputValue, WaveInput);
+    REAL_STORE(L.PrimaryDivisor, (int)PrimaryWaveDivisor);
+    REAL_STORE(L.SecondaryDivisor, (int)SecondaryWaveDivisor);
+    L.FirstInput = REAL_VALUE(L.InputValue);
+    L.FirstWave =
+        SysSin(L.FirstInput / REAL_VALUE(L.PrimaryDivisor)) * CODE_SINGLE(0x686, 90) + CODE_SINGLE(0x68A, 127);
+    L.SecondInput = REAL_VALUE(L.InputValue);
+    L.Rounded = ROUND(SysSin(L.SecondInput / REAL_VALUE(L.SecondaryDivisor)) * CODE_SINGLE(0x68E, 37) + L.FirstWave);
+    L.Result = L.Rounded;
+    return L.Result;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f075f */
@@ -613,9 +635,7 @@ TRegionChildNode *FindClassifiedNodeAtPoint(int TileY, int TileX)
     _AL = (ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID];
     if (_AL == 0) {
         Current = FirstRegionChildHead;
-        for (;;) {
-            if (Current == 0 || Found != 0)
-                break;
+        while (Current != 0 && Found == 0) {
             if (Current->X == Point.X && Current->Y == Point.Y) {
                 Result = Current;
                 Found = 1;
@@ -624,9 +644,7 @@ TRegionChildNode *FindClassifiedNodeAtPoint(int TileY, int TileX)
         }
     } else if (_AL == 1 || _AL == 2) {
         Current = SecondRegionChildHead;
-        for (;;) {
-            if (Current == 0 || Found != 0)
-                break;
+        while (Current != 0 && Found == 0) {
             if (Current->X == Point.X && Current->Y == Point.Y) {
                 Result = Current;
                 Found = 1;
@@ -656,9 +674,7 @@ void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *ConditionValue, in
     _AL = (ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID];
     if (_AL == 0) {
         FirstChild = (TFirstRegionChild *)FirstRegionChildHead;
-        for (;;) {
-            if (FirstChild == 0 || Found != 0)
-                break;
+        while (FirstChild != 0 && Found == 0) {
             if (FirstChild->Node.X == Point.X && FirstChild->Node.Y == Point.Y) {
                 *ConditionValue = FirstChild->Node.Condition;
                 *TotalValue = LONG_PRODUCT((int32_t)FirstChild->ClassZeroCount, FirstChild->Fee);
@@ -672,9 +688,7 @@ void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *ConditionValue, in
         }
     } else if (_AL == 1 || _AL == 2) {
         SecondChild = (TSecondRegionChild *)SecondRegionChildHead;
-        for (;;) {
-            if (SecondChild == 0 || Found != 0)
-                break;
+        while (SecondChild != 0 && Found == 0) {
             if (SecondChild->Node.X == Point.X && SecondChild->Node.Y == Point.Y) {
                 *ConditionValue = SecondChild->Node.Condition;
                 *TotalValue = LONG_PRODUCT((uint16_t)SecondChild->AllocatedPercent, SecondChild->Price) / 100;
@@ -710,9 +724,7 @@ TPlacementNode *FindPlacementContainingPoint(int TileY, int TileX)
     if (MAP_CELL(StructureTileKindMap, TileX, TileY) == CONSTRUCTION_SITE_TILE_KIND) {
         L.Found = 0;
         L.Current = PlacementHead;
-        for (;;) {
-            if (L.Current == 0 || L.Found != 0)
-                break;
+        while (L.Current != 0 && L.Found == 0) {
             L.With = L.Current;
             if (L.With->CellX <= TileX && L.With->CellY <= TileY &&
                 Footprints[L.With->Kind].Width + L.With->CellX > TileX &&
@@ -742,9 +754,7 @@ void NEAR SetClassifiedNodeDistanceLookupAtPoint(int TileY, int TileX, uint8_t D
     _AL = (ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID];
     if (_AL == 0) {
         FirstChild = FirstRegionChildHead;
-        for (;;) {
-            if (FirstChild == 0 || Found != 0)
-                break;
+        while (FirstChild != 0 && Found == 0) {
             if (FirstChild->X == Point.X && FirstChild->Y == Point.Y) {
                 FirstChild->DistanceLookupValue = DistanceLookupValue;
                 Found = 1;
@@ -753,9 +763,7 @@ void NEAR SetClassifiedNodeDistanceLookupAtPoint(int TileY, int TileX, uint8_t D
         }
     } else if (_AL == 1 || _AL == 2) {
         SecondChild = SecondRegionChildHead;
-        for (;;) {
-            if (SecondChild == 0 || Found != 0)
-                break;
+        while (SecondChild != 0 && Found == 0) {
             if (SecondChild->X == Point.X && SecondChild->Y == Point.Y) {
                 SecondChild->DistanceLookupValue = DistanceLookupValue;
                 Found = 1;
@@ -973,7 +981,7 @@ uint8_t TryPlaceConstructionLine(int StartY, int StartX, int EndY, int EndX, TPo
                 LONG_PRODUCT(MaxInt32(LONG_SUM(1, LONG_DIFFERENCE(MinInt32(StartY, EndY), MaxInt32(StartY, EndY))),
                                       LONG_SUM(1, LONG_DIFFERENCE(MinInt32(StartX, EndX), MaxInt32(StartX, EndX)))),
                              LinePlacementCost))) {
-            ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+            ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
             DragPreviewActiveFlag = 0;
         } else if (TryPlaceOwnedTileLine(Actor, (uint8_t)StartX, (uint8_t)StartY, (uint8_t)EndX, (uint8_t)EndY, &LastX,
                                          &LastY, &NewlyOwnedTileCount)) {
@@ -998,7 +1006,7 @@ uint8_t TryPlaceConstructionLine(int StartY, int StartX, int EndY, int EndX, TPo
             else if (TerrainBaseKindMap[StartX][StartY] >= FIRST_RIVER_BRIDGE_TERRAIN &&
                      TerrainBaseKindMap[StartX][StartY] <= LAST_RIVER_TERRAIN &&
                      !IN_SET(RestrictedLineTerrainKinds, TerrainBaseKindMap[StartX][StartY]))
-                ShowStatusMessage(31); /* StatusBridgeNotPossible */
+                ShowStatusMessage(STATUS_BRIDGE_NOT_POSSIBLE);
         }
         LastPoint->X = LastX;
         LastPoint->Y = LastY;
@@ -1092,10 +1100,8 @@ void NEAR ClearDemolitionSegmentTile(uint16_t TileY, uint16_t TileX, uint16_t En
     RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr)
 #define TERRAIN_AT(X, Y) TerrainBaseKindMap[X][Y]
 #define CLEAR_BRIDGE_WHILE(Then)                                                                                       \
-    for (;;) {                                                                                                         \
-        if (!(TERRAIN_AT(L.Scan.X, L.Scan.Y) >= FIRST_BRIDGE_SPAN_TERRAIN &&                                           \
-              TERRAIN_AT(L.Scan.X, L.Scan.Y) <= LAST_BRIDGE_SPAN_TERRAIN))                                             \
-            break;                                                                                                     \
+    while (TERRAIN_AT(L.Scan.X, L.Scan.Y) >= FIRST_BRIDGE_SPAN_TERRAIN &&                                              \
+           TERRAIN_AT(L.Scan.X, L.Scan.Y) <= LAST_BRIDGE_SPAN_TERRAIN) {                                               \
         ClearDemolitionSegmentTile(L.Scan.Y, L.Scan.X, ENCLOSING_FRAME);                                               \
         Then;                                                                                                          \
     }

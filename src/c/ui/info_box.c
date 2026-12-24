@@ -189,7 +189,7 @@ void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info)
     L.With = &InfoBoxButtonTable[ButtonIndex];
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[L.With->ReleasedBitmapIndex]));
-    BitBlt(L.DestinationDC, L.With->Left, L.With->Top, L.With->Width, L.With->Height, L.SourceDC, 0, 0, 0x00CC0020L);
+    BitBlt(L.DestinationDC, L.With->Left, L.With->Top, L.With->Width, L.With->Height, L.SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(*(TObject *)&Info->Image, 9, L.With->Left, L.With->Top + 2, L.With->Width, 0, 1, L.With->Text);
 }
 #endif
@@ -207,7 +207,7 @@ void DrawInfoBoxPressedButton(int8_t ButtonIndex, TInfoBoxState *Info)
     L.With = &InfoBoxButtonTable[ButtonIndex];
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[L.With->PressedBitmapIndex]));
-    BitBlt(L.DestinationDC, L.With->Left, L.With->Top, L.With->Width, L.With->Height, L.SourceDC, 0, 0, 0x00CC0020L);
+    BitBlt(L.DestinationDC, L.With->Left, L.With->Top, L.With->Width, L.With->Height, L.SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(*(TObject *)&Info->Image, 9, L.With->Left + 1, L.With->Top + 3, L.With->Width, 0, 1, L.With->Text);
 }
 #endif
@@ -647,7 +647,7 @@ void RedrawInfoBox(TInfoBoxState *Info)
     } L;
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[8])); /* Bitmaps[background] */
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
-    BitBlt(L.DestinationDC, 0, 0, *Info->WidthRef, *Info->HeightRef, L.SourceDC, 0, 0, 0x00CC0020L);
+    BitBlt(L.DestinationDC, 0, 0, *Info->WidthRef, *Info->HeightRef, L.SourceDC, 0, 0, SRCCOPY);
     UpdateInfoBoxDescriptor(Info);
     _AX = 0;
     Info->LayoutWidth = _AX;
@@ -656,8 +656,8 @@ void RedrawInfoBox(TInfoBoxState *Info)
     Info->LayoutHeight += 2;
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[8]));
-    BitBlt(L.DestinationDC, Info->LayoutWidth - 3, 0, 4, Info->LayoutHeight, L.SourceDC, 283, 0, 0x00CC0020L);
-    BitBlt(L.DestinationDC, 0, Info->LayoutHeight - 3, Info->LayoutWidth - 1, 4, L.SourceDC, 0, 203, 0x00CC0020L);
+    BitBlt(L.DestinationDC, Info->LayoutWidth - 3, 0, 4, Info->LayoutHeight, L.SourceDC, 283, 0, SRCCOPY);
+    BitBlt(L.DestinationDC, 0, Info->LayoutHeight - 3, Info->LayoutWidth - 1, 4, L.SourceDC, 0, 203, SRCCOPY);
     TControl__Refresh(Info->Image);
 }
 #endif
