@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Copy the invite code** works in the Flatpak and with Wine 10.17 to 11.13, such as the stable Wine 11.0. Before, the launcher said "Copied", but other programs could not paste the code.
+
 ## 0.27.0
 
 - One 32-bit program has every addition: `HOLIDAY32HD.EXE` now also plays LAN games, and the launcher switches everything. The launcher removes the separate `HOLIDAY32MP.EXE`. LAN games stay compatible with 0.25.0 and 0.26.0.

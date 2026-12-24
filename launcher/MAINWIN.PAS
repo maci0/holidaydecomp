@@ -186,7 +186,7 @@ type
 
 implementation
 
-uses ActiveX, Clipbrd, Dialogs, JPEG, ShellAPI, ShlObj, FileCtrl, FETCH;
+uses ActiveX, Dialogs, JPEG, ShellAPI, ShlObj, FileCtrl, FETCH;
 
 const
   WindowWide = 800;
@@ -1521,7 +1521,7 @@ end;
 procedure TMainForm.CopyClick(Sender: TObject);
 begin
   try
-    Clipboard.AsText := FTunnel.Code;
+    FTunnel.CopyCode;
     FCopied := True;
   except
     { Another program holds the clipboard. }
