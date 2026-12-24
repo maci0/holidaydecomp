@@ -5016,3 +5016,9 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request to fix every launcher problem.
 - Verified: `LAUNCHCHECK` covers build times, half copies, cut images and the choice of sources. Under Wine, the launcher updates the earlier build, keeps a later build with an old file date, replaces a damaged download from a local server, and installs the free image and starts the game. Images with 2352 and 2448 byte sectors are accepted whole and refused one byte short.
 - Not verified: Windows itself, two separate computers, and a real CD drive.
+
+## 2026-12-24: release 0.26.0
+
+- Change: release 0.26.0 with the launcher review, 1260 routines from C and a rebuilt Flatpak. `origin/bun-1.5` is merged; main already held its change through pull request 1.
+- Decided by: user request to merge, release and update the Flatpak.
+- Verified: both retail executables match, the LAN state and launcher checks pass, and `make check` (1127 tests), the C lint and `make docs-check` pass. The game sources and the LAN protocol (`HILAN005`) are those of 0.25.0.

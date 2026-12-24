@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.26.0
 
 - The launcher updates installed games by the build time inside the programs. Before, a game file with a later date kept its old version, and the lobby's advice to start the new release once did not help.
 - The launcher refuses a CD image that is cut off. Before, the installation stopped halfway with "Stream read error". **Download** replaces a damaged image of the free assets.
 - A game that lacks files is no longer shown as ready to play. The **Play** page names a missing file, and the first start opens with a complete game if there is one.
 - On the **Install** page, a half-copied game no longer keeps the launcher from using the CD in the drive.
 - Hints and errors on the **Install** page stay when the search for sources ends. The image dialog also lists `.ccd` and `.mds` files.
+- The LAN games are compatible with 0.25.0.
+- Build 1260 routines in 36 units from C, up from 982. Both retail executables remain byte-identical.
 
 ## 0.25.0
 
