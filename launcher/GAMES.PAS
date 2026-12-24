@@ -47,6 +47,7 @@ const
   MarkNames: array[TAssetType] of string = ('DATA\HAUSPOS.DAT', 'DATA\FILMNAME.DAT', 'SOUND\BREMS8B.WAV',
     'MUSIK\HOLIDAY.MID', 'DATA\SOUNNAME.DAT', 'DATA\MODATYP.DAT');
   MarkSizes: TMarkSizes = (61892, 1536, 36988, 33490, 2628, 1644);
+  LowSoundBytes = 18482; { the sound mark in SOUNDLO }
   EnglishRetailBytes = 689392; { both CDs name their program HOLIDAY.EXE }
   { Every folder beside the program, films and sound in high quality. }
   SetupText = '.\'#13#10'0'#13#10'0'#13#10'H'#13#10'H'#13#10;
@@ -80,6 +81,9 @@ function IsAddress(const Text: string): Boolean;
 function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string): string;
 { Names the LAN messages the game program understands (WireHello in LANPLAY.PAS). Raises Exception. }
 function LanProtocol(const FileName: string): string;
+{ When a Delphi program or library was linked, as a DOS date and time. File dates tell only when it was copied. 0 for
+  anything else. }
+function BuildTime(Program_: TCustomMemoryStream): LongWord;
 function WithSlash(const Folder: string): string;
 
 implementation
@@ -318,13 +322,20 @@ begin
     not DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
 end;
 
+{ The folder of an asset type's mark file. }
+function MarkRoot(const Folder: string; const Layout: TLayout; Asset: TAssetType): string;
+begin
+  if Asset in [atSound, atMusic] then Result := WithSlash(Folder) else Result := Layout.Root;
+end;
+
 function MissingPart(const Folder: string; Build: TBuild): string;
 var
   Layout: TLayout;
+  Asset: TAssetType;
 
   procedure Need(const Root, Name: string);
   begin
-    if (Result = '') and not DirectoryExists(Root + Name) then
+    if (Result = '') and not DirectoryExists(Root + Name) and (FileBytes(Root + Name) = 0) then
       if CompareText(Root, WithSlash(Folder)) = 0 then Result := Name else Result := Root + Name;
   end;
 
@@ -349,6 +360,11 @@ begin
   Need(WithSlash(Folder), 'MAPS');
   Need(WithSlash(Folder), 'MUSIK');
   if not DirectoryExists(WithSlash(Folder) + 'SOUNDLO') then Need(WithSlash(Folder), 'SOUND');
+  { A copy that stopped halfway has the folders, but not every file. }
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if (Asset <> atSound) or (FileBytes(WithSlash(Folder) + 'SOUNDLO\BREMS8B.WAV') = 0) then
+      Need(MarkRoot(Folder, Layout, Asset), MarkNames[Asset]);
+  Need(Layout.Graphics, 'GRAFIK\FONT.BMP');
 end;
 
 procedure PrepareFolder(const Folder: string);
@@ -382,14 +398,14 @@ var
   Sizes: TMarkSizes;
   Asset: TAssetType;
   Layout: TLayout;
-  Root: string;
 begin
   Layout := ReadLayout(Folder);
   for Asset := Low(TAssetType) to High(TAssetType) do
+    Sizes[Asset] := FileBytes(MarkRoot(Folder, Layout, Asset) + MarkNames[Asset]);
+  if Sizes[atSound] = 0 then
   begin
-    Root := Layout.Root;
-    if Asset in [atSound, atMusic] then Root := WithSlash(Folder);
-    Sizes[Asset] := FileBytes(Root + MarkNames[Asset]);
+    Sizes[atSound] := FileBytes(WithSlash(Folder) + 'SOUNDLO\BREMS8B.WAV');
+    if Sizes[atSound] = LowSoundBytes then Sizes[atSound] := MarkSizes[atSound];
   end;
   Result.Original := OriginalTypes(Sizes, FileExists(Layout.Root + 'DEUTSCH\START.TXT'));
   Result.Free := [];
@@ -530,6 +546,39 @@ begin
   if At = 0 then
     raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
   Result := Copy(Data, At + Length(Mark), Digits);
+end;
+
+function BuildTime(Program_: TCustomMemoryStream): LongWord;
+var
+  Start: PChar;
+  Size, Offset, I: Integer;
+  Resources, Place: LongWord;
+  Headers: PImageNtHeaders;
+  Section: PImageSectionHeader;
+begin
+  Result := 0;
+  Start := Program_.Memory;
+  Size := Program_.Size;
+  if Size < SizeOf(TImageDosHeader) then Exit;
+  Offset := PImageDosHeader(Start)^._lfanew;
+  if (Offset < 0) or (Offset > Size - SizeOf(TImageNtHeaders)) then Exit;
+  Headers := PImageNtHeaders(Start + Offset);
+  if Headers^.Signature <> IMAGE_NT_SIGNATURE then Exit;
+  Resources := Headers^.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_RESOURCE].VirtualAddress;
+  Inc(Offset, SizeOf(Headers^.Signature) + SizeOf(TImageFileHeader) + Headers^.FileHeader.SizeOfOptionalHeader);
+  for I := 1 to Headers^.FileHeader.NumberOfSections do
+  begin
+    if Offset > Size - SizeOf(TImageSectionHeader) then Exit;
+    Section := PImageSectionHeader(Start + Offset);
+    if (Resources >= Section^.VirtualAddress) and (Resources - Section^.VirtualAddress < Section^.SizeOfRawData) then
+    begin
+      { The time follows the directory's first four bytes. }
+      Place := Section^.PointerToRawData + (Resources - Section^.VirtualAddress) + 4;
+      if Place <= LongWord(Size) - SizeOf(Result) then Result := PLongWord(Start + Place)^;
+      Exit;
+    end;
+    Inc(Offset, SizeOf(TImageSectionHeader));
+  end;
 end;
 
 end.

@@ -7,8 +7,8 @@ type
   { Total is 0 if the server does not say. False stops the download. }
   TFetchProgress = function(Done, Total: Int64): Boolean of object;
 
-{ Writes to Target.part and renames it when complete, so Target is never half a file. Continues where a lost connection
-  stopped. Raises Exception on failure and EAbort if stopped. }
+{ Writes to Target.part, which replaces Target when complete, so Target is never half a file. Continues where a lost
+  connection stopped. Raises Exception on failure and EAbort if stopped. }
 procedure Download(const Url, Target: string; Progress: TFetchProgress);
 
 implementation
@@ -134,6 +134,7 @@ begin
       finally
         Output.Free;
       end;
+      SysUtils.DeleteFile(Target);
       if not RenameFile(Part, Target) then
         raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + Target);
     except

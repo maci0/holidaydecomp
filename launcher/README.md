@@ -9,9 +9,9 @@ make win32 multiplayer launcher    # DELPHI32 names the Delphi 6 SDK
 wine dist/LAUNCHER.EXE
 ```
 
-`LAUNCHER.EXE` contains `HOLIDAY32HD.EXE`, `HOLIDAY32MP.EXE` and `WAVEMIX.DLL`: to move it to another computer, copy only that file into a writable folder. It unpacks them beside itself and updates older copies in every game it lists; a program newer than the launcher stays. `LAUNCHER.INI` beside it keeps the settings. If the launcher's folder is read-only, the settings are in `%APPDATA%\Holiday Island` and the programs, games and downloads in `%LOCALAPPDATA%\Holiday Island`. Beside a 16-bit game, which needs its own `WAVEMIX.DLL`, it uses the subfolder `Launcher`.
+`LAUNCHER.EXE` contains `HOLIDAY32HD.EXE`, `HOLIDAY32MP.EXE` and `WAVEMIX.DLL`: to move it to another computer, copy only that file into a writable folder. It unpacks them beside itself and into every game it lists, replacing earlier builds; a later build stays. It compares the build times inside the programs, not the file dates. `LAUNCHER.INI` beside it keeps the settings. If the launcher's folder is read-only, the settings are in `%APPDATA%\Holiday Island` and the programs, games and downloads in `%LOCALAPPDATA%\Holiday Island`. Beside a 16-bit game, which needs its own `WAVEMIX.DLL`, it uses the subfolder `Launcher`.
 
-The launcher lists games in its own folder, in `play` inside and beside it, and in folders you add, with their subfolders. For each it shows the data (German CD, English CD, both CDs, free assets, a mix, or incomplete) and the languages. It tells original from free data by the size of one file of each type. `make clean` deletes `dist/` with everything installed there: in this repository, install to `play/`.
+The launcher lists games in its own folder, in `play` inside and beside it, and in folders you add, with their subfolders. For each it shows the data (German CD, English CD, both CDs, free assets, a mix, or incomplete) and the languages. It tells original from free data by the size of one file of each type. For an incomplete game, the **Play** page names a missing file. `make clean` deletes `dist/` with everything installed there: in this repository, install to `play/`.
 
 ## Install
 
@@ -22,6 +22,8 @@ The **Install** page has a line for each source: the German original, the Englis
 - an original German or English CD, as a drive, a copied folder or an ISO image (`.iso`, or `.bin`, `.img` and `.mdf` with raw sectors)
 - a folder prepared by the [free asset pack](https://github.com/maci0/holiday-free-data)
 - an installed game with only original or only free data
+
+The search replaces an incomplete source, such as a half-copied game, when it finds a complete one. The launcher refuses an image that is cut off.
 
 Then choose **Original** or **Free** for each type.
 

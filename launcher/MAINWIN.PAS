@@ -22,6 +22,7 @@ type
     FInstaller: TInstaller;
     FCandidates: TStringList; { sources still to try }
     FSearching: Boolean;
+    FStatus: string; { the last text of RefreshInstall }
     FPreferOriginal: Boolean; { no source was chosen before the search }
     FOriginal: TAssetTypes;
     FTarget: string; { chosen for the next installation, else '' }
@@ -752,38 +753,40 @@ begin
 end;
 
 procedure TMainForm.Scan;
+var
+  I: Integer;
 begin
   FindFolders(FBase, FHome, FAdded, FFolders);
-  if FFolders.IndexOf(FSettings.Folder) < 0 then
-    if FFolders.Count > 0 then FSettings.Folder := FFolders[0] else FSettings.Folder := '';
+  if FFolders.IndexOf(FSettings.Folder) >= 0 then Exit;
+  { The first complete game, or else the first. }
+  for I := 0 to FFolders.Count - 1 do
+  begin
+    FSettings.Folder := FFolders[I];
+    if MissingPart(FSettings.Folder, SoloBuild) = '' then Exit;
+  end;
+  if FFolders.Count > 0 then FSettings.Folder := FFolders[0] else FSettings.Folder := '';
 end;
 
-{ The launcher carries the programs. One that is newer than the launcher, such as a fresh build, stays. }
+{ The launcher carries the programs. One that was built later, such as a fresh build, stays. }
 procedure TMainForm.UnpackPrograms(const Folder: string);
 const
   Names: array[0..2] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32MP.EXE', 'WAVEMIX.DLL');
 var
-  I, Age: Integer;
+  I: Integer;
   Name: string;
   Program_: TResourceStream;
   Current: TMemoryStream;
 begin
-  Age := FileAge(ParamStr(0));
   for I := Low(Names) to High(Names) do
   begin
     Name := WithSlash(Folder) + Names[I];
-    if FileExists(Name) and (FileAge(Name) > Age) then Continue;
     Program_ := TResourceStream.CreateFromID(HInstance, I + 1, RT_RCDATA);
     Current := TMemoryStream.Create;
     try
       try
         if FileExists(Name) then Current.LoadFromFile(Name);
-        if (Current.Size <> Program_.Size) or not CompareMem(Current.Memory, Program_.Memory, Current.Size) then
-        begin
-          Program_.SaveToFile(Name);
-          { So that the next launcher replaces it. }
-          FileSetDate(Name, Age);
-        end;
+        if ((Current.Size <> Program_.Size) or not CompareMem(Current.Memory, Program_.Memory, Current.Size)) and
+          (BuildTime(Current) <= BuildTime(Program_)) then Program_.SaveToFile(Name);
       except
         { A protected folder or a running game: the pages say what is missing. }
         on EStreamError do;
@@ -909,7 +912,9 @@ begin
       FSummary.Caption := FSummary.Caption + #13#10 + T('Missing: ', 'Es fehlt: ') + Missing;
       if (Length(Missing) > 2) and (Missing[2] = ':') then
         FPlayNote.Caption := T('This copy reads files from the CD. Insert it, or install the whole game on the Install page.',
-          'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel unter Installieren.');
+          'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel unter Installieren.')
+      else FPlayNote.Caption := T('This copy is incomplete. Install the game again on the Install page.',
+        'Diese Kopie ist unvollst'#228'ndig. Installieren Sie das Spiel unter Installieren noch einmal.');
     end
     else
     begin
@@ -1034,7 +1039,14 @@ begin
     on E: Exception do
     begin
       Fail(E.Message);
-      if not Builds[Build].Win32 and not HasBuild(FSettings.Folder, gbHD32) and AddSource(FSettings.Folder) then
+      if not HasBuild(FSettings.Folder, Build) then
+      begin
+        { Deleted since the list was made. }
+        Scan;
+        Refresh_;
+        RefreshLobby(nil);
+      end
+      else if not Builds[Build].Win32 and not HasBuild(FSettings.Folder, gbHD32) and AddSource(FSettings.Folder) then
         ShowPage(pgInstall);
     end;
   end;
@@ -1554,7 +1566,8 @@ begin
       if Kind = skFree then FSourceButtons[Kind].Caption := T('Download', 'Herunterladen')
       else FSourceButtons[Kind].Caption := T('Find on archive.org', 'archive.org '#246'ffnen');
     end;
-    FSourceButtons[Kind].Enabled := not FInstalling;
+    { The search could find a source again that is removed before its end. }
+    FSourceButtons[Kind].Enabled := not FInstalling and not (FSearching and (FInstaller.SourcePath(Kind) <> ''));
   end;
   for I := Low(FAdders) to High(FAdders) do FAdders[I].Enabled := not FInstalling;
   for Original := False to True do
@@ -1578,17 +1591,19 @@ begin
   FInstallButton.Enabled := False;
   if not HasOriginal and not HasFree then
   begin
-    FInstallNote.Caption := T('Add a CD, an ISO image or the free assets first.',
+    FStatus := T('Add a CD, an ISO image or the free assets first.',
       'F'#252'gen Sie zuerst eine CD, ein ISO-Abbild oder die freien Daten hinzu.');
+    FInstallNote.Caption := FStatus;
     Exit;
   end;
   Problem := FInstaller.Problem(FHome, FOriginal);
   if (Problem = '') and (DirectoryExists(Target) or FileExists(Target)) then
     Problem := T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
   FInstallButton.Enabled := Problem = '';
-  if Problem <> '' then FInstallNote.Caption := Problem
-  else FInstallNote.Caption := T('Languages: ', 'Sprachen: ') + FInstaller.Languages(FOriginal) +
+  if Problem <> '' then FStatus := Problem
+  else FStatus := T('Languages: ', 'Sprachen: ') + FInstaller.Languages(FOriginal) +
     T('. For one player and LAN games.', '. F'#252'r einen Spieler und LAN-Spiele.');
+  FInstallNote.Caption := FStatus;
 end;
 
 function Downloads: string;
@@ -1635,6 +1650,7 @@ procedure TMainForm.TrySource(Sender: TObject; var Done: Boolean);
 var
   Had: Boolean;
   Count: Integer;
+  Note: string;
 begin
   if FInstalling or not FSearching then Exit;
   Had := HasOriginal;
@@ -1647,7 +1663,12 @@ begin
   if FPreferOriginal and not Had and HasOriginal then FOriginal := AllAssets;
   FSearching := (FCandidates.Count > 0) and not FInstaller.Complete;
   Done := not FSearching;
-  if Done or (FInstaller.Count > Count) then RefreshInstall;
+  if not Done and (FInstaller.Count = Count) then Exit;
+  Note := '';
+  if (FInstaller.Count = Count) and (FInstallNote.Caption <> FStatus) then Note := FInstallNote.Caption;
+  RefreshInstall;
+  { A hint or an error outlasts the search. }
+  if Note <> '' then FInstallNote.Caption := Note;
 end;
 
 function TMainForm.HasOriginal: Boolean;
@@ -1756,7 +1777,7 @@ begin
   Url := GetEnvironmentVariable('HOLIDAY_FREE_URL');
   if Url = '' then Url := FreeUrl;
   Text := '';
-  if not FileExists(Image) then
+  if not IsSource(Image) then
   begin
     FInstalling := True;
     FStop := False;
@@ -1814,7 +1835,8 @@ begin
   if FInstalling then Exit;
   Dialog := TOpenDialog.Create(Self);
   try
-    Dialog.Filter := T('CD images', 'CD-Abbilder') + ' (*.iso, *.bin, *.cue, *.img, *.mdf)|*.iso;*.bin;*.cue;*.img;*.mdf';
+    Dialog.Filter := T('CD images', 'CD-Abbilder') + ' (*.iso, *.bin, *.cue, *.img, *.ccd, *.mdf, *.mds)|' +
+      '*.iso;*.bin;*.cue;*.img;*.ccd;*.mdf;*.mds';
     Dialog.Options := [ofFileMustExist, ofHideReadOnly, ofNoChangeDir];
     Dialog.InitialDir := Downloads;
     if Dialog.Execute then AddFirst(Dialog.FileName);

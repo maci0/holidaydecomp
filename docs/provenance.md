@@ -5003,3 +5003,16 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: a separate copy of this tree builds both editions with matching hashes and 1260 routines from C. Each new rule has a test on instructions from the routine that needed it.
 - Verified: in the main checkout both editions build with matching hashes and 1260 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1127 tests, 3135 subtests).
 - Not converted: `THintergrund.FormCreate`, `CheckScenarioOutcome`, `ComputeCompositeSineWave`, `DrawFinanceGraphLine`, `DrawFinanceHistoryGraphs` and `RaiseRandomTerrainPolygon`; all but the first use floating point.
+
+## 2026-12-24: launcher review after 0.25.0
+
+- Reason: the user asked whether the released launcher has any problems left.
+- Evidence: the released launcher kept an earlier build of `HOLIDAY32HD.EXE` whose file date was later than its own. The released installer accepted a free image cut at 400 MB and stopped at 60% with "Stream read error". From the code: a game that lacked a file of one type was "Ready to play" with "Data: incomplete", and **Download** reused any existing `holiday-free.iso`.
+- Change: `BuildTime` reads the link time that Delphi stores in the resource directory. The launcher replaces a game's program unless that program was built later.
+- Change: `MissingPart` also requires the mark file of each asset type and `GRAFIK\FONT.BMP`. `SOUNDLO` alone still counts as sound effects.
+- Change: without a saved choice, the launcher selects the first complete game.
+- Change: an image that ends before one of its files is refused. **Download** fetches the free image again if the existing one is refused, and replaces it only when the new one is complete.
+- Change: the search for sources prefers a complete source to an incomplete one of the same kind. While it runs, a source it found cannot be removed, because it could be found again. A hint or an error outlasts it.
+- Decided by: user request to fix every launcher problem.
+- Verified: `LAUNCHCHECK` covers build times, half copies, cut images and the choice of sources. Under Wine, the launcher updates the earlier build, keeps a later build with an old file date, replaces a damaged download from a local server, and installs the free image and starts the game. Images with 2352 and 2448 byte sectors are accepted whole and refused one byte short.
+- Not verified: Windows itself, two separate computers, and a real CD drive.

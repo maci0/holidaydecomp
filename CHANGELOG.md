@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The launcher updates installed games by the build time inside the programs. Before, a game file with a later date kept its old version, and the lobby's advice to start the new release once did not help.
+- The launcher refuses a CD image that is cut off. Before, the installation stopped halfway with "Stream read error". **Download** replaces a damaged image of the free assets.
+- A game that lacks files is no longer shown as ready to play. The **Play** page names a missing file, and the first start opens with a complete game if there is one.
+- On the **Install** page, a half-copied game no longer keeps the launcher from using the CD in the drive.
+- Hints and errors on the **Install** page stay when the search for sources ends. The image dialog also lists `.ccd` and `.mds` files.
+
 ## 0.25.0
 
 - Play LAN games with the German CD, the English CD, the free assets or a mix, different on each side. The guest uses the host's prices and rules. The LAN protocol changed, so earlier releases cannot join.

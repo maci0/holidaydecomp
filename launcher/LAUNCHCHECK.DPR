@@ -91,6 +91,59 @@ begin
   end;
 end;
 
+{ A CD image with two files. Sectors cuts it off. }
+procedure MakeImage(const Name: string; Sectors: Integer);
+const
+  SectorBytes = 2048;
+var
+  Image: array[0..22 * SectorBytes + SectorBytes - 1] of Char;
+  Stream: TFileStream;
+
+  { Name is '' for the root folder's own record. }
+  procedure Entry(At: Integer; const Name: string; Sector, Size: Integer; Folder: Boolean);
+  begin
+    Image[At] := Char(34 + Length(Name) + Ord(Odd(Length(Name))));
+    PInteger(@Image[At + 2])^ := Sector;
+    PInteger(@Image[At + 10])^ := Size;
+    Image[At + 25] := Char(2 * Ord(Folder));
+    Image[At + 32] := Char(Length(Name));
+    if Name <> '' then Move(Name[1], Image[At + 33], Length(Name));
+  end;
+
+begin
+  FillChar(Image, SizeOf(Image), 0);
+  Move(PChar(#1'CD001')^, Image[16 * SectorBytes], 6);
+  Entry(16 * SectorBytes + 156, '', 18, SectorBytes, True);
+  Entry(18 * SectorBytes, 'DATA', 19, SectorBytes, True);
+  Entry(18 * SectorBytes + 38, 'TEXTE', 20, SectorBytes, True);
+  Entry(19 * SectorBytes, 'MODATYP.DAT;1', 21, MarkSizes[atRules], False);
+  Entry(20 * SectorBytes, 'START.TXT;1', 22, 5, False);
+  Stream := TFileStream.Create(Name, fmCreate);
+  Stream.WriteBuffer(Image, Sectors * SectorBytes);
+  Stream.Free;
+end;
+
+procedure CheckPrograms;
+const
+  Names: array[0..2] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32MP.EXE', 'WAVEMIX.DLL');
+  { 2020 as a DOS date. }
+  Oldest = (2020 - 1980) shl 25;
+var
+  I: Integer;
+  Stream: TMemoryStream;
+begin
+  Stream := TMemoryStream.Create;
+  Check(BuildTime(Stream) = 0, 'build time of nothing');
+  for I := Low(Names) to High(Names) do
+  begin
+    Stream.LoadFromFile(Names[I]);
+    Check(BuildTime(Stream) > Oldest, 'build time of ' + Names[I]);
+    Stream.Size := 1000;
+    Check(BuildTime(Stream) = 0, 'build time of half of ' + Names[I]);
+  end;
+  Stream.Free;
+end;
+
 procedure CheckData;
 const
   Folders: array[0..6] of string = ('TEXTE', 'SZENARIO', 'FILMHI', 'GRAFIK', 'MAPS', 'SPRADEU1', 'SOUND');
@@ -116,6 +169,8 @@ begin
     for I := 0 to 2 do MakeFile(Game + '\' + Builds[TBuild(I)].FileName, 9);
     Check(MissingPart(Game, gbLan) = 'WAVEMIX.DLL', 'missing WAVEMIX.DLL');
     MakeFile(Game + '\WAVEMIX.DLL', 9);
+    Check(MissingPart(Game, gbLan) = 'GRAFIK\FONT.BMP', 'a copy that stopped halfway');
+    MakeFile(Game + '\GRAFIK\FONT.BMP', 9);
     Check(MissingPart(Game, gbLan) = '', 'game without setup.dat');
     PrepareFolder(Game);
     Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbLan) = ''), 'made setup.dat');
@@ -130,11 +185,33 @@ begin
     MakeFile(Game + '\' + MarkNames[atRules], MarkSizes[atRules]);
     Check(SourceKind(Base + '\one') = Ord(skGerman), 'source from the folder above');
     Check(SourceKind(Base) = -1, 'no source');
+    MakeImage(Base + '\cd.iso', 23);
+    Check(SourceKind(Base + '\cd.iso') = Ord(skGerman), 'image');
+    MakeImage(Base + '\cd.iso', 22);
+    Check(SourceKind(Base + '\cd.iso') = -1, 'an image that is cut off');
+    SysUtils.DeleteFile(Base + '\cd.iso');
+    { The lower quality alone is enough. }
+    RenameFile(Game + '\SOUND', Game + '\SOUNDLO');
+    MakeFile(Game + '\SOUNDLO\BREMS8B.WAV', 18482);
+    Check((MissingPart(Game, gbLan) = '') and (DataTitle(GameData(Game)) = 'German CD'), 'low quality sound');
+    RenameFile(Game + '\SOUNDLO', Game + '\SOUND');
+    MakeFile(Game + '\' + MarkNames[atSound], MarkSizes[atSound]);
     Installer.Offer(Game);
     Installer.Offer(Base);
     Check((Installer.SourcePath(skGerman) = Game) and not Installer.Complete, 'offered source');
     Check((Installer.ShortName(AllAssets) = 'german') and (Installer.ShortName([atMusic]) = 'mixed') and
       (Installer.ShortName([]) = 'free'), 'folder names');
+    { Game has neither movies nor maps, so a whole copy found later replaces it, and not the other way round. }
+    for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Base + '\whole\' + MarkNames[Asset], MarkSizes[Asset]);
+    MakeFile(Base + '\whole\TEXTE\START.TXT', 5);
+    MakeFile(Base + '\whole\GRAFIK\FONT.BMP', 5);
+    MakeFile(Base + '\whole\FILMHI\TITEL.AVI', 5);
+    MakeFile(Base + '\whole\MAPS\TUTORIAL.MAP', 5);
+    Installer.Offer(Base + '\whole');
+    Check(Installer.SourcePath(skGerman) = Base + '\whole', 'a whole source replaces half a copy');
+    Installer.Offer(Game);
+    Check(Installer.SourcePath(skGerman) = Base + '\whole', 'a whole source stays');
+    RemoveTree(Base + '\whole');
     Installer.Remove(skGerman);
     { English, with German speech from elsewhere. }
     MakeFile(Game + '\UPGRADE\SZENARIO.TXT', 5);
@@ -157,7 +234,7 @@ begin
     Check(DataTitle(GameData(Game)) = 'free assets', 'free data');
     Check(SourceKind(Game) = Ord(skFree), 'free source');
     SysUtils.DeleteFile(Game + '\' + MarkNames[atMusic]);
-    Check(DataTitle(GameData(Game)) = 'incomplete', 'incomplete data');
+    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbLan) = MarkNames[atMusic]), 'incomplete data');
     { The original installer leaves files on the CD. }
     MakeFile(Base + '\two\setup.dat', 0);
     with TStringList.Create do
@@ -307,6 +384,7 @@ end;
 
 begin
   CheckGames;
+  CheckPrograms;
   try
     CheckData;
     CheckProtocol;

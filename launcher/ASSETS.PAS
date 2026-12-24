@@ -32,6 +32,8 @@ type
     constructor Create(const Path: string);
     destructor Destroy; override;
     function Has(const Name: string): Boolean;
+    { False for a copy that stopped halfway. }
+    function Whole: Boolean;
     function Read(const Name: string): string;
     procedure Copy(const Name, Target: string);
     function Size(const Name: string): Integer;
@@ -50,8 +52,9 @@ type
     destructor Destroy; override;
     { Replaces the source of the same kind. }
     function Add(const Path: string): TSourceKind;
-    { Adds only a kind that has no source yet, without raising exceptions. }
+    { Adds only a kind that has no source yet or an incomplete one, without raising exceptions. }
     procedure Offer(const Path: string);
+    { Nothing is left to search for. }
     function Complete: Boolean;
     function Count: Integer;
     procedure Remove(Kind: TSourceKind);
@@ -72,6 +75,7 @@ const
   SourceNames: array[TSourceKind] of string = ('original German', 'original English', 'free');
 
 procedure RemoveTree(const Folder: string);
+function IsSource(const Path: string): Boolean;
 
 implementation
 
@@ -252,7 +256,14 @@ const
   DescriptorSector = 16;
 var
   Buffer: array[0..SectorBytes - 1] of Char;
-  I: Integer;
+  I, File_: Integer;
+
+  procedure Incomplete;
+  begin
+    raise Exception.Create(FPath + Local(' is incomplete. Copy or download it again.',
+      ' ist unvollst'#228'ndig. Kopieren oder laden Sie es noch einmal.'));
+  end;
+
 begin
   FImage := TFileStream.Create(FPath, fmOpenRead or fmShareDenyWrite);
   for I := Low(Layouts) to High(Layouts) do
@@ -265,6 +276,10 @@ begin
     begin
       { The root folder's record starts at byte 156. }
       ListImage(PLongWord(@Buffer[158])^, PLongWord(@Buffer[166])^, '', 0);
+      for File_ := 0 to FFiles.Count - 1 do
+        with TEntry(FFiles.Objects[File_]) do
+          if (Int64(Sector) + (Size + SectorBytes - 1) div SectorBytes - 1) * FSectorSize + FDataOffset + SectorBytes >
+            FImage.Size then Incomplete;
       Exit;
     end;
   end;
@@ -323,6 +338,14 @@ end;
 function TAssetSource.Has(const Name: string): Boolean;
 begin
   Result := Index(Name) >= 0;
+end;
+
+function TAssetSource.Whole: Boolean;
+var
+  Asset: TAssetType;
+begin
+  Result := Has('GRAFIK\FONT.BMP') and Has('FILMHI\TITEL.AVI') and Has('MAPS\TUTORIAL.MAP');
+  for Asset := Low(TAssetType) to High(TAssetType) do Result := Result and Has(MarkNames[Asset]);
 end;
 
 function TAssetSource.Size(const Name: string): Integer;
@@ -426,12 +449,32 @@ begin
   except
     on Exception do Exit; { not a source }
   end;
-  if FSources[Source.Kind] = nil then FSources[Source.Kind] := Source else Source.Free;
+  if (FSources[Source.Kind] = nil) or (Source.Whole and not FSources[Source.Kind].Whole) then
+  begin
+    FSources[Source.Kind].Free;
+    FSources[Source.Kind] := Source;
+  end
+  else Source.Free;
+end;
+
+function IsSource(const Path: string): Boolean;
+begin
+  Result := False;
+  try
+    TAssetSource.Create(Path).Free;
+    Result := True;
+  except
+    on Exception do;
+  end;
 end;
 
 function TInstaller.Complete: Boolean;
+var
+  Kind: TSourceKind;
 begin
-  Result := Count = Ord(High(TSourceKind)) + 1;
+  Result := True;
+  for Kind := Low(TSourceKind) to High(TSourceKind) do
+    Result := Result and (FSources[Kind] <> nil) and FSources[Kind].Whole;
 end;
 
 function TInstaller.Count: Integer;
