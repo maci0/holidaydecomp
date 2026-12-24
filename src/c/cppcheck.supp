@@ -129,3 +129,10 @@ redundantAssignment:src/c/game/animation.c
 selfAssignment:src/c/ui/background.c
 knownConditionTrueFalse:src/c/ui/background.c
 variableScope:src/c/ui/background.c
+# AppOnActivate is stored as an event handler; its Self is a plain object pointer like every method's
+constParameterCallback:src/c/ui/background.c
+# the searches by rings test Found again inside the loops that already test it, as in the original
+identicalInnerCondition:src/c/game/game_data.c
+identicalInnerCondition:src/c/game/accounting.c
+# the islands' average rating divides by their land area, zero on a map without islands, as in the original
+zerodivcond:src/c/game/accounting.c

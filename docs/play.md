@@ -122,4 +122,5 @@ Over the internet:
 
 - "Lobby closed: no answer" means that the host left or the code is from an earlier lobby. Ask for a new code.
 - Copy the whole code. It is one long line that starts with `tc`.
+- Nothing to paste after **Copy the invite code**? On Linux without the Flatpak, install `python3`. Wine 10.17 to 11.13 needs it to share the code with other programs.
 - Use the same release on both computers.

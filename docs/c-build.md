@@ -93,8 +93,8 @@ unit (the English EXE keeps their Pascal).
 First the full build runs
 `tools/cbuild/callees.py`, which fails unless every call and data name in the C
 resolves to the original's target and every routine's relocated sites and jump
-tables equal the original's. Currently 1260 routines in 36 units build from
-C with both EXEs matching: 1186 are linked and 74 spliced into the built EXE.
+tables equal the original's. Currently all 1267 routines, in 36 units, build from
+C with both EXEs matching: 1187 are linked and 80 spliced into the built EXE.
 
 Known limits: DCC rejects every System
 standard routine as an EXTRN (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`,

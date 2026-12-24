@@ -511,6 +511,14 @@ void THintergrund__backgroundimageClick(TObject Sender, void *Self)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00003a4d */
+void THintergrund__FormCreate(TObject Sender, THintergrund *Self)
+{
+    METHOD_STORE(&((TApplicationFields *)Application)->OnActivate, (void *)THintergrund__AppOnActivate, Self);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00003a77 */
 void THintergrund__FormActivate(TObject Sender, void *Self)
 {

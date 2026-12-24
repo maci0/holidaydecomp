@@ -16,7 +16,7 @@ void DrawActiveModeButton(int8_t ButtonIndex)
     ModeButtonCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(ButtonBitmap));
     MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->ButtonImage));
     BitBlt(MainMapCanvasHandle, ModeBarBounds[ButtonIndex][0], 0, 25, 25, ModeButtonCanvasHandle,
-           ModeBarBounds[ButtonIndex][0], 0, 0x00CC0020L);
+           ModeBarBounds[ButtonIndex][0], 0, SRCCOPY);
 }
 #endif
 

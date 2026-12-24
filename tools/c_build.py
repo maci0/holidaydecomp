@@ -224,7 +224,9 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
     cache: a directory of Borland listings and finished objects, by the hash of what makes them."""
     tools = root / "tools" / "cbuild"
     stem = name + "".join(f"-{d[0].lower()}" for d in defines)
-    (work / f"{stem}.c").write_text(flatten(source), encoding="latin-1")
+    # Borland compares 32 characters of a name, but all of one that straddles its input buffer
+    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", flatten(source))
+    (work / f"{stem}.c").write_text(text, encoding="latin-1")
     def run(*argv: str) -> None:
         result = subprocess.run(argv, capture_output=True, text=True)
         if result.returncode:

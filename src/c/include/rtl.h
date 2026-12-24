@@ -104,12 +104,16 @@ extern int INT_REMAINDER(int Right, int Left);
 extern int INT_QUOTIENT(int Right, int Left);
 extern int32_t LONG_ABS(int32_t Value);
 extern int32_t LONG_LOW_WORD(int32_t Value);
-extern int CDECL __abs__(int Value); /* compiled inline */
+extern int32_t LONG_NEGATED(uint32_t Value); /* of a Word, in 32 bits */
+extern int CDECL __abs__(int Value);         /* compiled inline */
 #define INT_ABS(Value) __abs__(Value)
+/* System.Round of a Double: Borland's conversion, for which asmopt calls Delphi's Round */
+#define ROUND(Value) ((int32_t)(Value))
 /* Keeps an arm apart from others that end alike: an instruction of its own, which asmopt drops */
 #define ARM_ENDS() (_CX = 0x7000 + __LINE__)
-extern void LONG_STORE(int32_t Value, int32_t *Dest);     /* *Dest = Value, the value formed first */
-extern uint8_t LONG_GREATER(int32_t Right, int32_t Left); /* conditions only */
+extern void LONG_STORE(int32_t Value, int32_t *Dest);            /* *Dest = Value, the value formed first */
+extern void METHOD_STORE(TMethod *Dest, void *Code, void *Self); /* *Dest = Self's method */
+extern uint8_t LONG_GREATER(int32_t Right, int32_t Left);        /* conditions only */
 extern uint8_t LONG_AT_LEAST(int32_t Right, int32_t Left);
 extern uint8_t LONG_LESS(int32_t Right, int32_t Left);
 extern uint8_t LONG_AT_MOST(int32_t Right, int32_t Left);
@@ -132,8 +136,11 @@ extern uint8_t LONG_EQUAL(int32_t Right, int32_t Left);
 #define INT_ABS(Value) ((Value) < 0 ? -(Value) : (Value))
 #define LONG_ABS(Value) ((Value) < 0 ? -(Value) : (Value))
 #define LONG_LOW_WORD(Value) ((Value) & 0xFFFFL)
+#define LONG_NEGATED(Value) (-(int32_t)(Value))
+#define ROUND(Value) ((int32_t)((Value) < 0 ? (Value) - 0.5 : (Value) + 0.5)) /* Delphi rounds halves to even */
 #define ARM_ENDS() ((void)0)
 #define LONG_STORE(Value, Dest) (*(Dest) = (Value))
+#define METHOD_STORE(Dest, Method, Object) ((Dest)->Code = (Method), (Dest)->Self = (Object))
 #endif
 /* REF ARGS */ extern void FillChar(void *Dest, uint16_t Count, uint8_t Value);
 extern uint16_t Random(uint16_t Range);
@@ -146,5 +153,26 @@ extern void TObject__Free(void *Self);
 extern void RecordStore(void *Source, void *Dest, uint16_t Size);   /* System record assignment */
 extern void RecordParam(void NEAR *Copy, void *Arg, uint16_t Size); /* Delphi value-record copy, expanded by asmopt */
 extern void StrParam(uint8_t NEAR *Copy, uint8_t *Arg);             /* Delphi value-string copy, expanded by asmopt */
+
+/* Turbo Pascal's six-byte Real, which System's helpers take in AX, BX and DX */
+typedef struct {
+    uint16_t Low, Middle, High;
+} TReal;
+#ifdef __BORLANDC__
+extern void SysLongToReal(int32_t Value);
+extern double SysRealToDouble(void);
+extern double SysSin(double Value);
+#define REAL_STORE(Dest, Value)                                                                                        \
+    (SysLongToReal(Value), (Dest).Low = _AX, (Dest).Middle = _BX, (Dest).High = _DX) /* Dest := Value, a LongInt */
+#define REAL_VALUE(Source) (_AX = (Source).Low, _BX = (Source).Middle, _DX = (Source).High, SysRealToDouble())
+#define CODE_SINGLE(Offset, Value) (*(const float _cs *)(Offset)) /* a constant before the routine */
+#else
+extern double SysSin(double Value);
+extern void StoreReal(TReal *Dest, int32_t Value);
+extern double RealValue(const TReal *Source);
+#define REAL_STORE(Dest, Value) StoreReal(&(Dest), Value)
+#define REAL_VALUE(Source) RealValue(&(Source))
+#define CODE_SINGLE(Offset, Value) ((float)(Value))
+#endif
 
 #endif

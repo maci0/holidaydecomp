@@ -59,7 +59,7 @@ extern void AddFinanceAccountValue(int8_t AccountIndex, int32_t Amount, TFinance
 extern int32_t GetFinanceAccountValue(int8_t AccountIndex, TFinanceWindowState *Window);
 extern void RefreshFinanceAccountSummary(TFinanceWindowState *Window);
 extern void RefreshFinanceAccountTotals(TFinanceWindowState *Window);
-extern void DrawFinanceHistoryGraphs(void *Window);
+extern void DrawFinanceHistoryGraphs(TFinanceWindowState *Window);
 extern void HideFinanceValueControls(TFinanceWindowState *Window);
 extern void RefreshFinanceValueCaptions(TFinanceWindowState *Window);
 extern void RedrawFinanceWindow(TFinanceWindowState *Window);

@@ -1018,9 +1018,7 @@ void PlaceSelectedConstructionLine(void)
 
 #define LINE_IS_WIDE() RIGHT_FIRST(_CX, __abs__(DISTANCE(StartX, EndX)), >, __abs__(DISTANCE(StartY, EndY)))
 #define PLACE_LINE(CanPlace, Place, Tile, Last, Within, Step)                                                          \
-    for (;;) {                                                                                                         \
-        if (!(CanPlace(TileX, TileY) && (Within)))                                                                     \
-            break;                                                                                                     \
+    while (CanPlace(TileX, TileY) && (Within)) {                                                                       \
         if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FIRST_ROAD_TERRAIN ||                                          \
              ReadBoundedTerrainBaseKind(TileX, TileY) > LAST_RIVER_BRIDGE_TERRAIN) &&                                  \
             (ReadBoundedTileOwnerId(TileX, TileY) == 0 ||                                                              \
@@ -1035,9 +1033,7 @@ void PlaceSelectedConstructionLine(void)
         Tile Step;                                                                                                     \
     }
 #define FIND_CROSSING_END(Tile, Within, Step, Back)                                                                    \
-    for (;;) {                                                                                                         \
-        if (!(CanPlaceConstructionCrossingTile(TileX, TileY) && (Within)))                                             \
-            break;                                                                                                     \
+    while (CanPlaceConstructionCrossingTile(TileX, TileY) && (Within)) {                                               \
         Tile Step;                                                                                                     \
     }                                                                                                                  \
     Tile Back

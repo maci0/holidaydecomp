@@ -393,16 +393,12 @@ void NEAR RaiseAuctionBid(int Bidder)
     OPEN_BIDDER_CANVASES();
     L.Stamp = GetTickCount();
     L.SpriteY = 235;
-    for (;;) {
-        if (L.SpriteY <= 167)
-            break;
+    while (L.SpriteY > 167) {
         DRAW_BIDDER_SIGN();
         L.SpriteY = L.SpriteY - 4;
     }
     L.SpriteY = 167;
-    for (;;) {
-        if (L.SpriteY >= 238)
-            break;
+    while (L.SpriteY < 238) {
         DRAW_BIDDER_SIGN();
         L.SpriteY = L.SpriteY + 4;
     }
@@ -497,7 +493,7 @@ void TAuktionsform__leisteMouseDown(TObject Sender, uint8_t Button, uint8_t Shif
         AuctionPressedRegion = 6;
         AuctionBlitSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
         AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->leiste));
-        BitBlt(AuctionTransferBlitDC, 0, 0, 16, 16, AuctionBlitSourceDC, 0, 0, 0x00CC0020L);
+        BitBlt(AuctionTransferBlitDC, 0, 0, 16, 16, AuctionBlitSourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(AuctionForm->leiste);
         ResolveAuctionWithComputerBid();
     }
@@ -546,7 +542,7 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
     TGraphic__LoadFromFile(L.Temp, AuctionTitleStripWorkBitmap);
     AuctionTransferBlitDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionTitleStripWorkBitmap));
     AuctionBackgroundCopyDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->leiste));
-    BitBlt(AuctionBackgroundCopyDC, 0, 0, 340, 16, AuctionTransferBlitDC, 0, 0, 0x00CC0020L);
+    BitBlt(AuctionBackgroundCopyDC, 0, 0, 340, 16, AuctionTransferBlitDC, 0, 0, SRCCOPY);
     TObject__Free(AuctionTitleStripWorkBitmap);
     DrawBitmapText(*(TObject *)&AuctionForm->leiste, 10, 0, 0, AuctionRegions[5][2] - AuctionRegions[5][0], 0, 1,
                    AuctionTexts[10]);
@@ -597,7 +593,7 @@ void TAuktionsform__knopfimageDown(TObject Sender, uint8_t Button, uint8_t Shift
             DrawBitmapText(AUCTION_KNOPF, 10, 201, 18, 100, 0, 1, AuctionTexts[2]);
             TControl__Refresh(AuctionForm->knopfimage);
         } else
-            ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+            ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
     }
     if (PointInAuctionRegion(X, Y, 4)) {
         DRAW_PRESSED_BUTTON(4);
@@ -624,7 +620,7 @@ void TAuktionsform__knopfimageMouseUp(TObject Sender, uint8_t Button, uint8_t Sh
             AuctionPanelBitmapDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionPanelBitmap));
             AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->knopfimage));
             BitBlt(AuctionTransferBlitDC, AuctionRegions[2][0], AuctionRegions[2][1], 340, 65, AuctionPanelBitmapDC, 0,
-                   0, 0x00CC0020L);
+                   0, SRCCOPY);
             DrawBitmapText(AUCTION_KNOPF, 10, 46, 8, 128, 0, 1, AuctionTexts[8]);
             DrawBitmapText(AUCTION_KNOPF, 10, 46, 22, 128, 0, 1, AMOUNT_TEXT(AuctionAmount0));
             DrawBitmapText(AUCTION_KNOPF, 10, 200, 6, 100, 0, 1,

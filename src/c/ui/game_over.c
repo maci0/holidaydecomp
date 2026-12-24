@@ -845,9 +845,7 @@ void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
         FirstRegionChildCount--;
     } else {
         Current = FirstRegionChildHead->Next;
-        for (;;) {
-            if (Current == 0 || Found != 0)
-                break;
+        while (Current != 0 && Found == 0) {
             if (TileX == Current->X && TileY == Current->Y)
                 Found = 1;
             else {
@@ -890,9 +888,7 @@ void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY)
         SecondRegionChildCount--;
     } else {
         Current = SecondRegionChildHead->Next;
-        for (;;) {
-            if (Current == 0 || Found != 0)
-                break;
+        while (Current != 0 && Found == 0) {
             if (TileX == Current->X && TileY == Current->Y)
                 Found = 1;
             else {
@@ -931,9 +927,7 @@ void RemovePlacementNode(TPlacementNode *Placement)
             PlacementNodeCount--;
         } else {
             Current = PlacementHead->Next;
-            for (;;) {
-                if (Current == 0 || Found != 0)
-                    break;
+            while (Current != 0 && Found == 0) {
                 if (Current == Placement)
                     Found = 1;
                 else {
@@ -970,9 +964,7 @@ void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildN
             Found = 1;
         } else {
             Node = (*Head)->Next;
-            for (;;) {
-                if (Node == 0 || Found != 0)
-                    break;
+            while (Node != 0 && Found == 0) {
                 if (Node->Child == ChildNode)
                     Found = 1;
                 else {
@@ -1008,9 +1000,7 @@ void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChild
             Found = 1;
         } else {
             Node = (*Head)->Next;
-            for (;;) {
-                if (Node == 0 || Found != 0)
-                    break;
+            while (Node != 0 && Found == 0) {
                 if (Node->Child == ChildNode)
                     Found = 1;
                 else {
@@ -1033,10 +1023,8 @@ void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChild
 /* FRAME 4 */
 void FreeFirstRegionChildList(void)
 {
-    for (;;) {
+    while (FirstRegionChildHead != 0) {
         TObject Next;
-        if (FirstRegionChildHead == 0)
-            break;
         Next = *(TObject *)&FirstRegionChildHead->Next;
         FreeMem(*(TObject NEAR *)&FirstRegionChildHead, FIRST_REGION_CHILD_NODE_BYTES);
         *(TObject NEAR *)&FirstRegionChildHead = Next;
@@ -1050,10 +1038,8 @@ void FreeFirstRegionChildList(void)
 /* FRAME 4 */
 void FreeSecondRegionChildList(void)
 {
-    for (;;) {
+    while (SecondRegionChildHead != 0) {
         TObject Next;
-        if (SecondRegionChildHead == 0)
-            break;
         Next = *(TObject *)&SecondRegionChildHead->Next;
         FreeMem(*(TObject NEAR *)&SecondRegionChildHead, SECOND_REGION_CHILD_NODE_BYTES);
         *(TObject NEAR *)&SecondRegionChildHead = Next;
@@ -1067,10 +1053,8 @@ void FreeSecondRegionChildList(void)
 /* FRAME 4 */
 void FreePlacementList(void)
 {
-    for (;;) {
+    while (PlacementHead != 0) {
         TObject Next;
-        if (PlacementHead == 0)
-            break;
         Next = *(TObject *)&PlacementHead->Next;
         FreeMem(*(TObject NEAR *)&PlacementHead, sizeof(TPlacementNode));
         *(TObject NEAR *)&PlacementHead = Next;
@@ -1084,10 +1068,8 @@ void FreePlacementList(void)
 /* FRAME 4 */
 void FreeFirstRegionChildReferences(TRegionChildReference **Head)
 {
-    for (;;) {
+    while (*Head != 0) {
         TObject Next;
-        if (*Head == 0)
-            break;
         Next = *(TObject *)&(*Head)->Next;
         FreeMem(*(TObject *)Head, sizeof(TRegionChildReference));
         *(TObject *)Head = Next;
@@ -1100,10 +1082,8 @@ void FreeFirstRegionChildReferences(TRegionChildReference **Head)
 /* FRAME 4 */
 void FreeSecondRegionChildReferences(TRegionChildReference **Head)
 {
-    for (;;) {
+    while (*Head != 0) {
         TObject Next;
-        if (*Head == 0)
-            break;
         Next = *(TObject *)&(*Head)->Next;
         FreeMem(*(TObject *)Head, sizeof(TRegionChildReference));
         *(TObject *)Head = Next;
@@ -1370,10 +1350,8 @@ void InitializeRegionList(void)
 /* FRAME 4 */
 void FreeRegionList(void)
 {
-    for (;;) {
+    while (RegionHead != 0) {
         TRegionState *Next;
-        if (RegionHead == 0)
-            break;
         Next = RegionHead->Next;
         FreeFirstRegionChildReferences(&RegionHead->FirstChildReferences);
         FreeSecondRegionChildReferences(&RegionHead->SecondChildReferences);

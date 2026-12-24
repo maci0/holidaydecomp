@@ -449,14 +449,10 @@ void BlitOverviewTiles(uint16_t Left, uint16_t Top, uint16_t Right, uint16_t Bot
     BitBlt(L.DestinationDC, REST_LEFT, REST_TOP, REST_WIDTH, REST_HEIGHT, L.SourceDC, 0, 0, SRCCOPY);
     L.PixelY = Top - 2;
     ARM_ENDS();
-    for (;;) {
-        if (L.PixelY > (int)(Bottom + 2))
-            break;
+    while (L.PixelY <= (int)(Bottom + 2)) {
         L.PixelX = Left - 1;
         ARM_ENDS();
-        for (;;) {
-            if (L.PixelX > (int)(Right + 1))
-                break;
+        while (L.PixelX <= (int)(Right + 1)) {
             OverviewPixelsToMapCell(L.PixelX, L.PixelY, &L.CellX, &L.CellY, &L.PixelRemainderX, &L.PixelRemainderY,
                                     Window);
             if (IsValidPackedMapPoint(*(int32_t *)&L.CellX) &&
@@ -585,10 +581,10 @@ void DrawOverviewViewportOutline(TOverviewWindowView *Window)
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->ViewportOutlineBitmap));
     BitBlt(L.DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
            OutlineGeometry[MapFacing][1], L.SourceDC, OutlineGeometry[MapFacing][2], OutlineGeometry[MapFacing][3],
-           0x008800C6L);
+           SRCAND);
     BitBlt(L.DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
            OutlineGeometry[MapFacing][1], L.SourceDC, OutlineGeometry[MapFacing][4], OutlineGeometry[MapFacing][5],
-           0x00660046L);
+           SRCINVERT);
 }
 #endif
 
@@ -868,7 +864,7 @@ void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
         DeltaY = Window->VerticalScrollMinimum - Window->MapScrollPixelY;
     BitBlt(DestinationDC, (uint16_t)ClampNonNegative(-DeltaX), (uint16_t)ClampNonNegative(-DeltaY),
            DISTANCE(__abs__(DeltaX), Window->MapImageWidth), DISTANCE(__abs__(DeltaY), Window->MapImageHeight),
-           DestinationDC, (uint16_t)ClampNonNegative(DeltaX), (uint16_t)ClampNonNegative(DeltaY), 0x00CC0020L);
+           DestinationDC, (uint16_t)ClampNonNegative(DeltaX), (uint16_t)ClampNonNegative(DeltaY), SRCCOPY);
     Window->MapScrollPixelX = (_AX = Window->MapScrollPixelX, _AX + DeltaX);
     Window->MapScrollPixelY = (_AX = Window->MapScrollPixelY, _AX + DeltaY);
     if (DeltaX > 0)
@@ -1025,9 +1021,8 @@ void DrawOverviewVerticalThumb(TOverviewWindowView *Window)
     } L;
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->VerticalScrollImage));
-    BitBlt(L.DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, L.SourceDC, 0, 16, 0x008800C6L); /* SRCAND */
-    BitBlt(L.DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, L.SourceDC, 16, 16,
-           0x00660046L); /* SRCINVERT */
+    BitBlt(L.DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, L.SourceDC, 0, 16, SRCAND);
+    BitBlt(L.DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, L.SourceDC, 16, 16, SRCINVERT);
     TControl__Refresh(Window->VerticalScrollImage);
 }
 #endif
@@ -1277,10 +1272,8 @@ void DrawOverviewHorizontalThumb(TOverviewWindowView *Window)
     } L;
     L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
-    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 0, 0,
-           0x008800C6L); /* SRCAND */
-    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 20, 0,
-           0x00660046L); /* SRCINVERT */
+    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 0, 0, SRCAND);
+    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 20, 0, SRCINVERT);
     TControl__Refresh(Window->MenuImage);
 }
 #endif
@@ -1562,8 +1555,7 @@ void RestoreOverviewControlBitmap(void *Image, int8_t ControlIndex, void *Bitmap
     BitBlt(L.DestinationDC, CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Top,
            EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Right),
            EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Bottom),
-           L.SourceDC, CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Top,
-           0x00CC0020L);
+           L.SourceDC, CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Top, SRCCOPY);
 }
 #endif
 
@@ -1594,7 +1586,7 @@ void CopyOverviewImageBackground(void **Image, int8_t ControlIndex, void **Bitma
     BitBlt(L.DestinationDC, 0, 0,
            EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Right),
            EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Bottom),
-           L.SourceDC, 0, 0, 0x00CC0020L);
+           L.SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 

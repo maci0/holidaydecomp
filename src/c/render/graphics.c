@@ -705,9 +705,7 @@ void FormatGroupedNumberString(uint8_t *Result, uint8_t *NumberArg)
         L.SignLength = 1;
     else
         L.SignLength = 0;
-    for (;;) {
-        if (L.SignLength + 2 > L.SeparatorIndex)
-            break;
+    while (L.SignLength + 2 <= L.SeparatorIndex) {
         SysInsert((SysCharStr(L.Temp, L.GroupSep), L.Temp), L.Number, 255, L.SeparatorIndex);
         L.SeparatorIndex = L.SeparatorIndex - 3;
     }
@@ -743,17 +741,13 @@ void NEAR FormatHundredthsString(uint8_t *Result, uint8_t *NumberArg)
         L.SignLength = 1;
     else
         L.SignLength = 0;
-    for (;;) {
-        if (L.Number[0] - L.SignLength >= 3)
-            break;
+    while (L.Number[0] - L.SignLength < 3) {
         SysInsert(CODE_LITERAL(0x1089), L.Number, 255, L.SignLength + 1); /* 0 */
     }
     L.SeparatorIndex = L.Number[0] - 1;
     SysInsert((SysCharStr(L.Temp, L.DecimalSep), L.Temp), L.Number, 255, L.SeparatorIndex);
     L.SeparatorIndex = L.SeparatorIndex - 5;
-    for (;;) {
-        if (L.SignLength + 2 > L.SeparatorIndex)
-            break;
+    while (L.SignLength + 2 <= L.SeparatorIndex) {
         SysInsert((SysCharStr(L.Temp, L.GroupSep), L.Temp), L.Number, 255, L.SeparatorIndex);
         L.SeparatorIndex = L.SeparatorIndex - 3;
     }
@@ -918,9 +912,7 @@ uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int L
     RegionId = GetRegionIdAtCell(FirstX, FirstY);
     Found = 0;
     Distance = 1;
-    for (;;) {
-        if (Found != 0 || Distance >= 5)
-            break;
+    while (Found == 0 && Distance < 5) {
         LastScan = LastX + Distance;
         ScanX = FirstX - Distance;
         if (ScanX <= LastScan) {
@@ -1190,7 +1182,7 @@ void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
     uint16_t DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(InfoStripBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->InfoImage));
-    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->InfoImage->Control.Height, SourceDC, Left, 0, 0x00CC0020L);
+    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->InfoImage->Control.Height, SourceDC, Left, 0, SRCCOPY);
 }
 #endif
 
@@ -1202,8 +1194,7 @@ void RestoreStatusImageStrip(uint16_t Left, uint16_t Width)
     uint16_t DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(StatusStripBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Statusimage));
-    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->Statusimage->Control.Height, SourceDC, Left, 0,
-           0x00CC0020L);
+    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->Statusimage->Control.Height, SourceDC, Left, 0, SRCCOPY);
 }
 #endif
 
@@ -1271,7 +1262,7 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
             PlaySoundEffect(12);
         }
     } else
-        ShowStatusMessage(1);
+        ShowStatusMessage(STATUS_BUILDING_IN_WAY);
 }
 #endif
 
@@ -1330,12 +1321,8 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
         L.Lines[1].OffsetX = 0;
         L.NoWordBreak = 1;
         if (L.Text[0] > 1) {
-            for (;;) {
-                if (L.Text[0] <= L.CharacterIndex)
-                    break;
-                for (;;) {
-                    if (GLYPH_ADVANCE + L.WidthOrCursorX > Width || L.Text[0] <= L.CharacterIndex)
-                        break;
+            while (L.Text[0] > L.CharacterIndex) {
+                while (GLYPH_ADVANCE + L.WidthOrCursorX <= Width && L.Text[0] > L.CharacterIndex) {
                     if (GLYPH == ' ') {
                         L.BreakOrLineIndex = L.CharacterIndex;
                         L.SavedWidthOrLineCount = L.WidthOrCursorX;

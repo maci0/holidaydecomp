@@ -525,9 +525,167 @@ void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceW
     uint16_t DestinationDC, SourceDC;
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[0])); /* Bitmaps[FinanceGraphColorsBitmap] */
-    BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, 0x00CC0020L);
+    BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e151b */
+/* FRAME 32 */
+void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TFinanceWindowState *Window)
+{
+    struct {
+        int Last;
+        double Delta, Interpolated, Step;
+        int SwapCoordinate, Coordinate;
+    } L;
+    if (RIGHT_FIRST(_CX, INT_ABS(Y1 - Y2), >, INT_ABS(X1 - X2))) {
+        if (Y1 > Y2) {
+            L.SwapCoordinate = Y1;
+            Y1 = Y2;
+            Y2 = L.SwapCoordinate;
+            L.SwapCoordinate = X1;
+            X1 = X2;
+            X2 = L.SwapCoordinate;
+        }
+        L.Delta = (int32_t)(X2 - X1);
+        L.Step = L.Delta / (int32_t)(Y2 - Y1);
+        L.Interpolated = X1;
+        DrawFinanceGraphPoint(ColorIndex, X1, Y1, Window);
+        L.Last = Y2;
+        _AX = Y1 + 1;
+        if ((int)_AX <= L.Last)
+            for (L.Coordinate = _AX;; L.Coordinate++) {
+                L.Interpolated = L.Interpolated + L.Step;
+                DrawFinanceGraphPoint(ColorIndex, (int)ROUND(L.Interpolated), L.Coordinate, Window);
+                if (L.Coordinate == L.Last)
+                    break;
+            }
+    } else {
+        L.Delta = (int32_t)(Y2 - Y1);
+        L.Step = L.Delta / (int32_t)(X2 - X1);
+        L.Interpolated = Y1;
+        DrawFinanceGraphPoint(ColorIndex, X1, Y1, Window);
+        L.Last = X2;
+        _AX = X1 + 1;
+        if ((int)_AX <= L.Last)
+            for (L.Coordinate = _AX;; L.Coordinate++) {
+                L.Interpolated = L.Interpolated + L.Step;
+                DrawFinanceGraphPoint(ColorIndex, L.Coordinate, (int)ROUND(L.Interpolated), Window);
+                if (L.Coordinate == L.Last)
+                    break;
+            }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e16b7 */
+/* STRING RESULT */ extern void GetEarlierCalendarMonthName(uint8_t *Result, int32_t Months, void *Calendar);
+/* STRING RESULT */ extern void FormatEarlierCalendarYear(uint8_t *Result, int32_t Years, void *Calendar);
+/* STRING RESULT */ extern void GetCalendarMonthName(uint8_t *Result, void *Calendar);
+/* STRING RESULT */ extern void FormatCalendarYear(uint8_t *Result, void *Calendar);
+#define GRAPH_BOUNDS (Window->ItemBounds[111])
+/* the graph's X at sample Number, and its Y for the history row at Sample */
+#define GRAPH_X(Number)                                                                                                \
+    (int)LONG_SUM(LONG_QUOTIENT(L.With->Count - 1, LONG_PRODUCT(L.Width, Number)), (int32_t)GRAPH_BOUNDS.Left)
+#define GRAPH_Y(Sample) (int)ROUND((L.With->Rows[(int)((Sample) % 120)] - 1)[(int)L.Series] * L.Scale + L.Origin)
+#define DRAW_AMOUNT(Item, Amount)                                                                                      \
+    DrawFinanceText(Item, 2,                                                                                           \
+                    (FormatScaledInteger(L.Shared.Text.First, Amount),                                                 \
+                     PStrCat(L.Shared.Text.First, CODE_LITERAL(0x16B5)), /* _ */                                       \
+                     PStrCat(L.Shared.Text.First, CommonCaptionsPtr[5]), L.Shared.Text.First),                         \
+                    Window)
+#define DRAW_NUMBER(Item, Amount)                                                                                      \
+    DrawFinanceText(Item, 0, (IntToStr(L.Shared.Text.First, Amount), L.Shared.Text.First), Window)
+/* FRAME 568 */
+void DrawFinanceHistoryGraphs(TFinanceWindowState *Window)
+{
+    struct {
+        union {
+            struct {
+                uint8_t Second[256], First[256];
+            } Text;
+            struct {
+                uint8_t Unused[506];
+                int32_t Last;
+            } Loop;
+            struct {
+                uint8_t Unused[508];
+                int32_t Difference;
+            } Wide;
+        } Shared;
+        TFinanceHistory *With; /* with Window->HistoryGraphs^[ViewMode] */
+        int32_t Sample, Series, Width;
+        double Top, Bottom, Span, Origin, Scale;
+    } L;
+    _AL = Window->ViewMode;
+    if (_AL >= 2 && _AL <= 5) {
+        L.With = &(Window->HistoryGraphs - 2)[(int8_t)Window->ViewMode];
+        L.Shared.Wide.Difference = LONG_DIFFERENCE(L.With->MinValue / 2, L.With->MaxValue / 2);
+        L.Span = L.Shared.Wide.Difference;
+        if (L.Span != CODE_SINGLE(0x16AB, 0)) {
+            L.Shared.Loop.Last = GRAPH_BOUNDS.Bottom - 1;
+            L.Bottom = L.Shared.Loop.Last;
+            L.Top = GRAPH_BOUNDS.Top;
+            L.Scale = (L.Top - L.Bottom) / L.Span / CODE_SINGLE(0x16AF, 2);
+            L.Origin = (L.With->MaxValue * L.Bottom - L.With->MinValue * L.Top) / L.Span / CODE_SINGLE(0x16AF, 2);
+            L.Width = GRAPH_BOUNDS.Right - 1 - GRAPH_BOUNDS.Left;
+            L.Series = (uint16_t)ActorCountBytes[1];
+            if (L.Series >= 1)
+                for (;; L.Series--) {
+                    L.Shared.Loop.Last = L.With->Count - 1;
+                    L.Sample = 1;
+                    if (L.Sample <= L.Shared.Loop.Last)
+                        for (;; L.Sample++) {
+                            DrawFinanceGraphLine(
+                                OwnerPaletteIndices[(int)L.Series], GRAPH_X(LONG_DIFFERENCE(1, L.Sample)),
+                                GRAPH_Y(LONG_DIFFERENCE(1, (int32_t)(uint16_t)L.With->First + L.Sample)),
+                                GRAPH_X(L.Sample), GRAPH_Y((int32_t)(uint16_t)L.With->First + L.Sample), Window);
+                            if (L.Sample == L.Shared.Loop.Last)
+                                break;
+                        }
+                    if (L.Series == 1)
+                        break;
+                }
+        }
+        DrawFinanceText(
+            116, 2,
+            (GetEarlierCalendarMonthName(L.Shared.Text.First, 120, GameCalendar),
+             PStrCat(L.Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
+             PStrCat(L.Shared.Text.First,
+                     (FormatEarlierCalendarYear(L.Shared.Text.Second, 10, GameCalendar), L.Shared.Text.Second)),
+             L.Shared.Text.First),
+            Window);
+        DrawFinanceText(117, 0,
+                        (GetCalendarMonthName(L.Shared.Text.First, GameCalendar),
+                         PStrCat(L.Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
+                         PStrCat(L.Shared.Text.First,
+                                 (FormatCalendarYear(L.Shared.Text.Second, GameCalendar), L.Shared.Text.Second)),
+                         L.Shared.Text.First),
+                        Window);
+        _AL = Window->ViewMode;
+        if (_AL == 2 || _AL == 3) {
+            DRAW_AMOUNT(113, L.With->MaxValue);
+            DRAW_AMOUNT(114, (L.With->MaxValue + L.With->MinValue) / 2);
+            DRAW_AMOUNT(115, L.With->MinValue);
+        } else if (_AL == 4 || _AL == 5) {
+            DRAW_NUMBER(113, L.With->MaxValue);
+            DRAW_NUMBER(114, (L.With->MaxValue + L.With->MinValue) / 2);
+            DRAW_NUMBER(115, L.With->MinValue);
+        }
+    }
+}
+#undef GRAPH_BOUNDS
+#undef GRAPH_X
+#undef GRAPH_Y
+#undef DRAW_AMOUNT
+#undef DRAW_NUMBER
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1ba5 */
@@ -746,9 +904,7 @@ void ClearFinanceAccountValues(TFinanceWindowState *Window)
     int8_t PreviousIndex, CurrentIndex;
     PreviousIndex = 0x52;
     CurrentIndex = 0x5F;
-    for (;;) {
-        if (PreviousIndex > 0x5E)
-            break;
+    while (PreviousIndex <= 0x5E) {
         ACCOUNT_VALUE(Window, PreviousIndex) = 0;
         ACCOUNT_VALUE(Window, CurrentIndex) = 0;
         PreviousIndex++;
@@ -766,9 +922,7 @@ void RollFinanceAccountValues(TFinanceWindowState *Window)
     RefreshFinanceAccountTotals(Window);
     PreviousIndex = FIRST_FINANCE_ACCOUNT;
     CurrentIndex = FIRST_PERIOD_ACCOUNT;
-    for (;;) {
-        if (PreviousIndex > PREVIOUS_TOTAL_ACCOUNT)
-            break;
+    while (PreviousIndex <= PREVIOUS_TOTAL_ACCOUNT) {
         ACCOUNT_VALUE(Window, PreviousIndex) = ACCOUNT_VALUE(Window, CurrentIndex);
         ACCOUNT_VALUE(Window, CurrentIndex) = 0;
         PreviousIndex++;

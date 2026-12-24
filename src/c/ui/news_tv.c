@@ -422,7 +422,7 @@ uint8_t NEAR IsMonitorControlHit(int X, int Y, int8_t RegionIndex)
     {                                                                                                                  \
         NewsPressedRegion = (Region);                                                                                  \
         BitBlt(NewsTitleDestDC, MonitorControlBounds[Region][0], MonitorControlBounds[Region][1], 32, 32,              \
-               NewsButtonStripCanvasHandle, (SourceX), 0, 0x00CC0020L);                                                \
+               NewsButtonStripCanvasHandle, (SourceX), 0, SRCCOPY);                                                    \
         TControl__Refresh(MonitorFormPtr->tvimage);                                                                    \
         PlaySoundEffect(8);                                                                                            \
     }
@@ -523,7 +523,7 @@ void HandleMonitorTitleMouseDown(int X, int Y)
         NewsPressedRegion = 5;
         NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
         NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
-        BitBlt(NewsTitleDestDC, 0, 0, 16, 16, NewsTitleSourceDC, 0, 0, 0x00CC0020L);
+        BitBlt(NewsTitleDestDC, 0, 0, 16, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(MonitorFormPtr->tvleiimage);
     }
     if (IsMonitorControlHit(X, Y, 6) && NewsMonitorInputReady == 1) {
@@ -549,7 +549,7 @@ void HandleMonitorTitleMouseUp(int X, int Y)
         CloseNewsMonitor();
     NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsTitleBackgroundBitmap));
     NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
-    BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, 0x00CC0020L);
+    BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(*(TObject *)&MonitorFormPtr->tvleiimage, 10, 0, 0,
                    MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0, 1, NewsTitleTextPtr);
     TControl__Refresh(MonitorFormPtr->tvleiimage);

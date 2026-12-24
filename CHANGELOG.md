@@ -12,6 +12,7 @@
 - The map is no longer cleared before it is redrawn, which could show as flicker while scrolling.
 - The **Multiplayer** page has a list to choose the game, for example one with the free assets.
 - The LAN protocol changed: both players need this release. Saved LAN games still load.
+- **Copy the invite code** works in the Flatpak and with Wine 10.17 to 11.13, such as the stable Wine 11.0. Before, the launcher said "Copied", but other programs could not paste the code.
 
 ## 0.27.0
 

@@ -1,0 +1,103 @@
+"""Hand text that was just copied under Wine to the other programs. Usage: python3 clipboard.py FILE
+
+Wine 10.17 to 11.13 leaves its claim to the X11 clipboard in a buffer until another program copies something; Wine
+commit a33000a6a0 fixes that. If others cannot read the text, this script copies it, and Wine takes over again. FILE has
+the text; it is deleted.
+"""
+
+import ctypes
+import sys
+import time
+from ctypes import byref, c_char_p, c_int, c_long, c_ulong, c_void_p
+from pathlib import Path
+
+READS = 3
+READ_TIME = 1.0  # seconds
+PAUSE = 0.1
+SELECTION_CLEAR, SELECTION_REQUEST, SELECTION_NOTIFY = 29, 30, 31
+ATOM = 4
+Event = c_long * 24  # an XEvent; all members of the selection events are as wide as a long or padded to it
+
+
+class Clipboard:
+    def __init__(self) -> None:
+        self.x11 = x11 = ctypes.CDLL("libX11.so.6")
+        x11.XOpenDisplay.restype = c_void_p
+        x11.XDefaultRootWindow.restype = x11.XCreateSimpleWindow.restype = x11.XInternAtom.restype = c_ulong
+        self.display = x11.XOpenDisplay(None)
+        if not self.display:
+            raise OSError("no X11 display")
+        x11.XDefaultRootWindow.argtypes = [c_void_p]
+        x11.XInternAtom.argtypes = [c_void_p, c_char_p, c_int]
+        x11.XCreateSimpleWindow.argtypes = [c_void_p, c_ulong, *[c_int] * 5, c_ulong, c_ulong]
+        x11.XConvertSelection.argtypes = [c_void_p, *[c_ulong] * 5]
+        x11.XSetSelectionOwner.argtypes = [c_void_p, *[c_ulong] * 3]
+        x11.XGetWindowProperty.argtypes = [c_void_p, c_ulong, c_ulong, c_long, c_long, c_int, c_ulong, *[c_void_p] * 5]
+        x11.XChangeProperty.argtypes = [c_void_p, *[c_ulong] * 3, c_int, c_int, c_void_p, c_int]
+        x11.XSendEvent.argtypes = [c_void_p, c_ulong, c_int, c_long, c_void_p]
+        x11.XPending.argtypes = [c_void_p]
+        x11.XNextEvent.argtypes = [c_void_p, c_void_p]
+        x11.XFree.argtypes = [c_void_p]
+        self.window = x11.XCreateSimpleWindow(self.display, x11.XDefaultRootWindow(self.display), 0, 0, 1, 1, 0, 0, 0)
+        self.clipboard, self.targets, self.utf8, self.property = (
+            x11.XInternAtom(self.display, name, False) for name in
+            (b"CLIPBOARD", b"TARGETS", b"UTF8_STRING", b"HOLIDAY_COPY"))
+        # A program that asks for the text and closes its window must not end this script.
+        self.ignore = ctypes.CFUNCTYPE(c_int, c_void_p, c_void_p)(lambda display, error: 0)
+        x11.XSetErrorHandler(self.ignore)
+
+    def read(self) -> bytes:
+        """The text other programs get now, or b""."""
+        self.x11.XConvertSelection(self.display, self.clipboard, self.utf8, self.property, self.window, 0)
+        end = time.monotonic() + READ_TIME
+        event = Event()
+        while time.monotonic() < end:
+            if not self.x11.XPending(self.display):
+                time.sleep(0.01)
+                continue
+            self.x11.XNextEvent(self.display, event)
+            if event[0] & 0xFF == SELECTION_NOTIFY:
+                break
+        kind, size, rest, data, form = c_ulong(), c_ulong(), c_ulong(), c_void_p(), c_int()
+        self.x11.XGetWindowProperty(self.display, self.window, self.property, 0, 1 << 16, True, 0,
+                                    byref(kind), byref(form), byref(size), byref(rest), byref(data))
+        text = ctypes.string_at(data, size.value) if data.value else b""
+        self.x11.XFree(data)
+        return text
+
+    def share(self, text: bytes) -> None:
+        """Own the clipboard until another program does. The event makes Wine send its claim, usually at once."""
+        self.x11.XSetSelectionOwner(self.display, self.clipboard, self.window, 0)
+        event = Event()
+        while True:
+            self.x11.XNextEvent(self.display, event)
+            if event[0] & 0xFF == SELECTION_CLEAR:
+                return
+            if event[0] & 0xFF == SELECTION_REQUEST:
+                requestor, selection, target, prop, stamp = event[5:10]
+                prop = prop or target
+                if target == self.targets:
+                    known = (c_ulong * 2)(self.targets, self.utf8)
+                    self.x11.XChangeProperty(self.display, requestor, prop, ATOM, 32, 0, known, 2)
+                elif target == self.utf8:
+                    self.x11.XChangeProperty(self.display, requestor, prop, self.utf8, 8, 0, text, len(text))
+                else:
+                    prop = 0
+                answer = Event(SELECTION_NOTIFY, 0, 0, 0, requestor, selection, target, prop, stamp)
+                self.x11.XSendEvent(self.display, requestor, False, 0, answer)
+
+
+def main() -> None:
+    file = Path(sys.argv[1])
+    text = file.read_bytes()
+    file.unlink()
+    clipboard = Clipboard()
+    for _ in range(READS):
+        if clipboard.read() == text:
+            return
+        time.sleep(PAUSE)
+    clipboard.share(text)
+
+
+if __name__ == "__main__":
+    main()

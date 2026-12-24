@@ -48,10 +48,8 @@ int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
     int32_t Result;
     AccountingTotal = 0;
     SecondChildAccountingCursor = SecondRegionChildHead;
-    for (;;) {
+    while (SecondChildAccountingCursor != 0) {
         const TAccountingCategoryNode *With; /* with SecondChildAccountingCursor^ */
-        if (SecondChildAccountingCursor == 0)
-            break;
         With = SecondChildAccountingCursor;
         if (With->Kind == SURF_RENTAL_TILE_KIND && MAP_CELL(TileOwnerIdMap, With->TileX, With->TileY) == ActorIndex)
             AccountingTotal = AccountingTotal + With->AllocatedQuantity;
@@ -72,10 +70,8 @@ int32_t NEAR SumActorClassZeroCountsAboveFee320(uint8_t ActorIndex)
     int32_t Result;
     AccountingTotal = 0;
     FirstChildAccountingCursor = FirstRegionChildHead;
-    for (;;) {
+    while (FirstChildAccountingCursor != 0) {
         const TAccountingClassZeroNode *With; /* with FirstChildAccountingCursor^ */
-        if (FirstChildAccountingCursor == 0)
-            break;
         With = FirstChildAccountingCursor;
         if (MAP_CELL(TileOwnerIdMap, With->TileX, With->TileY) == ActorIndex && With->Fee > 320)
             AccountingTotal = (int32_t)With->ClassZeroCount + AccountingTotal;
@@ -99,10 +95,8 @@ int32_t NEAR ComputeWeightedRegionScore(void)
     WeightedSum = 0;
     TotalWeight = 0;
     RegionAccountingCursor = RegionHead;
-    for (;;) {
+    while (RegionAccountingCursor != 0) {
         const TRegionState *With; /* with RegionAccountingCursor^ */
-        if (RegionAccountingCursor == 0)
-            break;
         With = RegionAccountingCursor;
         WeightedSum = LONG_PRODUCT((int32_t)With->LandTileCount, (int32_t)With->CompositePercent) + WeightedSum;
         TotalWeight = (int32_t)With->LandTileCount + TotalWeight;
@@ -195,6 +189,39 @@ uint8_t NEAR HasPlayerLostScenario(void)
     }
     Result = ScenarioLost;
     return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010512 */
+/* FRAME 512 */
+void NEAR CheckScenarioOutcome(void)
+{
+    if (EndingFinanceColorState[1] == 0) {
+        if (HasPlayerWonScenario()) {
+            EndingFinanceColorState[1] = 1;
+            if (ScenarioStateFlags[1] == 0 && EndingFinanceColorState[0] == 0) {
+                uint8_t DateText[256], NetWorthText[256];
+                EndingRatingScore = ComputePlayerRatingScore(PLAYER);
+                RecordCurrentHighScore(FirstOwnerDisplayName, (DateToStr(DateText, Date()), DateText),
+                                       (FormatScaledInteger(NetWorthText, ComputeActorNetWorth(PLAYER)), NetWorthText),
+                                       EndingRatingScore, HighscoreFormPtr);
+                EndingHasRecordedHighScore = 1;
+            } else {
+                EndingHasRecordedHighScore = 0;
+                EndingRatingScore = 0;
+            }
+            ShowGameOutcomeMovie(EndingFormPtr);
+            ARM_ENDS();
+        } else if (HasPlayerLostScenario()) {
+            EndingFinanceColorState[1] = 0;
+            EndingRatingScore = 0;
+            EndingHasRecordedHighScore = 0;
+            ShowGameOutcomeMovie(EndingFormPtr);
+        }
+    }
 }
 #endif
 #pragma option -O
@@ -398,9 +425,7 @@ int32_t NEAR ComputeBuildingCurrentValue(TObject Node)
 /* adds Value for every node of the list whose tile Actor owns */
 #define SUM_OWNED_NODES(Cursor, Head, Value)                                                                           \
     Cursor = Head;                                                                                                     \
-    for (;;) {                                                                                                         \
-        if (Cursor == 0)                                                                                               \
-            break;                                                                                                     \
+    while (Cursor != 0) {                                                                                              \
         if (MAP_CELL(TileOwnerIdMap, Cursor->X, Cursor->Y) == ActorIndex)                                              \
             AccountingTotal = Value + AccountingTotal;                                                                 \
         Cursor = Cursor->Next;                                                                                         \
@@ -417,10 +442,8 @@ int32_t ComputeActorPropertyValue(uint8_t ActorIndex)
     SUM_OWNED_NODES(SECOND_CHILD, SecondRegionChildHead,
                     ComputeBuildingCurrentValue(*(TObject NEAR *)&SecondChildAccountingCursor))
     PlacementValueCursor = PlacementHead;
-    for (;;) {
+    while (PlacementValueCursor != 0) {
         const TPlacementNode *With; /* with PlacementValueCursor^ */
-        if (PlacementValueCursor == 0)
-            break;
         With = PlacementValueCursor;
         if (MAP_CELL(TileOwnerIdMap, With->CellX, With->CellY) == ActorIndex)
             AccountingTotal = BuildingPrices[With->Kind].BasePrice + AccountingTotal;
@@ -719,13 +742,10 @@ uint8_t NEAR FindClearGroundAroundFootprint(int AnchorY, int AnchorX, int32_t *P
     L.RegionId = GetRegionIdAtCell(L.StartX, L.StartY);
     L.Found = 0;
     L.Radius = 1;
-    for (;;) {
-        if (L.Found != 0 || L.Radius > LAST_CLEAR_GROUND_RADIUS)
-            break;
+    while (L.Found == 0 && L.Radius <= LAST_CLEAR_GROUND_RADIUS) {
         L.X = L.StartX - L.Radius;
-        for (;;) { /* the rows above and below; each test of Found repeats the loop's, as the original does */
-            if (L.Found != 0 || L.EndX + L.Radius < L.X)
-                break;
+        /* the rows above and below; each test of Found repeats the loop's, as the original does */
+        while (L.Found == 0 && L.EndX + L.Radius >= L.X) {
             if (L.Found == 0) {
                 L.Y = L.StartY - L.Radius;
                 KEEP_IF_CLEAR();
@@ -739,9 +759,7 @@ uint8_t NEAR FindClearGroundAroundFootprint(int AnchorY, int AnchorX, int32_t *P
         }
         if (L.Found == 0)
             L.Y = L.StartY - L.Radius + 1;
-        for (;;) { /* the columns to the left and right */
-            if (L.Found != 0 || L.EndY + L.Radius - 1 < L.Y)
-                break;
+        while (L.Found == 0 && L.EndY + L.Radius - 1 >= L.Y) { /* the columns to the left and right */
             if (L.Found == 0) {
                 L.X = L.StartX - L.Radius;
                 KEEP_IF_CLEAR();

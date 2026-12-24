@@ -275,9 +275,7 @@ uint8_t NEAR ClassifyBuildRouteTile(uint16_t TileY, uint16_t TileX)
 #define SEARCH_CHOICE                                                                                                  \
     CandidateFound = 0;                                                                                                \
     Attempts = 1;                                                                                                      \
-    for (;;) {                                                                                                         \
-        if (!(CandidateFound == 0 && Attempts <= 100))                                                                 \
-            break;                                                                                                     \
+    while (CandidateFound == 0 && Attempts <= 100) {                                                                   \
         TAKE_RANDOM_CHOICE;                                                                                            \
         CandidateFound = 1;                                                                                            \
         ChoiceSelected = 1;                                                                                            \
@@ -456,9 +454,7 @@ uint8_t NEAR FindActorBuildSeedInRegion(uint8_t Actor, int32_t *Seed)
     CandidateX = ((TPoint *)Seed)->X;
     CandidateY = ((TPoint *)Seed)->Y;
     SeedRegionId = GetRegionIdAtCell(CandidateX, CandidateY);
-    for (;;) {
-        if (!(SeedFound == 0 && Attempts < 100))
-            break;
+    while (SeedFound == 0 && Attempts < 100) {
         CandidateX = NEARBY_COORDINATE(CandidateX);
         CandidateY = NEARBY_COORDINATE(CandidateY);
         if (LONG_EQUAL((int32_t)(int)GetRegionIdAtCell(CandidateX, CandidateY), (int32_t)SeedRegionId)) {
@@ -551,15 +547,11 @@ uint8_t NEAR HasNearbyOwnedClass01Tile(uint16_t Enclosing)
     L.Result = 0;
     L.MatchingTileFound = 0;
     L.ScanX = UNFOLDED(SITE_X(SITE) - 1) - 1;
-    for (;;) {
-        if (!(UNFOLDED(Footprints[SEARCH_KIND(SEARCH)].Width + SITE_X(SITE) - 1) + 2 >= L.ScanX &&
-              L.MatchingTileFound == 0))
-            break;
+    while (UNFOLDED(Footprints[SEARCH_KIND(SEARCH)].Width + SITE_X(SITE) - 1) + 2 >= L.ScanX &&
+           L.MatchingTileFound == 0) {
         L.ScanY = UNFOLDED(SITE_Y(SITE) - 1) - 1;
-        for (;;) {
-            if (!(UNFOLDED(Footprints[SEARCH_KIND(SEARCH)].Height + SITE_Y(SITE) - 1) + 2 >= L.ScanY &&
-                  L.MatchingTileFound == 0))
-                break;
+        while (UNFOLDED(Footprints[SEARCH_KIND(SEARCH)].Height + SITE_Y(SITE) - 1) + 2 >= L.ScanY &&
+               L.MatchingTileFound == 0) {
             if (IsValidMapPoint(L.ScanX, L.ScanY) != 0 &&
                 !IN_SET(TerrainLikeStructureKinds, MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY))) {
                 _AL = MAP_CELL(TileOwnerIdMap, L.ScanX, L.ScanY);
@@ -654,9 +646,7 @@ uint8_t NEAR FindActorBuildSiteNearSeed(uint8_t Actor, int32_t *Site)
     L.SeedY = ((TPoint *)Site)->Y;
     L.SeedRegionId = GetRegionIdAtCell(L.SeedX, L.SeedY);
     if (L.SeedRegionId != 0) {
-        for (;;) {
-            if (!(L.SiteFound == 0 && L.Attempts <= 50))
-                break;
+        while (L.SiteFound == 0 && L.Attempts <= 50) {
             L.CandidateX = LONG_SUM((uint32_t)Random(SEARCH_SPAN),
                                     RIGHT_FIRST(_DX, L.SeedX - SEARCH_RADIUS, -, Footprints[L.BuildingKind].Width) + 1);
             L.CandidateY =
@@ -987,9 +977,7 @@ uint8_t NEAR TryPrepareQueuedBuildPosition(uint8_t Actor)
     PositionFound = 0;
     QueueEmpty = 0;
     Attempts = 1;
-    for (;;) {
-        if (Attempts > 10 || PositionFound != 0 || QueueEmpty != 0)
-            break;
+    while (Attempts <= 10 && PositionFound == 0 && QueueEmpty == 0) {
         if (SelectQueuedRouteStart(Actor)) {
             RouteCoord = (RouteStartCoordinates - 2)[Actor];
             RouteDirection = (RouteStartDirectionBytes - 2)[Actor];
@@ -1085,12 +1073,10 @@ uint8_t NEAR FindDifferentIslandForActor(uint8_t Actor)
     InitialRegionId = GetRegionIdAtCell(Candidate.X, Candidate.Y);
     InitialRegion = FindRegionById(InitialRegionId);
     Attempts = 0;
-    for (;;) {
-        if (!((GetRegionIdAtCell(Candidate.X, Candidate.Y) == 0 ||
-               (int32_t)InitialRegionId == (int32_t)(int)GetRegionIdAtCell(Candidate.X, Candidate.Y) ||
-               InitialRegion->LandTileCount < 200) &&
-              Attempts < 50))
-            break;
+    while ((GetRegionIdAtCell(Candidate.X, Candidate.Y) == 0 ||
+            (int32_t)InitialRegionId == (int32_t)(int)GetRegionIdAtCell(Candidate.X, Candidate.Y) ||
+            InitialRegion->LandTileCount < 200) &&
+           Attempts < 50) {
         Attempts++;
         _AX = Random(4);
         if (_AX == 0)
@@ -1268,14 +1254,10 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
 /* ADDRESS: MAIN 0x00152a60 */
 void NEAR BalanceActorLoans(uint8_t ActorIndex)
 {
-    for (;;) {
-        if (GetActorBalance(ActorIndex) >= 0 || (ActorLoanRequestFlags - 1)[ActorIndex] != 0)
-            break;
+    while (GetActorBalance(ActorIndex) < 0 && (ActorLoanRequestFlags - 1)[ActorIndex] == 0) {
         TryTakeActorLoan(AILoanStep, ActorIndex);
     }
-    for (;;) {
-        if (GetActorBalance(ActorIndex) <= AILoanStep || GetActorLoanBalance(ActorIndex) < AILoanStep)
-            break;
+    while (GetActorBalance(ActorIndex) > AILoanStep && GetActorLoanBalance(ActorIndex) >= AILoanStep) {
         TryRepayActorLoan(AILoanStep, ActorIndex);
     }
 }
@@ -1295,10 +1277,8 @@ uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Ac
     TSecondRegionChild *SecondChild;
     BestPercent = 100;
     FirstChild = (TFirstRegionChild *)FirstRegionChildHead;
-    for (;;) {
+    while (FirstChild != 0) {
         const TFirstRegionChild *With; /* with FirstChild^ */
-        if (FirstChild == 0)
-            break;
         With = FirstChild;
         if (MAP_CELL(TileOwnerIdMap, With->Node.X, With->Node.Y) == Actor)
             if (LONG_GREATER(LONG_PRODUCT((int32_t)With->ClassZeroCount, With->Fee),
@@ -1310,10 +1290,8 @@ uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Ac
         FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
     }
     SecondChild = (TSecondRegionChild *)SecondRegionChildHead;
-    for (;;) {
+    while (SecondChild != 0) {
         const TSecondRegionChild *With; /* with SecondChild^ */
-        if (SecondChild == 0)
-            break;
         With = SecondChild;
         if (MAP_CELL(TileOwnerIdMap, With->Node.X, With->Node.Y) == Actor)
             if (LONG_GREATER(LONG_QUOTIENT(100, LONG_PRODUCT((uint16_t)With->AllocatedPercent, With->Price)),

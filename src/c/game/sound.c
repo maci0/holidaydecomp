@@ -131,10 +131,8 @@ void QueueBuildingSpecialEvent(int32_t Position, uint8_t BuildingKind)
     uint8_t Queued;
     EventIndex = 1;
     Queued = 0;
-    for (;;) {
+    while (EventIndex <= 3 && Queued == 0) {
         TBuildingEventSlot *With; /* with BuildingEvents^[EventIndex] */
-        if (EventIndex > 3 || Queued != 0)
-            break;
         With = &(BuildingEvents - 1)[EventIndex];
         if (With->Used == 0) {
             Queued = 1;
@@ -525,9 +523,7 @@ void ShortenRunwaySoapCountdown(int32_t Location)
         POINT_BITS(Origin) = Location;
     EventIndex = 1;
     Found = 0;
-    for (;;) {
-        if (EventIndex > SABOTAGE_EVENT_SLOTS || Found != 0)
-            break;
+    while (EventIndex <= SABOTAGE_EVENT_SLOTS && Found == 0) {
         if (PackedMapPositionsEqual((SabotageEvents - 1)[EventIndex].Location, POINT_BITS(Origin)) &&
             (SabotageEvents - 1)[EventIndex].Kind == SABOTAGE_RUNWAY_SOAP)
             Found = 1;
@@ -555,9 +551,7 @@ uint8_t HasSabotageKindAtPosition(int32_t Location, uint8_t Kind)
         POINT_BITS(Origin) = Location;
     EventIndex = 1;
     Found = 0;
-    for (;;) {
-        if (EventIndex > SABOTAGE_EVENT_SLOTS || Found != 0)
-            break;
+    while (EventIndex <= SABOTAGE_EVENT_SLOTS && Found == 0) {
         if (PackedMapPositionsEqual((SabotageEvents - 1)[EventIndex].Location, POINT_BITS(Origin)) &&
             (SabotageEvents - 1)[EventIndex].Kind == Kind)
             Found = 1;
@@ -955,9 +949,7 @@ void NEAR ChargeAndAttemptSabotage(uint8_t Actor, int8_t Kind, int Y, int X, uin
     } else {
         EventIndex = 1;
         Queued = 0;
-        for (;;) {
-            if (EventIndex > 5 || Queued != 0)
-                break;
+        while (EventIndex <= 5 && Queued == 0) {
             if ((SabotageEvents - 1)[EventIndex].Used == 0) {
                 Queued = 1;
                 _DL = Actor;
@@ -991,19 +983,17 @@ void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X)
     int AllowedKindIndex;
     TPoint Coord;
     if (IsValidPackedMapPoint(MAKE_LONG(X, Y)) == 0)
-        ShowStatusMessage(22); /* StatusOutsideMap */
+        ShowStatusMessage(STATUS_OUTSIDE_MAP);
     else if (TileOwnerIdMap[X][Y] == Actor)
-        ShowStatusMessage(25); /* StatusAlreadyYours */
+        ShowStatusMessage(STATUS_ALREADY_YOURS);
     else if (Actor == 1 && LONG_GREATER(GetActorBalance(Actor), SabotageActionTable[Kind].Cost))
-        ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+        ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
     else
         switch (Kind) {
             case 0: /* piranhas */
                 if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[X][Y])) {
                     AllowedKindIndex = 0;
-                    for (;;) {
-                        if (AllowedKindIndex > 5)
-                            break;
+                    while (AllowedKindIndex <= 5) {
                         if (WORD_RIGHT_FIRST(_CX, StructureTileKindMap[X][Y], ==,
                                              SabotageActionTable[Kind].AllowedBuildingKinds[AllowedKindIndex])) {
                             AllowedKindIndex = 5;

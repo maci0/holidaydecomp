@@ -749,7 +749,7 @@ void RepairBuilding(TObject Item, uint8_t Actor)
         }
         With->Condition = 127;
     } else if (Actor == 1)
-        ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+        ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
 }
 #endif
 
@@ -774,7 +774,7 @@ void PayForConstructionSpeedup(void *ConstructionItem, uint8_t Actor)
             SpawnFloatingValueIndicator(MAKE_LONG(With->CellX, With->CellY), SPEEDUP_PRICE);
         }
     } else if (Actor == 1)
-        ShowStatusMessage(14); /* StatusPlayerCannotAfford */
+        ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
 }
 #endif
 
@@ -937,13 +937,9 @@ uint16_t FindClearRegionRoadTileDistance(int MaxRadius, int MinX, int MinY, int 
     RegionId = GetRegionIdAtCell(MinX, MinY);
     Found = 0;
     Radius = 1;
-    for (;;) {
-        if (Found != 0 || Radius > MaxRadius)
-            break;
+    while (Found == 0 && Radius <= MaxRadius) {
         TileX = MinX - Radius;
-        for (;;) { /* the ring's top and bottom rows */
-            if (Found != 0 || MaxX + Radius < TileX)
-                break;
+        while (Found == 0 && MaxX + Radius >= TileX) { /* the ring's top and bottom rows */
             if (Found == 0) {
                 TileY = MinY - Radius;
                 CHECK_RING_TILE(IsClearRegionRoadTile(RegionId, TileX, TileY))
@@ -957,9 +953,7 @@ uint16_t FindClearRegionRoadTileDistance(int MaxRadius, int MinX, int MinY, int 
         }
         if (Found == 0)
             TileY = MinY - Radius + 1;
-        for (;;) { /* its left and right columns */
-            if (Found != 0 || MaxY + Radius - 1 < TileY)
-                break;
+        while (Found == 0 && MaxY + Radius - 1 >= TileY) { /* its left and right columns */
             if (Found == 0) {
                 TileX = MinX - Radius;
                 CHECK_RING_TILE(IsClearRegionRoadTile(RegionId, TileX, TileY))
@@ -996,13 +990,9 @@ uint16_t FindClearFlatWaterTileDistance(int MaxRadius, int MinX, int MinY, int M
     (void)RegionId;
     Found = 0;
     Radius = 1;
-    for (;;) {
-        if (Found != 0 || Radius > MaxRadius)
-            break;
+    while (Found == 0 && Radius <= MaxRadius) {
         TileX = MinX - Radius;
-        for (;;) { /* the ring's top and bottom rows */
-            if (Found != 0 || MaxX + Radius < TileX)
-                break;
+        while (Found == 0 && MaxX + Radius >= TileX) { /* the ring's top and bottom rows */
             if (Found == 0) {
                 TileY = MinY - Radius;
                 CHECK_RING_TILE(IsClearFlatWaterTile(TileX, TileY))
@@ -1016,9 +1006,7 @@ uint16_t FindClearFlatWaterTileDistance(int MaxRadius, int MinX, int MinY, int M
         }
         if (Found == 0)
             TileY = MinY - Radius + 1;
-        for (;;) { /* its left and right columns */
-            if (Found != 0 || MaxY + Radius - 1 < TileY)
-                break;
+        while (Found == 0 && MaxY + Radius - 1 >= TileY) { /* its left and right columns */
             if (Found == 0) {
                 TileX = MinX - Radius;
                 CHECK_RING_TILE(IsClearFlatWaterTile(TileX, TileY))

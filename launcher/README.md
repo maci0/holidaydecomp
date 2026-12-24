@@ -90,6 +90,8 @@ The launcher downloads tailcat from its GitHub release into `tailcat` in its dat
 | Windows 10 version 1803 or later, 64-bit | `tailcat.exe`, unpacked with Windows' own `tar.exe`. A job object ends it with the launcher. |
 | Wine on 64-bit x86 Linux | The Linux `tailcat`, because `tailcat.exe` crashes under Wine. Wine gives Linux programs no pipes and no process handle, so `tunnel.sh` runs it and ends it when the launcher closes or crashes. |
 
+Wine 10.17 to 11.13, including the stable 11.0 in the Flatpak, keeps copied text to itself until another program copies something ([fixed in 11.14](https://github.com/wine-mirror/wine/commit/a33000a6a0)). After **Copy the invite code**, the launcher therefore runs `clipboard.py` with the system's `python3` and libX11. It gets the code in a file, which it deletes. If other programs can already read the code, it changes nothing.
+
 The tunnel ends when the lobby closes or the launcher does. During a game, the launcher asks before it closes. An invite code is as good as a password while its lobby is open, and tailcat accepts the host's code only as an argument, which other users of the guest's computer can see.
 
 `LAUNCHER.INI` keeps the choice as `Internet`.
