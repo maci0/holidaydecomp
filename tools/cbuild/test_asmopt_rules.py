@@ -22,6 +22,45 @@ HEAD = "dword ptr DGROUP:HEAD"
 WITH = "dword ptr [bp-8]"
 
 REWRITES = {
+    "record_elements": ("les bx,dword ptr [bp-8]; mov al,byte ptr es:[bx]; push ax; call far ptr F; cbw; imul ax,ax,44; les bx,dword ptr [bp-4]; "
+                        "add bx,ax; push es; les si,dword ptr [bp-8]; mov al,byte ptr es:[si+20]; mov ah,0; shl ax,2; add bx,ax; pop es; "
+                        "push word ptr es:[bx+84]; ret ",
+                        "les bx,dword ptr [bp-8]; mov al,byte ptr es:[bx+20]; mov ah,0; shl ax,2; push ax; les bx,dword ptr [bp-8]; "
+                        "mov al,byte ptr es:[bx]; push ax; call far ptr F; cbw; imul ax,ax,44; les bx,dword ptr [bp-4]; add bx,ax; pop ax; add bx,ax; "
+                        "push word ptr es:[bx+84]; ret "),
+    "table_elements": ("@1@1:; mov al,byte ptr DGROUP:K; cbw; imul ax,ax,40; mov dx,word ptr DGROUP:I; shl dx,2; add ax,dx; mov bx,ax; "
+                       "mov word ptr DGROUP:T[bx+2],0; ret ",
+                       "@1@1:; mov ax,word ptr DGROUP:I; shl ax,2; mov dx,ax; mov al,byte ptr DGROUP:K; cbw; imul bx,ax,40; add bx,dx; "
+                       "mov word ptr DGROUP:T[bx+2],0; ret "),
+    "swapped_long": ("mov dx,word ptr [bp+4]; mov ax,word ptr [bp+6]; sub dx,word ptr DGROUP:B; sbb ax,word ptr DGROUP:B+2; push ax; push dx; "
+                     "call far ptr LONG_PRODUCT; ret ",
+                     "mov ax,word ptr [bp+4]; mov dx,word ptr [bp+6]; sub ax,word ptr DGROUP:B; sbb dx,word ptr DGROUP:B+2; push dx; push ax; "
+                     "call far ptr LONG_PRODUCT; ret "),
+    "far_factors": ("les bx,dword ptr [bp-8]; mov cx,word ptr es:[bx+14]; mov bx,word ptr es:[bx+12]; les si,dword ptr DGROUP:R; "
+                    "mov dx,word ptr es:[si+32]; mov ax,word ptr es:[si+30]; call far ptr F_LXMUL@",
+                    "les bx,dword ptr [bp-8]; mov ax,word ptr es:[bx+12]; mov dx,word ptr es:[bx+14]; les bx,dword ptr DGROUP:R; "
+                    "mov cx,word ptr es:[bx+30]; mov bx,word ptr es:[bx+32]; call far ptr F_LXMUL@"),
+    "left_before_pointer": ("les di,dword ptr DGROUP:R; mov ax,word ptr DGROUP:T; mov dx,word ptr DGROUP:T+2; mov cx,word ptr es:[di+26]; "
+                            "mov bx,word ptr es:[di+28]; call far ptr F_LDIV@",
+                            "mov ax,word ptr DGROUP:T; mov dx,word ptr DGROUP:T+2; les di,dword ptr DGROUP:R; mov cx,word ptr es:[di+26]; "
+                            "mov bx,word ptr es:[di+28]; call far ptr F_LDIV@"),
+    "held_divisor": ("push word ptr es:[di+6]; les di,dword ptr [bp-4]; imul ax,word ptr es:[di+16],100; pop cx; cwd; idiv cx; "
+                     "mov word ptr DGROUP:G,ax; les di,dword ptr [bp-4]; mov dx,word ptr es:[di+5]; ret ",
+                     "mov cx,word ptr es:[di+6]; les di,dword ptr [bp-4]; imul ax,word ptr es:[di+16],100; cwd; idiv cx; "
+                     "mov word ptr DGROUP:G,ax; mov dx,word ptr es:[di+5]; ret "),
+    "global_compared_first": ("les di,dword ptr DGROUP:R; mov ax,word ptr es:[di+26]; mov dx,word ptr es:[di+28]; cmp dx,word ptr DGROUP:G+2; "
+                              "jl short @1@1; jg short @1@2; cmp ax,word ptr DGROUP:G; ja short @1@2; @1@1:; ret ",
+                              "mov ax,word ptr DGROUP:G; mov dx,word ptr DGROUP:G+2; les di,dword ptr DGROUP:R; cmp dx,word ptr es:[di+28]; "
+                              "jg short @1@1; jl short @1@2; cmp ax,word ptr es:[di+26]; jb short @1@2; @1@1:; ret "),
+    "unspilled_with": ("les di,dword ptr DGROUP:R; mov word ptr [bp-4],di; mov word ptr [bp-2],es; push word ptr DGROUP:R+2; ret ",
+                       "les di,dword ptr DGROUP:R; push word ptr DGROUP:R+2; ret "),
+    "pretested_loops": ("mov ax,word ptr DGROUP:H; mov dx,word ptr DGROUP:H+2; jmp short @1@4; @1@2:; call far ptr F; les bx,dword ptr DGROUP:P; "
+                        "mov ax,word ptr es:[bx]; mov dx,word ptr es:[bx+2]; @1@4:; mov word ptr DGROUP:P,ax; mov word ptr DGROUP:P+2,dx; "
+                        "mov ax,word ptr DGROUP:P; or ax,word ptr DGROUP:P+2; jne short @1@2; ret ",
+                        "mov ax,word ptr DGROUP:H; mov dx,word ptr DGROUP:H+2; mov word ptr DGROUP:P,ax; mov word ptr DGROUP:P+2,dx; @1@4:; "
+                        "mov ax,word ptr DGROUP:P; or ax,word ptr DGROUP:P+2; je @1@4o; call far ptr F; les bx,dword ptr DGROUP:P; "
+                        "mov ax,word ptr es:[bx]; mov dx,word ptr es:[bx+2]; mov word ptr DGROUP:P,ax; mov word ptr DGROUP:P+2,dx; jmp @1@4; "
+                        "@1@4o:; ret "),
     "long_add_fields": ("les di,dword ptr [bp-8]; mov dx,word ptr es:[di+26]; mov ax,word ptr es:[di+28]; les di,dword ptr [bp-4]; "
                         "add dx,word ptr es:[di+26]; adc ax,word ptr es:[di+28]; les di,dword ptr [bp-8]; mov word ptr es:[di+26],dx; "
                         "mov word ptr es:[di+28],ax; ret ",
@@ -623,6 +662,29 @@ def test_a_far_return_address_is_no_argument(monkeypatch: pytest.MonkeyPatch) ->
     assert asmopt._named_value(lines, 2)
 
 
+def test_an_object_passed_by_value_is_two_words(monkeypatch: pytest.MonkeyPatch) -> None:
+    pushes = asmopt.callee_pushes("extern void far * far pascal MAKE(TObject Owner, unsigned char Alloc, void far *Vmt);")
+    assert pushes == {"MAKE": ["L", "l", "w", "P", "p"]}
+    monkeypatch.setattr(asmopt, "CALLEE_PUSHES", pushes)
+    monkeypatch.setattr(asmopt, "REF_CALLEES", {"MAKE": set()})
+    lines = code("push word ptr [bp+8]; push word ptr [bp+6]; push ax; push seg V; push offset V; call far ptr MAKE; ret ")
+    assert asmopt._named_value(lines, 2)
+    monkeypatch.setattr(asmopt, "REF_CALLEES", {})
+    assert not asmopt._named_value(lines, 2)
+
+
+def test_a_virtual_call_on_an_array_element_loads_it_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(asmopt, "FAR_ARRAYS", {"T"})
+    lines = code("push word ptr DGROUP:T+6; push word ptr DGROUP:T+4; les di,dword ptr DGROUP:T+4; les di,dword ptr es:[di]; "
+                 "call dword ptr es:[di+48]; ret ")
+    assert asmopt.far_args(lines) == code("les di,dword ptr DGROUP:T+4; push es; push di; les di,dword ptr es:[di]; call dword ptr es:[di+48]; ret ")
+
+
+def test_a_label_before_the_first_switch_is_no_arm() -> None:
+    body = code("jmp @1@8; @1@1:; mov al,1; jne @1@2; jmp @1@8; @1@2:; jmp word ptr cs:T[bx]; @1@3:; mov al,2; @1@8:; mov cx,1; jmp @1@9; @1@9:; ret ")
+    assert asmopt.switch_tail_copies(body) == body
+
+
 def test_a_second_field_address_reloads_the_record(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(asmopt, "POINTERS", {6})
     field = "mov ax,word ptr [bp+6]; add ax,{}; push word ptr [bp+8]; push ax; "
@@ -711,6 +773,11 @@ def test_long_field_names_covers_a_difference_of_globals():
 def test_arm_ends_marker_leaves_no_instruction():
     out = asmopt.rewrite_proc(code("mov word ptr [bp-2],1; call far ptr F; mov cx,28712; leave; ret "), set(), set())
     assert any("far ptr F" in x for x in out) and not any("cx" in x for x in out)
+
+
+def test_arm_ends_past_source_line_4095_is_a_negative_constant():
+    assert asmopt.arm_ends(code("mov cx,-32553; leave; ret ")) == code("leave; ret ")
+    assert asmopt.arm_ends(code("jne short @1@50; mov cx,-32553; jmp short Done; @1@50:; ret "))[0] == code("jne OVER32983_4")[0]
 
 
 def test_arm_ends_before_a_goto_keeps_the_jump_over_it():
@@ -1189,9 +1256,9 @@ def test_a_static_routine_replaces_its_calls_on_the_callers_frame():
         *code("cmp word ptr [bp+6],3; jne short @2@20050; call far ptr G; @2@20050:"), "F\tendp"]
 
 
-@pytest.mark.parametrize("change", [("[bp+6],3", "[bp-2],3"), ("cmp\tword ptr [bp+6],3", "mov\tdi,3")])
-def test_a_static_routine_with_a_frame_or_saved_registers_is_refused(change):
-    with pytest.raises(SystemExit, match="locals or saved registers"):
+@pytest.mark.parametrize("change", [("mov\tbp,sp", "mov\tbp,ax"), ("cmp\tword ptr [bp+6],3", "mov\tdi,3")])
+def test_a_static_routine_with_another_entry_or_saved_registers_is_refused(change):
+    with pytest.raises(SystemExit, match="saved registers"):
         asmopt.inline_parts([*(x.replace(*change) for x in PART), *_caller()], {"Place"})
 
 
@@ -1242,3 +1309,89 @@ def test_a_widened_table_word_reaches_a_far_field_in_bx_cx():
 def test_a_range_label_from_zero_compares_with_zero(jump):
     out = asmopt.idioms(code(f"or ax,ax; jl short @1@1; cmp ax,24; {jump}; @1@1:; ret "))
     assert out[0] == "\tcmp\tax,0"
+
+
+def test_switch_tail_copies_takes_no_label_behind_an_emptied_arm_for_a_case():
+    lines = code("jmp word ptr cs:@1@C7[bx]; @1@50:; call far ptr F; jne OVER28712_4; jmp short @1@90; OVER28712_4:; "
+                 "@1@60:; mov ax,1; @1@90:; call far ptr G; jmp @1@99; @1@99:; ret ")
+    assert asmopt.switch_tail_copies(lines) == lines
+
+
+def test_a_stored_value_is_read_again_to_be_scaled():
+    assert asmopt.idioms(code("mov ax,word ptr [bp+18]; mov word ptr DGROUP:G,ax; imul ax,ax,40; ret ")) == code(
+        "mov ax,word ptr [bp+18]; mov word ptr DGROUP:G,ax; imul ax,word ptr [bp+18],40; ret ")
+
+
+def test_word_right_first_reads_a_left_operand_in_memory():
+    out = asmopt.word_right_first(code("push ax; push word ptr es:[bx+2]; call far ptr WORD_SUM; ret "))
+    assert out == code("push ax; mov ax,word ptr es:[bx+2]; pop dx; add ax,dx; ret ")
+
+
+def test_int_quotient_divides_by_the_stacked_word():
+    out = asmopt.word_right_first(code("push ax; push ax; call far ptr INT_QUOTIENT; ret "))
+    assert out == code("push ax; pop cx; cwd ; idiv cx; ret ")
+
+
+def test_word_sum_keeps_a_constant_right_operand_even_of_zero():
+    out = asmopt.word_right_first(code("push 0; mov al,byte ptr DGROUP:K; mov ah,0; sub ax,10; push ax; call far ptr WORD_SUM; ret "))
+    assert out == code("mov al,byte ptr DGROUP:K; mov ah,0; sub ax,10; add ax,0; ret ")
+
+
+def test_global_les_reload_after_an_argument_computed_from_a_field():
+    lines = code("les di,dword ptr DGROUP:P; add ax,word ptr es:[di+650]; push ax; push word ptr es:[di+652]; ret ")
+    assert asmopt.global_les_reload(lines) == [*lines[:3], lines[0], *lines[3:]]
+
+
+def test_part_value_holds_a_byte_in_bl():
+    body = code("mov al,byte ptr es:[di+23]; xor ah,ah; mov si,ax; mov ax,word ptr es:[di+2]; mov cx,ax; add di,cx; ") + ["\tmov\tbyte ptr es:[di],`\x10"]
+    assert asmopt.part_value(body) == code(
+        "mov bl,byte ptr es:[di+23]; mov ax,word ptr es:[di+2]; mov cx,ax; add di,cx; mov byte ptr es:[di],bl")
+
+
+@pytest.mark.parametrize("text", [
+    "mov dx,word ptr DGROUP:P; mov ax,word ptr DGROUP:P+2; add dx,43; mov word ptr [bp-4],dx; mov word ptr [bp-2],ax; ret ",  # a pointer
+    "les bx,dword ptr ss:[bx+6]; mov dx,word ptr es:[bx]; mov ax,word ptr es:[bx+2]; add dx,word ptr DGROUP:C; adc ax,word ptr DGROUP:C+2; "
+    "les bx,dword ptr ss:[bx+6]; mov word ptr es:[bx],dx; mov word ptr es:[bx+2],ax; ret ",
+])
+def test_swapped_long_leaves_pointers_and_enclosing_variables(text):
+    assert asmopt.swapped_long(code(text)) == code(text)
+
+
+def test_with_copy_takes_a_part_of_a_record_in_a_part_only():
+    body = code("mov dx,word ptr DGROUP:P; mov ax,word ptr DGROUP:P+2; add dx,238; mov word ptr [bp-4],dx; mov word ptr [bp-2],ax")
+    assert asmopt.with_copy(body) == body
+    assert asmopt.with_copy(body, part=True) == code("les bx,dword ptr DGROUP:P; add bx,238; mov word ptr [bp-4],bx; mov word ptr [bp-2],es")
+
+
+def test_a_static_routine_with_locals_is_rewritten_apart_and_spliced():
+    part = [x for x in PART if x != "\tmov\tbp,sp"]
+    part[part.index("\tpush\tbp")] = "\tenter\t4,0"
+    part[part.index("\tpop\tbp")] = "\tleave\t"
+    part[part.index("\tcmp\tword ptr [bp+6],3")] = "\tcmp\tword ptr [bp-2],3"
+    out = [x for x in asmopt.inline_parts([*part, *_caller()], {"Place"}) if not x.lstrip().startswith(";")]
+    assert out[:2] == ["PART1_Place\tproc\tfar", "\tenter\t4,0"]
+    assert out[-4:] == ["F\tproc\tfar", "\tcall\tfar ptr PART1_Place", "\tcall\tfar ptr PART2_Place", "F\tendp"]
+    spliced = asmopt.splice_parts(out)
+    assert not any("PART" in x or "enter" in x or "leave" in x for x in spliced)
+    assert spliced.count("\tcmp\tword ptr [bp-2],3") == 2
+
+
+def test_pretested_loops_sends_an_arm_to_the_end_of_a_while():
+    test = "mov ax,word ptr DGROUP:P; or ax,word ptr DGROUP:P+2; "
+    lines = code(f"jmp short @1@4; @1@2:; or cx,cx; jne @1@3; mov word ptr DGROUP:P,cx; jmp short @1@4; @1@3:; call far ptr F; @1@4:; {test}"
+                 "je @@7; jmp @1@2; @@7:; ret ")
+    assert asmopt.pretested_loops(lines) == code(
+        f"@1@4:; {test}je @1@4o; or cx,cx; jne @1@3; mov word ptr DGROUP:P,cx; jmp short @1@4e; @1@3:; call far ptr F; @1@4e:; jmp @1@4; @1@4o:; ret ")
+
+
+def test_pretested_loops_moves_a_whole_condition():
+    out = asmopt.pretested_loops(code("jmp short @1@4; @1@2:; inc word ptr [bp-2]; @1@4:; mov ax,word ptr [bp-2]; cmp ax,word ptr [bp+4]; "
+                                      "jge short @1@9; cmp byte ptr [bp-3],0; je short @1@2; @1@9:; ret "))
+    assert out == code("@1@4:; mov ax,word ptr [bp-2]; cmp ax,word ptr [bp+4]; jge short @1@9; cmp byte ptr [bp-3],0; jne @1@4o; "
+                       "inc word ptr [bp-2]; jmp @1@4; @1@4o:; @1@9:; ret ")
+
+
+def test_reload_pass_loads_a_pointer_that_steps_along_a_list_again():
+    lines = code("les di,dword ptr [bp-4]; mov ax,word ptr es:[di+4]; or ax,word ptr es:[di+6]; je @1@9; les di,dword ptr [bp-4]; "
+                 "mov ax,word ptr es:[di+6]; mov dx,word ptr es:[di+4]; mov word ptr [bp-2],ax; mov word ptr [bp-4],dx; @1@9:; ret ")
+    assert asmopt.reload_pass(lines) == lines

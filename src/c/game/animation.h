@@ -15,11 +15,13 @@ extern uint8_t IsPackedPositionVisible(int32_t Position);
 extern void SaveActorBackgroundForDrawing(uint16_t ActorIndex);
 extern void NEAR SortVisibleActorSlots(void);
 extern void SpawnFloatingValueIndicator(int32_t Position, int32_t Value);
-#define WHALE_ACTOR 2              /* MAP.WhaleActorKind */
-#define SHARK_ACTOR 3              /* MAP.SharkActorKind */
-#define EXPLOSION_ACTOR 25         /* MAP.ExplosionActorKind */
-#define TENNIS_ACTOR 4             /* MAP.TennisActorKind */
-#define HELICOPTER_ACTOR 46        /* MAP.HelicopterActorKind */
+#define WHALE_ACTOR 2       /* MAP.WhaleActorKind */
+#define SHARK_ACTOR 3       /* MAP.SharkActorKind */
+#define EXPLOSION_ACTOR 25  /* MAP.ExplosionActorKind */
+#define TENNIS_ACTOR 4      /* MAP.TennisActorKind */
+#define HELICOPTER_ACTOR 46 /* MAP.HelicopterActorKind */
+#define FIRST_ROAD_ACTOR 17
+#define LAST_ROAD_ACTOR 22
 #define DEMOLITION_ACTOR 37        /* MAP.DemolitionActorKind */
 #define CONSTRUCTION_SITE_ACTOR 38 /* MAP.ConstructionSiteActorKind */
 extern void SpawnActorAtPosition(int32_t Position, uint16_t Kind);
@@ -42,6 +44,8 @@ extern void PlaceActorStateInTileLayer(uint16_t ActorIndex);
     FAR_CELL(TByteAnimationFrame, ActorFrames, Row, (uint16_t)Slots[ActorIndex].KindSpecificValue, Register)
 extern void UpdateRoadTrafficSpriteOffsets(uint16_t ActorIndex);
 extern void UpdateHelicopterSpritesAndOffsets(uint16_t ActorIndex);
+extern void UpdateHarborActorSpriteOffsets(uint16_t ActorIndex);
+extern void UpdateSurfChampionshipSpriteOffsets(uint16_t ActorIndex);
 extern uint8_t IsNextActorStepBlocked(uint16_t Direction, uint16_t ActorIndex);
 extern void ReserveNextActorTileState(uint16_t ActorIndex, uint16_t Direction);
 extern void PlayActorSoundWithRemovalChance(uint16_t ActorIndex);

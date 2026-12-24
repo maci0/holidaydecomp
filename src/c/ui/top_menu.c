@@ -131,30 +131,24 @@ void DrawMenuRows(uint16_t UnusedMode)
     if (_AX == 0 || _AX == 1) {
         L.FirstChild = FirstRegionChildHead;
         L.Count = 0;
-        for (;;) {
-            if (L.FirstChild == 0)
-                break;
+        for (; L.FirstChild != 0; L.FirstChild = L.FirstChild->Next) {
             L.With = (TMenuEntryView *)L.FirstChild;
             if (L.Count <= 500 && FAR_CELL(uint8_t, TileOwnerIdMap, L.With->TileX, L.With->TileY, _DX) == 1 &&
                 PlacementRules[L.With->BuildingKind].ClassID == MenuMode) {
                 MenuEntries[L.Count] = (TMenuEntryView *)L.FirstChild;
                 L.Count++;
             }
-            L.FirstChild = L.FirstChild->Next;
         }
     } else {
         L.SecondChild = SecondRegionChildHead;
         L.Count = 0;
-        for (;;) {
-            if (L.SecondChild == 0)
-                break;
+        for (; L.SecondChild != 0; L.SecondChild = L.SecondChild->Next) {
             L.With = (TMenuEntryView *)L.SecondChild;
             if (L.Count <= 500 && FAR_CELL(uint8_t, TileOwnerIdMap, L.With->TileX, L.With->TileY, _DX) == 1 &&
                 PlacementRules[L.With->BuildingKind].ClassID == MenuMode) {
                 MenuEntries[L.Count] = (TMenuEntryView *)L.SecondChild;
                 L.Count++;
             }
-            L.SecondChild = L.SecondChild->Next;
         }
     }
     MenuLastEntryIndex = L.Count - 1;

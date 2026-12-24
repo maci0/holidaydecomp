@@ -58,6 +58,7 @@ knownConditionTrueFalse:src/c/game/events.c
 unreadVariable:src/c/game/game_data.c
 # The original leaves the frame unset when the facing is above 3 (kept bug).
 uninitvar:src/c/render/map_render.c
+legacyUninitvar:src/c/render/map_render.c
 # The original levels from an unset height when Direction is above 3 (kept bug).
 uninitvar:src/c/game/map.c
 uninitStructMember:src/c/game/map.c
@@ -124,3 +125,7 @@ unreadVariable:src/c/game/world_objects.c
 pointerOutOfBounds:src/c/game/events.c
 # SpawnActorAtPosition: the second surfer's origin is stored twice, as in the original
 redundantAssignment:src/c/game/animation.c
+# THintergrund.Timer1Timer: the original's self-assignment, its loop's test before the first step, and its frame layout
+selfAssignment:src/c/ui/background.c
+knownConditionTrueFalse:src/c/ui/background.c
+variableScope:src/c/ui/background.c

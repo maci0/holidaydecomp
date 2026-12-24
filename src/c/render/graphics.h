@@ -87,6 +87,8 @@ extern void WriteGameCalendar(void *StateFile);
 extern void ReleaseGameSession(void);
 extern void InitializeGameResources(void);
 
+extern void GenerateMapWithBusyCursor(void);
+extern void LoadGameResources(void);
 extern void CacheBitmapCanvasHandles(void);
 extern void AdvanceCalendarDay(TCalendarTextView *Calendar);
 

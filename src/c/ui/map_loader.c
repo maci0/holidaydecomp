@@ -142,9 +142,7 @@ void NEAR GetMapFileNameAt(uint8_t *Result, int FileIndex)
     TMapFileNameNode *Node;
     NodeIndex = 0;
     Node = MapFileHead;
-    for (;;) {
-        if (NodeIndex >= FileIndex || Node == 0)
-            break;
+    while (NodeIndex < FileIndex && Node != 0) {
         NodeIndex++;
         Node = Node->Next;
     }

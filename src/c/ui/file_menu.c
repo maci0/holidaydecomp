@@ -471,9 +471,7 @@ void NEAR GetFileMenuMapNameAt(uint8_t *Result, int Index)
     TMapFileNameNode *Node;
     NodeIndex = 0;
     Node = FileMenuMapNameHead;
-    for (;;) {
-        if (NodeIndex >= Index || Node == 0)
-            break;
+    while (NodeIndex < Index && Node != 0) {
         NodeIndex++;
         Node = Node->Next;
     }

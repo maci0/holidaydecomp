@@ -101,6 +101,7 @@ extern uint16_t WORD_DIFFERENCE(uint16_t Right, uint16_t Left); /* the left oper
 extern uint16_t WORD_SUM(uint16_t Right, uint16_t Left);
 extern uint16_t WORD_EQUAL(uint16_t Right, uint16_t Left); /* conditions only */
 extern int INT_REMAINDER(int Right, int Left);
+extern int INT_QUOTIENT(int Right, int Left);
 extern int32_t LONG_ABS(int32_t Value);
 extern int32_t LONG_LOW_WORD(int32_t Value);
 extern int CDECL __abs__(int Value); /* compiled inline */
@@ -127,6 +128,7 @@ extern uint8_t LONG_EQUAL(int32_t Right, int32_t Left);
 #define WORD_SUM(Right, Left) ((uint16_t)((Left) + (Right)))
 #define WORD_EQUAL(Right, Left) ((uint16_t)(Left) == (uint16_t)(Right))
 #define INT_REMAINDER(Right, Left) ((Left) % (Right))
+#define INT_QUOTIENT(Right, Left) ((Left) / (Right))
 #define INT_ABS(Value) ((Value) < 0 ? -(Value) : (Value))
 #define LONG_ABS(Value) ((Value) < 0 ? -(Value) : (Value))
 #define LONG_LOW_WORD(Value) ((Value) & 0xFFFFL)

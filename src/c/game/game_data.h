@@ -73,6 +73,8 @@ extern void WriteTimedEventsState(void *StateFile);
 
 extern int32_t ComputePlayerRatingScore(uint16_t UnusedActor);
 extern void UpdatePalmTreeGrowth(void);
+extern void LoadTimedEventsFromFile(uint8_t *FilePath);
+extern void ApplyAudioAndRefreshWindows(void);
 extern void EnableGameWindowsIfUnblocked(void);
 
 #endif

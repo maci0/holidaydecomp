@@ -13,6 +13,7 @@ typedef struct TGlobalStatisticsView {
 } TGlobalStatisticsView;
 
 extern int32_t GetActorBalance(uint8_t Actor);
+extern int32_t GetActorLoanInterestCharge(uint8_t Actor);
 extern int32_t GetActorLoanBalance(uint8_t Actor);
 extern int32_t GetActorClassZeroCount(uint8_t Actor);
 extern void AdjustActorBalance(int32_t Amount, uint8_t Actor);

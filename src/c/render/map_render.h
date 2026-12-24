@@ -23,10 +23,14 @@ extern uint8_t NEAR IsProjectedMapRangeVisible(int FirstColumn, int LastColumn, 
                                                int LowerBoundHeight, int UpperBoundHeight);
 extern uint8_t IsMapTileVisible(int TileX, int TileY);
 /* the renderer's working state, saved with a game (MAP) */
-extern uint16_t NEAR RenderSpanWidth, NEAR RenderHalfWidth, NEAR RenderObjectElevation;
-extern uint16_t NEAR RenderRowParity, NEAR RenderColumnParity, NEAR RenderExtraRowIndex, NEAR RenderColumnIndex;
-extern uint16_t NEAR RenderScreenX, NEAR RenderScreenY, NEAR RenderDestinationY, NEAR RenderLimitY;
-extern uint16_t NEAR RenderWorldX, NEAR RenderWorldY;
+extern uint16_t NEAR RenderSpanWidth,
+    NEAR RenderHalfWidth; /* the sprite's part in the column; its gap to the tile's edge */
+extern int NEAR RenderObjectElevation;
+extern uint16_t NEAR RenderRowParity; /* 1: the row shows the right halves of its tiles in this column */
+extern int NEAR RenderColumnParity, NEAR RenderExtraRowIndex, NEAR RenderColumnIndex;
+extern uint16_t NEAR RenderScreenX;
+extern int NEAR RenderScreenY, NEAR RenderDestinationY, NEAR RenderLimitY;
+extern int NEAR RenderWorldX, NEAR RenderWorldY;
 extern uint8_t NEAR RenderGroundMaskPending, NEAR RenderTerrainElevation, NEAR RenderSlopeKind;
 extern uint8_t NEAR RenderGroundKind, NEAR RenderStructureKind, NEAR RenderTileVariant;
 extern void ReadRenderState(void *StateFile);

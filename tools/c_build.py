@@ -42,7 +42,7 @@ from itertools import groupby
 from pathlib import Path
 
 from cbuild.link import Routine, Segment, link_routine, read_symbols
-from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_place
+from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_places
 from cbuild.oracle import PROBE_USES, Oracle
 from cbuild.pascal import lex, string_value
 from cbuild.reach import widen
@@ -525,33 +525,38 @@ def code_literals(text: str, address: int, gap: int | None) -> list[str] | None:
     return None
 
 
-def table_literal(size: int) -> str:
-    """The Pascal spelling of a string literal that takes size bytes, for a jump table to overwrite."""
-    text = "T" * (size - 1)  # DCC stores a length byte first
+def table_literal(size: int, number: int = 0) -> str:
+    """The Pascal spelling of a string literal that takes size bytes, for a routine's jump tables to overwrite; DCC would
+    store two equal ones once, so each number has its own."""
+    text = chr(ord("T") + number) * (size - 1)  # DCC stores a length byte first
     if not 1 < len(text) < 256:
         raise SystemExit(f"a jump table of {size} bytes does not fit one string literal")
     return "+\r\n      ".join(f"'{text[k:k + 64]}'" for k in range(0, len(text), 64))
 
 
-def with_table(literals: list[str], size: int, before: int) -> list[str]:
-    """literals (Pascal spellings, in code order) with one of size bytes for the jump tables that start before bytes
+def literal_size(spelled: str) -> int:
+    """The bytes DCC stores for a string literal, its length byte included."""
+    return 1 + sum(len(string_value(t.text).encode("latin-1")) for t in lex(spelled) if t.kind == "string")
+
+
+def with_table(literals: list[str], table: str, before: int) -> list[str]:
+    """literals (Pascal spellings, in code order) with table, a table_literal, for the jump tables that start before bytes
     ahead of the entry."""
     for k in range(len(literals) + 1):
-        if size + sum(len(string_value(x).encode("latin-1")) + 1 for x in literals[k:]) == before:
-            return [*literals[:k], table_literal(size), *literals[k:]]
+        if literal_size(table) + sum(map(literal_size, literals[k:])) == before:
+            return [*literals[:k], table, *literals[k:]]
     raise SystemExit(f"no string literal ends {before} bytes before the entry, where the jump tables start")
 
 
-def check_literals(segment: bytes, address: int, literals: list[str], table_size: int) -> None:
+def check_literals(segment: bytes, address: int, literals: list[str], tables: list[str]) -> None:
     """The original must hold the same literals, in the same order, before the routine's entry; a link proves it only
-    after a whole build. A jump table's literal counts for its size."""
+    after a whole build. Those of jump tables count for their size."""
     at = address & 0xFFFF
     for spelled in reversed(literals):
-        if table_size and spelled == table_literal(table_size):
-            at -= table_size
+        at -= literal_size(spelled)
+        if spelled in tables:
             continue
         text = string_value(spelled).encode("latin-1")
-        at -= len(text) + 1
         if segment[at:at + len(text) + 1] != bytes([len(text)]) + text:
             raise SystemExit(f"{address:#x}: the original has another literal than {spelled} at {at:#x}")
 
@@ -753,7 +758,7 @@ def main() -> int:
     from decompile import ORIGINAL
     from rebrew.formats.ne_analysis import NeImage
     original = NeImage(ORIGINAL)
-    tables: dict[int, Routine] = {}  # address -> its jump tables, where they do not follow the C routine before
+    tables: dict[int, list[Routine]] = {}  # address -> its jump tables, where they do not follow the C routine before
     literals: dict[int, list[str]] = {}  # address -> Pascal string literals a filler emits before its entry
     counts: dict[str, tuple[int, int]] = {}  # C file -> (routines, linked by DCC)
     with ThreadPoolExecutor(COMPILERS) as pool:  # each unit as DCC links it, and with its spliced routines
@@ -785,19 +790,19 @@ def main() -> int:
         starts = sorted(int(x, 16) for x in PAS_ADDRESS.findall(text))
         sites = fixup_targets(work / f"{unit_name.lower()}-s.obj")
         local = {start: ((a >> 16) + 1, a & 0xFFFF) for a, (_, (_, _, start)) in zip(addresses, everything)}
-        table_sizes: dict[int, int] = {}  # address -> bytes of jump tables its filler reserves before the entry
         if len(first := read_omf(work / f"{unit_name.lower()}-s.obj", leading=True)) > len(everything):
             everything.insert(0, (LEADING, first[LEADING]))
             addresses.insert(0, addresses[0] - len(first[LEADING][0]) - 1)  # never right before its routine: detached
         for i, cut in detached_tables(addresses, everything).items():
             name, (code, relocated, start) = everything[i]
-            a, segment, size = addresses[i + 1], (addresses[i + 1] >> 16) + 1, len(code) - cut
-            table_sizes[a] = size
-            place = table_place(original.seg_bytes(segment - 1), a, everything[i + 1][1])
-            local[start + cut] = segment, place
-            tables[a] = Routine(segment, place, code[cut:],
-                                [(p - cut, *rest) for p, *rest in sites.get(name, []) if p >= cut], local,
-                                {p - cut for p in relocated if p >= cut})
+            a, segment = addresses[i + 1], (addresses[i + 1] >> 16) + 1
+            tables[a] = []
+            for first_byte, stop, place in table_places(original.seg_bytes(segment - 1), a, everything[i + 1][1], start + len(code)):
+                local[first_byte] = segment, place
+                here = range(first_byte - start, stop - start)
+                tables[a].append(Routine(segment, place, code[here.start:here.stop],
+                                         [(p - here.start, *rest) for p, *rest in sites.get(name, []) if p in here], local,
+                                         {p - here.start for p in relocated if p in here}))
             sites[name] = [f for f in sites.get(name, []) if f[0] < cut]
             everything[i] = name, (code[:cut], {p for p in relocated if p < cut}, start)
             sizes[addresses[i]] = cut
@@ -809,19 +814,21 @@ def main() -> int:
             # a routine that uses a code-segment string literal keeps its Pascal: DCC places the literal
             # before the routine's entry, outside the span the filler replaces
             kept = None
+            reserved = sum(len(t.code) for t in tables.get(a, []))  # for jump tables, before the entry
             if a in tops and literal.search(bodies[a]):
                 # DCC places the literals in the gap after the routine before, so its size must be known
                 before = max((x for x in starts if x < a and x >> 16 == a >> 16), default=None)
-                gap = a - before - sizes[before] - table_sizes.get(a, 0) if before in sizes else None
+                gap = a - before - sizes[before] - reserved if before in sizes else None
                 if gap is None and (offsets := [int(x, 16) for x in LITERAL_OFFSET.findall(bodies[a])]):
-                    gap = (a & 0xFFFF) - min(offsets) - table_sizes.get(a, 0)
+                    gap = (a & 0xFFFF) - min(offsets) - reserved
                 if gap is None or gap > 0:
                     kept = code_literals(text, a, gap)
             if a in tops and (kept or not literal.search(bodies[a])):
-                if a in table_sizes:
-                    kept = with_table(kept or [], table_sizes[a], (a & 0xFFFF) - tables[a].offset)
+                spelled = [table_literal(len(t.code), k) for k, t in enumerate(tables.get(a, []))]
+                for t, table in sorted(zip(tables.get(a, []), spelled), key=lambda pair: -pair[0].offset):
+                    kept = with_table(kept or [], table, (a & 0xFFFF) - t.offset)
                 if kept:
-                    check_literals(original.seg_bytes(a >> 16), a, kept, table_sizes.get(a, 0))
+                    check_literals(original.seg_bytes(a >> 16), a, kept, spelled)
                     literals[a] = kept
                 candidates[a] = (unit, Routine((a >> 16) + 1, a & 0xFFFF, code, sites.get(name, []), local, relocated))
             else:
@@ -861,7 +868,7 @@ def main() -> int:
     for unit in sorted({u for u, _ in candidates.values()}):
         fills = {a: len(r.code) for a, (u, r) in candidates.items() if u == unit}
         unit.write_bytes(fill_unit(unit.read_bytes().decode("latin-1"), fills, calls, literals).encode("latin-1"))
-    linked_c = [r for _, r in candidates.values()] + [t for a, t in tables.items() if a in candidates]
+    linked_c = [r for _, r in candidates.values()] + [t for a, runs in tables.items() if a in candidates for t in runs]
     for name, (count, by_dcc) in counts.items():
         filled = sum(u.stem == name for u, _ in candidates.values())
         print(f"{c_sources()[name].relative_to(C_ROOT)} ({name}.PAS): {count} routines from C, {by_dcc} linked by DCC, {filled} linked into fillers, "

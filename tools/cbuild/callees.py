@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 sys.path.insert(0, str(ROOT / "tools"))
 
-from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_place  # noqa: E402
+from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_places  # noqa: E402
 from cbuild.sources import c_sources  # noqa: E402
 from decompile import ORIGINAL  # noqa: E402
 from rebrew.formats.ne_analysis import NeImage  # noqa: E402
@@ -70,13 +70,15 @@ def main() -> int:
         object_starts = [start for _, (_, _, start) in routines]
         at_offset = {start: name for name, (_, _, start) in routines}  # a far call within this object
         detached = detached_tables(addresses, routines)
-        places = {i: table_place(image.seg_bytes(addresses[i + 1] >> 16), addresses[i + 1], routines[i + 1][1]) for i in detached}
+        places = {i: table_places(image.seg_bytes(addresses[i + 1] >> 16), addresses[i + 1], routines[i + 1][1], object_starts[i + 1])
+                  for i in detached}
 
         def original(index: int, at: int) -> int:
             """The original's segment offset of position at in the object's routine index."""
             if at < detached.get(index, at + 1):
                 return (addresses[index] & 0xFFFF) + at
-            return places[index] + at - detached[index]
+            at += object_starts[index]
+            return next(place + at - start for start, stop, place in places[index] if start <= at < stop)
 
         for number, (address, (name, (code, positions, _))) in enumerate(zip(addresses, routines, strict=True)):
             segment, offset = (address >> 16) + 1, address & 0xFFFF

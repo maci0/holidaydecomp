@@ -24,7 +24,7 @@ from c_build import (  # noqa: E402
     used_units,
     with_table,
 )
-from cbuild.omf import detached_tables, table_place  # noqa: E402
+from cbuild.omf import detached_tables, table_places  # noqa: E402
 from cbuild.pascal import lex, string_value  # noqa: E402
 
 UNIT = """unit Demo;
@@ -111,9 +111,9 @@ end.
 
 def test_the_original_must_hold_the_literals_in_the_same_order():
     segment = b"\x90\x05a.dat" + bytes(16) + b"\x04gone"
-    check_literals(segment, 0x10000 + len(segment), ["'a.dat'", table_literal(16), "'gone'"], 16)
+    check_literals(segment, 0x10000 + len(segment), ["'a.dat'", table_literal(16), "'gone'"], [table_literal(16)])
     with pytest.raises(SystemExit, match="another literal than 'a.dat'"):
-        check_literals(segment, 0x10000 + len(segment), ["'gone'", table_literal(16), "'a.dat'"], 16)
+        check_literals(segment, 0x10000 + len(segment), ["'gone'", table_literal(16), "'a.dat'"], [table_literal(16)])
 
 
 def test_literal_macros_follow_macros_that_expand_to_a_code_literal():
@@ -193,20 +193,24 @@ def test_a_table_before_the_first_routine_is_detached():
 def test_the_original_names_the_place_of_a_jump_table_among_the_literals():
     user = b"\x2e\xff\xa7\x06\x00\xc3", {3}, 10
     original = bytes(0x20) + b"\x2e\xff\xa7\x18\x00\xc3"
-    assert table_place(original, 0x10020, user) == 0x18
+    assert table_places(original, 0x10020, user, 10) == [(6, 10, 0x18)]
     two = b"\x2e\xff\xa7\x06\x00\x2e\xff\xa7\x08\x00", {3, 8}, 10
-    assert table_place(bytes(0x20) + b"\x2e\xff\xa7\x18\x00\x2e\xff\xa7\x1a\x00", 0x10020, two) == 0x18
-    with pytest.raises(SystemExit, match="not together"):
-        table_place(bytes(0x20) + b"\x2e\xff\xa7\x10\x00\x2e\xff\xa7\x1a\x00", 0x10020, two)
+    assert table_places(bytes(0x20) + b"\x2e\xff\xa7\x18\x00\x2e\xff\xa7\x1a\x00", 0x10020, two, 10) == [(6, 10, 0x18)]
+    apart = table_places(bytes(0x20) + b"\x2e\xff\xa7\x10\x00\x2e\xff\xa7\x1a\x00", 0x10020, two, 10)
+    assert apart == [(6, 8, 0x10), (8, 10, 0x1A)]  # a literal lies between them
+    with pytest.raises(SystemExit, match="after the routine's entry"):
+        table_places(original, 0x10020, (user[0], user[1], 6), 6)
 
 
 def test_a_table_literal_goes_where_the_table_is():
     table = table_literal(16)
-    assert with_table(["'Schluss.txt'", "' '"], 16, 18) == ["'Schluss.txt'", table, "' '"]
-    assert with_table(["'a.b'"], 16, 16) == ["'a.b'", table]
-    assert with_table([], 16, 16) == [table]
+    assert with_table(["'Schluss.txt'", "' '"], table, 18) == ["'Schluss.txt'", table, "' '"]
+    assert with_table(["'a.b'"], table, 16) == ["'a.b'", table]
+    assert with_table([], table, 16) == [table]
+    second = table_literal(200, 1)  # spelled in pieces
+    assert with_table(with_table(["'a.b'", "'c'"], second, 202), table, 222) == [table, "'a.b'", second, "'c'"]
     with pytest.raises(SystemExit):
-        with_table(["'a.b'"], 16, 17)
+        with_table(["'a.b'"], table, 17)
 
 
 def test_a_shortened_vmt_name_means_its_native_type():

@@ -1093,6 +1093,353 @@ void RenderSortedVisibleActors(void)
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00113a19 */
+#define VIEW_X (TileX - ViewportOriginXSigned)
+#define VIEW_Y (TileY - ViewportOriginYSigned)
+#define ACTOR Slots[SpriteOrActorIndex]
+#define ACTOR_METRICS ActorSpriteMetrics[ACTOR.SpriteIndex]
+#define USE_SPRITE(Sprite)                                                                                             \
+    SpriteScratchClipHeight = Sprite.Height;                                                                           \
+    SpriteScratchClipWidth = Sprite.Width;                                                                             \
+    SpriteScratchSourceX = Sprite.SourceX;                                                                             \
+    SpriteScratchSourceY = Sprite.SourceY;                                                                             \
+    SpriteScratchMaskX = Sprite.MaskX;                                                                                 \
+    SpriteScratchMaskY = Sprite.MaskY
+/* the first image of the terrain kind on the tile's slope */
+#define GROUND_SPRITE                                                                                                  \
+    GroundFrames[RIGHT_FIRST(_DX, TerrainSlopeTableOffsets[SpriteOrActorIndex], +, GetRotatedSlopeKind(TileX, TileY))] \
+        .FirstSprite
+#define COVER_KIND TileRenderDefinitionsPtr[Cover.Kind]
+#define COVER_PATTERN BuildingSpritePositions[Cover.Pattern]
+/* CoverOffsets[MapFacing][Index][Field], the index's offset formed first, as Delphi does, and held in DX */
+#ifdef __BORLANDC__
+#define COVER_OFFSET(Index, Field)                                                                                     \
+    (_DX = (Index) << 3,                                                                                               \
+     *(int NEAR *)&((uint8_t NEAR *)&CoverOffsets[0][0][Field])[MapFacing * sizeof(CoverOffsets[0]) + _DX])
+#else
+#define COVER_OFFSET(Index, Field) (CoverOffsets[MapFacing][Index][Field])
+#endif
+#define COVER_TILE_X COVER_OFFSET(L.CoverIndex, 0)
+#define COVER_TILE_Y COVER_OFFSET(L.CoverIndex, 1)
+#define COVER_COLUMN COVER_OFFSET(CoverIndex, 2)
+#define COVER_ROW COVER_OFFSET(CoverIndex, 3)
+#define SPRITE_RIGHT (SpriteScratchScreenX + (int)SpriteScratchClipWidth)
+#define SPRITE_BOTTOM (SpriteScratchScreenY + (int)SpriteScratchClipHeight)
+#define CUT_COVER_LEFT                                                                                                 \
+    Cover.MaskX = Cover.MaskX + SpriteScratchScreenX - Cover.Left;                                                     \
+    Cover.SourceX = Cover.SourceX + SpriteScratchScreenX - Cover.Left
+#define CUT_COVER_TOP                                                                                                  \
+    Cover.MaskY = Cover.MaskY + SpriteScratchScreenY - Cover.Top;                                                      \
+    Cover.SourceY = Cover.SourceY + SpriteScratchScreenY - Cover.Top
+/* where the tile's structure goes on the map image */
+static void PlaceCover(int CoverIndex)
+{
+    _AL = MapFacing;
+    if (_AL == 0) {
+        Cover.Left =
+            RIGHT_FIRST(_DX, ProjectedTileColumn << 6, +, RIGHT_FIRST(_CX, COVER_COLUMN, +, ProjectedTileRow & 1) << 5);
+        Cover.BaseY = (COVER_ROW + ProjectedTileRow) << 4;
+        Cover.Left = RIGHT_FIRST(_DX, Cover.Left + Cover.OffsetX, +, ViewportParityBias << 5);
+    } else if (_AL == 2) {
+        Cover.Left =
+            RIGHT_FIRST(_DX, ProjectedTileColumn << 6, +, RIGHT_FIRST(_CX, COVER_COLUMN, -, ProjectedTileRow & 1) << 5);
+        Cover.BaseY = (COVER_ROW + ProjectedTileRow) << 4;
+        Cover.Left = RIGHT_FIRST(_DX, Cover.Left + Cover.OffsetX, -, ViewportParityBias << 5);
+    } else if (_AL == 3) {
+        Cover.Left =
+            RIGHT_FIRST(_DX, ProjectedTileColumn << 6, +, RIGHT_FIRST(_CX, COVER_COLUMN, -, ProjectedTileRow & 1) << 5);
+        Cover.BaseY = (COVER_ROW + ProjectedTileRow) << 4;
+        Cover.Left = Cover.Left + Cover.OffsetX;
+        Cover.BaseY = (ViewportParityBias << 4) + Cover.BaseY;
+        ARM_ENDS();
+    } else if (_AL == 1) {
+        Cover.Left = RIGHT_FIRST(_DX, ProjectedTileColumn << 6, +,
+                                 RIGHT_FIRST(_CX, COVER_COLUMN, +, RIGHT_FIRST(_DX, 1, -, ProjectedTileRow & 1)) << 5);
+        Cover.BaseY = (COVER_ROW + ProjectedTileRow) << 4;
+        Cover.Left = Cover.Left + Cover.OffsetX;
+        Cover.BaseY = ((1 - ViewportParityBias) << 4) + Cover.BaseY;
+    }
+}
+/* SpriteOrActorIndex is a terrain kind (source 0), a road or river image (1 and 3) or an actor (2 and 4) */
+/* FRAME 268 */
+/* IF CHAIN */
+void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t DrawTerrainOcclusion,
+                     uint16_t UnusedSpriteWord, uint8_t SpriteSourceMode, uint8_t FirstOcclusionIndex)
+{
+    struct {
+        uint8_t Temp[256];
+        uint8_t Padding, Frame;
+        uint16_t SourceDC;
+        int TileY, TileX, Unused, CoverIndex;
+    } L;
+    L.TileX = TileX;
+    L.TileY = TileY;
+    CacheBitmapCanvasHandles();
+    MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Hauptbild));
+    _AL = MapFacing;
+    if (_AL == 0) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_X, -, VIEW_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_Y, +, VIEW_X);
+    } else if (_AL == 2) {
+        ProjectedTileColumn = RIGHT_FIRST(_DX, 10, -, HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_X, -, VIEW_Y)));
+        ProjectedTileRow = RIGHT_FIRST(_DX, 26, -, RIGHT_FIRST(_DX, VIEW_Y, +, VIEW_X));
+    } else if (_AL == 3) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_X, +, VIEW_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_X, -, VIEW_Y);
+        ProjectedTileColumn = 13 - ProjectedTileColumn;
+    } else if (_AL == 1) {
+        ProjectedTileColumn = HALVED_COLUMN(RIGHT_FIRST(_DX, VIEW_X, +, VIEW_Y));
+        ProjectedTileRow = RIGHT_FIRST(_DX, VIEW_X, -, VIEW_Y);
+        ProjectedTileRow = 19 - ProjectedTileRow;
+    }
+    switch (ACTOR.Kind) {
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+        case 31:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 50:
+        case 51:
+        case 52:
+        case 59:
+        case 60:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+        case 69:
+        case 71:
+        case 72:
+        case 73:
+        case 74:
+        case 75:
+        case 76:
+        case 77:
+        case 78:
+        case 79:
+        case 80:
+            ProjectedSlopeKind = GetRotatedSlopeKind(L.TileX, L.TileY);
+            ElevationPixelOffset = GetMaxCellHeight(L.TileX, L.TileY) * 9;
+            break;
+        default:
+            ProjectedCornerHeight = GetViewCornerHeightOrZero(L.TileX, L.TileY);
+            ProjectedSlopeKind = GetRotatedSlopeKind(L.TileX, L.TileY);
+            ElevationPixelOffset =
+                RIGHT_FIRST(_DX, (ProjectedCornerHeight - 1) * 9, +, TerrainSlopeHeights[ProjectedSlopeKind]);
+            if (SpriteOrActorIndex == 0)
+                ElevationPixelOffset = (ProjectedCornerHeight - 1) * 9;
+    }
+    SpriteScratchScreenX = ACTOR.ScreenLeft;
+    SpriteScratchScreenY = ACTOR.ScreenTop;
+    if (ACTOR.Kind != 1) {
+        switch (SpriteSourceMode) {
+            case 0:
+                if (SpriteOrActorIndex == 9)
+                    SpriteOrActorIndex = GROUND_SPRITE;
+                else if (ReadBoundedStructureTileKind(TileX, TileY) != 255)
+                    SpriteOrActorIndex = WORD_SUM(
+                        INT_QUOTIENT(TileRenderDefinitionsPtr[ReadBoundedStructureTileKind(TileX, TileY)].FramePeriod,
+                                     ReadBoundedTileVisualVariant(TileX, TileY)),
+                        GROUND_SPRITE);
+                else
+                    SpriteOrActorIndex = WORD_SUM(ReadBoundedTileVisualVariant(TileX, TileY), GROUND_SPRITE);
+                SpriteDescriptorIndex = SpriteOrActorIndex;
+                USE_SPRITE(GroundSprites[SpriteDescriptorIndex]);
+                L.SourceDC = GroundAtlasDC;
+                ARM_ENDS();
+                break;
+            case 1:
+                SpriteDescriptorIndex = SpriteOrActorIndex;
+                USE_SPRITE(RoadSprites[SpriteDescriptorIndex]);
+                L.SourceDC = GroundAtlasDC;
+                ARM_ENDS();
+                break;
+            case 2:
+                SpriteDescriptorIndex = SpriteOrActorIndex;
+                USE_SPRITE(ACTOR_METRICS);
+                ACTOR.UnusedSlotFlag = 0;
+                L.SourceDC = BitmapCanvasDCs[ACTOR_METRICS.SheetIndex];
+                ARM_ENDS();
+                break;
+            case 3:
+                SpriteDescriptorIndex = SpriteOrActorIndex;
+                USE_SPRITE(RiverSprites[SpriteDescriptorIndex]);
+                L.SourceDC = GroundAtlasDC;
+                ARM_ENDS();
+                break;
+            case 4:
+                SpriteDescriptorIndex = SpriteOrActorIndex;
+                USE_SPRITE(ACTOR_METRICS);
+                L.SourceDC = BitmapCanvasDCs[ACTOR_METRICS.SheetIndex];
+                break;
+        }
+        BitBlt(MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
+               SpriteScratchClipHeight, L.SourceDC, SpriteScratchMaskX, SpriteScratchMaskY, SRCAND);
+        BitBlt(MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
+               SpriteScratchClipHeight, L.SourceDC, SpriteScratchSourceX, SpriteScratchSourceY, SRCINVERT);
+        if (DrawTerrainOcclusion == 1) {
+            if (ACTOR.Kind != 59)
+                for (L.CoverIndex = 0;; L.CoverIndex++) {
+                    L.TileX = COVER_TILE_X + TileX;
+                    L.TileY = COVER_TILE_Y + TileY;
+                    if (L.TileX > 0 && L.TileX < LAST_MAP_TILE && L.TileY > 0 && L.TileY < LAST_MAP_TILE) {
+                        Cover.Kind = ReadBoundedStructureTileKind(L.TileX, L.TileY);
+                        if (Cover.Kind < 254) {
+                            L.Frame = RotateTileKindAndFrame((TTileKindView *)&Cover.Kind,
+                                                             ReadBoundedTileVisualVariant(L.TileX, L.TileY));
+                            Cover.Pattern = RIGHT_FIRST(_DX, COVER_KIND.FirstObjectIndex, +,
+                                                        (_CX = COVER_KIND.FramePeriod, L.Frame) % (int)_CX);
+                            if (ReadBoundedTerrainSlopeKind(L.TileX, L.TileY) != FLAT_SLOPE &&
+                                COVER_PATTERN.Behind == 1) {
+                                Cover.TerrainHeight = GetMaxCellHeight(L.TileX, L.TileY);
+                                Cover.Height = CoverSlope.Height;
+                                Cover.MaskX = CoverSlope.MaskX;
+                                Cover.MaskY = CoverSlope.MaskY;
+                                Cover.SourceX = CoverSlope.SourceX;
+                                Cover.SourceY = CoverSlope.SourceY;
+                                Cover.Width = CoverSlope.Width;
+                                Cover.OffsetX = CoverSlope.OffsetX;
+                                PlaceCover(L.CoverIndex);
+                                Cover.Elevation = (Cover.TerrainHeight - 1) * 9 + CoverSlope.Lift;
+                                Cover.Top = Cover.BaseY - Cover.Elevation - 25;
+                                if ((int)SpriteScratchClipHeight + SpriteScratchScreenY > Cover.Top &&
+                                    SPRITE_RIGHT > Cover.Left && Cover.Left + Cover.Width > SpriteScratchScreenX) {
+                                    if (Cover.Left > SpriteScratchScreenX) {
+                                        Cover.Width = RIGHT_FIRST(_DX, (int)SpriteScratchClipWidth, -,
+                                                                  Cover.Left - SpriteScratchScreenX);
+                                        ARM_ENDS();
+                                    } else if (RIGHT_FIRST(_DX, Cover.Left + Cover.Width, <, SPRITE_RIGHT)) {
+                                        Cover.Width = Cover.Width + Cover.Left - SpriteScratchScreenX;
+                                        CUT_COVER_LEFT;
+                                        Cover.Left = SpriteScratchScreenX;
+                                        ARM_ENDS();
+                                    } else {
+                                        CUT_COVER_LEFT;
+                                        Cover.Width = SpriteScratchClipWidth;
+                                        Cover.Left = SpriteScratchScreenX;
+                                    }
+                                    if (Cover.Top > SpriteScratchScreenY) {
+                                        Cover.Height = RIGHT_FIRST(_DX, (int)SpriteScratchClipHeight, -,
+                                                                   Cover.Top - SpriteScratchScreenY);
+                                        ARM_ENDS();
+                                    } else {
+                                        Cover.Height = SpriteScratchClipHeight;
+                                        CUT_COVER_TOP;
+                                        Cover.Top = SpriteScratchScreenY;
+                                    }
+                                    BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                           HouseAtlasDC, Cover.MaskX, Cover.MaskY, SRCAND);
+                                    BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                           HouseAtlasDC, Cover.SourceX, Cover.SourceY, SRCINVERT);
+                                }
+                            }
+                        }
+                    }
+                    if (L.CoverIndex == 2)
+                        break;
+                }
+            _AX = FirstOcclusionIndex;
+            if ((int)_AX <= 29)
+                for (L.CoverIndex = _AX;; L.CoverIndex++) {
+                    L.TileX = COVER_TILE_X + TileX;
+                    L.TileY = COVER_TILE_Y + TileY;
+                    if (L.TileX > 0 && L.TileX < LAST_MAP_TILE && L.TileY > 0 && L.TileY < LAST_MAP_TILE) {
+                        Cover.Kind = ReadBoundedStructureTileKind(L.TileX, L.TileY);
+                        if (Cover.Kind < 254) {
+                            L.Frame = RotateTileKindAndFrame((TTileKindView *)&Cover.Kind,
+                                                             ReadBoundedTileVisualVariant(L.TileX, L.TileY));
+                            Cover.Pattern = RIGHT_FIRST(_DX, COVER_KIND.FirstObjectIndex, +,
+                                                        (_CX = COVER_KIND.FramePeriod, L.Frame) % (int)_CX);
+                            if (COVER_PATTERN.Occlusion != 1 &&
+                                !(ACTOR.Kind >= FIRST_ROAD_ACTOR && ACTOR.Kind <= LAST_ROAD_ACTOR &&
+                                  COVER_PATTERN.Occlusion == 2)) {
+                                Cover.TerrainHeight = GetMaxCellHeight(L.TileX, L.TileY);
+                                Cover.Sheet = COVER_KIND.ObjectSheetIndex;
+                                Cover.Height = COVER_PATTERN.Height;
+                                Cover.MaskX = COVER_PATTERN.AndX;
+                                Cover.MaskY = COVER_PATTERN.AndY;
+                                Cover.SourceX = COVER_PATTERN.XorX;
+                                Cover.SourceY = COVER_PATTERN.XorY;
+                                Cover.Width = COVER_PATTERN.Width;
+                                Cover.OffsetX = COVER_PATTERN.ShiftX;
+                                PlaceCover(L.CoverIndex);
+                                Cover.Elevation =
+                                    RIGHT_FIRST(_DX, (Cover.TerrainHeight - 1) * 9, +, COVER_PATTERN.Lift);
+                                Cover.Top = Cover.BaseY - Cover.Elevation - 25;
+                                if ((int)SpriteScratchClipHeight + SpriteScratchScreenY > Cover.Top &&
+                                    SPRITE_RIGHT > Cover.Left && Cover.Left + Cover.Width > SpriteScratchScreenX) {
+                                    if (Cover.Left > SpriteScratchScreenX) {
+                                        if (RIGHT_FIRST(_DX, Cover.Left + Cover.Width, <, SPRITE_RIGHT)) {
+                                            ARM_ENDS(); /* all of it is within the sprite */
+                                        } else {
+                                            Cover.Width = RIGHT_FIRST(_DX, (int)SpriteScratchClipWidth, -,
+                                                                      Cover.Left - SpriteScratchScreenX);
+                                            ARM_ENDS();
+                                        }
+                                    } else if (RIGHT_FIRST(_DX, Cover.Left + Cover.Width, <, SPRITE_RIGHT)) {
+                                        Cover.Width = Cover.Width + Cover.Left - SpriteScratchScreenX;
+                                        CUT_COVER_LEFT;
+                                        Cover.Left = SpriteScratchScreenX;
+                                        ARM_ENDS();
+                                    } else {
+                                        CUT_COVER_LEFT;
+                                        Cover.Width = SpriteScratchClipWidth;
+                                        Cover.Left = SpriteScratchScreenX;
+                                    }
+                                    if (Cover.Top > SpriteScratchScreenY) {
+                                        if (RIGHT_FIRST(_DX, Cover.Top + Cover.Height, <, SPRITE_BOTTOM)) {
+                                            ARM_ENDS(); /* all of it is within the sprite */
+                                        } else {
+                                            Cover.Height = RIGHT_FIRST(_DX, (int)SpriteScratchClipHeight, -,
+                                                                       Cover.Top - SpriteScratchScreenY);
+                                            ARM_ENDS();
+                                        }
+                                    } else if (RIGHT_FIRST(_DX, Cover.Top + Cover.Height, <, SPRITE_BOTTOM)) {
+                                        Cover.Height = Cover.Height + Cover.Top - SpriteScratchScreenY;
+                                        CUT_COVER_TOP;
+                                        Cover.Top = SpriteScratchScreenY;
+                                        ARM_ENDS();
+                                    } else {
+                                        Cover.Height = SpriteScratchClipHeight;
+                                        CUT_COVER_TOP;
+                                        Cover.Top = SpriteScratchScreenY;
+                                    }
+                                    BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                           BitmapCanvasDCs[Cover.Sheet], Cover.MaskX, Cover.MaskY, SRCAND);
+                                    BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                           BitmapCanvasDCs[Cover.Sheet], Cover.SourceX, Cover.SourceY, SRCINVERT);
+                                }
+                            }
+                        }
+                    }
+                    if (L.CoverIndex == 29)
+                        break;
+                }
+        }
+    } else
+        DrawBitmapText(
+            *(TObject *)&MainScreenFormPtr->Hauptbild, 1, SpriteScratchScreenX, SpriteScratchScreenY, 100, 0, 0,
+            (FormatScaledInteger(L.Temp, ACTOR.KindSpecificValue), PStrCat(L.Temp, CODE_LITERAL(0x3A17)), /* ' ' */
+             PStrCat(L.Temp, CurrencyTextPtr), L.Temp));
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00114ae2 */
 /* Kinds 17..22 occupy their tile's state map entry; any other kind conflicts with an actor of its kind there. */
 /* FRAME 6 */

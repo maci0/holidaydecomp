@@ -100,7 +100,7 @@ def _dispatched(code: bytes, routine: bytes) -> list[int]:
 
 def detached_tables(addresses: list[int], routines: list[tuple[str, tuple[bytes, set[int], int]]]) -> dict[int, int]:
     """{i: position} where the code of routine i ends in the jump tables of routine i + 1 but the original has string
-    literals or another routine between the two (table_place finds the tables there).
+    literals or another routine between the two (table_places finds the tables there).
     addresses and routines (read_omf entries) are both in code order."""
     out = {}
     for i in range(len(routines) - 1):
@@ -111,16 +111,23 @@ def detached_tables(addresses: list[int], routines: list[tuple[str, tuple[bytes,
     return out
 
 
-def table_place(original: bytes, address: int, user: tuple[bytes, set[int], int]) -> int:
-    """Where the original has the jump tables of the routine at address. Delphi writes them among the routine's string
-    literals, in the order the code reaches them. original is the segment, user the routine's read_omf entry."""
+def table_places(original: bytes, address: int, user: tuple[bytes, set[int], int], end: int) -> list[tuple[int, int, int]]:
+    """Where the original has the jump tables of the routine at address: (start, stop, place) for each run of tables that
+    is in one piece there too, start and stop as object offsets. Delphi writes them among the routine's string literals,
+    in the order the code reaches them. original is the segment, user the routine's read_omf entry, end where its tables
+    end in the object."""
     code, _, entry = user
     offset = address & 0xFFFF
-    theirs = [t for t in _dispatched(original[offset:], code)]
-    ours = _dispatched(code, code)
-    if len({t - o for t, o in zip(theirs, ours, strict=True)}) != 1 or max(ours) >= entry:
-        raise SystemExit(f"{address:#x}: the original's jump tables are not together")
-    return min(theirs)
+    places: list[tuple[int, int, int]] = []
+    pairs = zip(_dispatched(code, code), _dispatched(original[offset:], code), strict=True)
+    for ours, theirs in sorted(set(pairs), reverse=True):
+        if ours >= entry:
+            raise SystemExit(f"{address:#x}: a jump table after the routine's entry")
+        if places and theirs - ours == places[-1][2] - places[-1][0]:
+            places[-1] = ours, places[-1][1], theirs
+        else:
+            places.append((ours, places[-1][0] if places else end, theirs))
+    return places[::-1]
 
 
 def mask_far_calls(code: bytes) -> bytes:

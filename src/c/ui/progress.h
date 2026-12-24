@@ -22,6 +22,8 @@ typedef struct TWasNunForm {
 extern uint8_t NEAR TProgressPercentIndicator_VMT[];
 extern void InitializeProgressWindow(TWasNunForm *Window);
 extern void ShowProgressWindow(TWasNunForm *Window);
+extern void HideProgressWindow(void *Window);
+extern uint8_t FAR CDECL TWasNunForm_VMT[]; /* class reference: far pointer to the VMT */
 extern void FreeProgressMessageBuffer(TWasNunForm *Window);
 extern void ShowProgressMessage(int8_t MessageIndex, TWasNunForm *Window);
 extern void UpdateProgressPercent(uint16_t Percent, TWasNunForm *Window);

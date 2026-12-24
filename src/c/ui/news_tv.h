@@ -106,6 +106,7 @@ extern void LoadErrorMessages(void);
 extern void NEAR StopMonitorVideo(void);
 
 extern void LoadSavedGame(uint8_t *FileName);
+extern void SaveTerrainMapToFile(uint8_t *FileName);
 extern void ReadNewsMonitorState(void *StateFile);
 extern void WriteNewsMonitorState(void *StateFile);
 extern void LoadSabotageText(void);

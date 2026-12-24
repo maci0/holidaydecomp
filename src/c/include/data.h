@@ -28,8 +28,11 @@ extern int8_t NEAR MapFacing;
 extern uint8_t NEAR NextFacing[4], NEAR PreviousFacing[4]; /* DATEN.FacingRotationTables, by MapFacing */
 extern uint8_t NEAR MapFacingStorage[2];                   /* MapFacing */
 extern uint16_t NEAR TerrainGeneratorMode;
-extern uint16_t NEAR EconomyDifficulty; /* 0..2 */
-#define PLAYER 1                        /* the human company */
+extern uint16_t NEAR EconomyDifficulty;    /* 0..2 */
+extern int32_t NEAR StartMenuEconomyLevel; /* DATEN.StartMenuEconomyLevelSnapshot: the slider's value */
+extern uint8_t NEAR ScenarioPlayerColorOrder[8], NEAR ScenarioPlayerName[256]; /* MAP.PlayerSetupSnapshot */
+extern uint8_t NEAR PendingGeneratedMapFileName[145];                          /* MAP */
+#define PLAYER 1                                                               /* the human company */
 extern uint8_t NEAR TerrainPresetRowBytes[2];
 extern uint8_t NEAR TerrainPresetColumnBytes[2];
 extern uint16_t NEAR TerrainPresetRow, TerrainPresetColumn;
@@ -137,9 +140,17 @@ extern int32_t *NEAR
 extern int32_t *NEAR WeightDenominators;
 extern int32_t *NEAR PercentLowerBounds; /* .PercentLower */
 extern int32_t *NEAR PercentUpperBounds; /* .PercentUpper */
-extern int32_t NEAR AccountingTotal;
+extern int32_t NEAR AccountingTotal, AccountingRemainder;
+extern int NEAR AccountingLoopIndex, AccountingFootprintX, AccountingFootprintY; /* MAP: loop counters */
+extern int NEAR AccountingTileRating;
+extern uint8_t NEAR AccountingRatingBandChanged, AccountingValueBandIndex;
+extern int32_t NEAR FirstWeightedScore, SecondWeightedScore; /* MAP */
+extern int32_t NEAR CategoryBandRemainders[3][10];           /* MAP */
+extern int32_t NEAR CategoryRemainders[];                    /* MAP, from category 3 */
+extern int32_t NEAR OwnerLedger[12][8];                      /* ABRECHNE.TAccountingLedgerView, owners from 1 */
 extern struct TPlacementNode *NEAR PlacementValueCursor;
 extern void *NEAR FirstChildAccountingCursor; /* node type depends on the reader */
+extern struct TRegionChildReference *NEAR FirstChildReferenceCursor;
 extern struct TRegionChildReference *NEAR SecondChildReferenceCursor;
 extern void *NEAR SecondChildAccountingCursor;
 extern uint8_t NEAR MusicDirectory[]; /* MAP.MusicDirectoryView.Directory: string */
@@ -261,6 +272,12 @@ extern uint16_t (*NEAR GroundNumberRows)[2];
 extern uint16_t (*NEAR GraphicPositionRows)[6];
 extern uint16_t (*NEAR RoadPositionRows)[6];
 extern uint16_t (*NEAR RiverPositionRows)[6];
+/* DARSTELL.TGroundSpritePosition: an image and its mask in the ground bitmap */
+typedef struct {
+    int Height, SourceX, SourceY, Width, MaskX, MaskY;
+} TTerrainSpritePosition;
+extern TTerrainSpritePosition *NEAR GroundSprites, *NEAR RoadSprites, *NEAR RiverSprites; /* the same tables */
+extern TTerrainSpritePosition *NEAR GraphicSprites;
 extern uint8_t NEAR SabotageTargetSelectionFlag;
 extern uint16_t NEAR DisplayWidth;
 extern uint16_t NEAR DisplayHeight; /* MAP */
@@ -362,6 +379,7 @@ extern void *NEAR SavedOnlyCell;
 extern uint8_t NEAR SavedOnlySpan[671];
 extern uint16_t NEAR SpriteDescriptorIndex, NEAR RenderedTileImageHeightStorage, NEAR RenderedObjectSheet; /* MAP */
 extern uint16_t NEAR RenderedTilePaintedStorage;
+extern uint8_t NEAR RenderedTilePainted; /* its low byte */
 extern uint16_t NEAR ActiveMapToolMode;
 extern uint8_t NEAR SelectedConstructionKindStorage[2]; /* SelectedConstructionKindByte */
 extern uint16_t NEAR SelectedConstructionKind;          /* the same as a Word */
@@ -574,8 +592,10 @@ extern uint8_t (*NEAR RoadRotationRows)[45];
 extern int (*NEAR RowStepsX)[2], (*NEAR RowStepsY)[2];
 extern int (*NEAR ColumnOffsetsX)[2][20], (*NEAR ColumnOffsetsY)[2][20];
 extern int (*NEAR RowOffsetsX)[2][27], (*NEAR RowOffsetsY)[2][27];
-extern int (*NEAR RatingMarkRectWords)[11][12]; /* three rectangles, by rating */
-extern int (*NEAR OwnerMarkRectWords)[8][12];   /* the same, by owner from 1 */
+extern int (*NEAR RatingMarkRectWords)[11][12];                                        /* three rectangles, by rating */
+extern int (*NEAR OwnerMarkRectWords)[8][12];                                          /* the same, by owner from 1 */
+extern TBuildingSpritePosition (*NEAR RatingMarkRects)[11], (*NEAR OwnerMarkRects)[8]; /* the same tables */
+extern int NEAR HalfTileWidths[2]; /* KOMPASS.Data1A00_0000 + 138: how much of a tile's left and right half shows */
 extern struct TStartform *NEAR StartFormPtr;
 extern uint8_t NEAR StartNormalModeCaption[256]; /* MAP */
 extern uint8_t NEAR StartScenarioModeCaption[256];
@@ -665,6 +685,9 @@ typedef struct {
 extern TObjectSlotView *NEAR ToolPreviewSlots; /* reserved actor slots */
 extern TObjectSlotView *NEAR Slots;            /* MAP.Slots */
 extern TObject NEAR ActorFrameTable;
+extern int NEAR MotionStartFrames[8]; /* ANIM.ControlData + 100: the frame a ship's or surfer's motion starts at */
+extern TPoint NEAR WhaleSteps[4];     /* ANIM.ControlData + 212, by map facing */
+extern uint16_t NEAR ActorRouteMask;  /* MAP: the sides a target lies on, an index of RouteMotions */
 extern TObject NEAR TerrainTransitionsPtr;
 extern uint8_t (*NEAR NextPathStates)[4]; /* TerrainTransitionsPtr^: road terrain kind, direction */
 extern TObject NEAR ActorCoordinateFrameTablePtr;
@@ -677,7 +700,7 @@ typedef struct {
     int X, Y, Direction;
 } TAnimationFrame;
 typedef struct {
-    int Height, Width, SourceX, SourceY, Unread[7];
+    int Height, Width, SourceX, SourceY, MaskX, MaskY, Unread[4], SheetIndex;
 } TAnimationSpriteMetrics;
 extern TByteAnimationFrame (*NEAR ActorFrames)[47];      /* ActorFrameTable^ */
 extern TAnimationFrame (*NEAR CompactActorFrames)[16];   /* CompactActorFrameTablePtr^ */
@@ -729,6 +752,20 @@ extern TVisibleActorEntry *NEAR VisibleActorsPtr;
 extern uint16_t NEAR SpriteScratchClipHeight, NEAR SpriteScratchClipWidth;
 extern uint16_t NEAR SpriteScratchSourceX, NEAR SpriteScratchSourceY;
 extern int NEAR SpriteScratchScreenX, NEAR SpriteScratchScreenY;
+extern uint16_t NEAR SpriteScratchMaskX, NEAR SpriteScratchMaskY;
+/* MAP.SpriteRenderScratchStorage: the structure or slope being drawn over part of a sprite */
+typedef struct {
+    int SourceX, SourceY, Width, MaskX, MaskY, Top, Left, BaseY, TerrainHeight, Height;
+    int Sheet, Pattern, OffsetX, Elevation;
+    uint8_t Unused[4];
+    uint8_t Kind;
+} TSpriteCover;
+extern TSpriteCover NEAR Cover;
+extern struct TCoverSlope {
+    int Height, Width, SourceX, SourceY, MaskX, MaskY, Lift, OffsetX;
+} NEAR CoverSlope; /* DATEN.PadData1200_0000 + 12 */
+/* UBERMENU.Data3600 + 418: the tiles that may cover a sprite, nearest first, by map facing: map and screen offsets */
+extern int NEAR CoverOffsets[4][30][4];
 extern int32_t NEAR SpawnOriginPosition;
 extern int NEAR SpawnOriginLowWord; /* low word of SpawnOriginPosition */
 extern int NEAR PointerMouseX;      /* MAP.PointerInput.MouseX */

@@ -61,4 +61,6 @@ extern void StepVerticalMapScrollbar(int Delta, THauptschirm *Window);
 extern void StepHorizontalMapScrollbar(int Delta, THauptschirm *Window);
 
 extern void ShowInfoBoxAtCursor(void *UnusedWindow);
+extern void InitializeMainWindowControls(THauptschirm *Window);
+extern void ActivateMainWindowAfterStartup(THauptschirm *Window);
 #endif

@@ -793,9 +793,7 @@ void AppendFirstRegionChildReferences(TRegionChildReference **Head, TRegionChild
         *Head = SourceHead;
     else {
         Tail = *Head;
-        for (;;) {
-            if (Tail->Next == 0)
-                break;
+        while (Tail->Next != 0) {
             Tail = Tail->Next;
         }
         Tail->Next = SourceHead;
@@ -815,9 +813,7 @@ void AppendSecondRegionChildReferences(TRegionChildReference **Head, TRegionChil
         *Head = SourceHead;
     else {
         Tail = *Head;
-        for (;;) {
-            if (Tail->Next == 0)
-                break;
+        while (Tail->Next != 0) {
             Tail = Tail->Next;
         }
         Tail->Next = SourceHead;
@@ -1125,9 +1121,7 @@ TRegionState *FindRegionById(uint16_t RegionId)
     uint8_t Found;
     Found = 0;
     Current = RegionHead;
-    for (;;) {
-        if (Found != 0 || Current == 0)
-            break;
+    while (Found == 0 && Current != 0) {
         if ((int32_t)Current->RegionId == (int32_t)RegionId)
             Found = 1;
         else
@@ -1397,21 +1391,13 @@ void NEAR RebuildRegionChildReferences(void)
 {
     TRegionChildNode *FirstChild, *SecondChild;
     TRegionState *Parent;
-    FirstChild = FirstRegionChildHead;
-    for (;;) {
-        if (FirstChild == 0)
-            break;
+    for (FirstChild = FirstRegionChildHead; FirstChild != 0; FirstChild = FirstChild->Next) {
         Parent = FindRegionById(GetRegionIdAtCell(FirstChild->X, FirstChild->Y));
         PrependFirstRegionChildReference(&Parent->FirstChildReferences, FirstChild);
-        FirstChild = FirstChild->Next;
     }
-    SecondChild = SecondRegionChildHead;
-    for (;;) {
-        if (SecondChild == 0)
-            break;
+    for (SecondChild = SecondRegionChildHead; SecondChild != 0; SecondChild = SecondChild->Next) {
         Parent = FindRegionById(GetRegionIdAtCell(SecondChild->X, SecondChild->Y));
         PrependSecondRegionChildReference(&Parent->SecondChildReferences, SecondChild);
-        SecondChild = SecondChild->Next;
     }
 }
 #endif

@@ -418,7 +418,7 @@ def test_with_temporary_filled_from_es_di() -> None:
     body = ("\tmov\tax,word ptr DGROUP:G\n\tmov\tdx,word ptr DGROUP:G+2\n\tmov\tword ptr [bp-4],ax\n"
             "\tmov\tword ptr [bp-2],dx\n\tles\tbx,dword ptr [bp-4]\n\tpush\tword ptr es:[bx+382]\n"
             "\tpush\tword ptr es:[bx+380]\n\tmov\tax,word ptr [bp-4]\n\tadd\tax,700\n\tpush\tword ptr [bp-2]\n"
-            "\tpush\tax\n\tcall\tfar ptr H\n\tret\t4")
+            "\tpush\tax\n\tcall\tfar ptr H\n\tles\tbx,dword ptr [bp-4]\n\tpush\tword ptr es:[bx+382]\n\tcall\tfar ptr H\n\tret\t4")
     out = run(body, "extern Byte far * near pascal G;\nvoid far pascal F(void);\n")
     assert out[:8] == ["les di,dword ptr DGROUP:G", "mov word ptr [bp-4],di", "mov word ptr [bp-2],es",
                        "push word ptr es:[di+382]", "push word ptr es:[di+380]", "db 81h,0C7h,188,2", "push es",

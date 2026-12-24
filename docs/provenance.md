@@ -4991,3 +4991,15 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: a separate copy of this tree builds both editions with matching hashes and 1255 routines from C.
 - Verified: a fresh clone of 3210c384 builds both editions with matching hashes and 1255 routines from C. `make check` (1100 tests), the C lint and `make docs-check` pass.
 - Correction: the README said that no routine is spliced. Of the 1255, 11 are linked by DCC, 1170 through fillers, and 74 are spliced into the built EXE.
+
+## 2026-12-24: 5 more routines from C, among them the 13 KB accounting routine; ordinary loops
+
+- Reason: the user asked for the C conversion to continue until the whole codebase is idiomatic C, with the byte match kept.
+- Change: `RunAccountingPhase`, `DrawSceneSprite`, `RenderMapColumns`, `AdvanceActorSlotState` and `THintergrund.Timer1Timer` are new in `src/c` (1260 routines in total, 36 units).
+- Change: a `static` part of a long routine may have locals. `asmopt.py` rewrites such a part by itself and then puts it in place of its call (`splice_parts`). Its locals are the caller's stack slots, as in Delphi, where each `case` arm reuses them.
+- Change: C `for` and `while` loops that test first get Delphi's layout (`pretested_loops`). 21 loops written as `for (;;) { if (...) break; ... }` are now ordinary loops.
+- Change: further `asmopt.py` rules cover LongInt operand order, indexes into records and tables, and the divisor of `INT_QUOTIENT`. `c_build.py` places several groups of jump tables before one routine.
+- Decided by: user request.
+- Verified: a separate copy of this tree builds both editions with matching hashes and 1260 routines from C. Each new rule has a test on instructions from the routine that needed it.
+- Verified: in the main checkout both editions build with matching hashes and 1260 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1127 tests, 3135 subtests).
+- Not converted: `THintergrund.FormCreate`, `CheckScenarioOutcome`, `ComputeCompositeSineWave`, `DrawFinanceGraphLine`, `DrawFinanceHistoryGraphs` and `RaiseRandomTerrainPolygon`; all but the first use floating point.

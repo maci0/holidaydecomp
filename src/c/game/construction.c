@@ -405,14 +405,10 @@ uint8_t NEAR HasActorRoadCoverage(uint8_t Actor, int TileX, int TileY, uint8_t W
     Result = 0;
     StripCovered = 1;
     ScanX = TileX - 1;
-    for (;;) {
-        if (Width + TileX < ScanX || StripCovered == 0)
-            break;
+    while (Width + TileX >= ScanX && StripCovered != 0) {
         StripCovered = 0;
         ScanY = TileY - 3;
-        for (;;) {
-            if (UNFOLDED(Height + TileY - 1) + 3 < ScanY || StripCovered)
-                break;
+        while (UNFOLDED(Height + TileY - 1) + 3 >= ScanY && StripCovered == 0) {
             if (IS_ACTOR_ROAD_TILE)
                 StripCovered = 1;
             ScanY++;
@@ -424,14 +420,10 @@ uint8_t NEAR HasActorRoadCoverage(uint8_t Actor, int TileX, int TileY, uint8_t W
     else {
         StripCovered = 1;
         ScanY = TileY - 1;
-        for (;;) {
-            if (Height + TileY < ScanY || StripCovered == 0)
-                break;
+        while (Height + TileY >= ScanY && StripCovered != 0) {
             StripCovered = 0;
             ScanX = TileX - 3;
-            for (;;) {
-                if (UNFOLDED(Width + TileX - 1) + 3 < ScanX || StripCovered)
-                    break;
+            while (UNFOLDED(Width + TileX - 1) + 3 >= ScanX && StripCovered == 0) {
                 if (IS_ACTOR_ROAD_TILE)
                     StripCovered = 1;
                 ScanX++;
@@ -856,15 +848,11 @@ uint8_t NEAR StepActorFootprintLeveling(uint8_t Actor)
         ColumnAttempt = 1;
         ColumnCount = Footprints[BuildingKind].Width + 1;
         TileX = Random(ColumnCount);
-        for (;;) {
-            if (!(ColumnAttempt <= ColumnCount && TileHandled == 0))
-                break;
+        while (ColumnAttempt <= ColumnCount && TileHandled == 0) {
             RowAttempt = 1;
             RowCount = Footprints[BuildingKind].Height + 1;
             TileY = Random(RowCount);
-            for (;;) {
-                if (!(RowAttempt <= RowCount && TileHandled == 0))
-                    break;
+            while (RowAttempt <= RowCount && TileHandled == 0) {
                 if (MAP_CELL(TileOwnerIdMap, TileX + Origin.X - 1, TileY + Origin.Y - 1) != 0 &&
                     MAP_CELL(TileOwnerIdMap, TileX + Origin.X - 1, TileY + Origin.Y - 1) != Actor) {
                     _DL = MAP_CELL(TileOwnerIdMap, TileX + Origin.X - 1, TileY + Origin.Y - 1);

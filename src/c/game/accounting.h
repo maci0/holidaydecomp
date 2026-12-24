@@ -28,6 +28,11 @@ typedef struct TAccountingCategoryNode {
     uint8_t ValueRatioScore;
 } TAccountingCategoryNode;
 
+extern TAccountingClassZeroNode *NEAR ClassZeroCursor; /* MAP.FirstChildAccountingCursor */
+extern TAccountingClassZeroNode *NEAR ClassZeroHead;   /* MAP.FirstRegionChildHeadOffset */
+extern TAccountingCategoryNode *NEAR CategoryCursor;   /* MAP.SecondChildAccountingCursor */
+extern TAccountingCategoryNode *NEAR CategoryHead;     /* MAP.SecondRegionChildHeadOffset */
+
 /* ABRECHNE.TTouristTileStorageView. */
 typedef struct TTouristTileStorageView {
     uint8_t Pad0[3];

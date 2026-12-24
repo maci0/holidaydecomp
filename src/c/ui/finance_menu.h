@@ -80,6 +80,8 @@ extern void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinan
 extern void ReadFinanceWindowState(void *Stream, TFinanceWindowState *Window);
 extern void WriteFinanceWindowState(void *Stream, TFinanceWindowState *Window);
 extern void RefreshFinanceSelection(TFinanceWindowState *Window);
+extern void ClearFinanceAccountValues(TFinanceWindowState *Window);
+extern void RecordFinanceHistorySample(TFinanceWindowState *Window);
 extern uint8_t HitTestFinanceItem(uint16_t X, uint16_t Y, int8_t ItemIndex, TFinanceWindowState *Window);
 
 #endif

@@ -3,6 +3,7 @@
 #include "data.h"
 #include "game/animation.h"
 #include "game/map_queries.h"
+#include "game/sound.h"
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
@@ -455,6 +456,777 @@ void UpdateActorTwoStepNegativeXOffsets(uint16_t ActorIndex)
             SET_PIXEL_OFFSET(11, 3);
         else if (_AX == 1)
             SET_PIXEL_OFFSET(26, 12);
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0013109f */
+#define SLOT Slots[ActorIndex]
+#define SHADOW Slots[(uint16_t)(_AX = ActorIndex + 100)] /* a flying actor's shadow */
+#define MOTION SLOT.KindSpecificSelector
+#define MOTION_DELTA MotionDeltas[MOTION]
+#define ACTOR_TILE MAP_CELL(PrimaryActorTileStateMap, SLOT.TileX, SLOT.TileY)
+#define TILE_EMPTY 255
+#define NEXT_FRAME SLOT.KindSpecificState++
+#define ENDED LONG_AT_LEAST(SLOT.KindSpecificValue, (int32_t)(int)SLOT.KindSpecificState)
+#define SHOW_SPRITE(Sprite)                                                                                            \
+    _DX = (Sprite);                                                                                                    \
+    SLOT.SpriteIndex = _DX
+#define SHOW_CYCLED_SPRITE(Frame, First)                                                                               \
+    _AX = (Frame);                                                                                                     \
+    _DX = ActorSpriteCycle[(int)(_AX += (First))] + 24;                                                                \
+    SLOT.SpriteIndex = _DX
+/* the frame, one step on for each tile to the south or east */
+#define STAGGERED_FRAME (_CX = SLOT.TileY, _DX = SLOT.TileX, (int)SLOT.KindSpecificState + (int)_DX + (int)_CX)
+/* one tile on in the actor's direction */
+#define MOVE_ON                                                                                                        \
+    _DX = RIGHT_FIRST(_DX, SLOT.TileX, +, MOTION_DELTA.X);                                                             \
+    SLOT.TileX = _DX;                                                                                                  \
+    _DX = RIGHT_FIRST(_DX, SLOT.TileY, +, MOTION_DELTA.Y);                                                             \
+    SLOT.TileY = _DX
+#define MOVE_ON_WATER                                                                                                  \
+    SLOT.KindSpecificValue++;                                                                                          \
+    if (SLOT.KindSpecificValue > 15) {                                                                                 \
+        SLOT.KindSpecificValue = 0;                                                                                    \
+        ACTOR_TILE = TILE_EMPTY;                                                                                       \
+        MOVE_ON;                                                                                                       \
+        _CL = SLOT.Kind;                                                                                               \
+        ACTOR_TILE = _CL;                                                                                              \
+    }
+/* the middle of a tile, where an actor may turn */
+#define IS_CENTERED(Frames)                                                                                            \
+    (FAR_CELL(TAnimationFrame, Frames, MOTION, (uint16_t)SLOT.KindSpecificValue, _DX).X == 31 &&                       \
+     FAR_CELL(TAnimationFrame, Frames, MOTION, (uint16_t)SLOT.KindSpecificValue, _DX).Y == 15)
+#define FIND_ROUTE                                                                                                     \
+    ActorRouteMask = 0;                                                                                                \
+    if (RIGHT_FIRST(_DX, (int)SLOT.TileX, >, SLOT.KindSpecificFirstWord))                                              \
+        ActorRouteMask = ActorRouteMask + 1;                                                                           \
+    if (RIGHT_FIRST(_DX, (int)SLOT.TileX, <, SLOT.KindSpecificFirstWord))                                              \
+        ActorRouteMask = ActorRouteMask + 2;                                                                           \
+    if (RIGHT_FIRST(_DX, (int)SLOT.TileY, >, SLOT.KindSpecificSecondWord))                                             \
+        ActorRouteMask = ActorRouteMask + 4;                                                                           \
+    if (RIGHT_FIRST(_DX, (int)SLOT.TileY, <, SLOT.KindSpecificSecondWord))                                             \
+    ActorRouteMask = ActorRouteMask + 8
+#define TARGET_REACHED (RouteMotions[ActorRouteMask] == 255)
+#define TURN_TO_TARGET                                                                                                 \
+    _DX = RouteMotions[ActorRouteMask];                                                                                \
+    MOTION = _DX;                                                                                                      \
+    LONG_STORE(MotionStartFrames[MOTION], &SLOT.KindSpecificValue)
+#define IS_AT(X, Y) (RIGHT_FIRST(_DX, (int)SLOT.TileX, ==, X) && RIGHT_FIRST(_DX, (int)SLOT.TileY, ==, Y))
+#define NEXT_X RIGHT_FIRST(_DX, (int)SLOT.TileX, +, MOTION_DELTA.X)
+#define NEXT_Y RIGHT_FIRST(_DX, (int)SLOT.TileY, +, MOTION_DELTA.Y)
+#define RESTART_WALK                                                                                                   \
+    if (SLOT.KindSpecificFirstWord == 0)                                                                               \
+        RemoveActorSlot(ActorIndex);                                                                                   \
+    SLOT.KindSpecificState = 1
+#define SHOW_WALKER(Kind)                                                                                              \
+    SHOW_SPRITE(RIGHT_FIRST(_DX, FacingSpriteBases[MapFacing][(Kind) - 53], +, SLOT.KindSpecificState))
+/* a surfer: from target to target, a new one when it cannot go on */
+static void AdvanceSurfer(uint16_t ActorIndex)
+{
+    MOVE_ON_WATER;
+    if (IS_CENTERED(CompactActorFrames)) {
+        FIND_ROUTE;
+        if (TARGET_REACHED) {
+            ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
+            ARM_ENDS();
+        } else {
+            TURN_TO_TARGET;
+        }
+        if (CanActorStepToClearTile(MOTION, ActorIndex) == 0) {
+            ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
+            FIND_ROUTE;
+            if (TARGET_REACHED) {
+                ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
+                ARM_ENDS();
+            } else {
+                TURN_TO_TARGET;
+            }
+            if (CanActorStepToClearTile(MOTION, ActorIndex) == 0)
+                RemoveActorSlot(ActorIndex);
+        }
+    }
+    UpdateSurfChampionshipSpriteOffsets(ActorIndex);
+}
+#define SHOW_SHIP                                                                                                      \
+    _AL = SLOT.Kind;                                                                                                   \
+    if (_AL >= 34 && _AL <= 36)                                                                                        \
+    UpdateHarborActorSpriteOffsets(ActorIndex)
+/* a ship: to the harbor, a stop there while KindSpecificState counts down, and back; KindSpecificTailWord counts the
+   tiles of a detour */
+static void AdvanceShip(uint16_t ActorIndex)
+{
+    if (SLOT.KindSpecificState == 0) {
+        MOVE_ON_WATER;
+        if (IS_CENTERED(CompactActorFrames)) {
+            if (SLOT.KindSpecificTailWord == 0) {
+                FIND_ROUTE;
+                if (TARGET_REACHED) {
+                    if (IS_AT(SLOT.KindSpecificFirstWord, SLOT.KindSpecificSecondWord)) {
+                        LONG_STORE(POINT_BITS(SLOT.OriginTileX), &POINT_BITS(SLOT.KindSpecificFirstWord));
+                        SLOT.KindSpecificState = 100;
+                        _DX = ResolveAdjacentHarborHeading(ActorIndex);
+                        MOTION = _DX;
+                        if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                            PlaySoundEffect(35);
+                    }
+                    if (IS_AT(SLOT.OriginTileX, SLOT.OriginTileY))
+                        RemoveActorSlot(ActorIndex);
+                    ARM_ENDS();
+                } else {
+                    TURN_TO_TARGET;
+                }
+                if (IsActorDirectionBlocked(MOTION, ActorIndex) == 1)
+                    ChooseActorDetourOrRemove(ActorIndex);
+                ARM_ENDS();
+            } else if (IsActorDirectionTerrainBlocked(MOTION, ActorIndex) == 1) {
+                RemoveActorSlot(ActorIndex);
+                ARM_ENDS();
+            } else if (UNFOLDED(NEXT_X) > 0 && NEXT_X < LAST_MAP_TILE && UNFOLDED(NEXT_Y) > 0 &&
+                       NEXT_Y < LAST_MAP_TILE) {
+                ACTOR_TILE = TILE_EMPTY;
+                _SI = SLOT.Kind;
+                _CX = NEXT_Y;
+                PrimaryActorTileStateMap[NEXT_X][_CX] = _SI;
+                SLOT.KindSpecificTailWord--;
+                ARM_ENDS();
+            } else
+                RemoveActorSlot(ActorIndex);
+        }
+        ARM_ENDS();
+    } else {
+        SLOT.KindSpecificState--;
+        SHOW_SHIP;
+    }
+    SHOW_SHIP;
+}
+/* One step of an actor: KindSpecificState counts its frames, up to KindSpecificValue. */
+/* FRAME 6 */
+void AdvanceActorSlotState(uint16_t ActorIndex)
+{
+    struct {
+        uint16_t Unused;
+        TPoint Probe;
+    } L;
+    if (ActorProcessingOptionBytes[1] != 0)
+        switch (SLOT.Kind) {
+            case TENNIS_ACTOR:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_CYCLED_SPRITE(STAGGERED_FRAME % 10, 0);
+                }
+                ARM_ENDS();
+                break;
+            case WHALE_ACTOR:
+                NEXT_FRAME;
+                if (ENDED) {
+                    RemoveActorSlot(ActorIndex);
+                    SpawnedWhaleCount--;
+                    ACTOR_TILE = TILE_EMPTY;
+                    ARM_ENDS();
+                } else {
+                    SHOW_CYCLED_SPRITE((int)SLOT.KindSpecificState % 28, 22);
+                    if ((int)SLOT.KindSpecificState % 28 == 0) {
+                        L.Probe.X = RIGHT_FIRST(_DX, SLOT.TileX, +, WhaleSteps[MapFacing].X);
+                        L.Probe.Y = RIGHT_FIRST(_DX, SLOT.TileY, +, WhaleSteps[MapFacing].Y);
+                        if (L.Probe.X > 0 && L.Probe.X < LAST_MAP_TILE && L.Probe.Y > 0 && L.Probe.Y < LAST_MAP_TILE) {
+                            if (ReadBoundedTerrainBaseKind(L.Probe.X, L.Probe.Y) == WATER_TERRAIN &&
+                                ReadBoundedTerrainSlopeKind(L.Probe.X, L.Probe.Y) == FLAT_SLOPE &&
+                                ReadBoundedActorTileState(0, L.Probe.Y, L.Probe.X) == TILE_EMPTY) {
+                                if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                                    PlaySoundEffect(1);
+                                ACTOR_TILE = TILE_EMPTY;
+                                _DX = L.Probe.Y;
+                                SLOT.TileY = _DX;
+                                _DX = L.Probe.X;
+                                SLOT.TileX = _DX;
+                                ACTOR_TILE = WHALE_ACTOR;
+                                ARM_ENDS();
+                            } else {
+                                SpawnedWhaleCount--;
+                                RemoveActorSlot(ActorIndex);
+                                ACTOR_TILE = TILE_EMPTY;
+                            }
+                            ARM_ENDS();
+                        } else {
+                            SpawnedWhaleCount--;
+                            RemoveActorSlot(ActorIndex);
+                            ACTOR_TILE = TILE_EMPTY;
+                        }
+                    }
+                }
+                ARM_ENDS();
+                break;
+            case 26:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 227);
+                    if (SLOT.KindSpecificState == 7) {
+                        SLOT.PixelOffsetX = -11;
+                        SLOT.PixelOffsetY = -13;
+                    }
+                }
+                ARM_ENDS();
+                break;
+            case 27:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 239);
+                }
+                ARM_ENDS();
+                break;
+            case SHARK_ACTOR:
+                NEXT_FRAME;
+                if (ENDED) {
+                    RemoveActorSlot(ActorIndex);
+                    SpawnedSharkCount--;
+                    ACTOR_TILE = TILE_EMPTY;
+                    ARM_ENDS();
+                } else {
+                    SHOW_CYCLED_SPRITE(STAGGERED_FRAME % 12, 10);
+                }
+                ARM_ENDS();
+                break;
+            case 28:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 259);
+                }
+                ARM_ENDS();
+                break;
+            case 29:
+                if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) && SLOT.KindSpecificState == 0)
+                    PlaySoundEffect(7);
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 267);
+                }
+                ARM_ENDS();
+                break;
+            case 30:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 275);
+                }
+                ARM_ENDS();
+                break;
+            case 31:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 283);
+                }
+                ARM_ENDS();
+                break;
+            case CONSTRUCTION_SITE_ACTOR:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 339);
+                }
+                ARM_ENDS();
+                break;
+            case 39:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 359);
+                }
+                ARM_ENDS();
+                break;
+            case 40:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 8) + 364);
+                }
+                ARM_ENDS();
+                break;
+            case 41:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 372);
+                }
+                ARM_ENDS();
+                break;
+            case 32:
+            case 33:
+                AdvanceSurfer(ActorIndex);
+                ARM_ENDS();
+                break;
+            case 34:
+            case 35:
+            case 36:
+                AdvanceShip(ActorIndex);
+                ARM_ENDS();
+                break;
+            case HELICOPTER_ACTOR:
+                switch (SLOT.KindSpecificFirstWord) {
+                    case 3: /* on the ground */
+                        SLOT.KindSpecificState--;
+                        if (SLOT.KindSpecificState == 0)
+                            SLOT.KindSpecificFirstWord = 0;
+                        ARM_ENDS();
+                        break;
+                    case 4: /* back */
+                        SLOT.KindSpecificState--;
+                        if (SLOT.KindSpecificState == 0) {
+                            RemoveActorSlot(ActorIndex);
+                            ACTOR_TILE = TILE_EMPTY;
+                        }
+                        ARM_ENDS();
+                        break;
+                    case 0: /* rising; KindSpecificTailWord is the altitude */
+                        if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                            PlaySoundEffect(29);
+                        if ((int)SLOT.KindSpecificTailWord < 220) {
+                            _DX = SLOT.KindSpecificTailWord + 3;
+                            SLOT.KindSpecificTailWord = _DX;
+                            ARM_ENDS();
+                        } else {
+                            SLOT.KindSpecificFirstWord = 2;
+                            SLOT.KindSpecificSecondWord = 8;
+                            SLOT.OriginTileY = 0;
+                            _DX = Random(5) + 3;
+                            SLOT.KindSpecificState = _DX;
+                            _DX = SLOT.KindSpecificState;
+                            SLOT.OriginTileX = _DX;
+                        }
+                        ARM_ENDS();
+                        break;
+                    case 1: /* landing */
+                        if ((int)SLOT.KindSpecificTailWord > 0) {
+                            _DX = SLOT.KindSpecificTailWord - 3;
+                            SLOT.KindSpecificTailWord = _DX;
+                            if ((int)SLOT.KindSpecificTailWord <= 0) {
+                                SLOT.KindSpecificTailWord = 0;
+                                SLOT.KindSpecificFirstWord = 4;
+                                SLOT.KindSpecificState = 20;
+                            }
+                        }
+                        ARM_ENDS();
+                        break;
+                    case 2: /* a circuit of KindSpecificSecondWord more legs, OriginTileX tiles each */
+                        SLOT.KindSpecificValue++;
+                        if (LONG_GREATER((int32_t)CoordinateFrameRanges[MOTION].LastFrame, SLOT.KindSpecificValue)) {
+                            SLOT.KindSpecificValue = 0;
+                            MOVE_ON;
+                            _DX = SLOT.TileX;
+                            SHADOW.TileX = _DX;
+                            _DX = SLOT.TileY;
+                            SHADOW.TileY = _DX;
+                        }
+                        if (IS_CENTERED(CoordinateFrames)) {
+                            SLOT.OriginTileY++;
+                            if (RIGHT_FIRST(_DX, (int)SLOT.OriginTileY, ==, SLOT.OriginTileX)) {
+                                SLOT.OriginTileY = 0;
+                                _DX = AdjustOctantDirectionOnce(MOTION + 1);
+                                MOTION = _DX;
+                                SLOT.KindSpecificSecondWord--;
+                                if (SLOT.KindSpecificSecondWord == 0)
+                                    SLOT.KindSpecificFirstWord = 1;
+                            }
+                            LONG_STORE(CoordinateFrameRanges[MOTION].InitialFrame, &SLOT.KindSpecificValue);
+                        }
+                        break;
+                }
+                UpdateHelicopterSpritesAndOffsets(ActorIndex);
+                ARM_ENDS();
+                break;
+            case 48:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 432);
+                }
+                ARM_ENDS();
+                break;
+            case 49:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 438);
+                }
+                ARM_ENDS();
+                break;
+            case 50:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 447);
+                }
+                ARM_ENDS();
+                break;
+            case 51:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 454);
+                }
+                ARM_ENDS();
+                break;
+            case 52:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 461);
+                    if (SLOT.KindSpecificState == 6) {
+                        SLOT.PixelOffsetX = 8;
+                        SLOT.PixelOffsetY = 3;
+                    }
+                }
+                ARM_ENDS();
+                break;
+            case 53:
+                NEXT_FRAME;
+                if (ENDED) {
+                    SLOT.KindSpecificSecondWord--;
+                    UpdateActorNegativeYOffsets(ActorIndex);
+                    if (SLOT.KindSpecificSecondWord == 0) {
+                        SLOT.TileY--;
+                        SLOT.KindSpecificFirstWord--;
+                        SLOT.KindSpecificSecondWord = 4;
+                    }
+                    RESTART_WALK;
+                }
+                SHOW_WALKER(53);
+                ARM_ENDS();
+                break;
+            case 54:
+                NEXT_FRAME;
+                if (ENDED) {
+                    SLOT.KindSpecificSecondWord--;
+                    UpdateActorNegativeXOffsets(ActorIndex);
+                    if (SLOT.KindSpecificSecondWord == 0) {
+                        SLOT.TileX--;
+                        SLOT.KindSpecificFirstWord--;
+                        SLOT.KindSpecificSecondWord = 4;
+                    }
+                    RESTART_WALK;
+                }
+                SHOW_WALKER(54);
+                ARM_ENDS();
+                break;
+            case 55:
+                NEXT_FRAME;
+                if (ENDED) {
+                    SLOT.KindSpecificSecondWord--;
+                    UpdateActorTwoStepNegativeYOffsets(ActorIndex);
+                    if (SLOT.KindSpecificSecondWord == 0) {
+                        SLOT.TileY--;
+                        SLOT.KindSpecificFirstWord--;
+                        SLOT.KindSpecificSecondWord = 2;
+                    }
+                    RESTART_WALK;
+                }
+                SHOW_WALKER(55);
+                ARM_ENDS();
+                break;
+            case 56:
+                NEXT_FRAME;
+                if (ENDED) {
+                    SLOT.KindSpecificSecondWord--;
+                    UpdateActorTwoStepNegativeXOffsets(ActorIndex);
+                    if (SLOT.KindSpecificSecondWord == 0) {
+                        SLOT.TileX--;
+                        SLOT.KindSpecificFirstWord--;
+                        SLOT.KindSpecificSecondWord = 2;
+                    }
+                    RESTART_WALK;
+                }
+                SHOW_WALKER(56);
+                ARM_ENDS();
+                break;
+            case 57:
+                NEXT_FRAME;
+                if (ENDED) {
+                    SLOT.TileY--;
+                    SLOT.KindSpecificFirstWord--;
+                    RESTART_WALK;
+                }
+                SHOW_WALKER(57);
+                ARM_ENDS();
+                break;
+            case 58:
+                NEXT_FRAME;
+                if (ENDED) {
+                    SLOT.TileX--;
+                    SLOT.KindSpecificFirstWord--;
+                    RESTART_WALK;
+                }
+                SHOW_WALKER(58);
+                ARM_ENDS();
+                break;
+            case 59:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 2) + 502);
+                }
+                ARM_ENDS();
+                break;
+            case 60:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 504);
+                }
+                ARM_ENDS();
+                break;
+            case 61:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 514);
+                }
+                ARM_ENDS();
+                break;
+            case 62:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 524);
+                }
+                ARM_ENDS();
+                break;
+            case 63:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 533);
+                }
+                ARM_ENDS();
+                break;
+            case 64:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 543);
+                }
+                ARM_ENDS();
+                break;
+            case 65:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 553);
+                }
+                ARM_ENDS();
+                break;
+            case 66:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 563);
+                }
+                ARM_ENDS();
+                break;
+            case 67:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 573);
+                }
+                ARM_ENDS();
+                break;
+            case 68:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 583);
+                }
+                ARM_ENDS();
+                break;
+            case 69:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 593);
+                }
+                ARM_ENDS();
+                break;
+            case 71:
+                NEXT_FRAME;
+                if (SLOT.KindSpecificState == 9)
+                    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                        PlaySoundEffect(41);
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 603);
+                }
+                ARM_ENDS();
+                break;
+            case 72:
+                NEXT_FRAME;
+                if (SLOT.KindSpecificState == 9)
+                    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                        PlaySoundEffect(41);
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 613);
+                }
+                ARM_ENDS();
+                break;
+            case 73:
+                NEXT_FRAME;
+                if (SLOT.KindSpecificState == 9)
+                    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                        PlaySoundEffect(41);
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 623);
+                }
+                ARM_ENDS();
+                break;
+            case 74:
+                NEXT_FRAME;
+                if (SLOT.KindSpecificState == 9)
+                    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                        PlaySoundEffect(41);
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 633);
+                }
+                ARM_ENDS();
+                break;
+            case 75:
+                NEXT_FRAME;
+                if (SLOT.KindSpecificState == 9)
+                    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                        PlaySoundEffect(41);
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 643);
+                }
+                ARM_ENDS();
+                break;
+            case 76:
+                NEXT_FRAME;
+                if (SLOT.KindSpecificState == 9)
+                    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
+                        PlaySoundEffect(41);
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(SLOT.KindSpecificState + 653);
+                }
+                ARM_ENDS();
+                break;
+            case 77:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 663);
+                }
+                ARM_ENDS();
+                break;
+            case 78:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 673);
+                }
+                ARM_ENDS();
+                break;
+            case 79:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 663);
+                }
+                ARM_ENDS();
+                break;
+            case 80:
+                NEXT_FRAME;
+                if (ENDED)
+                    RemoveActorSlot(ActorIndex);
+                else {
+                    SHOW_SPRITE(UNFOLDED((int)SLOT.KindSpecificState % 10) + 663);
+                }
+                break;
+        }
+    _AL = SLOT.Kind;
+    if (_AL == 42) {
+        NEXT_FRAME;
+        if (ENDED)
+            RemoveActorSlot(ActorIndex);
+        ARM_ENDS();
+    } else if (_AL == 70) {
+        NEXT_FRAME;
+        if (ENDED)
+            RemoveActorSlot(ActorIndex);
+        ARM_ENDS();
+    } else if (_AL == EXPLOSION_ACTOR) {
+        NEXT_FRAME;
+        if (ENDED)
+            RemoveActorSlot(ActorIndex);
+        else {
+            SHOW_SPRITE(SLOT.KindSpecificState + 219);
+        }
+        ARM_ENDS();
+    } else if (_AL == DEMOLITION_ACTOR) {
+        NEXT_FRAME;
+        if (ENDED)
+            RemoveActorSlot(ActorIndex);
+        else {
+            SHOW_SPRITE(SLOT.KindSpecificState + 331);
+        }
+        ARM_ENDS();
+    } else if (_AL == 1) {
+        SLOT.PixelOffsetY--;
+        if (SLOT.PixelOffsetY == 0)
+            RemoveActorSlot(ActorIndex);
+        ARM_ENDS();
+    } else if (_AL == 43 || _AL == 44 || _AL == 45) {
+        NEXT_FRAME;
+        if (ENDED)
+            SLOT.KindSpecificState = 0;
+        SHOW_SPRITE(RIGHT_FIRST(_DX, (SLOT.Kind - 43) * 3 + 399, +, (int)SLOT.KindSpecificState / 10));
     }
 }
 #endif

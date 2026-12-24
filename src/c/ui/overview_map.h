@@ -106,6 +106,8 @@ extern uint16_t GetTileRatingAtlasX(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY);
 extern void OverviewPixelsToMapCell(int PixelX, int PixelY, int *CellX, int *CellY, int *PixelRemainderX,
                                     int *PixelRemainderY, TOverviewWindowView *Window);
+extern void RefreshOverviewTileRatingArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,
+                                          uint16_t LastCellY, TOverviewWindowView *Window);
 extern void RefreshOverviewMapArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX, uint16_t LastCellY,
                                    TOverviewWindowView *Window);
 extern void ReadOverviewWindowState(void *Stream, struct TOverviewWindowView *Window);

@@ -1023,9 +1023,7 @@ void NEAR ClearStoredNodeTouristTiles(uint16_t TileY, uint16_t TileX)
     _AX = PlacementRules[MAP_CELL(StructureTileKindMap, TileX, TileY)].ClassID;
     if (_AX == 0 || _AX == 1) {
         L.Current = FirstRegionChildHeadOffset;
-        for (;;) {
-            if (L.Current == 0)
-                break;
+        while (L.Current != 0) {
             L.With = L.Current;
             if (L.With->AnchorTileX == TileX && L.With->AnchorTileY == TileY) {
                 L.LastTile = L.With->TileCount;

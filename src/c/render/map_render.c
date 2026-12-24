@@ -401,6 +401,320 @@ uint8_t RotateTileKindAndFrame(TTileKindView *Tile, uint8_t Frame)
 #endif
 #pragma option -O
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000a0e68 */
+#define OFF_MAP_SPRITE 54 /* GraphicSprites */
+#define ON_THE_MAP(X, Y) (X >= 0 && Y >= 0 && X <= LAST_MAP_TILE && Y <= LAST_MAP_TILE)
+#define TILE TileRenderDefinitionsPtr[RenderStructureKind]
+#define OBJECT_SPRITE BuildingSpritePositions[SpriteDescriptorIndex]
+/* the owner's or rating's mark for the object's overlay kind, from 1: Marks[Kind - 1][Index - First] */
+#ifdef __BORLANDC__
+#define MARK(Marks, Index, First)                                                                                      \
+    ((TBuildingSpritePosition *)(_DX = (Index) * sizeof(TBuildingSpritePosition),                                      \
+                                 (uint8_t *)Marks[OBJECT_SPRITE.OverlayIndex] +                                        \
+                                     _DX))[-(int)(sizeof(Marks[0]) / sizeof(Marks[0][0])) - First]
+#else
+#define MARK(Marks, Index, First) Marks[OBJECT_SPRITE.OverlayIndex - 1][(Index) - First]
+#endif
+#define OWNER_MARK MARK(OwnerMarkRects, L.Color, 1)
+#define RATING_MARK MARK(RatingMarkRects, L.RatingBand, 0)
+/* how many of an image's rows are above the lower edge */
+#define ROWS_LEFT (RenderLimitY - RenderDestinationY)
+#define SLOPE_HEIGHT TerrainSlopeHeights[RenderSlopeKind]
+#define STEP_TO_NEXT_ROW()                                                                                             \
+    RenderScreenY = RenderScreenY + ROW_PIXELS;                                                                        \
+    RenderWorldX = FAR_CELL(int, RowStepsX, MapFacing, RenderRowParity, _DX) + RenderWorldX;                           \
+    RenderWorldY = FAR_CELL(int, RowStepsY, MapFacing, RenderRowParity, _DX) + RenderWorldY;                           \
+    RenderRowParity = 1 - RenderRowParity
+/* half a tile of terrain, from column FromX of the bitmap or, for the right half, 32 columns on */
+#define BLT_TERRAIN(Rows, Sheet, FromX, FromY, Operation)                                                              \
+    BitBlt(MainMapCanvasHandle, RenderScreenX, RenderDestinationY, HalfTileWidths[RenderRowParity], Rows, Sheet,       \
+           FromX, FromY, Operation)
+#define RIGHT_HALF_OF(FromX) RIGHT_FIRST(_DX, FromX, +, RenderRowParity << 5)
+#define DRAW_TERRAIN(Sprite, Rows)                                                                                     \
+    if (RenderGroundMaskPending != 0) {                                                                                \
+        BLT_TERRAIN(Rows, GroundAtlasDC, RIGHT_HALF_OF(Sprite.MaskX), Sprite.MaskY, SRCAND);                           \
+        RenderGroundMaskPending = 0;                                                                                   \
+    }                                                                                                                  \
+    BLT_TERRAIN(Rows, GroundAtlasDC, RIGHT_HALF_OF(Sprite.SourceX), Sprite.SourceY, SRCPAINT);                         \
+    RenderedTilePainted = 1;                                                                                           \
+    ARM_ENDS()
+#define DRAW_ROAD(Sprite)                                                                                              \
+    RenderDestinationY =                                                                                               \
+        RIGHT_FIRST(_CX, RIGHT_FIRST(_DX, RenderScreenY, -, RenderTerrainElevation * 9), -, SLOPE_HEIGHT);             \
+    if (RenderDestinationY <= RenderLimitY) {                                                                          \
+        DRAW_TERRAIN(Sprite, MinInt32(ROWS_LEFT, Sprite.Height));                                                      \
+    }
+/* the part of an object's image that lies in this column */
+#define CUT_OBJECT(Sprite)                                                                                             \
+    RenderHalfWidth = Sprite.ShiftX;                                                                                   \
+    RenderSpanWidth = WORD_RIGHT_FIRST(_CX, WORD_RIGHT_FIRST(_DX, 1, -, RenderRowParity << 1), *,                      \
+                                       WORD_RIGHT_FIRST(_DX, 32 - RenderHalfWidth, -, Sprite.Width * RenderRowParity))
+#define BLT_OBJECT(Rows, Sheet, FromX, FromY, Operation)                                                               \
+    BitBlt(MainMapCanvasHandle, (1 - RenderRowParity) * RenderHalfWidth + RenderScreenX, RenderDestinationY,           \
+           RenderSpanWidth, Rows, Sheet, FromX, FromY, Operation)
+#define OBJECT_COLUMN(Register, FromX) WORD_RIGHT_FIRST(Register, FromX, +, (32 - RenderHalfWidth) * RenderRowParity)
+#define DRAW_OBJECT(Rows, Operation)                                                                                   \
+    BLT_OBJECT(Rows, BitmapCanvasDCs[RenderedObjectSheet], OBJECT_COLUMN(_DX, OBJECT_SPRITE.AndX), OBJECT_SPRITE.AndY, \
+               SRCAND);                                                                                                \
+    BLT_OBJECT(Rows, BitmapCanvasDCs[RenderedObjectSheet], OBJECT_COLUMN(_DX, OBJECT_SPRITE.XorX), OBJECT_SPRITE.XorY, \
+               Operation)
+#define DRAW_MARK(Mark)                                                                                                \
+    ElevationPixelOffset = RIGHT_FIRST(_DX, RenderObjectElevation * 9, +, Mark.Lift);                                  \
+    CUT_OBJECT(Mark);                                                                                                  \
+    RenderedTileImageHeightStorage = Mark.Height;                                                                      \
+    RenderDestinationY = RenderScreenY - ElevationPixelOffset;                                                         \
+    if (RenderDestinationY <= RenderLimitY) {                                                                          \
+        BLT_OBJECT(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), GroundAtlasDC,                            \
+                   OBJECT_COLUMN(_CX, Mark.AndX), Mark.AndY, SRCAND);                                                  \
+        BLT_OBJECT(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), GroundAtlasDC,                            \
+                   OBJECT_COLUMN(_CX, Mark.XorX), Mark.XorY, SRCPAINT);                                                \
+        RenderedTilePainted = 1;                                                                                       \
+        ARM_ENDS();                                                                                                    \
+    }
+/* a structure in the storm surge: only palms stand */
+#define FLOOD_STRUCTURE()                                                                                              \
+    if (RenderStructureKind != PALM_TREE_TILE_KIND) {                                                                  \
+        RenderTileVariant = 0;                                                                                         \
+        RenderStructureKind = 255;                                                                                     \
+        ARM_ENDS();                                                                                                    \
+    } else                                                                                                             \
+        RenderTileVariant = (_CX = TILE.FramePeriod, RenderTileVariant) % (int)_CX
+/* Draws the picture's columns First to Last, half a tile wide each, from the back; a Shift above 0 draws only the
+   lowest rows, one below 0 only the -Shift uppermost. */
+/* FRAME 12 */
+/* ADD NEGATIVE 16 */
+void NEAR RenderMapColumns(int First, int Last, int Shift)
+{
+    struct {
+        int LastColumn;
+        uint8_t HasObject, AllowGround;
+        int GroundIndex, ObjectIndex;
+        uint8_t RatingBand, Color;
+        int StartRow;
+    } L;
+    ActorFrameEnabled = 0;
+    CacheBitmapCanvasHandles();
+    GET_MAP_CANVAS();
+    if (Shift < 0) {
+        RenderLimitY = -Shift << 4;
+        ARM_ENDS();
+    } else
+        RenderLimitY = MapImageHeight;
+    if (Shift > 0)
+        L.StartRow = 26 - Shift;
+    else
+        L.StartRow = 0;
+    RenderScreenX = First << 5;
+    RenderColumnParity = (UNFOLDED(First % 2) + (int)ViewportParityBias) % 2;
+    if (Shift < 0) {
+        BitBlt(MainMapCanvasHandle, RenderScreenX, 0, (Last + 1 - First) << 5, -Shift << 4, MainMapCanvasHandle, 0, 0,
+               BLACKNESS);
+        ARM_ENDS();
+    } else if (Shift > 0) {
+        BitBlt(MainMapCanvasHandle, RenderScreenX, L.StartRow << 4, (Last + 1 - First) << 5,
+               RIGHT_FIRST(_DX, MapImageHeight, -, L.StartRow << 4), MainMapCanvasHandle, 0, 0, BLACKNESS);
+        ARM_ENDS();
+    } else
+        BitBlt(MainMapCanvasHandle, RenderScreenX, 0, (Last + 1 - First) << 5, MapImageHeight, MainMapCanvasHandle, 0,
+               0, BLACKNESS);
+    L.LastColumn = Last;
+    _AX = First;
+    if ((int)_AX <= L.LastColumn)
+        for (RenderColumnIndex = _AX;; RenderColumnIndex++) {
+            RenderScreenY = (L.StartRow << 4) - ROW_PIXELS;
+            RenderWorldX =
+                RIGHT_FIRST(_SI,
+                            FAR_CELL3(int, ColumnOffsetsX, MapFacing, RenderColumnParity, RenderColumnIndex) +
+                                ViewportOriginXSigned,
+                            +, FAR_CELL3(int, RowOffsetsX, MapFacing, RenderColumnParity, L.StartRow));
+            RenderWorldY =
+                RIGHT_FIRST(_SI,
+                            FAR_CELL3(int, ColumnOffsetsY, MapFacing, RenderColumnParity, RenderColumnIndex) +
+                                ViewportOriginYSigned,
+                            +, FAR_CELL3(int, RowOffsetsY, MapFacing, RenderColumnParity, L.StartRow));
+            RenderRowParity = (1 - RenderColumnParity + L.StartRow) % 2;
+            RenderGroundMaskPending = 0;
+            for (;;) {
+                RenderedTilePainted = 0;
+                if (ON_THE_MAP(RenderWorldX, RenderWorldY)) {
+                    RenderTerrainElevation = GetViewCornerHeight(RenderWorldX, RenderWorldY);
+                    RenderSlopeKind = FAR_CELL(uint8_t, SlopeRotationTablePtr, MapFacing,
+                                               MAP_CELL(TerrainSlopeKindMap, RenderWorldX, RenderWorldY), _DX);
+                    RenderGroundKind = MAP_CELL(TerrainBaseKindMap, RenderWorldX, RenderWorldY);
+                    RenderStructureKind = MAP_CELL(StructureTileKindMap, RenderWorldX, RenderWorldY);
+                    RenderTileVariant = MAP_CELL(TileVisualVariantMap, RenderWorldX, RenderWorldY);
+                    if (StormSurgeActive != 0) {
+                        _AL = GetMinCellHeight(RenderWorldX, RenderWorldY);
+                        if (_AL == 0) {
+                            if (RenderGroundKind >= FIRST_RIVER_BRIDGE_TERRAIN)
+                                RenderGroundKind = WATER_TERRAIN;
+                            RenderTerrainElevation = 1;
+                            _AL = RenderSlopeKind;
+                            if (_AL == 8 || _AL == 9 || _AL == 11)
+                                RenderSlopeKind = (_AX = RenderSlopeKind, _AX -= 4);
+                            else if (_AL == 10) {
+                                RenderSlopeKind = 6;
+                                RenderTerrainElevation++;
+                            } else
+                                RenderSlopeKind = FLAT_SLOPE;
+                            FLOOD_STRUCTURE();
+                            ARM_ENDS();
+                        } else if (_AL == 1) {
+                            _AL = RenderGroundKind;
+                            if (_AL == 71)
+                                RenderGroundKind = 83;
+                            else if (_AL == 74)
+                                RenderGroundKind = 84;
+                            else if (_AL == 77)
+                                RenderGroundKind = 85;
+                            else if (_AL == 80)
+                                RenderGroundKind = 86;
+                            else
+                                RenderGroundKind = WATER_TERRAIN;
+                            FLOOD_STRUCTURE();
+                        }
+                    }
+                    if (RenderStructureKind == 255) {
+                        L.AllowGround = 1;
+                        L.HasObject = 0;
+                    } else {
+                        L.HasObject = 1;
+                        L.ObjectIndex =
+                            RIGHT_FIRST(_DX, TILE.FirstObjectIndex, +,
+                                        INT_REMAINDER(TILE.FramePeriod,
+                                                      RotateTileKindAndFrame((TTileKindView *)&RenderStructureKind,
+                                                                             RenderTileVariant)));
+                        if (BuildingSpritePositions[L.ObjectIndex].GroundFlag == 1)
+                            L.AllowGround = 1;
+                        else
+                            L.AllowGround = 0;
+                    }
+                    if (L.AllowGround != 0) {
+                        if (RenderGroundKind >= FIRST_ROAD_TERRAIN) {
+                            if (RenderGroundKind < FIRST_RIVER_BRIDGE_TERRAIN) {
+                                SpriteDescriptorIndex =
+                                    FAR_CELL(uint8_t, RoadRotationRows, MapFacing,
+                                             WORD_SUM(0, RenderGroundKind - FIRST_ROAD_TERRAIN), _DX);
+                                DRAW_ROAD(RoadSprites[SpriteDescriptorIndex]);
+                                ARM_ENDS();
+                            } else if (RenderGroundKind <= LAST_RIVER_TERRAIN) {
+                                SpriteDescriptorIndex = FAR_CELL(uint8_t, RiverRotationRows, MapFacing,
+                                                                 RenderGroundKind - FIRST_RIVER_BRIDGE_TERRAIN, _DX);
+                                DRAW_ROAD(RiverSprites[SpriteDescriptorIndex]);
+                            }
+                            ARM_ENDS();
+                        } else {
+                            L.GroundIndex =
+                                RIGHT_FIRST(_DX, TerrainSlopeTableOffsets[RenderGroundKind], +, RenderSlopeKind);
+                            if (RenderStructureKind == 255) {
+                                SpriteDescriptorIndex =
+                                    RIGHT_FIRST(_DX, GroundFrames[L.GroundIndex].FirstSprite, +, RenderTileVariant);
+                                ARM_ENDS();
+                            } else
+                                SpriteDescriptorIndex =
+                                    RIGHT_FIRST(_DX, GroundFrames[L.GroundIndex].FirstSprite, +,
+                                                (_CX = TILE.FramePeriod, RenderTileVariant) / (int)_CX);
+                            ElevationPixelOffset = RIGHT_FIRST(_DX, RenderTerrainElevation * 9, +, SLOPE_HEIGHT);
+                            RenderDestinationY = RenderScreenY - ElevationPixelOffset;
+                            if (RenderDestinationY <= RenderLimitY) {
+                                DRAW_TERRAIN(GroundSprites[SpriteDescriptorIndex],
+                                             MinInt32(GroundSprites[SpriteDescriptorIndex].Height, ROWS_LEFT));
+                            }
+                        }
+                    }
+                    if (L.HasObject != 0) {
+                        RenderObjectElevation = GetMaxCellHeight(RenderWorldX, RenderWorldY);
+                        if (RenderSlopeKind != FLAT_SLOPE && BuildingSpritePositions[L.ObjectIndex].Behind == 1) {
+                            ElevationPixelOffset = RenderObjectElevation * 9 + CoverSlope.Lift;
+                            if (RenderTerrainElevation == RenderObjectElevation) {
+                                RenderedTileImageHeightStorage = CoverSlope.Height - 9;
+                                ARM_ENDS();
+                            } else
+                                RenderedTileImageHeightStorage = CoverSlope.Height;
+                            RenderDestinationY = RenderScreenY - ElevationPixelOffset;
+                            if (RenderDestinationY <= RenderLimitY) {
+                                BLT_TERRAIN(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), HouseAtlasDC,
+                                            (RenderRowParity << 5) + CoverSlope.MaskX, CoverSlope.MaskY, SRCAND);
+                                BLT_TERRAIN(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), HouseAtlasDC,
+                                            (RenderRowParity << 5) + CoverSlope.SourceX, CoverSlope.SourceY, SRCPAINT);
+                                RenderGroundMaskPending = 1;
+                                RenderedTilePainted = 1;
+                            }
+                        }
+                        RenderedObjectSheet = TILE.ObjectSheetIndex;
+                        SpriteDescriptorIndex = L.ObjectIndex;
+                        ElevationPixelOffset = RIGHT_FIRST(_DX, RenderObjectElevation * 9, +, OBJECT_SPRITE.Lift);
+                        CUT_OBJECT(OBJECT_SPRITE);
+                        RenderDestinationY = RenderScreenY - ElevationPixelOffset;
+                        if (RenderDestinationY <= RenderLimitY) {
+                            DRAW_OBJECT(MinInt32(ROWS_LEFT, OBJECT_SPRITE.Height), SRCINVERT);
+                            RenderedTilePainted = 1;
+                        }
+                        if (OBJECT_SPRITE.OverlayIndex >= 1) {
+                            if (MapOverlayFlags[0] != 0) {
+                                L.Color = OwnerPaletteIndices[MAP_CELL(TileOwnerIdMap, RenderWorldX, RenderWorldY)];
+                                DRAW_MARK(OWNER_MARK);
+                                ARM_ENDS();
+                            } else if (MapOverlayFlags[1] != 0) {
+                                L.RatingBand = MinInt32(10, MAP_CELL(TileRatingMap, RenderWorldX, RenderWorldY) / 10);
+                                DRAW_MARK(RATING_MARK);
+                            }
+                        }
+                    }
+                    ARM_ENDS();
+                } else {
+                    RenderDestinationY = RenderScreenY;
+                    if (StormSurgeActive != 0)
+                        RenderDestinationY = RenderDestinationY - 9;
+                    if (RenderDestinationY <= RenderLimitY) {
+                        BLT_TERRAIN(MinInt32(ROWS_LEFT, 32), GroundAtlasDC,
+                                    (RenderRowParity << 5) + GraphicSprites[OFF_MAP_SPRITE].SourceX,
+                                    GraphicSprites[OFF_MAP_SPRITE].SourceY, SRCPAINT);
+                        RenderedTilePainted = 1;
+                    }
+                }
+                STEP_TO_NEXT_ROW();
+                if (RenderedTilePainted == 0)
+                    break;
+            }
+            /* below the picture: only objects are high enough to show */
+            for (RenderExtraRowIndex = 1;; RenderExtraRowIndex++) {
+                if (ON_THE_MAP(RenderWorldX, RenderWorldY)) {
+                    RenderTerrainElevation = MAP_CELL(TerrainHeightMap, RenderWorldX, RenderWorldY);
+                    RenderStructureKind = MAP_CELL(StructureTileKindMap, RenderWorldX, RenderWorldY);
+                    RenderTileVariant = MAP_CELL(TileVisualVariantMap, RenderWorldX, RenderWorldY);
+                    if (RenderStructureKind != 255) {
+                        RenderObjectElevation = GetMaxCellHeight(RenderWorldX, RenderWorldY);
+                        SpriteDescriptorIndex =
+                            RIGHT_FIRST(_DX, TILE.FirstObjectIndex, +,
+                                        INT_REMAINDER(TILE.FramePeriod,
+                                                      RotateTileKindAndFrame((TTileKindView *)&RenderStructureKind,
+                                                                             RenderTileVariant)));
+                        ElevationPixelOffset = RIGHT_FIRST(_DX, RenderObjectElevation * 9, +, OBJECT_SPRITE.Lift);
+                        RenderDestinationY = RenderScreenY - ElevationPixelOffset;
+                        if (RenderDestinationY <= RenderLimitY) {
+                            CUT_OBJECT(OBJECT_SPRITE);
+                            RenderedObjectSheet = TILE.ObjectSheetIndex;
+                            DRAW_OBJECT(ROWS_LEFT, SRCPAINT);
+                        }
+                    }
+                }
+                STEP_TO_NEXT_ROW();
+                if (RenderExtraRowIndex == 15)
+                    break;
+            }
+            RenderScreenX = RenderScreenX + COLUMN_PIXELS;
+            RenderColumnParity = 1 - RenderColumnParity;
+            if (RenderColumnIndex == L.LastColumn)
+                break;
+        }
+    ActorFrameEnabled = 1;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000a21b7 */
 /* FRAME 2 */

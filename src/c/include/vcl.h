@@ -81,8 +81,8 @@ extern void TControl__BringToFront(void *Self);
 extern void TControl__Show(void *Self);
 extern void TControl__Hide(void *Self);
 extern void TControl__Refresh(void *Self);
-extern void *TForm__Create(TObject Owner, uint8_t Alloc,
-                           void *Vmt); /* inherited: the form class does not override Create */
+/* VALUE ARGS */ extern void *TForm__Create(TObject Owner, uint8_t Alloc,
+                                            void *Vmt); /* inherited: the form class does not override Create */
 extern void TForm__SetClientWidth(int Value, void *Self);
 extern void TForm__SetClientHeight(int Value, void *Self);
 extern void TForm__SetVisible(uint8_t Value, void *Self);
