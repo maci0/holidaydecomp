@@ -1,7 +1,9 @@
 unit LOBBY;
 { Finds games on the LAN and brings two players together before the game's own connection starts.
 
-  A host announces itself by UDP broadcast every second (HOLI1 full id name) and accepts one guest over TCP. Both speak in lines:
+  A host announces itself by UDP broadcast every second (HOLI1 full id name). Firewalls often drop what they did not ask
+  for, so a launcher that searches also asks (HOLI?) by broadcast and address by address, and the host answers the same.
+  The host accepts one guest over TCP. Both speak in lines:
     HOLI1 protocol name   first line of each side, the host's first; protocol is the game's LanProtocol, 8 characters
     BUSY                  instead of the host's first line: it has a guest
     READY 0 | READY 1     the guest
@@ -30,6 +32,11 @@ type
     Full: Boolean;
     Seen: DWORD;
   end;
+  { In network byte order: the last byte of an address is the highest. }
+  TNetwork = record
+    Address, Mask: DWORD;
+  end;
+  TNetworks = array of TNetwork;
   TLobbyLine = procedure(const Text: string) of object;
   TLobby = class
   private
@@ -40,10 +47,15 @@ type
     FReady, FHostStarted, FOpened: Boolean;
     FHeard, FPinged, FAnnounced, FFinderTried: DWORD;
     FError: Integer;
+    FSearching: Boolean;
+    FNetworks: TNetworks; { of this round of questions }
+    FNext, FRound: Integer; { the next address of FNetworks to ask, 256 for each network }
+    FRoundStart, FAsked: DWORD;
     FOnChange, FOnLaunch: TNotifyEvent;
     FOnChat, FOnLeft: TLobbyLine;
     procedure Accept;
     procedure Announce;
+    procedure Ask;
     procedure Changed;
     procedure Connecting;
     procedure DropPeer(const Reason: string);
@@ -52,6 +64,9 @@ type
     procedure OpenFinder;
     procedure Read;
     procedure Send(const Line: string);
+    procedure SetSearching(Value: Boolean);
+    procedure StartRound;
+    function Hello: string;
   public
     Found: array of TFoundGame;
     constructor Create;
@@ -71,6 +86,8 @@ type
     function SameGame: Boolean;
     function CanStart: Boolean;
     property State: TLobbyState read FState;
+    { Ask for games while there is no lobby. Off, only broadcasts are heard. }
+    property Searching: Boolean read FSearching write SetSearching;
     property PeerName: string read FPeerName;
     property Address: string read FAddress; { the host's, for the guest }
     property Ready: Boolean read FReady;
@@ -82,6 +99,7 @@ type
   end;
 
 function CleanText(const Text: string; MaxLength: Integer): string;
+{ Those other players can use, as far as that can be told. }
 procedure LocalAddresses(List: TStrings);
 { True once a program on this computer accepts connections at Port. Connecting to find out would disturb the game. }
 function IsListening(Port: Word): Boolean;
@@ -92,9 +110,13 @@ uses GAMES;
 
 const
   Greeting = 'HOLI1 ';
+  Question = 'HOLI? ';
   MaxLine = 300;
   AnnounceInterval = 1000;
   FinderInterval = 5000;
+  RoundInterval = 10000;
+  { For each tick. Linux remembers about 1000 addresses that do not answer, each for some seconds. }
+  Questions = 10;
   ForgetAfter = 4000;
   PingInterval = 4000;
   GreetingTimeout = 5000;
@@ -129,15 +151,14 @@ begin
   Result := inet_ntoa(TInAddr(Address));
 end;
 
-{ Lists this computer's addresses, or the broadcast address of the network behind each. }
-procedure ListNetworks(List: TStrings; Broadcast: Boolean);
+{ The networks this computer is attached to, without the loopback. }
+function Networks: TNetworks;
 var
   Table: PAddressTable;
   Size: DWORD;
   I: Integer;
-  Text: string;
 begin
-  List.Clear;
+  Result := nil;
   Size := 0;
   if GetIpAddrTable(nil, Size, False) <> ERROR_INSUFFICIENT_BUFFER then Exit;
   GetMem(Table, Size);
@@ -146,20 +167,47 @@ begin
     if GetIpAddrTable(Table, Size, False) <> 0 then Exit;
     for I := 0 to Integer(Table^.Count) - 1 do
 {$R-}
-      with Table^.Rows[I] do
+      if (Table^.Rows[I].Address and $FF <> 127) and (Table^.Rows[I].Address <> 0) then
       begin
-        if (Address and $FF = 127) or (Address = 0) then Continue;
-        if Broadcast then Text := ToText(Address or not Mask) else Text := ToText(Address);
-        if List.IndexOf(Text) < 0 then List.Add(Text);
+        SetLength(Result, Length(Result) + 1);
+        Result[High(Result)].Address := Table^.Rows[I].Address;
+        Result[High(Result)].Mask := Table^.Rows[I].Mask;
       end;
   finally
     FreeMem(Table);
   end;
 end;
 
-procedure LocalAddresses(List: TStrings);
+{ This computer has the network's first address, usually because it made the network: Docker, a virtual machine, a hotspot. }
+function IsOwn(const Network: TNetwork): Boolean;
 begin
-  ListNetworks(List, False);
+  Result := Network.Address and not Network.Mask = $01000000;
+end;
+
+{ 10.x, 172.16.x to 172.31.x and 192.168.x. Other addresses can belong to strangers. }
+function IsPrivate(Address: DWORD): Boolean;
+begin
+  case Address and $FF of
+    10: Result := True;
+    172: Result := (Address shr 8) and $F0 = 16;
+    192: Result := (Address shr 8) and $FF = 168;
+  else
+    Result := False;
+  end;
+end;
+
+procedure LocalAddresses(List: TStrings);
+var
+  All: TNetworks;
+  I: Integer;
+  Own: Boolean;
+begin
+  List.Clear;
+  All := Networks;
+  for Own := False to True do
+    if List.Count = 0 then
+      for I := 0 to High(All) do
+        if IsOwn(All[I]) = Own then List.Add(ToText(All[I].Address));
 end;
 
 type
@@ -270,6 +318,7 @@ begin
     Exit; { players still join by address }
   end;
   Allow(FFinder, SO_REUSEADDR);
+  Allow(FFinder, SO_BROADCAST);
   Addr := SocketAddress('', LobbyPort);
   if bind(FFinder, Addr, SizeOf(Addr)) <> 0 then Close(FFinder);
 end;
@@ -540,30 +589,105 @@ begin
   Send(Greeting + FProtocol + ' ' + FName);
 end;
 
+{ False if the socket takes nothing at the moment. }
+function Tell(Socket: TSocket; Address: DWORD; const Text: string): Boolean;
+var
+  Target: TSockAddrIn;
+begin
+  Target := SocketAddress('', LobbyPort);
+  Target.sin_addr.S_addr := Address;
+  Result := (sendto(Socket, PChar(Text)^, Length(Text), 0, Target, SizeOf(Target)) >= 0) or
+    (WSAGetLastError <> WSAEWOULDBLOCK);
+end;
+
+{ 255.255.255.255 would leave through one network only. }
+procedure TellAll(Socket: TSocket; const List: TNetworks; const Text: string);
+var
+  I: Integer;
+begin
+  for I := 0 to High(List) do Tell(Socket, List[I].Address or not List[I].Mask, Text);
+end;
+
+function TLobby.Hello: string;
+begin
+  Result := Greeting + Char(Ord('0') + Ord(FPeer <> INVALID_SOCKET)) + ' ' + FId + ' ' + FName;
+end;
+
 procedure TLobby.Announce;
 var
   Socket: TSocket;
-  Target: TSockAddrIn;
-  Networks: TStringList;
-  I: Integer;
-  Message: string;
 begin
-  Message := Greeting + Char(Ord('0') + Ord(FPeer <> INVALID_SOCKET)) + ' ' + FId + ' ' + FName;
   Socket := WinSock.socket(AF_INET, SOCK_DGRAM, 0);
   if Socket = INVALID_SOCKET then Exit;
-  Networks := TStringList.Create;
-  try
-    Allow(Socket, SO_BROADCAST);
-    { 255.255.255.255 would leave through one network only. }
-    ListNetworks(Networks, True);
-    for I := 0 to Networks.Count - 1 do
+  Allow(Socket, SO_BROADCAST);
+  TellAll(Socket, Networks, Hello);
+  closesocket(Socket);
+end;
+
+procedure TLobby.SetSearching(Value: Boolean);
+begin
+  if Value and not FSearching then FRoundStart := GetTickCount - RoundInterval;
+  FSearching := Value;
+end;
+
+{ Every round asks the ordinary networks and one of this computer's own: Docker alone can have dozens. }
+procedure TLobby.StartRound;
+var
+  All: TNetworks;
+  Own: array of Integer;
+  I: Integer;
+begin
+  FRoundStart := GetTickCount;
+  FNext := 0;
+  FNetworks := nil;
+  Own := nil;
+  All := Networks;
+  TellAll(FFinder, All, Question);
+  for I := 0 to High(All) do
+    if not IsPrivate(All[I].Address) then Continue
+    else if IsOwn(All[I]) then
     begin
-      Target := SocketAddress(Networks[I], LobbyPort);
-      sendto(Socket, Message[1], Length(Message), 0, Target, SizeOf(Target));
+      SetLength(Own, Length(Own) + 1);
+      Own[High(Own)] := I;
+    end
+    else
+    begin
+      SetLength(FNetworks, Length(FNetworks) + 1);
+      FNetworks[High(FNetworks)] := All[I];
     end;
-  finally
-    Networks.Free;
-    closesocket(Socket);
+  if Length(Own) = 0 then Exit;
+  SetLength(FNetworks, Length(FNetworks) + 1);
+  FNetworks[High(FNetworks)] := All[Own[FRound mod Length(Own)]];
+  Inc(FRound);
+end;
+
+{ In a network with more than 254 addresses, only those that share the first three numbers with this computer's. }
+procedure TLobby.Ask;
+var
+  I, Sent: Integer;
+  Target: DWORD;
+begin
+  if GetTickCount - FAsked >= AnnounceInterval then
+  begin
+    FAsked := GetTickCount;
+    { They stay in the list although no broadcast arrives. }
+    for I := 0 to High(Found) do Tell(FFinder, inet_addr(PChar(Found[I].Address)), Question);
+  end;
+  if (FNext >= Length(FNetworks) * 256) and (GetTickCount - FRoundStart >= RoundInterval) then StartRound;
+  Sent := 0;
+  while (Sent < Questions) and (FNext < Length(FNetworks) * 256) do
+  begin
+    with FNetworks[FNext div 256] do
+    begin
+      Target := (Address and $FFFFFF) or (DWORD(FNext mod 256) shl 24);
+      if (Target <> Address) and ((Target xor Address) and Mask = 0) and (Target and not Mask <> 0) and
+        (Target or Mask <> $FFFFFFFF) then
+      begin
+        if not Tell(FFinder, Target, Question) then Exit;
+        Inc(Sent);
+      end;
+    end;
+    Inc(FNext);
   end;
 end;
 
@@ -571,17 +695,25 @@ procedure TLobby.Find;
 var
   Buffer: array[0..255] of Char;
   Addr: TSockAddrIn;
-  Size, Count, I, At: Integer;
+  Size, Count, I, At, Turn: Integer;
   Text, Name, From, Id: string;
   Full, Difference: Boolean;
 begin
   Difference := False;
-  while True do
+  for Turn := 1 to 1000 do
   begin
     Size := SizeOf(Addr);
     Count := recvfrom(FFinder, Buffer, SizeOf(Buffer), 0, Addr, Size);
-    if Count < 0 then Break;
+    if Count < 0 then
+      { Windows reports here that a computer asked before has no launcher. }
+      if WSAGetLastError = WSAEWOULDBLOCK then Break else Continue;
     SetString(Text, Buffer, Count);
+    if (Text = Question) and (FState = lsHosting) then
+    begin
+      Text := Hello;
+      sendto(FFinder, PChar(Text)^, Length(Text), 0, Addr, SizeOf(Addr));
+      Continue;
+    end;
     if Copy(Text, 1, Length(Greeting)) <> Greeting then Continue;
     Full := Copy(Text, 7, 1) = '1';
     Id := Copy(Text, 9, 8);
@@ -647,7 +779,11 @@ var
   Limit: DWORD;
 begin
   if FError <> 0 then Exit;
-  if FFinder <> INVALID_SOCKET then Find
+  if FFinder <> INVALID_SOCKET then
+  begin
+    Find;
+    if FSearching and (FState in [lsBrowsing, lsJoining]) then Ask;
+  end
   else if GetTickCount - FFinderTried >= FinderInterval then OpenFinder;
   if FState = lsHosting then
   begin

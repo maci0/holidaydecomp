@@ -670,11 +670,10 @@ begin
     else if not (Asset in Original) and (FSources[skFree] = nil) then
       Result := Local('Add the free assets for: ', 'F'#252'gen Sie die freien Daten hinzu f'#252'r: ') + AssetTitle(Asset) + '.';
   if Result <> '' then Exit;
-  if not HasBuild(Programs, gbHD32) or not HasBuild(Programs, gbLan) or
-    not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
+  if not HasBuild(Programs, gbHD32) or not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
   begin
-    Result := Local('HOLIDAY32HD.EXE, HOLIDAY32MP.EXE and WAVEMIX.DLL are not in ',
-      'HOLIDAY32HD.EXE, HOLIDAY32MP.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
+    Result := Local('HOLIDAY32HD.EXE and WAVEMIX.DLL are not in ',
+      'HOLIDAY32HD.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
     Exit;
   end;
   Plan(Original);
@@ -786,10 +785,8 @@ begin
       else Source.Copy(From, Into + '\' + Name);
       Done := Done + Source.Size(From);
     end;
-    for Build := gbHD32 to gbClassic32 do
-      { The classic game reads neither the 24-bit graphics nor a German CD. }
-      if HasBuild(Programs, Build) and ((Build <> gbClassic32) or
-        (not DirectoryExists(Into + '\GRAFIK2') and (Languages(Original) <> 'Deutsch'))) then
+    for Build := gbHD32 to gbGerman32 do
+      if HasBuild(Programs, Build) and Fits(GameData(Into), Build) then
         CopyProgram(Builds[Build].FileName);
     CopyProgram('WAVEMIX.DLL');
     PrepareFolder(Into);

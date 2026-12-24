@@ -18,7 +18,7 @@ type
 {$IFDEF ENGLISH}
     Pad190: array[0..4499{$IFDEF HD_WIN32} + 16 * ControlExtraBytes{$ENDIF}] of Byte;
 {$ELSE}
-    Pad190: array[0..2807] of Byte;
+    Pad190: array[0..2807{$IFDEF HD_WIN32} + 10 * ControlExtraBytes{$ENDIF}] of Byte;
 {$ENDIF}
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;

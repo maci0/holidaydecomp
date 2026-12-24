@@ -23,7 +23,7 @@ from pascal_source import CONDITIONAL
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = "tools/original"
-FEATURES = {"HD", "HD_WIN32", "MULTIPLAYER", "FREE_DATA", "FREE_TERRAIN_PASS", "BILINGUAL"}
+FEATURES = {"HD", "HD_WIN32", "MULTIPLAYER", "FREE_DATA", "FREE_TERRAIN_PASS", "BILINGUAL", "FILM_END_CHECK"}
 INCLUDED = (
     ".gitignore", ".python-version", "pyproject.toml", "uv.lock", "original/README.md", "layout/main",
     "rebrew-project.toml", "rebrew-functions.toml", "rebrew-data.toml",
@@ -37,7 +37,7 @@ INCLUDED = (
 EXCLUDED = {"src/data/free-data-icon.json"}
 LINE_LIMIT = 120
 PASCAL = {".PAS", ".DPR", ".INC"}
-FEATURE_TEXT = re.compile(r"\b(?:HD|HD_WIN32|LAN|MULTIPLAYER|FREE_DATA|FREE_TERRAIN_PASS|BILINGUAL)\b|(?i:multiplayer|bilingual|free[-_ ]data)")
+FEATURE_TEXT = re.compile(r"\b(?:HD|HD_WIN32|LAN|MULTIPLAYER|FREE_DATA|FREE_TERRAIN_PASS|BILINGUAL|FILM_END_CHECK)\b|(?i:multiplayer|bilingual|free[-_ ]data)")
 LINK = re.compile(r"\[([^\]]*)\]\(([^)#\s]+)(#[^)\s]*)?\)")
 
 

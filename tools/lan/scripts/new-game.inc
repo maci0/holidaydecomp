@@ -1,13 +1,13 @@
 # Host a new island and let the guest in. Both windows are 800x600, with the same view of the same island.
 start host /en /size=800x600
-window host "Holiday Island HD Multiplayer" 500x334
+window host "Holiday Island HD" 500x334
 click host 408 316                  # 2 players
 window host "Holiday Island LAN - Host" 430x120
 start guest /en /size=800x600
 asked
 click host 245 92                   # Allow Guest
 connected
-window host "Holiday Island HD Multiplayer" 800x600
+window host "Holiday Island HD" 800x600
 window guest "Holiday Island LAN - Guest" 800x600
 expect company == 1
 expect turn == 0

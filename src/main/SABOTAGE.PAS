@@ -489,7 +489,7 @@ procedure TryLowerTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
-  CursorCell: TPoint;
+  CursorCell: GFX.TSignedMapPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -519,7 +519,7 @@ procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
   EditResult: Word;
-  CursorCell: TPoint;
+  CursorCell: GFX.TSignedMapPoint;
 begin
   BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
@@ -556,7 +556,7 @@ end;
 { ADDRESS: MAIN 0x00053cb1 }
 procedure TryConstructionAtCursor(Actor: Byte);
 var
-  CursorCell: TPoint;
+  CursorCell: GFX.TSignedMapPoint;
   PlacementResult: Word;
   Cost: LongInt;
 begin

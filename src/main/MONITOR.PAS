@@ -6,6 +6,12 @@ unit Monitor;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
+{$IFDEF HD_WIN32}
+{$DEFINE FILM_END_CHECK}
+{$ENDIF}
+{$IFDEF FREE_DATA}
+{$DEFINE FILM_END_CHECK}
+{$ENDIF}
 interface
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 type
@@ -831,7 +837,7 @@ begin
             PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
           { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
           if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
             if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
 {$ELSE}
             if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
@@ -853,7 +859,7 @@ begin
           PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
         { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
         if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
           if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
 {$ELSE}
           if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then

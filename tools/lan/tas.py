@@ -1,4 +1,4 @@
-"""Replay a two-player input script against HOLIDAY32MP.EXE and check the shared world.
+"""Replay a two-player input script against HOLIDAY32HD.EXE and check the shared world.
 
     uv run --frozen python tools/lan/tas.py --game DIR [--guest-game DIR] [--exe EXE] [--out DIR] tools/lan/scripts/*.tas
 
@@ -67,7 +67,7 @@ from wire import PORT, Decoder, StateReader, World  # noqa: E402
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 IMAGE = "192.168.0.100:5000/rebrew/delphi:1.0-win16"  # Wine 8.0
-EXE = "HOLIDAY32MP.EXE"
+EXE = "HOLIDAY32HD.EXE"
 SEED = 1996
 SCREEN = "1280x1024x24"
 WAIT = 60.0
@@ -544,7 +544,7 @@ def play(script: Path, session: Session) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("scripts", nargs="+", type=Path)
-    parser.add_argument("--game", type=Path, required=True, help="installed multiplayer game (copied, not changed)")
+    parser.add_argument("--game", type=Path, required=True, help="installed HOLIDAY32HD game (copied, not changed)")
     parser.add_argument("--guest-game", type=Path, help="the guest's, if it has other data")
     parser.add_argument("--exe", type=Path, default=ROOT / "dist" / EXE, help="its .MAP file and LANREAD.EXE must sit beside it")
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch" / "lan-tas")
@@ -552,7 +552,7 @@ def main() -> int:
     args = parser.parse_args()
     for needed in (args.exe, args.exe.with_suffix(".MAP"), args.exe.with_name("LANREAD.EXE")):
         if not needed.is_file():
-            parser.error(f"{needed} is missing; run make multiplayer")
+            parser.error(f"{needed} is missing; run make win32")
     games = {"host": args.game.resolve(), "guest": (args.guest_game or args.game).resolve()}
     ok = True
     for script in args.scripts:

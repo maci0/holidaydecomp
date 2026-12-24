@@ -8,8 +8,9 @@ import decompile
 import pascal_source
 
 ROOT = Path(__file__).resolve().parent.parent
-EDITIONS = [frozenset({"ENGLISH", "FREE_DATA", "BILINGUAL", "HD_WIN32", *extra})
-            for extra in ((), ("HD",), ("HD", "MULTIPLAYER"))]
+EDITIONS = [frozenset({"HD_WIN32", *extra}) for extra in (
+    (), ("ENGLISH",), ("ENGLISH", "FREE_DATA", "BILINGUAL", "HD", "MULTIPLAYER"))]
+HD_EDITION = EDITIONS[-1]
 SIZES = {"byte": 1, "shortint": 1, "char": 1, "boolean": 1, "word": 2, "smallint": 2,
          "integer": 4, "longint": 4, "pointer": 4, "uibase.tbyteset": 32}
 NUMBER = r"-?(?:\$[0-9A-Fa-f]+|\d+)"
@@ -59,7 +60,7 @@ def constants(text: str) -> dict[str, tuple[int, str]]:
 class Win32DataTest(unittest.TestCase):
     def test_hd_scenario_load_retains_configured_main_window_dimensions(self):
         source = ROOT / "src/main"
-        for defines in EDITIONS[1:]:
+        for defines in (HD_EDITION,):
             session = compiled(source / "SESSION.PAS", defines)
             self.assertIn("RestoreGeometry := (WindowIndex <> MainScreenWindowIndex)", session)
             for dimension in ("Width", "Height"):
@@ -72,12 +73,11 @@ class Win32DataTest(unittest.TestCase):
             activation = screen.split("procedure ActivateMainWindowAfterStartup(Window: Pointer);")[-1]
             self.assertLess(activation.index("    Show;"), activation.index("    AnimationsTimer.Enabled := True;"))
 
-    def test_german_retail_media_is_selected_in_win32_hd_and_multiplayer(self):
-        state = ROOT / "src/main/STATEIO.PAS"
+    def test_only_win32_hd_looks_for_german_retail_media(self):
         for defines in EDITIONS:
-            text = compiled(state, defines)
+            text = compiled(ROOT / "src/main/STATEIO.PAS", defines)
             with self.subTest(defines=defines):
-                self.assertEqual("MAP.GermanRetailMedia :=" in text, "HD" in defines)
+                self.assertEqual(text.count("MAP.GermanRetailMedia :="), int(defines == HD_EDITION))
                 self.assertIn("FileExists(MAP.GameDataDirectory + 'Modatyp.dat')", text)
 
     def test_win32_scenario_saves_open_read_only(self):
@@ -119,6 +119,11 @@ class Win32DataTest(unittest.TestCase):
                     if owner:
                         with self.subTest(file=path.name, variable=name):
                             self.assertNotIn(owner[-1].lower(), {"integer", "smallint", "word"})
+
+    def test_every_win32_program_assembles_the_spanning_tables(self):
+        for defines in EDITIONS:
+            uses = compiled(ROOT / "src/main/HOLIDAY.DPR", defines).split("uses", 1)[1].split(";", 1)[0]
+            self.assertIn("SPANDATA", uses)
 
     @unittest.skipUnless(decompile.ORIGINAL.is_file(), "local native executable required")
     def test_spanning_tables_copy_each_chunk_from_its_retail_address(self):

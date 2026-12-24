@@ -20,12 +20,15 @@ uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, D
 {$IFDEF BILINGUAL}
   , HDVIEW
 {$ENDIF}
+{$IFDEF HD_WIN32}
+  , UIBASE
+{$ENDIF}
   ;
 {$ELSE}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
-  SOUND, BAUEN, MAP, UEMAP2;
+  SOUND, BAUEN, MAP, UEMAP2{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
 {$ENDIF}
 const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
@@ -358,14 +361,12 @@ begin
   if MAP.LocaleMode = 0 then
   begin
 {$IFDEF HD_WIN32}
-{$IFDEF HD}
     MAP.GermanRetailMedia :=
       FileExists(MAP.InstallationDirectory + 'Texte\Start.txt') and
       not FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt');
     if MAP.GermanRetailMedia then
       MAP.UpgradeDirectoryPath := MAP.InstallationDirectory + 'Texte\'
     else
-{$ENDIF}
 {$ENDIF}
     begin
       PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';

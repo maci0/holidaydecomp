@@ -5,6 +5,12 @@ unit Schluss;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
+{$IFDEF HD_WIN32}
+{$DEFINE FILM_END_CHECK}
+{$ENDIF}
+{$IFDEF FREE_DATA}
+{$DEFINE FILM_END_CHECK}
+{$ENDIF}
 interface
 
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN, UIBASE;
@@ -183,10 +189,10 @@ implementation
 {$IFDEF ENGLISH}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}
   HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
-  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF FREE_DATA}, BACKGROU{$ENDIF};
+  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF FILM_END_CHECK}, BACKGROU{$ENDIF};
 {$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
-  HELP, SOUND, MAP{$IFDEF FREE_DATA}, BACKGROU{$ENDIF};
+  HELP, SOUND, MAP{$IFDEF FILM_END_CHECK}, BACKGROU{$ENDIF};
 {$ENDIF}
 
 var
@@ -639,7 +645,7 @@ procedure FinishQuit(var WindowView: TEndingWindowView);
 begin
   WindowView.Panel1.Hide;
   CloseEndingWindow(WindowView);
-  GAMELOAD.ReleaseGameSession;
+  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
   Application.Terminate;
 end;
 {$ENDIF}
@@ -889,7 +895,7 @@ end;
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
 begin
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
   if (PEndingWindowView(Self)^.FilmPlaying <> 0) and AVIPlaybackFinished(Filmplayer) then
 {$ELSE}
   if (PEndingWindowView(Self)^.FilmPlaying <> 0) and (Filmplayer.Length = Filmplayer.Position) then

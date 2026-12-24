@@ -4,7 +4,7 @@
 
 One EXE alone is recorded without a comparison, which is enough while writing a script.
 
-Build the test copies with build.py first. DIR is an installed English game (copied, not changed). Each build
+Build the test copies with build.py first. DIR is an installed game of the same language (copied, not changed). Each build
 runs under Wine 8.0 in its own container without a network, on its own 640x480 Xvfb display. REPLAY.PAS in the
 test copy drives the animation and auction timers from one tick count, so auctions take ticks too. It sends the
 script's input as window messages at the given ticks, answers the game's questions for the pointer position, and
@@ -45,6 +45,7 @@ from tas import IMAGE, Failure, Player, run  # noqa: E402
 
 SCREEN = (640, 480)
 START_WINDOW = ("Holiday Island", "500x334")
+GERMAN = {"Holiday Island": "Start"}
 STALL, CHECK = 60.0, 1.0
 SECTIONS = ("core", "regions", "economy", "accounting", "actors", "auction", "build menu", "map tools", "mode buttons",
             "building", "render", "file menu", "events", "finance", "calendar", "cursor", "midi", "news", "session",
@@ -56,7 +57,6 @@ TOURISTS, TOURIST_COUNT = 23, 43  # TouristTilePositions and TouristTileCount in
 BLOCK = 1024
 WINDOW_BYTES = 160  # position, size and flags of 16 windows end the economy section
 DRAWING = (1952, 1984)  # RenderSpanWidth to RenderTileVariant, set and read by DARSTELL.RenderMapColumns only
-MAIN_HEIGHT = 126  # SCHIRM.PAS takes 480 from HDVIEW in Win32 builds, 479 from its layout table in retail
 
 
 def parse(path: Path) -> tuple[list[tuple[int, int]], list[tuple[int, str, str, int, int]], int, int]:
@@ -98,7 +98,7 @@ def parse(path: Path) -> tuple[list[tuple[int, int]], list[tuple[int, str, str, 
 
 
 def sections(state: bytes) -> dict[str, bytes]:
-    """The sections of one dump without addresses, bytes that were never set, drawing variables and the main window height."""
+    """The sections of one dump without addresses, bytes that were never set and drawing variables."""
     seed, _, x, y, outcome, *ends = TRAILER.unpack(state[-TRAILER.size:])
     result = {}
     for name, start, end in zip(SECTIONS, (0, *ends), ends):
@@ -123,9 +123,7 @@ def sections(state: bytes) -> dict[str, bytes]:
     result["regions"] = bytes(regions)
     # What the last map drawing left behind. Win32 clears the variables that drawing did not use, retail keeps them.
     result["render"] = result["render"][:DRAWING[0]] + result["render"][DRAWING[1]:]
-    windows = bytearray(result["economy"][-WINDOW_BYTES:])
-    windows[MAIN_HEIGHT:MAIN_HEIGHT + 2] = bytes(2)
-    result["windows"] = bytes(windows)
+    result["windows"] = result["economy"][-WINDOW_BYTES:]
     result["economy"] = result["economy"][:-WINDOW_BYTES]
     return result
 
@@ -201,6 +199,7 @@ class Mission(Player):
         shutil.rmtree(session.work / name, ignore_errors=True)
         session.cleanup.callback(shutil.rmtree, session.work / name, ignore_errors=True)  # after the container stops
         super().__init__(name, session)  # ty: ignore[invalid-argument-type]
+        self.words = {} if (game / "UPGRADE").is_dir() else GERMAN
         self.container = f"holiday-mission-{self.number}-{name}"
         self.failed, self.steps, self.end, self.outcome = session.failed, steps, end, outcome
         run("cp", "-a", "--reflink=auto", str(game), str(self.directory))
@@ -275,7 +274,7 @@ def play(game: Path, exes: list[Path], script: Path, out: Path, seed: int | None
 
     def drive(mission: Mission, target: Path) -> None:
         try:
-            mission.start(["/en"] if mission.name.endswith("win32") else [])
+            mission.start([])
             mission.begin(menu)
             mission.record(target)
         except Stopped:
@@ -306,7 +305,7 @@ def play(game: Path, exes: list[Path], script: Path, out: Path, seed: int | None
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("script", type=Path)
-    parser.add_argument("exes", nargs="+", type=Path, help="one or two test copies; the directory of a Win32 one must end in win32")
+    parser.add_argument("exes", nargs="+", type=Path, help="one or two test copies")
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, help="control run: give the second EXE this random seed at tick 1")

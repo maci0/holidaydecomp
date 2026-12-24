@@ -47,22 +47,26 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertEqual((win16 / 'HOLIDAY.DPR').read_bytes(), retail_inputs['HOLIDAY.DPR'])
                 for filename in ('GRAPHICS.PAS', 'SDKPRIM.INC', 'DATEN.INC'):
                     self.assertEqual((win16 / filename).read_bytes(), retail_inputs[filename])
-            win32 = root / 'win32'
-            prepare_feature_inputs.prepare('win32', win32, root=root)
-            for filename in ('HOLIDAY.DPR', 'DATEN.PAS', 'DATEN.INC'):
-                self.assertEqual((win32 / filename).read_bytes(), retail_inputs[filename])
-            self.assertFalse((win32 / 'GRAPHICS.PAS').exists())
-            self.assertEqual((win32 / 'HD.ico').read_bytes(), replacement_icon)
-            rc = (win32 / 'HOLIDAYE.rc').read_text().splitlines()
-            self.assertEqual(rc[:2], ['LANGUAGE 0, 0', 'MAINICON ICON "HD.ico"'])
-            forms = load_forms(root / 'src/forms/layouts.json', target='english')
-            self.assertEqual(rc[2:], [f'{form.cls.upper()} RCDATA "{form.cls.upper()}.dfm"' for form in forms])
-            for form in forms:
-                stream = (win32 / f'{form.cls.upper()}.dfm').read_bytes()
-                self.assertTrue(stream.startswith(b'TPF0'))
-                if form.cls == 'THauptschirm':
-                    form.props.insert(10, ('Icon.Data', dfm.Binary(replacement_icon)))
-                self.assertEqual(stream[4:], dfm.encode(form))
+            original_icon, _ = icon_resources(json.loads((root / 'src/data/icon.json').read_text()))
+            for system, target, script, icon in (('win32', 'main', 'HOLIDAY.rc', original_icon),
+                                                 ('win32', 'english', 'HOLIDAYE.rc', original_icon),
+                                                 ('win32-hd', 'english', 'HOLIDAYE.rc', replacement_icon)):
+                win32 = root / f'{system}-{target}'
+                prepare_feature_inputs.prepare(system, win32, target, root)
+                for filename in ('HOLIDAY.DPR', 'DATEN.PAS', 'DATEN.INC'):
+                    self.assertEqual((win32 / filename).read_bytes(), retail_inputs[filename])
+                self.assertFalse((win32 / 'GRAPHICS.PAS').exists())
+                self.assertEqual((win32 / 'GAME.ico').read_bytes(), icon)
+                rc = (win32 / script).read_text().splitlines()
+                self.assertEqual(rc[:2], ['LANGUAGE 0, 0', 'MAINICON ICON "GAME.ico"'])
+                forms = load_forms(root / 'src/forms/layouts.json', target=target)
+                self.assertEqual(rc[2:], [f'{form.cls.upper()} RCDATA "{form.cls.upper()}.dfm"' for form in forms])
+                for form in forms:
+                    stream = (win32 / f'{form.cls.upper()}.dfm').read_bytes()
+                    self.assertTrue(stream.startswith(b'TPF0'))
+                    if form.cls == 'THauptschirm':
+                        form.props.insert(10, ('Icon.Data', dfm.Binary(icon)))
+                    self.assertEqual(stream[4:], dfm.encode(form))
             self.assertEqual({path.name: path.read_bytes() for path in source.iterdir()}, retail_inputs)
             for include in (root / 'src/data').glob('*.INC'):
                 self.assertEqual((source / include.name).read_bytes(), include.read_bytes())
@@ -70,9 +74,9 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertEqual((source / name).read_bytes(), (root / 'src/runtime' / name).read_bytes())
             self.assertFalse(list(root.rglob('*.EXE')))
 
-    def test_win32_requires_the_english_layout(self):
+    def test_win32_hd_requires_the_english_layout(self):
         with self.assertRaisesRegex(ValueError, 'English'):
-            prepare_feature_inputs.prepare('win32', Path('unused'), 'main', Path('unused'))
+            prepare_feature_inputs.prepare('win32-hd', Path('unused'), 'main', Path('unused'))
 
     def test_feature_builds_require_a_separate_staging_directory(self):
         with self.assertRaisesRegex(ValueError, 'staging directory'):

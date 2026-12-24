@@ -5022,3 +5022,37 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: release 0.26.0 with the launcher review, 1260 routines from C and a rebuilt Flatpak. `origin/bun-1.5` is merged; main already held its change through pull request 1.
 - Decided by: user request to merge, release and update the Flatpak.
 - Verified: both retail executables match, the LAN state and launcher checks pass, and `make check` (1127 tests), the C lint and `make docs-check` pass. The game sources and the LAN protocol (`HILAN005`) are those of 0.25.0.
+
+## 2026-12-24: the launcher asks for LAN games
+
+- Reason: the user asked that the LAN game discover open games on all attached networks by itself.
+- Evidence: in private networks with two hosts on two networks and one guest on both, released launchers found both games. With a stateful firewall on the guest that drops unasked packets, they found none: they only listened for the host's broadcasts.
+- Change: while the **LAN game** page is open, the launcher sends `HOLI? ` to UDP 17493 by broadcast and address by address, and a host answers with its announcement. A listed game is asked again every second. The lobby's other messages and the game's protocol (`HILAN005`) are unchanged.
+- Decision: address by address only in private networks, at most 254 addresses for each, 10 every tenth of a second, a round every 10 seconds. Linux keeps about 1000 unanswered addresses. Networks in which the computer has the first address (Docker, virtual machines, hotspots) take turns, one in each round, because one computer can have dozens.
+- Change: the host's lobby lists the addresses of ordinary networks, and those first addresses only if there is no other.
+- Decided by: user request.
+- Verified: in the same private networks, with firewalls on the guest or on every computer, the new launcher finds both games, the first in 0.1 s and the second in 4 s, and joins one from the list, in English and German. It also finds released hosts without a firewall. `LAUNCHCHECK` covers the host's answer.
+- Verified: on a real ZeroTier network the questions reach other computers and their replies arrive. No lobby was open there.
+- Not verified: Windows and its firewall, two separate computers with an open lobby, and other VPNs. A VPN with the mask 255.255.255.255 cannot be searched.
+
+## 2026-12-24: one 32-bit HD program, and a 32-bit Classic without additions
+
+- Reason: the user asked for one program with every addition, switched in the launcher, instead of `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`, and for a classic Win32 program that is only the original game compiled for Win32.
+- Change: `HOLIDAY32HD.EXE` is compiled with `MULTIPLAYER` and plays both local and LAN games. `HOLIDAY32MP.EXE` and `make multiplayer` are gone; `make win32` builds all three programs and runs the LAN checks.
+- Change: `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are compiled with `HD_WIN32` only, the English one also with `ENGLISH`: no HD view, free-data support, options or language switch.
+- Change: the German edition's own source is ported to Win32, with its own forms and icon. Its `uses` list includes `SPANDATA`; without it, actor frames came from the wrong data.
+- Exception: 32-bit Classic keeps the check for a film's end (`FILM_END_CHECK`), which Win32 needs.
+- Change: `install.sh` of holiday-free-data loses the `classic32` and `mp32` targets: 32-bit Classic does not run free data, and `hd32` plays LAN games.
+- Change: the launcher includes both 32-bit Classic programs and installs the one that fits an original CD's graphics, rules and language. It removes an installed `HOLIDAY32MP.EXE` and saves the chosen version by file name; it still reads the old number.
+- Decided by: user request.
+- Verified: both retail executables match. In the scripted Money Maker mission, English 32-bit Classic and the retail Win16 program are identical for all 18,300 ticks; the final build was replayed for 600 ticks. The German pair is identical for all 18,300 ticks, and for 900 ticks with a save and a load in the file menu. `LAUNCHCHECK` and `LANSTATECHECK` pass. An installation from the German CD gets `HOLIDAY32.EXE` and not `HOLIDAY32E.EXE`. The launcher converts a LAN-only game of 0.26.0.
+- Fixed: with the indexed (`free`) graphics, 32-bit HD up to 0.26.0 redrew the map behind moving figures in black and white. The buffer for these pixels kept the palette of `second.bmp`, which has one entry in the free set; it is now 24-bit.
+- Not verified: Windows itself.
+
+## 2026-12-24: shorter README, new HD screenshots
+
+- Reason: the user found the README too wordy and its screenshots out of date.
+- Change: the README goes from 298 to 91 lines: what the project is, playing, versions, status, building and contributing. The C build moves to `docs/c-build.md`, file sizes and hashes to `docs/build.md`, and the explanation of the status graphs to `docs/measurement.md`.
+- Change: `assets/hd-resort.webp` and `assets/hd-windows.webp` replace `assets/win16-hd-4k.png` and `assets/win32-hd-news.png`. They show `HOLIDAY32HD.EXE`, built before it gained LAN games, at 1920x1080 with 2x map scale, the free assets and two staged saves, under Wine 8.0.
+- Decided by: user request.
+- Verified: `make docs-check` passes. The tokens `tools/token_check.py` lists were reviewed.

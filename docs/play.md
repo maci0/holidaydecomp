@@ -67,7 +67,7 @@ You need two computers on the same network, both with the launcher, best from th
 
 1. **Both:** open the **LAN game** page and enter a name.
 2. **Host:** select **Open a lobby**.
-3. **Guest:** select the lobby in the list, then **Join the selected lobby**. If the list stays empty, enter the address shown on the host's screen and select **Join**.
+3. **Guest:** select the lobby in the list, then **Join the selected lobby**. The launcher searches every network of your computer, usually for a few seconds. If the list stays empty, enter the address shown on the host's screen and select **Join**.
 
    ![The guest selects Anna's lobby](play/find-lobby.png)
 
@@ -93,7 +93,7 @@ Only the host saves, with **Save LAN game** or Ctrl+S. The richer company in Jan
 ### If the players do not find each other
 
 - Allow the launcher and the game when Windows asks about network access, for private networks.
-- Otherwise open TCP 17492 and 17493 and UDP 17493 on the host, and UDP 17493 on the guest. With firewalld, run on both: `sudo firewall-cmd --add-port=17492-17493/tcp --add-port=17493/udp`. With ufw: `sudo ufw allow 17492:17493/tcp` and `sudo ufw allow 17493/udp`.
+- Otherwise open TCP 17492 and 17493 and UDP 17493 on the host. The guest needs no open port. With firewalld, run on the host: `sudo firewall-cmd --add-port=17492-17493/tcp --add-port=17493/udp`. With ufw: `sudo ufw allow 17492:17493/tcp` and `sudo ufw allow 17493/udp`.
 - Guest Wi-Fi networks often keep devices apart. Use the normal network.
 - If the host shows several addresses, use the one that starts like the guest's own, often `192.168.`.
 - If the lobby says that the LAN versions differ, install the same release on both computers.

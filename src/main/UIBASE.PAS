@@ -258,12 +258,36 @@ procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 
 {$I UIBASE.INC}
 
+{$IFDEF HD_WIN32}
+procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
+procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
+{$ENDIF}
+
 implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}WINPROCS{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
 {$ELSE}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs;
+uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
+{$ENDIF}
+
+{$IFDEF HD_WIN32}
+{ Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
+{$I-}
+procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
+begin
+  BlockWrite(Stream, Point.X, 2);
+  BlockWrite(Stream, Point.Y, 2);
+end;
+
+procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
+begin
+  BlockRead(Stream, Point.X, 2);
+  BlockRead(Stream, Point.Y, 2);
+  Point.X := SmallInt(Point.X);
+  Point.Y := SmallInt(Point.Y);
+end;
+{$I+}
 {$ENDIF}
 
 {$IFDEF HD_WIN32}

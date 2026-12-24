@@ -1,6 +1,6 @@
 # Lost lines, refusals and hostile bytes. The host must stay up and take the guest back.
 start host /en /size=800x600
-window host "Holiday Island HD Multiplayer" 500x334
+window host "Holiday Island HD" 500x334
 click host 408 316
 window host "Holiday Island LAN - Host" 430x120
 start guest /de /size=800x600
@@ -8,7 +8,7 @@ asked
 second                              # while the first request waits
 click host 355 92                   # Decline
 disconnected
-window guest "Holiday Island LAN - Guest" 800x600
+window guest "Holiday Island LAN - Gast" 800x600
 sleep 0.3
 shot guest declined
 click guest 326 325                 # Reconnect
@@ -16,7 +16,7 @@ asked
 click host 245 92                   # Allow Guest
 connected
 second                              # while a guest plays
-window host "Holiday Island HD Multiplayer" 800x600
+window host "Holiday Island HD" 800x600
 click host 120 8
 expect company == 2
 expect turn > 0

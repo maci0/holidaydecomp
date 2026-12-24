@@ -11,9 +11,7 @@ var
   VSync: Boolean;
   FrameLimit: Integer; { frames per second; 0 is the screen's rate with VSync and no limit without }
 {$ENDIF}
-{$IFDEF HD}
   MapScale: Integer;
-{$ENDIF}
 {$IFDEF MULTIPLAYER}
   LanJoinAddress: string[15];
 {$ENDIF}
@@ -24,7 +22,6 @@ procedure ScaleChild(Image: TImage);
 procedure RaiseGamePanel(Panel: TForm; Main: TControl);
 procedure ScaleImage(Image: TImage);
 procedure ScalePanel(Window: TForm; Image: TImage);
-{$IFDEF HD}
 type
   TMapAtlasKind = (GroundMapAtlas, PalmMapAtlas, House1MapAtlas, House5MapAtlas, House6MapAtlas,
     House9MapAtlas, GroundAnimationMapAtlas, GroundAnimation2MapAtlas, AutoMapAtlas, FlightMapAtlas);
@@ -40,57 +37,27 @@ procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX,
   RasterOp: LongInt);
 procedure MapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
   RasterOp: LongInt);
-{$ENDIF}
-
-{$IFDEF HD_WIN32}
-procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
-procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
-{$ENDIF}
 
 implementation
 uses SysUtils{$IFNDEF HD_WIN32}, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$ENDIF};
 
-{$IFDEF HD_WIN32}
-{ Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
-{$I-}
-procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
-begin
-  BlockWrite(Stream, Point.X, 2);
-  BlockWrite(Stream, Point.Y, 2);
-end;
-
-procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
-begin
-  BlockRead(Stream, Point.X, 2);
-  BlockRead(Stream, Point.Y, 2);
-  Point.X := SmallInt(Point.X);
-  Point.Y := SmallInt(Point.Y);
-end;
-{$I+}
-{$ENDIF}
-
 function ReadLaunchOptions: Byte;
 const
-  GameTitle = 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
-{$IFDEF HD}
+  GameTitle = 'Holiday Island HD';
   MaxWindowDimension = 8192;
 {$IFDEF HD_WIN32}
   MaxFrameLimit = 1000;
 {$ENDIF}
   MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
-{$ENDIF}
 var
   I, Language: Integer;
-{$IFDEF HD}
   Split: Integer;
   FitScale: Extended;
-{$ENDIF}
   Option: string;
   Settings: array[0..255] of Char;
 
   procedure Usage;
   begin
-{$IFDEF HD}
     MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/mapscale=1 | /mapscale=2]' +
       ' [/skipintro]' +
 {$IFDEF HD_WIN32}
@@ -99,13 +66,9 @@ var
       ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /join=IPv4 | /solo]'{$ENDIF} +
       #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
       GameTitle, MB_OK);
-{$ELSE}
-    MessageBox(0, '[/en | /de | /lang] [/skipintro]', GameTitle, MB_OK);
-{$ENDIF}
     Halt(1);
   end;
 
-{$IFDEF HD}
   function Dimension(Value: string; Minimum, Maximum: Integer): Integer;
   var
     N, Error, J: Integer;
@@ -117,12 +80,10 @@ var
     if (Error <> 0) or (N < Minimum) or (N > Maximum) then Usage;
     Dimension := N;
   end;
-{$ENDIF}
 
 begin
   StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
   Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
-{$IFDEF HD}
   MapScale := 1;
   FixTerrainMasks := True;
 {$IFDEF HD_WIN32}
@@ -134,10 +95,6 @@ begin
   WindowHeight := Screen.Height;
   if WindowWidth > MaxWindowDimension then WindowWidth := MaxWindowDimension;
   if WindowHeight > MaxWindowDimension then WindowHeight := MaxWindowDimension;
-{$ELSE}
-  WindowWidth := 640;
-  WindowHeight := 480;
-{$ENDIF}
   UIScale := 1;
   SkipIntro := False;
 {$IFDEF MULTIPLAYER}
@@ -161,7 +118,6 @@ begin
       LanJoinAddress := Copy(Option, 7, 15);
     end
 {$ENDIF}
-{$IFDEF HD}
 {$IFDEF HD_WIN32}
     else if Option = '/VSYNC' then VSync := True
     else if Option = '/NOVSYNC' then VSync := False
@@ -181,10 +137,8 @@ begin
       WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, MaxWindowDimension);
       if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then Usage;
     end
-{$ENDIF}
     else Usage;
   end;
-{$IFDEF HD}
 {$IFDEF MULTIPLAYER}
   if LanMatch and (LanJoinAddress <> '') then Usage;
   LanGuest := LanJoinAddress <> '';
@@ -206,7 +160,6 @@ begin
   if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
   WindowWidth := WindowWidth div UIScale * UIScale;
   WindowHeight := WindowHeight div UIScale * UIScale;
-{$ENDIF}
   if (Language <> 0) and (Language <> 1) then
     case MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
       GameTitle, MB_YESNOCANCEL or MB_ICONQUESTION) of
@@ -248,12 +201,10 @@ end;
 
 { Image-owned handlers leave form field offsets and bitmap coordinates unchanged. }
 type
-{$IFDEF HD}
   TScaledBitmap = class(Graphics.TBitmap)
   protected
     procedure Draw(DestCanvas: TCanvas; const Bounds: TRect); override;
   end;
-{$ENDIF}
   TScaledInput = class(TComponent)
   public
     Down, Up: TMouseEvent;
@@ -263,7 +214,6 @@ type
     procedure MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
   end;
 
-{$IFDEF HD}
 type
   TMapAtlas = record
 {$IFDEF HD_WIN32}
@@ -535,7 +485,6 @@ begin
     Bitmap.Free;
   end;
 end;
-{$ENDIF}
 
 procedure TScaledInput.MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -558,11 +507,9 @@ var
   I: Integer;
 begin
   if UIScale = 1 then Exit;
-{$IFDEF HD}
   if BitmapScale(Image) > 1 then
     Image.Stretch := False
   else
-{$ENDIF}
   begin
     { Canvas creates the bitmap. }
     if Image.Canvas = nil then Exit;

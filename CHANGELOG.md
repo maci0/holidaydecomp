@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- One 32-bit program has every addition: `HOLIDAY32HD.EXE` now also plays LAN games, and the launcher switches everything. The launcher removes the separate `HOLIDAY32MP.EXE`. LAN games stay compatible with 0.25.0 and 0.26.0.
+- 32-bit Classic is the original game compiled for Win32 and nothing else: `HOLIDAY32.EXE` is the German edition, `HOLIDAY32E.EXE` the English one. Each takes no options and needs the original CD of its language. The launcher now includes both and installs the one that fits.
+- 32-bit HD with the indexed (`free`) graphics no longer redraws parts of the map in black and white.
+- `make win32` builds all three programs and runs the LAN checks; `make multiplayer` is gone.
+- The **LAN game** page finds open games on every network this computer is attached to, also behind a firewall on the guest's side. Before, it only listened for announcements, which such a firewall drops, and the list stayed empty.
+- The host's lobby shows only the addresses other players are likely to reach, not those of Docker or virtual machines.
+
 ## 0.26.0
 
 - The launcher updates installed games by the build time inside the programs. Before, a game file with a later date kept its old version, and the lobby's advice to start the new release once did not help.

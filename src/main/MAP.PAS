@@ -558,6 +558,13 @@ const
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
   UnassignedSpawnOrigin = $FFFF;
 
+{$IFDEF HD_WIN32}
+{$IFNDEF BILINGUAL}
+const
+  { Only the program with both languages has to look at the CD's files. }
+  GermanRetailMedia = {$IFDEF ENGLISH}False{$ELSE}True{$ENDIF};
+{$ENDIF}
+{$ENDIF}
 var
 {$IFDEF ENGLISH}
   ModuleHandleWord: Word;
@@ -625,7 +632,9 @@ var
 {$IFDEF ENGLISH}
   UpgradeDirectoryPath: string[144];
 {$IFDEF HD_WIN32}
+{$IFDEF BILINGUAL}
   GermanRetailMedia: Boolean;
+{$ENDIF}
 {$ENDIF}
 {$ENDIF}
   PendingGeneratedMapFileName: string[144];
