@@ -66,7 +66,9 @@ On Windows, use `INSTALL.EXE play\holiday /from=D:\ /from=C:\free /rules=free`. 
 2. The guest selects **I am ready**, then the host selects **Start the game**.
 3. The host chooses **2 players** or **Load LAN game** in the game. When the island opens, the guest's game starts and connects by itself. The host selects **Allow Guest**.
 
-The lobby reads the LAN protocol's name from each player's `HOLIDAY32MP.EXE` and only lets a game start if they are the same; the builds may differ. See [when the protocol changes](../docs/build.md#play-on-a-lan). The players' data may differ too: the host sends its prices and rules, and each game draws the island from its own files. Allow TCP 17492 and 17493 and UDP 17493 through the host's firewall, and UDP 17493 through the guest's to see the list. Names, chat and game data are unencrypted: use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan).
+The lobby reads the LAN protocol's name from each player's `HOLIDAY32MP.EXE` and only lets a game start if they are the same; the builds may differ. See [when the protocol changes](../docs/build.md#play-on-a-lan). The players' data may differ too: the host sends its prices and rules, and each game draws the island from its own files. Allow TCP 17492 and 17493 and UDP 17493 through the host's firewall. The guest's needs no change. Names, chat and game data are unencrypted: use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan).
+
+While the **LAN game** page is open, the launcher asks every network of the computer for lobbies: by broadcast and, in private networks (`10.x`, `172.16.x` to `172.31.x`, `192.168.x`), address by address. An address-by-address round takes about 3 seconds for each network and starts every 10 seconds. It covers the up to 254 addresses that share the first three numbers with the computer's own. Networks the computer made itself, such as Docker's, take turns, one in each round. A VPN that gives each computer a network of its own (mask `255.255.255.255`), such as Tailscale, cannot be searched: enter the host's address.
 
 ## Flatpak
 

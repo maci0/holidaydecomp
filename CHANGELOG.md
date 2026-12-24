@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The **LAN game** page finds open games on every network this computer is attached to, also behind a firewall on the guest's side. Before, it only listened for announcements, which such a firewall drops, and the list stayed empty.
+- The host's lobby shows only the addresses other players are likely to reach, not those of Docker or virtual machines.
+
 ## 0.26.0
 
 - The launcher updates installed games by the build time inside the programs. Before, a game file with a later date kept its old version, and the lobby's advice to start the new release once did not help.

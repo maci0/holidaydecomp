@@ -373,6 +373,48 @@ begin
   Check(Guest.State = lsBrowsing, 'nobody hosts');
 end;
 
+{ A guest behind a firewall hears only answers. }
+procedure CheckQuestion;
+var
+  Socket: TSocket;
+  Addr: TSockAddrIn;
+  Timeout, Size, Count: Integer;
+  Buffer: array[0..255] of Char;
+  Text: string;
+
+  function Answer: string;
+  var
+    I: Integer;
+  begin
+    Text := 'HOLI? ';
+    sendto(Socket, PChar(Text)^, Length(Text), 0, Addr, SizeOf(Addr));
+    for I := 1 to 5 do
+    begin
+      Host.Tick;
+      Sleep(5);
+    end;
+    Size := SizeOf(Addr);
+    Count := recvfrom(Socket, Buffer, SizeOf(Buffer), 0, Addr, Size);
+    if Count > 0 then SetString(Result, Buffer, Count) else Result := '';
+  end;
+
+begin
+  Socket := WinSock.socket(AF_INET, SOCK_DGRAM, 0);
+  Timeout := 300;
+  setsockopt(Socket, SOL_SOCKET, SO_RCVTIMEO, @Timeout, SizeOf(Timeout));
+  FillChar(Addr, SizeOf(Addr), 0);
+  Addr.sin_family := AF_INET;
+  Addr.sin_port := htons(LobbyPort);
+  Addr.sin_addr.S_addr := inet_addr('127.0.0.1');
+  Check(Answer = '', 'no answer without a lobby');
+  Host.Host('Anna', '0123ABCD');
+  Text := Answer;
+  Check((Copy(Text, 1, 8) = 'HOLI1 0 ') and (Copy(Text, 18, MaxInt) = 'Anna') and (ntohs(Addr.sin_port) = LobbyPort),
+    'answer to a question');
+  Host.Leave;
+  closesocket(Socket);
+end;
+
 function NewLobby(var Ears: TEars): TLobby;
 begin
   Ears := TEars.Create;
@@ -392,6 +434,7 @@ begin
     on E: Exception do Check(False, E.Message);
   end;
   Host := NewLobby(HostEars);
+  CheckQuestion;
   Guest := NewLobby(GuestEars);
   Third := NewLobby(ThirdEars);
   try

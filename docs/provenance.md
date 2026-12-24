@@ -5035,6 +5035,17 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: a separate copy of this tree builds both editions with matching hashes and 1267 routines from C.
 - Verified: in the main checkout both editions build with matching hashes and 1267 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1140 tests, 3135 subtests).
 
+## 2026-12-24: the launcher asks for LAN games
+
+- Reason: the user asked that the LAN game discover open games on all attached networks by itself.
+- Evidence: in private networks with two hosts on two networks and one guest on both, released launchers found both games. With a stateful firewall on the guest that drops unasked packets, they found none: they only listened for the host's broadcasts.
+- Change: while the **LAN game** page is open, the launcher sends `HOLI? ` to UDP 17493 by broadcast and address by address, and a host answers with its announcement. A listed game is asked again every second. The lobby's other messages and the game's protocol (`HILAN005`) are unchanged.
+- Decision: address by address only in private networks, at most 254 addresses for each, 10 every tenth of a second, a round every 10 seconds. Linux keeps about 1000 unanswered addresses. Networks in which the computer has the first address (Docker, virtual machines, hotspots) take turns, one in each round, because one computer can have dozens.
+- Change: the host's lobby lists the addresses of ordinary networks, and those first addresses only if there is no other.
+- Decided by: user request.
+- Verified: in the same private networks, with firewalls on the guest or on every computer, the new launcher finds both games, the first in 0.1 s and the second in 4 s, and joins one from the list, in English and German. It also finds released hosts without a firewall. `LAUNCHCHECK` covers the host's answer.
+- Not verified: Windows and its firewall, two separate computers, and VPNs. A VPN with the mask 255.255.255.255 cannot be searched.
+
 ## 2026-12-24: ordinary loops and named constants in the C sources
 
 - Reason: the user asked for the C code to become idiomatic, with the byte match kept.

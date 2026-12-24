@@ -485,6 +485,7 @@ begin
     FTabs[Other].Checked := Other = Page;
     FPages[Other].Visible := Other = Page;
   end;
+  FLobby.Searching := Page = pgLan;
 end;
 
 procedure TMainForm.TabClick(Sender: TObject);
@@ -535,7 +536,7 @@ begin
   FFindNote.Height := 70;
   FLanGame := AddLabel(FFind, Left_, 304, 348, '', 9, clMuted);
   FLanGame.Height := 36;
-  AddLabel(FFind, Middle, 24, 340, T('Lobbies on this network', 'Lobbys in diesem Netzwerk'), 10, clText, True);
+  AddLabel(FFind, Middle, 24, 340, T('Lobbies on your networks', 'Lobbys in Ihren Netzwerken'), 10, clText, True);
   FGames := AddList(FFind, Middle, 48, 348, 240);
   FGames.OnClick := GameSelect;
   FGames.OnDblClick := JoinClick;
@@ -1204,9 +1205,9 @@ begin
       FFindNote.Caption := T('First install the game on the Install page. A CD or the free assets will do.',
         'Installieren Sie zuerst das Spiel unter Installieren. Eine CD oder die freien Daten gen'#252'gen.')
     else if Length(FLobby.Found) = 0 then
-      FFindNote.Caption := T('No lobby in the list? Both computers must be in the same network, and their firewalls must allow ' +
-        'the launcher and the game.', 'Keine Lobby in der Liste? Beide Computer m'#252'ssen im selben Netzwerk sein und ihre ' +
-        'Firewalls den Launcher und das Spiel zulassen.')
+      FFindNote.Caption := T('Searching all networks of this computer. A lobby is missing? The firewall of its host must allow ' +
+        'the launcher and the game.', 'Alle Netzwerke dieses Computers werden durchsucht. Fehlt eine Lobby? Die Firewall ' +
+        'ihres Gastgebers muss den Launcher und das Spiel zulassen.')
     else FFindNote.Caption := '';
     FLanGame.Caption := '';
     if Folder <> '' then
