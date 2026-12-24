@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.28.0
 
 - LAN and internet games are no longer turn-based: both players build at the same time. **Pass turn** is gone.
 - The host can add up to six computer rivals.

@@ -5127,3 +5127,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: both retail executables match. All eight LAN replays pass with the final build. On a virtual KDE desktop with KWin 6.8.4, the game's setup screen and a dialog are three entries in the window switcher with 0.27.0 and one with this build. Under Wine 11.23 with silent two-second tracks, host and guest each play one track after the other. In the launcher, a game with the free assets and one with the German CD can be chosen.
 - Not verified: that the flicker is gone. Neither version showed a cleared map in recordings at 1024x768 under Wine 8.0. Also not verified: the guest's sounds by ear, and Windows.
+
+## 2026-12-24: release 0.28.0
+
+- Change: release 0.28.0 with LAN and internet games in real time and a rebuilt Flatpak, merged with the C sources for all routines and the invite code fix for Wine 11.0. `bun run refs` no longer moves references by the lines of a new file listed after theirs.
+- Decided by: user request.
+- Verified: both retail executables match. All eight LAN replays, 1141 tests, the generator checks and the atlas check pass on the merged tree. The Flatpak contains the released launcher.
+- Not verified: a game played with the new Flatpak, Windows, and two computers on different internet connections.
