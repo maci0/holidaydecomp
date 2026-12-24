@@ -11,6 +11,7 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | Current measured progress | [Decompilation status](../STATUS.md) |
 | Validation scope and priorities | [Current work](TODO.md) |
 | Build and compare | [Build guide](build.md) |
+| Build from C | [C build](c-build.md) |
 | Resume an investigation | [Investigation guide](investigation.md) |
 | Record a new finding | [Finding template](templates/finding.md) |
 | Implementation rules | [AGENTS.md](../AGENTS.md) |
