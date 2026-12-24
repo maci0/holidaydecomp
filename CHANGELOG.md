@@ -6,7 +6,10 @@
 - 32-bit Classic is the original game compiled for Win32 and nothing else: `HOLIDAY32.EXE` is the German edition, `HOLIDAY32E.EXE` the English one. Each takes no options and needs the original CD of its language. The launcher now includes both and installs the one that fits.
 - 32-bit HD with the indexed (`free`) graphics no longer redraws parts of the map in black and white.
 - `make win32` builds all three programs and runs the LAN checks; `make multiplayer` is gone.
-- The **LAN game** page finds open games on every network this computer is attached to, also behind a firewall on the guest's side. Before, it only listened for announcements, which such a firewall drops, and the list stayed empty.
+- Play over the internet: the host sends the other player an invite code from the launcher. No account and no open port are needed. The launcher downloads [tailcat](https://github.com/tailscale/tailcat), which makes the encrypted connection, and runs its Linux program under Wine.
+- The launcher's **LAN game** page is now called **Multiplayer**. It finds open games on every network this computer is attached to, also behind a firewall on the guest's side. Before, it only listened for announcements, which such a firewall drops, and the list stayed empty.
+- The **Allow Guest** window stays in front of the game. Before, a click on the game or the end of a firewall question hid it on Windows, and the guest waited in vain.
+- The launcher opens its network port on the **Multiplayer** page, not when it starts. Windows no longer asks single players about the firewall.
 - The host's lobby shows only the addresses other players are likely to reach, not those of Docker or virtual machines.
 
 ## 0.26.0

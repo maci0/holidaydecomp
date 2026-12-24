@@ -27,7 +27,7 @@ type
   TSettings = record
     Folder: string;
     Build: TBuild;
-    German, Fixes, SkipIntro, VSync: Boolean;
+    German, Fixes, SkipIntro, VSync, Internet: Boolean;
     Width, Height: Integer; { 0 is the desktop size }
     Scale, MapScale, FrameLimit: Integer;
     PlayerName, HostAddress: string;
@@ -172,6 +172,7 @@ begin
       FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
       PlayerName := Ini.ReadString(Section, 'PlayerName', '');
       HostAddress := Ini.ReadString(Section, 'HostAddress', '');
+      Internet := Ini.ReadBool(Section, 'Internet', Internet);
       for I := Low(Sources) to High(Sources) do Sources[I] := Ini.ReadString('Sources', IntToStr(I), '');
     end;
     Folders.Clear;
@@ -208,6 +209,7 @@ begin
       Ini.WriteInteger(Section, 'FrameLimit', FrameLimit);
       Ini.WriteString(Section, 'PlayerName', PlayerName);
       Ini.WriteString(Section, 'HostAddress', HostAddress);
+      Ini.WriteBool(Section, 'Internet', Internet);
       for I := Low(Sources) to High(Sources) do Ini.WriteString('Sources', IntToStr(I), Sources[I]);
     end;
     Ini.EraseSection('Folders');
@@ -549,7 +551,11 @@ begin
   { The other player waits for a host; a guest's game never shows the intro. }
   if (Mode = gmHost) or (Settings.SkipIntro and (Mode <> gmJoin)) then Result := Result + ' /skipintro';
   case Mode of
-    gmHost: Result := Result + ' /host';
+    gmHost:
+      begin
+        Result := Result + ' /host';
+        if Address <> '' then Result := Result + '=' + Address;
+      end;
     gmJoin:
       begin
         if not IsAddress(Address) then raise Exception.Create(Local('Invalid address: ', 'Ung'#252'ltige Adresse: ') + Address);

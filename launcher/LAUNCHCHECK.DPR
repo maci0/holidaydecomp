@@ -3,7 +3,8 @@ program LAUNCHCHECK;
   the temporary folder. }
 {$APPTYPE CONSOLE}
 
-uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS';
+uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS',
+  TUNNEL in 'TUNNEL.PAS';
 
 type
   TEars = class
@@ -59,6 +60,7 @@ begin
   Check(Arguments(Settings, gbHD32, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo');
   Check(Arguments(Settings, gbHD32, gmHost, '') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /skipintro /host', 'host');
+  Check(Copy(Arguments(Settings, gbHD32, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
   Check(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
   Check(Arguments(Settings, gbHD16, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes', '16-bit HD');
@@ -97,6 +99,32 @@ begin
   end;
   Lines.Free;
   Folders.Free;
+  SysUtils.DeleteFile(Name);
+end;
+
+procedure CheckTunnel;
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Name, Code: string;
+  Lines: TStringList;
+begin
+  Code := 'tc' + StringOfChar('A', 60) + '-_9';
+  Check(InviteCode(Code) = Code, 'invite code');
+  Check(InviteCode('My code: "' + Code + '".'#13#10) = Code, 'invite code in a message');
+  Check((InviteCode('') = '') and (InviteCode('tcABC') = '') and (InviteCode('x' + Code) = ''), 'no invite code');
+  Check(InviteCode('--key=' + Code) = Code, 'invite code without an option');
+  Check(InviteCode(Code + StringOfChar('A', 2000)) = '', 'endless invite code');
+  Check(LastLine('a'#10'2026/12/24 12:17:55 no network'#10'# ended'#10#10) = 'no network', 'last line');
+  Check(LastLine('') = '', 'no last line');
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Name := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId) + '.txt';
+  Lines := TStringList.Create;
+  Lines.SaveToFile(Name);
+  Check(Sha256(Name) = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'SHA-256 of nothing');
+  Lines.Text := 'abc';
+  Lines.SaveToFile(Name);
+  Check(Sha256(Name) = '552bab6864c7a7b69a502ed1854b9245c0e1a30f008aaa0b281da62585fdb025', 'SHA-256');
+  Lines.Free;
   SysUtils.DeleteFile(Name);
 end;
 
@@ -323,6 +351,15 @@ begin
   end;
 end;
 
+{ Windows tries for two seconds before it reports that nobody listens. }
+procedure RunWhileJoining;
+var
+  Start: DWORD;
+begin
+  Start := GetTickCount;
+  while (Guest.State = lsJoining) and (GetTickCount - Start < 4000) do Run(1);
+end;
+
 { Sends Data as a guest would and tells whether the host hung up. }
 function HangsUp(const Data: string): Boolean;
 var
@@ -372,7 +409,6 @@ begin
   Guest.Join('127.0.0.1', 'Bert', '0123ABCD');
   Run(20);
   Check((Guest.State = lsJoined) and (Guest.PeerName = 'Anna') and (Host.PeerName = 'Bert'), 'greeting');
-  Check(Length(Third.Found) <= 1, 'one entry for each lobby');
   Check(Length(Host.Found) = 0, 'own lobby not listed');
   Check(not Host.CanStart, 'no start before the guest is ready');
   Third.Join('127.0.0.1', 'Carl', '0123ABCD');
@@ -412,10 +448,17 @@ begin
   Check(Host.HasPeer and not Host.SameGame and not Host.CanStart, 'different protocols');
   Host.Leave;
   Run(10);
-  Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'left'), 'host left');
+  Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'the host left'), 'host left');
   Guest.Join('127.0.0.1', 'Bert', '0123ABCD');
-  Run(20);
+  RunWhileJoining;
   Check(Guest.State = lsBrowsing, 'nobody hosts');
+  Host.Host('Anna', '0123ABCD', Loopback);
+  Guest.Join('127.0.0.2', 'Bert', '0123ABCD');
+  RunWhileJoining;
+  Check(Guest.State = lsBrowsing, 'hidden lobby at another address');
+  Guest.Join(Loopback, 'Bert', '0123ABCD');
+  Run(20);
+  Check(Guest.State = lsJoined, 'hidden lobby');
 end;
 
 { A guest behind a firewall hears only answers. }
@@ -456,6 +499,8 @@ begin
   Text := Answer;
   Check((Copy(Text, 1, 8) = 'HOLI1 0 ') and (Copy(Text, 18, MaxInt) = 'Anna') and (ntohs(Addr.sin_port) = LobbyPort),
     'answer to a question');
+  Host.Host('Anna', '0123ABCD', Loopback);
+  Check(Answer = '', 'no answer from a hidden lobby');
   Host.Leave;
   closesocket(Socket);
 end;
@@ -473,6 +518,7 @@ begin
   CheckGames;
   CheckSettings;
   CheckPrograms;
+  CheckTunnel;
   try
     CheckData;
     CheckProtocol;

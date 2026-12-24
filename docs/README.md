@@ -7,7 +7,7 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | Need | Canonical page |
 | --- | --- |
 | Project and checked-in source | [Repository README](../README.md) |
-| Install and play, alone or on a LAN | [Install and play](play.md) |
+| Install and play, alone, on a LAN or over the internet | [Install and play](play.md) |
 | Current measured progress | [Decompilation status](../STATUS.md) |
 | Validation scope and priorities | [Current work](TODO.md) |
 | Build and compare | [Build guide](build.md) |

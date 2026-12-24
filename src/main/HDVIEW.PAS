@@ -14,6 +14,7 @@ var
   MapScale: Integer;
 {$IFDEF MULTIPLAYER}
   LanJoinAddress: string[15];
+  LanHostAddress: string[15]; { of this computer, the only one guests can reach; all if empty }
 {$ENDIF}
 
 function ReadLaunchOptions: Byte;
@@ -63,7 +64,7 @@ var
 {$IFDEF HD_WIN32}
       ' [/fps=0 to /fps=1000] [/vsync | /novsync]' +
 {$ENDIF}
-      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /join=IPv4 | /solo]'{$ENDIF} +
+      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /host=IPv4 | /join=IPv4 | /solo]'{$ENDIF} +
       #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
       GameTitle, MB_OK);
     Halt(1);
@@ -100,6 +101,7 @@ begin
 {$IFDEF MULTIPLAYER}
   LanMatch := False;
   LanJoinAddress := '';
+  LanHostAddress := '';
   ActiveCompany := 1;
 {$ENDIF}
   for I := 1 to ParamCount do
@@ -111,6 +113,12 @@ begin
     else if Option = '/SKIPINTRO' then SkipIntro := True
 {$IFDEF MULTIPLAYER}
     else if Option = '/HOST' then LanMatch := True
+    else if Copy(Option, 1, 6) = '/HOST=' then
+    begin
+      if (Length(Option) < 13) or (Length(Option) > 21) then Usage;
+      LanMatch := True;
+      LanHostAddress := Copy(Option, 7, 15);
+    end
     else if Option = '/SOLO' then LanMatch := False
     else if Copy(Option, 1, 6) = '/JOIN=' then
     begin

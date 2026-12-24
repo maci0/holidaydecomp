@@ -6,7 +6,7 @@
 
 The source code of **Holiday Island**, the 1996 resort-building game for Windows 3.1,
 reconstructed in Object Pascal. It builds the German and English originals byte for byte,
-and a version for modern screens with a two-player LAN game.
+and a version for modern screens with a two-player game on a LAN or over the internet.
 
 [Play](docs/play.md) · [Build](#build) · [Documentation](docs/README.md) · [State machine atlas](https://maci0.github.io/holidaydecomp/) · [Changelog](CHANGELOG.md)
 
@@ -19,7 +19,7 @@ and a version for modern screens with a two-player LAN game.
 Get the launcher for Windows or Linux from the
 [latest release](https://github.com/maci0/holidaydecomp/releases/latest). It installs the
 game from your original CD or its ISO image, or downloads the free assets if you have neither.
-[Install and play](docs/play.md) explains each step, including LAN games.
+[Install and play](docs/play.md) explains each step, including two-player games.
 
 ![The launcher's Play page](launcher/native.png)
 
@@ -38,7 +38,7 @@ game from your original CD or its ISO image, or downloads the free assets if you
 
 - any window size up to 8K, with separate interface and map scales
 - 24-bit or indexed graphics, in German and English
-- LAN games for two players
+- games for two players, on a LAN or over the internet
 - VSync, a frame limit and optional terrain fixes
 
 The 32-bit versions are experimental: gameplay and saves are not fully tested.

@@ -3,7 +3,8 @@ unit MAINWIN;
 
 interface
 
-uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, Menus, ASSETS, FLAT, GAMES, LOBBY;
+uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, Menus, ASSETS, FLAT, GAMES, LOBBY,
+  TUNNEL;
 
 const
   WM_REBUILD = WM_USER + 1;
@@ -19,6 +20,12 @@ type
     FSettings: TSettings;
     FAdded, FFolders: TStringList;
     FLobby: TLobby;
+    FTunnel: TTunnel; { for a lobby over the internet }
+    FSettingUp: Boolean; { downloading tailcat for it }
+    FDialing: Boolean; { joins once the tunnel is open }
+    FCopied: Boolean; { the invite code of this lobby }
+    FInvite: string; { typed by the guest }
+    FLoading: string; { what DownloadProgress names }
     FInstaller: TInstaller;
     FCandidates: TStringList; { sources still to try }
     FSearching: Boolean;
@@ -45,9 +52,10 @@ type
     FLanguages: array[Boolean] of TFlat;
     { LAN }
     FFind, FRoom: TPanel;
-    FName, FAddress, FSay: TEdit;
+    FSides, FLists: array[Boolean] of TPanel; { on a network, over the internet }
+    FName, FAddress, FCode, FSay: TEdit;
     FGames, FChat: TListBox;
-    FCreateGame, FJoinGame, FJoinAddress, FReadyButton, FStart, FSend: TFlat;
+    FInternet, FCreateGame, FJoinGame, FJoinAddress, FJoinCode, FReadyButton, FStart, FCopy, FSend: TFlat;
     FHostLine, FGuestLine, FRoomNote, FFindNote, FLanGame: TLabel;
     FChatLines: TStringList;
     { Settings }
@@ -118,7 +126,15 @@ type
     procedure CreateClick(Sender: TObject);
     procedure JoinClick(Sender: TObject);
     procedure AddressClick(Sender: TObject);
-    procedure JoinHost(const Address: string);
+    procedure JoinHost(const Address: string; Patience: DWORD = GreetingTimeout);
+    procedure InternetClick(Sender: TObject);
+    procedure CodeChange(Sender: TObject);
+    procedure CodeSelect(Sender: TObject);
+    procedure CodeKey(Sender: TObject; var Key: Char);
+    procedure CodeClick(Sender: TObject);
+    procedure CopyClick(Sender: TObject);
+    function SetUpTunnel: Boolean;
+    procedure TunnelChange(Sender: TObject);
     procedure ReadyClick(Sender: TObject);
     procedure StartClick(Sender: TObject);
     procedure LeaveClick(Sender: TObject);
@@ -170,7 +186,7 @@ type
 
 implementation
 
-uses ActiveX, Dialogs, JPEG, ShellAPI, ShlObj, FileCtrl, FETCH;
+uses ActiveX, Clipbrd, Dialogs, JPEG, ShellAPI, ShlObj, FileCtrl, FETCH;
 
 const
   WindowWide = 800;
@@ -182,6 +198,8 @@ const
     '3440x1440', '3840x2160', '7680x4320');
   FrameChoices: array[0..6] of Integer = (0, 10, 30, 60, 120, 144, 240);
   TicksPerSecond = 10;
+  { tailcat gives up on a host after 10 seconds. }
+  InternetPatience = 20000;
   FreeImage = 'holiday-free.iso';
   FreeUrl = 'https://github.com/maci0/holidaydecomp/releases/download/v0.23.0/' + FreeImage;
 
@@ -251,6 +269,8 @@ begin
   FInstaller := TInstaller.Create;
   FCandidates := TStringList.Create;
   FLobby := TLobby.Create;
+  FTunnel := TTunnel.Create(FHome + 'tailcat');
+  FTunnel.OnChange := TunnelChange;
   LoadSettings(FIniName, FSettings, FAdded);
   GermanMessages := FSettings.German;
   if FSettings.PlayerName = '' then FSettings.PlayerName := CleanText(GetEnvironmentVariable('USERNAME'), MaxName);
@@ -292,6 +312,7 @@ destructor TMainForm.Destroy;
 begin
   if FGame <> 0 then CloseHandle(FGame);
   FLobby.Free;
+  FTunnel.Free;
   FCandidates.Free;
   FInstaller.Free;
   FChatLines.Free;
@@ -317,6 +338,11 @@ end;
 
 function TMainForm.CloseQuery: Boolean;
 begin
+  Result := (FGame = 0) or (FTunnel.State = tsOff) or (MessageBox(Handle, PChar(T(
+    'The game is connected through the launcher. Closing the launcher disconnects the players.',
+    'Das Spiel ist '#252'ber den Launcher verbunden. Wenn Sie ihn schlie'#223'en, werden die Spieler getrennt.')),
+    'Holiday Island', MB_OKCANCEL or MB_ICONWARNING) = IDOK);
+  if not Result then Exit;
   Result := not FInstalling;
   { The window closes once the installation has cleaned up. }
   FClosing := not Result;
@@ -442,7 +468,7 @@ var
   Titles: array[TPage] of string;
 begin
   Titles[pgPlay] := T('Play', 'Spielen');
-  Titles[pgLan] := T('LAN game', 'LAN-Spiel');
+  Titles[pgLan] := T('Multiplayer', 'Mehrspieler');
   Titles[pgSettings] := T('Settings', 'Einstellungen');
   Titles[pgInstall] := T('Install', 'Installieren');
   Strip := AddPanel(Self, 0, HeroHigh, WindowWide, TabHigh);
@@ -485,7 +511,7 @@ begin
     FTabs[Other].Checked := Other = Page;
     FPages[Other].Visible := Other = Page;
   end;
-  FLobby.Searching := Page = pgLan;
+  FLobby.Searching := (Page = pgLan) and not FSettings.Internet;
 end;
 
 procedure TMainForm.TabClick(Sender: TObject);
@@ -519,29 +545,59 @@ end;
 procedure TMainForm.BuildLan(Page: TPanel);
 const
   Middle = 420;
+var
+  Internet: Boolean;
 begin
   FFind := AddPanel(Page, 0, 0, WindowWide, PageHigh);
   AddLabel(FFind, Left_, 24, 200, T('Your name', 'Ihr Name'), 10, clText, True);
   FName := AddEdit(FFind, Left_, 48, 340, MaxName, FSettings.PlayerName);
   FName.OnChange := NameChange;
-  FCreateGame := AddFlat(FFind, fkPrimary, Left_, 94, 340, 46, T('Open a lobby', 'Lobby er'#246'ffnen'), CreateClick);
+  FInternet := AddFlat(FFind, fkCheck, Left_, 90, 340, 28, T('Play over the internet', #220'ber das Internet spielen'),
+    InternetClick);
+  FCreateGame := AddFlat(FFind, fkPrimary, Left_, 126, 340, 46, T('Open a lobby', 'Lobby er'#246'ffnen'), CreateClick);
   FCreateGame.Font.Style := [fsBold];
-  AddLabel(FFind, Left_, 160, 340, T('Or enter the host''s IPv4 address', 'Oder IPv4-Adresse des Gastgebers eingeben'), 10,
-    clText, True);
-  FAddress := AddEdit(FFind, Left_, 184, 200, 15, FSettings.HostAddress);
-  FAddress.OnChange := AddressChange;
-  FAddress.OnKeyPress := AddressKey;
-  FJoinAddress := AddFlat(FFind, fkPlain, Left_ + 208, 184, 132, 30, T('Join', 'Beitreten'), AddressClick);
-  FFindNote := AddLabel(FFind, Left_, 228, 348, '', 9, clSoft);
-  FFindNote.Height := 70;
+  for Internet := False to True do
+  begin
+    FSides[Internet] := AddPanel(FFind, Left_, 190, 348, 56);
+    FLists[Internet] := AddPanel(FFind, Middle, 24, 348, 312);
+  end;
+  FFindNote := AddLabel(FFind, Left_, 252, 348, '', 9, clSoft);
+  FFindNote.Height := 50;
   FLanGame := AddLabel(FFind, Left_, 304, 348, '', 9, clMuted);
   FLanGame.Height := 36;
-  AddLabel(FFind, Middle, 24, 340, T('Lobbies on your networks', 'Lobbys in Ihren Netzwerken'), 10, clText, True);
-  FGames := AddList(FFind, Middle, 48, 348, 240);
+
+  AddLabel(FSides[False], 0, 0, 340, T('Or enter the host''s IPv4 address', 'Oder IPv4-Adresse des Gastgebers eingeben'), 10,
+    clText, True);
+  FAddress := AddEdit(FSides[False], 0, 24, 200, 15, FSettings.HostAddress);
+  FAddress.OnChange := AddressChange;
+  FAddress.OnKeyPress := AddressKey;
+  FJoinAddress := AddFlat(FSides[False], fkPlain, 208, 24, 132, 30, T('Join', 'Beitreten'), AddressClick);
+  AddLabel(FLists[False], 0, 0, 340, T('Lobbies on your networks', 'Lobbys in Ihren Netzwerken'), 10, clText, True);
+  FGames := AddList(FLists[False], 0, 24, 348, 240);
   FGames.OnClick := GameSelect;
   FGames.OnDblClick := JoinClick;
-  FJoinGame := AddFlat(FFind, fkPlain, Middle, 298, 348, 36, T('Join the selected lobby', 'Ausgew'#228'hlter Lobby beitreten'),
+  FJoinGame := AddFlat(FLists[False], fkPlain, 0, 274, 348, 36, T('Join the selected lobby', 'Ausgew'#228'hlter Lobby beitreten'),
     JoinClick);
+
+  AddLabel(FSides[True], 0, 0, 340, T('Or paste the host''s invite code', 'Oder Einladungscode des Gastgebers einf'#252'gen'), 10,
+    clText, True);
+  FCode := AddEdit(FSides[True], 0, 24, 200, 1200, FInvite);
+  FCode.OnChange := CodeChange;
+  FCode.OnKeyPress := CodeKey;
+  FCode.OnClick := CodeSelect;
+  FJoinCode := AddFlat(FSides[True], fkPlain, 208, 24, 132, 30, T('Join', 'Beitreten'), CodeClick);
+  AddLabel(FLists[True], 0, 0, 340, T('How it works', 'So geht es'), 10, clText, True);
+  AddLabel(FLists[True], 0, 28, 348, T('1.  One player opens a lobby, copies the invite code and sends it to the other.'#13#10 +
+    '2.  The other player pastes it here and selects Join.',
+    '1.  Ein Spieler er'#246'ffnet eine Lobby, kopiert den Einladungscode und schickt ihn dem anderen.'#13#10 +
+    '2.  Der andere Spieler f'#252'gt ihn hier ein und w'#228'hlt Beitreten.')).Height := 90;
+  AddLabel(FLists[True], 0, 124, 348, T('The connection is encrypted and needs no account and no open port. Send the code ' +
+    'privately: whoever has it can enter the lobby. It works until the host leaves.'#13#10#13#10 +
+    'The first time, the launcher downloads tailcat by Tailscale (7'#160'MB), which makes the connection.',
+    'Die Verbindung ist verschl'#252'sselt und braucht weder Konto noch offenen Port. Schicken Sie den Code privat: Wer ihn ' +
+    'hat, kann beitreten. Er gilt, bis der Gastgeber geht.'#13#10#13#10 +
+    'Beim ersten Mal l'#228'dt der Launcher tailcat von Tailscale (7'#160'MB), das die Verbindung herstellt.'), 9,
+    clMuted).Height := 180;
 
   FRoom := AddPanel(Page, 0, 0, WindowWide, PageHigh);
   AddLabel(FRoom, Left_, 24, 300, T('Players', 'Spieler'), 10, clText, True);
@@ -551,6 +607,8 @@ begin
   FReadyButton.Font.Style := [fsBold];
   FStart := AddFlat(FRoom, fkPrimary, Left_, 128, 340, 46, T('Start the game', 'Spiel starten'), StartClick);
   FStart.Font.Style := [fsBold];
+  FCopy := AddFlat(FRoom, fkPrimary, Left_, 128, 340, 46, T('Copy the invite code', 'Einladungscode kopieren'), CopyClick);
+  FCopy.Font.Style := [fsBold];
   AddFlat(FRoom, fkPlain, Left_, 184, 340, 34, T('Leave the lobby', 'Lobby verlassen'), LeaveClick);
   FRoomNote := AddLabel(FRoom, Left_, 234, 340, '', 9, clMuted);
   FRoomNote.Height := 110;
@@ -1033,6 +1091,9 @@ procedure TMainForm.Tick(Sender: TObject);
 begin
   Inc(FTicks);
   FLobby.Tick;
+  FTunnel.Tick;
+  { A running game keeps its connection when the lobby closes. }
+  if (FTunnel.State <> tsOff) and (FLobby.State = lsBrowsing) and (FGame = 0) and not FDialing then FTunnel.Stop;
   if FGame = 0 then Exit;
   if WaitForSingleObject(FGame, 0) = WAIT_OBJECT_0 then GameOver
   else if (FMode = gmHost) and not FOpened and (FTicks mod TicksPerSecond = 0) and IsListening(GamePort) then
@@ -1183,7 +1244,7 @@ var
   I, Selected: Integer;
   Line, Address, Folder: string;
   Addresses: TStringList;
-  Hosting, Browsing, Free: Boolean;
+  Hosting, Browsing, Free, Inviting, Internet: Boolean;
 
   function Player(const Name: string; Ready: Boolean): string;
   begin
@@ -1198,6 +1259,13 @@ begin
   FRoom.Visible := not Browsing;
   if Browsing then
   begin
+    FInternet.Checked := FSettings.Internet;
+    FInternet.Enabled := (FLobby.State = lsBrowsing) and not FDialing and not FInstalling;
+    for Internet := False to True do
+    begin
+      FSides[Internet].Visible := Internet = FSettings.Internet;
+      FLists[Internet].Visible := Internet = FSettings.Internet;
+    end;
     Address := '';
     if FGames.ItemIndex >= 0 then
     begin
@@ -1217,12 +1285,15 @@ begin
     FGames.ItemIndex := Selected;
     FGames.Items.EndUpdate;
     Folder := LanFolder;
-    if FLobby.State = lsJoining then FFindNote.Caption := T('Connecting to ', 'Verbinde mit ') + FLobby.Address + '...'
+    if FSettingUp then { DownloadProgress writes here }
+    else if FDialing or (FLobby.State = lsJoining) and FSettings.Internet then
+      FFindNote.Caption := T('Connecting over the internet...', 'Verbinde '#252'ber das Internet...')
+    else if FLobby.State = lsJoining then FFindNote.Caption := T('Connecting to ', 'Verbinde mit ') + FLobby.Address + '...'
     else if FFindText <> '' then FFindNote.Caption := FFindText
     else if Folder = '' then
       FFindNote.Caption := T('First install the game on the Install page. A CD or the free assets will do.',
         'Installieren Sie zuerst das Spiel unter Installieren. Eine CD oder die freien Daten gen'#252'gen.')
-    else if Length(FLobby.Found) = 0 then
+    else if (Length(FLobby.Found) = 0) and not FSettings.Internet then
       FFindNote.Caption := T('Searching all networks of this computer. A lobby is missing? The firewall of its host must allow ' +
         'the launcher and the game.', 'Alle Netzwerke dieses Computers werden durchsucht. Fehlt eine Lobby? Die Firewall ' +
         'ihres Gastgebers muss den Launcher und das Spiel zulassen.')
@@ -1231,11 +1302,14 @@ begin
     if Folder <> '' then
       FLanGame.Caption := T('Your game: ', 'Ihr Spiel: ') + ShortPath(Folder) + ', ' + DataTitle(GameData(Folder)) + #13#10 +
         T('The other player''s data may differ.', 'Der andere Spieler darf andere Daten haben.');
-    Free := (Folder <> '') and (FGame = 0) and not FInstalling;
+    Free := (Folder <> '') and (FGame = 0) and not FInstalling and not FDialing;
     FCreateGame.Enabled := Free and (FLobby.State = lsBrowsing);
     FJoinAddress.Enabled := Free;
     if FLobby.State = lsJoining then FJoinAddress.Caption := T('Cancel', 'Abbrechen')
     else FJoinAddress.Caption := T('Join', 'Beitreten');
+    FJoinCode.Enabled := Free or FDialing or FSettingUp;
+    if FDialing or FSettingUp or (FLobby.State = lsJoining) then FJoinCode.Caption := T('Cancel', 'Abbrechen')
+    else FJoinCode.Caption := T('Join', 'Beitreten');
     GameSelect(nil);
     Exit;
   end;
@@ -1251,7 +1325,10 @@ begin
     FGuestLine.Caption := '2   ' + Player(FSettings.PlayerName, FLobby.Ready);
   end;
   FSend.Enabled := FLobby.HasPeer;
-  FStart.Visible := Hosting;
+  Inviting := Hosting and (FTunnel.State <> tsOff) and not FLobby.HasPeer;
+  FCopy.Visible := Inviting;
+  FCopy.Enabled := FTunnel.State = tsOpen;
+  FStart.Visible := Hosting and not Inviting;
   FStart.Enabled := FLobby.CanStart and (FGame = 0);
   FReadyButton.Visible := not Hosting;
   FReadyButton.Enabled := FLobby.SameGame and (FGame = 0);
@@ -1273,6 +1350,18 @@ begin
   else if Hosting and FLobby.HasPeer then
     FRoomNote.Caption := T('You can start the game once the other player is ready.',
       'Sie k'#246'nnen das Spiel starten, sobald der andere Spieler bereit ist.')
+  else if Inviting and (FTunnel.State = tsStarting) then
+    FRoomNote.Caption := T('Getting an invite code...', 'Einladungscode wird erstellt...')
+  else if Inviting and (FTunnel.State = tsFailed) then
+    FRoomNote.Caption := FTunnel.Error + #13#10 + T('Leave the lobby and open a new one.',
+      'Verlassen Sie die Lobby und '#246'ffnen Sie eine neue.')
+  else if Inviting then
+  begin
+    if FCopied then Line := T('Copied. ', 'Kopiert. ') else Line := '';
+    FRoomNote.Caption := Line + T('Send the invite code to the other player privately: whoever has it can enter. It works until ' +
+      'you leave the lobby.', 'Schicken Sie den Einladungscode dem anderen Spieler privat: Wer ihn hat, kann beitreten. ' +
+      'Er gilt, bis Sie die Lobby verlassen.');
+  end
   else if Hosting then
   begin
     Addresses := TStringList.Create;
@@ -1309,10 +1398,19 @@ begin
 end;
 
 procedure TMainForm.CreateClick(Sender: TObject);
+var
+  Address: string;
 begin
-  if not LobbyReady then Exit;
+  if not LobbyReady or FSettings.Internet and not SetUpTunnel then Exit;
+  FCopied := False;
+  Address := '';
   try
-    FLobby.Host(FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbHD32].FileName));
+    if FSettings.Internet then
+    begin
+      Address := Loopback; { only through the tunnel }
+      FTunnel.Serve;
+    end;
+    FLobby.Host(FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbHD32].FileName), Address);
   except
     on E: Exception do
     begin
@@ -1322,11 +1420,11 @@ begin
   end;
 end;
 
-procedure TMainForm.JoinHost(const Address: string);
+procedure TMainForm.JoinHost(const Address: string; Patience: DWORD);
 begin
   if not LobbyReady then Exit;
   try
-    FLobby.Join(Address, FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbHD32].FileName));
+    FLobby.Join(Address, FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbHD32].FileName), Patience);
   except
     on E: Exception do
     begin
@@ -1363,19 +1461,133 @@ begin
   end;
 end;
 
+procedure TMainForm.InternetClick(Sender: TObject);
+begin
+  FSettings.Internet := not FSettings.Internet;
+  FLobby.Searching := not FSettings.Internet;
+  FFindText := '';
+  RefreshLobby(nil);
+end;
+
+procedure TMainForm.CodeChange(Sender: TObject);
+begin
+  FInvite := FCode.Text;
+end;
+
+{ Pasting then replaces the code of an earlier lobby. }
+procedure TMainForm.CodeSelect(Sender: TObject);
+begin
+  FCode.SelectAll;
+end;
+
+procedure TMainForm.CodeKey(Sender: TObject; var Key: Char);
+begin
+  if Key <> #13 then Exit;
+  Key := #0;
+  if FJoinCode.Enabled and (FLobby.State = lsBrowsing) and not FDialing and not FSettingUp then CodeClick(nil);
+end;
+
+procedure TMainForm.CodeClick(Sender: TObject);
+begin
+  if FSettingUp then
+  begin
+    FStop := True;
+    Exit;
+  end;
+  if FDialing or (FLobby.State = lsJoining) then
+  begin
+    FDialing := False;
+    FFindText := '';
+    FLobby.Leave;
+    FTunnel.Stop;
+  end
+  else if InviteCode(FInvite) = '' then
+    FFindText := T('Paste the whole invite code. It starts with tc.',
+      'F'#252'gen Sie den ganzen Einladungscode ein. Er beginnt mit tc.')
+  else if LobbyReady and SetUpTunnel then
+  try
+    FDialing := True;
+    FTunnel.Connect(FInvite);
+  except
+    on E: Exception do
+    begin
+      FDialing := False;
+      FFindText := E.Message;
+    end;
+  end;
+  RefreshLobby(nil);
+end;
+
+procedure TMainForm.CopyClick(Sender: TObject);
+begin
+  try
+    Clipboard.AsText := FTunnel.Code;
+    FCopied := True;
+  except
+    { Another program holds the clipboard. }
+    on E: Exception do Fail(E.Message);
+  end;
+  RefreshLobby(nil);
+end;
+
+{ False if there is no tailcat after this; FFindText then says why. }
+function TMainForm.SetUpTunnel: Boolean;
+begin
+  Result := FTunnel.Installed;
+  if Result or FInstalling then Exit;
+  FInstalling := True;
+  FSettingUp := True;
+  FStop := False;
+  FLoading := 'tailcat';
+  RefreshInstall;
+  Refresh_;
+  RefreshLobby(nil);
+  try
+    try
+      FTunnel.Install(DownloadProgress);
+      Result := not FClosing;
+    finally
+      FInstalling := False;
+      FSettingUp := False;
+    end;
+  except
+    on EAbort do FFindText := T('Download cancelled.', 'Download abgebrochen.');
+    on E: Exception do FFindText := E.Message;
+  end;
+  Refresh_;
+  RefreshInstall;
+  RefreshLobby(nil);
+  if FClosing then PostMessage(Handle, WM_CLOSE, 0, 0);
+end;
+
+procedure TMainForm.TunnelChange(Sender: TObject);
+begin
+  if FDialing and (FTunnel.State in [tsOpen, tsFailed]) then
+  begin
+    FDialing := False;
+    if FTunnel.State = tsOpen then JoinHost(Loopback, InternetPatience) else FFindText := FTunnel.Error;
+  end
+  else if (FTunnel.State = tsFailed) and (FLobby.State <> lsBrowsing) then Note(FTunnel.Error);
+  RefreshLobby(nil);
+end;
+
 procedure TMainForm.ReadyClick(Sender: TObject);
 begin
   FLobby.SetReady(not FLobby.Ready);
 end;
 
 procedure TMainForm.StartClick(Sender: TObject);
+var
+  Address: string;
 begin
   if not FLobby.CanStart then Exit;
   try
     if IsListening(GamePort) then
       raise Exception.CreateFmt(T('TCP port %d is in use. Close the other game first.',
         'TCP-Port %d ist belegt. Schlie'#223'en Sie zuerst das andere Spiel.'), [GamePort]);
-    Launch(FLanFolder, gbHD32, gmHost, '');
+    Address := '';
+    if FTunnel.State <> tsOff then Address := Loopback;
+    Launch(FLanFolder, gbHD32, gmHost, Address);
     FLobby.GameStarted;
   except
     on E: Exception do Fail(E.Message);
@@ -1439,6 +1651,9 @@ begin
   else
   begin
     FFindText := T('Lobby closed: ', 'Lobby geschlossen: ') + Text;
+    if FTunnel.State <> tsOff then
+      FFindText := FFindText + T('. An invite code works only while its lobby is open.',
+        '. Ein Einladungscode gilt nur, solange die Lobby offen ist.');
     RefreshLobby(nil);
   end;
 end;
@@ -1621,7 +1836,7 @@ begin
   FInstallButton.Enabled := Problem = '';
   if Problem <> '' then FStatus := Problem
   else FStatus := T('Languages: ', 'Sprachen: ') + FInstaller.Languages(FOriginal) +
-    T('. For one player and LAN games.', '. F'#252'r einen Spieler und LAN-Spiele.');
+    T('. For one or two players.', '. F'#252'r einen oder zwei Spieler.');
   FInstallNote.Caption := FStatus;
 end;
 
@@ -1776,11 +1991,11 @@ begin
   if Total > 0 then
   begin
     FProgress.Percent := Done * 100 div Total;
-    FInstallNote.Caption := Format(T('Downloading the free assets: %d of %d MB', 'Freie Daten werden geladen: %d von %d MB'),
-      [Done div MB, Total div MB]);
+    FInstallNote.Caption := Format(T('Downloading %s: %d of %d MB', '%s: %d von %d MB geladen'),
+      [FLoading, Done div MB, Total div MB]);
   end
-  else
-    FInstallNote.Caption := Format(T('Downloading the free assets: %d MB', 'Freie Daten werden geladen: %d MB'), [Done div MB]);
+  else FInstallNote.Caption := Format(T('Downloading %s: %d MB', '%s: %d MB geladen'), [FLoading, Done div MB]);
+  if FSettingUp then FFindNote.Caption := FInstallNote.Caption;
   Application.ProcessMessages;
   Result := not FStop;
 end;
@@ -1800,6 +2015,7 @@ begin
   begin
     FInstalling := True;
     FStop := False;
+    FLoading := T('the free assets', 'Freie Daten');
     RefreshInstall;
     Refresh_;
     Redraw;

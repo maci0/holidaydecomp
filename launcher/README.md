@@ -2,7 +2,7 @@
 
 ![Play page of the launcher](native.png)
 
-`LAUNCHER.EXE` runs on Windows and under Wine, in English and German. It installs and starts the 32-bit versions and has a lobby for LAN games. It also starts 16-bit builds it finds, where Windows or Wine can run them. To download it and play, see [Install and play](../docs/play.md).
+`LAUNCHER.EXE` runs on Windows and under Wine, in English and German. It installs and starts the 32-bit versions and has a lobby for two-player games on a LAN or over the internet. It also starts 16-bit builds it finds, where Windows or Wine can run them. To download it and play, see [Install and play](../docs/play.md).
 
 ```sh
 make win32 launcher    # DELPHI32 names the Delphi 6 SDK
@@ -15,7 +15,7 @@ The launcher lists games in its own folder, in `play` inside and beside it, and 
 
 ## Versions
 
-**32-bit HD** is the game with every addition, for one player or a LAN game. The **Settings** page switches them: window size, interface and map scale, frame limit, VSync, smooth terrain edges and the intro. **32-bit Classic** is the original game compiled for Win32, without any of them: `HOLIDAY32.EXE` for the German CD, `HOLIDAY32E.EXE` for the English one. A game gets the one that fits its graphics and rules, and none if those are free.
+**32-bit HD** is the game with every addition, for one or two players. The **Settings** page switches them: window size, interface and map scale, frame limit, VSync, smooth terrain edges and the intro. **32-bit Classic** is the original game compiled for Win32, without any of them: `HOLIDAY32.EXE` for the German CD, `HOLIDAY32E.EXE` for the English one. A game gets the one that fits its graphics and rules, and none if those are free.
 
 ## Install
 
@@ -66,13 +66,31 @@ On Windows, use `INSTALL.EXE play\holiday /from=D:\ /from=C:\free /rules=free`. 
 
 ## LAN lobby
 
-1. One player selects **Open a lobby** on the **LAN game** page. The other selects it in the list, or enters the host's IPv4 address.
+1. One player selects **Open a lobby** on the **Multiplayer** page. The other selects it in the list, or enters the host's IPv4 address.
 2. The guest selects **I am ready**, then the host selects **Start the game**.
 3. The host chooses **2 players** or **Load LAN game** in the game. When the island opens, the guest's game starts and connects by itself. The host selects **Allow Guest**.
 
 The lobby reads the LAN protocol's name from each player's `HOLIDAY32HD.EXE` and only lets a game start if they are the same; the builds may differ. See [when the protocol changes](../docs/build.md#play-on-a-lan). The players' data may differ too: the host sends its prices and rules, and each game draws the island from its own files. Allow TCP 17492 and 17493 and UDP 17493 through the host's firewall. The guest's needs no change. Names, chat and game data are unencrypted: use a trusted network. See [LAN rules and limits](../docs/build.md#play-on-a-lan).
 
-While the **LAN game** page is open, the launcher asks every network of the computer for lobbies: by broadcast and, in private networks (`10.x`, `172.16.x` to `172.31.x`, `192.168.x`), address by address. An address-by-address round takes about 3 seconds for each network and starts every 10 seconds. It covers the up to 254 addresses that share the first three numbers with the computer's own. Networks the computer made itself, such as Docker's, take turns, one in each round. A VPN that gives each computer a network of its own (mask `255.255.255.255`), such as Tailscale, cannot be searched: enter the host's address.
+While the **Multiplayer** page is open and **Play over the internet** is off, the launcher listens on UDP 17493 and asks every network of the computer for lobbies: by broadcast and, in private networks (`10.x`, `172.16.x` to `172.31.x`, `192.168.x`), address by address. An address-by-address round takes about 3 seconds for each network and starts every 10 seconds. It covers the up to 254 addresses that share the first three numbers with the computer's own. Networks the computer made itself, such as Docker's, take turns, one in each round. A VPN that gives each computer a network of its own (mask `255.255.255.255`), such as Tailscale, cannot be searched: enter the host's address.
+
+### Over the internet
+
+With **Play over the internet**, the launcher runs [tailcat](https://github.com/tailscale/tailcat) 0.8.0 on both computers. `TUNNEL.PAS` starts it:
+
+- The host's `tailcat serve` offers TCP 17492 and 17493 under a new address each time: the invite code. The lobby then listens on 127.0.0.1 only and does not announce itself on the LAN. The game, started with `/host=127.0.0.1`, listens there only as well, so Windows does not ask about its firewall.
+- The guest's `tailcat forward` opens the same two ports on 127.0.0.1. Lobby and game connect there as on a LAN, with the same protocol.
+
+The launcher downloads tailcat from its GitHub release into `tailcat` in its data folder and checks the SHA-256 stored in `TUNNEL.PAS`. To change the version, update `Version` and both checksums.
+
+| System | Program |
+| --- | --- |
+| Windows 10 version 1803 or later, 64-bit | `tailcat.exe`, unpacked with Windows' own `tar.exe`. A job object ends it with the launcher. |
+| Wine on 64-bit x86 Linux | The Linux `tailcat`, because `tailcat.exe` crashes under Wine. Wine gives Linux programs no pipes and no process handle, so `tunnel.sh` runs it and ends it when the launcher closes or crashes. |
+
+The tunnel ends when the lobby closes or the launcher does. During a game, the launcher asks before it closes. An invite code is as good as a password while its lobby is open, and tailcat accepts the host's code only as an argument, which other users of the guest's computer can see.
+
+`LAUNCHER.INI` keeps the choice as `Internet`.
 
 ## Flatpak
 

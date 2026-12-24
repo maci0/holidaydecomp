@@ -1,6 +1,6 @@
 # Install and play
 
-The launcher installs Holiday Island on Windows or Linux and finds a second player on your network.
+The launcher installs Holiday Island on Windows or Linux and connects you with a second player on your network or over the internet.
 
 ## Get the launcher
 
@@ -10,7 +10,7 @@ Both downloads are on the [releases page](https://github.com/maci0/holidaydecomp
 
 Put `HolidayIslandLauncher.exe` in a new folder where you can write, such as `C:\Games\Holiday Island`, and start it. Games, saves and settings stay in that folder. The program is unsigned: if Windows shows a SmartScreen warning, select **More info**, then **Run anyway**.
 
-The launcher has been tested under Wine, not yet on Windows itself.
+The launcher has been tested on Windows 10 and 11.
 
 ### Linux
 
@@ -65,7 +65,7 @@ The **Play** page shows which data and languages the chosen game has. Select **P
 
 You need two computers on the same network, both with the launcher, best from the same release. Any installed data will do: the German CD, the English CD, the free assets or a mix. The players' data can differ: each sees their own graphics and language, on Windows or Linux, and the host's prices apply to both.
 
-1. **Both:** open the **LAN game** page and enter a name.
+1. **Both:** open the **Multiplayer** page and enter a name.
 2. **Host:** select **Open a lobby**.
 3. **Guest:** select the lobby in the list, then **Join the selected lobby**. The launcher searches every network of your computer, usually for a few seconds. If the list stays empty, enter the address shown on the host's screen and select **Join**.
 
@@ -90,12 +90,36 @@ The players take turns. The button at the top left shows whose turn it is, and *
 
 Only the host saves, with **Save LAN game** or Ctrl+S. The richer company in January 2056 wins. [LAN rules and limits](build.md#play-on-a-lan) has the details.
 
-### If the players do not find each other
+## Play over the internet
 
-- Allow the launcher and the game when Windows asks about network access, for private networks.
-- Otherwise open TCP 17492 and 17493 and UDP 17493 on the host. The guest needs no open port. With firewalld, run on the host: `sudo firewall-cmd --add-port=17492-17493/tcp --add-port=17493/udp`. With ufw: `sudo ufw allow 17492:17493/tcp` and `sudo ufw allow 17493/udp`.
+The launcher can connect two computers in different places, without an account or an open port. It downloads the program for this, Tailscale's [tailcat](https://github.com/tailscale/tailcat) (7 MB), from GitHub the first time.
+
+1. **Both:** open the **Multiplayer** page, enter a name and select **Play over the internet**.
+
+   ![The Multiplayer page with Play over the internet selected](play/internet.png)
+
+2. **Host:** select **Open a lobby**, then **Copy the invite code**. Send the code to the other player, for example in a private message.
+3. **Guest:** paste the code and select **Join**.
+4. **Both:** go on with step 4 [above](#play-on-a-lan). Keep both launchers open during the game: closing one disconnects the players.
+
+Whoever has the code can enter your lobby, so do not publish it. It works only until the host leaves; the next lobby has a new one. Everything between the two computers is encrypted. They find each other through Tailscale's servers, which also pass the data on if no direct connection is possible.
+
+This needs Linux or a 64-bit Windows 10 (version 1803) or later. If Windows asks about its firewall, you can select **Cancel**: a game over the internet does not need the permission.
+
+## If the players do not find each other
+
+On a LAN:
+
+- **Host:** when Windows asks about its firewall, first for the launcher and later for the game, select **Allow access** and leave the boxes as they are. Windows asks only once. To change the answer, search for **Allow an app through Windows Firewall** in the Start menu and check `launcher` and `holiday32hd`.
+- With another firewall, open TCP 17492 and 17493 and UDP 17493 on the host. The guest needs no open port. With firewalld, run on the host: `sudo firewall-cmd --add-port=17492-17493/tcp --add-port=17493/udp`. With ufw: `sudo ufw allow 17492:17493/tcp` and `sudo ufw allow 17493/udp`.
 - Guest Wi-Fi networks often keep devices apart. Use the normal network.
 - If the host shows several addresses, use the one that starts like the guest's own, often `192.168.`.
 - If the lobby says that the LAN versions differ, install the same release on both computers.
 
-Names, chat and game data are not encrypted: play on a network you trust.
+On a LAN, names, chat and game data are not encrypted: play on a network you trust.
+
+Over the internet:
+
+- "Lobby closed: no answer" means that the host left or the code is from an earlier lobby. Ask for a new code.
+- Copy the whole code. It is one long line that starts with `tc`.
+- Use the same release on both computers.

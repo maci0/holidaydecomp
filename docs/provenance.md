@@ -5056,3 +5056,19 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `assets/hd-resort.webp` and `assets/hd-windows.webp` replace `assets/win16-hd-4k.png` and `assets/win32-hd-news.png`. They show `HOLIDAY32HD.EXE`, built before it gained LAN games, at 1920x1080 with 2x map scale, the free assets and two staged saves, under Wine 8.0.
 - Decided by: user request.
 - Verified: `make docs-check` passes. The tokens `tools/token_check.py` lists were reviewed.
+
+## 2026-12-24: play over the internet from the launcher
+
+- Reason: the user asked that the launcher set up a game through tailcat, as an option to play over the internet, and that it run the native tailcat under Wine.
+- Change: the **LAN game** page is now **Multiplayer**, with the option **Play over the internet**. The host's launcher shows an invite code to copy, and the guest pastes it. `TUNNEL.PAS` downloads tailcat 0.8.0 from its GitHub release, checks its SHA-256 and runs it for TCP 17492 and 17493. The protocol (`HILAN005`) is unchanged.
+- Evidence: `tailcat.exe` crashes under Wine 11.23 and 11.0, whose `iphlpapi` lacks `InitializeIpInterfaceEntry`. Wine starts Linux programs, but gives them no pipes and returns no process handle. The launcher therefore detects Wine on Linux by `wine_get_host_version` and runs the Linux tailcat through `tunnel.sh`, which ends it when the launcher's end of a named pipe closes.
+- Evidence: on Windows, the released game's **Allow Guest** window had no relation to the game's window. After a firewall question or a click on the map it was behind the full-screen game, and the guest waited in vain. The released launcher opened UDP 17493 when it started, so Windows asked every player about its firewall.
+- Change: the game's window owns the **Allow Guest** window. `/host=IPv4` listens at one address, and the launcher passes `127.0.0.1` for a game over the internet. The launcher listens on UDP 17493 only while it searches or hosts on a LAN. In a game over the internet, neither player sees `127.0.0.1` as the other's address, and a guest whose host has left no longer reads that the host must approve.
+- Decision: a lobby for the internet listens on 127.0.0.1 only and does not announce itself on the LAN. Each lobby has a new code.
+- Decision: the launcher downloads tailcat only when the option is used. No release contains it.
+- Decided by: user request.
+- Verified: two launchers in separate containers, connected only through tailcat, went from download and code to a started game with both on the same island, under Wine 8.0. Under Wine 11.23 the lobby part passes, and so does the tunnel alone with the Flatpak's Wine 11.0. A scripted LAN game through a hand-started tailcat passed.
+- Verified: short, cut and expired codes, no internet, cancelling, a host who leaves and a launcher that is closed or crashes, in English and German. No tailcat was left running. LAN lobbies are still found and joined. `LAUNCHCHECK` covers codes, checksums and the hidden lobby.
+- Verified: in new virtual machines with Windows 10 LTSC 2021 and Windows 11 22H2, in public networks with their firewalls on. `LAUNCHCHECK` passes on both. The launcher installs from a CD drive and from the download. A LAN game between them is found and played with a guest whose firewall blocks the launcher. A game over the internet is played from separate networks with UDP blocked, so only through a relay. Windows then asks nothing about the game, and tailcat ends with a killed launcher. Closing the host's launcher during a game asks first; **Cancel** keeps the connection, **OK** disconnects both players and ends tailcat. A Linux guest under Wine joins a lobby on Windows.
+- Verified: both retail executables match, and the LAN state checks pass.
+- Not verified: two computers on different internet connections.

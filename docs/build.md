@@ -220,6 +220,7 @@ wrong functions.
 ## Play on a LAN
 
 LAN games are part of `HOLIDAY32HD.EXE`. Up to 0.26.0 they had their own `HOLIDAY32MP.EXE`.
+Over the internet, the launcher carries the same connection [through a tunnel](../launcher/README.md#over-the-internet).
 
 Install a build with the same LAN protocol on both computers, with the full data
 pack and `WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
@@ -228,7 +229,7 @@ the English CD, the free assets or a mix, different on each side.
 
 1. From the installed directory, run `wine HOLIDAY32HD.EXE /host /en /skipintro`.
    Choose **2 players** to generate an island. The host listens on TCP 17492
-   once the map opens.
+   once the map opens, with `/host=192.168.1.10` only at that address of the computer.
 2. On the guest computer, run `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de`
    with the host's LAN IPv4 address. Joining skips the intro. Select **Allow Guest** on the host.
 3. The host controls Player 1 and the guest controls Player 2. Use **Pass turn**

@@ -24,6 +24,7 @@ const
   GamePort = 17492;
   MaxName = 24;
   MaxChat = 200;
+  GreetingTimeout = 5000;
 
 type
   TLobbyState = (lsBrowsing, lsHosting, lsJoining, lsJoined);
@@ -44,8 +45,8 @@ type
     FListener, FPeer, FFinder: TSocket;
     FInput, FAddress, FName, FProtocol, FId: string;
     FPeerName, FPeerProtocol: string;
-    FReady, FHostStarted, FOpened: Boolean;
-    FHeard, FPinged, FAnnounced, FFinderTried: DWORD;
+    FReady, FHostStarted, FOpened, FHidden: Boolean;
+    FHeard, FPinged, FAnnounced, FFinderTried, FPatience: DWORD;
     FError: Integer;
     FSearching: Boolean;
     FNetworks: TNetworks; { of this round of questions }
@@ -71,9 +72,9 @@ type
     Found: array of TFoundGame;
     constructor Create;
     destructor Destroy; override;
-    { Both raise Exception. }
-    procedure Host(const Name, Protocol: string);
-    procedure Join(const Address, Name, Protocol: string);
+    { Both raise Exception. With an Address of this computer, guests must use that one, and nobody hears of the lobby. }
+    procedure Host(const Name, Protocol: string; const Address: string = '');
+    procedure Join(const Address, Name, Protocol: string; Patience: DWORD = GreetingTimeout);
     procedure Leave;
     procedure Say(const Text: string);
     procedure SetReady(Ready: Boolean);
@@ -86,7 +87,8 @@ type
     function SameGame: Boolean;
     function CanStart: Boolean;
     property State: TLobbyState read FState;
-    { Ask for games while there is no lobby. Off, only broadcasts are heard. }
+    { Look for games while there is no lobby. Windows asks the player about its firewall once this or a lobby on the LAN
+      opens the port. }
     property Searching: Boolean read FSearching write SetSearching;
     property PeerName: string read FPeerName;
     property Address: string read FAddress; { the host's, for the guest }
@@ -119,7 +121,6 @@ const
   Questions = 10;
   ForgetAfter = 4000;
   PingInterval = 4000;
-  GreetingTimeout = 5000;
   SilenceTimeout = 20000;
   MaxFound = 32;
 
@@ -266,6 +267,8 @@ begin
     raise Exception.Create(Local('No network: ', 'Kein Netzwerk: ') + SysErrorMessage(WSAGetLastError));
   NonBlocking := 1;
   ioctlsocket(Result, FIONBIO, NonBlocking);
+  { Programs the launcher starts must not keep the port. }
+  SetHandleInformation(Result, HANDLE_FLAG_INHERIT, 0);
 end;
 
 function SocketAddress(const Address: string; Port: Word): TSockAddrIn;
@@ -293,7 +296,7 @@ begin
   FPeer := INVALID_SOCKET;
   FFinder := INVALID_SOCKET;
   FError := WSAStartup($0101, Data);
-  if FError = 0 then OpenFinder;
+  FFinderTried := GetTickCount - FinderInterval;
 end;
 
 destructor TLobby.Destroy;
@@ -343,13 +346,13 @@ begin
   Result := (FState = lsHosting) and HasPeer and SameGame and FReady and not FHostStarted;
 end;
 
-procedure TLobby.Host(const Name, Protocol: string);
+procedure TLobby.Host(const Name, Protocol, Address: string);
 var
   Addr: TSockAddrIn;
 begin
   Leave;
   FListener := NewSocket(SOCK_STREAM);
-  Addr := SocketAddress('', LobbyPort);
+  Addr := SocketAddress(Address, LobbyPort);
   if (bind(FListener, Addr, SizeOf(Addr)) <> 0) or (listen(FListener, 2) <> 0) then
   begin
     Close(FListener);
@@ -358,14 +361,17 @@ begin
   end;
   FName := CleanText(Name, MaxName);
   FProtocol := Protocol;
+  FPatience := GreetingTimeout;
+  FHidden := Address <> '';
   FState := lsHosting;
   FAnnounced := GetTickCount - AnnounceInterval;
   Randomize;
   FId := IntToHex(Random(MaxInt), 8);
+  if not FHidden and (FFinder = INVALID_SOCKET) then OpenFinder;
   Changed;
 end;
 
-procedure TLobby.Join(const Address, Name, Protocol: string);
+procedure TLobby.Join(const Address, Name, Protocol: string; Patience: DWORD);
 var
   Addr: TSockAddrIn;
 begin
@@ -380,6 +386,7 @@ begin
   FName := CleanText(Name, MaxName);
   FProtocol := Protocol;
   FAddress := Address;
+  FPatience := Patience;
   FHeard := GetTickCount;
   FState := lsJoining;
   Changed;
@@ -537,7 +544,9 @@ begin
   Count := recv(FPeer, Buffer, SizeOf(Buffer), 0);
   if Count = 0 then
   begin
-    DropPeer(Local('left', 'hat die Lobby verlassen'));
+    if FState = lsJoined then DropPeer(Local('the host left', 'der Gastgeber ist gegangen'))
+    else if HasPeer then DropPeer(Local('left', 'hat die Lobby verlassen'))
+    else DropPeer(Local('no answer', 'keine Antwort'));
     Exit;
   end;
   if Count < 0 then
@@ -708,7 +717,7 @@ begin
       { Windows reports here that a computer asked before has no launcher. }
       if WSAGetLastError = WSAEWOULDBLOCK then Break else Continue;
     SetString(Text, Buffer, Count);
-    if (Text = Question) and (FState = lsHosting) then
+    if (Text = Question) and (FState = lsHosting) and not FHidden then
     begin
       Text := Hello;
       sendto(FFinder, PChar(Text)^, Length(Text), 0, Addr, SizeOf(Addr));
@@ -779,7 +788,17 @@ var
   Limit: DWORD;
 begin
   if FError <> 0 then Exit;
-  if FFinder <> INVALID_SOCKET then
+  if not FSearching and ((FState <> lsHosting) or FHidden) then
+  begin
+    Close(FFinder);
+    FFinderTried := GetTickCount - FinderInterval;
+    if Found <> nil then
+    begin
+      Found := nil;
+      Changed;
+    end;
+  end
+  else if FFinder <> INVALID_SOCKET then
   begin
     Find;
     if FSearching and (FState in [lsBrowsing, lsJoining]) then Ask;
@@ -788,7 +807,7 @@ begin
   if FState = lsHosting then
   begin
     Accept;
-    if GetTickCount - FAnnounced >= AnnounceInterval then
+    if not FHidden and (GetTickCount - FAnnounced >= AnnounceInterval) then
     begin
       FAnnounced := GetTickCount;
       Announce;
@@ -797,7 +816,7 @@ begin
   if FPeer = INVALID_SOCKET then Exit;
   if (FState = lsJoining) and (FPeerProtocol = '') then Connecting else Read;
   if FPeer = INVALID_SOCKET then Exit;
-  if HasPeer then Limit := SilenceTimeout else Limit := GreetingTimeout;
+  if HasPeer then Limit := SilenceTimeout else Limit := FPatience;
   if GetTickCount - FHeard > Limit then DropPeer(Local('no answer', 'keine Antwort'))
   else if HasPeer and (GetTickCount - FPinged > PingInterval) then
   begin
