@@ -11,7 +11,7 @@ const
   MaxFrameLimit = 1000;
 
 type
-  TBuild = (gbHD32, gbLan, gbClassic32, gbHD16, gbEnglish16, gbGerman16);
+  TBuild = (gbHD32, gbEnglish32, gbGerman32, gbHD16, gbEnglish16, gbGerman16);
   TMode = (gmSolo, gmHost, gmJoin);
   TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
   TAssetTypes = set of TAssetType;
@@ -22,12 +22,12 @@ type
   end;
   TBuildInfo = record
     FileName, Title: string;
-    HD, Win32, Retail: Boolean; { Retail: one fixed language and no options }
+    HD, Win32, Retail: Boolean; { Retail: the language of its files and no options }
   end;
   TSettings = record
     Folder: string;
     Build: TBuild;
-    German, Fixes, SkipIntro, VSync: Boolean;
+    German, Fixes, SkipIntro, VSync, Internet: Boolean;
     Width, Height: Integer; { 0 is the desktop size }
     Scale, MapScale, FrameLimit: Integer;
     PlayerName, HostAddress: string;
@@ -37,12 +37,16 @@ type
 const
   Builds: array[TBuild] of TBuildInfo = (
     (FileName: 'HOLIDAY32HD.EXE'; Title: '32-bit HD'; HD: True; Win32: True; Retail: False),
-    (FileName: 'HOLIDAY32MP.EXE'; Title: '32-bit HD, LAN'; HD: True; Win32: True; Retail: False),
-    (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic'; HD: False; Win32: True; Retail: False),
+    (FileName: 'HOLIDAY32E.EXE'; Title: '32-bit Classic, English'; HD: False; Win32: True; Retail: True),
+    (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic, German'; HD: False; Win32: True; Retail: True),
     (FileName: 'HOLIDAYHD.EXE'; Title: '16-bit HD'; HD: True; Win32: False; Retail: False),
     (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; HD: False; Win32: False; Retail: True),
     (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; HD: False; Win32: False; Retail: True));
+  { Until 0.26.0 LAN games had a program of their own. }
+  OldLanProgram = 'HOLIDAY32MP.EXE';
   AllAssets = [Low(TAssetType)..High(TAssetType)];
+  { The free files of these types do not fit the original game. }
+  ClassicOriginals = [atGraphics, atRules];
   { One file of each type. Both CDs have it in this size, the free assets in another. }
   MarkNames: array[TAssetType] of string = ('DATA\HAUSPOS.DAT', 'DATA\FILMNAME.DAT', 'SOUND\BREMS8B.WAV',
     'MUSIK\HOLIDAY.MID', 'DATA\SOUNNAME.DAT', 'DATA\MODATYP.DAT');
@@ -63,6 +67,9 @@ procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders
   Added with its subfolders. }
 procedure FindFolders(const Base, Home: string; Added, Found: TStrings);
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
+{ 32-bit Classic is the original game of one language and plays only the CD of that language. }
+function Fits(const Data: TGameData; Build: TBuild): Boolean;
+function HasOldLan(const Folder: string): Boolean;
 function BuildTitle(const Folder: string; Build: TBuild): string;
 function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
 { '' if the game can start, else what is missing. PrepareFolder supplies a missing setup.dat. }
@@ -125,6 +132,19 @@ begin
   if (Value < Low) or (Value > High) then Result := Default else Result := Value;
 end;
 
+function ReadBuild(Ini: TIniFile): TBuild;
+const
+  { The numbers that 0.26.0 and earlier saved as Version. }
+  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD16, gbEnglish16, gbGerman16);
+var
+  Name: string;
+begin
+  Name := Ini.ReadString(Section, 'Program', '');
+  for Result := Low(TBuild) to High(TBuild) do
+    if CompareText(Builds[Result].FileName, Name) = 0 then Exit;
+  Result := Old[Limited(Ini.ReadInteger(Section, 'Version', 0), 0, High(Old), 0)];
+end;
+
 procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
 var
   Ini: TIniFile;
@@ -137,7 +157,7 @@ begin
     with Settings do
     begin
       Folder := Ini.ReadString(Section, 'Folder', '');
-      Build := TBuild(Limited(Ini.ReadInteger(Section, 'Version', 0), 0, Ord(High(TBuild)), 0));
+      Build := ReadBuild(Ini);
       German := Ini.ReadBool(Section, 'German', German);
       Fixes := Ini.ReadBool(Section, 'TerrainFixes', Fixes);
       SkipIntro := Ini.ReadBool(Section, 'SkipIntro', SkipIntro);
@@ -152,6 +172,7 @@ begin
       FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
       PlayerName := Ini.ReadString(Section, 'PlayerName', '');
       HostAddress := Ini.ReadString(Section, 'HostAddress', '');
+      Internet := Ini.ReadBool(Section, 'Internet', Internet);
       for I := Low(Sources) to High(Sources) do Sources[I] := Ini.ReadString('Sources', IntToStr(I), '');
     end;
     Folders.Clear;
@@ -176,7 +197,7 @@ begin
     with Settings do
     begin
       Ini.WriteString(Section, 'Folder', Folder);
-      Ini.WriteInteger(Section, 'Version', Ord(Build));
+      Ini.WriteString(Section, 'Program', Builds[Build].FileName);
       Ini.WriteBool(Section, 'German', German);
       Ini.WriteBool(Section, 'TerrainFixes', Fixes);
       Ini.WriteBool(Section, 'SkipIntro', SkipIntro);
@@ -188,6 +209,7 @@ begin
       Ini.WriteInteger(Section, 'FrameLimit', FrameLimit);
       Ini.WriteString(Section, 'PlayerName', PlayerName);
       Ini.WriteString(Section, 'HostAddress', HostAddress);
+      Ini.WriteBool(Section, 'Internet', Internet);
       for I := Low(Sources) to High(Sources) do Ini.WriteString('Sources', IntToStr(I), Sources[I]);
     end;
     Ini.EraseSection('Folders');
@@ -201,6 +223,17 @@ end;
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
 begin
   Result := (Folder <> '') and FileExists(WithSlash(Folder) + Builds[Build].FileName);
+end;
+
+function Fits(const Data: TGameData; Build: TBuild): Boolean;
+begin
+  Result := not (Build in [gbEnglish32, gbGerman32]) or
+    (ClassicOriginals <= Data.Original) and (Data.English = (Build = gbEnglish32));
+end;
+
+function HasOldLan(const Folder: string): Boolean;
+begin
+  Result := (Folder <> '') and FileExists(WithSlash(Folder) + OldLanProgram);
 end;
 
 function FileBytes(const FileName: string): Integer;
@@ -258,15 +291,13 @@ var
   procedure Check(const Folder: string);
   var
     Build: TBuild;
+    HasGame: Boolean;
   begin
     if Found.IndexOf(Folder) >= 0 then Exit;
-    for Build := Low(TBuild) to High(TBuild) do
-      if HasBuild(Folder, Build) and (DirectoryExists(WithSlash(Folder) + 'DATA') or
-        FileExists(WithSlash(Folder) + 'setup.dat')) then
-      begin
-        Found.Add(Folder);
-        Exit;
-      end;
+    HasGame := HasOldLan(Folder);
+    for Build := Low(TBuild) to High(TBuild) do HasGame := HasGame or HasBuild(Folder, Build);
+    if HasGame and (DirectoryExists(WithSlash(Folder) + 'DATA') or FileExists(WithSlash(Folder) + 'setup.dat')) then
+      Found.Add(Folder);
   end;
 
   procedure CheckSubfolders(const Parent: string);
@@ -311,14 +342,14 @@ begin
   Root := WithSlash(Folder);
   if Builds[Build].Retail then
   begin
-    Result := German = ((Build = gbGerman16) and not EnglishRetail(Folder));
+    Result := German = ((Build = gbGerman32) or (Build = gbGerman16) and not EnglishRetail(Folder));
     Exit;
   end;
   Layout := ReadLayout(Folder);
   if not German then Result := DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1')
   else Result := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
-    { These builds read the German CD's own files. An English installation can have German speech, but no German texts. }
-    ((Build in [gbHD32, gbLan]) and FileExists(Layout.Root + 'TEXTE\START.TXT') and
+    { This build reads the German CD's own files. An English installation can have German speech, but no German texts. }
+    ((Build = gbHD32) and FileExists(Layout.Root + 'TEXTE\START.TXT') and
     not DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
 end;
 
@@ -365,6 +396,9 @@ begin
     if (Asset <> atSound) or (FileBytes(WithSlash(Folder) + 'SOUNDLO\BREMS8B.WAV') = 0) then
       Need(MarkRoot(Folder, Layout, Asset), MarkNames[Asset]);
   Need(Layout.Graphics, 'GRAFIK\FONT.BMP');
+  if (Result = '') and not Fits(GameData(Folder), Build) then
+    if Build = gbGerman32 then Result := Local('files of the German CD', 'Dateien der deutschen CD')
+    else Result := Local('files of the English CD', 'Dateien der englischen CD');
 end;
 
 procedure PrepareFolder(const Folder: string);
@@ -517,7 +551,11 @@ begin
   { The other player waits for a host; a guest's game never shows the intro. }
   if (Mode = gmHost) or (Settings.SkipIntro and (Mode <> gmJoin)) then Result := Result + ' /skipintro';
   case Mode of
-    gmHost: Result := Result + ' /host';
+    gmHost:
+      begin
+        Result := Result + ' /host';
+        if Address <> '' then Result := Result + '=' + Address;
+      end;
     gmJoin:
       begin
         if not IsAddress(Address) then raise Exception.Create(Local('Invalid address: ', 'Ung'#252'ltige Adresse: ') + Address);

@@ -21,19 +21,19 @@ type
   PHighScoreFormView = DATVIEWS.PHighScoreFormView;
 {$ELSE}
   TImageBitmapFormView = packed record
-    FormFields: array[0..379] of Byte;
+    FormFields: array[0..VclFormBytes - 1] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     HintKind: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   THighScoreFormView = packed record
-    Pad180: array[0..383] of Byte;
+    Pad180: array[0..VclFormBytes + 3] of Byte;
     ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
-    Pad190: array[0..2807] of Byte;
+    Pad190: array[0..2807 + 10 * ControlExtraBytes] of Byte;
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
@@ -57,7 +57,7 @@ const
 {$IFDEF ENGLISH}
   ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = VclFormBytes + 4525 + 16 * ControlExtraBytes);
 {$ELSE}
-  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = 3213);
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = VclFormBytes + 2833 + 10 * ControlExtraBytes);
 {$ENDIF}
 type
 {$IFDEF ENGLISH}

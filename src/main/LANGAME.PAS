@@ -499,7 +499,8 @@ begin
     GFX.LanCompanyStatusSerial := 0;
     Game.PreviousMessageHandler := Application.OnMessage;
     Application.OnMessage := Game.FilterHostInput;
-    LANPLAY.StartHost(CaptureGameState, LANWORLD.CaptureFigures, NewsIsUrgent, ApplyGuestAction, MAP.LocaleMode = 0);
+    LANPLAY.StartHost(LanHostAddress, Main.Handle, CaptureGameState, LANWORLD.CaptureFigures, NewsIsUrgent, ApplyGuestAction,
+      MAP.LocaleMode = 0);
   end;
   Game.UpdateTurnButton(nil);
   ShowLanOutcome;

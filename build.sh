@@ -14,7 +14,7 @@ build_free_win16() {
         "--dcc-args=$defines" --output "$output.EXE" --map "$output.MAP" --work-dir "$work"
 }
 
-if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ] || [ "$1" = multiplayer ]; }; then
+if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
     ./build.sh main
     cmp original/holiday.exe dist/HOLIDAY.EXE
     ./build.sh english
@@ -26,35 +26,30 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ] || [ "$1" = multiplayer
         units=$(winepath -w "$DELPHI32/LIB/Obj")
         mkdir -p build dist
         work=$(mktemp -d "build/$1.XXXXXX")
-        if [ "$1" = multiplayer ]; then
-            names=HOLIDAY32MP
-        else
-            names='HOLIDAY32 HOLIDAY32HD'
-        fi
-        uv run --frozen python tools/prepare_feature_inputs.py win32 "$work"
-        (
-            cd "$work"
-            i686-w64-mingw32-windres -J rc -O res -i HOLIDAYE.rc -o HOLIDAYE.RES
-            for name in $names; do
-                defines='ENGLISH;FREE_DATA;BILINGUAL;HD_WIN32'
-                case "$name" in
-                    HOLIDAY32HD) defines="$defines;HD" ;;
-                    HOLIDAY32MP) defines="$defines;HD;MULTIPLAYER" ;;
-                esac
+        # HOLIDAY32 and HOLIDAY32E are the original German and English game, HOLIDAY32HD has every addition.
+        build_win32() {
+            uv run --frozen python tools/prepare_feature_inputs.py "$2" "$work/$1" "$3"
+            (
+                cd "$work/$1"
+                i686-w64-mingw32-windres -J rc -O res -i "$4.rc" -o "$4.RES"
                 wine "$compiler" -Q -B -CG -GD "-U$units" '-AWinTypes=Windows;WinProcs=Windows' \
-                    "-D$defines" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" HOLIDAY.DPR
-                mv HOLIDAY.exe "$name.EXE"
-                mv HOLIDAY.map "$name.MAP"
+                    "-D$5" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" HOLIDAY.DPR
+                mv HOLIDAY.exe "../$1.EXE"
+                mv HOLIDAY.map "../$1.MAP"
+            )
+        }
+        build_win32 HOLIDAY32 win32 main HOLIDAY 'HD_WIN32'
+        build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;HD_WIN32'
+        build_win32 HOLIDAY32HD win32-hd english HOLIDAYE 'ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER'
+        cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR "$work/HOLIDAY32HD/"
+        (
+            cd "$work/HOLIDAY32HD"
+            for name in LANREAD LANSTATECHECK; do
+                wine "$compiler" -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
             done
-            if [ "$1" = multiplayer ]; then
-                cp ../../tools/lan/LANREAD.DPR ../../src/probes/lan/LANSTATECHECK.DPR .
-                for name in LANREAD LANSTATECHECK; do
-                    wine "$compiler" -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
-                done
-                wine LANSTATECHECK.exe
-                mv LANREAD.exe ../../dist/LANREAD.EXE
-            fi
+            wine LANSTATECHECK.exe
         )
+        mv "$work/HOLIDAY32HD/LANREAD.exe" dist/LANREAD.EXE
         mv "$work"/HOLIDAY32*.EXE "$work"/HOLIDAY32*.MAP dist/
         exit 0
     fi
@@ -64,10 +59,10 @@ fi
 target=${1:-main}
 case "$target" in
     main|english) ;;
-    *) echo 'Usage: ./build.sh hd | win32 | multiplayer | ./build.sh [main|english] [--free-data]' >&2; exit 2 ;;
+    *) echo 'Usage: ./build.sh hd | win32 | ./build.sh [main|english] [--free-data]' >&2; exit 2 ;;
 esac
 if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --free-data ]; }; then
-    echo 'Usage: ./build.sh hd | win32 | multiplayer | ./build.sh [main|english] [--free-data]' >&2
+    echo 'Usage: ./build.sh hd | win32 | ./build.sh [main|english] [--free-data]' >&2
     exit 2
 fi
 

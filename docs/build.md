@@ -17,12 +17,22 @@ Existing toolchain installations can be reused: skip the pull when `uv run --fro
 
 ## Build either edition from source
 
-Follow the [fresh-checkout commands](../README.md#build-the-german-exe-from-a-fresh-checkout).
+Follow the [fresh-checkout commands](../README.md#build). They are tested on Linux x86-64.
+The first build needs network access for the Python packages, compiler image and
+optimizer; later builds reuse those caches.
 `make build` needs no original game executable. It stages the canonical
 [initial-data source](../src/data/README.md), encodes the form model and text icon,
 compiles the committed `HOLIDAY.DPR` with `-$S-`, and runs stock W8LOSS.
 Raw output remains in `bin/main/HOLIDAY.EXE`; the final file is `dist/HOLIDAY.EXE`.
-The expected German complete-file hash is in the README.
+
+| Packaged file | Bytes | SHA-256 |
+| --- | --- | --- |
+| `dist/HOLIDAY.EXE` | 672,992 | `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07` |
+| `dist/HOLIDAYE.EXE` | 689,392 | `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9` |
+
+If a hash differs, do not update the pinned versions to troubleshoot it.
+The [pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the
+reconstruction before the HD changes. [Build from C](c-build.md) covers the C sources.
 
 Run `./build.sh english` to build the same Pascal program using the English
 target's `-DENGLISH` switch. It stages the English form model with the same
@@ -53,26 +63,39 @@ them with the original hashes; the originals are not needed.
 `uv run --frozen python tools/export_original.py --no-build DIRECTORY` skips the
 build.
 
-The export resolves the `HD`, `HD_WIN32`, `MULTIPLAYER`, `FREE_DATA` and
-`BILINGUAL` conditionals in the Pascal source and drops units that only those
+The export resolves the feature conditionals (`FEATURES` in
+[export_original.py](../tools/export_original.py)) in the Pascal source and drops units that only those
 features use. It fails if a feature name is left, so new feature code needs
-one of these conditionals, or a new one listed in `FEATURES` in
-[export_original.py](../tools/export_original.py). `INCLUDED` there lists the other exported
+one of these conditionals, or a new one listed there. `INCLUDED` lists the other exported
 files; the README, Makefile and build script come from `tools/original`.
 Tests, the C sources, the launcher and the state machine atlas are left out.
 
 ## Build Holiday Island HD
 
 With both references in `original/`, run `make hd` for Win16 NE or `make win32`
-for both experimental PE32 builds. Each command first rebuilds both retail
+for the three experimental PE32 programs. Each command first rebuilds both retail
 executables and stops on any byte difference. Win16 HD produces
-`dist/HOLIDAYHD.EXE` and `dist/HOLIDAYHD.MAP`. All three bilingual builds use
-`ENGLISH`, `FREE_DATA` and `BILINGUAL`. The HD builds also define `HD`.
+`dist/HOLIDAYHD.EXE` and `dist/HOLIDAYHD.MAP`.
+
+| Program | Defines |
+| --- | --- |
+| `HOLIDAYHD.EXE` | `ENGLISH`, `FREE_DATA`, `BILINGUAL`, `HD` |
+| `HOLIDAY32HD.EXE` | the same, `HD_WIN32` and `MULTIPLAYER` |
+| `HOLIDAY32.EXE` | `HD_WIN32` |
+| `HOLIDAY32E.EXE` | `ENGLISH`, `HD_WIN32` |
+
+`HOLIDAY32HD.EXE` has every addition: HD, LAN games, both languages and the
+terrain fixes, each set on its command line or in the launcher.
+`HOLIDAY32.EXE` and `HOLIDAY32E.EXE` are the German and the English original
+compiled for Win32, each from its edition's own source, forms and icon. They take no options and
+no free graphics or rules, fill the desktop, and open their windows at the original size. Each needs
+the CD files of its language.
+[Mission replays](#mission-replays) compare them with the retail programs.
 
 For Win32, install Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK
 with `BIN/DCC32.EXE` and `LIB/Obj`. Set `DELPHI32` to the SDK root. The build
-compiles the tracked forms as Win32 resources and writes `HOLIDAY32.EXE` and
-`HOLIDAY32HD.EXE` with their maps in `dist/`. SPANDATA, linked only into Win32
+compiles the tracked forms as Win32 resources and writes the three
+programs with their maps in `dist/`. SPANDATA, linked only into Win32
 builds, copies the retail data chunks of tables that span several chunks into
 one array at startup. The earlier Free Pascal 3.2.2
 attempt stopped at the Delphi 1 `Forms` dependency.
@@ -101,7 +124,6 @@ make hd
 ../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-rgb
 ../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-free free
 make win32
-../holiday-free-data/install.sh classic32 dist/HOLIDAY32.EXE play/classic32-free
 ../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-rgb
 ../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-free free
 python3 launcher/holiday.py
@@ -142,7 +164,7 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
   Text painted into artwork scales with the artwork.
 - Ctrl+F8 shows or hides the performance display in every HD build: graphs of
   the time between frames, how much it varies, and the time spent drawing one.
-  The LAN build adds network graphs.
+  A LAN game adds network graphs.
 - Win32 HD draws figures between the game's ten ticks per second so that they
   glide. The simulation is unchanged. By default it follows the screen's refresh
   rate. `/fps=N` sets a limit up to 1000; 10 or less restores the original
@@ -154,7 +176,7 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 - HD defaults to `/fixes`, clearing overlapping land, road and river pixels
   before painting. `/original` restores the original mask conditions and can
   bring back visible seams. It leaves HD sizing and runtime compatibility
-  changes in place. Win32 classic accepts only the language and intro options.
+  changes in place.
 
 Win32 uses its own VCL controls and resources. The port replaces segmented
 pointers, widens window and bitmap handles and retains 16-bit fields in saved
@@ -178,10 +200,10 @@ wrong functions.
 
 ### Win32 MIDI regression check
 
-- In WinPE without an MCI MIDI driver, run `HOLIDAY32MP.EXE /host /en /skipintro /size=1024x768`
+- In WinPE without an MCI MIDI driver, run `HOLIDAY32HD.EXE /host /en /skipintro /size=1024x768`
   from a complete installation. Start an island and open **Options**. The game reaches setup and
   the map without a media error. Switching music on leaves it disabled and gameplay continues.
-- On the same system, run `HOLIDAY32MP.EXE /join=192.168.1.10 /de /skipintro /size=1024x768`
+- On the same system, run `HOLIDAY32HD.EXE /join=192.168.1.10 /de /skipintro /size=1024x768`
   using a reachable host's address. The connection screen appears and the map opens after approval.
 - On a Windows system with working MCI MIDI, start a solo game. In **Options**, switch music off and
   on, then select another enabled track. Confirm playback stops, resumes and switches tracks.
@@ -197,23 +219,18 @@ wrong functions.
 
 ## Play on a LAN
 
-`make multiplayer` rebuilds and compares both retail editions before writing
-`dist/HOLIDAY32MP.EXE` and `dist/HOLIDAY32MP.MAP`. It uses the Win32 HD toolchain.
-
-```sh
-make multiplayer
-../holiday-free-data/install.sh mp32 dist/HOLIDAY32MP.EXE play/mp32-rgb
-```
+LAN games are part of `HOLIDAY32HD.EXE`. Up to 0.26.0 they had their own `HOLIDAY32MP.EXE`.
+Over the internet, the launcher carries the same connection [through a tunnel](../launcher/README.md#over-the-internet).
 
 Install a build with the same LAN protocol on both computers, with the full data
 pack and `WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
 map scale, interface scale and language. The data may come from the German CD,
 the English CD, the free assets or a mix, different on each side.
 
-1. From the installed directory, run `wine HOLIDAY32MP.EXE /host /en /skipintro`.
+1. From the installed directory, run `wine HOLIDAY32HD.EXE /host /en /skipintro`.
    Choose **2 players** to generate an island. The host listens on TCP 17492
-   once the map opens.
-2. On the guest computer, run `wine HOLIDAY32MP.EXE /join=192.168.1.10 /de`
+   once the map opens, with `/host=192.168.1.10` only at that address of the computer.
+2. On the guest computer, run `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de`
    with the host's LAN IPv4 address. Joining skips the intro. Select **Allow Guest** on the host.
 3. The host controls Player 1 and the guest controls Player 2. Use **Pass turn**
    to switch control. The host can select **Reclaim turn** or press Ctrl+Tab
@@ -270,11 +287,11 @@ milliseconds beside the bytes per second.
 copy runs under Wine in its own container on a private Docker network. The
 runner sends real mouse and keyboard input, decodes the traffic between them and
 checks the shared world after each step. `dist/LANREAD.EXE`, which
-`make multiplayer` builds from the game's own `LANCODE.PAS`, does the decoding. It needs Docker, the Delphi image,
-Xvfb, xdotool, an installed `mp32` game directory and the `.MAP` beside the EXE.
+`make win32` builds from the game's own `LANCODE.PAS`, does the decoding. It needs Docker, the Delphi image,
+Xvfb, xdotool, an installed `hd32` game directory and the `.MAP` beside the EXE.
 
 ```sh
-uv run --frozen python tools/lan/tas.py --game play/mp32-rgb --exe dist/HOLIDAY32MP.EXE \
+uv run --frozen python tools/lan/tas.py --game play/hd32-rgb --exe dist/HOLIDAY32HD.EXE \
   --out .scratch/lan-tas tools/lan/scripts/play.tas
 ```
 
@@ -291,7 +308,7 @@ The runner fixes the random seed in its copy of the EXE, so every run with the s
 the same island. Timing follows the real clock, so worlds differ between runs.
 `--guest-game DIR` gives the guest another installation, such as the German CD
 against the free assets. The verbs are listed at the top of `tas.py`. Screenshots and recorded traffic go
-to the `--out` directory. `make multiplayer` also runs
+to the `--out` directory. `make win32` also runs
 `src/probes/lan/LANSTATECHECK.DPR`, which checks the update encoding on random
 worlds and damaged updates, LAN save files and the victory rules.
 
@@ -302,12 +319,11 @@ compares all saved-game state after every tick. `money-maker.tas` plays Money
 Maker from the start window until it is won, in 18,300 ticks. With one EXE the
 run is only recorded, which is enough while writing a script. `tools/mission/build.py`
 makes the test copies. They need Docker, the Delphi image and a full install of
-the English game with its films (`--game`, copied and not changed); a Win32 copy
-also needs `DELPHI32` and the pack's `WAVEMIX.DLL` beside its EXE, and its
-directory name must end in `win32`. The script lines are listed at the top of
+the game with its films, in the language of the test copies (`--game`, copied and not changed); a Win32 copy
+also needs `DELPHI32` and the pack's `WAVEMIX.DLL` beside its EXE. The script lines are listed at the top of
 `replay.py`. Some stripped installs have empty speech files and placeholder
 films; copy `FILMHI`, `FILMLO`, `MUSIK`, `SOUND`, `SOUNDLO` and `SPRACHE1` to
-`SPRACHE3` from the disc first, or Win16 stops at the first spoken report.
+`SPRACHE3` (German: `SPRADEU1` to `SPRADEU3`) from the disc first, or Win16 stops at the first spoken report.
 
 ```sh
 uv run --frozen python tools/mission/build.py .scratch/mission/win16 win16
@@ -315,6 +331,8 @@ uv run --frozen python tools/mission/build.py .scratch/mission/win32 win32
 uv run --frozen python tools/mission/replay.py --game HOLIDAY_EN --out .scratch/mission/out \
   tools/mission/scripts/money-maker.tas .scratch/mission/win16/HOLIDAY.EXE .scratch/mission/win32/HOLIDAY.EXE
 ```
+
+`build.py --german` makes the copies of the German edition.
 
 ## Optional reference-based research
 

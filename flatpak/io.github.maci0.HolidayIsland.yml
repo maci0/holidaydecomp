@@ -16,7 +16,7 @@ finish-args:
   - --socket=pulseaudio
   # Graphics, and the ALSA sequencer for MIDI music.
   - --device=all
-  # LAN games: TCP 17492 and 17493, UDP 17493.
+  # LAN games (TCP 17492 and 17493, UDP 17493), games over the internet and downloads.
   - --share=network
   # Read-only: ISO images and CDs.
   - --filesystem=home:ro

@@ -34,7 +34,7 @@ class VerifyTest(unittest.TestCase):
                 "uv": r'''set -eu
 case "$*" in
     *prepare_feature_inputs.py\ win16*) touch "$6/HOLIDAY.DPR" ;;
-    *prepare_feature_inputs.py\ win32*) touch win32-prepared ;;
+    *prepare_feature_inputs.py\ win32*) mkdir -p "$6"; touch win32-prepared ;;
     *--dcc-args=*FREE_DATA*)
         test -f "$6"
         test "$6" != src/main/HOLIDAY.DPR
@@ -49,7 +49,7 @@ esac
 ''',
                 "winepath": 'printf "%s\\n" "$2"\n',
                 "i686-w64-mingw32-windres": "exit 0\n",
-                "wine": 'printf "%s\\n" "$@" > HOLIDAY.exe\ntouch HOLIDAY.map\n',
+                "wine": 'for name; do :; done\nname=${name%.*}\nprintf "%s\\n" "$@" > "$name.exe"\ntouch "$name.map"\n',
             }
             for name, body in tools.items():
                 tool = root / name
@@ -57,6 +57,9 @@ esac
                 tool.chmod(0o755)
             (root / "sdk/BIN").mkdir(parents=True)
             (root / "sdk/BIN/DCC32.EXE").touch()
+            for checker in ("tools/lan/LANREAD.DPR", "src/probes/lan/LANSTATECHECK.DPR"):
+                (root / checker).parent.mkdir(parents=True)
+                (root / checker).touch()
             env = os.environ | {"PATH": f"{root}:{os.environ['PATH']}", "DELPHI32": str(root / "sdk")}
             (root / "original").mkdir()
             (root / "dist").mkdir()
@@ -91,8 +94,9 @@ esac
 
             subprocess.run([build, "win32"], env=env, check=True)
             self.assertTrue((root / "win32-prepared").exists())
-            for name, extra_define in (("HOLIDAY32", ""), ("HOLIDAY32HD", ";HD")):
+            for name, defines in (("HOLIDAY32", "HD_WIN32"), ("HOLIDAY32E", "ENGLISH;HD_WIN32"),
+                                  ("HOLIDAY32HD", "ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
-                self.assertIn(f"-DENGLISH;FREE_DATA;BILINGUAL;HD_WIN32{extra_define}", options)
+                self.assertIn(f"-D{defines}", options)
                 self.assertEqual(options[-5:], ["-$H-", "-$J+", "-$A-", "-$Z1", "HOLIDAY.DPR"])
                 self.assertTrue((root / f"dist/{name}.MAP").is_file())

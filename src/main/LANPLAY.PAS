@@ -2,7 +2,7 @@ unit LANPLAY;
 
 interface
 
-uses LANCODE;
+uses Windows, LANCODE;
 
 const
   LanMaxStateBytes = 8 * 1024 * 1024;
@@ -33,8 +33,9 @@ type
 var
   Traffic: TLanTraffic;
 
-procedure StartHost(Capture: TLanCapture; CaptureFigures: TLanCaptureFigures; Urgent: TLanUrgent; Act: TLanAction;
-  German: Boolean = False);
+{ Address is this computer's one to listen at, or empty for all. Game is the window that the host's questions stay in front of. }
+procedure StartHost(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
+  Urgent: TLanUrgent; Act: TLanAction; German: Boolean = False);
 procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; German: Boolean = False);
 procedure StopHost;
 procedure StopGuest;
@@ -52,11 +53,12 @@ procedure PlayGuestTick;
 
 implementation
 
-uses Windows, Messages, WinSock, SysUtils, Classes, Controls, Forms, ExtCtrls, StdCtrls;
+uses Messages, WinSock, SysUtils, Classes, Controls, Forms, ExtCtrls, StdCtrls;
 
 const
   Title = 'Holiday Island LAN';
   LanPort = 17492;
+  Loopback = '127.0.0.1';
   { The first message. The launcher finds this text in the program and lets only players with the same one start a game.
     Raise the number, always three digits, when the messages, the world data or the host's handling of a guest's actions
     change. }
@@ -89,6 +91,13 @@ const
 type
   TPeerState = (psIdle, psRetry, psConnecting, psHello, psApproval, psActive, psDeclining);
 
+  THostWindow = class(TForm)
+  private
+    FGame: HWND;
+  protected
+    procedure CreateParams(var Params: TCreateParams); override;
+  end;
+
   TLanPeer = class
   private
     FHosting, FGerman, FSocketReady, FInTick, FStopping: Boolean;
@@ -100,7 +109,7 @@ type
     FPublishNow: Boolean;
     FActionAt, FLastWorld: Int64;
     FLastInterval: Integer; { microseconds between the last two worlds }
-    FHostWindow: TForm;
+    FHostWindow: THostWindow;
     FHostStatus: TLabel;
     FApprove, FDecline: TButton;
     FPeerIP, FInvite, FStatus: string;
@@ -120,12 +129,14 @@ type
     FOpened, FLastRead, FLastWrite, FLastState, FActionWindow: DWORD;
     FActions: Integer;
     function Local(const English, German: string): string;
-    procedure CreateHostWindow;
+    procedure CreateHostWindow(Game: HWND);
     procedure ApproveClick(Sender: TObject);
     procedure DeclineClick(Sender: TObject);
     procedure HandleMessage(var Message: TMessage);
     procedure OpenSocket(ASocket: TSocket; State: TPeerState);
     procedure AcceptGuest;
+    function Greeting: string;
+    function Unreachable: string;
     procedure TryDial;
     procedure CheckConnect;
     procedure Drop(const Reason: string; Retry: Boolean);
@@ -149,7 +160,8 @@ type
   public
     constructor Create(Hosting, German: Boolean);
     destructor Destroy; override;
-    procedure Listen(Capture: TLanCapture; CaptureFigures: TLanCaptureFigures; Urgent: TLanUrgent; Act: TLanAction);
+    procedure Listen(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
+      Urgent: TLanUrgent; Act: TLanAction);
     procedure Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures);
     procedure Stop;
   end;
@@ -277,9 +289,17 @@ begin
   inherited Destroy;
 end;
 
-procedure TLanPeer.CreateHostWindow;
+{ Owned by the game's window. Otherwise a click on a full-screen game hides the question. }
+procedure THostWindow.CreateParams(var Params: TCreateParams);
 begin
-  FHostWindow := TForm.CreateNew(nil);
+  inherited CreateParams(Params);
+  Params.WndParent := FGame;
+end;
+
+procedure TLanPeer.CreateHostWindow(Game: HWND);
+begin
+  FHostWindow := THostWindow.CreateNew(nil);
+  FHostWindow.FGame := Game;
   FHostWindow.Caption := Title + Local(' - Host', ' - Gastgeber');
   FHostWindow.Position := poScreenCenter;
   FHostWindow.BorderStyle := bsDialog;
@@ -311,18 +331,23 @@ begin
   FDecline.Visible := FState = psApproval;
 end;
 
-procedure TLanPeer.Listen(Capture: TLanCapture; CaptureFigures: TLanCaptureFigures; Urgent: TLanUrgent;
-  Act: TLanAction);
+procedure TLanPeer.Listen(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
+  Urgent: TLanUrgent; Act: TLanAction);
 var
   Addr: TSockAddrIn;
   Own: string;
+  Bound: LongWord;
 begin
+  Bound := INADDR_ANY;
+  if (Address <> '') and not ParseIPv4(Address, Bound) then
+    raise Exception.Create(Local('Invalid host address: ', 'Ung'#252'ltige Adresse des Gastgebers: ') + Address);
   FListener := NewSocket;
   if FListener = INVALID_SOCKET then
     raise Exception.Create(Local('Could not open the LAN listener.', 'Der LAN-Port konnte nicht ge'#246'ffnet werden.'));
   FillChar(Addr, SizeOf(Addr), 0);
   Addr.sin_family := AF_INET;
   Addr.sin_port := htons(LanPort);
+  Addr.sin_addr.S_addr := Bound;
   if (bind(FListener, Addr, SizeOf(Addr)) <> 0) or (WinSock.listen(FListener, 1) <> 0) then
     raise Exception.Create(Local('Could not listen on TCP port ', 'TCP-Port nicht verf'#252'gbar: ') +
       IntToStr(LanPort) + '.');
@@ -330,11 +355,13 @@ begin
   FCaptureFigures := CaptureFigures;
   FUrgent := Urgent;
   FAct := Act;
-  Own := Addresses;
+  if Address = '' then Own := Addresses else Own := Address;
   if Own = '' then Own := Local('your local IPv4 address', 'Ihrer lokalen IPv4-Adresse');
-  FInvite := Local('Listening on TCP ', 'Warte auf TCP-Port ') + IntToStr(LanPort) +
+  { Guests come through the launcher's tunnel. }
+  if Address = Loopback then FInvite := Local('Waiting for the other player.', 'Warte auf den anderen Spieler.')
+  else FInvite := Local('Listening on TCP ', 'Warte auf TCP-Port ') + IntToStr(LanPort) +
     '.'#13#10 + Local('Guest joins ', 'Gast verbindet sich mit ') + Own + '.';
-  CreateHostWindow;
+  CreateHostWindow(Game);
   SetStatus(FInvite);
   FHostWindow.Show;
   FTimer.Enabled := True;
@@ -385,6 +412,19 @@ begin
   FTimer.Enabled := True;
 end;
 
+{ The launcher's tunnel accepts the connection itself, whether or not the host is still there. }
+function TLanPeer.Greeting: string;
+begin
+  if FPeerIP = Loopback then Result := Local('Waiting for the other player.', 'Warte auf den anderen Spieler.')
+  else Result := Local('Waiting for the host to approve.', 'Warte auf Zustimmung des Gastgebers.');
+end;
+
+function TLanPeer.Unreachable: string;
+begin
+  if FPeerIP = Loopback then Result := Local('The other player could not be reached.', 'Der andere Spieler ist nicht erreichbar.')
+  else Result := FPeerIP + Local(' could not be reached.', ' ist nicht erreichbar.');
+end;
+
 procedure TLanPeer.TryDial;
 var
   Addr: TSockAddrIn;
@@ -401,15 +441,16 @@ begin
   Addr.sin_port := htons(LanPort);
   Addr.sin_addr.S_addr := FRemoteAddress;
   OpenSocket(S, psConnecting);
-  SetStatus(Local('Connecting to ', 'Verbinde mit ') + FPeerIP + '...');
+  if FPeerIP = Loopback then SetStatus(Local('Connecting to the other player...', 'Verbinde mit dem anderen Spieler...'))
+  else SetStatus(Local('Connecting to ', 'Verbinde mit ') + FPeerIP + '...');
   if connect(S, Addr, SizeOf(Addr)) = 0 then
   begin
     FState := psApproval;
     Queue(MsgHello, WireHello, SizeOf(WireHello));
-    SetStatus(Local('Waiting for the host to approve.', 'Warte auf Zustimmung des Gastgebers.'));
+    SetStatus(Greeting);
   end
   else if WSAGetLastError <> WSAEWOULDBLOCK then
-    Drop(FPeerIP + Local(' could not be reached.', ' ist nicht erreichbar.'), True);
+    Drop(Unreachable, True);
 end;
 
 procedure TLanPeer.CheckConnect;
@@ -428,13 +469,13 @@ begin
   ErrorSize := SizeOf(Error);
   if (Ready <= 0) or (ErrorSet.fd_count <> 0) or
      (getsockopt(FSocket, SOL_SOCKET, SO_ERROR, PChar(@Error), ErrorSize) <> 0) or (Error <> 0) then
-    Drop(FPeerIP + Local(' could not be reached.', ' ist nicht erreichbar.'), True)
+    Drop(Unreachable, True)
   else
   begin
     FState := psApproval;
     FOpened := GetTickCount;
     Queue(MsgHello, WireHello, SizeOf(WireHello));
-    SetStatus(Local('Waiting for the host to approve.', 'Warte auf Zustimmung des Gastgebers.'));
+    SetStatus(Greeting);
   end;
 end;
 
@@ -610,7 +651,8 @@ begin
         end;
         FState := psApproval;
         FOpened := GetTickCount;
-        SetStatus(Local('Allow the Holiday Island guest at ', 'Gast mit Adresse ') +
+        if FPeerIP = Loopback then SetStatus(Local('Allow the other player to join?', 'Den anderen Spieler zulassen?'))
+        else SetStatus(Local('Allow the Holiday Island guest at ', 'Gast mit Adresse ') +
           FPeerIP + Local(' to join?', ' zulassen?') + #13#10 + FInvite);
         FHostWindow.Show;
         FHostWindow.BringToFront;
@@ -916,7 +958,9 @@ begin
       psHello:
         if Now - FOpened >= ConnectTimeout then Drop(Local('Guest did not start the LAN handshake.', 'Gast hat keine LAN-Anfrage gesendet.'), False);
       psApproval:
-        if Now - FOpened >= ApprovalTimeout then Drop(Local('Guest approval timed out.', 'Zeitlimit f'#252'r Zulassung des Gastes erreicht.'), False);
+        if Now - FOpened >= ApprovalTimeout then
+          if not FHosting and (FPeerIP = Loopback) then Drop(Unreachable, False)
+          else Drop(Local('Guest approval timed out.', 'Zeitlimit f'#252'r Zulassung des Gastes erreicht.'), False);
       psActive:
         if (Now - FLastRead >= PeerTimeout) or
            ((Length(FSend) <> 0) and (Now - FLastWrite >= PeerTimeout)) then
@@ -953,13 +997,13 @@ begin
   if not FInTick then Free;
 end;
 
-procedure StartHost(Capture: TLanCapture; CaptureFigures: TLanCaptureFigures; Urgent: TLanUrgent; Act: TLanAction;
-  German: Boolean);
+procedure StartHost(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
+  Urgent: TLanUrgent; Act: TLanAction; German: Boolean);
 begin
   if Peer <> nil then Exit;
   try
     Peer := TLanPeer.Create(True, German);
-    Peer.Listen(Capture, CaptureFigures, Urgent, Act);
+    Peer.Listen(Address, Game, Capture, CaptureFigures, Urgent, Act);
   except
     on E: Exception do
     begin

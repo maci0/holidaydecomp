@@ -18,6 +18,10 @@ Use the artifact that tests the claim. Record result, source/input hashes and ex
 
 The receipt also records same-offset bytes and complete-file equality. These are separate from content overlap. A source candidate is not an EXACT verdict, and Rebrew source coverage includes empty stubs.
 
+## Status graphs
+
+`make status-graphics` renders the README's two graphs from Rebrew's status and the [status receipt](../status.json); `make check` fails when they are stale. The raw-file rows are complete-file equality, which measures something else than the stored function verdicts. Main's 37 functions without an EXACT verdict are 36 library-derived procedures and one span Rebrew cannot extract. The English inventory includes unreviewed discovery heads, so only the 157 procedures with English address comments carry verdicts.
+
 ## Procedure regions and far calls
 
 For a procedure, read `size` from `src/main/function_structure.json`. Pass

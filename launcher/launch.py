@@ -17,17 +17,23 @@ class Build:
     hd: bool = False
     win16: bool = True
 
+    @property
+    def options(self) -> bool:
+        """The retail editions and their Win32 build take none."""
+        return self.hd
+
 
 BUILDS = {
     "german": Build("HOLIDAY.EXE", "Deutsch"),
     "english": Build("HOLIDAYE.EXE", "English"),
     "hd": Build("HOLIDAYHD.EXE", hd=True),
-    "classic32": Build("HOLIDAY32.EXE", win16=False),
+    "german32": Build("HOLIDAY32.EXE", "Deutsch", win16=False),
+    "english32": Build("HOLIDAY32E.EXE", "English", win16=False),
     "hd32": Build("HOLIDAY32HD.EXE", hd=True, win16=False),
-    "mp32": Build("HOLIDAY32MP.EXE", hd=True, win16=False),
 }
 VERSIONS = {"classic16": "16-bit Classic", "hd": "16-bit HD", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
-CLASSIC16_VARIANTS = {build.fixed_language: variant for variant, build in BUILDS.items() if build.fixed_language}
+CLASSIC_VARIANTS = {"classic16": {"Deutsch": "german", "English": "english"},
+                    "classic32": {"Deutsch": "german32", "English": "english32"}}
 ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
 LANGUAGES = {"Saved language": "", "Ask on startup": "/lang", "English": "/en", "Deutsch": "/de"}
 SOLO, HOST_LAN, JOIN_LAN = "Solo", "Host LAN", "Join LAN"
@@ -56,9 +62,9 @@ def find_executable(directory: Path, build: Build) -> Path | None:
 
 
 def default_profile(play_root: Path) -> tuple[str, str]:
-    for variant in ("hd", "german", "english", "hd32", "classic32", "mp32"):
+    for variant in ("hd", "german", "english", "hd32", "german32", "english32"):
         build = BUILDS[variant]
-        packs = ("rgb", "free", "original") if build.hd else ("free", "original")
+        packs = ("rgb", "free", "original") if build.hd else ("original",) if not build.win16 else ("free", "original")
         for pack in packs:
             try:
                 if find_executable(play_root / f"{variant}-{pack}", build):
@@ -68,10 +74,12 @@ def default_profile(play_root: Path) -> tuple[str, str]:
     return "hd", "rgb"
 
 
-def variant_for(version: str, language: str, *, mode: str = SOLO) -> str:
-    if version == "hd32" and mode != SOLO:
-        return "mp32"
-    return CLASSIC16_VARIANTS[language] if version == "classic16" else version
+def version_for(variant: str) -> str:
+    return next((version for version, variants in CLASSIC_VARIANTS.items() if variant in variants.values()), variant)
+
+
+def variant_for(version: str, language: str) -> str:
+    return CLASSIC_VARIANTS[version][language] if version in CLASSIC_VARIANTS else version
 
 
 def installation_name(variant: str, pack: str, original_text: bool) -> str:
@@ -82,31 +90,30 @@ def installation_name(variant: str, pack: str, original_text: bool) -> str:
 def launch_arguments(build: Build, language: str, size: str, scale: str,
                      fixes: bool, skip_intro: bool, *, map_scale: str = "1×", mode: str = SOLO,
                      host_address: str = "") -> list[str]:
-    if mode != SOLO and build != BUILDS["mp32"]:
-        raise ValueError("LAN play requires the multiplayer 32-bit HD build.")
-    if build.fixed_language:
+    if mode != SOLO and build != BUILDS["hd32"]:
+        raise ValueError("LAN play requires the 32-bit HD build.")
+    if not build.options:
         return []
 
     args = []
     if language_option := LANGUAGES[language]:
         args.append(language_option)
-    if build.hd:
-        if size != SIZES[0]:
-            dimensions = re.fullmatch(r"([0-9]{1,4})\s*[xX×]\s*([0-9]{1,4})", size.strip())
-            if dimensions is None:
-                raise ValueError("Enter the window size as width × height, for example 1280×720.")
-            width, height = (int(value) for value in dimensions.groups())
-            if not (640 <= width <= MAX_DIMENSION and 480 <= height <= MAX_DIMENSION):
-                raise ValueError(f"Window width must be 640–{MAX_DIMENSION} and height 480–{MAX_DIMENSION} pixels.")
-            if width * height > MAX_PIXELS:
-                raise ValueError(f"Window dimensions must fit within {MAX_PIXELS:,} pixels in total.")
-            if scale == "2×" and (width < 1280 or height < 960):
-                raise ValueError("2× interface scale requires a window of at least 1280×960.")
-            args.append(f"/size={width}x{height}")
-        args.append(f"/scale={scale[0]}")
-        if map_scale == "2×":
-            args.append("/mapscale=2")
-        args.append("/fixes" if fixes else "/original")
+    if size != SIZES[0]:
+        dimensions = re.fullmatch(r"([0-9]{1,4})\s*[xX×]\s*([0-9]{1,4})", size.strip())
+        if dimensions is None:
+            raise ValueError("Enter the window size as width × height, for example 1280×720.")
+        width, height = (int(value) for value in dimensions.groups())
+        if not (640 <= width <= MAX_DIMENSION and 480 <= height <= MAX_DIMENSION):
+            raise ValueError(f"Window width must be 640–{MAX_DIMENSION} and height 480–{MAX_DIMENSION} pixels.")
+        if width * height > MAX_PIXELS:
+            raise ValueError(f"Window dimensions must fit within {MAX_PIXELS:,} pixels in total.")
+        if scale == "2×" and (width < 1280 or height < 960):
+            raise ValueError("2× interface scale requires a window of at least 1280×960.")
+        args.append(f"/size={width}x{height}")
+    args.append(f"/scale={scale[0]}")
+    if map_scale == "2×":
+        args.append("/mapscale=2")
+    args.append("/fixes" if fixes else "/original")
     if skip_intro and mode != JOIN_LAN:
         args.append("/skipintro")
     if mode == HOST_LAN:

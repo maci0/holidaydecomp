@@ -21,26 +21,28 @@ class LaunchArgumentsTest(unittest.TestCase):
                                                          map_scale="2×"), [])
 
     def test_bilingual_versions_keep_one_executable_for_all_languages(self):
-        for version in ("hd", "classic32", "hd32"):
+        for version in ("hd", "hd32"):
             for language in launch.LANGUAGES:
                 with self.subTest(version=version, language=language):
                     self.assertEqual(launch.variant_for(version, language), version)
 
-    def test_lan_modes_only_change_the_32_bit_hd_build(self):
-        for version, variant in (("classic16", "german"), ("hd", "hd"), ("classic32", "classic32"), ("hd32", "mp32")):
-            for mode in (launch.HOST_LAN, launch.JOIN_LAN):
-                with self.subTest(version=version, mode=mode):
-                    self.assertEqual(launch.variant_for(version, "Deutsch", mode=mode), variant)
-        self.assertEqual(launch.BUILDS["mp32"].executable, "HOLIDAY32MP.EXE")
-        self.assertFalse(launch.BUILDS["mp32"].win16)
+    def test_win32_classic_has_one_executable_for_each_language_and_no_options(self):
+        for language, variant, executable in (("Deutsch", "german32", "HOLIDAY32.EXE"),
+                                             ("English", "english32", "HOLIDAY32E.EXE")):
+            with self.subTest(language=language):
+                self.assertEqual(launch.variant_for("classic32", language), variant)
+                self.assertEqual(launch.version_for(variant), "classic32")
+                build = launch.BUILDS[variant]
+                self.assertEqual(build.executable, executable)
+                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", True, True), [])
 
     def test_lan_host_uses_hd_arguments(self):
-        args = launch.launch_arguments(launch.BUILDS["mp32"], "Deutsch", "3840×2160", "2×", True, True,
+        args = launch.launch_arguments(launch.BUILDS["hd32"], "Deutsch", "3840×2160", "2×", True, True,
                                        mode=launch.HOST_LAN)
         self.assertEqual(args, ["/de", "/size=3840x2160", "/scale=2", "/fixes", "/skipintro", "/host"])
 
     def test_lan_guest_uses_local_hd_settings_and_validates_the_address(self):
-        build = launch.BUILDS["mp32"]
+        build = launch.BUILDS["hd32"]
         for skip_intro in (False, True):
             with self.subTest(skip_intro=skip_intro):
                 args = launch.launch_arguments(build, "English", "2560×1440", "2×", False, skip_intro,
@@ -51,17 +53,8 @@ class LaunchArgumentsTest(unittest.TestCase):
                 launch.launch_arguments(build, "English", "Game default", "1×", True, False,
                                         mode=launch.JOIN_LAN, host_address=invalid)
 
-    def test_classic32_passes_only_language_and_intro(self):
-        build = launch.BUILDS["classic32"]
-        for language, flag in (("Saved language", []), ("Ask on startup", ["/lang"]),
-                               ("English", ["/en"]), ("Deutsch", ["/de"])):
-            with self.subTest(language=language):
-                self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", False, True,
-                                                         map_scale="2×"),
-                                 [*flag, "/skipintro"])
-
     def test_hd_arguments_and_native_defaults(self):
-        for variant in ("hd", "hd32", "mp32"):
+        for variant in ("hd", "hd32"):
             with self.subTest(variant=variant):
                 build = launch.BUILDS[variant]
                 self.assertEqual(launch.launch_arguments(build, "Deutsch", "1600 x 1000", "2×", False, True),
@@ -107,7 +100,7 @@ class InstallationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             play = Path(directory)
             self.assertEqual(launch.default_profile(play), ("hd", "rgb"))
-            for variant, pack in (("hd32", "rgb"), ("english", "original"), ("hd", "rgb")):
+            for variant, pack in (("english32", "original"), ("hd32", "rgb"), ("english", "original"), ("hd", "rgb")):
                 with self.subTest(variant=variant, pack=pack):
                     folder = play / f"{variant}-{pack}"
                     folder.mkdir()
@@ -121,22 +114,6 @@ class InstallationTest(unittest.TestCase):
             folder.mkdir()
             (folder / "HOLIDAYE.EXE").touch()
             self.assertEqual(launch.default_profile(play), ("english", "free"))
-
-    def test_multiplayer_installation_stays_separate_from_solo(self):
-        with tempfile.TemporaryDirectory() as directory:
-            play = Path(directory)
-            variant = launch.variant_for("hd32", "English", mode=launch.HOST_LAN)
-            for original_text, profile in ((False, "mp32-rgb"), (True, "mp32-rgb-text")):
-                with self.subTest(profile=profile):
-                    self.assertEqual(launch.installation_name(variant, "rgb", original_text), profile)
-                    folder = play / profile
-                    folder.mkdir()
-                    (folder / "HOLIDAY32MP.EXE").touch()
-            self.assertEqual(launch.default_profile(play), ("mp32", "rgb"))
-            solo = play / "hd32-rgb"
-            solo.mkdir()
-            (solo / "HOLIDAY32HD.EXE").touch()
-            self.assertEqual(launch.default_profile(play), ("hd32", "rgb"))
 
     def test_each_build_finds_its_own_executable(self):
         with tempfile.TemporaryDirectory() as directory:

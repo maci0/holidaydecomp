@@ -4,6 +4,12 @@ unit Backgrou;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
+{$IFDEF HD_WIN32}
+{$DEFINE FILM_END_CHECK}
+{$ENDIF}
+{$IFDEF FREE_DATA}
+{$DEFINE FILM_END_CHECK}
+{$ENDIF}
 interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
@@ -15,7 +21,7 @@ procedure PlayOpenMidiPlayer;
 procedure CloseOpenMidiPlayer;
 {$ENDIF}
 
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 {$ENDIF}
 
@@ -54,7 +60,7 @@ const
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}
   STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
@@ -113,7 +119,7 @@ begin
 end;
 {$ENDIF}
 
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 var
   Position, MediaLength: LongInt;
@@ -253,11 +259,6 @@ begin
         SetBounds((Screen.Width - HDVIEW.WindowWidth) div 2, (Screen.Height - HDVIEW.WindowHeight) div 2,
           HDVIEW.WindowWidth, HDVIEW.WindowHeight);
         backgroundimage.Stretch := True;
-{$ELSE}
-{$IFDEF BILINGUAL}
-        WindowState := wsNormal;
-        SetBounds(0, 0, HDVIEW.WindowWidth, HDVIEW.WindowHeight);
-{$ENDIF}
 {$ENDIF}
         FilmPanel.Height := 320;
         FilmPanel.Width := 432;
@@ -350,7 +351,7 @@ begin
           Timer1.Tag := 420;
       end;
     410:
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
@@ -518,7 +519,7 @@ begin
         FilmPanel.BringToFront;
       end;
     1113:
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
@@ -856,7 +857,7 @@ begin
           Timer1.Tag := 420;
       end;
     410:
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
@@ -880,13 +881,21 @@ begin
     422:
       begin
         MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+{$IFDEF HD_WIN32}
+        TryOpenMidiPlayer;
+{$ELSE}
         MusikMediaPlayer.Open;
+{$ENDIF}
         Timer1.Interval := 1;
         Timer1.Tag := 424;
       end;
     424:
       begin
+{$IFDEF HD_WIN32}
+        PlayOpenMidiPlayer;
+{$ELSE}
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
+{$ENDIF}
         Timer1.Interval := 1000;
         Timer1.Tag := 430;
       end;
@@ -948,10 +957,19 @@ begin
         START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
         if Byte(ScenarioModeFlag) <> 0 then
         begin
+{$IFDEF HD_WIN32}
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.PStartWindowStateView(MAP.StartFormPtr)^.PlayerNameInput.Text;
+{$ELSE}
           MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
+{$ENDIF}
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
             PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
+{$IFDEF HD_WIN32}
+          DATEN.StartMenuEconomyLevelSnapshot :=
+            UIBASE.TOptionWords(START.PStartWindowStateView(MAP.StartFormPtr)^.EconomyLevelSlider.Value);
+{$ELSE}
           DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
+{$ENDIF}
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
@@ -977,7 +995,7 @@ begin
         FilmPanel.BringToFront;
       end;
     1113:
-{$IFDEF FREE_DATA}
+{$IFDEF FILM_END_CHECK}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then

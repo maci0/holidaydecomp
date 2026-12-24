@@ -28,8 +28,7 @@ class Launcher:
         self.root = root
         self.overrides: dict[str, Path] = {}
         variant, pack = launch.default_profile(launch.PLAY_ROOT)
-        version = "hd32" if variant == "mp32" else variant
-        self.version = tk.StringVar(root, "classic16" if launch.BUILDS[variant].fixed_language else version)
+        self.version = tk.StringVar(root, launch.version_for(variant))
         self.assets = tk.StringVar(root, pack)
         self.original_text = tk.BooleanVar(root, False)
         self.language_preference = next(iter(launch.LANGUAGES))
@@ -40,7 +39,7 @@ class Launcher:
         self.fixes = tk.BooleanVar(root, True)
         self.skip_intro = tk.BooleanVar(root, False)
         self.use_wine8 = tk.BooleanVar(root, False)
-        self.play_mode = tk.StringVar(root, launch.HOST_LAN if variant == "mp32" else launch.SOLO)
+        self.play_mode = tk.StringVar(root, launch.SOLO)
         self.host_address = tk.StringVar(root)
         self.directory = tk.StringVar(root)
         self.asset_hint = tk.StringVar(root)
@@ -194,7 +193,7 @@ class Launcher:
 
     @property
     def variant(self) -> str:
-        return launch.variant_for(self.version.get(), self.language.get(), mode=self.mode)
+        return launch.variant_for(self.version.get(), self.language.get())
 
     @property
     def mode(self) -> str:
@@ -208,37 +207,41 @@ class Launcher:
         profile = self.profile if profile is None else profile
         return self.overrides.get(profile, launch.PLAY_ROOT / profile)
 
-    def installed_classic_language(self) -> str:
-        for language, variant in launch.CLASSIC16_VARIANTS.items():
+    def installed_classic_language(self, variants: dict[str, str]) -> str:
+        for language, variant in variants.items():
             profile = launch.installation_name(variant, self.assets.get(), self.original_text.get())
             try:
                 if launch.find_executable(self.installation(profile), launch.BUILDS[variant]):
                     return language
             except OSError:
                 continue
-        return next(iter(launch.CLASSIC16_VARIANTS))
+        return next(iter(variants))
 
     def refresh(self, *_args: str) -> None:
         version = self.version.get()
-        classic16 = version == "classic16"
-        if self.assets.get() == "rgb" and (classic16 or not launch.BUILDS[version].hd):
+        classic = launch.CLASSIC_VARIANTS.get(version)
+        if self.assets.get() == "rgb" and classic:
             self.assets.set("free")
             return
+        if version == "classic32" and self.assets.get() != "original":  # the original game reads no free graphics
+            self.assets.set("original")
+            return
         language = self.language_preference
-        if classic16 and language not in launch.CLASSIC16_VARIANTS:
-            language = self.installed_classic_language()
+        if classic and language not in classic:
+            language = self.installed_classic_language(classic)
         mode = self.mode
         joining = mode == launch.JOIN_LAN
         self.language.set(language)
-        self.language_choice.configure(values=tuple(launch.CLASSIC16_VARIANTS if classic16 else launch.LANGUAGES))
+        self.language_choice.configure(values=tuple(classic or launch.LANGUAGES))
         build = launch.BUILDS[self.variant]
         self.asset_choices["rgb"].configure(state="normal" if build.hd else "disabled")
+        self.asset_choices["free"].configure(state="disabled" if version == "classic32" else "normal")
         self.original_text_choice.configure(state="disabled" if self.assets.get() == "original" else "normal")
         self.size_choice.configure(state="normal" if build.hd else "disabled")
         self.scale_choice.configure(state="readonly" if build.hd else "disabled")
         self.map_scale_choice.configure(state="readonly" if build.hd else "disabled")
         self.fixes_choice.configure(state="normal" if build.hd else "disabled")
-        self.intro_choice.configure(state="disabled" if build.fixed_language else "normal")
+        self.intro_choice.configure(state="normal" if build.options else "disabled")
         self.wine8_choice.configure(state="normal" if build.win16 else "disabled")
         if version == "hd32":
             self.wine8_choice.pack_forget()
@@ -265,7 +268,7 @@ class Launcher:
         hints = {
             "free": "8-bit replacement graphics, sound and scenarios.",
             "rgb": "24-bit replacement graphics and HD interface artwork.",
-            "original": "Use a prepared installation of the matching retail edition." if build.fixed_language
+            "original": "Use a prepared installation of the matching retail edition." if not build.options
             else "Use a prepared installation with both language packs." if version != "hd32"
             else "Use a prepared installation of one CD or both, and a language it has.",
         }

@@ -84,7 +84,7 @@ def test_addresses_and_unused_entries_do_not_count_but_used_ones_do() -> None:
     assert set(replay.differences(one, dump(child=first_child(b"\1\2\3\4", b"\7" * 4 + b"\6" * 16, 1)))) == {"regions"}
 
 
-def test_drawing_variables_and_main_height_do_not_count_but_their_neighbours_do() -> None:
+def test_drawing_variables_do_not_count_but_their_neighbours_do() -> None:
     def render(at: int) -> bytes:
         return bytes(at) + b"\1" + bytes(replay.DRAWING[1] + 7 - at)
 
@@ -92,12 +92,11 @@ def test_drawing_variables_and_main_height_do_not_count_but_their_neighbours_do(
         return bytes(8 + at) + b"\1" + bytes(replay.WINDOW_BYTES - 1 - at)
 
     first, last = replay.DRAWING
-    height = replay.MAIN_HEIGHT
     assert not replay.differences(dump(), dump(render=render(first)))
-    assert not replay.differences(dump(), dump(render=render(last - 1), economy=economy(height)))
+    assert not replay.differences(dump(), dump(render=render(last - 1)))
     assert set(replay.differences(dump(), dump(render=render(first - 1)))) == {"render"}
     assert set(replay.differences(dump(), dump(render=render(last)))) == {"render"}
-    assert set(replay.differences(dump(), dump(economy=economy(height + 2)))) == {"windows"}
+    assert set(replay.differences(dump(), dump(economy=economy(0)))) == {"windows"}
     assert set(replay.differences(dump(), dump(economy=economy(-1)))) == {"economy"}
 
 

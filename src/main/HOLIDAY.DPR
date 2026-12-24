@@ -14,7 +14,7 @@ uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, 
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
   SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, CREDIT, WASNUN, PAUSE, HELP, ANIM, EREIGN, OBJEKT, SOUND,
-  BAUEN, MAP, UEMAP2, UIBASE;
+  BAUEN, MAP, UEMAP2, UIBASE{$IFDEF HD_WIN32}, SPANDATA{$ENDIF};
 {$ENDIF}
 {$IFDEF ENGLISH}
 {$R HOLIDAYE.RES}
@@ -56,8 +56,7 @@ begin
   if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island HD LAN Guest')
   else
 {$ENDIF}
-  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF}
-    {$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF});
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF});
   if InstanceLock = 0 then Halt;
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
@@ -75,7 +74,7 @@ begin
   begin
 {$ENDIF}
 {$IFDEF HD}
-    Application.Title := 'Holiday Island HD'{$IFDEF MULTIPLAYER} + ' Multiplayer'{$ENDIF};
+    Application.Title := 'Holiday Island HD';
 {$IFDEF MULTIPLAYER}
     if LanGuest then Application.Title := 'Holiday Island LAN - Guest';
 {$ENDIF}

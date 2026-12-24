@@ -192,7 +192,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, {$ENDIF}{$IFDEF BILINGUAL}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
   {$IFDEF HD}{$IFDEF HD_WIN32}FRAMES, {$ENDIF}PERFVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
@@ -200,7 +200,8 @@ uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, {$ENDIF}{$IFDEF BILINGUAL}HDV
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
 uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
-  WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+  WinProcs, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
+  ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
@@ -1126,11 +1127,6 @@ begin
   MainControlLayoutRows[CompassButtonRow].Top := H - 16 * UIScale;
   with Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap) do
     TForm(Window).Color := WinProcs.GetPixel(Canvas.Handle, Width - 1, Height div 2);
-{$ELSE}
-{$IFDEF BILINGUAL}
-  MainControlLayoutRows[WindowRow].Width := HDVIEW.WindowWidth;
-  MainControlLayoutRows[WindowRow].Height := HDVIEW.WindowHeight;
-{$ENDIF}
 {$ENDIF}
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
 {$IFDEF HD}
@@ -1149,6 +1145,10 @@ begin
     BindMapImage(THauptschirm(Window).Hauptbild);
     with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
     begin
+{$IFDEF HD_WIN32}
+      { It holds map pixels, which the palette of an indexed second.bmp may lack. }
+      PixelFormat := pf24bit;
+{$ENDIF}
       Width := HDMapWidth * MapScale;
       Height := HDMapHeight * MapScale;
       MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;

@@ -8,9 +8,10 @@ procedure InstallReplay;
 
 implementation
 
-uses WINTYPES, WINPROCS, MESSAGES, SYSUTILS, CLASSES, CONTROLS, FORMS, EXTCTRLS, MOUSEPOS, STATEIO, SESSION, ABRECHNE,
-  BAUMENU, MAPTOOLS, SCHIRM, TIMEEVNT, AUKTION, GFX, MONITOR, DARSTELL, DATMENU, WAVEFX, MIDIPLAY, COMMONTX,
-  DATEN, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, BAUEN, MAP, UEMAP2;
+uses WINTYPES, WINPROCS, MESSAGES, SYSUTILS, CLASSES, CONTROLS, FORMS, EXTCTRLS, MOUSEPOS, STATEIO, ABRECHNE,
+  {$IFDEF ENGLISH}SESSION, MAPTOOLS, TIMEEVNT, WAVEFX, MIDIPLAY, {$ELSE}SABOTAGE, BACKGROU, {$ENDIF}
+  BAUMENU, SCHIRM, AUKTION, GFX, MONITOR, DARSTELL, DATMENU, DATEN, SCHLUSS,
+  GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 
 const
   SectionCount = 25;
@@ -172,25 +173,25 @@ begin
   Rewrite(StateFile, 1);
   STATEIO.WriteCoreGameState(StateFile); Mark;
   SCHLUSS.WriteRegionState(StateFile); Mark;
-  SESSION.WriteEconomyAndWindowStates(StateFile); Mark;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteEconomyAndWindowStates(StateFile); Mark;
   ABRECHNE.WriteAccountingStateToFile(StateFile); Mark;
   ANIM.WriteAnimationState(StateFile); Mark;
   AUKTION.WriteAuctionState(StateFile); Mark;
   BAUMENU.WriteBuildMenuState(StateFile, BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^)); Mark;
-  MAPTOOLS.WriteStateHook(StateFile); Mark;
-  SESSION.WriteModeButtonStates(StateFile); Mark;
+  {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.WriteStateHook(StateFile); Mark;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteModeButtonStates(StateFile); Mark;
   BAUEN.WriteBuildState(StateFile); Mark;
   DARSTELL.WriteRenderState(StateFile); Mark;
   DATMENU.WriteStateHook(StateFile); Mark;
-  TIMEEVNT.WriteTimedEventsState(StateFile); Mark;
+  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile); Mark;
   GELDMENU.WriteFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^); Mark;
   GFX.WriteGameCalendar(StateFile); Mark;
   BAUMENU.WriteCursorState(StateFile); Mark;
-  MIDIPLAY.WriteStateHook(StateFile); Mark;
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile); Mark;
   MONITOR.WriteNewsMonitorState(StateFile); Mark;
-  SESSION.WriteStateHook(StateFile); Mark;
+  {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.WriteStateHook(StateFile); Mark;
   SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^); Mark;
-  WAVEFX.WriteStateHook(StateFile); Mark;
+  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile); Mark;
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile); Mark;
   UBERMENU.WriteConstructionDragState(StateFile); Mark;
   UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^); Mark;

@@ -16,7 +16,7 @@ stop guest
 stop host
 sleep 1
 start host /en /size=800x600
-window host "Holiday Island HD Multiplayer" 500x334
+window host "Holiday Island HD" 500x334
 click host 250 316                  # Load LAN game
 window host "Load LAN game" *
 type host Holiday.lan

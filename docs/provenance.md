@@ -5023,6 +5023,64 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request to merge, release and update the Flatpak.
 - Verified: both retail executables match, the LAN state and launcher checks pass, and `make check` (1127 tests), the C lint and `make docs-check` pass. The game sources and the LAN protocol (`HILAN005`) are those of 0.25.0.
 
+## 2026-12-24: the launcher asks for LAN games
+
+- Reason: the user asked that the LAN game discover open games on all attached networks by itself.
+- Evidence: in private networks with two hosts on two networks and one guest on both, released launchers found both games. With a stateful firewall on the guest that drops unasked packets, they found none: they only listened for the host's broadcasts.
+- Change: while the **LAN game** page is open, the launcher sends `HOLI? ` to UDP 17493 by broadcast and address by address, and a host answers with its announcement. A listed game is asked again every second. The lobby's other messages and the game's protocol (`HILAN005`) are unchanged.
+- Decision: address by address only in private networks, at most 254 addresses for each, 10 every tenth of a second, a round every 10 seconds. Linux keeps about 1000 unanswered addresses. Networks in which the computer has the first address (Docker, virtual machines, hotspots) take turns, one in each round, because one computer can have dozens.
+- Change: the host's lobby lists the addresses of ordinary networks, and those first addresses only if there is no other.
+- Decided by: user request.
+- Verified: in the same private networks, with firewalls on the guest or on every computer, the new launcher finds both games, the first in 0.1 s and the second in 4 s, and joins one from the list, in English and German. It also finds released hosts without a firewall. `LAUNCHCHECK` covers the host's answer.
+- Verified: on a real ZeroTier network the questions reach other computers and their replies arrive. No lobby was open there.
+- Not verified: Windows and its firewall, two separate computers with an open lobby, and other VPNs. A VPN with the mask 255.255.255.255 cannot be searched.
+
+## 2026-12-24: one 32-bit HD program, and a 32-bit Classic without additions
+
+- Reason: the user asked for one program with every addition, switched in the launcher, instead of `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`, and for a classic Win32 program that is only the original game compiled for Win32.
+- Change: `HOLIDAY32HD.EXE` is compiled with `MULTIPLAYER` and plays both local and LAN games. `HOLIDAY32MP.EXE` and `make multiplayer` are gone; `make win32` builds all three programs and runs the LAN checks.
+- Change: `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are compiled with `HD_WIN32` only, the English one also with `ENGLISH`: no HD view, free-data support, options or language switch.
+- Change: the German edition's own source is ported to Win32, with its own forms and icon. Its `uses` list includes `SPANDATA`; without it, actor frames came from the wrong data.
+- Exception: 32-bit Classic keeps the check for a film's end (`FILM_END_CHECK`), which Win32 needs.
+- Change: `install.sh` of holiday-free-data loses the `classic32` and `mp32` targets: 32-bit Classic does not run free data, and `hd32` plays LAN games.
+- Change: the launcher includes both 32-bit Classic programs and installs the one that fits an original CD's graphics, rules and language. It removes an installed `HOLIDAY32MP.EXE` and saves the chosen version by file name; it still reads the old number.
+- Decided by: user request.
+- Verified: both retail executables match. In the scripted Money Maker mission, English 32-bit Classic and the retail Win16 program are identical for all 18,300 ticks; the final build was replayed for 600 ticks. The German pair is identical for all 18,300 ticks, and for 900 ticks with a save and a load in the file menu. `LAUNCHCHECK` and `LANSTATECHECK` pass. An installation from the German CD gets `HOLIDAY32.EXE` and not `HOLIDAY32E.EXE`. The launcher converts a LAN-only game of 0.26.0.
+- Fixed: with the indexed (`free`) graphics, 32-bit HD up to 0.26.0 redrew the map behind moving figures in black and white. The buffer for these pixels kept the palette of `second.bmp`, which has one entry in the free set; it is now 24-bit.
+- Not verified: Windows itself.
+
+## 2026-12-24: shorter README, new HD screenshots
+
+- Reason: the user found the README too wordy and its screenshots out of date.
+- Change: the README goes from 298 to 91 lines: what the project is, playing, versions, status, building and contributing. The C build moves to `docs/c-build.md`, file sizes and hashes to `docs/build.md`, and the explanation of the status graphs to `docs/measurement.md`.
+- Change: `assets/hd-resort.webp` and `assets/hd-windows.webp` replace `assets/win16-hd-4k.png` and `assets/win32-hd-news.png`. They show `HOLIDAY32HD.EXE`, built before it gained LAN games, at 1920x1080 with 2x map scale, the free assets and two staged saves, under Wine 8.0.
+- Decided by: user request.
+- Verified: `make docs-check` passes. The tokens `tools/token_check.py` lists were reviewed.
+
+## 2026-12-24: play over the internet from the launcher
+
+- Reason: the user asked that the launcher set up a game through tailcat, as an option to play over the internet, and that it run the native tailcat under Wine.
+- Change: the **LAN game** page is now **Multiplayer**, with the option **Play over the internet**. The host's launcher shows an invite code to copy, and the guest pastes it. `TUNNEL.PAS` downloads tailcat 0.8.0 from its GitHub release, checks its SHA-256 and runs it for TCP 17492 and 17493. The protocol (`HILAN005`) is unchanged.
+- Evidence: `tailcat.exe` crashes under Wine 11.23 and 11.0, whose `iphlpapi` lacks `InitializeIpInterfaceEntry`. Wine starts Linux programs, but gives them no pipes and returns no process handle. The launcher therefore detects Wine on Linux by `wine_get_host_version` and runs the Linux tailcat through `tunnel.sh`, which ends it when the launcher's end of a named pipe closes.
+- Evidence: on Windows, the released game's **Allow Guest** window had no relation to the game's window. After a firewall question or a click on the map it was behind the full-screen game, and the guest waited in vain. The released launcher opened UDP 17493 when it started, so Windows asked every player about its firewall.
+- Change: the game's window owns the **Allow Guest** window. `/host=IPv4` listens at one address, and the launcher passes `127.0.0.1` for a game over the internet. The launcher listens on UDP 17493 only while it searches or hosts on a LAN. In a game over the internet, neither player sees `127.0.0.1` as the other's address, and a guest whose host has left no longer reads that the host must approve.
+- Decision: a lobby for the internet listens on 127.0.0.1 only and does not announce itself on the LAN. Each lobby has a new code.
+- Decision: the launcher downloads tailcat only when the option is used. No release contains it.
+- Decided by: user request.
+- Verified: two launchers in separate containers, connected only through tailcat, went from download and code to a started game with both on the same island, under Wine 8.0. Under Wine 11.23 the lobby part passes, and so does the tunnel alone with the Flatpak's Wine 11.0. A scripted LAN game through a hand-started tailcat passed.
+- Verified: short, cut and expired codes, no internet, cancelling, a host who leaves and a launcher that is closed or crashes, in English and German. No tailcat was left running. LAN lobbies are still found and joined. `LAUNCHCHECK` covers codes, checksums and the hidden lobby.
+- Verified: in new virtual machines with Windows 10 LTSC 2021 and Windows 11 22H2, in public networks with their firewalls on. `LAUNCHCHECK` passes on both. The launcher installs from a CD drive and from the download. A LAN game between them is found and played with a guest whose firewall blocks the launcher. A game over the internet is played from separate networks with UDP blocked, so only through a relay. Windows then asks nothing about the game, and tailcat ends with a killed launcher. Closing the host's launcher during a game asks first; **Cancel** keeps the connection, **OK** disconnects both players and ends tailcat. A Linux guest under Wine joins a lobby on Windows.
+- Verified: both retail executables match, and the LAN state checks pass.
+- Not verified: two computers on different internet connections.
+
+## 2026-12-24: release 0.27.0
+
+- Change: release 0.27.0 with one Win32 HD program that plays LAN games, 32-bit Classic for both originals, play over the internet and a rebuilt Flatpak. The Flatpak's summary names internet games.
+- Decided by: user request to commit, push and release both changes together.
+- Verified: both retail executables match, and the LAN state and launcher checks pass. In the full test run, 1116 tests passed; three failed because `status.json` had no measurement for the new sources and pass after `make status-measure`. The scripted LAN match `play.tas` passes with the released program.
+- Verified: the new Flatpak in an empty home folder finds an installed game, downloads tailcat and opens an internet lobby. A tailcat outside it reaches that lobby with the invite code and gets its greeting. After the launcher is killed, no tailcat is left.
+- Not verified: a whole internet game with the Flatpak, and two computers on different internet connections.
+
 ## 2026-12-24: the last 7 routines from C; floating point
 
 - Reason: the user asked for the C conversion to continue until the whole codebase is idiomatic C, with the byte match kept.
@@ -5034,17 +5092,6 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: a separate copy of this tree builds both editions with matching hashes and 1267 routines from C.
 - Verified: in the main checkout both editions build with matching hashes and 1267 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1140 tests, 3135 subtests).
-
-## 2026-12-24: the launcher asks for LAN games
-
-- Reason: the user asked that the LAN game discover open games on all attached networks by itself.
-- Evidence: in private networks with two hosts on two networks and one guest on both, released launchers found both games. With a stateful firewall on the guest that drops unasked packets, they found none: they only listened for the host's broadcasts.
-- Change: while the **LAN game** page is open, the launcher sends `HOLI? ` to UDP 17493 by broadcast and address by address, and a host answers with its announcement. A listed game is asked again every second. The lobby's other messages and the game's protocol (`HILAN005`) are unchanged.
-- Decision: address by address only in private networks, at most 254 addresses for each, 10 every tenth of a second, a round every 10 seconds. Linux keeps about 1000 unanswered addresses. Networks in which the computer has the first address (Docker, virtual machines, hotspots) take turns, one in each round, because one computer can have dozens.
-- Change: the host's lobby lists the addresses of ordinary networks, and those first addresses only if there is no other.
-- Decided by: user request.
-- Verified: in the same private networks, with firewalls on the guest or on every computer, the new launcher finds both games, the first in 0.1 s and the second in 4 s, and joins one from the list, in English and German. It also finds released hosts without a firewall. `LAUNCHCHECK` covers the host's answer.
-- Not verified: Windows and its firewall, two separate computers, and VPNs. A VPN with the mask 255.255.255.255 cannot be searched.
 
 ## 2026-12-24: ordinary loops and named constants in the C sources
 

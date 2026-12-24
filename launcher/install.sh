@@ -16,9 +16,9 @@ TEXT
     exit 2
 }
 
-programs=$(CDPATH='' cd -- "$(dirname -- "$0")/../dist" && pwd) || { echo 'Run make win32, make multiplayer and make launcher first.' >&2; exit 1; }
-for name in INSTALL.EXE HOLIDAY32HD.EXE HOLIDAY32MP.EXE WAVEMIX.DLL; do
-    [ -f "$programs/$name" ] || { echo "dist/$name is missing. Run make win32, make multiplayer and make launcher first." >&2; exit 1; }
+programs=$(CDPATH='' cd -- "$(dirname -- "$0")/../dist" && pwd) || { echo 'Run make win32 and make launcher first.' >&2; exit 1; }
+for name in INSTALL.EXE HOLIDAY32HD.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
+    [ -f "$programs/$name" ] || { echo "dist/$name is missing. Run make win32 and make launcher first." >&2; exit 1; }
 done
 export WINEDEBUG="${WINEDEBUG:--all}"
 stage=

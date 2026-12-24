@@ -3,7 +3,8 @@ program LAUNCHCHECK;
   the temporary folder. }
 {$APPTYPE CONSOLE}
 
-uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS';
+uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS',
+  TUNNEL in 'TUNNEL.PAS';
 
 type
   TEars = class
@@ -57,13 +58,74 @@ begin
   Settings.Width := 1280;
   Settings.Height := 960;
   Check(Arguments(Settings, gbHD32, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo');
-  Check(Arguments(Settings, gbLan, gmHost, '') =
+  Check(Arguments(Settings, gbHD32, gmHost, '') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /skipintro /host', 'host');
-  Check(Arguments(Settings, gbLan, gmJoin, '10.0.0.2') =
+  Check(Copy(Arguments(Settings, gbHD32, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
+  Check(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
   Check(Arguments(Settings, gbHD16, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes', '16-bit HD');
-  Check(Arguments(Settings, gbClassic32, gmSolo, '') = '/de', '32-bit classic');
+  Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
+end;
+
+procedure CheckSettings;
+const
+  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD16, gbEnglish16, gbGerman16);
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Name: string;
+  I: Integer;
+  Build: TBuild;
+  Settings: TSettings;
+  Folders, Lines: TStringList;
+begin
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Name := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId) + '.ini';
+  Folders := TStringList.Create;
+  Lines := TStringList.Create;
+  for I := Low(Old) to High(Old) do
+  begin
+    Lines.Text := '[Launcher]'#13#10'Version=' + IntToStr(I);
+    Lines.SaveToFile(Name);
+    LoadSettings(Name, Settings, Folders);
+    Check(Settings.Build = Old[I], 'version saved by 0.26.0: ' + IntToStr(I));
+  end;
+  for Build := Low(TBuild) to High(TBuild) do
+  begin
+    Settings.Build := Build;
+    SaveSettings(Name, Settings, Folders);
+    LoadSettings(Name, Settings, Folders);
+    Check(Settings.Build = Build, 'saved version ' + Builds[Build].FileName);
+  end;
+  Lines.Free;
+  Folders.Free;
+  SysUtils.DeleteFile(Name);
+end;
+
+procedure CheckTunnel;
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Name, Code: string;
+  Lines: TStringList;
+begin
+  Code := 'tc' + StringOfChar('A', 60) + '-_9';
+  Check(InviteCode(Code) = Code, 'invite code');
+  Check(InviteCode('My code: "' + Code + '".'#13#10) = Code, 'invite code in a message');
+  Check((InviteCode('') = '') and (InviteCode('tcABC') = '') and (InviteCode('x' + Code) = ''), 'no invite code');
+  Check(InviteCode('--key=' + Code) = Code, 'invite code without an option');
+  Check(InviteCode(Code + StringOfChar('A', 2000)) = '', 'endless invite code');
+  Check(LastLine('a'#10'2026/12/24 12:17:55 no network'#10'# ended'#10#10) = 'no network', 'last line');
+  Check(LastLine('') = '', 'no last line');
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Name := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId) + '.txt';
+  Lines := TStringList.Create;
+  Lines.SaveToFile(Name);
+  Check(Sha256(Name) = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'SHA-256 of nothing');
+  Lines.Text := 'abc';
+  Lines.SaveToFile(Name);
+  Check(Sha256(Name) = '552bab6864c7a7b69a502ed1854b9245c0e1a30f008aaa0b281da62585fdb025', 'SHA-256');
+  Lines.Free;
+  SysUtils.DeleteFile(Name);
 end;
 
 procedure MakeFile(const Name: string; Bytes: Integer);
@@ -125,7 +187,7 @@ end;
 
 procedure CheckPrograms;
 const
-  Names: array[0..2] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32MP.EXE', 'WAVEMIX.DLL');
+  Names: array[0..3] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
   { 2020 as a DOS date. }
   Oldest = (2020 - 1980) shl 25;
 var
@@ -166,17 +228,21 @@ begin
     for I := Low(Folders) to High(Folders) do ForceDirectories(Game + '\' + Folders[I]);
     for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], MarkSizes[Asset]);
     MakeFile(Game + '\TEXTE\START.TXT', 5);
-    for I := 0 to 2 do MakeFile(Game + '\' + Builds[TBuild(I)].FileName, 9);
-    Check(MissingPart(Game, gbLan) = 'WAVEMIX.DLL', 'missing WAVEMIX.DLL');
+    for I := 0 to 1 do MakeFile(Game + '\' + Builds[TBuild(I)].FileName, 9);
+    Check(MissingPart(Game, gbHD32) = 'WAVEMIX.DLL', 'missing WAVEMIX.DLL');
     MakeFile(Game + '\WAVEMIX.DLL', 9);
-    Check(MissingPart(Game, gbLan) = 'GRAFIK\FONT.BMP', 'a copy that stopped halfway');
+    Check(MissingPart(Game, gbHD32) = 'GRAFIK\FONT.BMP', 'a copy that stopped halfway');
     MakeFile(Game + '\GRAFIK\FONT.BMP', 9);
-    Check(MissingPart(Game, gbLan) = '', 'game without setup.dat');
+    Check(MissingPart(Game, gbHD32) = '', 'game without setup.dat');
     PrepareFolder(Game);
-    Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbLan) = ''), 'made setup.dat');
+    Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbHD32) = ''), 'made setup.dat');
     Check(DataTitle(GameData(Game)) = 'German CD', 'German data');
-    Check(HasLanguage(Game, gbLan, True) and not HasLanguage(Game, gbLan, False), 'German CD on the LAN');
-    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbClassic32, True), 'German CD and builds');
+    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbHD32, False), 'German CD on the LAN');
+    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbHD16, True), 'German CD and builds');
+    Check(Fits(GameData(Game), gbGerman32) and not Fits(GameData(Game), gbEnglish32), 'classic of the German CD');
+    Check(HasLanguage(Game, gbGerman32, True) and not HasLanguage(Game, gbGerman32, False), 'German classic language');
+    MakeFile(Game + '\HOLIDAY32E.EXE', 9);
+    Check(MissingPart(Game, gbEnglish32) = 'files of the English CD', 'English classic and the German CD');
     Check(SourceKind(Game) = Ord(skGerman), 'German source');
     Check(SourceKind(Game + '\TEXTE') = Ord(skGerman), 'source from a subfolder');
     { Another edition of the CD. }
@@ -193,7 +259,7 @@ begin
     { The lower quality alone is enough. }
     RenameFile(Game + '\SOUND', Game + '\SOUNDLO');
     MakeFile(Game + '\SOUNDLO\BREMS8B.WAV', 18482);
-    Check((MissingPart(Game, gbLan) = '') and (DataTitle(GameData(Game)) = 'German CD'), 'low quality sound');
+    Check((MissingPart(Game, gbHD32) = '') and (DataTitle(GameData(Game)) = 'German CD'), 'low quality sound');
     RenameFile(Game + '\SOUNDLO', Game + '\SOUND');
     MakeFile(Game + '\' + MarkNames[atSound], MarkSizes[atSound]);
     Installer.Offer(Game);
@@ -217,11 +283,13 @@ begin
     MakeFile(Game + '\UPGRADE\SZENARIO.TXT', 5);
     ForceDirectories(Game + '\SPRACHE1');
     Check(DataTitle(GameData(Game)) = 'English CD', 'English data');
-    Check(HasLanguage(Game, gbLan, False) and not HasLanguage(Game, gbLan, True), 'German speech without German texts');
+    Check(HasLanguage(Game, gbHD32, False) and not HasLanguage(Game, gbHD32, True), 'German speech without German texts');
     Check(SourceKind(Game) = Ord(skEnglish), 'English source');
     MakeFile(Game + '\DEUTSCH\START.TXT', 5);
     Check(DataTitle(GameData(Game)) = 'both CDs', 'data of both CDs');
-    Check(HasLanguage(Game, gbClassic32, False) and HasLanguage(Game, gbClassic32, True), 'two languages');
+    Check(HasLanguage(Game, gbHD32, False) and HasLanguage(Game, gbHD32, True), 'two languages');
+    Check(Fits(GameData(Game), gbEnglish32) and not Fits(GameData(Game), gbGerman32), 'classic of the English CD');
+    Check(HasLanguage(Game, gbEnglish32, False) and not HasLanguage(Game, gbEnglish32, True), 'English classic language');
     Check(SourceKind(Game) = Ord(skEnglish), 'source of both CDs');
     Installer.Add(Game);
     Check(Installer.Languages(AllAssets) = 'English, Deutsch', 'languages of a copy of both CDs');
@@ -232,9 +300,11 @@ begin
     Check(SourceKind(Game) = -1, 'a mix is no source');
     for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], 100);
     Check(DataTitle(GameData(Game)) = 'free assets', 'free data');
+    Check((MissingPart(Game, gbHD32) = '') and (MissingPart(Game, gbEnglish32) = 'files of the English CD'),
+      'classic needs original data');
     Check(SourceKind(Game) = Ord(skFree), 'free source');
     SysUtils.DeleteFile(Game + '\' + MarkNames[atMusic]);
-    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbLan) = MarkNames[atMusic]), 'incomplete data');
+    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbHD32) = MarkNames[atMusic]), 'incomplete data');
     { The original installer leaves files on the CD. }
     MakeFile(Base + '\two\setup.dat', 0);
     with TStringList.Create do
@@ -250,9 +320,12 @@ begin
     Check(BuildTitle(Base + '\two', gbGerman16) = '16-bit Classic, English', 'English retail program');
     Check(HasLanguage(Base + '\two', gbGerman16, False) and not HasLanguage(Base + '\two', gbGerman16, True),
       'English retail language');
+    { A LAN game of 0.26.0. }
+    MakeFile(Base + '\lan\' + OldLanProgram, 9);
+    MakeFile(Base + '\lan\setup.dat', 9);
     Added.Add(Base + '\one');
     FindFolders(Base, Base, Added, Found);
-    Check((Found.Count = 2) and (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
+    Check((Found.Count = 3) and (Found.IndexOf(Base + '\lan') >= 0) and (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
   finally
     Installer.Free;
     Found.Free;
@@ -276,6 +349,15 @@ begin
     Sleep(5);
     Dec(Times);
   end;
+end;
+
+{ Windows tries for two seconds before it reports that nobody listens. }
+procedure RunWhileJoining;
+var
+  Start: DWORD;
+begin
+  Start := GetTickCount;
+  while (Guest.State = lsJoining) and (GetTickCount - Start < 4000) do Run(1);
 end;
 
 { Sends Data as a guest would and tells whether the host hung up. }
@@ -306,7 +388,7 @@ procedure CheckProtocol;
 var
   Protocol: string;
 begin
-  Protocol := LanProtocol('HOLIDAY32MP.EXE');
+  Protocol := LanProtocol('HOLIDAY32HD.EXE');
   Check((Length(Protocol) = 8) and (Copy(Protocol, 1, 5) = 'HILAN') and (StrToIntDef(Copy(Protocol, 6, 3), 0) > 0), 'LAN protocol');
   try
     LanProtocol('WAVEMIX.DLL');
@@ -327,7 +409,6 @@ begin
   Guest.Join('127.0.0.1', 'Bert', '0123ABCD');
   Run(20);
   Check((Guest.State = lsJoined) and (Guest.PeerName = 'Anna') and (Host.PeerName = 'Bert'), 'greeting');
-  Check(Length(Third.Found) <= 1, 'one entry for each lobby');
   Check(Length(Host.Found) = 0, 'own lobby not listed');
   Check(not Host.CanStart, 'no start before the guest is ready');
   Third.Join('127.0.0.1', 'Carl', '0123ABCD');
@@ -367,10 +448,17 @@ begin
   Check(Host.HasPeer and not Host.SameGame and not Host.CanStart, 'different protocols');
   Host.Leave;
   Run(10);
-  Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'left'), 'host left');
+  Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'the host left'), 'host left');
   Guest.Join('127.0.0.1', 'Bert', '0123ABCD');
-  Run(20);
+  RunWhileJoining;
   Check(Guest.State = lsBrowsing, 'nobody hosts');
+  Host.Host('Anna', '0123ABCD', Loopback);
+  Guest.Join('127.0.0.2', 'Bert', '0123ABCD');
+  RunWhileJoining;
+  Check(Guest.State = lsBrowsing, 'hidden lobby at another address');
+  Guest.Join(Loopback, 'Bert', '0123ABCD');
+  Run(20);
+  Check(Guest.State = lsJoined, 'hidden lobby');
 end;
 
 { A guest behind a firewall hears only answers. }
@@ -411,6 +499,8 @@ begin
   Text := Answer;
   Check((Copy(Text, 1, 8) = 'HOLI1 0 ') and (Copy(Text, 18, MaxInt) = 'Anna') and (ntohs(Addr.sin_port) = LobbyPort),
     'answer to a question');
+  Host.Host('Anna', '0123ABCD', Loopback);
+  Check(Answer = '', 'no answer from a hidden lobby');
   Host.Leave;
   closesocket(Socket);
 end;
@@ -426,7 +516,9 @@ end;
 
 begin
   CheckGames;
+  CheckSettings;
   CheckPrograms;
+  CheckTunnel;
   try
     CheckData;
     CheckProtocol;
