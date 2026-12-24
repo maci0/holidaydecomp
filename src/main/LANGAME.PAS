@@ -10,18 +10,18 @@ function LanSimulationPaused: Boolean;
 implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
-  BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANCODE, LANINFO, LANPLAY, LANSTATE, LANWORLD,
+  BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANCODE, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
   MAP, MONITOR, SCHIRM, SESSION, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
-  PassTurnCommand = 'T';
   AllOverviewLayers = 63;
+  NameAction = 'N'; { followed by the guest's name; the other actions are in LANCMD }
   MaxOverviewTiles = 128; { changed tiles worth redrawing one by one in the overview }
 
 type
   TLanGame = class(TComponent)
   private
-    TurnButton, SaveButton: TButton;
+    StateButton, SaveButton: TButton;
     ConnectionPanel: TPanel;
     ConnectionLabel: TLabel;
     OutcomeBanner: TImage;
@@ -29,20 +29,19 @@ type
     PollTimer: TTimer;
     PreviousMessageHandler: TMessageEvent;
     LastWorldStatusSerial: LongWord;
-    procedure ChangeTurn(Company: Byte);
     procedure ReturnKeyboardFocus;
     procedure ConnectGuest(Sender: TObject);
     procedure LeaveGuest(Sender: TObject);
-    procedure UpdateTurnButton(Sender: TObject);
+    procedure UpdateStateButton;
     procedure Poll(Sender: TObject);
-    procedure TurnButtonClick(Sender: TObject);
+    procedure StateButtonClick(Sender: TObject);
     procedure SaveButtonClick(Sender: TObject);
     procedure FilterHostInput(var Msg: TMsg; var Handled: Boolean);
   end;
 
   TGameWindows = array[0..7] of TForm;
   TNews = packed record
-    Company, Outcome: Byte;
+    Outcome: Byte;
     Status: LongWord;
     FirstBalance, SecondBalance: LongInt;
   end;
@@ -53,104 +52,49 @@ var
 
 function LanSimulationPaused: Boolean;
 begin
-  Result := LanGuest or (LanMatch and (LanWaitingForGuest or (LanOutcome <> LanInProgress) or
+  Result := LanGuest or (LanMatch and ((LanOutcome <> LanInProgress) or
     ((Game <> nil) and Game.Saving)));
 end;
 
-procedure TLanGame.UpdateTurnButton(Sender: TObject);
+procedure TLanGame.UpdateStateButton;
 var
   ConnectedNow: Boolean;
+
+  function Local(const English, German: string): string;
+  begin
+    if MAP.LocaleMode = 0 then Result := German else Result := English;
+  end;
+
 begin
   if Saving then Exit;
   ConnectedNow := LANPLAY.Connected;
-  if LanGuest then
-  begin
-    if MAP.LocaleMode = 0 then
-    begin
-      if LanOutcome <> LanInProgress then TurnButton.Caption := 'LAN-Spiel verlassen'
-      else if LANPLAY.GuestTurn then TurnButton.Caption := 'Spieler 2 | Zug abgeben'
-      else TurnButton.Caption := 'Spieler 1 ist am Zug';
-    end
-    else
-    begin
-      if LanOutcome <> LanInProgress then TurnButton.Caption := 'Leave LAN game'
-      else if LANPLAY.GuestTurn then TurnButton.Caption := 'Player 2 | Pass turn'
-      else TurnButton.Caption := 'Player 1 is playing';
-    end;
-    if not ConnectedNow and (LanOutcome = LanInProgress) then
-      if MAP.LocaleMode = 0 then TurnButton.Caption := 'LAN-Verbindung'
-      else TurnButton.Caption := 'LAN connection';
-    if WorldError = '' then ConnectionLabel.Caption := LANPLAY.GuestStatus
-    else if MAP.LocaleMode = 0 then ConnectionLabel.Caption := 'Spielstand abgelehnt (' + WorldError + ')'
-    else ConnectionLabel.Caption := 'Game state rejected (' + WorldError + ')';
-    if ConnectedNow and not WasConnected then
-    begin
-      TForm(MAP.BackgroundFormPtr).Hide;
-      TForm(Owner).BringToFront;
-    end;
-    if not ConnectedNow and WasConnected then LastWorldStatusSerial := 0;
-    WasConnected := ConnectedNow;
-    ConnectionPanel.Visible := not ConnectedNow;
-    TurnButton.Enabled := (ConnectedNow and LANPLAY.GuestTurn) or (LanOutcome <> LanInProgress);
-    Exit;
-  end;
   if ConnectedNow and not WasConnected then
   begin
-    LanWaitingForGuest := False;
     TForm(MAP.BackgroundFormPtr).Hide;
     TForm(Owner).BringToFront;
   end;
+  if LanGuest then
+  begin
+    if WorldError = '' then ConnectionLabel.Caption := LANPLAY.GuestStatus
+    else ConnectionLabel.Caption := Local('Game state rejected (', 'Spielstand abgelehnt (') + WorldError + ')';
+    if not ConnectedNow and WasConnected then LastWorldStatusSerial := 0;
+    ConnectionPanel.Visible := not ConnectedNow;
+  end;
   WasConnected := ConnectedNow;
-  if (ActiveCompany = 2) and not ConnectedNow and not LanWaitingForGuest and
-    (LanOutcome = LanInProgress) then ChangeTurn(1);
-  TurnButton.Enabled := ConnectedNow or LanWaitingForGuest or (LanOutcome <> LanInProgress);
-  if MAP.LocaleMode = 0 then
-    if LanOutcome <> LanInProgress then TurnButton.Caption := 'LAN-Spiel verlassen'
-    else if LanWaitingForGuest then TurnButton.Caption := 'Warte | Zug zur'#$FC'ckholen'
-    else if ActiveCompany = 2 then TurnButton.Caption := 'Spieler 2 | Zug zur'#$FC'ckholen'
-    else if ConnectedNow then TurnButton.Caption := 'Spieler 1 | Zug abgeben'
-    else TurnButton.Caption := 'Warte auf Spieler 2'
-  else
-    if LanOutcome <> LanInProgress then TurnButton.Caption := 'Leave LAN game'
-    else if LanWaitingForGuest then TurnButton.Caption := 'Waiting | Reclaim turn'
-    else if ActiveCompany = 2 then TurnButton.Caption := 'Player 2 | Reclaim turn'
-    else if ConnectedNow then TurnButton.Caption := 'Player 1 | Pass turn'
-    else TurnButton.Caption := 'Waiting for player 2';
+  StateButton.Enabled := LanOutcome <> LanInProgress;
+  StateButton.Visible := StateButton.Enabled or not ConnectedNow;
+  if StateButton.Enabled then StateButton.Caption := Local('Leave LAN game', 'LAN-Spiel verlassen')
+  else if LanGuest then StateButton.Caption := Local('LAN connection', 'LAN-Verbindung')
+  else StateButton.Caption := Local('Waiting for player 2', 'Warte auf Spieler 2');
 end;
 
 procedure TLanGame.Poll(Sender: TObject);
 begin
-  UpdateTurnButton(nil);
+  UpdateStateButton;
   RefreshNetworkStatus;
-end;
-
-procedure TLanGame.ChangeTurn(Company: Byte);
-var
-  Main: THauptschirm;
-  BusinessList: Pointer;
-begin
-  LANPLAY.InvalidateGuestTurn;
-  LanWaitingForGuest := False;
-  Main := THauptschirm(MAP.MainScreenFormPtr);
-  MAP.DragPreviewActiveFlag := 0;
-  Main.NSScrollBildMouseUp(Main.NSScrollbild, mbLeft, [], 0, 0);
-  Main.WOScrollBildMouseUp(Main.WOScrollbild, mbLeft, [], 0, 0);
-  if TInfoBoxState(MAP.InfoBoxFormPtr^).InfoBoxActive <> 0 then HideInfoBox(MAP.InfoBoxFormPtr);
-  MAP.WindowUiState.InfoBoxLatched := 0;
-  BusinessList := GFX.PPointerSlot(@MAP.MenuWindowOffset)^;
-  if TForm(BusinessList).Visible then
-  begin
-    UBERMENU.HideMenu(BusinessList);
-    UBERMENU.ReleaseMenuResources(BusinessList);
-  end;
-  MAP.MainMenuItemIndex := 22;
-  SESSION.ToggleSelectedModeButton;
-  ActiveCompany := Company;
-  PFinanceInteractionView(MAP.FinanceMenuFormPtr)^.PressedButton := 17;
-  GELDMENU.SelectLanFinanceCompany;
-  WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
-  RedrawMainMap(nil);
-  UpdateTurnButton(nil);
+  { Until the host's world has it. }
+  if LANPLAY.GuestTurn and (LanPlayerName <> '') and (TileOwnerDisplayNames[2] <> LanPlayerName) then
+    LANPLAY.SendAction(NameAction + LanPlayerName);
 end;
 
 { A clicked button would keep the keyboard focus and with it every game shortcut. }
@@ -159,14 +103,9 @@ begin
   TForm(Owner).ActiveControl := nil;
 end;
 
-procedure TLanGame.TurnButtonClick(Sender: TObject);
+procedure TLanGame.StateButtonClick(Sender: TObject);
 begin
-  if LanOutcome <> LanInProgress then TForm(MAP.EndFormPtr).Show
-  else if LanGuest then
-  begin
-    if LANPLAY.GuestTurn then LANPLAY.SendAction(PassTurnCommand);
-  end
-  else if LANPLAY.Connected or LanWaitingForGuest then ChangeTurn(3 - ActiveCompany);
+  TForm(MAP.EndFormPtr).Show;
   ReturnKeyboardFocus;
 end;
 
@@ -213,10 +152,10 @@ begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
   if MAP.LocaleMode = 0 then
     if LanOutcome = LanDraw then Text := 'LAN-Spiel beendet - unentschieden'
-    else Text := LanCompanyName(LanOutcome) + ' gewinnt das LAN-Spiel'
+    else Text := TileOwnerDisplayNames[LanOutcome] + ' gewinnt das LAN-Spiel'
   else
     if LanOutcome = LanDraw then Text := 'LAN match ended in a draw'
-    else Text := LanCompanyName(LanOutcome) + ' wins the LAN match';
+    else Text := TileOwnerDisplayNames[LanOutcome] + ' wins the LAN match';
   Banner := Game.OutcomeBanner;
   Banner.Width := GFX.MinInt32(448 * UIScale, Main.ClientWidth - 16 * UIScale);
   Banner.Height := 40 * UIScale;
@@ -234,7 +173,7 @@ begin
     DrawText(Handle, PChar(Text), Length(Text), Bounds, DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
   end;
   Banner.Visible := True;
-  Game.UpdateTurnButton(nil);
+  Game.UpdateStateButton;
 end;
 
 procedure ListGameWindows(var GameForms: TGameWindows);
@@ -255,8 +194,8 @@ procedure TLanGame.ConnectGuest(Sender: TObject);
 begin
   LANPLAY.StopGuest;
   WorldError := '';
-  LANPLAY.StartGuest(LanJoinAddress, ApplyGuestState, LANWORLD.ShowFigures, MAP.LocaleMode = 0);
-  UpdateTurnButton(nil);
+  LANPLAY.StartGuest(LanJoinAddress, ApplyGuestState, LANWORLD.ShowFigures, LANSOUND.PlayFromHost, MAP.LocaleMode = 0);
+  UpdateStateButton;
 end;
 
 procedure TLanGame.LeaveGuest(Sender: TObject);
@@ -272,7 +211,7 @@ var
 begin
   if Assigned(PreviousMessageHandler) then PreviousMessageHandler(Msg, Handled);
   if Handled then Exit;
-  if Saving or ((Msg.hwnd = SaveButton.Handle) or (Msg.hwnd = TurnButton.Handle)) then Exit;
+  if Saving or ((Msg.hwnd = SaveButton.Handle) or (Msg.hwnd = StateButton.Handle)) then Exit;
   if not (((Msg.message >= WM_KEYDOWN) and (Msg.message <= WM_SYSDEADCHAR)) or
     ((Msg.message >= WM_MOUSEFIRST) and (Msg.message <= WM_MOUSELAST))) then Exit;
   Window := Msg.hwnd;
@@ -290,12 +229,7 @@ begin
       else if (Msg.message = WM_KEYDOWN) and (Msg.wParam = VK_F8) and (GetKeyState(VK_CONTROL) < 0) then
         Exit { the performance display changes nothing in the game }
       else if IsNetworkControlClick(Msg) then Exit
-      else if (ActiveCompany = 2) or (LanOutcome <> LanInProgress) then
-      begin
-        Handled := True;
-        if (LanOutcome = LanInProgress) and (Msg.message = WM_KEYDOWN) and
-          (Msg.wParam = VK_TAB) and (GetKeyState(VK_CONTROL) < 0) then ChangeTurn(1);
-      end;
+      else if LanOutcome <> LanInProgress then Handled := True;
       Exit;
     end;
 end;
@@ -303,21 +237,20 @@ end;
 procedure CaptureNews(var News: TNews);
 begin
   FillChar(News, SizeOf(News), 0);
-  News.Company := ActiveCompany;
   News.Outcome := LanOutcome;
   News.Status := GFX.LanCompanyStatusSerial;
   News.FirstBalance := ActorLedgerAndWave.Balances[1];
   News.SecondBalance := ActorLedgerAndWave.Balances[2];
 end;
 
-procedure CaptureGameState(var State: AnsiString; var GuestTurn: Boolean);
+procedure CaptureGameState(var State: AnsiString; var GuestMayAct: Boolean);
 begin
   LANWORLD.CaptureWorld(State);
-  GuestTurn := (ActiveCompany = 2) and LANPLAY.Connected and not LanSimulationPaused;
+  GuestMayAct := LANPLAY.Connected and not LanSimulationPaused;
   CaptureNews(LastNews);
 end;
 
-{ Money moved, the turn passed or a message came up. The rest may wait for the next full message. }
+{ Money moved, the game ended or a message came up. The rest may wait for the next full message. }
 function NewsIsUrgent: Boolean;
 var
   News: TNews;
@@ -412,12 +345,34 @@ begin
   end;
 end;
 
+{ Both players act at any time. The host acts as company 2 while it carries out what the guest did, and must not lose
+  what its own player is doing. }
 function ApplyGuestAction(const Action: AnsiString): Boolean;
+var
+  SavedInput: MAP.TPointerInputState;
+  SavedDrag: Byte;
+  Name: string;
 begin
   Result := True;
-  if (Game = nil) or (ActiveCompany <> 2) or not LANPLAY.Connected or LanSimulationPaused then Exit;
-  if Action = PassTurnCommand then Game.ChangeTurn(1)
-  else Result := LANCMD.ApplyLanCommand(Action);
+  if (Action <> '') and (Action[1] = NameAction) then
+  begin
+    Name := CleanPlayerName(Copy(Action, 2, 255));
+    if Name = '' then Exit;
+    TileOwnerDisplayNames[2] := Name;
+    PlayerNames[1] := Name;
+    Exit;
+  end;
+  if (Game = nil) or not LANPLAY.Connected or LanSimulationPaused then Exit;
+  SavedInput := MAP.PointerInput;
+  SavedDrag := MAP.DragPreviewActiveFlag;
+  ActiveCompany := 2;
+  try
+    Result := LANCMD.ApplyLanCommand(Action);
+  finally
+    ActiveCompany := 1;
+    MAP.PointerInput := SavedInput;
+    MAP.DragPreviewActiveFlag := SavedDrag;
+  end;
 end;
 
 procedure StartLanGame;
@@ -429,12 +384,12 @@ begin
   if not LanMatch or (Game <> nil) then Exit;
   Main := THauptschirm(MAP.MainScreenFormPtr);
   Game := TLanGame.Create(Main);
-  Game.TurnButton := TButton.Create(Game);
-  Game.TurnButton.Parent := Main;
-  Game.TurnButton.SetBounds(24 * UIScale, 0, 216 * UIScale, 16 * UIScale);
-  Game.TurnButton.OnClick := Game.TurnButtonClick;
-  Game.TurnButton.TabStop := False;
-  Game.TurnButton.Enabled := False;
+  Game.StateButton := TButton.Create(Game);
+  Game.StateButton.Parent := Main;
+  Game.StateButton.SetBounds(24 * UIScale, 0, 216 * UIScale, 16 * UIScale);
+  Game.StateButton.OnClick := Game.StateButtonClick;
+  Game.StateButton.TabStop := False;
+  Game.StateButton.Enabled := False;
   if LanGuest then
   begin
     Game.ConnectionPanel := TPanel.Create(Game);
@@ -502,7 +457,7 @@ begin
     LANPLAY.StartHost(LanHostAddress, Main.Handle, CaptureGameState, LANWORLD.CaptureFigures, NewsIsUrgent, ApplyGuestAction,
       MAP.LocaleMode = 0);
   end;
-  Game.UpdateTurnButton(nil);
+  Game.UpdateStateButton;
   ShowLanOutcome;
 end;
 

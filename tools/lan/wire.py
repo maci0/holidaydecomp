@@ -12,8 +12,8 @@ PORT = 17492
 MAX_HEADER = 4  # bytes: kind + size * 8, seven bits to a byte, lowest first
 REPLY = struct.Struct("<3i")
 MAX_STATE = 8 * 1024 * 1024
-HELLO = b"Holiday LAN protocol HILAN005"  # WireHello in LANPLAY.PAS
-KINDS = {1: "hello", 2: "approved", 3: "declined", 4: "busy", 5: "state", 6: "action", 7: "ping"}
+HELLO = b"Holiday LAN protocol HILAN006"  # WireHello in LANPLAY.PAS
+KINDS = {0: "moment", 1: "hello", 2: "approved", 3: "declined", 4: "busy", 5: "state", 6: "action", 7: "ping"}
 MAP_SIDE = 251
 GRID = MAP_SIDE * MAP_SIDE
 COARSE = 126 * 126
@@ -36,6 +36,8 @@ class World:
         self.year, = struct.unpack_from("<H", self.data, 275)
         self.status = self.data[10:10 + self.data[9]].decode("cp1252")
         self.status_serial, self.status_code = struct.unpack_from("<IH", self.data, 265)
+        names = (self.data[286 + 33 * i:319 + 33 * i] for i in range(8))
+        self.names = tuple(name[1:1 + name[0]].decode("cp1252", "replace") for name in names)
         self.balance = struct.unpack_from("<8i", self.data, 550)
         self.loan = struct.unpack_from("<8i", self.data, 582)
         self.advertising = tuple(self.data[682:690])
@@ -55,7 +57,8 @@ class World:
         owner = self.grid("owner")
         result = {"company": self.company, "outcome": self.outcome, "status": self.status_serial,
                   "date": self.year * 10000 + self.month * 100 + self.day,
-                  "ground": sum(self.grid("ground")), "height": sum(self.grid("height")), **self.counts, "actors": self.figures}
+                  "ground": sum(self.grid("ground")), "height": sum(self.grid("height")), **self.counts, "actors": self.figures,
+                  "companies": self.data[4], "rivals": sum(owner.count(i) for i in range(3, 9))}
         for i in (0, 1):
             result |= {f"balance{i + 1}": self.balance[i], f"loan{i + 1}": self.loan[i],
                        f"advertising{i + 1}": self.advertising[i], f"renovation{i + 1}": self.renovation[i],
@@ -86,7 +89,7 @@ class StateReader:
         return data
 
     def decode(self, body: bytes) -> tuple[World, int]:
-        """The world and the guest's turn, 0 while the host plays."""
+        """The world and the number the guest puts on its actions, 0 while it may not act."""
         self.send(struct.pack("<i", len(body)) + body)
         size, turn, figures = REPLY.unpack(self.receive(REPLY.size))
         if size < 0:

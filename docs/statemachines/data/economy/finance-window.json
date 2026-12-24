@@ -147,7 +147,7 @@
         "ShowFinanceWindow"
       ],
       "doc": "Open on the requested tab; SetFinanceViewMode only when it differs.",
-      "src": "GELDMENU.PAS:1296"
+      "src": "GELDMENU.PAS:1299"
     },
     {
       "from": "shown",
@@ -160,7 +160,7 @@
         "ShowFinanceWindow"
       ],
       "doc": "Reopening an open window refreshes it.",
-      "src": "GELDMENU.PAS:1298"
+      "src": "GELDMENU.PAS:1301"
     },
     {
       "from": "shown",
@@ -194,7 +194,7 @@
         "CloseFinanceWindow"
       ],
       "doc": "Close: sound 14, mode button 4 deactivated, height 0.",
-      "src": "GELDMENU.PAS:1328"
+      "src": "GELDMENU.PAS:1331"
     },
     {
       "from": "shown",
@@ -227,20 +227,20 @@
         "CloseFinanceWindow"
       ],
       "doc": "Escape or another close while collapsed.",
-      "src": "GELDMENU.PAS:1524"
+      "src": "GELDMENU.PAS:1527"
     },
     {
       "from": "shown",
       "to": "shown",
       "event": "space",
       "doc": "Space brings the main screen forward; the window stays open behind it.",
-      "src": "GELDMENU.PAS:1525"
+      "src": "GELDMENU.PAS:1528"
     }
   ],
   "notes": [
-    "Opened from DATEN.PAS:1703 (MAIN) and SESSION.PAS:559 (ENGLISH) as mode button 4; closed from DATEN.PAS:1648 and SESSION.PAS:504 when another mode is chosen.",
+    "Opened from DATEN.PAS:1716 (MAIN) and SESSION.PAS:559 (ENGLISH) as mode button 4; closed from DATEN.PAS:1661 and SESSION.PAS:504 when another mode is chosen.",
     "Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.",
-    "Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1547).",
+    "Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1550).",
     "What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger."
   ]
 }

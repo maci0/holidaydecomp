@@ -803,7 +803,7 @@ begin
   begin
     if Actor = 0 then Actor := ActiveCompany;
     Inc(LanFinanceAccounts[Actor][AccountIndex], Amount);
-    if Actor = ActiveCompany then
+    if (Actor = ActiveCompany) and not GFX.ActsForGuest then
       Window^.AccountValues[AccountIndex] := LanFinanceAccounts[Actor][AccountIndex];
     Exit;
   end;
@@ -1122,6 +1122,9 @@ procedure RefreshFinanceTotalsIfVisible(var Window: TFinanceWindowStateView);
 var
   UnusedFrameWord: Word;
 begin
+{$IFDEF MULTIPLAYER}
+  if GFX.ActsForGuest then Exit;
+{$ENDIF}
   if TControl(@Window).Height > 0 then
     RefreshFinanceAccountTotals(Window);
 end;

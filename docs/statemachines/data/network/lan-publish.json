@@ -81,7 +81,7 @@
       "role": "internal",
       "type": "int",
       "init": 0,
-      "doc": "Last token issued for a guest turn.",
+      "doc": "Last permission token issued.",
       "min": 0
     },
     {
@@ -97,7 +97,7 @@
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether the host capture authorizes the guest turn."
+      "doc": "Whether the host capture lets the guest act."
     },
     {
       "name": "Stopping",
@@ -125,7 +125,7 @@
     {
       "id": "capture",
       "label": "Capture",
-      "doc": "The send queue is empty, and ten game ticks have passed (two if money, the turn, the result or a message changed), a guest action was applied, or 300 ms passed without a tick."
+      "doc": "The send queue is empty, and ten game ticks have passed (two if money, the result or a message changed), a guest action was applied, or 300 ms passed without a tick."
     },
     {
       "id": "queue",
@@ -149,13 +149,13 @@
     {
       "id": "select-encoding",
       "label": "Select encoding",
-      "doc": "The outgoing turn token has been selected.",
+      "doc": "The outgoing token has been selected.",
       "kind": "choice"
     },
     {
       "id": "queue-update",
       "label": "Queue update",
-      "doc": "The message carries what changed: the turn token, the world and the figures of each tick, compressed."
+      "doc": "The message carries what changed: the token, the world and the figures of each tick, compressed."
     },
     {
       "id": "skipped",
@@ -179,8 +179,8 @@
   "transitions": [
     {
       "to": "check",
-      "doc": "Call the capture callback for world bytes and turn permission.",
-      "src": "LANPLAY.PAS:922",
+      "doc": "Call the capture callback for world bytes and permission.",
+      "src": "LANPLAY.PAS:966",
       "from": "ready",
       "event": "capture",
       "calls": [
@@ -190,14 +190,14 @@
     {
       "to": "skipped",
       "doc": "Stop publishing when the capture marks the peer for teardown.",
-      "src": "LANPLAY.PAS:749",
+      "src": "LANPLAY.PAS:793",
       "from": "check",
       "guard": "Stopping"
     },
     {
       "to": "dropped",
       "doc": "Close the connection when the snapshot is empty or exceeds eight MiB.",
-      "src": "LANPLAY.PAS:750",
+      "src": "LANPLAY.PAS:794",
       "from": "check",
       "guard": "!Stopping && (CapturedBytes == 0 || CapturedBytes > 8388608)",
       "calls": [
@@ -207,7 +207,7 @@
     {
       "to": "select-encoding",
       "doc": "Publish a zero token when the guest lacks permission.",
-      "src": "LANPLAY.PAS:756",
+      "src": "LANPLAY.PAS:800",
       "from": "check",
       "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && !CapturedTurn",
       "actions": [
@@ -216,8 +216,8 @@
     },
     {
       "to": "select-encoding",
-      "doc": "Retain the existing token for a continuing guest turn.",
-      "src": "LANPLAY.PAS:755",
+      "doc": "Keep the token while the guest may act.",
+      "src": "LANPLAY.PAS:799",
       "from": "check",
       "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn > 0",
       "actions": [
@@ -226,8 +226,8 @@
     },
     {
       "to": "select-encoding",
-      "doc": "Issue a new positive token and wrap the turn serial after the signed maximum.",
-      "src": "LANPLAY.PAS:757",
+      "doc": "Issue a new positive token and wrap the serial after the signed maximum.",
+      "src": "LANPLAY.PAS:801",
       "from": "check",
       "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn == 0",
       "actions": [
@@ -237,15 +237,15 @@
     },
     {
       "to": "skipped",
-      "doc": "Suppress the message when world, figures and turn token are unchanged.",
-      "src": "LANPLAY.PAS:770",
+      "doc": "Suppress the message when world, figures and token are unchanged.",
+      "src": "LANPLAY.PAS:814",
       "from": "select-encoding",
       "guard": "CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn"
     },
     {
       "to": "queue-update",
       "doc": "Encode the changes. The first world is encoded against an empty baseline.",
-      "src": "LANPLAY.PAS:771",
+      "src": "LANPLAY.PAS:815",
       "from": "select-encoding",
       "guard": "!(CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn)",
       "calls": [
@@ -256,7 +256,7 @@
     {
       "to": "sent-to-queue",
       "doc": "Queue the message and commit the corresponding baseline and token.",
-      "src": "LANPLAY.PAS:783",
+      "src": "LANPLAY.PAS:827",
       "from": "queue-update",
       "event": "queue",
       "actions": [

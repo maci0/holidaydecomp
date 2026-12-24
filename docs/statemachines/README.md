@@ -8,7 +8,7 @@ The simulator opens with the original game. Switch to the HD / network mod to ex
 
 ![Atlas](svg/atlas.svg)
 
-93 machines, 539 states, 1194 transitions. 58 of 58 source files ruled on (100.0%).
+93 machines, 540 states, 1193 transitions. 60 of 60 source files ruled on (100.0%).
 
 Each machine page includes SVG and Mermaid diagrams, transition tables and source references. In the simulator, set inputs and variables, fire events, and watch state changes, outputs and calls.
 
@@ -51,7 +51,7 @@ flowchart LR
 | [app](machines/app/README.md) | 11 | 84 | 132 | [Holiday Island application flow](machines/app/app-overview.md) |
 | [economy](machines/economy/README.md) | 12 | 80 | 163 | [Holiday Island economy overview](machines/economy/economy-overview.md) |
 | [media](machines/media/README.md) | 9 | 29 | 94 | [Graphics, sound and presentation](machines/media/media-overview.md) |
-| [network](machines/network/README.md) | 10 | 76 | 122 | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) |
+| [network](machines/network/README.md) | 10 | 77 | 121 | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) |
 | [objects](machines/objects/README.md) | 11 | 52 | 130 | [Island objects and events](machines/objects/objects-overview.md) |
 | [storage](machines/storage/README.md) | 12 | 67 | 106 | [Files, state and resources](machines/storage/storage-overview.md) |
 | [ui](machines/ui/README.md) | 15 | 67 | 230 | [Interface interaction surfaces](machines/ui/ui-overview.md) |

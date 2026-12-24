@@ -174,7 +174,7 @@
         "RefreshFinanceTotalsIfVisible"
       ],
       "doc": "Totals refreshed, current rows copied to previous and zeroed.",
-      "src": "GELDMENU.PAS:1190"
+      "src": "GELDMENU.PAS:1193"
     },
     {
       "from": "lan-tracking",
@@ -188,7 +188,7 @@
         "SelectLanFinanceCompany"
       ],
       "doc": "Each LAN company's rows roll; the window reselects ActiveCompany.",
-      "src": "GELDMENU.PAS:1181"
+      "src": "GELDMENU.PAS:1184"
     },
     {
       "from": "tracking",
@@ -232,7 +232,7 @@
         "previous = 0"
       ],
       "doc": "New game clears both years (and LanFinanceAccounts in MULTIPLAYER).",
-      "src": "GELDMENU.PAS:1152"
+      "src": "GELDMENU.PAS:1155"
     }
   ],
   "notes": [

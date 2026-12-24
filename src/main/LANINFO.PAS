@@ -8,7 +8,7 @@ uses Windows, Classes;
 
 procedure CreateNetworkStatus(Owner: TComponent);
 procedure RefreshNetworkStatus;
-{ The two controls stay usable while the other player has the turn. }
+{ The two controls stay usable after the end of the game. }
 function IsNetworkControlClick(const Msg: TMsg): Boolean;
 {$ENDIF}
 

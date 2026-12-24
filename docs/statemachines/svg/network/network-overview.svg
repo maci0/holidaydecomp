@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 920" width="608" height="920" role="img" aria-labelledby="t d" data-machine="network-overview" data-body="0 74 608 846">
-<title id="t">LAN multiplayer</title><desc id="d">The host owns simulation and shares world snapshots. The guest receives state and sends commands while its turn token is active.</desc>
+<title id="t">LAN multiplayer</title><desc id="d">The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.</desc>
 <style>
 .fa-bg{fill:#fff7e7}
 .fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
@@ -60,8 +60,8 @@
 </g>
 <g class="fa-edge" data-i="5">
 <path class="fa-line" d="M188.0,432.0 L213.0,432.0 Q238.0,432.0 238.0,457.0 L238.0,581.0 Q238.0,607.0 264.0,607.0 L426.0,607.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,432.0 L213.0,432.0 Q238.0,432.0 238.0,457.0 L238.0,581.0 Q238.0,607.0 264.0,607.0 L426.0,607.0"/>
-<rect class="fa-lbg" x="294.0" y="596.0" width="68" height="20" rx="4"/>
-<text class="fa-ev" x="328.0" y="610.0" text-anchor="middle">lan-turn</text>
+<rect class="fa-lbg" x="284.0" y="596.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="328.0" y="610.0" text-anchor="middle">lan-control</text>
 </g>
 <g class="fa-edge" data-i="6">
 <path class="fa-line" d="M188.0,423.0 L426.0,423.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,423.0 L426.0,423.0"/>
@@ -113,11 +113,11 @@
 <text x="493.5" y="511" text-anchor="middle">LAN command</text>
 <text class="fa-child" x="493.5" y="529" text-anchor="middle">▸ sub-machine</text>
 </g>
-<g class="fa-state fa-final fa-sub" data-id="lan-turn" data-child="lan-turn">
-<rect x="426" y="576" width="111" height="62" rx="31"/>
-<rect class="fa-inner" x="429.5" y="579.5" width="104" height="55" rx="27.5"/>
-<text x="481.5" y="603" text-anchor="middle">LAN turn</text>
-<text class="fa-child" x="481.5" y="621" text-anchor="middle">▸ sub-machine</text>
+<g class="fa-state fa-final fa-sub" data-id="lan-control" data-child="lan-control">
+<rect x="426" y="576" width="135" height="62" rx="31"/>
+<rect class="fa-inner" x="429.5" y="579.5" width="128" height="55" rx="27.5"/>
+<text x="493.5" y="603" text-anchor="middle">LAN control</text>
+<text class="fa-child" x="493.5" y="621" text-anchor="middle">▸ sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-outcome" data-child="lan-outcome">
 <rect x="426" y="392" width="135" height="62" rx="31"/>

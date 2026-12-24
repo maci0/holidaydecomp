@@ -70,10 +70,10 @@ stateDiagram-v2
 | 0 | Not running | launch |  | Program block | The program block starts. |  |  | [`HOLIDAY.DPR:73`](../../../../src/main/HOLIDAY.DPR#L73) |
 | 1 | Program block | automatic | `other_copy` | Second copy refused | Another copy runs; no window is created. |  |  | [`HOLIDAY.DPR:74`](../../../../src/main/HOLIDAY.DPR#L74) |
 | 2 | Program block | automatic | `!other_copy` | Intro sequence | Forms are created and the message loop starts; showing the background form arms the startup timer. | `phase = 1` | `Application.CreateForm` `Application.Run` `THintergrund.FormShow` | [`HOLIDAY.DPR:113`](../../../../src/main/HOLIDAY.DPR#L113) |
-| 3 | Intro sequence | intro-done |  | Start window | Tag 500 creates and shows the start window. | `phase = 2` | `START.ShowStartWindow` | [`BACKGROU.PAS:450`](../../../../src/main/BACKGROU.PAS#L450) |
-| 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:877`](../../../../src/main/START.PAS#L877) |
-| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:1065`](../../../../src/main/START.PAS#L1065) |
-| 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:749`](../../../../src/main/BACKGROU.PAS#L749) |
+| 3 | Intro sequence | intro-done |  | Start window | Tag 500 creates and shows the start window. | `phase = 2` | `START.ShowStartWindow` | [`BACKGROU.PAS:454`](../../../../src/main/BACKGROU.PAS#L454) |
+| 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:883`](../../../../src/main/START.PAS#L883) |
+| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:1071`](../../../../src/main/START.PAS#L1071) |
+| 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:753`](../../../../src/main/BACKGROU.PAS#L753) |
 | 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:298`](../../../../src/main/ENDE.PAS#L298) |
 | 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:230`](../../../../src/main/ENDE.PAS#L230) |
 | 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:255`](../../../../src/main/ENDE.PAS#L255) |

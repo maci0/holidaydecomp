@@ -65,7 +65,7 @@ The **Play** page shows which data and languages the chosen game has. Select **P
 
 You need two computers on the same network, both with the launcher, best from the same release. Any installed data will do: the German CD, the English CD, the free assets or a mix. The players' data can differ: each sees their own graphics and language, on Windows or Linux, and the host's prices apply to both.
 
-1. **Both:** open the **Multiplayer** page and enter a name.
+1. **Both:** open the **Multiplayer** page, enter a name and choose which installed game to play with.
 2. **Host:** select **Open a lobby**.
 3. **Guest:** select the lobby in the list, then **Join the selected lobby**. The launcher searches every network of your computer, usually for a few seconds. If the list stays empty, enter the address shown on the host's screen and select **Join**.
 
@@ -76,7 +76,7 @@ You need two computers on the same network, both with the launcher, best from th
 
    ![Both players are ready in the lobby](play/lobby.png)
 
-6. **Host:** choose the island and select **2 players**. **One island** starts with land in view. Use **Load LAN game** to continue a saved match.
+6. **Host:** choose the island and the number of computer **Rivals**, then select **2 players**. **One island** starts with land in view. Use **Load LAN game** to continue a saved match.
 
    ![The host chooses the island](play/new-island.jpg)
 
@@ -84,9 +84,9 @@ You need two computers on the same network, both with the launcher, best from th
 
    ![The host lets the guest in](play/allow-guest.jpg)
 
-The players take turns. The button at the top left shows whose turn it is, and **Pass turn** hands over. The status at the bottom left should say **Connected**.
+Both players build at the same time and see each other's pointer. The status at the bottom left should say **Connected**.
 
-![It is the guest's turn](play/guest-turn.jpg)
+![The guest sees Anna's pointer](play/both-players.jpg)
 
 Only the host saves, with **Save LAN game** or Ctrl+S. The richer company in January 2056 wins. [LAN rules and limits](build.md#play-on-a-lan) has the details.
 

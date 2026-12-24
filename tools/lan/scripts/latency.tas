@@ -1,8 +1,5 @@
 # How long a guest's click takes to reach the wire, and the host to answer it with a changed world.
 include new-game.inc
-click host 120 8                    # Pass turn
-expect company == 2
-expect turn > 0
 key host ctrl+F8
 key guest ctrl+F8
 click guest 205 46                  # finance window

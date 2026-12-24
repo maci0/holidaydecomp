@@ -85,7 +85,7 @@ stateDiagram-v2
 | 9 | Main map | visit-compass |  | Compass | Expand the compass using the selected main toggle. |  |  | [`SCHIRM.PAS:225`](../../../../src/main/SCHIRM.PAS#L225) |
 | 10 | Main map | visit-vertical-scrollbar |  | Vertical scrollbar | Dispatch a left press to the vertical map scrollbar. |  |  | [`SCHIRM.PAS:616`](../../../../src/main/SCHIRM.PAS#L616) |
 | 11 | Main map | visit-common-text |  | Common text | Load the shared caption and hint resources. |  |  | [`COMMONTX.PAS:69`](../../../../src/main/COMMONTX.PAS#L69) |
-| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1733`](../../../../src/main/SCHIRM.PAS#L1733) |
+| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1734`](../../../../src/main/SCHIRM.PAS#L1734) |
 | 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1270`](../../../../src/main/SCHIRM.PAS#L1270) |
 
 ## Events

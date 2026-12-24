@@ -14,8 +14,9 @@ export function parseDiff(diff: string): Map<string, Hunk[]> {
   let file = "";
   for (const line of diff.split("\n")) {
     if (line.startsWith("--- a/")) file = line.split("/").pop() as string;
+    if (line === "--- /dev/null") file = ""; // a new file has no old lines
     const m = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
-    if (!m) continue;
+    if (!m || !file) continue;
     const hunk = { oldStart: Number(m[1]), oldCount: Number(m[2] ?? 1), newStart: Number(m[3]), newCount: Number(m[4] ?? 1) };
     out.set(file, [...(out.get(file) ?? []), hunk]);
   }

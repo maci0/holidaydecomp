@@ -232,16 +232,17 @@ the English CD, the free assets or a mix, different on each side.
    once the map opens, with `/host=192.168.1.10` only at that address of the computer.
 2. On the guest computer, run `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de`
    with the host's LAN IPv4 address. Joining skips the intro. Select **Allow Guest** on the host.
-3. The host controls Player 1 and the guest controls Player 2. Use **Pass turn**
-   to switch control. The host can select **Reclaim turn** or press Ctrl+Tab
-   and regains control if the guest disconnects.
+3. The host controls Player 1 and the guest controls Player 2, both at the same
+   time. `"/name=Anna"` sets a player's name of up to 16 characters; the host can
+   also type one on the setup screen and choose up to six computer rivals there.
 
 The host runs the simulation and sends the island when the guest joins.
 Later updates carry only what changed, compressed, once per ten game ticks. They
-leave after two ticks if money, the turn or a message changed, and at once after
+leave after two ticks if money or a message changed, and at once after
 a guest's action. The guest shows figures about a second late, tick by tick, so
 they move evenly. Each computer renders its own view and controls its camera.
-The host checks the guest's commands against the current turn and game rules.
+The host checks the guest's commands against the game rules and carries them out as
+company 2.
 The companies share a calendar and keep separate land, buildings, balances,
 loans and accounts. Omit `/host` and `/join` for solo play.
 
@@ -252,16 +253,16 @@ buildings have other classes or placement rules than its own data, because it
 draws and places them itself.
 
 The guest's first message, `WireHello` in `LANPLAY.PAS`, ends with the protocol's
-name of 8 characters, such as `HILAN005`. A host refuses a guest with another
+name of 8 characters, such as `HILAN006`. A host refuses a guest with another
 name, and the launcher's lobby compares the names found in both programs. Raise
 the number when the messages, the world data or the host's handling of a guest's
 actions change, and copy the text to `HELLO` in `tools/lan/wire.py`. Other changes
 keep it, so that different releases can play together.
 
-Use **Save LAN game** or Ctrl+S on the host during either player's turn. Choose
+Use **Save LAN game** or Ctrl+S on the host. Choose
 **Load LAN game** from the host setup screen to resume a `.lan` save. LAN files
-are separate from the solo `.map` files. If Player 2 held the saved turn, the
-calendar waits for the guest to reconnect or the host to reclaim the turn.
+are separate from the solo `.map` files. If the guest leaves, the host plays on and
+the guest can join again.
 
 At the January 2056 accounting check, the company with higher net worth wins.
 Net worth is property value plus cash minus loans. Equal totals give a draw.
@@ -270,9 +271,14 @@ Bankruptcy requires net worth below the negative loan limit and a loss in the
 previous year's accounts. Both companies going bankrupt at the same check is a
 draw. The result freezes the match and can be saved.
 
-LAN play supports two human companies on a generated island. Scenarios, computer
-opponents, auctions, scripted disasters and insurance are unavailable. Use a
+LAN play supports two human companies and up to six computer rivals on a generated
+island. Scenarios, auctions, scripted disasters and insurance are unavailable. Use a
 trusted LAN. The connection sends game state and commands without encryption.
+
+Each player sees the other's pointer on the island, with the name beside it, unless
+`/fps` limits the game to 1 to 10 frames per second. `LANCURS.PAS` sends it as a place on the island, at
+most every 50 ms. Only the host's game knows what makes a sound on the island, so
+it sends each one with its place (3 bytes, `LANSOUND.PAS`), and the guest plays those in its own view.
 
 The strip beside the lower scroll bar shows the connection state and the bytes
 per second. The network icon at the right end of the tool buttons shows the state
@@ -297,7 +303,9 @@ uv run --frozen python tools/lan/tas.py --game play/hd32-rgb --exe dist/HOLIDAY3
 
 | Script | Checks |
 | --- | --- |
-| `play.tas` | Building, terrain, demolition and finance for both companies, and the turn rules |
+| `play.tas` | Building, terrain, demolition and finance for both companies |
+| `rivals.tas` | Names, computer rivals, both players building at once, pointers and sounds |
+| `pointer.tas` | The other player's pointer on all four sides of the map |
 | `connection.tas` | Lost connections, reconnecting, and malformed messages to either side |
 | `save.tas` | Saving during a match, loading it and resuming |
 | `traffic.tas` | Bytes sent when joining, idle, building and running |

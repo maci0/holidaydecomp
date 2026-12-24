@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "dispatcher",
-  "summary": "Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.",
+  "summary": "Action receipt enforces the per-second window and the guest's permission before dispatching a world command.",
   "sources": [
     {
       "file": "src/main/LANPLAY.PAS",
@@ -48,7 +48,7 @@
       "role": "input",
       "type": "int",
       "init": 1,
-      "doc": "Turn token of the action. The packet carries its lowest byte."
+      "doc": "Permission token of the action. The packet carries its lowest byte."
     },
     {
       "name": "FTurn",
@@ -65,13 +65,6 @@
       "doc": "Whether the LAN game controller still exists."
     },
     {
-      "name": "ActiveCompany",
-      "role": "input",
-      "type": "int",
-      "init": 2,
-      "doc": "The company whose turn the host currently simulates."
-    },
-    {
       "name": "Connected",
       "role": "input",
       "type": "bool",
@@ -83,14 +76,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Whether waiting, saving or match end pauses host play."
-    },
-    {
-      "name": "PassTurn",
-      "role": "input",
-      "type": "bool",
-      "init": 0,
-      "doc": "Whether the payload is exactly the pass-turn command."
+      "doc": "Whether saving or the match's end pauses the game."
     },
     {
       "name": "CommandAccepted",
@@ -98,6 +84,13 @@
       "type": "bool",
       "init": 1,
       "doc": "Whether the application accepts the decoded action."
+    },
+    {
+      "name": "NameAction",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the action carries the guest's name."
     }
   ],
   "events": [
@@ -123,7 +116,7 @@
     {
       "id": "token",
       "label": "Token",
-      "doc": "The action count and turn token are checked.",
+      "doc": "The action count and the token are checked.",
       "kind": "choice"
     },
     {
@@ -139,9 +132,9 @@
       "kind": "choice"
     },
     {
-      "id": "passed",
-      "label": "Passed",
-      "doc": "The host reclaimed the turn for company one.",
+      "id": "named",
+      "label": "Named",
+      "doc": "The host shows the guest's name.",
       "kind": "final"
     },
     {
@@ -166,15 +159,15 @@
   "transitions": [
     {
       "to": "window",
-      "doc": "Extract the turn token from the action payload.",
-      "src": "LANPLAY.PAS:633",
+      "doc": "Read the token from the action payload.",
+      "src": "LANPLAY.PAS:663",
       "from": "ready",
       "event": "action"
     },
     {
       "to": "token",
       "doc": "Reset the window and count this as its first action.",
-      "src": "LANPLAY.PAS:625",
+      "src": "LANPLAY.PAS:655",
       "from": "window",
       "guard": "Elapsed >= 1000",
       "actions": [
@@ -184,7 +177,7 @@
     {
       "to": "token",
       "doc": "Count the action against the current window.",
-      "src": "LANPLAY.PAS:630",
+      "src": "LANPLAY.PAS:660",
       "from": "window",
       "guard": "Elapsed < 1000",
       "actions": [
@@ -194,15 +187,15 @@
     {
       "to": "rejected",
       "doc": "Reject more than 200 actions in the window.",
-      "src": "LANPLAY.PAS:631",
+      "src": "LANPLAY.PAS:661",
       "from": "token",
       "guard": "FActions > 200",
       "returns": "False"
     },
     {
       "to": "ignored",
-      "doc": "Ignore a stale turn token while keeping the peer connected.",
-      "src": "LANPLAY.PAS:633",
+      "doc": "Ignore an old token while keeping the peer connected.",
+      "src": "LANPLAY.PAS:663",
       "from": "token",
       "guard": "FActions <= 200 && (FTurn == 0 || Turn != FTurn)",
       "returns": "True"
@@ -210,7 +203,7 @@
     {
       "to": "dispatch",
       "doc": "Pass the command to the host application callback.",
-      "src": "LANPLAY.PAS:635",
+      "src": "LANPLAY.PAS:665",
       "from": "token",
       "guard": "FActions <= 200 && FTurn != 0 && Turn == FTurn",
       "calls": [
@@ -220,32 +213,25 @@
     {
       "to": "ignored",
       "doc": "Ignore the action when the guest cannot play on the host.",
-      "src": "LANGAME.PAS:411",
+      "src": "LANGAME.PAS:365",
       "from": "dispatch",
-      "guard": "!(GameExists && ActiveCompany == 2 && Connected && !Paused)",
+      "guard": "!NameAction && !(GameExists && Connected && !Paused)",
       "returns": "True"
     },
     {
-      "to": "passed",
-      "doc": "Pass the turn back to company one.",
-      "src": "LANGAME.PAS:412",
+      "to": "named",
+      "doc": "Take the guest's name.",
+      "src": "LANGAME.PAS:361",
       "from": "dispatch",
-      "guard": "GameExists && ActiveCompany == 2 && Connected && !Paused && PassTurn",
-      "actions": [
-        "ActiveCompany = 1",
-        "FTurn = 0"
-      ],
-      "calls": [
-        "TLanGame.ChangeTurn"
-      ],
+      "guard": "NameAction",
       "returns": "True"
     },
     {
       "to": "apply-command",
       "doc": "Send other payloads to the world command dispatcher.",
-      "src": "LANGAME.PAS:413",
+      "src": "LANGAME.PAS:370",
       "from": "dispatch",
-      "guard": "GameExists && ActiveCompany == 2 && Connected && !Paused && !PassTurn",
+      "guard": "!NameAction && GameExists && Connected && !Paused",
       "calls": [
         "ApplyLanCommand"
       ]
@@ -253,7 +239,7 @@
     {
       "to": "applied",
       "doc": "Return success from the command handler.",
-      "src": "LANGAME.PAS:413",
+      "src": "LANGAME.PAS:370",
       "from": "apply-command",
       "guard": "CommandAccepted",
       "returns": "True"
@@ -261,7 +247,7 @@
     {
       "to": "rejected",
       "doc": "Propagate the command validator failure.",
-      "src": "LANGAME.PAS:413",
+      "src": "LANGAME.PAS:370",
       "from": "apply-command",
       "guard": "!CommandAccepted",
       "returns": "False"

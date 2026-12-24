@@ -55,8 +55,8 @@ type
     FSides, FLists: array[Boolean] of TPanel; { on a network, over the internet }
     FName, FAddress, FCode, FSay: TEdit;
     FGames, FChat: TListBox;
-    FInternet, FCreateGame, FJoinGame, FJoinAddress, FJoinCode, FReadyButton, FStart, FCopy, FSend: TFlat;
-    FHostLine, FGuestLine, FRoomNote, FFindNote, FLanGame: TLabel;
+    FInternet, FLanGame, FCreateGame, FJoinGame, FJoinAddress, FJoinCode, FReadyButton, FStart, FCopy, FSend: TFlat;
+    FHostLine, FGuestLine, FRoomNote, FFindNote: TLabel;
     FChatLines: TStringList;
     { Settings }
     FSize, FScale, FMapScale, FFrames: TFlat;
@@ -109,6 +109,9 @@ type
     procedure ShowPath(Where: TLabel; const Path: string);
     function SoloBuild: TBuild;
     function LanFolder: string;
+    function LanFolders: TStringList;
+    procedure LanGameClick(Sender: TObject);
+    procedure LanGameChosen(Index: Integer);
     function Target: string;
     function GameLanguage(const Folder: string; Build: TBuild; var German: Boolean): Boolean;
     procedure Launch(const Folder: string; Build: TBuild; Mode: TMode; const Address: string);
@@ -562,9 +565,10 @@ begin
     FLists[Internet] := AddPanel(FFind, Middle, 24, 348, 312);
   end;
   FFindNote := AddLabel(FFind, Left_, 252, 348, '', 9, clSoft);
-  FFindNote.Height := 50;
-  FLanGame := AddLabel(FFind, Left_, 304, 348, '', 9, clMuted);
-  FLanGame.Height := 36;
+  FFindNote.Height := 48;
+  AddLabel(FFind, Left_, 302, 348, T('Your game. The other player''s data may differ.',
+    'Ihr Spiel. Der andere Spieler darf andere Daten haben.'), 9, clMuted);
+  FLanGame := AddFlat(FFind, fkDrop, Left_, 320, 340, 32, '', LanGameClick);
 
   AddLabel(FSides[False], 0, 0, 340, T('Or enter the host''s IPv4 address', 'Oder IPv4-Adresse des Gastgebers eingeben'), 10,
     clText, True);
@@ -915,25 +919,60 @@ end;
 
 function TMainForm.LanFolder: string;
 var
-  I: Integer;
-
-  function Playable(const Folder: string): Boolean;
-  var
-    German: Boolean;
-  begin
-    Result := (MissingPart(Folder, gbHD32) = '') and GameLanguage(Folder, gbHD32, German);
-  end;
-
+  Folders: TStringList;
 begin
-  Result := FSettings.Folder;
-  if Playable(Result) then Exit;
+  Folders := LanFolders;
+  try
+    if Folders.IndexOf(FSettings.Folder) >= 0 then Result := FSettings.Folder
+    else if Folders.Count > 0 then Result := Folders[0]
+    else Result := '';
+  finally
+    Folders.Free;
+  end;
+end;
+
+{ The complete installed games that can play together. }
+function TMainForm.LanFolders: TStringList;
+var
+  I: Integer;
+  German: Boolean;
+begin
+  Result := TStringList.Create;
   for I := 0 to FFolders.Count - 1 do
-    if Playable(FFolders[I]) then
-    begin
-      Result := FFolders[I];
-      Exit;
-    end;
-  Result := '';
+    if (MissingPart(FFolders[I], gbHD32) = '') and GameLanguage(FFolders[I], gbHD32, German) then Result.Add(FFolders[I]);
+end;
+
+procedure TMainForm.LanGameClick(Sender: TObject);
+var
+  Folders: TStringList;
+  Items: array of string;
+  I: Integer;
+begin
+  Scan;
+  Folders := LanFolders;
+  try
+    SetLength(Items, Folders.Count + 1);
+    for I := 0 to Folders.Count - 1 do Items[I] := ShortPath(Folders[I]) + '  -  ' + DataTitle(GameData(Folders[I]));
+    Items[Folders.Count] := T('Install another, for example with the free assets...',
+      'Ein weiteres installieren, zum Beispiel mit den freien Daten...');
+    Offer(FLanGame, Items, Folders.IndexOf(LanFolder), LanGameChosen);
+  finally
+    Folders.Free;
+  end;
+end;
+
+procedure TMainForm.LanGameChosen(Index: Integer);
+var
+  Folders: TStringList;
+begin
+  Folders := LanFolders;
+  try
+    if Index < Folders.Count then FSettings.Folder := Folders[Index] else ShowPage(pgInstall);
+  finally
+    Folders.Free;
+  end;
+  Refresh_;
+  RefreshLobby(nil);
 end;
 
 procedure TMainForm.Refresh_;
@@ -1298,12 +1337,11 @@ begin
         'the launcher and the game.', 'Alle Netzwerke dieses Computers werden durchsucht. Fehlt eine Lobby? Die Firewall ' +
         'ihres Gastgebers muss den Launcher und das Spiel zulassen.')
     else FFindNote.Caption := '';
-    FLanGame.Caption := '';
-    if Folder <> '' then
-      FLanGame.Caption := T('Your game: ', 'Ihr Spiel: ') + ShortPath(Folder) + ', ' + DataTitle(GameData(Folder)) + #13#10 +
-        T('The other player''s data may differ.', 'Der andere Spieler darf andere Daten haben.');
+    if Folder <> '' then FLanGame.Caption := ShortPath(Folder) + '  -  ' + DataTitle(GameData(Folder))
+    else FLanGame.Caption := T('None yet', 'Noch keins');
     Free := (Folder <> '') and (FGame = 0) and not FInstalling and not FDialing;
     FCreateGame.Enabled := Free and (FLobby.State = lsBrowsing);
+    FLanGame.Enabled := (FLobby.State = lsBrowsing) and (FGame = 0) and not FInstalling and not FDialing;
     FJoinAddress.Enabled := Free;
     if FLobby.State = lsJoining then FJoinAddress.Caption := T('Cancel', 'Abbrechen')
     else FJoinAddress.Caption := T('Join', 'Beitreten');

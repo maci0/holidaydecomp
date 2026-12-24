@@ -562,6 +562,8 @@ begin
         Result := Result + ' /join=' + Address;
       end;
   end;
+  if (Mode <> gmSolo) and (Settings.PlayerName <> '') then
+    Result := Result + ' "/name=' + StringReplace(Settings.PlayerName, '"', '', [rfReplaceAll]) + '"';
 end;
 
 function LanProtocol(const FileName: string): string;

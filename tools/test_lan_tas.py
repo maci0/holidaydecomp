@@ -36,7 +36,7 @@ def test_first_message_is_the_one_of_the_game() -> None:
     assert f"WireHello: array[0..{len(wire.HELLO) - 1}] of Char = '{wire.HELLO.decode()}';" in source
 
 
-@pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO[:-1] + b"4"), packet(0), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
+@pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO[:-1] + b"4"), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
 def test_bad_packets_are_rejected(data: bytes) -> None:
     with pytest.raises(ValueError):
         wire.Decoder().feed(data)

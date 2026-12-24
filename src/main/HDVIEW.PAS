@@ -23,6 +23,11 @@ procedure ScaleChild(Image: TImage);
 procedure RaiseGamePanel(Panel: TForm; Main: TControl);
 procedure ScaleImage(Image: TImage);
 procedure ScalePanel(Window: TForm; Image: TImage);
+{$IFDEF HD_WIN32}
+{ Under Wine, each window would be in the desktop's window switcher, also the closed panels, which are empty but visible.
+  Lists only the largest one from now on. Windows does that itself. }
+procedure ListOneWindow;
+{$ENDIF}
 type
   TMapAtlasKind = (GroundMapAtlas, PalmMapAtlas, House1MapAtlas, House5MapAtlas, House6MapAtlas,
     House9MapAtlas, GroundAnimationMapAtlas, GroundAnimation2MapAtlas, AutoMapAtlas, FlightMapAtlas);
@@ -64,7 +69,7 @@ var
 {$IFDEF HD_WIN32}
       ' [/fps=0 to /fps=1000] [/vsync | /novsync]' +
 {$ENDIF}
-      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /host=IPv4 | /join=IPv4 | /solo]'{$ENDIF} +
+      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /host=IPv4 | /join=IPv4 | /solo] ["/name=player"]'{$ENDIF} +
       #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
       GameTitle, MB_OK);
     Halt(1);
@@ -119,6 +124,7 @@ begin
       LanMatch := True;
       LanHostAddress := Copy(Option, 7, 15);
     end
+    else if Copy(Option, 1, 6) = '/NAME=' then DATEN.LanPlayerName := DATEN.CleanPlayerName(Copy(ParamStr(I), 7, 255))
     else if Option = '/SOLO' then LanMatch := False
     else if Copy(Option, 1, 6) = '/JOIN=' then
     begin
@@ -566,5 +572,60 @@ begin
   Window.SetBounds((Screen.Width - Image.Width) div 2, (Screen.Height - Image.Height) div 2,
     Image.Width, Image.Height);
 end;
+
+{$IFDEF HD_WIN32}
+type
+  TWindowList = class
+    procedure Update(Sender: TObject);
+  end;
+
+procedure SetListed(Window: HWND; Listed: Boolean);
+var
+  Old, New: LongInt;
+begin
+  Old := GetWindowLong(Window, GWL_EXSTYLE);
+  New := Old and not (WS_EX_APPWINDOW or WS_EX_TOOLWINDOW);
+  if Listed then New := New or WS_EX_APPWINDOW else New := New or WS_EX_TOOLWINDOW;
+  if New = Old then Exit;
+  SetWindowLong(Window, GWL_EXSTYLE, New);
+  SetWindowPos(Window, 0, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE or SWP_FRAMECHANGED);
+end;
+
+procedure TWindowList.Update(Sender: TObject);
+var
+  I, Area: Integer;
+  Largest, Form: TForm;
+begin
+  Largest := nil;
+  Area := 0;
+  for I := 0 to Screen.FormCount - 1 do
+  begin
+    Form := Screen.Forms[I];
+    if Form.HandleAllocated and Form.Visible and (Form.Width * Form.Height > Area) then
+    begin
+      Largest := Form;
+      Area := Form.Width * Form.Height;
+    end;
+  end;
+  { Questions with a title bar stay as they are. Minimized, the game has only the application's window. }
+  if IsIconic(Application.Handle) then Largest := nil;
+  SetListed(Application.Handle, Largest = nil);
+  for I := 0 to Screen.FormCount - 1 do
+    if Screen.Forms[I].HandleAllocated and (Screen.Forms[I].BorderStyle = bsNone) then
+      SetListed(Screen.Forms[I].Handle, Screen.Forms[I] = Largest);
+end;
+
+procedure ListOneWindow;
+var
+  List: TWindowList;
+begin
+  if GetProcAddress(GetModuleHandle('ntdll.dll'), 'wine_get_version') = nil then Exit;
+  List := TWindowList.Create; { until the game ends }
+  Screen.OnActiveFormChange := List.Update;
+  Application.OnMinimize := List.Update;
+  Application.OnRestore := List.Update;
+  List.Update(nil);
+end;
+{$ENDIF}
 
 end.

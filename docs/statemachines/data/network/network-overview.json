@@ -5,7 +5,7 @@
   "parent": "holiday-island",
   "subsystem": "network",
   "kind": "dispatcher",
-  "summary": "The host owns simulation and shares world snapshots. The guest receives state and sends commands while its turn token is active.",
+  "summary": "The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.",
   "sources": [
     {
       "file": "src/main/LANGAME.PAS",
@@ -98,7 +98,7 @@
     {
       "id": "lan-action",
       "label": "LAN action",
-      "doc": "Deliver an action carrying the current guest turn token."
+      "doc": "Deliver an action of the guest."
     },
     {
       "id": "lan-command",
@@ -106,9 +106,9 @@
       "doc": "Apply a guest gameplay command on the host."
     },
     {
-      "id": "lan-turn",
-      "label": "LAN turn",
-      "doc": "Wire the host turn control to the button click handler."
+      "id": "lan-control",
+      "label": "LAN control",
+      "doc": "Wire the state button to its click handler."
     },
     {
       "id": "lan-outcome",
@@ -150,14 +150,14 @@
     {
       "id": "lan-receive",
       "label": "LAN receive",
-      "doc": "An active guest reconstructs a snapshot or updates the turn token and commits the baseline after the application callback succeeds.",
+      "doc": "An active guest reconstructs a snapshot or updates its permission and commits the baseline after the application callback succeeds.",
       "kind": "final",
       "machine": "lan-receive"
     },
     {
       "id": "lan-action",
       "label": "LAN action",
-      "doc": "Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.",
+      "doc": "Action receipt enforces the per-second window and guest's permission before dispatching a world command.",
       "kind": "final",
       "machine": "lan-action"
     },
@@ -169,11 +169,11 @@
       "machine": "lan-command"
     },
     {
-      "id": "lan-turn",
-      "label": "LAN turn",
-      "doc": "The host can pass or reclaim the company turn, and reconnection, disconnection, saving and match outcome govern simulation availability.",
+      "id": "lan-control",
+      "label": "LAN control",
+      "doc": "Both players act at any time. Saving and a match result pause the game.",
       "kind": "final",
-      "machine": "lan-turn"
+      "machine": "lan-control"
     },
     {
       "id": "lan-outcome",
@@ -201,7 +201,7 @@
     {
       "to": "lan-peer",
       "doc": "Start the LAN peer with capture and action callbacks.",
-      "src": "LANGAME.PAS:495",
+      "src": "LANGAME.PAS:457",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -211,7 +211,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:922",
+      "src": "LANPLAY.PAS:966",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -221,7 +221,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:619",
+      "src": "LANPLAY.PAS:649",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -230,8 +230,8 @@
     },
     {
       "to": "lan-action",
-      "doc": "Deliver an action carrying the current guest turn token.",
-      "src": "LANPLAY.PAS:635",
+      "doc": "Deliver an action of the guest.",
+      "src": "LANPLAY.PAS:665",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -241,7 +241,7 @@
     {
       "to": "lan-command",
       "doc": "Apply a guest gameplay command on the host.",
-      "src": "LANGAME.PAS:413",
+      "src": "LANGAME.PAS:370",
       "from": "lan",
       "event": "lan-command",
       "calls": [
@@ -249,13 +249,13 @@
       ]
     },
     {
-      "to": "lan-turn",
-      "doc": "Wire the host turn control to the button click handler.",
-      "src": "LANGAME.PAS:428",
+      "to": "lan-control",
+      "doc": "Wire the state button to its click handler.",
+      "src": "LANGAME.PAS:390",
       "from": "lan",
-      "event": "lan-turn",
+      "event": "lan-control",
       "calls": [
-        "TLanGame.TurnButtonClick"
+        "TLanGame.StateButtonClick"
       ]
     },
     {
@@ -281,7 +281,7 @@
     {
       "to": "lan-world",
       "doc": "Validate the snapshot and copy its changes onto the guest world.",
-      "src": "LANGAME.PAS:338",
+      "src": "LANGAME.PAS:271",
       "from": "lan",
       "event": "lan-world",
       "calls": [

@@ -332,7 +332,7 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1733",
+      "src": "SCHIRM.PAS:1734",
       "event": "visit-main-shortcuts"
     },
     {

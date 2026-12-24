@@ -13,8 +13,8 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
-- Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:206-751). The German retail case (BACKGROU.PAS:753-1145) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:776) and goes 420 -> 422 (BACKGROU.PAS:863) instead of 420 -> 100.
-- Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:154) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
+- Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:210-755). The German retail case (BACKGROU.PAS:757-1149) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:780) and goes 420 -> 422 (BACKGROU.PAS:867) instead of 420 -> 100.
+- Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:160) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:242) on the same path. Load dialog internals are out of this slice.
 
@@ -45,7 +45,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [HOLIDAY.DPR program block: single instance, form creation, Run](machines/app/app-program-entry.md)
 
-- Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:71 and restores it at HOLIDAY.DPR:123.
+- Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:71 and restores it at HOLIDAY.DPR:128.
 - Experimental: HD_WIN32 names the mutex 'Holiday Island', with ' HD' and ' Multiplayer' suffixes, or 'Holiday Island HD LAN Guest' for a LAN guest (HOLIDAY.DPR:56-60). BILINGUAL copies Application.Title into every form caption (HOLIDAY.DPR:110). MULTIPLAYER calls LANGAME.StopLanGame in the finally block.
 - The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window.
 
@@ -65,7 +65,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md)
 
 - TDummyForm is created hidden at HOLIDAY.DPR:95. InitializeDummyCloseImage (DUMMY.PAS:43) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
-- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:494) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
+- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:498) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.
 
 ### [Pause window](machines/app/app-pause-window.md)
@@ -77,8 +77,8 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
 - Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:2091); German retail handles only toggles 1 to 6.
-- Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:1027-1050) and Start calls InitializeLanCompanies; those paths are not modelled.
-- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:885, START.PAS:1595).
+- Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:1033-1056) and Start calls InitializeLanCompanies; those paths are not modelled.
+- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:891, START.PAS:1601).
 - Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:121, load at LADEN.PAS:242, which also clears ScenarioModeFlag (LADEN.PAS:243).
 
 ### [Accounting tick](machines/economy/accounting-tick.md)
@@ -129,9 +129,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Finance window](machines/economy/finance-window.md)
 
-- Opened from DATEN.PAS:1703 (MAIN) and SESSION.PAS:559 (ENGLISH) as mode button 4; closed from DATEN.PAS:1648 and SESSION.PAS:504 when another mode is chosen.
+- Opened from DATEN.PAS:1716 (MAIN) and SESSION.PAS:559 (ENGLISH) as mode button 4; closed from DATEN.PAS:1661 and SESSION.PAS:504 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1547).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1550).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -194,6 +194,11 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - This models the shared Win16 behavior. SOUND provides German implementations and WAVEFX provides English implementations. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime.
 
+### [Company control](machines/network/lan-control.md) (HD / network mod only)
+
+- Experimental atlas of the multiplayer source.
+- The guest always lets the host run the game. A saved match whose last turn belonged to company two, from 0.27.0 or earlier, continues like any other.
+
 ### [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
@@ -221,11 +226,6 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Experimental atlas of the multiplayer source.
 - State bytes and the encoding loop are represented by measured input predicates. Run one publication attempt at a time.
 
-### [Host turn control](machines/network/lan-turn.md) (HD / network mod only)
-
-- Experimental atlas of the multiplayer source.
-- The model starts on company one. Set ActiveCompany and Waiting on initialization to explore a loaded turn, where the native values come from the save. Connected is a sampled host connection condition. The guest is always locally simulation-paused.
-
 ### [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only)
 
 - Experimental atlas of the multiplayer source.
@@ -251,8 +251,8 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1512), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:664) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1557).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1055). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1932); see plane-landing and road-traffic-step.
-- The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:226). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1416).
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1056). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1934); see plane-landing and road-traffic-step.
+- The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:227). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1416).
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
@@ -271,7 +271,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:139). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1821) and DATEN.ArmTimedEvent (DATEN.PAS:1809) instead (SCHIRM.PAS:1367). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1834) and DATEN.ArmTimedEvent (DATEN.PAS:1822) instead (SCHIRM.PAS:1367). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -288,17 +288,17 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1892).
-- EREIGN.PAS:1553 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1894).
+- EREIGN.PAS:1555 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.
 - Removal after departing (selector 30) is not traced in this slice.
-- The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:866); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:860).
-- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1253) holds for both.
+- The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:867); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:861).
+- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1255) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2235); the simulator folds them into the segment-end transition.
-- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2128), and only for vehicles on screen, so off-screen jams never clear this way.
-- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1058).
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2237); the simulator folds them into the segment-end transition.
+- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2137), and only for vehicles on screen, so off-screen jams never clear this way.
+- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1059).
 - The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1416).
 
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
@@ -309,7 +309,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1821) and DATEN.ArmTimedEvent (DATEN.PAS:1809) instead (SCHIRM.PAS:1367). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1834) and DATEN.ArmTimedEvent (DATEN.PAS:1822) instead (SCHIRM.PAS:1367). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:97). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:188) reads the same row format from another path; the caller is outside this slice.
@@ -496,4 +496,4 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [World and map](machines/world/world-overview.md)
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1704 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1717 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

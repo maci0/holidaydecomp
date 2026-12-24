@@ -73,12 +73,12 @@ stateDiagram-v2
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
 | 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
 | 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
-| 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:240`](../../../../src/main/WAVEFX.PAS#L240) |
-| 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:240`](../../../../src/main/WAVEFX.PAS#L240) |
+| 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
+| 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:56`](../../../../src/main/STATEIO.PAS#L56) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:56`](../../../../src/main/STATEIO.PAS#L56) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:422`](../../../../src/main/LANGAME.PAS#L422) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:422`](../../../../src/main/LANGAME.PAS#L422) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:377`](../../../../src/main/LANGAME.PAS#L377) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:377`](../../../../src/main/LANGAME.PAS#L377) |
 
 ## Events
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 - [Holiday Island economy overview](../economy/economy-overview.md) · Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).
 - [Interface interaction surfaces](../ui/ui-overview.md) · Map controls, Options and startup expose independent interface panels. Each link opens the corresponding local protocol or lifecycle.
 - [Island objects and events](../objects/objects-overview.md) · Map of the things that live on the island map: animated actors, timed island events and disasters, buildings under construction, company loans, the map click tools and the sabotage window.
-- [LAN multiplayer](../network/network-overview.md) (HD / network mod only) · The host owns simulation and shares world snapshots. The guest receives state and sends commands while its turn token is active.
+- [LAN multiplayer](../network/network-overview.md) (HD / network mod only) · The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.
 - [World and map](../world/world-overview.md) · Follow the entry points for terrain generation, live map tool use, computer opponents, and the overview window.
 
 ## Notes

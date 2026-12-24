@@ -1314,9 +1314,8 @@ begin
       if IOResult <> 0 then raise EInOutError.Create('Could not read the LAN game state.');
       GELDMENU.ReadLanFinanceAccounts(StateFile);
       BlockRead(StateFile, Turn, SizeOf(Turn));
-      ActiveCompany := Turn.Company;
+      ActiveCompany := 1;
       LanOutcome := Turn.Outcome;
-      LanWaitingForGuest := (ActiveCompany = 2) and (LanOutcome = LanInProgress);
       GELDMENU.SelectLanFinanceCompany;
     end;
   finally

@@ -94,8 +94,8 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Enabled | pause-timer |  | Disabled | Disable the form animation timer. |  |  | [`SCHIRM.PAS:1455`](../../../../src/main/SCHIRM.PAS#L1455) |
-| 1 | Disabled | resume-timer |  | Enabled | Enable the form animation timer. |  |  | [`SCHIRM.PAS:1461`](../../../../src/main/SCHIRM.PAS#L1461) |
+| 0 | Enabled | pause-timer |  | Disabled | Disable the form animation timer. |  |  | [`SCHIRM.PAS:1456`](../../../../src/main/SCHIRM.PAS#L1456) |
+| 1 | Disabled | resume-timer |  | Enabled | Enable the form animation timer. |  |  | [`SCHIRM.PAS:1462`](../../../../src/main/SCHIRM.PAS#L1462) |
 | 2 | Enabled | timer-tick | `!lanGuest && lanPaused` | Enabled | The experimental paused host returns before UI or simulation work. |  |  | [`SCHIRM.PAS:1262`](../../../../src/main/SCHIRM.PAS#L1262) |
 | 3 | Enabled | timer-tick | `lanGuest \|\| !lanPaused` | Status | Begin the timer callback by enabling game windows if no modal gate is holding them. |  | `DATEN.EnableGameWindowsIfUnblocked` | [`SCHIRM.PAS:1270`](../../../../src/main/SCHIRM.PAS#L1270) |
 | 4 | Status | automatic | `statusTicks == 1` | Status | When the last status tick expires, clear the status text. | `statusTicks = 0` | `GFX.DrawStatusText` | [`SCHIRM.PAS:1274`](../../../../src/main/SCHIRM.PAS#L1274) |

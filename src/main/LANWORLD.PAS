@@ -1017,8 +1017,7 @@ begin
   for I := 1 to 8 do OwnerColorState.PlayerColorOrder[I - 1] := Header.OwnerColors[I];
   for I := 1 to 8 do
   begin
-    if I <= 2 then TileOwnerDisplayNames[I] := LanCompanyName(I)
-    else TileOwnerDisplayNames[I] := Header.PlayerNames[I];
+    TileOwnerDisplayNames[I] := Header.PlayerNames[I];
     PlayerNames[I - 1] := TileOwnerDisplayNames[I];
   end;
   ActorLedgerAndWave.Balances := Header.Ledger.Balances;

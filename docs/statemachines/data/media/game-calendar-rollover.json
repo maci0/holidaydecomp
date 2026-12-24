@@ -79,7 +79,7 @@
     {
       "to": "day-incremented",
       "doc": "Increment the stored day before testing month rollover.",
-      "src": "GFX.PAS:270",
+      "src": "GFX.PAS:274",
       "from": "current-date",
       "event": "advance",
       "actions": [
@@ -90,14 +90,14 @@
     {
       "to": "current-date",
       "doc": "The new date still fits in the same month.",
-      "src": "GFX.PAS:271",
+      "src": "GFX.PAS:275",
       "from": "day-incremented",
       "guard": "day <= month_length"
     },
     {
       "to": "current-date",
       "doc": "Reset the day and move to the next month.",
-      "src": "GFX.PAS:273",
+      "src": "GFX.PAS:277",
       "from": "day-incremented",
       "guard": "day > month_length && month < 12",
       "actions": [
@@ -108,7 +108,7 @@
     {
       "to": "current-date",
       "doc": "Wrap December to January and increment the 16-bit year.",
-      "src": "GFX.PAS:277",
+      "src": "GFX.PAS:281",
       "from": "day-incremented",
       "guard": "day > month_length && month == 12",
       "actions": [

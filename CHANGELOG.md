@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- LAN and internet games are no longer turn-based: both players build at the same time. **Pass turn** is gone.
+- The host can add up to six computer rivals.
+- Each player sees the other's pointer with the name beside it.
+- Players' names from the launcher appear in the game. The host can also change the name on the setup screen.
+- The guest hears the sounds of the island, such as building sites and the harbor. Before, each sound played at most once.
+- Music goes on after the first track, also for the guest. A track that does not open no longer turns the music off.
+- Under Wine, the game is one window in the taskbar and in Alt+Tab. Before, every panel had its own.
+- The map is no longer cleared before it is redrawn, which could show as flicker while scrolling.
+- The **Multiplayer** page has a list to choose the game, for example one with the free assets.
+- The LAN protocol changed: both players need this release. Saved LAN games still load.
+
 ## 0.27.0
 
 - One 32-bit program has every addition: `HOLIDAY32HD.EXE` now also plays LAN games, and the launcher switches everything. The launcher removes the separate `HOLIDAY32MP.EXE`. LAN games stay compatible with 0.25.0 and 0.26.0.

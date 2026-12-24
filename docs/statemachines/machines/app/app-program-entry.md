@@ -53,7 +53,7 @@ stateDiagram-v2
 | 2 | Single instance check | automatic | `other_copy && win32` | Second copy refused | Experimental Win32: the 'Holiday Island' mutex already exists, so the new copy halts. |  | `CreateMutex` `CloseHandle` `Halt` | [`HOLIDAY.DPR:62`](../../../../src/main/HOLIDAY.DPR#L62) |
 | 3 | Single instance check | automatic | `!other_copy` | Creating forms | First copy: title 'Holiday Island' is set and the background form is created before installation paths are checked. | `forms_created = 1` | `Application.CreateForm(THintergrund)` `STATEIO.LoadAndValidateInstallationPaths` | [`HOLIDAY.DPR:90`](../../../../src/main/HOLIDAY.DPR#L90) |
 | 4 | Creating forms | automatic |  | Application.Run | Auction, build menu, file menu, dummy, end menu, finance, help, high score, info box, compass, load, monitor, sabotage, main screen, ending, menu and overview map forms are created, then the message loop starts. | `forms_created = 18` | `Application.CreateForm` `Application.Run` | [`HOLIDAY.DPR:113`](../../../../src/main/HOLIDAY.DPR#L113) |
-| 5 | Application.Run | quit |  | Shutdown | The message loop ended and the saved error mode is restored. |  | `SetErrorMode` | [`HOLIDAY.DPR:123`](../../../../src/main/HOLIDAY.DPR#L123) |
+| 5 | Application.Run | quit |  | Shutdown | The message loop ended and the saved error mode is restored. |  | `SetErrorMode` | [`HOLIDAY.DPR:128`](../../../../src/main/HOLIDAY.DPR#L128) |
 
 ## Events
 
@@ -78,6 +78,6 @@ stateDiagram-v2
 
 ## Notes
 
-- Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:71 and restores it at HOLIDAY.DPR:123.
+- Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:71 and restores it at HOLIDAY.DPR:128.
 - Experimental: HD_WIN32 names the mutex 'Holiday Island', with ' HD' and ' Multiplayer' suffixes, or 'Holiday Island HD LAN Guest' for a LAN guest (HOLIDAY.DPR:56-60). BILINGUAL copies Application.Title into every form caption (HOLIDAY.DPR:110). MULTIPLAYER calls LANGAME.StopLanGame in the finally block.
 - The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window.

@@ -150,7 +150,7 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANWORLD, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANWORLD, LANSOUND, {$ENDIF}{$IFDEF HD}HDVIEW, {$IFDEF HD_WIN32}FRAMES, {$ENDIF}{$ENDIF}
   WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
@@ -174,7 +174,8 @@ var
   UnusedFrameLong: LongInt;
   Coordinates: GFX.TSignedMapPoint absolute Position;
 begin
-  IsPackedPositionVisible := Byte(DARSTELL.IsMapTileVisible(Coordinates.X, Coordinates.Y));
+  IsPackedPositionVisible := Byte({$IFDEF MULTIPLAYER}LANSOUND.HeardAt{$ELSE}DARSTELL.IsMapTileVisible{$ENDIF}
+    (Coordinates.X, Coordinates.Y));
 end;
 
 {$F-}
@@ -1273,7 +1274,12 @@ begin
   VisibleActorCount := 0;
   for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
     if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].Visible = 1) then
+{$IFDEF MULTIPLAYER}
+      if DARSTELL.IsMapTileVisible(PSignedActorSlots(Slots)^[ActorIndex].TileX,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY) then
+{$ELSE}
       if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) = 1 then
+{$ENDIF}
       begin
         Inc(VisibleActorCount);
         SaveActorBackgroundForDrawing(ActorIndex);
@@ -2125,6 +2131,9 @@ end;
 { ADDRESS: MAIN 0x001168f1 }
 procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
 begin
+{$IFDEF MULTIPLAYER}
+  if LANSOUND.HeardHere then
+{$ENDIF}
   if Random(100) = 1 then
     RemoveActorSlot(ActorIndex);
   case Slots^[ActorIndex].Kind of
@@ -2562,6 +2571,14 @@ begin
       if not LanGuest then
 {$ENDIF}
         SpawnWorldAndViewportActors;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      { A picture here would show the figures ahead of their glide. }
+      if FRAMES.ShowsNextFrame then
+      begin
+        DARSTELL.MapRedrawn := True;
+        Exit;
+      end;
+{$ENDIF}{$ENDIF}
       CollectAndSortVisibleActors;
       if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
         (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then

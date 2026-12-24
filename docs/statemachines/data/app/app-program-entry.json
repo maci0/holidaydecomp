@@ -33,10 +33,10 @@
     { "from": "instance-check", "to": "already-running", "guard": "other_copy && win32", "calls": ["CreateMutex", "CloseHandle", "Halt"], "doc": "Experimental Win32: the 'Holiday Island' mutex already exists, so the new copy halts.", "src": "HOLIDAY.DPR:62" },
     { "from": "instance-check", "to": "create-forms", "guard": "!other_copy", "actions": ["forms_created = 1"], "calls": ["Application.CreateForm(THintergrund)", "STATEIO.LoadAndValidateInstallationPaths"], "doc": "First copy: title 'Holiday Island' is set and the background form is created before installation paths are checked.", "src": "HOLIDAY.DPR:90" },
     { "from": "create-forms", "to": "running", "actions": ["forms_created = 18"], "calls": ["Application.CreateForm", "Application.Run"], "doc": "Auction, build menu, file menu, dummy, end menu, finance, help, high score, info box, compass, load, monitor, sabotage, main screen, ending, menu and overview map forms are created, then the message loop starts.", "src": "HOLIDAY.DPR:113" },
-    { "from": "running", "to": "shutdown", "event": "quit", "calls": ["SetErrorMode"], "doc": "The message loop ended and the saved error mode is restored.", "src": "HOLIDAY.DPR:123" }
+    { "from": "running", "to": "shutdown", "event": "quit", "calls": ["SetErrorMode"], "doc": "The message loop ended and the saved error mode is restored.", "src": "HOLIDAY.DPR:128" }
   ],
   "notes": [
-    "Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:71 and restores it at HOLIDAY.DPR:123.",
+    "Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:71 and restores it at HOLIDAY.DPR:128.",
     "Experimental: HD_WIN32 names the mutex 'Holiday Island', with ' HD' and ' Multiplayer' suffixes, or 'Holiday Island HD LAN Guest' for a LAN guest (HOLIDAY.DPR:56-60). BILINGUAL copies Application.Title into every form caption (HOLIDAY.DPR:110). MULTIPLAYER calls LANGAME.StopLanGame in the finally block.",
     "The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window."
   ]

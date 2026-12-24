@@ -17,11 +17,9 @@ click host 245 92                   # Allow Guest
 connected
 second                              # while a guest plays
 window host "Holiday Island HD" 800x600
-click host 120 8
-expect company == 2
 expect turn > 0
 
-# a lost line gives the host its turn back and the guest dials again by itself
+# after a lost line the guest dials again by itself
 cut
 disconnected
 window host "Holiday Island LAN - Host" 430x120
@@ -29,10 +27,10 @@ asked
 click host 245 92
 connected
 expect company == 1
-expect turn == 0
+expect turn > 0
 
-# a packet of an unknown kind, then an oversized action: the host drops the line and goes on
-inject host 00
+# a pointer of a wrong size, then an oversized action: the host drops the line and goes on
+inject host 0800
 disconnected
 asked
 click host 245 92

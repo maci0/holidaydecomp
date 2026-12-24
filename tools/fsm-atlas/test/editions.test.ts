@@ -15,7 +15,7 @@ const originalById = new Map(original.map((machine) => [machine.id, machine]));
 
 test("original models and their overview links exclude the HD and network mod", () => {
   expect(validateRetailMachines(original)).toEqual([]);
-  for (const id of ["network-overview", "lan-turn", "hd-outline-text", "win32-data-spans"]) {
+  for (const id of ["network-overview", "lan-control", "hd-outline-text", "win32-data-spans"]) {
     expect(fullById.has(id)).toBe(true);
     expect(originalById.has(id)).toBe(false);
   }

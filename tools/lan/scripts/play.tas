@@ -2,18 +2,9 @@
 include new-game.inc
 bytes connect
 
-# not the guest's turn: its tools do nothing
 mark
 click guest 268 46                  # raise terrain
 click guest 150 130
-hold height == mark 1.5
-expect balance2 == mark
-
-click host 120 8                    # Pass turn
-expect turn > 0
-expect company == 2
-mark
-click guest 150 130                 # the raise tool is still selected
 expect height > mark
 expect balance2 < mark
 expect balance1 == mark
@@ -38,7 +29,7 @@ click guest built
 expect placements < mark
 same 20 70 700 500 1
 shot guest guest-built
-bytes guest-turn
+bytes guest
 
 # finance window: only company 2 changes
 mark
@@ -59,25 +50,12 @@ shot guest guest-finance
 click guest 390 366                 # Close
 window guest "Holiday Island LAN - Guest" 800x600
 
-# the host is locked out until it takes the turn back
-mark
-click host 357 46
-click host 420 180
-hold placements == mark 1.5
-expect balance1 == mark
-click guest 120 8                   # Pass turn
-expect company == 1
-expect turn == 0
+# the host plays all the while
 mark
 click host 357 46
 build host 420,180 400,250 230,430 330,330 200,250 180,110 520,160 100,350 360,450 130,500 480,120 300,150
 expect balance1 < mark
 expect balance2 == mark
-click host 120 8
-expect turn > 0
-key host ctrl+Tab                   # reclaim
-expect company == 1
-expect turn == 0
 
 # the construction site becomes a building while the calendar runs
 mark
@@ -86,6 +64,6 @@ expect date > mark
 same 20 70 700 500 1
 shot host host-end
 shot guest guest-end
-bytes host-turn
+bytes host
 alive host
 alive guest

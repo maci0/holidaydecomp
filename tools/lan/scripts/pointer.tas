@@ -1,0 +1,18 @@
+# The host points at a construction site. The guest must see the pointer on that site from all four sides.
+include new-game.inc
+click host 357 46                   # holiday homes, first choice
+build host 420,280 400,250 330,330 420,180 330,200 300,150
+sleep 1
+shot guest pointer-0
+key guest Insert
+sleep 1
+shot guest pointer-1
+key guest Insert
+sleep 1
+shot guest pointer-2
+key guest Insert
+sleep 1
+shot guest pointer-3
+expect pointer1 > 0
+alive host
+alive guest

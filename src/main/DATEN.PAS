@@ -11,11 +11,14 @@ uses MPlayer, Controls, Forms, SysUtils, UIBASE;
 const
   LocalCompanyCount = 2;
 var
-  LanMatch, LanGuest, LanWaitingForGuest: Boolean;
+  LanMatch, LanGuest: Boolean;
   ActiveCompany, LanOutcome: Byte;
   LanResumeFile: AnsiString;
+  LanPlayerName: string[16]; { from the command line, may be empty }
 function IsHumanCompany(Actor: Byte): Boolean;
 function LanCompanyName(Actor: Byte): string;
+{ Only what the game can show, at most as long as LanPlayerName. }
+function CleanPlayerName(const Name: string): string;
 {$ELSE}
 const
   ActiveCompany = 1;
@@ -201,6 +204,16 @@ function LanCompanyName(Actor: Byte): string;
 begin
   if MAP.LocaleMode = 0 then LanCompanyName := 'Spieler ' + IntToStr(Actor)
   else LanCompanyName := 'Player ' + IntToStr(Actor);
+end;
+
+function CleanPlayerName(const Name: string): string;
+var
+  I: Integer;
+begin
+  Result := '';
+  for I := 1 to Length(Name) do
+    if (Name[I] >= ' ') and (Name[I] <> #127) then Result := Result + Name[I];
+  Result := Trim(Copy(Trim(Result), 1, SizeOf(LanPlayerName) - 1));
 end;
 {$ENDIF}
 

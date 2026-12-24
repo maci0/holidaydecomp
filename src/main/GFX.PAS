@@ -194,6 +194,10 @@ function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 procedure RestoreInfoImageStrip(Left, Width: Word);
 procedure RestoreStatusImageStrip(Left, Width: Word);
+{$IFDEF MULTIPLAYER}
+{ This host is carrying out an action of its guest. }
+function ActsForGuest: Boolean;
+{$ENDIF}
 procedure DrawSignedInfoText(S: string);
 procedure DrawRightInfoText(S: string);
 procedure DrawStatusText(S: string);
@@ -1185,9 +1189,19 @@ begin
 {$ENDIF}
 end;
 
+{$IFDEF MULTIPLAYER}
+function ActsForGuest: Boolean;
+begin
+  Result := DATEN.LanMatch and (DATEN.ActiveCompany = 2) and not LANPLAY.IsGuest;
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00062211 }
 procedure DrawSignedInfoText(S: string);
 begin
+{$IFDEF MULTIPLAYER}
+  if ActsForGuest then Exit;
+{$ENDIF}
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
     DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 11, 4, 1, 120, 1, 2, S)
@@ -1214,18 +1228,11 @@ begin
 {$ENDIF}
 end;
 
-{$IFDEF MULTIPLAYER}
-function RelaysLanStatus: Boolean;
-begin
-  Result := DATEN.LanMatch and (DATEN.ActiveCompany = 2) and not LANPLAY.IsGuest;
-end;
-{$ENDIF}
-
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText(S: string);
 begin
 {$IFDEF MULTIPLAYER}
-  if RelaysLanStatus then
+  if ActsForGuest then
   begin
     LanCompanyStatus := S;
     LanCompanyStatusCode := 0;
@@ -1244,7 +1251,7 @@ begin
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
 {$IFDEF MULTIPLAYER}
-  if RelaysLanStatus then LanCompanyStatusCode := MessageIndex;
+  if ActsForGuest then LanCompanyStatusCode := MessageIndex;
 {$ENDIF}
   PlaySoundEffect(12);
 end;
@@ -1264,7 +1271,7 @@ begin
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
 {$IFDEF MULTIPLAYER}
-      if RelaysLanStatus then
+      if ActsForGuest then
       begin
         LanCompanyStatusCode := $FFFF;
         LanCompanyStatusTileX := TileX;

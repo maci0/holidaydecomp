@@ -122,14 +122,14 @@
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1703"
+      "src": "DATEN.PAS:1716"
     },
     {
       "from": "finance-window",
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1328"
+      "src": "GELDMENU.PAS:1331"
     },
     {
       "from": "idle",
@@ -143,7 +143,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1195"
+      "src": "GELDMENU.PAS:1198"
     }
   ],
   "notes": [

@@ -6,12 +6,14 @@ interface
 
 { The game's own tick has drawn a frame. False if it must show that frame itself. }
 function SmoothFrames: Boolean;
+{ A frame between ticks shows the map soon. The game need not. }
+function ShowsNextFrame: Boolean;
 procedure BeginTick;
 procedure EndTick;
 
 implementation
 uses Windows, Messages, Classes, ExtCtrls, Forms, Math, MMSystem, SysUtils,
-  ANIM, DARSTELL, DATEN, EREIGN, HDVIEW, MAP, PERFVIEW, SCHIRM;
+  ANIM, DARSTELL, DATEN, EREIGN, HDVIEW, LANCURS, MAP, PERFVIEW, SCHIRM;
 
 const
   FrameMessage = WM_USER;
@@ -51,7 +53,7 @@ var
   TickOriginX, TickOriginY, TickParity: Word;
   TickSlots, SavedSlots: TObjectSlotViews;
   Figures: TFigures;
-  Painted: array[1..LastActorSlotIndex + 1] of TRect; { what the last frame drew over the map }
+  Painted: array[1..LastActorSlotIndex + 2] of TRect; { what the last frame drew over the map }
   PaintedCount: Integer;
 
 function Clock: Int64;
@@ -78,9 +80,10 @@ begin
 end;
 
 { Repaints the window only where figures were or are, unless the map itself changed. }
-procedure ShowFrame(MapImage: TImage);
+procedure ShowFrame(MapImage: TImage; const OtherCursor: TRect);
 var
   I: Integer;
+  Part: TRect;
 
   procedure Invalidate(const Area: TRect);
   var
@@ -93,17 +96,18 @@ var
     if IntersectRect(Part, Part, MapImage.BoundsRect) then InvalidateRect(MapImage.Parent.Handle, @Part, False);
   end;
 
-  procedure Add(Slot: Integer);
+  procedure AddArea(const Area: TRect);
   begin
     Inc(PaintedCount);
-    with Slots^[Slot], Painted[PaintedCount] do
-    begin
-      Left := SmallInt(ScreenLeft);
-      Top := SmallInt(ScreenTop);
-      Right := Left + ScreenWidth;
-      Bottom := Top + ScreenHeight;
-    end;
-    if not DARSTELL.MapRedrawn then Invalidate(Painted[PaintedCount]);
+    Painted[PaintedCount] := Area;
+    if not DARSTELL.MapRedrawn then Invalidate(Area);
+  end;
+
+  procedure Add(Slot: Integer);
+  begin
+    with Slots^[Slot] do
+      AddArea(Rect(SmallInt(ScreenLeft), SmallInt(ScreenTop), SmallInt(ScreenLeft) + ScreenWidth,
+        SmallInt(ScreenTop) + ScreenHeight));
   end;
 
 begin
@@ -116,8 +120,25 @@ begin
     if Slots^[0].Kind <> 0 then Add(0);
     for I := 1 to MAP.ToolPreviewState.ActorCount do Add(I);
   end;
-  if DARSTELL.MapRedrawn then MapImage.Repaint else MapImage.Parent.Update;
+  if not IsRectEmpty(OtherCursor) then AddArea(OtherCursor);
+  if DARSTELL.MapRedrawn then
+  begin
+    { Repaint would clear the window first, which shows as flicker. }
+    Part := MapImage.BoundsRect;
+    InvalidateRect(MapImage.Parent.Handle, @Part, False);
+  end;
+  MapImage.Parent.Update;
   DARSTELL.MapRedrawn := False;
+end;
+
+function ShowsNextFrame: Boolean;
+var
+  Main: THauptschirm;
+begin
+  Main := THauptschirm(MAP.MainScreenFormPtr);
+  Result := SmoothFrames and HaveTick and Main.Visible and Main.AnimationsTimer.Enabled and
+    not IsIconic(Application.Handle) and (DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0) and
+    (DATEN.ActorFrameEnabled = 1);
 end;
 
 procedure DrawFrame;
@@ -125,12 +146,12 @@ var
   Main: THauptschirm;
   Slot: Integer;
   Remaining, Started: Extended;
+  OtherCursor: TRect;
   SavedPreview: array[1..SizeOf(MAP.ToolPreviewStorage)] of Byte;
 begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
-  if InTick or not HaveTick or not Main.Visible or not Main.AnimationsTimer.Enabled or
-    IsIconic(Application.Handle) or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) or
-    (DATEN.ActorFrameEnabled <> 1) then Exit;
+  if InTick or not ShowsNextFrame then Exit;
+  if LanMatch then LANCURS.ShareCursor(Main.Hauptbild);
   Started := Milliseconds;
   Remaining := GlideLeft;
   if not SameView then DARSTELL.MapRedrawn := True;
@@ -152,7 +173,9 @@ begin
     if ToolPreviewActive then EREIGN.UpdateMapToolPreview;
     ANIM.RenderSortedVisibleActors;
     if ToolPreviewActive then EREIGN.RenderMapToolPreview;
-    ShowFrame(Main.Hauptbild);
+    LANCURS.DrawOtherCursor(Main.Hauptbild, OtherCursor);
+    ShowFrame(Main.Hauptbild, OtherCursor);
+    LANCURS.EraseOtherCursor(Main.Hauptbild);
     if ToolPreviewActive then EREIGN.RestoreObjectBackgroundRects;
     EREIGN.RestoreSortedObjectBackgroundRects;
     PERFVIEW.CountFrame(Milliseconds - Started);

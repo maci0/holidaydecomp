@@ -1425,7 +1425,8 @@ begin
   UnusedLowByte := 0;
   Inc(MAP.AIConstruction.TaskIteration);
   if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > 0 then
-    AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2);
+    AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2
+      {$IFDEF MULTIPLAYER} + Ord(DATEN.LanMatch){$ENDIF});
 end;
 
 var

@@ -34,8 +34,8 @@ Game functions cited as the source of a machine.
 | `AllocateAndLoadTimedEvents` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `ApplyCompletedPlacementTiles` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ApplyDetectedSabotagePenalty` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
+| `ApplyGuestAction` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `ApplyGuestAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
-| `ApplyGuestAction` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
 | `ApplyGuestAction` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `ApplyGuestState` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
 | `ApplyGuestState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
@@ -147,7 +147,7 @@ Game functions cited as the source of a machine.
 | `IsNextActorStepBlocked` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `IsProjectedMapRangeVisible` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `IsValidSaveFileBaseName` | [In-game file menu](machines/storage/file-menu.md) | source |
-| `LanSimulationPaused` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `LanSimulationPaused` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `LoadGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `LoadGameResources` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `LoadGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
@@ -249,7 +249,7 @@ Game functions cited as the source of a machine.
 | `ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `ShowGameOutcomeMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowHighScoreWindow` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
-| `ShowLanOutcome` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `ShowLanOutcome` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only) | source |
 | `ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
 | `ShowNewsEntry` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
@@ -368,11 +368,11 @@ Game functions cited as the source of a machine.
 | `TLanCoder.CodeFigures` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanCoder.CodeWorld` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanCoder.CodeWorld` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
-| `TLanGame.ChangeTurn` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
-| `TLanGame.FilterHostInput` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
-| `TLanGame.SaveButtonClick` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
-| `TLanGame.TurnButtonClick` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
-| `TLanGame.UpdateTurnButton` | [Host turn control](machines/network/lan-turn.md) (HD / network mod only) | source |
+| `TLanGame.FilterHostInput` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
+| `TLanGame.Poll` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
+| `TLanGame.SaveButtonClick` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
+| `TLanGame.StateButtonClick` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
+| `TLanGame.UpdateStateButton` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `TLanPeer.AcceptGuest` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.ApproveClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.CheckConnect` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |

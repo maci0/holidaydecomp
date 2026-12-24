@@ -27,3 +27,8 @@ test("program citations move with Pascal unit citations", () => {
   const programChanges = parseDiff("--- a/src/main/HOLIDAY.DPR\n+++ b/src/main/HOLIDAY.DPR\n@@ -3,0 +4,2 @@");
   expect(moveRefs("HOLIDAY.DPR:3, 4", programChanges)).toBe("HOLIDAY.DPR:3, 6");
 });
+
+test("lines of a new file do not move the references of the file before it", () => {
+  const changes = parseDiff("--- a/OLD.PAS\n+++ b/OLD.PAS\n@@ -5,0 +6,2 @@\n--- /dev/null\n+++ b/NEW.PAS\n@@ -0,0 +1,90 @@\n");
+  expect(moveRefs("OLD.PAS:9", changes)).toBe("OLD.PAS:11");
+});

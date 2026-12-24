@@ -63,6 +63,9 @@ begin
   Check(Copy(Arguments(Settings, gbHD32, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
   Check(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
+  Settings.PlayerName := 'Ben "B" M'#252'ller';
+  Check(Copy(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2'), 62, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
+  Check(Pos('name', Arguments(Settings, gbHD32, gmSolo, '')) = 0, 'no name in a solo game');
   Check(Arguments(Settings, gbHD16, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes', '16-bit HD');
   Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');

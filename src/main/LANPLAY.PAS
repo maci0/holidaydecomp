@@ -9,14 +9,24 @@ const
   LanMaxActionBytes = 1024;
 
 type
-  TLanCapture = procedure(var State: AnsiString; var GuestTurn: Boolean);
+  TLanCapture = procedure(var State: AnsiString; var GuestMayAct: Boolean);
   TLanCaptureFigures = procedure(var Figures: TLanFigures);
   { True if the last captured state misses something the guest should not wait for. }
   TLanUrgent = function: Boolean;
   { Changes lists what differs from Previous. }
   TLanApplyState = function(const State, Previous: AnsiString; Changes: TLanCoder): Boolean;
   TLanShowFigures = function(const Figures: TLanFigures): Boolean;
+  TLanSound = packed record
+    Effect, TileX, TileY: Byte;
+  end;
+  { False if there is no such sound. }
+  TLanPlaySound = function(const Sound: TLanSound): Boolean;
   TLanAction = function(const Action: AnsiString): Boolean;
+  { Where a player points: a tile, and the way from its middle in 64ths of a tile. }
+  TLanCursor = packed record
+    TileX, TileY: Byte;
+    AcrossX, AcrossY: ShortInt;
+  end;
   TLanCount = record
     Packets, Bytes: Integer;
   end;
@@ -36,7 +46,8 @@ var
 { Address is this computer's one to listen at, or empty for all. Game is the window that the host's questions stay in front of. }
 procedure StartHost(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
   Urgent: TLanUrgent; Act: TLanAction; German: Boolean = False);
-procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; German: Boolean = False);
+procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound;
+  German: Boolean = False);
 procedure StopHost;
 procedure StopGuest;
 procedure Stop;
@@ -46,6 +57,12 @@ function GuestTurn: Boolean;
 function GuestStatus: string;
 procedure InvalidateGuestTurn;
 procedure SendAction(const Action: AnsiString);
+{ Call it often; it sends only changes, and not too many. }
+procedure SendCursor(const Cursor: TLanCursor; OnMap: Boolean);
+{ False while the other player does not point at the map. }
+function OtherCursor(var Cursor: TLanCursor): Boolean;
+{ From the host to the guest. }
+procedure SendSound(const Sound: TLanSound);
 { The host's figures have moved. }
 procedure EndHostTick;
 { Moves the guest's figures as the host's moved in one tick. }
@@ -62,8 +79,11 @@ const
   { The first message. The launcher finds this text in the program and lets only players with the same one start a game.
     Raise the number, always three digits, when the messages, the world data or the host's handling of a guest's actions
     change. }
-  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN005';
+  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN006';
   MaxHelloBytes = 64;
+  { What passes at once and is not part of the world; its size tells which: a pointer, nothing if it leaves the map,
+    or a sound. }
+  MsgMoment = 0;
   MsgHello = 1;
   MsgApproved = 2;
   MsgDeclined = 3;
@@ -81,6 +101,7 @@ const
   StateInterval = 300; { while the game does not tick }
   LongestInterval = 3000000; { microseconds; anything longer was a pause }
   PingInterval = 5000;
+  CursorInterval = 50;
   ConnectTimeout = 5000;
   ApprovalTimeout = 60000;
   PeerTimeout = 15000;
@@ -106,7 +127,9 @@ type
     FTimer: TTimer;
     FWindow: HWND; { gets SocketMessage, so that packets need not wait for the timer }
     FCoder: TLanCoder;
-    FPublishNow: Boolean;
+    FPublishNow, FCursorSent, FCursorSeen: Boolean;
+    FCursor, FOtherCursor: TLanCursor;
+    FCursorAt: DWORD;
     FActionAt, FLastWorld: Int64;
     FLastInterval: Integer; { microseconds between the last two worlds }
     FHostWindow: THostWindow;
@@ -119,6 +142,7 @@ type
     FUrgent: TLanUrgent;
     FApply: TLanApplyState;
     FShow: TLanShowFigures;
+    FPlaySound: TLanPlaySound;
     FAct: TLanAction;
     FSteps: array of TLanFigures; { the host's ticks not yet sent, or the guest's not yet shown }
     FFigures: TLanFigures; { the last ones sent }
@@ -162,7 +186,7 @@ type
     destructor Destroy; override;
     procedure Listen(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
       Urgent: TLanUrgent; Act: TLanAction);
-    procedure Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures);
+    procedure Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound);
     procedure Stop;
   end;
 
@@ -385,6 +409,8 @@ begin
   FreeAndNil(FCoder);
   FCoder := TLanCoder.Create;
   FPublishNow := False;
+  FCursorSent := False;
+  FCursorSeen := False;
   FActionAt := 0;
   FLastWorld := 0;
   FLastInterval := 0;
@@ -397,7 +423,7 @@ begin
   FActions := 0;
 end;
 
-procedure TLanPeer.Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures);
+procedure TLanPeer.Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound);
 begin
   if not ParseIPv4(IP, FRemoteAddress) then
   begin
@@ -408,6 +434,7 @@ begin
   FPeerIP := IP;
   FApply := Apply;
   FShow := Show;
+  FPlaySound := PlaySound;
   TryDial;
   FTimer.Enabled := True;
 end;
@@ -615,6 +642,9 @@ begin
     MsgHello: Result := FHosting and (FState = psHello) and (FBytes <= MaxHelloBytes);
     MsgApproved, MsgDeclined, MsgBusy:
       Result := not FHosting and (FState = psApproval) and (FBytes = 0);
+    MsgMoment:
+      Result := (FState = psActive) and ((FBytes = 0) or (FBytes = SizeOf(TLanCursor)) or
+        not FHosting and (FBytes = SizeOf(TLanSound)));
     MsgPing: Result := (FState = psActive) and (FBytes = 0);
     MsgState:
       Result := not FHosting and (FState = psActive) and
@@ -639,9 +669,23 @@ function TLanPeer.DeliverPacket: Boolean;
 var
   Started: Int64;
   Now: DWORD;
+  Sound: TLanSound;
 begin
   Result := True;
   case FKind of
+    MsgMoment:
+      if FBytes = SizeOf(TLanSound) then
+      begin
+        Move(FBody[1], Sound, SizeOf(Sound));
+        Result := FPlaySound(Sound);
+      end
+      else
+      begin
+        FCursorSeen := FBytes <> 0;
+        if not FCursorSeen then Exit;
+        Move(FBody[1], FOtherCursor, SizeOf(FOtherCursor));
+        Result := (FOtherCursor.TileX < LanSide) and (FOtherCursor.TileY < LanSide);
+      end;
     MsgHello:
       begin
         if FBody <> WireHello then
@@ -680,7 +724,7 @@ begin
         end;
         Inc(FActions);
         Result := FActions <= 200;
-        { An action for a turn that has ended meanwhile is too late. }
+        { Too late if the game was paused or saved meanwhile. }
         if Result and (FTurn <> 0) and (Ord(FBody[1]) = Byte(FTurn)) then
         begin
           Result := FAct(Copy(FBody, 2, LanMaxActionBytes));
@@ -1013,13 +1057,14 @@ begin
   end;
 end;
 
-procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; German: Boolean);
+procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound;
+  German: Boolean);
 begin
   if Peer <> nil then Exit;
   GuestError := '';
   try
     Peer := TLanPeer.Create(False, German);
-    Peer.Dial(IP, Apply, Show);
+    Peer.Dial(IP, Apply, Show, PlaySound);
   except
     on E: Exception do
     begin
@@ -1105,6 +1150,32 @@ begin
   if Peer.FActionAt = 0 then QueryPerformanceCounter(Peer.FActionAt);
   Peer.Queue(MsgAction, Payload[1], Length(Payload));
   Peer.Flush;
+end;
+
+procedure SendCursor(const Cursor: TLanCursor; OnMap: Boolean);
+begin
+  if not Connected or Peer.FInTick or (Length(Peer.FSend) <> 0) or
+    (GetTickCount - Peer.FCursorAt < CursorInterval) then Exit;
+  if OnMap = Peer.FCursorSent then
+    if not OnMap or CompareMem(@Cursor, @Peer.FCursor, SizeOf(Cursor)) then Exit;
+  Peer.FCursorAt := GetTickCount;
+  Peer.FCursorSent := OnMap;
+  Peer.FCursor := Cursor;
+  if OnMap then Peer.Queue(MsgMoment, Cursor, SizeOf(Cursor)) else Peer.QueueEmpty(MsgMoment);
+  Peer.Flush;
+end;
+
+procedure SendSound(const Sound: TLanSound);
+begin
+  if (Peer = nil) or not Peer.FHosting or not Connected then Exit;
+  Peer.Queue(MsgMoment, Sound, SizeOf(Sound));
+  if not Peer.FInTick then Peer.Flush;
+end;
+
+function OtherCursor(var Cursor: TLanCursor): Boolean;
+begin
+  Result := Connected and Peer.FCursorSeen;
+  if Result then Cursor := Peer.FOtherCursor;
 end;
 
 initialization

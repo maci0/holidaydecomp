@@ -1,7 +1,5 @@
-# Save during the guest's turn, end both games, resume from the file.
+# Save while both play, end both games, resume from the file.
 include new-game.inc
-click host 120 8
-expect turn > 0
 click guest 357 46
 build guest 300,150 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120
 key host ctrl+s
@@ -26,7 +24,7 @@ start guest /en /size=800x600
 asked
 click host 245 92
 connected
-expect company == 2                 # Player 2 held the saved turn
+expect company == 1
 expect turn > 0
 expect tiles2 == mark
 expect balance2 <= mark

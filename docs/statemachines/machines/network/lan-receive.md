@@ -4,7 +4,7 @@ Generated from [`data/network/lan-receive.json`](../../data/network/lan-receive.
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
-An active guest decodes the changes to its world, turn token and figures and commits the baseline after the application callback succeeds.
+An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.
 
 **HD / network mod only.**
 
@@ -41,7 +41,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
 | Ready |  | initial | A framed state message is ready for delivery. |  |
-| Decode |  | choice | The coder has read the turn, the world and the figures of each tick. |  |
+| Decode |  | choice | The coder has read the token, the world and the figures of each tick. |  |
 | Apply |  | choice | A complete snapshot is ready for the guest application callback. |  |
 | Rejected |  | final | ReceiveState returns false and the reader drops this connection. |  |
 | Committed |  | final | The guest has accepted this snapshot and updated its baseline. It shows the figures one tick at a time. |  |
@@ -51,12 +51,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | receive |  | Decode | Decode the turn, world and figures from the message. |  | `TLanPeer.ReceiveState` `TLanPeer.DecodeState` | [`LANPLAY.PAS:619`](../../../../src/main/LANPLAY.PAS#L619) |
-| 1 | Decode | automatic | `!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)` | Rejected | Reject a damaged message, an oversized world or a negative token. | returns `False` |  | [`LANPLAY.PAS:832`](../../../../src/main/LANPLAY.PAS#L832) |
-| 2 | Decode | automatic | `Decodes && Size > 0 && Size <= 8388608 && Turn >= 0` | Apply | Continue with the decoded world, a changed copy of the baseline. |  |  | [`LANPLAY.PAS:832`](../../../../src/main/LANPLAY.PAS#L832) |
-| 3 | Apply | automatic | `!Applied` | Rejected | Return failure when the world callback rejects the candidate. | returns `False` | `FApply` | [`LANPLAY.PAS:844`](../../../../src/main/LANPLAY.PAS#L844) |
-| 4 | Apply | automatic | `Applied && !Stopping` | Committed | Store the applied snapshot and token and update connection status. | `BaselineSize = Size`<br>`FTurn = Turn`<br>returns `True` | `FApply` `TLanPeer.SetStatus` | [`LANPLAY.PAS:850`](../../../../src/main/LANPLAY.PAS#L850) |
-| 5 | Apply | automatic | `Applied && Stopping` | Stopping | Return success while teardown prevents committing the snapshot. | returns `True` | `FApply` | [`LANPLAY.PAS:845`](../../../../src/main/LANPLAY.PAS#L845) |
+| 0 | Ready | receive |  | Decode | Decode the token, world and figures from the message. |  | `TLanPeer.ReceiveState` `TLanPeer.DecodeState` | [`LANPLAY.PAS:649`](../../../../src/main/LANPLAY.PAS#L649) |
+| 1 | Decode | automatic | `!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)` | Rejected | Reject a damaged message, an oversized world or a negative token. | returns `False` |  | [`LANPLAY.PAS:876`](../../../../src/main/LANPLAY.PAS#L876) |
+| 2 | Decode | automatic | `Decodes && Size > 0 && Size <= 8388608 && Turn >= 0` | Apply | Continue with the decoded world, a changed copy of the baseline. |  |  | [`LANPLAY.PAS:876`](../../../../src/main/LANPLAY.PAS#L876) |
+| 3 | Apply | automatic | `!Applied` | Rejected | Return failure when the world callback rejects the candidate. | returns `False` | `FApply` | [`LANPLAY.PAS:888`](../../../../src/main/LANPLAY.PAS#L888) |
+| 4 | Apply | automatic | `Applied && !Stopping` | Committed | Store the applied snapshot and token and update connection status. | `BaselineSize = Size`<br>`FTurn = Turn`<br>returns `True` | `FApply` `TLanPeer.SetStatus` | [`LANPLAY.PAS:894`](../../../../src/main/LANPLAY.PAS#L894) |
+| 5 | Apply | automatic | `Applied && Stopping` | Stopping | Return success while teardown prevents committing the snapshot. | returns `True` | `FApply` | [`LANPLAY.PAS:889`](../../../../src/main/LANPLAY.PAS#L889) |
 
 ## Events
 
@@ -69,9 +69,9 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
 | `Size` | input | int | 256 |  | Decoded world length. |
-| `Turn` | input | int | 0 |  | Decoded turn token, where zero grants no guest turn. |
+| `Turn` | input | int | 0 |  | Decoded permission token. With zero the guest may not act. |
 | `BaselineSize` | internal | int | 0 |  | Length of the current guest world baseline. |
-| `FTurn` | internal | int | 0 |  | Currently installed guest turn token. |
+| `FTurn` | internal | int | 0 |  | Current permission token. |
 | `Decodes` | input | bool | 1 |  | Whether the message ends where its changes end and every change stays inside the world and figure limits. |
 | `Applied` | input | bool | 1 |  | Whether the guest callbacks accepted the reconstructed world and figures. |
 | `Stopping` | input | bool | 0 |  | Whether the callback requested teardown before baseline commit. |

@@ -40,7 +40,8 @@ procedure AdvanceEventActors;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
+uses {$IFDEF MULTIPLAYER}LANSOUND, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
 uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
@@ -1177,7 +1178,8 @@ begin
                 end;
             MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
               begin
-                if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
+                if (Random(500) = 1) and
+                  {$IFDEF MULTIPLAYER}LANSOUND.HeardAt{$ELSE}DARSTELL.IsMapTileVisible{$ENDIF}(X, Y) then
                   case Random(2) of
                     0: PlaySoundEffect(34);
                     1: PlaySoundEffect(16);

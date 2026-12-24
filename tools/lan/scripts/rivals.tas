@@ -1,0 +1,49 @@
+# Two named players and the computer's companies build at the same time.
+start host /en /size=800x600 /name=Anna
+window host "Holiday Island HD" 500x334
+shot host rivals-menu
+click host 408 316                  # 2 players
+window host "Holiday Island LAN - Host" 430x120
+start guest /en /size=800x600 "/name=Ben B"
+asked
+click host 245 92                   # Allow Guest
+connected
+window host "Holiday Island HD" 800x600
+window guest "Holiday Island LAN - Guest" 800x600
+expect turn > 0
+named 1 Anna
+named 2 "Ben B"
+expect companies == 8
+
+# both build without waiting for each other
+mark
+click host 357 46                   # holiday homes, first choice
+click guest 357 46
+build host 420,180 400,250 230,430 330,330 200,250 180,110 520,160
+expect balance1 < mark
+expect balance2 == mark
+mark
+build guest 300,150 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120
+expect balance2 < mark
+
+# each sees where the other points
+right host 400 300
+right guest 400 300
+move host 300 300
+move guest 500 400
+sleep 0.5
+shot host rivals-pointer-host
+shot guest rivals-pointer-guest
+expect pointer1 > 0
+expect pointer2 > 0
+move host 330 200
+sleep 0.5
+shot guest rivals-pointer-moved
+
+expect sounds > 0 60                # hammering at the construction sites
+expect rivals > 0 60
+sleep 2
+shot host rivals-host
+same 20 70 700 500 3
+alive host
+alive guest

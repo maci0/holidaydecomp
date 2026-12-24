@@ -28,6 +28,7 @@ Script lines, `#` starts a comment, quotes group words:
     expect NAME OP VALUE [SECONDS]    wait until it holds; VALUE is a number or `mark`. Balances are not compared with
                                       a mark from another month or a first: during the first both companies pay
     hold NAME OP VALUE SECONDS        it holds the whole time
+    named COMPANY NAME [SECONDS]      wait until the company has that name
     asked                             the guest's request to join has reached the host
     connected | disconnected [SECONDS]
     file PLAYER PATH [SECONDS]        a non-empty file exists in that player's game directory
@@ -39,12 +40,14 @@ Script lines, `#` starts a comment, quotes group words:
     inject PLAYER HEX                 send raw bytes to that player, as if from the other
     include FILE                      relative to this script
     bytes NAME                        print and store the traffic since the last `bytes`
-Names: see World.values, plus `turn` (nonzero while the guest may act).
+Names: see World.values, plus `turn` (nonzero while the guest may act), and since the start `pointer1` and `pointer2`
+(places where that player pointed) and `sounds` (sent to the guest).
 """
 
 from __future__ import annotations
 
 import argparse
+import collections
 import contextlib
 import fnmatch
 import json
@@ -75,6 +78,7 @@ LATE_CONTAINER = 300.0
 OPERATORS = {"<": operator.lt, ">": operator.gt, "==": operator.eq, "!=": operator.ne,
              "<=": operator.le, ">=": operator.ge}
 PLAYERS = ("host", "guest")
+MOMENTS = ("pointer1", "pointer2", "sounds")
 GERMAN = {"/en": "/de", "Holiday Island LAN - Host": "Holiday Island LAN - Gastgeber",
           "Holiday Island LAN - Guest": "Holiday Island LAN - Gast", "Save LAN game": "LAN-Spiel speichern",
           "Load LAN game": "LAN-Spiel laden"}
@@ -122,6 +126,7 @@ class Proxy:
         self.sent = {"host": 0, "guest": 0}
         self.acted_at = self.world_at = 0.0  # when the last action and the last world passed
         self.worlds = self.connections = self.asked = 0  # asked: the last connection that sent a hello
+        self.moments: collections.Counter = collections.Counter()  # pointers of either player, and sounds
         self.error = ""
         self.world: World | None = None
         self.listener = socket.create_server((address, PORT))
@@ -163,6 +168,8 @@ class Proxy:
                                 self.asked = serial
                             if kind == "action":
                                 self.acted_at = now
+                            if kind == "moment":
+                                self.moments["sounds" if len(body) == 3 else f"pointer{PLAYERS.index(name) + 1}"] += 1
                             if kind == "state":
                                 self.world_at = now
                                 self.world, self.turn = self.reader.decode(body)
@@ -191,7 +198,7 @@ class Proxy:
         with self.lock:
             if self.error:
                 raise Failure(self.error)
-            return self.world.values() | {"turn": self.turn} if self.world else {}
+            return self.world.values() | {"turn": self.turn} | {n: self.moments[n] for n in MOMENTS} if self.world else {}
 
     def connected(self) -> bool:
         with self.lock:
@@ -446,6 +453,13 @@ class Session:
             case "expect", [name, op, value, *seconds]:
                 self.until(float(seconds[0]) if seconds else 5, lambda: self.compare(name, op, value),
                            lambda: f"{name} is {self.line().values().get(name)}, mark {self.marked.get(name)}")
+            case "named", [company, wanted, *seconds]:
+                def name() -> str:
+                    with self.line().lock:
+                        world = self.line().world
+                    return world.names[int(company) - 1] if world else ""
+
+                self.until(float(seconds[0]) if seconds else 5, lambda: name() == wanted, lambda: f"company {company} is {name()!r}")
             case "hold", [name, op, value, seconds]:
                 end = time.monotonic() + float(seconds)
                 while time.monotonic() < end:

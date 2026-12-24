@@ -656,6 +656,9 @@ type
   TOwnerPaletteIndices = array[0..8] of Byte;
   POwnerPaletteIndices = ^TOwnerPaletteIndices;
 {$IFDEF MULTIPLAYER}
+const
+  MaxLanOpponents = 8 - DATEN.LocalCompanyCount;
+
 procedure InitializeLanCompanies;
 {$ENDIF}
 procedure ShowStartWindow(var Window: TStartModeControlsView);
@@ -851,13 +854,16 @@ end;
 procedure InitializeLanCompanies;
 begin
   DATEN.LanResumeFile := '';
-  DATEN.LanWaitingForGuest := False;
   DATEN.LanOutcome := 0;
   if DATEN.LanGuest then DATEN.ActiveCompany := 2
   else DATEN.ActiveCompany := 1;
-  DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.LocalCompanyCount;
-  DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
+  { The guest did not see the start window; it learns the number from the host. }
+  if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxLanOpponents then
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := MaxLanOpponents;
+  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + DATEN.LocalCompanyCount;
+  DATEN.PlayerNames[0] := DATEN.CleanPlayerName(DATEN.TileOwnerDisplayNames[1]);
+  if DATEN.PlayerNames[0] = '' then DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
   DATEN.PlayerNames[1] := DATEN.LanCompanyName(2);
   DATEN.TileOwnerDisplayNames[1] := DATEN.PlayerNames[0];
   DATEN.TileOwnerDisplayNames[2] := DATEN.PlayerNames[1];
@@ -1634,9 +1640,6 @@ begin
 {$ENDIF}
   Window.TerrainPresetRowSlider.Enable(Window.StartImage);
   Window.TerrainPresetColumnSlider.Enable(Window.StartImage);
-{$IFDEF MULTIPLAYER}
-  if not DATEN.LanMatch then
-{$ENDIF}
   Window.OpponentCountSlider.Enable(Window.StartImage);
   Window.RiverCountSlider.Enable(Window.StartImage);
   Window.StartGameButton.Enable(Window.StartImage);
@@ -1657,16 +1660,9 @@ begin
   Window.FullWidthLabel.Enable(Window.StartImage);
   Window.CreditHeaderLabel.Enable(Window.StartImage);
   Window.ColorRowLeftLabel.Enable(Window.StartImage);
-{$IFDEF MULTIPLAYER}
-  if not DATEN.LanMatch then
-  begin
-{$ENDIF}
-    Window.PlayerNameLabel.Enable(Window.StartImage);
-    Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
-    Window.OpponentCountLabel.Enable(Window.StartImage);
-{$IFDEF MULTIPLAYER}
-  end;
-{$ENDIF}
+  Window.PlayerNameLabel.Enable(Window.StartImage);
+  Window.OpponentCountRowMiddleLabel.Enable(Window.StartImage);
+  Window.OpponentCountLabel.Enable(Window.StartImage);
   Window.TerrainPresetRowLeftLabel.Enable(Window.StartImage);
   Window.TerrainPresetRowCenterLabel.Enable(Window.StartImage);
   Window.TerrainPresetRowRightLabel.Enable(Window.StartImage);
@@ -1680,9 +1676,6 @@ begin
   Window.Mode0Toggle.Enable(Window.StartImage);
   Window.Mode2Toggle.Enable(Window.StartImage);
   Window.Mode1Toggle.Enable(Window.StartImage);
-{$IFDEF MULTIPLAYER}
-  if not DATEN.LanMatch then
-{$ENDIF}
   Window.PlayerNameInput.Enable(Window.StartImage);
   Window.YellowToggle.Enable(Window.StartImage);
   Window.OrangeToggle.Enable(Window.StartImage);
@@ -1936,6 +1929,10 @@ begin
   DATEN.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, 172, 76, 140, 24);
   DATEN.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, 104, 425, 15);
   DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, 170, 220, 180, 16);
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch and (DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxLanOpponents) then
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := MaxLanOpponents;
+{$ENDIF}
   DATEN.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
     IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, 304, 220, 16, 16);
   DATEN.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, 170, 240, 85, 16);
@@ -1959,6 +1956,9 @@ begin
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 280, 118, 16);
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 260, 118, 16);
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch and (DATEN.LanPlayerName <> '') then DATEN.TileOwnerDisplayNames[1] := DATEN.LanPlayerName;
+{$ENDIF}
   DATEN.PNativeStartTextInput(@Window.PlayerNameInput)^.Initialize(
     12, DATEN.TileOwnerDisplayNames[1], 9, 11, 74, 174, 156, 16);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
@@ -2098,7 +2098,7 @@ begin
   with TStartform(@Window).OpponentCountSlider do
   begin
     Minimum := 0;
-    Maximum := 7;
+    Maximum := {$IFDEF MULTIPLAYER}Ord(DATEN.LanMatch) * (MaxLanOpponents - 7) + {$ENDIF}7;
     Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DATEN.TerrainGeneratorMode of

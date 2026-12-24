@@ -1,0 +1,230 @@
+{
+  "id": "lan-control",
+  "title": "Company control",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.",
+  "sources": [
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TLanGame.UpdateStateButton",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TLanGame.StateButtonClick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TLanGame.Poll",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "ApplyGuestAction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "LanSimulationPaused",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TLanGame.SaveButtonClick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TLanGame.FilterHostInput",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "ShowLanOutcome",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "LanOutcome",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "Current outcome code, with zero meaning play continues."
+    },
+    {
+      "name": "Connected",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether LANPLAY reports the other player connected."
+    },
+    {
+      "name": "WasConnected",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Previous connection poll observation."
+    },
+    {
+      "name": "ActiveCompany",
+      "role": "internal",
+      "type": "int",
+      "init": 1,
+      "doc": "Company for which the host carries out a command."
+    },
+    {
+      "name": "Paused",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "What LanSimulationPaused returns."
+    },
+    {
+      "name": "NameAction",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the guest's action carries its name."
+    }
+  ],
+  "events": [
+    {
+      "id": "poll",
+      "label": "Poll",
+      "doc": "The button timer samples the connection four times a second."
+    },
+    {
+      "id": "guest-action",
+      "label": "Guest action",
+      "doc": "An allowed action of the guest arrives."
+    },
+    {
+      "id": "state-button",
+      "label": "State button",
+      "doc": "A player clicks the button that shows the state of the match."
+    },
+    {
+      "id": "save",
+      "label": "Save",
+      "doc": "The host clicks Save LAN game or presses Ctrl+S."
+    },
+    {
+      "id": "save-return",
+      "label": "Save return",
+      "doc": "The save dialog and any selected write have completed."
+    }
+  ],
+  "initial": "running",
+  "states": [
+    {
+      "id": "running",
+      "label": "Running",
+      "doc": "Both players play while the match is active."
+    },
+    {
+      "id": "guest-command",
+      "label": "Guest command",
+      "doc": "The host acts as company two while it carries out one command."
+    },
+    {
+      "id": "saving",
+      "label": "Saving",
+      "doc": "The host is in the save dialog or writing the selected file."
+    }
+  ],
+  "transitions": [
+    {
+      "to": "running",
+      "doc": "Update the button and the connection sample.",
+      "src": "LANGAME.PAS:83",
+      "from": "running",
+      "event": "poll",
+      "actions": [
+        "WasConnected = Connected"
+      ],
+      "calls": [
+        "TLanGame.UpdateStateButton"
+      ]
+    },
+    {
+      "to": "running",
+      "doc": "Show the end form once the match has an outcome.",
+      "src": "LANGAME.PAS:108",
+      "from": "running",
+      "event": "state-button",
+      "guard": "LanOutcome != 0",
+      "calls": [
+        "TForm.Show"
+      ]
+    },
+    {
+      "to": "running",
+      "doc": "Take the guest's name, also while the game is paused.",
+      "src": "LANGAME.PAS:361",
+      "from": "running",
+      "event": "guest-action",
+      "guard": "NameAction"
+    },
+    {
+      "to": "running",
+      "doc": "Ignore a command while the guest is gone or the game is paused.",
+      "src": "LANGAME.PAS:365",
+      "from": "running",
+      "event": "guest-action",
+      "guard": "!NameAction && (!Connected || Paused)"
+    },
+    {
+      "to": "guest-command",
+      "doc": "Keep the host player's pointer and act as company two.",
+      "src": "LANGAME.PAS:368",
+      "from": "running",
+      "event": "guest-action",
+      "guard": "!NameAction && Connected && !Paused",
+      "actions": [
+        "ActiveCompany = 2"
+      ],
+      "calls": [
+        "LANCMD.ApplyLanCommand"
+      ]
+    },
+    {
+      "to": "running",
+      "doc": "Act as company one again, also after a failure.",
+      "src": "LANGAME.PAS:372",
+      "from": "guest-command",
+      "actions": [
+        "ActiveCompany = 1"
+      ]
+    },
+    {
+      "to": "saving",
+      "doc": "Pause the game and refuse guest actions while saving.",
+      "src": "LANGAME.PAS:118",
+      "from": "running",
+      "event": "save",
+      "calls": [
+        "InvalidateGuestTurn",
+        "TSaveDialog.Create"
+      ]
+    },
+    {
+      "to": "running",
+      "doc": "Free the dialog and clear the saving flag even after failure or cancellation.",
+      "src": "LANGAME.PAS:137",
+      "from": "saving",
+      "event": "save-return",
+      "calls": [
+        "TSaveDialog.Free"
+      ]
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "The guest always lets the host run the game. A saved match whose last turn belonged to company two, from 0.27.0 or earlier, continues like any other."
+  ]
+}

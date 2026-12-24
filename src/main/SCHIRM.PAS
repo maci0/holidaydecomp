@@ -192,7 +192,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, LANSOUND, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
   {$IFDEF HD}{$IFDEF HD_WIN32}FRAMES, {$ENDIF}PERFVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
@@ -1413,7 +1413,7 @@ begin
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
-    {$IFDEF MULTIPLAYER}if LanGuest then LANPLAY.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
+    {$IFDEF MULTIPLAYER}if LanGuest then LANSOUND.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
     if DATEN.ActorFrameEnabled = 1 then
     begin
       {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
@@ -1440,8 +1440,9 @@ begin
 {$IFDEF HD}
 {$IFDEF HD_WIN32}
   EndTick;
+  MIDIPLAY.KeepMusicPlaying;
 {$IFDEF MULTIPLAYER}
-  if not LanGuest then LANPLAY.EndHostTick;
+  if not LanGuest then LANSOUND.EndHostTick;
 {$ENDIF}
   if not SmoothFrames or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) then
 {$ENDIF}

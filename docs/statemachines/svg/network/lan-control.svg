@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1089 420" width="1089" height="420" role="img" aria-labelledby="t d" data-machine="lan-control" data-body="0 74 1089 346">
+<title id="t">Company control</title><desc id="d">Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1089" height="420" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · network · 3 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Company control</text>
+<line class="fa-rule" x1="24" y1="66" x2="1065" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M796.0,40.0 C796.0,40.0 796.0,62.0 796.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M796.0,40.0 C796.0,40.0 796.0,62.0 796.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M744.0,103.6 C734.0,103.6 731.0,104.8 731.0,106.0 C731.0,107.2 734.0,108.4 744.0,108.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744.0,103.6 C734.0,103.6 731.0,104.8 731.0,106.0 C731.0,107.2 734.0,108.4 744.0,108.4"/>
+<rect class="fa-lbg" x="547.0" y="89.0" width="181" height="34" rx="4"/>
+<text class="fa-ev" x="637.5" y="103.0" text-anchor="middle">poll</text>
+<text class="fa-ac" x="637.5" y="117.0" text-anchor="middle">/ WasConnected = Connected</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M744.0,98.7 C533.0,98.7 530.0,102.3 530.0,106.0 C530.0,109.7 533.0,113.3 744.0,113.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744.0,98.7 C533.0,98.7 530.0,102.3 530.0,106.0 C530.0,109.7 533.0,113.3 744.0,113.3"/>
+<rect class="fa-lbg" x="404.0" y="89.0" width="123" height="34" rx="4"/>
+<text class="fa-ev" x="465.5" y="103.0" text-anchor="middle">state-button</text>
+<text class="fa-gd" x="465.5" y="117.0" text-anchor="middle">[LanOutcome != 0]</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M744.0,93.8 C390.0,93.8 387.0,99.9 387.0,106.0 C387.0,112.1 390.0,118.2 744.0,118.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744.0,93.8 C390.0,93.8 387.0,99.9 387.0,106.0 C387.0,112.1 390.0,118.2 744.0,118.2"/>
+<rect class="fa-lbg" x="289.0" y="89.0" width="95" height="34" rx="4"/>
+<text class="fa-ev" x="336.5" y="103.0" text-anchor="middle">guest-action</text>
+<text class="fa-gd" x="336.5" y="117.0" text-anchor="middle">[NameAction]</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M744.0,88.9 C275.0,88.9 272.0,97.4 272.0,106.0 C272.0,114.6 275.0,123.1 744.0,123.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744.0,88.9 C275.0,88.9 272.0,97.4 272.0,106.0 C272.0,114.6 275.0,123.1 744.0,123.1"/>
+<rect class="fa-lbg" x="24.0" y="89.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="103.0" text-anchor="middle">guest-action</text>
+<text class="fa-gd" x="146.5" y="117.0" text-anchor="middle">[!NameAction &amp;&amp; (!Connected || Pau…]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M786.0,128.0 C786.0,157.0 786.0,181.8 786.0,206.5 C786.0,231.3 786.0,256.0 786.0,278.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M786.0,128.0 C786.0,157.0 786.0,181.8 786.0,206.5 C786.0,231.3 786.0,256.0 786.0,278.0"/>
+<rect class="fa-lbg" x="663.0" y="186.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="785.5" y="200.0" text-anchor="middle">guest-action</text>
+<text class="fa-gd" x="785.5" y="214.0" text-anchor="middle">[!NameAction &amp;&amp; Connected &amp;&amp; !Paus…]</text>
+<text class="fa-ac" x="785.5" y="228.0" text-anchor="middle">/ ActiveCompany = 2</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M736.0,278.0 C581.0,256.0 581.0,245.0 581.0,235.5 C581.0,226.0 581.0,218.0 581.0,210.0 C581.0,202.0 581.0,194.0 581.0,182.8 C581.0,171.5 581.0,157.0 765.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M736.0,278.0 C581.0,256.0 581.0,245.0 581.0,235.5 C581.0,226.0 581.0,218.0 581.0,210.0 C581.0,202.0 581.0,194.0 581.0,182.8 C581.0,171.5 581.0,157.0 765.0,128.0"/>
+<rect class="fa-lbg" x="513.0" y="200.0" width="136" height="20" rx="4"/>
+<text class="fa-ac" x="581.0" y="214.0" text-anchor="middle">/ ActiveCompany = 1</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M827.0,128.0 C1045.0,157.0 1045.0,171.5 1045.0,182.8 C1045.0,194.0 1045.0,202.0 1045.0,210.0 C1045.0,218.0 1045.0,226.0 1045.0,235.5 C1045.0,245.0 1045.0,256.0 1000.0,278.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M827.0,128.0 C1045.0,157.0 1045.0,171.5 1045.0,182.8 C1045.0,194.0 1045.0,202.0 1045.0,210.0 C1045.0,218.0 1045.0,226.0 1045.0,235.5 C1045.0,245.0 1045.0,256.0 1000.0,278.0"/>
+<rect class="fa-lbg" x="1024.0" y="200.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="1044.5" y="214.0" text-anchor="middle">save</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M966.0,278.0 C966.0,256.0 966.0,238.5 966.0,223.9 C966.0,209.3 966.0,197.7 966.0,184.6 C966.0,171.5 966.0,157.0 806.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M966.0,278.0 C966.0,256.0 966.0,238.5 966.0,223.9 C966.0,209.3 966.0,197.7 966.0,184.6 C966.0,171.5 966.0,157.0 806.0,128.0"/>
+<rect class="fa-lbg" x="922.0" y="200.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="966.0" y="214.0" text-anchor="middle">save-return</text>
+</g>
+<circle class="fa-dot" cx="796" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="running">
+<rect x="744" y="84" width="104" height="44" rx="22"/>
+<text x="796" y="111" text-anchor="middle">Running</text>
+</g>
+<g class="fa-state" data-id="guest-command">
+<rect x="686" y="278" width="150" height="44" rx="22"/>
+<text x="761" y="305" text-anchor="middle">Guest command</text>
+</g>
+<g class="fa-state" data-id="saving">
+<rect x="931" y="278" width="104" height="44" rx="22"/>
+<text x="983" y="305" text-anchor="middle">Saving</text>
+</g>
+</g></svg>

@@ -5080,3 +5080,16 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: both retail executables match, and the LAN state and launcher checks pass. In the full test run, 1116 tests passed; three failed because `status.json` had no measurement for the new sources and pass after `make status-measure`. The scripted LAN match `play.tas` passes with the released program.
 - Verified: the new Flatpak in an empty home folder finds an installed game, downloads tailcat and opens an internet lobby. A tailcat outside it reaches that lobby with the invite code and gets its greeting. After the launcher is killed, no tailcat is left.
 - Not verified: a whole internet game with the Flatpak, and two computers on different internet connections.
+
+## 2026-12-24: LAN games in real time, rivals, names, pointers and sounds
+
+- Reason: the user played 0.27.0 on KDE and reported many windows in the window switcher, missing computer rivals, flicker while scrolling, play in turns, no player names, no choice of the free data for multiplayer, music that stops after the first track and missing sounds for the second player. They also asked to see the other player's pointer.
+- Change: both players act at any time. The host carries out the guest's actions as company 2 (`ApplyGuestAction`). `TLanGame` loses the turn button and Ctrl+Tab.
+- Change: the host chooses up to six computer rivals on the setup screen. `/name=` and the setup screen set the players' names; the guest's travels as action `N`.
+- Change: new `LANCURS.PAS` shows the other player's pointer, and new `LANSOUND.PAS` sends the sounds of the island to the guest. Both use the new message `MsgMoment`. The protocol is now `HILAN006`, so earlier releases cannot join.
+- Change: `KeepMusicPlaying` in `MIDIPLAY.PAS` replaces `UpdateMidiPlayback` in Win32 HD. It looks every two seconds whether the track has ended, not with the calendar, which stands still for the guest. A track that does not open no longer turns the music off.
+- Change: under Wine, only the largest game window is listed (`HDVIEW.ListOneWindow`). `FRAMES.ShowFrame` no longer clears the map's window before painting it.
+- Change: the launcher's **Multiplayer** page has a list of the installed games.
+- Decided by: user request.
+- Verified: both retail executables match. All eight LAN replays pass with the final build. On a virtual KDE desktop with KWin 6.8.4, the game's setup screen and a dialog are three entries in the window switcher with 0.27.0 and one with this build. Under Wine 11.23 with silent two-second tracks, host and guest each play one track after the other. In the launcher, a game with the free assets and one with the German CD can be chosen.
+- Not verified: that the flicker is gone. Neither version showed a cleared map in recordings at 1024x768 under Wine 8.0. Also not verified: the guest's sounds by ear, and Windows.

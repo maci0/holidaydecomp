@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "An active guest decodes the changes to its world, turn token and figures and commits the baseline after the application callback succeeds.",
+  "summary": "An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.",
   "sources": [
     {
       "file": "src/main/LANPLAY.PAS",
@@ -61,7 +61,7 @@
       "role": "input",
       "type": "int",
       "init": 0,
-      "doc": "Decoded turn token, where zero grants no guest turn."
+      "doc": "Decoded permission token. With zero the guest may not act."
     },
     {
       "name": "BaselineSize",
@@ -75,7 +75,7 @@
       "role": "internal",
       "type": "int",
       "init": 0,
-      "doc": "Currently installed guest turn token."
+      "doc": "Current permission token."
     },
     {
       "name": "Decodes",
@@ -116,7 +116,7 @@
     {
       "id": "decode",
       "label": "Decode",
-      "doc": "The coder has read the turn, the world and the figures of each tick.",
+      "doc": "The coder has read the token, the world and the figures of each tick.",
       "kind": "choice"
     },
     {
@@ -147,8 +147,8 @@
   "transitions": [
     {
       "to": "decode",
-      "doc": "Decode the turn, world and figures from the message.",
-      "src": "LANPLAY.PAS:619",
+      "doc": "Decode the token, world and figures from the message.",
+      "src": "LANPLAY.PAS:649",
       "from": "ready",
       "event": "receive",
       "calls": [
@@ -159,7 +159,7 @@
     {
       "to": "rejected",
       "doc": "Reject a damaged message, an oversized world or a negative token.",
-      "src": "LANPLAY.PAS:832",
+      "src": "LANPLAY.PAS:876",
       "from": "decode",
       "guard": "!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)",
       "returns": "False"
@@ -167,14 +167,14 @@
     {
       "to": "apply",
       "doc": "Continue with the decoded world, a changed copy of the baseline.",
-      "src": "LANPLAY.PAS:832",
+      "src": "LANPLAY.PAS:876",
       "from": "decode",
       "guard": "Decodes && Size > 0 && Size <= 8388608 && Turn >= 0"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the world callback rejects the candidate.",
-      "src": "LANPLAY.PAS:844",
+      "src": "LANPLAY.PAS:888",
       "from": "apply",
       "guard": "!Applied",
       "calls": [
@@ -185,7 +185,7 @@
     {
       "to": "committed",
       "doc": "Store the applied snapshot and token and update connection status.",
-      "src": "LANPLAY.PAS:850",
+      "src": "LANPLAY.PAS:894",
       "from": "apply",
       "guard": "Applied && !Stopping",
       "actions": [
@@ -201,7 +201,7 @@
     {
       "to": "stopping",
       "doc": "Return success while teardown prevents committing the snapshot.",
-      "src": "LANPLAY.PAS:845",
+      "src": "LANPLAY.PAS:889",
       "from": "apply",
       "guard": "Applied && Stopping",
       "calls": [

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2164 358" width="2164" height="358" role="img" aria-labelledby="t d" data-machine="lan-action" data-body="0 74 2164 284">
-<title id="t">Host action delivery</title><desc id="d">Action receipt enforces the per-second window and current turn token before dispatching a pass or world command.</desc>
+<title id="t">Host action delivery</title><desc id="d">Action receipt enforces the per-second window and the guest's permission before dispatching a world command.</desc>
 <style>
 .fa-bg{fill:#fff7e7}
 .fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
@@ -70,19 +70,19 @@
 <g class="fa-edge" data-i="6">
 <path class="fa-line" d="M1294.5,121.0 C1350.0,83.0 1361.0,83.0 1386.9,83.0 C1412.8,83.0 1453.7,83.0 1494.5,83.0 C1535.3,83.0 1576.2,83.0 1602.1,83.0 C1628.0,83.0 1639.0,83.0 1661.0,56.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1294.5,121.0 C1350.0,83.0 1361.0,83.0 1386.9,83.0 C1412.8,83.0 1453.7,83.0 1494.5,83.0 C1535.3,83.0 1576.2,83.0 1602.1,83.0 C1628.0,83.0 1639.0,83.0 1661.0,56.0"/>
 <rect class="fa-lbg" x="1372.0" y="65.0" width="245" height="34" rx="4"/>
-<text class="fa-gd" x="1494.5" y="79.0" text-anchor="middle">[!(GameExists &amp;&amp; ActiveCompany == …]</text>
+<text class="fa-gd" x="1494.5" y="79.0" text-anchor="middle">[!NameAction &amp;&amp; !(GameExists &amp;&amp; Co…]</text>
 <text class="fa-ac" x="1494.5" y="93.0" text-anchor="middle">/ return True</text>
 </g>
 <g class="fa-edge" data-i="7">
 <path class="fa-line" d="M1294.5,132.0 C1350.0,132.0 1416.8,132.0 1472.4,132.0 C1528.0,132.0 1572.5,132.0 1600.3,132.0 C1628.0,132.0 1639.0,132.0 1661.0,123.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1294.5,132.0 C1350.0,132.0 1416.8,132.0 1472.4,132.0 C1528.0,132.0 1572.5,132.0 1600.3,132.0 C1628.0,132.0 1639.0,132.0 1661.0,123.0"/>
-<rect class="fa-lbg" x="1372.0" y="114.0" width="245" height="34" rx="4"/>
-<text class="fa-gd" x="1494.5" y="128.0" text-anchor="middle">[GameExists &amp;&amp; ActiveCompany == 2 …]</text>
-<text class="fa-ac" x="1494.5" y="142.0" text-anchor="middle">/ ActiveCompany = 1 …</text>
+<rect class="fa-lbg" x="1445.5" y="114.0" width="98" height="34" rx="4"/>
+<text class="fa-gd" x="1494.5" y="128.0" text-anchor="middle">[NameAction]</text>
+<text class="fa-ac" x="1494.5" y="142.0" text-anchor="middle">/ return True</text>
 </g>
 <g class="fa-edge" data-i="8">
 <path class="fa-line" d="M1294.5,143.0 C1350.0,197.0 1361.0,197.0 1388.8,197.0 C1416.5,197.0 1461.0,197.0 1516.6,197.0 C1572.2,197.0 1639.0,197.0 1661.0,197.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1294.5,143.0 C1350.0,197.0 1361.0,197.0 1388.8,197.0 C1416.5,197.0 1461.0,197.0 1516.6,197.0 C1572.2,197.0 1639.0,197.0 1661.0,197.0"/>
 <rect class="fa-lbg" x="1372.0" y="186.0" width="245" height="20" rx="4"/>
-<text class="fa-gd" x="1494.5" y="200.0" text-anchor="middle">[GameExists &amp;&amp; ActiveCompany == 2 …]</text>
+<text class="fa-gd" x="1494.5" y="200.0" text-anchor="middle">[!NameAction &amp;&amp; GameExists &amp;&amp; Conn…]</text>
 </g>
 <g class="fa-edge" data-i="9">
 <path class="fa-line" d="M1811.0,190.0 C1833.0,155.0 1844.0,155.0 1862.2,155.0 C1880.3,155.0 1905.7,155.0 1937.3,155.0 C1969.0,155.0 2007.0,155.0 2029.0,155.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1811.0,190.0 C1833.0,155.0 1844.0,155.0 1862.2,155.0 C1880.3,155.0 1905.7,155.0 1937.3,155.0 C1969.0,155.0 2007.0,155.0 2029.0,155.0"/>
@@ -117,10 +117,10 @@
 <rect x="1661" y="175" width="150" height="44" rx="22"/>
 <text x="1736" y="202" text-anchor="middle">Apply command</text>
 </g>
-<g class="fa-state fa-final" data-id="passed">
+<g class="fa-state fa-final" data-id="named">
 <rect x="1661" y="101" width="104" height="44" rx="22"/>
 <rect class="fa-inner" x="1664.5" y="104.5" width="97" height="37" rx="18.5"/>
-<text x="1713" y="128" text-anchor="middle">Passed</text>
+<text x="1713" y="128" text-anchor="middle">Named</text>
 </g>
 <g class="fa-state fa-final" data-id="ignored">
 <rect x="1661" y="27" width="104" height="44" rx="22"/>

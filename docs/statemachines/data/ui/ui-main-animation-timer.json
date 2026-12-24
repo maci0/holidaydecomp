@@ -244,14 +244,14 @@
       "from": "enabled",
       "to": "disabled",
       "doc": "Disable the form animation timer.",
-      "src": "SCHIRM.PAS:1455",
+      "src": "SCHIRM.PAS:1456",
       "event": "pause-timer"
     },
     {
       "from": "disabled",
       "to": "enabled",
       "doc": "Enable the form animation timer.",
-      "src": "SCHIRM.PAS:1461",
+      "src": "SCHIRM.PAS:1462",
       "event": "resume-timer"
     },
     {

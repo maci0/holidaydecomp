@@ -19,6 +19,9 @@ begin
   Application.Initialize;
   Application.Title := 'Holiday Island';
   Application.CreateForm(TMainForm, MainForm);
-  ShowWindow(Application.Handle, SW_HIDE); { the main window has its own taskbar button }
+  { Only the main window belongs in the taskbar and the window switcher. Wine shows the application's window again. }
+  SetWindowLong(Application.Handle, GWL_EXSTYLE,
+    GetWindowLong(Application.Handle, GWL_EXSTYLE) and not WS_EX_APPWINDOW or WS_EX_TOOLWINDOW);
+  ShowWindow(Application.Handle, SW_HIDE);
   Application.Run;
 end.

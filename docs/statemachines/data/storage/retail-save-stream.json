@@ -71,7 +71,7 @@
   "transitions": [
     {
       "to": "header",
-      "src": "MONITOR.PAS:1335",
+      "src": "MONITOR.PAS:1334",
       "doc": "Rewrite in byte mode and write the retail version bytes.",
       "from": "idle",
       "event": "write",
@@ -99,7 +99,7 @@
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1340",
+      "src": "MONITOR.PAS:1339",
       "doc": "Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook.",
       "from": "header",
       "guard": "writing",
@@ -125,7 +125,7 @@
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1356",
+      "src": "MONITOR.PAS:1355",
       "doc": "Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "writing",
@@ -152,7 +152,7 @@
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1399",
+      "src": "MONITOR.PAS:1398",
       "doc": "Close the retail save after the final write.",
       "from": "late",
       "guard": "writing",

@@ -5,6 +5,9 @@ interface
 {$IFDEF ENGLISH}
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 procedure UpdateMidiPlayback;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+procedure KeepMusicPlaying;
+{$ENDIF}{$ENDIF}
 procedure ResetMidiPlaylist;
 procedure CloseMidiPlayer;
 procedure StartMusicPlayback;
@@ -14,7 +17,7 @@ procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 implementation
 {$IFDEF ENGLISH}
-uses MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
+uses {$IFDEF HD}{$IFDEF HD_WIN32}WINDOWS, {$ENDIF}{$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 {$ELSE}
 uses MMSystem, MPlayer, BACKGROU, MAP, DATEN, SCHLUSS;
 {$ENDIF}
@@ -35,6 +38,50 @@ begin
     MAP.ScaledMidiVolume);
 end;
 
+{$IFDEF HD}{$IFDEF HD_WIN32}
+const
+  MusicCheckInterval = 2000;
+  LastTrack = 6;
+
+var
+  MusicChecked: LongInt;
+  TracksFailed: Integer;
+
+{ Starts the next track when one has ended, instead of UpdateMidiPlayback. The game calls that one from its calendar,
+  which stands still for the guest of a LAN game, and gives up music at the first track that does not open. }
+procedure KeepMusicPlaying;
+var
+  Tries: Integer;
+  Player: TMediaPlayer;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+begin
+  if (DATEN.MusicOptionsView.Enabled = 0) or (LongInt(GetTickCount) - MusicChecked < MusicCheckInterval) then Exit;
+  MusicChecked := GetTickCount;
+  Player := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer;
+  if IsMidiPlayerOpen and (Player.Position <> MAP.SavedMusicPosition) then
+  begin
+    MAP.SavedMusicPosition := Player.Position;
+    TracksFailed := 0;
+    Exit;
+  end;
+  Tries := 0;
+  repeat
+    MAP.SelectedMusicTrack := (MAP.SelectedMusicTrack + 1) mod (LastTrack + 1);
+    Inc(Tries);
+  until (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] <> 0) or (Tries > LastTrack);
+  CloseOpenMidiPlayer;
+  Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[MAP.SelectedMusicTrack];
+  if TryOpenMidiPlayer then PlayOpenMidiPlayer;
+  if IsMidiPlayerOpen then MAP.SavedMusicPosition := -1
+  else
+  begin
+    { Try another track next time, unless none opens. }
+    Inc(TracksFailed);
+    DATEN.MusicOptionsView.Enabled := Ord(TracksFailed <= LastTrack);
+  end;
+end;
+{$ENDIF}{$ENDIF}
+
 { ADDRESS: ENGLISH 0x00023baf }
 procedure UpdateMidiPlayback;
 var
@@ -42,6 +89,9 @@ var
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
 {$IFDEF HD_WIN32}
+{$IFDEF HD}
+  Exit;
+{$ENDIF}
   if not IsMidiPlayerOpen then Exit;
 {$ENDIF}
   if DATEN.MusicOptionsView.Enabled <> 0 then

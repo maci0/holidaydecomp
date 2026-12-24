@@ -12,10 +12,15 @@
     "reason": "Coding and decoding of worlds and figures for the LAN connection."
   },
   {
+    "file": "src/main/LANCURS.PAS",
+    "verdict": "stateless",
+    "reason": "Drawing and sending of the players' pointers."
+  },
+  {
     "file": "src/main/LANGAME.PAS",
     "verdict": "machine",
-    "machine": "lan-turn",
-    "reason": "Host and guest controller, turn handoff, pause and action callbacks."
+    "machine": "lan-control",
+    "reason": "Host and guest controller, both players' actions, pause and callbacks."
   },
   {
     "file": "src/main/LANINFO.PAS",
@@ -27,6 +32,11 @@
     "verdict": "machine",
     "machine": "lan-peer",
     "reason": "Peer lifecycle, host publication, guest receipt and action delivery."
+  },
+  {
+    "file": "src/main/LANSOUND.PAS",
+    "verdict": "stateless",
+    "reason": "Choice of who hears a sound, and the list passed to the guest."
   },
   {
     "file": "src/main/LANSTATE.PAS",

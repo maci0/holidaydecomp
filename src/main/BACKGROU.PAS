@@ -101,7 +101,9 @@ begin
       on EMCIDeviceError do MidiPlayerOpen := False;
     end;
   Result := MidiPlayerOpen;
+{$IFNDEF HD} { KeepMusicPlaying tries another track }
   if not Result then DATEN.MusicOptionsView.Enabled := 0;
+{$ENDIF}
 end;
 
 procedure PlayOpenMidiPlayer;
@@ -115,7 +117,9 @@ begin
       on EMCIDeviceError do ;
     end;
   CloseOpenMidiPlayer;
+{$IFNDEF HD}
   DATEN.MusicOptionsView.Enabled := 0;
+{$ENDIF}
 end;
 {$ENDIF}
 
