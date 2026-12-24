@@ -5072,3 +5072,11 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: in new virtual machines with Windows 10 LTSC 2021 and Windows 11 22H2, in public networks with their firewalls on. `LAUNCHCHECK` passes on both. The launcher installs from a CD drive and from the download. A LAN game between them is found and played with a guest whose firewall blocks the launcher. A game over the internet is played from separate networks with UDP blocked, so only through a relay. Windows then asks nothing about the game, and tailcat ends with a killed launcher. Closing the host's launcher during a game asks first; **Cancel** keeps the connection, **OK** disconnects both players and ends tailcat. A Linux guest under Wine joins a lobby on Windows.
 - Verified: both retail executables match, and the LAN state checks pass.
 - Not verified: two computers on different internet connections.
+
+## 2026-12-24: release 0.27.0
+
+- Change: release 0.27.0 with one Win32 HD program that plays LAN games, 32-bit Classic for both originals, play over the internet and a rebuilt Flatpak. The Flatpak's summary names internet games.
+- Decided by: user request to commit, push and release both changes together.
+- Verified: both retail executables match, and the LAN state and launcher checks pass. In the full test run, 1116 tests passed; three failed because `status.json` had no measurement for the new sources and pass after `make status-measure`. The scripted LAN match `play.tas` passes with the released program.
+- Verified: the new Flatpak in an empty home folder finds an installed game, downloads tailcat and opens an internet lobby. A tailcat outside it reaches that lobby with the invite code and gets its greeting. After the launcher is killed, no tailcat is left.
+- Not verified: a whole internet game with the Flatpak, and two computers on different internet connections.

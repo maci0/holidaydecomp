@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.27.0
 
 - One 32-bit program has every addition: `HOLIDAY32HD.EXE` now also plays LAN games, and the launcher switches everything. The launcher removes the separate `HOLIDAY32MP.EXE`. LAN games stay compatible with 0.25.0 and 0.26.0.
 - 32-bit Classic is the original game compiled for Win32 and nothing else: `HOLIDAY32.EXE` is the German edition, `HOLIDAY32E.EXE` the English one. Each takes no options and needs the original CD of its language. The launcher now includes both and installs the one that fits.
