@@ -25,7 +25,8 @@ Script lines, `#` starts a comment, quotes group words:
     sleep SECONDS
     cut                               drop the TCP connection
     mark                              remember the world's values
-    expect NAME OP VALUE [SECONDS]    wait until it holds; VALUE is a number or `mark`
+    expect NAME OP VALUE [SECONDS]    wait until it holds; VALUE is a number or `mark`. Balances are not compared with
+                                      a mark from another month or a first: during the first both companies pay
     hold NAME OP VALUE SECONDS        it holds the whole time
     asked                             the guest's request to join has reached the host
     connected | disconnected [SECONDS]
@@ -70,6 +71,7 @@ EXE = "HOLIDAY32MP.EXE"
 SEED = 1996
 SCREEN = "1280x1024x24"
 WAIT = 60.0
+LATE_CONTAINER = 300.0
 OPERATORS = {"<": operator.lt, ">": operator.gt, "==": operator.eq, "!=": operator.ne,
              "<=": operator.le, ">=": operator.ge}
 PLAYERS = ("host", "guest")
@@ -203,6 +205,7 @@ class Player:
         self.words = {} if (self.directory / "UPGRADE").is_dir() else GERMAN
         self.container = f"holiday-tas-{os.getpid()}-{name}"
         self.window = self.title = self.size = ""
+        self.starting = False
         read, write = os.pipe()
         self.display = subprocess.Popen(
             ["Xvfb", "-displayfd", str(write), "-screen", "0", SCREEN, "-ac", "-nolisten", "tcp", "-extension", "MIT-SHM"],
@@ -219,6 +222,7 @@ class Player:
         display_socket = f"/tmp/.X11-unix/X{self.number}"
         arguments = [self.words.get(argument, argument) for argument in arguments]
         setup = 'HOME=$(mktemp -d); export HOME WINEPREFIX="$HOME/wine"; exec wine "$@"'
+        self.starting = True
         run("docker", "run", "-d", "--name", self.container, "--pull=never", "--init",
             f"--network={self.session.network}", "--cap-drop=ALL", "--security-opt=no-new-privileges",
             "--security-opt=seccomp=unconfined", "--user", f"{os.getuid()}:{os.getgid()}",
@@ -226,9 +230,18 @@ class Player:
             "--mount", f"type=bind,source={display_socket},target={display_socket},readonly",
             "--workdir", "/game", "--env", f"DISPLAY=:{self.number}", "--env", "WINEARCH=win32",
             "--entrypoint", "/bin/sh", IMAGE, "-c", setup, "holiday", f"/game/{EXE}", *arguments)
+        self.starting = False
 
     def stop(self) -> None:
-        run("docker", "rm", "-f", self.container, check=False)
+        """Removes the container. After a `docker run` that timed out, Docker may still be creating it."""
+        end = time.monotonic() + (LATE_CONTAINER if self.starting else 0)
+        while not run("docker", "rm", "-f", self.container, check=False).strip():
+            if time.monotonic() >= end:
+                if self.starting:
+                    print(f"  {self.container} may be left over", flush=True)
+                break
+            time.sleep(1)
+        self.starting = False
         self.window = ""
 
     def close(self) -> None:
@@ -339,6 +352,11 @@ class Session:
             return False
         if name not in values:
             raise Failure(f"unknown name {name}; known: {', '.join(values)}")
+        if value == "mark" and name.startswith("balance"):
+            marked = self.marked["date"]
+            if marked % 100 == 1 or marked // 100 != values["date"] // 100:
+                print(f"  {name} not compared: the monthly charges may have been paid since the mark", flush=True)
+                return True
         return OPERATORS[op](values[name], self.marked[name] if value == "mark" else int(value))
 
     def latency(self, name: str, points: list[str], count: int) -> None:

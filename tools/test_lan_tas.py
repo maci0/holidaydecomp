@@ -96,6 +96,49 @@ def test_fixed_seed_replaces_randomize(tmp_path: Path) -> None:
     assert exe.read_bytes()[0x410:0x41B] == b"\xc7\x05" + struct.pack("<II", 0x402008, 5) + b"\xc3"
 
 
+class Line:
+    """Stands in for the proxy: a world with these values."""
+
+    def __init__(self, **values: int) -> None:
+        self.found = values
+
+    def values(self) -> dict[str, int]:
+        return self.found
+
+
+@pytest.mark.parametrize(("marked", "date", "balance", "holds", "compared"), [
+    (19960129, 19960131, 994801, True, True), (19960129, 19960131, 989602, False, True), (19960129, 19960201, 989602, True, False),
+    (19960201, 19960201, 989602, True, False), (19960201, 19960202, 989602, True, False), (19960202, 19960203, 989602, False, True)])
+def test_balances_are_not_compared_across_the_monthly_charges(marked: int, date: int, balance: int, holds: bool, compared: bool,
+                                                              monkeypatch: pytest.MonkeyPatch,
+                                                              capsys: pytest.CaptureFixture[str]) -> None:
+    session = object.__new__(tas.Session)
+    session.marked = {"date": marked, "balance1": 994801, "loan1": 0}
+    line = Line(date=date, balance1=balance, loan1=5000)
+    monkeypatch.setattr(session, "line", lambda: line)
+    assert session.compare("balance1", "==", "mark") is holds
+    assert ("not compared" in capsys.readouterr().out) is not compared
+    assert not session.compare("loan1", "==", "mark")
+    assert not session.compare("balance1", "==", "1")
+
+
+@pytest.mark.parametrize(("starting", "answers", "calls"), [(False, [""], 1), (True, ["", "", "holiday-tas-1-host\n"], 3)])
+def test_a_container_that_docker_creates_late_is_removed(starting: bool, answers: list[str], calls: int,
+                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    player = object.__new__(tas.Player)
+    player.container, player.starting = "holiday-tas-1-host", starting
+    made: list[tuple[str, ...]] = []
+
+    def run(*command: str, **_: object) -> str:
+        made.append(command)
+        return answers[len(made) - 1]
+
+    monkeypatch.setattr(tas, "run", run)
+    monkeypatch.setattr(tas.time, "sleep", lambda _: None)
+    player.stop()
+    assert made == [("docker", "rm", "-f", player.container)] * calls
+
+
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.stem)
 def test_scripts_parse_and_start_both_players(script: Path) -> None:
     steps = [words for _, words in tas.parse(script)]
