@@ -42,6 +42,8 @@ type
     procedure Serve;
     procedure Connect(const Code: string);
     procedure Stop;
+    { For the player to send it to the guest. Raises Exception. }
+    procedure CopyCode;
     { Call about ten times a second. }
     procedure Tick;
     property State: TTunnelState read FState;
@@ -62,7 +64,7 @@ var
 
 implementation
 
-uses GAMES, LOBBY;
+uses Clipbrd, GAMES, LOBBY;
 
 const
   Version = '0.8.0';
@@ -339,37 +341,43 @@ begin
   end;
 end;
 
-procedure TTunnel.RunLinux(const Arguments: string);
+{ A path as Linux knows it. }
+function Native(const Path: string): WideString;
 var
-  Process: TProcessInformation;
-  Script: TResourceStream;
-  Started: DWORD;
-
-  { A path as Linux knows it. }
-  function Native(const Path: string): WideString;
-  var
-    GetUnixName: function(Path: PWideChar): PChar; cdecl;
-    Name: PChar;
-    Wide: WideString;
-  begin
-    Result := '';
-    @GetUnixName := KernelCall('wine_get_unix_file_name');
-    if not Assigned(GetUnixName) then Exit;
-    Wide := ExpandFileName(Path);
-    Name := GetUnixName(PWideChar(Wide));
-    if Name = nil then Exit;
-    Result := UTF8Decode(Name);
-    HeapFree(GetProcessHeap, 0, Name);
-  end;
-
+  GetUnixName: function(Path: PWideChar): PChar; cdecl;
+  Name: PChar;
+  Wide: WideString;
 begin
-  Script := TResourceStream.Create(HInstance, 'TUNNEL', RT_RCDATA);
+  Result := '';
+  @GetUnixName := KernelCall('wine_get_unix_file_name');
+  if not Assigned(GetUnixName) then Exit;
+  Wide := ExpandFileName(Path);
+  Name := GetUnixName(PWideChar(Wide));
+  if Name = nil then Exit;
+  Result := UTF8Decode(Name);
+  HeapFree(GetProcessHeap, 0, Name);
+end;
+
+{ Writes a script the launcher contains and returns its path as Linux knows it. }
+function SaveScript(const Resource, FileName: string): WideString;
+var
+  Script: TResourceStream;
+begin
+  Script := TResourceStream.Create(HInstance, Resource, RT_RCDATA);
   try
-    Script.SaveToFile(FFolder + 'tunnel.sh');
+    Script.SaveToFile(FileName);
   finally
     Script.Free;
   end;
-  Start('"\\?\unix\bin\sh" "' + Native(FFolder + 'tunnel.sh') + '" "' + Native(FPipeName) + '" "' + Native(FLog) + '" "' +
+  Result := Native(FileName);
+end;
+
+procedure TTunnel.RunLinux(const Arguments: string);
+var
+  Process: TProcessInformation;
+  Started: DWORD;
+begin
+  Start('"\\?\unix\bin\sh" "' + SaveScript('TUNNEL', FFolder + 'tunnel.sh') + '" "' + Native(FPipeName) + '" "' + Native(FLog) + '" "' +
     Native(Archive) + '" "' + Native(Program_) + '" ' + Arguments, FFolder, 0, 0, Process);
   { The script creates the pipe and waits for the launcher at its other end. Until then it only writes errors. }
   Started := GetTickCount;
@@ -379,6 +387,24 @@ begin
     Sleep(10);
   until (ReadLog <> '') or (GetTickCount - Started > StartTimeout);
   raise Exception.Create(Local('tailcat does not start. ', 'tailcat startet nicht. ') + LastLine(ReadLog));
+end;
+
+procedure TTunnel.CopyCode;
+var
+  Text: TFileStream;
+  Process: TProcessInformation;
+begin
+  Clipboard.AsText := FCode;
+  if HostSystem = '' then Exit;
+  { Some versions of Wine keep the text to themselves. Not as an argument, which other users of the computer can see. }
+  Text := TFileStream.Create(FFolder + 'code', fmCreate);
+  try
+    Text.WriteBuffer(PChar(FCode)^, Length(FCode));
+  finally
+    Text.Free;
+  end;
+  Start('"\\?\unix\usr\bin\env" python3 "' + SaveScript('CLIPBOARD', FFolder + 'clipboard.py') + '" "' +
+    Native(FFolder + 'code') + '"', FFolder, 0, 0, Process);
 end;
 
 procedure TTunnel.Serve;

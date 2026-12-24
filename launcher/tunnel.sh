@@ -1,8 +1,10 @@
 #!/bin/sh
 # Runs tailcat for the launcher under Wine, which gives Linux programs neither its pipes nor a process handle.
 # Usage: tunnel.sh PIPE LOG ARCHIVE PROGRAM ARGUMENT...
-# Unpacks PROGRAM from ARCHIVE the first time. Stops when the launcher closes PIPE, also by crashing.
+# Unpacks PROGRAM from ARCHIVE the first time and makes its folder private. Stops when the launcher closes PIPE, also by
+# crashing.
 umask 077
+chmod 700 "${4%/*}"
 pipe=$1 archive=$3 program=$4
 exec >"$2" 2>&1 </dev/null
 shift 4

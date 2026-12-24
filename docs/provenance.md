@@ -5080,3 +5080,14 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: both retail executables match, and the LAN state and launcher checks pass. In the full test run, 1116 tests passed; three failed because `status.json` had no measurement for the new sources and pass after `make status-measure`. The scripted LAN match `play.tas` passes with the released program.
 - Verified: the new Flatpak in an empty home folder finds an installed game, downloads tailcat and opens an internet lobby. A tailcat outside it reaches that lobby with the invite code and gets its greeting. After the launcher is killed, no tailcat is left.
 - Not verified: a whole internet game with the Flatpak, and two computers on different internet connections.
+
+## 2026-12-24: copy the invite code in the Flatpak
+
+- Reason: the user asked for a whole internet game with the Flatpak. After **Copy the invite code**, the launcher of 0.27.0 said "Copied", but no other program could paste the code.
+- Evidence: Wine's clipboard thread claimed the X11 clipboard without sending the request; it left when another program copied something. `acquire_selection` has no `XFlush` up to 11.13. Wine up to 10.16 sent it anyway, because it looked for X11 events before each wait. Flathub's Wine base of 2026-12-23 is still 11.0.
+- Change: after copying, the launcher runs `launcher/clipboard.py` on Linux. If other programs cannot read the code, the script copies it. That event makes Wine send its request and take over.
+- Change: the code goes to the script in a file, because Wine passes no variables to Linux programs and other users can see arguments. `tunnel.sh` makes the `tailcat` folder private.
+- Decided by: user request to test a whole internet game with the Flatpak.
+- Verified: two copies of the published 0.27.0 Flatpak, English and German, in separate networks and with empty home folders: download of the free assets, lobby, chat, game on the same island, turns in both directions, leaving the game. Nothing was left running. For the code, another program had to copy something first.
+- Verified: the same Flatpak with the new `LAUNCHER.EXE` plays the whole game without that step, and copies again after another program has copied. `launcher/test_clipboard.py` imitates Wine's late request. `LAUNCHCHECK` passes.
+- Not verified: a Flatpak built with this change, a desktop with Wayland, and two computers on different internet connections.
