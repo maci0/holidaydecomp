@@ -4,7 +4,973 @@
 #include "render/graphics.h"
 #include "ui/progress.h"
 #include "ui/background.h"
+#include "render/map_render.h"
+#include "ui/overview_map.h"
+#include "game/animation.h"
+#include "game/world_objects.h"
 #include "game/map.h"
+
+/* terrain editing */
+#define RISES_BY_TWO(LowX, LowY, HighX, HighY)                                                                         \
+    (RIGHT_FIRST(_CX, MAP_CELL(TerrainHeightMap, HighX, HighY), -, MAP_CELL(TerrainHeightMap, LowX, LowY)) == 2)
+#define LEVELS_BELOW(Distance) (UNFOLDED(UNFOLDED(Distance) - 1) - 1)
+#define HEIGHT_EXCEEDS(X, Y, Distance) RIGHT_FIRST(_CX, MAP_CELL(TerrainHeightMap, X, Y), >, LEVELS_BELOW(Distance))
+#define MAXIMUM_HEIGHT 20
+#define RAISED_CELLS(Edit) ENCLOSING_VALUE(TRaisedCellQueue *, Edit, -12)
+/* what the priced editors share */
+#define PRICED_X(Edit) ENCLOSING_VALUE(int, Edit, 14)
+#define PRICED_Y(Edit) ENCLOSING_VALUE(int, Edit, 12)
+#define EDIT_COST(Edit) ENCLOSING_VALUE(int32_t *, Edit, 6)
+#define FAILURE_Y(Edit) ENCLOSING_VALUE(uint16_t, Edit, -6)
+#define FAILURE_X(Edit) ENCLOSING_VALUE(uint16_t, Edit, -8)
+#define CHARGE(Edit, Cost) *EDIT_COST(Edit) = *EDIT_COST(Edit) + (Cost)
+#define EXTEND_PRICED_BOUNDS(Bounds)                                                                                   \
+    Bounds.FirstX = MinInt32((uint32_t)Bounds.FirstX, PRICED_X(Enclosing) + OffsetX);                                  \
+    Bounds.FirstY = MinInt32((uint32_t)Bounds.FirstY, PRICED_Y(Enclosing) + OffsetY);                                  \
+    Bounds.LastX = MaxInt32((uint32_t)Bounds.LastX, PRICED_X(Enclosing) + OffsetX);                                    \
+    Bounds.LastY = MaxInt32((uint32_t)Bounds.LastY, PRICED_Y(Enclosing) + OffsetY)
+#define BLOCKED_ACTOR_KIND 42
+#define REDRAW_EDITED_AREA()                                                                                           \
+    RedrawMapBetweenPoints(L.Bounds.FirstX, L.Bounds.FirstY, L.Bounds.LastX + 1, L.Bounds.LastY + 1);                  \
+    RefreshOverviewMapArea(L.Bounds.FirstX, L.Bounds.FirstY, L.Bounds.LastX + 1, L.Bounds.LastY + 1, OverviewMapFormPtr)
+/* the cell of a grid centred on the edited vertex, Y evaluated first */
+#ifdef __BORLANDC__
+#define EDIT_CELL(Grid, X, Y) ((uint8_t *)(Grid)[(_DX = (Y), (X))] + _DX)[EDIT_RADIUS * EDIT_GRID_SPAN + EDIT_RADIUS]
+#else
+#define EDIT_CELL(Grid, X, Y) (Grid)[(X) + EDIT_RADIUS][(Y) + EDIT_RADIUS]
+#endif
+#define EDIT_GRID_BYTES (EDIT_GRID_SPAN * EDIT_GRID_SPAN)
+typedef struct {
+    uint8_t X, Y;
+} TRaisedCell;
+typedef struct {
+    uint16_t Count;
+    TRaisedCell Cells[80];
+} TRaisedCellQueue;
+#define RAISED_CELL(Queue, Index) ((TRaisedCell *)(Queue))[Index] /* from 1 */
+#ifdef __BORLANDC__                                               /* the index scaled first */
+#define QUEUED_CELL(Queue, Index) (*(TRaisedCell *)(_AX = (Index) * sizeof(TRaisedCell), (uint8_t *)(Queue) + _AX))
+#else
+#define QUEUED_CELL(Queue, Index) RAISED_CELL(Queue, Index)
+#endif
+/* the area whose slopes follow an edit, as it lies in the frame */
+typedef struct {
+    uint8_t LastY, FirstY, LastX, FirstX;
+} TEditBounds;
+/* what the terrain editors share with their nested routines, by their frames */
+#define EDIT_RESULT(Edit) ENCLOSING_VALUE(uint16_t, Edit, -4)
+#define VERTEX_X(Edit) ENCLOSING_VALUE(int, Edit, 6)
+#define VERTEX_Y(Edit) ENCLOSING_VALUE(int, Edit, 4)
+#define EXTEND_BOUNDS(Bounds)                                                                                          \
+    Bounds.FirstX = MinInt32((uint32_t)Bounds.FirstX, VERTEX_X(Enclosing) + OffsetX);                                  \
+    Bounds.FirstY = MinInt32((uint32_t)Bounds.FirstY, VERTEX_Y(Enclosing) + OffsetY);                                  \
+    Bounds.LastX = MaxInt32((uint32_t)Bounds.LastX, VERTEX_X(Enclosing) + OffsetX);                                    \
+    Bounds.LastY = MaxInt32((uint32_t)Bounds.LastY, VERTEX_Y(Enclosing) + OffsetY)
+#define TERRAIN_BASE_AT(X, Y) MAP_CELL(TerrainBaseKindMap, X, Y)
+#define STEEP(LowX, LowY, HighX, HighY)                                                                                \
+    (RIGHT_FIRST(_CX, EDIT_CELL(EditHeights, HighX, HighY), -, EDIT_CELL(EditHeights, LowX, LowY)) == 2)
+#define LOAD_EDIT_CELL(X, Y)                                                                                           \
+    _CL = MAP_CELL(TerrainHeightMap, (X) + L.ScanX, (Y) + L.ScanY);                                                    \
+    EDIT_CELL(EditHeights, L.ScanX, L.ScanY) = _CL;                                                                    \
+    _CL = MAP_CELL(StructureTileKindMap, (X) + L.ScanX, (Y) + L.ScanY);                                                \
+    EDIT_CELL(EditStructures, L.ScanX, L.ScanY) = _CL
+#define STORE_EDIT_CELL(X, Y)                                                                                          \
+    _CL = EDIT_CELL(EditHeights, L.ScanX - (X), L.ScanY - (Y));                                                        \
+    MAP_CELL(TerrainHeightMap, L.ScanX, L.ScanY) = _CL;                                                                \
+    _CL = EDIT_CELL(EditStructures, L.ScanX - (X), L.ScanY - (Y));                                                     \
+    MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY) = _CL
+#define UPDATE_EDITED_SLOPES()                                                                                         \
+    UpdateTerrainSlopesInRect(L.Bounds.FirstX, L.Bounds.FirstY, L.Bounds.LastX, L.Bounds.LastY)
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160002 */
+void NEAR RaiseHeightRecursive(uint16_t X, uint16_t Y, uint16_t Enclosing)
+{
+    MAP_CELL(TerrainHeightMap, X, Y)++;
+    if (RISES_BY_TWO(X + 1, Y, X, Y))
+        RaiseHeightRecursive(X + 1, Y, Enclosing);
+    if (RISES_BY_TWO(X, Y + 1, X, Y))
+        RaiseHeightRecursive(X, Y + 1, Enclosing);
+    if (RISES_BY_TWO(X - 1, Y, X, Y))
+        RaiseHeightRecursive(X - 1, Y, Enclosing);
+    if (RISES_BY_TWO(X, Y - 1, X, Y))
+        RaiseHeightRecursive(X, Y - 1, Enclosing);
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160130 */
+/* FRAME 2 */
+uint16_t NEAR RaiseHeightWithinBounds(int VertexX, int VertexY)
+{
+    uint16_t Result;
+    if (MAP_CELL(TerrainHeightMap, VertexX, VertexY) < MAXIMUM_HEIGHT &&
+        !HEIGHT_EXCEEDS(VertexX, VertexY, LAST_MAP_TILE - VertexX) && !HEIGHT_EXCEEDS(VertexX, VertexY, VertexY) &&
+        !HEIGHT_EXCEEDS(VertexX, VertexY, VertexX) && !HEIGHT_EXCEEDS(VertexX, VertexY, LAST_MAP_TILE - VertexY)) {
+        RaiseHeightRecursive(VertexX, VertexY, ENCLOSING_FRAME);
+        Result = 0;
+    } else
+        Result = 1;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001601f0 */
+/* FRAME 6 */
+uint8_t NEAR IsRaisedTerrainCellQueued(uint8_t CellX, uint8_t CellY, uint16_t Enclosing)
+{
+    struct {
+        uint8_t Unused, Found;
+        uint16_t QueueIndex;
+        uint8_t Unused2, Result;
+    } L;
+    L.QueueIndex = 1;
+    L.Found = 0;
+    for (;;) {
+        if (L.QueueIndex > RAISED_CELLS(Enclosing)->Count || L.Found != 0)
+            break;
+        if (QUEUED_CELL(RAISED_CELLS(Enclosing), L.QueueIndex).X == CellX &&
+            QUEUED_CELL(RAISED_CELLS(Enclosing), L.QueueIndex).Y == CellY) {
+            L.Result = 1;
+            L.Found = 1;
+        } else
+            L.QueueIndex++;
+    }
+    L.Result = L.Found;
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0016025b */
+/* FRAME 4 */
+void NEAR EnqueueRaisedTerrainCell(uint16_t CellX, uint16_t CellY, uint16_t Enclosing)
+{
+    TRaisedCellQueue *With;
+    With = ENCLOSING_VALUE(TRaisedCellQueue *, Enclosing, -12);
+    With->Count++;
+    _DL = CellX;
+    RAISED_CELL(With, With->Count).X = _DL;
+    _DL = CellY;
+    RAISED_CELL(With, With->Count).Y = _DL;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160291 */
+#define EDIT OUTER_FRAME(Enclosing)
+#define TERRAIN_BASE TERRAIN_BASE_AT(OffsetX + PRICED_X(EDIT), OffsetY + PRICED_Y(EDIT))
+/* FRAME 4 */
+uint16_t NEAR ValidateRaiseTerrainCell(int OffsetX, int OffsetY, uint16_t Enclosing)
+{
+    uint16_t Result, CellStatus;
+    CellStatus = 0;
+    if (EDIT_CELL(EditStructures, OffsetX, OffsetY) != 255) {
+        if (EDIT_CELL(EditStructures, OffsetX, OffsetY) == PALM_TREE_TILE_KIND) {
+            EDIT_CELL(EditStructures, OffsetX, OffsetY) = 255;
+            CHARGE(EDIT, PalmRemovalCost);
+        } else
+            CellStatus = STATUS_BUILDING_IN_WAY;
+    }
+    if (CellStatus == 0)
+        if (TERRAIN_BASE >= FIRST_ROAD_TERRAIN)
+            if (TERRAIN_BASE < FIRST_RIVER_BRIDGE_TERRAIN)
+                CellStatus = STATUS_ROAD_IN_WAY;
+    if (CellStatus == 0)
+        if (TERRAIN_BASE >= FIRST_RIVER_BRIDGE_TERRAIN)
+            CellStatus = STATUS_RIVER_IN_WAY;
+    if (CellStatus == 0)
+        if (MAP_CELL(PrimaryActorTileStateMap, OffsetX + PRICED_X(EDIT), OffsetY + PRICED_Y(EDIT)) != 255)
+            CellStatus = STATUS_ACTOR_IN_WAY;
+    if (CellStatus != 0) {
+        FAILURE_X(EDIT) = OffsetX + PRICED_X(EDIT);
+        FAILURE_Y(EDIT) = OffsetY + PRICED_Y(EDIT);
+    }
+    Result = CellStatus;
+    return Result;
+}
+#undef EDIT
+#undef TERRAIN_BASE
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001603fa */
+void NEAR PropagateTerrainRaise(int OffsetX, int OffsetY, uint16_t Enclosing)
+{
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateRaiseTerrainCell(OffsetX, OffsetY, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateRaiseTerrainCell(OffsetX + 1, OffsetY, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateRaiseTerrainCell(OffsetX, OffsetY + 1, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateRaiseTerrainCell(OffsetX + 1, OffsetY + 1, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0) {
+        EDIT_CELL(EditHeights, OffsetX, OffsetY)++;
+        EXTEND_PRICED_BOUNDS(ENCLOSING_VALUE(TEditBounds, Enclosing, -16));
+        if (EDIT_CELL(EditHeights, OffsetX, OffsetY) == 1) {
+            CHARGE(Enclosing, TerrainRaiseToOneCost);
+            EnqueueRaisedTerrainCell(OffsetX + PRICED_X(Enclosing), OffsetY + PRICED_Y(Enclosing), Enclosing);
+        } else
+            CHARGE(Enclosing, TerrainRaiseAboveOneCost);
+        if (STEEP(OffsetX + 1, OffsetY, OffsetX, OffsetY))
+            PropagateTerrainRaise(OffsetX + 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY + 1, OffsetX, OffsetY))
+            PropagateTerrainRaise(OffsetX, OffsetY + 1, Enclosing);
+        if (STEEP(OffsetX - 1, OffsetY, OffsetX, OffsetY))
+            PropagateTerrainRaise(OffsetX - 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY - 1, OffsetX, OffsetY))
+            PropagateTerrainRaise(OffsetX, OffsetY - 1, Enclosing);
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0016069f */
+/* FRAME 24 */
+uint16_t RaiseTerrainVertexWithCost(int X, int Y, uint8_t ActorIndex, int32_t *EditCost)
+{
+    struct {
+        int LastY, LastX, ScanY, ScanX;
+        TEditBounds Bounds;
+        TRaisedCellQueue *RaisedCells;
+        TPoint Failure;
+        uint16_t EditResult, Result;
+    } L;
+    L.RaisedCells = GetMem(sizeof(TRaisedCellQueue));
+    L.RaisedCells->Count = 0;
+    L.Failure.X = X;
+    L.Failure.Y = Y;
+    L.EditResult = 0;
+    *EditCost = 0;
+    if (IsValidMapPoint(X, Y)) {
+        if (MAP_CELL(TerrainHeightMap, X, Y) >= MAXIMUM_HEIGHT)
+            L.EditResult = STATUS_MAXIMUM_HEIGHT;
+        else if (HEIGHT_EXCEEDS(X, Y, LAST_MAP_TILE - X))
+            L.EditResult = STATUS_NEAR_SOUTH_EAST_EDGE;
+        else if (HEIGHT_EXCEEDS(X, Y, Y))
+            L.EditResult = STATUS_NEAR_NORTH_EAST_EDGE;
+        else if (HEIGHT_EXCEEDS(X, Y, X))
+            L.EditResult = STATUS_NEAR_NORTH_WEST_EDGE;
+        else if (HEIGHT_EXCEEDS(X, Y, LAST_MAP_TILE - Y))
+            L.EditResult = STATUS_NEAR_SOUTH_WEST_EDGE;
+        else {
+            EditHeights = GetMem(EDIT_GRID_BYTES);
+            EditStructures = GetMem(EDIT_GRID_BYTES);
+            for (L.ScanX = -EDIT_RADIUS;; L.ScanX++) {
+                for (L.ScanY = -EDIT_RADIUS;; L.ScanY++) {
+                    if (UNFOLDED(X + L.ScanX) >= 0 && X + L.ScanX <= LAST_MAP_TILE && UNFOLDED(Y + L.ScanY) >= 0 &&
+                        Y + L.ScanY <= LAST_MAP_TILE) {
+                        LOAD_EDIT_CELL(X, Y);
+                    } else {
+                        EDIT_CELL(EditHeights, L.ScanX, L.ScanY) = 0;
+                        EDIT_CELL(EditStructures, L.ScanX, L.ScanY) = 255;
+                    }
+                    if (L.ScanY == EDIT_RADIUS)
+                        break;
+                }
+                if (L.ScanX == EDIT_RADIUS)
+                    break;
+            }
+            L.Bounds.FirstX = X;
+            L.Bounds.LastX = X;
+            L.Bounds.FirstY = Y;
+            L.Bounds.LastY = Y;
+            PropagateTerrainRaise(0, 0, ENCLOSING_FRAME);
+            if (ActorIndex == ACTIVE_COMPANY)
+                if (GetActorBalance(ActorIndex) < *EditCost)
+                    L.EditResult = STATUS_PLAYER_CANNOT_AFFORD;
+            if (L.EditResult == 0) {
+                L.LastX = MinInt32(LAST_MAP_TILE, X + EDIT_RADIUS);
+                L.ScanX = MaxInt32(0, X - EDIT_RADIUS);
+                if (L.ScanX <= L.LastX)
+                    for (;; L.ScanX++) {
+                        L.LastY = MinInt32(LAST_MAP_TILE, Y + EDIT_RADIUS);
+                        L.ScanY = MaxInt32(0, Y - EDIT_RADIUS);
+                        if (L.ScanY <= L.LastY)
+                            for (;; L.ScanY++) {
+                                STORE_EDIT_CELL(X, Y);
+                                if (MAP_CELL(TerrainHeightMap, L.ScanX, L.ScanY) == 1)
+                                    if (IsRaisedTerrainCellQueued(L.ScanX, L.ScanY, ENCLOSING_FRAME) != 0)
+                                        UpdateCellRegionMembership(L.ScanX, L.ScanY);
+                                if (L.ScanY == L.LastY)
+                                    break;
+                            }
+                        if (L.ScanX == L.LastX)
+                            break;
+                    }
+                UPDATE_EDITED_SLOPES();
+                REDRAW_EDITED_AREA();
+            }
+            FreeMem(MapWorkspaceGrids[11], EDIT_GRID_BYTES);
+            FreeMem(MapWorkspaceGrids[12], EDIT_GRID_BYTES);
+        }
+    } else
+        L.EditResult = STATUS_WATER_TOO_DEEP;
+    if (L.EditResult != 0) {
+        SpawnActorAtPosition(POINT_BITS(L.Failure), BLOCKED_ACTOR_KIND);
+        BlockedTilePosition = POINT_BITS(L.Failure);
+    }
+    L.Result = L.EditResult;
+    FreeMem(*(TObject *)&L.RaisedCells, sizeof(TRaisedCellQueue));
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160ace */
+/* FRAME 4 */
+void NEAR EnqueueFreeRaisedTerrainCell(uint16_t CellX, uint16_t CellY, uint16_t Enclosing)
+{
+    TRaisedCellQueue *With;
+    With = ENCLOSING_VALUE(TRaisedCellQueue *, Enclosing, -8);
+    With->Count++;
+    _DL = CellX;
+    RAISED_CELL(With, With->Count).X = _DL;
+    _DL = CellY;
+    RAISED_CELL(With, With->Count).Y = _DL;
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160b04 */
+/* FRAME 4 */
+uint16_t NEAR ValidateFreeRaiseTerrainCell(int OffsetX, int OffsetY, uint16_t Enclosing)
+{
+    uint16_t Result, CellStatus;
+    CellStatus = 0;
+    if (EDIT_CELL(EditStructures, OffsetX, OffsetY) == PALM_TREE_TILE_KIND)
+        EDIT_CELL(EditStructures, OffsetX, OffsetY) = 255;
+    if (CellStatus == 0)
+        if (TERRAIN_BASE_AT(OffsetX + VERTEX_X(OUTER_FRAME(Enclosing)), OffsetY + VERTEX_Y(OUTER_FRAME(Enclosing))) >=
+                FIRST_RIVER_BRIDGE_TERRAIN &&
+            TERRAIN_BASE_AT(OffsetX + VERTEX_X(OUTER_FRAME(Enclosing)), OffsetY + VERTEX_Y(OUTER_FRAME(Enclosing))) <=
+                LAST_RIVER_TERRAIN)
+            CellStatus = STATUS_RIVER_IN_WAY;
+    Result = CellStatus;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160ba3 */
+void NEAR PropagateFreeTerrainRaise(int OffsetX, int OffsetY, uint16_t Enclosing)
+{
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateFreeRaiseTerrainCell(OffsetX, OffsetY, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateFreeRaiseTerrainCell(OffsetX + 1, OffsetY, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateFreeRaiseTerrainCell(OffsetX, OffsetY + 1, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0)
+        EDIT_RESULT(Enclosing) = ValidateFreeRaiseTerrainCell(OffsetX + 1, OffsetY + 1, ENCLOSING_FRAME);
+    if (EDIT_RESULT(Enclosing) == 0) {
+        EDIT_CELL(EditHeights, OffsetX, OffsetY)++;
+        EXTEND_BOUNDS(ENCLOSING_VALUE(TEditBounds, Enclosing, -12));
+        if (EDIT_CELL(EditHeights, OffsetX, OffsetY) == 1)
+            EnqueueFreeRaisedTerrainCell(OffsetX + VERTEX_X(Enclosing), OffsetY + VERTEX_Y(Enclosing), Enclosing);
+        if (STEEP(OffsetX + 1, OffsetY, OffsetX, OffsetY))
+            PropagateFreeTerrainRaise(OffsetX + 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY + 1, OffsetX, OffsetY))
+            PropagateFreeTerrainRaise(OffsetX, OffsetY + 1, Enclosing);
+        if (STEEP(OffsetX - 1, OffsetY, OffsetX, OffsetY))
+            PropagateFreeTerrainRaise(OffsetX - 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY - 1, OffsetX, OffsetY))
+            PropagateFreeTerrainRaise(OffsetX, OffsetY - 1, Enclosing);
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00160e0c */
+/* FRAME 20 */
+uint16_t NEAR RaiseTerrainVertexFree(int VertexX, int VertexY)
+{
+    struct {
+        int LastY, LastX, ScanY, ScanX;
+        TEditBounds Bounds;
+        TRaisedCellQueue *RaisedCells;
+        uint16_t EditResult, Result;
+    } L;
+    L.RaisedCells = GetMem(sizeof(TRaisedCellQueue));
+    L.RaisedCells->Count = 0;
+    L.EditResult = 0;
+    if (IsValidMapPoint(VertexX, VertexY)) {
+        if (MAP_CELL(TerrainHeightMap, VertexX, VertexY) >= MAXIMUM_HEIGHT)
+            L.EditResult = STATUS_MAXIMUM_HEIGHT;
+        else if (HEIGHT_EXCEEDS(VertexX, VertexY, LAST_MAP_TILE - VertexX))
+            L.EditResult = STATUS_NEAR_SOUTH_EAST_EDGE;
+        else if (HEIGHT_EXCEEDS(VertexX, VertexY, VertexY))
+            L.EditResult = STATUS_NEAR_NORTH_EAST_EDGE;
+        else if (HEIGHT_EXCEEDS(VertexX, VertexY, VertexX))
+            L.EditResult = STATUS_NEAR_NORTH_WEST_EDGE;
+        else if (HEIGHT_EXCEEDS(VertexX, VertexY, LAST_MAP_TILE - VertexY))
+            L.EditResult = STATUS_NEAR_SOUTH_WEST_EDGE;
+        else {
+            EditHeights = GetMem(EDIT_GRID_BYTES);
+            EditStructures = GetMem(EDIT_GRID_BYTES);
+            for (L.ScanX = -EDIT_RADIUS;; L.ScanX++) {
+                for (L.ScanY = -EDIT_RADIUS;; L.ScanY++) {
+                    if (UNFOLDED(VertexX + L.ScanX) >= 0 && VertexX + L.ScanX <= LAST_MAP_TILE &&
+                        UNFOLDED(VertexY + L.ScanY) >= 0 && VertexY + L.ScanY <= LAST_MAP_TILE) {
+                        LOAD_EDIT_CELL(VertexX, VertexY);
+                    } else {
+                        EDIT_CELL(EditHeights, L.ScanX, L.ScanY) = 0;
+                        EDIT_CELL(EditStructures, L.ScanX, L.ScanY) = 255;
+                    }
+                    if (L.ScanY == EDIT_RADIUS)
+                        break;
+                }
+                if (L.ScanX == EDIT_RADIUS)
+                    break;
+            }
+            L.Bounds.FirstX = VertexX;
+            L.Bounds.LastX = VertexX;
+            L.Bounds.FirstY = VertexY;
+            L.Bounds.LastY = VertexY;
+            PropagateFreeTerrainRaise(0, 0, ENCLOSING_FRAME);
+            if (L.EditResult == 0) {
+                L.LastX = MinInt32(LAST_MAP_TILE, VertexX + EDIT_RADIUS);
+                L.ScanX = MaxInt32(0, VertexX - EDIT_RADIUS);
+                if (L.ScanX <= L.LastX)
+                    for (;; L.ScanX++) {
+                        L.LastY = MinInt32(LAST_MAP_TILE, VertexY + EDIT_RADIUS);
+                        L.ScanY = MaxInt32(0, VertexY - EDIT_RADIUS);
+                        if (L.ScanY <= L.LastY)
+                            for (;; L.ScanY++) {
+                                STORE_EDIT_CELL(VertexX, VertexY);
+                                if (L.ScanY == L.LastY)
+                                    break;
+                            }
+                        if (L.ScanX == L.LastX)
+                            break;
+                    }
+                UPDATE_EDITED_SLOPES();
+            }
+            FreeMem(MapWorkspaceGrids[11], EDIT_GRID_BYTES);
+            FreeMem(MapWorkspaceGrids[12], EDIT_GRID_BYTES);
+        }
+    } else
+        L.EditResult = STATUS_WATER_TOO_DEEP;
+    L.Result = L.EditResult;
+    FreeMem(*(TObject *)&L.RaisedCells, sizeof(TRaisedCellQueue));
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00161162 */
+void NEAR LowerHeightRecursive(uint16_t X, uint16_t Y, uint16_t Enclosing)
+{
+    MAP_CELL(TerrainHeightMap, X, Y)--;
+    if (RISES_BY_TWO(X, Y, X + 1, Y))
+        LowerHeightRecursive(X + 1, Y, Enclosing);
+    if (RISES_BY_TWO(X, Y, X, Y + 1))
+        LowerHeightRecursive(X, Y + 1, Enclosing);
+    if (RISES_BY_TWO(X, Y, X - 1, Y))
+        LowerHeightRecursive(X - 1, Y, Enclosing);
+    if (RISES_BY_TWO(X, Y, X, Y - 1))
+        LowerHeightRecursive(X, Y - 1, Enclosing);
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00161290 */
+/* FRAME 2 */
+uint16_t NEAR LowerHeightAboveZero(uint16_t VertexX, uint16_t VertexY)
+{
+    uint16_t Result;
+    if (MAP_CELL(TerrainHeightMap, VertexX, VertexY) > 0) {
+        LowerHeightRecursive(VertexX, VertexY, ENCLOSING_FRAME);
+        Result = 0;
+    } else
+        Result = 1;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001612c7 */
+#define FAIL_AT(X, Y)                                                                                                  \
+    FAILURE_X(Enclosing) = X;                                                                                          \
+    FAILURE_Y(Enclosing) = Y
+#define CLEAR_STRUCTURE(X, Y, MapX, MapY)                                                                              \
+    if (EDIT_CELL(EditStructures, X, Y) != 255) {                                                                      \
+        if (EDIT_CELL(EditStructures, X, Y) == PALM_TREE_TILE_KIND) {                                                  \
+            EDIT_CELL(EditStructures, X, Y) = 255;                                                                     \
+            CHARGE(Enclosing, PalmRemovalCost);                                                                        \
+        } else {                                                                                                       \
+            EDIT_RESULT(Enclosing) = STATUS_BUILDING_IN_WAY;                                                           \
+            FAIL_AT(MapX, MapY);                                                                                       \
+        }                                                                                                              \
+    }
+#define NAME_TERRAIN(X, Y)                                                                                             \
+    if (TERRAIN_BASE_AT(X, Y) >= FIRST_RIVER_BRIDGE_TERRAIN)                                                           \
+        EDIT_RESULT(Enclosing) = STATUS_RIVER_IN_WAY;                                                                  \
+    else                                                                                                               \
+        EDIT_RESULT(Enclosing) = STATUS_ROAD_IN_WAY;
+#define AT_X (OffsetX + PRICED_X(Enclosing))
+#define AT_Y (OffsetY + PRICED_Y(Enclosing))
+#define NEXT_X (UNFOLDED(AT_X) + 1)
+#define NEXT_Y (UNFOLDED(AT_Y) + 1)
+void NEAR PropagateTerrainLower(int OffsetX, int OffsetY, uint16_t Enclosing)
+{
+    CLEAR_STRUCTURE(OffsetX, OffsetY, AT_X, AT_Y)
+    CLEAR_STRUCTURE(OffsetX + 1, OffsetY, NEXT_X, AT_Y)
+    CLEAR_STRUCTURE(OffsetX, OffsetY + 1, AT_X, NEXT_Y)
+    CLEAR_STRUCTURE(OffsetX + 1, OffsetY + 1, NEXT_X, NEXT_Y)
+    if (EDIT_RESULT(Enclosing) == 0) {
+        if (TERRAIN_BASE_AT(AT_X, AT_Y) >= FIRST_ROAD_TERRAIN) {
+            NAME_TERRAIN(AT_X, AT_Y)
+            FAIL_AT(AT_X, AT_Y);
+        } else if (TERRAIN_BASE_AT(NEXT_X, AT_Y) >= FIRST_ROAD_TERRAIN) {
+            NAME_TERRAIN(NEXT_X, AT_Y)
+            FAIL_AT(NEXT_X, AT_Y);
+        } else if (TERRAIN_BASE_AT(AT_X, NEXT_Y) >= FIRST_ROAD_TERRAIN) {
+            NAME_TERRAIN(AT_X, NEXT_Y)
+            FAIL_AT(AT_X, NEXT_Y);
+        } else if (TERRAIN_BASE_AT(NEXT_X, NEXT_Y) >= FIRST_ROAD_TERRAIN) {
+            NAME_TERRAIN(NEXT_X, NEXT_Y)
+            FAIL_AT(NEXT_X, NEXT_Y);
+        }
+    }
+    if (EDIT_RESULT(Enclosing) == 0) {
+        EDIT_CELL(EditHeights, OffsetX, OffsetY)--;
+        EXTEND_PRICED_BOUNDS(ENCLOSING_VALUE(TEditBounds, Enclosing, -12));
+        if (EDIT_CELL(EditHeights, OffsetX, OffsetY) == 0) {
+            CHARGE(Enclosing, TerrainLowerToZeroCost);
+            ARM_ENDS();
+        } else {
+            CHARGE(Enclosing, TerrainLowerAboveZeroCost);
+            ARM_ENDS();
+        }
+        if (STEEP(OffsetX, OffsetY, OffsetX + 1, OffsetY))
+            PropagateTerrainLower(OffsetX + 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY, OffsetX, OffsetY + 1))
+            PropagateTerrainLower(OffsetX, OffsetY + 1, Enclosing);
+        if (STEEP(OffsetX, OffsetY, OffsetX - 1, OffsetY))
+            PropagateTerrainLower(OffsetX - 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY, OffsetX, OffsetY - 1))
+            PropagateTerrainLower(OffsetX, OffsetY - 1, Enclosing);
+    }
+}
+#undef AT_X
+#undef AT_Y
+#undef NEXT_X
+#undef NEXT_Y
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00161907 */
+/* FRAME 20 */
+uint16_t LowerTerrainVertexWithCost(int X, int Y, uint8_t ActorIndex, int32_t *EditCost)
+{
+    struct {
+        int LastY, LastX, ScanY, ScanX;
+        TEditBounds Bounds;
+        TPoint Failure;
+        uint16_t EditResult, Result;
+    } L;
+    L.Failure.X = X;
+    L.Failure.Y = Y;
+    L.EditResult = 0;
+    *EditCost = 0;
+    if (X >= 0 && X <= LAST_MAP_TILE && Y >= 0 && Y <= LAST_MAP_TILE) {
+        if (MAP_CELL(TerrainHeightMap, X, Y) <= 0)
+            L.EditResult = STATUS_ALREADY_DEEP;
+        else {
+            EditHeights = GetMem(EDIT_GRID_BYTES);
+            EditStructures = GetMem(EDIT_GRID_BYTES);
+            for (L.ScanX = -EDIT_RADIUS;; L.ScanX++) {
+                for (L.ScanY = -EDIT_RADIUS;; L.ScanY++) {
+                    if (IsValidMapPoint(X + L.ScanX, Y + L.ScanY)) {
+                        LOAD_EDIT_CELL(X, Y);
+                    } else {
+                        EDIT_CELL(EditHeights, L.ScanX, L.ScanY) = 0;
+                        EDIT_CELL(EditStructures, L.ScanX, L.ScanY) = 255;
+                    }
+                    if (L.ScanY == EDIT_RADIUS)
+                        break;
+                }
+                if (L.ScanX == EDIT_RADIUS)
+                    break;
+            }
+            L.Bounds.FirstX = X;
+            L.Bounds.LastX = X;
+            L.Bounds.FirstY = Y;
+            L.Bounds.LastY = Y;
+            PropagateTerrainLower(0, 0, ENCLOSING_FRAME);
+            if (ActorIndex == ACTIVE_COMPANY)
+                if (GetActorBalance(ActorIndex) < *EditCost)
+                    L.EditResult = STATUS_PLAYER_CANNOT_AFFORD;
+            if (L.EditResult == 0) {
+                L.LastX = MinInt32(LAST_MAP_TILE, X + EDIT_RADIUS);
+                L.ScanX = MaxInt32(0, X - EDIT_RADIUS);
+                if (L.ScanX <= L.LastX)
+                    for (;; L.ScanX++) {
+                        L.LastY = MinInt32(LAST_MAP_TILE, Y + EDIT_RADIUS);
+                        L.ScanY = MaxInt32(0, Y - EDIT_RADIUS);
+                        if (L.ScanY <= L.LastY)
+                            for (;; L.ScanY++) {
+                                STORE_EDIT_CELL(X, Y);
+                                if (L.ScanY == L.LastY)
+                                    break;
+                            }
+                        if (L.ScanX == L.LastX)
+                            break;
+                    }
+                UPDATE_EDITED_SLOPES();
+                REDRAW_EDITED_AREA();
+                if (MAP_CELL(TerrainHeightMap, X, Y) == 0)
+                    RemoveCellFromRegion(X, Y);
+            }
+            FreeMem(MapWorkspaceGrids[11], EDIT_GRID_BYTES);
+            FreeMem(MapWorkspaceGrids[12], EDIT_GRID_BYTES);
+        }
+    } else
+        L.EditResult = STATUS_ALREADY_DEEP;
+    if (L.EditResult != 0) {
+        SpawnActorAtPosition(POINT_BITS(L.Failure), BLOCKED_ACTOR_KIND);
+        BlockedTilePosition = POINT_BITS(L.Failure);
+    }
+    L.Result = L.EditResult;
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00161c54 */
+#define CUT_PALM(X, Y)                                                                                                 \
+    if (EDIT_CELL(EditStructures, X, Y) == PALM_TREE_TILE_KIND)                                                        \
+    EDIT_CELL(EditStructures, X, Y) = 255
+#define AT_VERTEX_X (OffsetX + VERTEX_X(Enclosing))
+#define AT_VERTEX_Y (OffsetY + VERTEX_Y(Enclosing))
+#define CHECK_RIVER(X, Y)                                                                                              \
+    if (EDIT_RESULT(Enclosing) == 0)                                                                                   \
+        if (TERRAIN_BASE_AT(X, Y) >= FIRST_RIVER_BRIDGE_TERRAIN && TERRAIN_BASE_AT(X, Y) <= LAST_RIVER_TERRAIN)        \
+    EDIT_RESULT(Enclosing) = STATUS_RIVER_IN_WAY
+void NEAR PropagateFreeTerrainLower(int OffsetX, int OffsetY, uint16_t Enclosing)
+{
+    CUT_PALM(OffsetX, OffsetY);
+    CUT_PALM(OffsetX + 1, OffsetY);
+    CUT_PALM(OffsetX, OffsetY + 1);
+    CUT_PALM(OffsetX + 1, OffsetY + 1);
+    CHECK_RIVER(AT_VERTEX_X, AT_VERTEX_Y);
+    CHECK_RIVER(UNFOLDED(AT_VERTEX_X) + 1, AT_VERTEX_Y);
+    CHECK_RIVER(AT_VERTEX_X, UNFOLDED(AT_VERTEX_Y) + 1);
+    CHECK_RIVER(UNFOLDED(AT_VERTEX_X) + 1, UNFOLDED(AT_VERTEX_Y) + 1);
+    if (EDIT_RESULT(Enclosing) == 0) {
+        EDIT_CELL(EditHeights, OffsetX, OffsetY)--;
+        EXTEND_BOUNDS(ENCLOSING_VALUE(TEditBounds, Enclosing, -8));
+        if (STEEP(OffsetX, OffsetY, OffsetX + 1, OffsetY))
+            PropagateFreeTerrainLower(OffsetX + 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY, OffsetX, OffsetY + 1))
+            PropagateFreeTerrainLower(OffsetX, OffsetY + 1, Enclosing);
+        if (STEEP(OffsetX, OffsetY, OffsetX - 1, OffsetY))
+            PropagateFreeTerrainLower(OffsetX - 1, OffsetY, Enclosing);
+        if (STEEP(OffsetX, OffsetY, OffsetX, OffsetY - 1))
+            PropagateFreeTerrainLower(OffsetX, OffsetY - 1, Enclosing);
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00162053 */
+/* FRAME 16 */
+uint16_t NEAR LowerTerrainVertexFree(int VertexX, int VertexY)
+{
+    struct {
+        int LastY, LastX, ScanY, ScanX;
+        TEditBounds Bounds;
+        uint16_t EditResult, Result;
+    } L;
+    L.EditResult = 0;
+    if (VertexX >= 0 && VertexX <= LAST_MAP_TILE && VertexY >= 0 && VertexY <= LAST_MAP_TILE) {
+        if (MAP_CELL(TerrainHeightMap, VertexX, VertexY) <= 0)
+            L.EditResult = STATUS_ALREADY_DEEP;
+        else {
+            EditHeights = GetMem(EDIT_GRID_BYTES);
+            EditStructures = GetMem(EDIT_GRID_BYTES);
+            for (L.ScanX = -EDIT_RADIUS;; L.ScanX++) {
+                for (L.ScanY = -EDIT_RADIUS;; L.ScanY++) {
+                    if (IsValidMapPoint(VertexX + L.ScanX, VertexY + L.ScanY)) {
+                        LOAD_EDIT_CELL(VertexX, VertexY);
+                    } else {
+                        EDIT_CELL(EditHeights, L.ScanX, L.ScanY) = 0;
+                        EDIT_CELL(EditStructures, L.ScanX, L.ScanY) = 255;
+                    }
+                    if (L.ScanY == EDIT_RADIUS)
+                        break;
+                }
+                if (L.ScanX == EDIT_RADIUS)
+                    break;
+            }
+            L.Bounds.FirstX = VertexX;
+            L.Bounds.LastX = VertexX;
+            L.Bounds.FirstY = VertexY;
+            L.Bounds.LastY = VertexY;
+            PropagateFreeTerrainLower(0, 0, ENCLOSING_FRAME);
+            if (L.EditResult == 0) {
+                L.LastX = MinInt32(LAST_MAP_TILE, VertexX + EDIT_RADIUS);
+                L.ScanX = MaxInt32(0, VertexX - EDIT_RADIUS);
+                if (L.ScanX <= L.LastX)
+                    for (;; L.ScanX++) {
+                        L.LastY = MinInt32(LAST_MAP_TILE, VertexY + EDIT_RADIUS);
+                        L.ScanY = MaxInt32(0, VertexY - EDIT_RADIUS);
+                        if (L.ScanY <= L.LastY)
+                            for (;; L.ScanY++) {
+                                STORE_EDIT_CELL(VertexX, VertexY);
+                                if (L.ScanY == L.LastY)
+                                    break;
+                            }
+                        if (L.ScanX == L.LastX)
+                            break;
+                    }
+                UPDATE_EDITED_SLOPES();
+            }
+            FreeMem(MapWorkspaceGrids[11], EDIT_GRID_BYTES);
+            FreeMem(MapWorkspaceGrids[12], EDIT_GRID_BYTES);
+        }
+    } else
+        L.EditResult = STATUS_ALREADY_DEEP;
+    L.Result = L.EditResult;
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001622dd */
+/* RebuildLandRegions' locals, by its frame, and FloodFillLandRegion's */
+#define NEXT_REGION_ID(Rebuild) ENCLOSING_VALUE(uint16_t, Rebuild, -2)
+#define PENDING_TILE_XS(Rebuild) ENCLOSING_VALUE(uint8_t *, Rebuild, -6)
+#define PENDING_TILE_YS(Rebuild) ENCLOSING_VALUE(uint8_t *, Rebuild, -10)
+#define PENDING_STEPS(Rebuild) ENCLOSING_VALUE(uint8_t *, Rebuild, -14)
+#define FILL_RESUME_STEP ENCLOSING_VALUE(uint8_t, Enclosing, -2)
+#define FILL_TILE_Y ENCLOSING_VALUE(uint8_t, Enclosing, -3)
+#define FILL_TILE_X ENCLOSING_VALUE(uint8_t, Enclosing, -4)
+#define FILL_PENDING_COUNT ENCLOSING_VALUE(uint16_t, Enclosing, -6)
+#define REBUILD OUTER_FRAME(Enclosing)
+#define PENDING_ENTRY(List) (*(_AX = FILL_PENDING_COUNT, List(REBUILD) + _AX)) /* the index formed first */
+void NEAR PushState(uint8_t NextStep, uint16_t Enclosing)
+{
+    _DL = FILL_TILE_X;
+    PENDING_ENTRY(PENDING_TILE_XS) = _DL;
+    _DL = FILL_TILE_Y;
+    PENDING_ENTRY(PENDING_TILE_YS) = _DL;
+    _DL = NextStep;
+    PENDING_ENTRY(PENDING_STEPS) = _DL;
+    FILL_PENDING_COUNT++;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0016233b */
+void NEAR PopState(uint16_t Enclosing)
+{
+    FILL_PENDING_COUNT--;
+    FILL_TILE_X = PENDING_ENTRY(PENDING_TILE_XS);
+    FILL_TILE_Y = PENDING_ENTRY(PENDING_TILE_YS);
+    FILL_RESUME_STEP = PENDING_ENTRY(PENDING_STEPS);
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0016239a */
+void NEAR EnterCell(uint8_t NextTileX, uint8_t NextTileY, uint16_t Enclosing)
+{
+    FILL_TILE_X = NextTileX;
+    FILL_TILE_Y = NextTileY;
+    FILL_RESUME_STEP = 0;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001623c3 */
+#define UNASSIGNED_REGION 0xFFFF
+#define IS_LAND(X, Y) (MAP_CELL(TerrainHeightMap, X, Y) > 0)
+#define IS_UNASSIGNED(HalfX, Y) (REGION_ID_HALF_CELL(HalfX, Y) == UNASSIGNED_REGION)
+#define HALF_X ((uint16_t)TileX / 2)
+#define NEAR_HALF_X(Step) (UNFOLDED(HALF_X) Step)
+#define STEPPED(Sum) ((uint8_t)UNFOLDED(Sum))
+#define FILL_FROM(X, Y, Next)                                                                                          \
+    PushState(Next, ENCLOSING_FRAME);                                                                                  \
+    EnterCell(X, Y, ENCLOSING_FRAME)
+/* a pair of tiles shares a region id: the row above or below, from this tile or past its partner */
+#define FILL_ROW(Side, Row, Next)                                                                                      \
+    if (IS_LAND(TileX, TileY Row) && IS_UNASSIGNED(HALF_X, TileY Row)) {                                               \
+        FILL_FROM(TileX, STEPPED(TileY Row), Next);                                                                    \
+    } else if (IS_LAND(TileX Side, TileY) && IS_LAND(TileX Side, TileY Row) && IS_UNASSIGNED(HALF_X, TileY Row)) {     \
+        FILL_FROM(STEPPED(TileX Side), STEPPED(TileY Row), Next);                                                      \
+    } else                                                                                                             \
+        ResumeStep = Next
+/* FRAME 8 */
+void NEAR FloodFillLandRegion(uint8_t StartTileX, uint8_t StartTileY, uint16_t Enclosing)
+{
+    uint8_t FillFinished, ResumeStep, TileY, TileX;
+    uint16_t PendingCount;
+    uint8_t CurrentStep;
+    PendingCount = 0;
+    FillFinished = 0;
+    EnterCell(StartTileX, StartTileY, ENCLOSING_FRAME);
+    for (;;) {
+        if (FillFinished != 0)
+            break;
+        CurrentStep = ResumeStep;
+        switch (CurrentStep) {
+            case 0:
+                _CX = NEXT_REGION_ID(Enclosing);
+                REGION_ID_CELL(TileX, TileY) = _CX;
+                ResumeStep = 1;
+                break;
+            case 1:
+                if (TileX % 2 == 0) {
+                    FILL_ROW(+1, -1, 2);
+                } else {
+                    FILL_ROW(-1, -1, 2);
+                }
+                break;
+            case 2:
+                if (TileX % 2 == 0) {
+                    FILL_ROW(+1, +1, 3);
+                } else {
+                    FILL_ROW(-1, +1, 3);
+                }
+                break;
+            case 3:
+                if (TileX % 2 == 0) {
+                    if (IS_LAND(TileX - 1, TileY) && IS_UNASSIGNED(NEAR_HALF_X(-1), TileY)) {
+                        FILL_FROM(STEPPED(TileX - 1), TileY, 4);
+                    } else
+                        ResumeStep = 4;
+                } else if (IS_LAND(TileX - 1, TileY) && IS_LAND(UNFOLDED(TileX - 1) - 1, TileY) &&
+                           IS_UNASSIGNED(NEAR_HALF_X(-1), TileY)) {
+                    FILL_FROM(STEPPED(UNFOLDED(TileX - 1) - 1), TileY, 4);
+                } else
+                    ResumeStep = 4;
+                break;
+            case 4:
+                if (TileX % 2 == 0) {
+                    if (IS_LAND(TileX + 1, TileY) && IS_LAND(UNFOLDED(TileX + 1) + 1, TileY) &&
+                        IS_UNASSIGNED(NEAR_HALF_X(+1), TileY)) {
+                        FILL_FROM(STEPPED(UNFOLDED(TileX + 1) + 1), TileY, 5);
+                    } else
+                        ResumeStep = 5;
+                } else if (IS_LAND(TileX + 1, TileY) && IS_UNASSIGNED(NEAR_HALF_X(+1), TileY)) {
+                    FILL_FROM(STEPPED(TileX + 1), TileY, 5);
+                } else
+                    ResumeStep = 5;
+                break;
+            case 5:
+                if (PendingCount == 0)
+                    FillFinished = 1;
+                else
+                    PopState(ENCLOSING_FRAME);
+                break;
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001629c0 */
+#define PENDING_BUFFER_BYTES 35001
+/* FRAME 16 */
+void NEAR RebuildLandRegions(void)
+{
+    uint16_t NextRegionId;
+    void *PendingTileXs, *PendingTileYs, *PendingSteps;
+    uint8_t ScanColumn, ScanRow;
+    PendingTileXs = GetMem(PENDING_BUFFER_BYTES);
+    PendingTileYs = GetMem(PENDING_BUFFER_BYTES);
+    PendingSteps = GetMem(PENDING_BUFFER_BYTES);
+    NextRegionId = 1;
+    for (ScanRow = 0;; ScanRow++) {
+        for (ScanColumn = 0;; ScanColumn++) {
+            REGION_ID_HALF_CELL(ScanColumn, ScanRow) = UNASSIGNED_REGION;
+            if (ScanColumn == LAST_HALF_TILE)
+                break;
+        }
+        if (ScanRow == LAST_MAP_TILE)
+            break;
+    }
+    for (ScanRow = 0;; ScanRow++) {
+        for (ScanColumn = 0;; ScanColumn++) {
+            if (ScanColumn % 2 == 0) {
+                if (MAP_CELL(TerrainHeightMap, ScanColumn, ScanRow) == 0 &&
+                    REGION_ID_CELL(ScanColumn, ScanRow) == UNASSIGNED_REGION)
+                    REGION_ID_CELL(ScanColumn, ScanRow) = 0;
+                if (IS_LAND(ScanColumn, ScanRow) && REGION_ID_CELL(ScanColumn, ScanRow) == UNASSIGNED_REGION) {
+                    FloodFillLandRegion(ScanColumn, ScanRow, ENCLOSING_FRAME);
+                    NextRegionId++;
+                }
+            } else if (IS_LAND(ScanColumn, ScanRow) && REGION_ID_CELL(ScanColumn, ScanRow) == 0) {
+                FloodFillLandRegion(ScanColumn, ScanRow, ENCLOSING_FRAME);
+                NextRegionId++;
+            }
+            if (ScanColumn == LAST_MAP_TILE)
+                break;
+        }
+        if (ScanRow == LAST_MAP_TILE)
+            break;
+    }
+    HighestRegionId = NextRegionId - 1;
+    FreeMem((TObject)PendingTileXs, PENDING_BUFFER_BYTES);
+    FreeMem((TObject)PendingTileYs, PENDING_BUFFER_BYTES);
+    FreeMem((TObject)PendingSteps, PENDING_BUFFER_BYTES);
+}
+#undef REBUILD
+#undef PENDING_ENTRY
+#undef STEPPED
+#undef IS_LAND
+#undef IS_UNASSIGNED
+#undef HALF_X
+#undef NEAR_HALF_X
+#undef FILL_FROM
+#undef FILL_ROW
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00162b9b */
@@ -543,7 +1509,7 @@ void NEAR AssignRiverTileGraphic(uint16_t TileY, uint16_t TileX, uint8_t Incomin
     }
     if (GraphicIndex != 255) {
         StructureTileKindMap[TileX][TileY] = 255;
-        _CL = GraphicIndex + 55; /* FirstRiverBridgeTerrainKind */
+        _CL = GraphicIndex + FIRST_RIVER_BRIDGE_TERRAIN;
         TerrainBaseKindMap[TileX][TileY] = _CL;
     }
 }
@@ -614,6 +1580,40 @@ uint16_t NEAR FlattenRiverSourcePair(TPoint SourceCell, TPoint AdjacentCell, uin
 #endif
 #pragma option -O
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00164618 */
+#define CARDINAL_DIRECTION_COUNT 4
+#define FIRST_RIVER_SOURCE_TERRAIN 87 /* two for each direction */
+/* FRAME 6 */
+uint16_t NEAR PlaceRiverSourcePair(TPoint *RiverCell, uint8_t *Direction)
+{
+    struct {
+        TPoint AdjacentCell;
+        uint16_t Result;
+    } L;
+    *Direction = (uint8_t)Random(CARDINAL_DIRECTION_COUNT);
+    L.AdjacentCell = *RiverCell;
+    StepCellInCardinalDirection(&L.AdjacentCell, *Direction);
+    if (FlattenRiverSourcePair(*RiverCell, L.AdjacentCell, *Direction) == 0) {
+        MAP_CELL(StructureTileKindMap, RiverCell->X, RiverCell->Y) = 255;
+        MAP_CELL(StructureTileKindMap, L.AdjacentCell.X, L.AdjacentCell.Y) = 255;
+        _AX = *Direction * 2 + FIRST_RIVER_SOURCE_TERRAIN;
+        _CL = _AL;
+        MAP_CELL(TerrainBaseKindMap, RiverCell->X, RiverCell->Y) = _CL;
+        _AX = *Direction * 2 + FIRST_RIVER_SOURCE_TERRAIN + 1;
+        _CL = _AL;
+        MAP_CELL(TerrainBaseKindMap, L.AdjacentCell.X, L.AdjacentCell.Y) = _CL;
+        *RiverCell = L.AdjacentCell;
+        StepCellInCardinalDirection(RiverCell, *Direction);
+        L.Result = 0;
+    } else
+        L.Result = 1;
+    return L.Result;
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0016470c */
 /* FRAME 2 */
@@ -666,6 +1666,100 @@ int NEAR CountAdjacentRiverTiles(int TileY, int TileX)
     return Result;
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00164885 */
+#define BLOCKED_HEIGHT_SCORE 0xFFFF
+/* FRAME 4 */
+uint16_t NEAR GetRiverCandidateHeightScore(int CandidateX, int CandidateY, uint16_t Enclosing)
+{
+    uint16_t Result, HeightScore;
+    if (CandidateX >= 1 && CandidateY >= 1 && CandidateX <= 249 && CandidateY <= 249) {
+        if (HasAdjacentRiverTile(CandidateX, CandidateY))
+            HeightScore = BLOCKED_HEIGHT_SCORE;
+        else
+            HeightScore = SumCellCornerHeights(CandidateX, CandidateY);
+    } else
+        HeightScore = BLOCKED_HEIGHT_SCORE;
+    Result = HeightScore;
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001648d7 */
+#define BLOCK(Direction)                                                                                               \
+    L.Try##Direction = 0;                                                                                              \
+    L.Direction##Score = BLOCKED_HEIGHT_SCORE
+#define SAMPLED(Operation, Coordinate) (int)Operation((uint32_t)L.SampleDistance, (int32_t)(Coordinate))
+/* compares ever farther tiles until one direction has the lowest ground */
+/* FRAME 22 */
+uint8_t NEAR ChooseRiverDirectionByHeight(int TileY, int TileX, uint8_t IncomingDirection)
+{
+    struct {
+        uint16_t SampleDistance, BestScore;
+        uint16_t TryPlusX, TryPlusY, TryMinusX, TryMinusY;
+        uint16_t PlusXScore, PlusYScore, MinusXScore, MinusYScore;
+        uint8_t Unused, Result;
+    } L;
+    L.TryMinusY = 1;
+    L.TryMinusX = 1;
+    L.TryPlusY = 1;
+    L.TryPlusX = 1;
+    _AL = IncomingDirection;
+    if (_AL == 0) {
+        BLOCK(MinusY);
+    } else if (_AL == 1) {
+        BLOCK(MinusX);
+    } else if (_AL == 2) {
+        BLOCK(PlusY);
+    } else if (_AL == 3) {
+        BLOCK(PlusX);
+    }
+    L.SampleDistance = 1;
+    do {
+        if (L.TryMinusY == 1)
+            L.MinusYScore = GetRiverCandidateHeightScore(TileX, SAMPLED(LONG_DIFFERENCE, TileY), ENCLOSING_FRAME);
+        if (L.TryMinusX == 1)
+            L.MinusXScore = GetRiverCandidateHeightScore(SAMPLED(LONG_DIFFERENCE, TileX), TileY, ENCLOSING_FRAME);
+        if (L.TryPlusY == 1)
+            L.PlusYScore = GetRiverCandidateHeightScore(TileX, SAMPLED(LONG_SUM, TileY), ENCLOSING_FRAME);
+        if (L.TryPlusX == 1)
+            L.PlusXScore = GetRiverCandidateHeightScore(SAMPLED(LONG_SUM, TileX), TileY, ENCLOSING_FRAME);
+        L.BestScore =
+            MinInt32((uint32_t)L.MinusYScore,
+                     MinInt32((uint32_t)L.MinusXScore, MinInt32((uint32_t)L.PlusYScore, (uint32_t)L.PlusXScore)));
+        if (L.MinusYScore > L.BestScore) {
+            BLOCK(MinusY);
+        }
+        if (L.MinusXScore > L.BestScore) {
+            BLOCK(MinusX);
+        }
+        if (L.PlusXScore > L.BestScore) {
+            BLOCK(PlusX);
+        }
+        if (L.PlusYScore > L.BestScore) {
+            BLOCK(PlusY);
+        }
+        L.SampleDistance++;
+    } while (L.TryMinusX + L.TryMinusY + L.TryPlusY + L.TryPlusX > 1);
+    if (L.TryMinusX == 1)
+        L.Result = 3;
+    if (L.TryMinusY == 1)
+        L.Result = 2;
+    if (L.TryPlusY == 1)
+        L.Result = 0;
+    if (L.TryPlusX == 1)
+        L.Result = 1;
+    return L.Result;
+}
+#undef BLOCK
+#undef SAMPLED
+#endif
+#pragma option -O
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
@@ -1045,6 +2139,60 @@ uint8_t TryLevelTerrainEdge(int Y, int X, uint8_t Direction, uint8_t Actor)
 }
 #endif
 #pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00165653 */
+#define MAP_FILE ENCLOSING_LOCAL(Enclosing, 256) /* LoadMapDataGrids' MapFile */
+/* FRAME 4 */
+void NEAR ReadMapDataGrid(uint16_t (*Grid)[5], uint16_t Enclosing)
+{
+    struct {
+        uint16_t Column, Row;
+    } L;
+    for (L.Row = 0;; L.Row++) {
+        for (L.Column = 0;; L.Column++) {
+            _CX = (uint16_t)ReadInteger(MAP_FILE);
+            FAR_CELL(uint16_t, Grid, L.Row, L.Column, _DX) = _CX;
+            ReadEnd(MAP_FILE);
+            if (L.Column == 4)
+                break;
+        }
+        ReadLnEnd(MAP_FILE);
+        if (L.Row == 4)
+            break;
+    }
+    ReadLnEnd(MAP_FILE);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001656ce */
+#define READ_GRID(Slot) ReadMapDataGrid((uint16_t (*)[5])MapWorkspacePointers[Slot], ENCLOSING_FRAME)
+/* FRAME 512 */
+void NEAR LoadMapDataGrids(void)
+{
+    struct {
+        uint8_t Temp[256];
+        uint8_t MapFile[256];
+    } L;
+    AssignText(L.MapFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x56C1)), L.Temp)); /* Maperste.dat */
+    ResetText(L.MapFile);
+    ReadLnEnd(L.MapFile);
+    READ_GRID(0);
+    READ_GRID(1);
+    READ_GRID(2);
+    READ_GRID(3);
+    READ_GRID(4);
+    READ_GRID(5);
+    READ_GRID(6);
+    READ_GRID(7);
+    READ_GRID(8);
+    READ_GRID(9);
+    READ_GRID(10);
+    CloseText(L.MapFile);
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00165788 */

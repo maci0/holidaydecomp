@@ -23,11 +23,55 @@
 #include "ui/sabotage.h"
 #include "ui/top_menu.h"
 #include "game/world_objects.h"
+#include "game/map_queries.h"
+#include "ui/info_box.h"
 #include "ui/news_tv.h"
 
 /* The data files hold numbers in columns of this width; NEXT_NUMBER reads the first one left in the line. */
 #define NUMBER_WIDTH 5
 #define NEXT_NUMBER StrToInt((SysCopy(L.Temp, L.DataLine, 1, NUMBER_WIDTH), L.Temp))
+
+/* the message texts, one table per wording */
+#define NEWS_TEMPLATES(Variant) ((uint8_t (*)[256])NewsTemplateTablePtrs[Variant])
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000901bd */
+/* FRAME 514 */
+void NEAR PlayMonitorVideo(uint8_t *FileNameArg)
+{
+    struct {
+        uint8_t Temp[256];
+        uint8_t SavedMainEnabled, SavedTimerEnabled;
+        uint8_t FileName[256];
+    } L;
+    StrParam(L.FileName, FileNameArg);
+    if (MonitorFormPtr->Form.Visible != 0) {
+        DeactivateWaveMixer();
+        L.SavedTimerEnabled = TIMER_ENABLED(MainScreenFormPtr->AnimationsTimer);
+        TTimer__SetEnabled(0, MainScreenFormPtr->AnimationsTimer);
+        L.SavedMainEnabled = MainScreenFormPtr->Form.Enabled;
+        TControl__SetEnabled(1, MainScreenFormPtr);
+        TWinControl__SetFocus(MainScreenFormPtr);
+        TControl__SetEnabled(L.SavedMainEnabled, MainScreenFormPtr);
+        TApplication__ProcessMessages(Application);
+        *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 1; /* Playback.Phase */
+        TControl__SetHeight(0, MonitorFormPtr->Panel1);
+        TControl__Show(MonitorFormPtr->Panel1);
+        TWinControl__SetFocus(InfoBoxFormPtr);
+        TControl__SetLeft(9, MonitorFormPtr->Panel1);
+        TControl__SetTop(25, MonitorFormPtr->Panel1);
+        TControl__SetWidth(332, MonitorFormPtr->Panel1);
+        NewsVideoPlaying = 1;
+        PStrStore((PStrLoad(L.Temp, MovieDirectory), PStrCat(L.Temp, L.FileName), L.Temp),
+                  MEDIA_FILE_NAME(MonitorFormPtr->MediaPlayer1), 255);
+        TMediaPlayer__Open(MonitorFormPtr->MediaPlayer1);
+        TMediaPlayer__Play(MonitorFormPtr->MediaPlayer1);
+        TApplication__ProcessMessages(Application);
+        TControl__SetHeight(256, MonitorFormPtr->Panel1);
+        TTimer__SetEnabled(L.SavedTimerEnabled, MainScreenFormPtr->AnimationsTimer);
+    }
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009034f */
@@ -44,6 +88,321 @@ void NEAR StopMonitorVideo(void)
         SetWaveOutputVolume(WaveEffectsVolume);
         NewsSpeechOpen = 0;
     }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000903c5 */
+#define TEMPLATE_CODE NewsQueuePtr[NewsIndex].TemplateCode
+#define TEMPLATE_CHAR NEWS_TEMPLATES(TEMPLATE_CODE % 3)[TEMPLATE_CODE / 3][L.CharIndex]
+#define APPEND(Text) PStrStore((PStrLoad(L.Temp, L.Message), PStrCat(L.Temp, Text), L.Temp), L.Message, 255)
+#define APPEND_RESULT(Text)                                                                                            \
+    PStrStore((PStrLoad(L.Joined, L.Message), PStrCat(L.Joined, Text), L.Joined), L.Message, 255)
+#define SPACE CODE_LITERAL(0x03C3)
+/* FRAME 786 */
+/* STRING RESULT */
+void NEAR FormatNewsMessage(uint8_t *Result, uint16_t NewsIndex)
+{
+    struct {
+        uint8_t Joined[256], Temp[256], Pad0[4];
+        uint16_t UnusedFirst;
+        uint8_t Pad6[2];
+        uint16_t UnusedSecond;
+        uint8_t PadA[3], UnusedLast, PadE[2];
+        int CharIndex;
+        uint8_t Message[256];
+    } L;
+    L.CharIndex = 1;
+    L.UnusedLast = 0;
+    L.Message[0] = 0;
+    L.UnusedSecond = 0;
+    L.UnusedFirst = 0;
+    do {
+        _AL = TEMPLATE_CHAR;
+        if (_AL == '&') { /* a hotelier's name */
+            L.CharIndex++;
+            _AL = TEMPLATE_CHAR;
+            if (_AL == '1') {
+                APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].FirstNameIndex]);
+                L.CharIndex++;
+                ARM_ENDS();
+            } else if (_AL == '2') {
+                APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].SecondNameIndex]);
+                L.CharIndex++;
+                ARM_ENDS();
+            }
+            APPEND(SPACE);
+            ARM_ENDS();
+        } else if (_AL == '}') { /* an amount */
+            L.CharIndex++;
+            _AL = TEMPLATE_CHAR;
+            if (_AL == '1') {
+                APPEND_RESULT((FormatScaledInteger(L.Temp, NewsQueuePtr[NewsIndex].FirstAmount), L.Temp));
+                L.CharIndex++;
+                ARM_ENDS();
+            } else if (_AL == '2') {
+                APPEND_RESULT((FormatScaledInteger(L.Temp, NewsQueuePtr[NewsIndex].SecondAmount), L.Temp));
+                L.CharIndex++;
+                ARM_ENDS();
+            }
+            APPEND(SPACE);
+            ARM_ENDS();
+        } else if (_AL == '$') { /* the currency */
+            L.CharIndex++;
+            APPEND(CurrencyTextPtr);
+            APPEND(SPACE);
+            ARM_ENDS();
+        } else {
+            APPEND_RESULT((SysCharStr(L.Temp, TEMPLATE_CHAR), L.Temp));
+            ARM_ENDS();
+        }
+        L.CharIndex++;
+    } while (TEMPLATE_CHAR != '*');
+    PStrStore(L.Message, Result, 255);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0009077a */
+void CloseNewsMonitor(void)
+{
+    if (MonitorFormPtr->Form.Visible) {
+        NewsWindowLeft = MonitorFormPtr->Form.Left;
+        NewsWindowTop = MonitorFormPtr->Form.Top;
+        TForm__SetClientWidth(0, MonitorFormPtr);
+        TForm__SetClientHeight(0, MonitorFormPtr);
+        TControl__SetHeight(0, MonitorFormPtr->tvleiimage);
+        TControl__SetWidth(0, MonitorFormPtr->tvleiimage);
+        TControl__SetHeight(0, MonitorFormPtr->tvimage);
+        TControl__SetWidth(0, MonitorFormPtr->tvimage);
+        DeactivateModeButton(3);
+        if (NewsVideoPlaying != 0)
+            StopMonitorVideo();
+        if (NewsSpeechOpen == 1) {
+            TMediaPlayer__Close(MonitorFormPtr->MediaPlayer2);
+            ActivateWaveMixer();
+            SetWaveOutputVolume(WaveEffectsVolume);
+            NewsSpeechOpen = 0;
+        }
+        TForm__Hide(MonitorFormPtr);
+        PlaySoundEffect(14);
+        TForm__Show(MainScreenFormPtr);
+    }
+    NewsAudioAndPauseFlags[1] = 0;
+    if (GameFeatureFlags[1] != 0) {
+        ActivateWaveMixer();
+        SetWaveOutputVolume(WaveEffectsVolume);
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0009087f */
+#define NEWS_ENTRY NewsQueuePtr[NewsIndex]
+/* FRAME 256 */
+void NEAR DrawNewsEntry(uint16_t NewsIndex)
+{
+    uint8_t Temp[256];
+    NewsQueueEmptyFlag = 0;
+    NewsBackDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsWindowBackgroundBitmap));
+    NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage));
+    BitBlt(NewsTitleDestDC, 0, 0, 352, 319, NewsBackDC, 0, 0, SRCCOPY);
+    NewsEntryPhoto = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    TGraphic__LoadFromFile(
+        (PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, NewsMediaNames[NEWS_ENTRY.Kind].Image), Temp), NewsEntryPhoto);
+    NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsEntryPhoto));
+    NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage));
+    BitBlt(NewsTitleDestDC, 54, 72, 125, 125, NewsTitleSourceDC, 0, 0, SRCCOPY);
+    TObject__Free(NewsEntryPhoto);
+    if (NewsCenterOnEvent == 1) {
+        NewsButtonStripCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(NewsButtonStripBitmap));
+        BitBlt(NewsTitleDestDC, MonitorControlBounds[1][0], MonitorControlBounds[1][1], 32, 32,
+               NewsButtonStripCanvasHandle, 0, 0, SRCCOPY);
+    }
+    DrawBitmapText(*(TObject *)&MonitorFormPtr->tvimage, 9, 192, 38, 135, 0, 1, NEWS_ENTRY.DateText);
+    DrawBitmapText(*(TObject *)&MonitorFormPtr->tvimage, 10, 24, 214, 305, 0, 1,
+                   (FormatNewsMessage(Temp, NewsIndex), Temp));
+    TControl__Refresh(MonitorFormPtr->tvimage);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00090a54 */
+#define NEWS_SLOTS 26
+#define NO_SPEECH CODE_LITERAL(0x0A45) /* 'kein' */
+#define SELECTED_NEWS NewsQueuePtr[SelectedNewsIndex]
+#define CENTER_MAP_ON_EVENT()                                                                                          \
+    if (CenterOnEvent != 0) {                                                                                          \
+        RecenterMainMapViewport(SELECTED_NEWS.EventX, SELECTED_NEWS.EventY, MainScreenFormPtr);                        \
+        TControl__Refresh(MainScreenFormPtr->Hauptbild);                                                               \
+    }
+#define SHOW_SELECTED_NEWS()                                                                                           \
+    ShowNewsEntry(SelectedNewsIndex);                                                                                  \
+    NewsAutoPlaybackActive = 1;                                                                                        \
+    if (NewsAudioAndPauseFlags[0] != 0 && PStrDiffer(NewsMediaNames[SELECTED_NEWS.Kind].Sound, NO_SPEECH)) {           \
+        PStrStore((PStrLoad(L.Temp, SpeechDirectoryPaths[SELECTED_NEWS.TemplateCode % 3]),                             \
+                   PStrCat(L.Temp, NewsMediaNames[SELECTED_NEWS.Kind].Sound), L.Temp),                                 \
+                  MEDIA_FILE_NAME(MonitorFormPtr->MediaPlayer2), 255);                                                 \
+        TMediaPlayer__Open(MonitorFormPtr->MediaPlayer2);                                                              \
+        NewsSpeechOpen = 1;                                                                                            \
+    } else                                                                                                             \
+        NewsSpeechOpen = 0
+#define START_NEWS_PLAYBACK()                                                                                          \
+    PlaySoundEffect(36);                                                                                               \
+    NewsPlaybackStartTick = GetTickCount()
+/* FRAME 262 */
+void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t SecondNameIndex, int32_t FirstAmount,
+                      int32_t SecondAmount, int32_t EventPoint, uint8_t CenterOnEvent)
+{
+    struct {
+        uint8_t Temp[256];
+        int SlotIndex, ShiftIndex, Unused;
+    } L;
+    NewsQueueEmptyFlag = 0;
+    for (L.SlotIndex = 0;; L.SlotIndex++) {
+        if (NewsQueuePtr[L.SlotIndex].Stamp == -1 || L.SlotIndex == NEWS_SLOTS - 1) {
+            SelectedNewsIndex = L.SlotIndex;
+            LatestNewsSlotIndex = L.SlotIndex;
+            if (L.SlotIndex == NEWS_SLOTS - 1) { /* full: the oldest message goes */
+                for (L.ShiftIndex = 0;; L.ShiftIndex++) {
+                    NewsQueuePtr[L.ShiftIndex].Stamp = NewsQueuePtr[L.ShiftIndex + 1].Stamp;
+                    NewsQueuePtr[L.ShiftIndex].FirstNameIndex = NewsQueuePtr[L.ShiftIndex + 1].FirstNameIndex;
+                    NewsQueuePtr[L.ShiftIndex].SecondNameIndex = NewsQueuePtr[L.ShiftIndex + 1].SecondNameIndex;
+                    NewsQueuePtr[L.ShiftIndex].FirstAmount = NewsQueuePtr[L.ShiftIndex + 1].FirstAmount;
+                    NewsQueuePtr[L.ShiftIndex].SecondAmount = NewsQueuePtr[L.ShiftIndex + 1].SecondAmount;
+                    NewsQueuePtr[L.ShiftIndex].TemplateCode = NewsQueuePtr[L.ShiftIndex + 1].TemplateCode;
+                    NewsQueuePtr[L.ShiftIndex].Kind = NewsQueuePtr[L.ShiftIndex + 1].Kind;
+                    PStrStore(NewsQueuePtr[L.ShiftIndex + 1].DateText, NewsQueuePtr[L.ShiftIndex].DateText, 255);
+                    EVENT_POINT(NewsQueuePtr[L.ShiftIndex]) = EVENT_POINT(NewsQueuePtr[L.ShiftIndex + 1]);
+                    PREVIOUS_VIEWPORT(NewsQueuePtr[L.ShiftIndex]) = PREVIOUS_VIEWPORT(NewsQueuePtr[L.ShiftIndex + 1]);
+                    if (L.ShiftIndex == NEWS_SLOTS - 2)
+                        break;
+                }
+            }
+            L.SlotIndex = NEWS_SLOTS - 1;
+        }
+        if (L.SlotIndex == NEWS_SLOTS - 1)
+            break;
+    }
+    NewsCenterOnEvent = CenterOnEvent;
+    SELECTED_NEWS.Stamp = EventClock;
+    SELECTED_NEWS.FirstNameIndex = FirstNameIndex;
+    SELECTED_NEWS.SecondNameIndex = SecondNameIndex;
+    SELECTED_NEWS.FirstAmount = FirstAmount;
+    SELECTED_NEWS.SecondAmount = SecondAmount;
+    SELECTED_NEWS.TemplateCode = (int)LONG_SUM((uint32_t)Random(3), (int32_t)(int)(MessageKind * 3));
+    SELECTED_NEWS.Kind = MessageKind;
+    PStrStore((FormatCalendarDate(L.Temp, GameCalendar), L.Temp), SELECTED_NEWS.DateText, 255);
+    PREVIOUS_VIEWPORT(SELECTED_NEWS) = PackedViewportOrigin;
+    EVENT_POINT(SELECTED_NEWS) = EventPoint;
+    switch (NewsCategoryByMessageKind[MessageKind]) {
+        case 0:
+            if (NewsCategoryFlags01[0] != 0) {
+                CENTER_MAP_ON_EVENT();
+                SHOW_SELECTED_NEWS();
+                START_NEWS_PLAYBACK();
+            }
+            ARM_ENDS();
+            break;
+        case 1:
+            if (NewsCategoryFlags01[1] != 0) {
+                CENTER_MAP_ON_EVENT();
+                SHOW_SELECTED_NEWS();
+                START_NEWS_PLAYBACK();
+            }
+            ARM_ENDS();
+            break;
+        case 2:
+            if (NewsCategoryFlags23[0] != 0) {
+                CENTER_MAP_ON_EVENT();
+                SHOW_SELECTED_NEWS();
+                START_NEWS_PLAYBACK();
+            }
+            ARM_ENDS();
+            break;
+        case 3:
+            if (NewsCategoryFlags23[1] != 0) {
+                CENTER_MAP_ON_EVENT();
+                SHOW_SELECTED_NEWS();
+                START_NEWS_PLAYBACK();
+            }
+            ARM_ENDS();
+            break;
+        case 4:
+            SHOW_SELECTED_NEWS();
+            START_NEWS_PLAYBACK();
+            ARM_ENDS();
+            break;
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000912e9 */
+/* FRAME 18 */
+void ShowNewsEntry(uint16_t NewsIndex)
+{
+    struct {
+        int LastOffsetY, LastOffsetX, OffsetY, OffsetX, StructureKind;
+        TPoint FootprintTile, Base;
+    } L;
+    if (NewsQueueEmptyFlag == 0) {
+        TControl__Hide(MonitorFormPtr->Panel1);
+        NewsAudioAndPauseFlags[1] = 1;
+        NewsAutoPlaybackActive = 0;
+        ActivateModeButton(3);
+        NewsSpeechStartState = 0;
+        *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 0; /* Playback.Phase */
+        TControl__SetTop(NewsWindowTop, MonitorFormPtr);
+        TControl__SetLeft(NewsWindowLeft, MonitorFormPtr);
+        if (NewsQueuePtr[NewsIndex].Kind == 21) {
+            NormalizeMapPoint(*(int32_t *)&NewsQueuePtr[NewsIndex].EventX, &L.Base);
+            L.StructureKind = ReadBoundedStructureTileKind(L.Base.X, L.Base.Y);
+            L.LastOffsetX = Footprints[L.StructureKind].Width - 1;
+            L.OffsetX = 0;
+            if (L.OffsetX <= L.LastOffsetX) {
+                for (;; L.OffsetX++) {
+                    L.LastOffsetY = Footprints[L.StructureKind].Height - 1;
+                    L.OffsetY = 0;
+                    if (L.OffsetY <= L.LastOffsetY) {
+                        for (;; L.OffsetY++) {
+                            L.FootprintTile.X = L.Base.X + L.OffsetX;
+                            L.FootprintTile.Y = L.Base.Y + L.OffsetY;
+                            SpawnActorAtPosition(*(int32_t *)&L.FootprintTile, 70);
+                            if (L.OffsetY == L.LastOffsetY)
+                                break;
+                        }
+                    }
+                    if (L.OffsetX == L.LastOffsetX)
+                        break;
+                }
+            }
+            TControl__SetLeft(0, MonitorFormPtr);
+        }
+        TForm__SetClientWidth(352, MonitorFormPtr);
+        TForm__SetClientHeight(335, MonitorFormPtr);
+        TControl__SetTop(16, MonitorFormPtr->tvimage);
+        TControl__SetLeft(0, MonitorFormPtr->tvimage);
+        TControl__SetWidth(352, MonitorFormPtr->tvleiimage);
+        TControl__SetHeight(16, MonitorFormPtr->tvleiimage);
+        TControl__SetTop(0, MonitorFormPtr->tvleiimage);
+        TControl__SetLeft(0, MonitorFormPtr->tvleiimage);
+        TControl__SetWidth(352, MonitorFormPtr->tvimage);
+        TControl__SetHeight(319, MonitorFormPtr->tvimage);
+        DrawNewsEntry(NewsIndex);
+        NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsTitleBackgroundBitmap));
+        NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
+        BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
+        DrawBitmapText(*(TObject *)&MonitorFormPtr->tvleiimage, 10, 0, 0,
+                       MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0, 1, NewsTitleTextPtr);
+        NewsButtonStripCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(NewsButtonStripBitmap));
+        HideInfoBox(InfoBoxFormPtr);
+        TControl__SetEnabled(1, MonitorFormPtr);
+        TForm__Show(MonitorFormPtr);
+        PlaySoundEffect(13);
+        NewsPlaybackStartTick = GetTickCount();
+    } else
+        DeactivateModeButton(3);
 }
 #endif
 
@@ -200,6 +559,159 @@ void HandleMonitorTitleMouseUp(int X, int Y)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00091b3e */
+#define SELECTED_MEDIA NewsMediaNames[NewsQueuePtr[SelectedNewsIndex].Kind]
+#define NO_FILE CODE_LITERAL(0x1B39) /* 'kein' */
+#define SPEECH_DELAY 3000            /* milliseconds */
+#define SILENT_NEWS_TIME 6000
+#define PLAYBACK_ENDED(Player) LONG_EQUAL(TMediaPlayer__GetPosition(Player), TMediaPlayer__GetLength(Player))
+#define DRAW_MOUTH(SourceX) BitBlt(NewsBackDC, 242, 117, 40, 16, NewsSpriteDC, SourceX, 0, SRCCOPY)
+#define DRAW_EYES(SourceX) BitBlt(NewsBackDC, 243, 91, 40, 20, NewsSpriteDC, SourceX, 16, SRCCOPY)
+#define DRAW_SILENT_SPEAKER()                                                                                          \
+    {                                                                                                                  \
+        DRAW_MOUTH(0);                                                                                                 \
+        DRAW_EYES(0);                                                                                                  \
+        TControl__Refresh(MonitorFormPtr->tvimage);                                                                    \
+    }
+/* The news film, if there is one, then the end of the message. */
+#define PLAY_FILM_OR_CLOSE()                                                                                           \
+    if (PStrDiffer(SELECTED_MEDIA.Video, NO_FILE)) {                                                                   \
+        if (NewsPlaybackPhase == 0)                                                                                    \
+            PlayMonitorVideo(SELECTED_MEDIA.Video);                                                                    \
+        if (NewsPlaybackPhase != 2 && NewsPlaybackPhase != 3 && NewsVideoPlaying == 1)                                 \
+            if (PLAYBACK_ENDED(MonitorFormPtr->MediaPlayer1) && NewsVideoPlaying == 1) {                               \
+                StopMonitorVideo();                                                                                    \
+                CloseNewsMonitor();                                                                                    \
+            }                                                                                                          \
+    } else                                                                                                             \
+        CloseNewsMonitor();
+void UpdateNewsMonitorPlayback(void)
+{
+    if (NewsAutoPlaybackActive == 1) {
+        if (GetTickCount() - NewsPlaybackStartTick >= SPEECH_DELAY && NewsSpeechStartStateBytes[0] == 0)
+            if (PStrDiffer(SELECTED_MEDIA.Sound, NO_FILE)) {
+                if (NewsSpeechOpen == 1) {
+                    DeactivateWaveMixer();
+                    ApplyNewsVolume(HIGH_WORD(NewsVolume), LOW_WORD(NewsVolume));
+                    TMediaPlayer__Play(MonitorFormPtr->MediaPlayer2);
+                }
+                NewsSpeechStartStateBytes[0] = 1;
+                NewsSpeechStartStateBytes[1] = 0;
+            }
+        NewsBackDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage));
+        NewsSpriteDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsAnimationBitmap));
+        if (NewsSpeechOpen == 1) {
+            if (NewsSpeechStartStateBytes[0] != 0) {
+                if (PLAYBACK_ENDED(MonitorFormPtr->MediaPlayer2) == 0) {
+                    DRAW_MOUTH(Random(5) * 40);
+                    DRAW_EYES(0);
+                    if (Random(20) == 1)
+                        DRAW_EYES((Random(3) + 1) * 40);
+                    TControl__Refresh(MonitorFormPtr->tvimage);
+                    ARM_ENDS();
+                } else
+                    DRAW_SILENT_SPEAKER()
+            } else
+                DRAW_SILENT_SPEAKER()
+        } else
+            DRAW_SILENT_SPEAKER()
+        if (NewsSpeechOpen == 1) {
+            if (PLAYBACK_ENDED(MonitorFormPtr->MediaPlayer2)) {
+                PLAY_FILM_OR_CLOSE()
+            }
+        } else if (GetTickCount() - NewsPlaybackStartTick >= SILENT_NEWS_TIME) {
+            PLAY_FILM_OR_CLOSE()
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00091ffd */
+#define NEWS_KINDS 90
+#define NEWS_TEMPLATE_BYTES 0x5A00 /* 90 strings */
+#define NEWS_MEDIA_ROWS ((TNewsMediaName *)NewsMediaNamesPtr)
+#define OPEN_DATA(File, Name)                                                                                          \
+    AssignText(File, (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, Name), L.Temp));                            \
+    ResetText(File)
+#define LOAD_MEDIA_NAMES(Name, Field)                                                                                  \
+    OPEN_DATA(L.DataFile, Name);                                                                                       \
+    for (L.EntryIndex = 0;; L.EntryIndex++) {                                                                          \
+        READ_LINE(L.DataFile, L.Line);                                                                                 \
+        PStrStore(L.Line, NewsMediaNames[L.EntryIndex].Field, 12);                                                     \
+        if (L.EntryIndex == NEWS_KINDS - 1)                                                                            \
+            break;                                                                                                     \
+    }                                                                                                                  \
+    CloseText(L.DataFile)
+#define LOAD_NEWS_BITMAP(Bitmap, Name)                                                                                 \
+    Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);                                                               \
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, BitmapDirectory), PStrCat(L.Temp, Name), L.Temp), Bitmap)
+/* FRAME 900 */
+void LoadNewsMonitorResources(void)
+{
+    struct {
+        uint8_t Temp[256];
+        uint8_t DataFile[256];
+        uint8_t Line[256];
+        uint16_t TemplateIndex, EntryIndex;
+        uint8_t Unused[128];
+    } L;
+    for (L.EntryIndex = 0;; L.EntryIndex++) {
+        NewsTemplateTablePtrs[L.EntryIndex] = (TObject)GetMem(NEWS_TEMPLATE_BYTES);
+        if (L.EntryIndex == 2)
+            break;
+    }
+    NewsTitleTextPtr = GetMem(31);
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x1F91)), L.Temp)); /* nachrich.txt */
+    ResetText(L.DataFile);
+    READ_LINE(L.DataFile, L.Line);
+    PStrStore(L.Line, NewsTitleTextPtr, 30);
+    for (L.EntryIndex = 0;; L.EntryIndex++) {
+        for (L.TemplateIndex = 0;; L.TemplateIndex++) {
+            READ_LINE(L.DataFile, L.Line);
+            PStrStore(L.Line, NEWS_TEMPLATES(L.TemplateIndex)[L.EntryIndex], 255);
+            if (L.TemplateIndex == 2)
+                break;
+        }
+        if (L.EntryIndex == NEWS_KINDS - 1)
+            break;
+    }
+    CloseText(L.DataFile);
+    NewsMediaNames = GetMem(NEWS_KINDS * sizeof(TNewsMediaName));
+    NewsQueuePtr = GetMem(26 * sizeof(TNewsQueueEntry));
+    LOAD_MEDIA_NAMES(CODE_LITERAL(0x1F9E), Image); /* filename.dat */
+    LOAD_MEDIA_NAMES(CODE_LITERAL(0x1FAB), Video); /* filmname.dat */
+    LOAD_MEDIA_NAMES(CODE_LITERAL(0x1FB8), Sound); /* sounname.dat */
+    for (L.EntryIndex = 0;; L.EntryIndex++) {
+        NewsQueuePtr[L.EntryIndex].Stamp = -1;
+        NewsQueuePtr[L.EntryIndex].FirstNameIndex = 0;
+        NewsQueuePtr[L.EntryIndex].SecondNameIndex = 0;
+        NewsQueuePtr[L.EntryIndex].FirstAmount = 0;
+        NewsQueuePtr[L.EntryIndex].SecondAmount = 0;
+        NewsQueuePtr[L.EntryIndex].TemplateCode = 0;
+        NewsQueuePtr[L.EntryIndex].Kind = 0;
+        PStrStore(CODE_LITERAL(0x1FC5), NewsQueuePtr[L.EntryIndex].DateText, 255); /* kein Datum */
+        if (L.EntryIndex == 25)
+            break;
+    }
+    NewsWindowTop = ((int)DisplayHeight - 334) / 2;
+    NewsWindowLeft = ((int)DisplayWidth - 352) / 2;
+    NewsQueueEmptyFlag = 1;
+    NewsMonitorInputReady = 1;
+    NewsMonitorCloseRequested = 0;
+    LatestNewsSlotIndex = 0;
+    SelectedNewsIndex = 0;
+    LOAD_NEWS_BITMAP(NewsWindowBackgroundBitmap, CODE_LITERAL(0x1FD0)); /* tvbild.BMP */
+    LOAD_NEWS_BITMAP(NewsAnimationBitmap, CODE_LITERAL(0x1FDB));        /* tvanim.BMP */
+    LOAD_NEWS_BITMAP(NewsButtonStripBitmap, CODE_LITERAL(0x1FE6));      /* tvknopf.BMP */
+    LOAD_NEWS_BITMAP(NewsTitleBackgroundBitmap, CODE_LITERAL(0x1FF2));  /* tvleis.BMP */
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009249d */
 /* FRAME 2 */
@@ -271,6 +783,76 @@ void TFernseher__tvimageMouseUp(void *Sender, uint8_t Button, uint8_t Shift, int
     HandleMonitorImageMouseUp(X, Y);
 }
 #endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000926b7 */
+/* Nested in TFernseher.FormKeyDown. */
+void NEAR StopNewsPlayback(uint16_t Enclosing)
+{
+    if (NewsVideoPlaying == 1) {
+        StopMonitorVideo();
+        if (NewsSpeechOpen == 1) {
+            TMediaPlayer__Close(MonitorFormPtr->MediaPlayer2);
+            ActivateWaveMixer();
+            SetWaveOutputVolume(WaveEffectsVolume);
+            NewsSpeechOpen = 0;
+        }
+    }
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000926f6 */
+#define SHOW_SELECTED_ENTRY()                                                                                          \
+    *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 3; /* Playback.Phase */                                            \
+    DrawNewsEntry(SelectedNewsIndex);                                                                                  \
+    PlaySoundEffect(9)
+#define CENTER_MAP(X, Y)                                                                                               \
+    DrawNewsEntry(SelectedNewsIndex);                                                                                  \
+    RecenterMainMapViewport(NewsQueuePtr[SelectedNewsIndex].X, NewsQueuePtr[SelectedNewsIndex].Y, MainScreenFormPtr);  \
+    TControl__Refresh(MainScreenFormPtr->Hauptbild);                                                                   \
+    PlaySoundEffect(9)
+void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self)
+{
+    if (Shift == 0 || Shift == SHIFT_KEY) {
+        _AX = *Key;
+        if (_AX == VK_ESCAPE || _AX == VK_SPACE) {
+            StopNewsPlayback(ENCLOSING_FRAME);
+            CloseNewsMonitor();
+        } else if (_AX == VK_LEFT) {
+            StopNewsPlayback(ENCLOSING_FRAME);
+            if ((int)SelectedNewsIndex > 0)
+                SelectedNewsIndex--;
+            else
+                SelectedNewsIndex = 0;
+            SHOW_SELECTED_ENTRY();
+        } else if (_AX == VK_RIGHT) {
+            StopNewsPlayback(ENCLOSING_FRAME);
+            if ((int)SelectedNewsIndex < (int)LatestNewsSlotIndex)
+                SelectedNewsIndex++;
+            else
+                SelectedNewsIndex = LatestNewsSlotIndex;
+            SHOW_SELECTED_ENTRY();
+        } else if (_AX == VK_RETURN) {
+            StopNewsPlayback(ENCLOSING_FRAME);
+            if (NewsCenterOnEvent == 1) {
+                NewsCenterOnEvent = 0;
+                CENTER_MAP(PreviousViewportX, PreviousViewportY);
+            } else {
+                NewsCenterOnEvent = 1;
+                CENTER_MAP(EventX, EventY);
+            }
+        }
+    } else if (Shift == ALT_KEY) {
+        if (*Key == VK_F4) {
+            *Key = 255;
+            CloseNewsMonitor();
+        }
+    }
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009288f */
@@ -830,6 +1412,33 @@ void LoadSabotageText(void)
     READ_LINE(L.DataFile, L.DataLine);
     READ_LINE(L.DataFile, L.DataLine);
     PStrStore(L.DataLine, SabotageApplyPtr, 255);
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0009387c */
+/* FRAME 770 */
+void LoadErrorMessages(void)
+{
+    struct {
+        uint8_t Temp[256], DataLine[256];
+        TText DataFile;
+        int MessageIndex;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3871)), L.Temp)); /* Fehler.txt */
+    ResetText(L.DataFile);
+    for (L.MessageIndex = 1;; L.MessageIndex++) {
+        if (Eof(L.DataFile) == 0) {
+            READ_LINE(L.DataFile, L.DataLine);
+            SysDelete(L.DataLine, 1, 3); /* the number */
+            PStrStore(L.DataLine, (StatusMessagesPtr - 1)[L.MessageIndex], 255);
+        } else
+            Halt(0);
+        if (L.MessageIndex == 31)
+            break;
+    }
     CloseText(L.DataFile);
 }
 #endif

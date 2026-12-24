@@ -12,8 +12,14 @@ unusedStructMember:src/c/ui/news_tv.c
 unusedStructMember:src/c/ui/progress.c
 unusedStructMember:src/c/ui/auction.c
 unusedStructMember:src/c/ui/end_menu.c
+unusedStructMember:src/c/ui/main_window.c
 unusedStructMember:src/c/game/objects.c
 unusedStructMember:src/c/game/world_objects.c
+unusedStructMember:src/c/game/events.c
+unusedStructMember:src/c/game/game_data.c
+unusedStructMember:src/c/render/bitmap_controls.c
+unusedStructMember:src/c/ui/overview_map.c
+unusedStructMember:src/c/ui/build_menu.c
 # LOW_WORD/HIGH_WORD (types.h) read the halves of a 32-bit variable in place, as the original code does.
 objectIndex:src/c/game/animation.c
 objectIndex:src/c/render/graphics.c
@@ -46,12 +52,22 @@ pointerOutOfBounds:src/c/game/world_objects.c
 unsignedLessThanZero:src/c/game/sound.c
 # The original tests Found again after the loop condition has.
 knownConditionTrueFalse:src/c/game/game_data.c
+# Delphi tests a loop bound that the enclosing count test already settles.
+knownConditionTrueFalse:src/c/game/events.c
 # The original looks the region up and never reads it.
 unreadVariable:src/c/game/game_data.c
 # The original leaves the frame unset when the facing is above 3 (kept bug).
 uninitvar:src/c/render/map_render.c
 # The original levels from an unset height when Direction is above 3 (kept bug).
 uninitvar:src/c/game/map.c
+uninitStructMember:src/c/game/map.c
+# Nested routines write through these, by the frame.
+constVariablePointer:src/c/game/map.c
+# The original tests a status it has just cleared, stores a result twice and compares heights with `<= 0`.
+knownConditionTrueFalse:src/c/game/map.c
+redundantAssignment:src/c/game/map.c
+unsignedLessThanZero:src/c/game/map.c
+unsignedLessThanZero:src/c/render/graphics.c
 # Locals keep the original's frame slots, which declarations in an inner block would not get.
 variableScope:src/c/game/animation.c
 variableScope:src/c/game/construction.c
@@ -63,6 +79,11 @@ variableScope:src/c/game/world_objects.c
 variableScope:src/c/render/graphics.c
 variableScope:src/c/ui/game_over.c
 variableScope:src/c/ui/info_box.c
+variableScope:src/c/game/events.c
+variableScope:src/c/ui/main_window.c
+variableScope:src/c/ui/overview_map.c
+variableScope:src/c/ui/build_menu.c
+variableScope:src/c/ui/finance_menu.c
 # The original assigns LoanLimit to itself at medium difficulty.
 selfAssignment:src/c/game/world_objects.c
 # The original returns an unset result when the harbor heading or the node is not found (kept bug).
@@ -74,4 +95,32 @@ unreadVariable:src/c/ui/game_over.c
 uninitvar:src/c/game/construction.c
 # Delphi reserves a frame byte that no code touches.
 unassignedVariable:src/c/game/construction.c
+unassignedVariable:src/c/ui/overview_map.c
 unusedStructMember:src/c/game/map.c
+# The original adjusts X and Y, its own value parameters, and never reads them again.
+uselessAssignmentArg:src/c/ui/overview_map.c
+unreadVariable:src/c/ui/overview_map.c
+unusedStructMember:src/c/game/accounting.c
+unusedStructMember:src/c/ui/sabotage.c
+objectIndex:src/c/ui/sabotage.c
+# The original stores IOResult and never reads it.
+unreadVariable:src/c/ui/high_scores.c
+# The original tests Found again right after its loop condition did.
+knownConditionTrueFalse:src/c/game/accounting.c
+# InitializeWaveMixer: the original's unused locals, and a waveOutGetVolume result it stores and never tests
+unusedStructMember:src/c/game/sound.c
+unreadVariable:src/c/game/sound.c
+# LoadRenderTablesFromFile: alignment bytes
+unusedStructMember:src/c/render/map_render.c
+# DrawBuildingPreview: values the original stores and never reads, and locals its nested routine reads through BP
+unreadVariable:src/c/ui/build_menu.c
+# Locals the original declares, or sets to 0, and never reads.
+unreadVariable:src/c/ui/news_tv.c
+unreadVariable:src/c/ui/top_menu.c
+unusedStructMember:src/c/ui/start_screen.c
+# DemolishTileOrBuilding: the bridge cost its nested routine adds up through BP and nothing charges
+unreadVariable:src/c/game/world_objects.c
+# AdvanceEventActors: SoundReplayCountdowns counts from 1, as in the original
+pointerOutOfBounds:src/c/game/events.c
+# SpawnActorAtPosition: the second surfer's origin is stored twice, as in the original
+redundantAssignment:src/c/game/animation.c

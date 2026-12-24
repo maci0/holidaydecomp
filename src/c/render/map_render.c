@@ -42,6 +42,160 @@ void DrawInactiveModeButtons(int8_t ButtonIndex)
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000a0144 */
+#define VISIBLE_COLUMNS 21
+#define COLUMN_PIXELS 32
+#define ROW_PIXELS 16
+#define BLT_MAP(ToX, ToY, Width, Height, FromX, FromY)                                                                 \
+    BitBlt(MainMapCanvasHandle, ToX, ToY, Width, Height, MainMapCanvasHandle, FromX, FromY, SRCCOPY)
+#define SHORTENED(Size, Pixels) RIGHT_FIRST(_DX, Size, -, (_AX = (Pixels)))
+/* One facing's step along a map axis: the part of the picture that stays is moved, the uncovered edge is redrawn.
+   Steps shifts the map toward the origin; a NEGATIVE one counts the other way. */
+#define SHIFT_LEFT(Steps, FirstColumn)                                                                                 \
+    BLT_MAP(0, 0, SHORTENED(MapImageWidth, Steps *COLUMN_PIXELS), MapImageHeight, Steps *COLUMN_PIXELS, 0);            \
+    RedrawMapColumnRange(FirstColumn, VISIBLE_COLUMNS - 1)
+#define SHIFT_LEFT_NEGATIVE(Steps, FirstColumn)                                                                        \
+    BLT_MAP(0, 0, Steps *COLUMN_PIXELS + MapImageWidth, MapImageHeight, Steps * -COLUMN_PIXELS, 0);                    \
+    RedrawMapColumnRange(FirstColumn, VISIBLE_COLUMNS - 1)
+#define SHIFT_RIGHT(Steps)                                                                                             \
+    BLT_MAP(Steps *COLUMN_PIXELS, 0, SHORTENED(MapImageWidth, Steps *COLUMN_PIXELS), MapImageHeight, 0, 0);            \
+    RedrawMapColumnRange(0, Steps - 1)
+#define SHIFT_RIGHT_NEGATIVE(Steps)                                                                                    \
+    BLT_MAP(Steps * -COLUMN_PIXELS, 0, Steps * COLUMN_PIXELS + MapImageWidth, MapImageHeight, 0, 0);                   \
+    RedrawMapColumnRange(0, -Steps - 1)
+#define SHIFT_UP(Steps)                                                                                                \
+    BLT_MAP(0, 0, MapImageWidth, SHORTENED(MapImageHeight, Steps *ROW_PIXELS), 0, Steps *ROW_PIXELS);                  \
+    RedrawBottomMapRows(Steps + 1)
+#define SHIFT_UP_NEGATIVE(Steps)                                                                                       \
+    BLT_MAP(0, 0, MapImageWidth, Steps *ROW_PIXELS + MapImageHeight, 0, Steps * -ROW_PIXELS);                          \
+    RedrawBottomMapRows(UNFOLDED(-Steps) + 1)
+#define SHIFT_DOWN(Steps)                                                                                              \
+    BLT_MAP(0, Steps *ROW_PIXELS, MapImageWidth, SHORTENED(MapImageHeight, Steps *ROW_PIXELS), 0, 0);                  \
+    RedrawTopMapRows(Steps)
+#define SHIFT_DOWN_NEGATIVE(Steps)                                                                                     \
+    BLT_MAP(0, Steps * -ROW_PIXELS, MapImageWidth, Steps * ROW_PIXELS + MapImageHeight, 0, 0);                         \
+    RedrawTopMapRows(-Steps)
+#define ONLY(Along, Across, Limit) (Across == 0 && Along != 0 && INT_ABS(Along) < Limit)
+#define GET_MAP_CANVAS() MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Hauptbild))
+void ScrollMapView(int X, int Y)
+{
+    if (MapOrientationSetFlag != 0) {
+        MapOrientationSetFlag = 0;
+        RenderFullMapView();
+        ARM_ENDS();
+    } else {
+        _AL = MapFacing;
+        if (_AL == 0) {
+            if (ONLY(X, Y, 18)) {
+                GET_MAP_CANVAS();
+                if (X > 0) {
+                    SHIFT_LEFT(X, UNFOLDED(VISIBLE_COLUMNS - X) - 2);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_RIGHT_NEGATIVE(X);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else if (ONLY(Y, X, 23)) {
+                GET_MAP_CANVAS();
+                if (Y > 0) {
+                    SHIFT_UP(Y);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_DOWN_NEGATIVE(Y);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else {
+                RenderFullMapView();
+                ARM_ENDS();
+            }
+            ARM_ENDS();
+        } else if (_AL == 1) {
+            if (ONLY(Y, X, 23)) {
+                GET_MAP_CANVAS();
+                if (Y > 0) {
+                    SHIFT_LEFT(Y, UNFOLDED(VISIBLE_COLUMNS - Y) - 2);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_RIGHT_NEGATIVE(Y);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else if (ONLY(X, Y, 18)) {
+                GET_MAP_CANVAS();
+                if (X < 0) {
+                    SHIFT_UP_NEGATIVE(X);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_DOWN(X);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else {
+                RenderFullMapView();
+                ARM_ENDS();
+            }
+            ARM_ENDS();
+        } else if (_AL == 2) {
+            if (ONLY(X, Y, 18)) {
+                GET_MAP_CANVAS();
+                if (X < 0) {
+                    SHIFT_LEFT_NEGATIVE(X, UNFOLDED(X + VISIBLE_COLUMNS) - 2);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_RIGHT(X);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else if (ONLY(Y, X, 23)) {
+                GET_MAP_CANVAS();
+                if (Y < 0) {
+                    SHIFT_UP_NEGATIVE(Y);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_DOWN(Y);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else {
+                RenderFullMapView();
+                ARM_ENDS();
+            }
+            ARM_ENDS();
+        } else if (_AL == 3) {
+            if (ONLY(Y, X, 23)) {
+                GET_MAP_CANVAS();
+                if (Y < 0) {
+                    SHIFT_LEFT_NEGATIVE(Y, UNFOLDED(Y + VISIBLE_COLUMNS) - 2);
+                    ARM_ENDS();
+                } else {
+                    SHIFT_RIGHT(Y);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else if (ONLY(X, Y, 18)) {
+                GET_MAP_CANVAS();
+                if (X > 0) {
+                    RenderFullMapView();
+                    ARM_ENDS();
+                } else {
+                    SHIFT_DOWN_NEGATIVE(X);
+                    ARM_ENDS();
+                }
+                ARM_ENDS();
+            } else {
+                RenderFullMapView();
+                ARM_ENDS();
+            }
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000a075e */
 /* FRAME 2 */
 uint8_t GetViewCornerHeight(int X, int Y)
@@ -102,10 +256,6 @@ uint8_t NEAR RotateTileFrameIndex(uint8_t Width, uint8_t Height, uint8_t Frame)
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000a0997 */
-/* DARSTELL.TTileKindView. */
-typedef struct {
-    uint8_t Kind;
-} TTileKindView;
 #define TILE_DEFINITION TileRenderDefinitionsPtr[Tile->Kind]
 #define TURN(From, To)                                                                                                 \
     case From:                                                                                                         \
@@ -419,6 +569,182 @@ void RenderFullMapView(void)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000a271b */
+#define READ_CELL(Variable, Type, Register, Cell)                                                                      \
+    L.Variable = (Type)ReadInteger(L.DataFile);                                                                        \
+    ReadEnd(L.DataFile);                                                                                               \
+    Register = L.Variable;                                                                                             \
+    Cell = Register
+/* a word of a rating's mark rectangles: ratings from 1, owners from First */
+#define MARK_WORD(Table, First)                                                                                        \
+    (&FAR_CELL3(int, Table, L.TableRow, L.EntryIndex, L.WordIndex))[-(int)(sizeof((Table)[0]) / 2 + (First) * 12)]
+/* FRAME 524 */
+void LoadRenderTablesFromFile(void)
+{
+    struct {
+        uint8_t Temp[256];
+        int IntegerValue;
+        uint8_t UnusedByte, ByteValue;
+        TText DataFile;
+        uint8_t UnusedByte2;
+        int8_t WordIndex;
+        int EntryIndex, TableRow;
+        uint8_t UnusedByte3;
+        int8_t Rotation;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x270E)), L.Temp)); /* darstell.dat */
+    ResetText(L.DataFile);
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            READ_CELL(ByteValue, uint8_t, _CL, FAR_CELL(uint8_t, SlopeRotationTablePtr, L.Rotation, L.TableRow, _DX));
+            if (L.TableRow == 18)
+                break;
+        }
+        ReadLnEnd(L.DataFile);
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            READ_CELL(ByteValue, uint8_t, _CL, FAR_CELL(uint8_t, RiverRotationRows, L.Rotation, L.TableRow, _DX));
+            if (L.TableRow == 39)
+                break;
+        }
+        ReadLnEnd(L.DataFile);
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            READ_CELL(ByteValue, uint8_t, _CL, FAR_CELL(uint8_t, RoadRotationRows, L.Rotation, L.TableRow, _DX));
+            if (L.TableRow == 44)
+                break;
+        }
+        ReadLnEnd(L.DataFile);
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            READ_CELL(IntegerValue, int, _CX, FAR_CELL(int, RowStepsX, L.Rotation, L.TableRow, _DX));
+            if (L.TableRow == 1)
+                break;
+        }
+        if (L.Rotation == 3)
+            break;
+    }
+    ReadLnEnd(L.DataFile);
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            READ_CELL(IntegerValue, int, _CX, FAR_CELL(int, RowStepsY, L.Rotation, L.TableRow, _DX));
+            if (L.TableRow == 1)
+                break;
+        }
+        if (L.Rotation == 3)
+            break;
+    }
+    ReadLnEnd(L.DataFile);
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            for (L.EntryIndex = 0;; L.EntryIndex++) {
+                READ_CELL(IntegerValue, int, _SI, FAR_CELL3(int, ColumnOffsetsX, L.Rotation, L.TableRow, L.EntryIndex));
+                if (L.EntryIndex == LAST_VIEWPORT_COLUMN)
+                    break;
+            }
+            ReadLnEnd(L.DataFile);
+            if (L.TableRow == 1)
+                break;
+        }
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            for (L.EntryIndex = 0;; L.EntryIndex++) {
+                READ_CELL(IntegerValue, int, _SI, FAR_CELL3(int, RowOffsetsX, L.Rotation, L.TableRow, L.EntryIndex));
+                if (L.EntryIndex == 26)
+                    break;
+            }
+            ReadLnEnd(L.DataFile);
+            if (L.TableRow == 1)
+                break;
+        }
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            for (L.EntryIndex = 0;; L.EntryIndex++) {
+                READ_CELL(IntegerValue, int, _SI, FAR_CELL3(int, ColumnOffsetsY, L.Rotation, L.TableRow, L.EntryIndex));
+                if (L.EntryIndex == LAST_VIEWPORT_COLUMN)
+                    break;
+            }
+            ReadLnEnd(L.DataFile);
+            if (L.TableRow == 1)
+                break;
+        }
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.Rotation = 0;; L.Rotation++) {
+        for (L.TableRow = 0;; L.TableRow++) {
+            for (L.EntryIndex = 0;; L.EntryIndex++) {
+                READ_CELL(IntegerValue, int, _SI, FAR_CELL3(int, RowOffsetsY, L.Rotation, L.TableRow, L.EntryIndex));
+                if (L.EntryIndex == 26)
+                    break;
+            }
+            ReadLnEnd(L.DataFile);
+            if (L.TableRow == 1)
+                break;
+        }
+        if (L.Rotation == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.TableRow = 1;; L.TableRow++) {
+        for (L.EntryIndex = 0;; L.EntryIndex++) {
+            for (L.WordIndex = 0;; L.WordIndex++) {
+                READ_CELL(IntegerValue, int, _SI, MARK_WORD(RatingMarkRectWords, 0));
+                if (L.WordIndex == 11)
+                    break;
+            }
+            ReadLnEnd(L.DataFile);
+            if (L.EntryIndex == 10)
+                break;
+        }
+        if (L.TableRow == 3)
+            break;
+    }
+    SKIP_LINE_OR_HALT(L.DataFile);
+    for (L.TableRow = 1;; L.TableRow++) {
+        for (L.EntryIndex = 1;; L.EntryIndex++) {
+            for (L.WordIndex = 0;; L.WordIndex++) {
+                READ_CELL(IntegerValue, int, _SI, MARK_WORD(OwnerMarkRectWords, 1));
+                if (L.WordIndex == 11)
+                    break;
+            }
+            ReadLnEnd(L.DataFile);
+            if (L.EntryIndex == 8)
+                break;
+        }
+        if (L.TableRow == 3)
+            break;
+    }
+    CloseText(L.DataFile);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000a2d4c */
 #define ALLOCATE_RENDER(Table, Size) *(void *NEAR *)&Table = GetMem(Size)
 void AllocateAndLoadRenderTables(void)
@@ -451,7 +777,56 @@ void FreeRenderTables(void)
     FreeMem(RowTileXOffsetsPtr, 0x1B0);
     FreeMem(ColumnTileYOffsetsPtr, 0x140);
     FreeMem(RowTileYOffsetsPtr, 0x1B0);
-    FreeMem(RenderRatingMarkRectsPtr, 0x318);
-    FreeMem(RenderOwnerMarkRectsPtr, 0x240);
+    FreeMem(*(TObject *)&RenderRatingMarkRectsPtr, 0x318);
+    FreeMem(*(TObject *)&RenderOwnerMarkRectsPtr, 0x240);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000a2eaa */
+/* the save file's renderer block: Transfer is BlockWrite or BlockRead */
+#define TARGET_OF(Pointer) (*(void *NEAR *)&(Pointer))
+#define TRANSFER_RENDER_STATE(Transfer)                                                                                \
+    Transfer(StateFile, SlopeRotationTablePtr, 76, 0);                                                                 \
+    Transfer(StateFile, TARGET_OF(RotatedRiverTilesPtr), 160, 0);                                                      \
+    Transfer(StateFile, TARGET_OF(RotatedRoadTilesPtr), 180, 0);                                                       \
+    Transfer(StateFile, TARGET_OF(RowStepXTablePtr), 16, 0);                                                           \
+    Transfer(StateFile, TARGET_OF(RowStepYTablePtr), 16, 0);                                                           \
+    Transfer(StateFile, TARGET_OF(ColumnTileXOffsetsPtr), 320, 0);                                                     \
+    Transfer(StateFile, TARGET_OF(RowTileXOffsetsPtr), 432, 0);                                                        \
+    Transfer(StateFile, TARGET_OF(ColumnTileYOffsetsPtr), 320, 0);                                                     \
+    Transfer(StateFile, TARGET_OF(RowTileYOffsetsPtr), 432, 0);                                                        \
+    Transfer(StateFile, &RenderSpanWidth, 2, 0);                                                                       \
+    Transfer(StateFile, &RenderHalfWidth, 2, 0);                                                                       \
+    Transfer(StateFile, &RenderObjectElevation, 2, 0);                                                                 \
+    Transfer(StateFile, &RenderRowParity, 2, 0);                                                                       \
+    Transfer(StateFile, &RenderColumnParity, 2, 0);                                                                    \
+    Transfer(StateFile, &RenderExtraRowIndex, 2, 0);                                                                   \
+    Transfer(StateFile, &RenderColumnIndex, 2, 0);                                                                     \
+    Transfer(StateFile, &RenderScreenX, 2, 0);                                                                         \
+    Transfer(StateFile, &RenderScreenY, 2, 0);                                                                         \
+    Transfer(StateFile, &RenderDestinationY, 2, 0);                                                                    \
+    Transfer(StateFile, &RenderLimitY, 2, 0);                                                                          \
+    Transfer(StateFile, &RenderWorldX, 2, 0);                                                                          \
+    Transfer(StateFile, &RenderWorldY, 2, 0);                                                                          \
+    Transfer(StateFile, &RenderGroundMaskPending, 1, 0);                                                               \
+    Transfer(StateFile, &RenderTerrainElevation, 1, 0);                                                                \
+    Transfer(StateFile, &RenderSlopeKind, 1, 0);                                                                       \
+    Transfer(StateFile, &RenderGroundKind, 1, 0);                                                                      \
+    Transfer(StateFile, &RenderStructureKind, 1, 0);                                                                   \
+    Transfer(StateFile, &RenderTileVariant, 1, 0);                                                                     \
+    Transfer(StateFile, RenderRatingMarkRectsPtr, 792, 0);                                                             \
+    Transfer(StateFile, RenderOwnerMarkRectsPtr, 576, 0)
+void WriteRenderState(void *StateFile)
+{
+    TRANSFER_RENDER_STATE(BlockWrite);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000a313a */
+void ReadRenderState(void *StateFile)
+{
+    TRANSFER_RENDER_STATE(BlockRead);
 }
 #endif

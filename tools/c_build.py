@@ -38,10 +38,11 @@ import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 from pathlib import Path
 
 from cbuild.link import Routine, Segment, link_routine, read_symbols
-from cbuild.omf import SEGMENT_TARGET, detached_tables, fixup_targets, read_omf
+from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_place
 from cbuild.oracle import PROBE_USES, Oracle
 from cbuild.pascal import lex, string_value
 from cbuild.reach import widen
@@ -49,7 +50,9 @@ from cbuild.sources import C_INCLUDE, C_ROOT, c_sources, unit_of
 
 BORLAND_IMAGE = "fx8-d2-fixed/borland:3.1-decompme-win16"
 WATCOM_IMAGE = "fx9-v1196/watcom:2.0-win16"
-BORLAND_FLAGS = ["-ml", "-p", "-2", "-O", "-r-"]  # -p: pascal by default; -r-: no register variables, required by the BX->DI rename
+# -p: pascal by default; -r-: no register variables, required by the BX->DI rename; -w-par: event handlers
+# ignore most of their parameters, and Borland stops at 100 warnings
+BORLAND_FLAGS = ["-ml", "-p", "-2", "-O", "-r-", "-w-par"]
 SKIP = {".git", ".scratch", ".venv", "build", "output", "dist", "bin", ".rebrew", ".pytest_cache"}
 TARGETS = {"main": ("measurement", "HOLIDAY.EXE"), "english": ("english_measurement", "HOLIDAYE.EXE")}
 C_ADDRESS = re.compile(r"/\* ADDRESS: MAIN (0x[0-9a-fA-F]+) \*/")
@@ -125,7 +128,10 @@ VMT_SUFFIX = "_VMT"  # the C name of a class reference (src/c/include: `extern u
 # DCC places in the System segment: (its symbols.txt name, its BASM name)
 SYSTEM_STAND_IN = ("TOBJECT@FREE", "TObject.Free")
 # System routines no other linked code calls, so DCC links them only for a Pascal caller; such a caller keeps its Pascal
-SOLE_BUILTINS = {"FILESIZE"}
+SOLE_BUILTINS = {"FILESIZE", "READCHAR"}
+# private VCL property setters only game code calls: BASM cannot name them, so the filler assigns the property.
+# `push 0; les di, [Screen]; push es; push di; call far`
+PROPERTY_SETTERS = {"TSCREEN@SETCURSOR": ("Screen.Cursor := 0;", 13)}
 FAR_CALL, FAR_CALL_SIZE = 0x9A, 5
 SOURCE_SELECTOR, SOURCE_FAR_POINTER = 2, 3  # NE relocation sources
 NEAR_CALL, NEAR_CALL_SIZE, PUSH_CS = 0xE8, 3, 0x0E
@@ -134,15 +140,20 @@ LOCATION_OFFSET, LOCATION_SEGMENT = 1, 2  # OMF fixup locations
 POINTER_PAIR = 8  # bytes after an offset fixup in which its selector fixup belongs to the same pointer
 
 
+def is_statement(entry: str) -> bool:
+    """Whether a filler entry is Pascal, not a BASM instruction."""
+    return entry.endswith(";")
+
+
 def fill_unit(text: str, fills: dict[int, int], calls: dict[int, list[tuple[str, int]]],
-              literals: dict[int, list[str]], live: dict[int, list[tuple[str, int]]]) -> str:
+              literals: dict[int, list[str]]) -> str:
     """Give each top-level routine at an address in fills an `assembler` body of that many bytes in total,
     German build only, so DCC keeps the layout and emits none of its Pascal (link.py writes the C there).
-    The body first calls each (Pascal name, call size) in calls[address], so smart linking keeps those
-    routines and their relocation records as the Pascal did; link.py drops these call sites.
-    A routine with code-segment string literals (literals[address], Pascal spellings) gets a Pascal body
-    instead: dead `KeepLiteral` calls make DCC emit the literals before the entry, then the live Pascal
-    statements of live[address] (statement, code size), then an asm block."""
+    The body first holds each (BASM instruction or Pascal statement, code size) of calls[address], in the
+    C's order, so smart linking keeps those routines and types and DCC creates their relocation records as the
+    Pascal did; link.py drops these sites.
+    A routine with such a statement or with code-segment string literals (literals[address], Pascal spellings)
+    gets a Pascal body instead: dead `KeepLiteral` calls make DCC emit the literals before the entry."""
     newline = "\r\n" if "\r\n" in text else "\n"
     out, cursor, done = [], 0, set()
     for m in TOP_ROUTINE.finditer(text):
@@ -155,21 +166,19 @@ def fill_unit(text: str, fills: dict[int, int], calls: dict[int, list[tuple[str,
         name = header.split("(")[0]
         framed = "(" in header or "." in name or re.search(r":\s*string\s*;\s*$", header, re.I)
         kept = literals.get(address, [])
-        statements = live.get(address, [])
-        pascal = bool(kept or statements)
+        entries = calls.get(address, [])
+        pascal = bool(kept) or any(is_statement(entry) for entry, _ in entries)
         size = fills[address] - (FRAME_OVERHEAD if framed else PASCAL_BARE_OVERHEAD if pascal else BARE_OVERHEAD)
         returns = re.search(r":\s*(\w+)\s*;\s*$", header)
         if pascal and returns and returns[1].lower() != "string":
             if returns[1].lower() not in RESULT_OVERHEAD:
                 raise SystemExit(f"{address:#x}: a Pascal filler cannot return {returns[1]}")
             size -= RESULT_OVERHEAD[returns[1].lower()]
-        size -= sum(n for _, n in statements)
-        size -= sum(n for _, n in calls.get(address, ()))
+        size -= sum(n for _, n in entries)
         if size < 0:
             raise SystemExit(f"{address:#x}: {fills[address]} bytes leave no room for an assembler filler")
         rows = [", ".join([FILLER_BYTE] * min(16, size - k)) for k in range(0, size, 16)]
-        asm = [*(f"  {instruction}{newline}" for instruction, _ in calls.get(address, ())),
-               *(f"  db {row}{newline}" for row in rows)]
+        body = [*(entry for entry, _ in entries), *(f"db {row}" for row in rows)]
         if pascal:
             first = kept and not any(literals.get(a) for a in done)
             out += [text[cursor:m.start()],
@@ -177,11 +186,12 @@ def fill_unit(text: str, fills: dict[int, int], calls: dict[int, list[tuple[str,
                     text[m.start():header_end], newline, "{$IFNDEF ENGLISH}", newline, "begin", newline,
                     *(["  if False then begin", newline, *(f"    KeepLiteral({k});{newline}" for k in kept), "  end;",
                        newline] if kept else []),
-                    *(f"  {statement}{newline}" for statement, _ in statements),
-                    "  asm", newline, *asm, "  end;", newline, "end;", newline]
+                    *(f"  {line}{newline}" for outside, group in groupby(body, is_statement)
+                      for line in (group if outside else ["asm", *group, "end;"])),
+                    "end;", newline]
         else:
             out += [text[cursor:header_end], newline, "{$IFNDEF ENGLISH} assembler;", newline, "asm", newline,
-                    *asm, "end;", newline]
+                    *(f"  {line}{newline}" for line in body), "end;", newline]
         out += ["{$ELSE}", text[header_end:body_end], "{$ENDIF}", newline]
         cursor = body_end
         done.add(address)
@@ -300,24 +310,43 @@ def target_of(routine: Routine, position: int, name: str,
     return symbols.get(name, (None, 0, 0))
 
 
+SIGNIFICANT = 31  # characters of a C name Borland keeps
+
+
+def type_of_vmt(name: str, game_types: dict[str, tuple[str, str]]) -> tuple[str, str] | None:
+    """The game type a C name T_VMT means. Borland keeps 31 characters, so TX may shorten TNativeX, or the start of the
+    only TNativeX... that fits. TX is often its ancestor, with another VMT, so TNativeX goes first. A name cut inside
+    _VMT stops the build: its type would lose its last use."""
+    if not name.upper().endswith(VMT_SUFFIX):
+        cut = name.lstrip("_")
+        if len(cut) == SIGNIFICANT and re.sub(r"_V?M?$", "", cut, flags=re.I).lower() in game_types:
+            raise SystemExit(f"{cut}..._VMT: longer than {SIGNIFICANT} characters")
+        return None
+    key = name.lstrip("_")[:-len(VMT_SUFFIX)].lower()
+    native = "tnative" + key[1:]
+    if (known := game_types.get(native) or game_types.get(key)) is not None:
+        return known
+    longer = [value for full, value in game_types.items() if full.startswith(native)]
+    return longer[0] if len(longer) == 1 else None
+
+
 def filler_calls(units: Path, candidates: dict[int, tuple[Path, Routine]],
                  symbols: dict[str, tuple[int, int, int]], oracle: Oracle
-                 ) -> tuple[dict[int, list[tuple[str, int]]], set[int], dict[int, set[tuple]],
-                            dict[int, list[tuple[str, int]]]]:
+                 ) -> tuple[dict[int, list[tuple[str, int]]], set[int], dict[int, set[tuple]]]:
     """What each filler candidate's filler references, so smart linking keeps what the Pascal kept and DCC
     emits the relocation records the C needs (see fill_unit):
     - address -> (BASM instruction, bytes): a call of each named routine or import its C calls, a
-      `mov ax, seg|offset` for each procedure pointer, and one stand-in call per other segment reached
-      only through routines BASM cannot name (System's built-ins, private VCL methods);
+      `mov ax, seg|offset` for each procedure pointer, a Pascal test of each game class or object type, an
+      assignment for each of PROPERTY_SETTERS, and one stand-in call per other segment reached only through
+      routines BASM cannot name (System's built-ins, private VCL methods);
     - the candidates whose C reaches a segment with no stand-in: those keep their Pascal;
     - segment -> keys (source, kind, target, addend) of the relocation records the fillers create."""
     shorten_long_names(units)
     library_units = {u.lower() for u in PROBE_USES}  # the tree vendors some (GRAPHICS.PAS): their code keeps their VMTs
     game_types = {m.group(1).lower(): (f"{unit.stem}.{m.group(1)}", m.group(2).lower())
-                  for unit in units.glob("*.PAS") if unit.stem.lower() not in library_units
+                  for unit in [*units.glob("*.INC"), *units.glob("*.PAS")] if unit.stem.lower() not in library_units
                   for m in re.finditer(r"^\s*(\w+)\s*=\s*(class|object)\b", unit.read_bytes().decode("latin-1"),
                                        re.I | re.M)}
-    live: dict[int, list[tuple[str, int]]] = {}
     names: dict[tuple[int, int], str] = {}
     home: dict[tuple[int, int], str] = {}  # (segment, offset) -> lowercased game unit declaring the routine
     for unit in units.glob("*.PAS"):
@@ -400,14 +429,20 @@ def filler_calls(units: Path, candidates: dict[int, tuple[Path, Routine]],
                     and (segment, offset) not in callable and (segment, offset) not in named:
                 unreachable.add(address)
                 break
-            if name.upper().endswith(VMT_SUFFIX) and name.lstrip("_")[:-len(VMT_SUFFIX)].lower() in game_types:
+            if name in PROPERTY_SETTERS:
+                if PROPERTY_SETTERS[name] not in refs:
+                    refs.append(PROPERTY_SETTERS[name])
+                reached.add(segment)
+                keys.add((SOURCE_SELECTOR, 0, segment, 0))
+                continue
+            if (vmt_type := type_of_vmt(name, game_types)) is not None:
                 # a game class or object: its creation sites alone keep the VMT, BASM cannot name it, so the
                 # filler gets a live Pascal test of the type
-                spelled, kind_word = game_types[name.lstrip("_")[:-len(VMT_SUFFIX)].lower()]
+                spelled, kind_word = vmt_type
                 test = (f"if Pointer({spelled}) = nil then;", CLASS_TEST_SIZE) if kind_word == "class" \
                     else (f"if TypeOf({spelled}) = nil then;", OBJECT_TEST_SIZE)
-                if test not in live.get(address, []):
-                    live.setdefault(address, []).append(test)
+                if test not in refs:
+                    refs.append(test)
                 continue
             if kind == 0 and location == LOCATION_OFFSET and segment_relative and (segment, offset) in callable:
                 # a procedure pointer (`@P` as an argument): `seg` when the C also takes its selector
@@ -439,7 +474,7 @@ def filler_calls(units: Path, candidates: dict[int, tuple[Path, Routine]],
             if refs:
                 out[address] = refs
             created.setdefault(routine.segment, set()).update(keys)
-    return out, unreachable, created, live
+    return out, unreachable, created
 
 
 def shorten_long_names(units: Path) -> None:
@@ -467,15 +502,24 @@ DEFINE = re.compile(r"^#define\s+(\w+)(.*)$", re.M)
 def code_literals(text: str, address: int, gap: int | None) -> list[str] | None:
     """The Pascal spellings of the string literals DCC places in the gap bytes before the German routine at
     address, in order of first use, or None when no reading of its literals fills the gap: a one-character
-    literal is a Char unless used as a string, so both readings are tried. With the gap unknown (the
-    routine before has no C size) every literal is taken; the layout check catches a wrong reading."""
+    literal is a Char unless used as a string, and a comparison with '' needs no literal, so each reading is
+    tried. With the gap unknown (the routine before has no C size) every literal is taken; the layout check
+    catches a wrong reading."""
     m = next(m for m in TOP_ROUTINE.finditer(text) if int(m.group(1), 16) == address)
     header_end, body_end, _ = routine_span(text, m.start(2))
     seen: dict[str, str] = {}
-    for token in lex(text[header_end:body_end]):
-        if token.kind == "string":
-            seen.setdefault(string_value(token.text), token.text)
-    for keep in (seen, {v: t for v, t in seen.items() if len(v) != 1}):
+    tokens = lex(text[header_end:body_end])
+    constants: dict[str, str] = {}  # `Name = 'text';`: placed where the name is first used
+    for k, token in enumerate(tokens):
+        if token.kind == "string" and k > 1 and tokens[k - 1].text == "=" and tokens[k - 2].kind == "name" \
+                and tokens[k + 1].text == ";" and tokens[k - 3].text.lower() in ("const", ";"):
+            constants[tokens[k - 2].text.lower()] = token.text
+            continue
+        spelled = token.text if token.kind == "string" else constants.get(token.text.lower()) if token.kind == "name" else None
+        if spelled is not None:
+            seen.setdefault(string_value(spelled), spelled)
+    for dropped in ((), (1,), (0,), (0, 1)):
+        keep = {v: t for v, t in seen.items() if len(v) not in dropped}
         if keep and (gap is None or sum(len(v.encode("latin-1")) + 1 for v in keep) == gap):
             return list(keep.values())
     return None
@@ -487,6 +531,34 @@ def table_literal(size: int) -> str:
     if not 1 < len(text) < 256:
         raise SystemExit(f"a jump table of {size} bytes does not fit one string literal")
     return "+\r\n      ".join(f"'{text[k:k + 64]}'" for k in range(0, len(text), 64))
+
+
+def with_table(literals: list[str], size: int, before: int) -> list[str]:
+    """literals (Pascal spellings, in code order) with one of size bytes for the jump tables that start before bytes
+    ahead of the entry."""
+    for k in range(len(literals) + 1):
+        if size + sum(len(string_value(x).encode("latin-1")) + 1 for x in literals[k:]) == before:
+            return [*literals[:k], table_literal(size), *literals[k:]]
+    raise SystemExit(f"no string literal ends {before} bytes before the entry, where the jump tables start")
+
+
+def check_literals(segment: bytes, address: int, literals: list[str], table_size: int) -> None:
+    """The original must hold the same literals, in the same order, before the routine's entry; a link proves it only
+    after a whole build. A jump table's literal counts for its size."""
+    at = address & 0xFFFF
+    for spelled in reversed(literals):
+        if table_size and spelled == table_literal(table_size):
+            at -= table_size
+            continue
+        text = string_value(spelled).encode("latin-1")
+        at -= len(text) + 1
+        if segment[at:at + len(text) + 1] != bytes([len(text)]) + text:
+            raise SystemExit(f"{address:#x}: the original has another literal than {spelled} at {at:#x}")
+
+
+LITERAL_OFFSET = re.compile(r"\bCODE_LITERAL\((0x\w+)\)")
+# the end of a routine's `#ifdef SPLICE` block; other conditionals may come before it
+BLOCK_END = re.compile(r"^\}\n(?:#pragma[^\n]*\n)?#endif", re.M)
 
 
 def literal_macros(c_text: str) -> re.Pattern[str]:
@@ -560,10 +632,17 @@ def data_reads(units: Path, fills: set[int]) -> dict[int, list[tuple[str, int]]]
             names = {constant.upper()} | {a.upper() for a, base in ALIAS.findall(text) if base.upper() == constant.upper()}
             if names & left:
                 continue
-            reader = next((a for a, body in sorted(filled.get(include.stem.upper(), {}).items())
+            own = include.stem.upper()  # its own unit's routines first, then those of the units that use it
+            reader = next((a for unit in sorted(filled, key=lambda u: (u != own, u)) for a, body in sorted(filled[unit].items())
                            if names & {w.upper() for w in re.findall(r"\w+", body)}), None)
             if reader is not None:
-                out.setdefault(reader, []).append((f"mov al, byte ptr {constant}", DATA_READ_SIZE))
+                name = min((n for n in [constant, *(a for a, base in ALIAS.findall(text) if base.upper() == constant.upper())]
+                            if len(n) <= BASM_IDENTIFIER), key=lambda n: n != constant, default=None)
+                if name is None:
+                    raise SystemExit(f"{include.name}: {constant} is too long for BASM and has no shorter alias")
+                read = f"mov al, byte ptr {name}", DATA_READ_SIZE
+                if read not in out.setdefault(reader, []):
+                    out[reader].append(read)
     return out
 
 
@@ -671,6 +750,9 @@ def main() -> int:
     spliced: list[tuple[int, bytes, set[int]]] = []
     linked_c: list[Routine] = []
     candidates: dict[int, tuple[Path, Routine]] = {}  # address -> (staged unit, C routine) for a filler
+    from decompile import ORIGINAL
+    from rebrew.formats.ne_analysis import NeImage
+    original = NeImage(ORIGINAL)
     tables: dict[int, Routine] = {}  # address -> its jump tables, where they do not follow the C routine before
     literals: dict[int, list[str]] = {}  # address -> Pascal string literals a filler emits before its entry
     counts: dict[str, tuple[int, int]] = {}  # C file -> (routines, linked by DCC)
@@ -697,40 +779,49 @@ def main() -> int:
         tops = {int(m.group(1), 16) for m in TOP_ROUTINE.finditer(text)
                 if len(PAS_ADDRESS.findall(text, m.start(), routine_span(text, m.start(2))[1])) == 1}
         c_text = source.read_text(encoding="latin-1")
-        bodies = dict(zip(addresses, C_ADDRESS.split(c_text)[2::2]))
+        bodies = {a: BLOCK_END.split(body)[0] for a, body in zip(addresses, C_ADDRESS.split(c_text)[2::2])}
         literal = literal_macros(c_text)
         sizes = {a: len(code) for a, (_, (code, _, _)) in zip(addresses, everything)}
         starts = sorted(int(x, 16) for x in PAS_ADDRESS.findall(text))
         sites = fixup_targets(work / f"{unit_name.lower()}-s.obj")
         local = {start: ((a >> 16) + 1, a & 0xFFFF) for a, (_, (_, _, start)) in zip(addresses, everything)}
         table_sizes: dict[int, int] = {}  # address -> bytes of jump tables its filler reserves before the entry
+        if len(first := read_omf(work / f"{unit_name.lower()}-s.obj", leading=True)) > len(everything):
+            everything.insert(0, (LEADING, first[LEADING]))
+            addresses.insert(0, addresses[0] - len(first[LEADING][0]) - 1)  # never right before its routine: detached
         for i, cut in detached_tables(addresses, everything).items():
             name, (code, relocated, start) = everything[i]
             a, segment, size = addresses[i + 1], (addresses[i + 1] >> 16) + 1, len(code) - cut
             table_sizes[a] = size
-            local[start + cut] = segment, (a & 0xFFFF) - size
-            tables[a] = Routine(segment, (a & 0xFFFF) - size, code[cut:],
+            place = table_place(original.seg_bytes(segment - 1), a, everything[i + 1][1])
+            local[start + cut] = segment, place
+            tables[a] = Routine(segment, place, code[cut:],
                                 [(p - cut, *rest) for p, *rest in sites.get(name, []) if p >= cut], local,
                                 {p - cut for p in relocated if p >= cut})
             sites[name] = [f for f in sites.get(name, []) if f[0] < cut]
             everything[i] = name, (code[:cut], {p for p in relocated if p < cut}, start)
             sizes[addresses[i]] = cut
+        if everything[0][0] == LEADING:
+            del everything[0], addresses[0]
         for a, (name, (code, relocated, _)) in zip(addresses, everything):
             if name in linked_names:
                 continue
             # a routine that uses a code-segment string literal keeps its Pascal: DCC places the literal
             # before the routine's entry, outside the span the filler replaces
             kept = None
-            if a in tops and literal.search(bodies[a].split("#endif")[0]):
+            if a in tops and literal.search(bodies[a]):
                 # DCC places the literals in the gap after the routine before, so its size must be known
                 before = max((x for x in starts if x < a and x >> 16 == a >> 16), default=None)
                 gap = a - before - sizes[before] - table_sizes.get(a, 0) if before in sizes else None
+                if gap is None and (offsets := [int(x, 16) for x in LITERAL_OFFSET.findall(bodies[a])]):
+                    gap = (a & 0xFFFF) - min(offsets) - table_sizes.get(a, 0)
                 if gap is None or gap > 0:
                     kept = code_literals(text, a, gap)
-            if a in tops and (kept or not literal.search(bodies[a].split("#endif")[0])):
+            if a in tops and (kept or not literal.search(bodies[a])):
                 if a in table_sizes:
-                    kept = [*(kept or ()), table_literal(table_sizes[a])]
+                    kept = with_table(kept or [], table_sizes[a], (a & 0xFFFF) - tables[a].offset)
                 if kept:
+                    check_literals(original.seg_bytes(a >> 16), a, kept, table_sizes.get(a, 0))
                     literals[a] = kept
                 candidates[a] = (unit, Routine((a >> 16) + 1, a & 0xFFFF, code, sites.get(name, []), local, relocated))
             else:
@@ -756,9 +847,9 @@ def main() -> int:
     # relocated sites to match the original first (reads the SPLICE objects compiled above)
     if not args.units:
         subprocess.run([sys.executable, str(root / "tools" / "cbuild" / "callees.py")], check=True, capture_output=True)
-    calls, unreachable, created, live = filler_calls(stage / "src" / "main", candidates, read_symbols(work / "symbols.txt"),
+    calls, unreachable, created = filler_calls(stage / "src" / "main", candidates, read_symbols(work / "symbols.txt"),
                                                Oracle(root / ".scratch" / "oracle" / "oracle.json", root / ".scratch" / "oracle")) \
-        if not args.units else ({}, set(), {}, {})
+        if not args.units else ({}, set(), {})
     keepers = record_keepers({a: c for a, c in candidates.items() if a not in unreachable}, created)
     print(f"spliced: {len(spliced)} nested or code literal, {len(unreachable)} calling what no filler can name, "
           f"{len(keepers)} keeping a relocation record")
@@ -769,7 +860,7 @@ def main() -> int:
         calls.setdefault(address, []).extend(reads)
     for unit in sorted({u for u, _ in candidates.values()}):
         fills = {a: len(r.code) for a, (u, r) in candidates.items() if u == unit}
-        unit.write_bytes(fill_unit(unit.read_bytes().decode("latin-1"), fills, calls, literals, live).encode("latin-1"))
+        unit.write_bytes(fill_unit(unit.read_bytes().decode("latin-1"), fills, calls, literals).encode("latin-1"))
     linked_c = [r for _, r in candidates.values()] + [t for a, t in tables.items() if a in candidates]
     for name, (count, by_dcc) in counts.items():
         filled = sum(u.stem == name for u, _ in candidates.values())

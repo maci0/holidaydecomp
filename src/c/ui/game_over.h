@@ -5,6 +5,7 @@
 #include "types.h"
 #include "vcl.h"
 #include "render/bitmap_controls.h"
+#include "game/game_data.h"
 
 /* SCHLUSS.TEndingWindowView, the TSchlussform fields. */
 typedef struct TEndingWindowView {
@@ -29,18 +30,21 @@ typedef struct TRegionChildNode {
     uint8_t Condition;
     struct TRegionChildNode *Next;
 } TRegionChildNode;
-/* the rest of a first-list and of a second-list node, as far as the C reads them */
 typedef struct {
     TRegionChildNode Node;
-    uint8_t Unread[4];
+    int32_t RequestedCount;
     int ClassZeroCount;
     int32_t Fee;
     uint8_t ValueRatioScore;
+    TPoint TouristTilePositions[5];
+    uint8_t TouristTileCount;
 } TFirstRegionChild;
 typedef struct {
     TRegionChildNode Node;
-    uint8_t Unread[9], AllocatedPercent;
+    int32_t AllocatedCount, RequestedCount;
+    uint8_t ValueBand, AllocatedPercent;
     int32_t Price;
+    uint8_t ValueRatioScore;
 } TSecondRegionChild;
 #define FIRST_REGION_CHILD_NODE_BYTES 44
 #define SECOND_REGION_CHILD_NODE_BYTES 27
@@ -68,17 +72,25 @@ typedef struct TRegionState {
     uint8_t WeightedMeanPercent;
     uint8_t BandScoreInputs[10];
     int32_t RequestedTotal, AllowedTotal;
-    uint8_t Boards[4][0xCC]; /* DATEN.TRegionStatistics */
+    TRegionStatistics Boards[4];
     uint16_t LandTileCount, PalmAndFootprintCount, SecondaryRegionCount;
     TRegionChildReference *FirstChildReferences, *SecondChildReferences;
     struct TRegionState *Next;
 } TRegionState;
 
-extern void InitializeEndingWindow(void *Window);
-extern void PlayQuitMovie(void *Window);
+extern void ShowGameOutcomeMovie(TEndingWindowView *Window);
+extern uint8_t NEAR TNativeEndingResumeButton_VMT[], NEAR TNativeEndingScoresButton_VMT[],
+    NEAR TNativeEndingQuitButton_VMT[], NEAR TEndingStartMenuButton_VMT[], NEAR TNativeEndingCloseButton_VMT[];
+extern void LoadEndingText(TEndingWindowView *Window);
+extern void InitializeEndingWindow(TEndingWindowView *Window);
+/* MovieExitMode */
+#define MOVIE_EXIT_SUMMARY 0
+#define MOVIE_EXIT_QUIT 1
+extern void PlayQuitMovie(TEndingWindowView *Window);
+extern void ShowEndingSummary(TEndingWindowView *Window);
 extern void ShowQuitMovie(void *EndingForm);
 extern void CloseEndingWindow(TEndingWindowView *WindowView);
-extern void FinishEndingMovie(void *WindowView);
+extern void FinishEndingMovie(TEndingWindowView *Window);
 /* REF ARGS */ extern void TSchlussform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self);
 extern void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind);
 extern void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind);

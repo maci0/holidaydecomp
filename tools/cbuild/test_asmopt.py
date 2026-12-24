@@ -716,6 +716,16 @@ def test_indexed_far_arg_with_constant_offset_in_ax() -> None:
     assert "les di,dword ptr es:[di+497]" in out and "add di,2304" in out
 
 
+def test_indexed_far_arg_with_two_indexes_computes_the_inner_one_first() -> None:
+    body = ("\tmov\tal,byte ptr [bp-1]\n\tcbw\t\n\tshl\tax,9\n\tles\tbx,dword ptr [bp+6]\n"
+            "\tmov\tdx,word ptr es:[bx+401]\n\tadd\tdx,ax\n\tmov\tal,byte ptr [bp-4]\n\tcbw\t\n\tshl\tax,8\n\tadd\tdx,ax\n"
+            "\tpush\tword ptr es:[bx+403]\n\tpush\tdx\n{tail}\tcall\tfar ptr G\n\tret\t4")
+    out = [" ".join(x.split()) for x in run(body.format(tail=""), VOID)]
+    assert out[:13] == ["mov al,byte ptr [bp-4]", "cbw", "shl ax,8", "mov dx,ax", "mov al,byte ptr [bp-1]", "cbw", "shl ax,9",
+                        "les di,dword ptr [bp+6]", "les di,dword ptr es:[di+401]", "add di,ax", "add di,dx", "push es", "push di"]
+    assert "add dx,ax" in run(body.format(tail="\tpush\tdx\n"), VOID)
+
+
 def test_constant_minus_long_loads_constant_in_ax() -> None:
     body = ("\tles\tbx,dword ptr [bp+6]\n\txor\tax,ax\n\tmov\tdx,100\n\tsub\tdx,word ptr es:[bx+44]\n"
             "\tsbb\tax,word ptr es:[bx+46]\n\tmov\tword ptr DGROUP:_G+2,ax\n\tmov\tword ptr DGROUP:_G,dx\n{tail}\tret\t4")
@@ -1078,8 +1088,10 @@ def test_map_column_index_loaded_into_dx_first() -> None:
 
 def test_global_word_zero_goes_through_ax_but_long_halves_stay() -> None:
     assert run("\tmov\tword ptr DGROUP:G,0\n\tret\n", VOID)[:2] == ["xor ax,ax", "mov word ptr DGROUP:G,ax"]
-    body = "\tmov\tword ptr DGROUP:G,0\n\tmov\tword ptr DGROUP:G+2,3\n\tret\n"
-    assert run(body, VOID)[:2] == ["mov word ptr DGROUP:G,0", "mov word ptr DGROUP:G+2,3"]
+    # Borland stores a LongInt constant high half first; 80000000h is one, a small count above a zero is two Words
+    body = "\tmov\tword ptr DGROUP:G+2,{}\n\tmov\tword ptr DGROUP:G,0\n\tret\n"
+    assert "xor ax,ax" not in run(body.format(-32768), VOID)
+    assert run(body.format(3), VOID)[:3] == ["mov word ptr DGROUP:G+2,3", "xor ax,ax", "mov word ptr DGROUP:G,ax"]
 
 
 def test_adjacent_zero_stores_to_two_words_each_go_through_ax() -> None:
@@ -1238,6 +1250,16 @@ def test_several_jump_tables_keep_the_source_order() -> None:
         lines += [f"@1@C{n}\tlabel\tword", f"\tdw\t@1@{n}"]
     out = asmopt.table_first(lines)
     assert out[:7] == ["@1@C1\tlabel\tword", "\tdw\t@1@1", "@1@C2\tlabel\tword", "\tdw\t@1@2", "@1@C3\tlabel\tword", "\tdw\t@1@3", "F\tproc\tfar"]
+
+
+def test_a_nested_jump_table_comes_before_the_outer_one() -> None:
+    sys.path.insert(0, str(SCRIPT.parent))
+    import asmopt
+    lines = ["F\tproc\tfar", "\tja\t@1@9", "\tjmp\tword ptr cs:@1@C1[bx]", "\tja\t@1@8", "\tjmp\tword ptr cs:@1@C2[bx]", "@1@8:",
+             "@1@9:", "\tja\t@1@10", "\tjmp\tword ptr cs:@1@C3[bx]", "@1@10:", "F\tendp"]
+    for n in (3, 2, 1):
+        lines += [f"@1@C{n}\tlabel\tword", f"\tdw\t@1@{n}"]
+    assert [x for x in asmopt.table_first(lines) if x.endswith("\tword")] == [f"@1@C{n}\tlabel\tword" for n in (2, 1, 3)]
 
 
 def test_for_loop_without_optimization_rotates_like_delphi() -> None:

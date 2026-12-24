@@ -105,6 +105,25 @@ void RecordCurrentHighScore(uint8_t *EntryLabelArg, uint8_t *RecordedDateArg, ui
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00081ca7 */
+/* FRAME 2 */
+void THighScoreClearButton__Activate(TBitmapButton *Self)
+{
+    int Row;
+    for (Row = 0;; Row++) {
+        HighScoreTablePtr[Row][(int8_t)SelectedHighScoreCategory].RatingScore = 0;
+        HighScoreTablePtr[Row][(int8_t)SelectedHighScoreCategory].EntryLabelText[0] = 0;
+        HighScoreTablePtr[Row][(int8_t)SelectedHighScoreCategory].RecordedDateText[0] = 0;
+        HighScoreTablePtr[Row][(int8_t)SelectedHighScoreCategory].NetWorthText[0] = 0;
+        if (Row == HIGH_SCORE_ROWS - 1)
+            break;
+    }
+    WriteHighScoreFiles(HighscoreFormPtr);
+    RedrawHighScoreRows(HighscoreFormPtr);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00081d49 */
 /* ARM CALLS */
 /* FRAME 260 */
@@ -287,6 +306,239 @@ void WriteHighScoreFiles(void *UnusedWindow)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00082579 */
+#define ENABLE(Button) VMT_METHOD(TDrawMethod, Window->Button, VMT_ENABLE)(*(TObject *)&Window->Bild, &Window->Button)
+#define ENABLE_CATEGORY(Index) ENABLE(CategoryToggles[Index].Toggle.Label.Control)
+#define DRAW_CAPTION(FontIndex, Left, Top, Width, Caption)                                                             \
+    DrawBitmapText(*(TObject *)&Window->Bild, FontIndex, Left, Top, Width, 0, 1, HighScoreCaptions[Caption])
+void ShowHighScoreWindow(Thighscoreform *Window)
+{
+    InitializeHighScoreWindow(Window);
+    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    TCanvas__Draw(0, 0, *(TObject *)&Window->HighScoreBackgroundBitmap, TImage__GetCanvas(Window->Bild));
+    ENABLE(CloseButton.Control);
+    ENABLE(BackButton.Control);
+    ENABLE(ClearButton.Control);
+    ENABLE_CATEGORY(0);
+    ENABLE_CATEGORY(1);
+    ENABLE_CATEGORY(2);
+    ENABLE_CATEGORY(3);
+    ENABLE_CATEGORY(4);
+    ENABLE_CATEGORY(5);
+    ENABLE_CATEGORY(6);
+#ifdef ENGLISH
+    ENABLE_CATEGORY(7);
+    ENABLE_CATEGORY(8);
+    ENABLE_CATEGORY(9);
+    ENABLE_CATEGORY(10);
+    ENABLE_CATEGORY(11);
+    ENABLE_CATEGORY(12);
+#define NAME_TOP 214
+#else
+#define NAME_TOP 220
+#endif
+    DRAW_CAPTION(1, 16, 0, 624, 0);
+    DRAW_CAPTION(9, 0, NAME_TOP, 640, 3);
+    DRAW_CAPTION(11, 0, 32, 128, 11);
+    DRAW_CAPTION(11, 128, 32, 128, 12);
+    DRAW_CAPTION(11, 256, 32, 128, 13);
+    DRAW_CAPTION(11, 384, 32, 128, 14);
+    DRAW_CAPTION(11, 512, 32, 128, 15);
+    RedrawHighScoreRows(Window);
+    TControl__Refresh(Window->Bild);
+    TForm__Show(HighscoreFormPtr);
+    TControl__SetEnabled(1, Window);
+    Window->ReturnToOptions = 0;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0008284c */
+#define READ_CAPTION(Index)                                                                                            \
+    READ_LINE(L.CaptionFile, L.Line);                                                                                  \
+    PStrStore(L.Line, HighScoreCaptions[Index], 255)
+/* The English build, with six more captions, keeps its Pascal. */
+/* FRAME 770 */
+void LoadHighScoreCaptions(void *UnusedWindow)
+{
+    struct {
+        uint8_t Temp[256];
+        int IoStatus;
+        uint8_t Line[256];
+        TText CaptionFile;
+    } L;
+    AssignText(L.CaptionFile,
+               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x283F)), L.Temp)); /* highscor.txt */
+    ResetText(L.CaptionFile);
+    READ_CAPTION(0);
+    READ_CAPTION(1);
+    READ_CAPTION(2);
+    READ_CAPTION(3);
+    READ_CAPTION(4);
+    READ_CAPTION(5);
+    READ_CAPTION(6);
+    READ_CAPTION(7);
+    READ_CAPTION(8);
+    READ_CAPTION(9);
+    READ_CAPTION(10);
+    READ_CAPTION(11);
+    READ_CAPTION(12);
+    READ_CAPTION(13);
+    READ_CAPTION(14);
+    READ_CAPTION(15);
+    L.IoStatus = IOResult();
+    CloseText(L.CaptionFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00082bf0 */
+#define NO_CAPTION CODE_LITERAL(0x2BE1)
+#ifdef ENGLISH
+#define CATEGORY_WIDTH 126
+#define CATEGORY_HEIGHT 13
+#else
+#define CATEGORY_WIDTH 160
+#define CATEGORY_HEIGHT 16
+#endif
+#define INITIALIZE_CATEGORY(Index, Caption, Left, Top, Category)                                                       \
+    TExtendedBitmapToggle__Initialize(&Window->CategoryToggleBitmap, &Window->SelectedCategoryToggleBitmap, Caption,   \
+                                      0, 9, 10, Left, Top, CATEGORY_WIDTH, CATEGORY_HEIGHT,                            \
+                                      VMT_OFFSET(THighScoreCategory##Category##Toggle_VMT),                            \
+                                      &Window->CategoryToggles[Index])
+#define SELECT_CATEGORY(Index)                                                                                         \
+    Window->CategoryToggles[Index].Toggle.Selected = 1;                                                                \
+    VMT_METHOD(TPlainMethod, Window->CategoryToggles[Index].Toggle.Label.Control,                                      \
+               VMT_ACTIVATE)(&Window->CategoryToggles[Index])
+#define INITIALIZE_ACTION_BUTTON(Button, Caption, Left, Type)                                                          \
+    TBitmapButton__Initialize(&Window->ActionButtonBitmap, &Window->PressedActionButtonBitmap,                         \
+                              HighScoreCaptions[Caption], 9, Left, 265, 100, 20, VMT_OFFSET(Type##_VMT),               \
+                              &Window->Button)
+/* FRAME 262 */
+void InitializeHighScoreWindow(Thighscoreform *Window)
+{
+    struct {
+        uint8_t Temp[256];
+        uint16_t UnusedFrameWords[3];
+    } L;
+    SortAndSaveHighScoreTables(Window);
+    CREATE_BITMAP(Window->HighScoreBackgroundBitmap);
+    CREATE_BITMAP(Window->ActionButtonBitmap);
+    CREATE_BITMAP(Window->PressedActionButtonBitmap);
+    CREATE_BITMAP(Window->CategoryToggleBitmap);
+    CREATE_BITMAP(Window->SelectedCategoryToggleBitmap);
+#ifdef ENGLISH
+    /* the original loads all five twice */
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, UpgradeDirectoryPath), PStrCat(L.Temp, "highsco2.bmp"), L.Temp),
+                           Window->HighScoreBackgroundBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, BitmapDirectory), PStrCat(L.Temp, "highbu.bmp"), L.Temp),
+                           Window->ActionButtonBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, BitmapDirectory), PStrCat(L.Temp, "highbupr.bmp"), L.Temp),
+                           Window->PressedActionButtonBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, UpgradeDirectoryPath), PStrCat(L.Temp, "strakn2.bmp"), L.Temp),
+                           Window->CategoryToggleBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, UpgradeDirectoryPath), PStrCat(L.Temp, "strakn2p.bmp"), L.Temp),
+                           Window->SelectedCategoryToggleBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, UpgradeDirectoryPath), PStrCat(L.Temp, "highsco2.bmp"), L.Temp),
+                           Window->HighScoreBackgroundBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, BitmapDirectory), PStrCat(L.Temp, "highbu.bmp"), L.Temp),
+                           Window->ActionButtonBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, BitmapDirectory), PStrCat(L.Temp, "highbupr.bmp"), L.Temp),
+                           Window->PressedActionButtonBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, UpgradeDirectoryPath), PStrCat(L.Temp, "strakn2.bmp"), L.Temp),
+                           Window->CategoryToggleBitmap);
+    TGraphic__LoadFromFile((PStrLoad(L.Temp, UpgradeDirectoryPath), PStrCat(L.Temp, "strakn2p.bmp"), L.Temp),
+                           Window->SelectedCategoryToggleBitmap);
+#else
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2BA4), Window->HighScoreBackgroundBitmap);    /* highscor.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2BB1), Window->ActionButtonBitmap);           /* highbu.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2BBC), Window->PressedActionButtonBitmap);    /* highbupr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2BC9), Window->CategoryToggleBitmap);         /* strakn.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2BD4), Window->SelectedCategoryToggleBitmap); /* straknpr.bmp */
+#endif
+    INITIALIZE_ACTION_BUTTON(CloseButton, 1, 528, TNativeHighScoreCloseButton);
+    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+                              VMT_OFFSET(TNativeHighScoreBackButton_VMT), &Window->BackButton);
+    INITIALIZE_ACTION_BUTTON(ClearButton, 2, 421, TNativeHighScoreClearButton);
+#ifdef ENGLISH
+    INITIALIZE_CATEGORY(0, HighScoreCaptions[4], 3, 230, 1);
+    INITIALIZE_CATEGORY(1, HighScoreCaptions[5], 3, 247, 2);
+    INITIALIZE_CATEGORY(2, HighScoreCaptions[6], 3, 264, 3);
+    INITIALIZE_CATEGORY(3, HighScoreCaptions[7], 3, 281, 4);
+    INITIALIZE_CATEGORY(4, HighScoreCaptions[8], 129, 230, 5);
+    INITIALIZE_CATEGORY(5, HighScoreCaptions[9], 129, 247, 6);
+    INITIALIZE_CATEGORY(7, ((TCaption *)AdditionalHighScoreCaptionsPtr)[0], 129, 264, 8);
+    INITIALIZE_CATEGORY(8, ((TCaption *)AdditionalHighScoreCaptionsPtr)[1], 129, 281, 9);
+    INITIALIZE_CATEGORY(9, ((TCaption *)AdditionalHighScoreCaptionsPtr)[2], 265, 230, 10);
+    INITIALIZE_CATEGORY(10, ((TCaption *)AdditionalHighScoreCaptionsPtr)[3], 265, 247, 11);
+    INITIALIZE_CATEGORY(11, ((TCaption *)AdditionalHighScoreCaptionsPtr)[4], 265, 264, 12);
+    INITIALIZE_CATEGORY(12, ((TCaption *)AdditionalHighScoreCaptionsPtr)[5], 265, 281, 13);
+    INITIALIZE_CATEGORY(6, HighScoreCaptions[10], 421, 230, 0);
+#else
+    INITIALIZE_CATEGORY(0, HighScoreCaptions[4], 8, 237, 1);
+    INITIALIZE_CATEGORY(1, HighScoreCaptions[5], 8, 257, 2);
+    INITIALIZE_CATEGORY(2, HighScoreCaptions[6], 8, 277, 3);
+    INITIALIZE_CATEGORY(3, HighScoreCaptions[7], 192, 237, 4);
+    INITIALIZE_CATEGORY(4, HighScoreCaptions[8], 192, 257, 5);
+    INITIALIZE_CATEGORY(5, HighScoreCaptions[9], 192, 277, 6);
+    INITIALIZE_CATEGORY(6, HighScoreCaptions[10], 392, 237, 0);
+#endif
+    TControl__SetHeight(300, Window);
+    TControl__SetWidth(640, Window);
+    TControl__SetHeight(300, Window->Bild);
+    TControl__SetWidth(640, Window->Bild);
+    TControl__SetTop(0, Window->Bild);
+    TControl__SetLeft(0, Window->Bild);
+    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    switch ((int8_t)ScenarioIndex) {
+        case 0:
+            SELECT_CATEGORY(6);
+            break;
+        case 1:
+            SELECT_CATEGORY(0);
+            break;
+        case 2:
+            SELECT_CATEGORY(1);
+            break;
+        case 3:
+            SELECT_CATEGORY(2);
+            break;
+        case 4:
+            SELECT_CATEGORY(3);
+            break;
+        case 5:
+            SELECT_CATEGORY(4);
+            break;
+        case 6:
+            SELECT_CATEGORY(5);
+            break;
+#ifdef ENGLISH
+        case 8:
+            SELECT_CATEGORY(7);
+            break;
+        case 9:
+            SELECT_CATEGORY(8);
+            break;
+        case 10:
+            SELECT_CATEGORY(9);
+            break;
+        case 11:
+            SELECT_CATEGORY(10);
+            break;
+        case 12:
+            SELECT_CATEGORY(11);
+            break;
+        case 13:
+            SELECT_CATEGORY(12);
+            break;
+#endif
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x0008310a */
 void ReleaseHighScoreWindowBitmaps(Thighscoreform *View)
 {
@@ -320,7 +572,7 @@ void InitializeHighScoreResources(void *Window)
 
 /* Control.HandleMouseUp (VMT slot 0x20) on an embedded control at Self + Offset */
 #define MOUSE_UP(Self, Button)                                                                                         \
-    VMT_METHOD(TPointerMethod, (Self)->Button.Control, 0x20)(X, Y, *(TObject *)&(Self)->Bild, &(Self)->Button)
+    VMT_METHOD(TPointerMethod, (Self)->Button.Control, VMT_MOUSE_UP)(X, Y, *(TObject *)&(Self)->Bild, &(Self)->Button)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00083347 */
@@ -333,7 +585,7 @@ void Thighscoreform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, 
 #endif
 
 #define MOUSE_DOWN(Self, Button)                                                                                       \
-    VMT_METHOD(TPointerMethod, (Self)->Button.Control, 0x1C)(X, Y, *(TObject *)&(Self)->Bild, &(Self)->Button)
+    VMT_METHOD(TPointerMethod, (Self)->Button.Control, VMT_MOUSE_DOWN)(X, Y, *(TObject *)&(Self)->Bild, &(Self)->Button)
 #define SELECT_TOGGLE(Self, Index)                                                                                     \
     SelectBitmapToggleAtPoint(X, Y, *(TObject *)&(Self)->Bild, &(Self)->CategoryToggles[Index].Toggle)
 

@@ -4,10 +4,12 @@
 #include "win16.h"
 #include "data.h"
 #include "game/animation.h"
+#include "ui/background.h"
 #include "ui/build_menu.h"
 #include "ui/credits.h"
 #include "game/game_data.h"
 #include "render/graphics.h"
+#include "ui/help.h"
 #include "ui/high_scores.h"
 #include "ui/main_window.h"
 #include "game/sound.h"
@@ -128,6 +130,48 @@ void TOptionsTrack6EnabledToggle__Activate(TBitmapToggle *Self)
 void TOptionsTrack7EnabledToggle__Activate(TBitmapToggle *Self)
 {
     UpdateMusicTrackEnabled(7, &Self->Selected);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000c02b7 */
+#define CLEAR_OTHER_TRACK(Number)                                                                                      \
+    if (TrackNumber != (Number))                                                                                       \
+    TBitmapToggle__ClearSelection(*(TObject *)&L.Tail.With->Bild, &L.Tail.With->Track##Number##SelectionToggle)
+/* FRAME 256 */
+void NEAR SelectMusicTrack(uint16_t TrackNumber, uint8_t *Selected)
+{
+    union { /* the original reuses the string's frame bytes */
+        uint8_t Temp[256];
+        struct {
+            uint8_t Fill[252];
+            TOptionenform *With; /* with OptionsFormPtr */
+        } Tail;
+    } L;
+    if (MusicTrackEnabledFlags[UNFOLDED(TrackNumber - 1)] != 0) {
+        L.Tail.With = OptionsFormPtr;
+        CLEAR_OTHER_TRACK(1);
+        CLEAR_OTHER_TRACK(2);
+        CLEAR_OTHER_TRACK(3);
+        CLEAR_OTHER_TRACK(4);
+        CLEAR_OTHER_TRACK(5);
+        CLEAR_OTHER_TRACK(6);
+        CLEAR_OTHER_TRACK(7);
+        if (MusicEnabled != 0) {
+            TMediaPlayer__Stop(BackgroundFormPtr->MusikMediaPlayer);
+            TMediaPlayer__Eject(BackgroundFormPtr->MusikMediaPlayer);
+            TMediaPlayer__Close(BackgroundFormPtr->MusikMediaPlayer);
+        }
+        SelectedMusicTrack = TrackNumber - 1;
+        PStrStore(
+            (PStrLoad(L.Temp, MusicDirectory), PStrCat(L.Temp, TrackFileNames[UNFOLDED(TrackNumber - 1)]), L.Temp),
+            MEDIA_FILE_NAME(BackgroundFormPtr->MusikMediaPlayer), 255);
+        if (MusicEnabled != 0) {
+            TMediaPlayer__Open(BackgroundFormPtr->MusikMediaPlayer);
+            TMediaPlayer__Play(BackgroundFormPtr->MusikMediaPlayer);
+        }
+    } else
+        *Selected = 0;
 }
 #endif
 
@@ -371,6 +415,112 @@ void TOptionenform__FormShow(TObject Sender, void *Self)
 }
 #endif
 
+#pragma option -O-
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000c0789 */
+#define ENABLE(Field) VMT_METHOD(TDrawMethod, Self->Field.Control, VMT_ENABLE)(*(TObject *)&Self->Bild, &Self->Field)
+void TOptionenform__ShowOptionsWindow(TOptionenform *Self)
+{
+    SaveAndDisableOtherWindows(10);
+    CollapseControlHeight((TControlFields *)ContextHintFormPointer);
+    PauseMainAnimationTimer();
+    TOptionenform__InitializeOptionsWindow(Self);
+    Self->MusicEnabledToggle.Selected = MusicEnabled;
+    Self->Track1EnabledToggle.Selected = MusicTrackEnabledFlags[0];
+    Self->Track2EnabledToggle.Selected = MusicTrackEnabledFlags[1];
+    Self->Track3EnabledToggle.Selected = MusicTrackEnabledFlags[2];
+    Self->Track4EnabledToggle.Selected = MusicTrackEnabledFlags[3];
+    Self->Track5EnabledToggle.Selected = MusicTrackEnabledFlags[4];
+    Self->Track6EnabledToggle.Selected = MusicTrackEnabledFlags[5];
+    Self->Track7EnabledToggle.Selected = MusicTrackEnabledFlags[6];
+    Self->Track1SelectionToggle.Selected = SelectedTrack == 0;
+    Self->Track2SelectionToggle.Selected = SelectedTrack == 1;
+    Self->Track3SelectionToggle.Selected = SelectedTrack == 2;
+    Self->Track4SelectionToggle.Selected = SelectedTrack == 3;
+    Self->Track5SelectionToggle.Selected = SelectedTrack == 4;
+    Self->Track6SelectionToggle.Selected = SelectedTrack == 5;
+    Self->Track7SelectionToggle.Selected = SelectedTrack == 6;
+    Self->MidiVolumeSlider.Minimum = 0;
+    Self->MidiVolumeSlider.Maximum = 100;
+    Self->MidiVolumeSlider.Value = MidiVolumePercent;
+    Self->SoundEffectsEnabledToggle.Selected = GameFeatureFlags[1];
+    Self->WaveVolumeSlider.Minimum = 0;
+    Self->WaveVolumeSlider.Maximum = 100;
+    if (GameFeatureFlags[2] != 0) {
+        Self->WaveVolumeSlider.Value = WaveEffectsVolume;
+        ARM_ENDS();
+    } else
+        Self->WaveVolumeSlider.Value = Self->WaveVolumeSlider.Minimum;
+    Self->NewsAudioEnabledToggle.Selected = NewsAudioAndPauseFlags[0];
+    Self->NewsVolumeSlider.Minimum = 0;
+    Self->NewsVolumeSlider.Maximum = 100;
+    Self->NewsVolumeSlider.Value = NewsVolume;
+    Self->NewsCategory0EnabledToggle.Selected = NewsCategoryFlags01[0];
+    Self->NewsCategory1EnabledToggle.Selected = NewsCategoryFlags01[1];
+    Self->NewsCategory2EnabledToggle.Selected = NewsCategoryFlags23[0];
+    Self->NewsCategory3EnabledToggle.Selected = NewsCategoryFlags23[1];
+    Self->AutoFinanceDisplayToggle.Selected = GameFeatureFlags[4];
+    Self->AuctionStartPromptToggle.Selected = GameFeatureFlags[3];
+    Self->ContextHintsEnabledToggle.Selected = GameFeatureFlags[0];
+    Self->AnimationsEnabledToggle.Selected = ActorProcessingOptionBytes[1];
+    Self->GameSpeedSlider.Value = LONG_DIFFERENCE(GameSpeedPeriod, 100L);
+    Self->GameSpeedSlider.Minimum = 80;
+    Self->GameSpeedSlider.Maximum = 99;
+    Self->DisastersEnabledToggle.Selected = GameFeatureFlags[5];
+    Self->OwnershipOverlayToggle.Selected = MapOverlayFlags[0];
+    Self->RatingOverlayToggle.Selected = MapOverlayFlags[1];
+    Self->NoOverlayToggle.Selected = MapOverlayFlags[0] != 0 || MapOverlayFlags[1] != 0 ? 0 : 1;
+    TCanvas__Draw(0, 0, *(TObject *)&Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
+    ENABLE(CloseButton);
+    ENABLE(DoneButton);
+    ENABLE(ScoresButton);
+    ENABLE(CreditsButton);
+    ENABLE(MusicEnabledToggle.Label);
+    ENABLE(Track1EnabledToggle.Label);
+    ENABLE(Track2EnabledToggle.Label);
+    ENABLE(Track3EnabledToggle.Label);
+    ENABLE(Track4EnabledToggle.Label);
+    ENABLE(Track5EnabledToggle.Label);
+    ENABLE(Track6EnabledToggle.Label);
+    ENABLE(Track7EnabledToggle.Label);
+    ENABLE(Track1SelectionToggle.Label);
+    ENABLE(Track2SelectionToggle.Label);
+    ENABLE(Track3SelectionToggle.Label);
+    ENABLE(Track4SelectionToggle.Label);
+    ENABLE(Track5SelectionToggle.Label);
+    ENABLE(Track6SelectionToggle.Label);
+    ENABLE(Track7SelectionToggle.Label);
+    ENABLE(MidiVolumeSlider);
+    ENABLE(SoundEffectsEnabledToggle.Label);
+    ENABLE(WaveVolumeSlider);
+    ENABLE(NewsAudioEnabledToggle.Label);
+    ENABLE(NewsVolumeSlider);
+    ENABLE(NewsCategory0EnabledToggle.Label);
+    ENABLE(NewsCategory1EnabledToggle.Label);
+    ENABLE(NewsCategory2EnabledToggle.Label);
+    ENABLE(NewsCategory3EnabledToggle.Label);
+    ENABLE(AutoFinanceDisplayToggle.Label);
+    ENABLE(AuctionStartPromptToggle.Label);
+    ENABLE(ContextHintsEnabledToggle.Label);
+    ENABLE(AnimationsEnabledToggle.Label);
+    ENABLE(GameSpeedSlider);
+    ENABLE(DisastersEnabledToggle.Label);
+    ENABLE(OwnershipOverlayToggle.Label);
+    ENABLE(RatingOverlayToggle.Label);
+    ENABLE(NoOverlayToggle.Label);
+    ENABLE(HeaderLabel);
+    ENABLE(MusicVolumeLabel);
+    ENABLE(WaveVolumeLabel);
+    ENABLE(NewsVolumeLabel);
+    ENABLE(GameSpeedLabel);
+    ENABLE(NewsCategoryLabel);
+    ENABLE(OverlayLabel);
+    ENABLE(AutomaticActionsLabel);
+    TForm__Show(Self);
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000c0e79 */
 void TOptionenform__FormHide(TObject Sender, void *Self)
@@ -389,6 +539,204 @@ void TOptionenform__CloseOptionsWindow(void *Self)
     ResumeMainAnimationTimer();
     TWinControl__SetFocus(MainScreenFormPtr);
     TForm__Close(Self);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000c0ed0 */
+#define READ_CAPTION(Control)                                                                                          \
+    READ_LINE(L.OptionsFile, L.CaptionText);                                                                           \
+    PStrStore(L.CaptionText, Self->Control.Text, 255)
+/* FRAME 768 */
+void TOptionenform__LoadOptionsText(TOptionenform *Self)
+{
+    struct {
+        uint8_t Temp[256], CaptionText[256];
+        TText OptionsFile;
+    } L;
+    AssignText(L.OptionsFile,
+               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0xEC3)), L.Temp)); /* Optionen.txt */
+    ResetText(L.OptionsFile);
+    READ_CAPTION(HeaderLabel);
+    READ_CAPTION(MusicEnabledToggle.Label);
+    READ_CAPTION(MusicVolumeLabel);
+    READ_CAPTION(SoundEffectsEnabledToggle.Label);
+    READ_CAPTION(WaveVolumeLabel);
+    READ_CAPTION(NewsAudioEnabledToggle.Label);
+    READ_CAPTION(NewsVolumeLabel);
+    READ_CAPTION(GameSpeedLabel);
+    READ_CAPTION(NewsCategoryLabel);
+    READ_CAPTION(NewsCategory0EnabledToggle.Label);
+    READ_CAPTION(NewsCategory1EnabledToggle.Label);
+    READ_CAPTION(NewsCategory2EnabledToggle.Label);
+    READ_CAPTION(NewsCategory3EnabledToggle.Label);
+    READ_CAPTION(OverlayLabel);
+    READ_CAPTION(OwnershipOverlayToggle.Label);
+    READ_CAPTION(RatingOverlayToggle.Label);
+    READ_CAPTION(NoOverlayToggle.Label);
+    READ_CAPTION(AutomaticActionsLabel);
+    READ_CAPTION(AutoFinanceDisplayToggle.Label);
+    READ_CAPTION(AuctionStartPromptToggle.Label);
+    READ_CAPTION(ContextHintsEnabledToggle.Label);
+    READ_CAPTION(AnimationsEnabledToggle.Label);
+    READ_CAPTION(DisastersEnabledToggle.Label);
+    READ_CAPTION(DoneButton);
+    READ_CAPTION(ScoresButton);
+    READ_CAPTION(CreditsButton);
+    CloseText(L.OptionsFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000c14f1 */
+#define NO_CAPTION CODE_LITERAL(0x14A0)
+/* FRAME 256 */
+void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
+{
+    struct {
+        uint8_t Temp[256];
+    } L;
+    CREATE_BITMAP(Self->BackgroundBitmap);
+    CREATE_BITMAP(Self->ToggleBitmap);
+    CREATE_BITMAP(Self->ToggleSelectedBitmap);
+    CREATE_BITMAP(Self->SelectionBitmap);
+    CREATE_BITMAP(Self->SelectedSelectionBitmap);
+    CREATE_BITMAP(Self->ButtonBitmap);
+    CREATE_BITMAP(Self->ButtonPressedBitmap);
+    CREATE_BITMAP(Self->SmallButtonBitmap);
+    CREATE_BITMAP(Self->SmallButtonPressedBitmap);
+    CREATE_BITMAP(Self->SliderDecreaseBitmap);
+    CREATE_BITMAP(Self->SliderDecreasePressedBitmap);
+    CREATE_BITMAP(Self->SliderIncreaseBitmap);
+    CREATE_BITMAP(Self->SliderIncreasePressedBitmap);
+    CREATE_BITMAP(Self->SliderThumbBitmap);
+    CREATE_BITMAP(Self->SliderTrackBitmap);
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x13F3), Self->BackgroundBitmap);            /* optionen.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1400), Self->ToggleBitmap);                /* optch.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x140A), Self->ToggleSelectedBitmap);        /* optchpr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1416), Self->SelectionBitmap);             /* optra.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1420), Self->SelectedSelectionBitmap);     /* optrapr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x142C), Self->ButtonBitmap);                /* optkn.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1436), Self->ButtonPressedBitmap);         /* optknpr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1442), Self->SmallButtonBitmap);           /* opttop.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x144D), Self->SmallButtonPressedBitmap);    /* opttoppr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x145A), Self->SliderDecreaseBitmap);        /* optli.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1464), Self->SliderDecreasePressedBitmap); /* optlipr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1470), Self->SliderIncreaseBitmap);        /* optre.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x147A), Self->SliderIncreasePressedBitmap); /* optrepr.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1486), Self->SliderThumbBitmap);           /* optscrol.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x1493), Self->SliderTrackBitmap);           /* optpanel.bmp */
+    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+                              VMT_OFFSET(TOptionsCloseButton_VMT), &Self->CloseButton);
+    TBitmapButton__Initialize(&Self->ButtonBitmap, &Self->ButtonPressedBitmap, NO_CAPTION, 9, 179, 344, 150, 22,
+                              VMT_OFFSET(TOptionsDoneButton_VMT), &Self->DoneButton);
+    TBitmapButton__Initialize(&Self->SmallButtonBitmap, &Self->SmallButtonPressedBitmap, NO_CAPTION, 9, 179, 318, 70,
+                              22, VMT_OFFSET(TOptionsScoresButton_VMT), &Self->ScoresButton);
+    TBitmapButton__Initialize(&Self->SmallButtonBitmap, &Self->SmallButtonPressedBitmap, NO_CAPTION, 9, 259, 318, 70,
+                              22, VMT_OFFSET(TOptionsCreditsButton_VMT), &Self->CreditsButton);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 12, 24, 122, 16,
+                              VMT_OFFSET(TOptionsMusicEnabledToggle_VMT), &Self->MusicEnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14A1), 0, 9, 12, 44, 122,
+                              16, VMT_OFFSET(TOptionsTrack1EnabledToggle_VMT),
+                              &Self->Track1EnabledToggle); /* Anotrian */
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14AA), 0, 9, 12, 62, 122,
+                              16, VMT_OFFSET(TOptionsTrack2EnabledToggle_VMT),
+                              &Self->Track2EnabledToggle); /* Dub'o'What? */
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14B6), 0, 9, 12, 80, 122,
+                              16, VMT_OFFSET(TOptionsTrack3EnabledToggle_VMT),
+                              &Self->Track3EnabledToggle); /* Floatin' */
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14BF), 0, 9, 12, 98, 122,
+                              16, VMT_OFFSET(TOptionsTrack4EnabledToggle_VMT),
+                              &Self->Track4EnabledToggle); /* Samba do... */
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14CB), 0, 9, 12, 116,
+                              122, 16, VMT_OFFSET(TOptionsTrack5EnabledToggle_VMT),
+                              &Self->Track5EnabledToggle); /* Ukanchi */
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14D3), 0, 9, 12, 134,
+                              122, 16, VMT_OFFSET(TOptionsTrack6EnabledToggle_VMT),
+                              &Self->Track6EnabledToggle); /* Cuban Memories */
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14E2), 0, 9, 12, 152,
+                              122, 16, VMT_OFFSET(TOptionsTrack7EnabledToggle_VMT),
+                              &Self->Track7EnabledToggle); /* Holiday Island */
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 44, 16, 16,
+                              VMT_OFFSET(TOptionsTrack1Selection_VMT), &Self->Track1SelectionToggle);
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 62, 16, 16,
+                              VMT_OFFSET(TOptionsTrack2Selection_VMT), &Self->Track2SelectionToggle);
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 80, 16, 16,
+                              VMT_OFFSET(TOptionsTrack3Selection_VMT), &Self->Track3SelectionToggle);
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 98, 16, 16,
+                              VMT_OFFSET(TOptionsTrack4Selection_VMT), &Self->Track4SelectionToggle);
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 116, 16,
+                              16, VMT_OFFSET(TOptionsTrack5Selection_VMT), &Self->Track5SelectionToggle);
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 134, 16,
+                              16, VMT_OFFSET(TOptionsTrack6Selection_VMT), &Self->Track6SelectionToggle);
+    TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 152, 16,
+                              16, VMT_OFFSET(TOptionsTrack7Selection_VMT), &Self->Track7SelectionToggle);
+    TBitmapSlider__Initialize(&Self->SliderDecreaseBitmap, &Self->SliderIncreaseBitmap,
+                              &Self->SliderDecreasePressedBitmap, &Self->SliderIncreasePressedBitmap,
+                              &Self->SliderThumbBitmap, &Self->SliderTrackBitmap, 12, 190, 151, 16,
+                              VMT_OFFSET(TOptionsMidiVolumeSlider_VMT), &Self->MidiVolumeSlider);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 12, 215, 122, 16,
+                              VMT_OFFSET(TOptionsSoundEffectsEnabled_VMT), &Self->SoundEffectsEnabledToggle);
+    TBitmapSlider__Initialize(&Self->SliderDecreaseBitmap, &Self->SliderIncreaseBitmap,
+                              &Self->SliderDecreasePressedBitmap, &Self->SliderIncreasePressedBitmap,
+                              &Self->SliderThumbBitmap, &Self->SliderTrackBitmap, 12, 251, 151, 16,
+                              VMT_OFFSET(TOptionsWaveVolumeSlider_VMT), &Self->WaveVolumeSlider);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 12, 275, 122, 16,
+                              VMT_OFFSET(TOptionsNewsAudioEnabled_VMT), &Self->NewsAudioEnabledToggle);
+    TBitmapSlider__Initialize(&Self->SliderDecreaseBitmap, &Self->SliderIncreaseBitmap,
+                              &Self->SliderDecreasePressedBitmap, &Self->SliderIncreasePressedBitmap,
+                              &Self->SliderThumbBitmap, &Self->SliderTrackBitmap, 12, 311, 151, 16,
+                              VMT_OFFSET(TOptionsNewsVolumeSlider_VMT), &Self->NewsVolumeSlider);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 42, 122, 16,
+                              VMT_OFFSET(TOptionsNewsCategory0_VMT), &Self->NewsCategory0EnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 60, 122, 16,
+                              VMT_OFFSET(TOptionsNewsCategory1_VMT), &Self->NewsCategory1EnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 78, 122, 16,
+                              VMT_OFFSET(TOptionsNewsCategory2_VMT), &Self->NewsCategory2EnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 96, 122, 16,
+                              VMT_OFFSET(TOptionsNewsCategory3_VMT), &Self->NewsCategory3EnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 217, 122, 16,
+                              VMT_OFFSET(TOptionsAutoFinanceDisplay_VMT), &Self->AutoFinanceDisplayToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 235, 122, 16,
+                              VMT_OFFSET(TOptionsAuctionStartPrompt_VMT), &Self->AuctionStartPromptToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 253, 122, 16,
+                              VMT_OFFSET(TOptionsContextHintsEnabled_VMT), &Self->ContextHintsEnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 271, 122, 16,
+                              VMT_OFFSET(TOptionsAnimationsEnabled_VMT), &Self->AnimationsEnabledToggle);
+    TBitmapSlider__Initialize(&Self->SliderDecreaseBitmap, &Self->SliderIncreaseBitmap,
+                              &Self->SliderDecreasePressedBitmap, &Self->SliderIncreasePressedBitmap,
+                              &Self->SliderThumbBitmap, &Self->SliderTrackBitmap, 12, 353, 151, 16,
+                              VMT_OFFSET(TOptionsGameSpeedSlider_VMT), &Self->GameSpeedSlider);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 295, 122, 16,
+                              VMT_OFFSET(TOptionsDisastersEnabled_VMT), &Self->DisastersEnabledToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 139, 122, 16,
+                              VMT_OFFSET(TOptionsOwnershipOverlay_VMT), &Self->OwnershipOverlayToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 157, 122, 16,
+                              VMT_OFFSET(TOptionsRatingOverlayToggle_VMT), &Self->RatingOverlayToggle);
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 179, 175, 122, 16,
+                              VMT_OFFSET(TOptionsNoOverlayToggle_VMT), &Self->NoOverlayToggle);
+    TTextLabel__Initialize(NO_CAPTION, 1, 1, 16, 0, 326, 16, VMT_OFFSET(TNativeTextLabel_VMT), &Self->HeaderLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 24, 172, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Self->MusicVolumeLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 24, 233, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Self->WaveVolumeLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 24, 293, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Self->NewsVolumeLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 24, 335, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT), &Self->GameSpeedLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 179, 23, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Self->NewsCategoryLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 179, 120, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT), &Self->OverlayLabel);
+    TTextLabel__Initialize(NO_CAPTION, 0, 9, 179, 198, 150, 16, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Self->AutomaticActionsLabel);
+    TControl__SetHeight(377, Self);
+    TControl__SetWidth(342, Self);
+    TControl__SetHeight(377, Self->Bild);
+    TControl__SetWidth(342, Self->Bild);
+    TControl__SetTop(0, Self->Bild);
+    TControl__SetLeft(0, Self->Bild);
+    TControl__SetTop(0, Self);
+    TControl__SetLeft((int)(DisplayWidth - Self->Form.Width) / 2, Self);
+    TOptionenform__LoadOptionsText(Self);
 }
 #endif
 
@@ -417,13 +765,13 @@ void TOptionenform__ReleaseOptionsBitmaps(TOptionenform *Self)
 #define OPTIONEN_BILD(Self) (*(TObject *)&(Self)->Bild)
 /* Button.HandleMouseUp, VMT slot 0x20, on the button Self->Field */
 #define BUTTON_UP(Self, Field)                                                                                         \
-    VMT_METHOD(TPointerMethod, (Self)->Field.Control, 0x20)(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
+    VMT_METHOD(TPointerMethod, (Self)->Field.Control, VMT_MOUSE_UP)(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
 #define SLIDER_UP(Self, Field) HandleSliderMouseUp(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
 
 #define SLIDER_MOVE(Self, Field) HandleSliderMouseMove(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
 
 #define BUTTON_DOWN(Self, Field)                                                                                       \
-    VMT_METHOD(TPointerMethod, (Self)->Field.Control, 0x1C)(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
+    VMT_METHOD(TPointerMethod, (Self)->Field.Control, VMT_MOUSE_DOWN)(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
 #define TOGGLE_AT(Self, Field) ToggleSelectionAtPoint(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
 #define SELECT_AT(Self, Field) SelectBitmapToggleAtPoint(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
 #define SLIDER_DOWN(Self, Field) HandleSliderMouseDown(X, Y, OPTIONEN_BILD(Self), &(Self)->Field)
@@ -503,6 +851,119 @@ void TOptionenform__bildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, i
         TControl__SetHeight(Self->Drag.SavedHeight, Self);
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000c2c72 */
+#define PRESS(Button) VMT_METHOD(TPlainMethod, Self->Button.Control, VMT_ACTIVATE)(&Self->Button)
+#define TOGGLE_OPTION(Toggle) ToggleBitmapSelection(OPTIONEN_BILD(Self), &Self->Toggle)
+#define SELECT_OPTION(Toggle) SelectBitmapToggle(OPTIONEN_BILD(Self), &Self->Toggle)
+#define SET_SLIDER(Slider, NewValue)                                                                                   \
+    Self->Slider.Value = NewValue;                                                                                     \
+    PRESS(Slider);                                                                                                     \
+    VMT_METHOD(TDrawMethod, Self->Slider.Control, VMT_DRAW)(OPTIONEN_BILD(Self), &Self->Slider)
+#define LOWER(Slider) SET_SLIDER(Slider, MaxInt32(Self->Slider.Value - 1, Self->Slider.Minimum))
+#define RAISE(Slider) SET_SLIDER(Slider, MinInt32(Self->Slider.Value + 1, Self->Slider.Maximum))
+/* IF CHAIN */
+void TOptionenform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TOptionenform *Self)
+{
+    if (Shift == 0 || Shift == SHIFT_KEY) {
+        _AX = *Key;
+        if (_AX == VK_ESCAPE || _AX == VK_RETURN) {
+            PRESS(CloseButton);
+        } else if (_AX == VK_SPACE) {
+            PRESS(CreditsButton);
+        } else if (_AX == 'T') {
+            PRESS(ScoresButton);
+        } else if (_AX == 'M') {
+            TOGGLE_OPTION(MusicEnabledToggle);
+        } else if (_AX == '1') {
+            TOGGLE_OPTION(Track1EnabledToggle);
+        } else if (_AX == '2') {
+            TOGGLE_OPTION(Track2EnabledToggle);
+        } else if (_AX == '3') {
+            TOGGLE_OPTION(Track3EnabledToggle);
+        } else if (_AX == '4') {
+            TOGGLE_OPTION(Track4EnabledToggle);
+        } else if (_AX == '5') {
+            TOGGLE_OPTION(Track5EnabledToggle);
+        } else if (_AX == '6') {
+            TOGGLE_OPTION(Track6EnabledToggle);
+        } else if (_AX == '7') {
+            TOGGLE_OPTION(Track7EnabledToggle);
+        } else if (_AX == VK_NUMPAD1) {
+            SELECT_OPTION(Track1SelectionToggle);
+        } else if (_AX == VK_NUMPAD2) {
+            SELECT_OPTION(Track2SelectionToggle);
+        } else if (_AX == VK_NUMPAD3) {
+            SELECT_OPTION(Track3SelectionToggle);
+        } else if (_AX == VK_NUMPAD4) {
+            SELECT_OPTION(Track4SelectionToggle);
+        } else if (_AX == VK_NUMPAD5) {
+            SELECT_OPTION(Track5SelectionToggle);
+        } else if (_AX == VK_NUMPAD6) {
+            SELECT_OPTION(Track6SelectionToggle);
+        } else if (_AX == VK_NUMPAD7) {
+            SELECT_OPTION(Track7SelectionToggle);
+        } else if (_AX == VK_LEFT) {
+            LOWER(MidiVolumeSlider);
+        } else if (_AX == VK_RIGHT) {
+            RAISE(MidiVolumeSlider);
+        } else if (_AX == 'G') {
+            TOGGLE_OPTION(SoundEffectsEnabledToggle);
+        } else if (_AX == 'S') {
+            TOGGLE_OPTION(NewsAudioEnabledToggle);
+        } else if (_AX == VK_F1) {
+            TOGGLE_OPTION(NewsCategory0EnabledToggle);
+        } else if (_AX == VK_F2) {
+            TOGGLE_OPTION(NewsCategory1EnabledToggle);
+        } else if (_AX == VK_F3) {
+            TOGGLE_OPTION(NewsCategory2EnabledToggle);
+        } else if (_AX == VK_F4) {
+            TOGGLE_OPTION(NewsCategory3EnabledToggle);
+        } else if (_AX == VK_F5) {
+            SELECT_OPTION(OwnershipOverlayToggle);
+        } else if (_AX == VK_F6) {
+            SELECT_OPTION(RatingOverlayToggle);
+        } else if (_AX == VK_F7) {
+            SELECT_OPTION(NoOverlayToggle);
+        } else if (_AX == VK_F9) {
+            TOGGLE_OPTION(AutoFinanceDisplayToggle);
+        } else if (_AX == VK_F10) {
+            TOGGLE_OPTION(AuctionStartPromptToggle);
+        } else if (_AX == VK_F11) {
+            TOGGLE_OPTION(ContextHintsEnabledToggle);
+        } else if (_AX == VK_F12) {
+            TOGGLE_OPTION(AnimationsEnabledToggle);
+        } else if (_AX == VK_MINUS || _AX == VK_SUBTRACT) {
+            LOWER(GameSpeedSlider);
+        } else if (_AX == VK_PLUS || _AX == VK_ADD) {
+            RAISE(GameSpeedSlider);
+        } else if (_AX == 'K') {
+            TOGGLE_OPTION(DisastersEnabledToggle);
+        }
+    } else if (Shift == CTRL_KEY) {
+        _AX = *Key;
+        if (_AX == VK_LEFT) {
+            LOWER(WaveVolumeSlider);
+        } else if (_AX == VK_RIGHT) {
+            RAISE(WaveVolumeSlider);
+        }
+    } else if (Shift == ALT_KEY) {
+        _AX = *Key;
+        if (_AX == VK_LEFT) {
+            LOWER(NewsVolumeSlider);
+        } else if (_AX == VK_RIGHT) {
+            RAISE(NewsVolumeSlider);
+        } else if (_AX == VK_F4) {
+            *Key = 255;
+            PRESS(CloseButton);
+        }
+    }
+    TControl__Refresh(Self->Bild);
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000c33cb */

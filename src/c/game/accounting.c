@@ -8,6 +8,7 @@
 #include "render/map_render.h"
 #include "ui/finance_menu.h"
 #include "ui/game_over.h"
+#include "ui/high_scores.h"
 #include "ui/info_box.h"
 #include "game/accounting.h"
 
@@ -333,7 +334,6 @@ uint8_t NEAR QuantizeCategoryValueBand(int32_t Value, int8_t CategoryIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0001097f */
-/* FRAME 2 */
 uint8_t NEAR QuantizeBaseValueBand(int32_t Value)
 {
     uint8_t Result;
@@ -500,6 +500,138 @@ int32_t NEAR BlendTowardTargetScore(int32_t CurrentScore, int32_t TargetScore, i
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00010f37 */
+#define NEUTRAL_PERCENT 50
+#define BAND_COUNT 10
+#define TILE_BALANCE_SCORE 24
+#define WEIGHTED_MEAN_SCORE 25
+#define FIRST_BAND_SCORE 32 /* the band's input, then the three category rows */
+#define APPLY_SCORE(Score, Percent, Index) ApplyWeightedScoreFactor(Score, NormalizeScorePercent(Percent, Index), Index)
+#define SHARE(Part, Whole) ((Part) * NEUTRAL_PERCENT / (Whole))
+#define CATEGORY_SHARE(Category) SHARE(BOARD.CategoryValues[(Category) - 3], BOARD.Total)
+#define BAND_SHARE(Row)                                                                                                \
+    LONG_QUOTIENT(BOARD.Bands[L.BandIndex], BOARD.CategoryRows[Row].Bands[L.BandIndex] * NEUTRAL_PERCENT)
+#define BOARD L.With->Boards[0]
+#define CAPACITY (int32_t)(int)PlacementRules[L.WithNode->Kind].Capacity
+/* FRAME 236 */
+void NEAR UpdateRegionCompositeScores(TRegionState *RegionState)
+{
+    struct {
+        TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
+        TRegionState *With;                /* with RegionState^ */
+        int BandIndex;
+        TRegionStatisticsRow Capacity, WeightedScore;
+        uint8_t Unused;
+        int8_t CategoryIndex;
+        TRegionStatisticsRow Transformed[3];
+        int32_t TileBalance;
+    } L;
+    if (RegionState != 0) {
+        L.With = RegionState;
+        if (L.With->LandTileCount > 0) {
+            L.TileBalance =
+                LONG_DIFFERENCE((uint32_t)L.With->SecondaryRegionCount, (uint32_t)L.With->PalmAndFootprintCount);
+            L.TileBalance =
+                LONG_QUOTIENT((uint32_t)L.With->LandTileCount, L.TileBalance * NEUTRAL_PERCENT) + NEUTRAL_PERCENT;
+            L.With->TileCountBalancePercent = MaxInt32(MinInt32(L.TileBalance, MAXIMUM_PERCENT), 0);
+        } else
+            L.With->TileCountBalancePercent = NEUTRAL_PERCENT;
+        L.WeightedScore.Total = 0;
+        L.Capacity.Total = 0;
+        for (L.BandIndex = 0;; L.BandIndex++) {
+            L.WeightedScore.Bands[L.BandIndex] = 0;
+            L.Capacity.Bands[L.BandIndex] = 0;
+            if (L.BandIndex == BAND_COUNT - 1)
+                break;
+        }
+        SecondChildReferenceCursor = L.With->SecondChildReferences;
+        for (;;) {
+            if (SecondChildReferenceCursor == 0)
+                break;
+            L.WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+            _AL = (ClassCategories + 1)[(int)PlacementRules[L.WithNode->Kind].ClassID];
+            if (_AL == 1) {
+                L.WeightedScore.Bands[L.WithNode->ValueBand] =
+                    LONG_SUM(LONG_PRODUCT(CAPACITY, (uint32_t)L.WithNode->ValueBand),
+                             L.WeightedScore.Bands[L.WithNode->ValueBand]);
+                L.Capacity.Bands[L.WithNode->ValueBand] = LONG_SUM(CAPACITY, L.Capacity.Bands[L.WithNode->ValueBand]);
+            } else if (_AL == 2) {
+                L.WeightedScore.Total =
+                    LONG_SUM(LONG_PRODUCT(CAPACITY, (uint32_t)L.WithNode->ValueRatioScore), L.WeightedScore.Total);
+                L.Capacity.Total = LONG_SUM(CAPACITY, L.Capacity.Total);
+            }
+            SecondChildReferenceCursor = SecondChildReferenceCursor->Next;
+        }
+        if (L.Capacity.Total > 0)
+            L.With->WeightedMeanPercent = L.WeightedScore.Total / L.Capacity.Total;
+        else
+            L.With->WeightedMeanPercent = NEUTRAL_PERCENT;
+        /* each band overwrites the mean, so the last one wins */
+        for (L.BandIndex = 0;; L.BandIndex++) {
+            if (L.Capacity.Bands[L.BandIndex] > 0)
+                L.With->WeightedMeanPercent = L.WeightedScore.Bands[L.BandIndex] / L.Capacity.Bands[L.BandIndex];
+            else
+                L.With->WeightedMeanPercent = NEUTRAL_PERCENT;
+            if (L.BandIndex == BAND_COUNT - 1)
+                break;
+        }
+        if (BOARD.Total > 0)
+            L.With->CompositePercent = APPLY_SCORE(
+                APPLY_SCORE(
+                    APPLY_SCORE(
+                        APPLY_SCORE(
+                            APPLY_SCORE(
+                                APPLY_SCORE(APPLY_SCORE(ApplyWeightedScoreFactor(
+                                                            NEUTRAL_PERCENT, (uint32_t)L.With->TileCountBalancePercent,
+                                                            TILE_BALANCE_SCORE),
+                                                        (uint32_t)L.With->WeightedMeanPercent, WEIGHTED_MEAN_SCORE),
+                                            CATEGORY_SHARE(4), 26),
+                                CATEGORY_SHARE(3), 27),
+                            CATEGORY_SHARE(5), 28),
+                        CATEGORY_SHARE(7), 29),
+                    CATEGORY_SHARE(8), 30),
+                CATEGORY_SHARE(9), 31);
+        else {
+            L.With->CompositePercent = L.With->TileCountBalancePercent;
+            ARM_ENDS();
+        }
+        if (BOARD.Total > 0) {
+            for (L.CategoryIndex = 0;; L.CategoryIndex++) {
+                RecordStore(&BOARD.CategoryRows[L.CategoryIndex], &L.Transformed[L.CategoryIndex],
+                            sizeof(TRegionStatisticsRow));
+                TransformStatisticsVector(&L.Transformed[L.CategoryIndex]);
+                if (L.CategoryIndex == 2)
+                    break;
+            }
+            for (L.BandIndex = 0;; L.BandIndex++) {
+                if (BOARD.Bands[L.BandIndex] > 0)
+                    L.With->BandCompositePercents[L.BandIndex] =
+                        APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(NEUTRAL_PERCENT,
+                                                                        (uint32_t)L.With->BandScoreInputs[L.BandIndex],
+                                                                        FIRST_BAND_SCORE),
+                                                            BAND_SHARE(0), FIRST_BAND_SCORE + 1),
+                                                BAND_SHARE(1), FIRST_BAND_SCORE + 2),
+                                    BAND_SHARE(2), FIRST_BAND_SCORE + 3);
+                else
+                    L.With->BandCompositePercents[L.BandIndex] = NEUTRAL_PERCENT;
+                if (L.BandIndex == BAND_COUNT - 1)
+                    break;
+            }
+        } else
+            for (L.BandIndex = 0;; L.BandIndex++) {
+                L.With->BandCompositePercents[L.BandIndex] = NEUTRAL_PERCENT;
+                if (L.BandIndex == BAND_COUNT - 1)
+                    break;
+            }
+    }
+}
+#undef BOARD
+#undef CAPACITY
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000115dd */
 /* FRAME 10 */
@@ -559,6 +691,80 @@ uint8_t NEAR IsClearGroundTileInRegion(uint16_t RegionId, int X, int Y)
     return Result;
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00011848 */
+#define LAST_CLEAR_GROUND_RADIUS 6
+#define KEEP_IF_CLEAR()                                                                                                \
+    if (IsClearGroundTileInRegion(L.RegionId, L.X, L.Y)) {                                                             \
+        L.Found = 1;                                                                                                   \
+        L.Result = 1;                                                                                                  \
+    }
+/* FRAME 20 */
+/* IF CHAIN */
+uint8_t NEAR FindClearGroundAroundFootprint(int AnchorY, int AnchorX, int32_t *Position)
+{
+    struct {
+        int EndY, EndX, StartY, StartX;
+        uint8_t Unused, Found;
+        int Radius, Y, X;
+        uint16_t RegionId;
+        uint8_t UnusedToo, Result;
+    } L;
+    L.StartX = AnchorX;
+    L.StartY = AnchorY;
+    L.EndX = Footprints[MAP_CELL(StructureTileKindMap, L.StartX, L.StartY)].Width + L.StartX - 1;
+    L.EndY = Footprints[MAP_CELL(StructureTileKindMap, L.StartX, L.StartY)].Height + L.StartY - 1;
+    L.RegionId = GetRegionIdAtCell(L.StartX, L.StartY);
+    L.Found = 0;
+    L.Radius = 1;
+    for (;;) {
+        if (L.Found != 0 || L.Radius > LAST_CLEAR_GROUND_RADIUS)
+            break;
+        L.X = L.StartX - L.Radius;
+        for (;;) { /* the rows above and below; each test of Found repeats the loop's, as the original does */
+            if (L.Found != 0 || L.EndX + L.Radius < L.X)
+                break;
+            if (L.Found == 0) {
+                L.Y = L.StartY - L.Radius;
+                KEEP_IF_CLEAR();
+            }
+            if (L.Found == 0) {
+                L.Y = L.EndY + L.Radius;
+                KEEP_IF_CLEAR();
+            }
+            if (L.Found == 0)
+                L.X++;
+        }
+        if (L.Found == 0)
+            L.Y = L.StartY - L.Radius + 1;
+        for (;;) { /* the columns to the left and right */
+            if (L.Found != 0 || L.EndY + L.Radius - 1 < L.Y)
+                break;
+            if (L.Found == 0) {
+                L.X = L.StartX - L.Radius;
+                KEEP_IF_CLEAR();
+            }
+            if (L.Found == 0) {
+                L.X = L.EndX + L.Radius;
+                KEEP_IF_CLEAR();
+            }
+            if (L.Found == 0)
+                L.Y++;
+        }
+        L.Radius++;
+    }
+    if (L.Found == 0)
+        L.Result = 0;
+    else {
+        ((TPoint *)Position)->X = L.X;
+        ((TPoint *)Position)->Y = L.Y;
+    }
+    return L.Result;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000119ea */
@@ -670,6 +876,66 @@ void UpdateClassZeroNodeTouristTiles(void)
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00014f64 */
+/* the owner of the building's tile, and how many years pass between its renovations */
+#define TILE_OWNER MAP_CELL(TileOwnerIdMap, L.With->X, L.With->Y)
+#define OWNER_PERIOD (RenovationPeriods - 1)[TILE_OWNER]
+#define REPAIR_COST ComputeBuildingRepairCost(L.With->StructureKind, L.With->Condition)
+/* FRAME 6 */
+void NEAR RunAnnualAccountingRollover(void)
+{
+    struct {
+        TRegionChildNode *With; /* with FinanceMenuFormPtr^, then with FirstChildCursor^ and SecondChildCursor^ */
+        uint16_t Unused;
+    } L;
+    L.With = (TRegionChildNode *)FinanceMenuFormPtr;
+    RollFinanceAccountValues((TFinanceWindowState *)L.With);
+    if (GameFeatureFlags[4] != 0)
+        OpenFinanceView(1, (TFinanceWindowState *)L.With);
+    FirstChildAccountingCursor = FirstRegionChildHead;
+    for (;;) {
+        if (FirstChildAccountingCursor == 0)
+            break;
+        L.With = FirstChildAccountingCursor;
+        if (OWNER_PERIOD > 0 && INT_REMAINDER(OWNER_PERIOD, GetCalendarYear(GameCalendar)) == 0) {
+            if (TILE_OWNER == PLAYER) {
+                AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
+                AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -REPAIR_COST, FinanceMenuFormPtr);
+            }
+            L.With->Condition = 127;
+        }
+        FirstChildAccountingCursor = ((TRegionChildNode *)FirstChildAccountingCursor)->Next;
+    }
+    SecondChildAccountingCursor = SecondRegionChildHead;
+    for (;;) {
+        if (SecondChildAccountingCursor == 0)
+            break;
+        L.With = SecondChildAccountingCursor;
+        if (OWNER_PERIOD > 0 && INT_REMAINDER(OWNER_PERIOD, GetCalendarYear(GameCalendar)) == 0) {
+            if (TILE_OWNER == PLAYER) {
+                AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
+                AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -REPAIR_COST, FinanceMenuFormPtr);
+            }
+            L.With->Condition = 127;
+        }
+        SecondChildAccountingCursor = ((TRegionChildNode *)SecondChildAccountingCursor)->Next;
+    }
+    _AX = EconomyDifficulty;
+    if (_AX == 0)
+        LoanLimit = LoanLimit + 100000;
+    else if (_AX == 1)
+        LoanLimit = LoanLimit + 50000;
+    else if (_AX == 2)
+        LoanLimit = LoanLimit + 10000;
+}
+#undef TILE_OWNER
+#undef OWNER_PERIOD
+#undef REPAIR_COST
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00015212 */
 /* Nested in DispatchAccountingTick. */
 /* FRAME 8 */
@@ -690,7 +956,7 @@ void NEAR AdvancePlacementCountdowns(uint16_t Enclosing)
                 Footprints[L.Current->Kind].Width + L.Current->CellX > LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
                 Footprints[L.Current->Kind].Height + L.Current->CellY > HIGH_INT(InfoBoxFormPtr->PackedMapPoint))
                 HideInfoBox(InfoBoxFormPtr);
-            CompleteTimedPlacement(L.Current);
+            CompleteTimedPlacement(*(TObject *)&L.Current);
         }
         L.Current = L.Following;
     }
@@ -756,6 +1022,56 @@ void WriteAccountingStateToFile(void *StateFile)
     BlockWrite(StateFile, WeightDenominators, 38 * sizeof(int32_t), 0);
     BlockWrite(StateFile, PercentLowerBounds, 38 * sizeof(int32_t), 0);
     BlockWrite(StateFile, PercentUpperBounds, 38 * sizeof(int32_t), 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000155ee */
+#define READ_BOUND(Table) LONG_STORE(ReadInteger(L.DataFile), &Table[L.BoundIndex])
+#define READ_CATEGORY_TARGETS(Table)                                                                                   \
+    for (AccountingCategoryIndex = 0;; AccountingCategoryIndex++) {                                                    \
+        LONG_STORE(ReadInteger(L.DataFile), &Table[AccountingCategoryIndex]);                                          \
+        ReadEnd(L.DataFile);                                                                                           \
+        if (AccountingCategoryIndex == 9)                                                                              \
+            break;                                                                                                     \
+    }
+/* FRAME 514 */
+void LoadAccountingTablesFromFile(void)
+{
+    struct {
+        uint8_t Temp[256], UnusedByte;
+        int8_t BoundIndex;
+        TText DataFile;
+    } L;
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x55E1)), L.Temp)); /* abrechne.dat */
+    ResetText(L.DataFile);
+    for (L.BoundIndex = 0;; L.BoundIndex++) {
+        ReadLnEnd(L.DataFile); /* each value follows a line of comment */
+        READ_BOUND(WeightNumerators);
+        ReadEnd(L.DataFile);
+        READ_BOUND(WeightDenominators);
+        ReadEnd(L.DataFile);
+        READ_BOUND(PercentLowerBounds);
+        ReadEnd(L.DataFile);
+        READ_BOUND(PercentUpperBounds);
+        ReadLnEnd(L.DataFile);
+        if (L.BoundIndex == 37)
+            break;
+    }
+    ReadLnEnd(L.DataFile);
+    BaseLowerTarget = ReadInteger(L.DataFile);
+    ReadLnEnd(L.DataFile);
+    ReadLnEnd(L.DataFile);
+    BaseUpperTarget = ReadInteger(L.DataFile);
+    ReadLnEnd(L.DataFile);
+    BaseTargetRange = BaseUpperTarget - BaseLowerTarget;
+    ReadLnEnd(L.DataFile);
+    READ_CATEGORY_TARGETS(CategoryLowerTargets)
+    ReadLnEnd(L.DataFile);
+    ReadLnEnd(L.DataFile);
+    READ_CATEGORY_TARGETS(CategoryUpperTargets)
+    CloseText(L.DataFile);
 }
 #endif
 

@@ -42,14 +42,23 @@ typedef struct Tumenuform {
     void *BackgroundBitmap; /* TBitmap */
     TBitmapSlider ScrollBar;
 } Tumenuform;
+extern void RefreshMenu(void);
+extern uint8_t NEAR TNativeMenuScrollBar_VMT[], NEAR TNativeMenuRepairButton_VMT[], NEAR TNativeMenuLocateButton_VMT[],
+    NEAR TNativeMenuDecreaseButton_VMT[], NEAR TNativeMenuIncreaseButton_VMT[], NEAR TNativeMenuCloseButton_VMT[];
+extern void MenuControlNoOp(void *UnusedReceiver);
 
 extern void DrawMenuRows(uint16_t UnusedMode);
 extern void NEAR DrawMenuModeHeader(int SelectedMode);
+extern void LoadMenuText(void *UnusedReceiver);
 extern void HideMenu(void *Window);
-extern void ShowMenu(void *Window);
-extern void ReleaseMenuResources(void *Menu);
+extern void ShowMenu(Tumenuform *Menu);
+extern void InitializeMenu(Tumenuform *Menu);
+#define MENU_ENTRIES_BYTES (501 * 4) /* a far pointer each */
+#define MENU_TEXT_LINES_BYTES (11 * 256)
+extern void ReleaseMenuResources(Tumenuform *Menu);
 extern void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, Tumenuform *Self);
 extern uint16_t NEAR GetConstructionBankOffset(uint16_t TileX, uint16_t TileY);
+extern uint8_t CanExtendConstructionDragLine(uint16_t TileX, uint16_t TileY);
 extern void PlaceSelectedConstructionLine(void);
 extern uint8_t CanPlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY);
 extern uint8_t TryPlaceOwnedTileLine(uint8_t Owner, uint8_t StartX, uint8_t StartY, uint8_t EndX, uint8_t EndY,
@@ -63,4 +72,5 @@ extern void RefreshAdjacentConstructionTiles(uint16_t TileX, uint16_t TileY);
 extern void ReadConstructionDragState(void *StateFile);
 extern void WriteConstructionDragState(void *StateFile);
 
+extern void BeginConstructionLineDrag(void);
 #endif

@@ -16,11 +16,26 @@ extern void LoadRenderTablesFromFile(void);
 extern void AllocateAndLoadRenderTables(void);
 extern void FreeRenderTables(void);
 extern void ScrollMapView(int X, int Y);
+extern void RedrawBottomMapRows(int RowCount);
+extern void RedrawTopMapRows(int RowCount);
 extern void RedrawMapColumnRange(int FirstColumn, int LastColumn);
 extern uint8_t NEAR IsProjectedMapRangeVisible(int FirstColumn, int LastColumn, int LowerRow, int UpperRow,
                                                int LowerBoundHeight, int UpperBoundHeight);
 extern uint8_t IsMapTileVisible(int TileX, int TileY);
+/* the renderer's working state, saved with a game (MAP) */
+extern uint16_t NEAR RenderSpanWidth, NEAR RenderHalfWidth, NEAR RenderObjectElevation;
+extern uint16_t NEAR RenderRowParity, NEAR RenderColumnParity, NEAR RenderExtraRowIndex, NEAR RenderColumnIndex;
+extern uint16_t NEAR RenderScreenX, NEAR RenderScreenY, NEAR RenderDestinationY, NEAR RenderLimitY;
+extern uint16_t NEAR RenderWorldX, NEAR RenderWorldY;
+extern uint8_t NEAR RenderGroundMaskPending, NEAR RenderTerrainElevation, NEAR RenderSlopeKind;
+extern uint8_t NEAR RenderGroundKind, NEAR RenderStructureKind, NEAR RenderTileVariant;
 extern void ReadRenderState(void *StateFile);
 extern void WriteRenderState(void *StateFile);
+
+/* DARSTELL.TTileKindView. */
+typedef struct {
+    uint8_t Kind;
+} TTileKindView;
+extern uint8_t RotateTileKindAndFrame(TTileKindView *Tile, uint8_t Frame);
 
 #endif

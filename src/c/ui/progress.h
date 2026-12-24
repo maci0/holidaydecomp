@@ -19,6 +19,7 @@ typedef struct TWasNunForm {
     int32_t ProgressIndicatorPercent;
 } TWasNunForm;
 
+extern uint8_t NEAR TProgressPercentIndicator_VMT[];
 extern void InitializeProgressWindow(TWasNunForm *Window);
 extern void ShowProgressWindow(TWasNunForm *Window);
 extern void FreeProgressMessageBuffer(TWasNunForm *Window);

@@ -69,6 +69,9 @@ typedef void (*TPlainMethod)(void *Self);
 #define HIGH_INT(Long) (((int *)&(Long))[1])
 #define LOW_BYTE(Value) (((uint8_t *)&(Value))[0])
 
+/* An object parameter as the address `@P^`, which Delphi pushes from ES:DI. */
+#define REFERENCE(Object) (*(void **)&(Object))
+
 /* Point's X and Y as one 32-bit value. */
 #define POINT_BITS(Point) (*(int32_t *)&(Point))
 /* The int Sum, computed as written: Borland would move or fold a constant inside it. */
@@ -89,6 +92,13 @@ typedef void (*TPlainMethod)(void *Self);
     (*(Type *)(Register = (Col) * sizeof(Type), (uint8_t *)(Table)[Row] + Register))
 #else
 #define FAR_CELL(Type, Table, Row, Col, Register) ((Table)[Row][Col])
+#endif
+/* Table[Plane][Row][Col]: the column's offset first, in CX, then the row's, in DX */
+#ifdef __BORLANDC__
+#define FAR_CELL3(Type, Table, Plane, Row, Col)                                                                        \
+    (*(Type *)(_CX = (Col) * sizeof(Type), _DX = (Row) * sizeof((Table)[0][0]), (uint8_t *)(Table)[Plane] + _DX + _CX))
+#else
+#define FAR_CELL3(Type, Table, Plane, Row, Col) ((Table)[Plane][Row][Col])
 #endif
 /* Left Op Right with Right evaluated first, as Delphi does, and held in Register; WORD_RIGHT_FIRST is unsigned. */
 #ifdef __BORLANDC__

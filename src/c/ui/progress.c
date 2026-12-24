@@ -31,6 +31,43 @@ void LoadProgressMessages(TWasNunForm *Window)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x0008355f */
+/* FRAME 256 */
+void InitializeProgressWindow(TWasNunForm *Window)
+{
+    union { /* the original reuses the string's frame bytes */
+        uint8_t Temp[256];
+        struct {
+            uint8_t Fill[252];
+            void *With; /* with Window->Bild */
+        } Tail;
+    } L;
+    Window->ProgressMessageBuffer = GetMem(4 * 256);
+    LoadProgressMessages(Window);
+    CREATE_BITMAP(Window->ProgressBackgroundBitmap);
+    CREATE_BITMAP(Window->ProgressPercentBaseBitmap);
+    CREATE_BITMAP(Window->ProgressPercentOverlayBitmap);
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x353B), Window->ProgressBackgroundBitmap);     /* WasNun.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x3546), Window->ProgressPercentBaseBitmap);    /* Prozent.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x3552), Window->ProgressPercentOverlayBitmap); /* Prozentp.bmp */
+    TBitmapPercentIndicator__Initialize(&Window->ProgressPercentBaseBitmap, &Window->ProgressPercentOverlayBitmap, 50,
+                                        60, 100, 20, VMT_OFFSET(TProgressPercentIndicator_VMT),
+                                        (TBitmapPercentIndicator *)&Window->ProgressIndicator);
+    Window->ProgressMessageText[0] = 0;
+    Window->ProgressPercent = 0;
+    L.Tail.With = Window->Bild;
+    TControl__SetHeight(100, L.Tail.With);
+    TControl__SetWidth(200, L.Tail.With);
+    TControl__SetTop(0, L.Tail.With);
+    TControl__SetLeft(0, L.Tail.With);
+    TControl__SetHeight(((TControlFields *)Window->Bild)->Height, Window);
+    TControl__SetWidth(((TControlFields *)Window->Bild)->Width, Window);
+    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x0008372c */
 void FreeProgressMessageBuffer(TWasNunForm *Window)
 {
@@ -78,8 +115,8 @@ void DrawProgressWindow(uint8_t *MessageTextArg, uint16_t Percent, TWasNunForm *
     PStrStore(MessageText, Window->ProgressMessageText, 255);
     TCanvas__Draw(0, 0, *(TObject *)&Window->ProgressBackgroundBitmap, TImage__GetCanvas(Window->Bild));
     Window->ProgressIndicatorPercent = (int)Window->ProgressPercent;
-    VMT_METHOD(TDrawMethod, Window->ProgressIndicator, 0x14)(*(TObject *)&Window->Bild,
-                                                             &Window->ProgressIndicator); /* Draw */
+    VMT_METHOD(TDrawMethod, Window->ProgressIndicator, VMT_DRAW)(*(TObject *)&Window->Bild,
+                                                                 &Window->ProgressIndicator); /* Draw */
     DrawBitmapText(*(TObject *)&Window->Bild, 9, 0, 21, Window->Form.Width, 1, 1, Window->ProgressMessageText);
     TControl__Refresh(Window->Bild);
 }
@@ -91,9 +128,9 @@ void ShowProgressWindow(TWasNunForm *Window)
 {
     InitializeProgressWindow(Window);
     TCanvas__Draw(0, 0, *(TObject *)&Window->ProgressBackgroundBitmap, TImage__GetCanvas(Window->Bild));
-    VMT_METHOD(TDrawMethod, Window->ProgressIndicator, 0xC)(*(TObject *)&Window->Bild,
-                                                            &Window->ProgressIndicator); /* Enable */
-    DrawProgressWindow(CODE_LITERAL(0x38A0), 0, Window);                                 /* '' */
+    VMT_METHOD(TDrawMethod, Window->ProgressIndicator, VMT_ENABLE)(*(TObject *)&Window->Bild,
+                                                                   &Window->ProgressIndicator); /* Enable */
+    DrawProgressWindow(CODE_LITERAL(0x38A0), 0, Window);                                        /* '' */
     TForm__Show(Window);
 }
 #endif

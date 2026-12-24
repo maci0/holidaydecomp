@@ -15,7 +15,8 @@ typedef struct TCreditform {
 } TCreditform;
 
 extern uint8_t FAR CDECL TCreditform_VMT[]; /* class reference: far pointer to the VMT */
-extern void ShowCredits(void *Form);
+extern uint8_t NEAR TNativeCreditCloseButton_VMT[];
+extern void ShowCredits(TCreditform *Window);
 extern void CloseCredits(TCreditform *Window);
 
 #endif

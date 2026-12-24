@@ -24,15 +24,23 @@ typedef struct TInfoGroupLayout {
     int FooterLeft, FooterWidth;
 } TInfoGroupLayout;
 
+/* INFOBOXU.TInfoBoxTextRowLayout. */
+typedef struct TInfoBoxTextRow {
+    int HeightAdvance, LeadingTextLeft, LeadingTextRight, ValueTextLeft, ValueTextRight;
+    int TrailingTextLeft, TrailingTextRight, Spare, MinimumWindowWidth;
+} TInfoBoxTextRow;
+
 /* INFOBOXU.TInfoBoxState, the TInfobox2 form's fields. */
 typedef struct TInfoBoxState {
     TFormFields Form;
     void *Image; /* TImage */
     uint8_t UseStoredScreenPosition;
     uint8_t (*RowVisibilityMasks)[17]; /* by DisplayMode: one flag per text row */
-    uint8_t *TextRows;                 /* TInfoBoxTextRowLayouts */
+    TInfoBoxTextRow *TextRows;
     int *WidthRef, *HeightRef;
-    uint8_t *TextPairs, *TextAlignments, *Labels;
+    uint8_t (*TextPairs)[2][256];  /* leading and trailing string by row */
+    uint16_t (*TextAlignments)[3]; /* leading, trailing, value */
+    uint8_t (*Labels)[256];        /* terrain names */
     int LayoutHeight, LayoutWidth;
     uint8_t Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition;
     int32_t Money;
@@ -54,7 +62,11 @@ extern void DrawInfoGroup(int8_t Group, TInfoBoxState *Info);
 extern void DrawVisibleInfoBoxSections(TInfoBoxState *Info);
 extern void PositionAndShowInfoBox(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBoxState *Info);
 extern void ShowInfoBoxByCursor(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBoxState *Info);
+extern void RedrawInfoBox(TInfoBoxState *Info);
+extern void TInfoBoxState__ShowAtStoredPosition(TInfoBoxState *Self);
 extern void HideInfoBox(TInfoBoxState *Info);
+extern void LoadInfoBoxData(TInfoBoxState *Info);
+extern void InitializeInfoBoxEntryBitmaps(void *UnusedWindow);
 extern void InitializeInfoBox(TInfoBoxState *Info);
 extern void FreeInfoBoxResources(TInfoBoxState *Window);
 extern void DispatchInfoBoxAction(int8_t Action, TInfoBoxState *State);

@@ -40,8 +40,12 @@ def _fixup_positions(body: bytes, base: int) -> list[int]:
     return out
 
 
-def read_omf(path: Path) -> dict[str, tuple[bytes, set[int], int]]:
-    """Return {public name: (code bytes, relocated positions, segment offset)} for a 16-bit OMF object."""
+LEADING = ""  # the name of the code before an object's first routine: that routine's jump tables
+
+
+def read_omf(path: Path, leading: bool = False) -> dict[str, tuple[bytes, set[int], int]]:
+    """Return {public name: (code bytes, relocated positions, segment offset)} for a 16-bit OMF object, with leading
+    also {LEADING: ...} where code precedes the first public."""
     raw = path.read_bytes()
     code: dict[int, bytearray] = {}
     relocated: dict[int, set[int]] = {}
@@ -77,6 +81,8 @@ def read_omf(path: Path) -> dict[str, tuple[bytes, set[int], int]]:
             raise ValueError("32-bit OMF record; compile 16-bit")
     out = {}
     publics.sort()
+    if leading and publics and publics[0][1]:
+        publics.insert(0, (publics[0][0], 0, LEADING))
     for i, (seg, offset, name) in enumerate(publics):
         end = publics[i + 1][1] if i + 1 < len(publics) and publics[i + 1][0] == seg else len(code[seg])
         out[name] = (bytes(code[seg][offset:end]),
@@ -87,18 +93,34 @@ def read_omf(path: Path) -> dict[str, tuple[bytes, set[int], int]]:
 CASE_DISPATCH = b"\x2e\xff\xa7"  # jmp word ptr cs:[bx + table]
 
 
+def _dispatched(code: bytes, routine: bytes) -> list[int]:
+    """The jump tables the `case` dispatches of routine name, read at the same places of code."""
+    return [int.from_bytes(code[m.end():m.end() + 2], "little") for m in re.finditer(re.escape(CASE_DISPATCH), routine)]
+
+
 def detached_tables(addresses: list[int], routines: list[tuple[str, tuple[bytes, set[int], int]]]) -> dict[int, int]:
     """{i: position} where the code of routine i ends in the jump tables of routine i + 1 but the original has string
-    literals or another routine between the two. Delphi puts the tables right before the entry that uses them.
+    literals or another routine between the two (table_place finds the tables there).
     addresses and routines (read_omf entries) are both in code order."""
     out = {}
     for i in range(len(routines) - 1):
         (_, (code, _, start)), (_, (user, _, entry)) = routines[i], routines[i + 1]
-        dispatches = [m.end() for m in re.finditer(re.escape(CASE_DISPATCH), user)]
-        tables = [t for t in (int.from_bytes(user[at:at + 2], "little") for at in dispatches) if start < t < entry]
+        tables = [t for t in _dispatched(user, user) if start <= t < entry]
         if tables and addresses[i] + len(code) != addresses[i + 1]:
             out[i] = min(tables) - start
     return out
+
+
+def table_place(original: bytes, address: int, user: tuple[bytes, set[int], int]) -> int:
+    """Where the original has the jump tables of the routine at address. Delphi writes them among the routine's string
+    literals, in the order the code reaches them. original is the segment, user the routine's read_omf entry."""
+    code, _, entry = user
+    offset = address & 0xFFFF
+    theirs = [t for t in _dispatched(original[offset:], code)]
+    ours = _dispatched(code, code)
+    if len({t - o for t, o in zip(theirs, ours, strict=True)}) != 1 or max(ours) >= entry:
+        raise SystemExit(f"{address:#x}: the original's jump tables are not together")
+    return min(theirs)
 
 
 def mask_far_calls(code: bytes) -> bytes:
@@ -125,7 +147,8 @@ SEGMENT_TARGET = "@SEG"
 
 
 def fixup_targets(path: Path) -> dict[str, list[tuple[int, str, int, bool]]]:
-    """Return {public name: [(position, external name or SEGMENT_TARGET, location type, segment-relative)]} per FIXUPP."""
+    """Return {public name or LEADING: [(position, external name or SEGMENT_TARGET, location type, segment-relative)]}
+    per FIXUPP."""
     raw = path.read_bytes()
     externs: list[str] = []
     sites: dict[int, list[tuple[int, str, int, bool]]] = {}
@@ -188,6 +211,8 @@ def fixup_targets(path: Path) -> dict[str, list[tuple[int, str, int, bool]]]:
                 publics.append((seg, offset, name))
     out = {}
     publics.sort()
+    if publics and publics[0][1]:
+        publics.insert(0, (publics[0][0], 0, LEADING))
     for i, (seg, offset, name) in enumerate(publics):
         end = publics[i + 1][1] if i + 1 < len(publics) and publics[i + 1][0] == seg else sizes.get(seg, 0)
         out[name] = [(x - offset, *rest) for x, *rest in sites.get(seg, ()) if offset <= x < end]

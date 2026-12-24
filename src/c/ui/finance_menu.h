@@ -9,6 +9,16 @@
 /* GELDMENU.TFinanceWindowStateView: the finance window (TGeldmenuform) through its private fields. Offsets
    up to ItemBounds come from the routines here; the four embedded controls' sizes are not separated. */
 #define ACCOUNT_INVESTMENTS 0x67
+#define BALANCE_ACCOUNT 0x6C
+#define LOAN_ACCOUNT 0x6D
+#define NET_ACCOUNT 0x6E
+/* TFinanceWindowState.Bitmaps */
+#define FINANCE_MODE_0_BITMAP 1
+#define FINANCE_MODE_1_BITMAP 2
+#define FINANCE_OTHER_MODE_BITMAP 3
+#define FINANCE_PRESSED_MENU_BITMAP 6
+#define FINANCE_PRESSED_LOAN_BITMAP 7
+#define FINANCE_PRESSED_CLOSE_BITMAP 9
 #define FIRST_FINANCE_ACCOUNT 0x52
 #define PREVIOUS_TOTAL_ACCOUNT 0x5E
 #define FIRST_PERIOD_ACCOUNT 0x5F
@@ -41,30 +51,35 @@ typedef struct TFinanceWindowState {
 } TFinanceWindowState;
 
 extern void *SelectFinanceItemImage(int8_t ItemIndex, TFinanceWindowState *Window);
-extern void RestoreFinanceItemBackground(uint8_t ItemIndex, void *Window);
-extern void DrawFinanceText(uint8_t A, uint8_t B, void *Text, void *Window);
+extern void RestoreFinanceItemBackground(int8_t ItemIndex, TFinanceWindowState *Window);
+extern void DrawFinanceText(int8_t ItemIndex, int8_t Style, uint8_t *TextArg, TFinanceWindowState *Window);
 extern void RestoreFinanceReleasedItem(uint8_t ItemIndex, TFinanceWindowState *Window);
-extern void DrawFinancePressedItem(int8_t ItemIndex, void *Window);
+extern void DrawFinancePressedItem(int8_t ItemIndex, TFinanceWindowState *Window);
 extern void AddFinanceAccountValue(int8_t AccountIndex, int32_t Amount, TFinanceWindowState *Window);
 extern int32_t GetFinanceAccountValue(int8_t AccountIndex, TFinanceWindowState *Window);
 extern void RefreshFinanceAccountSummary(TFinanceWindowState *Window);
 extern void RefreshFinanceAccountTotals(TFinanceWindowState *Window);
 extern void DrawFinanceHistoryGraphs(void *Window);
-extern void HideFinanceValueControls(void *Window);
-extern void RefreshFinanceValueCaptions(void *Window);
+extern void HideFinanceValueControls(TFinanceWindowState *Window);
+extern void RefreshFinanceValueCaptions(TFinanceWindowState *Window);
 extern void RedrawFinanceWindow(TFinanceWindowState *Window);
-extern void DrawFinanceMenuSelection(void *Window);
+extern void DrawFinanceMenuSelection(TFinanceWindowState *Window);
 extern int32_t SumRecentFinanceHistory(uint8_t SeriesIndex, TFinanceWindowState *Window);
 extern void SetFinanceViewMode(uint8_t Mode, TFinanceWindowState *Window);
 extern void RefreshFinanceTotalsIfVisible(TFinanceWindowState *Window);
-extern void DrawFinanceAccountValues(void *Window);
-extern void DrawFinanceViewLabels(void *Window);
+extern void DrawFinanceAccountValues(TFinanceWindowState *Window);
+extern void DrawFinanceViewLabels(TFinanceWindowState *Window);
 extern void ShowFinanceWindow(TFinanceWindowState *Window);
 extern void CloseFinanceWindow(void *Window);
-extern void InitializeFinanceWindow(void *Window);
+extern void RollFinanceAccountValues(TFinanceWindowState *Window);
+extern void OpenFinanceView(uint8_t Mode, TFinanceWindowState *Window);
+extern uint8_t NEAR TNativeFinanceMenuButton_VMT[], NEAR TNativeFinanceValueToggle_VMT[];
+extern void InitializeFinanceWindow(TFinanceWindowState *Window);
 extern void ReleaseFinanceWindowResources(TFinanceWindowState *Window);
-extern void *TFinanceBackgroundBitmapView__SelectBitmap(uint8_t ItemIndex, void *Self);
+extern void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinanceWindowState *Self);
 extern void ReadFinanceWindowState(void *Stream, TFinanceWindowState *Window);
 extern void WriteFinanceWindowState(void *Stream, TFinanceWindowState *Window);
+extern void RefreshFinanceSelection(TFinanceWindowState *Window);
+extern uint8_t HitTestFinanceItem(uint16_t X, uint16_t Y, int8_t ItemIndex, TFinanceWindowState *Window);
 
 #endif

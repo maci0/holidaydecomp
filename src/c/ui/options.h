@@ -53,7 +53,14 @@ typedef struct TOptionenform {
     TBitmapToggle AnimationsEnabledToggle;
     TBitmapSlider GameSpeedSlider;
     TBitmapToggle DisastersEnabledToggle;
-    uint8_t TextLabels[2168]; /* HeaderLabel .. AutomaticActionsLabel: eight TTextLabel */
+    TTextLabel HeaderLabel;
+    TTextLabel MusicVolumeLabel;
+    TTextLabel WaveVolumeLabel;
+    TTextLabel NewsVolumeLabel;
+    TTextLabel GameSpeedLabel;
+    TTextLabel NewsCategoryLabel;
+    TTextLabel OverlayLabel;
+    TTextLabel AutomaticActionsLabel;
     TBitmapToggle OwnershipOverlayToggle;
     TBitmapToggle RatingOverlayToggle;
     TBitmapToggle NoOverlayToggle;
@@ -62,6 +69,24 @@ typedef struct TOptionenform {
 extern void NEAR SelectMusicTrack(uint16_t TrackNumber, uint8_t *Selected);
 extern void ReleaseOptionsBitmaps(void *Window);
 extern void TOptionenform__CloseOptionsWindow(void *Self);
+extern void TOptionenform__InitializeOptionsWindow(TOptionenform *Self);
+extern void TOptionenform__ShowOptionsWindow(TOptionenform *Self);
+extern uint8_t FAR CDECL TOptionenform_VMT[]; /* class reference: far pointer to the VMT */
 extern void NEAR UpdateMusicTrackEnabled(uint16_t TrackNumber, uint8_t *Enabled);
 
+extern void TOptionenform__LoadOptionsText(TOptionenform *Self);
+extern uint8_t NEAR TOptionsCloseButton_VMT[], NEAR TOptionsDoneButton_VMT[], NEAR TOptionsScoresButton_VMT[],
+    NEAR TOptionsCreditsButton_VMT[], NEAR TOptionsMusicEnabledToggle_VMT[], NEAR TOptionsTrack1EnabledToggle_VMT[],
+    NEAR TOptionsTrack2EnabledToggle_VMT[], NEAR TOptionsTrack3EnabledToggle_VMT[],
+    NEAR TOptionsTrack4EnabledToggle_VMT[], NEAR TOptionsTrack5EnabledToggle_VMT[],
+    NEAR TOptionsTrack6EnabledToggle_VMT[], NEAR TOptionsTrack7EnabledToggle_VMT[], NEAR TOptionsTrack1Selection_VMT[],
+    NEAR TOptionsTrack2Selection_VMT[], NEAR TOptionsTrack3Selection_VMT[], NEAR TOptionsTrack4Selection_VMT[],
+    NEAR TOptionsTrack5Selection_VMT[], NEAR TOptionsTrack6Selection_VMT[], NEAR TOptionsTrack7Selection_VMT[],
+    NEAR TOptionsMidiVolumeSlider_VMT[], NEAR TOptionsSoundEffectsEnabled_VMT[], NEAR TOptionsWaveVolumeSlider_VMT[],
+    NEAR TOptionsNewsAudioEnabled_VMT[], NEAR TOptionsNewsVolumeSlider_VMT[], NEAR TOptionsNewsCategory0_VMT[],
+    NEAR TOptionsNewsCategory1_VMT[], NEAR TOptionsNewsCategory2_VMT[], NEAR TOptionsNewsCategory3_VMT[],
+    NEAR TOptionsAutoFinanceDisplay_VMT[], NEAR TOptionsAuctionStartPrompt_VMT[],
+    NEAR TOptionsContextHintsEnabled_VMT[], NEAR TOptionsAnimationsEnabled_VMT[], NEAR TOptionsGameSpeedSlider_VMT[],
+    NEAR TOptionsDisastersEnabled_VMT[], NEAR TOptionsOwnershipOverlay_VMT[], NEAR TOptionsRatingOverlayToggle_VMT[],
+    NEAR TOptionsNoOverlayToggle_VMT[]; /* DATEN.TNative..., some shortened */
 #endif

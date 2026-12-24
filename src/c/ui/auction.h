@@ -17,10 +17,13 @@ extern void CloseAuctionWindow(void);
 extern void NEAR SettleWinningAuctionBid(void);
 extern void NEAR ResolveAuctionWithComputerBid(void);
 extern void NEAR BeginAuction(int32_t Selector, int32_t Amount);
-extern void NEAR RaiseAuctionBid(uint8_t Step);
+extern void NEAR RaiseAuctionBid(int Step);
+extern void NEAR DrawAuctionBidPanel(int Bidder);
+extern void NEAR DrawAuctionAnimationFrame(void);
 extern void LoadAuctionTextResources(void);
 extern void FreeAuctionTextResources(void);
 extern void ReadAuctionState(void *StateFile);
 extern void WriteAuctionState(void *StateFile);
+extern void ScheduleAuction(int32_t Selector, int32_t Amount);
 
 #endif

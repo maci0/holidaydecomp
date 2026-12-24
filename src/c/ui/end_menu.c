@@ -264,6 +264,29 @@ void TEndeform__FormHide(TObject Sender, void *Self)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00043d30 */
+/* FRAME 256 */
+void TEndeform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TEndeform *Self)
+{
+    uint8_t Temp[256];
+    _AX = *Key;
+    if (_AX == 32 || _AX == 27) { /* VK_SPACE, VK_ESCAPE */
+        if (Self->QuitInProgress == 0) {
+            TForm__Hide(Self);
+            ResumeMainAnimationTimer();
+        }
+    } else if (_AX == 13) { /* VK_RETURN */
+        TForm__Hide(Self);
+        Self->QuitInProgress = 1;
+        TApplication__ProcessMessages(Application);
+        SaveGameToFile((PStrLoad(Temp, MapDirectory), PStrCat(Temp, CODE_LITERAL(0x3D27)), Temp)); /* Last.map */
+        ShowQuitMovie(EndingFormPtr);
+        Self->QuitInProgress = 0;
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00043dc4 */
 /* FRAME 516 */
 void NEAR LoadCommonTextResources(void)

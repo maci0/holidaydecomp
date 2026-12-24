@@ -21,7 +21,7 @@ extern void PlaceConstruction(int32_t Position, uint8_t Kind, uint8_t Actor, uin
 extern uint8_t TryPlaceConstructionLine(int StartY, int StartX, int EndY, int EndX, TPoint *LastPoint, uint8_t Actor);
 extern void NEAR RefreshNodeDistancesAroundLine(int StartX, int StartY, int EndX,
                                                 int EndY); /* RefreshRegionNodeDistanceLookupsAroundLine */
-extern void DemolishTileOrBuilding(void *PackedPoint, uint8_t Actor);
+extern void DemolishTileOrBuilding(int32_t Position, uint8_t Actor);
 extern void SetActorClassZeroCount(int32_t Count, uint8_t Actor);
 extern void SetActorLoanBalance(int32_t Amount, uint8_t Actor);
 extern uint8_t ComputeCompositeSineWave(int32_t WaveInput);
@@ -40,8 +40,14 @@ extern void NEAR InitializeConstructionFootprint(uint8_t Kind, int OriginY, int 
 extern void NEAR RemoveLinkedActorsForSelectedKinds(uint16_t TileY, uint16_t TileX);
 extern struct TPlacementNode *FindPlacementContainingPoint(int TileY, int TileX);
 
-extern void CompleteTimedPlacement(struct TPlacementNode *Node);
+extern void TransformStatisticsVector(void *Vector);
+extern void UpdateCellRegionMembership(uint8_t TileX, uint8_t TileY);
+extern void RemoveCellFromRegion(uint8_t TileX, uint8_t TileY);
+extern void CompleteTimedPlacement(TObject Placement);
 extern void ReadFinanceAndStatisticsState(void *StateFile);
 extern void WriteFinanceAndStatisticsState(void *StateFile);
+extern void NEAR ApplyCompletedPlacementTiles(TObject Placement);
 
+extern void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *Condition, int32_t *TotalValue, int32_t *UnitValue,
+                                      int *CountOrPercent, uint8_t *DistanceValue, uint8_t *ValueScore);
 #endif

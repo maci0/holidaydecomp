@@ -35,6 +35,39 @@
                          __abs__(PlacementRules[Kind].CoarseMapScalePercent - 100) / 6))
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x0006000d */
+/* FRAME 770 */
+void *TCalendarState__Initialize(uint16_t Vmt, TCalendarTextView *Self)
+{
+    struct {
+        uint8_t Path[256], MonthName[256];
+        TText MonthFile;
+        uint8_t Unused, MonthIndex;
+    } L;
+    if (ObjectInit(8)) {
+        Self->MonthNames = GetMem(12 * 16);
+        AssignText(L.MonthFile,
+                   (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(2)), L.Path)); /* Monate.txt */
+        ResetText(L.MonthFile);
+        for (L.MonthIndex = 1;; L.MonthIndex++) {
+            if (Eof(L.MonthFile) == 0) {
+                READ_LINE(L.MonthFile, L.MonthName);
+                PStrStore(L.MonthName, Self->MonthNames + L.MonthIndex * 16 - 16, 15);
+            } else
+                Halt(0);
+            if (L.MonthIndex == 12)
+                break;
+        }
+        CloseText(L.MonthFile);
+        Self->Day = 1;
+        Self->Month = 1;
+        Self->Year = 1996;
+    }
+    return Self;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000600eb */
 void AdvanceCalendarDay(TCalendarTextView *Calendar)
 {
@@ -49,6 +82,40 @@ void AdvanceCalendarDay(TCalendarTextView *Calendar)
     }
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00060148 */
+/* FRAME 516 */
+/* STRING RESULT */
+void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar)
+{
+    struct {
+        uint8_t YearText[256], Text[256], Suffix[4];
+    } L;
+    _AL = LocaleMode;
+    if (_AL == 1 || _AL == 2) {
+        _AL = Calendar->Day;
+        if (_AL == 1 || _AL == 21 || _AL == 31)
+            PStrStore(CODE_LITERAL(0x138), L.Suffix, 3); /* st */
+        else if (_AL == 2 || _AL == 22)
+            PStrStore(CODE_LITERAL(0x13B), L.Suffix, 3); /* nd */
+        else if (_AL == 3 || _AL == 23)
+            PStrStore(CODE_LITERAL(0x13E), L.Suffix, 3); /* rd */
+        else
+            PStrStore(CODE_LITERAL(0x141), L.Suffix, 3); /* th */
+    } else if (_AL == 0)
+        PStrStore(CODE_LITERAL(0x144), L.Suffix, 3); /* . */
+    else if (_AL == 3)
+        L.Suffix[0] = 0;
+    PStrStore((IntToStr(L.Text, (uint32_t)Calendar->Day), PStrCat(L.Text, L.Suffix),
+               PStrCat(L.Text, CODE_LITERAL(0x146)), PStrCat(L.Text, Calendar->MonthNames + Calendar->Month * 16 - 16),
+               PStrCat(L.Text, CODE_LITERAL(0x146)),
+               PStrCat(L.Text, (IntToStr(L.YearText, (uint32_t)Calendar->Year), L.YearText)), L.Text),
+              Result, 255);
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060263 */
@@ -161,6 +228,161 @@ void GetMappedCategoryName(uint8_t *Result, uint8_t ClassID)
     }
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000604e3 */
+#define TERRAIN_BASE MAP_CELL(TerrainBaseKindMap, L.ScanX, L.ScanY)
+#define TERRAIN_SLOPE MAP_CELL(TerrainSlopeKindMap, L.ScanX, L.ScanY)
+#define STRUCTURE MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY)
+#define LAST_PLACED_X (UNFOLDED(Footprints[BuildingKind].Width + OriginX) - 1)
+#define LAST_PLACED_Y (UNFOLDED(Footprints[BuildingKind].Height + OriginY) - 1)
+#define REQUIRE(Layer, Kind, Status)                                                                                   \
+    if (Layer != (Kind))                                                                                               \
+    L.ResultCode = Status
+#define LEVEL_SLOPE 16
+/* FRAME 10 */
+uint16_t ValidateTilePlacement(int OriginX, int OriginY, uint8_t BuildingKind, uint8_t Actor, int32_t *Cost)
+{
+    struct {
+        uint16_t ResultCode;
+        uint8_t Unused, BaseHeight;
+        int ScanX, ScanY;
+        uint16_t Result;
+    } L;
+    L.ResultCode = 0;
+    if (OriginX < 0 || OriginY < 0 || LAST_PLACED_X > LAST_MAP_TILE || LAST_PLACED_Y > LAST_MAP_TILE) {
+        L.ResultCode = STATUS_OUTSIDE_MAP;
+        goto Done;
+    }
+    *Cost = BuildingPrices[BuildingKind].BasePrice;
+    if (GetActorBalance(Actor) < *Cost)
+        if (Actor == ACTIVE_COMPANY) {
+            L.ResultCode = STATUS_PLAYER_CANNOT_AFFORD;
+            goto Done;
+        }
+    L.BaseHeight = GetMaxCellHeight(OriginX, OriginY);
+    for (L.ScanY = OriginY;; L.ScanY++) {
+        if (LAST_PLACED_Y < L.ScanY || L.ResultCode != 0)
+            break;
+        for (L.ScanX = OriginX;; L.ScanX++) {
+            if (LAST_PLACED_X < L.ScanX || L.ResultCode != 0)
+                break;
+            if (GetMinCellHeight(L.ScanX, L.ScanY) < GetMaxCellHeight(L.ScanX, L.ScanY))
+                if (PlacementRules[BuildingKind].TerrainPlacementRule == 2 && BuildingKind != PALM_TREE_TILE_KIND) {
+                    *Cost = *Cost + UnevenGroundCost;
+                    if (GetActorBalance(Actor) < *Cost)
+                        if (Actor == ACTIVE_COMPANY)
+                            L.ResultCode = STATUS_PLAYER_CANNOT_AFFORD;
+                }
+            if (L.ResultCode == 0) {
+                if (TERRAIN_BASE >= FIRST_ROAD_TERRAIN && TERRAIN_BASE < FIRST_RIVER_BRIDGE_TERRAIN)
+                    L.ResultCode = STATUS_ROAD_IN_WAY;
+                else if (TERRAIN_BASE >= FIRST_RIVER_BRIDGE_TERRAIN && TERRAIN_BASE <= LAST_RIVER_BRIDGE_TERRAIN)
+                    L.ResultCode = STATUS_BRIDGE_IN_WAY;
+                else if (TERRAIN_BASE > LAST_RIVER_BRIDGE_TERRAIN)
+                    L.ResultCode = STATUS_RIVER_IN_WAY;
+                else if (STRUCTURE != 255 && STRUCTURE != PALM_TREE_TILE_KIND) {
+                    L.ResultCode = STATUS_BUILDING_IN_WAY;
+                    BlockedTileX = L.ScanX;
+                    BlockedTileY = L.ScanY;
+                } else if (GetMaxCellHeight(L.ScanX, L.ScanY) != L.BaseHeight)
+                    L.ResultCode = STATUS_TERRAIN_TOO_UNEVEN;
+                else
+                    switch (PlacementRules[BuildingKind].TerrainPlacementRule) {
+                        case 0:
+                            REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
+                            break;
+                        case 1:
+                            REQUIRE(TERRAIN_BASE, GRASS_TERRAIN, STATUS_GRASS_ONLY);
+                            break;
+                        case 2:
+                            if (TERRAIN_BASE == WATER_TERRAIN)
+                                L.ResultCode = STATUS_WATER_NOT_BUILDABLE;
+                            break;
+                        case 3:
+                            REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
+                            break;
+                        case 4:
+                            if (L.ScanX == OriginX) {
+                                REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
+                            } else
+                                REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
+                            break;
+                        case 5:
+                            if (L.ScanY == OriginY) {
+                                REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
+                            } else
+                                REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
+                            break;
+                        case 6:
+                            if (L.ScanX == OriginX) {
+                                REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
+                            } else
+                                REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
+                            break;
+                        case 7:
+                            if (L.ScanY == OriginY) {
+                                REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
+                            } else
+                                REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
+                            break;
+                    }
+            }
+            if (L.ResultCode == 0)
+                switch (PlacementRules[BuildingKind].SlopePlacementRule) {
+                    case 0:
+                        REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
+                        break;
+                    case 1:
+                        if (TERRAIN_SLOPE >= 8 && TERRAIN_SLOPE <= 11)
+                            L.ResultCode = STATUS_TERRAIN_TOO_STEEP;
+                        break;
+                    case 2:
+                        if (TERRAIN_SLOPE < 0U || TERRAIN_SLOPE > 3)
+                            L.ResultCode = STATUS_CANNOT_BUILD_HERE;
+                        break;
+                    case 4:
+                        if (L.ScanX == OriginX) {
+                            REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
+                        } else
+                            REQUIRE(TERRAIN_SLOPE, 0, STATUS_CANNOT_BUILD_HERE);
+                        break;
+                    case 5:
+                        if (L.ScanY == OriginY) {
+                            REQUIRE(TERRAIN_SLOPE, 1, STATUS_CANNOT_BUILD_HERE);
+                        } else
+                            REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
+                        break;
+                    case 6:
+                        if (L.ScanX == OriginX) {
+                            REQUIRE(TERRAIN_SLOPE, 2, STATUS_CANNOT_BUILD_HERE);
+                        } else
+                            REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
+                        break;
+                    case 7:
+                        if (L.ScanY == OriginY) {
+                            REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
+                        } else
+                            REQUIRE(TERRAIN_SLOPE, 3, STATUS_CANNOT_BUILD_HERE);
+                        break;
+                    case 8:
+                        if (STRUCTURE == PALM_TREE_TILE_KIND)
+                            L.ResultCode = STATUS_PALM_ALREADY_HERE;
+                        break;
+                }
+        }
+    }
+Done:
+    L.Result = L.ResultCode;
+    return L.Result;
+}
+#undef TERRAIN_BASE
+#undef TERRAIN_SLOPE
+#undef STRUCTURE
+#undef REQUIRE
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060ad2 */
@@ -460,6 +682,133 @@ int32_t AbsDifference32(int32_t Left, int32_t Right)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00060fdd */
+/* FRAME 518 */
+/* STRING RESULT */
+void FormatGroupedNumberString(uint8_t *Result, uint8_t *NumberArg)
+{
+    struct {
+        uint8_t Temp[256], UnusedByte, GroupSep;
+        int SignLength, SeparatorIndex;
+        uint8_t Number[256];
+    } L;
+    StrParam(L.Number, NumberArg);
+    _AL = LocaleMode;
+    if (_AL == 0)
+        L.GroupSep = '.';
+    else if (_AL == 3)
+        L.GroupSep = '_';
+    else
+        L.GroupSep = ',';
+    L.SeparatorIndex = L.Number[0] - 2;
+    if (L.Number[1] == '-')
+        L.SignLength = 1;
+    else
+        L.SignLength = 0;
+    for (;;) {
+        if (L.SignLength + 2 > L.SeparatorIndex)
+            break;
+        SysInsert((SysCharStr(L.Temp, L.GroupSep), L.Temp), L.Number, 255, L.SeparatorIndex);
+        L.SeparatorIndex = L.SeparatorIndex - 3;
+    }
+    PStrStore(L.Number, Result, 255);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006108b */
+/* FRAME 518 */
+/* STRING RESULT */
+void NEAR FormatHundredthsString(uint8_t *Result, uint8_t *NumberArg)
+{
+    struct {
+        uint8_t Temp[256], GroupSep, DecimalSep;
+        int SignLength, SeparatorIndex;
+        uint8_t Number[256];
+    } L;
+    StrParam(L.Number, NumberArg);
+    _AL = LocaleMode;
+    if (_AL == 0) {
+        L.DecimalSep = ',';
+        L.GroupSep = '.';
+    } else if (_AL == 3) {
+        L.DecimalSep = '.';
+        L.GroupSep = '_';
+    } else {
+        L.DecimalSep = '.';
+        L.GroupSep = ',';
+    }
+    if (L.Number[1] == '-')
+        L.SignLength = 1;
+    else
+        L.SignLength = 0;
+    for (;;) {
+        if (L.Number[0] - L.SignLength >= 3)
+            break;
+        SysInsert(CODE_LITERAL(0x1089), L.Number, 255, L.SignLength + 1); /* 0 */
+    }
+    L.SeparatorIndex = L.Number[0] - 1;
+    SysInsert((SysCharStr(L.Temp, L.DecimalSep), L.Temp), L.Number, 255, L.SeparatorIndex);
+    L.SeparatorIndex = L.SeparatorIndex - 5;
+    for (;;) {
+        if (L.SignLength + 2 > L.SeparatorIndex)
+            break;
+        SysInsert((SysCharStr(L.Temp, L.GroupSep), L.Temp), L.Number, 255, L.SeparatorIndex);
+        L.SeparatorIndex = L.SeparatorIndex - 3;
+    }
+    PStrStore(L.Number, Result, 255);
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000611a0 */
+#define MAX_LONG 0x7FFFFFFFL
+#define APPEND_GROUPED(Joined, Grouped, Number)                                                                        \
+    PStrStore(                                                                                                         \
+        (PStrLoad(Joined, L.Sign), PStrCat(Joined, (FormatGroupedNumberString(Grouped, Number), Grouped)), Joined),    \
+        Result, 255)
+/* FRAME 1030 */
+/* STRING RESULT */
+void FormatScaledInteger(uint8_t *Result, int32_t Value)
+{
+    struct {
+        uint8_t Joined4[256], Temp3[256], Temp2[256], Number[256];
+        uint8_t Sign[2];
+        int32_t Cents;
+    } L;
+    if (Value < 0)
+        PStrStore(CODE_LITERAL(0x119C), L.Sign, 1); /* '-' */
+    else
+        L.Sign[0] = 0;
+    Value = LONG_ABS(Value);
+    if (LONG_GREATER(Value, LONG_QUOTIENT(CurrencyFactor, MAX_LONG))) {
+        APPEND_GROUPED(L.Temp3, L.Temp2, (IntToStr(L.Number, LONG_PRODUCT(CurrencyFactor, Value)), L.Number));
+        ARM_ENDS();
+    } else { /* the product would overflow: scale the cents and the rest apart */
+        L.Cents = LONG_PRODUCT(CurrencyFactor, Value % 100);
+        Value = LONG_SUM(L.Cents / 100, LONG_PRODUCT(CurrencyFactor, Value / 100));
+        L.Cents = L.Cents % 100;
+        if (Value == 0) {
+            APPEND_GROUPED(L.Temp3, L.Temp2, (IntToStr(L.Number, L.Cents), L.Number));
+            ARM_ENDS();
+        } else if (L.Cents < 10) {
+            APPEND_GROUPED(L.Joined4, L.Temp3,
+                           (IntToStr(L.Number, Value), PStrCat(L.Number, CODE_LITERAL(0x119E)), /* '0' */
+                            PStrCat(L.Number, (IntToStr(L.Temp2, L.Cents), L.Temp2)), L.Number));
+            ARM_ENDS();
+        } else {
+            APPEND_GROUPED(
+                L.Joined4, L.Temp3,
+                (IntToStr(L.Number, Value), PStrCat(L.Number, (IntToStr(L.Temp2, L.Cents), L.Temp2)), L.Number));
+            ARM_ENDS();
+        }
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000613da */
 /* FRAME 512 */
 /* STRING RESULT */
@@ -623,6 +972,92 @@ uint8_t GetCoarseMapValue(int X, int Y)
     else
         Result = 0;
     return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0006185d */
+#define COARSE_VALUE MAP_CELL(CoarseMapValues, (int)L.CoarseX, (int)L.CoarseY)
+/* scales the coarse map values around a tile, by ScalePercent at its centre and by less with the distance from it */
+/* FRAME 36 */
+void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t ReverseScale)
+{
+    struct {
+        int32_t LastCoarseY, LastCoarseX, Unused, Distance, CellPercent, CoarseY, CoarseX, CenterY, CenterX;
+    } L;
+    if (ScalePercent == 100)
+        return;
+    L.CenterX = TileX / 2;
+    L.CenterY = TileY / 2;
+    L.LastCoarseX = MinInt32(LAST_HALF_TILE, L.CenterX + Radius);
+    L.CoarseX = MaxInt32(0, L.CenterX - Radius);
+    if (L.CoarseX <= L.LastCoarseX) {
+        for (;; L.CoarseX++) {
+            L.LastCoarseY = MinInt32(LAST_HALF_TILE, L.CenterY + Radius);
+            L.CoarseY = MaxInt32(0, L.CenterY - Radius);
+            if (L.CoarseY <= L.LastCoarseY) {
+                for (;; L.CoarseY++) {
+                    L.Distance = LONG_SUM(LONG_ABS(L.CenterY - L.CoarseY), LONG_ABS(L.CenterX - L.CoarseX));
+                    L.CellPercent = LONG_QUOTIENT(Radius + 1, LONG_PRODUCT(MaxInt32(0, Radius + 1 - L.Distance),
+                                                                           ScalePercent - 100)) +
+                                    100;
+                    if (ReverseScale != 0)
+                        L.CellPercent = (L.CellPercent / 2 + 10000) / L.CellPercent;
+                    _CL = (uint8_t)MaxInt32(
+                        2, MinInt32(255, (LONG_PRODUCT(L.CellPercent, (uint32_t)COARSE_VALUE) + 50) / 100));
+                    COARSE_VALUE = _CL;
+                    if (L.CoarseY == L.LastCoarseY)
+                        break;
+                }
+            }
+            if (L.CoarseX == L.LastCoarseX)
+                break;
+        }
+    }
+    RefreshOverviewCoarseValueArea((uint16_t)MaxInt32(0, (int32_t)TileX - Radius),
+                                   (uint16_t)MaxInt32(0, (int32_t)TileY - Radius),
+                                   (uint16_t)MinInt32(LAST_MAP_TILE, (int32_t)TileX + Radius),
+                                   (uint16_t)MinInt32(LAST_MAP_TILE, (int32_t)TileY + Radius), OverviewMapFormPtr);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00061ae9 */
+/* FRAME 36 */
+void NEAR ScaleCoarseMapDiamond(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t ReverseScale)
+{
+    struct {
+        int32_t LastCoarseY, LastCoarseX, Unused, Distance, CellPercent, CoarseY, CoarseX, CenterY, CenterX;
+    } L;
+    if (ScalePercent == 100)
+        return;
+    L.CenterX = TileX / 2;
+    L.CenterY = TileY / 2;
+    L.LastCoarseX = MinInt32(LAST_HALF_TILE, L.CenterX + Radius);
+    L.CoarseX = MaxInt32(0, L.CenterX - Radius);
+    if (L.CoarseX <= L.LastCoarseX) {
+        for (;; L.CoarseX++) {
+            L.LastCoarseY = MinInt32(LAST_HALF_TILE, L.CenterY + Radius);
+            L.CoarseY = MaxInt32(0, L.CenterY - Radius);
+            if (L.CoarseY <= L.LastCoarseY) {
+                for (;; L.CoarseY++) {
+                    L.Distance = LONG_SUM(LONG_ABS(L.CenterY - L.CoarseY), LONG_ABS(L.CenterX - L.CoarseX));
+                    L.CellPercent = LONG_QUOTIENT(Radius + 1, LONG_PRODUCT(MaxInt32(0, Radius + 1 - L.Distance),
+                                                                           ScalePercent - 100)) +
+                                    100;
+                    if (ReverseScale != 0)
+                        L.CellPercent = (L.CellPercent / 2 + 10000) / L.CellPercent;
+                    _CL = (uint8_t)MaxInt32(
+                        2, MinInt32(255, (LONG_PRODUCT(L.CellPercent, (uint32_t)COARSE_VALUE) + 50) / 100));
+                    COARSE_VALUE = _CL;
+                    if (L.CoarseY == L.LastCoarseY)
+                        break;
+                }
+            }
+            if (L.CoarseX == L.LastCoarseX)
+                break;
+        }
+    }
 }
 #endif
 
@@ -839,6 +1274,142 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
         ShowStatusMessage(1);
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000623d3 */
+#define GLYPH (L.Text[L.CharacterIndex])
+#define GLYPH_ADVANCE FontGlyphAdvanceBytes[GLYPH]
+#define LINE L.Lines[L.LineIndex]
+#define MAXIMUM_TEXT_LINES 10
+#define GLYPH_WIDTH 12
+#define GLYPH_HEIGHT 14
+#define UNUSED_WIDTH (Width - L.WidthOrCursorX)
+#define UNUSED_WIDTH_WITHOUT_GLYPH RIGHT_FIRST(_DX, UNUSED_WIDTH, -, GLYPH_ADVANCE)
+/* the line's start for text centred (1), right (2) or left aligned in the width left over */
+#define ALIGN_LINE(CentredSpace, RightSpace)                                                                           \
+    _AX = TextAlignment;                                                                                               \
+    if (_AX == 1)                                                                                                      \
+        LINE.OffsetX = (CentredSpace) / 2;                                                                             \
+    else if (_AX == 2)                                                                                                 \
+        LINE.OffsetX = RightSpace;                                                                                     \
+    else                                                                                                               \
+        LINE.OffsetX = 0;
+/* FRAME 314 */
+void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Width, uint8_t RefreshAfterDraw,
+                    uint16_t TextAlignment, void *TextArg)
+{
+    struct {
+        int LastCharacter, LastLine;
+        uint8_t FitsFirstLine, NoWordBreak;
+        struct {
+            int EndIndex, OffsetX;
+        } Lines[MAXIMUM_TEXT_LINES];
+        int SavedWidthOrLineCount, LineIndex, WidthOrCursorX, BreakOrLineIndex, CharacterIndex;
+        uint16_t TargetCanvas;
+        uint8_t Text[256];
+    } L;
+    StrParam(L.Text, TextArg);
+    if (L.Text[0] > 0) {
+        L.TargetCanvas = TCanvas__GetHandle(TImage__GetCanvas(REFERENCE(Image)));
+        FontCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(FontBitmap));
+        for (L.CharacterIndex = 0;; L.CharacterIndex++) {
+            L.Lines[L.CharacterIndex].EndIndex = 0;
+            L.Lines[L.CharacterIndex].OffsetX = 0;
+            if (L.CharacterIndex == MAXIMUM_TEXT_LINES - 1)
+                break;
+        }
+        L.CharacterIndex = 1;
+        L.BreakOrLineIndex = 1;
+        L.LineIndex = 0;
+        L.WidthOrCursorX = 0;
+        L.SavedWidthOrLineCount = 0;
+        L.Lines[0].EndIndex = 0;
+        L.Lines[1].EndIndex = 1;
+        L.Lines[0].OffsetX = 0;
+        L.Lines[1].OffsetX = 0;
+        L.NoWordBreak = 1;
+        if (L.Text[0] > 1) {
+            for (;;) {
+                if (L.Text[0] <= L.CharacterIndex)
+                    break;
+                for (;;) {
+                    if (GLYPH_ADVANCE + L.WidthOrCursorX > Width || L.Text[0] <= L.CharacterIndex)
+                        break;
+                    if (GLYPH == ' ') {
+                        L.BreakOrLineIndex = L.CharacterIndex;
+                        L.SavedWidthOrLineCount = L.WidthOrCursorX;
+                        L.NoWordBreak = 0;
+                    }
+                    L.WidthOrCursorX = GLYPH_ADVANCE + L.WidthOrCursorX;
+                    L.CharacterIndex++;
+                }
+                if (L.Text[0] <= L.CharacterIndex && L.LineIndex == 0)
+                    L.FitsFirstLine = 1;
+                else
+                    L.FitsFirstLine = 0;
+                if (L.Text[0] > L.BreakOrLineIndex && GLYPH != ' ' && L.Text[0] > L.CharacterIndex &&
+                    GLYPH_ADVANCE + L.WidthOrCursorX > Width) {
+                    L.CharacterIndex = L.BreakOrLineIndex;
+                    L.WidthOrCursorX = L.SavedWidthOrLineCount;
+                    if (L.NoWordBreak == 1)
+                        L.CharacterIndex = L.Text[0];
+                    L.LineIndex++;
+                    LINE.EndIndex = L.CharacterIndex;
+                    ALIGN_LINE(UNUSED_WIDTH, UNUSED_WIDTH)
+                } else {
+                    if (L.NoWordBreak != 0)
+                        L.CharacterIndex = L.Text[0];
+                    L.LineIndex++;
+                    LINE.EndIndex = L.CharacterIndex;
+                    if (L.NoWordBreak != 0) {
+                        ALIGN_LINE(UNUSED_WIDTH_WITHOUT_GLYPH, UNUSED_WIDTH_WITHOUT_GLYPH)
+                    } else if (L.FitsFirstLine != 0) {
+                        ALIGN_LINE(UNUSED_WIDTH_WITHOUT_GLYPH, UNUSED_WIDTH_WITHOUT_GLYPH)
+                    } else {
+                        ALIGN_LINE(UNUSED_WIDTH, UNUSED_WIDTH_WITHOUT_GLYPH)
+                    }
+                }
+                L.WidthOrCursorX = 0;
+            }
+            L.SavedWidthOrLineCount = L.LineIndex;
+        } else {
+            L.LineIndex = 1;
+            ALIGN_LINE(RIGHT_FIRST(_DX, Width, -, FontGlyphAdvanceBytes[L.Text[1]]),
+                       RIGHT_FIRST(_DX, Width, -, FontGlyphAdvanceBytes[L.Text[1]]))
+        }
+        L.LineIndex = 1;
+        L.WidthOrCursorX = Left + LINE.OffsetX;
+        L.LastLine = L.SavedWidthOrLineCount;
+        L.BreakOrLineIndex = 0;
+        if (L.BreakOrLineIndex <= L.LastLine)
+            for (;; L.BreakOrLineIndex++) {
+                L.LastCharacter = LINE.EndIndex;
+                L.CharacterIndex = L.Lines[UNFOLDED(L.LineIndex - 1)].EndIndex + 1;
+                if (L.CharacterIndex <= L.LastCharacter)
+                    for (;; L.CharacterIndex++) {
+                        BitBlt(L.TargetCanvas, L.WidthOrCursorX, Top, GLYPH_WIDTH, GLYPH_HEIGHT, FontCanvasHandle,
+                               FontGlyphColumnBytes[GLYPH] * GLYPH_WIDTH, 0, SRCAND);
+                        BitBlt(L.TargetCanvas, L.WidthOrCursorX, Top, GLYPH_WIDTH, GLYPH_HEIGHT, FontCanvasHandle,
+                               FontGlyphColumnBytes[GLYPH] * GLYPH_WIDTH, FontIndex * GLYPH_HEIGHT, SRCINVERT);
+                        L.WidthOrCursorX = GLYPH_ADVANCE + L.WidthOrCursorX;
+                        if (L.CharacterIndex == L.LastCharacter)
+                            break;
+                    }
+                L.LineIndex++;
+                Top = Top + GLYPH_HEIGHT;
+                L.WidthOrCursorX = Left + LINE.OffsetX;
+                if (L.BreakOrLineIndex == L.LastLine)
+                    break;
+            }
+        if (RefreshAfterDraw != 0)
+            TControl__Refresh(REFERENCE(Image));
+    }
+}
+#undef GLYPH
+#undef LINE
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00062972 */

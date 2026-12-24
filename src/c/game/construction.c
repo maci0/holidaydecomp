@@ -5,6 +5,8 @@
 #include "game/world_objects.h"
 #include "ui/game_over.h"
 #include "game/map.h"
+#include "game/animation.h"
+#include "game/game_data.h"
 #include "game/construction.h"
 
 /* AIBuildStateTablePtr */
@@ -21,8 +23,6 @@
 #define BUILD_FIND_ROAD_START 10
 #define BUILD_IDLE 11
 /* TryActorConstruction */
-#define STATUS_TERRAIN_TOO_UNEVEN 12
-#define STATUS_LEVEL_GROUND_REQUIRED 20
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00150002 */
@@ -70,6 +70,78 @@ void InitializeActorBuildSeeds(void)
     }
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00150167 */
+#define BID_ACTOR ENCLOSING_VALUE(uint8_t, Enclosing, 8)
+#define BID_AMOUNT ENCLOSING_VALUE(int32_t, Enclosing, 4)
+/* FRAME 8 */
+int32_t NEAR ComputeRandomizedBidBudget(uint16_t Enclosing)
+{
+    struct {
+        int32_t AvailableFunds, Result;
+    } L;
+    L.AvailableFunds = LONG_DIFFERENCE(GetActorLoanBalance(BID_ACTOR), GetActorBalance(BID_ACTOR)) + LoanLimit;
+    if (BID_AMOUNT > L.AvailableFunds)
+        L.Result = 0;
+    else
+        L.Result = LONG_QUOTIENT(999, LONG_PRODUCT(MinInt32(L.AvailableFunds, BID_AMOUNT * 3) - BID_AMOUNT,
+                                                   (int32_t)Random(1000))) +
+                   BID_AMOUNT;
+    return L.Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00150221 */
+#define AUCTION_POINT ((TPoint *)&TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition)
+#define OWNS_AUCTIONED_BUILDING(Actor) (MAP_CELL(TileOwnerIdMap, AUCTION_POINT->X, AUCTION_POINT->Y) == (Actor))
+/* FRAME 8 */
+/* TYPECASTS */
+int32_t NEAR ComputeActorAuctionBidLimit(uint8_t ActorIndex, int32_t Amount)
+{
+    struct {
+        int32_t BidLimit, Result;
+    } L;
+    if (ActorIndex >= 2 && ActorIndex <= ActorCountBytes[1]) {
+        if (ActorStatusPtr->BankruptcyEventIssued[ActorIndex - 1] != 0)
+            L.BidLimit = 0;
+        else if (AuctionSelector == AUCTION_BUILDING) {
+            if (IsValidPackedMapPoint(TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition)) {
+                if (OWNS_AUCTIONED_BUILDING(ActorIndex))
+                    L.BidLimit = 0;
+                else
+                    L.BidLimit = ComputeRandomizedBidBudget(ENCLOSING_FRAME);
+                ARM_ENDS();
+            } else
+                L.BidLimit = ComputeRandomizedBidBudget(ENCLOSING_FRAME);
+            ARM_ENDS();
+        } else if (AuctionSelector != AUCTION_LIQUIDATION) {
+            if ((AIInitialRouteFlagBytes - 2)[ActorIndex] != 0)
+                L.BidLimit = 0;
+            else
+                L.BidLimit = ComputeRandomizedBidBudget(ENCLOSING_FRAME);
+            ARM_ENDS();
+        } else
+            L.BidLimit = ComputeRandomizedBidBudget(ENCLOSING_FRAME);
+        ARM_ENDS();
+    } else if (ActorIndex == 1) {
+        L.BidLimit = GetActorBalance(1);
+        if (AuctionSelector == AUCTION_BUILDING &&
+            IsValidPackedMapPoint(TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition) &&
+            OWNS_AUCTIONED_BUILDING(ActorIndex))
+            L.BidLimit = 0;
+        ARM_ENDS();
+    } else
+        L.BidLimit = 0;
+    L.Result = L.BidLimit;
+    return L.Result;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00150373 */
@@ -248,6 +320,76 @@ uint8_t NEAR SelectActorBuildingChoice(uint8_t Actor)
 #endif
 #pragma option -O
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00150927 */
+#define CHOOSING_ACTOR ENCLOSING_VALUE(uint8_t, Enclosing, 4)
+/* FRAME 2 */
+uint8_t NEAR TrySelectActorBuildCategory(int32_t RegionValue, int32_t Threshold, int8_t CategoryIndex,
+                                         uint16_t Enclosing)
+{
+    uint8_t Result;
+    Result = 0;
+    if (LONG_AT_MOST(Threshold, LONG_SUM(RegionValue, FAR_CELL(int32_t, ActorCategoryCapacities - 2, CHOOSING_ACTOR,
+                                                               CategoryIndex, _DX)))) {
+        _DL = CategoryIndex;
+        (AIChosenCategories - 2)[CHOOSING_ACTOR] = _DL;
+        Result = 1;
+    }
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00150987 */
+#define TRY_CATEGORY(Value, Threshold, Category)                                                                       \
+    TrySelectActorBuildCategory(Value, Threshold, Category, ENCLOSING_FRAME)
+/* three fifths of the region's capacity, blurred by up to Spread */
+#define TRY_SHARE(Value, Spread, Category)                                                                             \
+    TRY_CATEGORY(LONG_SUM((uint32_t)Random(Spread), Value),                                                            \
+                 LONG_QUOTIENT(5, LONG_PRODUCT(3, L.With->Boards[0].Total)), Category)
+#define CATEGORY_VALUE(Category) L.With->Boards[0].CategoryValues[(Category) - 3]
+/* FRAME 16 */
+uint8_t NEAR ChooseActorBuildCategory(uint8_t Actor)
+{
+    struct {
+        TRegionState *With, *Region;
+        uint16_t RegionId;
+        TPoint CandidateCoord;
+        uint8_t Unused, Result;
+    } L;
+    L.CandidateCoord = (*(TPoint * NEAR *)&CandidatePointsPtr - 2)[Actor];
+    L.RegionId = GetRegionIdAtCell(L.CandidateCoord.X, L.CandidateCoord.Y);
+    if (L.RegionId == 0)
+        L.Result = 0;
+    else if ((AIBuildBeforeCoverageFlagBytes - 2)[Actor] != 0) {
+        (AIChosenCategories - 2)[Actor] = 0;
+        L.Result = 1;
+    } else {
+        L.Result = 1;
+        L.Region = FindRegionById(L.RegionId);
+        L.With = L.Region;
+        if (TRY_CATEGORY(CATEGORY_VALUE(6), L.With->Boards[0].Total, 0) == 0 &&
+            TRY_SHARE(CATEGORY_VALUE(7), 50, 1) == 0 && TRY_SHARE(CATEGORY_VALUE(8), 50, 2) == 0 &&
+            TRY_SHARE(CATEGORY_VALUE(9), 50, 3) == 0 &&
+            TRY_CATEGORY((uint16_t)WORD_RIGHT_FIRST(_DX, L.With->TileCountBalancePercent, +, Random(20)), 51, 4) == 0 &&
+            TRY_SHARE(CATEGORY_VALUE(5), 40, 4) == 0 && TRY_SHARE(CATEGORY_VALUE(4), 40, 5) == 0 &&
+            TRY_SHARE(L.With->Boards[0].CategoryRows[1].Total, 40, 6) == 0 &&
+            TRY_SHARE(CATEGORY_VALUE(3), 40, 7) == 0 &&
+            TRY_SHARE(L.With->Boards[0].CategoryRows[2].Total, 40, 9) == 0 &&
+            TRY_SHARE(L.With->Boards[0].CategoryRows[0].Total, 40, 8) == 0)
+            (AIChosenCategories - 2)[Actor] = 10;
+    }
+    return L.Result;
+}
+#undef TRY_CATEGORY
+#undef TRY_SHARE
+#undef CATEGORY_VALUE
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00150cb6 */
 /* a road or river bridge tile (kinds 10..58) of Actor at the scan position */
@@ -347,6 +489,203 @@ uint8_t NEAR FindActorBuildSeedInRegion(uint8_t Actor, int32_t *Seed)
 #endif
 #pragma option -O
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00150f67 */
+/* what the nested routines of FindActorBuildSiteNearSeed read of it, by its frame, and of IsValidActorBuildSite */
+#define SEARCHING_ACTOR(Search) ENCLOSING_VALUE(uint8_t, Search, 8)
+#define SEED_REGION(Search) ENCLOSING_VALUE(uint16_t, Search, -4)
+#define SEARCH_KIND(Search) ENCLOSING_VALUE(uint8_t, Search, -5)
+#define SITE_X(Site) ENCLOSING_VALUE(int, Site, 8)
+#define SITE_Y(Site) ENCLOSING_VALUE(int, Site, 6)
+#define KIND SEARCH_KIND(OUTER_FRAME(Enclosing))
+/* FRAME 10 */
+uint8_t NEAR IsBuildFootprintTerrainClear(uint16_t Enclosing)
+{
+    struct {
+        int LastY, LastX, ScanY, ScanX;
+        uint8_t Unused, Result;
+    } L;
+    L.Result = 1;
+    L.LastX = Footprints[KIND].Width + SITE_X(Enclosing) - 1;
+    L.ScanX = SITE_X(Enclosing);
+    if (L.ScanX <= L.LastX) {
+        for (;; L.ScanX++) {
+            L.LastY = Footprints[KIND].Height + SITE_Y(Enclosing) - 1;
+            L.ScanY = SITE_Y(Enclosing);
+            if (L.ScanY <= L.LastY) {
+                for (;; L.ScanY++) {
+                    if (IsValidMapPoint(L.ScanX, L.ScanY) == 0)
+                        L.Result = 0;
+                    else if (!IN_SET(TerrainLikeStructureKinds, MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY)))
+                        L.Result = 0;
+                    else if (MAP_CELL(TerrainBaseKindMap, L.ScanX, L.ScanY) >= 10)
+                        L.Result = 0;
+                    else if (KIND >= 88 && KIND <= 107) { /* harbors */
+                        if (GetMaxCellHeight(L.ScanX, L.ScanY) != 1)
+                            L.Result = 0;
+                        else if (GetMaxCellHeight(L.ScanX, L.ScanY) < 1) /* never, as in the original */
+                            L.Result = 0;
+                    }
+                    if (L.ScanY == L.LastY)
+                        break;
+                }
+            }
+            if (L.ScanX == L.LastX)
+                break;
+        }
+    }
+    return L.Result;
+}
+#undef KIND
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00151098 */
+#define SITE OUTER_FRAME(Enclosing)
+#define SEARCH OUTER_FRAME(SITE)
+#define SCANNED_CLASS PlacementRules[MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY)].ClassID
+/* within two tiles of the footprint */
+/* FRAME 8 */
+uint8_t NEAR HasNearbyOwnedClass01Tile(uint16_t Enclosing)
+{
+    struct {
+        uint8_t Unused, MatchingTileFound;
+        int ScanY, ScanX;
+        uint8_t UnusedToo, Result;
+    } L;
+    L.Result = 0;
+    L.MatchingTileFound = 0;
+    L.ScanX = UNFOLDED(SITE_X(SITE) - 1) - 1;
+    for (;;) {
+        if (!(UNFOLDED(Footprints[SEARCH_KIND(SEARCH)].Width + SITE_X(SITE) - 1) + 2 >= L.ScanX &&
+              L.MatchingTileFound == 0))
+            break;
+        L.ScanY = UNFOLDED(SITE_Y(SITE) - 1) - 1;
+        for (;;) {
+            if (!(UNFOLDED(Footprints[SEARCH_KIND(SEARCH)].Height + SITE_Y(SITE) - 1) + 2 >= L.ScanY &&
+                  L.MatchingTileFound == 0))
+                break;
+            if (IsValidMapPoint(L.ScanX, L.ScanY) != 0 &&
+                !IN_SET(TerrainLikeStructureKinds, MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY))) {
+                _AL = MAP_CELL(TileOwnerIdMap, L.ScanX, L.ScanY);
+                if (_AL == SEARCHING_ACTOR(SEARCH) && (SCANNED_CLASS == 0 || SCANNED_CLASS == 1)) {
+                    L.Result = 1;
+                    L.MatchingTileFound = 1;
+                }
+            }
+            L.ScanY++;
+        }
+        L.ScanX++;
+    }
+    return L.Result;
+}
+#undef SITE
+#undef SEARCH
+#undef SCANNED_CLASS
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001511f7 */
+#define SEARCH OUTER_FRAME(Enclosing)
+/* FRAME 2 */
+uint8_t NEAR MeetsActorBuildSiteRules(uint16_t Enclosing)
+{
+    uint8_t Result;
+    Result = 1;
+    _AL = (AIChosenCategories - 2)[SEARCHING_ACTOR(SEARCH)];
+    if (_AL == 10) {
+        if (GetCoarseMapValue(SITE_X(Enclosing), SITE_Y(Enclosing)) < 180)
+            Result = 0;
+    }
+    _AX = PlacementRules[SEARCH_KIND(SEARCH)].ClassID;
+    if (_AX == 11 || _AX == 9) {
+        if (HasNearbyOwnedClass01Tile(ENCLOSING_FRAME) != 0)
+            Result = 0;
+    }
+    return Result;
+}
+#undef SEARCH
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00151269 */
+/* FRAME 2 */
+uint8_t NEAR IsValidActorBuildSite(int SiteX, int SiteY, uint16_t Enclosing)
+{
+    uint8_t Result;
+    Result = 0;
+    if (LONG_EQUAL((int32_t)(int)GetRegionIdAtCell(SiteX, SiteY), (uint32_t)SEED_REGION(Enclosing))) {
+        if (IsBuildFootprintTerrainClear(ENCLOSING_FRAME) != 0) {
+            if ((AIBuildBeforeCoverageFlagBytes - 2)[SEARCHING_ACTOR(Enclosing)] != 0)
+                Result = 1;
+            else if (HasActorRoadCoverage(SEARCHING_ACTOR(Enclosing), SiteX, SiteY,
+                                          (uint8_t)Footprints[SEARCH_KIND(Enclosing)].Width,
+                                          (uint8_t)Footprints[SEARCH_KIND(Enclosing)].Height) != 0) {
+                if (MeetsActorBuildSiteRules(ENCLOSING_FRAME) != 0)
+                    Result = 1;
+            }
+        }
+    }
+    return Result;
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00151309 */
+#define SEARCH_SPAN 17
+#define SEARCH_RADIUS 8
+/* tries up to 51 random sites around the seed */
+/* FRAME 18 */
+uint8_t NEAR FindActorBuildSiteNearSeed(uint8_t Actor, int32_t *Site)
+{
+    struct {
+        int CandidateY, CandidateX, SeedY, SeedX;
+        uint8_t Unused, SiteFound;
+        uint16_t Attempts;
+        uint8_t UnusedToo, BuildingKind;
+        uint16_t SeedRegionId;
+        uint8_t UnusedThree, Result;
+    } L;
+    L.BuildingKind = (AIChosenBuildingTablePtr - 2)[Actor];
+    L.Attempts = 0;
+    L.SiteFound = 0;
+    L.SeedX = ((TPoint *)Site)->X;
+    L.SeedY = ((TPoint *)Site)->Y;
+    L.SeedRegionId = GetRegionIdAtCell(L.SeedX, L.SeedY);
+    if (L.SeedRegionId != 0) {
+        for (;;) {
+            if (!(L.SiteFound == 0 && L.Attempts <= 50))
+                break;
+            L.CandidateX = LONG_SUM((uint32_t)Random(SEARCH_SPAN),
+                                    RIGHT_FIRST(_DX, L.SeedX - SEARCH_RADIUS, -, Footprints[L.BuildingKind].Width) + 1);
+            L.CandidateY =
+                LONG_SUM((uint32_t)Random(SEARCH_SPAN),
+                         RIGHT_FIRST(_DX, L.SeedY - SEARCH_RADIUS, -, Footprints[L.BuildingKind].Height) + 1);
+            if (IsValidActorBuildSite(L.CandidateX, L.CandidateY, ENCLOSING_FRAME) != 0) {
+                L.SiteFound = 1;
+                ((TPoint *)Site)->X = L.CandidateX;
+                ((TPoint *)Site)->Y = L.CandidateY;
+            }
+            L.Attempts++;
+        }
+    }
+    L.Result = L.SiteFound;
+    return L.Result;
+}
+#undef SEARCH_SPAN
+#undef SEARCH_RADIUS
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001513f6 */
 /* FRAME 8 */
@@ -382,6 +721,72 @@ uint8_t NEAR FindActorBuildingPlacement(uint8_t ActorIndex)
         (CandidatePointsPtr - 2)[ActorIndex] = BuildSite;
     Result = SiteFound;
     return Result;
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001514b2 */
+#define FOOTPRINT_ORIGIN (*(TPoint *)&Origin)
+#define QUEUE_ROUTE_START(Direction)                                                                                   \
+    AppendCoordinateQueueEntry(&(FootprintRouteQueues - 2)[Actor], TileY, TileX, Direction)
+/* FRAME 12 */
+void NEAR QueueBuildRouteStartsAroundFootprint(uint8_t Kind, int32_t Origin, uint8_t Actor)
+{
+    int FootprintLastY, FootprintLastX, TileY, TileX, LastX, LastY;
+    ClearCoordinateQueue(&(FootprintRouteQueues - 2)[Actor]);
+    FootprintLastX = Footprints[Kind].Width + FOOTPRINT_ORIGIN.X - 1;
+    FootprintLastY = Footprints[Kind].Height + FOOTPRINT_ORIGIN.Y - 1;
+    LastX = FootprintLastX + 2;
+    TileX = FOOTPRINT_ORIGIN.X - 2;
+    if (TileX <= LastX) {
+        for (;; TileX++) {
+            LastY = FootprintLastY + 2;
+            TileY = FOOTPRINT_ORIGIN.Y - 2;
+            if (TileY <= LastY) {
+                for (;; TileY++) {
+                    if (IN_SET(TerrainLikeStructureKinds, MAP_CELL(StructureTileKindMap, TileX, TileY)) &&
+                        IN_SET(BuildRouteSlopeKinds, MAP_CELL(TerrainSlopeKindMap, TileX, TileY)) &&
+                        GetMinCellHeight(TileX, TileY) > 0) {
+                        QUEUE_ROUTE_START(0);
+                        QUEUE_ROUTE_START(1);
+                        QUEUE_ROUTE_START(2);
+                        QUEUE_ROUTE_START(3);
+                    }
+                    if (TileY == LastY)
+                        break;
+                }
+            }
+            if (TileX == LastX)
+                break;
+        }
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0015163b */
+#define CANDIDATE ((TPoint *)CandidatePointsPtr - 2)[Actor]
+/* FRAME 8 */
+uint16_t NEAR TryActorConstruction(uint8_t Actor)
+{
+    struct {
+        uint16_t PlacementResult;
+        int32_t ConstructionCost;
+        uint16_t Result;
+    } L;
+    L.PlacementResult = ValidateTilePlacement(CANDIDATE.X, CANDIDATE.Y, (AIChosenBuildingTablePtr - 2)[Actor], Actor,
+                                              &L.ConstructionCost);
+    if (L.PlacementResult == 14) /* StatusPlayerCannotAfford */
+        L.PlacementResult = 0;
+    if (L.PlacementResult == 0) {
+        PlaceConstruction((CandidatePointsPtr - 2)[Actor], (AIChosenBuildingTablePtr - 2)[Actor], Actor,
+                          (AIChosenCategories - 2)[Actor], L.ConstructionCost);
+        if ((AIInitialRouteFlagBytes - 2)[Actor] != 0 && (AIChosenCategories - 2)[Actor] == 0)
+            QueueBuildRouteStartsAroundFootprint((AIChosenBuildingTablePtr - 2)[Actor], (CandidatePointsPtr - 2)[Actor],
+                                                 Actor);
+    }
+    L.Result = L.PlacementResult;
+    return L.Result;
 }
 #endif
 
@@ -488,6 +893,65 @@ uint8_t NEAR StepActorFootprintLeveling(uint8_t Actor)
     }
     return Result;
 }
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00151b0a */
+#define ROUTE_POINTS(Points) (*(TPoint * NEAR *)&(Points) - 2)
+#define QUEUE_ROUTE(Point, Direction)                                                                                  \
+    AppendCoordinateQueueEntry(&(RouteCandidateQueues - 2)[Actor], (Point).Y, (Point).X, Direction)
+#define TURNED(Direction, Turns) ((uint8_t)((Direction + (Turns)) % 4)) /* quarter turns */
+#define IS_LEVEL(Point) (GetMinCellHeight((Point).X, (Point).Y) == GetMaxCellHeight((Point).X, (Point).Y))
+/* builds a road from the actor's route start and queues the directions to go on from */
+/* FRAME 16 */
+uint8_t NEAR ExtendActorBuildRoute(uint8_t Actor)
+{
+    uint8_t Result, RouteExtended;
+    TPoint StartCoord, EndCoord, PlacedEndCoord;
+    uint8_t RouteDirection;
+    StartCoord = (RouteStartCoordinates - 2)[Actor];
+    RouteDirection = (RouteStartDirectionBytes - 2)[Actor];
+    EndCoord = StartCoord;
+    if (TryOffsetBuildCoordinate(&EndCoord, 5, RouteDirection) == 0)
+        RouteExtended = 0;
+    else {
+        RouteExtended =
+            TryPlaceConstructionLine(StartCoord.Y, StartCoord.X, EndCoord.Y, EndCoord.X, &PlacedEndCoord, Actor);
+        if (RouteExtended != 0) {
+            EndCoord.X = PlacedEndCoord.X;
+            EndCoord.Y = PlacedEndCoord.Y;
+            ROUTE_POINTS(CandidatePointsPtr)[Actor] = EndCoord;
+            if ((AIInitialRouteFlagBytes - 2)[Actor] != 0) {
+                QUEUE_ROUTE(StartCoord, TURNED(RouteDirection, 2));
+                QUEUE_ROUTE(EndCoord, RouteDirection);
+                if (IS_LEVEL(EndCoord)) {
+                    QUEUE_ROUTE(EndCoord, TURNED(RouteDirection, 1));
+                    QUEUE_ROUTE(EndCoord, TURNED(RouteDirection, 3));
+                }
+                if (IS_LEVEL(StartCoord)) {
+                    QUEUE_ROUTE(StartCoord, TURNED(RouteDirection, 1));
+                    QUEUE_ROUTE(StartCoord, TURNED(RouteDirection, 3));
+                }
+            } else {
+                QUEUE_ROUTE(EndCoord, RouteDirection);
+                if ((LONG_AT_LEAST(2, AbsDifference32(EndCoord.X, StartCoord.X)) ||
+                     AbsDifference32(EndCoord.Y, StartCoord.Y) >= 2) &&
+                    IS_LEVEL(EndCoord)) {
+                    QUEUE_ROUTE(EndCoord, TURNED(RouteDirection, 1));
+                    QUEUE_ROUTE(EndCoord, TURNED(RouteDirection, 3));
+                }
+            }
+        }
+    }
+    Result = RouteExtended;
+    return Result;
+}
+#undef ROUTE_POINTS
+#undef QUEUE_ROUTE
+#undef TURNED
+#undef IS_LEVEL
 #endif
 #pragma option -O
 
@@ -808,7 +1272,6 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
             break;
     }
 }
-#undef SHOW_BUILD_STATE
 #undef START_ON_ISLAND
 #endif
 #pragma option -O
@@ -891,6 +1354,94 @@ void AssignActorBuildingChoice(uint8_t BuildingKind, uint8_t ActorIndex)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00152d5a */
+#define TASK_BUILD 0
+#define TASK_BUILD_WITH_ROUTE 1
+#define TASK_PLAN 2
+#define TASK_SELL 3
+#define TASK_WAIT 4
+#define TASK_DEMOLISH 5
+#define BUILDING_AUCTION_EVENT 9
+#define AUCTION(Amount)                                                                                                \
+    ArmTimedEvent(BUILDING_AUCTION_EVENT, (uint32_t)Actor, 0, Amount, 0, L.BuildingOrigin.Y, L.BuildingOrigin.X)
+/* one step of an actor's current task */
+/* FRAME 14 */
+/* IF CHAIN */
+void NEAR AdvanceActorTaskState(uint8_t Actor)
+{
+    struct {
+        uint8_t UnusedByte, BuildingKind;
+        TPoint DemolitionTarget;
+        int32_t Unused;
+        TPoint BuildingOrigin;
+    } L;
+    if ((ActorStatusPtr->BankruptcyEventIssued - 1)[Actor] != 0)
+        return;
+    switch ((int8_t)TASK_STATE(Actor)) {
+        case TASK_BUILD:
+            AdvanceActorBuildingState(Actor);
+            break;
+        case TASK_BUILD_WITH_ROUTE:
+            AdvanceActorBuildingState(Actor);
+            break;
+        case TASK_PLAN:
+            SHOW_BUILD_STATE(0x2CFA);
+            BalanceActorLoans(Actor);
+            if ((ActorLoanRequestFlags - 1)[Actor] != 0 && GetActorBalance(Actor) < 0) {
+                if (Random(100) < 1)
+                    TASK_STATE(Actor) = TASK_DEMOLISH;
+                else
+                    TASK_STATE(Actor) = TASK_WAIT;
+            } else if (Random(1000) >= 1)
+                TASK_STATE(Actor) = TASK_BUILD;
+            else
+                TASK_STATE(Actor) = TASK_DEMOLISH;
+            break;
+        case TASK_DEMOLISH:
+            SHOW_BUILD_STATE(0x2D18);
+            (AIRedevelopmentTicks - 1)[Actor]++;
+            if ((AIRedevelopmentTicks - 1)[Actor] > 1) {
+                (AIRedevelopmentTicks - 1)[Actor] = 0;
+                if (FindLowestEligibleBuildingPercent(&L.DemolitionTarget, Actor)) {
+                    if (Random(100) < 20) {
+                        NormalizeMapPoint(*(int32_t *)&L.DemolitionTarget, &L.BuildingOrigin);
+                        L.BuildingKind = StructureTileKindMap[L.BuildingOrigin.X][L.BuildingOrigin.Y];
+                        if (L.BuildingKind != 255) {
+                            if (BuildingPrices[L.BuildingKind].BasePrice <= 10)
+                                AUCTION(LONG_PRODUCT(2, BuildingPrices[L.BuildingKind].RevenueRate));
+                            else
+                                AUCTION(LONG_QUOTIENT(4, BuildingPrices[L.BuildingKind].BasePrice));
+                        }
+                    } else {
+                        ClearTileActorsAndSpawnDemolition(L.DemolitionTarget.Y, L.DemolitionTarget.X);
+                        DemolishTileOrBuilding(POINT_BITS(L.DemolitionTarget), Actor);
+                        ClearToolPreviewActorSlots(L.DemolitionTarget.Y, L.DemolitionTarget.X);
+                    }
+                    TASK_STATE(Actor) = TASK_PLAN;
+                } else
+                    TASK_STATE(Actor) = TASK_WAIT;
+            }
+            break;
+        case TASK_WAIT:
+            SHOW_BUILD_STATE(0x2D2D);
+            (AIWaitTicks - 1)[Actor]++;
+            if ((AIWaitTicks - 1)[Actor] > 10) {
+                (AIWaitTicks - 1)[Actor] = 0;
+                TASK_STATE(Actor) = TASK_PLAN;
+            }
+            break;
+        case TASK_SELL:
+            SHOW_BUILD_STATE(0x2D39);
+            break;
+    }
+}
+#undef AUCTION
+#undef SHOW_BUILD_STATE
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0015302e */
 /* FRAME 2 */
@@ -902,6 +1453,64 @@ void StepNextActorTask(void)
     AITaskIteration++;
     if (ActorCountBytes[0] > 0)
         AdvanceActorTaskState((uint8_t)LONG_SUM(2, AITaskIteration % ActorCountBytes[0]));
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00153080 */
+/* the save file's construction block, by actor: 7 rivals from 2, or 8 actors from 1. Transfer is BlockWrite or
+   BlockRead, TransferQueue the same for one queue. */
+#define RIVALS 7
+#define TRANSFER_BUILD_STATE(Transfer, TransferQueue)                                                                  \
+    Transfer(StateFile, AIWaitTicks, sizeof(AIWaitTicks), 0);                                                          \
+    Transfer(StateFile, AIRedevelopmentTicks, sizeof(AIRedevelopmentTicks), 0);                                        \
+    Transfer(StateFile, AILevelingPhases, sizeof(AILevelingPhases), 0);                                                \
+    Transfer(StateFile, AITargetHeights, sizeof(AITargetHeights), 0);                                                  \
+    Transfer(StateFile, AISampledTileOwners, sizeof(AISampledTileOwners), 0);                                          \
+    Transfer(StateFile, CandidatePointsPtr, RIVALS * sizeof(TPoint), 0);                                               \
+    Transfer(StateFile, SearchSeedPointsPtr, RIVALS * sizeof(TPoint), 0);                                              \
+    Transfer(StateFile, RouteStartPointsPtr, RIVALS * sizeof(TPoint), 0);                                              \
+    Transfer(StateFile, RouteStartDirectionBytes, RIVALS, 0);                                                          \
+    Transfer(StateFile, AITaskWords[0], RIVALS * sizeof(uint16_t), 0);                                                 \
+    Transfer(StateFile, AITaskWords[1], RIVALS * sizeof(uint16_t), 0);                                                 \
+    Transfer(StateFile, AITaskWords[2], RIVALS * sizeof(uint16_t), 0);                                                 \
+    Transfer(StateFile, AITaskWords[3], RIVALS * sizeof(uint16_t), 0);                                                 \
+    Transfer(StateFile, &AITaskIteration, 4, 0);                                                                       \
+    Transfer(StateFile, AIBuildStateTablePtr, RIVALS, 0);                                                              \
+    Transfer(StateFile, AITaskStateTablePtr, RIVALS, 0);                                                               \
+    Transfer(StateFile, AIChosenCategories, RIVALS, 0);                                                                \
+    Transfer(StateFile, AIBuildBeforeCoverageFlagBytes, RIVALS, 0);                                                    \
+    Transfer(StateFile, AIInitialRouteFlagBytes, RIVALS, 0);                                                           \
+    Transfer(StateFile, AIChosenBuildingTablePtr, RIVALS, 0);                                                          \
+    Transfer(StateFile, AIBuildStepStates, RIVALS * 12, 0);                                                            \
+    Last = ActorCountBytes[1]; /* LastConfiguredActorIndex */                                                          \
+    Actor = 2;                                                                                                         \
+    if (Actor <= Last) {                                                                                               \
+        for (;; Actor++) {                                                                                             \
+            TransferQueue(StateFile, &(FootprintRouteQueues - 2)[Actor]);                                              \
+            TransferQueue(StateFile, &(RouteCandidateQueues - 2)[Actor]);                                              \
+            if (Actor == Last)                                                                                         \
+                break;                                                                                                 \
+        }                                                                                                              \
+    }                                                                                                                  \
+    Transfer(StateFile, *(void *NEAR *)&BuildingChoiceBuckets, 533, 0);                                                \
+    Transfer(StateFile, AIBuildingRules, 91, 0);                                                                       \
+    Transfer(StateFile, AIBuildStateText, 256, 0)
+/* FRAME 2 */
+void WriteBuildState(void *StateFile)
+{
+    uint8_t Actor, Last;
+    TRANSFER_BUILD_STATE(BlockWrite, WriteCoordinateQueue);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001532ec */
+/* FRAME 2 */
+void ReadBuildState(void *StateFile)
+{
+    uint8_t Actor, Last;
+    TRANSFER_BUILD_STATE(BlockRead, ReadCoordinateQueue);
 }
 #endif
 

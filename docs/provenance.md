@@ -4956,3 +4956,36 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request to merge everything, drop the old workspaces and release.
 - Verified: both retail executables match in the merged tree; the Win32, HD and LAN editions and both Win16 free-data builds compile. The Win16 free-data game before and after the terrain change has identical state for the first 600 ticks of the Money Maker mission, and its three screenshots differ only in animation frames and dates.
 - Not verified: a view in which the additional terrain pass visibly closes a gap, and a news video in the HD editions after this merge.
+
+## 2026-12-24: 180 more routines from C; news, auctions, saved state and data loaders
+
+- Reason: the user asked for the C conversion to continue until the whole codebase is idiomatic C, with the byte match kept.
+- Change: 180 routines are new in `src/c` (1162 in total, 36 units), among them mouse and keyboard handlers of 13 windows, building previews, the news monitor, auctions, and the loaders of render tables, animation data and window texts.
+- Change: `asmopt.py` has new rules for nested routines that use the enclosing method's `Self`, byte values held in BX, and code literals at offsets from 0x8000.
+- Change: a filler reads a typed constant used only by another unit's filled routines, and keeps the System routine that reads characters. Without them DCC's smart linking dropped 155 bytes of System code and two constant blocks: two earlier full builds failed on this although every routine matched by itself.
+- Decision: a routine's own byte comparison does not prove data layout or smart linking, so only the full build's hashes count as verification.
+- Decided by: user request.
+- Verified: a separate copy of this tree with the Pascal sources of 0.24.0 builds both editions with matching hashes.
+- Verified: with the Pascal sources of 0.25.0 both editions build with matching hashes and 1162 routines from C. The generator checks, `make docs-check`, the C lint and ruff pass, and so does pytest (1027 tests, 3135 subtests).
+
+## 2026-12-24: remaining LAN replays of 0.25.0; two faults of the replay tool
+
+- Verified: completes the entry "LAN games with any data". `play.tas` passes for German/mixed in 167 s. It is not recorded whether that run used the program built before or after the merges.
+- Correction: the failure of `play.tas` mixed/free at line 10 was most likely the monthly charge, not a LAN fault. The free data's charge is 10,499, exactly the missing amount; that run's recording is gone. The replay with two builds of one protocol (English/German) stopped at line 29 for the same reason, and its recording shows it: the guest had joined and raised terrain, then both companies paid 5,199 on 1 February 1996.
+- Change: `tas.py` no longer compares a balance with a mark from another month or from the first of a month, and prints that it skipped the check. In a recording the charge followed the change of date by 1.3 s.
+- Change: after a `docker run` that timed out, `tas.py` tries to remove the container for up to 300 s. Docker creates it seconds or minutes later, so the single attempt before left it behind.
+- Decided by: user request to fix every LAN problem.
+- Verified: the new tests fail without the changes. A replay from January into February passes, and so does `play.tas` free/free with the released program. Of eight interrupted container starts, the old code left four of four behind and the new code none of four. `make check` passes (1030 tests) in a tree that also held unfinished changes to the C sources.
+- Not verified: Windows itself, and two separate computers.
+
+## 2026-12-24: 93 more routines from C; routines too long for Borland C++, literal order
+
+- Reason: the user asked for the C conversion to continue with the byte match kept.
+- Change: 93 routines are new in `src/c` (1255 in total, 36 units), among them the actor event state machine (`AdvanceActorEventState`) and actor creation (`SpawnActorAtPosition`).
+- Evidence: Borland C++ 3.1 stops with "Compiler table limit exceeded" in the longest routines.
+- Change: such a routine is split into `static` parts, which `asmopt.py` puts back in place of their calls (`inline_parts`). A part has no locals; its arguments are words of the caller's frame or constants. The build stops when a part breaks these rules.
+- Change: further `asmopt.py` rules cover a jump over a nested `case` to the end of its own arm, `WORD_EQUAL`, and the index of a jump table that starts at 2.
+- Evidence: a full build of 1254 routines matched the English program but not the German one, 516 bytes apart. Every routine had passed its own comparison. A filler wrote the named string constants of `LoadAndValidateInstallationPaths` where they are declared; Delphi writes them at their first use.
+- Change: `c_build.py` places them at their first use and, before linking, compares each filler's literals with the original's. Fillers also read typed constants whose names exceed the inline assembler's 32 characters.
+- Decided by: user request.
+- Verified: a separate copy of this tree builds both editions with matching hashes and 1255 routines from C.

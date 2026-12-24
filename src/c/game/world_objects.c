@@ -6,6 +6,8 @@
 #include "ui/overview_map.h"
 #include "game/animation.h"
 #include "ui/game_over.h"
+#include "game/sound.h"
+#include "game/map.h"
 #include "game/world_objects.h"
 #include "game/game_data.h"
 #include "game/accounting.h"
@@ -330,7 +332,6 @@ void NEAR FreeActorStatusTable(void)
     else                                                                                                               \
         Right = 0
 #define NEIGHBOUR_HEIGHT_SUM (_SI = Left, _CX = Down, _DX = Right, Up + _DX + _CX + _SI)
-/* FRAME 10 */
 void UpdateCellRegionMembership(uint8_t TileX, uint8_t TileY)
 {
     uint8_t Up, Right, Left, Down;
@@ -402,7 +403,6 @@ void RemoveCellFromRegion(uint8_t TileX, uint8_t TileY)
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f0eda */
-#define REGION_BOARD(Region) ((TRegionStatistics *)(Region)->Boards[0])
 /* FRAME 12 */
 /* IF CHAIN */
 void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
@@ -428,7 +428,7 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
             {
                 TRegionState *With; /* with Region^ */
                 With = Region;
-                REGION_BOARD(With)->Total = LONG_SUM((int32_t)PlacementRules[Kind].Capacity, REGION_BOARD(With)->Total);
+                With->Boards[0].Total = LONG_SUM((int32_t)PlacementRules[Kind].Capacity, With->Boards[0].Total);
             }
             {
                 TGlobalStatisticsView *With; /* with GlobalStatistics^ */
@@ -440,8 +440,8 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
             {
                 TRegionState *With; /* with Region^ */
                 With = Region;
-                REGION_BOARD(With)->CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
-                    LONG_SUM(REGION_BOARD(With)->CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total,
+                With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
+                    LONG_SUM(With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total,
                              (int32_t)PlacementRules[Kind].Capacity);
             }
             {
@@ -456,8 +456,8 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
             {
                 TRegionState *With; /* with Region^ */
                 With = Region;
-                (REGION_BOARD(With)->CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)] =
-                    LONG_SUM((REGION_BOARD(With)->CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)],
+                (With->Boards[0].CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)] =
+                    LONG_SUM((With->Boards[0].CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)],
                              (int32_t)PlacementRules[Kind].Capacity);
             }
             {
@@ -516,8 +516,7 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
             {
                 TRegionState *With; /* with Region^ */
                 With = Region;
-                REGION_BOARD(With)->Total =
-                    LONG_DIFFERENCE((int32_t)PlacementRules[Kind].Capacity, REGION_BOARD(With)->Total);
+                With->Boards[0].Total = LONG_DIFFERENCE((int32_t)PlacementRules[Kind].Capacity, With->Boards[0].Total);
             }
             {
                 TGlobalStatisticsView *With; /* with GlobalStatistics^ */
@@ -530,9 +529,9 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
             {
                 TRegionState *With; /* with Region^ */
                 With = Region;
-                REGION_BOARD(With)->CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
+                With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
                     LONG_DIFFERENCE((int32_t)PlacementRules[Kind].Capacity,
-                                    REGION_BOARD(With)->CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total);
+                                    With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total);
             }
             {
                 TGlobalStatisticsView *With; /* with GlobalStatistics^ */
@@ -546,9 +545,9 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
             {
                 TRegionState *With; /* with Region^ */
                 With = Region;
-                (REGION_BOARD(With)->CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)] =
+                (With->Boards[0].CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)] =
                     LONG_DIFFERENCE((int32_t)PlacementRules[Kind].Capacity,
-                                    (REGION_BOARD(With)->CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)]);
+                                    (With->Boards[0].CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(Kind)]);
             }
             {
                 TGlobalStatisticsView *With; /* with GlobalStatistics^ */
@@ -776,11 +775,11 @@ void NEAR InitializeConstructionFootprint(uint8_t Kind, int OriginY, int OriginX
     TRegionState *Region;
     uint8_t TileX, TileY, LastTileX, LastTileY;
     Region = FindRegionById(GetRegionIdAtCell(OriginX, OriginY));
-    LastTileX = (uint8_t)(_AX = Footprints[Kind].Width + OriginX - 1);
+    LastTileX = (uint8_t)UNFOLDED(Footprints[Kind].Width + OriginX - 1);
     TileX = OriginX;
     if (TileX <= LastTileX) {
         for (;; TileX++) {
-            LastTileY = (uint8_t)(_AX = Footprints[Kind].Height + OriginY - 1);
+            LastTileY = (uint8_t)UNFOLDED(Footprints[Kind].Height + OriginY - 1);
             TileY = OriginY;
             if (TileY <= LastTileY) {
                 for (;; TileY++) {
@@ -831,6 +830,94 @@ void PlaceConstruction(int32_t Position, uint8_t Kind, uint8_t Actor, uint8_t Ca
         MainMenuItemIndex = 22;
         ToggleSelectedModeButton();
     }
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000f1de9 */
+/* FRAME 14 */
+/* IF CHAIN */
+void NEAR ApplyCompletedPlacementTiles(TObject Placement)
+{
+    struct {
+        uint8_t LastTileX, LastTileY;
+        TPlacementNode *With;
+        uint8_t Unused[5], Variant, TileY, TileX;
+    } L;
+    L.With = (TPlacementNode *)Placement;
+    if ((int)Footprints[L.With->Kind].VariantCount > 1) {
+        _AL = L.With->Kind;
+        if (_AL == 12 || _AL == 0 || _AL == 21)
+            L.Variant = (uint8_t)LONG_PRODUCT((uint32_t)Random(Footprints[L.With->Kind].VariantCount),
+                                              Footprints[L.With->Kind].VariantSpan);
+        else if (_AL == 59) {
+            if (MAP_CELL(TerrainBaseKindMap, L.With->CellX, L.With->CellY) == 0)
+                L.Variant = 1;
+            else
+                L.Variant = 0;
+        } else
+            L.Variant = 0;
+    } else
+        L.Variant = 0;
+    L.LastTileY = (uint8_t)UNFOLDED(Footprints[L.With->Kind].Height + L.With->CellY - 1);
+    L.TileY = L.With->CellY;
+    if (L.TileY <= L.LastTileY) {
+        for (;; L.TileY++) {
+            L.LastTileX = (uint8_t)UNFOLDED(Footprints[L.With->Kind].Width + L.With->CellX - 1);
+            L.TileX = L.With->CellX;
+            if (L.TileX <= L.LastTileX) {
+                for (;; L.TileX++) {
+                    ApplyTileCoarseMapEffect(L.TileX, L.TileY, 31, 1);
+                    _CL = L.With->Kind;
+                    StructureTileKindMap[L.TileX][L.TileY] = _CL;
+                    _CL =
+                        (uint8_t)(_AX = WORD_RIGHT_FIRST(
+                                      _CX, (uint16_t)(WORD_RIGHT_FIRST(_DX, L.Variant, +, L.TileX) - L.With->CellX), +,
+                                      WORD_RIGHT_FIRST(_DX, (uint16_t)Footprints[L.With->Kind].Width, *,
+                                                       L.TileY - L.With->CellY)));
+                    TileVisualVariantMap[L.TileX][L.TileY] = _CL;
+                    if (L.TileX == L.LastTileX)
+                        break;
+                }
+            }
+            if (L.TileY == L.LastTileY)
+                break;
+        }
+    }
+    AddTileToRegionStatistics(L.With->CellX, L.With->CellY, L.With->Kind);
+    RedrawMapRect(L.With->CellX, L.With->CellY, Footprints[L.With->Kind].Width, Footprints[L.With->Kind].Height);
+    RefreshOverviewLayers1To4Area(L.With->CellX, L.With->CellY, Footprints[L.With->Kind].Width,
+                                  Footprints[L.With->Kind].Height, OverviewMapFormPtr);
+    RefreshMenu();
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000f203d */
+#define OWNER_CAPACITY FAR_CELL(int32_t, ActorCategoryCapacities - 2, L.Owner, (int8_t)L.With->CategoryIndex, _DX)
+/* FRAME 6 */
+void CompleteTimedPlacement(TObject Placement)
+{
+    struct {
+        TPlacementNode *With; /* with Placement^ */
+        uint8_t UnusedByte, Owner;
+    } L;
+    ApplyCompletedPlacementTiles(Placement);
+    L.With = *(TPlacementNode **)&Placement;
+    L.Owner = MAP_CELL(TileOwnerIdMap, L.With->CellX, L.With->CellY);
+    if (L.Owner >= 2 && L.Owner <= ActorCountBytes[1])
+        LONG_STORE(LONG_DIFFERENCE((int32_t)PlacementRules[L.With->Kind].Capacity, OWNER_CAPACITY), &OWNER_CAPACITY);
+    RemoveConstructionSiteActorsInFootprint(L.With->CellY, L.With->CellX, L.With->Kind);
+    _AL = L.With->Kind;
+    if (IN_RANGE(_AL, 111, 124))
+        QueueBuildingSpecialEvent(*(int32_t *)&L.With->CellX, L.With->Kind);
+    else if (IN_SET(Scenario11Objects, L.With->Kind)) {
+        _DL = MinInt32(100, (ActorStatusPtr->Ratings - 1)[L.Owner] + 30);
+        (ActorStatusPtr->Ratings - 1)[L.Owner] = _DL;
+    }
+    RemovePlacementNode(*(TPlacementNode **)&Placement);
 }
 #endif
 
@@ -969,6 +1056,232 @@ void NEAR RemoveLinkedActorsForSelectedKinds(uint16_t TileY, uint16_t TileX)
 }
 #endif
 
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000f276f */
+#define BRIDGE_COST_OFFSET (-28) /* DemolishTileOrBuilding's BridgeCost */
+#define BRIDGE_COST ENCLOSING_VALUE(int32_t, Enclosing, BRIDGE_COST_OFFSET)
+#define EMPTY_CELL 255
+void NEAR ClearDemolitionSegmentTile(uint16_t TileY, uint16_t TileX, uint16_t Enclosing)
+{
+    ClearTileActorsAndSpawnDemolition(TileY, TileX);
+    BRIDGE_COST = BRIDGE_COST + DemolitionCostPerTile;
+    StructureTileKindMap[TileX][TileY] = EMPTY_CELL;
+    TileVisualVariantMap[TileX][TileY] = 0;
+    TerrainBaseKindMap[TileX][TileY] = WATER_TERRAIN;
+    TileOwnerIdMap[TileX][TileY] = 0;
+    TileRatingMap[TileX][TileY] = 0;
+    ClearToolPreviewActorSlots(TileY, TileX);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000f280b */
+#define AT (*(TPoint *)&Position)
+#define DEMOLITION_COST_DIVISOR 20
+#define REPORT(Status)                                                                                                 \
+    if (Actor == 1)                                                                                                    \
+    ShowStatusMessage(Status)
+#define IS_FOREIGN (Actor != 0 && TileOwnerIdMap[AT.X][AT.Y] != Actor)
+#define CLEAR_TILE(X, Y)                                                                                               \
+    StructureTileKindMap[X][Y] = EMPTY_CELL;                                                                           \
+    TileVisualVariantMap[X][Y] = 0;                                                                                    \
+    RefreshTerrainTile((uint8_t)(X), (uint8_t)(Y));                                                                    \
+    TileOwnerIdMap[X][Y] = 0;                                                                                          \
+    TileRatingMap[X][Y] = 0
+#define BOOK_COST(Cost)                                                                                                \
+    AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -(Cost), FinanceMenuFormPtr);                                          \
+    RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr)
+#define TERRAIN_AT(X, Y) TerrainBaseKindMap[X][Y]
+#define CLEAR_BRIDGE_WHILE(Then)                                                                                       \
+    for (;;) {                                                                                                         \
+        if (!(TERRAIN_AT(L.Scan.X, L.Scan.Y) >= FIRST_BRIDGE_SPAN_TERRAIN &&                                           \
+              TERRAIN_AT(L.Scan.X, L.Scan.Y) <= LAST_BRIDGE_SPAN_TERRAIN))                                             \
+            break;                                                                                                     \
+        ClearDemolitionSegmentTile(L.Scan.Y, L.Scan.X, ENCLOSING_FRAME);                                               \
+        Then;                                                                                                          \
+    }
+#define BEFORE_BRIDGE(Axis) (int)LONG_DIFFERENCE(1, MinInt32(L.First.Axis, L.Scan.Axis))
+#define BEYOND_BRIDGE(Axis) (int)LONG_SUM(1, MaxInt32(L.First.Axis, L.Scan.Axis))
+#define LAST_X(Kind, X) (Footprints[Kind].Width + (X) - 1)
+#define LAST_Y(Kind, Y) (Footprints[Kind].Height + (Y) - 1)
+/* FRAME 36 */
+/* IF CHAIN */
+void DemolishTileOrBuilding(int32_t Position, uint8_t Actor)
+{
+    struct {
+        int LastScanY, LastScanX;
+        union {
+            TPlacementNode *With; /* with Node^ */
+            struct {
+                uint8_t Unused[2], Y, X;
+            } LastTile;
+        } U;
+        int32_t BridgeCost; /* of every tile, but never charged */
+        TPlacementNode *Node;
+        TPoint First, Scan, Origin;
+        int32_t Cost;
+        uint8_t Unused, TileY, TileX, Kind;
+    } L;
+    if (IsValidPackedMapPoint(Position) == 0) {
+        REPORT(STATUS_NOT_POSSIBLE);
+        return;
+    }
+    L.Kind = StructureTileKindMap[AT.X][AT.Y];
+    if (!IN_SET(TerrainDisplayStructureKinds, L.Kind)) {
+        if (IS_FOREIGN) {
+            REPORT(STATUS_NOT_YOUR_PROPERTY);
+        } else if (L.Kind != CONSTRUCTION_SITE) {
+            if (IN_SET(RevenueRateCappedBuildingKinds, L.Kind)) {
+                REPORT(STATUS_SPECTATORS_PROTEST);
+            } else {
+                L.Cost = LONG_QUOTIENT(DEMOLITION_COST_DIVISOR, BuildingPrices[L.Kind].BasePrice);
+                if (GetActorBalance(Actor) < L.Cost && Actor == 1)
+                    ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
+                else {
+                    AdjustActorBalance(-L.Cost, Actor);
+                    if (Actor == 1) {
+                        BOOK_COST(L.Cost);
+                    }
+                    NormalizeMapPoint(Position, &L.Origin);
+                    if (Actor == 1)
+                        SpawnFloatingValueIndicator(POINT_BITS(L.Origin), L.Cost);
+                    ClearStoredNodeTouristTiles(L.Origin.Y, L.Origin.X);
+                    RemoveLinkedActorsForSelectedKinds(L.Origin.Y, L.Origin.X);
+                    ClearTileActorsAndSpawnDemolition(L.Origin.Y, L.Origin.X);
+                    RemoveTileRegionContributions((uint8_t)L.Origin.X, (uint8_t)L.Origin.Y, L.Kind);
+                    _AX = LAST_X(L.Kind, L.Origin.X);
+                    L.U.LastTile.X = _AL;
+                    L.TileX = (uint8_t)L.Origin.X;
+                    if (L.TileX <= L.U.LastTile.X)
+                        for (;; L.TileX++) {
+                            _AX = LAST_Y(L.Kind, L.Origin.Y);
+                            L.U.LastTile.Y = _AL;
+                            L.TileY = (uint8_t)L.Origin.Y;
+                            if (L.TileY <= L.U.LastTile.Y)
+                                for (;; L.TileY++) {
+                                    CLEAR_TILE(L.TileX, L.TileY);
+                                    if (L.TileY == L.U.LastTile.Y)
+                                        break;
+                                }
+                            if (L.TileX == L.U.LastTile.X)
+                                break;
+                        }
+                    RedrawMapRect(L.Origin.X, L.Origin.Y, Footprints[L.Kind].Width, Footprints[L.Kind].Height);
+                    RefreshOverviewPlacementArea(L.Origin.X, L.Origin.Y, LAST_X(L.Kind, L.Origin.X),
+                                                 LAST_Y(L.Kind, L.Origin.Y), OverviewMapFormPtr);
+                    ClearToolPreviewActorSlots(L.Origin.Y, L.Origin.X);
+                }
+            }
+        } else {
+            L.Node = FindPlacementContainingPoint(AT.Y, AT.X);
+            L.U.With = L.Node;
+            L.LastScanX = LAST_X(L.U.With->Kind, L.U.With->CellX);
+            L.Scan.X = L.U.With->CellX;
+            if (L.Scan.X <= L.LastScanX)
+                for (;; L.Scan.X++) {
+                    L.LastScanY = LAST_Y(L.U.With->Kind, L.U.With->CellY);
+                    L.Scan.Y = L.U.With->CellY;
+                    if (L.Scan.Y <= L.LastScanY)
+                        for (;; L.Scan.Y++) {
+                            ClearTileActorsAndSpawnDemolition(L.Scan.Y, L.Scan.X);
+                            CLEAR_TILE(L.Scan.X, L.Scan.Y);
+                            ClearToolPreviewActorSlots(L.Scan.Y, L.Scan.X);
+                            if (L.Scan.Y == L.LastScanY)
+                                break;
+                        }
+                    if (L.Scan.X == L.LastScanX)
+                        break;
+                }
+            L.Cost =
+                LONG_QUOTIENT(PlacementRules[L.U.With->Kind].InitialCountdown,
+                              LONG_PRODUCT((int)L.U.With->TicksRemaining, -BuildingPrices[L.U.With->Kind].BasePrice));
+            AdjustActorBalance(-L.Cost, Actor);
+            if (Actor == 1) {
+                BOOK_COST(L.Cost);
+                SpawnFloatingValueIndicator(MAKE_LONG(L.U.With->CellX, L.U.With->CellY), L.Cost);
+            }
+            RedrawMapBetweenPoints(L.U.With->CellX, L.U.With->CellY, LAST_X(L.U.With->Kind, L.U.With->CellX),
+                                   LAST_Y(L.U.With->Kind, L.U.With->CellY));
+            RefreshOverviewPlacementArea(L.U.With->CellX, L.U.With->CellY, LAST_X(L.U.With->Kind, L.U.With->CellX),
+                                         LAST_Y(L.U.With->Kind, L.U.With->CellY), OverviewMapFormPtr);
+            RemovePlacementNode(L.Node);
+        }
+    } else if (TERRAIN_AT(AT.X, AT.Y) >= FIRST_ROAD_TERRAIN && TERRAIN_AT(AT.X, AT.Y) <= LAST_RIVER_BRIDGE_TERRAIN) {
+        if (IS_FOREIGN) {
+            REPORT(STATUS_NOT_YOUR_PROPERTY);
+        } else if (GetActorBalance(Actor) < DemolitionCostPerTile && Actor == 1)
+            ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
+        else {
+            AdjustActorBalance(-DemolitionCostPerTile, Actor);
+            ClearTileActorsAndSpawnDemolition(AT.Y, AT.X);
+            if (Actor == 1) {
+                BOOK_COST(DemolitionCostPerTile);
+                SpawnFloatingValueIndicator(Position, DemolitionCostPerTile);
+            }
+            TileOwnerIdMap[AT.X][AT.Y] = 0;
+            if (TERRAIN_AT(AT.X, AT.Y) >= FIRST_RIVER_BRIDGE_TERRAIN &&
+                TERRAIN_AT(AT.X, AT.Y) <= LAST_RIVER_BRIDGE_TERRAIN) {
+                StructureTileKindMap[AT.X][AT.Y] = EMPTY_CELL;
+                _AX = TERRAIN_AT(AT.X, AT.Y) - FIRST_RIVER_BRIDGE_TERRAIN;
+                if (_AX == 0)
+                    TERRAIN_AT(AT.X, AT.Y) = 59; /* the river without the bridge */
+                else if (_AX == 1)
+                    TERRAIN_AT(AT.X, AT.Y) = 61;
+                else if (_AX == 2)
+                    TERRAIN_AT(AT.X, AT.Y) = 60;
+                else if (_AX == 3)
+                    TERRAIN_AT(AT.X, AT.Y) = 62;
+            } else
+                RefreshTerrainTile((uint8_t)AT.X, (uint8_t)AT.Y);
+            RefreshAdjacentConstructionTiles(AT.X, AT.Y);
+            RedrawMapBetweenPoints(AT.X - 1, AT.Y - 1, AT.X + 1, AT.Y + 1);
+            RefreshOverviewRemovalArea(AT.X - 1, AT.Y - 1, AT.X + 1, AT.Y + 1, OverviewMapFormPtr);
+            ClearToolPreviewActorSlots(AT.Y, AT.X);
+        }
+    } else if (TERRAIN_AT(AT.X, AT.Y) >= FIRST_BRIDGE_SPAN_TERRAIN &&
+               TERRAIN_AT(AT.X, AT.Y) <= LAST_BRIDGE_SPAN_TERRAIN) {
+        if (IS_FOREIGN) {
+            REPORT(STATUS_NOT_YOUR_PROPERTY);
+        } else {
+            L.BridgeCost = 0;
+            L.Scan = AT;
+            L.First = AT;
+            _AL = TileVisualVariantMap[AT.X][AT.Y];
+            if (_AL == 2 || _AL == 4) {
+                L.Scan.X--;
+                CLEAR_BRIDGE_WHILE(L.First = L.Scan; L.Scan.X--)
+            } else if (_AL == 3 || _AL == 5) {
+                L.Scan.Y++;
+                CLEAR_BRIDGE_WHILE(L.First = L.Scan; L.Scan.Y++)
+            }
+            L.Scan = AT;
+            _AL = TileVisualVariantMap[AT.X][AT.Y];
+            if (_AL == 0 || _AL == 4) {
+                L.Scan.X++;
+                CLEAR_BRIDGE_WHILE(L.Scan.X++)
+                L.Scan.X--;
+            } else if (_AL == 1 || _AL == 5) {
+                L.Scan.Y--;
+                CLEAR_BRIDGE_WHILE(L.Scan.Y--)
+                L.Scan.Y++;
+            }
+            ClearDemolitionSegmentTile(AT.Y, AT.X, ENCLOSING_FRAME);
+            RefreshAdjacentConstructionTiles(L.First.X, L.First.Y);
+            RefreshAdjacentConstructionTiles(L.Scan.X, L.Scan.Y);
+            RedrawMapBetweenPoints(BEFORE_BRIDGE(X), BEFORE_BRIDGE(Y), BEYOND_BRIDGE(X), BEYOND_BRIDGE(Y));
+            RefreshOverviewRemovalArea(BEFORE_BRIDGE(X), BEFORE_BRIDGE(Y), BEYOND_BRIDGE(X), BEYOND_BRIDGE(Y),
+                                       OverviewMapFormPtr);
+        }
+    } else
+        REPORT(STATUS_NOT_POSSIBLE);
+}
+#undef AT
+#undef REPORT
+#undef TERRAIN_AT
+#endif
+#pragma option -O
+
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f3271 */
@@ -1044,5 +1357,21 @@ void WriteFinanceAndStatisticsState(void *StateFile)
     BlockWrite(StateFile, &ClassZeroCounts[1], 32, 0);
     BlockWrite(StateFile, &PrimaryWaveDivisor, 2, 0);
     BlockWrite(StateFile, &SecondaryWaveDivisor, 2, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000f34ad */
+void ReadFinanceAndStatisticsState(void *StateFile)
+{
+    BlockRead(StateFile, GlobalStatistics, sizeof(TGlobalStatisticsView), 0);
+    BlockRead(StateFile, ActorStatusPtr, sizeof(TActorStatusTable), 0);
+    BlockRead(StateFile, ActorLoanRequestFlags, 8, 0);
+    BlockRead(StateFile, &ActorBalances[1], 32, 0);
+    BlockRead(StateFile, &LoanBalances[1], 32, 0);
+    BlockRead(StateFile, &LoanCharges[1], 32, 0);
+    BlockRead(StateFile, &ClassZeroCounts[1], 32, 0);
+    BlockRead(StateFile, &PrimaryWaveDivisor, 2, 0);
+    BlockRead(StateFile, &SecondaryWaveDivisor, 2, 0);
 }
 #endif

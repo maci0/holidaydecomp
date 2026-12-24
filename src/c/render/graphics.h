@@ -12,7 +12,7 @@ typedef struct {
     uint16_t Year;
 } TCalendarTextView;
 
-extern void *TCalendarState__Initialize(uint16_t Vmt, void *Self); /* constructor: VMT offset, nil Self */
+extern void *TCalendarState__Initialize(uint16_t Vmt, TCalendarTextView *Self); /* constructor: VMT offset, nil Self */
 /* STRING RESULT */ extern void NEAR FormatHundredthsString(uint8_t *Result, uint8_t *Number);
 extern void ApplyTileCoarseMapEffectAndRedraw(int TileX, int TileY, uint8_t BuildingKind, uint8_t ReverseScale);
 extern void InitializeCoordinateQueue(TCoordinateQueue *Queue);
@@ -30,6 +30,8 @@ extern uint8_t RemoveByteBufferEntry(uint8_t **Buffer, uint8_t Index);
 extern uint8_t GetByteBufferCount(uint8_t **Buffer);
 extern void WriteByteBuffer(void *Stream, uint8_t **Buffer);
 extern void ReadByteBuffer(void *Stream, uint8_t **Buffer);
+extern void WriteCoordinateQueue(void *StateFile, TCoordinateQueue *Queue);
+extern void ReadCoordinateQueue(void *StateFile, TCoordinateQueue *Queue);
 extern void ClearCoordinateQueue(TCoordinateQueue *Queue);
 extern void ReleaseCoordinateQueue(TCoordinateQueue *Queue);
 extern void ScaleCoarseMapAtPoint(int TileX, int TileY, int32_t ScalePercent);
@@ -48,6 +50,7 @@ extern void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePe
                                            uint8_t Backward);
 extern uint8_t IsValidMapPoint(int X, int Y);
 extern uint8_t IsValidPackedMapPoint(int32_t Position);
+extern int32_t AbsDifference32(int32_t Left, int32_t Right);
 extern uint8_t GetMaxCellHeight(int TileX, int TileY);
 extern uint8_t GetMinCellHeight(int TileX, int TileY);
 extern void RestoreInfoImageStrip(uint16_t Left, uint16_t Width);
@@ -56,8 +59,9 @@ extern void RestoreStatusImageStrip(uint16_t Left, uint16_t Width);
 extern void ShowStatusMessage(uint16_t MessageIndex);
 extern void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX);
 extern void DrawSignedInfoText(uint8_t *SArg);
-extern void DrawBitmapText(TObject Image, uint16_t FontIndex, uint16_t Left, uint16_t Top, uint16_t Width,
-                           uint8_t RefreshAfterDraw, uint16_t TextAlignment, void *Text);
+/* REF ARGS */ extern void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Width,
+                                          uint8_t RefreshAfterDraw, uint16_t TextAlignment, void *Text);
+/* STRING RESULT */ extern void GetMappedCategoryName(uint8_t *Result, uint8_t ClassID);
 extern void NEAR LoadFontMetrics(void);
 extern void InitializeFontResources(void);
 extern void ReleaseFontResources(void);
@@ -77,5 +81,13 @@ extern uint8_t NEAR IsRegionTileEligible(uint16_t RegionId, uint16_t TileX, uint
 extern uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int LastY);
 extern void ReadGameCalendar(void *StateFile);
 extern void WriteGameCalendar(void *StateFile);
+/* STRING RESULT */ extern void FormatGroupedNumberString(uint8_t *Result, uint8_t *Number);
+/* STRING RESULT */ /* REF ARGS 2 */ extern void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar);
+/* REF ARGS */ extern void DrawRightInfoText(uint8_t *Text);
+extern void ReleaseGameSession(void);
+extern void InitializeGameResources(void);
+
+extern void CacheBitmapCanvasHandles(void);
+extern void AdvanceCalendarDay(TCalendarTextView *Calendar);
 
 #endif

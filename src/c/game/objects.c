@@ -207,6 +207,88 @@ uint8_t NEAR IsOutsideInnerMapBounds(int UnusedActorIndex, int TileX, int TileY)
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x001304f9 */
+/* A heading near the actor's own: its octant plus an entry of the row of random turns. */
+#define TURNED_HEADING                                                                                                 \
+    AdjustOctantDirectionOnce(                                                                                         \
+        RIGHT_FIRST(_DX, Slots[ActorIndex].KindSpecificSelector, +, DetourTurns[L.RandomRow][L.ChoiceIndex]))
+#define IS_BLOCKED(Tile)                                                                                               \
+    (ReadBoundedTerrainBaseKind((Tile).X, (Tile).Y) != WATER_TERRAIN ||                                                \
+     ReadBoundedTerrainSlopeKind((Tile).X, (Tile).Y) != 16 || IsOutsideInnerMapBounds(ActorIndex, (Tile).X, (Tile).Y))
+/* FRAME 14 */
+void NEAR ChooseActorDetourOrRemove(uint16_t ActorIndex)
+{
+    struct {
+        uint16_t RandomRow;
+        uint8_t Found, Clear;
+        int Direction;
+        TPoint ProbeTile;
+        uint16_t ChoiceIndex, ProbeIndex;
+    } L;
+    L.Found = 0;
+    L.RandomRow = Random(8);
+    for (L.ChoiceIndex = 0;; L.ChoiceIndex++) {
+        L.Clear = 1;
+        L.Direction = TURNED_HEADING;
+        for (L.ProbeIndex = 0;; L.ProbeIndex++) {
+            L.ProbeTile.X =
+                WORD_RIGHT_FIRST(_DX, Slots[ActorIndex].TileX, +, (uint16_t)MotionDeltas[L.Direction].X * L.ProbeIndex);
+            L.ProbeTile.Y =
+                WORD_RIGHT_FIRST(_DX, Slots[ActorIndex].TileY, +, (uint16_t)MotionDeltas[L.Direction].Y * L.ProbeIndex);
+            if (IS_BLOCKED(L.ProbeTile)) {
+                L.Clear = 0;
+                break;
+            }
+            if (L.ProbeIndex == 9)
+                break;
+        }
+        if (L.Clear != 0) {
+            Slots[ActorIndex].KindSpecificTailWord = 9;
+            _DX = TURNED_HEADING;
+            Slots[ActorIndex].KindSpecificSelector = _DX;
+            L.Found = 1;
+            break;
+        }
+        if (L.ChoiceIndex == 5)
+            break;
+    }
+    L.RandomRow = Random(8);
+    if (L.Found == 0) {
+        for (L.ChoiceIndex = 0;; L.ChoiceIndex++) {
+            *(int32_t *)&L.ProbeTile = *(int32_t *)&Slots[ActorIndex].TileX;
+            L.Clear = 1;
+            L.Direction = TURNED_HEADING;
+            for (L.ProbeIndex = 0;; L.ProbeIndex++) { /* the tile never moves: the actor's own is tested five times */
+                if (IS_BLOCKED(L.ProbeTile)) {
+                    L.Clear = 0;
+                    break;
+                }
+                if (L.ProbeIndex == 4)
+                    break;
+            }
+            if (L.Clear != 0) {
+                Slots[ActorIndex].KindSpecificTailWord = 4;
+                _DX = TURNED_HEADING;
+                Slots[ActorIndex].KindSpecificSelector = _DX;
+                L.Found = 1;
+                break;
+            }
+            if (L.ChoiceIndex == 5)
+                break;
+        }
+        if (L.Found == 0)
+            RemoveActorSlot(ActorIndex);
+    }
+    if (Random(50) == 1)
+        RemoveActorSlot(ActorIndex);
+}
+#undef TURNED_HEADING
+#undef IS_BLOCKED
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00130745 */
 #define SET_PIXEL_OFFSET(X, Y) (Slots[ActorIndex].PixelOffsetX = (X), Slots[ActorIndex].PixelOffsetY = (Y))
 void UpdateActorNegativeYOffsets(uint16_t ActorIndex)

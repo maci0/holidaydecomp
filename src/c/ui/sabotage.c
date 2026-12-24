@@ -11,6 +11,7 @@
 #include "game/map.h"
 #include "game/sound.h"
 #include "game/world_objects.h"
+#include "ui/news_tv.h"
 #include "ui/sabotage.h"
 
 #define SELECTED (*(int8_t *)&AuctionStateStorage[124])
@@ -137,6 +138,22 @@ void TSabowin__SaboimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift,
     } /* Saboimage */
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00052ecc */
+void TSabowin__SaboimageMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TSabowin *Self)
+{
+    if (SabotagePressedControlIndex == 1 && (Shift & 8) != 0) { /* ssLeft */
+        GetCursorPos(&WindowDragCursor);
+        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
+                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
+                          Self);
+        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
+                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
+                         Self);
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00052f4e */
 /* ARM CALLS */
 void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TSabowin *Self)
@@ -169,6 +186,62 @@ void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, i
         TForm__SetClientHeight(SabotageControlBounds[0][3], SaboForm);
 } /* SabotageWindowRegion.Bottom */
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00053079 */
+#define REGION(Index) SabotageControlBounds[Index]
+#define SELECTED_ACTION SabotageActionTable[(int8_t)SelectedSabotageItem]
+#define DRAW_IN_REGION(Font, Index, Top, Centered, Text)                                                               \
+    DrawBitmapText(*(TObject *)&Self->Saboimage, Font, REGION(Index)[0], Top, REGION(Index)[2] - REGION(Index)[0], 0,  \
+                   Centered, Text)
+/* FRAME 264 */
+void TSabowin__Textefestlegen(TSabowin *Self)
+{
+    struct {
+        uint8_t Temp[256];
+        uint16_t DestinationDC, SourceDC;
+        int DisplayRow;
+        uint8_t UnusedByte;
+        int8_t ItemIndex;
+    } L;
+    TSabowin__Schreibaufunpressedbutton(4, SabotageCancelPtr, Self);
+    TSabowin__Schreibaufunpressedbutton(6, SabotageApplyPtr, Self);
+    DRAW_IN_REGION(1, 1, REGION(1)[1], 1, SabotageHeadingPtr);
+    L.DisplayRow = 0;
+    for (L.ItemIndex = 0;; L.ItemIndex++) {
+        if (L.ItemIndex == (int8_t)SelectedSabotageItem) {
+            DRAW_IN_REGION(11, 12, L.DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[L.ItemIndex].Name);
+            ARM_ENDS();
+        } else
+            DRAW_IN_REGION(9, 12, L.DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[L.ItemIndex].Name);
+        L.DisplayRow++;
+        if (L.ItemIndex == 8)
+            break;
+    }
+    TSabowin__ErneuerFenster(13, Self); /* the name */
+    DRAW_IN_REGION(9, 13, REGION(13)[1], 1, SELECTED_ACTION.Name);
+    TSabowin__ErneuerFenster(14, Self); /* the details */
+    DRAW_IN_REGION(9, 14, REGION(14)[1], 1, SELECTED_ACTION.Description);
+    DRAW_IN_REGION(9, 14, REGION(14)[3] - 56, 1, SabotageDetailTexts[0]);
+    DRAW_IN_REGION(9, 14, REGION(14)[3] - 42, 1, SELECTED_ACTION.UsableOnText);
+    DRAW_IN_REGION(9, 14, REGION(14)[3] - 28, 1, SabotageDetailTexts[1]);
+    DRAW_IN_REGION(9, 14, REGION(14)[3] - 14, 1,
+                   (FormatScaledInteger(L.Temp, SELECTED_ACTION.Cost), PStrCat(L.Temp, CODE_LITERAL(0x3077)),
+                    PStrCat(L.Temp, CurrencyTextPtr), L.Temp));
+    SaboPreviewBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    PStrLoad(L.Temp, BitmapDirectory);
+    PStrCat(L.Temp, SELECTED_ACTION.ImageName);
+    TGraphic__LoadFromFile(L.Temp, SaboPreviewBitmap);
+    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboPreviewBitmap));
+    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
+    BitBlt(L.DestinationDC, REGION(3)[0], REGION(3)[1], REGION(3)[2] - REGION(3)[0], REGION(3)[3] - REGION(3)[1],
+           L.SourceDC, 0, 0, SRCCOPY);
+    TObject__Free(SaboPreviewBitmap);
+    TControl__Refresh(SaboForm->Saboimage);
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000533d0 */
@@ -230,6 +303,73 @@ void TSabowin__FormHide(TObject Sender, TSabowin *Self)
     TObject__Free(SaboPressedButtonBitmap);
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0005361f */
+#define ACTION SabotageActionTable[L.ActionIndex]
+#define READ_TEXT(Field, MaxLength)                                                                                    \
+    READ_LINE(L.DataFile, L.Line);                                                                                     \
+    PStrStore(L.Line, Field, MaxLength)
+/* ACTION.AllowedBuildingKinds[Index]; the kind's offset is formed first, in DX */
+#ifdef __BORLANDC__
+#define ALLOWED_KIND(Index) *(_DX = (Index) << 1, (uint16_t *)((uint8_t *)ACTION.AllowedBuildingKinds + _DX))
+#else
+#define ALLOWED_KIND(Index) ACTION.AllowedBuildingKinds[Index]
+#endif
+/* FRAME 774 */
+void LoadSabotageData(void)
+{
+    struct {
+        uint8_t Temp[256];
+        int KindIndex;
+        uint8_t Line[256], UnusedByte;
+        int8_t ActionIndex;
+        TText DataFile;
+        int FlagIndex;
+    } L;
+    SabotageHeadingPtr = GetMem(256);
+    SabotageCancelPtr = GetMem(256);
+    SabotageApplyPtr = GetMem(256);
+    SabotageActionTable = GetMem(9 * sizeof(TSabotageAction));
+    SabotageDetailTexts = GetMem(2 * sizeof(TShortCaption));
+    AssignText(L.DataFile,
+               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3612)), L.Temp)); /* sabotage.txt */
+    ResetText(L.DataFile);
+    READ_TEXT(SabotageDetailTexts[0], 20);
+    READ_TEXT(SabotageDetailTexts[1], 20);
+    for (L.ActionIndex = 0;; L.ActionIndex++) {
+        if (Eof(L.DataFile) == 0) {
+            READ_TEXT(ACTION.Name, 20);
+            READ_TEXT(ACTION.ImageName, 12);
+            READ_TEXT(ACTION.Description, 255);
+            READ_TEXT(ACTION.UsableOnText, 255);
+            READ_LINE(L.DataFile, L.Line);
+            LONG_STORE(StrToInt(L.Line), &ACTION.Cost);
+            READ_LINE(L.DataFile, L.Line);
+            for (L.KindIndex = 0;; L.KindIndex++) {
+                _CX = (uint16_t)StrToInt((SysCopy(L.Temp, L.Line, 1, 5), L.Temp));
+                ALLOWED_KIND(L.KindIndex) = _CX;
+                SysDelete(L.Line, 1, 5);
+                if (L.KindIndex == 5)
+                    break;
+            }
+        } else
+            Halt(0);
+        if (L.ActionIndex == 8)
+            break;
+    }
+    CloseText(L.DataFile);
+    LoadSabotageText();
+    for (L.FlagIndex = 0;; L.FlagIndex++) { /* one pass, as in the original */
+        (&SabotageTargetSelectionFlag)[L.FlagIndex] = 0;
+        if (L.FlagIndex == 0)
+            break;
+    }
+    SelectedSabotageItem = 0;
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000538f8 */
@@ -325,7 +465,7 @@ TERRAIN_EDIT(TryRaiseTerrainAtCursor, RaiseTerrainVertexWithCost)
 /* ADDRESS: MAIN 0x00053c90 */
 void NEAR DemolishAtCursor(uint8_t Actor)
 {
-    void *CursorCell;
+    int32_t CursorCell;
     ReadCursorMapCell(&CursorCell);
     DemolishTileOrBuilding(CursorCell, Actor);
 }

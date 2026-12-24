@@ -48,7 +48,9 @@ typedef struct {
 } TOriginActorAllocationView;
 
 extern int32_t NEAR ComputeBuildingCurrentValue(TObject Node); /* a first- or second-list region child */
+extern int32_t ComputeSelectedPropertyValueCharge(void);
 extern int32_t ComputeActorPropertyValue(uint8_t ActorIndex);
+extern int32_t ComputeActorCompanyCharge(uint8_t ActorIndex);
 extern int32_t NEAR InterpolateCategoryTargetValue(uint8_t Percent, int8_t CategoryIndex);
 extern int32_t NEAR InterpolateBaseTargetValue(uint8_t Percent);
 extern void LoadAccountingTablesFromFile(void);
@@ -65,5 +67,7 @@ extern int32_t ComputeBuildingRepairCost(uint8_t TileKind, uint8_t Condition);
 extern int32_t ComputeActorNetWorth(uint8_t ActorIndex);
 extern void ReadAccountingStateFromFile(void *StateFile);
 extern void WriteAccountingStateToFile(void *StateFile);
+extern void UpdateClassZeroNodeTouristTiles(void);
+extern void DispatchAccountingTick(void);
 
 #endif

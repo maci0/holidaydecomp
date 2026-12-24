@@ -7,10 +7,12 @@
 #include "game/accounting.h"
 #include "render/graphics.h"
 #include "ui/info_box.h"
+#include "ui/main_window.h"
 #include "game/sound.h"
 #include "ui/top_menu.h"
 #include "render/bitmap_controls.h"
 #include "game/world_objects.h"
+#include "game/construction.h"
 #include "ui/finance_menu.h"
 
 #ifdef SPLICE
@@ -18,6 +20,25 @@
 void TFinanceMenuButton__Activate(void *Self)
 {
     ShowMenu(MenuWindowOffset);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e01fc */
+/* FRAME 256 */
+void TFinanceValueToggle__Activate(TBitmapToggle *Self)
+{
+    uint8_t Temp[256];
+    EndingFinanceColorState[2] = Self->Selected;
+    PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()),
+               PStrCat(Temp, CODE_LITERAL(0x01FA)), /* _ */
+               PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
+              FinanceMenuFormPtr->ValueCaption.Text, 255);
+    VMT_METHOD(TRestoreMethod, FinanceMenuFormPtr->ValueCaption.Control, VMT_RESTORE_BACKGROUND)
+    (*(TObject *)&FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->Bitmaps[1], /* FinanceMode0Bitmap */
+     &FinanceMenuFormPtr->ValueCaption);
+    VMT_METHOD(TDrawMethod, FinanceMenuFormPtr->ValueCaption.Control, VMT_DRAW)
+    (*(TObject *)&FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->ValueCaption);
 }
 #endif
 
@@ -71,6 +92,61 @@ void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t S
 }
 #pragma option -O
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e04d3 */
+#define RELEASE_ITEM(ItemIndex, Action)                                                                                \
+    {                                                                                                                  \
+        RestoreFinanceReleasedItem(ItemIndex, Self);                                                                   \
+        if (HitTestFinanceItem(X, Y, ItemIndex, Self) != 0) {                                                          \
+            Action;                                                                                                    \
+        }                                                                                                              \
+        TControl__Refresh(Self->Image);                                                                                \
+        PlaySoundEffect(10);                                                                                           \
+    }
+#define SHOW_LOAN_CHANGE()                                                                                             \
+    RefreshFinanceAccountSummary(Self);                                                                                \
+    DrawFinanceAccountValues(Self)
+#define SET_RENOVATION_PERIOD(Period)                                                                                  \
+    RenovationPeriods[0] = Period;                                                                                     \
+    DrawFinanceText(27, 5, RenovationCaptionsPtr[RenovationPeriods[0]], Self)
+#define SET_ADVERTISING_LEVEL(Level)                                                                                   \
+    ActorStatusPtr->AdvertisingLevels[0] = (uint8_t)Level;                                                             \
+    DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Self);                        \
+    DrawFinanceText(26, 4,                                                                                             \
+                    (FormatScaledInteger(L.Temp, ComputeActorCompanyCharge(PLAYER)),                                   \
+                     PStrCat(L.Temp, CODE_LITERAL(0x4D1)), /* a space */                                               \
+                     PStrCat(L.Temp, CommonCaptionsPtr[5]), L.Temp),                                                   \
+                    Self)
+/* FRAME 256 */
+void TGeldmenuform__BildimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
+                                     TFinanceWindowState *Self)
+{
+    struct {
+        uint8_t Temp[256];
+    } L;
+    if (Button == 0) {            /* mbLeft */
+        switch (Self->ViewMode) { /* a one-label case as in Delphi */
+            case 0:
+                if (Self->PressedButton == 23)
+                    RELEASE_ITEM(23, TryTakeActorLoan(AILoanStep, PLAYER); SHOW_LOAN_CHANGE())
+                else if (Self->PressedButton == 24)
+                    RELEASE_ITEM(24, TryRepayActorLoan(AILoanStep, PLAYER); SHOW_LOAN_CHANGE())
+                else if (Self->PressedButton == 18)
+                    RELEASE_ITEM(18, SET_RENOVATION_PERIOD(RenovationNextPeriod[RenovationPeriods[0]]))
+                else if (Self->PressedButton == 19)
+                    RELEASE_ITEM(19, SET_RENOVATION_PERIOD(RenovationPreviousPeriod[RenovationPeriods[0]]))
+                else if (Self->PressedButton == 20)
+                    RELEASE_ITEM(20, SET_ADVERTISING_LEVEL(MaxInt32(0, (int)ActorStatusPtr->AdvertisingLevels[0] - 1)))
+                else if (Self->PressedButton == 21)
+                    RELEASE_ITEM(21, SET_ADVERTISING_LEVEL(MinInt32(7, (int)ActorStatusPtr->AdvertisingLevels[0] + 1)))
+        }
+        Self->PressedButton = 0;
+    }
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0820 */
@@ -138,7 +214,7 @@ void TGeldmenuform__MenuImageMouseDown(TObject Sender, uint8_t Button, uint8_t S
                                        TFinanceWindowState *Self)
 {
     if (Button == 0) { /* mbLeft */
-        if (VMT_METHOD(TPointerMethod, Self->MenuButton.Control, 0x1C)(
+        if (VMT_METHOD(TPointerMethod, Self->MenuButton.Control, VMT_MOUSE_DOWN)(
                 X, Y, *(TObject *)&Self->Menu, &Self->MenuButton)) /* FinanceMenuButton.HandleMouseDown(MenuImage) */
             TControl__Refresh(Self->Menu);
         else if (HitTestFinanceItem(X, Y, 15, Self) != 0) {
@@ -179,7 +255,7 @@ void TGeldmenuform__MenuImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
                                      TFinanceWindowState *Self)
 {
     if (Button == 0) { /* mbLeft */
-        if (VMT_METHOD(TPointerMethod, Self->MenuButton.Control, 0x20)(
+        if (VMT_METHOD(TPointerMethod, Self->MenuButton.Control, VMT_MOUSE_UP)(
                 X, Y, *(TObject *)&Self->Menu, &Self->MenuButton)) /* FinanceMenuButton.HandleMouseUp(MenuImage) */
             TControl__Refresh(Self->Menu);
         else if (Self->PressedButton == 15) {
@@ -211,6 +287,29 @@ void *SelectFinanceItemImage(int8_t ItemIndex, TFinanceWindowState *Window)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000e0be5 */
+/* the unscrolled picture behind an item; undefined for items below 4, as in the original */
+/* FRAME 4 */
+void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinanceWindowState *Self)
+{
+    void *Result;
+    if (IN_RANGE(ItemIndex, 17, 117)) {
+        _AL = Self->ViewMode;
+        if (_AL == 0)
+            Result = Self->Bitmaps[1];
+        else if (_AL == 1)
+            Result = Self->Bitmaps[2];
+        else
+            Result = Self->Bitmaps[3];
+    } else if (IN_RANGE(ItemIndex, 8, 16))
+        Result = Self->Bitmaps[4];
+    else if (IN_RANGE(ItemIndex, 4, 7))
+        Result = Self->Bitmaps[5];
+    return Result;
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0c8b */
 uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 {
@@ -222,13 +321,81 @@ uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0cbd */
-uint16_t GetFinanceItemBackgroundDC(uint8_t ItemIndex, void *Window)
+uint16_t GetFinanceItemBackgroundDC(uint8_t ItemIndex, TFinanceWindowState *Window)
 {
     uint16_t Result;
     Result = TCanvas__GetHandle(TBitmap__GetCanvas(TFinanceBackgroundBitmapView__SelectBitmap(ItemIndex, Window)));
     return Result;
 }
 #endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e0cef */
+/* FRAME 4 */
+void RestoreFinanceItemBackground(int8_t ItemIndex, TFinanceWindowState *Window)
+{
+    struct {
+        uint16_t DestinationDC, SourceDC;
+    } L;
+    L.SourceDC = GetFinanceItemBackgroundDC(ItemIndex, Window);
+    L.DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
+    BitBlt(L.DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
+           EXTENT(Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Right),
+           EXTENT(Window->ItemBounds[ItemIndex].Top, Window->ItemBounds[ItemIndex].Bottom), L.SourceDC,
+           Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top, SRCCOPY);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e0dea */
+/* Style: 0 and 4 to 7 write a number; 4 to 7 first restore the background under it. */
+#define TEXT_BOUNDS Window->ItemBounds[ItemIndex]
+#define DRAW_ITEM_TEXT(Font, X, Y, Alignment)                                                                          \
+    DrawBitmapText(L.Image, Font, X, Y, EXTENT(TEXT_BOUNDS.Left, TEXT_BOUNDS.Right), 0, Alignment, L.Text)
+/* FRAME 260 */
+void DrawFinanceText(int8_t ItemIndex, int8_t Style, uint8_t *TextArg, TFinanceWindowState *Window)
+{
+    struct {
+        TObject Image;
+        uint8_t Text[256];
+    } L;
+    StrParam(L.Text, TextArg);
+    _AL = Style;
+    if (_AL == 4 || _AL == 7 || _AL == 5 || _AL == 6)
+        RestoreFinanceItemBackground(ItemIndex, Window);
+    *(void **)&L.Image = SelectFinanceItemImage(ItemIndex, Window);
+    switch (Style) {
+        case 2:
+        case 6:
+            DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 0);
+            ARM_ENDS();
+            break;
+        case 1:
+        case 5:
+        case 9:
+            DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 1);
+            ARM_ENDS();
+            break;
+        case 3:
+            DRAW_ITEM_TEXT(1, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 1);
+            ARM_ENDS();
+            break;
+        case 0:
+        case 4:
+            DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 2);
+            ARM_ENDS();
+            break;
+        case 7:
+            DRAW_ITEM_TEXT(11, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 2);
+            ARM_ENDS();
+            break;
+        case 8:
+            DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left + 1, TEXT_BOUNDS.Top + 1, 1);
+    }
+}
+#endif
+#pragma option -O
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
@@ -247,6 +414,41 @@ void RestoreFinanceReleasedItem(uint8_t ItemIndex, TFinanceWindowState *Window)
 #endif
 #pragma option -O
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1178 */
+/* FRAME 4 */
+void DrawFinancePressedItem(int8_t ItemIndex, TFinanceWindowState *Window)
+{
+    struct {
+        uint16_t DestinationDC, SourceDC;
+    } L;
+    L.DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
+    _AL = ItemIndex;
+    if (_AL == 5)
+        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+    else if (_AL == 23 || _AL == 24)
+        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_LOAN_BITMAP]));
+    else if (_AL == 20 || _AL == 18)
+        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[8]));
+    else if (_AL == 21 || _AL == 19)
+        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[10]));
+    else if (_AL == 15)
+        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_CLOSE_BITMAP]));
+    BitBlt(L.DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
+           EXTENT(Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Right),
+           EXTENT(Window->ItemBounds[ItemIndex].Top, Window->ItemBounds[ItemIndex].Bottom), L.SourceDC, 0, 0, SRCCOPY);
+    _AL = ItemIndex;
+    if (_AL == 23)
+        DrawFinanceText(32, 8, Window->WindowLabels + 0x400, Window);
+    else if (_AL == 24)
+        DrawFinanceText(33, 8, Window->WindowLabels + 0x500, Window);
+    else if (_AL == 15)
+        DrawFinanceText(16, 8, Window->CloseLabelBank, Window);
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1345 */
 /* FRAME 16 */
@@ -257,7 +459,7 @@ int32_t SumRecentFinanceHistory(uint8_t SeriesIndex, TFinanceWindowState *Window
         int32_t Total;
         uint8_t Unused, SampleIndex;
     } L;
-    TFinanceHistory *With; /* with Window->HistoryGraphs[4] */
+    const TFinanceHistory *With; /* with Window->HistoryGraphs[4] */
     uint8_t LastSample;
     With = &Window->HistoryGraphs[4 - 2];
     L.Total = 0;
@@ -328,6 +530,56 @@ void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceW
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1ba5 */
+#define HIDE_CONTROL(Name, Background)                                                                                 \
+    if (Window->Name.Enabled != 0)                                                                                     \
+        VMT_METHOD(TRestoreMethod, Window->Name, VMT_DISABLE)                                                          \
+    (*(TObject *)&Window->Image, &Window->Bitmaps[Background], &Window->Name)
+#define HIDE_VALUE_CONTROLS(Background)                                                                                \
+    HIDE_CONTROL(ValueToggle.Label.Control, Background);                                                               \
+    HIDE_CONTROL(PrimaryCaption.Control, Background);                                                                  \
+    HIDE_CONTROL(SecondaryCaption.Control, Background);                                                                \
+    HIDE_CONTROL(ValueCaption.Control, Background)
+void HideFinanceValueControls(TFinanceWindowState *Window)
+{
+    _AL = Window->ViewMode;
+    if (_AL == 0)
+        ;
+    else if (_AL == 1) {
+        HIDE_VALUE_CONTROLS(FINANCE_MODE_1_BITMAP);
+    } else {
+        HIDE_VALUE_CONTROLS(FINANCE_OTHER_MODE_BITMAP);
+    }
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1d1f */
+#define DRAW_CONTROL(Name)                                                                                             \
+    if (Window->Name.Enabled == 0)                                                                                     \
+        VMT_METHOD(TDrawMethod, Window->Name, VMT_ENABLE)(*(TObject *)&Window->Image, &Window->Name);                  \
+    VMT_METHOD(TRestoreMethod, Window->Name, VMT_RESTORE_BACKGROUND)                                                   \
+    (*(TObject *)&Window->Image, &Window->Bitmaps[FINANCE_MODE_0_BITMAP], &Window->Name);                              \
+    VMT_METHOD(TDrawMethod, Window->Name, VMT_DRAW)(*(TObject *)&Window->Image, &Window->Name)
+/* FRAME 256 */
+void RefreshFinanceValueCaptions(TFinanceWindowState *Window)
+{
+    uint8_t Temp[256];
+    switch (Window->ViewMode) { /* a one-label case as in Delphi */
+        case 0:
+            DRAW_CONTROL(ValueToggle.Label.Control);
+            DRAW_CONTROL(PrimaryCaption.Control);
+            DRAW_CONTROL(SecondaryCaption.Control);
+            PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()),
+                       PStrCat(Temp, CODE_LITERAL(0x1D1D)), /* _ */
+                       PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
+                      Window->ValueCaption.Text, 255);
+            DRAW_CONTROL(ValueCaption.Control);
+    }
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1eeb */
 void RedrawFinanceWindow(TFinanceWindowState *Window)
 {
@@ -348,6 +600,31 @@ void DrawFinanceHeading(TFinanceWindowState *Window)
     RestoreFinanceItemBackground(4, Window);
     DrawFinanceText(7, 3, CommonCaptionsPtr[14], Window);
     TControl__Refresh(Window->Image);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e1f79 */
+/* FRAME 6 */
+void DrawFinanceMenuSelection(TFinanceWindowState *Window)
+{
+    struct {
+        uint8_t Unused;
+        int8_t SelectedItemIndex;
+        uint16_t DestinationDC, SourceDC;
+    } L;
+    RestoreFinanceItemBackground(8, Window);
+    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_MENU_BITMAP]));
+    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Menu));
+    L.SelectedItemIndex = FinanceSelectedItems[(int8_t)Window->ViewMode];
+    BitBlt(L.DestinationDC, Window->ItemBounds[L.SelectedItemIndex].Left, Window->ItemBounds[L.SelectedItemIndex].Top,
+           EXTENT(Window->ItemBounds[L.SelectedItemIndex].Left, Window->ItemBounds[L.SelectedItemIndex].Right),
+           EXTENT(Window->ItemBounds[L.SelectedItemIndex].Top, Window->ItemBounds[L.SelectedItemIndex].Bottom),
+           L.SourceDC, Window->ItemBounds[L.SelectedItemIndex].Left - Window->ItemBounds[9].Left,
+           Window->ItemBounds[L.SelectedItemIndex].Top - Window->ItemBounds[9].Top, SRCCOPY);
+    RestoreFinanceReleasedItem(15, Window);
+    VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_DRAW)(*(TObject *)&Window->Menu, &Window->MenuButton);
+    TControl__Repaint(Window->Menu);
 }
 #endif
 
@@ -501,6 +778,90 @@ void RollFinanceAccountValues(TFinanceWindowState *Window)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e270f */
+/* the account's value, in the warning color when it is negative */
+#define DRAW_ACCOUNT(Index)                                                                                            \
+    if (ACCOUNT_VALUE(Window, Index) >= 0) {                                                                           \
+        DrawFinanceText(Index, 4, (FormatScaledInteger(L.Temp, ACCOUNT_VALUE(Window, Index)), L.Temp), Window);        \
+        ARM_ENDS();                                                                                                    \
+    } else                                                                                                             \
+        DrawFinanceText(Index, 7, (FormatScaledInteger(L.Temp, ACCOUNT_VALUE(Window, Index)), L.Temp), Window)
+/* FRAME 258 */
+void DrawFinanceAccountValues(TFinanceWindowState *Window)
+{
+    struct {
+        uint8_t Temp[256];
+        uint8_t Unused;
+        int8_t ItemIndex;
+    } L;
+    _AL = Window->ViewMode;
+    if (_AL == 0) {
+        DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Window);
+        DrawFinanceText(26, 4,
+                        (FormatScaledInteger(L.Temp, ComputeActorCompanyCharge(1)),
+                         PStrCat(L.Temp, CODE_LITERAL(0x270D)), /* a space */
+                         PStrCat(L.Temp, CommonCaptionsPtr[5]), L.Temp),
+                        Window);
+        DrawFinanceText(27, 5, RenovationCaptionsPtr[RenovationPeriods[0]], Window);
+        for (L.ItemIndex = BALANCE_ACCOUNT;; L.ItemIndex++) {
+            DRAW_ACCOUNT(L.ItemIndex);
+            if (L.ItemIndex == NET_ACCOUNT)
+                break;
+        }
+    } else if (_AL == 1) {
+        for (L.ItemIndex = FIRST_FINANCE_ACCOUNT;; L.ItemIndex++) {
+            DRAW_ACCOUNT(L.ItemIndex);
+            if (L.ItemIndex == NET_ACCOUNT)
+                break;
+        }
+    }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e28d3 */
+#define DRAW_LABELS(First, Last, Style, Text)                                                                          \
+    for (L.ItemIndex = First;; L.ItemIndex++) {                                                                        \
+        DrawFinanceText(L.ItemIndex, Style, Text, Window);                                                             \
+        if (L.ItemIndex == (Last))                                                                                     \
+            break;                                                                                                     \
+    }
+#define ITEM_LABEL ((TCaption *)Window->WindowLabels - 28)[L.ItemIndex]
+/* FRAME 2 */
+void DrawFinanceViewLabels(TFinanceWindowState *Window)
+{
+    struct {
+        uint8_t Unused;
+        int8_t ItemIndex;
+    } L;
+    switch ((int8_t)Window->ViewMode) {
+        case 0: /* the one-pass loops are the original's */
+            DRAW_LABELS(28, 28, 2, ITEM_LABEL)
+            DRAW_LABELS(30, 30, 2, ITEM_LABEL)
+            DRAW_LABELS(29, 29, 2, ITEM_LABEL)
+            DRAW_LABELS(51, 52, 2, ITEM_LABEL)
+            DRAW_LABELS(79, 81, 2, CommonCaptionsPtr[5])
+            DRAW_LABELS(32, 33, 1, ITEM_LABEL)
+            break;
+        case 1:
+            DRAW_LABELS(34, 52, 2, ITEM_LABEL)
+            DRAW_LABELS(53, 81, 2, CommonCaptionsPtr[5])
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            DrawFinanceText(112, 1, ContextHintRows[FinanceModeNameIndices[(int8_t)Window->ViewMode]], Window);
+            break;
+    }
+}
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e2ab8 */
 void RefreshFinanceAccountSummary(TFinanceWindowState *Window)
@@ -553,6 +914,189 @@ void CloseFinanceWindow(void *Window)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x000e2bfa */
+#define FIRST_FINANCE_LABEL 28
+#define LAST_FINANCE_LABEL 52
+/* FRAME 770 */
+void LoadFinanceWindowData(TFinanceWindowState *Finance)
+{
+    struct {
+        uint8_t Temp[256];
+        uint8_t LineText[256];
+        uint8_t InputFile[256];
+        int8_t CoordinateIndex, ItemIndex;
+    } L;
+    AssignText(L.InputFile,
+               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2BE0)), L.Temp)); /* Geldmenu.txt */
+    ResetText(L.InputFile);
+    READ_LINE_OR_HALT(L.InputFile, L.LineText);
+    for (L.ItemIndex = FIRST_FINANCE_LABEL;; L.ItemIndex++) {
+        READ_LINE_OR_HALT(L.InputFile, L.LineText);
+        PStrStore(L.LineText, ((TCaption *)Finance->WindowLabels - FIRST_FINANCE_LABEL)[L.ItemIndex], 255);
+        if (L.ItemIndex == LAST_FINANCE_LABEL)
+            break;
+    }
+    READ_LINE(L.InputFile, L.LineText);
+    PStrStore(L.LineText, Finance->CloseLabelBank, 255);
+    CloseText(L.InputFile);
+    AssignText(L.InputFile,
+               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2BED)), L.Temp)); /* Geldmenu.dat */
+    ResetText(L.InputFile);
+    for (L.ItemIndex = 0;; L.ItemIndex++) {
+        if (Eof(L.InputFile) == 0) {
+            ReadLnEnd(L.InputFile);
+            ARM_ENDS();
+        } else
+            Halt(0);
+        for (L.CoordinateIndex = 0;; L.CoordinateIndex++) {
+            _CX = (uint16_t)ReadInteger(L.InputFile);
+            FAR_CELL(uint16_t, (uint16_t (*)[4])Finance->ItemBounds, L.ItemIndex, L.CoordinateIndex, _DX) = _CX;
+            ReadEnd(L.InputFile);
+            if (L.CoordinateIndex == 3)
+                break;
+        }
+        if (L.ItemIndex == 117)
+            break;
+    }
+    CloseText(L.InputFile);
+}
+#endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e2e6c */
+#define HISTORY (Window->HistoryGraphs - 2)[L.GraphIndex]
+#ifdef __BORLANDC__
+#define HISTORY_SAMPLE                                                                                                 \
+    (*(int32_t *)(_CX = L.SeriesIndex * 4, _DX = L.SampleIndex * 32, (uint8_t *)&HISTORY + _DX + _CX - 4))
+#else
+#define HISTORY_SAMPLE HISTORY.Rows[L.SampleIndex][L.SeriesIndex - 1]
+#endif
+#define FILL_HISTORY(Value)                                                                                            \
+    for (L.SeriesIndex = 1;; L.SeriesIndex++) {                                                                        \
+        for (L.SampleIndex = 0;; L.SampleIndex++) {                                                                    \
+            HISTORY_SAMPLE = Value;                                                                                    \
+            if (L.SampleIndex == 119)                                                                                  \
+                break;                                                                                                 \
+        }                                                                                                              \
+        if (L.SeriesIndex == 8)                                                                                        \
+            break;                                                                                                     \
+    }
+/* FRAME 262 */
+void InitializeFinanceWindow(TFinanceWindowState *Window)
+{
+    struct {
+        uint8_t Temp[256];
+        int SeriesIndex, SampleIndex;
+        int8_t GraphIndex, AccountIndex;
+    } L;
+    Window->ViewMode = 0;
+    *(void **)&Window->ItemBounds = GetMem(0x3B0);
+    *(void **)&Window->WindowLabels = GetMem(0x1900);
+    *(void **)&Window->CloseLabelBank = GetMem(0x100);
+    *(void **)&Window->HistoryGraphs = GetMem(0x3C28);
+    for (L.GraphIndex = 2;; L.GraphIndex++) {
+        _AL = L.GraphIndex;
+        if (_AL == 2 || _AL == 3) {
+            HISTORY.MinValue = -1;
+            HISTORY.MaxValue = 1;
+            HISTORY.Count = 1;
+            HISTORY.First = 0;
+            FILL_HISTORY(0);
+            ARM_ENDS();
+        } else if (_AL == 4) {
+            HISTORY.MinValue = 0;
+            HISTORY.MaxValue = 2;
+            HISTORY.Count = 1;
+            HISTORY.First = 0;
+            FILL_HISTORY(0);
+            ARM_ENDS();
+        } else if (_AL == 5) {
+            HISTORY.MinValue = 1;
+            HISTORY.MaxValue = 100;
+            HISTORY.Count = 1;
+            HISTORY.First = 0;
+            FILL_HISTORY(50);
+        }
+        if (L.GraphIndex == 5)
+            break;
+    }
+    LoadFinanceWindowData(Window);
+    for (L.AccountIndex = FIRST_FINANCE_ACCOUNT;; L.AccountIndex++) {
+        ACCOUNT_VALUE(Window, L.AccountIndex) = 0;
+        if (L.AccountIndex == PERIOD_TOTAL_ACCOUNT)
+            break;
+    }
+    ACCOUNT_VALUE(Window, BALANCE_ACCOUNT) = GetActorBalance(PLAYER);
+    ACCOUNT_VALUE(Window, LOAN_ACCOUNT) = -GetActorLoanBalance(PLAYER);
+    ACCOUNT_VALUE(Window, NET_ACCOUNT) = LONG_DIFFERENCE(GetActorLoanBalance(PLAYER), GetActorBalance(PLAYER));
+    CREATE_BITMAP(Window->Bitmaps[0]);
+    CREATE_BITMAP(Window->Bitmaps[1]);
+    CREATE_BITMAP(Window->Bitmaps[2]);
+    CREATE_BITMAP(Window->Bitmaps[3]);
+    CREATE_BITMAP(Window->Bitmaps[4]);
+    CREATE_BITMAP(Window->Bitmaps[5]);
+    CREATE_BITMAP(Window->Bitmaps[7]);
+    CREATE_BITMAP(Window->Bitmaps[8]);
+    CREATE_BITMAP(Window->Bitmaps[9]);
+    CREATE_BITMAP(Window->Bitmaps[10]);
+    CREATE_BITMAP(Window->Bitmaps[6]);
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DB0), Window->Bitmaps[0]);  /* spieler.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DBC), Window->Bitmaps[1]);  /* geldfin.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DC8), Window->Bitmaps[2]);  /* geldbil.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DD4), Window->Bitmaps[3]);  /* geldstat.bmp */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DE1), Window->Bitmaps[4]);  /* geldmenu.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DEE), Window->Bitmaps[5]);  /* geldueb.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DFA), Window->Bitmaps[7]);  /* geldb1pr.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E07), Window->Bitmaps[8]);  /* geldb7pr.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E14), Window->Bitmaps[9]);  /* geldb3pr.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E21), Window->Bitmaps[10]); /* geldb2pr.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E2E), Window->Bitmaps[6]);  /* geldmepr.BMP */
+    CREATE_BITMAP(Window->Bitmaps[13]);
+    CREATE_BITMAP(Window->Bitmaps[14]);
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E3B), Window->Bitmaps[13]); /* geldb5.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E46), Window->Bitmaps[14]); /* geldb5pr.BMP */
+    TBitmapButton__Initialize(&Window->Bitmaps[13], &Window->Bitmaps[14], CommonCaptionsPtr[21], 9, 8, 5, 112, 32,
+                              VMT_OFFSET(TNativeFinanceMenuButton_VMT), &Window->MenuButton);
+    CREATE_BITMAP(Window->Bitmaps[11]);
+    CREATE_BITMAP(Window->Bitmaps[12]);
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E53), Window->Bitmaps[11]); /* geldch.BMP */
+    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E5E), Window->Bitmaps[12]); /* geldchpr.BMP */
+    TBitmapToggle__Initialize(&Window->Bitmaps[11], &Window->Bitmaps[12],
+                              ((TCaption *)Window->WindowLabels)[31 - FIRST_FINANCE_LABEL], 0, 9, 242, 124, 130, 18,
+                              VMT_OFFSET(TNativeFinanceValueToggle_VMT), &Window->ValueToggle);
+    TTextLabel__Initialize(CommonCaptionsPtr[22], 0, 9, 10, 124, 200, 18, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Window->PrimaryCaption);
+    TTextLabel__Initialize(CommonCaptionsPtr[23], 0, 9, 20, 145, 190, 18, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Window->SecondaryCaption);
+    TTextLabel__Initialize(CODE_LITERAL(0x2E6B), 2, 9, 266, 145, 104, 18, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Window->ValueCaption);
+    TControl__SetWidth(Window->ItemBounds[0].Right + 1, Window);
+    TControl__SetTop(0, Window);
+    TControl__SetLeft(DisplayWidth - Window->ItemBounds[0].Right, Window);
+    TControl__SetWidth(Window->ItemBounds[4].Right + 1, Window->Heading);
+    TControl__SetHeight(Window->ItemBounds[4].Bottom + 1, Window->Heading);
+    TControl__SetLeft(Window->ItemBounds[1].Left, Window->Heading);
+    TControl__SetTop(Window->ItemBounds[1].Top, Window->Heading);
+    TControl__SetWidth(Window->ItemBounds[17].Right + 1, Window->Image);
+    TControl__SetHeight(Window->ItemBounds[17].Bottom + 1, Window->Image);
+    TControl__SetLeft(Window->ItemBounds[2].Left, Window->Image);
+    TControl__SetTop(Window->ItemBounds[2].Top, Window->Image);
+    TControl__SetWidth(Window->ItemBounds[8].Right + 1, Window->Menu);
+    TControl__SetHeight(Window->ItemBounds[8].Bottom + 1, Window->Menu);
+    TControl__SetLeft(Window->ItemBounds[3].Left, Window->Menu);
+    TControl__SetTop(Window->ItemBounds[3].Top, Window->Menu);
+    DrawFinanceHeading(Window);
+    RedrawFinanceWindow(Window);
+    VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_ENABLE)(*(TObject *)&Window->Menu, &Window->MenuButton);
+    DrawFinanceMenuSelection(Window);
+    TControl__SetHeight(0, Window);
+    TForm__Show(Window);
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x000e38d2 */
 /* FRAME 2 */
 void ReleaseFinanceWindowResources(TFinanceWindowState *Window)
@@ -573,6 +1117,50 @@ void ReleaseFinanceWindowResources(TFinanceWindowState *Window)
     TObject__Free(Window->Bitmaps[10]);
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x000e39bf */
+#define SELECT_MODE(Mode)                                                                                              \
+    {                                                                                                                  \
+        if (Self->ViewMode != (Mode))                                                                                  \
+            SetFinanceViewMode(Mode, Self);                                                                            \
+    }
+void TGeldmenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TFinanceWindowState *Self)
+{
+    if (Shift == 0 || Shift == 1) { /* ssShift */
+        _AX = *Key;
+        if (_AX == 13 || _AX == 27) /* VK_RETURN, VK_ESCAPE */
+            CloseFinanceWindow(Self);
+        else if (_AX == 32) /* VK_SPACE */
+            TControl__BringToFront(MainScreenFormPtr);
+        else if (_AX == 37) /* VK_LEFT */
+            SetFinanceViewMode(FinancePreviousMode[(int8_t)Self->ViewMode], Self);
+        else if (_AX == 39) /* VK_RIGHT */
+            SetFinanceViewMode(FinanceNextMode[(int8_t)Self->ViewMode], Self);
+        else if (_AX == '1')
+            SELECT_MODE(0)
+        else if (_AX == '2')
+            SELECT_MODE(1)
+        else if (_AX == '3')
+            SELECT_MODE(2)
+        else if (_AX == '4')
+            SELECT_MODE(3)
+        else if (_AX == '5')
+            SELECT_MODE(4)
+        else if (_AX == '6')
+            SELECT_MODE(5)
+        else
+            THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
+    } else if (Shift == 2) { /* ssAlt */
+        if (*Key == 115) {   /* VK_F4 */
+            *Key = 255;
+            CloseFinanceWindow(Self);
+        }
+    }
+}
+#endif
+#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e3b27 */

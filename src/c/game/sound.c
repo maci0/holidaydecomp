@@ -20,18 +20,6 @@
 
 #define SABOTAGE_EVENT_SLOTS 5
 #define BUILDING_EVENT_SLOTS 3
-#define SABOTAGE_PIRANHAS 0 /* MAP's sabotage kinds */
-#define SABOTAGE_BOMB 1
-#define SABOTAGE_STINK_BOMB 2
-#define SABOTAGE_SHARK_DIVER 3
-#define SABOTAGE_RATS 4
-#define SABOTAGE_RUNWAY_SOAP 5
-#define SABOTAGE_CONSTRUCTION_DELAY 6
-#define SABOTAGE_SMEAR_CAMPAIGN 7
-#define SABOTAGE_ROAD 8
-#define SHARK_ACTOR 3        /* MAP.SharkActorKind */
-#define CONSTRUCTION_SITE 31 /* MAP.ConstructionSiteTileKind */
-#define STATUS_SABOTAGE_NOT_POSSIBLE 26
 #define SABOTAGE_BUILDING(Delay)                                                                                       \
     {                                                                                                                  \
         if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[X][Y])) {                                          \
@@ -120,8 +108,7 @@ void NEAR ReplaceBuildingFootprintKind(uint16_t OriginY, uint16_t OriginX, uint8
         TAccountingCategoryNode *With; /* with Node^ */
         With = Node;
         Region = FindRegionById(GetRegionIdAtCell(With->TileX, With->TileY));
-        With->AllocatedQuantity =
-            MinInt32((int32_t)PlacementRules[With->Kind].Capacity, ((TRegionStatistics *)Region->Boards[1])->Total);
+        With->AllocatedQuantity = MinInt32((int32_t)PlacementRules[With->Kind].Capacity, Region->Boards[1].Total);
         With->CapacityPercent =
             LONG_QUOTIENT((int32_t)PlacementRules[With->Kind].Capacity, With->AllocatedQuantity * 100);
     } else if (IN_SET(ResetAmountBuildingKinds, Kind)) {
@@ -395,7 +382,7 @@ void ClearActorOwnedMapObjects(uint8_t Actor)
             if ((!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[TileX][TileY]) ||
                  IN_RANGE(TerrainBaseKindMap[TileX][TileY], FIRST_ROAD_TERRAIN, LAST_RIVER_BRIDGE_TERRAIN)) &&
                 TileOwnerIdMap[TileX][TileY] == Actor) {
-                DemolishTileOrBuilding((void *)MAKE_LONG(TileX, TileY), 0);
+                DemolishTileOrBuilding(MAKE_LONG(TileX, TileY), 0);
                 if (PrimaryActorTileStateMap[TileX][TileY] != 255 || SecondaryActorTileStateMap[TileX][TileY] != 255) {
                     Last = ActorSlotHighWater;
                     ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
@@ -439,7 +426,7 @@ void ApplyStormSurge(void)
                 if (GetMinCellHeight(TileX, TileY) <= 1) {
                     if (TileOwnerIdMap[TileX][TileY] == 1)
                         COMPENSATE_HALF_PRICE(TileX, TileY);
-                    DemolishTileOrBuilding((void *)MAKE_LONG(TileX, TileY), 0);
+                    DemolishTileOrBuilding(MAKE_LONG(TileX, TileY), 0);
                 }
                 if (GetMinCellHeight(TileX, TileY) <= 1 && (PrimaryActorTileStateMap[TileX][TileY] != 255 ||
                                                             SecondaryActorTileStateMap[TileX][TileY] != 255)) {
@@ -503,7 +490,7 @@ void ApplyEarthquakeDamageBatch(void)
             if (TileOwnerIdMap[TileX][TileY] == 1)
                 COMPENSATE_HALF_PRICE(TileX, TileY);
             ClearTileActorsAndSpawnDemolition(TileY, TileX);
-            DemolishTileOrBuilding((void *)MAKE_LONG(TileX, TileY), 0);
+            DemolishTileOrBuilding(MAKE_LONG(TileX, TileY), 0);
         }
         if (SampleIndex == 100)
             break;
@@ -622,7 +609,7 @@ void NEAR ClearSabotageTargetAtTile(int Y, int X)
     int LastX, LastY;
     Kind = StructureTileKindMap[X][Y];
     ClearTileActorsAndSpawnDemolition(Y, X);
-    DemolishTileOrBuilding((void *)MAKE_LONG(X, Y), 0);
+    DemolishTileOrBuilding(MAKE_LONG(X, Y), 0);
     ClearToolPreviewActorSlots(Y, X);
     if (!IN_SET(TerrainLikeStructureKinds, Kind)) {
         LastX = Footprints[Kind].Width + X - 1;
@@ -1173,6 +1160,32 @@ void SoundReadStateHook(void *StateFile)
 }
 #endif
 
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00142577 */
+#define SOUND_EFFECT_COUNT 42
+/* FRAME 2 */
+void ShutdownWaveMixer(void)
+{
+    int WaveIndex;
+    if (GameFeatureFlags[2] != 0) {
+        SetWaveOutputVolume(SavedOutputVolume);
+        if (WaveMixSession == 0) {
+            ARM_ENDS();
+            goto Done;
+        }
+        WaveMixCloseChannel(WaveMixSession, 0, WAVE_MIX_ALL);
+        for (WaveIndex = 1;; WaveIndex++) {
+            if (WaveHandles[WaveIndex] != 0)
+                WaveMixFreeWave(WaveMixSession, WaveHandles[WaveIndex]);
+            if (WaveIndex == SOUND_EFFECT_COUNT)
+                break;
+        }
+        WaveMixCloseSession(WaveMixSession);
+    Done:;
+    }
+}
+#endif
+
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00142824 */
@@ -1319,6 +1332,54 @@ void NEAR GetSoundEffectFilePath(uint8_t *Result, uint8_t WaveIndex)
 #undef EFFECT_PATH
 #endif
 #pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00142f5e */
+/* FRAME 908 */
+void InitializeWaveMixer(void)
+{
+    struct {
+        uint8_t Temp[256];
+        char FileName[102];
+        uint16_t WaveResult;
+        uint8_t Unused[514];
+        uint16_t WaveIndex, Error;
+        TWaveMixConfig Config;
+        TWaveMixInfo Info;
+    } L;
+    if (GameFeatureFlags[2] != 0) {
+        L.WaveResult = waveOutGetVolume(0, &StereoVolume);
+        WaveEffectsVolume = LONG_LOW_WORD(StereoVolume) / VOLUME_STEP;
+        NewsVolume = WaveEffectsVolume;
+        SavedOutputVolume = WaveEffectsVolume;
+        MidiVolumePercent = WaveEffectsVolume;
+        FillChar(&WaveHandles[1], SOUND_EFFECT_COUNT * sizeof(int32_t), 0);
+        WaveMixSession = 0;
+        L.Info.Size = sizeof(TWaveMixInfo);
+        if (WaveMixGetInfo(&L.Info) != 0)
+            MessageBeep(0xFFFF);
+        L.Config.Size = sizeof(TWaveMixConfig);
+        L.Config.Flags = WAVE_MIX_CONFIG_CHANNELS;
+        L.Config.Channels = 1;
+        WaveMixSession = WaveMixConfigureInit(&L.Config);
+        for (L.WaveIndex = 1;; L.WaveIndex++) {
+            StrPCopy(L.FileName, (GetSoundEffectFilePath(L.Temp, (uint8_t)L.WaveIndex), L.Temp));
+            WaveHandles[L.WaveIndex] = WaveMixOpenWave(WaveMixSession, L.FileName, 0, WAVE_MIX_FILE);
+            SoundLoadedFlags[L.WaveIndex] = WaveHandles[L.WaveIndex] != 0;
+            (SoundReplayCountdowns - 1)[L.WaveIndex] = 0;
+            if (L.WaveIndex == SOUND_EFFECT_COUNT)
+                break;
+        }
+        L.Error = WaveMixOpenChannel(WaveMixSession, 0, WAVE_MIX_ALL);
+        if (L.Error != 0) {
+            MessageBeep(0xFFFF);
+            MessageBeep(0xFFFF);
+        }
+        WaveMixerActive = 0;
+        ActivateWaveMixer();
+    }
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001430b6 */

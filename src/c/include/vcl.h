@@ -30,9 +30,19 @@ typedef struct {
 #define TGraphic__LoadFromFile(FileName, Graphic) (*(TLoadFromFile *)(*(uint8_t **)(Graphic) + 0x30))(FileName, Graphic)
 /* virtual TWinControl.SetFocus: VMT slot 0x78 */
 #define TWinControl__SetFocus(Control) (*(TFarMethod *)(*(uint8_t **)(Control) + 0x78))(Control)
+/* virtual TControl.Repaint: VMT slot 0x48 */
+#define TControl__Repaint(Control) (*(TFarMethod *)(*(uint8_t **)(Control) + 0x48))(Control)
+#define TIMER_ENABLED(Timer) (((uint8_t *)(Timer))[0x1A])                     /* TTimer.Enabled */
+#define TIMER_INTERVAL(Timer) (*(uint16_t *)((uint8_t *)(Timer) + 0x1C))      /* TTimer.Interval */
 #define COMPONENT_TAG(Component) (*(int32_t *)((uint8_t *)(Component) + 0xC)) /* TComponent.Tag */
 
+#define MEDIA_FILE_NAME(Player) ((uint8_t *)(Player) + 0x1CB)                /* TMediaPlayer.FileName */
+#define MEDIA_ERROR(Player) (*(int32_t *)((uint8_t *)(Player) + 0x1BE))      /* TMediaPlayer.Error */
 #define MEDIA_DEVICE_ID(Player) (*(uint16_t *)((uint8_t *)(Player) + 0x1AF)) /* TMediaPlayer.DeviceID */
+/* TShiftState with one key held */
+#define SHIFT_KEY 1
+#define ALT_KEY 2
+#define CTRL_KEY 4
 #define CURSOR_DEFAULT 0
 #define CURSOR_HOURGLASS (-11)
 
@@ -44,6 +54,8 @@ extern void TMediaPlayer__Close(void *Self);
 extern void TMediaPlayer__Play(void *Self);
 extern void TMediaPlayer__Stop(void *Self);
 extern void TMediaPlayer__Eject(void *Self);
+extern int32_t TMediaPlayer__GetPosition(void *Self);
+extern int32_t TMediaPlayer__GetLength(void *Self);
 extern void *TImage__GetCanvas(void *Self);
 extern void TTimer__SetEnabled(uint8_t Value, void *Self);
 extern void TTimer__SetInterval(uint16_t Value, void *Self);
@@ -53,6 +65,7 @@ extern uint16_t TCanvas__GetHandle(void *Self);
 extern void TPicture__LoadFromFile(uint8_t *FileName, void *Self);
 extern void *TBitmap__Create(uint8_t Alloc, void *Vmt);
 extern void *TBitmap__GetCanvas(void *Self);
+extern uint8_t TWinControl__Focused(void *Self);
 extern void TControl__SetLeft(int Value, void *Self);
 extern void TControl__SetTop(int Value, void *Self);
 extern void TControl__SetWidth(int Value, void *Self);
@@ -62,6 +75,7 @@ extern void TControl__SetClientWidth(int Value, void *Self);
 extern int TControl__GetClientHeight(void *Self);
 extern void TControl__SetClientHeight(int Value, void *Self);
 extern void TControl__SetEnabled(uint8_t Value, void *Self);
+extern void TControl__SetVisible(uint8_t Value, void *Self);
 extern void TControl__SetCursor(int Value, void *Self);
 extern void TControl__BringToFront(void *Self);
 extern void TControl__Show(void *Self);
@@ -71,6 +85,7 @@ extern void *TForm__Create(TObject Owner, uint8_t Alloc,
                            void *Vmt); /* inherited: the form class does not override Create */
 extern void TForm__SetClientWidth(int Value, void *Self);
 extern void TForm__SetClientHeight(int Value, void *Self);
+extern void TForm__SetVisible(uint8_t Value, void *Self);
 extern void TForm__Close(void *Self);
 extern void TForm__Hide(void *Self);
 extern void TForm__Show(void *Self);
@@ -79,5 +94,11 @@ extern void TApplication__Minimize(void *Self);
 extern void TApplication__Restore(void *Self);
 extern void TApplication__ProcessMessages(void *Self);
 extern void TApplication__Terminate(void *Self);
+
+#define MT_ERROR 1
+#define MB_OK_SET 4 /* [mbOK] */
+#define MT_INFORMATION 2
+#define MR_OK 1
+extern int MessageDlg(uint8_t *Message, uint8_t DialogType, uint16_t Buttons, int32_t HelpContext); /* Dialogs */
 
 #endif

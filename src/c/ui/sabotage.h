@@ -19,4 +19,5 @@ extern void FreeSabotageData(void);
 extern void SabotageReadStateHook(void *StateFile);  /* ReadStateHook */
 extern void SabotageWriteStateHook(void *StateFile); /* WriteStateHook */
 
+extern void ApplySelectedMapTool(void);
 #endif

@@ -32,6 +32,7 @@ void THintergrund__AppOnActivate(TObject Sender, void *Self)
     if (WindowActivationRestoreStorage[0] != 0)
         RestoreAndFocusGameWindows();
 }
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00002254 */
@@ -77,12 +78,15 @@ void THintergrund__FilmPanelClick(TObject Sender, THintergrund *Self)
 }
 #endif
 
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00003a36 */
 void THintergrund__backgroundimageClick(TObject Sender, void *Self)
 {
     THintergrund__FilmPanelClick(Sender, Self);
 }
+#endif
 
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00003a77 */
 void THintergrund__FormActivate(TObject Sender, void *Self)
 {

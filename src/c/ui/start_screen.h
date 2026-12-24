@@ -42,5 +42,19 @@ typedef struct TStartform {
 } TStartform;
 
 extern void NEAR SelectStartColor(uint8_t SelectedColor);
+extern void InitializeStartWindow(TStartform *Window);
+extern void ShowStartWindow(TStartform *Window);
+extern void ReleaseStartWindowBitmaps(TStartform *Window);
+extern uint8_t FAR CDECL TStartform_VMT[]; /* class reference: far pointer to the VMT */
 
+extern uint8_t NEAR TStartEconomyLevelSlider_VMT[], NEAR TStartRiverCountSlider_VMT[],
+    NEAR TStartTerrainPresetColumn_VMT[], NEAR TStartTerrainPresetRow_VMT[], NEAR TStartOpponentCountSlider_VMT[],
+    NEAR TStartGameButton_VMT[], NEAR TStartScenarioModeButton_VMT[], NEAR TStartLoadButton_VMT[],
+    NEAR TStartExitButton_VMT[], NEAR TStartMode0Toggle_VMT[], NEAR TStartMode2Toggle_VMT[],
+    NEAR TStartMode1Toggle_VMT[], NEAR TStartTextInput_VMT[], NEAR TStartYellowToggle_VMT[],
+    NEAR TStartOrangeToggle_VMT[], NEAR TStartRedToggle_VMT[], NEAR TStartPurpleToggle_VMT[],
+    NEAR TStartPinkToggle_VMT[], NEAR TStartCyanToggle_VMT[], NEAR TStartBlueToggle_VMT[], NEAR TStartGreenToggle_VMT[],
+    NEAR TStartScenario1Toggle_VMT[], NEAR TStartScenario2Toggle_VMT[], NEAR TStartScenario3Toggle_VMT[],
+    NEAR TStartScenario4Toggle_VMT[], NEAR TStartScenario5Toggle_VMT[], NEAR TStartScenario6Toggle_VMT[],
+    NEAR TStartAuxiliaryButton_VMT[]; /* DATEN.TNative..., some shortened */
 #endif

@@ -12,4 +12,10 @@ typedef struct TPauseform {
     void *PauseBitmap; /* TBitmap */
 } TPauseform;
 
+extern void ClosePauseWindow(TPauseform *PauseWindow);
+extern void ShowPauseWindow(TPauseform *PauseWindow);
+extern uint8_t FAR CDECL TPauseform_VMT[]; /* class reference: far pointer to the VMT */
+#define PAUSE_WIDTH 350
+#define PAUSE_HEIGHT 210
+
 #endif

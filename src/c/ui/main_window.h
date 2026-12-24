@@ -32,6 +32,9 @@ typedef struct THauptschirm {
     TBitmapToggle MainCompassToggle; /* TMainCompassToggle */
 } THauptschirm;
 
+extern TControlFields *NEAR MainScreenControl; /* MAP.MainScreenFormPtr */
+extern uint8_t NEAR TMainMinimizeButton_VMT[], NEAR TMainCloseButton_VMT[], NEAR TMainCompassToggle_VMT[];
+
 extern void RedrawMainMap(void *UnusedWindow);
 extern void HideMainInfoBox(void *UnusedWindow);
 extern void IslandInfoButtonHook(void *UnusedWindow);
@@ -50,9 +53,12 @@ extern int32_t VerticalMapScrollbarThumbY(THauptschirm *Window);
 extern int32_t HorizontalMapScrollbarThumbX(THauptschirm *Window);
 extern void PauseMainAnimationTimer(void);
 extern void ResumeMainAnimationTimer(void);
-extern void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self);
+extern void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THauptschirm *Self);
 extern void ScrollMainMapViewport(int DeltaX, int DeltaY, THauptschirm *Window);
 extern void ReadMainWindowState(void *Stream, struct THauptschirm *Window);
 extern void WriteMainWindowState(void *Stream, struct THauptschirm *Window);
+extern void StepVerticalMapScrollbar(int Delta, THauptschirm *Window);
+extern void StepHorizontalMapScrollbar(int Delta, THauptschirm *Window);
 
+extern void ShowInfoBoxAtCursor(void *UnusedWindow);
 #endif

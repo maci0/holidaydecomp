@@ -13,6 +13,38 @@ void TCreditCloseButton__Activate(void *Self)
 #endif
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00063c42 */
+/* FRAME 256 */
+void ShowCredits(TCreditform *Window)
+{
+    uint8_t Temp[256];
+    CREATE_BITMAP(Window->CreditBackgroundBitmap);
+    CREATE_BITMAP(Window->CreditButtonBitmap);
+    CREATE_BITMAP(Window->CreditPressedButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x3C21), Window->CreditBackgroundBitmap);    /* credits.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x3C2D), Window->CreditButtonBitmap);        /* stkn.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x3C36), Window->CreditPressedButtonBitmap); /* stknpr.bmp */
+    TBitmapButton__Initialize(&Window->CreditButtonBitmap, &Window->CreditPressedButtonBitmap, CommonCaptionsPtr[13], 9,
+                              248, 452, 144, 22, VMT_OFFSET(TNativeCreditCloseButton_VMT), &Window->CreditCloseButton);
+    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], CODE_LITERAL(0x3C41), 9, 0, 0, 16, 16,
+                              VMT_OFFSET(TNativeCreditCloseButton_VMT), &Window->CreditCornerCloseButton);
+    TControl__SetHeight(480, Window->Bild);
+    TControl__SetWidth(640, Window->Bild);
+    TControl__SetTop(0, Window->Bild);
+    TControl__SetLeft(0, Window->Bild);
+    TCanvas__Draw(0, 0, *(TObject *)&Window->CreditBackgroundBitmap, TImage__GetCanvas(Window->Bild));
+    TControl__SetHeight(480, Window);
+    TControl__SetWidth(640, Window);
+    TControl__SetTop((int)(DisplayHeight - 480) / 2, Window);
+    TControl__SetLeft((int)(DisplayWidth - 640) / 2, Window);
+    VMT_METHOD(TDrawMethod, Window->CreditCornerCloseButton.Control, VMT_ENABLE)(*(TObject *)&Window->Bild,
+                                                                                 &Window->CreditCornerCloseButton);
+    TControl__SetEnabled(0, OptionsFormPtr);
+    TForm__Show(Window);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00063e6f */
 void CloseCredits(TCreditform *Window)
 {
@@ -29,10 +61,10 @@ void CloseCredits(TCreditform *Window)
 /* ADDRESS: MAIN 0x00063ec4 */
 void TCreditform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TCreditform *Self)
 {
-    if (VMT_METHOD(TPointerMethod, Self->CreditCornerCloseButton.Control, 0x1C)(X, Y, *(TObject *)&Self->Bild,
-                                                                                &Self->CreditCornerCloseButton) ||
-        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, 0x1C)(X, Y, *(TObject *)&Self->Bild,
-                                                                          &Self->CreditCloseButton))
+    if (VMT_METHOD(TPointerMethod, Self->CreditCornerCloseButton.Control,
+                   VMT_MOUSE_DOWN)(X, Y, *(TObject *)&Self->Bild, &Self->CreditCornerCloseButton) ||
+        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, VMT_MOUSE_DOWN)(X, Y, *(TObject *)&Self->Bild,
+                                                                                    &Self->CreditCloseButton))
         TControl__Refresh(Self->Bild);
 }
 #endif
@@ -41,10 +73,10 @@ void TCreditform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, i
 /* ADDRESS: MAIN 0x00063f22 */
 void TCreditform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TCreditform *Self)
 {
-    if (VMT_METHOD(TPointerMethod, Self->CreditCornerCloseButton.Control, 0x20)(X, Y, *(TObject *)&Self->Bild,
-                                                                                &Self->CreditCornerCloseButton) ||
-        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, 0x20)(X, Y, *(TObject *)&Self->Bild,
-                                                                          &Self->CreditCloseButton))
+    if (VMT_METHOD(TPointerMethod, Self->CreditCornerCloseButton.Control,
+                   VMT_MOUSE_UP)(X, Y, *(TObject *)&Self->Bild, &Self->CreditCornerCloseButton) ||
+        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, VMT_MOUSE_UP)(X, Y, *(TObject *)&Self->Bild,
+                                                                                  &Self->CreditCloseButton))
         TControl__Refresh(Self->Bild);
 }
 #endif

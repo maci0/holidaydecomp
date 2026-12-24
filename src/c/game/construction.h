@@ -36,5 +36,7 @@ extern void AddBuildingToMatchingChoices(uint8_t BuildingKind);
 extern void AssignActorBuildingChoice(uint8_t BuildingKind, uint8_t ActorIndex);
 extern void ReadBuildState(void *StateFile);
 extern void WriteBuildState(void *StateFile);
+extern void NEAR QueueBuildRouteStartsAroundFootprint(uint8_t Kind, int32_t Origin, uint8_t Actor);
+extern void InitializeAuctionBidLimits(int32_t Amount);
 
 #endif

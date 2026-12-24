@@ -11,7 +11,7 @@ typedef struct TKompassform {
     TFormFields Form;
     void *Bild;                   /* TImage */
     void *Bitmaps[9];             /* TBitmap */
-    TBitmapToggle ModeButtons[4]; /* south, west, north, east */
+    TBitmapToggle ModeButtons[4]; /* south, east, north, west */
     TBitmapButton CollapseButton; /* TCompassCollapseButton */
     struct {
         uint8_t Active;
@@ -20,10 +20,13 @@ typedef struct TKompassform {
         uint8_t Latched;
     } Drag;
 } TKompassform;
+extern uint8_t NEAR TCompassCollapseButton_VMT[], NEAR TNativeCompassSouthToggle_VMT[],
+    NEAR TNativeCompassEastToggle_VMT[], NEAR TNativeCompassNorthToggle_VMT[], NEAR TNativeCompassWestToggle_VMT[];
 
-extern void TKompassform__InitializeCompass(void *Self);
+extern void TKompassform__InitializeCompass(TKompassform *Self);
 extern void ReleaseCompassWindowResources(TKompassform *Window);
-extern void ExpandCompass(void *Window);
+extern void ExpandCompass(TKompassform *Window);
 extern void CollapseCompass(void *Window);
+extern void RefreshCompassModeSelection(TKompassform *Window);
 
 #endif

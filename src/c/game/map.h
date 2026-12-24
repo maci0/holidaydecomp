@@ -29,6 +29,7 @@ extern void NEAR RebuildLandRegions(void);
 extern void NEAR ApplyInitialCoarseMapEffects(void);
 extern void InitializeMapDataGrids(void);
 extern void ReleaseMapDataGrids(void);
+extern void UpdateTerrainSlopesInRect(uint8_t FirstTileX, uint8_t FirstTileY, uint8_t LastTileX, uint8_t LastTileY);
 extern uint16_t NEAR RaiseTerrainVertexFree(int VertexX, int VertexY);
 extern uint16_t NEAR LowerTerrainVertexFree(int VertexX, int VertexY);
 extern uint16_t NEAR RaiseHeightWithinBounds(int VertexX, int VertexY);

@@ -15,9 +15,13 @@ typedef struct TDateimenue {
     TBitmapButton FileListUpButton, FileListDownButton;
 } TDateimenue;
 
-extern void ActivateFileMenuSave(void *View);
+extern void ActivateFileMenuSave(TDateimenue *Window);
 extern void LoadSelectedFileMenuGame(TDateimenue *Window);
 extern void ResetFileMenuState(void);
+#ifdef ENGLISH
+extern void DeleteSelectedMapFile(TDateimenue *Window);
+#endif
+extern void PopulateFileMenuMapList(TDateimenue *Window);
 extern void NEAR ScanFileMenuMaps(void);
 extern void FileMenuReadStateHook(void *StateFile);  /* ReadStateHook */
 extern void FileMenuWriteStateHook(void *StateFile); /* WriteStateHook */

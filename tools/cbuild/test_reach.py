@@ -40,3 +40,8 @@ def test_backward_jumps_keep_the_full_range() -> None:
 def test_a_listing_that_does_not_fit_the_object_is_an_error() -> None:
     with pytest.raises(ValueError, match="was assembled as"):
         widen(listing("je"), {"F": b"\x7c\x00\xc3"})
+
+
+def test_methods_are_widened_too() -> None:
+    asm = listing("jmp").replace("F\t", "T@F\t")
+    assert widen(asm, {"T@F": bytes([0xEB, 127]) + NOP * 127 + b"\xc3"}) is not None

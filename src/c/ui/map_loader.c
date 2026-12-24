@@ -3,6 +3,7 @@
 #include "vcl.h"
 #include "data.h"
 #include "render/bitmap_controls.h"
+#include "ui/background.h"
 #include "ui/map_loader.h"
 
 #ifdef SPLICE
@@ -41,11 +42,12 @@ void TLoaderUpButton__Activate(TBitmapButton *Self)
     L.MapList = &LoadGameFormPtr->MapList;
     if (TBitmapList__CanScrollBackward(L.MapList) != 0) {
         L.MapList->FirstVisibleIndex--;
-        VMT_METHOD(TDrawMethod, L.MapList->Control, 0x14)(LADEN_BILD(LoadGameFormPtr), L.MapList); /* Draw */
+        VMT_METHOD(TDrawMethod, L.MapList->Control, VMT_DRAW)(LADEN_BILD(LoadGameFormPtr), L.MapList); /* Draw */
     }
     if (TBitmapList__CanScrollBackward(L.MapList) == 0) {
-        VMT_METHOD(TRestoreMethod, Self->Control, 0x10)(LADEN_BILD(LoadGameFormPtr), &LoadGameFormPtr->BackgroundBitmap,
-                                                        Self); /* Disable(Bild, BackgroundBitmap) */
+        VMT_METHOD(TRestoreMethod, Self->Control, VMT_DISABLE)(LADEN_BILD(LoadGameFormPtr),
+                                                               &LoadGameFormPtr->BackgroundBitmap,
+                                                               Self); /* Disable(Bild, BackgroundBitmap) */
     }
     if (TBitmapList__CanScrollForward(L.MapList) != 0) {
         VMT_METHOD(TDrawMethod, LoadGameFormPtr->DownButton.Control,
@@ -65,15 +67,16 @@ void TLoaderDownButton__Activate(TBitmapButton *Self)
     L.MapList = &LoadGameFormPtr->MapList;
     if (TBitmapList__CanScrollForward(L.MapList) != 0) {
         L.MapList->FirstVisibleIndex++;
-        VMT_METHOD(TDrawMethod, L.MapList->Control, 0x14)(LADEN_BILD(LoadGameFormPtr), L.MapList); /* Draw */
+        VMT_METHOD(TDrawMethod, L.MapList->Control, VMT_DRAW)(LADEN_BILD(LoadGameFormPtr), L.MapList); /* Draw */
     }
     if (TBitmapList__CanScrollForward(L.MapList) == 0) {
-        VMT_METHOD(TRestoreMethod, Self->Control, 0x10)(LADEN_BILD(LoadGameFormPtr), &LoadGameFormPtr->BackgroundBitmap,
-                                                        Self); /* Disable(Bild, BackgroundBitmap) */
+        VMT_METHOD(TRestoreMethod, Self->Control, VMT_DISABLE)(LADEN_BILD(LoadGameFormPtr),
+                                                               &LoadGameFormPtr->BackgroundBitmap,
+                                                               Self); /* Disable(Bild, BackgroundBitmap) */
     }
     if (TBitmapList__CanScrollBackward(L.MapList) != 0) {
-        VMT_METHOD(TDrawMethod, LoadGameFormPtr->UpButton.Control, 0xC)(LADEN_BILD(LoadGameFormPtr),
-                                                                        &LoadGameFormPtr->UpButton); /* Enable(Bild) */
+        VMT_METHOD(TDrawMethod, LoadGameFormPtr->UpButton.Control,
+                   VMT_ENABLE)(LADEN_BILD(LoadGameFormPtr), &LoadGameFormPtr->UpButton); /* Enable(Bild) */
     }
 }
 #endif
@@ -215,6 +218,72 @@ void PopulateMapLoaderList(TLadenForm *Loader)
 #pragma option -O
 
 #ifdef SPLICE
+/* ADDRESS: MAIN 0x00073a95 */
+/* FRAME 256 */
+void QueueSelectedMapLoad(TLadenForm *State)
+{
+    uint8_t Temp[256];
+    PStrStore((PStrLoad(Temp, ((TCaption *)State->MapList.Items - 1)[State->MapList.SelectedIndex]),
+               PStrCat(Temp, CODE_LITERAL(0x3A90)), Temp), /* .map */
+              SelectedMapFileName, 12);
+    TForm__Hide(StartFormPtr);
+    COMPONENT_TAG(BackgroundFormPtr->Timer1) = 1000;
+    BackgroundFormPtr->LoadMapFlag = 1;
+    BackgroundFormPtr->ScenarioModeFlag = 0;
+    TTimer__SetInterval(1, BackgroundFormPtr->Timer1);
+    TTimer__SetEnabled(1, BackgroundFormPtr->Timer1);
+    CloseMapLoader(State);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00073b46 */
+#define ENABLE_CONTROL(Field)                                                                                          \
+    VMT_METHOD(TDrawMethod, Self->Field.Control, VMT_ENABLE)(*(TObject *)&Self->Bild, &Self->Field)
+#define NO_CAPTION CODE_LITERAL(0x3B45)
+/* FRAME 256 */
+void TLadenForm__InitializeMapLoader(TLadenForm *Self)
+{
+    uint8_t Temp[256];
+    Self->BackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
+    TGraphic__LoadFromFile(
+        (PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, CODE_LITERAL(0x3B38)), Temp), /* datwin2a.bmp */
+        Self->BackgroundBitmap);
+    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+                              VMT_OFFSET(TNativeLoaderCancelButton_VMT), &Self->CancelButton);
+    TBitmapButton__Initialize(&SharedButtonBitmaps[2], &SharedButtonBitmaps[3], CommonCaptionsPtr[7], 9, 34, 186, 78,
+                              17, VMT_OFFSET(TNativeLoaderLoadButton_VMT), &Self->LoadButton);
+    TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 24, 46, 96, 108, VMT_OFFSET(TNativeLoaderMapList_VMT),
+                            &Self->MapList);
+    TBitmapButton__Initialize(&SharedButtonBitmaps[5], &SharedButtonBitmaps[6], NO_CAPTION, 9, 57, 159, 28, 17,
+                              VMT_OFFSET(TNativeLoaderDownButton_VMT), &Self->DownButton);
+    TBitmapButton__Initialize(&SharedButtonBitmaps[7], &SharedButtonBitmaps[8], NO_CAPTION, 9, 57, 25, 28, 17,
+                              VMT_OFFSET(TNativeLoaderUpButton_VMT), &Self->UpButton);
+    MapFileListCached = 0;
+    PopulateMapLoaderList(Self);
+    TControl__SetHeight(210, Self);
+    TControl__SetWidth(146, Self);
+    TControl__SetHeight(Self->Form.Height, Self->Bild);
+    TControl__SetWidth(Self->Form.Width, Self->Bild);
+    TControl__SetTop(0, Self->Bild);
+    TControl__SetLeft(0, Self->Bild);
+    TControl__SetTop(DisplayHeight - Self->Form.Height, Self);
+    TControl__SetLeft((int)(DisplayWidth - Self->Form.Width) / 2, Self);
+    TCanvas__Draw(0, 0, *(TObject *)&Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
+    ENABLE_CONTROL(MapList);
+    if (TBitmapList__CanScrollBackward(&Self->MapList))
+        ENABLE_CONTROL(UpButton);
+    if (TBitmapList__CanScrollForward(&Self->MapList))
+        ENABLE_CONTROL(DownButton);
+    ENABLE_CONTROL(LoadButton);
+    ENABLE_CONTROL(CancelButton);
+    TControl__Refresh(Self->Bild);
+    TForm__Show(Self);
+    TControl__BringToFront(Self);
+}
+#endif
+
+#ifdef SPLICE
 /* ADDRESS: MAIN 0x00073dfa */
 void CloseMapLoader(TLadenForm *Loader)
 {
@@ -232,8 +301,8 @@ void CloseMapLoader(TLadenForm *Loader)
 /* ADDRESS: MAIN 0x00073e24 */
 void TLadenForm__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TLadenForm *Self)
 {
-    if (VMT_METHOD(TListPointerMethod, Self->MapList.Control, 0x20)(X, Y, Shift, LADEN_BILD(Self),
-                                                                    &Self->MapList) /* MapList.HandlePointerEvent */
+    if (VMT_METHOD(TListPointerMethod, Self->MapList.Control,
+                   VMT_POINTER_EVENT)(X, Y, Shift, LADEN_BILD(Self), &Self->MapList) /* MapList.HandlePointerEvent */
         || POINTER_CALL(Self, CancelButton, 0x1C) || POINTER_CALL(Self, LoadButton, 0x1C) ||
         POINTER_CALL(Self, DownButton, 0x1C) || POINTER_CALL(Self, UpButton, 0x1C))
         TControl__Refresh(Self->Bild);

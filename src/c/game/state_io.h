@@ -6,6 +6,7 @@
 
 extern void GameResourceShutdownHook(void);
 extern void InitializeGameOptions(void);
+extern void LoadAndValidateInstallationPaths(void);
 
 extern void WriteTerrainSnapshot(void *StateFile);
 extern void ReadCoreGameState(void *StateFile);

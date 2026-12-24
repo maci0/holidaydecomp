@@ -26,7 +26,7 @@ def widen(asm: str, routines: dict[str, bytes]) -> str | None:
     changed, labels = 0, asm.count("\n@over@")  # those of an earlier round
     jumps: list[capstone.CsInsn] = []
     for line in asm.splitlines():
-        if m := re.match(r"(\w+)\tproc\b", line):
+        if m := re.match(r"([\w@]+)\tproc\b", line):
             jumps = _jumps(routines.get(m.group(1), b""))
         m = JUMP.match(line)
         if m and jumps and (m.group(1) in INVERSE or m.group(1) == "jmp"):

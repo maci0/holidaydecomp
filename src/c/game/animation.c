@@ -5,18 +5,13 @@
 #include "game/map_queries.h"
 #include "render/graphics.h"
 #include "game/sound.h"
+#include "vcl.h"
+#include "ui/main_window.h"
+#include "game/events.h"
+#include "win16.h"
 #include "game/animation.h"
+#include "game/objects.h"
 
-#define CONSTRUCTION_SITE_ACTOR 38 /* MAP.ConstructionSiteActorKind */
-
-/* Table[MapFacing][Structure - First] of a table of points, as FACING_CELL */
-#ifdef __BORLANDC__
-#define FACING_POINT(Table, Structure, First)                                                                          \
-    (*(TPoint NEAR *)(_DX = (Structure) << 2,                                                                          \
-                      &((uint8_t NEAR *)&(Table)[0][-(First)])[MapFacing * sizeof((Table)[0]) + _DX]))
-#else
-#define FACING_POINT(Table, Structure, First) ((Table)[MapFacing][(Structure) - (First)])
-#endif
 /* the first sprite of a kind from 53 on */
 #ifdef __BORLANDC__
 #define FACING_SPRITE_BASE(Kind)                                                                                       \
@@ -98,6 +93,613 @@ void SpawnFloatingValueIndicator(int32_t Position, int32_t Value)
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00110324 */
+#define LAST_SPAWNED_SLOT 1400
+#define FIRST_FLYING_SLOT 1400
+#define LAST_FLYING_SLOT 1500
+#define SHADOW_SLOTS 100 /* from a flying actor's slot to its shadow's */
+#define FLYING_ALTITUDE 220
+#define PLANE_SPRITE 107
+#define PLANE_SHADOW_SPRITE 131
+#define SPAWN_TILE (*(TPoint *)&Position)
+#define SLOT Slots[ActorIndex]
+#define SHADOW Slots[ShadowIndex]
+#define SET_KIND(Slot, NewKind)                                                                                        \
+    _DL = NewKind;                                                                                                     \
+    Slot.Kind = _DL
+#define SHOW_ACTOR(Slot, KeepsTile)                                                                                    \
+    Slot.UnusedSlotFlag = 1;                                                                                           \
+    Slot.SkipOcclusionAndTileCleanup = KeepsTile;                                                                      \
+    Slot.Visible = 1
+#define CLAIM_ACTOR_TILE                                                                                               \
+    _CL = (uint8_t)Kind;                                                                                               \
+    MAP_CELL(PrimaryActorTileStateMap, SLOT.TileX, SLOT.TileY) = _CL
+#define INHERIT_SPAWN_ORIGIN                                                                                           \
+    LONG_STORE(SpawnOriginPosition, &POINT_BITS(SLOT.OriginTileX));                                                    \
+    SpawnOriginLowWord = -1
+#define SHOW_CYCLED_SPRITE(Count, First)                                                                               \
+    _CX = SLOT.TileY;                                                                                                  \
+    _DX = SLOT.TileX;                                                                                                  \
+    _AX = ((int)SLOT.KindSpecificState + (int)_DX + (int)_CX) % (Count);                                               \
+    _DX = ActorSpriteCycle[(int)(_AX += (First))] + 24;                                                                \
+    SLOT.SpriteIndex = _DX
+static void StartRoadActor(int32_t Position, uint16_t Kind, uint16_t ActorIndex)
+{
+    SET_KIND(SLOT, (uint8_t)Kind);
+    LONG_STORE(Position, &POINT_BITS(SLOT.TileX));
+    _DX = (Kind - 17) * 8 + 157;
+    SLOT.SpriteIndex = _DX;
+    SLOT.KindSpecificSelector = 2;
+    SLOT.KindSpecificState = 2;
+    SLOT.KindSpecificValue = 0;
+    _DX = ROAD_FRAME(SLOT.KindSpecificState, _DX).X;
+    SLOT.PixelOffsetX = _DX;
+    _DX = ROAD_FRAME(SLOT.KindSpecificState, _DX).Y;
+    SLOT.PixelOffsetY = _DX;
+}
+/* on the tile, without an offset */
+static void StartActorAt(int32_t Position, uint16_t Kind, uint16_t ActorIndex)
+{
+    SLOT.PixelOffsetX = 0;
+    SLOT.PixelOffsetY = 0;
+    SET_KIND(SLOT, (uint8_t)Kind);
+    LONG_STORE(Position, &POINT_BITS(SLOT.TileX));
+    SHOW_ACTOR(SLOT, 0);
+}
+static void StartWhale(uint16_t Kind, uint16_t ActorIndex)
+{
+    _DX = 28 - RIGHT_FIRST(_DX, (int)SLOT.TileX, +, SLOT.TileY) % 28;
+    SLOT.KindSpecificState = _DX;
+    LONG_STORE((int)SLOT.KindSpecificState + 700, &SLOT.KindSpecificValue);
+    SHOW_CYCLED_SPRITE(28, 22);
+    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)
+        PlaySoundEffect(1);
+    CLAIM_ACTOR_TILE;
+}
+/* the effect's own offset, duration and first sprite */
+static void StartEffect(uint16_t ActorIndex, uint16_t OffsetX, uint16_t OffsetY, int32_t Duration, uint16_t Sprite)
+{
+    SLOT.PixelOffsetX = OffsetX;
+    SLOT.PixelOffsetY = OffsetY;
+    SHOW_ACTOR(SLOT, 0);
+    SLOT.KindSpecificState = 0;
+    SLOT.KindSpecificValue = Duration;
+    SLOT.SpriteIndex = Sprite;
+}
+/* for a tile within two of its own */
+static void SendSurfer(uint16_t Kind, uint16_t ActorIndex)
+{
+    _DX = LONG_DIFFERENCE(2, LONG_SUM((int32_t)Random(5), (int32_t)(int)SLOT.TileX));
+    SLOT.KindSpecificFirstWord = _DX;
+    _DX = LONG_DIFFERENCE(2, LONG_SUM((int32_t)Random(5), (int32_t)(int)SLOT.TileY));
+    SLOT.KindSpecificSecondWord = _DX;
+    CLAIM_ACTOR_TILE;
+    INHERIT_SPAWN_ORIGIN;
+}
+/* from the nearest map corner to the harbor tile at Position */
+static void StartShip(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint16_t StructureKind)
+{
+    _DX = UNFOLDED(SPAWN_TILE.X) + HarborActorOffsets[StructureKind].X;
+    SLOT.KindSpecificFirstWord = _DX;
+    _DX = UNFOLDED(SPAWN_TILE.Y) + HarborActorOffsets[StructureKind].Y;
+    SLOT.KindSpecificSecondWord = _DX;
+    LONG_STORE(POINT_BITS(SLOT.TileX), &POINT_BITS(SLOT.OriginTileX));
+    SET_KIND(SLOT, (uint8_t)Kind);
+    SHOW_ACTOR(SLOT, 0);
+    SLOT.KindSpecificState = 0;
+    SLOT.KindSpecificValue = 0;
+    SLOT.KindSpecificTailWord = 0;
+}
+static void StartBlast(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint16_t Sprite)
+{
+    SET_KIND(SLOT, (uint8_t)Kind);
+    LONG_STORE(Position, &POINT_BITS(SLOT.TileX));
+    SHOW_ACTOR(SLOT, 0);
+    SLOT.KindSpecificState = 0;
+    SLOT.KindSpecificValue = 8;
+    SLOT.SpriteIndex = Sprite;
+    _DX = RIGHT_FIRST(_DX, 31, -, ActorSpriteMetrics[SLOT.SpriteIndex].Width / 2);
+    SLOT.PixelOffsetX = _DX;
+    _DX = RIGHT_FIRST(_DX, 16, -, ActorSpriteMetrics[SLOT.SpriteIndex].Height / 2);
+    SLOT.PixelOffsetY = _DX;
+}
+#define SITE EventSites[UNFOLDED(ReadBoundedStructureTileKind(SPAWN_TILE.X, SPAWN_TILE.Y) - 40)]
+/* the tiles a plane needs to come down */
+#define DESCENT_TILES                                                                                                  \
+    ((int)RIGHT_FIRST(_DX, FLYING_ALTITUDE, -, (int)(ReadBoundedMaxCellHeight(SPAWN_TILE.X, SPAWN_TILE.Y) - 1) * 9) /  \
+     24)
+/* the target: before the runway's end at (EndX, EndY), as far off as the descent takes */
+#define APPROACH_ALONG_X(EndX, EndY)                                                                                   \
+    _DX = WORD_SUM(SITE.EndX, DESCENT_TILES + SPAWN_TILE.X);                                                           \
+    SLOT.KindSpecificFirstWord = _DX;                                                                                  \
+    _DX = SITE.EndY + SPAWN_TILE.Y;                                                                                    \
+    SLOT.KindSpecificSecondWord = _DX;                                                                                 \
+    _DX = SITE.EndX + SPAWN_TILE.X;                                                                                    \
+    SLOT.OriginTileX = _DX;                                                                                            \
+    _DX = SITE.EndY + SPAWN_TILE.Y;                                                                                    \
+    SLOT.OriginTileY = _DX
+#define APPROACH_ALONG_Y(EndX, EndY)                                                                                   \
+    _DX = SITE.EndX + SPAWN_TILE.X;                                                                                    \
+    SLOT.KindSpecificFirstWord = _DX;                                                                                  \
+    _DX = WORD_SUM(SITE.EndY, DESCENT_TILES + SPAWN_TILE.Y);                                                           \
+    SLOT.KindSpecificSecondWord = _DX;                                                                                 \
+    _DX = SITE.EndX + SPAWN_TILE.X;                                                                                    \
+    SLOT.OriginTileX = _DX;                                                                                            \
+    _DX = SITE.EndY + SPAWN_TILE.Y;                                                                                    \
+    SLOT.OriginTileY = _DX
+static void ChooseApproach(int32_t Position, uint16_t ActorIndex)
+{
+    _DX = SITE.Kind;
+    SLOT.KindSpecificSelector = _DX;
+    _AX = SLOT.KindSpecificSelector;
+    if (_AX == 25) {
+        if (Random(2) == 1) {
+            APPROACH_ALONG_X(X, Y);
+            ARM_ENDS();
+        } else {
+            APPROACH_ALONG_X(AlternateX, AlternateY);
+        }
+    } else if (_AX == 31) {
+        if (Random(2) == 1) {
+            APPROACH_ALONG_Y(X, Y);
+            ARM_ENDS();
+        } else {
+            APPROACH_ALONG_Y(AlternateX, AlternateY);
+        }
+    }
+}
+#define PLANE_FACING_SPRITE(First) RIGHT_FIRST(_DX, ((int)SLOT.Kind - 7) * 8 + (First), +, SLOT.KindSpecificState)
+#define COPY_TO_SHADOW                                                                                                 \
+    LONG_STORE(POINT_BITS(SLOT.TileX), &POINT_BITS(SHADOW.TileX));                                                     \
+    _DX = SLOT.KindSpecificSelector;                                                                                   \
+    SHADOW.KindSpecificSelector = _DX;                                                                                 \
+    SHADOW.PixelOffsetX = 0;                                                                                           \
+    SHADOW.KindSpecificState = 0
+static void StartPlane(uint16_t Kind, uint16_t ActorIndex, uint16_t ShadowIndex)
+{
+    SET_KIND(SLOT, (uint8_t)Kind);
+    LONG_STORE(GetNearestMapCorner(POINT_BITS(SLOT.KindSpecificFirstWord)), &POINT_BITS(SLOT.TileX));
+    SLOT.PixelOffsetX = 0;
+    SLOT.PixelOffsetY = -5;
+    SHOW_ACTOR(SLOT, 1);
+    SLOT.KindSpecificState = 0;
+    SLOT.KindSpecificValue = 0;
+    _DX = PLANE_FACING_SPRITE(PLANE_SPRITE);
+    SLOT.SpriteIndex = _DX;
+    SLOT.KindSpecificTailWord = FLYING_ALTITUDE;
+    _AX = Kind + 3;
+    SET_KIND(SHADOW, _AL);
+    COPY_TO_SHADOW;
+    _DX = PLANE_FACING_SPRITE(PLANE_SHADOW_SPRITE);
+    SHADOW.SpriteIndex = _DX;
+    SHADOW.KindSpecificValue = 0;
+    SHADOW.PixelOffsetY = 0;
+    SHOW_ACTOR(SHADOW, 1);
+}
+static void StartHelicopter(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint16_t ShadowIndex)
+{
+    SLOT.KindSpecificFirstWord = 3;
+    SET_KIND(SLOT, (uint8_t)Kind);
+    LONG_STORE(Position, &POINT_BITS(SLOT.TileX));
+    SHOW_ACTOR(SLOT, 1);
+    _DX = Random(8);
+    SLOT.KindSpecificSelector = _DX;
+    SLOT.KindSpecificState = 20;
+    LONG_STORE(CoordinateFrameRanges[SLOT.KindSpecificSelector].InitialFrame, &SLOT.KindSpecificValue);
+    SLOT.SpriteIndex = 408;
+    SLOT.KindSpecificTailWord = 0;
+    _AX = Kind + 1;
+    SET_KIND(SHADOW, _AL);
+    COPY_TO_SHADOW;
+    SHADOW.KindSpecificValue = 0;
+    SHADOW.PixelOffsetY = 0;
+    SHOW_ACTOR(SHADOW, 1);
+}
+#undef SLOT
+#undef SHADOW
+#define SLOT Slots[L.ActorIndex]
+#define SWIM(Count, First)                                                                                             \
+    SLOT.KindSpecificState = 0;                                                                                        \
+    SLOT.KindSpecificValue = 255;                                                                                      \
+    SHOW_CYCLED_SPRITE(Count, First)
+#define CORNER_X(Corner) (FacingOffsets[MapFacing][Corner].X + L.Origin.X)
+#define CORNER_Y(Corner) (FacingOffsets[MapFacing][Corner].Y + L.Origin.Y)
+#define EFFECT_AT_VIEW_CORNER(Corner, OffsetX, OffsetY, Duration, Sprite)                                              \
+    NormalizeMapPoint(Position, &L.Origin);                                                                            \
+    SET_KIND(SLOT, (uint8_t)Kind);                                                                                     \
+    _DX = CORNER_X(Corner);                                                                                            \
+    SLOT.TileX = _DX;                                                                                                  \
+    _DX = CORNER_Y(Corner);                                                                                            \
+    SLOT.TileY = _DX;                                                                                                  \
+    StartEffect(L.ActorIndex, OffsetX, OffsetY, Duration, Sprite)
+#define PLAY_IF_VISIBLE(Sound)                                                                                         \
+    if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)                                                          \
+    PlaySoundEffect(Sound)
+#define ASSIGN_EFFECT(X, Y, OffsetX, OffsetY, Sprite, KeepsTile, Duration, FirstWord, SecondWord)                      \
+    AssignActorSlotFields(L.ActorIndex, X, Y, OffsetX, OffsetY, 0, Sprite, 1, KeepsTile, 1, (uint8_t)Kind, 0,          \
+                          Duration, FirstWord, SecondWord, 0, 0, 0)
+#define EFFECT_AT_TILE(OffsetX, OffsetY, Sprite, Duration)                                                             \
+    ASSIGN_EFFECT(SPAWN_TILE.X, SPAWN_TILE.Y, OffsetX, OffsetY, Sprite, 0, Duration, 0, 0)
+#define EFFECT_AT_CORNER(Corner, OffsetX, OffsetY, Sprite, Duration)                                                   \
+    NormalizeMapPoint(Position, &L.Origin);                                                                            \
+    ASSIGN_EFFECT(CORNER_X(Corner), CORNER_Y(Corner), OffsetX, OffsetY, Sprite, 0, Duration, 0, 0)
+#define EFFECT_BY_STRUCTURE(Table, First, OffsetX, OffsetY, Sprite, Duration)                                          \
+    NormalizeMapPoint(Position, &L.Origin);                                                                            \
+    ASSIGN_EFFECT(FACING_POINT(Table, ReadBoundedStructureTileKind(SPAWN_TILE.X, SPAWN_TILE.Y), First).X + L.Origin.X, \
+                  FACING_POINT(Table, ReadBoundedStructureTileKind(SPAWN_TILE.X, SPAWN_TILE.Y), First).Y + L.Origin.Y, \
+                  OffsetX, OffsetY, Sprite, 0, Duration, 0, 0)
+#define TRAVELLING_EFFECT(OffsetX, OffsetY, Step)                                                                      \
+    ASSIGN_EFFECT(SPAWN_TILE.X, SPAWN_TILE.Y, OffsetX, OffsetY, FACING_SPRITE_BASE(Kind), 0, 4,                        \
+                  InitialEffectTileTravelCount, Step)
+#define SLOPE_MARK(Duration)                                                                                           \
+    ASSIGN_EFFECT(SPAWN_TILE.X, SPAWN_TILE.Y, 0, 0, GetRotatedSlopeKind(SPAWN_TILE.X, SPAWN_TILE.Y) + 380, 1,          \
+                  Duration, 0, 0)
+/* FRAME 14 */
+/* IF CHAIN */
+void SpawnActorAtPosition(int32_t Position, uint16_t Kind)
+{
+    struct {
+        int LastIndex;
+        uint16_t StructureKind;
+        TPoint Origin;
+        uint8_t Unused, UsedHighWaterSlot;
+        int ShadowIndex, ActorIndex;
+    } L;
+    if (Kind != 7 && Kind != 8 && Kind != 9 && Kind != HELICOPTER_ACTOR) {
+        L.UsedHighWaterSlot = 0;
+        L.LastIndex = ActorSlotHighWater;
+        L.ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
+        if (L.ActorIndex <= L.LastIndex)
+            for (;; L.ActorIndex++) {
+                if (SLOT.Kind == 0 && L.ActorIndex < LAST_SPAWNED_SLOT) {
+                    if (ActorProcessingOptionBytes[1] != 0)
+                        switch (Kind) {
+                            case 17:
+                            case 18:
+                            case 19:
+                            case 20:
+                            case 21:
+                            case 22:
+                                if (HasActorSpawnConflict(SPAWN_TILE.Y, SPAWN_TILE.X, Kind, L.ActorIndex) == 0) {
+                                    StartRoadActor(Position, Kind, L.ActorIndex);
+                                    switch (ReadBoundedTerrainBaseKind(SPAWN_TILE.X, SPAWN_TILE.Y)) {
+                                        case 10:
+                                        case 12:
+                                        case 14:
+                                        case 16:
+                                        case 25:
+                                        case 27:
+                                        case 29:
+                                        case 31:
+                                            SLOT.KindSpecificState = 2;
+                                            break;
+                                        case 11:
+                                        case 13:
+                                        case 15:
+                                        case 26:
+                                        case 28:
+                                        case 30:
+                                            SLOT.KindSpecificState = 0;
+                                            break;
+                                        case 17:
+                                        case 32:
+                                            SLOT.KindSpecificState = 4;
+                                            break;
+                                        case 18:
+                                        case 33:
+                                            SLOT.KindSpecificState = 6;
+                                            break;
+                                        case 19:
+                                        case 34:
+                                            SLOT.KindSpecificState = 8;
+                                            break;
+                                        case 20:
+                                        case 35:
+                                            SLOT.KindSpecificState = 10;
+                                            break;
+                                        case 21:
+                                        case 36:
+                                        case 51:
+                                            SLOT.KindSpecificState = 12;
+                                            break;
+                                        case 22:
+                                        case 37:
+                                        case 52:
+                                            SLOT.KindSpecificState = 14;
+                                            break;
+                                        case 23:
+                                        case 38:
+                                        case 53:
+                                            SLOT.KindSpecificState = 17;
+                                            break;
+                                        case 24:
+                                        case 39:
+                                        case 54:
+                                            SLOT.KindSpecificState = 18;
+                                            break;
+                                    }
+                                    SHOW_ACTOR(SLOT, 0);
+                                    _CL = (uint8_t)SLOT.KindSpecificState;
+                                    MAP_CELL(PrimaryActorTileStateMap, SPAWN_TILE.X, SPAWN_TILE.Y) = _CL;
+                                    UpdateRoadTrafficSpriteOffsets(L.ActorIndex);
+                                    INHERIT_SPAWN_ORIGIN;
+                                }
+                                break;
+                            case WHALE_ACTOR:
+                                StartActorAt(Position, Kind, L.ActorIndex);
+                                StartWhale(Kind, L.ActorIndex);
+                                break;
+                            case SHARK_ACTOR:
+                                StartActorAt(Position, Kind, L.ActorIndex);
+                                SWIM(12, 10);
+                                CLAIM_ACTOR_TILE;
+                                break;
+                            case TENNIS_ACTOR:
+                                StartActorAt(Position, Kind, L.ActorIndex);
+                                SWIM(10, 0);
+                                break;
+                            case 26:
+                                EFFECT_AT_VIEW_CORNER(0, 34, -13, 12, 227);
+                                PLAY_IF_VISIBLE(6);
+                                break;
+                            case 27:
+                                EFFECT_AT_VIEW_CORNER(0, 6, -11, 40, 239);
+                                PLAY_IF_VISIBLE(30);
+                                break;
+                            case 28:
+                                EFFECT_AT_VIEW_CORNER(1, 50, -7, 8, 259);
+                                PLAY_IF_VISIBLE(25);
+                                break;
+                            case 29:
+                                EFFECT_AT_VIEW_CORNER(1, 55, -39, 8, 267);
+                                PLAY_IF_VISIBLE(7);
+                                break;
+                            case 30:
+                                EFFECT_AT_VIEW_CORNER(1, -36, -33, 8, 275);
+                                ARM_ENDS();
+                                break;
+                            case 31:
+                                EFFECT_AT_VIEW_CORNER(1, 9, -8, 8, 283);
+                                break;
+                            case 32:
+                                StartActorAt(Position, Kind, L.ActorIndex);
+                                SLOT.KindSpecificState = 0;
+                                SLOT.KindSpecificValue = 0;
+                                SLOT.SpriteIndex = 291;
+                                LONG_STORE(Position, &POINT_BITS(SLOT.OriginTileX));
+                                SendSurfer(Kind, L.ActorIndex);
+                                ARM_ENDS();
+                                break;
+                            case 33:
+                                StartActorAt(Position, Kind, L.ActorIndex);
+                                SLOT.KindSpecificState = 0;
+                                SLOT.KindSpecificValue = 0;
+                                SLOT.SpriteIndex = 299;
+                                LONG_STORE(Position, &POINT_BITS(SLOT.OriginTileX));
+                                LONG_STORE(Position, &POINT_BITS(SLOT.OriginTileX)); /* twice in the original too */
+                                SendSurfer(Kind, L.ActorIndex);
+                                break;
+                            case 34:
+                            case 35:
+                            case 36:
+                                LONG_STORE(GetNearestMapCorner(Position), &POINT_BITS(SLOT.TileX));
+                                L.StructureKind = ReadBoundedStructureTileKind(SPAWN_TILE.X, SPAWN_TILE.Y);
+                                StartShip(Position, Kind, L.ActorIndex, L.StructureKind);
+                                _AX = Kind;
+                                if (_AX == 34)
+                                    SLOT.SpriteIndex = 307;
+                                else if (_AX == 35)
+                                    SLOT.SpriteIndex = 315;
+                                else if (_AX == 36)
+                                    SLOT.SpriteIndex = 323;
+                                SLOT.PixelOffsetX = 0;
+                                SLOT.PixelOffsetY = 0;
+                                CLAIM_ACTOR_TILE;
+                                break;
+                            case CONSTRUCTION_SITE_ACTOR:
+                                EFFECT_AT_TILE(6, -4, 339, 20);
+                                if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)
+                                    switch (Random(5)) {
+                                        case 0:
+                                            PlaySoundEffect(19);
+                                            break;
+                                        case 1:
+                                            PlaySoundEffect(33);
+                                            break;
+                                        case 2:
+                                            PlaySoundEffect(38);
+                                            break;
+                                        case 3:
+                                            PlaySoundEffect(39);
+                                            break;
+                                        case 4:
+                                            PlaySoundEffect(32);
+                                            break;
+                                    }
+                                break;
+                            case 39:
+                                EFFECT_AT_TILE(14, 3, 359, 10);
+                                break;
+                            case 40:
+                                EFFECT_AT_CORNER(0, 33, 5, 364, 32);
+                                break;
+                            case 41:
+                                EFFECT_AT_TILE(32, 3, 372, 8);
+                                break;
+                            case 48:
+                                EFFECT_AT_TILE(25, 15, 432, 6);
+                                break;
+                            case 49:
+                                EFFECT_AT_CORNER(0, 19, -2, 438, 9);
+                                break;
+                            case 50:
+                                EFFECT_AT_CORNER(1, 24, -22, 447, 7);
+                                break;
+                            case 51:
+                                EFFECT_BY_STRUCTURE(StructureOffsets, 104, 26, -7, 454, 7);
+                                break;
+                            case 52:
+                                EFFECT_AT_CORNER(1, -29, -34, 461, 17);
+                                break;
+                            case 53:
+                                TRAVELLING_EFFECT(-1, 12, 4);
+                                UpdateActorNegativeYOffsets(L.ActorIndex);
+                                break;
+                            case 54:
+                                TRAVELLING_EFFECT(27, 12, 4);
+                                UpdateActorNegativeXOffsets(L.ActorIndex);
+                                break;
+                            case 55:
+                                TRAVELLING_EFFECT(7, 11, 2);
+                                UpdateActorTwoStepNegativeYOffsets(L.ActorIndex);
+                                break;
+                            case 56:
+                                TRAVELLING_EFFECT(25, 11, 2);
+                                UpdateActorTwoStepNegativeXOffsets(L.ActorIndex);
+                                break;
+                            case 57:
+                                TRAVELLING_EFFECT(16, 7, 0);
+                                break;
+                            case 58:
+                                TRAVELLING_EFFECT(16, 7, 0);
+                                break;
+                            case 59:
+                                EFFECT_AT_CORNER(0, -16, -29, 502, 20);
+                                PLAY_IF_VISIBLE(42);
+                                break;
+                            case 60:
+                                EFFECT_AT_CORNER(1, 8, -89, 504, 20);
+                                break;
+                            case 61:
+                                EFFECT_AT_CORNER(1, 7, -15, 514, 20);
+                                break;
+                            case 62:
+                                EFFECT_AT_CORNER(2, 54, -33, 524, 18);
+                                break;
+                            case 63:
+                                EFFECT_AT_CORNER(0, 0, 2, 533, 40);
+                                break;
+                            case 64:
+                                EFFECT_AT_CORNER(1, 10, 2, 543, 20);
+                                break;
+                            case 65:
+                                Data3C00[0x42] = 1; /* ControlData.MissHolidayActorSpawned */
+                                EFFECT_BY_STRUCTURE(MissHolidayOffsets, 123, 18, 12, 553, 255);
+                                break;
+                            case 66:
+                                EFFECT_AT_TILE(19, 12, 563, 255);
+                                break;
+                            case 67:
+                                EFFECT_AT_TILE(25, 14, 573, 100);
+                                break;
+                            case 68:
+                                EFFECT_AT_CORNER(0, 2, -35, 583, 100);
+                                break;
+                            case 69:
+                                EFFECT_AT_CORNER(0, 16, -7, 593, 10);
+                                break;
+                            case 71:
+                                EFFECT_AT_CORNER(0, 59, 2, 603, 10);
+                                PLAY_IF_VISIBLE(40);
+                                break;
+                            case 72:
+                                EFFECT_AT_CORNER(0, -8, -4, 613, 10);
+                                PLAY_IF_VISIBLE(40);
+                                break;
+                            case 73:
+                                EFFECT_AT_CORNER(0, 49, -9, 623, 10);
+                                PLAY_IF_VISIBLE(40);
+                                break;
+                            case 74:
+                                EFFECT_AT_CORNER(0, 22, 0, 633, 10);
+                                PLAY_IF_VISIBLE(40);
+                                break;
+                            case 75:
+                                EFFECT_AT_CORNER(0, 27, 11, 643, 10);
+                                PLAY_IF_VISIBLE(40);
+                                break;
+                            case 76:
+                                EFFECT_AT_CORNER(0, 10, -12, 653, 10);
+                                PLAY_IF_VISIBLE(40);
+                                break;
+                            case 77:
+                                EFFECT_AT_CORNER(1, 0, -55, 663, 60);
+                                break;
+                            case 78:
+                                EFFECT_AT_CORNER(1, 64, -23, 673, 60);
+                                break;
+                            case 79:
+                                EFFECT_AT_CORNER(1, 0, 9, 663, 60);
+                                break;
+                            case 80:
+                                EFFECT_AT_CORNER(1, 0, -23, 663, 60);
+                                break;
+                        }
+                    _AX = Kind;
+                    if (_AX == 6) {
+                        ARM_ENDS();
+                    } else if (_AX == EXPLOSION_ACTOR) {
+                        StartBlast(Position, Kind, L.ActorIndex, 219);
+                        if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0) {
+                            _AX = Random(2);
+                            if (_AX == 0)
+                                PlaySoundEffect(22);
+                            else if (_AX == 1)
+                                PlaySoundEffect(23);
+                        }
+                    } else if (_AX == DEMOLITION_ACTOR) {
+                        StartBlast(Position, Kind, L.ActorIndex, 331);
+                        if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0) {
+                            _AX = Random(2);
+                            if (_AX == 0)
+                                PlaySoundEffect(21);
+                            else if (_AX == 1)
+                                PlaySoundEffect(5);
+                        }
+                    } else if (_AX == 42) {
+                        SLOPE_MARK(10);
+                    } else if (_AX == 70) {
+                        SLOPE_MARK(100);
+                    } else if (_AX == 43 || _AX == 44 || _AX == 45) {
+                        EFFECT_AT_TILE(0, 0, (Kind - 43) * 3 + 399, 30);
+                        CLAIM_ACTOR_TILE;
+                    }
+                    if (L.ActorIndex == ActorSlotHighWater)
+                        L.UsedHighWaterSlot = 1;
+                    L.ActorIndex = ActorSlotHighWater; /* ends the loop */
+                }
+                if (L.ActorIndex == L.LastIndex)
+                    break;
+            }
+        if (L.UsedHighWaterSlot == 1 && (int)ActorSlotHighWater < LAST_SPAWNED_SLOT)
+            ActorSlotHighWater++;
+    } else if (ActorProcessingOptionBytes[1] != 0) {
+        for (L.ActorIndex = FIRST_FLYING_SLOT;; L.ActorIndex++) {
+            if (SLOT.Kind == 0) {
+                if (Kind != HELICOPTER_ACTOR) {
+                    ChooseApproach(Position, L.ActorIndex);
+                    L.ShadowIndex = L.ActorIndex + SHADOW_SLOTS;
+                    StartPlane(Kind, L.ActorIndex, L.ShadowIndex);
+                    L.ActorIndex = LAST_FLYING_SLOT; /* ends the loop */
+                } else {
+                    L.ShadowIndex = L.ActorIndex + SHADOW_SLOTS;
+                    StartHelicopter(Position, Kind, L.ActorIndex, L.ShadowIndex);
+                    UpdateHelicopterSpritesAndOffsets(L.ActorIndex);
+                    L.ActorIndex = LAST_FLYING_SLOT; /* ends the loop */
+                    MAP_CELL(PrimaryActorTileStateMap, SPAWN_TILE.X, SPAWN_TILE.Y) = 1;
+                }
+            }
+            if (L.ActorIndex == LAST_FLYING_SLOT)
+                break;
+        }
+    }
+}
+#undef SLOT
+#endif
+#pragma option -O
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00112c04 */
 /* FRAME 2 */
@@ -113,6 +715,50 @@ uint8_t TrySpawnOriginLinkedActor(int32_t OriginPosition, uint16_t SpawnY, uint1
     return Result;
 }
 #endif
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00112c3b */
+/* RemoveOriginLinkedActors, but only the first actor found: the loop ends by raising ActorIndex to its limit. */
+/* FRAME 10 */
+uint8_t RemoveFirstOriginLinkedActor(uint16_t OriginY, uint16_t OriginX)
+{
+    struct {
+        TObjectSlotView *With; /* with Slots^[ActorIndex] */
+        int Limit, ActorIndex;
+        uint8_t Unused, Result;
+    } L;
+    L.Result = 0;
+    L.Limit = ActorSlotHighWater;
+    L.ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
+    if (L.ActorIndex <= L.Limit) {
+        for (;; L.ActorIndex++) {
+            L.With = &Slots[L.ActorIndex];
+            _AL = L.With->Kind;
+            if (_AL == 17 || _AL == 18 || _AL == 19 || _AL == 20 || _AL == 21 || _AL == 22) {
+                if (UNFOLDED(OriginX) == L.With->OriginTileX && UNFOLDED(OriginY) == L.With->OriginTileY) {
+                    ClearActorTransitionTileLayers(L.ActorIndex);
+                    RemoveActorSlot(L.ActorIndex);
+                    L.Result = 1;
+                    MAP_CELL(PrimaryActorTileStateMap, L.With->TileX, L.With->TileY) = 255;
+                    L.ActorIndex = ActorSlotHighWater;
+                }
+            } else if (_AL == 32 || _AL == 33) {
+                if (UNFOLDED(OriginX) == L.With->OriginTileX && UNFOLDED(OriginY) == L.With->OriginTileY) {
+                    RemoveActorSlot(L.ActorIndex);
+                    L.Result = 1;
+                    MAP_CELL(PrimaryActorTileStateMap, L.With->TileX, L.With->TileY) = 255;
+                    L.ActorIndex = ActorSlotHighWater;
+                }
+            }
+            if (L.ActorIndex == L.Limit)
+                break;
+        }
+    }
+    return L.Result;
+}
+#endif
+#pragma option -O
 
 #pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
@@ -250,6 +896,99 @@ void NEAR ProjectActorToScreenCoords(int *ScreenX, int *ScreenY, uint16_t ActorI
         *ScreenY = RIGHT_FIRST(_DX, Slots[ActorIndex].PixelOffsetY + ProjectedPixelY - 25 - ElevationPixelOffset, +,
                                (1 - ViewportParityBias) << 4);
     }
+}
+#endif
+#pragma option -O
+
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00113496 */
+#define LAST_RESERVED_ACTOR_SLOT 35
+#define SLOT Slots[ActorIndex]
+#define SPRITE_METRICS ActorSpriteMetrics[SLOT.SpriteIndex]
+/* FRAME 8 */
+void SaveActorBackgroundForDrawing(uint16_t ActorIndex)
+{
+    struct {
+        int TileY, TileX;
+        uint16_t Unused[2];
+    } L;
+    MapBackgroundDC = TCanvas__GetHandle(TBitmap__GetCanvas(SceneBackgroundBitmap));
+    MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Hauptbild));
+    L.TileX = SLOT.TileX;
+    L.TileY = SLOT.TileY;
+    SpriteScratchClipHeight = SPRITE_METRICS.Height;
+    SpriteScratchClipWidth = SPRITE_METRICS.Width;
+    SpriteScratchSourceX = SPRITE_METRICS.SourceX;
+    SpriteScratchSourceY = SPRITE_METRICS.SourceY;
+    switch (SLOT.Kind) {
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+        case 31:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+        case 46:
+        case 47:
+        case 48:
+        case 49:
+        case 50:
+        case 51:
+        case 52:
+        case 59:
+        case 60:
+        case 61:
+        case 62:
+        case 63:
+        case 64:
+        case 65:
+        case 66:
+        case 67:
+        case 68:
+        case 69:
+        case 71:
+        case 72:
+        case 73:
+        case 74:
+        case 75:
+        case 76:
+        case 77:
+        case 78:
+        case 79:
+        case 80:
+            ProjectedSlopeKind = GetRotatedSlopeKind(L.TileX, L.TileY);
+            ElevationPixelOffset = GetMaxCellHeight(L.TileX, L.TileY) * 9;
+            break;
+        default:
+            ProjectedCornerHeight = GetViewCornerHeightOrZero(L.TileX, L.TileY);
+            ProjectedSlopeKind = GetRotatedSlopeKind(L.TileX, L.TileY);
+            ElevationPixelOffset =
+                RIGHT_FIRST(_DX, (ProjectedCornerHeight - 1) * 9, +, TerrainSlopeHeights[ProjectedSlopeKind]);
+            if (ActorIndex == 0)
+                ElevationPixelOffset = (ProjectedCornerHeight - 1) * 9;
+    }
+    ProjectActorToScreenCoords(&SpriteScratchScreenX, &SpriteScratchScreenY, ActorIndex);
+    SLOT.UnusedSlotFlag = 0;
+    _DX = SpriteScratchScreenX;
+    SLOT.ScreenLeft = _DX;
+    _DX = SpriteScratchScreenY;
+    SLOT.ScreenTop = _DX;
+    _DX = SpriteScratchClipWidth;
+    SLOT.ScreenWidth = _DX;
+    _DX = SpriteScratchClipHeight;
+    SLOT.ScreenHeight = _DX;
+    BitBlt(MapBackgroundDC, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth, SpriteScratchClipHeight,
+           MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SRCCOPY);
+    if (SLOT.Kind == 7 || SLOT.Kind == 8 || SLOT.Kind == 9 || SLOT.Kind == 46)
+        SpriteScratchScreenY = SpriteScratchScreenY + 2000;
+    if (SLOT.Kind == 10 || SLOT.Kind == 11 || SLOT.Kind == 12 || SLOT.Kind == 47)
+        SpriteScratchScreenY = SpriteScratchScreenY + 1000;
+    if ((int)ActorIndex > LAST_RESERVED_ACTOR_SLOT)
+        RecordActorSortEntry(ActorIndex);
 }
 #endif
 #pragma option -O
@@ -442,15 +1181,6 @@ uint8_t GetViewCornerHeightOrZero(uint16_t TileX, uint16_t TileY)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00114c55 */
-/* Table[MapFacing][Col], the column's offset formed first, as Delphi does, and held in DX */
-#ifdef __BORLANDC__
-#define FACING_CELL(Table, Col)                                                                                        \
-    (_DX = (Col) << 1, *(int NEAR *)&((uint8_t NEAR *)(Table))[MapFacing * sizeof((Table)[0]) + _DX])
-#else
-#define FACING_CELL(Table, Col) ((Table)[MapFacing][Col])
-#endif
-#define ROAD_FRAME(Row, Register)                                                                                      \
-    FAR_CELL(TByteAnimationFrame, ActorFrames, Row, (uint16_t)Slots[ActorIndex].KindSpecificValue, Register)
 /* FRAME 2 */
 void UpdateRoadTrafficSpriteOffsets(uint16_t ActorIndex)
 {
@@ -1166,7 +1896,7 @@ void NEAR RefreshActorsForViewRotation(void)
                 PLACE_ACTOR_BY_STRUCTURE(StructureOffsets, 104);
                 break;
             case 65:
-                PLACE_ACTOR_BY_STRUCTURE(MissHolidayOffsets, 0);
+                PLACE_ACTOR_BY_STRUCTURE(MissHolidayOffsets, 123);
                 break;
         }
         if (ActorIndex == 1600)
@@ -1266,6 +1996,240 @@ e:;
 }
 #endif
 
+#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00117fb1 */
+#define MAP_TOOL_PREVIEWED                                                                                             \
+    (((int)ActiveMapToolMode <= 21 && (int)ActiveMapToolMode >= 8) || ActiveMapToolMode == 6 || ActiveMapToolMode == 7)
+void RenderAnimationFrame(void)
+{
+    RefreshActorsForViewRotation();
+    if (ActorProcessingOptionBytes[0] != 0) {
+        if (ActorFrameEnabled == 1) {
+            SpawnWorldAndViewportActors();
+            CollectAndSortVisibleActors();
+            if (MAP_TOOL_PREVIEWED)
+                UpdateMapToolPreview();
+            RenderSortedVisibleActors();
+            if (MAP_TOOL_PREVIEWED)
+                RenderMapToolPreview();
+            TControl__Refresh(MainScreenFormPtr->Hauptbild);
+            if (MAP_TOOL_PREVIEWED)
+                RestoreObjectBackgroundRects();
+            RestoreSortedObjectBackgroundRects();
+        }
+    } else
+        TControl__Refresh(MainScreenFormPtr->Hauptbild);
+}
+#endif
+#pragma option -O
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x001180a7 */
+#define NEXT_NUMBER(Temp, Digits) (int)StrToInt((SysCopy(Temp, L.DataLine, 1, Digits), Temp))
+#define DROP_NUMBER(Digits) SysDelete(L.DataLine, 1, Digits)
+/* FRAME 776 */
+void NEAR LoadAnimationDataTables(void)
+{
+    struct {
+        union { /* the frame loop keeps its last index above its own buffer */
+            struct {
+                uint8_t Unused[2], Temp[256];
+            } Row;
+            struct {
+                uint8_t Temp[256];
+                int LastFrame;
+            } Frame;
+        } S;
+        uint8_t DataLine[256];
+        TText AnimationFile;
+        int EntryIndex;
+        int8_t FrameByte, WordIndex;
+        int RowIndex;
+    } L;
+    AssignText(L.AnimationFile, (PStrLoad(L.S.Row.Temp, GameDataDirectory), PStrCat(L.S.Row.Temp, CODE_LITERAL(0x8066)),
+                                 L.S.Row.Temp)); /* animdat1.dat */
+    ResetText(L.AnimationFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        READ_LINE_OR_HALT(L.AnimationFile, L.DataLine);
+        for (L.WordIndex = 0;; L.WordIndex++) {
+            _CX = NEXT_NUMBER(L.S.Row.Temp, 5);
+            FAR_CELL(int, (int (*)[11])ActorSpriteMetrics, L.RowIndex, L.WordIndex, _DX) = _CX;
+            DROP_NUMBER(5);
+            if (L.WordIndex == 10)
+                break;
+        }
+        if (L.RowIndex == 682)
+            break;
+    }
+    CloseText(L.AnimationFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        for (L.EntryIndex = 0;; L.EntryIndex++) {
+            for (L.FrameByte = 0;; L.FrameByte++) {
+                FAR_CELL3(uint8_t, (uint8_t (*)[47][4])ActorFrames, L.RowIndex, L.EntryIndex, L.FrameByte) = 0;
+                if (L.FrameByte == 3)
+                    break;
+            }
+            if (L.EntryIndex == 46)
+                break;
+        }
+        if (L.RowIndex == 39)
+            break;
+    }
+    AssignText(L.AnimationFile, (PStrLoad(L.S.Row.Temp, GameDataDirectory), PStrCat(L.S.Row.Temp, CODE_LITERAL(0x8073)),
+                                 L.S.Row.Temp)); /* animdat2.dat */
+    ResetText(L.AnimationFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        L.EntryIndex = 0;
+        do {
+            READ_LINE_OR_HALT(L.AnimationFile, L.DataLine);
+            for (L.FrameByte = 0;; L.FrameByte++) {
+                _SI = NEXT_NUMBER(L.S.Row.Temp, 5);
+                FAR_CELL3(uint8_t, (uint8_t (*)[47][4])ActorFrames, L.RowIndex, L.EntryIndex, L.FrameByte) =
+                    (uint8_t)_SI;
+                DROP_NUMBER(5);
+                if (L.FrameByte == 3)
+                    break;
+            }
+            L.EntryIndex++;
+        } while (FAR_CELL(TByteAnimationFrame, ActorFrames, L.RowIndex, L.EntryIndex - 1, _DX).StepAction !=
+                 255); /* the last */
+        if (L.RowIndex == 39)
+            break;
+    }
+    CloseText(L.AnimationFile);
+    AssignText(L.AnimationFile, (PStrLoad(L.S.Row.Temp, GameDataDirectory), PStrCat(L.S.Row.Temp, CODE_LITERAL(0x8080)),
+                                 L.S.Row.Temp)); /* neintrag.dat */
+    ResetText(L.AnimationFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        READ_LINE_OR_HALT(L.AnimationFile, L.DataLine);
+        for (L.EntryIndex = 0;; L.EntryIndex++) {
+            _CL = (uint8_t)NEXT_NUMBER(L.S.Row.Temp, 3);
+            FAR_CELL(uint8_t, NextPathStates, L.RowIndex, L.EntryIndex, _DX) = _CL;
+            DROP_NUMBER(3);
+            if (L.EntryIndex == 3)
+                break;
+        }
+        if (L.RowIndex == 100)
+            break;
+    }
+    CloseText(L.AnimationFile);
+    AssignText(L.AnimationFile, (PStrLoad(L.S.Row.Temp, GameDataDirectory), PStrCat(L.S.Row.Temp, CODE_LITERAL(0x808D)),
+                                 L.S.Row.Temp)); /* animdat3.dat */
+    ResetText(L.AnimationFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        L.S.Frame.LastFrame = CoordinateFrameRanges[L.RowIndex].LastFrame;
+        L.EntryIndex = 0;
+        if (L.EntryIndex <= L.S.Frame.LastFrame) {
+            for (;; L.EntryIndex++) {
+                READ_LINE_OR_HALT(L.AnimationFile, L.DataLine);
+                _CX = NEXT_NUMBER(L.S.Frame.Temp, 5);
+                FAR_CELL(TAnimationFrame, CoordinateFrames, L.RowIndex, L.EntryIndex, _DX).X = _CX;
+                DROP_NUMBER(5);
+                _CX = NEXT_NUMBER(L.S.Frame.Temp, 5);
+                FAR_CELL(TAnimationFrame, CoordinateFrames, L.RowIndex, L.EntryIndex, _DX).Y = _CX;
+                DROP_NUMBER(5);
+                _CX = NEXT_NUMBER(L.S.Frame.Temp, 5);
+                FAR_CELL(TAnimationFrame, CoordinateFrames, L.RowIndex, L.EntryIndex, _DX).Direction = _CX;
+                DROP_NUMBER(5);
+                if (L.EntryIndex == L.S.Frame.LastFrame)
+                    break;
+            }
+        }
+        if (L.RowIndex == 15)
+            break;
+    }
+    CloseText(L.AnimationFile);
+    AssignText(L.AnimationFile, (PStrLoad(L.S.Row.Temp, GameDataDirectory), PStrCat(L.S.Row.Temp, CODE_LITERAL(0x809A)),
+                                 L.S.Row.Temp)); /* animdat4.dat */
+    ResetText(L.AnimationFile);
+    for (L.RowIndex = 0;; L.RowIndex++) {
+        for (L.EntryIndex = 0;; L.EntryIndex++) {
+            READ_LINE_OR_HALT(L.AnimationFile, L.DataLine);
+            _CX = NEXT_NUMBER(L.S.Row.Temp, 5);
+            FAR_CELL(TAnimationFrame, CompactActorFrames, L.RowIndex, L.EntryIndex, _DX).X = _CX;
+            DROP_NUMBER(5);
+            _CX = NEXT_NUMBER(L.S.Row.Temp, 5);
+            FAR_CELL(TAnimationFrame, CompactActorFrames, L.RowIndex, L.EntryIndex, _DX).Y = _CX;
+            DROP_NUMBER(5);
+            _CX = NEXT_NUMBER(L.S.Row.Temp, 5);
+            FAR_CELL(TAnimationFrame, CompactActorFrames, L.RowIndex, L.EntryIndex, _DX).Direction = _CX;
+            DROP_NUMBER(5);
+            if (L.EntryIndex == 15)
+                break;
+        }
+        if (L.RowIndex == 7)
+            break;
+    }
+    CloseText(L.AnimationFile);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x0011868c */
+#define LAST_ACTOR_SLOT 1600
+#define LAST_RESERVED_ACTOR_SLOT 35
+/* FRAME 4 */
+void InitializeAnimationSubsystem(void)
+{
+    struct {
+        int GridRow, Index;
+    } L;
+    *(void *NEAR *)&VisibleActorsPtr = GetMem(0x258C);
+    *(void *NEAR *)&Slots = GetMem(0xFA28);
+    *(void *NEAR *)&ActorSpriteMetricsTablePtr = GetMem(0x3AB2);
+    *(void *NEAR *)&ActorFrameTable = GetMem(0x1D60);
+    *(void *NEAR *)&PrimaryActorTileStateMap = GetMem(0xF619);
+    *(void *NEAR *)&SecondaryActorTileStateMap = GetMem(0xF619);
+    *(void *NEAR *)&TerrainTransitionsPtr = GetMem(0x194);
+    *(void *NEAR *)&ActorCoordinateFrameTablePtr = GetMem(0xBA0);
+    *(void *NEAR *)&CompactActorFrameTablePtr = GetMem(0x300);
+    for (L.Index = 0;; L.Index++) {
+        for (L.GridRow = 0;; L.GridRow++) {
+            FAR_CELL(uint8_t, PrimaryActorTileStateMap, L.Index, L.GridRow, _DX) = 255;
+            FAR_CELL(uint8_t, SecondaryActorTileStateMap, L.Index, L.GridRow, _DX) = 255;
+            if (L.GridRow == 250)
+                break;
+        }
+        if (L.Index == 250)
+            break;
+    }
+    for (L.Index = 1;; L.Index++) {
+        Slots[L.Index].TileX = 0;
+        Slots[L.Index].TileY = 0;
+        Slots[L.Index].PixelOffsetX = 0;
+        Slots[L.Index].PixelOffsetY = 0;
+        Slots[L.Index].KindSpecificSelector = 0;
+        Slots[L.Index].SpriteIndex = 0;
+        Slots[L.Index].ScreenLeft = 0;
+        Slots[L.Index].ScreenTop = 0;
+        Slots[L.Index].ScreenWidth = 0;
+        Slots[L.Index].ScreenHeight = 0;
+        Slots[L.Index].Visible = 0;
+        Slots[L.Index].Kind = 0;
+        Slots[L.Index].KindSpecificState = 0;
+        Slots[L.Index].KindSpecificValue = 100;
+        if (L.Index == LAST_ACTOR_SLOT)
+            break;
+    }
+    for (L.Index = 1;; L.Index++) {
+        Slots[L.Index].Kind = 6;
+        if (L.Index == LAST_RESERVED_ACTOR_SLOT)
+            break;
+    }
+    for (L.Index = 0;; L.Index++) {
+        Slots[L.Index].UnusedSlotFlag = 1;
+        Slots[L.Index].SkipOcclusionAndTileCleanup = 0;
+        if (L.Index == LAST_ACTOR_SLOT)
+            break;
+    }
+    ActorSlotHighWater = 47;
+    SpawnedSharkCount = 0;
+    SpawnedWhaleCount = 0;
+    LoadAnimationDataTables();
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001188bb */
 void ReleaseAnimationSubsystem(void)
@@ -1294,5 +2258,20 @@ void WriteAnimationState(void *StateFile)
     BlockWrite(StateFile, &ActorSlotHighWater, 2, 0);
     BlockWrite(StateFile, &SpawnedWhaleCount, 2, 0);
     BlockWrite(StateFile, &SpawnedSharkCount, 2, 0);
+}
+#endif
+
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00118a07 */
+void ReadAnimationState(void *StateFile)
+{
+    BlockRead(StateFile, StepDeltas, sizeof(StepDeltas), 0);
+    BlockRead(StateFile, Slots, (uint16_t)(1601 * sizeof(*Slots)), 0);
+    BlockRead(StateFile, ActorFrames, 40 * sizeof(*ActorFrames), 0);
+    BlockRead(StateFile, NextPathStates, 101 * sizeof(*NextPathStates), 0);
+    BlockRead(StateFile, CoordinateFrames, 16 * sizeof(*CoordinateFrames), 0);
+    BlockRead(StateFile, &ActorSlotHighWater, 2, 0);
+    BlockRead(StateFile, &SpawnedWhaleCount, 2, 0);
+    BlockRead(StateFile, &SpawnedSharkCount, 2, 0);
 }
 #endif

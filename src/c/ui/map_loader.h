@@ -15,9 +15,12 @@ typedef struct TLadenForm {
     void *BackgroundBitmap; /* TBitmap */
 } TLadenForm;
 
+extern uint8_t NEAR TNativeLoaderMapList_VMT[], NEAR TNativeLoaderUpButton_VMT[],
+    NEAR TNativeLoaderDownButton_VMT[]; /* near VMTs */
+extern uint8_t NEAR TNativeLoaderCancelButton_VMT[], NEAR TNativeLoaderLoadButton_VMT[];
 extern uint8_t FAR CDECL TLadenForm_VMT[]; /* class reference: far pointer to the VMT */
-extern void QueueSelectedMapLoad(void *State);
-extern void TLadenForm__InitializeMapLoader(void *Self);
+extern void QueueSelectedMapLoad(TLadenForm *State);
+extern void TLadenForm__InitializeMapLoader(TLadenForm *Self);
 extern void NEAR ScanMapFiles(void);
 extern void PopulateMapLoaderList(TLadenForm *Loader);
 extern void CloseMapLoader(TLadenForm *Loader);

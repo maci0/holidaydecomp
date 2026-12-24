@@ -15,6 +15,8 @@ typedef struct TNewsQueueEntry {
     uint8_t DateText[256];
     uint16_t EventX, EventY, PreviousViewportX, PreviousViewportY;
 } TNewsQueueEntry;
+#define EVENT_POINT(Entry) (*(int32_t *)&(Entry).EventX)
+#define PREVIOUS_VIEWPORT(Entry) (*(int32_t *)&(Entry).PreviousViewportX)
 
 /* MONITOR.TFernseher. */
 typedef struct TFernseher {
@@ -29,9 +31,16 @@ typedef struct TFernseher {
     uint8_t TitleCollapsed;
 } TFernseher;
 
+/* MONITOR.TSharedMonitorMediaName: file names, string[12]. */
+typedef struct TNewsMediaName {
+    uint8_t Image[13], Video[13], Sound[13];
+} TNewsMediaName;
+
 /* MAP news message kinds: the QueueNewsMessage argument */
 #define NEWS_EASTER_STATUES_AUCTIONED 2
 #define NEWS_KILLER_SHARKS_SIGHTED 4
+#define NEWS_OIL_SPILL 5
+#define NEWS_EARTHQUAKE 6
 #define NEWS_STONEHENGE_HANDED_OVER 11
 #define NEWS_EIFFEL_TOWER_DISMANTLING 14
 #define NEWS_STATUE_OF_LIBERTY_SOLD 17
@@ -51,6 +60,7 @@ typedef struct TFernseher {
 #define NEWS_ISLAND_OPEN_SIGNED 40
 #define NEWS_RESORT_CHANGED_OWNER 41
 #define NEWS_RESORT_BOUGHT_OUT 42
+#define NEWS_STORM_SURGE 43
 #define NEWS_STENCH_ATTACK 47
 #define NEWS_RAT_PLAGUE 48
 #define NEWS_SPHINX_SOLD 52
@@ -69,6 +79,9 @@ typedef struct TFernseher {
 extern void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t SecondNameIndex,
                              int32_t FirstAmount, int32_t SecondAmount, int32_t EventPoint, uint8_t CenterOnEvent);
 extern void CloseNewsMonitor(void);
+extern void UpdateNewsMonitorPlayback(void);
+extern void ShowNewsEntry(uint16_t NewsIndex);
+extern void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self);
 extern void NEAR DrawNewsEntry(uint16_t NewsIndex);
 extern void HandleMonitorImageMouseDown(int X, int Y);
 extern void HandleMonitorImageMouseUp(int X, int Y);
@@ -76,6 +89,7 @@ extern void HandleMonitorTitleMouseDown(int X, int Y);
 extern void HandleMonitorTitleMouseUp(int X, int Y);
 extern void LoadNewsMonitorResources(void);
 extern void FreeNewsMonitorResources(void);
+extern void InitializeSessionOptions(void);
 extern void SaveGameToFile(uint8_t *FileName);
 extern void LoadBuildingPositions(void);
 extern void LoadBuildingNumbers(void);
@@ -96,4 +110,5 @@ extern void ReadNewsMonitorState(void *StateFile);
 extern void WriteNewsMonitorState(void *StateFile);
 extern void LoadSabotageText(void);
 
+/* STRING RESULT */ extern void NEAR FormatNewsMessage(uint8_t *Result, uint16_t NewsIndex);
 #endif

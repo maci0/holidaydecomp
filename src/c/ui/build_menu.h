@@ -32,23 +32,40 @@ typedef struct TBuildMenuState {
     uint8_t ActiveToolLayoutShown;
 } TBuildMenuState;
 
-extern void RestoreBuildMenuControlBitmap(int8_t ControlIndex, void *Obj);
+extern void RestoreBuildMenuControlBitmap(int8_t ControlIndex, TBuildMenuState *Obj);
 extern void RestoreBuildRotationButton(TBuildMenuState *Obj);
-extern void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *Caption, TBuildMenuState *Obj);
+extern void RestoreBuildMenuCloseButton(void *Menu);
+extern void ReleaseBuildRotationButton(void *Menu);
+extern void RestoreBuildMenuKeepToolButton(TBuildMenuState *Obj);
+extern void RestoreBuildMenuCancelButton(TBuildMenuState *Obj);
+extern void RestoreBuildScrollUpButton(void *Menu);
+extern void RestoreBuildScrollDownButton(void *Menu);
+/* REF ARGS */ extern void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *Caption, TBuildMenuState *Obj);
+extern void DrawPressedBuildMenuCloseButton(TBuildMenuState *Obj);
+extern void DrawPressedBuildRotationButton(TBuildMenuState *Obj);
+extern void DrawPressedBuildMenuKeepToolButton(TBuildMenuState *Obj);
+extern void DrawPressedBuildMenuCancelButton(TBuildMenuState *Obj);
+extern void DrawPressedBuildScrollUpButton(TBuildMenuState *Obj);
+extern void DrawPressedBuildScrollDownButton(TBuildMenuState *Obj);
+extern void SelectBuildChoiceAtListY(int ListY, TBuildMenuState *Obj);
+extern void DrawBuildMenuModeLabels(TBuildMenuState *Obj);
 extern void DrawSelectedBuildingDetails(TBuildMenuState *Obj);
-extern void DrawBuildMenuControlText(int8_t ControlIndex, uint16_t Alignment, uint16_t FontIndex, uint8_t *Text,
-                                     TBuildMenuState *Obj);
+/* REF ARGS */ extern void DrawBuildMenuControlText(int8_t ControlIndex, uint16_t Alignment, uint16_t FontIndex,
+                                                    uint8_t *Text, TBuildMenuState *Obj);
 extern void DrawBuildingPreviewBackground(TBuildMenuState *Obj);
 extern void DrawBuildingPreview(TBuildMenuState *Obj);
+extern int8_t NEAR BuildMenuPreviousMode[]; /* DATEN.BuildMenuCycleKeys, by build mode */
+extern int8_t NEAR BuildMenuNextMode[];
 extern int NEAR BuildMenuVisibleRows[2]; /* DATEN.BuildMenuCycleKeys.VisibleRows, by layout from 1 */
 extern int NEAR ClassBuildModes[];       /* DATEN.RenderOptionStorage as BAUMENU.TBuildMenuModeMap.Modes */
 extern void RemoveBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj);
 extern void AddBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj);
 extern void DrawBuildMenuChoiceList(TBuildMenuState *Obj);
 extern void RefreshSelectedBuildingPreview(TBuildMenuState *Menu);
-extern void ShowBuildMenuForActiveTool(void *Menu);
+extern void ShowBuildMenuForActiveTool(TBuildMenuState *Obj);
 extern void TBaumenue__CollapseBuildMenu(TBuildMenuState *Self);
-extern void InitializeBuildMenu(void *Obj);
+extern void InitializeBuildMenu(TBuildMenuState *Obj);
+extern void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj);
 extern void ReleaseBuildMenuTables(TBuildMenuState *Obj);
 extern void SetMidiOutputVolume(int32_t VolumePercent);
 extern void ResetMidiPlaylist(void);
@@ -67,5 +84,9 @@ extern void ReadCursorState(void *StateFile);
 extern void WriteCursorState(void *StateFile);
 extern void ReadBuildMenuState(void *Stream, struct TBuildMenuState *Menu);
 extern void WriteBuildMenuState(void *Stream, struct TBuildMenuState *Menu);
+extern void RefreshBuildMenuForActiveTool(TBuildMenuState *Menu);
+extern void UpdateMidiPlayback(void);
+extern int8_t GetMainMenuItemUnderCursor(void);
+#define NO_MAIN_MENU_ITEM 23
 
 #endif

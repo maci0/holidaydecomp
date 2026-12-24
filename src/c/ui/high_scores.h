@@ -20,13 +20,20 @@ typedef struct Thighscoreform {
     void *HighScoreBackgroundBitmap; /* TBitmap */
     uint8_t ReturnToOptions;
 } Thighscoreform;
+extern uint8_t NEAR TNativeHighScoreCloseButton_VMT[], NEAR TNativeHighScoreBackButton_VMT[],
+    NEAR TNativeHighScoreClearButton_VMT[], NEAR THighScoreCategory0Toggle_VMT[], NEAR THighScoreCategory1Toggle_VMT[],
+    NEAR THighScoreCategory2Toggle_VMT[], NEAR THighScoreCategory3Toggle_VMT[], NEAR THighScoreCategory4Toggle_VMT[],
+    NEAR THighScoreCategory5Toggle_VMT[], NEAR THighScoreCategory6Toggle_VMT[];
 
+extern void RecordCurrentHighScore(uint8_t *EntryLabelArg, uint8_t *RecordedDateArg, uint8_t *NetWorthTextArg,
+                                   int32_t Score, void *Window);
 extern void WriteHighScoreFiles(void *UnusedWindow);
 extern void SortAndSaveHighScoreTables(void *UnusedWindow);
 extern void HideHighScoreWindow(Thighscoreform *Window);
 extern void RedrawHighScoreRows(Thighscoreform *Window);
 extern void ReadHighScoreFiles(void *Window);
-extern void ShowHighScoreWindow(void *View);
+extern void ShowHighScoreWindow(Thighscoreform *Window);
+extern void InitializeHighScoreWindow(Thighscoreform *Window);
 extern void LoadHighScoreCaptions(void *Window);
 extern void ReleaseHighScoreWindowBitmaps(Thighscoreform *View);
 extern void ReleaseHighScoreResources(void *UnusedWindow);
