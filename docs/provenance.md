@@ -4989,3 +4989,5 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `c_build.py` places them at their first use and, before linking, compares each filler's literals with the original's. Fillers also read typed constants whose names exceed the inline assembler's 32 characters.
 - Decided by: user request.
 - Verified: a separate copy of this tree builds both editions with matching hashes and 1255 routines from C.
+- Verified: a fresh clone of 3210c384 builds both editions with matching hashes and 1255 routines from C. `make check` (1100 tests), the C lint and `make docs-check` pass.
+- Correction: the README said that no routine is spliced. Of the 1255, 11 are linked by DCC, 1170 through fillers, and 74 are spliced into the built EXE.
