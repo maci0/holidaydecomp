@@ -187,15 +187,16 @@ end;
 function TSheet.Difference(From: TSheet; const Area: TRect): TRect;
 var
   Part: TRect;
-  Y, First, Last: Integer;
+  Y, First, Last, RowStart: Integer;
   Mine, Other: PInks;
 begin
   Part := Common(Area, Rect(0, 0, Width, Height));
   Result := Rect(Part.Right, Part.Bottom, Part.Left, Part.Top);
   for Y := Part.Top to Part.Bottom - 1 do
   begin
-    Mine := @Inks^[Y * Width];
-    Other := @From.Inks^[Y * Width];
+    RowStart := Y * Width;
+    Mine := @Inks^[RowStart];
+    Other := @From.Inks^[RowStart];
     First := Part.Left;
     while (First < Part.Right) and (Mine^[First] = Other^[First]) do Inc(First);
     if First = Part.Right then Continue;
@@ -212,11 +213,21 @@ end;
 procedure TSheet.Fill(const Area: TRect; Ink: TInk);
 var
   Part: TRect;
-  X, Y: Integer;
+  X, Y, Count: Integer;
+  Dot: ^TInk;
 begin
   Part := Common(Area, Clip);
+  Count := Part.Right - Part.Left;
+  if Count <= 0 then Exit;
   for Y := Part.Top to Part.Bottom - 1 do
-    for X := Y * Width + Part.Left to Y * Width + Part.Right - 1 do Inks^[X] := Ink;
+  begin
+    Dot := @Inks^[Y * Width + Part.Left];
+    for X := 1 to Count do
+    begin
+      Dot^ := Ink;
+      Inc(Dot);
+    end;
+  end;
 end;
 
 { Each new pixel is the average of those it covers, first by columns and then by rows. }
@@ -225,11 +236,15 @@ const
   One = 4096;
 type
   TPart = record First, Count: Integer; Weights: array[0..7] of Integer end;
+  TRGB = record Red, Green, Blue: Integer end;
+  PRGB = ^TRGB;
 var
   Parts: array of TPart;
-  Between: array of record Red, Green, Blue: Integer end;
-  I, J, X, Y, R, G, B, W: Integer;
+  Between: array of TRGB;
+  I, X, Y, R, G, B, W, SrcW: Integer;
   Ink: TInk;
+  SrcRow, DstRow: PInks;
+  Mid: PRGB;
 
   procedure Plan(Old, New: Integer);
   var
@@ -274,9 +289,13 @@ begin
     Take(From, Rect(0, 0, Width, Height));
     Exit;
   end;
+  SrcW := From.Width;
   SetLength(Between, Width * From.Height);
-  Plan(From.Width, Width);
+  Plan(SrcW, Width);
   for Y := 0 to From.Height - 1 do
+  begin
+    SrcRow := @From.Inks^[Y * SrcW];
+    Mid := @Between[Y * Width];
     for X := 0 to Width - 1 do
     begin
       R := 0;
@@ -285,37 +304,40 @@ begin
       with Parts[X] do
         for I := 0 to Count - 1 do
         begin
-          Ink := From.Inks^[Y * From.Width + First + I];
+          Ink := SrcRow^[First + I];
           W := Weights[I];
           Inc(R, Integer(Ink shr 16 and $FF) * W);
           Inc(G, Integer(Ink shr 8 and $FF) * W);
           Inc(B, Integer(Ink and $FF) * W);
         end;
-      with Between[Y * Width + X] do
-      begin
-        Red := R shr 4;
-        Green := G shr 4;
-        Blue := B shr 4;
-      end;
+      Mid^.Red := R shr 4;
+      Mid^.Green := G shr 4;
+      Mid^.Blue := B shr 4;
+      Inc(Mid);
     end;
+  end;
   Plan(From.Height, Height);
   for Y := 0 to Height - 1 do
-    for X := 0 to Width - 1 do
-    begin
-      R := 0;
-      G := 0;
-      B := 0;
-      with Parts[Y] do
+  begin
+    DstRow := @Inks^[Y * Width];
+    with Parts[Y] do
+      for X := 0 to Width - 1 do
+      begin
+        R := 0;
+        G := 0;
+        B := 0;
+        Mid := @Between[First * Width + X];
         for I := 0 to Count - 1 do
         begin
-          J := (First + I) * Width + X;
           W := Weights[I];
-          Inc(R, Between[J].Red * W);
-          Inc(G, Between[J].Green * W);
-          Inc(B, Between[J].Blue * W);
+          Inc(R, Mid^.Red * W);
+          Inc(G, Mid^.Green * W);
+          Inc(B, Mid^.Blue * W);
+          Inc(Mid, Width);
         end;
-      Inks^[Y * Width + X] := (R shr 20) shl 16 or (G shr 20) shl 8 or B shr 20;
-    end;
+        DstRow^[X] := (R shr 20) shl 16 or (G shr 20) shl 8 or B shr 20;
+      end;
+  end;
 end;
 
 constructor TShape.Create;
