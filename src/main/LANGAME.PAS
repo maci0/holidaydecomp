@@ -423,7 +423,7 @@ var
   Info: INFOBOXU.TInfobox2;
   Overview: UEMAP2.POverviewWindowView;
   Changed: TRect; { tiles }
-  BuildMenu: BAUMENU.PBuildMenuState;
+  BuildMenu: BAUMENU.TBaumenue;
   Main: THauptschirm;
   ShownBalance: LongInt;
   I: Integer;
@@ -496,11 +496,11 @@ begin
   if (WorldMapChanged or (WorldTileCount > 0)) and not (SmoothFrames and Main.AnimationsTimer.Enabled) then
     Main.Hauptbild.Invalidate;
   UBERMENU.RefreshMenu;
-  BuildMenu := MAP.BuildMenuFormPtr;
-  if WorldRulesChanged and (BuildMenu^.ActiveToolLayoutShown <> 0) then
+  BuildMenu := BAUMENU.TBaumenue(MAP.BuildMenuFormPtr);
+  if WorldRulesChanged and (BuildMenu.ActiveToolLayoutShown <> 0) then
   begin
-    BAUMENU.DrawSelectedBuildingDetails(BuildMenu^);
-    BuildMenu^.MenuImage.Refresh;
+    BuildMenu.DrawSelectedBuildingDetails;
+    BuildMenu.Baumenuebild.Refresh;
   end;
   Info := INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr);
   if Info.InfoBoxActive <> 0 then

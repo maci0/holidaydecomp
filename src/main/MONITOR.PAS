@@ -1365,7 +1365,7 @@ begin
   ABRECHNE.ReadAccountingStateFromFile(StateFile);
   ANIM.ReadAnimationState(StateFile);
   AUKTION.ReadAuctionState(StateFile);
-  BAUMENU.ReadBuildMenuState(StateFile, BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+  BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ReadBuildMenuState(StateFile);
   {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ReadStateHook(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ReadModeButtonStates(StateFile);
   BAUEN.ReadBuildState(StateFile);
@@ -1451,7 +1451,7 @@ begin
   ABRECHNE.WriteAccountingStateToFile(StateFile);
   ANIM.WriteAnimationState(StateFile);
   AUKTION.WriteAuctionState(StateFile);
-  BAUMENU.WriteBuildMenuState(StateFile, BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+  BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).WriteBuildMenuState(StateFile);
   {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.WriteStateHook(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteModeButtonStates(StateFile);
   BAUEN.WriteBuildState(StateFile);

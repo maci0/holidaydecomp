@@ -232,8 +232,6 @@ type
   PPointerSlot = ^Pointer;
   TSessionMainState = SCHIRM.TMainWindowStateView;
   PSessionMainState = ^TSessionMainState;
-  TSessionBuild = BAUMENU.TBuildMenuState;
-  PSessionBuild = ^TSessionBuild;
 {$IFNDEF HD_WIN32}
   TSessionMainWindowView = packed record
     FormAndLeadingImages: array[0..387] of Byte;
@@ -1283,8 +1281,8 @@ begin
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
-  if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-    BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
+  if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshSelectedBuildingPreview;
 end;
 
 { ADDRESS: ENGLISH 0x00023582 }
@@ -1371,8 +1369,8 @@ begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
 {$ENDIF}
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-    BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+  if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <> EndingFinanceColorState[2] then
@@ -1411,8 +1409,8 @@ begin
   end;
 {$ENDIF}
   UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
-    BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+  if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <> EndingFinanceColorState[2] then
@@ -1564,7 +1562,7 @@ procedure RestoreBuildOrDefaultMode;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-    if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
+    if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := MapToolPointer;
       ActivateModeButton(MapToolPointer);
@@ -1572,7 +1570,7 @@ begin
     end
     else
     begin
-      BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
       ActivateMappedModeButton(MAP.ActiveMapToolMode);
     end;
   end
@@ -1688,37 +1686,37 @@ begin
         9:
           begin
             MAP.ActiveMapToolMode := 9;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         10:
           begin
             MAP.ActiveMapToolMode := 10;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         11:
           begin
             MAP.ActiveMapToolMode := 11;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         12:
           begin
             MAP.ActiveMapToolMode := 12;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         13:
           begin
             MAP.ActiveMapToolMode := 13;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         14:
           begin
             MAP.ActiveMapToolMode := 14;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         15:
           begin
             MAP.ActiveMapToolMode := 15;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         16:
           begin
@@ -1732,22 +1730,22 @@ begin
         17:
           begin
             MAP.ActiveMapToolMode := 17;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         18:
           begin
             MAP.ActiveMapToolMode := 18;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         19:
           begin
             MAP.ActiveMapToolMode := 19;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         20:
           begin
             MAP.ActiveMapToolMode := 20;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         21:
           begin

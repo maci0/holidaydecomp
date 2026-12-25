@@ -35,17 +35,17 @@ const
   see the guest's. }
 function CanSelectBuilding(Kind: Byte): Boolean;
 var
-  Menu: PBuildMenuState;
+  Menu: TBaumenue;
   Mode, Choice, Variant: Integer;
 begin
   Result := False;
   if Kind >= 127 then Exit;
-  Menu := PBuildMenuState(MAP.BuildMenuFormPtr);
+  Menu := TBaumenue(MAP.BuildMenuFormPtr);
   for Mode := 9 to 20 do
     if Mode <> 16 then
-      for Choice := 0 to Menu^.ChoiceCounts^[Mode] - 1 do
+      for Choice := 0 to Menu.ChoiceCounts^[Mode] - 1 do
         for Variant := 0 to 3 do
-          if Menu^.ChoiceVariants^[Mode, Choice, Variant] = Kind then
+          if Menu.ChoiceVariants^[Mode, Choice, Variant] = Kind then
           begin
             Result := True;
             Exit;

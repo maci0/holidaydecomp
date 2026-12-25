@@ -19,18 +19,21 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuChoicesTest(unittest.TestCase):
     def test_complete_insert_and_mode_map(self):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
-        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure AddBuildMenuChoice("))
-        start = source.index("procedure AddBuildMenuChoice(", source.index("\nimplementation\n"))
+        form_start = source.index("  TBaumenue = class(TForm)")
+        types = source[source.index("\ntype\n") + 1:form_start]
+        declaration = next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure AddBuildMenuChoice("))
+        start = source.index("procedure TBaumenue.AddBuildMenuChoice(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        remove_decl = next(line for line in source.splitlines() if line.startswith("procedure RemoveBuildMenuChoice("))
-        start = source.index("procedure RemoveBuildMenuChoice(", source.index("\nimplementation\n"))
+        remove_decl = next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure RemoveBuildMenuChoice("))
+        start = source.index("procedure TBaumenue.RemoveBuildMenuChoice(", source.index("\nimplementation\n"))
         remove = source[start:source.index("\nend;", start) + 5]
         mode_map = next(line for line in source.splitlines() if line.startswith("  ModeMap: "))
+        form_end = source.index("    function HitTestBuildMenuControl(", form_start)
+        form = source[form_start:form_end] + "    " + declaration + "\n    " + remove_decl + "\n  end;\n"
         work = ROOT / ".scratch/baumenu-choices-test"
         work.mkdir(parents=True, exist_ok=True)
-        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
-                                          + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildMenuState;\n"
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes;\n" + types + form
+                                          + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TBaumenue;\n"
                                           "implementation\nuses MAP,DataVal,GFX;\nvar\n" + mode_map + "\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
         data = flat_data_source()
@@ -46,7 +49,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
                            "Inspect(DataVal.RenderOptionStorage,DataVal.RenderOptionStorage[$46],MAP.BuildingAttributesPtr,\n  MAP.TileRenderDefinitionsPtr,DataVal.RenderOptionStorage[93]);\n"
-                           "AddBuildMenuChoice(1,ProbeObj);RemoveBuildMenuChoice(1,ProbeObj);end.\n")
+                           "ProbeForm.AddBuildMenuChoice(1);ProbeForm.RemoveBuildMenuChoice(1);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -97,12 +100,12 @@ class BaumenuChoicesTest(unittest.TestCase):
         for i in references:
             site = i.address + i.disp_offset
             self.assertEqual(int.from_bytes(matches[0][site:site + 2], "little"), expected[i.disp])
-        self.assertTrue(remove_decl.endswith("(BuildingKind: Byte; var Menu);"))
+        self.assertTrue(remove_decl.endswith("(BuildingKind: Byte);"))
         callers = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = callers.index("procedure RemoveScenarioBuildingChoices;")
         callers = callers[start:callers.index("\nend;", start) + 5]
         self.assertEqual(
-            re.findall(r"RemoveBuildMenuChoice\((\d+), BuildMenuFormPtr\^\);", callers),
+            re.findall(r"TBaumenue\(BuildMenuFormPtr\)\.RemoveBuildMenuChoice\((\d+)\);", callers),
             ["111", "113", "121", "126", "37", "60", "30", "29", "125", "35", "108", "110"],
         )
         self.assertNotIn("RemoveBuildMenuChoice(", (ROOT / "src/main/DUMMY.PAS").read_text())

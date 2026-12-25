@@ -922,7 +922,7 @@ begin
   if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
     (Actor = ActiveCompany){$IFDEF MULTIPLAYER} and not GFX.ActsForGuest{$ENDIF} then
   begin
-    BAUMENU.RemoveBuildMenuChoice(Kind, PByteValue(MAP.BuildMenuFormPtr)^);
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
     MAP.MainMenuItemIndex := 22;
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
   end;

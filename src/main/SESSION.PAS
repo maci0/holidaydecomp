@@ -434,7 +434,7 @@ procedure RestoreBuildOrDefaultMode;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-    if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
+    if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := MapToolPointer;
       ActivateModeButton(MapToolPointer);
@@ -442,7 +442,7 @@ begin
     end
     else
     begin
-      BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
       ActivateMappedModeButton(MAP.ActiveMapToolMode);
     end;
   end
@@ -568,37 +568,37 @@ begin
         9:
           begin
             MAP.ActiveMapToolMode := 9;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         10:
           begin
             MAP.ActiveMapToolMode := 10;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         11:
           begin
             MAP.ActiveMapToolMode := 11;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         12:
           begin
             MAP.ActiveMapToolMode := 12;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         13:
           begin
             MAP.ActiveMapToolMode := 13;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         14:
           begin
             MAP.ActiveMapToolMode := 14;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         15:
           begin
             MAP.ActiveMapToolMode := 15;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         16:
           begin
@@ -612,22 +612,22 @@ begin
         17:
           begin
             MAP.ActiveMapToolMode := 17;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         18:
           begin
             MAP.ActiveMapToolMode := 18;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         19:
           begin
             MAP.ActiveMapToolMode := 19;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         20:
           begin
             MAP.ActiveMapToolMode := 20;
-            BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
+            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
         21:
           begin

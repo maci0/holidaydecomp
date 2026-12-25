@@ -25,8 +25,12 @@ class BaumenuPickerTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;interface\nprocedure KeepPicker;\nimplementation\n"
-            "uses Controls,ExtCtrls,WinProcs,WinTypes,MAP,DataVal,GFX,DARSTELL,DATEN;\n{$F-}\n" + body
+            "uses Controls,ExtCtrls,WinProcs,WinTypes,MAP,DataVal,GFX,DARSTELL,DATEN,SCHIRM;\n{$F-}\n" + body
             + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin ScreenPointToMapCell(0,0,P);end;\nend.\n")
+        (work / "SCHIRM.PAS").write_text(
+            "unit SCHIRM;interface\nuses Forms,ExtCtrls;\ntype THauptschirm = class(TForm)\n"
+            "  Ueberschriftbild: TImage;\n  ButtonImage: TImage;\n  Hauptbild: TImage;\n"
+            "end;\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "RowTileXOffsetsPtr", "ColumnTileXOffsetsPtr", "RowTileYOffsetsPtr", "ColumnTileYOffsetsPtr",
                  "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "GraphicResourceStorage")

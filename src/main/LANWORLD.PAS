@@ -449,7 +449,7 @@ var
   Placement: PPlacementNode;
   First: PFirstBuilding;
   Second: PSecondBuilding;
-  Menu: BAUMENU.PBuildMenuState;
+  Menu: BAUMENU.TBaumenue;
   Before: Integer;
 
   function Choices: Integer;
@@ -457,18 +457,18 @@ var
     Mode: Integer;
   begin
     Result := 0;
-    for Mode := Low(Menu^.ChoiceCounts^) to High(Menu^.ChoiceCounts^) do Inc(Result, Menu^.ChoiceCounts^[Mode]);
+    for Mode := Low(Menu.ChoiceCounts^) to High(Menu.ChoiceCounts^) do Inc(Result, Menu.ChoiceCounts^[Mode]);
   end;
 
   procedure Check(Kind: Byte);
   begin
     if (Kind <= LastBuildingKind) and
       (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) then
-      BAUMENU.RemoveBuildMenuChoice(Kind, Menu^);
+      Menu.RemoveBuildMenuChoice(Kind);
   end;
 
 begin
-  Menu := BuildMenuFormPtr;
+  Menu := BAUMENU.TBaumenue(BuildMenuFormPtr);
   Before := Choices;
   Placement := PlacementHead;
   while Placement <> nil do
@@ -488,7 +488,7 @@ begin
     Check(Second^.Kind);
     Second := Second^.Next;
   end;
-  if (Choices <> Before) and (Menu^.ActiveToolLayoutShown <> 0) then BAUMENU.RefreshBuildMenuForActiveTool(Menu^);
+  if (Choices <> Before) and (Menu.ActiveToolLayoutShown <> 0) then Menu.RefreshBuildMenuForActiveTool;
 end;
 
 procedure GrowPalms;

@@ -140,9 +140,9 @@ end;
 { ADDRESS: ENGLISH 0x000201d5 }
 procedure RemoveEventVenueBuildingChoices;
 begin
-  RemoveBuildMenuChoice(111, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(113, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(121, BuildMenuFormPtr^);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(111);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(113);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(121);
 end;
 {$ENDIF}
 
@@ -150,18 +150,18 @@ end;
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
 begin
-  RemoveBuildMenuChoice(111, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(113, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(121, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(126, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(37, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(60, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(30, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(29, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(125, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(35, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(108, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice(110, BuildMenuFormPtr^);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(111);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(113);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(121);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(126);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(37);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(60);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(30);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(29);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(125);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(35);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(108);
+  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(110);
 end;
 {$F+}
 
@@ -717,7 +717,7 @@ begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign11.dat');
                 RemoveScenarioBuildingChoices;
-                BAUMENU.ResetBuildMode14Scroll(BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^);
+                BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ResetBuildMode14Scroll;
               end;
             13:
               begin

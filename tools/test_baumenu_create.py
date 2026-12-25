@@ -1,6 +1,5 @@
 """Check bitmap creation, VMT identity, file literals and the bounded path view."""
 
-import re
 import shutil
 import tomllib
 import unittest
@@ -18,15 +17,13 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuCreateTest(unittest.TestCase):
     def test_complete_bitmap_loader_and_path_capacity(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
-        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
+        form_start = source.index("  TBaumenue = class(TForm)")
+        types = source[source.index("\ntype\n") + 1:form_start]
         start = source.index("procedure TBaumenue.FormCreate(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         declaration = "procedure FormCreate(Sender:TObject);"
-        start = source.index("  TBaumenue = class(TForm)")
-        # Cut before first visibility section. The probe restores needed members.
-        form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
-        state = next(line for line in source.splitlines() if "PrivateStateStorage:" in line)
-        form += "\n  private\n" + state + "\n  public " + declaration + "\n  end;\n"
+        form_end = source.index("    function HitTestBuildMenuControl(", form_start)
+        form = source[form_start:form_end] + "    " + declaration + "\n  end;\n"
         work = ROOT / ".scratch/baumenu-create-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes;\n"

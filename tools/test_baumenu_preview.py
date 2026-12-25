@@ -19,17 +19,19 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuPreviewTest(unittest.TestCase):
     def test_nested_clipper_and_storage_views(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
-        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
-        start = source.index("procedure DrawBuildingPreview(", source.index("\nimplementation\n"))
+        form_start = source.index("  TBaumenue = class(TForm)")
+        types = source[source.index("\ntype\n") + 1:form_start]
+        start = source.index("procedure TBaumenue.DrawBuildingPreview;", source.index("\nimplementation\n"))
         end = source.index("\n{ ADDRESS: MAIN 0x000310a9 }", start)
         parent = source[start:end].rstrip()
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure DrawBuildingPreview("))
+        form_end = source.index("    function HitTestBuildMenuControl(", form_start)
+        form = source[form_start:form_end] + "    procedure DrawBuildingPreview;\n  end;\n"
         work = ROOT / ".scratch/baumenu-preview-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}\ninterface\nuses Graphics,ExtCtrls;\n" + types + declaration
+            "unit BMATCHU;{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls;\n" + types + form
             + "\nprocedure InspectViews(var A,B,C,D,E,F,G,H,I);\n"
-            + "var ProbeObj:TBuildMenuState;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
+            + "var ProbeForm:TBaumenue;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("PalmAtlasDC", "HouseAtlasDC", "CanvasHandlesBeforeGround", "GroundAtlasDC", "CanvasHandlesBeforeMain", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")
@@ -54,7 +56,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectViews(PalmAtlasDC,HouseAtlasDC,CanvasHandlesBeforeGround,GroundAtlasDC,CanvasHandlesBeforeMain,MainMapCanvasHandle,\n"
                            "  BuildingPositionPointerStorage,TileRenderDefinitionsPtr,SelectedConstructionKindStorage);\n"
-                           "DrawBuildingPreview(ProbeObj);\nend.\n")
+                           "ProbeForm.DrawBuildingPreview;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

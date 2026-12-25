@@ -177,7 +177,7 @@ begin
   ABRECHNE.WriteAccountingStateToFile(StateFile); Mark;
   ANIM.WriteAnimationState(StateFile); Mark;
   AUKTION.WriteAuctionState(StateFile); Mark;
-  BAUMENU.WriteBuildMenuState(StateFile, BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^)); Mark;
+  BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).WriteBuildMenuState(StateFile); Mark;
   {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.WriteStateHook(StateFile); Mark;
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteModeButtonStates(StateFile); Mark;
   BAUEN.WriteBuildState(StateFile); Mark;

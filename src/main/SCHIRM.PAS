@@ -1797,7 +1797,7 @@ begin
 {$IFDEF HD}{$IFDEF HD_WIN32}
       Ord('R'):
         if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
-          BAUMENU.RotateSelectedBuildingChoice(BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^);
+          BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RotateSelectedBuildingChoice;
 {$ENDIF}{$ENDIF}
     end
   else if Shift = [ssCtrl] then

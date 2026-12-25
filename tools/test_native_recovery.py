@@ -426,7 +426,24 @@ def _linked_symbols():
                       'Tumenuform.MenuControlNoOp', 'Tumenuform.HideMenu', 'Tumenuform.ShowMenu',
                       'Tumenuform.LoadMenuText', 'Tumenuform.InitializeMenu',
                       'Tumenuform.ReleaseMenuResources')),
-            ('BAUMENU', ('TBaumenue.CollapseBuildMenu',)),
+            ('BAUMENU', ('TBaumenue.HitTestBuildMenuControl', 'TBaumenue.LoadBuildMenuCaptionsAndBounds',
+                         'TBaumenue.DrawBuildingPreview', 'TBaumenue.DrawBuildingPreviewBackground',
+                         'TBaumenue.RestoreBuildMenuControlBitmap', 'TBaumenue.RestoreBuildRotationButton',
+                         'TBaumenue.RestoreBuildMenuRect', 'TBaumenue.DrawBuildMenuControlText',
+                         'TBaumenue.DrawBuildMenuButtonLabel', 'TBaumenue.DrawSelectedBuildingDetails',
+                         'TBaumenue.DrawBuildChoiceRow', 'TBaumenue.DrawBuildMenuChoiceList',
+                         'TBaumenue.DrawBuildMenuModeLabels', 'TBaumenue.RestoreBuildMenuCloseButton',
+                         'TBaumenue.ReleaseBuildRotationButton', 'TBaumenue.RestoreBuildMenuKeepToolButton',
+                         'TBaumenue.RestoreBuildMenuCancelButton', 'TBaumenue.DrawPressedBuildMenuCloseButton',
+                         'TBaumenue.DrawPressedBuildRotationButton', 'TBaumenue.DrawPressedBuildMenuKeepToolButton',
+                         'TBaumenue.DrawPressedBuildMenuCancelButton', 'TBaumenue.DrawPressedBuildScrollUpButton',
+                         'TBaumenue.RestoreBuildScrollUpButton', 'TBaumenue.DrawPressedBuildScrollDownButton',
+                         'TBaumenue.RestoreBuildScrollDownButton', 'TBaumenue.SelectBuildChoiceAtListY',
+                         'TBaumenue.AddBuildMenuChoice', 'TBaumenue.RemoveBuildMenuChoice',
+                         'TBaumenue.RefreshSelectedBuildingPreview', 'TBaumenue.RefreshBuildMenuForActiveTool',
+                         'TBaumenue.ShowBuildMenuForActiveTool', 'TBaumenue.CollapseBuildMenu',
+                         'TBaumenue.InitializeBuildMenu', 'TBaumenue.ReleaseBuildMenuTables',
+                         'TBaumenue.WriteBuildMenuState', 'TBaumenue.ReadBuildMenuState')),
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
@@ -2081,7 +2098,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(target == provider for target in actual_calls.values()), 5)
         bindings = {0x66C0: ('SlopeRotationTablePtr', 0x42), 0x66C1: ('SlopeRotationTablePtr', 0x43),
                     0x702A: ('SpriteRenderScratchStorage', 0x26)}
-        packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUMENU.DrawBuildingPreview'),
+        packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUMENU.TBaumenue.DrawBuildingPreview'),
                    (10, 0x0E68, 0x1233, 14, 'DARSTELL.RenderMapColumns'),
                    (10, 0x0E68, 0x1FB0, 14, 'DARSTELL.RenderMapColumns'),
                    (17, 0x3A19, 0x4117, 22, 'ANIM.DrawSceneSprite'),
@@ -4116,7 +4133,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(calls), 12)
         for ins in calls:
             self.assertEqual(native_calls[0, 0x21A0 + ins.address], (3, 0x26B9))
-            self.assertEqual(actual_calls[0, 0x21A0 + ins.address], symbols['BAUMENU.RemoveBuildMenuChoice'])
+            self.assertEqual(actual_calls[0, 0x21A0 + ins.address], symbols['BAUMENU.TBaumenue.RemoveBuildMenuChoice'])
             fields.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(len(fields), 72)
         self.assertTrue(all(a == b for index, (a, b) in enumerate(zip(reference, actual, strict=True))
@@ -4966,7 +4983,7 @@ class NativeRecoveryTest(unittest.TestCase):
             (17, 0x6C8B): 'ClearToolPreviewActors', (23, 0x1485): 'EraseOverviewViewportOutline',
             (4, 0x074D): 'SetScrollCoordinatesFromViewportOrigin', (4, 0x05A7): 'RefreshMainMapScrollbars',
             (4, 0x04B0): 'RedrawMainMap', (17, 0x7FB1): 'RenderAnimationFrame',
-            (23, 0x1349): 'DrawOverviewViewportOutline', (3, 0x29F7): 'RefreshSelectedBuildingPreview',
+            (23, 0x1349): 'DrawOverviewViewportOutline', (3, 0x29F7): 'TBaumenue.RefreshSelectedBuildingPreview',
         }
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -5763,7 +5780,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['DrawSelectedBuildingDetails']
+        owner, entry = symbols['TBaumenue.DrawSelectedBuildingDetails']
         start, size = 0x16C8, 591
         reference = native.segments[3].at(start, size)
         actual = rebuilt.segments[owner].at(entry, size)

@@ -18,20 +18,24 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuDetailsTest(unittest.TestCase):
     def test_complete_labels_with_direct_formatter(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
-        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
-        start = source.index("procedure DrawSelectedBuildingDetails(", source.index("\nimplementation\n"))
+        form_start = source.index("  TBaumenue = class(TForm)")
+        types = source[source.index("\ntype\n") + 1:form_start]
+        start = source.index("procedure TBaumenue.DrawSelectedBuildingDetails;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         names = ("DrawBuildMenuControlText", "DrawBuildingPreviewBackground", "DrawBuildingPreview", "RestoreBuildRotationButton")
-        helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")) for name in names]
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure DrawSelectedBuildingDetails("))
+        helpers = [next(line.strip() for line in source.splitlines()
+                        if line.strip().startswith(("procedure " + name + "(", "procedure " + name + ";"))) for name in names]
+        form_end = source.index("    function HitTestBuildMenuControl(", form_start)
+        form = (source[form_start:form_end]
+                + "    procedure DrawSelectedBuildingDetails;\n    " + "\n    ".join(helpers) + "\n  end;\n")
         work = ROOT / ".scratch/baumenu-details-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes,SysUtils;\n" + types
-            + "\n" + declaration + "\n" + "\n".join(helpers)
-            + "\nprocedure Inspect(var A,B,C,D,E,F);\nvar ProbeObj:TBuildMenuState;\nimplementation\nuses MAP,GFX;\n"
+            "unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes,SysUtils;\n" + types + form
+            + "\nprocedure Inspect(var A,B,C,D,E,F);\nvar ProbeForm:TBaumenue;\nimplementation\nuses MAP,GFX;\n"
             "procedure Inspect(var A,B,C,D,E,F);begin end;\n"
-            + "\n".join(h + "\nbegin end;" for h in helpers) + "\n" + body + "\nend.\n")
+            + "\n".join(h.replace("procedure ", "procedure TBaumenue.", 1) + "\nbegin end;" for h in helpers)
+            + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("SelectedConstructionKindStorage", "SelectedConstructionKindWord", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
@@ -51,7 +55,7 @@ class BaumenuDetailsTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU,MAP,GFX;begin\n"
                            "Inspect(MAP.SelectedConstructionKindStorage,MAP.SelectedConstructionKindStorage[1],\n"
                            "  MAP.BuildingLongNamesPtr,MAP.BuildingPricesPtr,MAP.BuildingAttributesPtr,MAP.BuildingCategoryNamesPtr);\n"
-                           "DrawSelectedBuildingDetails(ProbeObj);KeepFormat;end.\n")
+                           "ProbeForm.DrawSelectedBuildingDetails;KeepFormat;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

@@ -77,8 +77,8 @@ DATA_BINDINGS = {91: ('DATEN.MusicOptionBytes', 1),
  31992: ('Forms.Application', 2)}
 GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (3, 14458): 'DATEN.ApplyAudioAndRefreshWindows',
- (4, 351): 'BAUMENU.ResetBuildMode14Scroll',
- (4, 9934): 'BAUMENU.RemoveBuildMenuChoice',
+ (4, 351): 'BAUMENU.TBaumenue.ResetBuildMode14Scroll',
+ (4, 9934): 'BAUMENU.TBaumenue.RemoveBuildMenuChoice',
  (5, 9473): 'SCHIRM.InitializeMainWindowControls',
  (5, 10299): 'SCHIRM.ActivateMainWindowAfterStartup',
  (6, 1780): 'TIMEEVNT.LoadTimedEventsFromFile',
@@ -297,6 +297,18 @@ end.
     geld_line = geld_source[:geld_begin].count("\n") + 1
     _, gseg, goff = min(point for point in geld_points if point[0] >= geld_line)
     symbols["GELDMENU.TGeldmenuform.ClearFinanceAccountValues"] = {(gseg, goff)}
+    bau_source = (ROOT / "src/main/BAUMENU.PAS").read_text()
+    bau_section = re.split(r"Line numbers for BAUMENU\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    bau_points = [(int(line), int(segment, 16), int(offset, 16))
+                  for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", bau_section)]
+    bau_impl = bau_source.index("\nimplementation")
+    for method in ("TBaumenue.ResetBuildMode14Scroll", "TBaumenue.RemoveBuildMenuChoice"):
+        match = re.search(rf"^procedure {re.escape(method)}\b", bau_source[bau_impl:], re.M)
+        assert match is not None
+        begin = bau_source.index("\nbegin\n", bau_impl + match.start()) + 1
+        line = bau_source[:begin].count("\n") + 1
+        _, bseg, boff = min(point for point in bau_points if point[0] >= line)
+        symbols["BAUMENU." + method] = {(bseg, boff)}
     return image, symbols, scopes, names
 
 
@@ -498,7 +510,7 @@ class EnglishBackgroundTest(unittest.TestCase):
         for owner, entry, size, symbol, cleanup in (
                 (2, 0x1D5, 44, "BACKGROU.RemoveEventVenueBuildingChoices", None),
                 (2, 0x201, 161, "BACKGROU.RemoveScenarioBuildingChoices", None),
-                (3, 0x15F, 21, "BAUMENU.ResetBuildMode14Scroll", 4),
+                (3, 0x15F, 21, "BAUMENU.TBaumenue.ResetBuildMode14Scroll", 4),
                 (22, 2, 15, "BAUEN.SetScenario10BuildingChoiceCount", 0)):
             with self.subTest(helper=symbol):
                 self.compare(owner, entry, size, self.unique(symbol), providers, bindings, cleanup)

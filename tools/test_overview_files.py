@@ -19,22 +19,30 @@ class OverviewFilesTest(unittest.TestCase):
         self._check_loader("UEMAP2", "LoadOverviewCaptionsAndBounds", "TOverviewWindowView", 23, 0x41AD, 715, 41, 13, b"Uebermap")
 
     def test_build_menu_loader_and_paths(self):
-        self._check_loader("BAUMENU", "LoadBuildMenuCaptionsAndBounds", "TBuildMenuState", 3, 0x080F, 907, 46, 15, b"Baumenu")
+        self._check_loader("BAUMENU", "LoadBuildMenuCaptionsAndBounds", "TBaumenue", 3, 0x080F, 907, 46, 15, b"Baumenu")
 
     def _check_loader(self, unit, procedure, record_name, native_segment, native_entry, size, call_count, provider_count, stem):
         source = (ROOT / "src/main" / (unit + ".PAS")).read_text()
         if unit == "BAUMENU":
-            record = source[source.index("\ntype\n") + 6:source.index("function HitTestBuildMenuControl(")]
+            form_start = source.index("  TBaumenue = class(TForm)")
+            record = source[source.index("\ntype\n") + 6:form_start]
+            form_end = source.index("    function HitTestBuildMenuControl(", form_start)
+            record += source[form_start:form_end] + "    procedure " + procedure + ";\n  end;\n"
+            start = source.index("procedure TBaumenue." + procedure + ";", source.index("\nimplementation\n"))
+            body = source[start:source.index("\nend;", start) + 5]
+            declaration = ""
+            call = "ProbeObj." + procedure + ";"
         else:
             start = source.index("  TOverviewWindowView = packed record")
             record = source[start:source.index("\n  end;", start) + 7]
-        start = source.index("procedure " + procedure + "(", source.index("\nimplementation\n"))
-        body = source[start:source.index("\nend;", start) + 5]
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure " + procedure + "("))
+            start = source.index("procedure " + procedure + "(", source.index("\nimplementation\n"))
+            body = source[start:source.index("\nend;", start) + 5]
+            declaration = next(line for line in source.splitlines() if line.startswith("procedure " + procedure + "("))
+            call = procedure + "(ProbeObj);"
         work = ROOT / (".scratch/files-test-" + unit.lower())
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
+            "unit BMATCHU;{$F+}interface\nuses Forms,WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
             "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n" + declaration
             + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
             + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
@@ -45,7 +53,7 @@ class OverviewFilesTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectPaths(GameDataPathHead,GameDataPathTail,TextFilesDirectory,TextFilesPathTail,MusicDirectoryStorage,BitmapPathHead);\n"
-                           + procedure + "(ProbeObj);end.\n")
+                           + call + "end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
