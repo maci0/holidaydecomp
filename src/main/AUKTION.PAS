@@ -512,7 +512,7 @@ begin
     end;
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, TextAlignCenter, Auction.Texts^[0]);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, TextAlignCenter, Auction.Texts^[1]);
-    INFOBOXU.HideInfoBox(@MAP.InfoBoxFormPtr^);
+    INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
     MONITOR.CloseNewsMonitor;
     TAuktionsform(Auction.Form).AuktionsImage.Enabled := True;
     TAuktionsform(Auction.Form).knopfimage.Enabled := True;

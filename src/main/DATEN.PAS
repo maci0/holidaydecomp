@@ -240,8 +240,6 @@ type
   end;
   TSessionBuild = BAUMENU.TBuildMenuState;
   PSessionBuild = ^TSessionBuild;
-  TSessionInfoBox = INFOBOXU.TInfoBoxState;
-  PSessionInfoBox = ^TSessionInfoBox;
 {$IFNDEF HD_WIN32}
   TSessionMainWindowView = packed record
     FormAndLeadingImages: array[0..387] of Byte;
@@ -1520,7 +1518,7 @@ begin
 {$IFDEF MULTIPLAYER}
   if LanDialogOpen then Exit;
 {$ENDIF}
-  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
+  if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
     for WindowIndex := 0 to 16 do
       if (WindowIndex <> 11) and (WindowIndex <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
@@ -1534,7 +1532,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-  if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
+  if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;

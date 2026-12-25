@@ -9,18 +9,6 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  PMapFileNameNode = ^TMapFileNameNode;
-  TMapFileNameNode = packed record
-    Text: string[255];
-    Next: PMapFileNameNode;
-  end;
-  TMapFileNameCache = packed record
-    Head: PMapFileNameNode;
-    Count: Integer;
-    Loaded: Boolean;
-  end;
-  TMapFileNameRows = array[1..255] of string[255];
-  PMapFileNameRows = ^TMapFileNameRows;
   TInfoBoxButton = packed record
     Left, Width, Height: Integer;
     Text: string[30];
@@ -40,7 +28,6 @@ type
   end;
   TInfoGroupLayouts = array[0..7] of TInfoGroupLayout;
   PInfoGroupLayouts = ^TInfoGroupLayouts;
-  PPointerSlot = ^Pointer;
   PIntegerValue = ^Integer;
   TInfoBoxTextRowLayout = packed record
     HeightAdvance, LeadingTextLeft, LeadingTextRight, ValueTextLeft, ValueTextRight, TrailingTextLeft,
@@ -94,16 +81,15 @@ type
     LandTileCount: Word;
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
-  TInfoBoxState = object
-{$IFDEF HD_WIN32}
-    FormFields: array[1..VclFormBytes] of Byte;
-{$ELSE}
-    FormFieldsBeforePosition: array[1..30] of Byte;
-    StoredLeft: Word;
-    StoredTop: Word;
-    FormFieldsAfterTop: array[1..346] of Byte;
+
+{$IFDEF MULTIPLAYER}
+procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
 {$ENDIF}
-    Image: TImage;
+
+type
+  TInfobox2 = class(TForm)
+    Infoimage: TImage;
+  private
     UseStoredScreenPosition: Byte;
     RowVisibilityMasks: PInfoBoxRowMaskTable;
     TextRows: PInfoBoxTextRowLayouts;
@@ -122,93 +108,31 @@ type
     Building: PInfoBoxBuildingView;
     Region: PInfoBoxRegionView;
     Bitmaps: array[0..8] of Graphics.TBitmap;
+  public
     SelectedPoint: TInfoBoxMapPoint;
     InfoBoxActive: Byte;
+    procedure DrawInfoBoxTextRow(RowIndex: ShortInt);
+    procedure DrawInfoBoxReleasedButton(ButtonIndex: ShortInt);
+    procedure DrawInfoBoxPressedButton(ButtonIndex: ShortInt);
+    procedure PlaceInfoBoxButton(ButtonIndex: ShortInt);
+    procedure DrawInfoGroupHeader(Group: ShortInt);
+    procedure DrawInfoGroupFooter(Group: ShortInt);
+    procedure DrawInfoGroup(Group: ShortInt);
+    procedure LoadInfoBoxData;
+    procedure InitializeInfoBoxEntryBitmaps;
+    procedure UpdateInfoBoxDescriptor;
+    procedure DrawVisibleInfoBoxSections;
+    procedure RedrawInfoBox;
+{$IFDEF MULTIPLAYER}
+    procedure RefreshLanInfoBox;
+{$ENDIF}
+    procedure PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt);
     procedure ShowAtStoredPosition;
-  end;
-  PInfoBoxState = ^TInfoBoxState;
-  PByteValue = ^Byte;
-
-  TControlDispatchSlotsView = packed record
-    UnreadDispatchBytes: array[0..35] of Byte;
-  end;
-  PControlDispatchSlotsView = ^TControlDispatchSlotsView;
-  TEmbeddedControlListView = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    Dispatch: PControlDispatchSlotsView;
-    LeadingListFields: array[0..9] of Byte;
-    FileNames: PMapFileNameRows;
-    SelectedIndex, ItemCount: Integer;
-    FirstVisibleIndex: Word;
-  end;
-  TMapLoaderButtonStorage = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    Dispatch: PControlDispatchSlotsView;
-    Rest: array[0..264] of Byte;
-  end;
-  TFormImageAnchor = packed record
-    OpaqueHead: array[0..0] of Byte;
-  end;
-  PFormImageAnchor = ^TFormImageAnchor;
-  PMapLoaderControlState = ^TMapLoaderControlState;
-  TMapLoaderControlState = packed record
-    FormFields: array[0..379] of Byte;
-    Image: PFormImageAnchor;
-    MapList: TEmbeddedControlListView;
-    Buttons: array[0..3] of TMapLoaderButtonStorage;
-    UnusedControlList: TEmbeddedControlListView;
-  end;
-
-procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
-procedure DrawInfoBoxReleasedButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
-procedure DrawInfoBoxPressedButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
-procedure PlaceInfoBoxButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
-procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
-procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
-procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
-procedure LoadInfoBoxData(var Info: TInfoBoxState);
-procedure InitializeInfoBoxEntryBitmaps(UnusedWindow: Pointer);
-procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
-procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
-procedure RedrawInfoBox(var Info: TInfoBoxState);
-{$IFDEF MULTIPLAYER}
-procedure RefreshLanInfoBox(var Info: TInfoBoxState);
-{$ENDIF}
-procedure PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
-procedure ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
-procedure HideInfoBox(Info: Pointer);
-procedure InitializeInfoBox(var Window);
-procedure FreeInfoBoxResources(Window: TForm);
-procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
-{$IFDEF MULTIPLAYER}
-procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
-{$ENDIF}
-
-type
-  TInfobox2 = class(TForm)
-    Infoimage: TImage;
-  private
-    InfoUseStoredScreenPosition: Byte;
-    InfoRowVisibilityMasks: Pointer;
-    InfoTextRows: PInfoBoxTextRowLayouts;
-    InfoWidthRef, InfoHeightRef: PIntegerValue;
-    InfoTextPairs: PInfoBoxRowTextPairs;
-    InfoTextAlignments: PInfoBoxTextAlignments;
-    InfoLabels: PInfoBoxTerrainLabels;
-    InfoLayoutHeight, InfoLayoutWidth: Integer;
-    InfoKind, InfoMaxTerrainCornerHeight, InfoBaseTerrainKind, InfoDisplayMode, InfoDistanceLookupValue, InfoCondition: Byte;
-    InfoMoney: LongInt;
-    InfoUnreadAfterMoney: array[0..3] of Byte;
-    InfoCountOrPercent: SmallInt;
-    InfoValueRatioScore: Byte;
-    InfoPlacement: PInfoBoxPlacementView;
-    InfoBuilding: PInfoBoxBuildingView;
-    InfoRegion: PInfoBoxRegionView;
-    InfoBitmaps: array[0..8] of Graphics.TBitmap;
-    InfoPackedMapPoint: LongInt;
-    InfoBoxActive: Byte;
+    procedure ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt);
+    procedure HideInfoBox;
+    procedure InitializeInfoBox;
+    procedure FreeInfoBoxResources;
+    procedure DispatchInfoBoxAction(Action: ShortInt);
   published
     procedure InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -247,7 +171,7 @@ const
   InfoBoxCursorClearance = 20;
 
 { ADDRESS: MAIN 0x0007014b }
-procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.DrawInfoBoxTextRow(RowIndex: ShortInt);
 type
   TInfoBoxDisplayRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
@@ -266,156 +190,156 @@ begin
   case RowIndex of
     0:
 {$IFDEF HD}
-      if Info.Building = nil then
-        ValueText := BuildingLongNamesPtr^[Info.Kind]
+      if Building = nil then
+        ValueText := BuildingLongNamesPtr^[Kind]
       else
 {$ENDIF}
-      case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].ClassID) of
-        0, 1, 2: ValueText := BuildingLongNamesPtr^[Info.Kind] + '   ' + IntToStr(Info.Building^.Age) + '_*';
+      case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].ClassID) of
+        0, 1, 2: ValueText := BuildingLongNamesPtr^[Kind] + '   ' + IntToStr(Building^.Age) + '_*';
       else
-        ValueText := BuildingLongNamesPtr^[Info.Kind];
+        ValueText := BuildingLongNamesPtr^[Kind];
       end;
     1:
-      if Info.Kind = ConstructionSiteTileKind then
-        ValueText := BuildingLongNamesPtr^[Info.Placement^.Kind]
+      if Kind = ConstructionSiteTileKind then
+        ValueText := BuildingLongNamesPtr^[Placement^.Kind]
       else
-        case Info.BaseTerrainKind of
+        case BaseTerrainKind of
           WaterTerrainKind:
-            if Info.MaxTerrainCornerHeight = 0 then
-              ValueText := Info.Labels^[0]
+            if MaxTerrainCornerHeight = 0 then
+              ValueText := Labels^[0]
             else
-              ValueText := Info.Labels^[1];
-          GrassTerrainKind: ValueText := Info.Labels^[2];
-          SandTerrainKind: ValueText := Info.Labels^[3];
-          GrassSandTerrainKind: ValueText := Info.Labels^[4];
-          FirstRoadTerrainKind..FirstGrassRoadTerrainKind - 1: ValueText := Info.Labels^[5];
-          FirstGrassRoadTerrainKind..LastGrassRoadTerrainKind: ValueText := Info.Labels^[6];
-          LastGrassRoadTerrainKind + 1..FirstRiverBridgeTerrainKind - 1: ValueText := Info.Labels^[7];
+              ValueText := Labels^[1];
+          GrassTerrainKind: ValueText := Labels^[2];
+          SandTerrainKind: ValueText := Labels^[3];
+          GrassSandTerrainKind: ValueText := Labels^[4];
+          FirstRoadTerrainKind..FirstGrassRoadTerrainKind - 1: ValueText := Labels^[5];
+          FirstGrassRoadTerrainKind..LastGrassRoadTerrainKind: ValueText := Labels^[6];
+          LastGrassRoadTerrainKind + 1..FirstRiverBridgeTerrainKind - 1: ValueText := Labels^[7];
           FirstRiverBridgeTerrainKind..LastRiverBridgeTerrainKind, FirstBridgeSpanTerrainKind..LastBridgeSpanTerrainKind:
-            ValueText := Info.Labels^[8];
-          LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: ValueText := Info.Labels^[9];
+            ValueText := Labels^[8];
+          LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: ValueText := Labels^[9];
         end;
     2: ;
     3:
-      ValueText := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[Info.SelectedPoint.TileX,
-          Info.SelectedPoint.TileY]];
-    4: ValueText := GFX.FormatScaledInteger(Info.Money);
-    5: ValueText := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].MaintenanceCost);
+      ValueText := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[SelectedPoint.TileX,
+          SelectedPoint.TileY]];
+    4: ValueText := GFX.FormatScaledInteger(Money);
+    5: ValueText := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Kind].MaintenanceCost);
     6:
-      ValueText := IntToStr(Info.CountOrPercent) + '/' +
-        IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
+      ValueText := IntToStr(CountOrPercent) + '/' +
+        IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
     7:
       ValueText :=
-        IntToStr(LongInt(Info.CountOrPercent) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div 100) +
-        '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
-    8: ValueText := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
+        IntToStr(LongInt(CountOrPercent) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity div 100) +
+        '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
+    8: ValueText := GFX.FormatScaledInteger(Building^.Fee div 4);
     9:
-      with Info.Building^ do
+      with Building^ do
       begin
         ValueText := GFX.FormatScaledHundredths((Price * 100 div 30) div
           PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
-        Info.TextPairs^[9, 0] :=
+        TextPairs^[9, 0] :=
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
-    10: ValueText := IntToStr(Info.Condition * 100 div 127);
+    10: ValueText := IntToStr(Condition * 100 div 127);
     11:
       ValueText := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
-        IntToStr(Info.Placement^.TicksRemaining) + ' ' +
+        IntToStr(Placement^.TicksRemaining) + ' ' +
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
-    12: ValueText := IntToStr(Info.MaxTerrainCornerHeight * 3);
-    14: ValueText := IntToStr(Info.Region^.CompositePercent);
-    15: ValueText := IntToStr(Info.Region^.Board1Total);
-    16: ValueText := IntToStr(Info.Region^.LandTileCount);
+    12: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
+    14: ValueText := IntToStr(Region^.CompositePercent);
+    15: ValueText := IntToStr(Region^.Board1Total);
+    16: ValueText := IntToStr(Region^.LandTileCount);
   end;
-  if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
-    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Info.Image, 9,
-      Info.TextRows^[RowIndex].LeadingTextLeft, Info.LayoutHeight,
-      Info.TextRows^[RowIndex].LeadingTextRight - Info.TextRows^[RowIndex].LeadingTextLeft, 0,
-      Info.TextAlignments^[RowIndex, LeadingTextAlignmentColumn], Info.TextPairs^[RowIndex, 0]);
-  if Info.TextRows^[RowIndex].ValueTextRight <> 0 then
-    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Info.Image, 9,
-      Info.TextRows^[RowIndex].ValueTextLeft, Info.LayoutHeight,
-      Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft, 0,
-      Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
-  if Info.TextRows^[RowIndex].TrailingTextRight <> 0 then
-    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Info.Image, 9,
-      Info.TextRows^[RowIndex].TrailingTextLeft, Info.LayoutHeight,
-      Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft, 0,
-      Info.TextAlignments^[RowIndex, TrailingTextAlignmentColumn], Info.TextPairs^[RowIndex, 1]);
-  Info.LayoutHeight := Info.LayoutHeight + Info.TextRows^[RowIndex].HeightAdvance;
-  Info.LayoutWidth := GFX.MaxInt32(Info.LayoutWidth, Info.TextRows^[RowIndex].MinimumWindowWidth);
+  if TextRows^[RowIndex].LeadingTextRight <> 0 then
+    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+      TextRows^[RowIndex].LeadingTextLeft, LayoutHeight,
+      TextRows^[RowIndex].LeadingTextRight - TextRows^[RowIndex].LeadingTextLeft, 0,
+      TextAlignments^[RowIndex, LeadingTextAlignmentColumn], TextPairs^[RowIndex, 0]);
+  if TextRows^[RowIndex].ValueTextRight <> 0 then
+    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+      TextRows^[RowIndex].ValueTextLeft, LayoutHeight,
+      TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft, 0,
+      TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
+  if TextRows^[RowIndex].TrailingTextRight <> 0 then
+    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+      TextRows^[RowIndex].TrailingTextLeft, LayoutHeight,
+      TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft, 0,
+      TextAlignments^[RowIndex, TrailingTextAlignmentColumn], TextPairs^[RowIndex, 1]);
+  LayoutHeight := LayoutHeight + TextRows^[RowIndex].HeightAdvance;
+  LayoutWidth := GFX.MaxInt32(LayoutWidth, TextRows^[RowIndex].MinimumWindowWidth);
 end;
 
 { ADDRESS: MAIN 0x0007098d }
-procedure DrawInfoBoxReleasedButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.DrawInfoBoxReleasedButton(ButtonIndex: ShortInt);
 var
   DestinationDC, SourceDC: HDC;
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
 {$IFDEF HD}
-    DestinationDC := LogicalCanvas(Info.Image).Handle;
+    DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
-    DestinationDC := Info.Image.Canvas.Handle;
+    DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
-    SourceDC := Info.Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
+    SourceDC := Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left, Top + 2, Width, 0,
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left, Top + 2, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
 
 { ADDRESS: MAIN 0x00070a44 }
-procedure DrawInfoBoxPressedButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.DrawInfoBoxPressedButton(ButtonIndex: ShortInt);
 var
   DestinationDC, SourceDC: HDC;
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
 {$IFDEF HD}
-    DestinationDC := LogicalCanvas(Info.Image).Handle;
+    DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
-    DestinationDC := Info.Image.Canvas.Handle;
+    DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
-    SourceDC := Info.Bitmaps[PressedBitmapIndex].Canvas.Handle;
+    SourceDC := Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left + 1, Top + 3, Width, 0,
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left + 1, Top + 3, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
 
 { ADDRESS: MAIN 0x00070afe }
-procedure PlaceInfoBoxButton(ButtonIndex: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.PlaceInfoBoxButton(ButtonIndex: ShortInt);
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
   begin
-    Top := Info.LayoutHeight;
+    Top := LayoutHeight;
     Visible := 1;
     Pressed := 0;
   end;
-  DrawInfoBoxReleasedButton(ButtonIndex, Info);
+  DrawInfoBoxReleasedButton(ButtonIndex);
 end;
 
 { ADDRESS: MAIN 0x00070b40 }
-procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.DrawInfoGroupHeader(Group: ShortInt);
 type
   TInfoBoxCategoryNames = TInfoBoxCategoryTable;
   PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 begin
   if Group = 2 then
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
-      with Info.Building^ do
-        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, HeaderLeft, Info.LayoutHeight,
+      with Building^ do
+        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
           HeaderWidth, 0, TextAlignLeft,
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
-      {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, HeaderLeft, Info.LayoutHeight,
+      {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
         HeaderWidth, 0, TextAlignLeft, Text);
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
-procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.DrawInfoGroupFooter(Group: ShortInt);
 type
   TInfoFooterRules = GFX.TByteIndexedPlacementRules;
   PInfoFooterRules = ^TInfoFooterRules;
@@ -423,13 +347,13 @@ begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
     case Group of
       1:
-        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, FooterLeft, Info.LayoutHeight,
+        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
-          FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
+          FormatScaledInteger(Building^.Fee div 4) + ' ' +
             DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
       2:
-        with Info.Building^ do
-          {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, FooterLeft, Info.LayoutHeight,
+        with Building^ do
+          {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
@@ -443,27 +367,27 @@ type
   PInfoBoxModeGroupFlags = ^TInfoBoxModeGroupFlags;
 
 { ADDRESS: MAIN 0x00070d3a }
-procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
+procedure TInfobox2.DrawInfoGroup(Group: ShortInt);
 var
   ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
     if (PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, ButtonIndex] <> 0)
       {$IFDEF MULTIPLAYER}and (not LanMatch or (ButtonIndex <> 4)){$ENDIF} then
-      PlaceInfoBoxButton(ButtonIndex, Info);
+      PlaceInfoBoxButton(ButtonIndex);
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
   begin
     if HasHeader <> 0 then
-      DrawInfoGroupHeader(Group, Info);
+      DrawInfoGroupHeader(Group);
     if HasFooter <> 0 then
-      DrawInfoGroupFooter(Group, Info);
-    Info.LayoutHeight := Info.LayoutHeight + HeightAdvance;
-    Info.LayoutWidth := MaxInt32(Info.LayoutWidth, MinimumWindowWidth);
+      DrawInfoGroupFooter(Group);
+    LayoutHeight := LayoutHeight + HeightAdvance;
+    LayoutWidth := MaxInt32(LayoutWidth, MinimumWindowWidth);
   end;
 end;
 
 { ADDRESS: MAIN 0x00070e13 }
-procedure LoadInfoBoxData(var Info: TInfoBoxState);
+procedure TInfobox2.LoadInfoBoxData;
 type
   TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
   PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;
@@ -490,9 +414,9 @@ begin
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        Info.RowVisibilityMasks^[ModeIndex, RowIndex] := 0
+        RowVisibilityMasks^[ModeIndex, RowIndex] := 0
       else
-        Info.RowVisibilityMasks^[ModeIndex, RowIndex] := 1;
+        RowVisibilityMasks^[ModeIndex, RowIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -511,7 +435,7 @@ begin
       Halt;
     for Column := 0 to 8 do
     begin
-      PInfoBoxGeometryWords(Info.TextRows)^[RowIndex, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
+      PInfoBoxGeometryWords(TextRows)^[RowIndex, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
       Delete(Line, 1, LayoutFieldWidth);
     end;
   end;
@@ -526,7 +450,7 @@ begin
     ReadLn(DataFile, Line)
   else
     Halt;
-  Info.WidthRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
+  WidthRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
   begin
     ReadLn(DataFile, Line);
@@ -538,7 +462,7 @@ begin
     ReadLn(DataFile, Line)
   else
     Halt;
-  Info.HeightRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
+  HeightRef^ := StrToInt(Copy(Line, 1, LayoutFieldWidth));
   if not Eof(DataFile) then
   begin
     ReadLn(DataFile, Line);
@@ -555,11 +479,11 @@ begin
     for AlignmentColumn := 0 to 2 do
     begin
       if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then
-        Info.TextAlignments^[RowIndex, AlignmentColumn] := TextAlignCenter
+        TextAlignments^[RowIndex, AlignmentColumn] := TextAlignCenter
       else if Copy(Line, 1, AlignmentKeywordWidth) = ' left' then
-        Info.TextAlignments^[RowIndex, AlignmentColumn] := TextAlignLeft
+        TextAlignments^[RowIndex, AlignmentColumn] := TextAlignLeft
       else
-        Info.TextAlignments^[RowIndex, AlignmentColumn] := TextAlignRight;
+        TextAlignments^[RowIndex, AlignmentColumn] := TextAlignRight;
       Delete(Line, 1, AlignmentFieldStride);
     end;
   end;
@@ -640,7 +564,7 @@ begin
         ReadLn(DataFile, Line)
       else
         Halt;
-      Info.TextPairs^[RowIndex, Pair] := Line;
+      TextPairs^[RowIndex, Pair] := Line;
     end;
   if not Eof(DataFile) then
     ReadLn(DataFile, Line)
@@ -652,7 +576,7 @@ begin
       ReadLn(DataFile, Line)
     else
       Halt;
-    Info.Labels^[LabelIndex] := Line;
+    Labels^[LabelIndex] := Line;
   end;
   ReadLn(DataFile);
   ReadLn(DataFile);
@@ -683,43 +607,43 @@ begin
     exceed free-data INFOBOX.DAT's 27px trailing slot, keeping value columns aligned. }
   FlagValue := 0;
   for RowIndex := 0 to 16 do
-    if (Info.TextRows^[RowIndex].TrailingTextRight > Info.TextRows^[RowIndex].TrailingTextLeft) and
-      (Info.TextPairs^[RowIndex, 1] <> '') then
+    if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
+      (TextPairs^[RowIndex, 1] <> '') then
     begin
-      UnusedFrameWord := HDTEXT.MeasureTextLogicalWidth(Info.TextPairs^[RowIndex, 1], UIScale,
+      UnusedFrameWord := HDTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, 1], UIScale,
         TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
       if Integer(UnusedFrameWord) >
-        Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft then
+        TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft then
       begin
         if Integer(UnusedFrameWord) -
-          (Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft) > FlagValue then
+          (TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft) > FlagValue then
           FlagValue := Integer(UnusedFrameWord) -
-            (Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft);
+            (TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft);
       end;
     end;
   if FlagValue > 0 then
   begin
     for RowIndex := 0 to 16 do
-      if (Info.TextRows^[RowIndex].TrailingTextRight > Info.TextRows^[RowIndex].TrailingTextLeft) and
-        (Info.TextRows^[RowIndex].ValueTextRight > Info.TextRows^[RowIndex].ValueTextLeft) then
+      if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
+        (TextRows^[RowIndex].ValueTextRight > TextRows^[RowIndex].ValueTextLeft) then
       begin
-        if Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft - 36 < FlagValue then
-          FlagValue := Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft - 36;
+        if TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36 < FlagValue then
+          FlagValue := TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36;
       end;
     if FlagValue > 0 then
       for RowIndex := 0 to 16 do
-        if (Info.TextRows^[RowIndex].TrailingTextRight > Info.TextRows^[RowIndex].TrailingTextLeft) and
-          (Info.TextRows^[RowIndex].ValueTextRight > Info.TextRows^[RowIndex].ValueTextLeft) then
+        if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
+          (TextRows^[RowIndex].ValueTextRight > TextRows^[RowIndex].ValueTextLeft) then
         begin
-          Dec(Info.TextRows^[RowIndex].TrailingTextLeft, FlagValue);
-          Dec(Info.TextRows^[RowIndex].ValueTextRight, FlagValue);
+          Dec(TextRows^[RowIndex].TrailingTextLeft, FlagValue);
+          Dec(TextRows^[RowIndex].ValueTextRight, FlagValue);
         end;
   end;
 {$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000717f3 }
-procedure InitializeInfoBoxEntryBitmaps(UnusedWindow: Pointer);
+procedure TInfobox2.InitializeInfoBoxEntryBitmaps;
 begin
   with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[0] do
   begin
@@ -769,325 +693,314 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071899 }
-procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
+procedure TInfobox2.UpdateInfoBoxDescriptor;
 begin
-  if IsValidPackedMapPoint(State.SelectedPoint.PackedValue) then
+  if IsValidPackedMapPoint(SelectedPoint.PackedValue) then
   begin
-    if (State.UseStoredScreenPosition <> 0) and
-      (GetRegionIdAtCell(State.SelectedPoint.TileX, State.SelectedPoint.TileY) <> 0) then
+    if (UseStoredScreenPosition <> 0) and
+      (GetRegionIdAtCell(SelectedPoint.TileX, SelectedPoint.TileY) <> 0) then
     begin
-      State.Region := PInfoBoxRegionView(FindRegionById(GetRegionIdAtCell(State.SelectedPoint.TileX,
-        State.SelectedPoint.TileY)));
-      State.DisplayMode := 14;
+      Region := PInfoBoxRegionView(FindRegionById(GetRegionIdAtCell(SelectedPoint.TileX,
+        SelectedPoint.TileY)));
+      DisplayMode := 14;
     end
     else
     begin
-      State.Kind := StructureTileKindMap^[State.SelectedPoint.TileX, State.SelectedPoint.TileY];
-      State.BaseTerrainKind := TerrainBaseKindMap^[State.SelectedPoint.TileX, State.SelectedPoint.TileY];
-      State.MaxTerrainCornerHeight := GetMaxCellHeight(State.SelectedPoint.TileX, State.SelectedPoint.TileY);
-      if State.Kind in TerrainDisplayStructureKinds then
+      Kind := StructureTileKindMap^[SelectedPoint.TileX, SelectedPoint.TileY];
+      BaseTerrainKind := TerrainBaseKindMap^[SelectedPoint.TileX, SelectedPoint.TileY];
+      MaxTerrainCornerHeight := GetMaxCellHeight(SelectedPoint.TileX, SelectedPoint.TileY);
+      if Kind in TerrainDisplayStructureKinds then
       begin
-        if ((State.BaseTerrainKind >= FirstRoadTerrainKind) and
-          (State.BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
-          ((State.BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
-            (State.BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
-          State.DisplayMode := 11
+        if ((BaseTerrainKind >= FirstRoadTerrainKind) and
+          (BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
+          ((BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
+            (BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
+          DisplayMode := 11
         else
-          State.DisplayMode := 12;
+          DisplayMode := 12;
       end
       else
       begin
         { The rule and mode tables are indexed unchecked, as in the native code; their extents are not recovered. }
-        State.DisplayMode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
-          GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[State.Kind].ClassID];
-        if State.Kind <> ConstructionSiteTileKind then
+        DisplayMode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
+          GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID];
+        if Kind <> ConstructionSiteTileKind then
         begin
 {$IFDEF HD}
-          State.Building := PInfoBoxBuildingView(FindClassifiedNodeAtPoint(State.SelectedPoint.TileY,
-            State.SelectedPoint.TileX));
-          if State.Building = nil then
+          Building := PInfoBoxBuildingView(FindClassifiedNodeAtPoint(SelectedPoint.TileY,
+            SelectedPoint.TileX));
+          if Building = nil then
           begin
-            State.DisplayMode := UntrackedBuildingInfoMode;
+            DisplayMode := UntrackedBuildingInfoMode;
             Exit;
           end;
 {$ENDIF}
-          QueryClassifiedNodeValues(State.SelectedPoint.TileY, State.SelectedPoint.TileX, State.Condition,
-            State.Money, State.UnitValue, State.CountOrPercent, State.DistanceLookupValue, State.ValueRatioScore);
+          QueryClassifiedNodeValues(SelectedPoint.TileY, SelectedPoint.TileX, Condition,
+            Money, UnitValue, CountOrPercent, DistanceLookupValue, ValueRatioScore);
 {$IFNDEF HD}
-          State.Building := PInfoBoxBuildingView(FindClassifiedNodeAtPoint(State.SelectedPoint.TileY,
-            State.SelectedPoint.TileX));
+          Building := PInfoBoxBuildingView(FindClassifiedNodeAtPoint(SelectedPoint.TileY,
+            SelectedPoint.TileX));
 {$ENDIF}
         end
         else
-          State.Placement := PInfoBoxPlacementView(FindPlacementContainingPoint(State.SelectedPoint.TileY,
-            State.SelectedPoint.TileX));
+          Placement := PInfoBoxPlacementView(FindPlacementContainingPoint(SelectedPoint.TileY,
+            SelectedPoint.TileX));
       end;
     end;
   end
   else
   begin
-    State.DisplayMode := 12;
-    State.BaseTerrainKind := WaterTerrainKind;
-    State.MaxTerrainCornerHeight := 0;
+    DisplayMode := 12;
+    BaseTerrainKind := WaterTerrainKind;
+    MaxTerrainCornerHeight := 0;
   end;
 end;
 
 { ADDRESS: MAIN 0x00071a75 }
-procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
+procedure TInfobox2.DrawVisibleInfoBoxSections;
 var
   RowIndex, GroupIndex, ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
     PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible := 0;
 {$IFDEF HD}
-  if Info.DisplayMode = UntrackedBuildingInfoMode then
+  if DisplayMode = UntrackedBuildingInfoMode then
   begin
-    DrawInfoBoxTextRow(0, Info);
+    DrawInfoBoxTextRow(0);
     if MAP.WindowUiState.InfoBoxLatched <> 0 then
-      DrawInfoGroup(7, Info);
+      DrawInfoGroup(7);
     Exit;
   end;
 {$ENDIF}
   for RowIndex := 0 to 16 do
-    if Info.RowVisibilityMasks^[Info.DisplayMode, RowIndex] <> 0 then
-      DrawInfoBoxTextRow(RowIndex, Info);
+    if RowVisibilityMasks^[DisplayMode, RowIndex] <> 0 then
+      DrawInfoBoxTextRow(RowIndex);
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
-    if IsValidPackedMapPoint(Info.SelectedPoint.PackedValue) then
+    if IsValidPackedMapPoint(SelectedPoint.PackedValue) then
     begin
       if {$IFDEF MULTIPLAYER}
-        ((TileOwnerIdMap^[Info.SelectedPoint.TileX, Info.SelectedPoint.TileY] = 0) or
-          (TileOwnerIdMap^[Info.SelectedPoint.TileX, Info.SelectedPoint.TileY] = ActiveCompany)) and
+        ((TileOwnerIdMap^[SelectedPoint.TileX, SelectedPoint.TileY] = 0) or
+          (TileOwnerIdMap^[SelectedPoint.TileX, SelectedPoint.TileY] = ActiveCompany)) and
 {$ELSE}
-        (TileOwnerIdMap^[Info.SelectedPoint.TileX, Info.SelectedPoint.TileY] <= 1) and
+        (TileOwnerIdMap^[SelectedPoint.TileX, SelectedPoint.TileY] <= 1) and
 {$ENDIF}
-        (TerrainBaseKindMap^[Info.SelectedPoint.TileX, Info.SelectedPoint.TileY] <> WaterTerrainKind) then
+        (TerrainBaseKindMap^[SelectedPoint.TileX, SelectedPoint.TileY] <> WaterTerrainKind) then
       begin
         for GroupIndex := 0 to 7 do
-          if PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[Info.DisplayMode, GroupIndex] <> 0 then
-            DrawInfoGroup(GroupIndex, Info);
+          if PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[DisplayMode, GroupIndex] <> 0 then
+            DrawInfoGroup(GroupIndex);
       end
       else
-        DrawInfoGroup(7, Info);
+        DrawInfoGroup(7);
     end
     else
-      DrawInfoGroup(7, Info);
+      DrawInfoGroup(7);
 end;
 
 { ADDRESS: MAIN 0x00071b92 }
-procedure RedrawInfoBox(var Info: TInfoBoxState);
+procedure TInfobox2.RedrawInfoBox;
 var
   DestinationDC, SourceDC: HDC;
 begin
-  SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
+  SourceDC := Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
 {$IFDEF HD}
-  DestinationDC := LogicalCanvas(Info.Image).Handle;
+  DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
-  DestinationDC := Info.Image.Canvas.Handle;
+  DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
-  WinProcs.BitBlt(DestinationDC, 0, 0, Info.WidthRef^, Info.HeightRef^, SourceDC, 0, 0, SRCCOPY);
-  UpdateInfoBoxDescriptor(Info);
-  Info.LayoutWidth := 0;
-  Info.LayoutHeight := 3;
-  DrawVisibleInfoBoxSections(Info);
-  Info.LayoutHeight := Info.LayoutHeight + 2;
+  WinProcs.BitBlt(DestinationDC, 0, 0, WidthRef^, HeightRef^, SourceDC, 0, 0, SRCCOPY);
+  UpdateInfoBoxDescriptor;
+  LayoutWidth := 0;
+  LayoutHeight := 3;
+  DrawVisibleInfoBoxSections;
+  LayoutHeight := LayoutHeight + 2;
 {$IFDEF HD}
-  DestinationDC := LogicalCanvas(Info.Image).Handle;
+  DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
-  DestinationDC := Info.Image.Canvas.Handle;
+  DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
-  SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
+  SourceDC := Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
 {$IFDEF HD}
   { Free-data INFOBOX.BMP places its 2px right border (white + dark) at x=285..286;
     retail INFOBOX.BMP places its 3px bevel at x=283..285 (x=285 is black). }
   if (GetPixel(SourceDC, 285, 30) = $FFFFFF) and (GetPixel(SourceDC, 286, 30) <> $FFFFFF) then
   begin
-    WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth, 3, SourceDC, 0, 203, SRCCOPY);
-    WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 2, 0, 2, Info.LayoutHeight - 1, SourceDC, 285, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth, 3, SourceDC, 0, 203, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, LayoutWidth - 2, 0, 2, LayoutHeight - 1, SourceDC, 285, 0, SRCCOPY);
   end
   else
   begin
-    WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
-    WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, LayoutWidth - 3, 0, 4, LayoutHeight, SourceDC, 283, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
   end;
 {$ELSE}
-  WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
-  WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, LayoutWidth - 3, 0, 4, LayoutHeight, SourceDC, 283, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
 {$ENDIF}
 {$IFDEF MULTIPLAYER}
-  if LanGuest then Info.Image.Invalidate else
+  if LanGuest then Infoimage.Invalidate else
 {$ENDIF}
-    Info.Image.Refresh;
+    Infoimage.Refresh;
 end;
 
 {$IFDEF MULTIPLAYER}
-procedure RefreshLanInfoBox(var Info: TInfoBoxState);
+procedure TInfobox2.RefreshLanInfoBox;
 begin
   { Snapshot replacement invalidates node pointers. Retain the popup's selection and position. }
-  Info.Placement := nil;
-  Info.Building := nil;
-  Info.Region := nil;
-  Info.Image.Width := Info.WidthRef^;
-  Info.Image.Height := Info.HeightRef^;
-  if UIScale > 1 then Info.Image.Picture.Graphic := nil;
-  PrepareScaledBitmap(Info.Image);
-  RedrawInfoBox(Info);
-  Info.Image.Width := Info.LayoutWidth;
-  Info.Image.Height := Info.LayoutHeight;
-  PrepareScaledBitmap(Info.Image);
-  ScaleImage(Info.Image);
-  with TForm(@Info) do SetBounds(Left, Top, Info.Image.Width, Info.Image.Height);
+  Placement := nil;
+  Building := nil;
+  Region := nil;
+  Infoimage.Width := WidthRef^;
+  Infoimage.Height := HeightRef^;
+  if UIScale > 1 then Infoimage.Picture.Graphic := nil;
+  PrepareScaledBitmap(Infoimage);
+  RedrawInfoBox;
+  Infoimage.Width := LayoutWidth;
+  Infoimage.Height := LayoutHeight;
+  PrepareScaledBitmap(Infoimage);
+  ScaleImage(Infoimage);
+  SetBounds(Left, Top, Infoimage.Width, Infoimage.Height);
 end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00071ccf }
-procedure PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
+procedure TInfobox2.PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt);
 begin
-  Info.InfoBoxActive := 1;
-  Info.SelectedPoint.PackedValue := MapPoint;
-  TForm(@Info).Height := 0;
-  Info.Image.Top := 0;
-  Info.Image.Left := 0;
-  Info.Image.Width := Info.WidthRef^;
-  Info.Image.Height := Info.HeightRef^;
+  InfoBoxActive := 1;
+  SelectedPoint.PackedValue := MapPoint;
+  Height := 0;
+  Infoimage.Top := 0;
+  Infoimage.Left := 0;
+  Infoimage.Width := WidthRef^;
+  Infoimage.Height := HeightRef^;
 {$IFDEF HD}
-  if UIScale > 1 then Info.Image.Picture.Graphic := nil;
-  PrepareScaledBitmap(Info.Image);
+  if UIScale > 1 then Infoimage.Picture.Graphic := nil;
+  PrepareScaledBitmap(Infoimage);
 {$ENDIF}
-  RedrawInfoBox(Info);
-  TForm(@Info).Width := Info.LayoutWidth;
-  Info.Image.Width := Info.LayoutWidth;
-  Info.Image.Height := Info.LayoutHeight;
+  RedrawInfoBox;
+  Width := LayoutWidth;
+  Infoimage.Width := LayoutWidth;
+  Infoimage.Height := LayoutHeight;
 {$IFDEF HD}
-  PrepareScaledBitmap(Info.Image);
-  ScaleImage(Info.Image);
-  TForm(@Info).Width := Info.Image.Width;
+  PrepareScaledBitmap(Infoimage);
+  ScaleImage(Infoimage);
+  Width := Infoimage.Width;
 {$ENDIF}
-  if Info.UseStoredScreenPosition <> 0 then
+  if UseStoredScreenPosition <> 0 then
   begin
-    TForm(@Info).Left := AnchorX;
-    TForm(@Info).Top := AnchorY;
+    Left := AnchorX;
+    Top := AnchorY;
   end
   else
   begin
-    if AnchorX + InfoBoxCursorClearance + Info.LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} <
+    if AnchorX + InfoBoxCursorClearance + LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} <
         TForm(MainScreenFormPtr).ClientWidth then
-      TForm(@Info).Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
+      Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
     else
-      TForm(@Info).Left := AnchorX - InfoBoxCursorGap - Info.LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} +
+      Left := AnchorX - InfoBoxCursorGap - LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} +
         TForm(MainScreenFormPtr).Left;
-    if AnchorY + InfoBoxCursorClearance + Info.LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} <
+    if AnchorY + InfoBoxCursorClearance + LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} <
         TForm(MainScreenFormPtr).ClientHeight then
-      TForm(@Info).Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
+      Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
     else
-      TForm(@Info).Top := AnchorY - InfoBoxCursorGap - Info.LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} +
+      Top := AnchorY - InfoBoxCursorGap - LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} +
         TForm(MainScreenFormPtr).Top;
   end;
-  TForm(@Info).BringToFront;
-  TForm(@Info).Height := Info.LayoutHeight{$IFDEF HD} * UIScale{$ENDIF};
+  BringToFront;
+  Height := LayoutHeight{$IFDEF HD} * UIScale{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00071e83 }
-procedure TInfoBoxState.ShowAtStoredPosition;
+procedure TInfobox2.ShowAtStoredPosition;
 begin
   UseStoredScreenPosition := 1;
-{$IFDEF HD_WIN32}
-  PositionAndShowInfoBox(TForm(@Self).Left, TForm(@Self).Top, SelectedPoint.PackedValue, Self);
-{$ELSE}
-  PositionAndShowInfoBox(StoredLeft, StoredTop, SelectedPoint.PackedValue, Self);
-{$ENDIF}
+  PositionAndShowInfoBox(Left, Top, SelectedPoint.PackedValue);
 end;
 
 { ADDRESS: MAIN 0x00071eac }
-procedure ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
+procedure TInfobox2.ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt);
 begin
-  Info.UseStoredScreenPosition := 0;
+  UseStoredScreenPosition := 0;
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
     SaveAndDisableOtherWindows(7);
-  PositionAndShowInfoBox(AnchorX, AnchorY, MapPoint, Info);
+  PositionAndShowInfoBox(AnchorX, AnchorY, MapPoint);
 end;
 
 { ADDRESS: MAIN 0x00071ee0 }
-procedure HideInfoBox(Info: Pointer);
+procedure TInfobox2.HideInfoBox;
 begin
-  TForm(Info).Height := 0;
-  PInfoBoxState(Info)^.InfoBoxActive := 0;
+  Height := 0;
+  InfoBoxActive := 0;
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
     RestoreWindowEnabledStates;
   TForm(MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00071f69 }
-procedure InitializeInfoBox(var Window);
-const
-  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = VclFormBytes +
-    {$IFDEF HD_WIN32}111{$ELSE}107{$ENDIF});
-var
-  Info: TInfoBoxState absolute Window;
+procedure TInfobox2.InitializeInfoBox;
 begin
-  Info.Bitmaps[InfoBoxBackgroundBitmapIndex] := Graphics.TBitmap.Create;
-  Info.Bitmaps[0] := Graphics.TBitmap.Create;
-  Info.Bitmaps[1] := Graphics.TBitmap.Create;
-  Info.Bitmaps[2] := Graphics.TBitmap.Create;
-  Info.Bitmaps[3] := Graphics.TBitmap.Create;
-  Info.Bitmaps[4] := Graphics.TBitmap.Create;
-  Info.Bitmaps[5] := Graphics.TBitmap.Create;
-  Info.Bitmaps[6] := Graphics.TBitmap.Create;
-  Info.Bitmaps[7] := Graphics.TBitmap.Create;
-  Info.Bitmaps[InfoBoxBackgroundBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'Infobox.bmp');
-  Info.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
-  Info.Bitmaps[1].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
-  Info.Bitmaps[2].LoadFromFile(MAP.BitmapDirectory + 'IBBlnk.bmp');
-  Info.Bitmaps[3].LoadFromFile(MAP.BitmapDirectory + 'IBBlnkpr.bmp');
-  Info.Bitmaps[4].LoadFromFile(MAP.BitmapDirectory + 'IBBrts.bmp');
-  Info.Bitmaps[5].LoadFromFile(MAP.BitmapDirectory + 'IBBrtspr.bmp');
-  Info.Bitmaps[6].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
-  Info.Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
+  Bitmaps[InfoBoxBackgroundBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[0] := Graphics.TBitmap.Create;
+  Bitmaps[1] := Graphics.TBitmap.Create;
+  Bitmaps[2] := Graphics.TBitmap.Create;
+  Bitmaps[3] := Graphics.TBitmap.Create;
+  Bitmaps[4] := Graphics.TBitmap.Create;
+  Bitmaps[5] := Graphics.TBitmap.Create;
+  Bitmaps[6] := Graphics.TBitmap.Create;
+  Bitmaps[7] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxBackgroundBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'Infobox.bmp');
+  Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
+  Bitmaps[1].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
+  Bitmaps[2].LoadFromFile(MAP.BitmapDirectory + 'IBBlnk.bmp');
+  Bitmaps[3].LoadFromFile(MAP.BitmapDirectory + 'IBBlnkpr.bmp');
+  Bitmaps[4].LoadFromFile(MAP.BitmapDirectory + 'IBBrts.bmp');
+  Bitmaps[5].LoadFromFile(MAP.BitmapDirectory + 'IBBrtspr.bmp');
+  Bitmaps[6].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
+  Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
   GetMem(MAP.InfoBoxTables.GroupLayouts, InfoBoxGroupLayoutBytes);
   GetMem(MAP.InfoBoxTables.Buttons, InfoBoxButtonBytes);
   GetMem(MAP.InfoBoxTables.GroupButtonMasks, InfoBoxGroupButtonMaskBytes);
   GetMem(MAP.InfoBoxTables.ModeGroupMasks, InfoBoxModeGroupMaskBytes);
-  GetMem(Info.RowVisibilityMasks, InfoBoxRowVisibilityBytes);
-  GetMem(Info.TextRows, InfoBoxTextRowBytes);
-  GetMem(Info.WidthRef, InfoBoxDimensionBytes);
-  GetMem(Info.HeightRef, InfoBoxDimensionBytes);
-  GetMem(Info.TextPairs, InfoBoxTextPairBytes);
-  GetMem(Info.TextAlignments, InfoBoxTextAlignmentBytes);
-  GetMem(Info.Labels, InfoBoxTerrainLabelBytes);
+  GetMem(RowVisibilityMasks, InfoBoxRowVisibilityBytes);
+  GetMem(TextRows, InfoBoxTextRowBytes);
+  GetMem(WidthRef, InfoBoxDimensionBytes);
+  GetMem(HeightRef, InfoBoxDimensionBytes);
+  GetMem(TextPairs, InfoBoxTextPairBytes);
+  GetMem(TextAlignments, InfoBoxTextAlignmentBytes);
+  GetMem(Labels, InfoBoxTerrainLabelBytes);
   GetMem(MAP.InfoBoxTables.CategoryNames, InfoBoxCategoryNameBytes);
-  LoadInfoBoxData(Info);
-  InitializeInfoBoxEntryBitmaps(@Window);
-  TForm(@Window).Height := 0;
-  Info.InfoBoxActive := 0;
-  TForm(@Window).Show;
+  LoadInfoBoxData;
+  InitializeInfoBoxEntryBitmaps;
+  Height := 0;
+  InfoBoxActive := 0;
+  Show;
 end;
 
 { ADDRESS: MAIN 0x00072302 }
-procedure FreeInfoBoxResources(Window: TForm);
-var
-  Info: PInfoBoxState absolute Window;
+procedure TInfobox2.FreeInfoBoxResources;
 begin
-  Window.Hide;
-  FreeMem(Info^.RowVisibilityMasks, InfoBoxRowVisibilityBytes);
-  FreeMem(Info^.TextRows, InfoBoxTextRowBytes);
-  FreeMem(Info^.WidthRef, InfoBoxDimensionBytes);
-  FreeMem(Info^.HeightRef, InfoBoxDimensionBytes);
-  FreeMem(Info^.TextPairs, InfoBoxTextPairBytes);
-  FreeMem(Info^.TextAlignments, InfoBoxTextAlignmentBytes);
-  FreeMem(Info^.Labels, InfoBoxTerrainLabelBytes);
+  Hide;
+  FreeMem(RowVisibilityMasks, InfoBoxRowVisibilityBytes);
+  FreeMem(TextRows, InfoBoxTextRowBytes);
+  FreeMem(WidthRef, InfoBoxDimensionBytes);
+  FreeMem(HeightRef, InfoBoxDimensionBytes);
+  FreeMem(TextPairs, InfoBoxTextPairBytes);
+  FreeMem(TextAlignments, InfoBoxTextAlignmentBytes);
+  FreeMem(Labels, InfoBoxTerrainLabelBytes);
   FreeMem(MAP.InfoBoxTables.GroupLayouts, InfoBoxGroupLayoutBytes);
   FreeMem(MAP.InfoBoxTables.Buttons, InfoBoxButtonBytes);
   FreeMem(MAP.InfoBoxTables.GroupButtonMasks, InfoBoxGroupButtonMaskBytes);
   FreeMem(MAP.InfoBoxTables.ModeGroupMasks, InfoBoxModeGroupMaskBytes);
   FreeMem(MAP.InfoBoxTables.CategoryNames, InfoBoxCategoryNameBytes);
-  Info^.Bitmaps[InfoBoxBackgroundBitmapIndex].Free;
-  Info^.Bitmaps[0].Free;
-  Info^.Bitmaps[1].Free;
-  Info^.Bitmaps[2].Free;
-  Info^.Bitmaps[3].Free;
-  Info^.Bitmaps[4].Free;
-  Info^.Bitmaps[5].Free;
-  Info^.Bitmaps[6].Free;
-  Info^.Bitmaps[7].Free;
+  Bitmaps[InfoBoxBackgroundBitmapIndex].Free;
+  Bitmaps[0].Free;
+  Bitmaps[1].Free;
+  Bitmaps[2].Free;
+  Bitmaps[3].Free;
+  Bitmaps[4].Free;
+  Bitmaps[5].Free;
+  Bitmaps[6].Free;
+  Bitmaps[7].Free;
 end;
 
 {$F-}
@@ -1137,7 +1050,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x000724d6 }
-procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
+procedure TInfobox2.DispatchInfoBoxAction(Action: ShortInt);
 type
   TInfoBoxActionRules = GFX.TByteIndexedPlacementRules;
   PInfoBoxActionRules = ^TInfoBoxActionRules;
@@ -1150,9 +1063,9 @@ begin
     if Action = 4 then Exit;
     if (Action >= 0) and (Action <= 3) then
     begin
-      if LANPLAY.IsGuest then LANCMD.QueueBuildingAction(Action, State.SelectedPoint.PackedValue)
-      else ApplyLanBuildingAction(Action, State.SelectedPoint.PackedValue);
-      RedrawInfoBox(State);
+      if LANPLAY.IsGuest then LANCMD.QueueBuildingAction(Action, SelectedPoint.PackedValue)
+      else ApplyLanBuildingAction(Action, SelectedPoint.PackedValue);
+      RedrawInfoBox;
       Exit;
     end;
   end;
@@ -1160,48 +1073,48 @@ begin
   case Action of
     0:
       begin
-        DATEN.RepairBuilding(State.Building, ActiveCompany);
-        RedrawInfoBox(State);
+        DATEN.RepairBuilding(Building, ActiveCompany);
+        RedrawInfoBox;
       end;
     1:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[State.Building^.Kind].ClassID] = 0 then
-          with State.Building^ do Fee := DATEN.StepFeeDown(Fee)
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[Building^.Kind].ClassID] = 0 then
+          with Building^ do Fee := DATEN.StepFeeDown(Fee)
         else
-          with State.Building^ do Price := DATEN.StepPriceDown(Price);
-        RedrawInfoBox(State);
+          with Building^ do Price := DATEN.StepPriceDown(Price);
+        RedrawInfoBox;
       end;
     2:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[State.Building^.Kind].ClassID] = 0 then
-          with State.Building^ do Fee := DATEN.StepFeeUp(Fee)
+        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[Building^.Kind].ClassID] = 0 then
+          with Building^ do Fee := DATEN.StepFeeUp(Fee)
         else
-          with State.Building^ do Price := DATEN.StepPriceUp(Price, Kind);
-        RedrawInfoBox(State);
+          with Building^ do Price := DATEN.StepPriceUp(Price, Kind);
+        RedrawInfoBox;
       end;
     4:
-      with State.Building^ do
+      with Building^ do
         if MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
         begin
-          if GFX.PBuildingPriceTable(BuildingPricesPtr)^[State.Kind].BasePrice <= 10 then
+          if GFX.PBuildingPriceTable(BuildingPricesPtr)^[Self.Kind].BasePrice <= 10 then
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[State.Kind].RevenueRate * 2, 0, TileY, TileX)
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[Self.Kind].RevenueRate * 2, 0, TileY, TileX)
           else
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[State.Kind].BasePrice div 4, 0, TileY, TileX);
-          RedrawInfoBox(State);
+              GFX.PBuildingPriceTable(BuildingPricesPtr)^[Self.Kind].BasePrice div 4, 0, TileY, TileX);
+          RedrawInfoBox;
         end;
     3:
       begin
-        DATEN.PayForConstructionSpeedup(State.Placement, ActiveCompany);
-        RedrawInfoBox(State);
+        DATEN.PayForConstructionSpeedup(Placement, ActiveCompany);
+        RedrawInfoBox;
       end;
-    5: HideInfoBox(@State);
-    6: HideInfoBox(@State);
-    7: State.ShowAtStoredPosition;
+    5: HideInfoBox;
+    6: HideInfoBox;
+    7: ShowAtStoredPosition;
     8:
       begin
-        HideInfoBox(@State);
+        HideInfoBox;
         UBERMENU.Tumenuform(GFX.PPointerSlot(@MAP.MenuWindowOffset)^).ShowMenu;
       end;
   end;
@@ -1216,7 +1129,7 @@ begin
     if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
       PointInInfoBoxButton(X, Y, ButtonIndex) then
     begin
-      DrawInfoBoxPressedButton(ButtonIndex, PInfoBoxState(Self)^);
+      DrawInfoBoxPressedButton(ButtonIndex);
       Infoimage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
       PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 1;
@@ -1232,11 +1145,11 @@ begin
     if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
       (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed <> 0) then
     begin
-      DrawInfoBoxReleasedButton(ButtonIndex, PInfoBoxState(Self)^);
+      DrawInfoBoxReleasedButton(ButtonIndex);
       Infoimage.Refresh;
       PlaySoundEffect(SoundButtonLow);
       if PointInInfoBoxButton(X, Y, ButtonIndex) then
-        DispatchInfoBoxAction(ButtonIndex, PInfoBoxState(Self)^);
+        DispatchInfoBoxAction(ButtonIndex);
       PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 0;
     end;
 end;
@@ -1250,13 +1163,13 @@ begin
     TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
   else if (RawShift = 0) or (RawShift = 1) then
     case Key of
-      VK_RETURN, VK_ESCAPE: HideInfoBox(@PInfoBoxState(Self)^);
+      VK_RETURN, VK_ESCAPE: HideInfoBox;
     end
   else if RawShift = 2 then
     if Key = VK_F4 then
     begin
       Key := 255;
-      HideInfoBox(@PInfoBoxState(Self)^);
+      HideInfoBox;
     end;
 end;
 end.

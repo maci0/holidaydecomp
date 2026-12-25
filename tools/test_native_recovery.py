@@ -445,7 +445,16 @@ def _linked_symbols():
                         'TWasNunForm.FreeProgressMessageBuffer', 'TWasNunForm.ShowProgressMessage',
                         'TWasNunForm.UpdateProgressPercent', 'TWasNunForm.DrawProgressWindow',
                         'TWasNunForm.ShowProgressWindow', 'TWasNunForm.HideProgressWindow')),
-            ('INFOBOXU', ('TInfoBoxState.ShowAtStoredPosition',)),
+            ('INFOBOXU', ('TInfobox2.DrawInfoBoxTextRow', 'TInfobox2.DrawInfoBoxReleasedButton',
+                          'TInfobox2.DrawInfoBoxPressedButton', 'TInfobox2.PlaceInfoBoxButton',
+                          'TInfobox2.DrawInfoGroupHeader', 'TInfobox2.DrawInfoGroupFooter',
+                          'TInfobox2.DrawInfoGroup', 'TInfobox2.LoadInfoBoxData',
+                          'TInfobox2.InitializeInfoBoxEntryBitmaps', 'TInfobox2.UpdateInfoBoxDescriptor',
+                          'TInfobox2.DrawVisibleInfoBoxSections', 'TInfobox2.RedrawInfoBox',
+                          'TInfobox2.PositionAndShowInfoBox', 'TInfobox2.ShowAtStoredPosition',
+                          'TInfobox2.ShowInfoBoxByCursor', 'TInfobox2.HideInfoBox',
+                          'TInfobox2.InitializeInfoBox', 'TInfobox2.FreeInfoBoxResources',
+                          'TInfobox2.DispatchInfoBoxAction')),
             ('KOMPASS', ('TKompassform.InitializeCompass',
                          'TKompassform.ReleaseCompassWindowResources',
                          'TKompassform.ExpandCompass',
@@ -454,7 +463,9 @@ def _linked_symbols():
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
                          'TCompassNorthToggle.Activate', 'TCompassWestToggle.Activate',
                          'TCompassCollapseButton.Activate')),
-            ('LADEN', ('TLadenForm.InitializeMapLoader', 'TLoaderMapList.HandlePointerEvent',
+            ('LADEN', ('TLadenForm.PopulateMapLoaderList', 'TLadenForm.QueueSelectedMapLoad',
+                         'TLadenForm.InitializeMapLoader', 'TLadenForm.CloseMapLoader',
+                         'TLoaderMapList.HandlePointerEvent',
                          'TLoaderMapList.Activate',
                          'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
@@ -1420,7 +1431,7 @@ class NativeRecoveryTest(unittest.TestCase):
         near_providers = {0x5212: 'AdvancePlacementCountdowns', 0x4F64: 'RunAnnualAccountingRollover',
                           0x0512: 'CheckScenarioOutcome', 0x1BF7: 'RunAccountingPhase'}
         far_providers = {(6, 0x0382): 'GetCalendarDay', (6, 0x0397): 'GetCalendarMonth',
-                         (7, 0x1EE0): 'HideInfoBox', (15, 0x203D): 'CompleteTimedPlacement'}
+                         (7, 0x1EE0): 'TInfobox2.HideInfoBox', (15, 0x203D): 'CompleteTimedPlacement'}
         checked_near, checked_far = 0, 0
         generated = {row['va']: row for row in gen_rebrew_functions.rows()}
         for start, size, name in ((0x5212, 245, 'AdvancePlacementCountdowns'),
@@ -1659,7 +1670,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['INFOBOXU.InitializeInfoBox']
+        owner, entry = symbols['INFOBOXU.TInfobox2.InitializeInfoBox']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(function.size, 921)
         reference = native.segments[7].at(0x1F69, 921)
@@ -1669,7 +1680,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self._assert_bitmap_sequence(native, rebuilt, (7, 0x1F69), (owner, entry), 0x28C, 9, symbols)
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        game = {0x0E13: 'LoadInfoBoxData', 0x17F3: 'InitializeInfoBoxEntryBitmaps'}
+        game = {0x0E13: 'TInfobox2.LoadInfoBoxData', 0x17F3: 'TInfobox2.InitializeInfoBoxEntryBitmaps'}
         units = {29: 'CONTROLS', 30: 'FORMS', 33: 'SYSTEM'}
         excluded, data_addresses, direct_calls = set(), set(), 0
         self.assertEqual(symbols['InfoBoxTablesStorage'][0], data_owner)
@@ -1711,9 +1722,9 @@ class NativeRecoveryTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             _assert_data_operands(code, wrong)
         body = next(body for declaration, body in _segment_routines(7)
-                    if declaration == 'procedure InitializeInfoBox(var Window);')
+                    if declaration == 'procedure TInfobox2.InitializeInfoBox;')
         self.assertNotRegex(body, r'\b(?:asm|inline)\b')
-        self.assertIn('Info: TInfoBoxState absolute Window;', body)
+        self.assertIn('LoadInfoBoxData;', body)
 
     def test_finance_reference_view_preserves_native_initialization_protocol(self) -> None:
         import decompile
@@ -2516,7 +2527,7 @@ class NativeRecoveryTest(unittest.TestCase):
         linked = {symbols[name]: identity for identity, name in queries.items()}
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        owner, entry = symbols['DrawInfoBoxTextRow']
+        owner, entry = symbols['TInfobox2.DrawInfoBoxTextRow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         native_size = metadata['MAIN', 0x7014B]['size']
         expected = sorted((offset, target) for (segment, offset), target in original_targets.items()
@@ -4557,8 +4568,8 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         libraries = {27: 'EXTCTRLS.Frame3D', 30: 'FORMS.GetParentForm', 33: 'SYSTEM.FSafeDivide'}
         total_calls = 0
-        for start, size, name in ((0x24D6, 620, 'DispatchInfoBoxAction'),
-                                  (0x3A95, 163, 'QueueSelectedMapLoad')):
+        for start, size, name in ((0x24D6, 620, 'TInfobox2.DispatchInfoBoxAction'),
+                                  (0x3A95, 163, 'TLadenForm.QueueSelectedMapLoad')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
@@ -4579,7 +4590,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         if identity[0] in libraries:
                             target = (symbols[libraries[identity[0]]][0], identity[1])
                         elif identity == (7, 0x1E83):
-                            target = symbols['INFOBOXU.TInfoBoxState.ShowAtStoredPosition']
+                            target = symbols['INFOBOXU.TInfobox2.ShowAtStoredPosition']
                         else:
                             target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
                         self.assertEqual(calls[owner, entry + ins.address], target)
@@ -4742,7 +4753,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
-        for segment, offset, size, name in ((7, 0x1899, 476, 'UpdateInfoBoxDescriptor'),
+        for segment, offset, size, name in ((7, 0x1899, 476, 'TInfobox2.UpdateInfoBoxDescriptor'),
                                             (13, 0x2591, 108, 'FindRegionById')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
@@ -6923,9 +6934,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0X3244, 113, 45, 'SCHLUSS.WriteRegionNodes', []),
                  (13, 0X32B5, 42, 21, 'SCHLUSS.ReadRegionState', []),
                  (13, 0X32DF, 39, 20, 'SCHLUSS.WriteRegionState', []),
-                 (7, 0x0B40, 190, 63, 'INFOBOXU.DrawInfoGroupHeader', []),
-                 (7, 0x0C00, 314, 106, 'INFOBOXU.DrawInfoGroupFooter', [' ', ' ']),
-                 (7, 0x0D3A, 181, 67, 'INFOBOXU.DrawInfoGroup', []),
+                 (7, 0x0B40, 190, 63, 'INFOBOXU.TInfobox2.DrawInfoGroupHeader', []),
+                 (7, 0x0C00, 314, 106, 'INFOBOXU.TInfobox2.DrawInfoGroupFooter', [' ', ' ']),
+                 (7, 0x0D3A, 181, 67, 'INFOBOXU.TInfobox2.DrawInfoGroup', []),
                  (2, 0x2493, 186, 65, 'DATEN.GetTileStatisticsCategory', []),
                  (2, 0x3084, 1652, 557, 'DATEN.AdvanceTimedEvents', []),
                  (4, 0x04B0, 12, 5, 'SCHIRM.RedrawMainMap', []),
@@ -7292,7 +7303,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 length = data[at]
                                 self.assertLess(at + length, len(data))
                                 texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
-                                if name == 'INFOBOXU.DrawInfoGroupFooter':
+                                if name == 'INFOBOXU.TInfobox2.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
                                 if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'} and length == 0:
@@ -7313,11 +7324,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'WORLDOBJ.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'WORLDOBJ.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'INFOBOXU.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
+                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'WORLDOBJ.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'WORLDOBJ.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'INFOBOXU.TInfobox2.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow'):
                     address = (checked_heads[name] if name in checked_heads else
-                               0x65E8 if name.startswith('INFOBOXU.DrawInfoGroup') else
+                               0x65E8 if name.startswith('INFOBOXU.TInfobox2.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
                                0x6536 if name == 'DATEN.AdvanceTimedEvents' else
                                0x5528 if name in ('SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership') else
@@ -7765,7 +7776,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                for image in (native, rebuilt)]
         native_imports, imports = [_far_ordinal_import_sites(image) for image in (native, rebuilt)]
         providers = {(9, 0x26F6): (owner, keyboard),
-                     (7, 0x1EE0): symbols['HideInfoBox'],
+                     (7, 0x1EE0): symbols['TInfobox2.HideInfoBox'],
                      (9, 0x1939): symbols['MONITOR.HandleMonitorTitleMouseDown'],
                      (9, 0x1A4B): symbols['MONITOR.HandleMonitorTitleMouseUp'],
                      (6, 0x0F19): symbols['MaxInt32'], (6, 0x0F53): symbols['MinInt32']}

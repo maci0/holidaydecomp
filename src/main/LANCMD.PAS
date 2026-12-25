@@ -79,7 +79,7 @@ var
   Bytes, Number: Integer;
   Encoded: AnsiString;
   Refused: Boolean;
-  Info: ^TInfoBoxState;
+  Info: TInfobox2;
 begin
   if not IsValidMapPoint(X, Y) or not IsValidMapPoint(EndX, EndY) then Exit;
   Packet.Operation := Operation;
@@ -100,8 +100,8 @@ begin
     if Refused then LANPLAY.EndAction(Number, True, True);
     LANWORLD.KeepDust(LANPLAY.GuestDelay + DustMargin);
     { The building it shows may be gone. }
-    Info := MAP.InfoBoxFormPtr;
-    if (Info^.InfoBoxActive <> 0) and (Operation = 'D') then INFOBOXU.RefreshLanInfoBox(Info^);
+    Info := TInfobox2(MAP.InfoBoxFormPtr);
+    if (Info.InfoBoxActive <> 0) and (Operation = 'D') then Info.RefreshLanInfoBox;
   except
     on E: Exception do
     begin

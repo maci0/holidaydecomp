@@ -1329,7 +1329,7 @@ end;
 { ADDRESS: MAIN 0x000e2b3a }
 procedure ShowFinanceWindow(var Window: TFinanceInteractionView);
 begin
-  INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
+  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
   TControl(@Window).Enabled := True;
   PFinanceWindowStateView(@Window)^.SavedMainMenuItemIndex := MAP.MainMenuItemIndex;
   Window.PressedButton := 17;

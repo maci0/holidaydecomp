@@ -81,7 +81,7 @@ procedure ShareView;
 var
   Across, Down, Sum, Difference, X, Y, NearX, NearY, Beyond: Integer;
   View: TLanView;
-  Info: ^INFOBOXU.TInfoBoxState;
+  Info: INFOBOXU.TInfobox2;
 begin
   Across := HDMapWidth div 64 - HDColumnInset;
   Down := HDMapHeight div 32 - HDRowInset;
@@ -124,8 +124,8 @@ begin
   end;
   { A closed window has no height. }
   View.WholeMap := TForm(OverviewMapFormPtr).Height > 0;
-  Info := InfoBoxFormPtr;
-  View.Everything := (TForm(FinanceMenuFormPtr).Height > 0) or (Info^.InfoBoxActive <> 0);
+  Info := INFOBOXU.TInfobox2(InfoBoxFormPtr);
+  View.Everything := (TForm(FinanceMenuFormPtr).Height > 0) or (Info.InfoBoxActive <> 0);
   View.Ratings := (DATEN.MapOverlayFlags[1] <> 0) and (DATEN.OwnershipOverlayFlag = 0);
   LANPLAY.SendView(View);
 end;

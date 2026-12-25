@@ -577,7 +577,7 @@ begin
     GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
       0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
-    INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
+    INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
     TV.Enabled := True;
     TV.Show;
 {$IFDEF HD}

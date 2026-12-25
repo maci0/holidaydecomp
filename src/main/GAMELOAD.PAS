@@ -228,7 +228,7 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(77);
   UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(80);
-  INFOBOXU.InitializeInfoBox(PByteValue(MAP.InfoBoxFormPtr)^);
+  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InitializeInfoBox;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(82);
   GELDMENU.InitializeFinanceWindow(MAP.FinanceMenuFormPtr^);
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(85);
@@ -312,7 +312,7 @@ begin
   MONITOR.FreeNewsMonitorResources;
   AUKTION.FreeAuctionTextResources;
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
-  INFOBOXU.FreeInfoBoxResources(TForm(@PByteValue(MAP.InfoBoxFormPtr)^));
+  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).FreeInfoBoxResources;
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.CloseMidiPlayer;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;

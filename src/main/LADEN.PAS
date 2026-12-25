@@ -9,6 +9,18 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
+  PMapFileNameNode = ^TMapFileNameNode;
+  TMapFileNameNode = packed record
+    Text: string[255];
+    Next: PMapFileNameNode;
+  end;
+  TMapFileNameCache = packed record
+    Head: PMapFileNameNode;
+    Count: Integer;
+    Loaded: Boolean;
+  end;
+  TMapFileNameRows = array[1..255] of string[255];
+  PMapFileNameRows = ^TMapFileNameRows;
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
@@ -26,10 +38,6 @@ type
     function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
   end;
 
-procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
-procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
-procedure CloseMapLoader(var Loader: TMapLoaderControlState);
-
 type
   TLadenForm = class(TForm)
     Bild: TImage;
@@ -41,8 +49,11 @@ type
     CancelButton: TLoaderCancelButton;
     BackgroundBitmap: Graphics.TBitmap;
   public
+    procedure PopulateMapLoaderList;
+    procedure QueueSelectedMapLoad;
     { START calls this to open the map loader. }
     procedure InitializeMapLoader;
+    procedure CloseMapLoader;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -69,7 +80,7 @@ type
 procedure TLoaderMapList.Activate;
 begin
   if HasValidListSelection(PMapListSelectionView(@Self)^) then
-    QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
+    TLadenForm(LoadGameFormPtr).QueueSelectedMapLoad;
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
@@ -119,14 +130,14 @@ end;
 procedure TLoaderCancelButton.Activate;
 begin
   TControl(MAP.StartFormPtr).Enabled := True;
-  CloseMapLoader(PMapLoaderControlState(LoadGameFormPtr)^);
+  TLadenForm(LoadGameFormPtr).CloseMapLoader;
 end;
 
 { ADDRESS: MAIN 0x00073836 }
 procedure TLoaderLoadButton.Activate;
 begin
   if HasValidListSelection(PMapListSelectionView(@TLadenForm(LoadGameFormPtr).MapList)^) then
-    QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
+    TLadenForm(LoadGameFormPtr).QueueSelectedMapLoad;
 end;
 
 var
@@ -208,7 +219,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00073a13 }
-procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
+procedure TLadenForm.PopulateMapLoaderList;
 var
   RowIndex: Integer;
 begin
@@ -217,7 +228,7 @@ begin
     ScanMapFiles;
     MapFileCache.Loaded := True;
   end;
-  with TLadenForm(@Loader).MapList do
+  with MapList do
   begin
     for RowIndex := 1 to MapFileCache.Count do
       PMapFileNameRows(Items)^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
@@ -227,7 +238,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073a95 }
-procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
+procedure TLadenForm.QueueSelectedMapLoad;
 type
   TMapLoaderLoadTimer = packed record
     FormAndLeadingControls: array[1..VclFormBytes + 8] of Byte;
@@ -236,14 +247,14 @@ type
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
 begin
   DATEN.SelectedMapFileName :=
-    PMapFileNameRows(TLadenForm(@State).MapList.Items)^[TLadenForm(@State).MapList.SelectedIndex] + '.map';
+    PMapFileNameRows(MapList.Items)^[MapList.SelectedIndex] + '.map';
   TForm(MAP.StartFormPtr).Hide;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag := 0;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Interval := 1;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Enabled := True;
-  CloseMapLoader(State);
+  CloseMapLoader;
 end;
 
 { ADDRESS: MAIN 0x00073b46 }
@@ -269,7 +280,7 @@ begin
   PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 57, 25, 28, 17);
   MapFileCache.Loaded := False;
-  PopulateMapLoaderList(PMapLoaderControlState(Self)^);
+  PopulateMapLoaderList;
   Height := 210;
   Width := 146;
   Bild.Height := Height;
@@ -305,11 +316,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073dfa }
-procedure CloseMapLoader(var Loader: TMapLoaderControlState);
+procedure TLadenForm.CloseMapLoader;
 begin
-  TForm(@Loader).Hide;
-  TLadenForm(@Loader).BackgroundBitmap.Free;
-  TForm(@Loader).Close;
+  Hide;
+  BackgroundBitmap.Free;
+  Close;
 end;
 
 { ADDRESS: MAIN 0x00073e24 }

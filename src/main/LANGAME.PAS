@@ -420,7 +420,7 @@ end;
 function TGameSide.Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean;
 var
   PreviousOutcome: Byte;
-  Info: ^INFOBOXU.TInfoBoxState;
+  Info: INFOBOXU.TInfobox2;
   Overview: UEMAP2.POverviewWindowView;
   Changed: TRect; { tiles }
   BuildMenu: BAUMENU.PBuildMenuState;
@@ -502,10 +502,10 @@ begin
     BAUMENU.DrawSelectedBuildingDetails(BuildMenu^);
     BuildMenu^.MenuImage.Refresh;
   end;
-  Info := MAP.InfoBoxFormPtr;
-  if Info^.InfoBoxActive <> 0 then
-    if LanOutcome <> LanInProgress then INFOBOXU.HideInfoBox(Info)
-    else INFOBOXU.RefreshLanInfoBox(Info^);
+  Info := INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr);
+  if Info.InfoBoxActive <> 0 then
+    if LanOutcome <> LanInProgress then Info.HideInfoBox
+    else Info.RefreshLanInfoBox;
   if LanOutcome <> PreviousOutcome then
   begin
     Game.OutcomeBanner.Visible := False;
@@ -516,7 +516,7 @@ end;
 { What the guest did shows in the host's windows. The building they show may be gone. }
 procedure RefreshHostWindows;
 var
-  Info: ^INFOBOXU.TInfoBoxState;
+  Info: INFOBOXU.TInfobox2;
 begin
   if LanCoop then
   begin
@@ -525,8 +525,8 @@ begin
     UBERMENU.RefreshMenu;
     LANWORLD.RemoveBuiltChoices;
   end;
-  Info := MAP.InfoBoxFormPtr;
-  if Info^.InfoBoxActive <> 0 then INFOBOXU.RefreshLanInfoBox(Info^);
+  Info := INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr);
+  if Info.InfoBoxActive <> 0 then Info.RefreshLanInfoBox;
 end;
 
 { Both players act at any time. The host acts as the guest's company while it carries out what the guest did, and must not

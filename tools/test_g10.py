@@ -513,15 +513,18 @@ class LaneBodiesTest(unittest.TestCase):
         getters = [routine(6, name) for name in ('GetCalendarDay', 'GetCalendarMonth')]
         self.assertEqual(len(getters),2)
         source = ROOT/'.scratch/g10-calendar-dispatch-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'
-                          'type TCalendarFieldsView=packed record Pad:array[0..3]of Byte;Day,Month:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\n'+
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nprocedure Run;\n'+declaration+'\n'
+                          'type TCalendarFieldsView=packed record Pad:array[0..3]of Byte;Day,Month:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\n'
+                          'TInfoBoxMapPoint=packed record case Boolean of False:(PackedValue:LongInt);True:(TileX,TileY:SmallInt);end;\n'
+                          'TInfobox2=class(TForm)\n  private Pad:array[0..101]of Byte;\n'
+                          '  public SelectedPoint:TInfoBoxMapPoint;InfoBoxActive:Byte;procedure HideInfoBox;end;\n'+
                           '\n'.join(row[0] for row in getters)+'\n'
-                          'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
+                          'procedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
                           'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$A03]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
                           'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;InfoBoxFormPtr:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
-                          'procedure HideInfoBox(A0:Pointer);begin end;\nprocedure CompleteTimedPlacement(P:Pointer);begin end;\n'
+                          'procedure TInfobox2.HideInfoBox;begin end;\nprocedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           '{$F-}\nprocedure RunAccountingPhase(A0:Word);begin end;\n'
                           'procedure RunAnnualAccountingRollover;begin end;\nprocedure CheckScenarioOutcome;begin end;\n'+
                           '{$F+}\n'+body.replace('INFOBOXU.','').replace('WORLDOBJ.','')+
@@ -1573,11 +1576,15 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         declaration = 'procedure AdvancePlacementCountdowns;'
         body = declaration + parent.split(declaration, 1)[1].split('\n{$F+}\n', 1)[0]
         source = ROOT/'.scratch/g10-expiry-loop-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
-                          'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\ntype\n'
+                          'TInfoBoxMapPoint=packed record case Boolean of False:(PackedValue:LongInt);True:(TileX,TileY:SmallInt);end;\n'
+                          'TInfobox2=class(TForm)\n  private Pad:array[0..101]of Byte;\n'
+                          '  public SelectedPoint:TInfoBoxMapPoint;InfoBoxActive:Byte;procedure HideInfoBox;end;\n'
+                          'procedure Run;\n'
+                          'procedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
                           'var TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..$1105]of Byte;InfoBoxFormPtr:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'
-                          'procedure HideInfoBox(A0:Pointer);begin end;\n'
+                          'procedure TInfobox2.HideInfoBox;begin end;\n'
                           'procedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           'procedure TestCountdowns;\n{$F-}\n'+
                           body.replace('INFOBOXU.','').replace('WORLDOBJ.','').replace('GFX.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(PlacementHeadOffset);end;\n'

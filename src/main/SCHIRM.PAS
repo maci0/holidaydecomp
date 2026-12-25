@@ -238,13 +238,13 @@ begin
   BAUMENU.ReadCursorMapCell(CellAndAnchor);
   CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;
   CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;
-  INFOBOXU.ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));
+  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);
 end;
 
 { ADDRESS: MAIN 0x0004050b }
 procedure HideMainInfoBox(var UnusedWindow);
 begin
-  INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
+  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
 end;
 
 { ADDRESS: MAIN 0x0004051d }

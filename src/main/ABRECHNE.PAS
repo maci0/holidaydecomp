@@ -363,13 +363,13 @@ end;
 procedure CloseBankruptRivals;
 var
   Actor: Integer;
-  Info: ^INFOBOXU.TInfoBoxState absolute MAP.InfoBoxFormPtr;
+  Info: INFOBOXU.TInfobox2 absolute MAP.InfoBoxFormPtr;
 begin
   for Actor := HumanCompanies + 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     if IsActorNewlyBankrupt(Actor) then
     begin
       ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] := 1;
-      if Info^.InfoBoxActive <> 0 then INFOBOXU.HideInfoBox(Info);
+      if Info.InfoBoxActive <> 0 then Info.HideInfoBox;
       SOUND.ClearActorOwnedMapObjects(Actor);
       LANGAME.TellBothPlayers(DATEN.TileOwnerDisplayNames[Actor] + ' is bankrupt',
         DATEN.TileOwnerDisplayNames[Actor] + ' ist bankrott');
@@ -2121,12 +2121,6 @@ var
         False: (Value: SCHLUSS.PPlacementNode);
         True: (LowWord, HighWord: Word);
     end;
-    TInfoBoxWindowView = packed record
-      FormAndControlFields: array[0..{$IFDEF HD_WIN32}SizeOf(INFOBOXU.TInfoBoxState) - 6{$ELSE}481{$ENDIF}] of Byte;
-      TileX, TileY: SmallInt;
-      Active: Byte;
-    end;
-    PInfoBoxWindowView = ^TInfoBoxWindowView;
   var
     Current, Following: TTimedPlacementPointerView;
     PendingPlacements: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
@@ -2138,14 +2132,14 @@ var
       Current.Value^.SignedTicksRemaining := Current.Value^.SignedTicksRemaining - 1;
       if Current.Value^.SignedTicksRemaining <= 0 then
       begin
-        if (PInfoBoxWindowView(InfoBoxFormPtr)^.Active <> 0) and
-          (Current.Value^.CellX <= PInfoBoxWindowView(InfoBoxFormPtr)^.TileX) and
-          (Current.Value^.CellY <= PInfoBoxWindowView(InfoBoxFormPtr)^.TileY) and
+        if (INFOBOXU.TInfobox2(InfoBoxFormPtr).InfoBoxActive <> 0) and
+          (Current.Value^.CellX <= INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileX) and
+          (Current.Value^.CellY <= INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileY) and
           (GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
-            PInfoBoxWindowView(InfoBoxFormPtr)^.TileX) and
+            INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileX) and
           (GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
-            PInfoBoxWindowView(InfoBoxFormPtr)^.TileY) then
-          INFOBOXU.HideInfoBox(@PInfoBoxWindowView(InfoBoxFormPtr)^);
+            INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileY) then
+          INFOBOXU.TInfobox2(InfoBoxFormPtr).HideInfoBox;
         WORLDOBJ.CompleteTimedPlacement(Current.Value);
       end;
       Current.Value := Following.Value;
