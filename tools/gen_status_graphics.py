@@ -25,7 +25,8 @@ STATUS_JSON = ROOT / "status.json"
 TARGETS = {"main": "measurement", "english": "english_measurement"}
 
 FONTS = ASSETS / "brand/fonts"
-INK, MUTED, SAND, TRACK = "#05202b", "#3a4d50", "#fff1d2", "#ead6a6"
+INK, MUTED, SAND, LAGOON, TRACK = "#05202b", "#3d5662", "#fff1d2", "#12b5b0", "#ead6a6"
+BAND = 8
 # Neighbours in the legend stay apart for colour-blind readers, and every colour has 3:1 on sand.
 COLORS = {
     "EXACT": "#008c7a", "RELOC": "#7a4fc0", "ASSEMBLY": "#a87400", "LIBRARY": "#1f66c2", "PROVEN": "#4b8a1e",
@@ -82,10 +83,16 @@ def page(rebrew_svg: str, heading: str, subtitle: str, body: list[str], height: 
         f'<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="{WIDTH}" height="{height:g}" '
         f'viewBox="0 0 {WIDTH} {height:g}" role="img" aria-labelledby="title description"><style>{style}</style>',
         described[0],
-        f'<rect width="{WIDTH}" height="{height:g}" rx="4" fill="{SAND}"/>',
-        text(LEFT, 49, heading, "d"),
-        text(RIGHT, 49, f"rebrew {rebrew.__version__}", "e"),
-        text(LEFT, 74, subtitle),
+        f'<defs><clipPath id="card"><rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2:g}" rx="4"/></clipPath></defs>',
+        f'<g clip-path="url(#card)">',
+        f'<rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2:g}" fill="{SAND}"/>',
+        f'<rect x="1" y="1" width="{WIDTH - 2}" height="{BAND}" fill="{LAGOON}"/>',
+        f'<path d="M1 {1 + BAND}H{WIDTH - 1}" stroke="{INK}" stroke-width="2"/>',
+        "</g>",
+        f'<rect x="1" y="1" width="{WIDTH - 2}" height="{height - 2:g}" rx="4" fill="none" stroke="{INK}" stroke-width="2"/>',
+        text(LEFT, 54, heading, "d"),
+        text(RIGHT, 54, f"rebrew {rebrew.__version__}", "e"),
+        text(LEFT, 79, subtitle),
         *body,
         "</svg>",
     ]) + "\n"
@@ -102,7 +109,7 @@ def section(y: float, name: str, remark: str) -> list[str]:
 
 def status_graph(report: dict[str, Any], rebrew_svg: str) -> str:
     body: list[str] = []
-    y = 98
+    y = 104
     for name, target in report["targets"].items():
         functions, file = target["functions"]["total"], target["file"]
         assembly = target["naked_matched"]
@@ -160,7 +167,7 @@ def blocks(states: list[str], top: int) -> Iterator[str]:
 
 def function_map(rows: dict[str, list[tuple[int, str]]], rebrew_svg: str) -> str:
     body: list[str] = []
-    y = 98
+    y = 104
     for name, functions in rows.items():
         body += section(y, name, f"{len(functions):,} blocks, including libraries")
         body += blocks([state for _, state in sorted(functions)], y + 46)

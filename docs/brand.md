@@ -19,7 +19,7 @@ Holiday Island is a travel line of 1996, and every surface is a piece of its pri
 
 - Large areas take real colour. Coral marks the one main action or the current item.
 - Foam on coral has only 2.8:1 and foam on sky 3.0:1. Use foam on sky for large display lettering only.
-- Coloured text on sand and foam takes a dark shade: lagoon `#0A6E74`, sky `#14609E`, coral `#B8351A`, sun `#8A5A00`.
+- Coloured text on sand and foam takes a dark shade: lagoon `#0A6E74`, sky `#14609E`, coral `#B8351A`, sun `#8A5A00`. Muted labels and placeholders use `#3D5662` (6.2:1 on sand, 7.1:1 on foam).
 - [Status graphs](../tools/gen_status_graphics.py) have their own state colours, chosen to stay apart for colour-blind readers.
 
 ## Type
@@ -36,6 +36,8 @@ A sun disc cut by a horizon, with one palm. The sun returns as the dot on the i 
 
 ## Shapes and words
 
+- Top bars use warm sand (`#FFF1D2`), 60 px high, with a 2 px ink bottom border, the mark and wordmark on the left, Barlow Condensed links with a 5 px coral active bar (ink on hover), and 2 px ink borders on controls.
+- Action buttons use Barlow Condensed, 2 px ink borders and 4 px corners: foam (`#FFFFFF`) or coral (`#FF6B4A`) hover to sun (`#FFBF3C`); solid ink (`#05202B`) hovers to deep (`#0B3A4C`).
 - Notches and perforations belong to things that are a ticket or label. Other corners have a 4 px radius.
 - No blur, glow, gradient text, cards inside cards or decorative numbering.
 - Do not tint, fade or blur the poster. Its calm part is the left third, for a headline or a ticket.
