@@ -148,6 +148,19 @@ type
       True: (Groups: array[-1..2] of TRegionStatisticsRow; Details: array[3..9] of LongInt);
   end;
   PRegionStatistics = ^TRegionStatistics;
+  TGlobalStatistics = packed record
+    ClassNineOrTenRegionCount: Word;
+    FirstBoard, SecondBoard: TRegionStatistics;
+    WaveValue: Byte;
+  end;
+  PGlobalStatistics = ^TGlobalStatistics;
+  TGlobalStatisticsSlot = packed record
+    UnusedPrefixWord: Word;
+    State: PGlobalStatistics;
+  end;
+const
+  GlobalStatisticsSizeCheck = 1 div Ord(SizeOf(TGlobalStatistics) = 411);
+type
   PWordValue = ^Word;
 {$IFNDEF ENGLISH}
 procedure LoadEconomyLabelsAndPlayerNames;

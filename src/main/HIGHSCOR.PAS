@@ -598,9 +598,9 @@ begin
   System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Reset(ScoreFile, 1);
 {$IFDEF ENGLISH}
-  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
+  BlockRead(ScoreFile, PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
-  BlockRead(ScoreFile, PByteValue(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
+  BlockRead(ScoreFile, PHighScoreTable(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   System.Close(ScoreFile);
@@ -621,7 +621,7 @@ begin
 {$ENDIF}
   System.Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
+  BlockRead(ScoreFile, PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   System.Close(ScoreFile);
   for RowIndex := 0 to 9 do
@@ -671,9 +671,9 @@ begin
   System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Rewrite(ScoreFile, 1);
 {$IFDEF ENGLISH}
-  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
+  BlockWrite(ScoreFile, PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
-  BlockWrite(ScoreFile, PByteValue(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
+  BlockWrite(ScoreFile, PHighScoreTable(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   System.Close(ScoreFile);
@@ -693,7 +693,7 @@ begin
   end;
   System.Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
+  BlockWrite(ScoreFile, PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   System.Close(ScoreFile);
 {$IFDEF HD_WIN32}

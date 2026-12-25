@@ -42,11 +42,6 @@ type
       False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
       True: (SignedX, SignedY: SmallInt);
   end;
-  PRegionChildReference = ^TRegionChildReference;
-  TRegionChildReference = packed record
-    Child: PRegionChildCoordinatesView;
-    Next: PRegionChildReference;
-  end;
 const
   FirstRegionChildNodeBytes = 44;
   SecondRegionChildNodeBytes = 27;
@@ -104,6 +99,13 @@ const
   SecondRegionChildNodeSizeCheck = 1 div Ord(SizeOf(TSecondRegionChildNode) = SecondRegionChildNodeBytes);
   PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
 type
+  PRegionChildReference = ^TRegionChildReference;
+  TRegionChildReference = packed record
+    case Byte of
+      0: (Child: PRegionChildCoordinatesView; Next: PRegionChildReference);
+      1: (FirstChild: PFirstRegionChildNode);
+      2: (SecondChild: PSecondRegionChildNode);
+  end;
   PRegionState = ^TRegionState;
   TRegionState = packed record
     RegionId: SmallInt;
@@ -112,15 +114,21 @@ type
     WeightedMeanPercent: Byte;
     BandScoreInputs: array[0..9] of Byte;
     RequestedTotal, AllowedTotal: LongInt;
-    Board0: DATEN.TRegionStatistics;
-    Board1: DATEN.TRegionStatistics;
-    Board2: DATEN.TRegionStatistics;
-    Board3: DATEN.TRegionStatistics;
-    LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
-    FirstChildReferences: PRegionChildReference;
-    SecondChildReferences: PRegionChildReference;
-    Next: PRegionState;
+    case Boolean of
+      False:
+        (Board0: DATEN.TRegionStatistics;
+          Board1: DATEN.TRegionStatistics;
+          Board2: DATEN.TRegionStatistics;
+          Board3: DATEN.TRegionStatistics;
+          LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
+          FirstChildReferences: PRegionChildReference;
+          SecondChildReferences: PRegionChildReference;
+          Next: PRegionState);
+      True:
+        (Boards: array[0..3] of DATEN.TRegionStatistics);
   end;
+const
+  RegionStateSizeCheck = 1 div Ord(SizeOf(TRegionState) = 868);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;

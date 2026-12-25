@@ -15,7 +15,6 @@ unit Monitor;
 interface
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 type
-  PWordValue = ^Word;
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
   PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;

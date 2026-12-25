@@ -56,7 +56,6 @@ type
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
 
 {$IFDEF HD_WIN32}
-  PIntegerValue = ^SmallInt;
 var
   { Win32 links the native prefixes and continuation separately. }
   FileEndMenuBoundsBytes: array[0..DATEN.EndMenuBoundsOffset + SizeOf(TEndMenuBoundsRows) - 1] of Byte;
@@ -260,11 +259,10 @@ begin
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
-      { +6 is region 0 Bottom. }
 {$IFDEF HD}
-      Height := (PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1) * UIScale;
+      Height := (PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1) * UIScale;
 {$ELSE}
-      Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+      Height := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1;
 {$ENDIF}
     MAP.EndMenuResources.PressedControlId := 0;
   end;
@@ -306,15 +304,16 @@ begin
   Move(EndMenuBoundsContinuationBytes, FileEndMenuBoundsBytes[SizeOf(DATMENU.FileEndMenuBoundsBytes)],
     SizeOf(EndMenuBoundsContinuationBytes));
 {$ENDIF}
-  { +4 and +6 are region 0 Right and Bottom. }
-  Top := (Integer(MAP.DisplayHeight) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
-  Left := (Integer(MAP.DisplayWidth) - PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
-  Width := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
-  Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+  Top := (Integer(MAP.DisplayHeight) -
+    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom) div 2;
+  Left := (Integer(MAP.DisplayWidth) -
+    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Right) div 2;
+  Width := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Right + 1;
+  Height := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1;
   EndeImage.Top := 0;
   EndeImage.Left := 0;
-  EndeImage.Width := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
-  EndeImage.Height := PIntegerValue(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+  EndeImage.Width := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Right + 1;
+  EndeImage.Height := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1;
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;

@@ -61,17 +61,6 @@ type
     Charges: array[0..8] of LongInt;
   end;
 
-  PGlobalStatisticsView = ^TGlobalStatisticsView;
-  TGlobalStatisticsView = packed record
-    ClassNineOrTenRegionCount: Word;
-    FirstBoard, SecondBoard: DATEN.TRegionStatistics;
-    WaveValue: Byte;
-  end;
-  TGlobalStatisticsSlot = packed record
-    UnusedPrefixWord: Word;
-    State: PGlobalStatisticsView;
-  end;
-
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
 const
@@ -181,7 +170,7 @@ end;
 
 var
   Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
-  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
+  GlobalStatisticsSlot: DATEN.TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
@@ -306,7 +295,7 @@ procedure AllocateGlobalStatisticsState;
 var
   UnusedFrameWord: Word;
 begin
-  GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
+  GetMem(GlobalStatisticsSlot.State, SizeOf(DATEN.TGlobalStatistics));
   with GlobalStatisticsSlot.State^ do
   begin
     DATEN.ClearRegionStatistics(@FirstBoard);
@@ -319,7 +308,7 @@ end;
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 begin
-  FreeMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
+  FreeMem(GlobalStatisticsSlot.State, SizeOf(DATEN.TGlobalStatistics));
 end;
 
 { ADDRESS: MAIN 0x000f0918 }
@@ -1432,7 +1421,7 @@ end;
 procedure WriteFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, GlobalStatisticsSlot.State^, SizeOf(TGlobalStatisticsView));
+  BlockWrite(StateFile, GlobalStatisticsSlot.State^, SizeOf(DATEN.TGlobalStatistics));
   BlockWrite(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockWrite(StateFile, MAP.ActorLoanRequestFlags, 8);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, 32);
@@ -1448,7 +1437,7 @@ end;
 procedure ReadFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, GlobalStatisticsSlot.State^, SizeOf(TGlobalStatisticsView));
+  BlockRead(StateFile, GlobalStatisticsSlot.State^, SizeOf(DATEN.TGlobalStatistics));
   BlockRead(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockRead(StateFile, MAP.ActorLoanRequestFlags, 8);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, 32);

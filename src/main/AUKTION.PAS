@@ -21,7 +21,6 @@ type
   end;
 
   PShortString = ^string;
-  PByteValue = ^Byte;
   TPackedMapPointArgument = packed record
     case Byte of
       0: (X, Y: SmallInt);

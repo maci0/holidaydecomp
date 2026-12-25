@@ -976,52 +976,24 @@ const
   LedgerOwner = 1;
 {$ENDIF}
 type
-  PRegionAccountingState = ^TRegionAccountingState;
-  PFirstAccountingChildRef = ^TFirstAccountingChildRef;
-  PSecondAccountingChildRef = ^TSecondAccountingChildRef;
-  TAccountingBoardView = packed record
-    case Boolean of False: (Full: TAccountingBoard); True: (FirstBandRow: TAccountingBandRow);
-  end;
-  TRegionAccountingState = packed record
-    RegionId: SmallInt;
-    ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
-    BandCompositePercents: array[0..9] of Byte;
-    WeightedMeanPercent: Byte;
-    BandScoreInputs: array[0..9] of Byte;
-    RequestedTotal, AllowedTotal: LongInt;
-    Boards: array[0..3] of TAccountingBoardView;
-    LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
-    FirstChildReferences: PFirstAccountingChildRef;
-    SecondChildReferences: PSecondAccountingChildRef;
-    Next: PRegionAccountingState;
-  end;
-  TFirstAccountingChildRef = packed record Child: SCHLUSS.PFirstRegionChildNode; Next: PFirstAccountingChildRef; end;
-  TSecondAccountingChildRef = packed record Child: SCHLUSS.PSecondRegionChildNode; Next: PSecondAccountingChildRef; end;
   TAccountingLedgerView = packed record
     Prefix: array[0..103] of Byte;
     OwnerLedgerRows: array[0..11, 0..7] of LongInt;
   end;
-  TGlobalAccountingView = packed record
-    ClassNineOrTenRegionCount: Word;
-    FirstBoard, SecondBoard: TAccountingBoardView;
-    WaveValue: Byte;
-  end;
-  PGlobalAccountingView = ^TGlobalAccountingView;
-  TGlobalAccountingSlotView = packed record UnusedPrefixWord: Word; State: PGlobalAccountingView; end;
 var
   Ledger: TAccountingLedgerView absolute ProgramAndAccountingStorage;
-  RegionCursor: PRegionAccountingState absolute MAP.RegionAccountingCursor;
-  FirstChildReference: PFirstAccountingChildRef absolute MAP.FirstChildReferenceCursor;
-  SecondChildReference: PSecondAccountingChildRef absolute MAP.SecondChildReferenceCursor;
+  RegionCursor: SCHLUSS.PRegionState absolute MAP.RegionAccountingCursor;
+  FirstChildReference: SCHLUSS.PRegionChildReference absolute MAP.FirstChildReferenceCursor;
+  SecondChildReference: SCHLUSS.PRegionChildReference absolute MAP.SecondChildReferenceCursor;
   FirstChildCursor: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstChildAccountingCursor;
   SecondChildCursor: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondChildAccountingCursor;
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
-  RegionHead: PRegionAccountingState absolute RegionHeadOffset;
+  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   FirstChildHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
   SecondChildHead: SCHLUSS.PSecondRegionChildNode absolute SecondRegionChildHeadOffset;
-  GlobalAccountingSlot: TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
+  GlobalAccountingSlot: DATEN.TGlobalStatisticsSlot absolute GlobalStatisticsSlotStorage;
 {$IFDEF HD_WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
   CategoryIndex: ShortInt;
@@ -1101,17 +1073,17 @@ begin
         begin
           with RegionCursor^ do
           begin
-            Boards[0].Full.Total := 0;
-            for LoopIndex := 0 to 9 do Boards[0].Full.Bands[LoopIndex] := 0;
+            Boards[0].Total := 0;
+            for LoopIndex := 0 to 9 do Boards[0].Bands[LoopIndex] := 0;
             FirstChildReference := FirstChildReferences;
             while FirstChildReference <> nil do
             begin
-              with FirstChildReference^.Child^ do
-                Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] :=
-                  Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)] + BuildingRules^[Kind].Capacity;
+              with FirstChildReference^.FirstChild^ do
+                Boards[0].Bands[QuantizeBaseValueBand(Fee)] :=
+                  Boards[0].Bands[QuantizeBaseValueBand(Fee)] + BuildingRules^[Kind].Capacity;
               FirstChildReference := FirstChildReference^.Next;
             end;
-            for LoopIndex := 0 to 9 do Boards[0].Full.Total := Boards[0].Full.Total + Boards[0].Full.Bands[LoopIndex];
+            for LoopIndex := 0 to 9 do Boards[0].Total := Boards[0].Total + Boards[0].Bands[LoopIndex];
           end;
           RegionCursor := RegionCursor^.Next;
         end;
@@ -1173,7 +1145,7 @@ begin
             FirstChildReference := FirstChildReferences;
             while FirstChildReference <> nil do
             begin
-              with FirstChildReference^.Child^ do
+              with FirstChildReference^.FirstChild^ do
               begin
                 MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
@@ -1205,7 +1177,7 @@ begin
             FirstChildReference := FirstChildReferences;
             while FirstChildReference <> nil do
             begin
-              with FirstChildReference^.Child^ do
+              with FirstChildReference^.FirstChild^ do
                 RegionCursor^.RequestedTotal := RegionCursor^.RequestedTotal + RequestedQuantity;
               FirstChildReference := FirstChildReference^.Next;
             end;
@@ -1218,7 +1190,7 @@ begin
         RegionCursor := RegionHead;
         while RegionCursor <> nil do
         begin
-          with RegionCursor^ do AllowedTotal := MinInt32(Boards[0].Full.CategoryValues[6], RequestedTotal);
+          with RegionCursor^ do AllowedTotal := MinInt32(Boards[0].CategoryValues[6], RequestedTotal);
           RegionCursor := RegionCursor^.Next;
         end;
       end;
@@ -1233,7 +1205,7 @@ begin
             MAP.AccountingRemainder := 0;
             while FirstChildReference <> nil do
             begin
-              with FirstChildReference^.Child^ do
+              with FirstChildReference^.FirstChild^ do
                 if AllowedTotal < RequestedTotal then
                 begin
                   if RequestedTotal > 0 then
@@ -1360,15 +1332,15 @@ begin
         begin
           with RegionCursor^ do
           begin
-            for LoopIndex := 0 to 9 do Boards[1].Full.Bands[LoopIndex] := 0;
+            for LoopIndex := 0 to 9 do Boards[1].Bands[LoopIndex] := 0;
             FirstChildReference := FirstChildReferences;
             while FirstChildReference <> nil do
             begin
-              with FirstChildReference^.Child^ do
+              with FirstChildReference^.FirstChild^ do
               begin
                 MAP.AccountingValueBandIndex := QuantizeBaseValueBand(Fee);
-                RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] :=
-                  RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] + ClassZeroCount;
+                RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] :=
+                  RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] + ClassZeroCount;
               end;
               FirstChildReference := FirstChildReference^.Next;
             end;
@@ -1381,7 +1353,7 @@ begin
         RegionCursor := RegionHead;
         while RegionCursor <> nil do
         begin
-          with RegionCursor^.Boards[1].FirstBandRow do
+          with RegionCursor^.Boards[1].Groups[-1] do
           begin
             Total := 0;
             for LoopIndex := 0 to 9 do Total := Total + Bands[LoopIndex];
@@ -1391,7 +1363,7 @@ begin
       end;
     38:
       begin
-        with GlobalAccountingSlot.State^.SecondBoard.FirstBandRow do
+        with GlobalAccountingSlot.State^.SecondBoard.Groups[-1] do
         begin
           Total := 0;
           for LoopIndex := 0 to 9 do Bands[LoopIndex] := 0;
@@ -1401,11 +1373,11 @@ begin
         begin
           with RegionCursor^ do
           begin
-            GlobalAccountingSlot.State^.SecondBoard.Full.Total :=
-              GlobalAccountingSlot.State^.SecondBoard.Full.Total + Boards[1].Full.Total;
+            GlobalAccountingSlot.State^.SecondBoard.Total :=
+              GlobalAccountingSlot.State^.SecondBoard.Total + Boards[1].Total;
             for LoopIndex := 0 to 9 do
-              GlobalAccountingSlot.State^.SecondBoard.Full.Bands[LoopIndex] :=
-                GlobalAccountingSlot.State^.SecondBoard.Full.Bands[LoopIndex] + Boards[1].Full.Bands[LoopIndex];
+              GlobalAccountingSlot.State^.SecondBoard.Bands[LoopIndex] :=
+                GlobalAccountingSlot.State^.SecondBoard.Bands[LoopIndex] + Boards[1].Bands[LoopIndex];
           end;
           RegionCursor := RegionCursor^.Next;
         end;
@@ -1427,7 +1399,7 @@ begin
         RegionCursor := RegionHead;
         while RegionCursor <> nil do
         begin
-          with RegionCursor^ do Boards[2].FirstBandRow := Boards[1].FirstBandRow;
+          with RegionCursor^ do Boards[2].Groups[-1] := Boards[1].Groups[-1];
           RegionCursor := RegionCursor^.Next;
         end;
       end;
@@ -1483,21 +1455,21 @@ begin
             SecondChildReference := SecondChildReferences;
             while SecondChildReference <> nil do
             begin
-              with SecondChildReference^.Child^ do
+              with SecondChildReference^.SecondChild^ do
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
-                  Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] :=
-                    Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] +
+                  Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] :=
+                    Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] +
                     BuildingRules^[Kind].Capacity
                 else if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 2 then
-                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-                    Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
+                  Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+                    Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
                     BuildingRules^[Kind].Capacity;
               SecondChildReference := SecondChildReference^.Next;
             end;
             for CategoryIndex := 0 to 2 do
               for LoopIndex := 0 to 9 do
-                Boards[0].Full.CategoryRows[CategoryIndex].Total := Boards[0].Full.CategoryRows[CategoryIndex].Total +
-                  Boards[0].Full.CategoryRows[CategoryIndex].Bands[LoopIndex];
+                Boards[0].CategoryRows[CategoryIndex].Total := Boards[0].CategoryRows[CategoryIndex].Total +
+                  Boards[0].CategoryRows[CategoryIndex].Bands[LoopIndex];
           end;
           RegionCursor := RegionCursor^.Next;
         end;
@@ -1512,7 +1484,7 @@ begin
             SecondChildReference := SecondChildReferences;
             while SecondChildReference <> nil do
             begin
-              with SecondChildReference^.Child^ do
+              with SecondChildReference^.SecondChild^ do
               begin
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
                   MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
@@ -1520,10 +1492,10 @@ begin
                       ApplyWeightedScoreFactor(
                         ApplyWeightedScoreFactor(
                           ApplyWeightedScoreFactor(50,
-                            NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
-                              Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)), 13), 13),
-                          NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
-                            Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),
+                            NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Total,
+                              Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)), 13), 13),
+                          NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Bands[ValueBand],
+                            Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),
                             14), 14),
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 16),
@@ -1534,8 +1506,8 @@ begin
                     ApplyWeightedScoreFactor(
                       ApplyWeightedScoreFactor(
                         ApplyWeightedScoreFactor(50,
-                          NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
-                            Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])), 18), 18),
+                          NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Total,
+                            Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])), 18), 18),
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20),
                       20),
@@ -1575,20 +1547,20 @@ begin
             SecondChildReference := SecondChildReferences;
             while SecondChildReference <> nil do
             begin
-              with SecondChildReference^.Child^ do
+              with SecondChildReference^.SecondChild^ do
               begin
                 CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                 case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                   1:
                     begin
-                      Boards[2].Full.CategoryRows[CategoryIndex].Total :=
-                        Boards[2].Full.CategoryRows[CategoryIndex].Total + RequestedQuantity;
-                      Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] :=
-                        Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] + RequestedQuantity;
+                      Boards[2].CategoryRows[CategoryIndex].Total :=
+                        Boards[2].CategoryRows[CategoryIndex].Total + RequestedQuantity;
+                      Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] :=
+                        Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] + RequestedQuantity;
                     end;
                   2:
-                    Boards[2].Full.CategoryValues[CategoryIndex] :=
-                      Boards[2].Full.CategoryValues[CategoryIndex] + RequestedQuantity;
+                    Boards[2].CategoryValues[CategoryIndex] :=
+                      Boards[2].CategoryValues[CategoryIndex] + RequestedQuantity;
                 end;
               end;
               SecondChildReference := SecondChildReference^.Next;
@@ -1608,11 +1580,11 @@ begin
               MAP.AccountingRemainder := 0;
               for LoopIndex := 9 downto 0 do
               begin
-                Boards[3].Full.CategoryRows[CategoryIndex].Bands[LoopIndex] := MinInt32(
-                  Boards[2].Full.CategoryRows[CategoryIndex].Bands[LoopIndex],
-                  Boards[2].Full.Bands[LoopIndex] + MAP.AccountingRemainder);
-                MAP.AccountingRemainder := Boards[2].Full.Bands[LoopIndex] + MAP.AccountingRemainder -
-                  Boards[3].Full.CategoryRows[CategoryIndex].Bands[LoopIndex];
+                Boards[3].CategoryRows[CategoryIndex].Bands[LoopIndex] := MinInt32(
+                  Boards[2].CategoryRows[CategoryIndex].Bands[LoopIndex],
+                  Boards[2].Bands[LoopIndex] + MAP.AccountingRemainder);
+                MAP.AccountingRemainder := Boards[2].Bands[LoopIndex] + MAP.AccountingRemainder -
+                  Boards[3].CategoryRows[CategoryIndex].Bands[LoopIndex];
               end;
             end;
           RegionCursor := RegionCursor^.Next;
@@ -1628,11 +1600,11 @@ begin
               case CategoryIndex of
                 { kept: this label order is the native compare order; sorting the labels changes the generated code. }
                 7, 9, 8, 6:
-                  Boards[3].Full.CategoryValues[CategoryIndex] :=
-                    MinInt32(Boards[0].Full.CategoryValues[CategoryIndex], Boards[2].Full.Total);
+                  Boards[3].CategoryValues[CategoryIndex] :=
+                    MinInt32(Boards[0].CategoryValues[CategoryIndex], Boards[2].Total);
               else
-                Boards[3].Full.CategoryValues[CategoryIndex] :=
-                  MinInt32(Boards[2].Full.CategoryValues[CategoryIndex], Boards[2].Full.Total);
+                Boards[3].CategoryValues[CategoryIndex] :=
+                  MinInt32(Boards[2].CategoryValues[CategoryIndex], Boards[2].Total);
               end;
           RegionCursor := RegionCursor^.Next;
         end;
@@ -1650,49 +1622,49 @@ begin
             SecondChildReference := SecondChildReferences;
             while SecondChildReference <> nil do
             begin
-              with SecondChildReference^.Child^ do
+              with SecondChildReference^.SecondChild^ do
                 if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
                 begin
                   CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                   case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
                     1:
-                      if Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] =
-                        Boards[3].Full.CategoryRows[CategoryIndex].Bands[ValueBand] then
+                      if Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] =
+                        Boards[3].CategoryRows[CategoryIndex].Bands[ValueBand] then
                         AllocatedQuantity := RequestedQuantity
-                      else if Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] > 0 then
+                      else if Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] > 0 then
                       begin
-                        MAP.AccountingTotal := Boards[3].Full.CategoryRows[CategoryIndex].Bands[ValueBand] * RequestedQuantity;
+                        MAP.AccountingTotal := Boards[3].CategoryRows[CategoryIndex].Bands[ValueBand] * RequestedQuantity;
                         MAP.CategoryBandRemainders[CategoryIndex, ValueBand] :=
                           MAP.CategoryBandRemainders[CategoryIndex, ValueBand] +
-                          MAP.AccountingTotal mod Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand];
+                          MAP.AccountingTotal mod Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand];
                         AllocatedQuantity := MAP.AccountingTotal div
-                          Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand];
+                          Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand];
                         if MAP.CategoryBandRemainders[CategoryIndex, ValueBand] >=
-                          Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand] then
+                          Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] then
                         begin
                           Inc(AllocatedQuantity);
                           MAP.CategoryBandRemainders[CategoryIndex, ValueBand] :=
                             MAP.CategoryBandRemainders[CategoryIndex, ValueBand] -
-                            Boards[2].Full.CategoryRows[CategoryIndex].Bands[ValueBand];
+                            Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand];
                         end;
                         AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
                       end;
                     2:
-                      if Boards[2].Full.CategoryValues[CategoryIndex] =
-                        Boards[3].Full.CategoryValues[CategoryIndex] then
+                      if Boards[2].CategoryValues[CategoryIndex] =
+                        Boards[3].CategoryValues[CategoryIndex] then
                         AllocatedQuantity := RequestedQuantity
-                      else if Boards[2].Full.CategoryValues[CategoryIndex] > 0 then
+                      else if Boards[2].CategoryValues[CategoryIndex] > 0 then
                       begin
-                        MAP.AccountingTotal := Boards[3].Full.CategoryValues[CategoryIndex] * RequestedQuantity;
+                        MAP.AccountingTotal := Boards[3].CategoryValues[CategoryIndex] * RequestedQuantity;
                         MAP.CategoryRemainders[CategoryIndex] :=
                           MAP.CategoryRemainders[CategoryIndex] +
-                          MAP.AccountingTotal mod Boards[2].Full.CategoryValues[CategoryIndex];
-                        AllocatedQuantity := MAP.AccountingTotal div Boards[2].Full.CategoryValues[CategoryIndex];
-                        if MAP.CategoryRemainders[CategoryIndex] >= Boards[2].Full.CategoryValues[CategoryIndex] then
+                          MAP.AccountingTotal mod Boards[2].CategoryValues[CategoryIndex];
+                        AllocatedQuantity := MAP.AccountingTotal div Boards[2].CategoryValues[CategoryIndex];
+                        if MAP.CategoryRemainders[CategoryIndex] >= Boards[2].CategoryValues[CategoryIndex] then
                         begin
                           Inc(AllocatedQuantity);
                           MAP.CategoryRemainders[CategoryIndex] :=
-                            MAP.CategoryRemainders[CategoryIndex] - Boards[2].Full.CategoryValues[CategoryIndex];
+                            MAP.CategoryRemainders[CategoryIndex] - Boards[2].CategoryValues[CategoryIndex];
                         end;
                         AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
                       end;
