@@ -13,6 +13,7 @@
 #include "game/world_objects.h"
 #include "game/sound.h"
 #include "ui/top_menu.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00100123 */
@@ -103,7 +104,7 @@ void TMenuCloseButton__Activate(void *Self)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001002d9 */
 #define ROW_FONT MenuRowFonts[(int8_t)(Index == MenuSelectedIndex)]
-#define MENU_DC TCanvas__GetHandle(TImage__GetCanvas(MenuState->bild))
+#define MENU_DC TCanvas__GetHandle(IMAGE_CANVAS(MenuState->bild))
 #define MENU_BACKGROUND_DC TCanvas__GetHandle(TBitmap__GetCanvas(MenuState->BackgroundBitmap))
 #define DRAW_GAUGE(Left, SourceX)                                                                                      \
     BitBlt(MENU_DC, Left, Count * 16 + 47, 32, 16,                                                                     \
@@ -225,7 +226,7 @@ void TMenuScrollBar__Activate(void *Self)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00100bfb */
 #define MENU_FORM ((Tumenuform *)MenuWindowOffset)
-#define MENU_CANVAS_DC TCanvas__GetHandle(TImage__GetCanvas(MENU_FORM->bild))
+#define MENU_CANVAS_DC TCanvas__GetHandle(IMAGE_CANVAS(MENU_FORM->bild))
 #define DRAW_MODE_BUTTON(Slot, Mode)                                                                                   \
     BitBlt(MENU_CANVAS_DC, (Slot) * 25 + 8, 286, 25, 25, SourceDC, (Mode) * 25 + 264, 0, SRCCOPY)
 #define DRAW_HEADING(Text, Second)                                                                                     \
@@ -297,7 +298,7 @@ void ShowMenu(Tumenuform *Menu)
     InitializeMenu(Menu);
     TControl__SetTop((DisplayHeight - Menu->Form.Height) / 2, Menu);
     TControl__SetLeft((DisplayWidth - Menu->Form.Width) / 2, Menu);
-    TCanvas__Draw(0, 0, Menu->BackgroundBitmap, TImage__GetCanvas(Menu->bild));
+    TCanvas__Draw(0, 0, Menu->BackgroundBitmap, IMAGE_CANVAS(Menu->bild));
     ENABLE(ScrollBar.Control);
     ENABLE(RepairButton.Control);
     ENABLE(LocateButton.Control);
@@ -408,6 +409,7 @@ void InitializeMenu(Tumenuform *Menu)
     TControl__SetWidth(320, Menu->bild);
     TControl__SetTop(0, Menu->bild);
     TControl__SetLeft(0, Menu->bild);
+    FIT_PANEL(Menu, Menu->bild)
     TControl__SetTop((DisplayHeight - Menu->Form.Height) / 2, Menu);
     TControl__SetLeft((DisplayWidth - Menu->Form.Width) / 2, Menu);
 }
@@ -442,14 +444,29 @@ void ReleaseMenuResources(Tumenuform *Menu)
 /* ADDRESS: MAIN 0x00101c3b */
 #define BUTTON_PRESSED(Button)                                                                                         \
     VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_DOWN)(X, Y, Self->bild, &Self->Button)
+#ifdef ENGLISH
+#define MODE_BAR_RIGHT 282
+#else
+#define MODE_BAR_RIGHT 283
+#endif
 void Tumenuform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, Tumenuform *Self)
 {
+#ifdef ENGLISH
+    int PreviousMode;
+#endif
     Self->TitleDragging = 0;
     if (Shift & 8) { /* ssLeft */
-        if (X >= 8 && X <= 283 && Y >= 287 && Y <= 312) {
+        if (X >= 8 && X <= MODE_BAR_RIGHT && Y >= 287 && Y <= 312) {
+#ifdef ENGLISH
+            PreviousMode = MenuMode;
+#endif
             MenuMode = (X - 8) / 25;
             if ((int)MenuMode >= 7)
                 MenuMode++;
+#ifdef ENGLISH
+            if (PreviousMode != MenuMode)
+                MenuSelectedIndex = 0;
+#endif
             DrawMenuModeHeader(MenuMode);
             TControl__Refresh(Self->bild);
         }
@@ -470,7 +487,7 @@ void Tumenuform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, in
                 Self->TitleDragOffset.Y = Self->TitleDragOffset.Y - Self->Form.Top;
                 if (Self->TitleCollapsed == 0) {
                     Self->TitleExpandedHeight = Self->Form.Height;
-                    TControl__SetHeight(16, Self);
+                    TControl__SetHeight(COLLAPSED_HEIGHT, Self);
                 }
                 Self->TitleCollapsed = (Shift & 0x40) != 0; /* ssDouble */
             }

@@ -28,6 +28,7 @@
 #include "ui/progress.h"
 #include "game/world_objects.h"
 #include "render/graphics.h"
+#include "render/hd_view.h"
 
 /* The effect radius: a sixth of the scale's distance from 100 percent, 1 to half of CoarseMapEffectExtent. */
 #define COARSE_EFFECT_RADIUS(Kind)                                                                                     \
@@ -1021,14 +1022,20 @@ uint8_t GetMinCellHeight(int TileX, int TileY)
 }
 #endif
 
+#ifdef HD
+#define STRIP_HEIGHT(Image) 16
+#else
+#define STRIP_HEIGHT(Image) (Image)->Control.Height
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006213f */
 void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
 {
     uint16_t DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(InfoStripBackgroundBitmap));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->InfoImage));
-    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->InfoImage->Control.Height, SourceDC, Left, 0, SRCCOPY);
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(MainScreenFormPtr->InfoImage));
+    BitBlt(DestinationDC, Left, 0, Width, STRIP_HEIGHT(MainScreenFormPtr->InfoImage), SourceDC, Left, 0, SRCCOPY);
 }
 #endif
 
@@ -1038,8 +1045,8 @@ void RestoreStatusImageStrip(uint16_t Left, uint16_t Width)
 {
     uint16_t DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(StatusStripBackgroundBitmap));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Statusimage));
-    BitBlt(DestinationDC, Left, 0, Width, MainScreenFormPtr->Statusimage->Control.Height, SourceDC, Left, 0, SRCCOPY);
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(MainScreenFormPtr->Statusimage));
+    BitBlt(DestinationDC, Left, 0, Width, STRIP_HEIGHT(MainScreenFormPtr->Statusimage), SourceDC, Left, 0, SRCCOPY);
 }
 #endif
 
@@ -1062,9 +1069,20 @@ void DrawSignedInfoText(uint8_t *SArg)
 void DrawRightInfoText(uint8_t *SArg)
 {
     uint8_t S[256];
+#ifdef HD
+    TImageFields *Strip;
+    int StripWidth;
+#endif
     StrParam(S, SArg);
+#ifdef HD
+    Strip = MainScreenFormPtr->InfoImage;
+    StripWidth = TPicture__GetWidth(Strip->Picture) / BitmapScale(Strip);
+    RestoreInfoImageStrip(StripWidth - 240, 240);
+    DrawBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, 2, S);
+#else
     RestoreInfoImageStrip(400, 640);
     DrawBitmapText(MainScreenFormPtr->InfoImage, 10, 450, 1, 182, 1, 2, S);
+#endif
 }
 #endif
 
@@ -1133,12 +1151,21 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
             LINE.OffsetX = 0;                                                                                          \
             break;                                                                                                     \
     }
+#ifdef HD
+#define HAS_LINE_LEFT LineIndex != MAXIMUM_TEXT_LINES - 1 &&
+#else
+#define HAS_LINE_LEFT
+#endif
 void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Width, uint8_t RefreshAfterDraw,
                     uint16_t TextAlignment, void *TextArg)
 {
     uint8_t Text[256];
     uint16_t TargetCanvas;
     int CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount;
+#ifdef HD
+    uint8_t Advance, Glyph;
+    TTextRender Render;
+#endif
     struct {
         int EndIndex, OffsetX;
     } Lines[MAXIMUM_TEXT_LINES];
@@ -1146,7 +1173,7 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
     int LastLine, LastCharacter;
     StrParam(Text, TextArg);
     if (Text[0] > 0) {
-        TargetCanvas = TCanvas__GetHandle(TImage__GetCanvas(REFERENCE(Image)));
+        TargetCanvas = TCanvas__GetHandle(IMAGE_CANVAS(REFERENCE(Image)));
         FontCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(FontBitmap));
         for (CharacterIndex = 0; CharacterIndex <= MAXIMUM_TEXT_LINES - 1; CharacterIndex++) {
             Lines[CharacterIndex].EndIndex = 0;
@@ -1163,7 +1190,7 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
         Lines[1].OffsetX = 0;
         NoWordBreak = 1;
         if (Text[0] > 1) {
-            while (Text[0] > CharacterIndex) {
+            while (HAS_LINE_LEFT Text[0] > CharacterIndex) {
                 while (GLYPH_ADVANCE + WidthOrCursorX <= Width && Text[0] > CharacterIndex) {
                     if (GLYPH == ' ') {
                         BreakOrLineIndex = CharacterIndex;
@@ -1203,9 +1230,36 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
             }
             SavedWidthOrLineCount = LineIndex;
         } else {
+#ifdef HD
+            SavedWidthOrLineCount = 1;
+#endif
             LineIndex = 1;
             ALIGN_LINE(Width - FontGlyphAdvanceBytes[Text[1]], Width - FontGlyphAdvanceBytes[Text[1]])
         }
+#ifdef HD
+        BeginTextRender(&Render, TargetCanvas, FontCanvasHandle, BitmapScale(Image), FontIndex);
+        TRY
+        {
+            LastLine = SavedWidthOrLineCount;
+            for (LineIndex = 1; LineIndex <= LastLine; LineIndex++) {
+                WidthOrCursorX = Left + LINE.OffsetX;
+                LastCharacter = LINE.EndIndex;
+                for (CharacterIndex = Lines[LineIndex - 1].EndIndex + 1; CharacterIndex <= LastCharacter;
+                     CharacterIndex++) {
+                    Glyph = FontGlyphColumnBytes[GLYPH];
+                    Advance = GLYPH_ADVANCE;
+                    RenderGlyph(&Render, WidthOrCursorX, Top, Advance, Glyph, GLYPH);
+                    WidthOrCursorX += Advance;
+                }
+                Top += GLYPH_HEIGHT;
+            }
+        }
+        FINALLY
+        {
+            EndTextRender(&Render);
+        }
+        END_FINALLY
+#else
         LineIndex = 1;
         WidthOrCursorX = Left + LINE.OffsetX;
         LastLine = SavedWidthOrLineCount;
@@ -1223,6 +1277,7 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
             Top = Top + GLYPH_HEIGHT;
             WidthOrCursorX = Left + LINE.OffsetX;
         }
+#endif
         if (RefreshAfterDraw != 0)
             TControl__Refresh(REFERENCE(Image));
     }
@@ -1281,6 +1336,9 @@ void InitializeFontResources(void)
     *(void *NEAR *)&FontGlyphAdvances = GetMem(0x100); /* SizeOf(TGlyphByteTable) */
     *(void *NEAR *)&FontGlyphColumns = GetMem(0x100);
     LoadFontMetrics();
+#ifdef HD
+    LoadOutlineInks(TCanvas__GetHandle(TBitmap__GetCanvas(FontBitmap)), FontGlyphColumnBytes['H']);
+#endif
 }
 #endif
 
@@ -1288,6 +1346,9 @@ void InitializeFontResources(void)
 /* ADDRESS: MAIN 0x00062b7e */
 void ReleaseFontResources(void)
 {
+#ifdef HD
+    ReleaseOutlineFonts();
+#endif
     TObject__Free(FontBitmap);
     FreeMem(FontGlyphAdvances, 0x100);
     FreeMem(FontGlyphColumns, 0x100);
@@ -1706,6 +1767,10 @@ void ReleaseGameSession(void)
     TObject__Free(ThumbBitmap);
     TObject__Free(AutoBitmap);
     TObject__Free(GroundAnimationBitmap);
+#ifdef HD
+    TObject__Free(StatusStripBackgroundBitmap);
+    TObject__Free(GroundAnimation2Bitmap);
+#endif
     ReleaseGameResources();
 }
 #endif

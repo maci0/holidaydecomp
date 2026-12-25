@@ -1,4 +1,5 @@
 /* BAUEN.PAS: C routines. */
+#include "render/hd_view.h"
 #include "rtl.h"
 #include "data.h"
 #include "render/graphics.h"
@@ -23,6 +24,14 @@
 #define BUILD_FIND_ROAD_START 10
 #define BUILD_IDLE 11
 /* TryActorConstruction */
+
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x00160002 */
+void SetScenario10BuildingChoiceCount(void)
+{
+    BuildingChoiceBuckets[10][0] = 7;
+}
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00150002 */
@@ -904,6 +913,12 @@ uint8_t NEAR FindDifferentIslandForActor(uint8_t Actor)
     Candidate = CANDIDATE_POINTS[Actor];
     InitialRegionId = GetRegionIdAtCell(Candidate.X, Candidate.Y);
     InitialRegion = FindRegionById(InitialRegionId);
+#ifdef HD
+    if (InitialRegion == 0) {
+        Result = FindActorStartingIsland(Actor);
+        return Result;
+    }
+#endif
     Attempts = 0;
     while ((GetRegionIdAtCell(Candidate.X, Candidate.Y) == 0 ||
             InitialRegionId == (int32_t)(int)GetRegionIdAtCell(Candidate.X, Candidate.Y) ||

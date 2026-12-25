@@ -25,7 +25,7 @@ extern uint8_t NEAR TCompassCollapseButton_VMT[], NEAR TNativeCompassSouthToggle
 
 extern void TKompassform__InitializeCompass(TKompassform *Self);
 extern void ReleaseCompassWindowResources(TKompassform *Window);
-extern void ExpandCompass(TKompassform *Window);
+/* REF ARGS */ extern void ExpandCompass(TKompassform *Window);
 extern void CollapseCompass(void *Window);
 extern void RefreshCompassModeSelection(TKompassform *Window);
 

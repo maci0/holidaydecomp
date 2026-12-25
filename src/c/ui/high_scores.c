@@ -1,4 +1,5 @@
 /* HIGHSCOR.PAS: C routines. */
+#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "win16.h"
@@ -20,7 +21,7 @@ void SortAndSaveHighScoreTables(void *UnusedWindow)
     uint8_t SwapText[256];
     int Pass, RowIndex;
     int8_t CategoryIndex;
-    for (CategoryIndex = 0; CategoryIndex <= 6; CategoryIndex++) {
+    for (CategoryIndex = 0; CategoryIndex <= HIGH_SCORE_CATEGORIES - 1; CategoryIndex++) {
         for (Pass = 0; Pass <= 9; Pass++) {
             for (RowIndex = 0; RowIndex <= 8; RowIndex++) {
                 if (HighScoreTablePtr[RowIndex][CategoryIndex].RatingScore <
@@ -116,7 +117,7 @@ void RedrawHighScoreRows(Thighscoreform *Window)
     int RowIndex;
     uint8_t Temp[256];
     (void)UnusedFrameWord;
-    BitBlt(TCanvas__GetHandle(TImage__GetCanvas(Window->Bild)), 0, 48, 640, 160,
+    BitBlt(TCanvas__GetHandle(IMAGE_CANVAS(Window->Bild)), 0, 48, 640, 160,
            TCanvas__GetHandle(TBitmap__GetCanvas(Window->HighScoreBackgroundBitmap)), 0, 48, SRCCOPY);
     for (RowIndex = 0; RowIndex <= 9; RowIndex++) {
         if (RowIndex != 9) {
@@ -137,6 +138,22 @@ void RedrawHighScoreRows(Thighscoreform *Window)
 /* CategoryToggles[Index].ClearSelection(Bild) */
 #define CLEAR_TOGGLE(Index)                                                                                            \
     TBitmapToggle__ClearSelection(HighscoreFormPtr->Bild, &HighscoreFormPtr->CategoryToggles[Index].Toggle)
+#ifdef ENGLISH
+#define CLEAR_ORIGINAL_TOGGLES()                                                                                       \
+    CLEAR_TOGGLE(0);                                                                                                   \
+    CLEAR_TOGGLE(1);                                                                                                   \
+    CLEAR_TOGGLE(2);                                                                                                   \
+    CLEAR_TOGGLE(3);                                                                                                   \
+    CLEAR_TOGGLE(4);                                                                                                   \
+    CLEAR_TOGGLE(5)
+#define CLEAR_ADDED_TOGGLES()                                                                                          \
+    CLEAR_TOGGLE(7);                                                                                                   \
+    CLEAR_TOGGLE(8);                                                                                                   \
+    CLEAR_TOGGLE(9);                                                                                                   \
+    CLEAR_TOGGLE(10);                                                                                                  \
+    CLEAR_TOGGLE(11);                                                                                                  \
+    CLEAR_TOGGLE(12)
+#endif
 void THighScoreCategory1Toggle__Activate(void *Self)
 {
     CLEAR_TOGGLE(1); /* Category2Toggle */
@@ -145,6 +162,9 @@ void THighScoreCategory1Toggle__Activate(void *Self)
     CLEAR_TOGGLE(4); /* Category5Toggle */
     CLEAR_TOGGLE(5); /* Category6Toggle */
     CLEAR_TOGGLE(6); /* Category0Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 1;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
@@ -160,6 +180,9 @@ void THighScoreCategory2Toggle__Activate(void *Self)
     CLEAR_TOGGLE(4); /* Category5Toggle */
     CLEAR_TOGGLE(5); /* Category6Toggle */
     CLEAR_TOGGLE(6); /* Category0Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 2;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
@@ -175,6 +198,9 @@ void THighScoreCategory3Toggle__Activate(void *Self)
     CLEAR_TOGGLE(4); /* Category5Toggle */
     CLEAR_TOGGLE(5); /* Category6Toggle */
     CLEAR_TOGGLE(6); /* Category0Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 3;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
@@ -190,6 +216,9 @@ void THighScoreCategory4Toggle__Activate(void *Self)
     CLEAR_TOGGLE(4); /* Category5Toggle */
     CLEAR_TOGGLE(5); /* Category6Toggle */
     CLEAR_TOGGLE(6); /* Category0Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 4;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
@@ -205,6 +234,9 @@ void THighScoreCategory5Toggle__Activate(void *Self)
     CLEAR_TOGGLE(3); /* Category4Toggle */
     CLEAR_TOGGLE(5); /* Category6Toggle */
     CLEAR_TOGGLE(6); /* Category0Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 5;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
@@ -220,12 +252,43 @@ void THighScoreCategory6Toggle__Activate(void *Self)
     CLEAR_TOGGLE(3); /* Category4Toggle */
     CLEAR_TOGGLE(4); /* Category5Toggle */
     CLEAR_TOGGLE(6); /* Category0Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 6;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
 #endif
 
 #ifdef SPLICE
+#ifdef ENGLISH
+#define ADDED_CATEGORY(Category, First, Second, Third, Fourth, Fifth)                                                  \
+    void THighScoreCategory##Category##Toggle__Activate(void *Self)                                                    \
+    {                                                                                                                  \
+        CLEAR_ORIGINAL_TOGGLES();                                                                                      \
+        CLEAR_TOGGLE(First);                                                                                           \
+        CLEAR_TOGGLE(Second);                                                                                          \
+        CLEAR_TOGGLE(Third);                                                                                           \
+        CLEAR_TOGGLE(Fourth);                                                                                          \
+        CLEAR_TOGGLE(Fifth);                                                                                           \
+        CLEAR_TOGGLE(6); /* Category0Toggle */                                                                         \
+        SelectedHighScoreCategory = Category;                                                                          \
+        RedrawHighScoreRows(HighscoreFormPtr);                                                                         \
+    }
+/* ADDRESS: ENGLISH 0x000d10a0 */
+ADDED_CATEGORY(8, 8, 9, 10, 11, 12)
+/* ADDRESS: ENGLISH 0x000d1213 */
+ADDED_CATEGORY(9, 7, 9, 10, 11, 12)
+/* ADDRESS: ENGLISH 0x000d1386 */
+ADDED_CATEGORY(10, 7, 8, 10, 11, 12)
+/* ADDRESS: ENGLISH 0x000d14f9 */
+ADDED_CATEGORY(11, 7, 8, 9, 11, 12)
+/* ADDRESS: ENGLISH 0x000d166c */
+ADDED_CATEGORY(12, 7, 8, 9, 10, 12)
+/* ADDRESS: ENGLISH 0x000d17df */
+ADDED_CATEGORY(13, 7, 8, 9, 10, 11)
+#endif
+
 /* ADDRESS: MAIN 0x000823d6 */
 void THighScoreCategory0Toggle__Activate(void *Self)
 {
@@ -235,6 +298,9 @@ void THighScoreCategory0Toggle__Activate(void *Self)
     CLEAR_TOGGLE(3); /* Category4Toggle */
     CLEAR_TOGGLE(4); /* Category5Toggle */
     CLEAR_TOGGLE(5); /* Category6Toggle */
+#ifdef ENGLISH
+    CLEAR_ADDED_TOGGLES();
+#endif
     SelectedHighScoreCategory = 0;
     RedrawHighScoreRows(HighscoreFormPtr);
 }
@@ -242,18 +308,59 @@ void THighScoreCategory0Toggle__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000824a8 */
+#ifdef ENGLISH
+/* one entry of row RowIndex, from the table of a score file and to it */
+#define TAKE_COLUMN(Category, Column)                                                                                  \
+    RecordStore(&LegacyHighScoreTablePtr[RowIndex][Column], &HighScoreTablePtr[RowIndex][Category],                    \
+                sizeof(THighScoreEntry))
+#define KEEP_COLUMN(Column, Category)                                                                                  \
+    RecordStore(&HighScoreTablePtr[RowIndex][Category], &LegacyHighScoreTablePtr[RowIndex][Column],                    \
+                sizeof(THighScoreEntry))
+#endif
 void ReadHighScoreFiles(void *UnusedWindow)
 {
     TFile ScoreFile;
     int IoStatus;
+#ifdef ENGLISH
+    int RowIndex;
+#endif
     uint8_t Path[256];
     AssignFile(ScoreFile,
                (PStrLoad(Path, SoundDirectory), PStrCat(Path, CODE_LITERAL(0x249B)), Path)); /* highscor.wav */
     ResetFile(ScoreFile, 1);
+#ifdef ENGLISH
+    /* the original's seven categories, then the six added ones in the columns 1 to 6 of a file of the same size */
+    BlockRead(ScoreFile, LegacyHighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow), 0);
+    IoStatus = IOResult();
+    CloseFile(ScoreFile);
+    for (RowIndex = 0; RowIndex <= HIGH_SCORE_ROWS - 1; RowIndex++) {
+        TAKE_COLUMN(0, 0);
+        TAKE_COLUMN(1, 1);
+        TAKE_COLUMN(2, 2);
+        TAKE_COLUMN(3, 3);
+        TAKE_COLUMN(4, 4);
+        TAKE_COLUMN(5, 5);
+        TAKE_COLUMN(6, 6);
+    }
+    AssignFile(ScoreFile, (PStrLoad(Path, UpgradeDirectoryPath), PStrCat(Path, CODE_TEXT("highsco2.wav")), Path));
+    ResetFile(ScoreFile, 1);
+    BlockRead(ScoreFile, LegacyHighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow), 0);
+    IoStatus = IOResult();
+    CloseFile(ScoreFile);
+    for (RowIndex = 0; RowIndex <= HIGH_SCORE_ROWS - 1; RowIndex++) {
+        TAKE_COLUMN(8, 1);
+        TAKE_COLUMN(9, 2);
+        TAKE_COLUMN(10, 3);
+        TAKE_COLUMN(11, 4);
+        TAKE_COLUMN(12, 5);
+        TAKE_COLUMN(13, 6);
+    }
+#else
     BlockRead(ScoreFile, HighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(THighScoreRow), 0);
     IoStatus = IOResult();
-    (void)IoStatus;
     CloseFile(ScoreFile);
+#endif
+    (void)IoStatus;
 }
 #endif
 
@@ -263,11 +370,42 @@ void WriteHighScoreFiles(void *UnusedWindow)
 {
     TFile ScoreFile;
     int IoStatus;
+#ifdef ENGLISH
+    int RowIndex;
+#endif
     uint8_t Path[256];
+#ifdef ENGLISH
+    for (RowIndex = 0; RowIndex <= HIGH_SCORE_ROWS - 1; RowIndex++) {
+        KEEP_COLUMN(0, 0);
+        KEEP_COLUMN(1, 1);
+        KEEP_COLUMN(2, 2);
+        KEEP_COLUMN(3, 3);
+        KEEP_COLUMN(4, 4);
+        KEEP_COLUMN(5, 5);
+        KEEP_COLUMN(6, 6);
+    }
+#endif
     AssignFile(ScoreFile,
                (PStrLoad(Path, SoundDirectory), PStrCat(Path, CODE_LITERAL(0x250A)), Path)); /* highscor.wav */
     RewriteFile(ScoreFile, 1);
+#ifdef ENGLISH
+    BlockWrite(ScoreFile, LegacyHighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow), 0);
+    IoStatus = IOResult();
+    CloseFile(ScoreFile);
+    for (RowIndex = 0; RowIndex <= HIGH_SCORE_ROWS - 1; RowIndex++) {
+        KEEP_COLUMN(1, 8);
+        KEEP_COLUMN(2, 9);
+        KEEP_COLUMN(3, 10);
+        KEEP_COLUMN(4, 11);
+        KEEP_COLUMN(5, 12);
+        KEEP_COLUMN(6, 13);
+    }
+    AssignFile(ScoreFile, (PStrLoad(Path, UpgradeDirectoryPath), PStrCat(Path, CODE_TEXT("highsco2.wav")), Path));
+    RewriteFile(ScoreFile, 1);
+    BlockWrite(ScoreFile, LegacyHighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow), 0);
+#else
     BlockWrite(ScoreFile, HighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(THighScoreRow), 0);
+#endif
     IoStatus = IOResult();
     (void)IoStatus;
     CloseFile(ScoreFile);
@@ -285,7 +423,7 @@ void ShowHighScoreWindow(Thighscoreform *Window)
     InitializeHighScoreWindow(Window);
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
-    TCanvas__Draw(0, 0, Window->HighScoreBackgroundBitmap, TImage__GetCanvas(Window->Bild));
+    TCanvas__Draw(0, 0, Window->HighScoreBackgroundBitmap, IMAGE_CANVAS(Window->Bild));
     ENABLE(CloseButton.Control);
     ENABLE(BackButton.Control);
     ENABLE(ClearButton.Control);
@@ -327,7 +465,9 @@ void ShowHighScoreWindow(Thighscoreform *Window)
 #define READ_CAPTION(Index)                                                                                            \
     READ_LINE(CaptionFile, Line);                                                                                      \
     PStrStore(Line, HighScoreCaptions[Index], 255)
-/* The English build, with six more captions, keeps its Pascal. */
+#define READ_ADDED_CAPTION(Index)                                                                                      \
+    READ_LINE(CaptionFile, Line);                                                                                      \
+    PStrStore(Line, AdditionalHighScoreCaptionsPtr[Index], 255)
 void LoadHighScoreCaptions(void *UnusedWindow)
 {
     TText CaptionFile;
@@ -356,6 +496,18 @@ void LoadHighScoreCaptions(void *UnusedWindow)
     IoStatus = IOResult();
     (void)IoStatus;
     CloseText(CaptionFile);
+#ifdef ENGLISH
+    AssignText(CaptionFile, (PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("highsco2.txt")), Temp));
+    ResetText(CaptionFile);
+    READ_ADDED_CAPTION(0);
+    READ_ADDED_CAPTION(1);
+    READ_ADDED_CAPTION(2);
+    READ_ADDED_CAPTION(3);
+    READ_ADDED_CAPTION(4);
+    READ_ADDED_CAPTION(5);
+    IoStatus = IOResult();
+    CloseText(CaptionFile);
+#endif
 }
 #endif
 
@@ -394,27 +546,16 @@ void InitializeHighScoreWindow(Thighscoreform *Window)
     CREATE_BITMAP(Window->CategoryToggleBitmap);
     CREATE_BITMAP(Window->SelectedCategoryToggleBitmap);
 #ifdef ENGLISH
-    /* the original loads all five twice */
-    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "highsco2.bmp"), Temp),
-                           Window->HighScoreBackgroundBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, "highbu.bmp"), Temp),
-                           Window->ActionButtonBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, "highbupr.bmp"), Temp),
-                           Window->PressedActionButtonBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "strakn2.bmp"), Temp),
-                           Window->CategoryToggleBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "strakn2p.bmp"), Temp),
-                           Window->SelectedCategoryToggleBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "highsco2.bmp"), Temp),
-                           Window->HighScoreBackgroundBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, "highbu.bmp"), Temp),
-                           Window->ActionButtonBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, "highbupr.bmp"), Temp),
-                           Window->PressedActionButtonBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "strakn2.bmp"), Temp),
-                           Window->CategoryToggleBitmap);
-    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "strakn2p.bmp"), Temp),
-                           Window->SelectedCategoryToggleBitmap);
+#define LOAD_PICTURES()                                                                                                \
+    LOAD_FILE(UpgradeDirectoryPath, CODE_TEXT("highsco2.bmp"), HighScoreBackgroundBitmap);                             \
+    LOAD_FILE(BitmapDirectory, CODE_TEXT("highbu.bmp"), ActionButtonBitmap);                                           \
+    LOAD_FILE(BitmapDirectory, CODE_TEXT("highbupr.bmp"), PressedActionButtonBitmap);                                  \
+    LOAD_FILE(UpgradeDirectoryPath, CODE_TEXT("strakn2.bmp"), CategoryToggleBitmap);                                   \
+    LOAD_FILE(UpgradeDirectoryPath, CODE_TEXT("strakn2p.bmp"), SelectedCategoryToggleBitmap)
+#define LOAD_FILE(Directory, Name, Bitmap)                                                                             \
+    TGraphic__LoadFromFile((PStrLoad(Temp, Directory), PStrCat(Temp, Name), Temp), Window->Bitmap)
+    LOAD_PICTURES();
+    LOAD_PICTURES(); /* the original loads all five twice */
 #else
     LOAD_BITMAP(Temp, CODE_LITERAL(0x2BA4), Window->HighScoreBackgroundBitmap);    /* highscor.bmp */
     LOAD_BITMAP(Temp, CODE_LITERAL(0x2BB1), Window->ActionButtonBitmap);           /* highbu.bmp */
@@ -455,6 +596,7 @@ void InitializeHighScoreWindow(Thighscoreform *Window)
     TControl__SetWidth(640, Window->Bild);
     TControl__SetTop(0, Window->Bild);
     TControl__SetLeft(0, Window->Bild);
+    FIT_PANEL(Window, Window->Bild)
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     switch ((int8_t)ScenarioIndex) {
@@ -520,7 +662,11 @@ void ReleaseHighScoreWindowBitmaps(Thighscoreform *View)
 void ReleaseHighScoreResources(void *UnusedWindow)
 {
     FreeMem(HighScoreCaptionsPtr, 0x1000);
-    FreeMem(HighScoreTablePtr, 0x1252);
+    FreeMem(HighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(THighScoreRow));
+#ifdef ENGLISH
+    FreeMem(LegacyHighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow));
+    FreeMem(AdditionalHighScoreCaptionsPtr, 6 * sizeof(TCaption));
+#endif
 }
 #endif
 
@@ -529,7 +675,11 @@ void ReleaseHighScoreResources(void *UnusedWindow)
 void InitializeHighScoreResources(void *Window)
 {
     HighScoreCaptionsPtr = GetMem(0x1000);
-    *(void *NEAR *)&HighScoreTablePtr = GetMem(0x1252);
+    *(void *NEAR *)&HighScoreTablePtr = GetMem(HIGH_SCORE_ROWS * sizeof(THighScoreRow));
+#ifdef ENGLISH
+    *(void *NEAR *)&LegacyHighScoreTablePtr = GetMem(HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow));
+    *(void *NEAR *)&AdditionalHighScoreCaptionsPtr = GetMem(6 * sizeof(TCaption));
+#endif
     LoadHighScoreCaptions(Window);
     ReadHighScoreFiles(Window);
 }
@@ -557,11 +707,16 @@ void Thighscoreform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, 
 /* ADDRESS: MAIN 0x000831bc */
 void Thighscoreform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, Thighscoreform *Self)
 {
-    if ((Shift & 8) != 0 && /* ssLeft; German toggle set, the English build keeps its Pascal */
+    if ((Shift & 8) != 0 && /* ssLeft */
         (MOUSE_DOWN(Self, CloseButton) || MOUSE_DOWN(Self, BackButton) ||
          MOUSE_DOWN(Self, ClearButton) /* Close, Back, Clear buttons */
          || SELECT_TOGGLE(Self, 0) || SELECT_TOGGLE(Self, 1) || SELECT_TOGGLE(Self, 2) || SELECT_TOGGLE(Self, 3) ||
-         SELECT_TOGGLE(Self, 4) || SELECT_TOGGLE(Self, 5) || SELECT_TOGGLE(Self, 6))) /* Category1..6, Category0 */
+         SELECT_TOGGLE(Self, 4) || SELECT_TOGGLE(Self, 5) ||
+#ifdef ENGLISH
+         SELECT_TOGGLE(Self, 7) || SELECT_TOGGLE(Self, 8) || SELECT_TOGGLE(Self, 9) || SELECT_TOGGLE(Self, 10) ||
+         SELECT_TOGGLE(Self, 11) || SELECT_TOGGLE(Self, 12) ||
+#endif
+         SELECT_TOGGLE(Self, 6))) /* Category1..6, 8..13, 0 */
         TControl__Refresh(Self->Bild);
 }
 #endif

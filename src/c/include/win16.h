@@ -90,7 +90,13 @@ extern void MessageBeep(uint16_t Type);
 extern uint16_t WaveMixPlay(TWaveMixPlayParams *Parameters);
 extern uint16_t WaveMixActivate(uint16_t Session, uint16_t Activate);
 extern uint16_t WaveMixFlushChannel(uint16_t Session, uint16_t Channel, int32_t Flags);
+extern int MessageBox(uint16_t Window, char *Text, char *Caption, uint16_t Type);
+#define MB_OK 0
 extern uint32_t GetPixel(uint16_t DC, int X, int Y);
+#define COLORONCOLOR 3
+extern int SetStretchBltMode(uint16_t DC, int Mode);
+extern int StretchBlt(uint16_t DestDC, int X, int Y, int Width, int Height, uint16_t SrcDC, int XSrc, int YSrc,
+                      int SrcWidth, int SrcHeight, int32_t Rop);
 extern int BitBlt(uint16_t DestDC, int X, int Y, int Width, int Height, uint16_t SrcDC, int XSrc, int YSrc,
                   uint32_t Rop);
 #define VOLUME_STEP 655L                                            /* a percent of a channel's 0xFFFF */
@@ -100,5 +106,6 @@ extern uint16_t waveOutSetVolume(uint16_t Device, uint32_t Volume); /* MMSYSTEM 
 extern uint16_t waveOutGetVolume(uint16_t Device, int32_t *Volume);
 extern int32_t GetTickCount(void);
 extern void GetCursorPos(TPoint *Point); /* WinProcs */
+extern void SetRect(TRect *Rect, int Left, int Top, int Right, int Bottom);
 
 #endif

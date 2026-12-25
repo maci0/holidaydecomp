@@ -62,9 +62,9 @@ extern void RemoveBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj);
 extern void AddBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj);
 extern void DrawBuildMenuChoiceList(TBuildMenuState *Obj);
 extern void RefreshSelectedBuildingPreview(TBuildMenuState *Menu);
-extern void ShowBuildMenuForActiveTool(TBuildMenuState *Obj);
+/* REF ARGS */ extern void ShowBuildMenuForActiveTool(TBuildMenuState *Obj);
 extern void TBaumenue__CollapseBuildMenu(TBuildMenuState *Self);
-extern void InitializeBuildMenu(TBuildMenuState *Obj);
+/* REF ARGS */ extern void InitializeBuildMenu(TBuildMenuState *Obj);
 extern void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj);
 extern void ReleaseBuildMenuTables(TBuildMenuState *Obj);
 extern void SetMidiOutputVolume(int32_t VolumePercent);
@@ -84,9 +84,12 @@ extern void ReadCursorState(void *StateFile);
 extern void WriteCursorState(void *StateFile);
 extern void ReadBuildMenuState(void *Stream, struct TBuildMenuState *Menu);
 extern void WriteBuildMenuState(void *Stream, struct TBuildMenuState *Menu);
-extern void RefreshBuildMenuForActiveTool(TBuildMenuState *Menu);
+/* REF ARGS */ extern void RefreshBuildMenuForActiveTool(TBuildMenuState *Menu);
 extern void UpdateMidiPlayback(void);
 extern int8_t GetMainMenuItemUnderCursor(void);
+#ifdef ENGLISH
+extern void ResetBuildMode14Scroll(TBuildMenuState *Obj);
+#endif
 #define NO_MAIN_MENU_ITEM 23
 
 #endif

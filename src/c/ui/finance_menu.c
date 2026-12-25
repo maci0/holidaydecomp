@@ -14,6 +14,7 @@
 #include "game/world_objects.h"
 #include "game/construction.h"
 #include "ui/finance_menu.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e01e8 */
@@ -153,7 +154,7 @@ void TGeldmenuform__UeberschriftDown(TObject Sender, uint8_t Button, uint8_t Shi
         GetCursorPos(&Self->DragOffset);
         Self->DragOffset.X = Self->DragOffset.X - FinanceMenuFormPtr->Form.Left;
         Self->DragOffset.Y = Self->DragOffset.Y - FinanceMenuFormPtr->Form.Top;
-        TControl__SetHeight(16, FinanceMenuFormPtr);
+        TControl__SetHeight(COLLAPSED_HEIGHT, FinanceMenuFormPtr);
         Self->TitleDoubleClick = (Shift & 0x40) != 0;
     }
 } /* FinanceTitleDoubleClick := ssDouble in Shift */
@@ -188,7 +189,7 @@ void TGeldmenuform__UeberschriftUp(TObject Sender, uint8_t Button, uint8_t Shift
             CloseFinanceWindow(FinanceMenuFormPtr);
     }
     if (Self->PressedButton == 6 && Self->TitleDoubleClick == 0)
-        TControl__SetHeight(Self->ItemBounds[0].Bottom + 1, FinanceMenuFormPtr);
+        TControl__SetHeight(UI_PIXELS_WORD(Self->ItemBounds[0].Bottom + 1), FinanceMenuFormPtr);
     Self->PressedButton = 0;
 }
 #endif
@@ -294,7 +295,7 @@ void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinanceWindo
 /* ADDRESS: MAIN 0x000e0c8b */
 uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 {
-    return TCanvas__GetHandle(TImage__GetCanvas(SelectFinanceItemImage(ItemIndex, Window)));
+    return TCanvas__GetHandle(IMAGE_CANVAS(SelectFinanceItemImage(ItemIndex, Window)));
 }
 #endif
 
@@ -482,7 +483,7 @@ void RefreshFinanceAccountTotals(TFinanceWindowState *Window)
 void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceWindowState *Window)
 {
     uint16_t DestinationDC, SourceDC;
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[0])); /* Bitmaps[FinanceGraphColorsBitmap] */
     BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 }
@@ -709,7 +710,7 @@ void DrawFinanceMenuSelection(TFinanceWindowState *Window)
     int8_t SelectedItemIndex;
     RestoreFinanceItemBackground(8, Window);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_MENU_BITMAP]));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Menu));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Menu));
     SelectedItemIndex = FinanceSelectedItems[(int8_t)Window->ViewMode];
     BitBlt(DestinationDC, Window->ItemBounds[SelectedItemIndex].Left, Window->ItemBounds[SelectedItemIndex].Top,
            Window->ItemBounds[SelectedItemIndex].Right - Window->ItemBounds[SelectedItemIndex].Left + 1,
@@ -941,7 +942,10 @@ void ShowFinanceWindow(TFinanceWindowState *Window)
     Window->PressedButton = 17;
     RefreshFinanceAccountTotals(Window);
     TControl__BringToFront(Window);
-    TControl__SetHeight(Window->ItemBounds[0].Bottom - 1, Window);
+    TControl__SetHeight(UI_PIXELS_WORD(Window->ItemBounds[0].Bottom - 1), Window);
+#ifdef HD
+    RaiseGamePanel(Window, MainScreenFormPtr);
+#endif
     PlaySoundEffect(13);
     if (Window->ViewMode == 1)
         PlaySoundEffect(37);
@@ -1108,6 +1112,14 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
     TControl__SetHeight(Window->ItemBounds[8].Bottom + 1, Window->Menu);
     TControl__SetLeft(Window->ItemBounds[3].Left, Window->Menu);
     TControl__SetTop(Window->ItemBounds[3].Top, Window->Menu);
+    FIT_CHILD(Window->Heading)
+    FIT_CHILD(Window->Image)
+    FIT_CHILD(Window->Menu)
+#ifdef HD
+    TControl__SetWidth(Window->Form.Width * UIScale, Window);
+    TControl__SetLeft((TScreen__GetWidth(Screen) + WindowWidth) / 2 - Window->Form.Width, Window);
+    TControl__SetTop((TScreen__GetHeight(Screen) - WindowHeight) / 2, Window);
+#endif
     DrawFinanceHeading(Window);
     RedrawFinanceWindow(Window);
     VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_ENABLE)(Window->Menu, &Window->MenuButton);

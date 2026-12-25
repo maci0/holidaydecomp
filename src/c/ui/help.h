@@ -8,8 +8,8 @@
 /* HELP.THelpform. */
 typedef struct THelpform {
     TFormFields Form;
-    void *Bild;       /* TImage */
-    void *HintBitmap; /* TBitmap */
+    TControlFields *Bild; /* TImage */
+    void *HintBitmap;     /* TBitmap */
     int8_t HintKind;
 } THelpform;
 

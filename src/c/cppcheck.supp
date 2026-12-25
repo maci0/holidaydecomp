@@ -52,3 +52,12 @@ identicalInnerCondition:src/c/game/accounting.c
 zerodivcond:src/c/game/accounting.c
 # The original tests the flag before it clears it.
 duplicateConditionalAssign:src/c/game/construction.c
+# the English release switches on a constant language where the HD build tests LocaleMode
+unreachableSwitchCase
+# the HD build uses the member in the frame bytes of a string
+unusedStructMember:src/c/ui/auction.c
+# IOResult is read to clear it
+redundantAssignment:src/c/ui/high_scores.c
+unreadVariable:src/c/ui/high_scores.c
+# the original stores 1 first
+redundantAssignment:src/c/game/state_io.c

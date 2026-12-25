@@ -158,6 +158,9 @@ extern uint8_t NEAR BitmapDirectory[];
 #define LOAD_BITMAP(Temp, Name, Bitmap) /* a file of BitmapDirectory, its path built in Temp */                        \
     TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, Name), Temp), Bitmap)
 extern uint8_t NEAR InstallationDirectory[];
+#ifdef ENGLISH
+extern uint8_t NEAR UpgradeDirectoryPath[];
+#endif
 extern uint8_t NEAR ScenarioDirectory[]; /* MAP.MapScenarioSoundPaths.ScenarioDirectory */
 extern uint8_t NEAR LowQualitySound;     /* MAP.GraphicResources.LowQualitySound */
 extern uint8_t NEAR GameDataDirectory[];
@@ -224,10 +227,15 @@ extern TObject NEAR RiverPositionsPtr;
 #define LAST_INTERIOR_TILE 249 /* MAP.LastInteriorTileIndex */
 #define LAST_MAP_TILE 250      /* MAP.LastMapTileIndex */
 #define LAST_HALF_TILE 125     /* MAP.LastHalfTileIndex */
-#define EDIT_RADIUS 20         /* MAP.EditRadius */
+#ifdef HD
+#define EDIT_RADIUS 36 /* a 35-level island can carry an edit 35 tiles before the neighbor check */
+#else
+#define EDIT_RADIUS 20 /* MAP.EditRadius */
+#endif
 #define EDIT_GRID_SPAN (2 * EDIT_RADIUS + 1)
 #define PALM_TREE_TILE_KIND 12    /* MAP.PalmTreeTileKind */
 #define SURF_RENTAL_TILE_KIND 109 /* MAP.SurfRentalTileKind */
+#define CAMPING_SITE_TILE_KIND 0  /* MAP.CampingSiteTileKind */
 /* Terrain base kinds (MAP); roads, their bridges and rivers run on without gaps. */
 #define CONSTRUCTION_SITE 31 /* MAP.ConstructionSiteTileKind */
 #define SAND_TERRAIN 0
@@ -386,6 +394,11 @@ extern uint16_t NEAR HoveredTileY;
 extern int32_t NEAR SavedOutputVolume; /* MAP.WaveOutputState */
 extern int32_t NEAR WaveEffectsVolume;
 extern uint8_t NEAR LocaleMode; /* MAP: 0 German, 1 and 2 English, 3 as 2 with other separators */
+#ifdef HD
+#define GAME_LANGUAGE LocaleMode
+#else
+#define GAME_LANGUAGE (uint8_t)1 /* the English release tests a constant */
+#endif
 extern int32_t NEAR NewsVolume;
 extern int32_t NEAR MidiVolumePercent;
 extern int32_t NEAR ScaledMidiVolume; /* both channels */
@@ -608,6 +621,10 @@ extern THighScoreRow *NEAR HighScoreTablePtr; /* [Row][Category] */
 extern int8_t NEAR SelectedHighScoreCategory;
 extern TObject NEAR HighScoreCaptionsPtr;
 extern TCaption *NEAR HighScoreCaptions; /* the same 16 lines */
+#ifdef ENGLISH
+extern TLegacyHighScoreRow *NEAR LegacyHighScoreTablePtr;
+extern TCaption *NEAR AdditionalHighScoreCaptionsPtr;
+#endif
 extern struct TEndingWindowView *NEAR EndingFormPtr;
 extern struct TEndingWindowView *NEAR EndingWindow;
 extern uint8_t NEAR MusicTrackEnabledFlags[];

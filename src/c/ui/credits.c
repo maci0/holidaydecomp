@@ -1,4 +1,5 @@
 /* CREDIT.PAS: spliced routines. */
+#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "data.h"
@@ -14,13 +15,19 @@ void TCreditCloseButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00063c42 */
+#ifdef ENGLISH
+#define CREDITS_DIRECTORY UpgradeDirectoryPath
+#else
+#define CREDITS_DIRECTORY BitmapDirectory
+#endif
 void ShowCredits(TCreditform *Window)
 {
     uint8_t Temp[256];
     CREATE_BITMAP(Window->CreditBackgroundBitmap);
     CREATE_BITMAP(Window->CreditButtonBitmap);
     CREATE_BITMAP(Window->CreditPressedButtonBitmap);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x3C21), Window->CreditBackgroundBitmap);    /* credits.bmp */
+    TGraphic__LoadFromFile((PStrLoad(Temp, CREDITS_DIRECTORY), PStrCat(Temp, CODE_LITERAL(0x3C21)), Temp),
+                           Window->CreditBackgroundBitmap);                     /* credits.bmp */
     LOAD_BITMAP(Temp, CODE_LITERAL(0x3C2D), Window->CreditButtonBitmap);        /* stkn.bmp */
     LOAD_BITMAP(Temp, CODE_LITERAL(0x3C36), Window->CreditPressedButtonBitmap); /* stknpr.bmp */
     TBitmapButton__Initialize(&Window->CreditButtonBitmap, &Window->CreditPressedButtonBitmap, CommonCaptionsPtr[13], 9,
@@ -38,6 +45,9 @@ void ShowCredits(TCreditform *Window)
     TControl__SetLeft((DisplayWidth - 640) / 2, Window);
     VMT_METHOD(TDrawMethod, Window->CreditCornerCloseButton.Control, VMT_ENABLE)(Window->Bild,
                                                                                  &Window->CreditCornerCloseButton);
+#ifdef HD
+    ScalePanel(Window, Window->Bild);
+#endif
     TControl__SetEnabled(0, OptionsFormPtr);
     TForm__Show(Window);
 }

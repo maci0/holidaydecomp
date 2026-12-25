@@ -49,6 +49,23 @@ int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
 }
 #endif
 
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x00010134 */
+int32_t NEAR SumActorCampingSiteClassZeroCount(uint8_t ActorIndex)
+{
+    AccountingTotal = 0;
+    FirstChildAccountingCursor = FirstRegionChildHead;
+    while (FirstChildAccountingCursor != 0) {
+        const TAccountingClassZeroNode *With;
+        With = FirstChildAccountingCursor;
+        if (With->Kind == CAMPING_SITE_TILE_KIND && TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
+            AccountingTotal = With->ClassZeroCount + AccountingTotal;
+        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+    }
+    return AccountingTotal;
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010134 */
 int32_t NEAR SumActorClassZeroCountsAboveFee320(uint8_t ActorIndex)
@@ -86,6 +103,75 @@ int32_t NEAR ComputeWeightedRegionScore(void)
 }
 #endif
 
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x00010317 */
+uint8_t NEAR HasSingleRegionAtThreshold42(void)
+{
+    int QualifyingRegions;
+    QualifyingRegions = 0;
+    RegionAccountingCursor = RegionHead;
+    while (RegionAccountingCursor != 0) {
+        const TRegionState *With;
+        With = RegionAccountingCursor;
+        if (With->LandTileCount >= 42)
+            QualifyingRegions++;
+        RegionAccountingCursor = RegionAccountingCursor->Next;
+    }
+    return QualifyingRegions == 1;
+}
+
+/* ADDRESS: ENGLISH 0x0001036e */
+uint8_t NEAR HasNineScenario11Objects(uint8_t ActorIndex)
+{
+    int QualifyingObjects;
+    QualifyingObjects = 0;
+    SecondChildAccountingCursor = SecondRegionChildHead;
+    while (SecondChildAccountingCursor != 0) {
+        const TAccountingCategoryNode *With;
+        With = SecondChildAccountingCursor;
+        if (IN_SET(Scenario11Objects, With->Kind) && With->CapacityPercent >= 80 &&
+            TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
+            QualifyingObjects++;
+        SecondChildAccountingCursor = ((TAccountingCategoryNode *)SecondChildAccountingCursor)->Next;
+    }
+    return QualifyingObjects >= 9;
+}
+
+/* ADDRESS: ENGLISH 0x000103fc */
+/* whether the player's camping sites and hotels hold more than half of every region's visitors */
+uint8_t NEAR AllRegionsMeetScenario13Threshold(void)
+{
+    int32_t RegionClassZeroTotals[3001];
+    uint16_t CellRegionId;
+    int RegionIndex;
+    uint8_t AllRegionsMeetThreshold;
+    union {
+        const TAccountingClassZeroNode *Cell;
+        const TRegionState *Region;
+    } With;
+    for (RegionIndex = 0; RegionIndex <= 3000; RegionIndex++) {
+        RegionClassZeroTotals[RegionIndex] = 0;
+    }
+    FirstChildAccountingCursor = FirstRegionChildHead;
+    while (FirstChildAccountingCursor != 0) {
+        With.Cell = FirstChildAccountingCursor;
+        if (TileOwnerIdMap[With.Cell->TileX][With.Cell->TileY] == PLAYER) {
+            CellRegionId = GetRegionIdAtCell(With.Cell->TileX, With.Cell->TileY);
+            RegionClassZeroTotals[CellRegionId] = With.Cell->ClassZeroCount + RegionClassZeroTotals[CellRegionId];
+        }
+        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+    }
+    AllRegionsMeetThreshold = 1;
+    RegionAccountingCursor = RegionHead;
+    while (RegionAccountingCursor != 0 && AllRegionsMeetThreshold) {
+        With.Region = RegionAccountingCursor;
+        AllRegionsMeetThreshold = With.Region->Boards[1].Total / 2 < RegionClassZeroTotals[With.Region->RegionId];
+        RegionAccountingCursor = RegionAccountingCursor->Next;
+    }
+    return AllRegionsMeetThreshold;
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010297 */
 #define BANKRUPT(Actor) (ActorStatusPtr->BankruptcyEventIssued[(Actor) - 1] != 0)
@@ -116,6 +202,26 @@ uint8_t NEAR HasPlayerWonScenario(void)
             ScenarioWon =
                 SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) >= 12000 && ComputeWeightedRegionScore() > 70;
             break;
+#ifdef ENGLISH
+        case 8:
+            ScenarioWon = HasSingleRegionAtThreshold42();
+            break;
+        case 9:
+            ScenarioWon = SumActorCampingSiteClassZeroCount(PLAYER) >= 5000;
+            break;
+        case 10:
+            ScenarioWon = GetCalendarYear(GameCalendar) == 2021;
+            break;
+        case 11:
+            ScenarioWon = HasNineScenario11Objects(PLAYER);
+            break;
+        case 12:
+            ScenarioWon = GetCalendarYear(GameCalendar) == 2001;
+            break;
+        case 13:
+            ScenarioWon = AllRegionsMeetScenario13Threshold();
+            break;
+#endif
         case 7:
             ScenarioWon = (int)GetCalendarYear(GameCalendar) >= 2001 || ComputeActorNetWorth(PLAYER) >= 1000000;
             break;
@@ -153,6 +259,30 @@ uint8_t NEAR HasPlayerLostScenario(void)
         case 6:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
             break;
+#ifdef ENGLISH
+        case 8:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2016;
+            break;
+        case 9:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2011;
+            break;
+        case 10:
+            ScenarioLost = IsActorNewlyBankrupt(PLAYER);
+            if (ScenarioLost)
+                ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
+            break;
+        case 11:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2026;
+            break;
+        case 12:
+            ScenarioLost = IsActorNewlyBankrupt(PLAYER);
+            if (ScenarioLost)
+                ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
+            break;
+        case 13:
+            ScenarioLost = GetCalendarYear(GameCalendar) == 2026;
+            break;
+#endif
         case 7:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
             if (ScenarioLost)

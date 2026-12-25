@@ -42,7 +42,7 @@ typedef struct TStartform {
 } TStartform;
 
 extern void NEAR SelectStartColor(uint8_t SelectedColor);
-extern void InitializeStartWindow(TStartform *Window);
+/* REF ARGS */ extern void InitializeStartWindow(TStartform *Window);
 extern void ShowStartWindow(TStartform *Window);
 extern void ReleaseStartWindowBitmaps(TStartform *Window);
 extern uint8_t FAR CDECL TStartform_VMT[]; /* class reference: far pointer to the VMT */
@@ -57,4 +57,8 @@ extern uint8_t NEAR TStartEconomyLevelSlider_VMT[], NEAR TStartRiverCountSlider_
     NEAR TStartScenario1Toggle_VMT[], NEAR TStartScenario2Toggle_VMT[], NEAR TStartScenario3Toggle_VMT[],
     NEAR TStartScenario4Toggle_VMT[], NEAR TStartScenario5Toggle_VMT[], NEAR TStartScenario6Toggle_VMT[],
     NEAR TStartAuxiliaryButton_VMT[]; /* DATEN.TNative..., some shortened */
+#ifdef ENGLISH
+extern uint8_t NEAR TStartScenario8Toggle_VMT[], NEAR TStartScenario9Toggle_VMT[], NEAR TStartScenario10Toggle_VMT[],
+    NEAR TStartScenario11Toggle_VMT[], NEAR TStartScenario12Toggle_VMT[], NEAR TStartScenario13Toggle_VMT[];
+#endif
 #endif

@@ -299,16 +299,25 @@ class Types:
         return self.simple(selector, at) in ("int", "int16_t", "int8_t")
 
 
+EDITIONS = {"ENGLISH", "HD"}
+
+
+DEFINED = re.compile(r"(!?)defined\((\w+)\)")
+ALL_DEFINED = re.compile(r"#if (?:!?defined\(\w+\)(?: && (?!$)|$))+")
+
+
 def edition(text: str, defines: tuple[str, ...]) -> str:
-    """text for one edition: `#ifdef ENGLISH` and its kin decided, the lines left out made empty."""
+    """text for one edition: the `#ifdef`s of EDITIONS decided, the lines left out made empty."""
     lines = text.split("\n")
-    nest: list[bool | None] = []  # per open conditional whether its lines stay, None when it is not about ENGLISH
+    nest: list[bool | None] = []  # per open conditional whether its lines stay, None when it is not about an edition
     for i, line in enumerate(lines):
         directive = re.match(r"#\s*(ifdef|ifndef|if|else|endif)\b\s*(\w*)", line)
         about = False
         if directive and directive[1].startswith("if"):
-            about = directive[2] == "ENGLISH"
-            nest.append(("ENGLISH" in defines) == (directive[1] == "ifdef") if about else None)
+            terms = [("!" * (directive[1] == "ifndef"), directive[2])] if directive[2] != "defined" else DEFINED.findall(line)
+            holds = [(name in defines) != bool(no) for no, name in terms if name in EDITIONS]
+            about = (directive[1] != "if" or ALL_DEFINED.fullmatch(line) is not None) and (not all(holds) or len(holds) == len(terms))
+            nest.append(all(holds) if about else None)
         elif directive and directive[1] == "else":
             about = nest[-1] is not None
             nest[-1] = not nest[-1] if about else None

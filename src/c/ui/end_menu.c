@@ -10,6 +10,7 @@
 #include "ui/game_over.h"
 #include "game/sound.h"
 #include "ui/end_menu.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0004347d */
@@ -27,7 +28,7 @@ void RestoreEndMenuButtonBackground(int8_t ButtonIndex, TEndeform *Window)
     uint16_t SourceDC;
     uint16_t DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->EndeImage));
     BitBlt(DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
            EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0] + 1,
            EndMenuBounds[ButtonIndex][3] - EndMenuBounds[ButtonIndex][1] + 1, SourceDC, EndMenuBounds[ButtonIndex][0],
@@ -75,7 +76,7 @@ void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
 {
     uint16_t SourceDC;
     uint16_t DestinationDC;
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->EndeImage));
     /* callers pass 1, 4 or 6; other source handles are undefined */
     switch (ButtonIndex) {
         case 1:
@@ -121,7 +122,7 @@ void TEndeform__EndeImageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift
             GetCursorPos(&WindowDragOffset);
             WindowDragOffset.X = WindowDragOffset.X - Self->Form.Left; /* - Left */
             WindowDragOffset.Y = WindowDragOffset.Y - Self->Form.Top;  /* - Top */
-            TControl__SetHeight(16, Self);
+            TControl__SetHeight(COLLAPSED_HEIGHT, Self);
         }
     }
 }
@@ -179,7 +180,7 @@ void TEndeform__EndeImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, 
                 Self->QuitInProgress = 0;
             }
         } else if (EndMenuPressedControlId == 2)
-            TControl__SetHeight(EndMenuBounds[0][3] + 1, Self); /* region 0 Bottom */
+            TControl__SetHeight(UI_PIXELS(EndMenuBounds[0][3] + 1), Self); /* region 0 Bottom */
         EndMenuPressedControlId = 0;
     }
 }
@@ -226,8 +227,9 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     PStrCat(Temp, CODE_LITERAL(0x3B52)); /* BilButPr.BMP */
     TGraphic__LoadFromFile(Temp, EndPressedButtonsBitmapPtr);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->EndeImage));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->EndeImage));
     BitBlt(DestinationDC, 0, 0, Self->Form.Width, Self->Form.Height, SourceDC, 0, 0, SRCCOPY); /* Width, Height */
+    FIT_PANEL(Self, Self->EndeImage)
     DrawEndMenuCaptions(Self);
     TControl__Refresh(Self->EndeImage);
 }
@@ -272,6 +274,14 @@ void TEndeform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TEndef
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00043dc4 */
+#ifdef ENGLISH
+#define COMMON_TEXT_DIRECTORY UpgradeDirectoryPath
+#define COMMON_CAPTIONS 25
+#else
+#define COMMON_TEXT_DIRECTORY TextDirectory
+#define COMMON_CAPTIONS 24
+#endif
+#define CONTEXT_HINTS 35
 void NEAR LoadCommonTextResources(void)
 {
     TText CaptionFile;
@@ -281,17 +291,17 @@ void NEAR LoadCommonTextResources(void)
     uint8_t Path[256];
     (void)UnusedByte;
     AssignText(CaptionFile,
-               (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x3DB7)), Path)); /* Sonstige.txt */
+               (PStrLoad(Path, COMMON_TEXT_DIRECTORY), PStrCat(Path, CODE_LITERAL(0x3DB7)), Path)); /* Sonstige.txt */
     ResetText(CaptionFile);
     ReadLnEnd(CaptionFile);
     CurrencyFactor = ReadInteger(CaptionFile);
     ReadLnEnd(CaptionFile);
-    for (CaptionIndex = 0; CaptionIndex <= 23; CaptionIndex++) {
+    for (CaptionIndex = 0; CaptionIndex <= COMMON_CAPTIONS - 1; CaptionIndex++) {
         ReadLnEnd(CaptionFile);
         READ_LINE(CaptionFile, CommonCaptionsPtr[CaptionIndex]);
     }
     ReadLnEnd(CaptionFile);
-    for (HintIndex = 0; HintIndex <= 34; HintIndex++) {
+    for (HintIndex = 0; HintIndex <= CONTEXT_HINTS - 1; HintIndex++) {
         ReadLnEnd((ReadString(CaptionFile, ContextHintRows[HintIndex], 30), CaptionFile));
     }
     CloseText(CaptionFile);
@@ -302,7 +312,7 @@ void NEAR LoadCommonTextResources(void)
 /* ADDRESS: MAIN 0x00043ea6 */
 void InitializeCommonTextResources(void)
 {
-    CommonCaptionsPtr = GetMem(0x1800); /* SizeOf(TCommonMenuCaptions) */
+    CommonCaptionsPtr = GetMem(COMMON_CAPTIONS * sizeof(TCaption));
     CurrencyTextPtr = GetMem(0x100);
     *(void *NEAR *)&UnusedTextBuffer = GetMem(0x4C8);
     *(void *NEAR *)&ContextHints = GetMem(0x43D);
@@ -316,7 +326,7 @@ void InitializeCommonTextResources(void)
 void ReleaseCommonTextResources(void)
 {
     FreeMem(UnusedTextBuffer, 0x4c8);
-    FreeMem(CommonCaptionsPtr, 0x1800);
+    FreeMem(CommonCaptionsPtr, COMMON_CAPTIONS * sizeof(TCaption));
     FreeMem(CurrencyTextPtr, 0x100);
     FreeMem(ContextHints, 0x43d);
 }

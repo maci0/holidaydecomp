@@ -55,3 +55,9 @@ def test_a_macro_that_names_a_variable_gets_a_variant():
 ])
 def test_these_stay(text: str):
     assert spell_locals(text) == text
+
+
+def test_a_record_of_an_odd_size_starts_at_an_even_offset():
+    record = "typedef struct {\n    int A;\n    uint8_t B, C, D;\n} TOdd;\ntypedef struct {\n    int A;\n    uint8_t B, C;\n} TEven;\n"
+    out = body(record + "void F(void)\n{\n    int A;\n    TOdd B;\n    TEven C;\n    G();\n}\n")
+    assert "{ TEven C; TOdd B; uint8_t Pad1; int A; } L;" in out

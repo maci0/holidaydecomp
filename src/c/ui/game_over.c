@@ -14,6 +14,8 @@
 #include "ui/main_window.h"
 #include "render/graphics.h"
 #include "ui/game_over.h"
+#include "render/hd_view.h"
+#include "ui/background.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d0180 */
@@ -415,27 +417,29 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
             case 4:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFE4)); /* ABluxus.avi */
                 break;
+        }
 #ifdef ENGLISH
+        switch (ScenarioStateFlags[0]) {
             case 8:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0)); /* ABFries.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABFries.avi"));
                 break;
             case 9:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0)); /* ABCamper.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABCamper.avi"));
                 break;
             case 10:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0)); /* ABBBonly.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABBBonly.avi"));
                 break;
             case 11:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0)); /* ABPRWund.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABPRWund.avi"));
                 break;
             case 12:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0)); /* ABHurry.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABHurry.avi"));
                 break;
             case 13:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0)); /* ABChalle.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABChalle.avi"));
                 break;
-#endif
         }
+#endif
     } else {
         PLAY_FILE(MusikPlayer, MusicDirectory, CODE_LITERAL(0xFFE)); /* pleite.mid */
         PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0x1009)); /* ABPleite.avi */
@@ -467,6 +471,11 @@ void ShowEndingSummary(TEndingWindowView *Window)
     TControl__Hide(Window->Image1);
     TControl__SetHeight(320, Window);
     TControl__SetWidth(432, Window);
+#ifdef HD
+    TControl__SetWidth(432, Window->Bild);
+    TControl__SetHeight(320, Window->Bild);
+    ScalePanel(Window, Window->Bild);
+#endif
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     PStrLoad(Temp, BitmapDirectory);
@@ -569,11 +578,16 @@ void FinishEndingMovie(TEndingWindowView *Window)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d187f */
 #define ENDING_LOOP(Temp) (PStrLoad(Temp, MusicDirectory), PStrCat(Temp, CODE_LITERAL(0x1872)), Temp) /* endeloop.mid */
+#ifdef HD
+#define FILM_FINISHED(Player) AVIPlaybackFinished(Player)
+#else
+#define FILM_FINISHED(Player) FINISHED(Player)
+#endif
 #define FINISHED(Player) (TMediaPlayer__GetLength(Player) == TMediaPlayer__GetPosition(Player))
 void TSchlussform__Timer1Timer(TObject Sender, TEndingWindowView *Self)
 {
     uint8_t Name[256], NewName[256];
-    if (Self->FilmPlaying != 0 && FINISHED(Self->Filmplayer))
+    if (Self->FilmPlaying != 0 && FILM_FINISHED(Self->Filmplayer))
         FinishEndingMovie(Self);
     if (Self->MusicActive != 0 && FINISHED(Self->MusikPlayer)) {
         if (PStrDiffer(MEDIA_FILE_NAME(Self->MusikPlayer), ENDING_LOOP(Name)) != 0) {

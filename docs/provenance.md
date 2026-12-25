@@ -5318,3 +5318,12 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: `make atlas-check`, `make check` with 1354 tests and `make docs-check` pass. The site was viewed at 1600x950 and 390x844 without console errors or overflow.
 - Not verified: the graph's frame rate in a foreground window. The launcher's state machines are not covered; the atlas reads `src/main` only.
+
+## 2026-12-25: the 16-bit HD version in C
+
+- Reason: the user asked whether the C conversion also covers the HD version, and then for it.
+- Change: the C sources hold the HD and English-only code of their units under `#ifdef HD` and `#ifdef ENGLISH`, with the HD map renderer in `src/c/render/map_render.c`. `HDVIEW`, `HDTEXT`, `PERFVIEW`, `HOLIDAY.DPR`, six empty state hooks, and all Win32 and LAN code stay in the Pascal alone.
+- Change: `tools/c_build.py --check --edition english|hd` compares the C with that edition's code (`tools/cbuild/editions.py`) and fails when a name stands for two addresses or another routine. This found `ShowCredits` and `LoadBuildingPrices` naming the normal directories where the English game reads from `Upgrade`; both are corrected in the C. The C lint covers five configurations.
+- Decided by: user request.
+- Verified: in a separate clone 1267 German, 1289 English and 1300 HD routines match, without name conflicts, and both editions build from C with matching hashes. All 1369 tests and 3121 subtests, the generator checks, `make docs-check`, the C lint and ruff pass.
+- Not verified: no HD executable is linked from the C, so none was run.

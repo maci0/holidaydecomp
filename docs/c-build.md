@@ -88,8 +88,17 @@ declares a variable. Names a macro builds with `##` are not found. A `with` poin
 is named `With...`: Delphi copies it through `ES:DI`. A union named `Shared` holds a
 string and another variable that reuses its bytes.
 
-A routine has the frame its variables need. `/* FRAME n */` before a definition gives the
-size where the original differs, for variables it never uses.
+A routine has the frame its variables need. Comments before a definition tell `asmopt.py`
+what the C cannot say:
+
+- `/* FRAME n */`: the size where the original differs, for variables it never uses.
+- `/* REF ARGS */`, `/* VALUE ARGS */`: whether variables or pointers are passed; also on a declaration.
+- `/* STRING RESULT */`: a function returning a Pascal string or record; also on a declaration.
+- `/* IF CHAIN */`: the comparisons are `if`s, not a `case`.
+- `/* ADD NEGATIVE n */`, `/* ADD n SUBTRACT k */`: constants Delphi adds as written.
+
+`ODD(X)` is Pascal's `Odd`, and `TRY`, `EXCEPT` and `FINALLY` with their `END_` macros are
+its exception blocks (`rtl.h`).
 
 A store to a table cell is an ordinary assignment, `Map[X][Y] = F(X);`. Delphi
 computes the value first and holds it in the first register the address leaves free:
@@ -157,7 +166,7 @@ jumps Delphi would (`tools/cbuild/reach.py`), patches it with `tools/cbuild/delp
 uv run --frozen python tools/c_build.py            # build both EXEs, compare hashes
 uv run --frozen python tools/c_build.py --check DUMMY   # per-routine EXACT/diff, by Pascal unit
 uv run --frozen python tools/cbuild/callees.py         # after --check: every call and data reference names the original target
-tools/cbuild/lint-c.sh                                 # clang-format, cppcheck, and gcc in all three configurations
+tools/cbuild/lint-c.sh                                 # clang-format, cppcheck, and gcc for every edition
 ```
 
 `src/c/cppcheck.supp` lists, with reasons, the cppcheck findings the byte match
@@ -183,6 +192,32 @@ body for code-segment literals or game class references, so smart linking keeps 
 `tools/cbuild/link.py` writes the C code into it and threads its fixups into
 the NE relocation chains, so they may call System helpers and sit anywhere in a
 unit (the English EXE keeps their Pascal).
+
+## The English and HD editions
+
+The full build does not link C into the English spliced routines or the HD game. This
+compares them with that edition's code instead:
+
+```sh
+./build.sh english && uv run --frozen python tools/c_build.py --check --edition english
+./build.sh hd && uv run --frozen python tools/c_build.py --check --edition hd
+```
+
+The first compares with `original/holiday_en.exe` and needs `bin/english/HOLIDAY.MAP`; the
+second with the 16-bit HD game built from the Pascal, `dist/HOLIDAYHD.EXE`. Currently all
+1289 and 1300 routines match. `tools/cbuild/editions.py` finds a routine by its bytes in its
+unit, or elsewhere where the HD source moved it, and fails if a name in the C stands for two
+addresses or for another routine. A name used once for the wrong variable is not noticed.
+
+HD code sits under `#ifdef HD`, always with `ENGLISH`. A routine only the English game has is
+under `#if defined(SPLICE) && defined(ENGLISH)` and marked `/* ADDRESS: ENGLISH ... */`; one
+only the HD game has carries no address. `CODE_TEXT("...")` is a string constant the German
+original lacks; others are `CODE_LITERAL(offset)`.
+
+`HDVIEW`, `HDTEXT`, `PERFVIEW` and `HOLIDAY.DPR` have no C, nor do the empty state hooks of
+`MIDIPLAY`, `MAPTOOLS` and `WAVEFX`. Win32 and LAN code stays in the Pascal.
+
+## Checks and limits
 
 First the full build runs
 `tools/cbuild/callees.py`, which fails unless every call and data name in the C
