@@ -68,6 +68,14 @@ type
     { Waits for everything but the games. }
     procedure WaitForSettings;
   end;
+  { Looks for a game in a folder that the player chose: there, or in the first of its subfolders that has one. }
+  TPickGame = class(TJob)
+  protected
+    procedure Work; override;
+  public
+    Folder: string;
+    Game: string; { its folder, or '' }
+  end;
   { Answers two small questions. }
   TGlance = class(TJob)
   protected
@@ -420,6 +428,23 @@ begin
   { With the chosen game the window can already play. }
   Only := Settings.Folder;
   inherited Work;
+end;
+
+procedure TPickGame.Work;
+var
+  Search: TSearchRec;
+begin
+  Folder := ExcludeTrailingPathDelimiter(Folder);
+  if IsGame(Folder) then Game := Folder
+  else if FindFirst(Folder + '\*', faDirectory, Search) = 0 then
+  try
+    repeat
+      if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') and IsGame(Folder + '\' + Search.Name) then
+        Game := Folder + '\' + Search.Name;
+    until (Game <> '') or (FindNext(Search) <> 0);
+  finally
+    SysUtils.FindClose(Search);
+  end;
 end;
 
 procedure TGlance.Work;

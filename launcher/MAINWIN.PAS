@@ -44,6 +44,7 @@ type
     FWatch: TWatch;
     { The installed games. }
     FGames: TGames;
+    FOffered: TGames; { those in the open list, which stays when a survey ends }
     FSurveyed: Boolean; { FGames is complete }
     FLost: string; { the chosen folder, if no game is there and none elsewhere }
     FInstaller: TInstaller;
@@ -174,6 +175,7 @@ type
     function ShortPath(const Path: string): string;
     function PickFolder(const Title: string; var Folder: string): Boolean;
     procedure PickGame;
+    procedure GamePicked(Sender: TObject);
     procedure Launch(Index: Integer; Build: TBuild; Mode: TMode; const Address: string);
     procedure GameOver(Sender: TObject);
     procedure Tear(Sender: TObject);
@@ -185,6 +187,7 @@ type
     procedure TabClick(Sender: TObject);
     procedure LanguageClick(Sender: TObject);
     procedure GameClick(Sender: TObject);
+    function TakeGame(Index: Integer): Boolean;
     procedure GameChosen(Index: Integer);
     procedure LanGameClick(Sender: TObject);
     procedure LanGameChosen(Index: Integer);
@@ -655,11 +658,11 @@ begin
   FSizeText.Place(Inner + 252, 206, 148);
   for I := 1 to 2 do
   begin
-    FScales[I].Place(Inner + (I - 1) * 95, 272, 96, FieldHigh);
-    FMapScales[I].Place(Inner + 209 + (I - 1) * 95, 272, 96, FieldHigh);
+    FScales[I].Place(Inner + (I - 1) * 95, 269, 96, FieldHigh);
+    FMapScales[I].Place(Inner + 209 + (I - 1) * 95, 269, 96, FieldHigh);
   end;
-  FFrames.Place(Inner, 338, 191, FieldHigh);
-  for I := 0 to High(FChecks) do FChecks[I].Place(Inner, 386 + I * 28, 400, 27);
+  FFrames.Place(Inner, 332, 191, FieldHigh);
+  for I := 0 to High(FChecks) do FChecks[I].Place(Inner, 379 + I * 27, 400, 26);
 
   for Kind := Low(TSourceKind) to High(TSourceKind) do
     FSourceButtons[Kind].Place(Inner + 262, 212 + Ord(Kind) * 48, 158, 36);
@@ -1728,6 +1731,7 @@ var
   Items: array of string;
   I: Integer;
 begin
+  FOffered := FGames;
   SetLength(Items, Length(FGames) + 2);
   for I := 0 to High(FGames) do Items[I] := GameName(FGames[I]) + #9 + ShortPath(FGames[I].Folder);
   Items[High(Items) - 1] := T('Add a folder with a game...', 'Ordner mit einem Spiel hinzuf'#252'gen...');
@@ -1737,51 +1741,50 @@ begin
   if FFinding = nil then FindGames;
 end;
 
+{ From the open list. False if Index is below the games. }
+function TMainForm.TakeGame(Index: Integer): Boolean;
+begin
+  Result := Index <= High(FOffered);
+  if not Result then Exit;
+  FSettings.Folder := FOffered[Index].Folder;
+  FNote := '';
+  FNew := False;
+  FUnfolded := False;
+  Changed;
+  Refresh_;
+end;
+
 procedure TMainForm.GameChosen(Index: Integer);
 begin
-  if Index > High(FGames) + 1 then ShowPage(pgInstall)
-  else if Index > High(FGames) then PickGame
-  else
-  begin
-    FSettings.Folder := FGames[Index].Folder;
-    FNote := '';
-    FNew := False;
-    FUnfolded := False;
-    Changed;
-    Refresh_;
-  end;
+  if TakeGame(Index) then Exit;
+  if Index = Length(FOffered) then PickGame else ShowPage(pgInstall);
 end;
 
 { Adds a game that is installed already, or a CD. }
 procedure TMainForm.PickGame;
 var
   Folder: string;
-  Search: TSearchRec;
-  Found: Boolean;
+  Pick: TPickGame;
 begin
   if not PickFolder(T('Folder with an installed game', 'Ordner mit einem installierten Spiel'), Folder) then Exit;
-  Found := IsGame(Folder);
-  { The game itself, or the first one in a subfolder. }
-  if Found then FSettings.Folder := Folder
-  else if FindFirst(WithSlash(Folder) + '*', faDirectory, Search) = 0 then
+  Pick := TPickGame.Create(FJobs, GamePicked);
+  Pick.Folder := Folder;
+  Run(Pick);
+end;
+
+procedure TMainForm.GamePicked(Sender: TObject);
+begin
+  with TPickGame(Sender) do
   begin
-    repeat
-      if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') and not Found and
-        IsGame(WithSlash(Folder) + Search.Name) then
-      begin
-        Found := True;
-        FSettings.Folder := WithSlash(Folder) + Search.Name;
-      end;
-    until FindNext(Search) <> 0;
-    SysUtils.FindClose(Search);
+    if Game = '' then
+    begin
+      { Perhaps a CD or its copy. }
+      OpenSource(Folder, FirstStart);
+      Exit;
+    end;
+    FSettings.Folder := Game;
+    if FAdded.IndexOf(Folder) < 0 then FAdded.Add(Folder);
   end;
-  if not Found then
-  begin
-    { Perhaps a CD or its copy. }
-    OpenSource(Folder, FirstStart);
-    Exit;
-  end;
-  if FAdded.IndexOf(Folder) < 0 then FAdded.Add(Folder);
   FNote := '';
   FNew := False;
   FUnfolded := False;
@@ -1807,11 +1810,14 @@ var
   I, Selected: Integer;
 begin
   Items := nil;
+  FOffered := nil;
   Selected := -1;
   for I := 0 to High(FGames) do
     if FGames[I].Protocol <> '' then
     begin
       if I = LanGame then Selected := Length(Items);
+      SetLength(FOffered, Length(FOffered) + 1);
+      FOffered[High(FOffered)] := FGames[I];
       SetLength(Items, Length(Items) + 1);
       Items[High(Items)] := GameName(FGames[I]) + #9 + ShortPath(FGames[I].Folder);
     end;
@@ -1821,24 +1827,8 @@ begin
 end;
 
 procedure TMainForm.LanGameChosen(Index: Integer);
-var
-  I: Integer;
 begin
-  for I := 0 to High(FGames) do
-    if FGames[I].Protocol <> '' then
-    begin
-      if Index = 0 then
-      begin
-        FSettings.Folder := FGames[I].Folder;
-        FNew := False;
-        FUnfolded := False;
-        Changed;
-        Refresh_;
-        Exit;
-      end;
-      Dec(Index);
-    end;
-  ShowPage(pgInstall);
+  if not TakeGame(Index) then ShowPage(pgInstall);
 end;
 
 procedure TMainForm.BuildClick(Sender: TObject);
@@ -1849,13 +1839,14 @@ var
 begin
   Selected := -1;
   Items := nil;
-  with FGames[Current] do
+  FOffered := Copy(FGames, Current, 1);
+  with FOffered[0] do
     for Build := Low(TBuild) to High(TBuild) do
       if Build in Builds then
       begin
         SetLength(Items, Length(Items) + 1);
         Items[High(Items)] := Titles[Build];
-        if Build = BuildOf(FGames[Current], FSettings.Build) then Selected := High(Items);
+        if Build = BuildOf(FOffered[0], FSettings.Build) then Selected := High(Items);
       end;
   Offer(FBuildDrop, Items, Selected, BuildChosen);
 end;
@@ -1865,7 +1856,7 @@ var
   Build: TBuild;
 begin
   for Build := Low(TBuild) to High(TBuild) do
-    if Build in FGames[Current].Builds then
+    if Build in FOffered[0].Builds then
     begin
       if Index = 0 then FSettings.Build := Build;
       Dec(Index);
@@ -2356,17 +2347,17 @@ begin
     if FNote = '' then PrintLine(Stage, tsSmall, ikSoft, Inner + 252, 186, T('Width x height', 'Breite x H'#246'he'))
     else PrintLine(Stage, tsSmall, ikCoralDeep, Inner + 252, 186, T('Such as 1600x900', 'Etwa 1600x900'));
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 252, T('Menus and buttons', 'Men'#252's und Kn'#246'pfe'));
-  PrintLine(Stage, tsSmall, ikSoft, Inner + 209, 252, T('Map', 'Karte'));
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 318, T('Frame limit', 'Bildratengrenze'));
+  PrintLine(Stage, tsSmall, ikSoft, Inner, 249, T('Menus and buttons', 'Men'#252's und Kn'#246'pfe'));
+  PrintLine(Stage, tsSmall, ikSoft, Inner + 209, 249, T('Map', 'Karte'));
+  PrintLine(Stage, tsSmall, ikSoft, Inner, 312, T('Frame limit', 'Bildratengrenze'));
   Index := Current;
   if (Index >= 0) and Builds[BuildOf(FGames[Index], FSettings.Build)].Retail then
-    PrintBox(Stage, tsSmall, ikCoralDeep, Inner + 209, 339, 191, T('Only Plus uses these settings.',
+    PrintBox(Stage, tsSmall, ikCoralDeep, Inner + 209, 333, 191, T('Only Plus uses these settings.',
       'Nur Plus nutzt diese Einstellungen.'), 2)
   else if FSettings.Scale = 2 then
-    PrintBox(Stage, tsSmall, ikSoft, Inner + 209, 339, 191, T('2x menus need a window of 1280 x 960 or more.',
+    PrintBox(Stage, tsSmall, ikSoft, Inner + 209, 333, 191, T('2x menus need a window of 1280 x 960 or more.',
       'Men'#252's in 2x brauchen ein Fenster ab 1280 x 960.'), 2)
-  else PrintBox(Stage, tsSmall, ikSoft, Inner + 209, 339, 191, T('In the game, Ctrl+F8 shows the frame rate.',
+  else PrintBox(Stage, tsSmall, ikSoft, Inner + 209, 333, 191, T('In the game, Ctrl+F8 shows the frame rate.',
     'Im Spiel zeigt Strg+F8 die Bildrate.'), 2);
 end;
 
