@@ -282,7 +282,16 @@ begin
   Top := Integer(MAP.DisplayHeight) - Height;
 {$ENDIF}
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+{$IFDEF HD}
+  PrepareScaledBitmap(Bild);
+  ScalePanel(Self, Bild);
+{$IFDEF HD_WIN32}
+  OwnPanel(Self);
+{$ENDIF}
+  LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
+{$ELSE}
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
+{$ENDIF}
   MapList.Enable(Bild);
   if MapList.CanScrollBackward then
     UpButton.Enable(Bild);
@@ -290,9 +299,6 @@ begin
     DownButton.Enable(Bild);
   LoadButton.Enable(Bild);
   CancelButton.Enable(Bild);
-{$IFDEF HD}
-  ScalePanel(Self, Bild);
-{$ENDIF}
   Bild.Refresh;
   Show;
   BringToFront;

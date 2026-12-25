@@ -236,7 +236,8 @@ void TLadenForm__InitializeMapLoader(TLadenForm *Self)
     TControl__SetTop(DisplayHeight - Self->Form.Height, Self);
 #endif
     TControl__SetLeft((DisplayWidth - Self->Form.Width) / 2, Self);
-    TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
+    FIT_PANEL(Self, Self->Bild)
+    TCanvas__Draw(0, 0, Self->BackgroundBitmap, IMAGE_CANVAS(Self->Bild));
     ENABLE_CONTROL(MapList);
     if (TBitmapList__CanScrollBackward(&Self->MapList))
         ENABLE_CONTROL(UpButton);
@@ -244,9 +245,6 @@ void TLadenForm__InitializeMapLoader(TLadenForm *Self)
         ENABLE_CONTROL(DownButton);
     ENABLE_CONTROL(LoadButton);
     ENABLE_CONTROL(CancelButton);
-#ifdef HD
-    ScalePanel(Self, Self->Bild);
-#endif
     TControl__Refresh(Self->Bild);
     TForm__Show(Self);
     TControl__BringToFront(Self);

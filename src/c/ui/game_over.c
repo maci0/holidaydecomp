@@ -473,14 +473,14 @@ void ShowEndingSummary(TEndingWindowView *Window)
 #ifdef HD
     TControl__SetWidth(432, Window->Bild);
     TControl__SetHeight(320, Window->Bild);
-    ScalePanel(Window, Window->Bild);
+    FIT_PANEL(Window, Window->Bild)
 #endif
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     PStrLoad(Temp, BitmapDirectory);
     PStrCat(Temp, CODE_TEXT("schluss.bmp"));
     TGraphic__LoadFromFile(Temp, Window->Bitmaps[0]);
-    TCanvas__Draw(0, 0, Window->Bitmaps[0], TImage__GetCanvas(Window->Bild));
+    TCanvas__Draw(0, 0, Window->Bitmaps[0], IMAGE_CANVAS(Window->Bild));
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0)
         ENABLE_SUMMARY_BUTTON(0);
     ENABLE_SUMMARY_BUTTON(1);

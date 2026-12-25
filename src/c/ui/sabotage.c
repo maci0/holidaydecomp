@@ -34,7 +34,12 @@ void TSabowin__Schreibaufpressedbutton(int8_t Index, uint8_t *CaptionArg, TSabow
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Self->Saboimage, 9, SaboButtonBounds[Index][0] + 3, SaboButtonBounds[Index][1] + 2,
-                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0], 1, 1, Caption);
+                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0]
+#ifdef HD
+                       - 4
+#endif
+                   ,
+                   1, 1, Caption);
 }
 #endif
 
@@ -45,7 +50,12 @@ void TSabowin__Schreibaufunpressedbutton(int8_t Index, uint8_t *CaptionArg, TSab
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Self->Saboimage, 9, SaboButtonBounds[Index][0] + 2, SaboButtonBounds[Index][1] + 1,
-                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0], 1, 1, Caption);
+                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0]
+#ifdef HD
+                       - 4
+#endif
+                   ,
+                   1, 1, Caption);
 }
 #endif
 

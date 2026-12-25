@@ -81,7 +81,8 @@ procedure TSabowin.Schreibaufpressedbutton(ControlIndex: ShortInt; Caption: stri
 begin
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 3,
     Tables.SabotageControlBounds[ControlIndex].Top + 2,
-    Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
+    Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left{$IFDEF HD} - 4{$ENDIF},
+    1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00052b9f }
@@ -89,7 +90,8 @@ procedure TSabowin.Schreibaufunpressedbutton(ControlIndex: ShortInt; Caption: st
 begin
   GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 2,
     Tables.SabotageControlBounds[ControlIndex].Top + 1,
-    Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
+    Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left{$IFDEF HD} - 4{$ENDIF},
+    1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00052c18 }

@@ -793,12 +793,17 @@ begin
 {$IFDEF HD}
   WindowView.Bild.Width := 432;
   WindowView.Bild.Height := 320;
+  PrepareScaledBitmap(WindowView.Bild);
   ScalePanel(TForm(@WindowView), WindowView.Bild);
 {$ENDIF}
   TControl(@WindowView).Top := (Integer(MAP.DisplayHeight) - TControl(@WindowView).Height) div 2;
   TControl(@WindowView).Left := (Integer(MAP.DisplayWidth) - TControl(@WindowView).Width) div 2;
   WindowView.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
+{$IFDEF HD}
+  LogicalCanvas(WindowView.Bild).Draw(0, 0, WindowView.Bitmaps[SummaryBitmapSlot]);
+{$ELSE}
   WindowView.Bild.Canvas.Draw(0, 0, WindowView.Bitmaps[SummaryBitmapSlot]);
+{$ENDIF}
   if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
     WindowView.SummaryButtons[1].Dispatch.Enable(WindowView.Bild);
   WindowView.SummaryButtons[2].Dispatch.Enable(WindowView.Bild);
