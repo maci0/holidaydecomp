@@ -268,12 +268,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 1;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -290,12 +297,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 2;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -312,12 +326,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 3;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -334,12 +355,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 4;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -356,12 +384,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 5;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -378,12 +413,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 6;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -516,12 +558,19 @@ begin
   Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
+{$IFDEF HD_WIN32}
+  if not MAP.GermanRetailMedia then
+  begin
+{$ENDIF}
   Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+{$IFDEF HD_WIN32}
+  end;
+{$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 0;
   RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
@@ -693,8 +742,9 @@ begin
 {$ENDIF}
   GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 1, 16, 0, 624, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 9, 0, {$IFDEF ENGLISH}214{$ELSE}220{$ENDIF}, 640, 0, 1,
-    PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 9, 0,
+    {$IFDEF ENGLISH}{$IFDEF HD_WIN32}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}214{$ENDIF}{$ELSE}220{$ENDIF},
+    640, 0, 1, PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
   GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 0, 32, 128, 0, 1,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
   GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 128, 32, 128, 0, 1,

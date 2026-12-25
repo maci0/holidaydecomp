@@ -1238,6 +1238,32 @@ begin
   end;
 end;
 
+{$IFDEF HD}
+{ Label the bottom-left net-balance row (Balance - Loan) aligned with rows 51 and 52. }
+procedure DrawFinanceNetLabel(var Window: TFinanceInteractionView);
+var
+  Table: PFinanceItemTableView;
+  BalanceLabel, NetLabel: string;
+begin
+  Table := PFinanceItemTableView(@Window);
+  BalanceLabel := PFinanceWindowStateView(@Window)^.WindowLabels^[51];
+{$IFDEF BILINGUAL}
+  if MAP.LocaleMode = 0 then NetLabel := 'Gesamt' else NetLabel := 'Total';
+{$ELSE}
+{$IFDEF ENGLISH}
+  NetLabel := 'Total';
+{$ELSE}
+  NetLabel := 'Gesamt';
+{$ENDIF}
+{$ENDIF}
+  if (Length(BalanceLabel) > 0) and (BalanceLabel[Length(BalanceLabel)] = ':') then
+    NetLabel := NetLabel + ':';
+  GFX.DrawBitmapText(SelectFinanceItemImage(51, @Window), 9, Table^.ItemBounds^[51].Left,
+    Table^.ItemBounds^[FinanceAccountNet].Top,
+    Table^.ItemBounds^[51].Right - Table^.ItemBounds^[51].Left + 1, 0, 0, NetLabel);
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x000e28d3 }
 procedure DrawFinanceViewLabels(var Window: TFinanceInteractionView);
 const
@@ -1262,6 +1288,9 @@ begin
         for ItemIndex := 51 to FinanceLastLabelIndex do
           DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
             PFinanceItemTableView(@Window)^);
+{$IFDEF HD}
+        DrawFinanceNetLabel(Window);
+{$ENDIF}
         for ItemIndex := 79 to 81 do
           DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
             PFinanceItemTableView(@Window)^);
@@ -1274,6 +1303,9 @@ begin
         for ItemIndex := 34 to FinanceLastLabelIndex do
           DrawFinanceText(ItemIndex, 2, PFinanceWindowStateView(@Window)^.WindowLabels^[ItemIndex],
             PFinanceItemTableView(@Window)^);
+{$IFDEF HD}
+        DrawFinanceNetLabel(Window);
+{$ENDIF}
         for ItemIndex := 53 to 81 do
           DrawFinanceText(ItemIndex, 2, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
             PFinanceItemTableView(@Window)^);
@@ -1311,7 +1343,7 @@ begin
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
 {$IFDEF HD}
-  TControl(@Window).Height := (PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom - 1) * UIScale;
+  TControl(@Window).Height := (PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom + 1) * UIScale;
   RaiseGamePanel(TForm(@Window), TControl(MAP.MainScreenFormPtr));
 {$ELSE}
   TControl(@Window).Height := PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom - 1;

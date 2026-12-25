@@ -766,6 +766,11 @@ type
 var
   OptionsFile: System.Text;
   CaptionText: string;
+{$IFDEF FREE_DATA}
+  TrackNames: array[1..7] of string;
+  TrackIndex, CharIndex: Integer;
+  ValidTracks, HasVisible: Boolean;
+{$ENDIF}
 begin
   {$I-}
   System.Assign(OptionsFile, PPath(@MAP.TextFilesDirectory)^ + 'Optionen.txt');
@@ -823,13 +828,37 @@ begin
   System.ReadLn(OptionsFile, CaptionText);
   CreditsButton.Text := CaptionText;
 {$IFDEF FREE_DATA}
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track1EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track2EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track3EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track4EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track5EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track6EnabledToggle.Text);
-  if not System.Eof(OptionsFile) then System.ReadLn(OptionsFile, Track7EnabledToggle.Text);
+  { Free-data Optionen.txt appends exactly 7 non-empty track names after line 26.
+    Retail German Optionen.txt has a blank line 27 followed by leftover dev strings;
+    keep the built-in track names unless all 7 lines are non-empty and nothing non-empty follows. }
+  ValidTracks := True;
+  for TrackIndex := 1 to 7 do
+    if System.Eof(OptionsFile) then
+      ValidTracks := False
+    else
+    begin
+      System.ReadLn(OptionsFile, TrackNames[TrackIndex]);
+      HasVisible := False;
+      for CharIndex := 1 to Length(TrackNames[TrackIndex]) do
+        if TrackNames[TrackIndex][CharIndex] > ' ' then HasVisible := True;
+      if not HasVisible then ValidTracks := False;
+    end;
+  while ValidTracks and not System.Eof(OptionsFile) do
+  begin
+    System.ReadLn(OptionsFile, CaptionText);
+    for CharIndex := 1 to Length(CaptionText) do
+      if CaptionText[CharIndex] > ' ' then ValidTracks := False;
+  end;
+  if ValidTracks then
+  begin
+    Track1EnabledToggle.Text := TrackNames[1];
+    Track2EnabledToggle.Text := TrackNames[2];
+    Track3EnabledToggle.Text := TrackNames[3];
+    Track4EnabledToggle.Text := TrackNames[4];
+    Track5EnabledToggle.Text := TrackNames[5];
+    Track6EnabledToggle.Text := TrackNames[6];
+    Track7EnabledToggle.Text := TrackNames[7];
+  end;
 {$ENDIF}
   System.Close(OptionsFile);
   {$I+}

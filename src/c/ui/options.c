@@ -575,17 +575,41 @@ void TOptionenform__LoadOptionsText(TOptionenform *Self)
     READ_CAPTION(ScoresButton);
     READ_CAPTION(CreditsButton);
 #ifdef HD
-/* the track names an added text file has after the original's lines */
-#define READ_ADDED_CAPTION(Control)                                                                                    \
-    if (Eof(OptionsFile) == 0)                                                                                         \
-        READ_LINE(OptionsFile, Self->Control.Text);
-    READ_ADDED_CAPTION(Track1EnabledToggle.Label)
-    READ_ADDED_CAPTION(Track2EnabledToggle.Label)
-    READ_ADDED_CAPTION(Track3EnabledToggle.Label)
-    READ_ADDED_CAPTION(Track4EnabledToggle.Label)
-    READ_ADDED_CAPTION(Track5EnabledToggle.Label)
-    READ_ADDED_CAPTION(Track6EnabledToggle.Label)
-    READ_ADDED_CAPTION(Track7EnabledToggle.Label)
+    /* Free-data Optionen.txt appends exactly 7 non-empty track names after line 26;
+       retail German Optionen.txt has leftover dev text after a blank line 27. */
+    {
+        uint8_t TrackNames[7][256];
+        int TrackIndex, CharIndex;
+        int ValidTracks = 1;
+        for (TrackIndex = 0; TrackIndex < 7; TrackIndex++) {
+            if (Eof(OptionsFile) != 0) {
+                ValidTracks = 0;
+            } else {
+                int HasVisible = 0;
+                READ_LINE(OptionsFile, TrackNames[TrackIndex]);
+                for (CharIndex = 1; CharIndex <= TrackNames[TrackIndex][0]; CharIndex++)
+                    if (TrackNames[TrackIndex][CharIndex] > ' ')
+                        HasVisible = 1;
+                if (!HasVisible)
+                    ValidTracks = 0;
+            }
+        }
+        while (ValidTracks && Eof(OptionsFile) == 0) {
+            READ_LINE(OptionsFile, CaptionText);
+            for (CharIndex = 1; CharIndex <= CaptionText[0]; CharIndex++)
+                if (CaptionText[CharIndex] > ' ')
+                    ValidTracks = 0;
+        }
+        if (ValidTracks) {
+            PStrStore(TrackNames[0], Self->Track1EnabledToggle.Label.Text, 255);
+            PStrStore(TrackNames[1], Self->Track2EnabledToggle.Label.Text, 255);
+            PStrStore(TrackNames[2], Self->Track3EnabledToggle.Label.Text, 255);
+            PStrStore(TrackNames[3], Self->Track4EnabledToggle.Label.Text, 255);
+            PStrStore(TrackNames[4], Self->Track5EnabledToggle.Label.Text, 255);
+            PStrStore(TrackNames[5], Self->Track6EnabledToggle.Label.Text, 255);
+            PStrStore(TrackNames[6], Self->Track7EnabledToggle.Label.Text, 255);
+        }
+    }
 #endif
     CloseText(OptionsFile);
 }

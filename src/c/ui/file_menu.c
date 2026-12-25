@@ -106,7 +106,12 @@ void DrawPressedFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateim
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 3, FileMenuBounds[Index][1] + 2,
-                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0], 1, 1, Caption);
+                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0]
+#ifdef HD
+                       - 3
+#endif
+                   ,
+                   1, 1, Caption);
 }
 #endif
 
@@ -117,7 +122,12 @@ void DrawFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateimenue *W
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 2, FileMenuBounds[Index][1] + 1,
-                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0], 1, 1, Caption);
+                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0]
+#ifdef HD
+                       - 3
+#endif
+                   ,
+                   1, 1, Caption);
 }
 #endif
 

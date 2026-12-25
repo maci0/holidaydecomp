@@ -879,6 +879,23 @@ void DrawFinanceAccountValues(TFinanceWindowState *Window)
             break;                                                                                                     \
     }
 #define ITEM_LABEL Window->WindowLabels[ItemIndex - 28]
+#ifdef HD
+static void DrawFinanceNetLabel(TFinanceWindowState *Window)
+{
+    const uint8_t *BalanceLabel = Window->WindowLabels[51 - 28];
+    uint8_t NetLabel[16];
+#ifdef ENGLISH
+    PStrStore(CODE_TEXT("Total"), NetLabel, 15);
+#else
+    PStrStore(CODE_TEXT("Gesamt"), NetLabel, 15);
+#endif
+    if (BalanceLabel[0] > 0 && BalanceLabel[BalanceLabel[0]] == ':')
+        PStrCat(NetLabel, CODE_TEXT(":"));
+    DrawBitmapText(SelectFinanceItemImage(51, Window), 9, Window->ItemBounds[51].Left,
+                   Window->ItemBounds[NET_ACCOUNT].Top, Window->ItemBounds[51].Right - Window->ItemBounds[51].Left + 1,
+                   0, 0, NetLabel);
+}
+#endif
 void DrawFinanceViewLabels(TFinanceWindowState *Window)
 {
     int8_t ItemIndex;
@@ -888,11 +905,17 @@ void DrawFinanceViewLabels(TFinanceWindowState *Window)
             DRAW_LABELS(30, 30, 2, ITEM_LABEL)
             DRAW_LABELS(29, 29, 2, ITEM_LABEL)
             DRAW_LABELS(51, 52, 2, ITEM_LABEL)
+#ifdef HD
+            DrawFinanceNetLabel(Window);
+#endif
             DRAW_LABELS(79, 81, 2, CommonCaptionsPtr[5])
             DRAW_LABELS(32, 33, 1, ITEM_LABEL)
             break;
         case 1:
             DRAW_LABELS(34, 52, 2, ITEM_LABEL)
+#ifdef HD
+            DrawFinanceNetLabel(Window);
+#endif
             DRAW_LABELS(53, 81, 2, CommonCaptionsPtr[5])
             break;
         case 2:
@@ -936,9 +959,11 @@ void ShowFinanceWindow(TFinanceWindowState *Window)
     Window->PressedButton = 17;
     RefreshFinanceAccountTotals(Window);
     TControl__BringToFront(Window);
-    TControl__SetHeight(UI_PIXELS_WORD(Window->ItemBounds[0].Bottom - 1), Window);
 #ifdef HD
+    TControl__SetHeight(UI_PIXELS_WORD(Window->ItemBounds[0].Bottom + 1), Window);
     RaiseGamePanel(Window, MainScreenFormPtr);
+#else
+    TControl__SetHeight(UI_PIXELS_WORD(Window->ItemBounds[0].Bottom - 1), Window);
 #endif
     PlaySoundEffect(13);
     if (Window->ViewMode == 1)
