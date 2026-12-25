@@ -231,9 +231,10 @@ end;
 function HasPlayerWonScenario: Boolean;
 var
   ScenarioWon: Boolean;
+  Calendar: PCalendarState absolute GameCalendar;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-    0: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2056;
+    0: ScenarioWon := Calendar^.GetYear = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     2: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
     3:
@@ -255,14 +256,14 @@ begin
 {$IFDEF ENGLISH}
     8: ScenarioWon := HasSingleRegionAtThreshold42;
     9: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
-    10: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2021;
+    10: ScenarioWon := Calendar^.GetYear = 2021;
     11: ScenarioWon := HasNineScenario11Objects(1);
-    12: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2001;
+    12: ScenarioWon := Calendar^.GetYear = 2001;
     13: ScenarioWon := AllRegionsMeetScenario13Threshold;
 {$ENDIF}
     7:
       ScenarioWon :=
-        (Integer(PCalendarState(GameCalendar)^.GetYear) >= 2001) or
+        (Integer(Calendar^.GetYear) >= 2001) or
         (ComputeActorNetWorth(1) >= 1000000);
   end;
   HasPlayerWonScenario := ScenarioWon;
@@ -273,6 +274,7 @@ end;
 function HasPlayerLostScenario: Boolean;
 var
   ScenarioLost: Boolean;
+  Calendar: PCalendarState absolute GameCalendar;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
     0:
@@ -280,27 +282,27 @@ begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    1: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
-    2: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
-    3: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
-    4: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2027;
-    5: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2007;
-    6: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
+    1: ScenarioLost := Calendar^.GetYear = 2017;
+    2: ScenarioLost := Calendar^.GetYear = 2017;
+    3: ScenarioLost := Calendar^.GetYear = 2017;
+    4: ScenarioLost := Calendar^.GetYear = 2027;
+    5: ScenarioLost := Calendar^.GetYear = 2007;
+    6: ScenarioLost := Calendar^.GetYear = 2017;
 {$IFDEF ENGLISH}
-    8: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2016;
-    9: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2011;
+    8: ScenarioLost := Calendar^.GetYear = 2016;
+    9: ScenarioLost := Calendar^.GetYear = 2011;
     10:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    11: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2026;
+    11: ScenarioLost := Calendar^.GetYear = 2026;
     12:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    13: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2026;
+    13: ScenarioLost := Calendar^.GetYear = 2026;
 {$ENDIF}
     7:
       begin
@@ -1975,6 +1977,7 @@ var
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
   FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   SecondChildHead: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
+  Calendar: PCalendarState absolute GameCalendar;
 begin
   with GELDMENU.TGeldmenuform(FinanceMenuFormPtr) do
   begin
@@ -1986,7 +1989,7 @@ begin
   begin
     with FirstChildCursor^ do
       if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
-        (Integer(PCalendarState(GameCalendar)^.GetYear) mod
+        (Integer(Calendar^.GetYear) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
         if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
@@ -2006,7 +2009,7 @@ begin
   begin
     with SecondChildCursor^ do
       if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
-        (Integer(PCalendarState(GameCalendar)^.GetYear) mod
+        (Integer(Calendar^.GetYear) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
         if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])

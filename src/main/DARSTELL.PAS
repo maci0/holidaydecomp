@@ -207,6 +207,7 @@ procedure ScrollMapView(X, Y: Integer);
 var
   MapImageWidth: SmallInt absolute DATEN.MapImageWidthWord;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
+  MainMapWindow: PMainMapImageView absolute MainScreenFormPtr;
 {$IFDEF HD}
   Across, Down, Pixels: Integer;
 {$ENDIF}
@@ -228,7 +229,7 @@ begin
   else if Across <> 0 then
   begin
     { Even shifts preserve the alternating column origins and the actor-free backing bitmap. }
-    MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+    MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
     Pixels := Abs(Across) * 32;
     if Across > 0 then
     begin
@@ -254,7 +255,7 @@ begin
       0:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if X > 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - X * 32, MapImageHeight,
@@ -270,7 +271,7 @@ begin
         end
         else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if Y > 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, MapImageHeight - Y * 16,
@@ -289,7 +290,7 @@ begin
       1:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if Y > 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - Y * 32, MapImageHeight,
@@ -305,7 +306,7 @@ begin
         end
         else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if X < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, X * 16 + MapImageHeight,
@@ -324,7 +325,7 @@ begin
       2:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if X < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X * 32 + MapImageWidth, MapImageHeight,
@@ -340,7 +341,7 @@ begin
         end
         else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if Y < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, Y * 16 + MapImageHeight,
@@ -359,7 +360,7 @@ begin
       3:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if Y < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y * 32 + MapImageWidth, MapImageHeight,
@@ -375,7 +376,7 @@ begin
         end
         else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
           if X > 0 then
             RenderFullMapView
           else
@@ -438,6 +439,7 @@ type
 var
   FourColumnFrames: TFourColumnFrameTable absolute KOMPASS.FourColumnFrameRotationBytes;
   SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.SixColumnFrameRotationBytes;
+  TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
 begin
   case Tile.Kind of
     11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
@@ -446,11 +448,11 @@ begin
       MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     RotateTileKindAndFrame :=
-      RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintWidth,
-        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight,
-        Frame mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
+      RotateTileFrameIndex(TileDefs^[Tile.Kind].FootprintWidth,
+        TileDefs^[Tile.Kind].FootprintHeight,
+        Frame mod TileDefs^[Tile.Kind].FramePeriod);
     case MapFacing of
-      1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
+      1, 3: Tile.Kind := TileDefs^[Tile.Kind].QuarterTurnKind;
     end;
     case MapFacing of
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
@@ -669,6 +671,8 @@ var
   SpriteIndex: SmallInt absolute SpriteDescriptorIndex;
   ImageTop: SmallInt absolute ElevationPixelOffset;
   ImageHeight: SmallInt absolute RenderedTileImageHeightStorage;
+  TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
+  MainMapWindow: PMainMapImageView absolute MainScreenFormPtr;
 begin
 {$IFDEF HD_WIN32}
   { Win32 globals need not occupy consecutive addresses. }
@@ -696,7 +700,7 @@ begin
 {$ENDIF}
   RefreshMapAtlasHandles;
 {$ENDIF}
-  MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
+  MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
   if Shift < 0 then
     R.LimitY := (-Shift) * 16
   else
@@ -780,7 +784,7 @@ begin
                 end
                 else
                   R.TileVariant :=
-                    Integer(R.TileVariant) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FramePeriod;
+                    Integer(R.TileVariant) mod TileDefs^[R.StructureKind].FramePeriod;
               end;
             1:
               begin
@@ -799,7 +803,7 @@ begin
                 end
                 else
                   R.TileVariant :=
-                    Integer(R.TileVariant) mod PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FramePeriod;
+                    Integer(R.TileVariant) mod TileDefs^[R.StructureKind].FramePeriod;
               end;
           end;
 {$IFDEF FREE_DATA}
@@ -815,9 +819,9 @@ begin
         begin
           HasObject := True;
           ObjectIndex :=
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FirstObjectIndex +
+            TileDefs^[R.StructureKind].FirstObjectIndex +
             Integer(RotateTileKindAndFrame(PTileKindView(@R.StructureKind)^, R.TileVariant)) mod
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FramePeriod;
+            TileDefs^[R.StructureKind].FramePeriod;
           if Objects^[ObjectIndex].Ground = 1 then
             AllowGround := True
           else
@@ -889,7 +893,7 @@ begin
               SpriteIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.TileVariant
             else
               SpriteIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
-                Integer(R.TileVariant) div PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FramePeriod;
+                Integer(R.TileVariant) div TileDefs^[R.StructureKind].FramePeriod;
             ImageTop := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
             R.DestinationY := R.ScreenY - ImageTop;
             if R.DestinationY <= R.LimitY then
@@ -941,7 +945,7 @@ begin
               Painted := 1;
             end;
           end;
-          ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].ObjectSheetIndex;
+          ObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
           SpriteIndex := ObjectIndex;
           ImageTop := R.ObjectElevation * 9 + Objects^[SpriteIndex].Top;
           R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
@@ -1050,16 +1054,16 @@ begin
         begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           SpriteIndex :=
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FirstObjectIndex +
+            TileDefs^[R.StructureKind].FirstObjectIndex +
             Integer(RotateTileKindAndFrame(PTileKindView(@R.StructureKind)^, R.TileVariant)) mod
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].FramePeriod;
+            TileDefs^[R.StructureKind].FramePeriod;
           ImageTop := R.ObjectElevation * 9 + Objects^[SpriteIndex].Top;
           R.DestinationY := R.ScreenY - ImageTop;
           if R.DestinationY <= R.LimitY then
           begin
             R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
             R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].UnsignedWidth * R.RowParity);
-            ObjectSheet := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[R.StructureKind].ObjectSheetIndex;
+            ObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
             {$IFDEF HD}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
 {$IFDEF FREE_DATA}
