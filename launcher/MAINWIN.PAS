@@ -1007,7 +1007,8 @@ begin
   FMenu.BringToFront;
   FMenu.Visible := True;
   FMenu.SetFocus;
-  FMenu.Update;
+  { It lies on other controls, which show at its round corners. }
+  ShowAll(Self);
 end;
 
 { Sender is nil if the menu was left. }
@@ -1229,8 +1230,8 @@ begin
   for Asset := Low(TAssetType) to High(TAssetType) do
     for Second := False to True do
     begin
-      if Second then FAssets[Asset, Second].Place(Inner + 456 + 116, RowTop + Ord(Asset) * RowStep, 78, 28)
-      else FAssets[Asset, Second].Place(Inner + 456 + 193, RowTop + Ord(Asset) * RowStep, 57, 28);
+      if Second then FAssets[Asset, Second].Place(Inner + 456 + 114, RowTop + Ord(Asset) * RowStep, 78, 28)
+      else FAssets[Asset, Second].Place(Inner + 456 + 191, RowTop + Ord(Asset) * RowStep, 57, 28);
       if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
       FAssets[Asset, Second].Checked := (Asset in Original) = Second;
       Show_(FAssets[Asset, Second], Page and Mix);
@@ -2567,7 +2568,7 @@ begin
   for I := 0 to High(FAdders) do Show_(FAdders[I], Page);
   Show_(FTargetText, Page);
   Show_(FBrowse, Page and not Working);
-  if Page then RefreshChoices(True, FMix, Inner + 456, 208, 82, 258, 32, FOriginal);
+  if Page then RefreshChoices(True, FMix, Inner + 456, 208, 247 / 3, 258, 32, FOriginal);
   if Page then FCancel.Place(Inner + 288, 426, 132, FieldHigh) else FCancel.Place(Inner, 430, 128, 34);
   if not Page or Working then
   begin
@@ -2599,7 +2600,7 @@ begin
   FAdders[0].Caption := T('ISO image...', 'ISO-Abbild...');
   FAdders[1].Caption := T('CD or folder...', 'CD oder Ordner...');
   FBrowse.Caption := T('Browse...', 'Durchsuchen...');
-  RefreshChoices(True, FMix, Inner + 456, 208, 82, 258, 32, FOriginal);
+  RefreshChoices(True, FMix, Inner + 456, 208, 247 / 3, 258, 32, FOriginal);
   FUses[0].Enabled := HasOriginal;
   FUses[1].Enabled := HasFree;
   FUses[2].Enabled := HasOriginal and HasFree;
@@ -2683,7 +2684,7 @@ begin
     Plain := not HasOriginal and (FInstaller.SourcePath(skFree) = '');
   end;
   Y := 262;
-  if FMix then Y := 448;
+  if FMix then Y := 454;
   if Line <> '' then
   begin
     if Plain then PrintBox(Stage, tsSmall, ikInk, Column, Y, 248, Line, 7)
@@ -3100,9 +3101,14 @@ begin
     FNew := False;
   end;
   Changed;
+  { A game that takes the whole screen must not interrupt what the player does meanwhile. }
+  if FPage = pgLan then
+  begin
+    Refresh_;
+    Exit;
+  end;
   ShowPage(pgPlay);
   if not FThenPlay then Exit;
-  { A game that takes the whole screen must not interrupt what the player does meanwhile. }
   if GetForegroundWindow = Handle then StubClick(nil) else FlashWindow(Handle, True);
 end;
 
