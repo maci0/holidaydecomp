@@ -305,8 +305,8 @@ begin
           begin
             if Visible then
             begin
-              UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
-              UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+              UBERMENU.Tumenuform(PWindowPointer(@MAP.MenuWindowOffset)^).HideMenu;
+              UBERMENU.Tumenuform(PWindowPointer(@MAP.MenuWindowOffset)^).ReleaseMenuResources;
             end;
           end
           else if WindowIndex = 9 then

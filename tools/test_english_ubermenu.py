@@ -57,7 +57,7 @@ end;
 begin
  Application.CreateForm(Tumenuform,Window);
  CaptureBindings;ProbeWindowOperations;
- InitializeMenu(PMenuWindowState(Window)^);
+ Window.InitializeMenu;
  if TryPlaceOwnedTileLine(1,0,0,0,0,LastX,LastY,NewlyOwnedTileCount) then;
  Window.BildMouseDown(nil,mbLeft,[],0,0);
  Window.BildMouseMove(nil,[],0,0);
@@ -136,10 +136,13 @@ class EnglishUbermenuTest(unittest.TestCase):
         for seg, entry in probe_calls:
             self.assertEqual([unit for owner, start, size, unit in scopes
                               if seg == owner and start <= entry < start + size], ["CONTROLS"])
-        providers = {(18, 0x2D9): "UBERMENU.DrawMenuRows", (18, 0xE92): "UBERMENU.HideMenu",
+        providers = {(18, 0x2D9): "UBERMENU.DrawMenuRows", (18, 0xE92): "UBERMENU.Tumenuform.HideMenu",
                      (26, 0xFE3): "UIBASE.HandleSliderMouseDown", (26, 0x13B0): "UIBASE.HandleSliderMouseMove",
                      (26, 0x15F7): "UIBASE.HandleSliderMouseUp", (7, 0x2081): "GFX.MaxInt32",
                      (7, 0x20BB): "GFX.MinInt32", (1, 0x3BD6): "DUMMY.ReadBoundedTerrainBaseKind"}
+        for method in ("Tumenuform.HideMenu",):
+            seg, entry, _ = source_method(method)
+            symbols.setdefault("UBERMENU." + method, set()).add((seg, entry))
         sdk.update({identity: unique(name) for identity, name in providers.items()})
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(image)
         cases = (("Tumenuform.BildMouseDown", 0x1C3B, 558), ("Tumenuform.BildMouseMove", 0x1E69, 196),

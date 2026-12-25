@@ -41,84 +41,9 @@ type
   TMenuCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  TMenuButtonState = packed record
-    Top, Left, Width, Height: Integer;
-    Enabled: Byte;
-    VMTOffset: Word;
-    BitmapButtonFields: array[0..266] of Byte;
-  end;
-  TMenuImageView = packed record
-    OpaqueHead: array[0..1] of Byte;
-  end;
-  PMenuImageView = ^TMenuImageView;
-  TMenuScrollState = packed record
-    SliderPrefixBeforeMinimum: array[0..35] of Byte;
-    Minimum: LongInt;
-    Maximum: LongInt;
-    Value: LongInt;
-    SliderTailAfterValue: array[0..13] of Byte;
-  end;
-  TMenuWindowState = packed record
-{$IFDEF HD_WIN32}
-    FormFields: array[1..VclFormBytes] of Byte;
-{$ELSE}
-    FormFieldsBeforeWidth: array[0..33] of Byte;
-    Width, Height: Integer;
-    FieldsBeforeVisible: array[0..2] of Byte;
-    Visible: Byte;
-    FormFieldsAfterVisible: array[0..337] of Byte;
-{$ENDIF}
-    Image: PMenuImageView;
-    ScrollUpBitmap: Graphics.TBitmap;
-    ScrollUpPressedBitmap: Graphics.TBitmap;
-    ScrollDownBitmap: Graphics.TBitmap;
-    ScrollDownPressedBitmap: Graphics.TBitmap;
-    DecreaseBitmap: Graphics.TBitmap;
-    DecreasePressedBitmap: Graphics.TBitmap;
-    IncreaseBitmap: Graphics.TBitmap;
-    IncreasePressedBitmap: Graphics.TBitmap;
-    ScrollThumbBitmap: Graphics.TBitmap;
-    ScrollTrackBitmap: Graphics.TBitmap;
-    MenuButtonBitmap: Graphics.TBitmap;
-    MenuButtonPressedBitmap: Graphics.TBitmap;
-    CloseBitmap: Graphics.TBitmap;
-    ClosePressedBitmap: Graphics.TBitmap;
-    PercentGaugeBitmap: Graphics.TBitmap;
-{$IFDEF HD_WIN32}
-    RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: UIBASE.TBitmapButton;
-{$ELSE}
-    RepairButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
-{$ENDIF}
-    TitleDragging: Byte;
-    TitleDragOffset, TitleDragPosition: WinTypes.TPoint;
-    TitleExpandedHeight: Word;
-    TitleCollapsed: Byte;
-    BackgroundBitmap: Graphics.TBitmap;
-    ScrollBar: {$IFDEF HD_WIN32}TMenuScrollBar{$ELSE}TMenuScrollState{$ENDIF};
-  end;
-  PMenuWindowState = ^TMenuWindowState;
-  { Call view only: no instance or VMT of this type is constructed. }
-  TMenuControlCalls = object
-    Top, Left, Width, Height: Integer;
-    Enabled: Byte;
-    procedure Activate; virtual;
-    procedure Enable(Control: Pointer); virtual;
-    procedure Disable(Control, Bitmap: Pointer); virtual;
-    procedure Draw(Control: Pointer); virtual;
-    procedure RestoreBackground(Control, Bitmap: Pointer); virtual;
-    function MouseDown(X, Y: Integer; Control: Pointer): Boolean; virtual;
-    function MouseUp(X, Y: Integer; Control: Pointer): Boolean; virtual;
-  end;
-  PMenuControlCalls = ^TMenuControlCalls;
 
 procedure RefreshMenu;
 procedure DrawMenuRows(UnusedMode: Word);
-procedure MenuControlNoOp(UnusedReceiver: Pointer);
-procedure HideMenu(Window: Pointer);
-procedure ShowMenu(var State: TMenuWindowState);
-procedure LoadMenuText(UnusedReceiver: Pointer);
-procedure InitializeMenu(var State: TMenuWindowState);
-procedure ReleaseMenuResources(Window: Pointer);
 function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
@@ -153,6 +78,13 @@ type
     TitleCollapsed: Byte;
     BackgroundBitmap: Graphics.TBitmap;
     ScrollBar: TMenuScrollBar;
+  public
+    procedure MenuControlNoOp;
+    procedure HideMenu;
+    procedure ShowMenu;
+    procedure LoadMenuText;
+    procedure InitializeMenu;
+    procedure ReleaseMenuResources;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -173,45 +105,15 @@ uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
   WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
-procedure TMenuControlCalls.Activate;
-begin
-end;
-
-procedure TMenuControlCalls.Enable(Control: Pointer);
-begin
-end;
-
-procedure TMenuControlCalls.Disable(Control, Bitmap: Pointer);
-begin
-end;
-
-procedure TMenuControlCalls.Draw(Control: Pointer);
-begin
-end;
-
-procedure TMenuControlCalls.RestoreBackground(Control, Bitmap: Pointer);
-begin
-end;
-
-function TMenuControlCalls.MouseDown(X, Y: Integer; Control: Pointer): Boolean;
-begin
-  MouseDown := False;
-end;
-
-function TMenuControlCalls.MouseUp(X, Y: Integer; Control: Pointer): Boolean;
-begin
-  MouseUp := False;
-end;
-
 { ADDRESS: MAIN 0x00100123 }
 procedure RefreshMenu;
 var
-  State: PMenuWindowState absolute MenuWindowOffset;
+  Menu: Tumenuform absolute MenuWindowOffset;
 begin
-  if {$IFDEF HD_WIN32}TForm(State).Visible{$ELSE}State^.Visible <> 0{$ENDIF} then
+  if Menu.Visible then
   begin
     DrawMenuRows(MenuMode);
-    Tumenuform(State).bild.Refresh;
+    Menu.bild.Refresh;
   end;
 end;
 
@@ -324,13 +226,11 @@ end;
 
 { ADDRESS: MAIN 0x001002bc }
 procedure TMenuCloseButton.Activate;
-type
-  PByteValue = ^Byte;
 var
-  Menu: Pointer absolute MenuWindowOffset;
+  Menu: Tumenuform absolute MenuWindowOffset;
 begin
-  HideMenu(@PByteValue(Menu)^);
-  ReleaseMenuResources(@PByteValue(Menu)^);
+  Menu.HideMenu;
+  Menu.ReleaseMenuResources;
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
@@ -400,7 +300,7 @@ begin
   end;
   Last := Count - 1;
   Menu.ScrollBar.Maximum := MaxInt32(0, LongInt(Last - 11));
-  PMenuControlCalls(@Menu.ScrollBar)^.Draw(Menu.bild);
+  Menu.ScrollBar.Draw(Menu.bild);
   for Count := 0 to 11 do
   begin
     Index := Count + Menu.ScrollBar.Value;
@@ -548,60 +448,60 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00100e8b }
-procedure MenuControlNoOp(UnusedReceiver: Pointer);
+procedure Tumenuform.MenuControlNoOp;
 begin
 end;
 
 { ADDRESS: MAIN 0x00100e92 }
-procedure HideMenu(Window: Pointer);
+procedure Tumenuform.HideMenu;
 begin
-  TForm(Window).Hide;
+  Hide;
 end;
 
 { ADDRESS: MAIN 0x00100ea8 }
-procedure ShowMenu(var State: TMenuWindowState);
+procedure Tumenuform.ShowMenu;
 var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Mode: Word absolute MenuMode;
-  Menu: Pointer absolute MenuWindowOffset;
+  Menu: Tumenuform absolute MenuWindowOffset;
 begin
-  InitializeMenu(State);
-  TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
+  InitializeMenu;
+  Top := (Integer(DisplayHeight) - Height) div 2;
+  Left := (Integer(DisplayWidth) - Width) div 2;
 {$IFDEF HD}
-  LogicalCanvas(TImage(State.Image)).Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
+  LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
-  TImage(State.Image).Canvas.Draw(0, 0, Tumenuform(@State).BackgroundBitmap);
+  bild.Canvas.Draw(0, 0, BackgroundBitmap);
 {$ENDIF}
-  PMenuControlCalls(@Tumenuform(@State).ScrollBar)^.Enable(State.Image);
-  PMenuControlCalls(@Tumenuform(@State).RepairButton)^.Enable(State.Image);
-  PMenuControlCalls(@Tumenuform(@State).LocateButton)^.Enable(State.Image);
-  PMenuControlCalls(@Tumenuform(@State).DecreaseButton)^.Enable(State.Image);
-  PMenuControlCalls(@Tumenuform(@State).IncreaseButton)^.Enable(State.Image);
-  PMenuControlCalls(@Tumenuform(@State).CloseButton)^.Enable(State.Image);
+  ScrollBar.Enable(bild);
+  RepairButton.Enable(bild);
+  LocateButton.Enable(bild);
+  DecreaseButton.Enable(bild);
+  IncreaseButton.Enable(bild);
+  CloseButton.Enable(bild);
   DrawMenuModeHeader(Mode);
-  DrawBitmapText(State.Image, 1, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
-  DrawBitmapText(State.Image, 9, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
-  DrawBitmapText(State.Image, 9, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
-  DrawBitmapText(State.Image, 9, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
-  DrawBitmapText(State.Image, 9, 205, 32, 100, 0, TextAlignRight,
+  DrawBitmapText(bild, 1, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
+  DrawBitmapText(bild, 9, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
+  DrawBitmapText(bild, 9, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
+  DrawBitmapText(bild, 9, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
+  DrawBitmapText(bild, 9, 205, 32, 100, 0, TextAlignRight,
     Texts^[4] + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
-  DrawBitmapText(State.Image, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
+  DrawBitmapText(bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   DrawMenuRows(Mode);
-  TControl(State.Image).Refresh;
-  TForm(Menu).Show;
+  bild.Refresh;
+  Menu.Show;
 end;
 
 { ADDRESS: MAIN 0x00101141 }
-procedure LoadMenuText(UnusedReceiver: Pointer);
+procedure Tumenuform.LoadMenuText;
 var
-  DataFile: Text;
+  DataFile: System.Text;
   DataLine: string[255];
   FilePath: string[22] absolute TextFilesDirectory;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   {$I-}
-  Assign(DataFile, FilePath + 'umenu.txt');
+  System.Assign(DataFile, FilePath + 'umenu.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
   Texts^[0] := DataLine;
@@ -625,12 +525,12 @@ begin
   Texts^[9] := DataLine;
   ReadLn(DataFile, DataLine);
   Texts^[10] := DataLine;
-  Close(DataFile);
+  System.Close(DataFile);
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x0010145f }
-procedure InitializeMenu(var State: TMenuWindowState);
+procedure Tumenuform.InitializeMenu;
 const
   ButtonBytes = 278 + ControlExtraBytes;
   MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ButtonBytes) and
@@ -647,93 +547,93 @@ begin
   Selected := 0;
   GetMem(Texts, SizeOf(TMenuTextLines));
   GetMem(Entries, SizeOf(TMenuEntryTable));
-  LoadMenuText(@State);
-  Tumenuform(@State).ScrollUpBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollUpPressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollDownBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollDownPressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).DecreaseBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).DecreasePressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).IncreaseBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).IncreasePressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollThumbBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ScrollTrackBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).MenuButtonBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).MenuButtonPressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).CloseBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).ClosePressedBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).PercentGaugeBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).BackgroundBitmap := Graphics.TBitmap.Create;
-  Tumenuform(@State).BackgroundBitmap.LoadFromFile(BitmapDirectory + 'menu.bmp');
-  Tumenuform(@State).ScrollUpBitmap.LoadFromFile(BitmapDirectory + 'menuscu.bmp');
-  Tumenuform(@State).ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory + 'menuscup.bmp');
-  Tumenuform(@State).ScrollDownBitmap.LoadFromFile(BitmapDirectory + 'menuscd.bmp');
-  Tumenuform(@State).ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory + 'menuscdp.bmp');
-  Tumenuform(@State).DecreaseBitmap.LoadFromFile(BitmapDirectory + 'ibblnk.bmp');
-  Tumenuform(@State).DecreasePressedBitmap.LoadFromFile(BitmapDirectory + 'ibblnkpr.bmp');
-  Tumenuform(@State).IncreaseBitmap.LoadFromFile(BitmapDirectory + 'ibbrts.bmp');
-  Tumenuform(@State).IncreasePressedBitmap.LoadFromFile(BitmapDirectory + 'ibbrtspr.bmp');
-  Tumenuform(@State).ScrollThumbBitmap.LoadFromFile(BitmapDirectory + 'menuscli.bmp');
-  Tumenuform(@State).ScrollTrackBitmap.LoadFromFile(BitmapDirectory + 'menuscrl.bmp');
-  Tumenuform(@State).MenuButtonBitmap.LoadFromFile(BitmapDirectory + 'menubu.bmp');
-  Tumenuform(@State).MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory + 'menubupr.bmp');
-  Tumenuform(@State).CloseBitmap.LoadFromFile(BitmapDirectory + 'menuexit.bmp');
-  Tumenuform(@State).ClosePressedBitmap.LoadFromFile(BitmapDirectory + 'menuexpr.bmp');
-  Tumenuform(@State).PercentGaugeBitmap.LoadFromFile(BitmapDirectory + 'menuaus.bmp');
-  PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@Tumenuform(@State).ScrollUpBitmap, @Tumenuform(@State).ScrollDownBitmap,
-    @Tumenuform(@State).ScrollUpPressedBitmap, @Tumenuform(@State).ScrollDownPressedBitmap,
-    @Tumenuform(@State).ScrollThumbBitmap, @Tumenuform(@State).ScrollTrackBitmap, 299, 49, 16, 197);
-  Tumenuform(@State).ScrollBar.Minimum := 0;
-  Tumenuform(@State).ScrollBar.Value := 0;
-  PNativeMenuRepairButton(@State.RepairButton)^.Initialize(
-    @Tumenuform(@State).MenuButtonBitmap, @Tumenuform(@State).MenuButtonPressedBitmap, Texts^[9], 9, 8, 261, 80, 20);
-  PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
-    @Tumenuform(@State).MenuButtonBitmap, @Tumenuform(@State).MenuButtonPressedBitmap, Texts^[10], 9, 96, 261, 80, 20);
-  PNativeMenuDecreaseButton(@State.DecreaseButton)^.Initialize(
-    @Tumenuform(@State).DecreaseBitmap, @Tumenuform(@State).DecreasePressedBitmap, '', 9, 182, 265, 16, 16);
-  PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
-    @Tumenuform(@State).IncreaseBitmap, @Tumenuform(@State).IncreasePressedBitmap, '', 9, 267, 265, 16, 16);
-  PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
+  LoadMenuText;
+  ScrollUpBitmap := Graphics.TBitmap.Create;
+  ScrollUpPressedBitmap := Graphics.TBitmap.Create;
+  ScrollDownBitmap := Graphics.TBitmap.Create;
+  ScrollDownPressedBitmap := Graphics.TBitmap.Create;
+  DecreaseBitmap := Graphics.TBitmap.Create;
+  DecreasePressedBitmap := Graphics.TBitmap.Create;
+  IncreaseBitmap := Graphics.TBitmap.Create;
+  IncreasePressedBitmap := Graphics.TBitmap.Create;
+  ScrollThumbBitmap := Graphics.TBitmap.Create;
+  ScrollTrackBitmap := Graphics.TBitmap.Create;
+  MenuButtonBitmap := Graphics.TBitmap.Create;
+  MenuButtonPressedBitmap := Graphics.TBitmap.Create;
+  CloseBitmap := Graphics.TBitmap.Create;
+  ClosePressedBitmap := Graphics.TBitmap.Create;
+  PercentGaugeBitmap := Graphics.TBitmap.Create;
+  BackgroundBitmap := Graphics.TBitmap.Create;
+  BackgroundBitmap.LoadFromFile(BitmapDirectory + 'menu.bmp');
+  ScrollUpBitmap.LoadFromFile(BitmapDirectory + 'menuscu.bmp');
+  ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory + 'menuscup.bmp');
+  ScrollDownBitmap.LoadFromFile(BitmapDirectory + 'menuscd.bmp');
+  ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory + 'menuscdp.bmp');
+  DecreaseBitmap.LoadFromFile(BitmapDirectory + 'ibblnk.bmp');
+  DecreasePressedBitmap.LoadFromFile(BitmapDirectory + 'ibblnkpr.bmp');
+  IncreaseBitmap.LoadFromFile(BitmapDirectory + 'ibbrts.bmp');
+  IncreasePressedBitmap.LoadFromFile(BitmapDirectory + 'ibbrtspr.bmp');
+  ScrollThumbBitmap.LoadFromFile(BitmapDirectory + 'menuscli.bmp');
+  ScrollTrackBitmap.LoadFromFile(BitmapDirectory + 'menuscrl.bmp');
+  MenuButtonBitmap.LoadFromFile(BitmapDirectory + 'menubu.bmp');
+  MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory + 'menubupr.bmp');
+  CloseBitmap.LoadFromFile(BitmapDirectory + 'menuexit.bmp');
+  ClosePressedBitmap.LoadFromFile(BitmapDirectory + 'menuexpr.bmp');
+  PercentGaugeBitmap.LoadFromFile(BitmapDirectory + 'menuaus.bmp');
+  PNativeMenuScrollBar(@ScrollBar)^.Initialize(@ScrollUpBitmap, @ScrollDownBitmap,
+    @ScrollUpPressedBitmap, @ScrollDownPressedBitmap,
+    @ScrollThumbBitmap, @ScrollTrackBitmap, 299, 49, 16, 197);
+  ScrollBar.Minimum := 0;
+  ScrollBar.Value := 0;
+  PNativeMenuRepairButton(@RepairButton)^.Initialize(
+    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[9], 9, 8, 261, 80, 20);
+  PNativeMenuLocateButton(@LocateButton)^.Initialize(
+    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[10], 9, 96, 261, 80, 20);
+  PNativeMenuDecreaseButton(@DecreaseButton)^.Initialize(
+    @DecreaseBitmap, @DecreasePressedBitmap, '', 9, 182, 265, 16, 16);
+  PNativeMenuIncreaseButton(@IncreaseButton)^.Initialize(
+    @IncreaseBitmap, @IncreasePressedBitmap, '', 9, 267, 265, 16, 16);
+  PNativeMenuCloseButton(@CloseButton)^.Initialize(
     @SharedButtonBitmaps[0], @SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
-  MenuControlNoOp(@State);
-  TForm(@State).Height := 320;
-  TForm(@State).Width := 320;
-  TControl(State.Image).Height := 320;
-  TControl(State.Image).Width := 320;
-  TControl(State.Image).Top := 0;
-  TControl(State.Image).Left := 0;
+  MenuControlNoOp;
+  Height := 320;
+  Width := 320;
+  bild.Height := 320;
+  bild.Width := 320;
+  bild.Top := 0;
+  bild.Left := 0;
 {$IFDEF HD}
-  PrepareScaledBitmap(TImage(State.Image));
-  ScalePanel(TForm(@State), TImage(State.Image));
+  PrepareScaledBitmap(bild);
+  ScalePanel(Self, bild);
 {$ENDIF}
-  TForm(@State).Top := (Integer(DisplayHeight) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Height) div 2;
-  TForm(@State).Left := (Integer(DisplayWidth) - {$IFDEF HD_WIN32}TForm(@State){$ELSE}State{$ENDIF}.Width) div 2;
+  Top := (Integer(DisplayHeight) - Height) div 2;
+  Left := (Integer(DisplayWidth) - Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
-procedure ReleaseMenuResources(Window: Pointer);
+procedure Tumenuform.ReleaseMenuResources;
 var
   Texts: Pointer absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
 begin
   FreeMem(Texts, SizeOf(TMenuTextLines));
   FreeMem(Entries, SizeOf(TMenuEntryTable));
-  Tumenuform(Window).ScrollUpBitmap.Free;
-  Tumenuform(Window).ScrollUpPressedBitmap.Free;
-  Tumenuform(Window).ScrollDownBitmap.Free;
-  Tumenuform(Window).ScrollDownPressedBitmap.Free;
-  Tumenuform(Window).DecreaseBitmap.Free;
-  Tumenuform(Window).DecreasePressedBitmap.Free;
-  Tumenuform(Window).IncreaseBitmap.Free;
-  Tumenuform(Window).IncreasePressedBitmap.Free;
-  Tumenuform(Window).ScrollThumbBitmap.Free;
-  Tumenuform(Window).ScrollTrackBitmap.Free;
-  Tumenuform(Window).MenuButtonBitmap.Free;
-  Tumenuform(Window).MenuButtonPressedBitmap.Free;
-  Tumenuform(Window).CloseBitmap.Free;
-  Tumenuform(Window).ClosePressedBitmap.Free;
-  Tumenuform(Window).PercentGaugeBitmap.Free;
-  Tumenuform(Window).BackgroundBitmap.Free;
+  ScrollUpBitmap.Free;
+  ScrollUpPressedBitmap.Free;
+  ScrollDownBitmap.Free;
+  ScrollDownPressedBitmap.Free;
+  DecreaseBitmap.Free;
+  DecreasePressedBitmap.Free;
+  IncreaseBitmap.Free;
+  IncreasePressedBitmap.Free;
+  ScrollThumbBitmap.Free;
+  ScrollTrackBitmap.Free;
+  MenuButtonBitmap.Free;
+  MenuButtonPressedBitmap.Free;
+  CloseBitmap.Free;
+  ClosePressedBitmap.Free;
+  PercentGaugeBitmap.Free;
+  BackgroundBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x00111c3b }
@@ -831,7 +731,7 @@ var
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      VK_ESCAPE, VK_SPACE: HideMenu(@PMenuWindowState(Self)^);
+      VK_ESCAPE, VK_SPACE: HideMenu;
       Ord('R'):
         begin
           RepairButton.Activate;
@@ -920,7 +820,7 @@ begin
   else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
     Key := 255;
-    HideMenu(@PMenuWindowState(Self)^);
+    HideMenu;
   end;
 end;
 

@@ -260,7 +260,7 @@ var
 { ADDRESS: MAIN 0x000e01e8 }
 procedure TFinanceMenuButton.Activate;
 begin
-  UBERMENU.ShowMenu(UBERMENU.TMenuWindowState(GFX.PPointerSlot(@MAP.MenuWindowOffset)^^));
+  UBERMENU.Tumenuform(GFX.PPointerSlot(@MAP.MenuWindowOffset)^).ShowMenu;
 end;
 
 { ADDRESS: MAIN 0x000e01fc }

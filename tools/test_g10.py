@@ -16,9 +16,39 @@ from native_test_data import flat_data_references, flat_data_source, with_unit_d
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Isolated dispatch probes need storage views without constructed menu types.
-MENU_STATE_VIEWS = 'type\n  TMenuButtonState' + (ROOT / 'src/main/UBERMENU.PAS').read_text().split(
-    '  TMenuButtonState', 1)[1].split('\n\n', 1)[0] + '\n'
+# Lightweight Win16 control stubs matching UIBASE.TBitmapButton (278 B) and
+# UIBASE.TBitmapSlider (62 B) field offsets and virtual slots for isolated probes.
+MENU_CONTROL_STUBS = """type
+  TMenuControlStub = object
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
+    procedure Activate; virtual;
+    procedure Enable(Control: Pointer); virtual;
+    procedure Disable(Control, Bitmap: Pointer); virtual;
+    procedure Draw(Control: Pointer); virtual;
+    procedure RestoreBackground(Control, Bitmap: Pointer); virtual;
+  end;
+  TMenuButtonStub = object(TMenuControlStub)
+    BitmapButtonFields: array[0..266] of Byte;
+    function MouseDown(X, Y: Integer; Control: Pointer): Boolean; virtual;
+    function MouseUp(X, Y: Integer; Control: Pointer): Boolean; virtual;
+  end;
+  TMenuScrollStub = object(TMenuControlStub)
+    SliderPrefixBeforeMinimum: array[0..24] of Byte;
+    Minimum: LongInt;
+    Maximum: LongInt;
+    Value: LongInt;
+    SliderTailAfterValue: array[0..13] of Byte;
+  end;
+"""
+MENU_CONTROL_STUB_IMPLS = """procedure TMenuControlStub.Activate; begin end;
+procedure TMenuControlStub.Enable(Control: Pointer); begin end;
+procedure TMenuControlStub.Disable(Control, Bitmap: Pointer); begin end;
+procedure TMenuControlStub.Draw(Control: Pointer); begin end;
+procedure TMenuControlStub.RestoreBackground(Control, Bitmap: Pointer); begin end;
+function TMenuButtonStub.MouseDown(X, Y: Integer; Control: Pointer): Boolean; begin MouseDown := False; end;
+function TMenuButtonStub.MouseUp(X, Y: Integer; Control: Pointer): Boolean; begin MouseUp := False; end;
+"""
 
 
 # Unit-level constants and types that probes of a segment's routines declare locally.
@@ -182,12 +212,11 @@ REGION_TYPES = 'type\n' + (source_types('DATEN', 'TRegionStatisticsRow', 'TRegio
                            ).replace('DATEN.', '')
 MENU_ENTRY_TYPES = 'type\n' + source_types('UBERMENU', 'PMenuEntryView', 'TMenuEntryView', 'TMenuEntryTable',
                                            'PMenuEntryTable', 'TMenuTextLines', 'PMenuTextLines')
-# Field view of the menu form: each control object becomes its equal-size state record,
-# so fields keep the native TMenuWindowState offsets without the control VMTs.
-MENU_FORM_VIEW = re.sub(r'(?s)  published\n.*?(?=  end;)', '', source_types('UBERMENU', 'Tumenuform'))
-MENU_FORM_VIEW = re.sub(r'\bTMenu(?:Repair|Locate|Decrease|Increase|Close)Button\b', 'TMenuButtonState',
-                        MENU_FORM_VIEW).replace('TMenuScrollBar', 'TMenuScrollState')
-MENU_WINDOW_VIEWS = MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]
+# Field view of the menu form: each control object becomes its equal-size stub
+# so fields keep native offsets and virtual slots without pulling in UIBASE/DATEN.
+MENU_FORM_VIEW = re.sub(r'(?s)  public\n.*?(?=  end;)', '', source_types('UBERMENU', 'Tumenuform'))
+MENU_FORM_VIEW = re.sub(r'\bTMenu(?:Repair|Locate|Decrease|Increase|Close)Button\b', 'TMenuButtonStub',
+                        MENU_FORM_VIEW).replace('TMenuScrollBar', 'TMenuScrollStub')
 MENU_FORM_USES = 'uses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'
 
 
@@ -205,11 +234,18 @@ def add_finance_terms(source):
     add_types(source, 'type\n' + source_types('MAP', 'TFinanceTerms'))
 
 
-def add_menu_form_view(source):
+def menu_form_declaration(*methods):
+    if not methods:
+        return MENU_FORM_VIEW
+    header = '  public\n' + ''.join(f'    {m}\n' for m in methods)
+    return MENU_FORM_VIEW.replace('  end;\n', header + '  end;\n', 1)
+
+
+def add_menu_form_view(source, *methods):
     text = source.read_text()
-    anchor = '  PMenuWindowState = ^TMenuWindowState;\n'
+    anchor = '    SliderTailAfterValue: array[0..13] of Byte;\n  end;\n'
     assert text.count(anchor) == 1
-    source.write_text(text.replace(anchor, anchor + MENU_FORM_VIEW, 1))
+    source.write_text(text.replace(anchor, anchor + menu_form_declaration(*methods), 1))
 
 
 @unittest.skipUnless((ROOT / 'original/holiday.exe').is_file() and
@@ -239,7 +275,7 @@ class LaneBodiesTest(unittest.TestCase):
                     if '.' in symbol:
                         owner, symbol = symbol.rsplit('.', 1)
                         declaration_scope = re.search(r'\b' + re.escape(owner) +
-                                                      r'\s*=\s*object\b.*?\bend;', interface, re.S).group()
+                                                      r'\s*=\s*(?:object|class)\b.*?\bend;', interface, re.S).group()
                     exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', declaration_scope))
                     self.assertEqual(exposed, body[-1].mnemonic == 'retf')
 
@@ -260,12 +296,9 @@ class LaneBodiesTest(unittest.TestCase):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
 
     def compile_widget_probe(self, source, tag, call, dcc_args):
-        implementations = [body for decl,body in pascal_source.segment_routines(16)
-                           if 'TMenuControlCalls.' in decl]
-        self.assertEqual(len(implementations),7)
         text = source.read_text()
         self.assertTrue(text.endswith('end.\n'))
-        source.write_text(text[:-5]+'\n'+'\n'.join(implementations)+'\nend.\n')
+        source.write_text(text[:-5]+'\n'+MENU_CONTROL_STUB_IMPLS+'\nend.\n')
         return byte_match.compile_probe(source,tag,call,dcc_args)
 
     def test_menu_initialization_preserves_bitmap_arguments_and_vmt_bindings(self):
@@ -317,21 +350,21 @@ class LaneBodiesTest(unittest.TestCase):
         from rebrew.formats.ne_relocations import read_segment_fixups
 
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure ShowMenu(var State:TMenuWindowState);'
+        declaration = 'procedure Tumenuform.ShowMenu;'
         body = routine(16, declaration)[1]
         painter = routine(6, 'DrawBitmapText')[0]
         source = ROOT/'.scratch/g10-menu-presentation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
-                          MENU_STATE_VIEWS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
-                          'procedure InitializeMenu(var State:TMenuWindowState);\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
+                          MENU_CONTROL_STUBS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\n'+painter+'\n'
+                          'procedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'var DisplayWidth,DisplayHeight:Word;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
                           'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;SharedTextPointerStorage:array[0..19]of Byte;Anchor:Word;\n'+
-                          painter+'begin end;\nprocedure InitializeMenu(var State:TMenuWindowState);begin end;\n'
+                          painter+'begin end;\nprocedure Tumenuform.InitializeMenu;begin end;\n'
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'
                           'procedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+body+
-                          '\nprocedure Run;var State:TMenuWindowState;begin ShowMenu(State);Anchor:=Ofs(DisplayWidth);end;\nend.\n')
+                          '\nprocedure Run;var Menu:Tumenuform;begin Menu.ShowMenu;Anchor:=Ofs(DisplayWidth);end;\nend.\n')
         add_shared_text_pointers(source)
-        add_menu_form_view(source)
+        add_menu_form_view(source, 'procedure InitializeMenu;', 'procedure ShowMenu;')
         probes = self.compile_widget_probe(source,'g10-menu-presentation-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -438,12 +471,13 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_text_loader_preserves_lines_filename_slots_and_addresses(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure LoadMenuText(UnusedReceiver:Pointer);'
+        declaration = 'procedure Tumenuform.LoadMenuText;'
         body = routine(16, declaration)[1]
         source = ROOT/'.scratch/g10-menu-text-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
+        source.write_text('unit BMATCHU;\ninterface\n'+MENU_FORM_USES+
+                          'type Tumenuform=class(TForm) public procedure LoadMenuText; end;\nprocedure Run;\nimplementation\n'
                           'var TextFilesDirectory:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
-                          '\nprocedure Run;begin LoadMenuText(nil);Anchor:=Ofs(TextFilesDirectory);end;\nend.\n')
+                          '\nprocedure Run;var Menu:Tumenuform;begin Menu.LoadMenuText;Anchor:=Ofs(TextFilesDirectory);end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1138,7 +1172,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         pool = native.data_segment().data[0x3200:0x3400]
         initializer = ',\n'.join(','.join(str(v) for v in pool[i:i+16]) for i in range(0, len(pool), 16))
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_STATE_VIEWS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_CONTROL_STUBS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
                           '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
         name_types = re.search(r'(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;', map_source).group()
@@ -1574,7 +1608,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         from test_native_recovery import _linked_symbols
         built = decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
         symbols, _ = _linked_symbols()
-        owner = symbols['UBERMENU.InitializeMenu'][0]
+        owner = symbols['UBERMENU.Tumenuform.InitializeMenu'][0]
         methods = dict(decompile.published_methods(built.segments[owner], 'Tumenuform'))
         entry = methods['FormKeyDown']
         actual = built.segments[owner].at(entry, 647)
@@ -1588,7 +1622,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
             self.assertEqual(actual[ins.address-4:ins.address], bytes.fromhex('268b7d09'))
             self.assertEqual(bytes(ins.bytes), bytes((0xFF,0x5D,ins.disp)))
         calls = decompile.internal_call_address_targets(built)
-        for position, target in ((39,'UBERMENU.HideMenu'),(274,'GFX.MinInt32'),(398,'GFX.MinInt32'),(638,'UBERMENU.HideMenu')):
+        for position, target in ((39,'UBERMENU.Tumenuform.HideMenu'),(274,'GFX.MinInt32'),(398,'GFX.MinInt32'),(638,'UBERMENU.Tumenuform.HideMenu')):
             self.assertEqual(calls[owner,entry+position],symbols[target])
         near = [i for i in instructions if i.mnemonic == 'call']
         self.assertEqual(len(near),6)
@@ -1601,11 +1635,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         from rebrew.formats.ne_relocations import read_segment_fixups
 
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure HideMenu(Window: Pointer);'
+        declaration = 'procedure Tumenuform.HideMenu;'
         body = routine(16, declaration)[1]
         source = ROOT/'.scratch/g10-menu-hide-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nprocedure Run;\n'+declaration+
-                          '\nimplementation\n'+body+'\nprocedure Run;begin HideMenu(nil);end;\nend.\n')
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\ntype Tumenuform=class(TForm) public procedure HideMenu; end;\nprocedure Run;'
+                          '\nimplementation\n'+body+'\nprocedure Run;var Menu:Tumenuform;begin Menu.HideMenu;end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-hide-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1626,7 +1660,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         from test_native_recovery import _linked_symbols
         built = decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
         symbols, _ = _linked_symbols()
-        owner = symbols['UBERMENU.InitializeMenu'][0]
+        owner = symbols['UBERMENU.Tumenuform.InitializeMenu'][0]
         methods = dict(decompile.published_methods(built.segments[owner], 'Tumenuform'))
         calls = decompile.internal_call_address_targets(built)
         cases = (('BildMouseDown',537,173,16,[(241,28),(280,28),(316,28),(352,28),(388,28)],
@@ -1662,7 +1696,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         self.assertIsNotNone(bitmap_type)
         source = ROOT/'.scratch/g10-menu-repaint-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs,Classes,Controls,Forms;\n'+
-                          MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
+                          MENU_CONTROL_STUBS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'type '+bitmap_type[0]+'\nvar SharedBitmapStorage:array[0..$FCF]of Byte;\n'
                           'SharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\n'
@@ -1673,7 +1707,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\n{$F+}\nprocedure Run;begin DrawMenuModeHeader(0);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
         add_shared_text_pointers(source)
         add_menu_form_view(source)
-        probes = byte_match.compile_probe(source,'g10-menu-repaint-test','Run;','-$S-')
+        probes = self.compile_widget_probe(source,'g10-menu-repaint-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
         for path in probes:
@@ -2204,13 +2238,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(16, 'procedure RefreshMenu;')[1]
         source = ROOT / '.scratch/g10-menu-gate-test.pas'
         source.parent.mkdir(exist_ok=True)
-        source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_WINDOW_VIEWS + 'procedure Run;\n'
+        source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_CONTROL_STUBS + 'procedure Run;\n'
                           'implementation\nvar MenuWindowOffset: Pointer; MenuMode: Word;\n'
                           'procedure DrawMenuRows(A0: Word); far;\nbegin end;\n' +
                           body.replace('procedure RefreshMenu;', 'procedure Run;') +
                           '\nend.\n')
         add_menu_form_view(source)
-        probes = byte_match.compile_probe(source, 'g10-menu-gate-test', 'Run;', '-$S-')
+        probes = self.compile_widget_probe(source, 'g10-menu-gate-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assertTrue(any(self.body_matches(native, decompile.Image(p), 16, 0x123, 41)
                             for p in probes))
@@ -2743,12 +2777,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(16, 'procedure TMenuCloseButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-close-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure HideMenu(Window: Pointer);\n'
-                          'procedure ReleaseMenuResources(Window: Pointer);\nimplementation\n'
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\n'
+                          'type Tumenuform = class(TForm) public procedure HideMenu; procedure ReleaseMenuResources; end;\n'
+                          'procedure Run;\n' + declaration +
+                          '\nimplementation\n'
                           'var MenuWindowOffset,G6FB6,Anchor: Word;\n'
-                          'procedure HideMenu(Window: Pointer); begin end;\n'
-                          'procedure ReleaseMenuResources(Window: Pointer); begin end;\n' + body +
+                          'procedure Tumenuform.HideMenu; begin end;\n'
+                          'procedure Tumenuform.ReleaseMenuResources; begin end;\n' + body +
                           '\nprocedure Run; begin CloseMenu(0,0); Anchor:=Ofs(MenuWindowOffset); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-close-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2756,16 +2791,16 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_menu_release_preserves_sizes_fields_and_free_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure ReleaseMenuResources(Window: Pointer);'
+        declaration = 'procedure Tumenuform.ReleaseMenuResources;'
         body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-menu-release-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_WINDOW_VIEWS + 'procedure Run;\n' + declaration +
+        source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_CONTROL_STUBS + 'procedure Run;\n'
                           '\nimplementation\nvar MenuTextTablePointer: array[0..3]of Byte; MenuSelectedIndex: Word;\n'
                           'MenuEntriesOffset: Word; Anchor: Word;\n' + body +
-                          '\nprocedure Run; begin ReleaseMenuResources(nil); Anchor:=Ofs(MenuTextTablePointer); end;\nend.\n')
-        add_menu_form_view(source)
+                          '\nprocedure Run; var Menu: Tumenuform; begin Menu.ReleaseMenuResources; Anchor:=Ofs(MenuTextTablePointer); end;\nend.\n')
+        add_menu_form_view(source, 'procedure ReleaseMenuResources;')
         add_types(source, MENU_ENTRY_TYPES)
-        probes = byte_match.compile_probe(source, 'g10-menu-release-test', 'Run;', '-$S-')
+        probes = self.compile_widget_probe(source, 'g10-menu-release-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B24, 279,
                                   (0x6FBA, 0x6FBC, 0x6FC0, 0x6FC2), 0x6FBA, 16)
@@ -2774,12 +2809,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 
     def test_native_noop_keeps_literal_body_and_far_cleanup(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure MenuControlNoOp(UnusedReceiver:Pointer);'
+        declaration = 'procedure Tumenuform.MenuControlNoOp;'
         body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-noop-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\n'
+                          'type Tumenuform = class(TForm) public procedure MenuControlNoOp; end;\nprocedure Run;\n'
                           '\nimplementation\n' + body +
-                          '\nprocedure Run; begin MenuControlNoOp(nil); end;\nend.\n')
+                          '\nprocedure Run; var Menu: Tumenuform; begin Menu.MenuControlNoOp; end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-noop-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         raw = native.segments[16].data[0xE8B:0xE92]

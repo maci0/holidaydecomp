@@ -422,7 +422,10 @@ def _linked_symbols():
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuRepairButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
-                      'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
+                      'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate',
+                      'Tumenuform.MenuControlNoOp', 'Tumenuform.HideMenu', 'Tumenuform.ShowMenu',
+                      'Tumenuform.LoadMenuText', 'Tumenuform.InitializeMenu',
+                      'Tumenuform.ReleaseMenuResources')),
             ('BAUMENU', ('TBaumenue.CollapseBuildMenu',)),
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
@@ -2250,7 +2253,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
                 self.assertEqual(_table_targets(rebuilt, base, count), providers)
         # The menu initializer must use the shared tables and the same native constructors.
-        owner, entry = symbols['UBERMENU.InitializeMenu']
+        owner, entry = symbols['UBERMENU.Tumenuform.InitializeMenu']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(size, 1733)
         instructions = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
@@ -2432,7 +2435,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(decompile.internal_call_address_targets(native)[14, 0x01E8 + call.address],
                          (16, 0x0EA8))
         self.assertEqual(decompile.internal_call_address_targets(rebuilt)[owner, entry + call.address],
-                         symbols['UBERMENU.ShowMenu'])
+                         symbols['UBERMENU.Tumenuform.ShowMenu'])
         fields.update(range(call.address + 1, call.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                          bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -6884,7 +6887,7 @@ class NativeRecoveryTest(unittest.TestCase):
         file_owner = symbols['DATMENU.TFileList.Activate'][0]
         symbols.update({'DATMENU.TDateimenue.' + name: (file_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[file_owner], 'TDateimenue')})
-        menu_owner = symbols['UBERMENU.InitializeMenu'][0]
+        menu_owner = symbols['UBERMENU.Tumenuform.InitializeMenu'][0]
         symbols.update({'UBERMENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
         overview_owner = symbols['UEMAP2.RedrawOverviewMapCellRect'][0]
@@ -7025,7 +7028,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (16, 0x0235, 135, 42, 'UBERMENU.TMenuIncreaseButton.Activate', []),
                  (16, 0x02BC, 29, 12, 'UBERMENU.TMenuCloseButton.Activate', []),
                  (16, 0x0BE9, 16, 6, 'UBERMENU.TMenuScrollBar.Activate', []),
-                 (16, 0x145F, 1733, 665, 'UBERMENU.InitializeMenu',
+                 (16, 0x145F, 1733, 665, 'UBERMENU.Tumenuform.InitializeMenu',
                   ['menu.bmp', 'menuscu.bmp', 'menuscup.bmp', 'menuscd.bmp', 'menuscdp.bmp',
                    'ibblnk.bmp', 'ibblnkpr.bmp', 'ibbrts.bmp', 'ibbrtspr.bmp', 'menuscli.bmp',
                    'menuscrl.bmp', 'menubu.bmp', 'menubupr.bmp', 'menuexit.bmp', 'menuexpr.bmp',
@@ -7153,7 +7156,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.TCreditform.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.Tumenuform.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.TCreditform.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
