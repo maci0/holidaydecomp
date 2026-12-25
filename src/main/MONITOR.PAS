@@ -1560,7 +1560,7 @@ begin
   except
     on Exception do
     begin
-      if MAP.LocaleMode = 0 then GFX.DrawStatusText('Autosave misslungen')
+      if MAP.LocaleMode = MAP.LocaleGerman then GFX.DrawStatusText('Autosave misslungen')
       else GFX.DrawStatusText('Autosave failed');
       DATEN.StatusMessageTicks := 30;
     end;

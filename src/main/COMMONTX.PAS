@@ -74,7 +74,7 @@ begin
   GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
-  MAP.SharedTextPointers.CurrencyTextPtr^ := MAP.SharedTextPointers.CommonCaptionsPtr^[5];
+  MAP.SharedTextPointers.CurrencyTextPtr^ := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
 end;
 
 { ADDRESS: ENGLISH 0x00023f80 }

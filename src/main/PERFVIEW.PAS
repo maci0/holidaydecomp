@@ -114,7 +114,7 @@ end;
 
 function Local(const English, German: string): string;
 begin
-  if MAP.LocaleMode = 0 then Local := German else Local := English;
+  if MAP.LocaleMode = MAP.LocaleGerman then Local := German else Local := English;
 end;
 
 function OverlayHeight: Integer;

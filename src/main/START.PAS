@@ -325,8 +325,9 @@ begin
   with TStartform(MAP.StartFormPtr) do
   begin
     if DATEN.LanCoop then
-      if MAP.LocaleMode = 0 then ScenarioModeButton.Text := 'Eine Firma' else ScenarioModeButton.Text := 'One company'
-    else if MAP.LocaleMode = 0 then ScenarioModeButton.Text := 'Zwei Firmen'
+      if MAP.LocaleMode = MAP.LocaleGerman then ScenarioModeButton.Text := 'Eine Firma'
+      else ScenarioModeButton.Text := 'One company'
+    else if MAP.LocaleMode = MAP.LocaleGerman then ScenarioModeButton.Text := 'Zwei Firmen'
     else ScenarioModeButton.Text := 'Two companies';
     OpponentCountSlider.Maximum := MaxCompanies - DATEN.HumanCompanies;
     LimitLanOpponents;
@@ -561,7 +562,7 @@ begin
   begin
     Dialog := TOpenDialog.Create(nil);
     try
-      if MAP.LocaleMode = 0 then Dialog.Title := 'LAN-Spiel laden'
+      if MAP.LocaleMode = MAP.LocaleGerman then Dialog.Title := 'LAN-Spiel laden'
       else Dialog.Title := 'Load LAN game';
       Dialog.Filter := 'Holiday Island LAN (*.lan)|*.lan';
       Dialog.DefaultExt := 'lan';
@@ -574,7 +575,7 @@ begin
           TStartform(MAP.StartFormPtr).StartGameButton.Activate;
           DATEN.LanResumeFile := Dialog.FileName;
         end
-        else if MAP.LocaleMode = 0 then
+        else if MAP.LocaleMode = MAP.LocaleGerman then
           MessageDlg('Dieser LAN-Spielstand fehlt, ist besch'#228'digt oder hat ein anderes Format.', mtError, [mbOK], 0)
         else
           MessageDlg('The LAN save is missing, damaged or uses an unsupported format.', mtError, [mbOK], 0);
@@ -1474,7 +1475,7 @@ begin
   LoadStartWindowText;
 {$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
-    if MAP.LocaleMode = 0 then
+    if MAP.LocaleMode = MAP.LocaleGerman then
     begin
       StartGameButton.Text := '2 Spieler';
       LoadGameButton.Text := 'LAN-Spiel laden';

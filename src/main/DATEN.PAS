@@ -261,7 +261,7 @@ end;
 
 function LanCompanyName(Actor: Byte): string;
 begin
-  if MAP.LocaleMode = 0 then LanCompanyName := 'Spieler ' + IntToStr(Actor)
+  if MAP.LocaleMode = MAP.LocaleGerman then LanCompanyName := 'Spieler ' + IntToStr(Actor)
   else LanCompanyName := 'Player ' + IntToStr(Actor);
 end;
 
@@ -294,11 +294,11 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, LocaleLetter);
   case LocaleLetter of
-    'E': MAP.LocaleMode := 2;
-    'A': MAP.LocaleMode := 1;
-    'F': MAP.LocaleMode := 3;
+    'E': MAP.LocaleMode := MAP.LocaleBritish;
+    'A': MAP.LocaleMode := MAP.LocaleAmerican;
+    'F': MAP.LocaleMode := MAP.LocaleFrench;
   else
-    MAP.LocaleMode := 0;
+    MAP.LocaleMode := MAP.LocaleGerman;
   end;
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
@@ -1675,24 +1675,24 @@ begin
       if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
         DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
-        0: TForm(MAP.FileMenuState.FormPtr).Show;
-        1:
+        ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Show;
+        ModeButtonPause:
           begin
             MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
             PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ShowPauseWindow;
           end;
-        2:
+        ModeButtonOptions:
           begin
             MAP.OptionsFormSlot.FormPtr := Pointer(OPTIONEN.TOptionenform.Create(Application));
             OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).ShowOptionsWindow;
           end;
-        3:
+        ModeButtonNewsMonitor:
           begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
-        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
+        ModeButtonFinances: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
+        ModeButtonOverviewMap: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
         MapToolRaiseTerrain: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         MapToolLowerTerrain: MAP.ActiveMapToolMode := MapToolLowerTerrain;
         MapToolDemolish: MAP.ActiveMapToolMode := MapToolDemolish;

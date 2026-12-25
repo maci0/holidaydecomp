@@ -326,10 +326,10 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
-      0: MessageText := MissingSetupMessage;
-      3: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
-      1, 2: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
+    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+      MAP.LocaleGerman: MessageText := MissingSetupMessage;
+      MAP.LocaleFrench: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
+      MAP.LocaleAmerican, MAP.LocaleBritish: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
     end;
     { The original tests the dialog result although both branches halt. }
     if MessageDlg(MessageText, mtInformation, [mbOK], 0) = mrOK then
@@ -355,7 +355,7 @@ begin
 {$IFDEF ENGLISH}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
 {$IFDEF BILINGUAL}
-  if MAP.LocaleMode = 0 then
+  if MAP.LocaleMode = MAP.LocaleGerman then
   begin
 {$IFDEF HD_WIN32}
     MAP.GermanRetailMedia :=
@@ -377,8 +377,8 @@ begin
   MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
-  case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
-    0:
+  case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+    MAP.LocaleGerman:
       if SetupLine = '0' then
       begin
         MAP.SpeechDirectoryPaths[0] := 'spradeu1\';
@@ -482,10 +482,12 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(1){$ENDIF} of
-      0: MessageText := MissingMediaMessage;
-      3: MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
-      1, 2: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
+    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+      MAP.LocaleGerman: MessageText := MissingMediaMessage;
+      MAP.LocaleFrench:
+        MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
+      MAP.LocaleAmerican, MAP.LocaleBritish:
+        MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
     end;
     MessageDlg(MessageText, mtInformation, [mbOK], 0);
     Halt(0);

@@ -220,22 +220,22 @@ begin
   case RegionIndex of
     8:
       Window.DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[7]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
     10:
       Window.DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[8]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
     13:
       Window.DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
     15:
       Window.DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
     21:
       Window.DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     19:
       Window.DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
 end;
 
@@ -263,37 +263,37 @@ begin
   case RegionIndex of
     8:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[7]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
     10:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[8]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
     13:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
     15:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
     21:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     19:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
 end;
 
 procedure DrawGermanRetailFileMenuCaptions(Window: TDateimenue);
 begin
-  Window.DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[7]);
-  Window.DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[8]);
-  Window.DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
-  Window.DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
-  Window.DrawFileMenuButtonCaption(21, MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
-  Window.DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+  Window.DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
+  Window.DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
+  Window.DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+  Window.DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+  Window.DrawFileMenuButtonCaption(21, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  Window.DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   DrawBitmapText(Window.Dateimenuebild, 1, FileMenuBounds[2].Left,
     FileMenuBounds[2].Top + 1,
     FileMenuBounds[2].Right - FileMenuBounds[2].Left,
-    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[6]);
+    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
 end;
 
 procedure HandleGermanRetailFileMenuMouseDown(Window: TDateimenue; X, Y: Integer);
@@ -450,39 +450,39 @@ begin
   case RegionIndex of
     8:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[7]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
     10:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[8]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
     13:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[24]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
     15:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
     17:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
     21:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     19:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ELSE}
     13:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
     15:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
     19:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     17:
       DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ENDIF}
   end;
 end;
@@ -523,39 +523,39 @@ begin
   case RegionIndex of
     8:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[7]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
     10:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[8]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
     13:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[24]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
     15:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
     17:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
     21:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     19:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ELSE}
     13:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
     15:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
     19:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     17:
       DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ENDIF}
   end;
 end;
@@ -887,9 +887,9 @@ begin
     else
 {$IFDEF ENGLISH}
       case MAP.LocaleMode of
-        0: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
-        3: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
-        1, 2: MessageDlg('Invalid Filename', mtError, [mbOK], 0);
+        MAP.LocaleGerman: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
+        MAP.LocaleFrench: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
+        MAP.LocaleAmerican, MAP.LocaleBritish: MessageDlg('Invalid Filename', mtError, [mbOK], 0);
       end;
 {$ELSE}
       MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
@@ -931,9 +931,9 @@ begin
   if (FileList.SelectedIndex <= FileList.ItemCount) and (FileList.SelectedIndex >= 1) then
   begin
     case MAP.LocaleMode of
-      0: Prompt := 'Wirklich loeschen?';
-      3: Prompt := 'Vous '#234'tes s'#251'r?';
-      1, 2: Prompt := 'Are you sure?';
+      MAP.LocaleGerman: Prompt := 'Wirklich loeschen?';
+      MAP.LocaleFrench: Prompt := 'Vous '#234'tes s'#251'r?';
+      MAP.LocaleAmerican, MAP.LocaleBritish: Prompt := 'Are you sure?';
     end;
     if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
     begin
@@ -1064,24 +1064,24 @@ begin
     Exit;
   end;
 {$ENDIF}{$ENDIF}
-  DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[7]);
-  DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[8]);
+  DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
+  DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
-  DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[24]);
-  DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
-  DrawFileMenuButtonCaption(17, MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
-  DrawFileMenuButtonCaption(21, MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
-  DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+  DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
+  DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+  DrawFileMenuButtonCaption(17, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+  DrawFileMenuButtonCaption(21, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ELSE}
-  DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[9]);
-  DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[10]);
-  DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
-  DrawFileMenuButtonCaption(17, MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+  DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+  DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+  DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  DrawFileMenuButtonCaption(17, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ENDIF}
   DrawBitmapText(Dateimenuebild, 1, FileMenuBounds[2].Left,
     FileMenuBounds[2].Top + 1,
     FileMenuBounds[2].Right - FileMenuBounds[2].Left,
-    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[6]);
+    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
 end;
 
 { ADDRESS: MAIN 0x000812be }

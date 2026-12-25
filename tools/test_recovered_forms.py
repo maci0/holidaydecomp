@@ -144,7 +144,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
-        self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[5];", body)
+        self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];", body)
         self.assertLess(body.index("LoadCommonTextResources;"), body.index("MAP.SharedTextPointers.CurrencyTextPtr^ :="))
         self.assertNotIn("Move(", body)
 
@@ -180,7 +180,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         file_menu = _unit("DATMENU")
-        self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[24]", file_menu)
+        self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]", file_menu)
         self.assertNotIn("PFileMenuText", file_menu)
         self.assertIn("TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;", file_menu)
 
@@ -244,7 +244,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(key.index("Ord('Q'):"), key.index("Ord('D'):"))
         self.assertLess(key.index("Ord('D'):"), key.index("Ord('N'):"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)
-        expected = [(8, 7), (10, 8), (13, 24), (15, 9), (17, 10), (21, 3), (19, 4)]
+        expected = [
+            (8, "CommonCaptionLoad"),
+            (10, "CommonCaptionSave"),
+            (13, "CommonCaptionDelete"),
+            (15, "CommonCaptionNewGame"),
+            (17, "CommonCaptionQuit"),
+            (21, "CommonCaptionConfirm"),
+            (19, "CommonCaptionCancel"),
+        ]
         def build(text: str, arm: int) -> str:
             return re.sub(r"\{\$IFDEF ENGLISH\}\n(.*?)\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}", lambda m: m[arm], text, flags=re.S)
 
@@ -252,14 +260,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                              ("TDateimenue.DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
             body = _defined("DATMENU", "procedure " + symbol)
             english, main = build(body, 1), build(body, 2)
-            cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[(\d+)\]", english)
-            self.assertEqual([(int(a), int(b)) for a, b in cases], expected)
-            self.assertNotIn("^[24]", main)
+            cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[MAP\.(CommonCaption\w+)\]", english)
+            self.assertEqual([(int(a), b) for a, b in cases], expected)
+            self.assertNotIn("CommonCaptionDelete", main)
         body = _defined("DATMENU", "procedure TDateimenue.DrawFileMenuCaptions")
         english, main = build(body, 1), build(body, 2)
-        calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),[^;]*?\^\[(\d+)\]", english)
-        self.assertEqual([(int(a), int(b)) for a, b in calls], expected)
-        self.assertNotIn("^[24]", main)
+        calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),[^;]*?\^\[MAP\.(CommonCaption\w+)\]", english)
+        self.assertEqual([(int(a), b) for a, b in calls], expected)
+        self.assertNotIn("CommonCaptionDelete", main)
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = _method("THauptschirm", "ShowInfoBoxAtCursor")
@@ -288,8 +296,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = _free(4, "procedure TEndeform.RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);")
         self.assertIn("RestoreEndMenuButtonBackground(ButtonIndex);", body)
         self.assertIn("case ButtonIndex of", body)
-        self.assertIn("^[3]);", body)
-        self.assertIn("^[4]);", body)
+        self.assertIn("^[MAP.CommonCaptionConfirm]);", body)
+        self.assertIn("^[MAP.CommonCaptionCancel]);", body)
         self.assertIn("  6:", body)
         self.assertIn("  4:", body)
         self.assertIn("procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);",
@@ -298,7 +306,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _method("THauptschirm", "DrawMainWindowHeading")
         self.assertIn("GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,", body)
-        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    MAP.SharedTextPointers.CommonCaptionsPtr^[0]);", body)
+        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:

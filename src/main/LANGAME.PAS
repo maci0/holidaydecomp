@@ -94,7 +94,7 @@ begin
     if Game <> nil then Game.SaveButtonClick(nil);
     Exit;
   end;
-  if MAP.LocaleMode = 0 then GFX.DrawStatusText('Nur der Gastgeber kann speichern')
+  if MAP.LocaleMode = MAP.LocaleGerman then GFX.DrawStatusText('Nur der Gastgeber kann speichern')
   else GFX.DrawStatusText('Only the host can save');
   DATEN.StatusMessageTicks := 30;
 end;
@@ -103,7 +103,7 @@ procedure TellBothPlayers(const English, German: string);
 var
   Text: string;
 begin
-  if MAP.LocaleMode = 0 then Text := German else Text := English;
+  if MAP.LocaleMode = MAP.LocaleGerman then Text := German else Text := English;
   LanActsForGuest := True;
   GFX.DrawStatusText(Text);
   LanActsForGuest := False;
@@ -156,7 +156,7 @@ var
 
   function Local(const English, German: string): string;
   begin
-    if MAP.LocaleMode = 0 then Result := German else Result := English;
+    if MAP.LocaleMode = MAP.LocaleGerman then Result := German else Result := English;
   end;
 
 begin
@@ -261,10 +261,10 @@ begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
   if LanCoop then
     if LanOutcome = LanCoopWon then
-      if MAP.LocaleMode = 0 then Text := 'Gemeinsam gewonnen' else Text := 'You win together'
-    else if MAP.LocaleMode = 0 then Text := 'Ihre Firma hat das LAN-Spiel verloren'
+      if MAP.LocaleMode = MAP.LocaleGerman then Text := 'Gemeinsam gewonnen' else Text := 'You win together'
+    else if MAP.LocaleMode = MAP.LocaleGerman then Text := 'Ihre Firma hat das LAN-Spiel verloren'
     else Text := 'Your company has lost the LAN match'
-  else if MAP.LocaleMode = 0 then
+  else if MAP.LocaleMode = MAP.LocaleGerman then
     if LanOutcome = LanDraw then Text := 'LAN-Spiel beendet - unentschieden'
     else Text := TileOwnerDisplayNames[LanOutcome] + ' gewinnt das LAN-Spiel'
   else
@@ -306,7 +306,7 @@ procedure TLanGame.ConnectGuest(Sender: TObject);
 begin
   LANPLAY.StopGuest;
   WorldError := '';
-  LANPLAY.StartGuest(LanJoinAddress, Side, MAP.LocaleMode = 0);
+  LANPLAY.StartGuest(LanJoinAddress, Side, MAP.LocaleMode = MAP.LocaleGerman);
   UpdateStateButton;
 end;
 
@@ -446,7 +446,7 @@ begin
     if (WorldStatusSerial <> 0) and not (HasRead and (WorldStatusCode <> 0)) then
       case WorldStatusCode of
         0:
-          if ((WorldStatusLocale = 0) = (MAP.LocaleMode = 0)) or (WorldStatus = '') then
+          if ((WorldStatusLocale = 0) = (MAP.LocaleMode = MAP.LocaleGerman)) or (WorldStatus = '') then
           begin
             GFX.DrawStatusText(WorldStatus);
             DATEN.StatusMessageTicks := 20;
@@ -614,7 +614,7 @@ begin
     LeaveButton.SetBounds(CenterX + 8 * UIScale, CenterY + 12 * UIScale, 132 * UIScale, 26 * UIScale);
     LeaveButton.OnClick := Game.LeaveGuest;
     LeaveButton.Cancel := True;
-    if MAP.LocaleMode = 0 then
+    if MAP.LocaleMode = MAP.LocaleGerman then
     begin
       RetryButton.Caption := 'Erneut verbinden';
       LeaveButton.Caption := 'Verlassen';
@@ -630,7 +630,7 @@ begin
     Game.SaveButton := TButton.Create(Game);
     Game.SaveButton.Parent := Main;
     Game.SaveButton.SetBounds(Main.ClientWidth - 174 * UIScale, 0, 150 * UIScale, 16 * UIScale);
-    if MAP.LocaleMode = 0 then Game.SaveButton.Caption := 'LAN-Spiel speichern'
+    if MAP.LocaleMode = MAP.LocaleGerman then Game.SaveButton.Caption := 'LAN-Spiel speichern'
     else Game.SaveButton.Caption := 'Save LAN game';
     Game.SaveButton.OnClick := Game.SaveButtonClick;
     Game.SaveButton.TabStop := False;
@@ -651,7 +651,7 @@ begin
     GFX.LanCompanyStatusSerial := 0;
     Game.PreviousMessageHandler := Application.OnMessage;
     Application.OnMessage := Game.FilterHostInput;
-    LANPLAY.StartHost(LanHostAddress, LanInvitedAddress, Main.Handle, Side, MAP.LocaleMode = 0);
+    LANPLAY.StartHost(LanHostAddress, LanInvitedAddress, Main.Handle, Side, MAP.LocaleMode = MAP.LocaleGerman);
   end;
   Game.UpdateStateButton;
   ShowLanOutcome;

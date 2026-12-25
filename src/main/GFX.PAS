@@ -294,7 +294,7 @@ var
   Suffix: string[3];
 begin
   case MAP.LocaleMode of
-    1, 2:
+    MAP.LocaleAmerican, MAP.LocaleBritish:
       case Day of
         1, 21, 31: Suffix := FirstOrdinalSuffix;
         2, 22: Suffix := SecondOrdinalSuffix;
@@ -302,8 +302,8 @@ begin
       else
         Suffix := DefaultOrdinalSuffix;
       end;
-    0: Suffix := DayPeriod;
-    3: Suffix := '';
+    MAP.LocaleGerman: Suffix := DayPeriod;
+    MAP.LocaleFrench: Suffix := '';
   end;
   FormatDate := IntToStr(Day) + Suffix + DateSpace +
     MonthNames^[Month] + DateSpace + IntToStr(Year);
@@ -781,8 +781,8 @@ var
   GroupSep: Char;
 begin
   case MAP.LocaleMode of
-    0: GroupSep := '.';
-    3: GroupSep := '_';
+    MAP.LocaleGerman: GroupSep := '.';
+    MAP.LocaleFrench: GroupSep := '_';
   else
     GroupSep := ',';
   end;
@@ -807,12 +807,12 @@ var
   DecimalSep, GroupSep: Char;
 begin
   case MAP.LocaleMode of
-    0:
+    MAP.LocaleGerman:
       begin
         DecimalSep := ',';
         GroupSep := '.';
       end;
-    3:
+    MAP.LocaleFrench:
       begin
         DecimalSep := '.';
         GroupSep := '_';

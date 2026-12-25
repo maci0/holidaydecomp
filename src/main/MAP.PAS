@@ -69,6 +69,11 @@ const
   SoundEffect2Alias = 44;
   AccountingHeaderBytes = 108;
   AccountingBlockBytes = 384;
+  { Locale modes parsed from MODATYP.DAT ('D', 'A', 'E', 'F'). }
+  LocaleGerman = 0;
+  LocaleAmerican = 1;
+  LocaleBritish = 2;
+  LocaleFrench = 3;
   { Main-screen mode bar buttons (0..5 dialogs, 6..21 map tools, 22 default pointer). }
   ModeButtonFileMenu = 0;
   ModeButtonPause = 1;
@@ -537,6 +542,23 @@ type
   TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
 const
   CommonMenuCaptionCount = {$IFDEF ENGLISH}25{$ELSE}24{$ENDIF};
+  CommonCaptionMainHeading = 0;
+  CommonCaptionEndTitle = 1;
+  CommonCaptionEndPrompt = 2;
+  CommonCaptionConfirm = 3;
+  CommonCaptionCancel = 4;
+  CommonCaptionCurrency = 5;
+  CommonCaptionFileMenuTitle = 6;
+  CommonCaptionLoad = 7;
+  CommonCaptionSave = 8;
+  CommonCaptionNewGame = 9;
+  CommonCaptionQuit = 10;
+  CommonCaptionClose = 13;
+  CommonCaptionFinanceHeading = 14;
+  CommonCaptionRemainingPrefix = 19;
+  CommonCaptionRemainingSuffix = 20;
+  CommonCaptionFinanceMenu = 21;
+  CommonCaptionDelete = 24;
 type
   PShortString = ^string;
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;

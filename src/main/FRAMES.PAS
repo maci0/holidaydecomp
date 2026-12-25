@@ -70,7 +70,7 @@ end;
 
 function ToolPreviewActive: Boolean;
 begin
-  Result := Integer(MAP.ActiveMapToolMode) in [6..21];
+  Result := Integer(MAP.ActiveMapToolMode) in [MapToolRaiseTerrain..MapToolSabotage];
 end;
 
 function SameView: Boolean;

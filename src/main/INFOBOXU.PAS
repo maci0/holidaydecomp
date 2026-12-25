@@ -259,9 +259,9 @@ begin
       end;
     10: ValueText := IntToStr(Condition * 100 div 127);
     11:
-      ValueText := MAP.SharedTextPointers.CommonCaptionsPtr^[19] + ' ' +
+      ValueText := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingPrefix] + ' ' +
         IntToStr(Placement^.TicksRemaining) + ' ' +
-        MAP.SharedTextPointers.CommonCaptionsPtr^[20];
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingSuffix];
     12: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
     14: ValueText := IntToStr(Region^.CompositePercent);
     15: ValueText := IntToStr(Region^.Board1Total);
@@ -363,13 +363,13 @@ begin
         {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Building^.Fee div 4) + ' ' +
-            MAP.SharedTextPointers.CommonCaptionsPtr^[5]);
+            MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
       2:
         with Building^ do
           {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
-              MAP.SharedTextPointers.CommonCaptionsPtr^[5]);
+              MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
     end;
 end;
 

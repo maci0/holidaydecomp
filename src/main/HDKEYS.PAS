@@ -18,7 +18,7 @@ const
 
 function Local(const English, German: AnsiString): AnsiString;
 begin
-  if MAP.LocaleMode = 0 then Result := German else Result := English;
+  if MAP.LocaleMode = MAP.LocaleGerman then Result := German else Result := English;
 end;
 
 procedure ChangeSpeed(Faster: Integer);

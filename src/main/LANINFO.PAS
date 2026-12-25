@@ -115,7 +115,7 @@ var
 
   function Local(const English, German: string): string;
   begin
-    if LocaleMode = 0 then Result := German else Result := English;
+    if LocaleMode = LocaleGerman then Result := German else Result := English;
   end;
 
 begin

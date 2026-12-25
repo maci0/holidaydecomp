@@ -129,10 +129,10 @@ begin
   case ButtonIndex of
     6:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     4:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
 end;
 
@@ -162,10 +162,10 @@ begin
   case ButtonIndex of
     6:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
     4:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
 end;
 
@@ -280,20 +280,20 @@ end;
 { ADDRESS: MAIN 0x00043aad }
 procedure TEndeform.DrawEndMenuCaptions;
 begin
-  DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
-  DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
+  DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
     EndMenuBounds.Rows[2].Left,
     EndMenuBounds.Rows[2].Top + 1,
     EndMenuBounds.Rows[2].Right -
       EndMenuBounds.Rows[2].Left,
-    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[1]);
+    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionEndTitle]);
   GFX.DrawBitmapText(EndeImage, 7,
     EndMenuBounds.Rows[3].Left,
     EndMenuBounds.Rows[3].Top,
     EndMenuBounds.Rows[3].Right -
       EndMenuBounds.Rows[3].Left,
-    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[2]);
+    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionEndPrompt]);
 end;
 
 { ADDRESS: MAIN 0x00043b5f }
@@ -410,7 +410,7 @@ begin
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
   MAP.SharedTextPointers.CurrencyTextPtr^ :=
-    MAP.SharedTextPointers.CommonCaptionsPtr^[5];
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
 end;
 
 { ADDRESS: MAIN 0x00043f02 }
