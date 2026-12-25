@@ -72,7 +72,7 @@ export class ChartPainter {
   private labels: {
     key: string;
     placed: PlacedLabel[];
-    names: { name: string; box: Box }[];
+    names: { name: string; box: Box; ashore: boolean }[];
     units: { name: string; box: Box }[];
     counts: { text: string; x: number; y: number }[];
   } | null = null;
@@ -84,6 +84,8 @@ export class ChartPainter {
   quiet = false;
   // Compass rings around the selection instead of islands, when a neighborhood is isolated.
   rings: { count: number; step: number } | null = null;
+  // The view of "Show all": at its scale the names of the marks on that sheet stay inside the border.
+  home: Camera | null = null;
 
   constructor(
     private readonly base: HTMLCanvasElement,
@@ -274,7 +276,9 @@ export class ChartPainter {
     const window_ = close
       ? `${Math.round((cam.x * z) / step)},${Math.round((cam.y * z) / step)}`
       : "";
-    const key = `${this.version}|${z.toFixed(4)}|${window_}|${this.width}x${this.height}`;
+    const home =
+      this.home && Math.abs(z - this.home.zoom) < 1e-4 ? this.home : null;
+    const key = `${this.version}|${z.toFixed(4)}|${window_}|${this.width}x${this.height}|${home ? `${home.x},${home.y}` : ""}`;
     if (this.labels?.key === key) return this.labels;
     const taken = new BoxGrid();
     const take = (procedures: boolean): void => {
@@ -293,7 +297,7 @@ export class ChartPainter {
       }
     };
     take(false);
-    const names: { name: string; box: Box }[] = [];
+    const names: { name: string; box: Box; ashore: boolean }[] = [];
     if (this.far && z < 1.5) {
       const size = this.nameSize(z);
       for (const i of this.islands) {
@@ -306,8 +310,16 @@ export class ChartPainter {
           x1: i.x * z + w / 2,
           y1: y,
         };
-        names.push({ name, box });
-        taken.add(box);
+        // On a small sheet a name can come to lie on the shore of the next island.
+        const ashore = this.islands.some((other) =>
+          [0, 0.25, 0.5, 0.75, 1].some((at) =>
+            [box.y0, y].some((edge) =>
+              this.g.isPointInPath(other.land, (box.x0 + w * at) / z, edge / z),
+            ),
+          ),
+        );
+        names.push({ name, box, ashore });
+        taken.add(ashore ? { ...box, y1: y + 5 } : box);
       }
     }
     // On a small sheet only the head machine of each island is named until the chart is closer.
@@ -326,9 +338,22 @@ export class ChartPainter {
         this.marks[b].degree - this.marks[a].degree,
     );
     // Machines come first and may cover the dot of a procedure; names of procedures keep off every mark.
-    const placed = placeLabels(
-      order.map((i) => this.request(i, z)),
-      taken,
+    const requests = order.map((i) => this.request(i, z));
+    const sheet = home && this.sheet(home);
+    const inside = (q: LabelRequest): boolean =>
+      !!sheet &&
+      q.x > sheet.x0 &&
+      q.x < sheet.x1 &&
+      q.y > sheet.y0 &&
+      q.y < sheet.y1;
+    const placed = sheet
+      ? placeLabels(requests.filter(inside), taken, sheet)
+      : [];
+    placed.push(
+      ...placeLabels(
+        requests.filter((q) => !inside(q)),
+        taken,
+      ),
     );
     if (close) take(true);
     const units: { name: string; box: Box }[] = [];
@@ -391,6 +416,18 @@ export class ChartPainter {
     this.shown = new Set(placed.map((p) => p.id));
     this.labels = { key, placed, names, units, counts };
     return this.labels;
+  }
+
+  // The visible part of the chart inside its border, in pixels from the origin of the chart.
+  private sheet(cam: Camera): Box {
+    const x = cam.x * cam.zoom;
+    const y = cam.y * cam.zoom;
+    return {
+      x0: x - this.width / 2 + 9,
+      y0: y - this.height / 2 + 9,
+      x1: x + this.width / 2 - 9,
+      y1: y + this.height / 2 - 9,
+    };
   }
 
   private nameSize(z: number): number {
@@ -636,8 +673,13 @@ export class ChartPainter {
     g.textAlign = "center";
     g.textBaseline = "alphabetic";
     g.font = `800 ${this.nameSize(z)}px ${DISPLAY}`;
-    for (const n of labels.names)
-      g.fillText(n.name, (n.box.x0 + n.box.x1) / 2 + ox, n.box.y1 + oy);
+    g.strokeStyle = SAND;
+    g.lineWidth = 7;
+    for (const n of labels.names) {
+      const x = (n.box.x0 + n.box.x1) / 2 + ox;
+      if (n.ashore) g.strokeText(n.name, x, n.box.y1 + oy);
+      g.fillText(n.name, x, n.box.y1 + oy);
+    }
   }
 
   private label(
@@ -834,13 +876,7 @@ export class ChartPainter {
       const q = this.request(i, z, first.includes(i));
       return { ...q, w: q.w + 10, h: q.h + 6 };
     });
-    const sheet = {
-      x0: 9 - ox,
-      y0: 9 - oy,
-      x1: width - 9 - ox,
-      y1: height - 9 - oy,
-    };
-    for (const p of placeLabels(wanted, grid, sheet)) {
+    for (const p of placeLabels(wanted, grid, this.sheet(cam))) {
       const box = {
         x0: p.box.x0 + 5,
         y0: p.box.y0 + 3,

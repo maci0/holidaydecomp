@@ -362,7 +362,10 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
       (painter.height - top - foot) / hh,
       2,
     );
-    flyTo((x0 + x1) / 2, (y0 + y1) / 2 - (top - foot) / 2 / zoom, zoom, ms);
+    const x = (x0 + x1) / 2;
+    const y = (y0 + y1) / 2 - (top - foot) / 2 / zoom;
+    painter.home = { x, y, zoom };
+    flyTo(x, y, zoom, ms);
   };
 
   const cfg = (): ForceConfig => ({
@@ -770,12 +773,7 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
     detailed
       ? h("span", {}, h("i", { class: "k-code" }), "Pascal procedure")
       : null,
-    h(
-      "span",
-      {},
-      h("i", { class: "k-lane" }),
-      "calls between groups, with their number",
-    ),
+    h("span", {}, h("i", { class: "k-lane" }), "calls between groups, counted"),
   );
   canvasWrap.append(
     banner,
