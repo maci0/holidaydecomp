@@ -278,10 +278,10 @@ def write_icons() -> None:
 
 
 class Lettering:
-    """Outlines text in Barlow Condensed ExtraBold and puts a sun on the i of Holiday."""
+    """Outlines text in Barlow Condensed and puts a sun on the i of Holiday."""
 
-    def __init__(self) -> None:
-        self.font = TTFont(FONT)
+    def __init__(self, file: Path = FONT) -> None:
+        self.font = TTFont(file)
         self.glyphs = self.font.getGlyphSet()
         self.names = self.font.getBestCmap()
         self.pairs = [
@@ -307,10 +307,10 @@ class Lettering:
         return 0
 
     def word(self, text: str) -> tuple[Shape, Shape, Box]:
-        """The letters 100 units tall on the baseline 0, the sun, and the box around both."""
+        """The letters at size 100 on the baseline 0, the sun, and the box around both."""
         scale = 100 / self.font["head"].unitsPerEm
         letters, sun, x, before = Shape(), Shape(), 0.0, None
-        sunny = text.lower().index("holi") + 3
+        sunny = text.lower().index("holiday") + 3 if "holiday" in text.lower() else -9
         for index, character in enumerate(text):
             name = self.names[ord(character)]
             if before:
