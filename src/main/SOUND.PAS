@@ -47,8 +47,8 @@ type
     Loops: Word;
   end;
   TWaveMixerPlaybackView = packed record
-    Pad: array[0..71] of Byte;
-    Waves: array[0..42] of LongInt; { 1..MAP.SoundEffectCount used }
+    ReplayCountdownTail: array[5..40] of Word;
+    Waves: array[0..42] of LongInt; { Waves[0] overlaps countdowns 41..42; 1..MAP.SoundEffectCount used }
     MixSession: Word;
     Active: Boolean;
     UnusedAfterActive: Byte;
@@ -990,14 +990,14 @@ end;
 { ADDRESS: MAIN 0x0014232f }
 procedure WriteSabotageAndBuildingEventState(var StateFile: file);
 var
-  Padding: array[0..349] of Byte;
+  ReservedSaveBytes: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
   BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   {$I-}
   BlockWrite(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
-  FillChar(Padding, SizeOf(Padding), 0);
-  BlockWrite(StateFile, Padding, SizeOf(Padding));
+  FillChar(ReservedSaveBytes, SizeOf(ReservedSaveBytes), 0);
+  BlockWrite(StateFile, ReservedSaveBytes, SizeOf(ReservedSaveBytes));
   BlockWrite(StateFile, EventCompensationAmount, 4);
   BlockWrite(StateFile, EventCompensationEnabled, 1);
   BlockWrite(StateFile, OilSpillCenterX, 4);
@@ -1008,13 +1008,13 @@ end;
 { ADDRESS: MAIN 0x001423c9 }
 procedure ReadSabotageAndBuildingEventState(var StateFile: file);
 var
-  Padding: array[0..349] of Byte;
+  ReservedSaveBytes: array[0..349] of Byte;
   SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
   BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   {$I-}
   BlockRead(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
-  BlockRead(StateFile, Padding, SizeOf(Padding));
+  BlockRead(StateFile, ReservedSaveBytes, SizeOf(ReservedSaveBytes));
   BlockRead(StateFile, EventCompensationAmount, 4);
   BlockRead(StateFile, EventCompensationEnabled, 1);
   BlockRead(StateFile, OilSpillCenterX, 4);

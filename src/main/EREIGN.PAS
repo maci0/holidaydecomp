@@ -945,14 +945,14 @@ type
   TSpawnOffsetPair = array[0..3, 123..124] of TTileOffset;
   TSpawnOffsetQuad = array[0..3, 104..107] of TTileOffset;
   TSpawnOffsetPairView = packed record
-    Pad: array[0..67] of Byte;
+    LeadingTableBytes: array[0..67] of Byte;
     Directions: TSpawnOffsetPair;
-    Tail: array[0..411] of Byte;
+    TrailingTableBytes: array[0..411] of Byte;
   end;
   TSpawnOffsetQuadView = packed record
-    Pad: array[0..383] of Byte;
+    LeadingTableBytes: array[0..383] of Byte;
     Directions: TSpawnOffsetQuad;
-    Tail: array[0..63] of Byte;
+    TrailingTableBytes: array[0..63] of Byte;
   end;
 const
   SpawnOffsetPairViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
@@ -1234,7 +1234,7 @@ type
     Position: TEventPoint;
     PixelOffsetX, PixelOffsetY, KindSpecificSelector: SmallInt;
     SpriteIndex: Word;
-    Pad: array[0..7] of Byte;
+    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or a timing counter, depending on state. }

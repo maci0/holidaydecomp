@@ -157,7 +157,7 @@ type
         Amount: LongInt;
         StartMessage, EndMessage, UnusedMessage: TTimedEventWordPair;
         BuildingKind: Byte;
-        Pad25: array[0..2] of Byte;
+        BuildingKindUnusedBytes: array[0..2] of Byte;
         Kind, KindHighWord: Word;
         case Boolean of
           False: (FirstNameIndex, FirstNameIndexHighWord: Word; Position: TTimedEventWordPair);
@@ -336,13 +336,13 @@ type
     CellY: Byte;
   end;
   TBackgroundStartupModeView = packed record
-    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 19{$ELSE}399{$ENDIF}] of Byte;
+    FormAndLeadingControls: array[0..{$IFDEF HD_WIN32}VclFormBytes + 19{$ELSE}399{$ENDIF}] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Byte;
   end;
   PBackgroundStartupModeView = ^TBackgroundStartupModeView;
   TUnusedCompassItemBytes = packed record
-    Pad: array[0..279] of Byte;
+    RawBytes: array[0..279] of Byte;
   end;
   TCompassButtonArrayView = packed record
     FormFields: array[0..379] of Byte;
@@ -353,7 +353,7 @@ type
   PCompassButtonArrayView = ^TCompassButtonArrayView;
   TActorSortEntry = packed record
     ActorIndex: Word;
-    Pad: Word;
+    UnusedWord: Word;
     Key: SmallInt;
   end;
   TActorSortEntries = array[0..1601] of TActorSortEntry;

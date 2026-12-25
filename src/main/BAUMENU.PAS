@@ -431,7 +431,7 @@ type
 var
   DestinationDC: HDC;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
-  FirstTile, VariantSpan, Pad10: Word;
+  FirstTile, VariantSpan, UnusedFrameWord: Word;
   Column, Row: Integer;
   ColumnCount, RowCount: Word;
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;

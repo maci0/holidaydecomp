@@ -89,7 +89,7 @@ type
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
   TAccountingStateHeaderView = packed record
-    Pad: array[0..1] of Byte;
+    UnusedPrefixWord: Word;
     Tick: LongInt;
     DayMark: Word;
     BaseLower, BaseUpper, BaseTargetRange: LongInt;
@@ -1053,7 +1053,7 @@ type
     WaveValue: Byte;
   end;
   PGlobalAccountingView = ^TGlobalAccountingView;
-  TGlobalAccountingSlotView = packed record Pad0: array[0..1] of Byte; State: PGlobalAccountingView; end;
+  TGlobalAccountingSlotView = packed record UnusedPrefixWord: Word; State: PGlobalAccountingView; end;
 var
   Ledger: TAccountingLedgerView absolute ProgramAndAccountingStorage;
   RegionCursor: PRegionAccountingState absolute MAP.RegionAccountingCursor;
@@ -2041,7 +2041,7 @@ type
 {$IFDEF HD_WIN32}
     ByOwnerId: array[1..8] of Byte;
 {$ELSE}
-    Pad0: array[0..104] of Byte;
+    PrecedingDataBytes: array[0..104] of Byte;
     ByOwnerId: array[0..8] of Byte;
 {$ENDIF}
   end;
@@ -2122,7 +2122,7 @@ var
         True: (LowWord, HighWord: Word);
     end;
     TInfoBoxWindowView = packed record
-      Pad0: array[0..{$IFDEF HD_WIN32}SizeOf(INFOBOXU.TInfoBoxState) - 6{$ELSE}481{$ENDIF}] of Byte;
+      FormAndControlFields: array[0..{$IFDEF HD_WIN32}SizeOf(INFOBOXU.TInfoBoxState) - 6{$ELSE}481{$ENDIF}] of Byte;
       TileX, TileY: SmallInt;
       Active: Byte;
     end;

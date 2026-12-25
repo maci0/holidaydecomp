@@ -72,7 +72,7 @@ type
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildFixedState = packed record
-    Pad0: array[0..1] of Byte;
+    BuildingEventSlotsSelector: Word;
     case Boolean of
       False: (WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
         TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte);

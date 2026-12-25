@@ -9,11 +9,11 @@ uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils{$IFDEF HD_WIN32}, UIBASE{$
 
 type
   TMapImageReceiver = packed record
-    Pad: array[0..0] of Byte;
+    OpaqueHead: array[0..0] of Byte;
   end;
   PMapImageReceiver = ^TMapImageReceiver;
   TAnimationMapWindowView = packed record
-    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
+    FormAndLeadingImages: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
     MapImage: PMapImageReceiver;
   end;
   PAnimationMapWindowView = ^TAnimationMapWindowView;
@@ -1177,18 +1177,12 @@ end;
 
 { ADDRESS: MAIN 0x00113496 }
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
-type
-  TMapImageWindowView = packed record
-    Pad: array[0..{$IFDEF HD_WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
-    Image: TImage;
-  end;
-  PMapImageWindowView = ^TMapImageWindowView;
 var
   UnusedFrameWords: array[0..1] of Word;
   TileX, TileY: Integer;
 begin
   MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
-  MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
+  MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
