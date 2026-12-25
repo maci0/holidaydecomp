@@ -18,6 +18,7 @@ type
     FFiles: TStringList; { upper case names, with the size and first sector }
     FImage: TFileStream;
     FSectorSize, FDataOffset: Integer;
+    procedure Note(const Name: string; Size: Integer; Sector: LongWord);
     procedure ListFolder(const Folder: string);
     procedure ListImage(Sector, Size: LongWord; const Folder: string; Depth: Integer);
     procedure FindRoot;
@@ -49,6 +50,7 @@ type
     FSources: array[TSourceKind] of TAssetSource;
     FPlan: TStringList; { target=source name; the object is the source }
     FPlanned: TStringList; { the targets of FPlan, sorted: it has about 900 }
+    FBytes: Int64;
     procedure Put(const Name, From: string; Source: TAssetSource);
     procedure Plan(Original: TAssetTypes);
     function GermanTable(const Name: string): string;
@@ -97,9 +99,13 @@ implementation
 uses FileCtrl;
 
 type
+  TGroup = (grOther, grDeutsch, grGrafik2, grTexte, grUpgrade); { folders with rules of their own }
+  { A plan looks at every file several times, so what it asks is found once. }
   TEntry = class
     Size: Integer;
     Sector: LongWord;
+    Asset: TAssetType;
+    Group: TGroup;
   end;
 
   { A sorted list of upper case names. Comparing them by the rules of a language took most of the time of a plan. }
@@ -235,10 +241,41 @@ begin
     ((Folder <> '|MAPS|') or (FileName = 'TUTORIAL.MAP'));
 end;
 
+function TypeOf(const Name: string): TAssetType;
+var
+  Folder, Stem, Extension: string;
+begin
+  Folder := ExtractFileDir(Name);
+  Extension := ExtractFileExt(Name);
+  Stem := ChangeFileExt(ExtractFileName(Name), '');
+  if (Extension = '.BMP') or ((Folder = 'DATA') and (Pos('|' + Stem + '|', GraphicsTables) > 0)) then
+    Result := atGraphics
+  else if (Copy(Folder, 1, 4) = 'FILM') or (Name = 'DATA\FILMNAME.DAT') then Result := atMovies
+  else if (Copy(Folder, 1, 4) = 'SPRA') or (Name = 'DATA\SOUNNAME.DAT') then Result := atSpeech
+  else if (Extension = '.WAV') or (Name = 'DATA\SOUNDDAT.DAT') then Result := atSound
+  else if Folder = 'MUSIK' then Result := atMusic
+  else Result := atRules;
+end;
+
+procedure TAssetSource.Note(const Name: string; Size: Integer; Sector: LongWord);
+const
+  Folders: array[TGroup] of string = ('', 'DEUTSCH', 'GRAFIK2', 'TEXTE', 'UPGRADE');
+var
+  Entry: TEntry;
+  Group: TGroup;
+begin
+  Entry := TEntry.Create;
+  Entry.Size := Size;
+  Entry.Sector := Sector;
+  Entry.Asset := TypeOf(Name);
+  for Group := Low(TGroup) to High(TGroup) do
+    if ExtractFileDir(Name) = Folders[Group] then Entry.Group := Group;
+  FFiles.AddObject(Name, Entry);
+end;
+
 procedure TAssetSource.ListFolder(const Folder: string);
 var
   Search: TSearchRec;
-  Entry: TEntry;
   Name: string;
 begin
   if FindFirst(FPath + '\' + Folder + '*', faAnyFile, Search) <> 0 then Exit;
@@ -250,12 +287,7 @@ begin
         if (Folder = '') and (Name[1] <> '.') then ListFolder(Name + '\');
       end
       { An empty file counts as missing, so that another source can fill in. }
-      else if IsAsset(Folder + Name) and (Search.Size > 0) then
-      begin
-        Entry := TEntry.Create;
-        Entry.Size := Search.Size;
-        FFiles.AddObject(Folder + Name, Entry);
-      end;
+      else if IsAsset(Folder + Name) and (Search.Size > 0) then Note(Folder + Name, Search.Size, 0);
     until FindNext(Search) <> 0;
   finally
     SysUtils.FindClose(Search);
@@ -318,7 +350,6 @@ var
   At, RecordBytes, NameBytes, Version: Integer;
   First, Bytes: LongWord;
   Name: string;
-  Entry: TEntry;
 begin
   { A damaged image must not make this read forever. }
   if (Size > 1024 * 1024) or (Depth > 1) then Exit;
@@ -342,13 +373,7 @@ begin
         begin
           if Folder = '' then ListImage(First, Bytes, Name + '\', Depth + 1);
         end
-        else if IsAsset(Folder + Name) and (Bytes > 0) and (Bytes < 1024 * 1024 * 1024) then
-        begin
-          Entry := TEntry.Create;
-          Entry.Size := Bytes;
-          Entry.Sector := First;
-          FFiles.AddObject(Folder + Name, Entry);
-        end;
+        else if IsAsset(Folder + Name) and (Bytes > 0) and (Bytes < 1024 * 1024 * 1024) then Note(Folder + Name, Bytes, First);
       Inc(At, RecordBytes);
     end;
     Inc(Sector);
@@ -530,27 +555,12 @@ begin
   if FSources[Kind] = nil then Result := '' else Result := FSources[Kind].Path;
 end;
 
-function TypeOf(const Name: string): TAssetType;
-var
-  Folder, Stem, Extension: string;
-begin
-  Folder := ExtractFileDir(Name);
-  Extension := ExtractFileExt(Name);
-  Stem := ChangeFileExt(ExtractFileName(Name), '');
-  if (Extension = '.BMP') or ((Folder = 'DATA') and (Pos('|' + Stem + '|', GraphicsTables) > 0)) then
-    Result := atGraphics
-  else if (Copy(Folder, 1, 4) = 'FILM') or (Name = 'DATA\FILMNAME.DAT') then Result := atMovies
-  else if (Copy(Folder, 1, 4) = 'SPRA') or (Name = 'DATA\SOUNNAME.DAT') then Result := atSpeech
-  else if (Extension = '.WAV') or (Name = 'DATA\SOUNDDAT.DAT') then Result := atSound
-  else if Folder = 'MUSIK' then Result := atMusic
-  else Result := atRules;
-end;
-
 { The first source of a file wins. }
 procedure TInstaller.Put(const Name, From: string; Source: TAssetSource);
 begin
   if FPlanned.IndexOf(Name) >= 0 then Exit;
   FPlanned.Add(Name);
+  FBytes := FBytes + Source.Size(From);
   FPlan.AddObject(Name + '=' + From, Source);
 end;
 
@@ -559,28 +569,27 @@ var
   Kind: TSourceKind;
   GermanOnly, German, Bilingual: Boolean;
   I: Integer;
-  Name, Folder: string;
+  Name: string;
 
   procedure Take(Kind: TSourceKind);
   var
     I: Integer;
     Name: string;
-    Asset: TAssetType;
+    Entry: TEntry;
   begin
     if FSources[Kind] = nil then Exit;
     for I := 0 to FSources[Kind].FFiles.Count - 1 do
     begin
-      Name := FSources[Kind].FFiles[I];
-      Folder := ExtractFileDir(Name);
-      Asset := TypeOf(Name);
+      Entry := TEntry(FSources[Kind].FFiles.Objects[I]);
       { Rules never mix. Double-size map sheets fit only the graphics they came with. }
-      if (Asset = atRules) and ((Kind <> skFree) <> (atRules in Original)) then Continue;
-      if (Folder = 'GRAFIK2') and (atGraphics in Original) then Continue;
-      if GermanOnly and ((Folder = 'UPGRADE') or (Folder = 'DEUTSCH')) then Continue;
-      if not German and (Folder = 'DEUTSCH') then Continue;
+      if (Entry.Asset = atRules) and ((Kind <> skFree) <> (atRules in Original)) then Continue;
+      if (Entry.Group = grGrafik2) and (atGraphics in Original) then Continue;
+      if GermanOnly and (Entry.Group in [grUpgrade, grDeutsch]) then Continue;
+      if not German and (Entry.Group = grDeutsch) then Continue;
       { The German CD keeps its texts where a bilingual game has the English ones. }
-      if (Kind = skGerman) and not GermanOnly and (Folder = 'TEXTE') then Continue;
-      if (Kind = skFree) = (Asset in Original) then Continue;
+      if (Kind = skGerman) and not GermanOnly and (Entry.Group = grTexte) then Continue;
+      if (Kind = skFree) = (Entry.Asset in Original) then Continue;
+      Name := FSources[Kind].FFiles[I];
       Put(Name, Name, FSources[Kind]);
     end;
   end;
@@ -590,29 +599,27 @@ var
   var
     I: Integer;
     Name: string;
-    Asset: TAssetType;
+    Entry: TEntry;
   begin
     if FSources[Kind] = nil then Exit;
     for I := 0 to FSources[Kind].FFiles.Count - 1 do
     begin
-      Name := FSources[Kind].FFiles[I];
-      Folder := ExtractFileDir(Name);
-      Asset := TypeOf(Name);
-      if (Asset = atRules) or (Folder = 'GRAFIK2') or (GermanOnly and ((Folder = 'UPGRADE') or (Folder = 'DEUTSCH'))) or
-        (Folder = 'DEUTSCH') then Continue;
+      Entry := TEntry(FSources[Kind].FFiles.Objects[I]);
+      if (Entry.Asset = atRules) or (Entry.Group in [grGrafik2, grDeutsch]) or GermanOnly and (Entry.Group = grUpgrade) then
+        Continue;
       { Tables describe their own graphics. }
-      if (Asset = atGraphics) and (Folder <> 'UPGRADE') then Continue;
+      if (Entry.Asset = atGraphics) and (Entry.Group <> grUpgrade) then Continue;
+      Name := FSources[Kind].FFiles[I];
       Put(Name, Name, FSources[Kind]);
     end;
   end;
 
-  procedure TakeGerman(const Name, From: string);
-  var
-    At: Integer;
+  { The German folder gets a file that the plan has in another one. }
+  procedure TakeGerman(At: Integer);
   begin
-    if (FPlanned.IndexOf(From) < 0) or (FPlanned.IndexOf(Name) >= 0) then Exit;
-    At := FPlan.IndexOfName(From);
-    Put(Name, FPlan.Values[From], TAssetSource(FPlan.Objects[At]));
+    if At < 0 then Exit;
+    Name := FPlan[At];
+    Put('DEUTSCH\' + ExtractFileName(FPlan.Names[At]), Copy(Name, Pos('=', Name) + 1, MaxInt), TAssetSource(FPlan.Objects[At]));
   end;
 
 begin
@@ -621,6 +628,7 @@ begin
   FPlan := TStringList.Create;
   FPlanned := TNames.Create;
   FPlanned.Sorted := True;
+  FBytes := 0;
   GermanOnly := (atRules in Original) and (FSources[skEnglish] = nil);
   Bilingual := (FSources[skEnglish] <> nil) and FSources[skEnglish].Has('DEUTSCH\START.TXT');
   German := not (atRules in Original) or (FSources[skGerman] <> nil) or Bilingual;
@@ -634,8 +642,7 @@ begin
   for I := 0 to FPlan.Count - 1 do
   begin
     Name := FPlan.Names[I];
-    if (ExtractFileDir(Name) = 'UPGRADE') and (ExtractFileExt(Name) <> '.TXT') then
-      TakeGerman('DEUTSCH\' + ExtractFileName(Name), Name);
+    if (ExtractFileDir(Name) = 'UPGRADE') and (ExtractFileExt(Name) <> '.TXT') then TakeGerman(I);
   end;
   if (atRules in Original) and not Bilingual then
   begin
@@ -643,7 +650,7 @@ begin
       for I := 0 to FFiles.Count - 1 do
         if ExtractFileDir(FFiles[I]) = 'TEXTE' then
           Put('DEUTSCH\' + ExtractFileName(FFiles[I]), FFiles[I], FSources[skGerman]);
-    TakeGerman('DEUTSCH\HIGHSCO2.TXT', 'UPGRADE\HIGHSCO2.TXT');
+    TakeGerman(FPlan.IndexOfName('UPGRADE\HIGHSCO2.TXT'));
   end;
 end;
 
@@ -747,12 +754,8 @@ begin
 end;
 
 function TInstaller.Bytes: Int64;
-var
-  I: Integer;
 begin
-  Result := 0;
-  for I := 0 to FPlan.Count - 1 do
-    Result := Result + TAssetSource(FPlan.Objects[I]).Size(Copy(FPlan[I], Pos('=', FPlan[I]) + 1, MaxInt));
+  Result := FBytes;
 end;
 
 function TInstaller.Choose(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
