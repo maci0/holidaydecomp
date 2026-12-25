@@ -13,18 +13,16 @@ const
   ikLagoon = $12B5B0;
   ikLagoonDeep = $0A6E74;
   ikSun = $FFBF3C;
-  ikSunLight = $FFD983;
   ikCoral = $FF6B4A;
-  ikCoralLight = $FF8A6E;
   ikCoralDeep = $B8351A;
   ikSand = $FFF1D2;
   ikSandDeep = $F3E4C2; { disabled paper }
   ikFoam = $FFFFFF;
-  ikSoft = $47626E; { less important text }
+  ikSoft = $3D5662; { muted labels and placeholders, shared --muted }
   ikLine = $9B8F74; { muted border for disabled controls }
 
   { Top navigation bar and the boarding pass. Its stub hangs below the perforation. }
-  HeaderHigh = 58;
+  HeaderHigh = 60;
   PassLeft = 40;
   PassTop = 94;
   Perforation = 480;
@@ -37,7 +35,7 @@ const
   WM_SHOW_ = WM_USER + 10;
 
 type
-  TStyle = (tsTitle, tsValue, tsTab, tsSection, tsText, tsStrong, tsSmall);
+  TStyle = (tsTitle, tsValue, tsTab, tsButton, tsSection, tsText, tsStrong, tsSmall);
   TPoster = class;
   { A part of the poster that takes clicks and keys. It is no window: with Wine, showing and hiding windows took longer than
     drawing the page. }
@@ -282,8 +280,8 @@ implementation
 uses SysUtils, JPEG;
 
 const
-  LineHeights: array[TStyle] of Double = (50, 28, 26, 20, 22, 22, 18);
-  Sizes: array[TStyle] of Double = (50, 24, 21, 17, 15.5, 15.5, 13.57);
+  LineHeights: array[TStyle] of Double = (50, 28, 26, 22, 20, 22, 22, 18);
+  Sizes: array[TStyle] of Double = (50, 24, 21, 18.5, 17, 15.5, 15.5, 13.57);
   Notch = 12;
   Bite = 3;    { radius of a hole of the perforation }
   Pitch = 11.4; { between two holes }
@@ -327,7 +325,7 @@ end;
 
 function FaceOf(Style: TStyle): TFace;
 const
-  Of_: array[TStyle] of TFaces = (fcPoster, fcLabel, fcLabel, fcLabel, fcText, fcStrong, fcText);
+  Of_: array[TStyle] of TFaces = (fcPoster, fcLabel, fcLabel, fcLabel, fcLabel, fcText, fcStrong, fcText);
 begin
   Result := Faces[Of_[Style]];
 end;
@@ -1222,7 +1220,7 @@ begin
   else if FHover and Enabled then
   begin
     Drop := Lift;
-    if FDown then Drop := 2 else Fill := ikCoralLight;
+    if FDown then Drop := 2 else Fill := ikSun;
   end;
   PrintStub(Desk, W, Drop, 0, Fill, Ink, Caption, FDetail, FCode, FPercent, Focused and Keyboard);
 end;
@@ -1251,37 +1249,33 @@ begin
     fkStub: DrawStub;
     fkTab:
       begin
-        { Atlas-style navigation tab in the sand top bar, with a coral bar under the active page. }
+        { Navigation tab in the sand top bar: 5u coral bar when active, 5u ink bar on hover. }
         Ink := ikDeep;
-        if FChecked then Ink := ikInk
-        else if FHover then
-        begin
-          PrintBlock(Desk, ikSunLight, X, Y + 6, W, H - 12, 4);
-          Ink := ikInk;
-        end;
-        if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 4, W - 4, 4, 0);
+        if FChecked or FHover then Ink := ikInk;
+        if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 5, W - 4, 5, 0)
+        else if FHover then PrintBlock(Desk, ikInk, X + 2, Y + H - 5, W - 4, 5, 0);
         Wide := TextWide(tsTab, Caption);
         PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
         if Ring then Framed(Desk, X + 2, Y + 6, W - 4, H - 12, 4, ikSand, ikInk, Thick);
         if Ring then
         begin
-          if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 4, W - 4, 4, 0);
+          if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 5, W - 4, 5, 0)
+          else if FHover then PrintBlock(Desk, ikInk, X + 2, Y + H - 5, W - 4, 5, 0);
           PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
         end;
       end;
     fkLang:
       begin
-        { Atlas-style segmented edition/language switch: solid ink when active, foam when inactive. }
+        { Segmented top-bar switch: solid ink when active, foam when inactive, sun on hover. }
         Fill := ikFoam;
         Ink := ikInk;
-        Style := tsText;
+        Style := tsButton;
         if FChecked then
         begin
           Fill := ikInk;
           Ink := ikFoam;
-          Style := tsStrong;
         end
-        else if FHover then Fill := ikSunLight;
+        else if FHover then Fill := ikSun;
         if Ring then
         begin
           FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thick, Segment);
@@ -1296,7 +1290,7 @@ begin
       begin
         Fill := ikInk;
         Edge := ikInk;
-        Style := tsStrong;
+        Style := tsButton;
         if Kind in [fkPlain, fkQuiet] then
         begin
           if not Enabled then
@@ -1308,7 +1302,12 @@ begin
           else if Kind = fkQuiet then
           begin
             Fill := ikFoam;
-            if FDown then Fill := ikSun else if FHover then Fill := ikSunLight;
+            if FDown then
+            begin
+              Fill := ikInk;
+              Ink := ikFoam;
+            end
+            else if FHover then Fill := ikSun;
           end
           else
           begin
@@ -1325,8 +1324,8 @@ begin
           begin
             Fill := ikSun;
             Style := tsStrong;
-          end;
-          if FHover and Enabled then Fill := ikSunLight;
+          end
+          else if FHover and Enabled then Fill := ikSand;
           if not Enabled then
           begin
             Edge := ikLine;
@@ -1372,8 +1371,8 @@ begin
     fkCheck:
       begin
         Fill := ikFoam;
-        if FChecked then Fill := ikSun;
-        if FHover and Enabled then Fill := ikSunLight;
+        if FChecked then Fill := ikSun
+        else if FHover and Enabled then Fill := ikSand;
         if not Enabled then Ink := ikSoft;
         if Ring then Framed(Desk, X, Middle - 11, 22, 22, 4, Fill, ikInk, Thick)
         else Framed(Desk, X + 1, Middle - 10, 20, 20, 4, Fill, ikInk, Thin);
@@ -1383,8 +1382,8 @@ begin
     fkPick:
       begin
         Fill := ikFoam;
-        if FChecked then Fill := ikSun;
-        if FHover and Enabled then Fill := ikSunLight;
+        if FChecked then Fill := ikSun
+        else if FHover and Enabled then Fill := ikSand;
         if Ring then Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thick)
         else Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thin);
         Pen.Clear;
@@ -2177,8 +2176,8 @@ begin
       { Warm sand navigation bar aligned with the state machine atlas and free data site. }
       Scene.Fill(Rect(0, 0, FWidth, Px(HeaderHigh)), ikSand);
       Scene.Fill(Rect(0, Px(HeaderHigh) - Thin, FWidth, Px(HeaderHigh)), ikInk);
-      PrintPath(Scene, 'MARK', 24, 9, 40);
-      PrintPath(Scene, 'WORDMARK', 76, 15, 190);
+      PrintPath(Scene, 'MARK', 24, 10, 40);
+      PrintPath(Scene, 'WORDMARK', 76, 16, 190);
       for Wide := False to True do
       begin
         Boards[Wide] := TSheet.Create(FWidth, FHeight);

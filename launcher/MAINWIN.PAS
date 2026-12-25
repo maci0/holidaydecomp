@@ -643,8 +643,8 @@ var
   Edge: Double;
 begin
   Edge := UnitsWide - 24;
-  FLanguages[False].Place(Edge - 174, 11, 88, 36);
-  FLanguages[True].Place(Edge - 88, 11, 88, 36);
+  FLanguages[False].Place(Edge - 174, 10, 88, 40);
+  FLanguages[True].Place(Edge - 88, 10, 88, 40);
 
   FKinds[True].Place(Inner, 216, 412, 68);
   FKinds[False].Place(Inner, 296, 412, 68);

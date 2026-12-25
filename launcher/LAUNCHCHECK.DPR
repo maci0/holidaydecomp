@@ -395,7 +395,7 @@ begin
   Check((Contrast(ikSoft, ikFoam) >= 4.5) and (Contrast(ikSoft, ikSand) >= 4.5) and (Contrast(ikSoft, ikSandDeep) >= 4.5) and
     (Contrast(ikDeep, ikSand) >= 4.5) and (Contrast(ikDeep, ikSun) >= 4.5), 'labels can be read');
   Check((Contrast(ikCoralDeep, ikFoam) >= 4.5) and (Contrast(ikCoralDeep, ikSand) >= 4.5) and
-    (Contrast(ikInk, ikCoral) >= 4.5) and (Contrast(ikInk, ikCoralLight) >= 4.5) and (Contrast(ikInk, ikLagoon) >= 4.5),
+    (Contrast(ikInk, ikCoral) >= 4.5) and (Contrast(ikInk, ikSun) >= 4.5) and (Contrast(ikInk, ikLagoon) >= 4.5),
     'errors and the main button can be read');
 end;
 
