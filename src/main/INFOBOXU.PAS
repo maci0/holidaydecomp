@@ -170,6 +170,24 @@ const
   InfoBoxCursorGap = 10;
   InfoBoxCursorClearance = 20;
 
+type
+  TInfoBoxGroupButtonFlags = TInfoBoxGroupButtonMaskTable;
+  PInfoBoxGroupButtonFlags = ^TInfoBoxGroupButtonFlags;
+  TInfoBoxModeGroupFlags = TInfoBoxModeGroupMaskTable;
+  PInfoBoxModeGroupFlags = ^TInfoBoxModeGroupFlags;
+  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
+  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
+  TInfoBoxTableView = packed record
+    GroupLayouts: PInfoGroupLayouts;
+    Buttons: PInfoBoxButtonTable;
+    GroupButtonMasks: PInfoBoxGroupButtonFlags;
+    ModeGroupMasks: PInfoBoxModeGroupFlags;
+    CategoryNames: PInfoBoxCategoryNames;
+  end;
+
+var
+  InfoTables: TInfoBoxTableView absolute MAP.InfoBoxTables;
+
 { ADDRESS: MAIN 0x0007014b }
 procedure TInfobox2.DrawInfoBoxTextRow(RowIndex: ShortInt);
 type
@@ -177,8 +195,6 @@ type
   PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
   TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
   PInfoBoxPriceTable = ^TInfoBoxPriceTable;
-  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
-  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 const
   LeadingTextAlignmentColumn = 0;
   TrailingTextAlignmentColumn = 1;
@@ -239,7 +255,7 @@ begin
         ValueText := GFX.FormatScaledHundredths((Price * 100 div 30) div
           PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
         TextPairs^[9, 0] :=
-          PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
+          InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: ValueText := IntToStr(Condition * 100 div 127);
     11:
@@ -275,7 +291,7 @@ procedure TInfobox2.DrawInfoBoxReleasedButton(ButtonIndex: ShortInt);
 var
   DestinationDC, SourceDC: HDC;
 begin
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
+  with InfoTables.Buttons^[ButtonIndex] do
   begin
 {$IFDEF HD}
     DestinationDC := LogicalCanvas(Infoimage).Handle;
@@ -294,7 +310,7 @@ procedure TInfobox2.DrawInfoBoxPressedButton(ButtonIndex: ShortInt);
 var
   DestinationDC, SourceDC: HDC;
 begin
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
+  with InfoTables.Buttons^[ButtonIndex] do
   begin
 {$IFDEF HD}
     DestinationDC := LogicalCanvas(Infoimage).Handle;
@@ -311,7 +327,7 @@ end;
 { ADDRESS: MAIN 0x00070afe }
 procedure TInfobox2.PlaceInfoBoxButton(ButtonIndex: ShortInt);
 begin
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
+  with InfoTables.Buttons^[ButtonIndex] do
   begin
     Top := LayoutHeight;
     Visible := 1;
@@ -322,18 +338,15 @@ end;
 
 { ADDRESS: MAIN 0x00070b40 }
 procedure TInfobox2.DrawInfoGroupHeader(Group: ShortInt);
-type
-  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
-  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 begin
   if Group = 2 then
-    with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
+    with InfoTables.GroupLayouts^[Group] do
       with Building^ do
         {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
           HeaderWidth, 0, TextAlignLeft,
-          PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
+          InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
-    with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
+    with InfoTables.GroupLayouts^[Group] do
       {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
         HeaderWidth, 0, TextAlignLeft, Text);
 end;
@@ -344,7 +357,7 @@ type
   TInfoFooterRules = GFX.TByteIndexedPlacementRules;
   PInfoFooterRules = ^TInfoFooterRules;
 begin
-  with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
+  with InfoTables.GroupLayouts^[Group] do
     case Group of
       1:
         {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
@@ -360,22 +373,16 @@ begin
     end;
 end;
 
-type
-  TInfoBoxGroupButtonFlags = TInfoBoxGroupButtonMaskTable;
-  PInfoBoxGroupButtonFlags = ^TInfoBoxGroupButtonFlags;
-  TInfoBoxModeGroupFlags = TInfoBoxModeGroupMaskTable;
-  PInfoBoxModeGroupFlags = ^TInfoBoxModeGroupFlags;
-
 { ADDRESS: MAIN 0x00070d3a }
 procedure TInfobox2.DrawInfoGroup(Group: ShortInt);
 var
   ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
-    if (PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, ButtonIndex] <> 0)
+    if (InfoTables.GroupButtonMasks^[Group, ButtonIndex] <> 0)
       {$IFDEF MULTIPLAYER}and (not LanMatch or (ButtonIndex <> 4)){$ENDIF} then
       PlaceInfoBoxButton(ButtonIndex);
-  with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
+  with InfoTables.GroupLayouts^[Group] do
   begin
     if HasHeader <> 0 then
       DrawInfoGroupHeader(Group);
@@ -391,8 +398,6 @@ procedure TInfobox2.LoadInfoBoxData;
 type
   TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
   PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;
-  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
-  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 const
   LayoutFieldWidth = 5;
   AlignmentKeywordWidth = 5;
@@ -491,7 +496,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   for LayoutIndex := 0 to 7 do
-    with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[LayoutIndex] do
+    with InfoTables.GroupLayouts^[LayoutIndex] do
     begin
       Read(DataFile, MinimumWindowWidth);
       Read(DataFile, HeightAdvance);
@@ -515,7 +520,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   for ButtonIndex := 0 to 8 do
-    with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
+    with InfoTables.Buttons^[ButtonIndex] do
     begin
       Read(DataFile, Left);
       Read(DataFile, Width);
@@ -530,9 +535,9 @@ begin
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, ButtonIndex] := 0
+        InfoTables.GroupButtonMasks^[LayoutIndex, ButtonIndex] := 0
       else
-        PInfoBoxGroupButtonFlags(MAP.InfoBoxTables.GroupButtonMasks)^[LayoutIndex, ButtonIndex] := 1;
+        InfoTables.GroupButtonMasks^[LayoutIndex, ButtonIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -544,9 +549,9 @@ begin
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
-        PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 0
+        InfoTables.ModeGroupMasks^[ModeIndex, LayoutIndex] := 0
       else
-        PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[ModeIndex, LayoutIndex] := 1;
+        InfoTables.ModeGroupMasks^[ModeIndex, LayoutIndex] := 1;
     end;
     ReadLn(DataFile);
   end;
@@ -582,7 +587,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   for LayoutIndex := 0 to 7 do
-    with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[LayoutIndex] do
+    with InfoTables.GroupLayouts^[LayoutIndex] do
     begin
       Read(DataFile, Text);
       ReadLn(DataFile);
@@ -591,7 +596,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   for ButtonIndex := 0 to 8 do
-    with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
+    with InfoTables.Buttons^[ButtonIndex] do
     begin
       Read(DataFile, Text);
       ReadLn(DataFile);
@@ -599,7 +604,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   for NameIndex := 0 to 9 do
-    ReadLn(DataFile, PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[NameIndex]);
+    ReadLn(DataFile, InfoTables.CategoryNames^[NameIndex]);
   CloseFile(DataFile);
   {$I+}
 {$IFDEF HD}
@@ -645,47 +650,47 @@ end;
 { ADDRESS: MAIN 0x000717f3 }
 procedure TInfobox2.InitializeInfoBoxEntryBitmaps;
 begin
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[0] do
+  with InfoTables.Buttons^[0] do
   begin
     ReleasedBitmapIndex := 0;
     PressedBitmapIndex := 1;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[1] do
+  with InfoTables.Buttons^[1] do
   begin
     ReleasedBitmapIndex := 2;
     PressedBitmapIndex := 3;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[2] do
+  with InfoTables.Buttons^[2] do
   begin
     ReleasedBitmapIndex := 4;
     PressedBitmapIndex := 5;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[3] do
+  with InfoTables.Buttons^[3] do
   begin
     ReleasedBitmapIndex := 0;
     PressedBitmapIndex := 1;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[4] do
+  with InfoTables.Buttons^[4] do
   begin
     ReleasedBitmapIndex := 0;
     PressedBitmapIndex := 1;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[5] do
+  with InfoTables.Buttons^[5] do
   begin
     ReleasedBitmapIndex := 6;
     PressedBitmapIndex := 7;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[6] do
+  with InfoTables.Buttons^[6] do
   begin
     ReleasedBitmapIndex := 6;
     PressedBitmapIndex := 7;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[7] do
+  with InfoTables.Buttons^[7] do
   begin
     ReleasedBitmapIndex := 6;
     PressedBitmapIndex := 7;
   end;
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[8] do
+  with InfoTables.Buttons^[8] do
   begin
     ReleasedBitmapIndex := 6;
     PressedBitmapIndex := 7;
@@ -762,7 +767,7 @@ var
   RowIndex, GroupIndex, ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
-    PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible := 0;
+    InfoTables.Buttons^[ButtonIndex].Visible := 0;
 {$IFDEF HD}
   if DisplayMode = UntrackedBuildingInfoMode then
   begin
@@ -787,7 +792,7 @@ begin
         (TerrainBaseKindMap^[SelectedPoint.TileX, SelectedPoint.TileY] <> WaterTerrainKind) then
       begin
         for GroupIndex := 0 to 7 do
-          if PInfoBoxModeGroupFlags(MAP.InfoBoxTables.ModeGroupMasks)^[DisplayMode, GroupIndex] <> 0 then
+          if InfoTables.ModeGroupMasks^[DisplayMode, GroupIndex] <> 0 then
             DrawInfoGroup(GroupIndex);
       end
       else
@@ -1007,7 +1012,7 @@ end;
 { ADDRESS: MAIN 0x00072478 }
 function PointInInfoBoxButton(X, Y: Integer; ButtonIndex: ShortInt): Boolean;
 begin
-  with PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex] do
+  with InfoTables.Buttons^[ButtonIndex] do
     if (Left <= X) and (Top <= Y) and (Left + Width >= X) and (Top + Height >= Y) then
       PointInInfoBoxButton := True
     else
@@ -1126,13 +1131,13 @@ var
   ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
-    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
+    if (InfoTables.Buttons^[ButtonIndex].Visible <> 0) and
       PointInInfoBoxButton(X, Y, ButtonIndex) then
     begin
       DrawInfoBoxPressedButton(ButtonIndex);
       Infoimage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
-      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 1;
+      InfoTables.Buttons^[ButtonIndex].Pressed := 1;
     end;
 end;
 
@@ -1142,15 +1147,15 @@ var
   ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 8 do
-    if (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Visible <> 0) and
-      (PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed <> 0) then
+    if (InfoTables.Buttons^[ButtonIndex].Visible <> 0) and
+      (InfoTables.Buttons^[ButtonIndex].Pressed <> 0) then
     begin
       DrawInfoBoxReleasedButton(ButtonIndex);
       Infoimage.Refresh;
       PlaySoundEffect(SoundButtonLow);
       if PointInInfoBoxButton(X, Y, ButtonIndex) then
         DispatchInfoBoxAction(ButtonIndex);
-      PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 0;
+      InfoTables.Buttons^[ButtonIndex].Pressed := 0;
     end;
 end;
 

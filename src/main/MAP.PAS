@@ -1099,6 +1099,23 @@ type
     Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
   end;
   PRaisedCellQueue = ^TRaisedCellQueue;
+  TTerrainPresetSignedGrid = array[0..4, 0..4] of SmallInt;
+  PTerrainPresetSignedGrid = ^TTerrainPresetSignedGrid;
+  TMapWorkspaceView = packed record
+    case Byte of
+      0: (ScatterOdds, ScatterRadius, CentralRadius, CentralOdds, OffsetCentralOdds: PMapDataGrid;
+        PrimaryPolygonCount, SecondaryPolygonCount, PrimaryPolygonRadius, SecondaryPolygonRadius: PMapDataGrid;
+        PrimaryPolygonJitter, SecondaryPolygonJitter: PTerrainPresetSignedGrid;
+        TerrainEditHeight, TerrainEditStructure: PLocalByteGrid;
+        TerrainPolygonMask, TerrainPolygonBackup: PLocalWordGrid;
+        TerrainProgress, CreditWindow, PauseWindow: Pointer);
+      1: (SignedPrefix: array[0..4] of Pointer;
+        SignedPrimaryPolygonCount, SignedSecondaryPolygonCount: PTerrainPresetSignedGrid;
+        SignedPrimaryPolygonRadius, SignedSecondaryPolygonRadius: PTerrainPresetSignedGrid);
+  end;
+
+var
+  Workspace: TMapWorkspaceView absolute MapWorkspacePointers;
 
 {$F-}
 { ADDRESS: MAIN 0x00160130 }
@@ -1142,13 +1159,13 @@ begin
       Owner := TileOwnerIdMap^[ScanX, ScanY];
       if (Owner <> 0) and (Owner <> Actor) and
         (StructureTileKindMap^[ScanX, ScanY] <>
-          PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - X, ScanY - Y]) then
+          Workspace.TerrainEditStructure^.Cells[ScanX - X, ScanY - Y]) then
       begin
         Result := True;
         Exit;
       end;
       if TerrainHeightMap^[ScanX, ScanY] <>
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y] then
+        Workspace.TerrainEditHeight^.Cells[ScanX - X, ScanY - Y] then
         for CornerX := ScanX to Integer(GFX.MinInt32(LastMapTileIndex, ScanX + 1)) do
           for CornerY := ScanY to Integer(GFX.MinInt32(LastMapTileIndex, ScanY + 1)) do
           begin
@@ -1217,10 +1234,10 @@ var
       CellStatus: Word;
     begin
       CellStatus := 0;
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
-        if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+      if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> 255 then
+        if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
         begin
-          PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
+          Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
           EditCost := EditCost + PalmRemovalCost;
         end
         else
@@ -1260,29 +1277,29 @@ var
       EditResult := ValidateRaiseTerrainCell(OffsetX + 1, OffsetY + 1);
     if EditResult = 0 then
     begin
-      Inc(PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
+      Inc(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, X + OffsetX);
       DirtyMinY := GFX.MinInt32(DirtyMinY, Y + OffsetY);
       DirtyMaxX := GFX.MaxInt32(DirtyMaxX, X + OffsetX);
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, Y + OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 1 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 1 then
       begin
         EditCost := EditCost + TerrainRaiseToOneCost;
         EnqueueRaisedTerrainCell(OffsetX + X, OffsetY + Y);
       end
       else
         EditCost := EditCost + TerrainRaiseAboveOneCost;
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX + 1, OffsetY] = 2 then
         PropagateTerrainRaise(OffsetX + 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY + 1] = 2 then
         PropagateTerrainRaise(OffsetX, OffsetY + 1);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX - 1, OffsetY] = 2 then
         PropagateTerrainRaise(OffsetX - 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY - 1] = 2 then
         PropagateTerrainRaise(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1314,15 +1331,15 @@ begin
         for ScanY := -EditRadius to EditRadius do
           if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0) and (Y + ScanY <= LastMapTileIndex) then
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[X + ScanX, Y + ScanY];
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[X + ScanX, Y + ScanY];
           end
           else
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := 0;
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
           end;
       DirtyMinX := X;
       DirtyMaxX := X;
@@ -1342,9 +1359,9 @@ begin
           for ScanY := Integer(MaxInt32(0, Y - EditRadius)) to Integer(MinInt32(LastMapTileIndex, Y + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
+              Workspace.TerrainEditHeight^.Cells[ScanX - X, ScanY - Y];
             StructureTileKindMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - X, ScanY - Y];
+              Workspace.TerrainEditStructure^.Cells[ScanX - X, ScanY - Y];
             if TerrainHeightMap^[ScanX, ScanY] = 1 then
               if IsRaisedTerrainCellQueued(Byte(ScanX), Byte(ScanY)) <> 0 then
                 WORLDOBJ.UpdateCellRegionMembership(Byte(ScanX), Byte(ScanY));
@@ -1402,8 +1419,8 @@ var
       CellStatus: Word;
     begin
       CellStatus := 0;
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
+      if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
       { kept: CellStatus is still 0 here, but dropping the test changes the generated code. }
       if CellStatus = 0 then
         if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
@@ -1429,24 +1446,24 @@ var
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX + 1, OffsetY + 1);
     if EditResult = 0 then
     begin
-      Inc(PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
+      Inc(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, VertexX + OffsetX);
       DirtyMinY := GFX.MinInt32(DirtyMinY, VertexY + OffsetY);
       DirtyMaxX := GFX.MaxInt32(DirtyMaxX, VertexX + OffsetX);
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, VertexY + OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 1 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 1 then
         EnqueueFreeRaisedTerrainCell(OffsetX + VertexX, OffsetY + VertexY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX + 1, OffsetY] = 2 then
         PropagateFreeTerrainRaise(OffsetX + 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY + 1] = 2 then
         PropagateFreeTerrainRaise(OffsetX, OffsetY + 1);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX - 1, OffsetY] = 2 then
         PropagateFreeTerrainRaise(OffsetX - 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY - 1] = 2 then
         PropagateFreeTerrainRaise(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1475,15 +1492,15 @@ begin
           if (VertexX + ScanX >= 0) and (VertexX + ScanX <= LastMapTileIndex) and (VertexY + ScanY >= 0) and
             (VertexY + ScanY <= LastMapTileIndex) then
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[VertexX + ScanX, VertexY + ScanY];
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[VertexX + ScanX, VertexY + ScanY];
           end
           else
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := 0;
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
           end;
       DirtyMinX := VertexX;
       DirtyMaxX := VertexX;
@@ -1498,9 +1515,9 @@ begin
             Integer(GFX.MinInt32(LastMapTileIndex, VertexY + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
+              Workspace.TerrainEditHeight^.Cells[ScanX - VertexX, ScanY - VertexY];
             StructureTileKindMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
+              Workspace.TerrainEditStructure^.Cells[ScanX - VertexX, ScanY - VertexY];
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
       end;
@@ -1565,10 +1582,10 @@ var
       Exit;
     end;
 {$ENDIF}
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> 255 then
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> 255 then
+      if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       begin
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1577,10 +1594,10 @@ var
         FailureX := OffsetX + X;
         FailureY := OffsetY + Y;
       end;
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] <> 255 then
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] <> 255 then
+      if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
       begin
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1589,10 +1606,10 @@ var
         FailureX := OffsetX + X + 1;
         FailureY := OffsetY + Y;
       end;
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] <> 255 then
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] <> 255 then
+      if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
       begin
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1601,11 +1618,11 @@ var
         FailureX := OffsetX + X;
         FailureY := OffsetY + Y + 1;
       end;
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] =
+    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
+      if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] =
         PalmTreeTileKind then
       begin
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := 255;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1653,26 +1670,26 @@ var
       end;
     if EditResult = 0 then
     begin
-      Dec(PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
+      Dec(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, X + OffsetX);
       DirtyMinY := GFX.MinInt32(DirtyMinY, Y + OffsetY);
       DirtyMaxX := GFX.MaxInt32(DirtyMaxX, X + OffsetX);
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, Y + OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 0 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 0 then
         EditCost := EditCost + TerrainLowerToZeroCost
       else
         EditCost := EditCost + TerrainLowerAboveZeroCost;
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX + 1, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX + 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY + 1] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX, OffsetY + 1);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX - 1, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX - 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY - 1] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1694,15 +1711,15 @@ begin
         for ScanY := -EditRadius to EditRadius do
           if GFX.IsValidMapPoint(X + ScanX, Y + ScanY) then
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[X + ScanX, Y + ScanY];
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[X + ScanX, Y + ScanY];
           end
           else
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := 0;
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
           end;
       DirtyMinX := X;
       DirtyMaxX := X;
@@ -1722,9 +1739,9 @@ begin
           for ScanY := Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - X, ScanY - Y];
+              Workspace.TerrainEditHeight^.Cells[ScanX - X, ScanY - Y];
             StructureTileKindMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - X, ScanY - Y];
+              Workspace.TerrainEditStructure^.Cells[ScanX - X, ScanY - Y];
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
         RedrawMapBetweenPoints(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
@@ -1771,14 +1788,14 @@ var
       Exit;
     end;
 {$ENDIF}
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
-      PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := 255;
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
-      PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := 255;
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
-      PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := 255;
-    if PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = PalmTreeTileKind then
-      PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := 255;
+    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
+      Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
+    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
+      Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] := 255;
+    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
+      Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := 255;
+    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] = PalmTreeTileKind then
+      Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := 255;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
@@ -1797,22 +1814,22 @@ var
         EditResult := StatusRiverInWay;
     if EditResult = 0 then
     begin
-      Dec(PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
+      Dec(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, VertexX + OffsetX);
       DirtyMinY := GFX.MinInt32(DirtyMinY, VertexY + OffsetY);
       DirtyMaxX := GFX.MaxInt32(DirtyMaxX, VertexX + OffsetX);
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, VertexY + OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX + 1, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX + 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY + 1] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX, OffsetY + 1);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX - 1, OffsetY] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX - 1, OffsetY);
-      if PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] -
-        PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
+      if Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY - 1] -
+        Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY] = 2 then
         PropagateFreeTerrainLower(OffsetX, OffsetY - 1);
     end;
   end;
@@ -1830,15 +1847,15 @@ begin
         for ScanY := -EditRadius to EditRadius do
           if GFX.IsValidMapPoint(VertexX + ScanX, VertexY + ScanY) then
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[VertexX + ScanX, VertexY + ScanY];
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] :=
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] :=
               StructureTileKindMap^[VertexX + ScanX, VertexY + ScanY];
           end
           else
           begin
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX, ScanY] := 0;
-            PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
           end;
       DirtyMinX := VertexX;
       DirtyMaxX := VertexX;
@@ -1853,9 +1870,9 @@ begin
             Integer(GFX.MinInt32(LastMapTileIndex, VertexY + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
+              Workspace.TerrainEditHeight^.Cells[ScanX - VertexX, ScanY - VertexY];
             StructureTileKindMap^[ScanX, ScanY] :=
-              PLocalByteGrid(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - VertexX, ScanY - VertexY];
+              Workspace.TerrainEditStructure^.Cells[ScanX - VertexX, ScanY - VertexY];
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
       end;
@@ -2385,11 +2402,11 @@ var
       Numerator := EdgeEnd.X - EdgeStart.X;
       Slope := Numerator / (EdgeEnd.Y - EdgeStart.Y);
       CrossAxis := EdgeStart.X;
-      PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
+      Workspace.TerrainPolygonMask^[EdgeStart.X, EdgeStart.Y] := 1;
       for AxisIndex := EdgeStart.Y + 1 to EdgeEnd.Y do
       begin
         CrossAxis := CrossAxis + Slope;
-        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[Round(CrossAxis), AxisIndex] := 1;
+        Workspace.TerrainPolygonMask^[Round(CrossAxis), AxisIndex] := 1;
       end;
     end
     else
@@ -2399,11 +2416,11 @@ var
       Numerator := EdgeEnd.Y - EdgeStart.Y;
       Slope := Numerator / (EdgeEnd.X - EdgeStart.X);
       CrossAxis := EdgeStart.Y;
-      PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
+      Workspace.TerrainPolygonMask^[EdgeStart.X, EdgeStart.Y] := 1;
       for AxisIndex := EdgeStart.X + 1 to EdgeEnd.X do
       begin
         CrossAxis := CrossAxis + Slope;
-        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[AxisIndex, Round(CrossAxis)] := 1;
+        Workspace.TerrainPolygonMask^[AxisIndex, Round(CrossAxis)] := 1;
       end;
     end;
   end;
@@ -2415,8 +2432,8 @@ begin
     for OffsetX := -Radius to Radius do
       for OffsetY := -Radius to Radius do
       begin
-        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 0;
-        PLocalWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] :=
+        Workspace.TerrainPolygonMask^[OffsetX, OffsetY] := 0;
+        Workspace.TerrainPolygonBackup^[OffsetX, OffsetY] :=
           TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY];
       end;
     CornerMinusXMinusY.X := -(LongInt(Random(Radius) + 1));
@@ -2434,25 +2451,25 @@ begin
     for OffsetY := -Radius to Radius do
     begin
       OffsetX := -Radius;
-      while (PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and (OffsetX <= Radius) do
+      while (Workspace.TerrainPolygonMask^[OffsetX, OffsetY] = 0) and (OffsetX <= Radius) do
         Inc(OffsetX);
       if OffsetX < Radius then
       begin
         FirstEdgeX := OffsetX;
         OffsetX := Radius;
-        while (PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and
+        while (Workspace.TerrainPolygonMask^[OffsetX, OffsetY] = 0) and
           (OffsetX > FirstEdgeX) do
           Dec(OffsetX);
         LastEdgeX := OffsetX;
         for OffsetX := FirstEdgeX to LastEdgeX do
-          PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 1;
+          Workspace.TerrainPolygonMask^[OffsetX, OffsetY] := 1;
       end;
     end;
     for OffsetX := -Radius to Radius do
       for OffsetY := -Radius to Radius do
         repeat
-        until (Integer(PLocalWordGrid(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] +
-              PLocalWordGrid(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
+        until (Integer(Workspace.TerrainPolygonMask^[OffsetX, OffsetY] +
+              Workspace.TerrainPolygonBackup^[OffsetX, OffsetY]) <=
             TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
           (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
           (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
@@ -2468,8 +2485,6 @@ type
   TTerrainPathPoint = packed record
     X, Y: Integer;
   end;
-  PTerrainPresetSignedGrid = ^TTerrainPresetSignedGrid;
-  TTerrainPresetSignedGrid = array[0..4, 0..4] of SmallInt;
 var
   PathPoints: array[0..PathSegmentCount] of TTerrainPathPoint;
   SegmentPercent: Integer;
@@ -2487,44 +2502,44 @@ begin
   PathPoints[PathSegmentCount] := PathPoints[0];
   for PathIndex := 0 to PathSegmentCount - 1 do
   begin
-    for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonCountSlot])^[TerrainPresetRow,
+    for PolygonIndex := 1 to Workspace.SignedPrimaryPolygonCount^[TerrainPresetRow,
       TerrainPresetColumn] do
     begin
       SegmentPercent := Random(PercentScale + 1);
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].X +
-        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+        LongInt(Random(Workspace.PrimaryPolygonJitter^[
               TerrainPresetRow, TerrainPresetColumn])) -
-        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+        LongInt(Workspace.PrimaryPolygonJitter^[
             TerrainPresetRow, TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].Y +
-        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+        LongInt(Random(Workspace.PrimaryPolygonJitter^[
               TerrainPresetRow, TerrainPresetColumn])) -
-        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+        LongInt(Workspace.PrimaryPolygonJitter^[
             TerrainPresetRow, TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
-        Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
+        Random(Workspace.SignedPrimaryPolygonRadius^[TerrainPresetRow,
             TerrainPresetColumn]) + 1);
     end;
-    for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonCountSlot])^[TerrainPresetRow,
+    for PolygonIndex := 1 to Workspace.SignedSecondaryPolygonCount^[TerrainPresetRow,
       TerrainPresetColumn] do
     begin
       SegmentPercent := Random(PercentScale + 1);
       PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].X +
-        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[
+        LongInt(Random(Workspace.SecondaryPolygonJitter^[
               TerrainPresetRow, TerrainPresetColumn])) -
-        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+        LongInt(Workspace.PrimaryPolygonJitter^[
             TerrainPresetRow, TerrainPresetColumn] div 2);
       PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
         PathPoints[PathIndex].Y +
-        LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[
+        LongInt(Random(Workspace.SecondaryPolygonJitter^[
               TerrainPresetRow, TerrainPresetColumn])) -
-        LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[
+        LongInt(Workspace.PrimaryPolygonJitter^[
             TerrainPresetRow, TerrainPresetColumn] div 2);
       RaiseRandomTerrainPolygon(PolygonX, PolygonY,
-        Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
+        Random(Workspace.SignedSecondaryPolygonRadius^[TerrainPresetRow,
             TerrainPresetColumn]) + 1);
     end;
   end;
@@ -2563,11 +2578,11 @@ end;
 procedure GenerateCentralTerrain;
 begin
   ScatterTerrainPolygonsInCircle(125, 125,
-    PMapDataGrid(MapWorkspacePointers[CentralRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn],
-    PMapDataGrid(MapWorkspacePointers[CentralOddsSlot])^[TerrainPresetRow, TerrainPresetColumn], 35);
+    Workspace.CentralRadius^[TerrainPresetRow, TerrainPresetColumn],
+    Workspace.CentralOdds^[TerrainPresetRow, TerrainPresetColumn], 35);
   ScatterTerrainPolygonsInCircle(Random(50) + 100, Random(50) + 100,
-    PMapDataGrid(MapWorkspacePointers[CentralRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn] - 30,
-    PMapDataGrid(MapWorkspacePointers[OffsetCentralOddsSlot])^[TerrainPresetRow, TerrainPresetColumn], 20);
+    Workspace.CentralRadius^[TerrainPresetRow, TerrainPresetColumn] - 30,
+    Workspace.OffsetCentralOdds^[TerrainPresetRow, TerrainPresetColumn], 20);
 end;
 
 { ADDRESS: MAIN 0x001641b5 }
@@ -2577,8 +2592,8 @@ var
 begin
   for CircleIndex := 1 to CircleCount do
     ScatterTerrainPolygonsInCircle(Random(200) + 25, Random(200) + 25,
-      Random(10) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn]),
-      Random(15) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^[TerrainPresetRow, TerrainPresetColumn]), 15);
+      Random(10) + Integer(Workspace.ScatterRadius^[TerrainPresetRow, TerrainPresetColumn]),
+      Random(15) + Integer(Workspace.ScatterOdds^[TerrainPresetRow, TerrainPresetColumn]), 15);
 end;
 
 { ADDRESS: MAIN 0x0016424f }
@@ -3252,15 +3267,15 @@ begin
   Assign(MapFile, GameDataDirectory + 'Maperste.dat');
   Reset(MapFile);
   ReadLn(MapFile);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[ScatterRadiusSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[CentralRadiusSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[CentralOddsSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[OffsetCentralOddsSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[PrimaryPolygonCountSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[SecondaryPolygonCountSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^);
+  ReadMapDataGrid(Workspace.ScatterOdds^);
+  ReadMapDataGrid(Workspace.ScatterRadius^);
+  ReadMapDataGrid(Workspace.CentralRadius^);
+  ReadMapDataGrid(Workspace.CentralOdds^);
+  ReadMapDataGrid(Workspace.OffsetCentralOdds^);
+  ReadMapDataGrid(Workspace.PrimaryPolygonCount^);
+  ReadMapDataGrid(Workspace.SecondaryPolygonCount^);
+  ReadMapDataGrid(Workspace.PrimaryPolygonRadius^);
+  ReadMapDataGrid(Workspace.SecondaryPolygonRadius^);
   ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^);
   ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^);
   Close(MapFile);
