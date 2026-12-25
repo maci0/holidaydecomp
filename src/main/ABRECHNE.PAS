@@ -280,7 +280,7 @@ var
   ScenarioWon: Boolean;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
-    0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
+    0: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     2: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
     3:
@@ -302,14 +302,14 @@ begin
 {$IFDEF ENGLISH}
     8: ScenarioWon := HasSingleRegionAtThreshold42;
     9: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
-    10: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2021;
+    10: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2021;
     11: ScenarioWon := HasNineScenario11Objects(1);
-    12: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2001;
+    12: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2001;
     13: ScenarioWon := AllRegionsMeetScenario13Threshold;
 {$ENDIF}
     7:
       ScenarioWon :=
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001) or
+        (Integer(PCalendarState(GameCalendar)^.GetYear) >= 2001) or
         (ComputeActorNetWorth(1) >= 1000000);
   end;
   HasPlayerWonScenario := ScenarioWon;
@@ -327,27 +327,27 @@ begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    1: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
-    2: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
-    3: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
-    4: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;
-    5: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;
-    6: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    1: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
+    2: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
+    3: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
+    4: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2027;
+    5: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2007;
+    6: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2017;
 {$IFDEF ENGLISH}
-    8: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2016;
-    9: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
+    8: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2016;
+    9: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2011;
     10:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    11: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
+    11: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2026;
     12:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    13: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
+    13: ScenarioLost := PCalendarState(GameCalendar)^.GetYear = 2026;
 {$ENDIF}
     7:
       begin
@@ -396,10 +396,10 @@ begin
   if LanMatch then
   begin
     if LanCoop then
-      LanOutcome := DecideCoopOutcome(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^), ComputeActorNetWorth(1),
+      LanOutcome := DecideCoopOutcome(PCalendarState(GameCalendar)^.GetYear, ComputeActorNetWorth(1),
         RichestRivalWorth, MAP.FinanceTerms.LoanLimit, GELDMENU.LanPreviousFinanceTotal(1))
     else
-    LanOutcome := DecideLanOutcome(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^),
+    LanOutcome := DecideLanOutcome(PCalendarState(GameCalendar)^.GetYear,
       ComputeActorNetWorth(1), ComputeActorNetWorth(2), MAP.FinanceTerms.LoanLimit,
       GELDMENU.LanPreviousFinanceTotal(1), GELDMENU.LanPreviousFinanceTotal(2));
     if LanOutcome <> LanInProgress then LANGAME.ShowLanOutcome;
@@ -2059,7 +2059,7 @@ begin
   begin
     with FirstChildCursor^ do
       if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
+        (Integer(PCalendarState(GameCalendar)^.GetYear) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
         if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
@@ -2079,7 +2079,7 @@ begin
   begin
     with SecondChildCursor^ do
       if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod
+        (Integer(PCalendarState(GameCalendar)^.GetYear) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
         if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
@@ -2143,20 +2143,20 @@ var
 {$F+}
 
 begin
-  if GetCalendarDay(@PCalendarFieldsView(GameCalendar)^) <> AccountingClock.DayMark then
+  if PCalendarState(GameCalendar)^.GetDay <> AccountingClock.DayMark then
   begin
     AdvancePlacementCountdowns;
-    AccountingClock.DayMark := GetCalendarDay(@PCalendarFieldsView(GameCalendar)^);
+    AccountingClock.DayMark := PCalendarState(GameCalendar)^.GetDay;
   end
   else
   begin
     Inc(AccountingClock.Tick);
-    if (AccountingClock.Tick > 12) and (GetCalendarDay(@PCalendarFieldsView(GameCalendar)^) = 1) then
+    if (AccountingClock.Tick > 12) and (PCalendarState(GameCalendar)^.GetDay = 1) then
     begin
       AccountingClock.Tick := 0;
-      if GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1 then RunAnnualAccountingRollover;
+      if PCalendarState(GameCalendar)^.GetMonth = 1 then RunAnnualAccountingRollover;
     end;
-    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^) = 1) and (AccountingClock.Tick = 5) then CheckScenarioOutcome;
+    if (PCalendarState(GameCalendar)^.GetMonth = 1) and (AccountingClock.Tick = 5) then CheckScenarioOutcome;
     RunAccountingPhase(Word(AccountingClock.Tick));
   end;
 end;

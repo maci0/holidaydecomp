@@ -27,14 +27,6 @@ type
   PMonthNameTable = ^TMonthNameTable;
   TStatusMessageTable = array[1..31] of string;
   PStatusMessageTable = ^TStatusMessageTable;
-  { The calendar record GetCalendarDay, GetCalendarMonth and GetCalendarYear read: +4 and +5
-    are the two Byte counters AdvanceCalendarDay advances, +6 the Word year GetCalendarYear returns. }
-  TCalendarFieldsView = packed record
-    MonthNamePointerByte0, MonthNamePointerByte1, MonthNamePointerByte2, MonthNamePointerByte3: Byte;
-    Day, Month: Byte;
-    Year: Word;
-  end;
-  PCalendarFieldsView = ^TCalendarFieldsView;
   TCoordinateQueuePointers = packed record
     Values, XCoordinates, YCoordinates: Pointer;
   end;
@@ -56,15 +48,6 @@ type
     X: Word;
     Y: Word;
   end;
-  { The record GetEarlierCalendarMonthName reads: MonthNames at +0 is loaded with les di and
-    indexes a TMonthNameTable, whose 16-byte string[15] entries are what shl ax,4 scales by;
-    Day, Month and Year sit at +4/+5/+6 exactly as in TCalendarFieldsView. }
-  TCalendarTextView = packed record
-    MonthNames: Pointer;
-    Day, Month: Byte;
-    Year: Word;
-  end;
-  PCalendarTextView = ^TCalendarTextView;
   PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = TMultiTileFootprintView;
@@ -127,11 +110,23 @@ const
   ByteIndexedPlacementSizeCheck = 1 div Ord(SizeOf(TByteIndexedPlacementRules) = 5120);
 type
   { The native object has eight data bytes followed by its constructor VMT word. }
+  PCalendarState = ^TCalendarState;
   TCalendarState = object
     MonthNames: PMonthNameTable;
     Day, Month: Byte;
     Year: Word;
     constructor Initialize;
+    procedure AdvanceDay;
+    function FormatDate: string;
+    function GetEarlierMonthName(MonthsBefore: LongInt): string;
+    function FormatEarlierYear(YearsBefore: LongInt): string;
+    function GetMonthName: string;
+    function FormatYear: string;
+    function GetDay: Byte;
+    function GetMonth: Byte;
+    function GetYear: Word;
+    procedure WriteDate(var Stream: file);
+    procedure ReadDate(var Stream: file);
   end;
   TSignedMapPoint = packed record
     X, Y: SmallInt;
@@ -140,17 +135,6 @@ type
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
 
-procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
-function FormatCalendarDate(var Calendar: TCalendarTextView): string;
-function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): string;
-function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): string;
-function GetCalendarMonthName(var Calendar: TCalendarTextView): string;
-function FormatCalendarYear(var Calendar: TCalendarFieldsView): string;
-function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
-function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
-function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
-procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
-procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(ClassID: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
 procedure InitializeByteBuffer(var Buffer: PByteValue);
@@ -282,23 +266,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000600eb }
-procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
+procedure TCalendarState.AdvanceDay;
 begin
-  Inc(Calendar.Day);
-  if CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then
+  Inc(Day);
+  if CalendarMonthLengths[Year mod 4, Month] < Day then
   begin
-    Calendar.Day := 1;
-    Inc(Calendar.Month);
-    if Calendar.Month > 12 then
+    Day := 1;
+    Inc(Month);
+    if Month > 12 then
     begin
-      Inc(Calendar.Year);
-      Calendar.Month := 1;
+      Inc(Year);
+      Month := 1;
     end;
   end;
 end;
 
 { ADDRESS: MAIN 0x00060148 }
-function FormatCalendarDate(var Calendar: TCalendarTextView): string;
+function TCalendarState.FormatDate: string;
 const
   FirstOrdinalSuffix = 'st';
   SecondOrdinalSuffix = 'nd';
@@ -311,7 +295,7 @@ var
 begin
   case MAP.LocaleMode of
     1, 2:
-      case Calendar.Day of
+      case Day of
         1, 21, 31: Suffix := FirstOrdinalSuffix;
         2, 22: Suffix := SecondOrdinalSuffix;
         3, 23: Suffix := ThirdOrdinalSuffix;
@@ -321,76 +305,76 @@ begin
     0: Suffix := DayPeriod;
     3: Suffix := '';
   end;
-  FormatCalendarDate := IntToStr(Calendar.Day) + Suffix + DateSpace +
-    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month] + DateSpace + IntToStr(Calendar.Year);
+  FormatDate := IntToStr(Day) + Suffix + DateSpace +
+    MonthNames^[Month] + DateSpace + IntToStr(Year);
 end;
 
 { ADDRESS: MAIN 0x00060263 }
-function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): string;
+function TCalendarState.GetEarlierMonthName(MonthsBefore: LongInt): string;
 const
   { Keeps Month - MonthsBefore non-negative before mod 12 across the supported range. }
   CalendarMonthWrapBias = $1D4BF;
 begin
-  if (Calendar.Year - 1996) * 12 + Calendar.Month > MonthsBefore then
-    GetEarlierCalendarMonthName :=
-      PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + CalendarMonthWrapBias - MonthsBefore) mod 12) + 1]
+  if (Year - 1996) * 12 + Month > MonthsBefore then
+    GetEarlierMonthName :=
+      MonthNames^[((Month + CalendarMonthWrapBias - MonthsBefore) mod 12) + 1]
   else
-    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
+    GetEarlierMonthName := MonthNames^[1];
 end;
 
 { ADDRESS: MAIN 0x000602ef }
-function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): string;
+function TCalendarState.FormatEarlierYear(YearsBefore: LongInt): string;
 begin
-  FormatEarlierCalendarYear := IntToStr(MaxInt32(1996, Calendar.Year - YearsBefore));
+  FormatEarlierYear := IntToStr(MaxInt32(1996, Year - YearsBefore));
 end;
 
 { ADDRESS: MAIN 0x0006032c }
-function GetCalendarMonthName(var Calendar: TCalendarTextView): string;
+function TCalendarState.GetMonthName: string;
 begin
-  GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];
+  GetMonthName := MonthNames^[Month];
 end;
 
 { ADDRESS: MAIN 0x00060357 }
-function FormatCalendarYear(var Calendar: TCalendarFieldsView): string;
+function TCalendarState.FormatYear: string;
 begin
-  FormatCalendarYear := IntToStr(Calendar.Year);
+  FormatYear := IntToStr(Year);
 end;
 
 { ADDRESS: MAIN 0x00060382 }
-function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
+function TCalendarState.GetDay: Byte;
 begin
-  GetCalendarDay := Calendar^.Day;
+  GetDay := Day;
 end;
 
 { ADDRESS: MAIN 0x00060397 }
-function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
+function TCalendarState.GetMonth: Byte;
 begin
-  GetCalendarMonth := Calendar^.Month;
+  GetMonth := Month;
 end;
 
 { ADDRESS: MAIN 0x000603ac }
-function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
+function TCalendarState.GetYear: Word;
 begin
-  GetCalendarYear := Calendar^.Year;
+  GetYear := Year;
 end;
 
 { ADDRESS: MAIN 0x000603c1 }
-procedure WriteCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
+procedure TCalendarState.WriteDate(var Stream: file);
 begin
   {$I-}
-  BlockWrite(Stream, Calendar.Day, 1);
-  BlockWrite(Stream, Calendar.Month, 1);
-  BlockWrite(Stream, Calendar.Year, 2);
+  BlockWrite(Stream, Day, 1);
+  BlockWrite(Stream, Month, 1);
+  BlockWrite(Stream, Year, 2);
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060413 }
-procedure ReadCalendarDate(var Stream: file; var Calendar: TCalendarFieldsView);
+procedure TCalendarState.ReadDate(var Stream: file);
 begin
   {$I-}
-  BlockRead(Stream, Calendar.Day, 1);
-  BlockRead(Stream, Calendar.Month, 1);
-  BlockRead(Stream, Calendar.Year, 2);
+  BlockRead(Stream, Day, 1);
+  BlockRead(Stream, Month, 1);
+  BlockRead(Stream, Year, 2);
   {$I+}
 end;
 
@@ -1598,13 +1582,13 @@ end;
 { ADDRESS: MAIN 0x00062bae }
 procedure WriteGameCalendar(var Stream: file);
 begin
-  WriteCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
+  PCalendarState(MAP.GameCalendar)^.WriteDate(Stream);
 end;
 
 { ADDRESS: MAIN 0x00062bc5 }
 procedure ReadGameCalendar(var Stream: file);
 begin
-  ReadCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
+  PCalendarState(MAP.GameCalendar)^.ReadDate(Stream);
 end;
 
 {$IFNDEF ENGLISH}

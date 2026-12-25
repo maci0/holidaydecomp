@@ -853,10 +853,10 @@ begin
                 Integer(FinanceItemBounds^[111].Left) + Sample * Width div (Count - 1),
                 Round(Rows[(First + Sample) mod HistorySampleCapacity, Series] * Scale + Origin));
         end;
-        DrawFinanceText(116, 2, GFX.GetEarlierCalendarMonthName(120, GFX.PCalendarTextView(MAP.GameCalendar)^) + ' ' +
-            GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^));
-        DrawFinanceText(117, 0, GFX.GetCalendarMonthName(GFX.PCalendarTextView(MAP.GameCalendar)^) + ' ' +
-            GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^));
+        DrawFinanceText(116, 2, GFX.PCalendarState(MAP.GameCalendar)^.GetEarlierMonthName(120) + ' ' +
+            GFX.PCalendarState(MAP.GameCalendar)^.FormatEarlierYear(10));
+        DrawFinanceText(117, 0, GFX.PCalendarState(MAP.GameCalendar)^.GetMonthName + ' ' +
+            GFX.PCalendarState(MAP.GameCalendar)^.FormatYear);
         case FinanceViewMode of
           2, 3:
             begin

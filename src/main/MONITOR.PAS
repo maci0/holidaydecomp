@@ -399,7 +399,7 @@ begin
   Queue^[MAP.SelectedNewsIndex].SecondAmount := SecondAmount;
   Queue^[MAP.SelectedNewsIndex].TemplateCode := Integer(MessageKind * 3) + LongInt(Random(3));
   Queue^[MAP.SelectedNewsIndex].Kind := MessageKind;
-  Queue^[MAP.SelectedNewsIndex].DateText := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
+  Queue^[MAP.SelectedNewsIndex].DateText := GFX.PCalendarState(MAP.GameCalendar)^.FormatDate;
   Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
   Queue^[MAP.SelectedNewsIndex].EventPoint := EventPoint;
 {$IFDEF MULTIPLAYER}

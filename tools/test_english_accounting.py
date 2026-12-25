@@ -130,6 +130,15 @@ end.
     geld_line = geld_source[:geld_begin].count("\n") + 1
     _, gseg, goff = min(point for point in geld_points if point[0] >= geld_line)
     symbols["GELDMENU.TGeldmenuform.SumRecentFinanceHistory"] = {(gseg, goff)}
+    gfx_source = (ROOT / "src/main/GFX.PAS").read_text()
+    gfx_section = re.split(r"Line numbers for GFX\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    gfx_points = [(int(line), int(segment, 16), int(offset, 16))
+                  for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", gfx_section)]
+    gfx_decl = gfx_source.index("function TCalendarState.GetYear:", gfx_source.index("\nimplementation"))
+    gfx_begin = gfx_source.index("\nbegin\n", gfx_decl) + 1
+    gfx_line = gfx_source[:gfx_begin].count("\n") + 1
+    _, cseg, coff = min(point for point in gfx_points if point[0] >= gfx_line)
+    symbols["GFX.TCalendarState.GetYear"] = {(cseg, coff)}
     return image, symbols, scopes, names
 
 
@@ -174,7 +183,7 @@ class EnglishAccountingTest(unittest.TestCase):
     def providers(self):
         providers = {(2, 0x103C): self.unique("ABRECHNE.ComputeActorNetWorth"),
                      (16, 0x1345): self.unique("GELDMENU.TGeldmenuform.SumRecentFinanceHistory"),
-                     (7, 0x1514): self.unique("GFX.GetCalendarYear"),
+                     (7, 0x1514): self.unique("GFX.TCalendarState.GetYear"),
                      (7, 0x2FCA): self.unique("GFX.GetRegionIdAtCell")}
         for probe, identities in (("ProbeArithmetic", ((35, 0x14A4), (35, 0x14E1))),
                                   ("ProbeMembership", ((35, 0x1899),))):

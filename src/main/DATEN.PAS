@@ -1372,7 +1372,7 @@ begin
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   WORLDOBJ.AdjustActorBalance(0, 1);
-  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
@@ -1411,7 +1411,7 @@ begin
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   WORLDOBJ.AdjustActorBalance(0, 1);
-  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;

@@ -332,7 +332,7 @@ end;
 
 procedure CaptureWorld(var World: TLanWorld);
 var
-  Calendar: PCalendarFieldsView;
+  Calendar: PCalendarState;
   Finance: TGeldmenuform;
   Placement: PPlacementNode;
   First: PFirstBuilding;
@@ -348,7 +348,7 @@ begin
   Header.Outcome := LanOutcome;
   Header.CompanyCount := ActorCountBytes[LastConfiguredActorIndex];
   Header.StormSurge := Byte(StormSurgeActive <> 0);
-  Calendar := PCalendarFieldsView(GameCalendar);
+  Calendar := PCalendarState(GameCalendar);
   Header.Locale := LocaleMode;
   Header.StatusText := LanCompanyStatus;
   Header.StatusSerial := LanCompanyStatusSerial;
@@ -628,19 +628,19 @@ end;
 
 procedure ShowDate(DaysAhead: Integer);
 var
-  Calendar: PCalendarFieldsView;
-  Date: TCalendarFieldsView;
+  Calendar: PCalendarState;
+  Date: TCalendarState;
   I: Integer;
 begin
-  Calendar := PCalendarFieldsView(GameCalendar);
+  Calendar := PCalendarState(GameCalendar);
   Date := Calendar^;
   Date.Day := HostDay;
   Date.Month := HostMonth;
   Date.Year := HostYear;
-  for I := 1 to DaysAhead do GFX.AdvanceCalendarDay(Date);
+  for I := 1 to DaysAhead do Date.AdvanceDay;
   if (Calendar^.Day = Date.Day) and (Calendar^.Month = Date.Month) and (Calendar^.Year = Date.Year) then Exit;
   Calendar^ := Date;
-  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(GameCalendar)^));
+  GFX.DrawRightInfoText(GFX.PCalendarState(GameCalendar)^.FormatDate);
 end;
 
 { The values with which turning the map looks up a figure's place and picture. }

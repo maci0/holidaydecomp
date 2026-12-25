@@ -1303,8 +1303,8 @@ begin
     if LongInt(CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
     begin
       CalendarTicks := 0;
-      GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
-      GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+      GFX.PCalendarState(MAP.GameCalendar)^.AdvanceDay;
+      GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
       {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.UpdateMidiPlayback;
     end;
     { The "* 1" is kept: dropping it changes the generated code. }
@@ -1502,7 +1502,7 @@ begin
 {$ENDIF}
 {$IFDEF HD_WIN32}
   WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
-  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
 {$IFDEF MULTIPLAYER}
   if LanGuest then StartLanGame;
 {$ENDIF}

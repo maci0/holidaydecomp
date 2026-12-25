@@ -503,7 +503,13 @@ def _linked_symbols():
                         'THauptschirm.RestoreMainWindowImageStrips', 'THauptschirm.DrawMainWindowHeading',
                         'THauptschirm.InitializeMainWindowControls', 'THauptschirm.ActivateMainWindowAfterStartup',
                         'THauptschirm.WriteMainWindowState', 'THauptschirm.ReadMainWindowState')),
-            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
+            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize',
+                     'TCalendarState.AdvanceDay', 'TCalendarState.FormatDate',
+                     'TCalendarState.GetEarlierMonthName', 'TCalendarState.FormatEarlierYear',
+                     'TCalendarState.GetMonthName', 'TCalendarState.FormatYear',
+                     'TCalendarState.GetDay', 'TCalendarState.GetMonth',
+                     'TCalendarState.GetYear', 'TCalendarState.WriteDate',
+                     'TCalendarState.ReadDate')),
             ('CREDIT', ('TCreditCloseButton.Activate', 'TCreditform.ShowCredits', 'TCreditform.CloseCredits')),
             ('PAUSE', ('TPauseform.ShowPauseWindow', 'TPauseform.ClosePauseWindow')),
             ('DUMMY', ('TDummyForm.InitializeDummyCloseImage', 'TDummyForm.ReleaseDummyCloseImage')),
@@ -619,7 +625,7 @@ def _linked_symbols():
             assert declaration is not None
             prefix = '\nbegin\n  if (ActorIndex >=' if name == 'ComputeActorAuctionBidLimit' else f'\n{declaration[1]}begin\n'
             if name == 'DispatchAccountingTick':
-                prefix = '\nbegin\n  if GetCalendarDay('
+                prefix = '\nbegin\n  if PCalendarState(GameCalendar)^.GetDay'
             begin = source.index(prefix, implementation + declaration.start()) + 1
             line = source[:begin].count('\n') + 1
             if name == 'TCalendarState.Initialize':
@@ -1515,7 +1521,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         near_providers = {0x5212: 'AdvancePlacementCountdowns', 0x4F64: 'RunAnnualAccountingRollover',
                           0x0512: 'CheckScenarioOutcome', 0x1BF7: 'RunAccountingPhase'}
-        far_providers = {(6, 0x0382): 'GetCalendarDay', (6, 0x0397): 'GetCalendarMonth',
+        far_providers = {(6, 0x0382): 'TCalendarState.GetDay', (6, 0x0397): 'TCalendarState.GetMonth',
                          (7, 0x1EE0): 'TInfobox2.HideInfoBox', (15, 0x203D): 'CompleteTimedPlacement'}
         checked_near, checked_far = 0, 0
         generated = {row['va']: row for row in gen_rebrew_functions.rows()}
@@ -2779,7 +2785,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         native_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        roots = ((6, 0x0148, 283, 'FormatCalendarDate'), (2, 0x26FA, 294, 'RefreshGameWindowState'),
+        roots = ((6, 0x0148, 283, 'TCalendarState.FormatDate'), (2, 0x26FA, 294, 'RefreshGameWindowState'),
                  (2, 0x2820, 336, 'ApplyAudioAndRefreshWindows'), (9, 0x0A54, 2197, 'QueueNewsMessage'),
                  (4, 0x1E9B, 1541, 'THauptschirm.AnimationsTimerTimer'))
         for segment, start, size, name in roots:
@@ -6736,7 +6742,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Integer(MessageKind * 3) + LongInt(Random(3))', ' '.join(body.split()).replace('] .', '].'))
         self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
         self.assertNotIn('TGetter9', body)
-        self.assertIn('GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^)', body)
+        self.assertIn('GFX.PCalendarState(MAP.GameCalendar)^.FormatDate', body)
         self.assertEqual(body.count('if CenterOnEvent then'), 4)
         self.assertEqual(body.count(".Sound <> 'kein'"), 5)
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
@@ -7133,7 +7139,7 @@ class NativeRecoveryTest(unittest.TestCase):
                    'ibblnk.bmp', 'ibblnkpr.bmp', 'ibbrts.bmp', 'ibbrtspr.bmp', 'menuscli.bmp',
                    'menuscrl.bmp', 'menubu.bmp', 'menubupr.bmp', 'menuexit.bmp', 'menuexpr.bmp',
                    'menuaus.bmp', '', '', '']),
-                 (6, 0x00EB, 77, 26, 'GFX.AdvanceCalendarDay', []),
+                 (6, 0x00EB, 77, 26, 'GFX.TCalendarState.AdvanceDay', []),
                  (8, 0x0180, 18, 8, 'DATMENU.TFileList.Activate', []),
                  (8, 0x02C8, 18, 8, 'DATMENU.TFileNameInput.Activate', []),
                  (8, 0x12BE, 615, 241, 'DATMENU.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
