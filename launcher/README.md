@@ -15,7 +15,7 @@ Settings and the list of games live in `%APPDATA%\Holiday Island\LAUNCHER.INI`, 
 
 Games and downloads go into `play` beside the launcher. From a read-only or temporary folder they go to `%LOCALAPPDATA%\Holiday Island`, and beside a 16-bit game into the subfolder `Launcher` to keep its `WAVEMIX.DLL`.
 
-Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
+Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Lists call a game by its files and language, such as **Mix, German** (no language if it speaks both), with its folder beside the name. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
 
 ## Versions
 
@@ -139,11 +139,19 @@ Tests: `python -m unittest discover -s launcher`.
 | Unit | Job |
 | --- | --- |
 | `MAINWIN.PAS` | The window: pages, texts and what the buttons do |
-| `FLAT.PAS` | Colors, letters, the boarding pass and its controls; draws in memory and shows each change in one step |
+| `FLAT.PAS` | Colors, letters, the boarding pass and its items: tabs, buttons, lists and text fields |
 | `PAINT.PAS` | Shapes, letters and pictures with smooth edges |
-| `WORK.PAS` | Threads for whatever reads disks, copies, downloads or starts programs |
+| `WORK.PAS` | Threads for whatever reads disks or settings, copies, downloads or starts programs |
 
 The window has 1200 x 648 units and scales with the monitor's DPI, down to a 1024 x 768 screen. Without Windows' **Animation effects** the ticket does not tear.
+
+It draws itself. Items are no windows; the only native control is the edit box over the text field in use, so screen readers find just that box and the title. Shapes are drawn into memory, letters are kept as masks for each size, and a thread prepares the poster with an empty pass at the start.
+
+- A message draws at most once, and only pixels that differ reach the screen.
+- No click, key, hover or drawing may use a file, the registry, the network or another program. A thread of `WORK.PAS` does that and posts its result; the window drops one that is out of date. The lobby's sockets are the exception: they never block, and the search opens them after the page is on the screen.
+- Timers run only while something is being saved, searched, installed or connected.
+
+`LAUNCHCHECK.DPR` opens the real window with test games and settings of its own, clicks through it, counts the drawings and watches the system calls of its thread.
 
 ## Artwork
 
