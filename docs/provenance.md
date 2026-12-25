@@ -5431,3 +5431,11 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: in the Flatpak's Wine 11 with two installed games, each with an old `Holiday.lan`, the second game listed both saves with the newer one filled in, and the originals stayed. `save.tas`, `autosave.tas` and `coop.tas` save, restart and resume from the new folder; the other 11 LAN replays pass.
 - Verified: this and the three entries above on the sources of 0.30.0. Both retail executables match their originals. 1267 German, 1289 English and 1300 HD routines match in C. 1371 tests (6 skipped), the generator checks, the atlas check, `make docs-check`, the C lint and ruff pass.
 - Not verified: Windows, and a new Flatpak built from this. The times of `latency.tas` and `delay.tas` were not compared again: other work kept the computer busy, and they came out higher (median 17 to 34 ms without the line's own time).
+
+## 2026-12-25: release 0.31.0
+
+- Change: release 0.31.0 with the four entries above: LAN games without waiting, co-op, chat, automatic saves, keys, HD windows in front, the wooden toolbar and one folder for LAN saves.
+- Decided by: user request.
+- Verified: the checks of the entry above on the released sources. 16-bit HD was built again and is the same file that the 1300 HD routines in C were compared with.
+- Verified: 1371 tests (6 skipped) and the other parts of `make check`. The Flatpak contains the released launcher, and a new installation of it starts to the launcher's first page.
+- Not verified: Windows and two real computers.

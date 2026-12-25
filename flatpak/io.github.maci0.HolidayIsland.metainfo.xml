@@ -12,5 +12,5 @@
   <launchable type="desktop-id">io.github.maci0.HolidayIsland.desktop</launchable>
   <url type="homepage">https://github.com/maci0/holidaydecomp</url>
   <content_rating type="oars-1.1"/>
-  <releases><release version="0.30.0" date="2026-12-25"/><release version="0.29.0" date="2026-12-25"/><release version="0.28.0" date="2026-12-24"/><release version="0.27.0" date="2026-12-24"/><release version="0.26.0" date="2026-12-24"/><release version="0.25.0" date="2026-12-24"/><release version="0.24.0" date="2026-12-23"/><release version="0.23.0" date="2026-12-23"/></releases>
+  <releases><release version="0.31.0" date="2026-12-25"/><release version="0.30.0" date="2026-12-25"/><release version="0.29.0" date="2026-12-25"/><release version="0.28.0" date="2026-12-24"/><release version="0.27.0" date="2026-12-24"/><release version="0.26.0" date="2026-12-24"/><release version="0.25.0" date="2026-12-24"/><release version="0.24.0" date="2026-12-23"/><release version="0.23.0" date="2026-12-23"/></releases>
 </component>

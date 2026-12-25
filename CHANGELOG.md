@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.31.0
 
 - The guest of a LAN or internet game no longer waits for the host after a click: its game builds at once. On a slow line (50 to 90 ms each way) a click shows after 10 ms instead of 169.
 - What one player builds shows on the other's screen 3 to 4 ms after the line has carried it. Before, the host's took 79 ms and the guest's 14.
