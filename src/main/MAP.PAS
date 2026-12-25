@@ -109,15 +109,6 @@ type
   PTileByteGrid = ^TTileByteGrid;
   TTileWordGrid = array[0..LastHalfTileIndex, 0..LastMapTileIndex] of Word;
   PTileWordGrid = ^TTileWordGrid;
-  TObjectSlotView = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
-    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible: Byte;
-    Kind, LayerValue: Byte;
-    Tail: array[0..14] of Byte;
-  end;
-  TObjectSlotViews = array[0..LastActorSlotIndex] of TObjectSlotView;
-  PObjectSlotViews = ^TObjectSlotViews;
   TCoarseMapValues = array[0..LastHalfTileIndex, 0..LastHalfTileIndex] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
   TByteAnimationFrame = packed record
@@ -147,6 +138,7 @@ type
       1: (Position: LongInt);
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
       3: (SpawnOriginPrefix: array[0..33] of Byte; SpawnOriginPosition: LongInt);
+      4: (LayerPrefix: array[0..23] of Byte; LayerValue: Byte);
   end;
   TActorStates = array[0..LastActorSlotIndex] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;
@@ -1013,7 +1005,7 @@ var
   InitialEffectTileTravelCount: Word;
   ToolPreviewStorage: array[0..7] of Byte;
   ToolPreviewState: TToolPreviewStorageView absolute ToolPreviewStorage;
-  Slots: PObjectSlotViews;
+  Slots: PActorStates;
   ActorFrameTable: PByteAnimationFrameTable;
   TransitionRowsStorage: array[0..3] of Byte;
   TerrainTransitionsPtr: PTerrainTransitions absolute TransitionRowsStorage;

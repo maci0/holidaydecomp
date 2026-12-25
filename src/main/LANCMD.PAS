@@ -259,7 +259,7 @@ var
   Refused: Boolean;
   SavedInput: MAP.TPointerInputState;
   SavedDrag: Byte;
-  SavedSlots: MAP.TObjectSlotViews;
+  SavedSlots: MAP.TActorStates;
   SavedPreview: array[1..SizeOf(MAP.ToolPreviewStorage)] of Byte;
 begin
   if Length(Actions) = 0 then Exit;

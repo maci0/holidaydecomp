@@ -59,7 +59,7 @@ class ObjektDispatchTest(unittest.TestCase):
         start = maps.index("  TActorRuntimeStateView = packed record")
         slot_type = maps[start:maps.index("\n  end;", start) + 7]
         names = ("Slots", "SpawnedWhaleCount", "SpawnedSharkCount", "PrimaryActorTileStateMap", "CompactActorFrameTablePtr", "ActorRouteMask", "ActorCoordinateFrameTablePtr")
-        variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
+        variables = ["Slots:PActorStates;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
         sound_consts = "\n".join(line for line in maps.splitlines()
                                  if re.match(r"  (?:Sound\w+|EmptyActorTileState) = \d+;", line))

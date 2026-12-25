@@ -33,7 +33,6 @@ class ObjektDirectionsTest(unittest.TestCase):
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TActorRuntimeStateView = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
-        slot_views = maps[maps.index("  TObjectSlotView = packed record"):maps.index("  TCoarseMapValues =")]
         animation = (ROOT / "src/main/ANIM.PAS").read_text()
         views = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationMovementData = packed record.*?^  end;", animation)[0]
         data = flat_data_source()
@@ -54,9 +53,9 @@ class ObjektDirectionsTest(unittest.TestCase):
                                           + ("var\n" + aliases if aliases else "") + "implementation\nend.\n")
         (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + views + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + slot_views + record
+            "unit BMATCHU;{$F+}interface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
-            "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:PObjectSlotViews;\n"
+            "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:PActorStates;\n"
             "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal,ANIM;\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function ReadBoundedTerrainBaseKind(TileX,TileY:Word):Word;begin Result:=2;end;\n"
             "function ReadBoundedTerrainSlopeKind(TileX,TileY:Word):Word;begin Result:=16;end;\n"

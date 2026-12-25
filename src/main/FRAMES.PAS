@@ -58,7 +58,7 @@ var
   GlideStart, GlideTime: Extended; { milliseconds }
   TickFacing: ShortInt;
   TickOriginX, TickOriginY, TickParity: Word;
-  TickSlots, SavedSlots: TObjectSlotViews;
+  TickSlots, SavedSlots: TActorStates;
   Figures: TFigures;
   Painted: array[1..LastActorSlotIndex + 2] of TRect; { what the last frame drew over the map }
   PaintedCount: Integer;

@@ -156,7 +156,7 @@ var
   Header: TWorldHeader; { of the last captured world }
   Lists: array[TLanList] of AnsiString;
   ChangedCells: TLanCells;
-  SavedSlots: TObjectSlotViews;
+  SavedSlots: TActorStates;
   Growths: Integer;
   HostDay, HostMonth: Byte;
   HostYear: Word;
@@ -180,7 +180,7 @@ const
     for Index := First to Last do
       if (Slots^[Index].Visible = 1) and not (Slots^[Index].Kind in [0, DemolitionActorKind]) then
       begin
-        with Figures.Items[Figures.Count], PActorStates(Slots)^[Index] do
+        with Figures.Items[Figures.Count], Slots^[Index] do
         begin
           Slot := Index;
           Figures.Items[Figures.Count].Kind := Slots^[Index].Kind;
@@ -535,7 +535,7 @@ end;
 
 procedure ClearSlots(First, Last: Integer);
 begin
-  FillChar(Slots^[First], (Last - First + 1) * SizeOf(TObjectSlotView), 0);
+  FillChar(Slots^[First], (Last - First + 1) * SizeOf(TActorRuntimeStateView), 0);
 end;
 
 procedure RefreshWorldActors;
@@ -545,7 +545,7 @@ begin
   ClearSlots(FirstWorldActor, FirstDustSlot - 1);
   ClearSlots(LastCommonSlot + 1, LastActorSlotIndex);
   for I := 0 to ShownFigures.Count - 1 do
-    with ShownFigures.Items[I], PActorStates(Slots)^[Slot] do
+    with ShownFigures.Items[I], Slots^[Slot] do
     begin
       if (HiddenCount > 0) and IsHidden(Parts[fpTileX], Parts[fpTileY]) then Continue;
       Slots^[Slot].Kind := ShownFigures.Items[I].Kind;
