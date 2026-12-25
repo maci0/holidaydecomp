@@ -5283,3 +5283,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: the test removes the added features with `strip_features` from `export_original.py` before it compares. Its assertions are unchanged.
 - Decided by: user request for a release, which needs passing tests.
 - Verified: the test passes, and so do all 1352 tests.
+
+## 2026-12-25: release 0.29.0
+
+- Change: release 0.29.0 with the C sources written as ordinary C and all 1267 routines built from C. The game and launcher sources equal those of 0.28.0, so the release has the launcher of 0.28.0 and a Flatpak built again around it for the version number.
+- Decided by: user request for a cleanup, merge and minor release.
+- Verified: both editions build from C with matching hashes. All 1352 tests, the generator checks, the C lint and ruff pass. The Flatpak contains the released launcher.
+- Not verified: the new Flatpak was not started.

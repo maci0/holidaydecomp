@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.0
+
+- All 1267 routines build from C, up from 1260 in 0.26.0. Both retail executables remain byte-identical.
+- The C sources use ordinary loops, `switch`, table subscripts, operators, return values and local variables. The converter in `tools/cbuild` adds what the match needs.
+- The game and the launcher are the same as in 0.28.0.
+
 ## 0.28.0
 
 - LAN and internet games are no longer turn-based: both players build at the same time. **Pass turn** is gone.
