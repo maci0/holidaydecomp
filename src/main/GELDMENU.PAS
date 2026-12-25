@@ -48,10 +48,10 @@ type
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TFinanceItemTableView = packed record
-    Pad: array[1..VclFormBytes + 13] of Byte;
+    FormImagesAndViewMode: array[1..VclFormBytes + 13] of Byte;
     ItemLabels: PFinanceWindowLabels;
     CloseLabelBank: PFinanceCloseLabelView;
-    PadB: array[0..1280 + FinanceControlExtraBytes] of Byte;
+    AccountValuesThroughMenuControl: array[0..1280 + FinanceControlExtraBytes] of Byte;
     ItemBounds: PFinanceByteIndexedItemBounds;
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
@@ -78,7 +78,7 @@ type
   TFinanceRenovationCaptions = array[0..5] of string[20];
   PFinanceRenovationCaptions = ^TFinanceRenovationCaptions;
   TFinanceCaptionBanks = packed record
-    Pad: array[0..85] of Byte;
+    LeadingWindowUiState: array[0..85] of Byte;
     AdvertisingCaptions: PFinanceAdvertisingCaptions;
     RenovationCaptions: PFinanceRenovationCaptions;
     Tail: Word;
@@ -131,7 +131,7 @@ const
 
 type
   TFinanceWindowStateView = packed record
-    Pad: array[1..VclFormBytes] of Byte;
+    FormFields: array[1..VclFormBytes] of Byte;
     Heading, Image, Menu: TImage;
     ViewMode: Byte;
     WindowLabels: PFinanceWindowLabels;
@@ -345,17 +345,19 @@ begin
       end;
 end;
 
+type
+  TRenovationCycles = packed record
+    LeadingTableBytes: array[0..147] of Byte;
+    Previous, Next: array[0..5] of Byte;
+    TrailingTableBytes: array[0..351] of Byte;
+  end;
+const
+  RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
 var
   CaptionBanks: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
 
 {$IFDEF MULTIPLAYER}
 procedure ApplyLanFinanceAction(Button: Byte);
-type
-  TRenovationCycles = packed record
-    Pad: array[0..147] of Byte;
-    Previous, Next: array[0..5] of Byte;
-    Tail: array[0..351] of Byte;
-  end;
 var
   Cycles: TRenovationCycles absolute SCHLUSS.Data3200;
 begin
@@ -375,14 +377,7 @@ end;
 
 { ADDRESS: MAIN 0x000e04d3 }
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TRenovationCycles = packed record
-    Pad: array[0..147] of Byte;
-    Previous, Next: array[0..5] of Byte;
-    Tail: array[0..351] of Byte;
-  end;
 const
-  RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;

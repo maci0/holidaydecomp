@@ -7818,7 +7818,7 @@ class NativeRecoveryTest(unittest.TestCase):
         shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
         self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;\n'
                       '  TSharedMonitorControlBounds = packed record\n'
-                      '    Pad: array[0..81] of Byte;\n'
+                      '    LeadingTableBytes: array[0..81] of Byte;\n'
                       '    Regions: array[0..6] of TSharedMonitorBounds;\n', shared)
         self.assertIn('absolute KOMPASS.Data1A00_0000;', body)
         self.assertLessEqual(82 + 7 * 8, 142)

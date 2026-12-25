@@ -43,7 +43,7 @@ type
   TSharedMonitorHandles = packed record Source, Dest, Back: TNewsCanvasHandle; end;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
   TSharedMonitorControlBounds = packed record
-    Pad: array[0..81] of Byte;
+    LeadingTableBytes: array[0..81] of Byte;
     Regions: array[0..6] of TSharedMonitorBounds;
   end;
   TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
@@ -203,13 +203,13 @@ end;
 function FormatNewsMessage(NewsIndex: Word): string;
 type
   TMonitorUnused = packed record
-    Pad0: array[0..3] of Byte;
+    UnusedBytes0: array[0..3] of Byte;
     UnusedFirstWord: Word;
-    Pad6: array[0..1] of Byte;
+    UnusedBytes6: array[0..1] of Byte;
     UnusedSecondWord: Word;
-    PadA: array[0..2] of Byte;
+    UnusedBytesA: array[0..2] of Byte;
     UnusedTrailingByte: Byte;
-    PadE: array[0..1] of Byte;
+    UnusedBytesE: array[0..1] of Byte;
   end;
 var
   FormattedMessage: string;

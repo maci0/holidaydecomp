@@ -205,9 +205,9 @@ type
   TWindowStateTable = array[0..16] of TForm;
 {$ELSE}
   TWindowStateView = packed record
-    Pad: array[0..29] of Byte;
+    LeadingFormFields: array[0..29] of Byte;
     Left, Top, Width, Height: Integer;
-    Pad26: array[0..2] of Byte;
+    FieldsBeforeVisible: array[0..2] of Byte;
     Visible, Enabled: Byte;
   end;
   PWindowStateView = ^TWindowStateView;

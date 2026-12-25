@@ -10,36 +10,37 @@ type
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   THighScoreFormView = packed record
-    Pad180: array[0..{$IFDEF HD_WIN32}VclFormBytes + 3{$ELSE}383{$ENDIF}] of Byte;
+    FormAndImageFields: array[0..{$IFDEF HD_WIN32}VclFormBytes + 3{$ELSE}383{$ENDIF}] of Byte;
     ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
 {$IFDEF ENGLISH}
-    Pad190: array[0..4499{$IFDEF HD_WIN32} + 16 * ControlExtraBytes{$ENDIF}] of Byte;
+    ButtonsAndCategoryToggles: array[0..4499{$IFDEF HD_WIN32} + 16 * ControlExtraBytes{$ENDIF}] of Byte;
 {$ELSE}
-    Pad190: array[0..2807{$IFDEF HD_WIN32} + 10 * ControlExtraBytes{$ENDIF}] of Byte;
+    ButtonsAndCategoryToggles: array[0..2807{$IFDEF HD_WIN32} + 10 * ControlExtraBytes{$ENDIF}] of Byte;
 {$ENDIF}
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
   PHighScoreFormView = ^THighScoreFormView;
   TProgressImageAnchor = packed record
-    Pad: array[0..0] of Byte;
+    OpaqueHead: array[0..0] of Byte;
   end;
   PProgressImageAnchor = ^TProgressImageAnchor;
   TProgressIndicatorDispatchView = packed record
-    Pad0: array[0..19] of Byte;
+    LeadingDispatchSlots: array[0..19] of Byte;
     Draw: procedure(Receiver, Image: Pointer);
   end;
   PProgressIndicatorDispatchView = ^TProgressIndicatorDispatchView;
   TProgressIndicatorPrefix = packed record
-    Pad0: array[0..8] of Byte;
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
     DispatchStorage: PProgressIndicatorDispatchView;
     Rest: array[0..5] of Byte;
   end;
   TProgressWindowView = packed record
-    Pad22: array[0..33] of Byte;
+    LeadingFormFields: array[0..33] of Byte;
     MessageDrawWidth: Word;
     UnusedWordAfterMessageWidth: Word;
     FormFieldsAfterMessageWidth: array[0..341] of Byte;

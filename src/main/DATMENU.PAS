@@ -28,12 +28,12 @@ type
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   THighScoreFormView = packed record
-    Pad180: array[0..VclFormBytes + 3] of Byte;
+    FormAndImageFields: array[0..VclFormBytes + 3] of Byte;
     ActionButtonBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
-    Pad190: array[0..2807 + 10 * ControlExtraBytes] of Byte;
+    ButtonsAndCategoryToggles: array[0..2807 + 10 * ControlExtraBytes] of Byte;
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
@@ -70,21 +70,22 @@ type
   PProgressWindowView = DATVIEWS.PProgressWindowView;
 {$ELSE}
   TProgressImageAnchor = packed record
-    Pad: array[0..0] of Byte;
+    OpaqueHead: array[0..0] of Byte;
   end;
   PProgressImageAnchor = ^TProgressImageAnchor;
   TProgressIndicatorDispatchView = packed record
-    Pad0: array[0..19] of Byte;
+    LeadingDispatchSlots: array[0..19] of Byte;
     Draw: procedure(Receiver, Image: Pointer);
   end;
   PProgressIndicatorDispatchView = ^TProgressIndicatorDispatchView;
   TProgressIndicatorPrefix = packed record
-    Pad0: array[0..8] of Byte;
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
     DispatchStorage: PProgressIndicatorDispatchView;
     Rest: array[0..5] of Byte;
   end;
   TProgressWindowView = packed record
-    Pad22: array[0..33] of Byte;
+    LeadingFormFields: array[0..33] of Byte;
     MessageDrawWidth: Word;
     UnusedWordAfterMessageWidth: Word;
     FormFieldsAfterMessageWidth: array[0..341] of Byte;
@@ -123,7 +124,8 @@ type
   end;
   { Unconstructed native dispatch view; its reserved methods install no VMT. }
   TMenuControlDispatchView = object
-    Pad: array[0..8] of Byte;
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     procedure ReservedDisableSlot; virtual;
@@ -172,19 +174,20 @@ type
 {$ENDIF}
   PHighScoreTable = ^THighScoreTable;
   TUnusedFileMenuDispatchView = record
-    Pad: array[0..31] of Byte;
+    LeadingDispatchSlots: array[0..31] of Byte;
     Handler: function(UnusedLeadingWord, UnusedTrailingWord: Word; UnusedLeadingPointer, UnusedTrailingPointer: Pointer): Byte;
   end;
   PUnusedFileMenuDispatchView = ^TUnusedFileMenuDispatchView;
   TFileMenuItemStorageView = packed record
-    Pad: array[0..8] of Byte;
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
     Dispatch: PUnusedFileMenuDispatchView;
     Rest: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
     FormFields: array[1..VclFormBytes] of Byte;
     Image: Pointer;
-    Pad180: array[0..15] of Byte;
+    LeadingMenuBitmaps: array[0..15] of Byte;
     Items: array[0..2] of TFileMenuItemStorageView;
   end;
   PMenuImageView = ^TMenuImageView;

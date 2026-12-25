@@ -16,12 +16,12 @@ type
     Latched: Byte;
   end;
   TCompassModeButtonState = packed record
-    Pad: array[0..270] of Byte;
+    LeadingButtonFields: array[0..270] of Byte;
     Selected: Byte;
-    Tail: array[0..7] of Byte;
+    TrailingButtonFields: array[0..7] of Byte;
   end;
   TCompassStateView = packed record
-    Pad: array[0..379] of Byte;
+    FormFields: array[0..379] of Byte;
     Image: TImage;
     Bitmaps: array[0..35] of Byte;
     Buttons: array[0..3] of TCompassModeButtonState;
@@ -93,11 +93,15 @@ type
   end;
   PInfoBoxPlacementView = ^TInfoBoxPlacementView;
   TInfoBoxRegionView = packed record
-    Pad0: array[0..3] of Byte;
-    CompositePercent: Byte;
-    Pad5: array[0..232] of Byte;
+    RegionId: SmallInt;
+    ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
+    BandCompositePercents: array[0..9] of Byte;
+    WeightedMeanPercent: Byte;
+    BandScoreInputs: array[0..9] of Byte;
+    RequestedTotal, AllowedTotal: LongInt;
+    Board0Bytes: array[0..203] of Byte;
     Board1Total: LongInt;
-    PadF2: array[0..607] of Byte;
+    Board1TailAndBoards2To3: array[0..607] of Byte;
     LandTileCount: Word;
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
@@ -105,7 +109,7 @@ type
 {$IFDEF HD_WIN32}
     FormFields: array[1..VclFormBytes] of Byte;
 {$ELSE}
-    Pad0: array[1..30] of Byte;
+    FormFieldsBeforePosition: array[1..30] of Byte;
     StoredLeft: Word;
     StoredTop: Word;
     FormFieldsAfterTop: array[1..346] of Byte;
@@ -139,20 +143,22 @@ type
   end;
   PControlDispatchSlotsView = ^TControlDispatchSlotsView;
   TEmbeddedControlListView = packed record
-    Pad0: array[0..8] of Byte;
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
     Dispatch: PControlDispatchSlotsView;
-    Pad1: array[0..9] of Byte;
+    LeadingListFields: array[0..9] of Byte;
     FileNames: PMapFileNameRows;
     SelectedIndex, ItemCount: Integer;
     FirstVisibleIndex: Word;
   end;
   TMapLoaderButtonStorage = packed record
-    Pad0: array[0..8] of Byte;
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
     Dispatch: PControlDispatchSlotsView;
     Rest: array[0..264] of Byte;
   end;
   TFormImageAnchor = packed record
-    Pad: array[0..0] of Byte;
+    OpaqueHead: array[0..0] of Byte;
   end;
   PFormImageAnchor = ^TFormImageAnchor;
   PMapLoaderControlState = ^TMapLoaderControlState;
@@ -165,9 +171,9 @@ type
   end;
   PMainCompassControlView = ^TMainCompassControlView;
   TMainCompassControlView = packed record
-    Pad0: array[0..411] of Byte;
+    FormAndLeadingControls: array[0..411] of Byte;
     CompassImage: PFormImageAnchor;
-    Pad1A0: array[0..619] of Byte;
+    ControlsBeforeCompassToggle: array[0..619] of Byte;
     CompassToggle: TEmbeddedControlListView;
   end;
 
@@ -866,7 +872,7 @@ type
   TInfoBoxRowMasks = TInfoBoxRowMaskTable;
   PInfoBoxRowMasks = ^TInfoBoxRowMasks;
   TInfoBoxVisibilityView = packed record
-    Pad0: array[0..InfoBoxImageEnd] of Byte;
+    FormAndImageFields: array[0..InfoBoxImageEnd] of Byte;
     RowVisibilityMasks: PInfoBoxRowMasks;
     TextRowsThroughBaseTerrainKind: array[0..6 * SizeOf(Pointer) + 2 * SizeOf(Integer) + 2] of Byte;
     DisplayMode: ShortInt;
@@ -1105,7 +1111,7 @@ procedure FreeInfoBoxResources(Window: TForm);
 type
   PInfoBoxResourceView = ^TInfoBoxResourceView;
   TInfoBoxResourceView = packed record
-    Pad0: array[0..InfoBoxImageEnd] of Byte;
+    FormAndImageFields: array[0..InfoBoxImageEnd] of Byte;
     Buffers: array[0..6] of Pointer;
     LayoutHeightThroughRegion: array[0..2 * SizeOf(Integer) + 28] of Byte;
     Bitmaps: array[0..8] of Graphics.TBitmap;
@@ -1192,7 +1198,7 @@ type
       1: (Lo, Hi: Word);
   end;
   TInfoBoxActionView = packed record
-    Pad0: array[0..InfoBoxKindOffset - 1] of Byte;
+    FormThroughLayoutWidth: array[0..InfoBoxKindOffset - 1] of Byte;
     Kind: Byte;
     TerrainThroughValueRatioScore: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
