@@ -186,9 +186,29 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_english_file_menu_consumers_use_coherent_native_regions(self) -> None:
         def variants(text: str) -> tuple[str, str]:
-            match = re.search(r"\{\$IFDEF ENGLISH\}\n(.*?)\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}", text, re.S)
-            self.assertIsNotNone(match)
-            return match[1], match[2]
+            def eval_for(defined: set[str]) -> str:
+                stack, out = [], []
+                for line in text.splitlines():
+                    s = line.strip().upper()
+                    if s.startswith("{$IFDEF ") and s.endswith("}"):
+                        if s.count("{$IFDEF ") == 2:
+                            syms = re.findall(r"\{\$IFDEF\s+(\w+)\}", s)
+                            stack.append((all(a for a, _ in stack), all(sym in defined for sym in syms)))
+                        else:
+                            sym = s[8:-1].strip()
+                            stack.append((all(a for a, _ in stack), sym in defined))
+                    elif s.startswith("{$IFNDEF ") and s.endswith("}"):
+                        sym = s[9:-1].strip()
+                        stack.append((all(a for a, _ in stack), sym not in defined))
+                    elif s == "{$ELSE}" and stack:
+                        parent, active = stack[-1]
+                        stack[-1] = (parent, not active)
+                    elif s.startswith("{$ENDIF}") and stack:
+                        stack.pop()
+                    elif all(parent and active for parent, active in stack):
+                        out.append(line)
+                return "\n".join(out)
+            return eval_for({"ENGLISH"}), eval_for(set())
 
         def number(value: str) -> int:
             return int(value[1:], 16) if value.startswith("$") else int(value)

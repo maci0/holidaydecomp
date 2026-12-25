@@ -1199,7 +1199,6 @@ end;
 { ADDRESS: MAIN 0x000b14a5 }
 procedure TStartScenario1Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 1;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
@@ -1208,37 +1207,24 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+{$IFDEF ENGLISH}
     UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[0];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
-{$ELSE}
-  DATEN.ScenarioIndex := 1;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do
-  begin
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[0];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
 {$ENDIF}
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[0];
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(StartImage);
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000b1782 }
 { ADDRESS: MAIN 0x000b1584 }
 procedure TStartScenario2Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 2;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
@@ -1247,37 +1233,24 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+{$IFDEF ENGLISH}
     UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[1];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
-{$ELSE}
-  DATEN.ScenarioIndex := 2;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do
-  begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[1];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
 {$ENDIF}
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[1];
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(StartImage);
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000b18f1 }
 { ADDRESS: MAIN 0x000b1663 }
 procedure TStartScenario3Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 3;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
@@ -1286,37 +1259,24 @@ begin
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+{$IFDEF ENGLISH}
     UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[2];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
-{$ELSE}
-  DATEN.ScenarioIndex := 3;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do
-  begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[2];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
 {$ENDIF}
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[2];
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(StartImage);
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000b1a60 }
 { ADDRESS: MAIN 0x000b1742 }
 procedure TStartScenario4Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 4;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
@@ -1325,37 +1285,24 @@ begin
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+{$IFDEF ENGLISH}
     UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[3];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
-{$ELSE}
-  DATEN.ScenarioIndex := 4;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do
-  begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[3];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
 {$ENDIF}
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[3];
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(StartImage);
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000b1bcf }
 { ADDRESS: MAIN 0x000b1821 }
 procedure TStartScenario5Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 5;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
@@ -1364,37 +1311,24 @@ begin
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
+{$IFDEF ENGLISH}
     UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[4];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
-{$ELSE}
-  DATEN.ScenarioIndex := 5;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do
-  begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[4];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
 {$ENDIF}
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[4];
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(StartImage);
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x000b1d3e }
 { ADDRESS: MAIN 0x000b1900 }
 procedure TStartScenario6Toggle.Activate;
 begin
-{$IFDEF ENGLISH}
   DATEN.ScenarioIndex := 6;
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
@@ -1403,30 +1337,18 @@ begin
     UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
+{$IFDEF ENGLISH}
     UIBASE.PBitmapToggle(@Scenario8Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario9Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario10Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario11Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario12Toggle)^.ClearSelection(StartImage);
     UIBASE.PBitmapToggle(@Scenario13Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[5];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
-{$ELSE}
-  DATEN.ScenarioIndex := 6;
-  with PStartModeControlsView(MAP.StartFormPtr)^ do
-  begin
-    UIBASE.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(StartImage);
-    UIBASE.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(StartImage);
-    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[5];
-    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
-    ScenarioDescriptionLabel.Draw(StartImage);
-  end;
 {$ENDIF}
+    DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[5];
+    ScenarioDescriptionLabel.RestoreBackground(StartImage, {$IFNDEF HD_WIN32}@{$ENDIF}BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(StartImage);
+  end;
 end;
 
 {$IFDEF ENGLISH}
@@ -2216,8 +2138,10 @@ end;
 { ADDRESS: ENGLISH 0x000b5605 }
 { ADDRESS: MAIN 0x000b4381 }
 procedure TStartform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+const
+  VirtualKeyF4 = 115; { VK_F4; WinTypes is not in scope here }
 begin
-  if (Shift = [ssAlt]) and (Key = 115) then { Alt+F4; WinTypes is not in scope here }
+  if (Shift = [ssAlt]) and (Key = VirtualKeyF4) then
   begin
     Key := 255;
     {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;

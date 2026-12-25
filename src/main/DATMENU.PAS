@@ -668,11 +668,14 @@ begin
 {$ELSE}
   DestinationDC := TImage(Window^.Image).Canvas.Handle;
 {$ENDIF}
-{$IFDEF ENGLISH}
   case RegionIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
+{$IFDEF ENGLISH}
     8, 10, 15, 17, 21, 19, 13: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+{$ELSE}
+    8, 10, 13, 15, 19, 17: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+{$ENDIF}
   end;
   WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
@@ -687,6 +690,7 @@ begin
     10:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
+{$IFDEF ENGLISH}
     13:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[24], @Window^);
@@ -702,26 +706,7 @@ begin
     19:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
-  end;
 {$ELSE}
-  case RegionIndex of
-    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-    { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    8, 10, 13, 15, 19, 17: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
-  end;
-  WinProcs.BitBlt(DestinationDC, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
-      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 1,
-    PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Bottom -
-      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
-  case RegionIndex of
-    8:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], @Window^);
-    10:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[8], @Window^);
     13:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[9], @Window^);
@@ -734,8 +719,8 @@ begin
     17:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
-  end;
 {$ENDIF}
+  end;
 end;
 
 { ADDRESS: ENGLISH 0x0008077e }
@@ -754,7 +739,6 @@ begin
     Exit;
   end;
 {$ENDIF}{$ENDIF}
-{$IFDEF ENGLISH}
   if Button = mbLeft then
     if IsFileMenuRegionHit(X, Y, 1) then
     begin
@@ -763,6 +747,7 @@ begin
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
+{$IFDEF ENGLISH}
     else if IsFileMenuRegionHit(X, Y, 20) then
     begin
       MAP.FileMenuState.PressedRegion := 20;
@@ -784,51 +769,7 @@ begin
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if IsFileMenuRegionHit(X, Y, 9) then
-    begin
-      MAP.FileMenuState.PressedRegion := 9;
-      DrawPressedFileMenuButton(8, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 11) then
-    begin
-      MAP.FileMenuState.PressedRegion := 11;
-      DrawPressedFileMenuButton(10, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 14) then
-    begin
-      MAP.FileMenuState.PressedRegion := 14;
-      DrawPressedFileMenuButton(13, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 16) then
-    begin
-      MAP.FileMenuState.PressedRegion := 16;
-      DrawPressedFileMenuButton(15, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 2) then
-    begin
-      MAP.FileMenuState.PressedRegion := 2;
-      WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
-      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(MAP.FileMenuState.FormPtr).Left;
-      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(MAP.FileMenuState.FormPtr).Top;
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
-    end;
 {$ELSE}
-  if Button = mbLeft then
-    if IsFileMenuRegionHit(X, Y, 1) then
-    begin
-      MAP.FileMenuState.PressedRegion := 1;
-      DrawPressedFileMenuButton(1, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
     else if IsFileMenuRegionHit(X, Y, 18) then
     begin
       MAP.FileMenuState.PressedRegion := 18;
@@ -850,6 +791,7 @@ begin
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
+{$ENDIF}
     else if IsFileMenuRegionHit(X, Y, 9) then
     begin
       MAP.FileMenuState.PressedRegion := 9;
@@ -871,15 +813,23 @@ begin
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
+{$IFDEF ENGLISH}
+    else if IsFileMenuRegionHit(X, Y, 16) then
+    begin
+      MAP.FileMenuState.PressedRegion := 16;
+      DrawPressedFileMenuButton(15, @PByteValue(Self)^);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonHigh);
+    end
+{$ENDIF}
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
       MAP.FileMenuState.PressedRegion := 2;
       WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
       TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(MAP.FileMenuState.FormPtr).Left;
       TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(MAP.FileMenuState.FormPtr).Top;
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16;
+      TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
-{$ENDIF}
   if UIBASE.PBitmapList(@FileListState)^.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
     UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput) or
     FileListDownButton.HandleMouseDown(X, Y, Dateimenuebild) or
@@ -917,7 +867,6 @@ begin
     Exit;
   end;
 {$ENDIF}{$ENDIF}
-{$IFDEF ENGLISH}
   if Button = mbLeft then
   begin
     if MAP.FileMenuState.PressedRegion = 1 then
@@ -931,6 +880,7 @@ begin
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
+{$IFDEF ENGLISH}
     else if MAP.FileMenuState.PressedRegion = 20 then
     begin
       RestoreFileMenuButton(19, @PByteValue(Self)^);
@@ -964,55 +914,7 @@ begin
         TForm(MAP.EndFormPtr).Show;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = 9 then
-    begin
-      RestoreFileMenuButton(8, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 9) then LoadSelectedFileMenuGame(PFileMenuControlView(Self)^);
-      MAP.FileMenuState.NameEntryAction := 0;
-    end
-    else if MAP.FileMenuState.PressedRegion = 11 then
-    begin
-      RestoreFileMenuButton(10, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave(PFileMenuControlView(Self)^);
-      MAP.FileMenuState.NameEntryAction := 1;
-    end
-    else if MAP.FileMenuState.PressedRegion = 14 then
-    begin
-      RestoreFileMenuButton(13, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Self)^);
-    end
-    else if MAP.FileMenuState.PressedRegion = 16 then
-    begin
-      RestoreFileMenuButton(15, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
-    end
-    else if MAP.FileMenuState.PressedRegion = 2 then
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight :=
-        (PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1){$IFDEF HD} * UIScale{$ENDIF};
-    MAP.FileMenuState.PressedRegion := 0;
-  end;
 {$ELSE}
-  if Button = mbLeft then
-  begin
-    if MAP.FileMenuState.PressedRegion = 1 then
-    begin
-      RestoreFileMenuButton(1, @PByteValue(Self)^);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 1) then
-      begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
-        SCHIRM.ResumeMainAnimationTimer;
-      end;
-    end
     else if MAP.FileMenuState.PressedRegion = 18 then
     begin
       RestoreFileMenuButton(17, @PByteValue(Self)^);
@@ -1046,6 +948,7 @@ begin
         TForm(MAP.EndFormPtr).Show;
       end;
     end
+{$ENDIF}
     else if MAP.FileMenuState.PressedRegion = 9 then
     begin
       RestoreFileMenuButton(8, @PByteValue(Self)^);
@@ -1067,13 +970,26 @@ begin
       RestoreFileMenuButton(13, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
+{$IFDEF ENGLISH}
+      if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Self)^);
+{$ELSE}
       if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
+{$ENDIF}
     end
+{$IFDEF ENGLISH}
+    else if MAP.FileMenuState.PressedRegion = 16 then
+    begin
+      RestoreFileMenuButton(15, @PByteValue(Self)^);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonLow);
+      if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
+    end
+{$ENDIF}
     else if MAP.FileMenuState.PressedRegion = 2 then
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight := PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1;
+      TForm(MAP.FileMenuState.FormPtr).ClientHeight :=
+        (PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[0].Bottom + 1){$IFDEF HD} * UIScale{$ENDIF};
     MAP.FileMenuState.PressedRegion := 0;
   end;
-{$ENDIF}
   if FileListDownButton.HandleMouseUp(X, Y, Dateimenuebild) or FileListUpButton.HandleMouseUp(X, Y, Dateimenuebild) then
     Dateimenuebild.Refresh;
 end;
