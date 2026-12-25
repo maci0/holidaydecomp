@@ -1371,8 +1371,8 @@ begin
   TControl(MAP.BackgroundFormPtr).Enabled := True;
 {$ENDIF}
   MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
-  START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
-  START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
+  START.TStartform(MAP.StartFormPtr).InitializeStartWindow;
+  START.TStartform(MAP.StartFormPtr).ShowStartWindow;
   TControl(MAP.StartFormPtr).Enabled := True;
 end;
 

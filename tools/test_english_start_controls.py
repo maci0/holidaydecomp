@@ -122,7 +122,7 @@ class EnglishStartControlsTest(unittest.TestCase):
     def target(self, native, providers):
         if native in providers:
             return providers[native]
-        explicit = {(12, 0x2C38): "START.LoadStartWindowText",
+        explicit = {(12, 0x2C38): "START.TStartform.LoadStartWindowText",
                     (8, 0x35BD): "GAMELOAD.ReleaseGameResources",
                     (3, 0x2511): "DATEN.TScenarioToggleCallbacks.Draw",
                     (3, 0x25C4): "DATEN.TScenarioToggleCallbacks.OnStateChange"}
@@ -271,8 +271,8 @@ class EnglishStartControlsTest(unittest.TestCase):
     def test_complete_release_show_and_mode_bodies_preserve_all_fields_and_dispatch(self):
         _, slots, pointers = self.data_bindings()
         providers = self.providers()
-        for name, start, size, count in (("ReleaseStartWindowBitmaps", 0x4CE9, 442, 149),
-                                         ("ShowStartWindow", 0x2798, 1161, 367),
+        for name, start, size, count in (("TStartform.ReleaseStartWindowBitmaps", 0x4CE9, 442, 149),
+                                         ("TStartform.ShowStartWindow", 0x2798, 1161, 367),
                                          ("TStartScenarioModeButton.Activate", 0x2CF, 2844, 931)):
             with self.subTest(procedure=name):
                 self.assert_body("START." + name, start, size, count, 4,
@@ -296,7 +296,7 @@ class EnglishStartControlsTest(unittest.TestCase):
         vmts.update({0x1E62 + 32 * index: actual_vmts[f"StartScenario{scenario}ToggleVMT"]
                      for index, scenario in enumerate(range(8, 14))})
         self.assertEqual(len(vmts), len(actual_vmts))
-        self.assert_body("START.InitializeStartWindow", 0x378F, 5466, 2199, 4,
+        self.assert_body("START.TStartform.InitializeStartWindow", 0x378F, 5466, 2199, 4,
                          providers, slots, pointers, vmts=vmts)
 
     def test_complete_mouse_handlers_preserve_typed_receivers_and_call_providers(self):

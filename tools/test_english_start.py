@@ -67,8 +67,6 @@ def _fixture():
                            " ControlCaptured:array[0..21]of Word; InitCaptured:array[0..9]of Word;\n"
                            f" VmtCaptured:array[0..{len(ALL_START_VMTS)-1}]of Word; WordValue:Word;\n"
                            " WindowBytes:array[0..$3C58]of Byte;\n"
-                           " StartState:TStartWindowStateView absolute WindowBytes;\n"
-                           " ModeState:TStartModeControlsView absolute WindowBytes;\n"
                            " F:Text; S,Other:string; Toggle:UIBASE.TBitmapToggle absolute WindowBytes;\n"
                            " Parent:UIBASE.TBitmapControlBaseMethods absolute WindowBytes;\n"
                            " CallbackParent:TStartCallbackParentProbe absolute WindowBytes;\n"
@@ -123,8 +121,10 @@ begin Application.Terminate; end;
 begin
  Application.CreateForm(TStartform,MAP.StartFormPtr);
  CaptureBindings; CaptureControlBindings; CaptureInitBindings; CaptureAllStartVMTs;
- LoadStartWindowText(TStartform(@WindowBytes));
- InitializeStartWindow(StartState); ShowStartWindow(ModeState); ReleaseStartWindowBitmaps(@StartState);
+ TStartform(@WindowBytes).LoadStartWindowText;
+ TStartform(@WindowBytes).InitializeStartWindow;
+ TStartform(@WindowBytes).ShowStartWindow;
+ TStartform(@WindowBytes).ReleaseStartWindowBitmaps;
  ProbeTextRead; ProbeStringCopy; ProbeClearSelection; ProbeStartUIRuntime; ProbeStartIntToStr;
  ProbeApplicationTerminate; ProbeControlParents; ProbeCallbackParents; ProbeStartConstructors;
 end.
@@ -135,6 +135,7 @@ end.
         result = compile_ne(program, workdir=work / "compiler", timeout=config.compile_timeout,
                             extra_args=[*config.cflags.split(), "-GS", "-GD"], map_file=True)
         image, mapping = decompile.Image(result.exe_path), result.map_path.read_text()
+        start_source = (work / "START.PAS").read_text(encoding="latin1")
     symbols = {}
     for segment, offset, name in re.findall(
             r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$", mapping, re.M):
@@ -142,6 +143,18 @@ end.
     scopes = [(int(segment, 16), int(offset, 16), int(length, 16), unit.upper())
               for segment, offset, length, unit in re.findall(
                   r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H\s+(\S+)\s+CODE\s*$", mapping, re.M)]
+    section = re.split(r"Line numbers for START\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    points = [(int(line), int(segment, 16), int(offset, 16))
+              for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
+    impl = start_source.index("\nimplementation")
+    for method in ("TStartform.ShowStartWindow", "TStartform.LoadStartWindowText",
+                   "TStartform.InitializeStartWindow", "TStartform.ReleaseStartWindowBitmaps"):
+        declaration = start_source.index("procedure " + method + ";", impl)
+        begin = start_source.index("\nbegin\n", declaration) + 1
+        line = start_source[:begin].count("\n") + 1
+        _, segment, offset = min(point for point in points if point[0] >= line)
+        symbols[method] = {(segment, offset)}
+        symbols["START." + method] = {(segment, offset)}
     return image, symbols, scopes
 
 
@@ -194,7 +207,7 @@ class EnglishStartLoaderTest(unittest.TestCase):
                 self.assertEqual([unit for owner, first, length, unit in scopes
                                   if owner == target[0] and first <= target[1] < first + length], ["SYSTEM"])
                 self.assertEqual(providers.setdefault((35, offset), target), target)
-        segment, entry = unique("LoadStartWindowText")
+        segment, entry = unique("TStartform.LoadStartWindowText")
         self.assertEqual([unit for owner, first, length, unit in scopes
                           if owner == segment and first <= entry < first + length], ["START"])
         start, size = 0x2C38, 2520

@@ -208,22 +208,6 @@ type
   PPointerSlot = ^Pointer;
   TPlayerColorOrderCopy = packed record Bytes: array[0..7] of Byte; end;
   PPlayerColorOrderCopy = ^TPlayerColorOrderCopy;
-{$IFDEF ENGLISH}
-  TStartFormPlayerSetupView = packed record
-    FormAndControlsBeforeNameInput: array[0..$3B18] of Byte;
-    PlayerDisplayName: string[255];
-    InputTailAndLeadingSliderFields: array[0..45] of Byte;
-    EconomyLevelSliderValue: UIBASE.TOptionWords;
-  end;
-{$ELSE}
-  TStartFormPlayerSetupView = packed record
-    FormAndControlsBeforeNameInput: array[0..$3474] of Byte;
-    PlayerDisplayName: string[255];
-    InputTailAndLeadingSliderFields: array[0..45] of Byte;
-    EconomyLevelSliderValue: UIBASE.TOptionWords;
-  end;
-{$ENDIF}
-  PStartFormPlayerSetupView = ^TStartFormPlayerSetupView;
 var
   ActorIndex: Integer;
 begin
@@ -465,9 +449,9 @@ begin
         end;
 {$ENDIF}
         MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
-        START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
+        START.TStartform(MAP.StartFormPtr).InitializeStartWindow;
         ActivateWaveMixer;
-        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
+        START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
     700:
       begin
@@ -475,26 +459,18 @@ begin
         Enabled := False;
         GAMELOAD.GenerateMapWithBusyCursor;
         SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
-        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
+        START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
     1000:
       begin
-        START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
+        START.TStartform(MAP.StartFormPtr).ReleaseStartWindowBitmaps;
         if Byte(ScenarioModeFlag) <> 0 then
         begin
-{$IFDEF HD_WIN32}
-          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.PStartWindowStateView(MAP.StartFormPtr)^.PlayerNameInput.Text;
-{$ELSE}
-          MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
-{$ENDIF}
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
             PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
-{$IFDEF HD_WIN32}
           DATEN.StartMenuEconomyLevelSnapshot :=
-            UIBASE.TOptionWords(START.PStartWindowStateView(MAP.StartFormPtr)^.EconomyLevelSlider.Value);
-{$ELSE}
-          DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
-{$ENDIF}
+            UIBASE.TOptionWords(START.TStartform(MAP.StartFormPtr).EconomyLevelSlider.Value);
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
@@ -944,9 +920,9 @@ begin
         Timer1.Enabled := False;
         Enabled := False;
         MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
-        START.InitializeStartWindow(START.PStartWindowStateView(MAP.StartFormPtr)^);
+        START.TStartform(MAP.StartFormPtr).InitializeStartWindow;
         ActivateWaveMixer;
-        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
+        START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
     700:
       begin
@@ -954,26 +930,18 @@ begin
         Enabled := False;
         GFX.GenerateMapWithBusyCursor;
         SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
-        START.ShowStartWindow(START.PStartModeControlsView(MAP.StartFormPtr)^);
+        START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
     1000:
       begin
-        START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(MAP.StartFormPtr^));
+        START.TStartform(MAP.StartFormPtr).ReleaseStartWindowBitmaps;
         if Byte(ScenarioModeFlag) <> 0 then
         begin
-{$IFDEF HD_WIN32}
-          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.PStartWindowStateView(MAP.StartFormPtr)^.PlayerNameInput.Text;
-{$ELSE}
-          MAP.PlayerSetupSnapshot.PlayerDisplayName := PStartFormPlayerSetupView(MAP.StartFormPtr)^.PlayerDisplayName;
-{$ENDIF}
+          MAP.PlayerSetupSnapshot.PlayerDisplayName := START.TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
           PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
             PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
-{$IFDEF HD_WIN32}
           DATEN.StartMenuEconomyLevelSnapshot :=
-            UIBASE.TOptionWords(START.PStartWindowStateView(MAP.StartFormPtr)^.EconomyLevelSlider.Value);
-{$ELSE}
-          DATEN.StartMenuEconomyLevelSnapshot := PStartFormPlayerSetupView(MAP.StartFormPtr)^.EconomyLevelSliderValue;
-{$ENDIF}
+            UIBASE.TOptionWords(START.TStartform(MAP.StartFormPtr).EconomyLevelSlider.Value);
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;

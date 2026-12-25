@@ -81,6 +81,17 @@ class EnglishReturnMenuTest(unittest.TestCase):
         for seg, offset, name in re.findall(
                 r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$", mapping, re.M):
             symbols.setdefault(name.casefold(), set()).add((int(seg, 16), int(offset, 16)))
+        start_source = (ROOT / "src/main/START.PAS").read_text(encoding="latin1")
+        start_section = re.split(r"Line numbers for START\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+        start_points = [(int(line), int(seg, 16), int(off, 16))
+                        for line, seg, off in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", start_section)]
+        start_impl = start_source.index("\nimplementation")
+        for method in ("TStartform.InitializeStartWindow", "TStartform.ShowStartWindow"):
+            declaration = start_source.index("procedure " + method + ";", start_impl)
+            begin = start_source.index("\nbegin\n", declaration) + 1
+            line = start_source[:begin].count("\n") + 1
+            _, seg, off = min(point for point in start_points if point[0] >= line)
+            symbols[method.casefold()] = {(seg, off)}
         scopes = [(int(s, 16), int(o, 16), int(z, 16), unit.upper())
                   for s, o, z, unit in re.findall(
                       r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H"
@@ -119,7 +130,7 @@ class EnglishReturnMenuTest(unittest.TestCase):
             self.assertEqual(owners, [{35: "SYSTEM", 32: "FORMS", 31: "CONTROLS", 27: "MPLAYER"}[identity[0]]])
         named = {(10, 0x2BAE): "SaveGameToFile", (8, 0x3657): "ReleaseGameSession",
                  (10, 0x2A05): "InitializeSessionOptions", (8, 0x3586): "InitializeGameResources",
-                 (12, 0x378F): "InitializeStartWindow", (12, 0x2798): "ShowStartWindow",
+                 (12, 0x378F): "TStartform.InitializeStartWindow", (12, 0x2798): "TStartform.ShowStartWindow",
                  (34, 0x8E1): "FileExists", (28, 0x7BF): "MessageDlg"}
         owner, rows = probe("CaptureBindings")
         values = [i.operands[1].imm for i in rows

@@ -427,7 +427,7 @@ def _linked_symbols():
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
-            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
+            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate', 'TStartform.ShowStartWindow', 'TStartform.LoadStartWindowText', 'TStartform.InitializeStartWindow', 'TStartform.ReleaseStartWindowBitmaps')),
             ('ENDE', ('PointInEndMenuRegion',)),
             ('SCHIRM', ('TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
@@ -2723,12 +2723,12 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         for segment, start, size, count, name in (
                 (12, 0x14F1, 0x43C, 15, 'OPTIONEN.TOptionenform.InitializeOptionsWindow'),
-                (11, 0x27E6, 0x79C, 27, 'InitializeStartWindow')):
+                (11, 0x27E6, 0x79C, 27, 'START.TStartform.InitializeStartWindow')):
             with self.subTest(name=name):
                 self._assert_bitmap_sequence(native, rebuilt, (segment, start), symbols[name],
                                              size, count, symbols)
         # The numeric caption uses the same implicit temporary as the filenames.
-        owner, entry = symbols['InitializeStartWindow']
+        owner, entry = symbols['START.TStartform.InitializeStartWindow']
         target_calls = decompile.internal_call_address_targets(rebuilt)
         candidates = [site for (segment, site), target in target_calls.items()
                       if segment == owner and entry <= site < entry + next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
@@ -2745,7 +2745,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['START.InitializeStartWindow']
+        owner, entry = symbols['START.TStartform.InitializeStartWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         native_calls = decompile.internal_call_address_targets(native)
         actual_calls = decompile.internal_call_address_targets(rebuilt)
@@ -2826,7 +2826,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from capstone.x86 import X86_OP_IMM
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['START.InitializeStartWindow']
+        owner, entry = symbols['START.TStartform.InitializeStartWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         reference = native.segments[11].at(0x397E, 483)
         actual = rebuilt.segments[owner].at(entry + size - 483, 483)
@@ -2856,7 +2856,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 identity = native_calls[11, 0x397E + ins.address]
                 target = calls[owner, entry + size - 483 + ins.address]
                 if identity == (11, 0x1ED0):
-                    self.assertEqual(target, symbols['START.LoadStartWindowText'])
+                    self.assertEqual(target, symbols['START.TStartform.LoadStartWindowText'])
                 else:
                     expected_owner = symbols['CONTROLS.$CODE'][0] if identity[0] == 29 else identity[0]
                     self.assertEqual(target, (expected_owner, identity[1]))
@@ -6901,7 +6901,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (21, 0x1F44, 284, 98, 'BAUEN.TryPrepareQueuedBuildPosition', []),
                  (13, 0x09A5, 1141, 465, 'SCHLUSS.InitializeEndingWindow',
                   ['schlrahm.bmp', 'schlkn.bmp', 'schlknpr.bmp'] + [''] * 13),
-                 (11, 0x27E6, 4987, 1995, 'START.InitializeStartWindow',
+                 (11, 0x27E6, 4987, 1995, 'START.TStartform.InitializeStartWindow',
                   ['start1.bmp', 'scrli.bmp', 'scrre.bmp', 'scrlipr.bmp', 'scrrepr.bmp', 'scrolli.bmp', 'scrpanel.bmp', 'stkn.bmp', 'stknpr.bmp', 'strakn.bmp', 'straknpr.bmp', 'stgelb.bmp', 'storan.bmp', 'strot.bmp', 'stlila.bmp', 'strosa.bmp', 'stcyan.bmp', 'stblau.bmp', 'stgrue.bmp', 'stgelbpr.bmp', 'storanpr.bmp', 'strotpr.bmp', 'stlilapr.bmp', 'strosapr.bmp', 'stcyanpr.bmp', 'stblaupr.bmp', 'stgruepr.bmp'] + [''] * 6 + ['Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 36),
                  (11, 0x014D, 17, 7, 'START.TStartTerrainPresetRowSlider.Activate', []),
                  (11, 0x015E, 17, 7, 'START.TStartTerrainPresetColumnSlider.Activate', []),
@@ -6957,7 +6957,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (23, 0x4E34, 682, 328, 'UEMAP2.WriteOverviewWindowState', []),
                  (23, 0x50DE, 682, 328, 'UEMAP2.ReadOverviewWindowState', []),
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
-                 (11, 0x1A30, 1161, 367, 'START.ShowStartWindow', []),
+                 (11, 0x1A30, 1161, 367, 'START.TStartform.ShowStartWindow', []),
                  (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
                  (14, 0x13F1, 40, 14, 'GELDMENU.GetFinanceAccountValue', []),
                  (14, 0x1419, 57, 22, 'GELDMENU.AddFinanceAccountValue', []),
@@ -7122,7 +7122,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(name=name):
                 bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
-                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
+                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -7191,7 +7191,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             self.assertEqual(data[class_at:class_at + len(expected_name)], expected_name)
                         expected_owner = (selectors[0][offset + selector_at] if bitmap_constructor
                                           else symbols['LADEN.TLadenForm.InitializeMapLoader'][0] if name == 'START.TStartLoadButton.Activate'
-                                          else symbols['START.InitializeStartWindow'][0])
+                                          else symbols['START.TStartform.InitializeStartWindow'][0])
                         self.assertEqual(selectors[1][entry + selector_at], expected_owner)
                         fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
                         totals['class'] += 1
@@ -7255,7 +7255,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 if name == 'INFOBOXU.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
-                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
+                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])

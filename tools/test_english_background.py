@@ -95,9 +95,9 @@ GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (9, 12836): 'WAVEFX.ActivateWaveMixer',
  (10, 10777): 'MONITOR.LoadSavedGame',
  (10, 11634): 'MONITOR.SaveTerrainMapToFile',
- (12, 10136): 'START.ShowStartWindow',
- (12, 14223): 'START.InitializeStartWindow',
- (12, 19689): 'START.ReleaseStartWindowBitmaps',
+ (12, 10136): 'START.TStartform.ShowStartWindow',
+ (12, 14223): 'START.TStartform.InitializeStartWindow',
+ (12, 19689): 'START.TStartform.ReleaseStartWindowBitmaps',
  (16, 9811): 'GELDMENU.ClearFinanceAccountValues',
  (17, 1126): 'WORLDOBJ.SetActorLoanBalance',
  (23, 2): 'BAUEN.SetScenario10BuildingChoiceCount',
@@ -186,8 +186,8 @@ var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
  { Compile-only layout anchor. The aliases are used by Ofs/SizeOf only;
    no instance allocation, field read or runtime execution is claimed here. }
  LayoutAnchor:Byte;
- StartState:START.TStartWindowStateView absolute LayoutAnchor;
  Input:UIBASE.TTextInput absolute LayoutAnchor;
+ Slider:START.TStartEconomyLevelSlider absolute LayoutAnchor;
  Background:THintergrund; FormRef:TForm; Control:TControl; Timer:TTimer;
  Media:TMediaPlayer; Picture:TPicture; Bitmap:TBitmap; S,Other:string;
  LongValue,RightLong:LongInt; A,B:TByteCopyBlock;
@@ -198,12 +198,12 @@ end;
 procedure CaptureStartTail;
 begin
  TailCaptured[0]:=Ofs(LayoutAnchor);
- TailCaptured[1]:=Ofs(StartState.PlayerNameInput);
+ TailCaptured[1]:=Ofs(START.TStartform(nil).PlayerNameInput);
  TailCaptured[2]:=Ofs(Input.Text);
- TailCaptured[3]:=Ofs(StartState.EconomyLevelSlider.Value);
+ TailCaptured[3]:=Ofs(START.TStartform(nil).EconomyLevelSlider.Value);
  TailCaptured[4]:=SizeOf(UIBASE.TOptionWords);
- TailCaptured[5]:=SizeOf(StartState.EconomyLevelSlider.Value);
- TailCaptured[6]:=SizeOf(START.TStartWindowStateView);
+ TailCaptured[5]:=SizeOf(Slider.Value);
+ TailCaptured[6]:=SizeOf(START.TStartEconomyLevelSlider);
 end;
 procedure ProbeString;
 begin Other:=S+'x'; end;
@@ -242,6 +242,7 @@ end.
                             extra_args=[*config.cflags.split(), "-GS", "-GD"], map_file=True)
         image, mapping = decompile.Image(result.exe_path), result.map_path.read_text()
         source = (work / "BACKGROU.PAS").read_text(encoding="latin1")
+        start_source = (work / "START.PAS").read_text(encoding="latin1")
     scopes = [(int(segment, 16), int(offset, 16), int(length, 16), unit.upper())
               for segment, offset, length, unit in re.findall(
                   r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H\s+(\S+)\s+CODE\s*$",
@@ -263,6 +264,17 @@ end.
         line = source[:begin].count("\n") + 1
         _, segment, offset = min(point for point in points if point[0] >= line)
         symbols["BACKGROU." + name] = {(segment, offset)}
+    start_section = re.split(r"Line numbers for START\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    start_points = [(int(line), int(segment, 16), int(offset, 16))
+                    for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", start_section)]
+    start_impl = start_source.index("\nimplementation")
+    for method in ("TStartform.ShowStartWindow", "TStartform.InitializeStartWindow",
+                   "TStartform.ReleaseStartWindowBitmaps"):
+        declaration = start_source.index("procedure " + method + ";", start_impl)
+        begin = start_source.index("\nbegin\n", declaration) + 1
+        line = start_source[:begin].count("\n") + 1
+        _, segment, offset = min(point for point in start_points if point[0] >= line)
+        symbols["START." + method] = {(segment, offset)}
     return image, symbols, scopes, names
 
 
@@ -472,9 +484,9 @@ class EnglishBackgroundTest(unittest.TestCase):
     def test_start_tail_views_refer_to_real_controls_and_preserve_widths(self):
         values = self.captured("CaptureStartTail")
         self.assertEqual(len(values), 7)
-        base, input_base, text, options, record_size, value_size, state_size = values
-        self.assertEqual((input_base - base, text - base), (0x3B08, 17))
-        self.assertEqual(input_base - base + text - base, 0x3B19)
-        self.assertEqual(options - base, 0x3C47)
+        base, input_base, text, options, record_size, value_size, slider_size = values
+        self.assertEqual((input_base, text - base), (0x3B08, 17))
+        self.assertEqual(input_base + text - base, 0x3B19)
+        self.assertEqual(options, 0x3C47)
         self.assertEqual((record_size, value_size), (4, 4))
-        self.assertEqual(state_size, 0x3C4B)
+        self.assertEqual(slider_size, 62)
