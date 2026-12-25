@@ -75,7 +75,7 @@
       "from": "unallocated",
       "to": "allocated",
       "doc": "Allocate a new credits form from the Options button handler.",
-      "src": "OPTIONEN.PAS:301",
+      "src": "OPTIONEN.PAS:253",
       "event": "credits-click",
       "calls": [
         "TCreditform.Create"

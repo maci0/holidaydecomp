@@ -74,14 +74,14 @@ stateDiagram-v2
 | 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:369`](../../../../src/main/START.PAS#L369) |
 | 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:598`](../../../../src/main/START.PAS#L598) |
 | 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:745`](../../../../src/main/BACKGROU.PAS#L745) |
-| 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:300`](../../../../src/main/ENDE.PAS#L300) |
-| 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:232`](../../../../src/main/ENDE.PAS#L232) |
-| 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:257`](../../../../src/main/ENDE.PAS#L257) |
-| 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:713`](../../../../src/main/SCHLUSS.PAS#L713) |
-| 11 | Outcome and summary | resume | `won` | Main screen | After a win the player keeps building. | `phase = 3` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` | [`SCHLUSS.PAS:196`](../../../../src/main/SCHLUSS.PAS#L196) |
-| 12 | Outcome and summary | back-to-start |  | Start window | The player goes back to the start menu; the return path inside DATEN is outside this slice. | `phase = 2` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:222`](../../../../src/main/SCHLUSS.PAS#L222) |
-| 13 | Outcome and summary | confirm-quit |  | Farewell movie | Quit or close on the summary plays the farewell movie. |  | `PlayQuitMovie` | [`SCHLUSS.PAS:215`](../../../../src/main/SCHLUSS.PAS#L215) |
-| 14 | Farewell movie | movie-end |  | Program ended | Retail halts the program after the farewell movie. |  | `FinishEndingMovie` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:887`](../../../../src/main/SCHLUSS.PAS#L887) |
+| 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:301`](../../../../src/main/ENDE.PAS#L301) |
+| 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:233`](../../../../src/main/ENDE.PAS#L233) |
+| 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:258`](../../../../src/main/ENDE.PAS#L258) |
+| 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:685`](../../../../src/main/SCHLUSS.PAS#L685) |
+| 11 | Outcome and summary | resume | `won` | Main screen | After a win the player keeps building. | `phase = 3` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` | [`SCHLUSS.PAS:168`](../../../../src/main/SCHLUSS.PAS#L168) |
+| 12 | Outcome and summary | back-to-start |  | Start window | The player goes back to the start menu; the return path inside DATEN is outside this slice. | `phase = 2` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:194`](../../../../src/main/SCHLUSS.PAS#L194) |
+| 13 | Outcome and summary | confirm-quit |  | Farewell movie | Quit or close on the summary plays the farewell movie. |  | `PlayQuitMovie` | [`SCHLUSS.PAS:187`](../../../../src/main/SCHLUSS.PAS#L187) |
+| 14 | Farewell movie | movie-end |  | Program ended | Retail halts the program after the farewell movie. |  | `FinishEndingMovie` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:859`](../../../../src/main/SCHLUSS.PAS#L859) |
 
 ## Events
 
@@ -116,7 +116,8 @@ stateDiagram-v2
 | `THintergrund.Timer1Timer` | Object Pascal source |  | [`BACKGROU.PAS`](../../../../src/main/BACKGROU.PAS) |
 | `TStartGameButton.Activate` | Object Pascal source |  | [`START.PAS`](../../../../src/main/START.PAS) |
 | `TEndeform.EndeImageMouseUp` | Object Pascal source |  | [`ENDE.PAS`](../../../../src/main/ENDE.PAS) |
-| `FinishEndingMovie` | Object Pascal source |  | [`SCHLUSS.PAS`](../../../../src/main/SCHLUSS.PAS) |
+| `TSchlussform.ShowGameOutcomeMovie` | Object Pascal source |  | [`SCHLUSS.PAS`](../../../../src/main/SCHLUSS.PAS) |
+| `TSchlussform.FinishEndingMovie` | Object Pascal source |  | [`SCHLUSS.PAS`](../../../../src/main/SCHLUSS.PAS) |
 | `TEndingStartMenuButton.Activate` | Object Pascal source |  | [`SCHLUSS.PAS`](../../../../src/main/SCHLUSS.PAS) |
 
 ## Sub-machines

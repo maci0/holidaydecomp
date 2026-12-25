@@ -63,7 +63,6 @@ Game functions cited as the source of a machine.
 | `CheckScenarioOutcome` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `ClearFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `CloseAuctionWindow` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
-| `CloseEndingWindow` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `CloseFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `CloseMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `CloseMidiPlayer` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
@@ -100,8 +99,6 @@ Game functions cited as the source of a machine.
 | `EndAction` | [Host action delivery](machines/network/lan-action.md) (Plus only) | source |
 | `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
 | `ExpandCompass` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
-| `FinishEndingMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
-| `FinishEndingMovie` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `FinishLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (Plus only) | source |
 | `FinishOilSpill` | [Oil spill location and cleanup](machines/world/oil-spill-picking.md) | source |
 | `GenerateMapWithBusyCursor` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
@@ -172,7 +169,6 @@ Game functions cited as the source of a machine.
 | `PlayActorSoundWithRemovalChance` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `PlayFromHost` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `PlayMonitorVideo` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `PlayQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `PlaysHere` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `PlaySoundEffect` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
@@ -252,15 +248,12 @@ Game functions cited as the source of a machine.
 | `ShowBuildMenuForActiveTool` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `ShowContextHint` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `ShowContextHint` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
-| `ShowEndingSummary` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
-| `ShowGameOutcomeMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowHighScoreWindow` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `ShowLanOutcome` | [Company control](machines/network/lan-control.md) (Plus only) | source |
 | `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
 | `ShowNewsEntry` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `ShowQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowTileCommandStatus` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -485,9 +478,17 @@ Game functions cited as the source of a machine.
 | `TSabowin.SaboimageMouseDown` | [Sabotage window (TSabowin)](machines/objects/sabotage-window.md) | source |
 | `TSabowin.SaboimageMouseMove` | [Sabotage window (TSabowin)](machines/objects/sabotage-window.md) | source |
 | `TSabowin.SaboimageMouseUp` | [Sabotage window (TSabowin)](machines/objects/sabotage-window.md) | source |
+| `TSchlussform.CloseEndingWindow` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TSchlussform.FinishEndingMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TSchlussform.FinishEndingMovie` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `TSchlussform.FormKeyDown` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `TSchlussform.FormKeyDown` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |
 | `TSchlussform.Panel1Click` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TSchlussform.PlayQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TSchlussform.ShowEndingSummary` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TSchlussform.ShowGameOutcomeMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TSchlussform.ShowGameOutcomeMovie` | [Holiday Island application flow](machines/app/app-overview.md) | source |
+| `TSchlussform.ShowQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `TSchlussform.Timer1Timer` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `TStartExitButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartform.FormKeyDown` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |

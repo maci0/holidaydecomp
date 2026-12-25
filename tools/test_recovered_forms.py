@@ -285,14 +285,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
-        body = _free(4, "procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);")
-        self.assertIn("RestoreEndMenuButtonBackground(ButtonIndex, @Window^);", body)
+        body = _free(4, "procedure TEndeform.RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);")
+        self.assertIn("RestoreEndMenuButtonBackground(ButtonIndex);", body)
         self.assertIn("case ButtonIndex of", body)
-        self.assertIn("^[3], @Window^);", body)
-        self.assertIn("^[4], @Window^);", body)
+        self.assertIn("^[3]);", body)
+        self.assertIn("^[4]);", body)
         self.assertIn("  6:", body)
         self.assertIn("  4:", body)
-        self.assertIn("procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);",
+        self.assertIn("procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);",
                       [header for header, _ in pascal_source.segment_routines(4)])
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:

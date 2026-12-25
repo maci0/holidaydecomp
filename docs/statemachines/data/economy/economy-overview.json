@@ -129,7 +129,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1358"
+      "src": "GELDMENU.PAS:1356"
     },
     {
       "from": "idle",
@@ -143,7 +143,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1193"
+      "src": "GELDMENU.PAS:1191"
     }
   ],
   "notes": [

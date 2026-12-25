@@ -554,7 +554,7 @@ var
   ItemIndex: ShortInt;
 begin
   if Button = mbLeft then
-    if OPTIONEN.PControlDispatchView(@FinanceMenuButton)^.HandleMouseDown(X, Y, MenuImage) then
+    if FinanceMenuButton.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
     else if HitTestFinanceItem(Word(X), Word(Y), 15, PFinanceItemTableView(Self)^) <> 0 then
     begin
@@ -585,7 +585,7 @@ procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; 
 begin
   if Button = mbLeft then
   begin
-    if OPTIONEN.PControlDispatchView(@FinanceMenuButton)^.HandleMouseUp(X, Y, MenuImage) then
+    if FinanceMenuButton.HandleMouseUp(X, Y, MenuImage) then
       MenuImage.Refresh
     else if FinancePressedButton = 15 then
     begin
@@ -943,25 +943,23 @@ begin
     1:
       begin
         if Finance.ValueToggle.Enabled <> 0 then
-          OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
+          Finance.ValueToggle.Disable(Finance.Image, Finance.Bitmaps[FinanceMode1Bitmap]);
         if Finance.PrimaryCaption.Enabled <> 0 then
-          OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
+          Finance.PrimaryCaption.Disable(Finance.Image, Finance.Bitmaps[FinanceMode1Bitmap]);
         if Finance.SecondaryCaption.Enabled <> 0 then
-          OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
-            @Finance.Bitmaps[FinanceMode1Bitmap]);
+          Finance.SecondaryCaption.Disable(Finance.Image, Finance.Bitmaps[FinanceMode1Bitmap]);
         if Finance.ValueCaption.Enabled <> 0 then
-          OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceMode1Bitmap]);
+          Finance.ValueCaption.Disable(Finance.Image, Finance.Bitmaps[FinanceMode1Bitmap]);
       end;
   else
     if Finance.ValueToggle.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      Finance.ValueToggle.Disable(Finance.Image, Finance.Bitmaps[FinanceOtherModeBitmap]);
     if Finance.PrimaryCaption.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      Finance.PrimaryCaption.Disable(Finance.Image, Finance.Bitmaps[FinanceOtherModeBitmap]);
     if Finance.SecondaryCaption.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image,
-        @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      Finance.SecondaryCaption.Disable(Finance.Image, Finance.Bitmaps[FinanceOtherModeBitmap]);
     if Finance.ValueCaption.Enabled <> 0 then
-      OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[FinanceOtherModeBitmap]);
+      Finance.ValueCaption.Disable(Finance.Image, Finance.Bitmaps[FinanceOtherModeBitmap]);
   end;
 end;
 
@@ -1041,7 +1039,7 @@ begin
     SourceDC, Finance.ItemBounds^[SelectedItemIndex].Left - Finance.ItemBounds^[9].Left,
     Finance.ItemBounds^[SelectedItemIndex].Top - Finance.ItemBounds^[9].Top, SRCCOPY);
   RestoreFinanceReleasedItem(15, Window);
-  OPTIONEN.PControlDispatchView(@Finance.MenuButton)^.Draw(Finance.Menu);
+  Finance.MenuButton.Draw(Finance.Menu);
   Finance.Menu.Repaint;
 end;
 
@@ -1519,7 +1517,7 @@ begin
 {$ENDIF}
   DrawFinanceHeading(PFinanceInteractionView(@Window)^);
   RedrawFinanceWindow(PFinanceInteractionView(@Window)^);
-  OPTIONEN.PControlDispatchView(@Finance.MenuButton)^.Enable(Finance.Menu);
+  Finance.MenuButton.Enable(Finance.Menu);
   DrawFinanceMenuSelection(PFinanceItemTableView(@Window)^);
   TForm(@Window).Height := 0;
   TForm(@Window).Show;

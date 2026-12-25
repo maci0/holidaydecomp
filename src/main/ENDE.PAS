@@ -8,12 +8,6 @@ interface
 
 uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCHIRM;
 
-procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
-procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
-procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
-procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
-procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
-procedure DrawEndMenuCaptions(Window: Pointer);
 {$IFNDEF ENGLISH}
 procedure InitializeCommonTextResources;
 procedure ReleaseCommonTextResources;
@@ -26,6 +20,13 @@ type
     EndeImage: TImage;
   private
     QuitInProgress: Byte;
+  public
+    procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt);
+    procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
+    procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
+    procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);
+    procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt);
+    procedure DrawEndMenuCaptions;
   published
     procedure FormShow(Sender: TObject);
     procedure FormHide(Sender: TObject);
@@ -75,15 +76,15 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000434ca }
-procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
+procedure TEndeform.RestoreEndMenuButtonBackground(ButtonIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
 {$IFDEF HD}
-  DestinationDC := LogicalCanvas(TEndeform(Window).EndeImage).Handle;
+  DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
-  DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+  DestinationDC := EndeImage.Canvas.Handle;
 {$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -98,9 +99,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043588 }
-procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
+procedure TEndeform.DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(TEndeform(Window).EndeImage, 9,
+  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 3,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 2,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
@@ -109,9 +110,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043603 }
-procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
+procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(TEndeform(Window).EndeImage, 9,
+  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 2,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
@@ -120,28 +121,28 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004367c }
-procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
+procedure TEndeform.RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);
 begin
-  RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
+  RestoreEndMenuButtonBackground(ButtonIndex);
   case ButtonIndex of
     6:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3]);
     4:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4]);
   end;
 end;
 
 { ADDRESS: MAIN 0x000436ce }
-procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
+procedure TEndeform.DrawPressedEndMenuButton(ButtonIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
 {$IFDEF HD}
-  DestinationDC := LogicalCanvas(TEndeform(Window).EndeImage).Handle;
+  DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
-  DestinationDC := TEndeform(Window).EndeImage.Canvas.Handle;
+  DestinationDC := EndeImage.Canvas.Handle;
 {$ENDIF}
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
@@ -159,10 +160,10 @@ begin
   case ButtonIndex of
     6:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3]);
     4:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
+        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4]);
   end;
 end;
 
@@ -176,21 +177,21 @@ begin
     if PointInEndMenuRegion(X, Y, 1) then
     begin
       MAP.EndMenuResources.PressedControlId := 1;
-      DrawPressedEndMenuButton(1, @PByteValue(Self)^);
+      DrawPressedEndMenuButton(1);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
     else if PointInEndMenuRegion(X, Y, 5) then
     begin
       MAP.EndMenuResources.PressedControlId := 5;
-      DrawPressedEndMenuButton(4, @PByteValue(Self)^);
+      DrawPressedEndMenuButton(4);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
     else if PointInEndMenuRegion(X, Y, 7) then
     begin
       MAP.EndMenuResources.PressedControlId := 7;
-      DrawPressedEndMenuButton(6, @PByteValue(Self)^);
+      DrawPressedEndMenuButton(6);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
@@ -224,7 +225,7 @@ begin
   begin
     if MAP.EndMenuResources.PressedControlId = 1 then
     begin
-      RestoreReleasedEndMenuButton(1, @PByteValue(Self)^);
+      RestoreReleasedEndMenuButton(1);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
       if PointInEndMenuRegion(X, Y, 1) then
@@ -235,7 +236,7 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 5 then
     begin
-      RestoreReleasedEndMenuButton(4, @PByteValue(Self)^);
+      RestoreReleasedEndMenuButton(4);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
       if PointInEndMenuRegion(X, Y, 5) then
@@ -246,7 +247,7 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 7 then
     begin
-      RestoreReleasedEndMenuButton(6, @PByteValue(Self)^);
+      RestoreReleasedEndMenuButton(6);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
       if PointInEndMenuRegion(X, Y, 7) then
@@ -255,7 +256,7 @@ begin
         QuitInProgress := 1;
         Application.ProcessMessages;
         SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
+        SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowQuitMovie;
         QuitInProgress := 0;
       end;
     end
@@ -271,17 +272,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043aad }
-procedure DrawEndMenuCaptions(Window: Pointer);
+procedure TEndeform.DrawEndMenuCaptions;
 begin
-  DrawReleasedEndMenuButtonCaption(6, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
-  DrawReleasedEndMenuButtonCaption(4, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
-  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(TEndeform(Window).EndeImage, 1,
+  DrawReleasedEndMenuButtonCaption(6, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3]);
+  DrawReleasedEndMenuButtonCaption(4, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4]);
+  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     1, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
-  GFX.DrawBitmapText(TEndeform(Window).EndeImage, 7,
+  GFX.DrawBitmapText(EndeImage, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
@@ -330,7 +331,7 @@ begin
   PrepareScaledBitmap(EndeImage);
   ScalePanel(Self, EndeImage);
 {$ENDIF}
-  DrawEndMenuCaptions(@PByteValue(Self)^);
+  DrawEndMenuCaptions;
   EndeImage.Refresh;
 end;
 
@@ -359,7 +360,7 @@ begin
         QuitInProgress := 1;
         Application.ProcessMessages;
         SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(MAP.EndingFormPtr^));
+        SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowQuitMovie;
         QuitInProgress := 0;
       end;
   end;

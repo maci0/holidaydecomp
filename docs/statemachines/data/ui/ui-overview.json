@@ -255,7 +255,7 @@
       "from": "options",
       "to": "midi-playlist",
       "doc": "Dispatch the music toggle to the playlist player.",
-      "src": "OPTIONEN.PAS:309",
+      "src": "OPTIONEN.PAS:261",
       "event": "visit-midi-playlist"
     },
     {
@@ -283,21 +283,21 @@
       "from": "main-map",
       "to": "options",
       "doc": "Open Options and acquire control of other windows.",
-      "src": "OPTIONEN.PAS:627",
+      "src": "OPTIONEN.PAS:579",
       "event": "visit-options"
     },
     {
       "from": "options",
       "to": "high-scores",
       "doc": "Open high scores from Options.",
-      "src": "OPTIONEN.PAS:290",
+      "src": "OPTIONEN.PAS:242",
       "event": "visit-high-scores"
     },
     {
       "from": "options",
       "to": "credits",
       "doc": "Create the credits panel from Options.",
-      "src": "OPTIONEN.PAS:302",
+      "src": "OPTIONEN.PAS:254",
       "event": "visit-credits"
     },
     {
