@@ -7,7 +7,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ## Findings
 
 - [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) · Rival resorts renovate for free at the new year (ABRECHNE.PAS:1995 charges only the player).
-- [Auction lifecycle](machines/economy/auction-lifecycle.md) · Escape during the hammer delay may settle the lot twice (AUKTION.PAS:607, 920): source reading only.
+- [Auction lifecycle](machines/economy/auction-lifecycle.md) · Escape during the hammer delay may settle the lot twice (AUKTION.PAS:606, 919): source reading only.
 
 ## Notes and unverified parts
 
@@ -16,7 +16,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:213-751). The German retail case (BACKGROU.PAS:752-762) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:752) and goes 420 -> 422 (BACKGROU.PAS:752) instead of 420 -> 100.
 - Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:141) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
-- The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:250) on the same path. Load dialog internals are out of this slice.
+- The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
 
 ### [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md)
 
@@ -76,10 +76,10 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
-- Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1575); German retail handles only toggles 1 to 6.
-- Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:562-586) and Start calls InitializeLanCompanies; those paths are not modelled.
-- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:380, START.PAS:1053).
-- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:129, load at LADEN.PAS:250, which also clears ScenarioModeFlag (LADEN.PAS:251).
+- Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1576); German retail handles only toggles 1 to 6.
+- Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:563-587) and Start calls InitializeLanCompanies; those paths are not modelled.
+- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:381, START.PAS:1054).
+- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254).
 
 ### [Accounting tick](machines/economy/accounting-tick.md)
 
@@ -95,7 +95,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Auction bidding and hammer](machines/economy/auction-hammer.md)
 
 - The bidder variable uses 2 for any rival; the source picks Random(7) + 2.
-- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:630), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:662). The model lets a stroke win.
+- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:629), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:661). The model lets a stroke win.
 - RaiseAuctionBid animates the bidder's paddle with a busy-wait loop on GetTickCount (25 ms steps) while Timer3 is disabled.
 - Rivals do not bid while the player holds a button (PressedRegion <> 0).
 
@@ -108,7 +108,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Auction settlement](machines/economy/auction-settlement.md)
 
-- When the random offers miss on a selector-22 lot, the bankrupt rival's objects are not cleared: the clear runs only on the no-rival-can-pay branch (AUKTION.PAS:414). Whether that leaves an ownerless resort in play is not established.
+- When the random offers miss on a selector-22 lot, the bankrupt rival's objects are not cleared: the clear runs only on the no-rival-can-pay branch (AUKTION.PAS:413). Whether that leaves an ownerless resort in play is not established.
 - The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.
 - Win16 ends the offer loop with Attempt := 100; HD_WIN32 (experimental) uses Break.
 
@@ -270,7 +270,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1515), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:667) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1560).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1061). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1925); see plane-landing and road-traffic-step.
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1061). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1928); see plane-landing and road-traffic-step.
 - The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:232). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1352).
 
 ### [Company bank loan](machines/objects/company-loan.md)
@@ -299,7 +299,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md)
 
-- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:498). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:886), outside this slice.
+- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:499). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:886), outside this slice.
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.
@@ -307,15 +307,15 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1885).
-- EREIGN.PAS:1546 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1888).
+- EREIGN.PAS:1549 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:872); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:866).
-- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1245) holds for both.
+- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1248) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2228); the simulator folds them into the segment-end transition.
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2231); the simulator folds them into the segment-end transition.
 - In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2141), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1064).
 - The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1352).
@@ -323,7 +323,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
 
 - German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:886 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.
-- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:201).
+- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:202).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)

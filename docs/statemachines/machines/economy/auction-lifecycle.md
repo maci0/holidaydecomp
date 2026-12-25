@@ -58,21 +58,21 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | No auction | schedule | `lanMatch != 0` | No auction | MULTIPLAYER (experimental): auctions are skipped in a LAN match. |  |  | [`AUKTION.PAS:271`](../../../../src/main/AUKTION.PAS#L271) |
-| 1 | No auction | schedule | `lanMatch == 0` | Waiting for news | Start price and selector stored; Timer2 enabled. |  | `ScheduleAuction` | [`AUKTION.PAS:276`](../../../../src/main/AUKTION.PAS#L276) |
-| 2 | Waiting for news | timer2 | `speechOpen != 0` | Waiting for news | The news speech is still open; keep waiting. |  |  | [`AUKTION.PAS:614`](../../../../src/main/AUKTION.PAS#L614) |
-| 3 | Waiting for news | timer2 | `speechOpen == 0` | Begin auction | Speech done: Timer2 stops and BeginAuction runs. |  | `BeginAuction` | [`AUKTION.PAS:617`](../../../../src/main/AUKTION.PAS#L617) |
-| 4 | Begin auction | automatic | `selector == 21 && computerOnly != 0` | Computer resolution | Resort sale among computer owners: no window. |  | `ResolveAuctionWithComputerBid` | [`AUKTION.PAS:424`](../../../../src/main/AUKTION.PAS#L424) |
-| 5 | Begin auction | automatic | `!(selector == 21 && computerOnly != 0) && startButton != 0` | Window open, idle | Window opens idle under the start button option; game animation pauses and other windows are disabled. | `active = 0`<br>`closedTag = 0` | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`AUKTION.PAS:500`](../../../../src/main/AUKTION.PAS#L500) |
-| 6 | Begin auction | automatic | `!(selector == 21 && computerOnly != 0) && startButton == 0` | Bidding | Window opens with bidding already running. | `active = 1`<br>`closedTag = 0` | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`AUKTION.PAS:508`](../../../../src/main/AUKTION.PAS#L508) |
-| 7 | Window open, idle | start-pressed |  | Bidding | The player starts the auction. | `active = 1` |  | [`AUKTION.PAS:818`](../../../../src/main/AUKTION.PAS#L818) |
-| 8 | Window open, idle | pass |  | Computer resolution | Pass before starting: the computer resolves and the window closes on release. | `closedTag = 1` | `ResolveAuctionWithComputerBid` `CloseAuctionWindow` | [`AUKTION.PAS:807`](../../../../src/main/AUKTION.PAS#L807) |
-| 9 | Bidding | pass |  | Computer resolution | Pass: computer bidders resolve; mouse-up closes the window. | `closedTag = 1` | `ResolveAuctionWithComputerBid` `CloseAuctionWindow` | [`AUKTION.PAS:807`](../../../../src/main/AUKTION.PAS#L807) |
-| 10 | any state | close-box |  | Computer resolution | Close box: mouse-down resolves, mouse-up closes when still open. | `closedTag = 1` | `ResolveAuctionWithComputerBid` `CloseAuctionWindow` | [`AUKTION.PAS:690`](../../../../src/main/AUKTION.PAS#L690) |
-| 11 | any state | escape |  | Computer resolution | Keyboard close: the window closes first, then the computer resolves. | `closedTag = 1` | `CloseAuctionWindow` `ResolveAuctionWithComputerBid` | [`AUKTION.PAS:920`](../../../../src/main/AUKTION.PAS#L920) |
-| 12 | Bidding | sold |  | Settle | Timer1 fires after the third hammer stroke: the window closes if open and the high bidder pays. | `closedTag = 1` | `CloseAuctionWindow` `SettleWinningAuctionBid` | [`AUKTION.PAS:608`](../../../../src/main/AUKTION.PAS#L608) |
-| 13 | Computer resolution | automatic |  | No auction | Resolution done; animation resumes after CloseAuctionWindow. |  | `SCHIRM.ResumeMainAnimationTimer` | [`AUKTION.PAS:416`](../../../../src/main/AUKTION.PAS#L416) |
-| 14 | Settle | automatic |  | No auction | Settlement done. |  |  | [`AUKTION.PAS:386`](../../../../src/main/AUKTION.PAS#L386) |
+| 0 | No auction | schedule | `lanMatch != 0` | No auction | MULTIPLAYER (experimental): auctions are skipped in a LAN match. |  |  | [`AUKTION.PAS:270`](../../../../src/main/AUKTION.PAS#L270) |
+| 1 | No auction | schedule | `lanMatch == 0` | Waiting for news | Start price and selector stored; Timer2 enabled. |  | `ScheduleAuction` | [`AUKTION.PAS:275`](../../../../src/main/AUKTION.PAS#L275) |
+| 2 | Waiting for news | timer2 | `speechOpen != 0` | Waiting for news | The news speech is still open; keep waiting. |  |  | [`AUKTION.PAS:613`](../../../../src/main/AUKTION.PAS#L613) |
+| 3 | Waiting for news | timer2 | `speechOpen == 0` | Begin auction | Speech done: Timer2 stops and BeginAuction runs. |  | `BeginAuction` | [`AUKTION.PAS:616`](../../../../src/main/AUKTION.PAS#L616) |
+| 4 | Begin auction | automatic | `selector == 21 && computerOnly != 0` | Computer resolution | Resort sale among computer owners: no window. |  | `ResolveAuctionWithComputerBid` | [`AUKTION.PAS:423`](../../../../src/main/AUKTION.PAS#L423) |
+| 5 | Begin auction | automatic | `!(selector == 21 && computerOnly != 0) && startButton != 0` | Window open, idle | Window opens idle under the start button option; game animation pauses and other windows are disabled. | `active = 0`<br>`closedTag = 0` | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`AUKTION.PAS:499`](../../../../src/main/AUKTION.PAS#L499) |
+| 6 | Begin auction | automatic | `!(selector == 21 && computerOnly != 0) && startButton == 0` | Bidding | Window opens with bidding already running. | `active = 1`<br>`closedTag = 0` | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`AUKTION.PAS:507`](../../../../src/main/AUKTION.PAS#L507) |
+| 7 | Window open, idle | start-pressed |  | Bidding | The player starts the auction. | `active = 1` |  | [`AUKTION.PAS:817`](../../../../src/main/AUKTION.PAS#L817) |
+| 8 | Window open, idle | pass |  | Computer resolution | Pass before starting: the computer resolves and the window closes on release. | `closedTag = 1` | `ResolveAuctionWithComputerBid` `CloseAuctionWindow` | [`AUKTION.PAS:806`](../../../../src/main/AUKTION.PAS#L806) |
+| 9 | Bidding | pass |  | Computer resolution | Pass: computer bidders resolve; mouse-up closes the window. | `closedTag = 1` | `ResolveAuctionWithComputerBid` `CloseAuctionWindow` | [`AUKTION.PAS:806`](../../../../src/main/AUKTION.PAS#L806) |
+| 10 | any state | close-box |  | Computer resolution | Close box: mouse-down resolves, mouse-up closes when still open. | `closedTag = 1` | `ResolveAuctionWithComputerBid` `CloseAuctionWindow` | [`AUKTION.PAS:689`](../../../../src/main/AUKTION.PAS#L689) |
+| 11 | any state | escape |  | Computer resolution | Keyboard close: the window closes first, then the computer resolves. | `closedTag = 1` | `CloseAuctionWindow` `ResolveAuctionWithComputerBid` | [`AUKTION.PAS:919`](../../../../src/main/AUKTION.PAS#L919) |
+| 12 | Bidding | sold |  | Settle | Timer1 fires after the third hammer stroke: the window closes if open and the high bidder pays. | `closedTag = 1` | `CloseAuctionWindow` `SettleWinningAuctionBid` | [`AUKTION.PAS:607`](../../../../src/main/AUKTION.PAS#L607) |
+| 13 | Computer resolution | automatic |  | No auction | Resolution done; animation resumes after CloseAuctionWindow. |  | `SCHIRM.ResumeMainAnimationTimer` | [`AUKTION.PAS:415`](../../../../src/main/AUKTION.PAS#L415) |
+| 14 | Settle | automatic |  | No auction | Settlement done. |  |  | [`AUKTION.PAS:385`](../../../../src/main/AUKTION.PAS#L385) |
 
 ## Events
 
@@ -124,7 +124,7 @@ stateDiagram-v2
 
 Differences between the shipped program and the recovered Pascal source.
 
-- Escape during the hammer delay may settle the lot twice (AUKTION.PAS:607, 920): source reading only.
+- Escape during the hammer delay may settle the lot twice (AUKTION.PAS:606, 919): source reading only.
 
 ## Notes
 

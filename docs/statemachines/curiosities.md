@@ -18,7 +18,7 @@ Target a rival building outside the piranha sabotage allowlist and the action do
 
 After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:967-989` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:970-992` · recovered Object Pascal source
 
 ## Oddities (8)
 
@@ -32,7 +32,7 @@ Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matche
 
 Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.
 
-[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:281-315`, `src/main/AUKTION.PAS:324-334`, `src/main/SOUND.PAS:286-311` · recovered Object Pascal source
+[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:280-314`, `src/main/AUKTION.PAS:323-333`, `src/main/SOUND.PAS:286-311` · recovered Object Pascal source
 
 ### Bankruptcy is tested differently for the player
 
@@ -56,7 +56,7 @@ The sabotage charge is taken before the outcome roll and before reserving an eve
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1667-1714`, `src/main/EREIGN.PAS:1876-1897`, `src/main/SOUND.PAS:505-528`, `src/main/SOUND.PAS:690-694` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1670-1717`, `src/main/EREIGN.PAS:1879-1900`, `src/main/SOUND.PAS:505-528`, `src/main/SOUND.PAS:690-694` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 
