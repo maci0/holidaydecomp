@@ -1,6 +1,7 @@
-# Optional binary recon (fingerprint / PE / crypto / source security)
+# Optional binary recon
 
-Optional after doctor for identity or threat surface before triage.
+Use the dossier, fingerprints, PE metadata, strings, crypto scan, or source
+security scan before FLIRT and catalog triage.
 
 ## Binary dossier
 
@@ -21,9 +22,10 @@ rebrew binary fingerprints original/<filename>    # fingerprint a specific binar
 ```
 
 Returns streamed digests (md5/sha1/sha256/sha512, SHA-3 family, crc32), imphash,
-export hash, Rich-header hash, and per-section entropy. Cheap build-identity
-checks: `imphash`, `export_hash`, `rich_header_hash`; `format` / `arch` confirm
-the toolchain family intake assumes.
+export hash, Rich-header hash, and per-section entropy. `imphash`,
+`export_hash`, and `rich_header_hash` are cheap build-identity checks; `format`
+and `arch` give executable format and instruction set. For the compiler
+family, use `rebrew toolchain detect`.
 
 ## PE metadata
 
@@ -35,7 +37,24 @@ rebrew binary pe original/<filename>         # metadata for a specific binary
 Dumps headers/sections (entropy + `IMAGE_SCN_*`), exports, resources,
 DllCharacteristics mitigations, Authenticode summary, debug directory
 (CodeView PDB path/GUID/age), and Rich header. ELF/Mach-O get shared identity
-fields plus a note that PE-only metadata is unavailable.
+fields and a note that PE-only metadata is unavailable.
+
+## ELF C++ / Qt 4 / DWARF metadata
+
+```bash
+rebrew binary elf-cpp summary --json                 # TUs, C++ classes, Qt4 QMetaObjects, DWARF counts
+rebrew binary elf-cpp tus --top 20                   # unmatched bytes by STT_FILE translation unit
+rebrew binary elf-cpp classes --class '^MainWindow$' # RTTI base classes, vtable slots, .symtab methods
+rebrew binary elf-cpp qt-meta --class '^MainWindow$' # Qt 4 signals, slots, properties, enums
+rebrew binary elf-cpp dwarf --json                   # DWARF CUs, struct byte offsets, subprograms
+```
+
+For unstripped (or partially DWARF-annotated) ELF targets, `elf-cpp` extracts
+`STT_FILE` TU ownership (including ARM/AArch64 `$t`/`$a`/`$x` mapping-symbol
+anchors for global/weak functions), Itanium ABI RTTI/vtables, Qt 4
+`staticMetaObject` tables, and DWARF struct layouts, and can scaffold format-3
+TU stubs (`--emit-skeletons`), C++ class headers (`--emit-headers`), and DWARF
+struct headers (`--emit-header`).
 
 ## Strings
 

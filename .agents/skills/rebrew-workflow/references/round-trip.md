@@ -1,11 +1,13 @@
 # Round-trip splice details
 
-`rebrew build round-trip` compiles every EXACT/RELOC function, resolves COFF
-relocations using function/data catalogs and splices bytes into a target PE
-copy. It hashes the result with SHA-256 and writes `<binary>.reasm` beside the original.
+`rebrew build round-trip` compiles EXACT/RELOC functions and resolves object
+relocations against the function and data catalogs, splices the patched
+bytes into a PE or ELF reference copy, hashes it with SHA-256, and writes
+`<binary>.reasm` beside the original. Unresolved catalog entries keep reference
+bytes.
 
 ```bash
-rebrew build round-trip --json                # splice every EXACT/RELOC function back into the PE
+rebrew build round-trip --json                # splice EXACT/RELOC functions into a reference copy
 rebrew build round-trip --dry-run             # preview without writing <binary>.reasm
 rebrew build round-trip --strict-catalog      # exit non-zero on unresolved catalog symbols
 rebrew build round-trip --filter <substr>     # only splice symbols containing this substring
@@ -14,15 +16,16 @@ rebrew build round-trip --output <path>       # override output path
 
 - **Every EXACT/RELOC function needs SIZE in function metadata.** Use
   `rebrew coverage catalog --fix-sizes`; source comments cannot supply it.
-- **`catalog_resolution_drift` with CRT names** (e.g. `_fread`): the library header
-  can list both `fread` (wrapper) and `_fread` (real impl) at different VAs.
-  Correct the `library_*.h` VA mapping or annotate call sites; drift is never silent.
-- **`compile_drift` means the wrong code was compiled, not the wrong symbol**: it is
-  the reason when no relocation was applied, so the mismatch is in the source,
-  its CFLAGS, or its SIZE. Re-run `rebrew test <file>.c` to reach EXACT/RELOC first;
-  round-trip will not resolve it. `oversize` is a separate case (compiled output
-  longer than the metadata SIZE).
-- **Resolution fallbacks** when the catalog cannot resolve by name: Ghidra auto-names
+- **`catalog_resolution_drift`**: byte mismatch after relocation.
+  Check the first difference before changing a binding. For CRT names like
+  `fread` (wrapper) vs `_fread` (implementation), compare native VAs. Fix
+  a wrong mapping through the managed `LIBRARY` identity behind `library_*.h`,
+  or the call-site binding when the source uses the wrong target.
+- **`compile_drift`**: compile or symbol extraction failure, or
+  byte mismatch without relocations. Re-run `rebrew test <file>.c`;
+  check source, CFLAGS, SIZE. `oversize` covers candidates shorter
+  or longer than the reference span after trimming its trailing padding.
+- **Resolution fallbacks** when name lookup fails: Ghidra auto-names
   with trailing hex (`_g_1003546c`), MSVC `$L<N>` / `$cleanup_loop$<N>` jump tables
   mapped from the compiled .obj, and string literals whose compiled copy is a strict
   prefix of the target's. Wrong fallback → `catalog_resolution_drift`, never silent corruption.
