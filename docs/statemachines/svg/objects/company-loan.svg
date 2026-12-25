@@ -1,78 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 529 520" width="529" height="520" role="img" aria-labelledby="t d" data-machine="company-loan" data-body="0 74 529 446">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 498" width="688" height="498" role="img" aria-labelledby="t d" data-machine="company-loan" data-body="0 78 688 420">
 <title id="t">Company bank loan</title><desc id="d">A holiday company's bank loan. The player (finance window) or the AI takes or repays one AILoanStep at a time; the loan is capped by FinanceTerms.LoanLimit and the per-period interest charge is recomputed from the balance after every change.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="529" height="520" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · objects · 2 states · 5 transitions</text>
-<text class="fa-title" x="24" y="53">Company bank loan</text>
-<line class="fa-rule" x1="24" y1="66" x2="505" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M497.0,334.0 C497.0,334.0 484.4,356.0 371.0,378.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M497.0,334.0 C497.0,334.0 484.4,356.0 371.0,378.0"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="688" height="498"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Company bank loan</text>
+<text class="fa-sub" x="24" y="57">State machine, level 2, objects: 2 states, 5 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="664" y2="70"/></g>
+<g class="fa-body" transform="translate(0.0,78)">
+<g class="fa-shoal">
+<rect x="185.0" y="110.0" width="108" height="44" rx="22"/>
+<rect x="30.0" y="316.0" width="628" height="74" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M337.0,56.0 C337.0,80.0 337.0,103.0 337.0,126.0 C337.0,149.0 337.0,172.0 337.0,196.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M337.0,56.0 C337.0,80.0 337.0,103.0 337.0,126.0 C337.0,149.0 337.0,172.0 337.0,196.0"/>
-<rect class="fa-lbg" x="221.0" y="102.0" width="232" height="48" rx="4"/>
-<text class="fa-ev" x="337.0" y="116.0" text-anchor="middle">take</text>
-<text class="fa-gd" x="337.0" y="130.0" text-anchor="middle">[loan_limit - amount &gt;= loan]</text>
-<text class="fa-ac" x="337.0" y="144.0" text-anchor="middle">/ balance = finance_frozen ? ba… …</text>
+<g class="fa-shallow">
+<rect x="185.0" y="110.0" width="108" height="44" rx="22"/>
+<rect x="30.0" y="316.0" width="628" height="74" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M295.0,38.0 C285.0,38.0 282.0,39.5 282.0,41.0 C282.0,42.5 285.0,44.0 295.0,44.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M295.0,38.0 C285.0,38.0 282.0,39.5 282.0,41.0 C282.0,42.5 285.0,44.0 295.0,44.0"/>
-<rect class="fa-lbg" x="181.0" y="24.0" width="98" height="34" rx="4"/>
-<text class="fa-ev" x="230.0" y="38.0" text-anchor="middle">take</text>
-<text class="fa-ac" x="230.0" y="52.0" text-anchor="middle">/ refused = 1</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M239.0,46.0 C239.0,46.0 239.0,69.0 239.0,110.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0"><path class="fa-hit" d="M493.0,172.0 C493.0,195.0 493.0,213.3 493.0,228.5 C493.0,243.7 493.0,255.8 493.0,267.9 C493.0,280.0 493.0,292.0 449.0,316.0"/><path class="fa-line" d="M493.0,172.0 C493.0,195.0 493.0,213.3 493.0,228.5 C493.0,243.7 493.0,255.8 493.0,267.9 C493.0,280.0 493.0,292.0 449.0,316.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="2"><path class="fa-hit" d="M239.0,316.0 C239.0,292.0 239.0,267.8 239.0,243.5 C239.0,219.3 239.0,195.0 239.0,154.0"/><path class="fa-line" d="M239.0,316.0 C239.0,292.0 239.0,267.8 239.0,243.5 C239.0,219.3 239.0,195.0 239.0,154.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-edge" data-i="0"><rect class="fa-plate" x="376.0" y="218.0" width="234" height="50" rx="4"/>
+<text class="fa-ev" x="493.0" y="232.5" text-anchor="middle">TryTakeActorLoan</text>
+<text class="fa-gd" x="493.0" y="246.5" text-anchor="middle">[loan_limit - amount &gt;= loan]</text>
+<text class="fa-ac" x="493.0" y="260.5" text-anchor="middle">/ balance = finance_frozen ? ba… …</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M337.0,240.0 C337.0,264.0 337.0,287.0 337.0,310.0 C337.0,333.0 337.0,356.0 337.0,378.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M337.0,240.0 C337.0,264.0 337.0,287.0 337.0,310.0 C337.0,333.0 337.0,356.0 337.0,378.0"/>
-<rect class="fa-lbg" x="214.0" y="286.0" width="245" height="48" rx="4"/>
-<text class="fa-ev" x="336.5" y="300.0" text-anchor="middle">repay</text>
-<text class="fa-gd" x="336.5" y="314.0" text-anchor="middle">[(finance_frozen ? 100000000 : bal…]</text>
-<text class="fa-ac" x="336.5" y="328.0" text-anchor="middle">/ balance = finance_frozen ? ba… …</text>
+<g class="fa-edge" data-i="2"><rect class="fa-plate" x="115.0" y="218.0" width="247" height="50" rx="4"/>
+<text class="fa-ev" x="238.5" y="232.5" text-anchor="middle">TryRepayActorLoan</text>
+<text class="fa-gd" x="238.5" y="246.5" text-anchor="middle">[(finance_frozen ? 100000000 : bal…]</text>
+<text class="fa-ac" x="238.5" y="260.5" text-anchor="middle">/ balance = finance_frozen ? ba… …</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M285.0,210.7 C275.0,210.7 272.0,214.3 272.0,218.0 C272.0,221.7 275.0,225.3 285.0,225.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M285.0,210.7 C275.0,210.7 272.0,214.3 272.0,218.0 C272.0,221.7 275.0,225.3 285.0,225.3"/>
-<rect class="fa-lbg" x="24.0" y="194.0" width="245" height="48" rx="4"/>
-<text class="fa-ev" x="146.5" y="208.0" text-anchor="middle">repay</text>
-<text class="fa-gd" x="146.5" y="222.0" text-anchor="middle">[(finance_frozen ? 100000000 : bal…]</text>
-<text class="fa-ac" x="146.5" y="236.0" text-anchor="middle">/ balance = finance_frozen ? ba… …</text>
+<circle class="fa-dot" cx="239.0" cy="38.0" r="6.5"/>
+<g class="fa-any"><rect x="368.0" y="92.0" width="249" height="80" rx="16"/><text x="492.5" y="112.0" text-anchor="middle">any state</text>
+<line class="fa-list" x1="382.0" x2="603.0" y1="124.0" y2="124.0"/>
+<g class="fa-edge fa-stay" data-i="1"><rect class="fa-row" x="378.0" y="129.0" width="225" height="18" rx="3"/><path class="fa-loop" transform="translate(386.0,141.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="398.0" y="142.0"><tspan class="fa-ev">TryTakeActorLoan</tspan><tspan class="fa-ac" dx="7">/ refused = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="4"><rect class="fa-row" x="378.0" y="147.0" width="225" height="18" rx="3"/><path class="fa-loop" transform="translate(386.0,159.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="398.0" y="160.0"><tspan class="fa-ev">TryRepayActorLoan</tspan></text></g>
 </g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M295.0,32.0 C167.0,32.0 164.0,36.5 164.0,41.0 C164.0,45.5 167.0,50.0 295.0,50.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M295.0,32.0 C167.0,32.0 164.0,36.5 164.0,41.0 C164.0,45.5 167.0,50.0 295.0,50.0"/>
-<rect class="fa-lbg" x="113.0" y="31.0" width="48" height="20" rx="4"/>
-<text class="fa-ev" x="137.0" y="45.0" text-anchor="middle">repay</text>
-</g>
-<circle class="fa-dot" cx="497" cy="326" r="6"/>
-<g class="fa-any"><rect x="295" y="26" width="84" height="30" rx="15"/><text x="337" y="45" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-id="no-loan">
-<rect x="302" y="378" width="104" height="44" rx="22"/>
-<text x="354" y="405" text-anchor="middle">No loan</text>
+<rect x="185.0" y="110.0" width="108" height="44" rx="22"/>
+<text x="239.0" y="137.5" text-anchor="middle">No loan</text>
 </g>
 <g class="fa-state" data-id="in-debt">
-<rect x="285" y="196" width="104" height="44" rx="22"/>
-<text x="337" y="223" text-anchor="middle">In debt</text>
+<rect x="30.0" y="316.0" width="628" height="74" rx="22"/>
+<text x="344.0" y="343.5" text-anchor="middle">In debt</text>
+<line class="fa-list" x1="44.0" x2="644.0" y1="360.0" y2="360.0"/>
+<g class="fa-edge fa-stay" data-i="3"><rect class="fa-row" x="40.0" y="365.0" width="604" height="18" rx="3"/><path class="fa-loop" transform="translate(48.0,377.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="60.0" y="378.0"><tspan class="fa-ev">TryRepayActorLoan</tspan><tspan class="fa-gd" dx="7">[(finance_frozen ? 100000000 : bal…]</tspan><tspan class="fa-ac" dx="7">/ balance = finance_frozen ? ba… …</tspan></text></g>
 </g>
 </g></svg>

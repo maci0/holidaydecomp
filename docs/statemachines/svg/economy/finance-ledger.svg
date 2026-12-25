@@ -1,106 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 886 506" width="886" height="506" role="img" aria-labelledby="t d" data-machine="finance-ledger" data-body="0 74 886 432">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 678" width="520" height="678" role="img" aria-labelledby="t d" data-machine="finance-ledger" data-body="0 78 520 600">
 <title id="t">Finance ledger and history</title><desc id="d">AddFinanceAccountValue books amounts into the current year rows of the finance window; RollFinanceAccountValues moves them to the previous year at the new year; RecordFinanceHistorySample appends one point per month to four 120-sample ring buffers (cash minus loans, net worth, class-zero count, rating).</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="886" height="506" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">Flags · level 2 · economy · 2 states · 9 transitions</text>
-<text class="fa-title" x="24" y="53">Finance ledger and history</text>
-<line class="fa-rule" x1="24" y1="66" x2="862" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M806.0,132.0 C806.0,132.0 800.4,154.0 750.0,178.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M806.0,132.0 C806.0,132.0 800.4,154.0 750.0,178.0"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="678"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Finance ledger and history</text>
+<text class="fa-sub" x="24" y="57">Flags, level 2, economy: 2 states, 9 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="496" y2="70"/></g>
+<g class="fa-body" transform="translate(19.0,78)">
+<g class="fa-shoal">
+<rect x="30.0" y="190.0" width="422" height="128" rx="22"/>
+<rect x="81.0" y="460.0" width="320" height="110" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M676.0,197.6 C666.0,197.6 663.0,198.8 663.0,200.0 C663.0,201.2 666.0,202.4 676.0,202.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M676.0,197.6 C666.0,197.6 663.0,198.8 663.0,200.0 C663.0,201.2 666.0,202.4 676.0,202.4"/>
-<rect class="fa-lbg" x="524.0" y="176.0" width="136" height="48" rx="4"/>
-<text class="fa-ev" x="592.0" y="190.0" text-anchor="middle">book</text>
-<text class="fa-gd" x="592.0" y="204.0" text-anchor="middle">[lanMatch == 0]</text>
-<text class="fa-ac" x="592.0" y="218.0" text-anchor="middle">/ current += amount</text>
+<g class="fa-shallow">
+<rect x="30.0" y="190.0" width="422" height="128" rx="22"/>
+<rect x="81.0" y="460.0" width="320" height="110" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M732.0,222.0 C732.0,246.0 732.0,269.0 732.0,292.0 C732.0,315.0 732.0,338.0 732.0,362.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M732.0,222.0 C732.0,246.0 732.0,269.0 732.0,292.0 C732.0,315.0 732.0,338.0 732.0,362.0"/>
-<rect class="fa-lbg" x="664.0" y="268.0" width="136" height="48" rx="4"/>
-<text class="fa-ev" x="732.0" y="282.0" text-anchor="middle">book</text>
-<text class="fa-gd" x="732.0" y="296.0" text-anchor="middle">[lanMatch != 0]</text>
-<text class="fa-ac" x="732.0" y="310.0" text-anchor="middle">/ current += amount</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M311.0,144.0 C311.0,144.0 311.0,167.0 311.0,190.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="1"><path class="fa-hit" d="M241.0,318.0 C241.0,341.0 241.0,365.0 241.0,389.0 C241.0,413.0 241.0,437.0 241.0,460.0"/><path class="fa-line" d="M241.0,318.0 C241.0,341.0 241.0,365.0 241.0,389.0 C241.0,413.0 241.0,437.0 241.0,460.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="8"><path class="fa-hit" d="M171.0,62.0 C171.0,85.0 171.0,105.5 171.0,126.0 C171.0,146.5 171.0,167.0 171.0,190.0"/><path class="fa-line" d="M171.0,62.0 C171.0,85.0 171.0,105.5 171.0,126.0 C171.0,146.5 171.0,167.0 171.0,190.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-edge" data-i="1"><rect class="fa-plate" x="172.0" y="364.0" width="138" height="50" rx="4"/>
+<text class="fa-ev" x="241.0" y="378.5" text-anchor="middle">Book amount</text>
+<text class="fa-gd" x="241.0" y="392.5" text-anchor="middle">[lanMatch != 0]</text>
+<text class="fa-ac" x="241.0" y="406.5" text-anchor="middle">/ current += amount</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M602.0,380.9 C592.0,380.9 589.0,382.4 589.0,384.0 C589.0,385.6 592.0,387.1 602.0,387.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M602.0,380.9 C592.0,380.9 589.0,382.4 589.0,384.0 C589.0,385.6 592.0,387.1 602.0,387.1"/>
-<rect class="fa-lbg" x="450.0" y="367.0" width="136" height="34" rx="4"/>
-<text class="fa-ev" x="518.0" y="381.0" text-anchor="middle">book</text>
-<text class="fa-ac" x="518.0" y="395.0" text-anchor="middle">/ current += amount</text>
+<g class="fa-edge" data-i="8"><rect class="fa-plate" x="114.0" y="108.0" width="113" height="36" rx="4"/>
+<text class="fa-ev" x="170.5" y="122.5" text-anchor="middle">New game</text>
+<text class="fa-ac" x="170.5" y="136.5" text-anchor="middle">/ current = 0 …</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M676.0,192.7 C510.0,192.7 507.0,196.3 507.0,200.0 C507.0,203.7 510.0,207.3 676.0,207.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M676.0,192.7 C510.0,192.7 507.0,196.3 507.0,200.0 C507.0,203.7 510.0,207.3 676.0,207.3"/>
-<rect class="fa-lbg" x="349.0" y="176.0" width="155" height="48" rx="4"/>
-<text class="fa-ev" x="426.5" y="190.0" text-anchor="middle">year-end</text>
-<text class="fa-gd" x="426.5" y="204.0" text-anchor="middle">[lanMatch == 0]</text>
-<text class="fa-ac" x="426.5" y="218.0" text-anchor="middle">/ previous = current …</text>
+<circle class="fa-dot" cx="311.0" cy="136.0" r="6.5"/>
+<g class="fa-any"><rect x="125.0" y="30.0" width="92" height="32" rx="16"/><text x="171.0" y="50.0" text-anchor="middle">any state</text>
 </g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M602.0,374.6 C436.0,374.6 433.0,379.3 433.0,384.0 C433.0,388.7 436.0,393.4 602.0,393.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M602.0,374.6 C436.0,374.6 433.0,379.3 433.0,384.0 C433.0,388.7 436.0,393.4 602.0,393.4"/>
-<rect class="fa-lbg" x="275.0" y="367.0" width="155" height="34" rx="4"/>
-<text class="fa-ev" x="352.5" y="381.0" text-anchor="middle">year-end</text>
-<text class="fa-ac" x="352.5" y="395.0" text-anchor="middle">/ previous = current …</text>
-</g>
-<g class="fa-edge" data-i="5">
-<path class="fa-line" d="M676.0,187.8 C335.0,187.8 332.0,193.9 332.0,200.0 C332.0,206.1 335.0,212.2 676.0,212.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M676.0,187.8 C335.0,187.8 332.0,193.9 332.0,200.0 C332.0,206.1 335.0,212.2 676.0,212.2"/>
-<rect class="fa-lbg" x="231.0" y="176.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="280.0" y="190.0" text-anchor="middle">sample</text>
-<text class="fa-gd" x="280.0" y="204.0" text-anchor="middle">[count &lt; 120]</text>
-<text class="fa-ac" x="280.0" y="218.0" text-anchor="middle">/ count += 1</text>
-</g>
-<g class="fa-edge" data-i="6">
-<path class="fa-line" d="M676.0,182.9 C217.0,182.9 214.0,191.4 214.0,200.0 C214.0,208.6 217.0,217.1 676.0,217.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M676.0,182.9 C217.0,182.9 214.0,191.4 214.0,200.0 C214.0,208.6 217.0,217.1 676.0,217.1"/>
-<rect class="fa-lbg" x="24.0" y="176.0" width="187" height="48" rx="4"/>
-<text class="fa-ev" x="117.5" y="190.0" text-anchor="middle">sample</text>
-<text class="fa-gd" x="117.5" y="204.0" text-anchor="middle">[count &gt;= 120]</text>
-<text class="fa-ac" x="117.5" y="218.0" text-anchor="middle">/ first = (first + 1) % 120</text>
-</g>
-<g class="fa-edge" data-i="7">
-<path class="fa-line" d="M602.0,368.3 C261.0,368.3 258.0,376.1 258.0,384.0 C258.0,391.9 261.0,399.7 602.0,399.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M602.0,368.3 C261.0,368.3 258.0,376.1 258.0,384.0 C258.0,391.9 261.0,399.7 602.0,399.7"/>
-<rect class="fa-lbg" x="157.0" y="360.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="206.0" y="374.0" text-anchor="middle">sample</text>
-<text class="fa-gd" x="206.0" y="388.0" text-anchor="middle">[count &lt; 120]</text>
-<text class="fa-ac" x="206.0" y="402.0" text-anchor="middle">/ count += 1</text>
-</g>
-<g class="fa-edge" data-i="8">
-<path class="fa-line" d="M713.0,54.0 C713.0,76.0 713.0,95.5 713.0,115.0 C713.0,134.5 713.0,154.0 713.0,178.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M713.0,54.0 C713.0,76.0 713.0,95.5 713.0,115.0 C713.0,134.5 713.0,154.0 713.0,178.0"/>
-<rect class="fa-lbg" x="657.0" y="98.0" width="111" height="34" rx="4"/>
-<text class="fa-ev" x="712.5" y="112.0" text-anchor="middle">new-game</text>
-<text class="fa-ac" x="712.5" y="126.0" text-anchor="middle">/ current = 0 …</text>
-</g>
-<circle class="fa-dot" cx="806" cy="124" r="6"/>
-<g class="fa-any"><rect x="671" y="24" width="84" height="30" rx="15"/><text x="713" y="43" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-id="tracking">
-<rect x="676" y="178" width="111" height="44" rx="22"/>
-<text x="731.5" y="205" text-anchor="middle">Tracking</text>
+<rect x="30.0" y="190.0" width="422" height="128" rx="22"/>
+<text x="241.0" y="217.5" text-anchor="middle">Tracking</text>
+<line class="fa-list" x1="44.0" x2="438.0" y1="234.0" y2="234.0"/>
+<g class="fa-edge fa-stay" data-i="0"><rect class="fa-row" x="40.0" y="239.0" width="398" height="18" rx="3"/><path class="fa-loop" transform="translate(48.0,251.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="60.0" y="252.0"><tspan class="fa-ev">Book amount</tspan><tspan class="fa-gd" dx="7">[lanMatch == 0]</tspan><tspan class="fa-ac" dx="7">/ current += amount</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="3"><rect class="fa-row" x="40.0" y="257.0" width="398" height="18" rx="3"/><path class="fa-loop" transform="translate(48.0,269.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="60.0" y="270.0"><tspan class="fa-ev">Year end</tspan><tspan class="fa-gd" dx="7">[lanMatch == 0]</tspan><tspan class="fa-ac" dx="7">/ previous = current …</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="5"><rect class="fa-row" x="40.0" y="275.0" width="398" height="18" rx="3"/><path class="fa-loop" transform="translate(48.0,287.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="60.0" y="288.0"><tspan class="fa-ev">Monthly sample</tspan><tspan class="fa-gd" dx="7">[count &lt; 120]</tspan><tspan class="fa-ac" dx="7">/ count += 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="6"><rect class="fa-row" x="40.0" y="293.0" width="398" height="18" rx="3"/><path class="fa-loop" transform="translate(48.0,305.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="60.0" y="306.0"><tspan class="fa-ev">Monthly sample</tspan><tspan class="fa-gd" dx="7">[count &gt;= 120]</tspan><tspan class="fa-ac" dx="7">/ first = (first + 1) % 120</tspan></text></g>
 </g>
 <g class="fa-state" data-id="lan-tracking">
-<rect x="602" y="362" width="260" height="44" rx="22"/>
-<text x="732" y="389" text-anchor="middle">LAN tracking (experimental)</text>
+<rect x="81.0" y="460.0" width="320" height="110" rx="22"/>
+<text x="241.0" y="487.5" text-anchor="middle">LAN tracking (experimental)</text>
+<line class="fa-list" x1="95.0" x2="387.0" y1="504.0" y2="504.0"/>
+<g class="fa-edge fa-stay" data-i="2"><rect class="fa-row" x="91.0" y="509.0" width="296" height="18" rx="3"/><path class="fa-loop" transform="translate(99.0,521.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="111.0" y="522.0"><tspan class="fa-ev">Book amount</tspan><tspan class="fa-ac" dx="7">/ current += amount</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="4"><rect class="fa-row" x="91.0" y="527.0" width="296" height="18" rx="3"/><path class="fa-loop" transform="translate(99.0,539.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="111.0" y="540.0"><tspan class="fa-ev">Year end</tspan><tspan class="fa-ac" dx="7">/ previous = current …</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="7"><rect class="fa-row" x="91.0" y="545.0" width="296" height="18" rx="3"/><path class="fa-loop" transform="translate(99.0,557.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="111.0" y="558.0"><tspan class="fa-ev">Monthly sample</tspan><tspan class="fa-gd" dx="7">[count &lt; 120]</tspan><tspan class="fa-ac" dx="7">/ count += 1</tspan></text></g>
 </g>
 </g></svg>

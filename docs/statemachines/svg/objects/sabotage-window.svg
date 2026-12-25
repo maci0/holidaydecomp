@@ -1,197 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1496 798" width="1496" height="798" role="img" aria-labelledby="t d" data-machine="sabotage-window" data-body="0 74 1496 724">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2267 864" width="2267" height="864" role="img" aria-labelledby="t d" data-machine="sabotage-window" data-body="0 78 2267 786">
 <title id="t">Sabotage window (TSabowin)</title><desc id="d">The German build's sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="1496" height="798" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · objects · 7 states · 20 transitions</text>
-<text class="fa-title" x="24" y="53">Sabotage window (TSabowin)</text>
-<line class="fa-rule" x1="24" y1="66" x2="1472" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M231.0,174.0 C231.0,174.0 283.5,217.0 756.0,260.6" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M231.0,174.0 C231.0,174.0 283.5,217.0 756.0,260.6"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="2267" height="864"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Sabotage window (TSabowin)</text>
+<text class="fa-sub" x="24" y="57">State machine, level 2, objects: 7 states, 20 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="2243" y2="70"/></g>
+<g class="fa-body" transform="translate(0.0,78)">
+<g class="fa-shoal">
+<rect x="1031.0" y="198.0" width="108" height="44" rx="22"/>
+<rect x="894.0" y="386.0" width="359" height="110" rx="22"/>
+<rect x="1445.0" y="712.0" width="129" height="44" rx="22"/>
+<rect x="1729.0" y="712.0" width="137" height="44" rx="22"/>
+<rect x="169.0" y="712.0" width="129" height="44" rx="22"/>
+<rect x="465.0" y="712.0" width="187" height="44" rx="22"/>
+<rect x="767.0" y="712.0" width="145" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M793.0,304.6 C793.0,330.0 793.0,353.0 793.0,376.0 C793.0,399.0 793.0,422.0 793.0,460.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M793.0,304.6 C793.0,330.0 793.0,353.0 793.0,376.0 C793.0,399.0 793.0,422.0 793.0,460.0"/>
-<rect class="fa-lbg" x="744.0" y="352.0" width="98" height="34" rx="4"/>
-<text class="fa-ev" x="793.0" y="366.0" text-anchor="middle">show</text>
-<text class="fa-ac" x="793.0" y="380.0" text-anchor="middle">/ shown = 1 …</text>
+<g class="fa-shallow">
+<rect x="1031.0" y="198.0" width="108" height="44" rx="22"/>
+<rect x="894.0" y="386.0" width="359" height="110" rx="22"/>
+<rect x="1445.0" y="712.0" width="129" height="44" rx="22"/>
+<rect x="1729.0" y="712.0" width="137" height="44" rx="22"/>
+<rect x="169.0" y="712.0" width="129" height="44" rx="22"/>
+<rect x="465.0" y="712.0" width="187" height="44" rx="22"/>
+<rect x="767.0" y="712.0" width="145" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M682.0,478.9 C672.0,478.9 669.0,480.4 669.0,482.0 C669.0,483.6 672.0,485.1 682.0,485.1" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M682.0,478.9 C672.0,478.9 669.0,480.4 669.0,482.0 C669.0,483.6 672.0,485.1 682.0,485.1"/>
-<rect class="fa-lbg" x="562.0" y="458.0" width="104" height="48" rx="4"/>
-<text class="fa-ev" x="614.0" y="472.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="614.0" y="486.0" text-anchor="middle">[!left_button]</text>
-<text class="fa-ac" x="614.0" y="500.0" text-anchor="middle">/ pressed = 0</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M1282.0,150.0 C1282.0,150.0 1264.1,174.0 1103.0,198.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0"><path class="fa-hit" d="M1074.0,242.0 C1074.0,273.0 1074.0,295.5 1074.0,318.0 C1074.0,340.5 1074.0,363.0 1074.0,386.0"/><path class="fa-line" d="M1074.0,242.0 C1074.0,273.0 1074.0,295.5 1074.0,318.0 C1074.0,340.5 1074.0,363.0 1074.0,386.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="2"><path class="fa-hit" d="M1155.0,496.0 C1510.0,548.0 1510.0,574.0 1510.0,593.8 C1510.0,613.5 1510.0,627.0 1510.0,643.9 C1510.0,660.7 1510.0,681.0 1510.0,712.0"/><path class="fa-line" d="M1155.0,496.0 C1510.0,548.0 1510.0,574.0 1510.0,593.8 C1510.0,613.5 1510.0,627.0 1510.0,643.9 C1510.0,660.7 1510.0,681.0 1510.0,712.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="3"><path class="fa-hit" d="M1220.0,496.0 C1798.0,548.0 1798.0,574.0 1798.0,593.8 C1798.0,613.5 1798.0,627.0 1798.0,643.9 C1798.0,660.7 1798.0,681.0 1798.0,712.0"/><path class="fa-line" d="M1220.0,496.0 C1798.0,548.0 1798.0,574.0 1798.0,593.8 C1798.0,613.5 1798.0,627.0 1798.0,643.9 C1798.0,660.7 1798.0,681.0 1798.0,712.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="4"><path class="fa-hit" d="M959.0,496.0 C383.0,548.0 383.0,574.0 383.0,591.2 C383.0,608.3 383.0,616.7 383.0,625.0 C383.0,633.3 383.0,641.7 383.0,653.6 C383.0,665.5 383.0,681.0 266.0,712.0"/><path class="fa-line" d="M959.0,496.0 C383.0,548.0 383.0,574.0 383.0,591.2 C383.0,608.3 383.0,616.7 383.0,625.0 C383.0,633.3 383.0,641.7 383.0,653.6 C383.0,665.5 383.0,681.0 266.0,712.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="5"><path class="fa-hit" d="M1025.0,496.0 C671.0,548.0 671.0,574.0 671.0,591.2 C671.0,608.3 671.0,616.7 671.0,625.0 C671.0,633.3 671.0,641.7 671.0,653.6 C671.0,665.5 671.0,681.0 590.0,712.0"/><path class="fa-line" d="M1025.0,496.0 C671.0,548.0 671.0,574.0 671.0,591.2 C671.0,608.3 671.0,616.7 671.0,625.0 C671.0,633.3 671.0,641.7 671.0,653.6 C671.0,665.5 671.0,681.0 590.0,712.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="6 7"><path class="fa-hit" d="M1090.0,496.0 C1090.0,548.0 1090.0,573.5 1090.0,594.8 C1090.0,616.0 1090.0,633.0 1090.0,649.2 C1090.0,665.5 1090.0,681.0 864.0,712.0"/><path class="fa-line" d="M1090.0,496.0 C1090.0,548.0 1090.0,573.5 1090.0,594.8 C1090.0,616.0 1090.0,633.0 1090.0,649.2 C1090.0,665.5 1090.0,681.0 864.0,712.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="9"><path class="fa-hit" d="M1542.0,712.0 C1892.0,681.0 1892.0,665.5 1892.0,649.3 C1892.0,633.0 1892.0,616.0 1892.0,599.0 C1892.0,582.0 1892.0,565.0 1892.0,525.7 C1892.0,486.3 1892.0,424.7 1892.0,388.9 C1892.0,353.2 1892.0,343.3 1892.0,333.5 C1892.0,323.7 1892.0,313.8 1892.0,301.2 C1892.0,288.5 1892.0,273.0 1096.0,242.0"/><path class="fa-line" d="M1542.0,712.0 C1892.0,681.0 1892.0,665.5 1892.0,649.3 C1892.0,633.0 1892.0,616.0 1892.0,599.0 C1892.0,582.0 1892.0,565.0 1892.0,525.7 C1892.0,486.3 1892.0,424.7 1892.0,388.9 C1892.0,353.2 1892.0,343.3 1892.0,333.5 C1892.0,323.7 1892.0,313.8 1892.0,301.2 C1892.0,288.5 1892.0,273.0 1096.0,242.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="10"><path class="fa-hit" d="M1832.0,712.0 C2127.0,681.0 2127.0,665.5 2127.0,649.3 C2127.0,633.0 2127.0,616.0 2127.0,599.0 C2127.0,582.0 2127.0,565.0 2127.0,525.7 C2127.0,486.3 2127.0,424.7 2127.0,388.9 C2127.0,353.2 2127.0,343.3 2127.0,333.5 C2127.0,323.7 2127.0,313.8 2127.0,301.2 C2127.0,288.5 2127.0,273.0 1117.0,242.0"/><path class="fa-line" d="M1832.0,712.0 C2127.0,681.0 2127.0,665.5 2127.0,649.3 C2127.0,633.0 2127.0,616.0 2127.0,599.0 C2127.0,582.0 2127.0,565.0 2127.0,525.7 C2127.0,486.3 2127.0,424.7 2127.0,388.9 C2127.0,353.2 2127.0,343.3 2127.0,333.5 C2127.0,323.7 2127.0,313.8 2127.0,301.2 C2127.0,288.5 2127.0,273.0 1117.0,242.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="11"><path class="fa-hit" d="M201.0,712.0 C141.0,681.0 141.0,665.5 141.0,649.3 C141.0,633.0 141.0,616.0 141.0,599.0 C141.0,582.0 141.0,565.0 141.0,525.7 C141.0,486.3 141.0,424.7 141.0,388.9 C141.0,353.2 141.0,343.3 141.0,333.5 C141.0,323.7 141.0,313.8 141.0,301.2 C141.0,288.5 141.0,273.0 1053.0,242.0"/><path class="fa-line" d="M201.0,712.0 C141.0,681.0 141.0,665.5 141.0,649.3 C141.0,633.0 141.0,616.0 141.0,599.0 C141.0,582.0 141.0,565.0 141.0,525.7 C141.0,486.3 141.0,424.7 141.0,388.9 C141.0,353.2 141.0,343.3 141.0,333.5 C141.0,323.7 141.0,313.8 141.0,301.2 C141.0,288.5 141.0,273.0 1053.0,242.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="12"><path class="fa-hit" d="M234.0,712.0 C234.0,681.0 234.0,660.7 234.0,643.9 C234.0,627.0 234.0,613.5 234.0,593.8 C234.0,574.0 234.0,548.0 927.0,496.0"/><path class="fa-line" d="M234.0,712.0 C234.0,681.0 234.0,660.7 234.0,643.9 C234.0,627.0 234.0,613.5 234.0,593.8 C234.0,574.0 234.0,548.0 927.0,496.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="13"><path class="fa-hit" d="M1477.0,712.0 C1366.0,681.0 1366.0,665.5 1366.0,653.6 C1366.0,641.7 1366.0,633.3 1366.0,625.0 C1366.0,616.7 1366.0,608.3 1366.0,591.2 C1366.0,574.0 1366.0,548.0 1122.0,496.0"/><path class="fa-line" d="M1477.0,712.0 C1366.0,681.0 1366.0,665.5 1366.0,653.6 C1366.0,641.7 1366.0,633.3 1366.0,625.0 C1366.0,616.7 1366.0,608.3 1366.0,591.2 C1366.0,574.0 1366.0,548.0 1122.0,496.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="14"><path class="fa-hit" d="M1763.0,712.0 C1654.0,681.0 1654.0,665.5 1654.0,653.6 C1654.0,641.7 1654.0,633.3 1654.0,625.0 C1654.0,616.7 1654.0,608.3 1654.0,591.2 C1654.0,574.0 1654.0,548.0 1188.0,496.0"/><path class="fa-line" d="M1763.0,712.0 C1654.0,681.0 1654.0,665.5 1654.0,653.6 C1654.0,641.7 1654.0,633.3 1654.0,625.0 C1654.0,616.7 1654.0,608.3 1654.0,591.2 C1654.0,574.0 1654.0,548.0 1188.0,496.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="15"><path class="fa-hit" d="M527.0,712.0 C527.0,681.0 527.0,660.7 527.0,643.9 C527.0,627.0 527.0,613.5 527.0,593.8 C527.0,574.0 527.0,548.0 992.0,496.0"/><path class="fa-line" d="M527.0,712.0 C527.0,681.0 527.0,660.7 527.0,643.9 C527.0,627.0 527.0,613.5 527.0,593.8 C527.0,574.0 527.0,548.0 992.0,496.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="16"><path class="fa-hit" d="M815.0,712.0 C815.0,681.0 815.0,660.7 815.0,643.9 C815.0,627.0 815.0,613.5 815.0,593.8 C815.0,574.0 815.0,548.0 1057.0,496.0"/><path class="fa-line" d="M815.0,712.0 C815.0,681.0 815.0,660.7 815.0,643.9 C815.0,627.0 815.0,613.5 815.0,593.8 C815.0,574.0 815.0,548.0 1057.0,496.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="18 19"><path class="fa-hit" d="M1067.0,62.0 C1067.0,85.0 1067.0,107.3 1067.0,129.5 C1067.0,151.8 1067.0,174.0 1067.0,198.0"/><path class="fa-line" d="M1067.0,62.0 C1067.0,85.0 1067.0,107.3 1067.0,129.5 C1067.0,151.8 1067.0,174.0 1067.0,198.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-edge" data-i="0"><rect class="fa-plate" x="1024.0" y="304.0" width="100" height="36" rx="4"/>
+<text class="fa-ev" x="1074.0" y="318.5" text-anchor="middle">FormShow</text>
+<text class="fa-ac" x="1074.0" y="332.5" text-anchor="middle">/ shown = 1 …</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M710.0,460.0 C73.0,422.0 73.0,404.0 73.0,390.3 C73.0,376.7 73.0,367.3 73.0,358.0 C73.0,348.7 73.0,339.3 73.0,315.8 C73.0,292.3 73.0,254.7 73.0,228.2 C73.0,201.8 73.0,186.7 73.0,171.5 C73.0,156.3 73.0,141.2 73.0,126.3 C73.0,111.5 73.0,97.0 153.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M710.0,460.0 C73.0,422.0 73.0,404.0 73.0,390.3 C73.0,376.7 73.0,367.3 73.0,358.0 C73.0,348.7 73.0,339.3 73.0,315.8 C73.0,292.3 73.0,254.7 73.0,228.2 C73.0,201.8 73.0,186.7 73.0,171.5 C73.0,156.3 73.0,141.2 73.0,126.3 C73.0,111.5 73.0,97.0 153.0,68.0"/>
-<rect class="fa-lbg" x="24.0" y="260.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="73.0" y="274.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="73.0" y="288.0" text-anchor="middle">[region == 1]</text>
-<text class="fa-ac" x="73.0" y="302.0" text-anchor="middle">/ pressed = 1</text>
+<g class="fa-edge" data-i="2"><rect class="fa-plate" x="1441.0" y="600.0" width="137" height="50" rx="4"/>
+<text class="fa-ev" x="1509.5" y="614.5" text-anchor="middle">SaboimageMouseDown</text>
+<text class="fa-gd" x="1509.5" y="628.5" text-anchor="middle">[region == 1]</text>
+<text class="fa-ac" x="1509.5" y="642.5" text-anchor="middle">/ pressed = 1</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M820.0,460.0 C1167.0,422.0 1167.0,404.0 1167.0,390.3 C1167.0,376.7 1167.0,367.3 1167.0,358.0 C1167.0,348.7 1167.0,339.3 1167.0,323.0 C1167.0,306.7 1167.0,283.3 1167.0,261.0 C1167.0,238.7 1167.0,217.3 1183.2,206.7 C1199.3,196.0 1231.7,196.0 1247.8,192.3 C1264.0,188.7 1264.0,181.3 1264.0,173.7 C1264.0,166.0 1264.0,158.0 1264.0,150.0 C1264.0,142.0 1264.0,134.0 1264.0,122.8 C1264.0,111.5 1264.0,97.0 645.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M820.0,460.0 C1167.0,422.0 1167.0,404.0 1167.0,390.3 C1167.0,376.7 1167.0,367.3 1167.0,358.0 C1167.0,348.7 1167.0,339.3 1167.0,323.0 C1167.0,306.7 1167.0,283.3 1167.0,261.0 C1167.0,238.7 1167.0,217.3 1183.2,206.7 C1199.3,196.0 1231.7,196.0 1247.8,192.3 C1264.0,188.7 1264.0,181.3 1264.0,173.7 C1264.0,166.0 1264.0,158.0 1264.0,150.0 C1264.0,142.0 1264.0,134.0 1264.0,122.8 C1264.0,111.5 1264.0,97.0 645.0,68.0"/>
-<rect class="fa-lbg" x="1118.0" y="260.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="1167.0" y="274.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="1167.0" y="288.0" text-anchor="middle">[region == 2]</text>
-<text class="fa-ac" x="1167.0" y="302.0" text-anchor="middle">/ pressed = 2</text>
+<g class="fa-edge" data-i="3"><rect class="fa-plate" x="1729.0" y="600.0" width="137" height="50" rx="4"/>
+<text class="fa-ev" x="1797.5" y="614.5" text-anchor="middle">SaboimageMouseDown</text>
+<text class="fa-gd" x="1797.5" y="628.5" text-anchor="middle">[region == 2]</text>
+<text class="fa-ac" x="1797.5" y="642.5" text-anchor="middle">/ pressed = 2</text>
 </g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M848.0,460.0 C1279.0,422.0 1279.0,404.0 1279.0,390.3 C1279.0,376.7 1279.0,367.3 1279.0,358.0 C1279.0,348.7 1279.0,339.3 1279.0,315.8 C1279.0,292.3 1279.0,254.7 1279.0,225.8 C1279.0,197.0 1279.0,177.0 1279.0,152.0 C1279.0,127.0 1279.0,97.0 1279.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M848.0,460.0 C1279.0,422.0 1279.0,404.0 1279.0,390.3 C1279.0,376.7 1279.0,367.3 1279.0,358.0 C1279.0,348.7 1279.0,339.3 1279.0,315.8 C1279.0,292.3 1279.0,254.7 1279.0,225.8 C1279.0,197.0 1279.0,177.0 1279.0,152.0 C1279.0,127.0 1279.0,97.0 1279.0,68.0"/>
-<rect class="fa-lbg" x="1230.0" y="260.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="1279.0" y="274.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="1279.0" y="288.0" text-anchor="middle">[region == 3]</text>
-<text class="fa-ac" x="1279.0" y="302.0" text-anchor="middle">/ pressed = 3</text>
+<g class="fa-edge" data-i="4"><rect class="fa-plate" x="314.0" y="600.0" width="137" height="50" rx="4"/>
+<text class="fa-ev" x="382.5" y="614.5" text-anchor="middle">SaboimageMouseDown</text>
+<text class="fa-gd" x="382.5" y="628.5" text-anchor="middle">[region == 3]</text>
+<text class="fa-ac" x="382.5" y="642.5" text-anchor="middle">/ pressed = 3</text>
 </g>
-<g class="fa-edge" data-i="5">
-<path class="fa-line" d="M756.0,504.0 C680.0,535.0 680.0,549.5 680.0,562.6 C680.0,575.7 680.0,587.3 680.0,601.9 C680.0,616.5 680.0,634.0 680.0,656.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M756.0,504.0 C680.0,535.0 680.0,549.5 680.0,562.6 C680.0,575.7 680.0,587.3 680.0,601.9 C680.0,616.5 680.0,634.0 680.0,656.0"/>
-<rect class="fa-lbg" x="631.0" y="564.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="680.0" y="578.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="680.0" y="592.0" text-anchor="middle">[region == 4]</text>
-<text class="fa-ac" x="680.0" y="606.0" text-anchor="middle">/ pressed = 4</text>
+<g class="fa-edge" data-i="5"><rect class="fa-plate" x="602.0" y="600.0" width="137" height="50" rx="4"/>
+<text class="fa-ev" x="670.5" y="614.5" text-anchor="middle">SaboimageMouseDown</text>
+<text class="fa-gd" x="670.5" y="628.5" text-anchor="middle">[region == 4]</text>
+<text class="fa-ac" x="670.5" y="642.5" text-anchor="middle">/ pressed = 4</text>
 </g>
-<g class="fa-edge" data-i="6">
-<path class="fa-line" d="M866.0,504.0 C1058.0,535.0 1058.0,549.5 1058.0,560.8 C1058.0,572.0 1058.0,580.0 1058.0,588.0 C1058.0,596.0 1058.0,604.0 1058.0,613.5 C1058.0,623.0 1058.0,634.0 940.0,656.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M866.0,504.0 C1058.0,535.0 1058.0,549.5 1058.0,560.8 C1058.0,572.0 1058.0,580.0 1058.0,588.0 C1058.0,596.0 1058.0,604.0 1058.0,613.5 C1058.0,623.0 1058.0,634.0 940.0,656.0"/>
-<rect class="fa-lbg" x="967.0" y="564.0" width="181" height="48" rx="4"/>
-<text class="fa-ev" x="1057.5" y="578.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="1057.5" y="592.0" text-anchor="middle">[region == 5 &amp;&amp; row_valid]</text>
-<text class="fa-ac" x="1057.5" y="606.0" text-anchor="middle">/ pressed = 5</text>
+<rect class="fa-plate" x="890.0" y="604.0" width="400" height="42" rx="4"/>
+<g class="fa-edge" data-i="6"><rect class="fa-row" x="892.0" y="607.0" width="396" height="18" rx="3"/><text x="898.0" y="620.0"><tspan class="fa-ev">SaboimageMouseDown</tspan><tspan class="fa-gd" dx="7">[region == 5 &amp;&amp; row_valid]</tspan><tspan class="fa-ac" dx="7">/ pressed = 5</tspan></text></g>
+<g class="fa-edge" data-i="7"><rect class="fa-row" x="892.0" y="625.0" width="396" height="18" rx="3"/><text x="898.0" y="638.0"><tspan class="fa-ev">SaboimageMouseDown</tspan><tspan class="fa-gd" dx="7">[region == 5]</tspan><tspan class="fa-ac" dx="7">/ pressed = 5</tspan></text></g>
+<g class="fa-edge" data-i="9"><rect class="fa-plate" x="1781.0" y="416.0" width="221" height="50" rx="4"/>
+<text class="fa-ev" x="1891.5" y="430.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="1891.5" y="444.5" text-anchor="middle">[left_button &amp;&amp; released_inside]</text>
+<text class="fa-ac" x="1891.5" y="458.5" text-anchor="middle">/ menu_mode = 22 …</text>
 </g>
-<g class="fa-edge" data-i="7">
-<path class="fa-line" d="M829.0,504.0 C904.0,535.0 904.0,549.5 904.0,562.6 C904.0,575.7 904.0,587.3 904.0,601.9 C904.0,616.5 904.0,634.0 904.0,656.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M829.0,504.0 C904.0,535.0 904.0,549.5 904.0,562.6 C904.0,575.7 904.0,587.3 904.0,601.9 C904.0,616.5 904.0,634.0 904.0,656.0"/>
-<rect class="fa-lbg" x="855.0" y="564.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="904.0" y="578.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="904.0" y="592.0" text-anchor="middle">[region == 5]</text>
-<text class="fa-ac" x="904.0" y="606.0" text-anchor="middle">/ pressed = 5</text>
+<g class="fa-edge" data-i="10"><rect class="fa-plate" x="2016.0" y="416.0" width="221" height="50" rx="4"/>
+<text class="fa-ev" x="2126.5" y="430.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="2126.5" y="444.5" text-anchor="middle">[left_button &amp;&amp; released_inside]</text>
+<text class="fa-ac" x="2126.5" y="458.5" text-anchor="middle">/ menu_mode = 22 …</text>
 </g>
-<g class="fa-edge" data-i="8">
-<path class="fa-line" d="M682.0,472.6 C548.0,472.6 545.0,477.3 545.0,482.0 C545.0,486.7 548.0,491.4 682.0,491.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M682.0,472.6 C548.0,472.6 545.0,477.3 545.0,482.0 C545.0,486.7 548.0,491.4 682.0,491.4"/>
-<rect class="fa-lbg" x="444.0" y="465.0" width="98" height="34" rx="4"/>
-<text class="fa-ev" x="493.0" y="479.0" text-anchor="middle">mouse-down</text>
-<text class="fa-ac" x="493.0" y="493.0" text-anchor="middle">/ pressed = 0</text>
+<g class="fa-edge" data-i="11"><rect class="fa-plate" x="30.0" y="416.0" width="221" height="50" rx="4"/>
+<text class="fa-ev" x="140.5" y="430.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="140.5" y="444.5" text-anchor="middle">[left_button &amp;&amp; released_inside]</text>
+<text class="fa-ac" x="140.5" y="458.5" text-anchor="middle">/ menu_mode = 21 …</text>
 </g>
-<g class="fa-edge" data-i="9">
-<path class="fa-line" d="M216.0,68.0 C379.0,97.0 379.0,111.5 379.0,122.8 C379.0,134.0 379.0,142.0 379.0,150.0 C379.0,158.0 379.0,166.0 379.0,180.8 C379.0,195.5 379.0,217.0 771.0,260.6" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M216.0,68.0 C379.0,97.0 379.0,111.5 379.0,122.8 C379.0,134.0 379.0,142.0 379.0,150.0 C379.0,158.0 379.0,166.0 379.0,180.8 C379.0,195.5 379.0,217.0 771.0,260.6"/>
-<rect class="fa-lbg" x="269.0" y="126.0" width="219" height="48" rx="4"/>
-<text class="fa-ev" x="378.5" y="140.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="378.5" y="154.0" text-anchor="middle">[left_button &amp;&amp; released_inside]</text>
-<text class="fa-ac" x="378.5" y="168.0" text-anchor="middle">/ menu_mode = 22 …</text>
+<g class="fa-edge" data-i="12"><rect class="fa-plate" x="168.0" y="600.0" width="132" height="50" rx="4"/>
+<text class="fa-ev" x="234.0" y="614.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="234.0" y="628.5" text-anchor="middle">[left_button]</text>
+<text class="fa-ac" x="234.0" y="642.5" text-anchor="middle">/ menu_mode = 21 …</text>
 </g>
-<g class="fa-edge" data-i="10">
-<path class="fa-line" d="M612.0,68.0 C612.0,97.0 612.0,116.3 612.0,132.3 C612.0,148.3 612.0,161.2 612.0,178.3 C612.0,195.5 612.0,217.0 786.0,260.6" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M612.0,68.0 C612.0,97.0 612.0,116.3 612.0,132.3 C612.0,148.3 612.0,161.2 612.0,178.3 C612.0,195.5 612.0,217.0 786.0,260.6"/>
-<rect class="fa-lbg" x="502.0" y="126.0" width="219" height="48" rx="4"/>
-<text class="fa-ev" x="611.5" y="140.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="611.5" y="154.0" text-anchor="middle">[left_button &amp;&amp; released_inside]</text>
-<text class="fa-ac" x="611.5" y="168.0" text-anchor="middle">/ menu_mode = 22 …</text>
+<g class="fa-edge" data-i="13"><rect class="fa-plate" x="1304.0" y="607.0" width="123" height="36" rx="4"/>
+<text class="fa-ev" x="1365.5" y="621.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="1365.5" y="635.5" text-anchor="middle">[left_button]</text>
 </g>
-<g class="fa-edge" data-i="11">
-<path class="fa-line" d="M1247.0,68.0 C1133.0,97.0 1133.0,111.5 1133.0,122.8 C1133.0,134.0 1133.0,142.0 1133.0,150.0 C1133.0,158.0 1133.0,166.0 1133.0,180.8 C1133.0,195.5 1133.0,217.0 830.0,260.6" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1247.0,68.0 C1133.0,97.0 1133.0,111.5 1133.0,122.8 C1133.0,134.0 1133.0,142.0 1133.0,150.0 C1133.0,158.0 1133.0,166.0 1133.0,180.8 C1133.0,195.5 1133.0,217.0 830.0,260.6"/>
-<rect class="fa-lbg" x="1023.0" y="126.0" width="219" height="48" rx="4"/>
-<text class="fa-ev" x="1132.5" y="140.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="1132.5" y="154.0" text-anchor="middle">[left_button &amp;&amp; released_inside]</text>
-<text class="fa-ac" x="1132.5" y="168.0" text-anchor="middle">/ menu_mode = 21 …</text>
+<g class="fa-edge" data-i="14"><rect class="fa-plate" x="1592.0" y="607.0" width="123" height="36" rx="4"/>
+<text class="fa-ev" x="1653.5" y="621.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="1653.5" y="635.5" text-anchor="middle">[left_button]</text>
 </g>
-<g class="fa-edge" data-i="12">
-<path class="fa-line" d="M1310.0,68.0 C1407.0,97.0 1407.0,111.5 1407.0,126.3 C1407.0,141.2 1407.0,156.3 1407.0,171.5 C1407.0,186.7 1407.0,201.8 1407.0,228.2 C1407.0,254.7 1407.0,292.3 1407.0,315.8 C1407.0,339.3 1407.0,348.7 1407.0,358.0 C1407.0,367.3 1407.0,376.7 1407.0,390.3 C1407.0,404.0 1407.0,422.0 875.0,460.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1310.0,68.0 C1407.0,97.0 1407.0,111.5 1407.0,126.3 C1407.0,141.2 1407.0,156.3 1407.0,171.5 C1407.0,186.7 1407.0,201.8 1407.0,228.2 C1407.0,254.7 1407.0,292.3 1407.0,315.8 C1407.0,339.3 1407.0,348.7 1407.0,358.0 C1407.0,367.3 1407.0,376.7 1407.0,390.3 C1407.0,404.0 1407.0,422.0 875.0,460.0"/>
-<rect class="fa-lbg" x="1342.0" y="260.0" width="130" height="48" rx="4"/>
-<text class="fa-ev" x="1407.0" y="274.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="1407.0" y="288.0" text-anchor="middle">[left_button]</text>
-<text class="fa-ac" x="1407.0" y="302.0" text-anchor="middle">/ menu_mode = 21 …</text>
+<g class="fa-edge" data-i="15"><rect class="fa-plate" x="465.0" y="607.0" width="123" height="36" rx="4"/>
+<text class="fa-ev" x="526.5" y="621.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="526.5" y="635.5" text-anchor="middle">[left_button]</text>
 </g>
-<g class="fa-edge" data-i="13">
-<path class="fa-line" d="M185.0,68.0 C185.0,97.0 185.0,127.0 185.0,152.0 C185.0,177.0 185.0,197.0 185.0,225.8 C185.0,254.7 185.0,292.3 185.0,315.8 C185.0,339.3 185.0,348.7 185.0,358.0 C185.0,367.3 185.0,376.7 185.0,390.3 C185.0,404.0 185.0,422.0 737.0,460.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M185.0,68.0 C185.0,97.0 185.0,127.0 185.0,152.0 C185.0,177.0 185.0,197.0 185.0,225.8 C185.0,254.7 185.0,292.3 185.0,315.8 C185.0,339.3 185.0,348.7 185.0,358.0 C185.0,367.3 185.0,376.7 185.0,390.3 C185.0,404.0 185.0,422.0 737.0,460.0"/>
-<rect class="fa-lbg" x="136.0" y="267.0" width="98" height="34" rx="4"/>
-<text class="fa-ev" x="185.0" y="281.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="185.0" y="295.0" text-anchor="middle">[left_button]</text>
+<g class="fa-edge" data-i="16"><rect class="fa-plate" x="753.0" y="600.0" width="123" height="50" rx="4"/>
+<text class="fa-ev" x="814.5" y="614.5" text-anchor="middle">SaboimageMouseUp</text>
+<text class="fa-gd" x="814.5" y="628.5" text-anchor="middle">[left_button]</text>
+<text class="fa-ac" x="814.5" y="642.5" text-anchor="middle">/ pressed = 0</text>
 </g>
-<g class="fa-edge" data-i="14">
-<path class="fa-line" d="M578.0,68.0 C200.0,97.0 200.0,111.5 200.0,122.8 C200.0,134.0 200.0,142.0 200.0,150.0 C200.0,158.0 200.0,166.0 200.0,180.7 C200.0,195.3 200.0,216.7 216.2,227.3 C232.3,238.0 264.7,238.0 280.8,241.7 C297.0,245.3 297.0,252.7 297.0,268.0 C297.0,283.3 297.0,306.7 297.0,323.0 C297.0,339.3 297.0,348.7 297.0,358.0 C297.0,367.3 297.0,376.7 297.0,390.3 C297.0,404.0 297.0,422.0 765.0,460.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M578.0,68.0 C200.0,97.0 200.0,111.5 200.0,122.8 C200.0,134.0 200.0,142.0 200.0,150.0 C200.0,158.0 200.0,166.0 200.0,180.7 C200.0,195.3 200.0,216.7 216.2,227.3 C232.3,238.0 264.7,238.0 280.8,241.7 C297.0,245.3 297.0,252.7 297.0,268.0 C297.0,283.3 297.0,306.7 297.0,323.0 C297.0,339.3 297.0,348.7 297.0,358.0 C297.0,367.3 297.0,376.7 297.0,390.3 C297.0,404.0 297.0,422.0 765.0,460.0"/>
-<rect class="fa-lbg" x="248.0" y="267.0" width="98" height="34" rx="4"/>
-<text class="fa-ev" x="297.0" y="281.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="297.0" y="295.0" text-anchor="middle">[left_button]</text>
+<rect class="fa-plate" x="904.0" y="108.0" width="326" height="42" rx="4"/>
+<g class="fa-edge" data-i="18"><rect class="fa-row" x="906.0" y="111.0" width="322" height="18" rx="3"/><text x="912.0" y="124.0"><tspan class="fa-ev">FormKeyDown Return</tspan><tspan class="fa-ac" dx="7">/ menu_mode = 21 …</tspan></text></g>
+<g class="fa-edge" data-i="19"><rect class="fa-row" x="906.0" y="129.0" width="322" height="18" rx="3"/><text x="912.0" y="142.0"><tspan class="fa-ev">FormKeyDown Esc/Space/Alt+F4</tspan><tspan class="fa-ac" dx="7">/ menu_mode = 22 …</tspan></text></g>
+<circle class="fa-dot" cx="1282.0" cy="142.0" r="6.5"/>
+<g class="fa-any"><rect x="1021.0" y="30.0" width="92" height="32" rx="16"/><text x="1067.0" y="50.0" text-anchor="middle">any state</text>
 </g>
-<g class="fa-edge" data-i="15">
-<path class="fa-line" d="M620.0,656.0 C568.0,634.0 568.0,623.0 568.0,613.5 C568.0,604.0 568.0,596.0 568.0,588.0 C568.0,580.0 568.0,572.0 568.0,560.8 C568.0,549.5 568.0,535.0 719.0,504.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M620.0,656.0 C568.0,634.0 568.0,623.0 568.0,613.5 C568.0,604.0 568.0,596.0 568.0,588.0 C568.0,580.0 568.0,572.0 568.0,560.8 C568.0,549.5 568.0,535.0 719.0,504.0"/>
-<rect class="fa-lbg" x="519.0" y="571.0" width="98" height="34" rx="4"/>
-<text class="fa-ev" x="568.0" y="585.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="568.0" y="599.0" text-anchor="middle">[left_button]</text>
-</g>
-<g class="fa-edge" data-i="16">
-<path class="fa-line" d="M869.0,656.0 C792.0,634.0 792.0,623.0 792.0,611.1 C792.0,599.2 792.0,586.3 792.0,570.3 C792.0,554.3 792.0,535.0 792.0,504.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M869.0,656.0 C792.0,634.0 792.0,623.0 792.0,611.1 C792.0,599.2 792.0,586.3 792.0,570.3 C792.0,554.3 792.0,535.0 792.0,504.0"/>
-<rect class="fa-lbg" x="743.0" y="564.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="792.0" y="578.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="792.0" y="592.0" text-anchor="middle">[left_button]</text>
-<text class="fa-ac" x="792.0" y="606.0" text-anchor="middle">/ pressed = 0</text>
-</g>
-<g class="fa-edge" data-i="17">
-<path class="fa-line" d="M682.0,466.3 C430.0,466.3 427.0,474.1 427.0,482.0 C427.0,489.9 430.0,497.7 682.0,497.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M682.0,466.3 C430.0,466.3 427.0,474.1 427.0,482.0 C427.0,489.9 430.0,497.7 682.0,497.7"/>
-<rect class="fa-lbg" x="356.0" y="472.0" width="68" height="20" rx="4"/>
-<text class="fa-ev" x="390.0" y="486.0" text-anchor="middle">key-move</text>
-</g>
-<g class="fa-edge" data-i="18">
-<path class="fa-line" d="M828.0,68.0 C944.0,97.0 944.0,111.5 944.0,122.8 C944.0,134.0 944.0,142.0 944.0,150.0 C944.0,158.0 944.0,166.0 944.0,180.8 C944.0,195.5 944.0,217.0 815.0,260.6" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M828.0,68.0 C944.0,97.0 944.0,111.5 944.0,122.8 C944.0,134.0 944.0,142.0 944.0,150.0 C944.0,158.0 944.0,166.0 944.0,180.8 C944.0,195.5 944.0,217.0 815.0,260.6"/>
-<rect class="fa-lbg" x="879.0" y="133.0" width="130" height="34" rx="4"/>
-<text class="fa-ev" x="944.0" y="147.0" text-anchor="middle">key-return</text>
-<text class="fa-ac" x="944.0" y="161.0" text-anchor="middle">/ menu_mode = 21 …</text>
-</g>
-<g class="fa-edge" data-i="19">
-<path class="fa-line" d="M800.0,68.0 C800.0,97.0 800.0,127.0 800.0,157.0 C800.0,187.0 800.0,217.0 800.0,260.6" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M800.0,68.0 C800.0,97.0 800.0,127.0 800.0,157.0 C800.0,187.0 800.0,217.0 800.0,260.6"/>
-<rect class="fa-lbg" x="735.0" y="133.0" width="130" height="34" rx="4"/>
-<text class="fa-ev" x="800.0" y="147.0" text-anchor="middle">key-close</text>
-<text class="fa-ac" x="800.0" y="161.0" text-anchor="middle">/ menu_mode = 22 …</text>
-</g>
-<circle class="fa-dot" cx="231" cy="166" r="6"/>
-<g class="fa-any"><rect x="772" y="38" width="84" height="30" rx="15"/><text x="814" y="57" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-id="hidden">
-<rect x="741" y="260.57142857142856" width="104" height="44" rx="22"/>
-<text x="793" y="287.57142857142856" text-anchor="middle">Hidden</text>
+<rect x="1031.0" y="198.0" width="108" height="44" rx="22"/>
+<text x="1085.0" y="225.5" text-anchor="middle">Hidden</text>
 </g>
 <g class="fa-state" data-id="idle">
-<rect x="682" y="460" width="221" height="44" rx="22"/>
-<text x="792.5" y="487" text-anchor="middle">Shown, nothing pressed</text>
+<rect x="894.0" y="386.0" width="359" height="110" rx="22"/>
+<text x="1073.5" y="413.5" text-anchor="middle">Shown, nothing pressed</text>
+<line class="fa-list" x1="908.0" x2="1239.0" y1="430.0" y2="430.0"/>
+<g class="fa-edge fa-stay" data-i="1"><rect class="fa-row" x="904.0" y="435.0" width="335" height="18" rx="3"/><path class="fa-loop" transform="translate(912.0,447.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="924.0" y="448.0"><tspan class="fa-ev">SaboimageMouseDown</tspan><tspan class="fa-gd" dx="7">[!left_button]</tspan><tspan class="fa-ac" dx="7">/ pressed = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="8"><rect class="fa-row" x="904.0" y="453.0" width="335" height="18" rx="3"/><path class="fa-loop" transform="translate(912.0,465.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="924.0" y="466.0"><tspan class="fa-ev">SaboimageMouseDown</tspan><tspan class="fa-ac" dx="7">/ pressed = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="17"><rect class="fa-row" x="904.0" y="471.0" width="335" height="18" rx="3"/><path class="fa-loop" transform="translate(912.0,483.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="924.0" y="484.0"><tspan class="fa-ev">FormKeyDown Up/Down</tspan></text></g>
 </g>
 <g class="fa-state" data-id="close-pressed">
-<rect x="121" y="24" width="127" height="44" rx="22"/>
-<text x="184.5" y="51" text-anchor="middle">Close held</text>
+<rect x="1445.0" y="712.0" width="129" height="44" rx="22"/>
+<text x="1509.5" y="739.5" text-anchor="middle">Close held</text>
 </g>
 <g class="fa-state" data-id="cancel-pressed">
-<rect x="544" y="24" width="135" height="44" rx="22"/>
-<text x="611.5" y="51" text-anchor="middle">Cancel held</text>
+<rect x="1729.0" y="712.0" width="137" height="44" rx="22"/>
+<text x="1797.5" y="739.5" text-anchor="middle">Cancel held</text>
 </g>
 <g class="fa-state" data-id="apply-pressed">
-<rect x="1215" y="24" width="127" height="44" rx="22"/>
-<text x="1278.5" y="51" text-anchor="middle">Apply held</text>
+<rect x="169.0" y="712.0" width="129" height="44" rx="22"/>
+<text x="233.5" y="739.5" text-anchor="middle">Apply held</text>
 </g>
 <g class="fa-state" data-id="dragging">
-<rect x="559" y="656" width="182" height="44" rx="22"/>
-<text x="650" y="683" text-anchor="middle">Dragging by title</text>
+<rect x="465.0" y="712.0" width="187" height="44" rx="22"/>
+<text x="558.5" y="739.5" text-anchor="middle">Dragging by title</text>
 </g>
 <g class="fa-state" data-id="list-pressed">
-<rect x="833" y="656" width="142" height="44" rx="22"/>
-<text x="904" y="683" text-anchor="middle">List clicked</text>
+<rect x="767.0" y="712.0" width="145" height="44" rx="22"/>
+<text x="839.5" y="739.5" text-anchor="middle">List clicked</text>
 </g>
 </g></svg>

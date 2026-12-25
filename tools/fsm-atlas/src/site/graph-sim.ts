@@ -39,32 +39,89 @@ export type SliceAnchor = {
   count: number;
 };
 
-// Arrange subsystem anchors around a ring, allocating angular width by sqrt(machine count).
+type Circle = { key: string; x: number; y: number; r: number };
+
+// Pack circles into one irregular patch around the origin, largest first, each touching the patch.
+export function packCircles(
+  sizes: readonly { key: string; r: number }[],
+  seed = 1,
+): Circle[] {
+  const placed: Circle[] = [];
+  const ordered = [...sizes].sort(
+    (a, b) => b.r - a.r || a.key.localeCompare(b.key),
+  );
+  for (const { key, r } of ordered) {
+    let best: Circle = { key, x: 0, y: 0, r };
+    let bestCost = placed.length ? Infinity : 0;
+    for (const p of placed) {
+      for (let k = 0; k < 24; k++) {
+        const angle = ((k + (seed % 7) / 7) / 24) * Math.PI * 2;
+        const x = p.x + Math.cos(angle) * (p.r + r);
+        const y = p.y + Math.sin(angle) * (p.r + r);
+        if (placed.some((q) => Math.hypot(q.x - x, q.y - y) < (q.r + r) * 0.98))
+          continue;
+        // Wider than high, tilted by the seed, so that no two islands have the same outline.
+        const tilt = seed * 1.7;
+        const u = x * Math.cos(tilt) + y * Math.sin(tilt);
+        const v = y * Math.cos(tilt) - x * Math.sin(tilt);
+        const cost = u * u * 0.72 + v * v * 1.3;
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = { key, x, y, r };
+        }
+      }
+    }
+    placed.push(best);
+  }
+  const mass = placed.reduce((sum, c) => sum + c.r * c.r, 0) || 1;
+  const cx = placed.reduce((sum, c) => sum + c.x * c.r * c.r, 0) / mass;
+  const cy = placed.reduce((sum, c) => sum + c.y * c.r * c.r, 0) / mass;
+  return placed.map((c) => ({ ...c, x: c.x - cx, y: c.y - cy }));
+}
+
+// Lay the islands out as an archipelago: the group in the center (that of the root machine) with the others on an
+// ellipse around it, each with sea on all sides. `reach` is the radius of an island.
 export function computeSliceAnchors(
   subsystems: string[],
+  center?: string,
+  reach: (slice: string, count: number) => number = (_, count) =>
+    Math.sqrt(count) * 40 + 40,
+  channel = 90,
 ): Map<string, SliceAnchor> {
   const counts = new Map<string, number>();
   for (const s of subsystems) counts.set(s, (counts.get(s) ?? 0) + 1);
-  const slices = [...counts.keys()].sort();
-  const weights = slices.map((s) => Math.sqrt(counts.get(s) ?? 1) + 1.2);
-  const total = weights.reduce((a, b) => a + b, 0) || 1;
-  const ringRadius = Math.max(
-    280,
-    Math.min(720, Math.sqrt(Math.max(subsystems.length, 1)) * 32),
-  );
   const anchors = new Map<string, SliceAnchor>();
-  let angle = -Math.PI / 2;
-  slices.forEach((slice, i) => {
-    const span = (weights[i] / total) * Math.PI * 2;
+  const ring = [...counts.keys()].sort().filter((s) => s !== center);
+  const radius = (s: string): number => reach(s, counts.get(s) ?? 1);
+  const hub = center !== undefined && counts.has(center);
+  if (hub)
+    anchors.set(center, {
+      slice: center,
+      x: 0,
+      y: 0,
+      count: counts.get(center) ?? 0,
+    });
+  // Neighbors on the ring need their two radii and a channel; so does every island toward the center.
+  const total = ring.reduce((sum, s) => sum + 2 * radius(s) + channel, 0) || 1;
+  let angle = ring.length
+    ? -((2 * radius(ring[0]) + channel) / total) * Math.PI
+    : 0;
+  for (const s of ring) {
+    const span = ((2 * radius(s) + channel) / total) * Math.PI * 2;
     const mid = angle + span / 2;
-    anchors.set(slice, {
-      slice,
-      x: Math.cos(mid) * ringRadius,
-      y: Math.sin(mid) * ringRadius,
-      count: counts.get(slice) ?? 0,
+    const needed = hub ? radius(center) + radius(s) + channel : 0;
+    const base =
+      ring.length > 1 || hub
+        ? Math.max((total / (Math.PI * 2)) * 0.95, needed)
+        : 0;
+    anchors.set(s, {
+      slice: s,
+      x: Math.cos(mid) * base * 1.18,
+      y: Math.sin(mid) * Math.max(base * 0.86, needed),
+      count: counts.get(s) ?? 0,
     });
     angle += span;
-  });
+  }
   return anchors;
 }
 
@@ -75,11 +132,11 @@ export function createSimNodes(
     subsystem: string;
     radius: number;
     mass: number;
+    // Center of the node's part of the island, relative to the island.
+    home?: { x: number; y: number };
   }[],
   anchors: Map<string, SliceAnchor>,
 ): SimNode[] {
-  const rootCount = specs.filter((s) => s.level === 0).length;
-  let rootSeen = 0;
   const perSlice = new Map<string, number>();
   return specs.map((sp) => {
     const anchor = anchors.get(sp.subsystem) ?? {
@@ -90,35 +147,21 @@ export function createSimNodes(
     };
     const n = perSlice.get(sp.subsystem) ?? 0;
     perSlice.set(sp.subsystem, n + 1);
-    let x: number;
-    let y: number;
-    if (sp.level === 0) {
-      if (rootCount <= 1) {
-        x = 0;
-        y = 0;
-      } else {
-        const a = rootSeen * ((Math.PI * 2) / rootCount) - Math.PI / 2;
-        x = Math.cos(a) * 85;
-        y = Math.sin(a) * 85;
-      }
-      rootSeen++;
-    } else if (sp.level === 1) {
-      x = anchor.x * 0.62;
-      y = anchor.y * 0.62;
-    } else {
-      const a = n * GOLDEN_ANGLE;
-      const r = 24 + Math.sqrt(n + 1) * 26 + (sp.level - 2) * 14;
-      x = anchor.x + Math.cos(a) * r;
-      y = anchor.y + Math.sin(a) * r;
-    }
+    const homeX = anchor.x + (sp.home?.x ?? 0);
+    const homeY = anchor.y + (sp.home?.y ?? 0);
+    // A spiral keeps the starting positions apart.
+    const a = n * GOLDEN_ANGLE;
+    const r = 8 + Math.sqrt(n + 1) * (sp.home ? 5 : 26);
+    const x = homeX + Math.cos(a) * r;
+    const y = homeY + Math.sin(a) * r;
     return {
       idx: sp.idx,
       x,
       y,
       vx: 0,
       vy: 0,
-      anchorX: sp.level === 0 ? 0 : anchor.x,
-      anchorY: sp.level === 0 ? 0 : anchor.y,
+      anchorX: homeX,
+      anchorY: homeY,
       radius: sp.radius,
       mass: sp.mass,
       level: sp.level,
@@ -198,6 +241,8 @@ export type ForceConfig = {
   repulsion: number;
   egoSeed: number | null;
   egoHops: Map<number, number> | null;
+  // Share of the pull that links between two islands keep. They would drag the islands together.
+  crossPull?: number;
 };
 
 const EDGE_REST: Record<EdgeKind, number> = {
@@ -206,7 +251,7 @@ const EDGE_REST: Record<EdgeKind, number> = {
   link: 96,
   calls: 136,
   models: 44,
-  code: 84,
+  code: 60,
 };
 
 const EDGE_STIFF: Record<EdgeKind, number> = {
@@ -215,14 +260,14 @@ const EDGE_STIFF: Record<EdgeKind, number> = {
   link: 0.055,
   calls: 0.022,
   models: 0.07,
-  code: 0.024,
+  code: 0.01,
 };
 
 export class ForceSimulation {
   nodes: SimNode[];
   alpha = 1;
   readonly alphaMin = 0.004;
-  readonly alphaDecay = 0.988;
+  alphaDecay = 0.988;
   readonly damping = 0.82;
 
   constructor(nodes: SimNode[]) {
@@ -287,12 +332,9 @@ export class ForceSimulation {
           n.vy += (n.y / d) * pull;
         }
       } else {
-        const pull = (n.level === 0 ? 0.08 : cfg.clusterPull) * alpha;
+        const pull = cfg.clusterPull * alpha;
         n.vx += (n.anchorX - n.x) * pull;
         n.vy += (n.anchorY - n.y) * pull;
-        // Very light global centering so isolated clusters never drift away.
-        n.vx += -n.x * 0.0025 * alpha;
-        n.vy += -n.y * 0.0025 * alpha;
       }
     }
 
@@ -307,7 +349,12 @@ export class ForceSimulation {
       const dist = Math.hypot(dx, dy) || 0.01;
       const rest = EDGE_REST[e.k] * (compact ? 1.15 : 1);
       const diff = (dist - rest) / dist;
-      const k = EDGE_STIFF[e.k] * stiffBoost * alpha;
+      const across =
+        a.subsystem === b.subsystem || cfg.egoSeed !== null
+          ? 1
+          : (cfg.crossPull ?? 1);
+      if (across === 0) continue;
+      const k = EDGE_STIFF[e.k] * stiffBoost * alpha * across;
       const fx = dx * diff * k;
       const fy = dy * diff * k;
       if (!a.pinned) {

@@ -1,91 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593 548" width="593" height="548" role="img" aria-labelledby="t d" data-machine="ui-building-overview" data-body="0 74 593 474">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 302" width="824" height="302" role="img" aria-labelledby="t d" data-machine="ui-building-overview" data-body="0 78 824 224">
 <title id="t">Building overview menu</title><desc id="d">The building overview can locate, repair and reprice the selected row. Access to the selection is bounded by the last populated row.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="593" height="548" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 2 · ui · 2 states · 8 transitions</text>
-<text class="fa-title" x="24" y="53">Building overview menu</text>
-<line class="fa-rule" x1="24" y1="66" x2="569" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M421.0,442.0 C421.0,442.0 443.0,438.3 465.0,405.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M421.0,442.0 C421.0,442.0 443.0,438.3 465.0,405.0"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="824" height="302"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Building overview menu</text>
+<text class="fa-sub" x="24" y="57">Dispatcher, level 2, ui: 2 states, 8 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="800" y2="70"/></g>
+<g class="fa-body" transform="translate(0.0,78)">
+<g class="fa-shoal">
+<rect x="92.0" y="70.0" width="108" height="44" rx="22"/>
+<rect x="404.0" y="30.0" width="390" height="164" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M465.0,394.0 C443.0,394.0 410.5,394.0 383.4,394.0 C356.3,394.0 334.7,394.0 318.3,394.0 C302.0,394.0 291.0,394.0 198.5,373.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M465.0,394.0 C443.0,394.0 410.5,394.0 383.4,394.0 C356.3,394.0 334.7,394.0 318.3,394.0 C302.0,394.0 291.0,394.0 198.5,373.0"/>
-<rect class="fa-lbg" x="316.5" y="383.0" width="101" height="20" rx="4"/>
-<text class="fa-ev" x="367.0" y="397.0" text-anchor="middle">show-overview</text>
+<g class="fa-shallow">
+<rect x="92.0" y="70.0" width="108" height="44" rx="22"/>
+<rect x="404.0" y="30.0" width="390" height="164" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M198.5,359.0 C291.0,359.0 323.5,359.0 350.6,359.0 C377.7,359.0 399.3,359.0 415.7,359.0 C432.0,359.0 443.0,359.0 465.0,383.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M198.5,359.0 C291.0,359.0 323.5,359.0 350.6,359.0 C377.7,359.0 399.3,359.0 415.7,359.0 C432.0,359.0 443.0,359.0 465.0,383.0"/>
-<rect class="fa-lbg" x="313.0" y="348.0" width="108" height="20" rx="4"/>
-<text class="fa-ev" x="367.0" y="362.0" text-anchor="middle">close-overview</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M46.0,92.0 C46.0,92.0 69.0,92.0 92.0,92.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0"><path class="fa-hit" d="M200.0,99.0 C224.0,139.0 236.0,139.0 253.1,139.0 C270.2,139.0 292.3,139.0 320.0,139.0 C347.7,139.0 381.0,139.0 404.0,139.0"/><path class="fa-line" d="M200.0,99.0 C224.0,139.0 236.0,139.0 253.1,139.0 C270.2,139.0 292.3,139.0 320.0,139.0 C347.7,139.0 381.0,139.0 404.0,139.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="1"><path class="fa-hit" d="M404.0,85.0 C381.0,85.0 341.8,85.0 302.5,85.0 C263.3,85.0 224.0,85.0 200.0,85.0"/><path class="fa-line" d="M404.0,85.0 C381.0,85.0 341.8,85.0 302.5,85.0 C263.3,85.0 224.0,85.0 200.0,85.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-edge" data-i="0"><rect class="fa-plate" x="251.5" y="127.0" width="103" height="22" rx="4"/>
+<text class="fa-ev" x="303.0" y="141.5" text-anchor="middle">Show overview</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M142.5,344.0 C142.5,334.0 144.5,331.0 146.5,331.0 C148.5,331.0 150.5,334.0 150.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142.5,344.0 C142.5,334.0 144.5,331.0 146.5,331.0 C148.5,331.0 150.5,334.0 150.5,344.0"/>
-<rect class="fa-lbg" x="72.0" y="294.0" width="149" height="34" rx="4"/>
-<text class="fa-ev" x="146.5" y="308.0" text-anchor="middle">locate-building</text>
-<text class="fa-gd" x="146.5" y="322.0" text-anchor="middle">[selected &lt;= lastRow]</text>
+<g class="fa-edge" data-i="1"><rect class="fa-plate" x="248.0" y="73.0" width="110" height="22" rx="4"/>
+<text class="fa-ev" x="303.0" y="87.5" text-anchor="middle">Close overview</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M134.5,344.0 C134.5,280.0 140.5,277.0 146.5,277.0 C152.5,277.0 158.5,280.0 158.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M134.5,344.0 C134.5,280.0 140.5,277.0 146.5,277.0 C152.5,277.0 158.5,280.0 158.5,344.0"/>
-<rect class="fa-lbg" x="72.0" y="240.0" width="149" height="34" rx="4"/>
-<text class="fa-ev" x="146.5" y="254.0" text-anchor="middle">repair-building</text>
-<text class="fa-gd" x="146.5" y="268.0" text-anchor="middle">[selected &lt;= lastRow]</text>
-</g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M126.5,344.0 C126.5,226.0 136.5,223.0 146.5,223.0 C156.5,223.0 166.5,226.0 166.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M126.5,344.0 C126.5,226.0 136.5,223.0 146.5,223.0 C156.5,223.0 166.5,226.0 166.5,344.0"/>
-<rect class="fa-lbg" x="24.0" y="186.0" width="245" height="34" rx="4"/>
-<text class="fa-ev" x="146.5" y="200.0" text-anchor="middle">decrease-charge</text>
-<text class="fa-gd" x="146.5" y="214.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; (mode == 0…]</text>
-</g>
-<g class="fa-edge" data-i="5">
-<path class="fa-line" d="M118.5,344.0 C118.5,172.0 132.5,169.0 146.5,169.0 C160.5,169.0 174.5,172.0 174.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M118.5,344.0 C118.5,172.0 132.5,169.0 146.5,169.0 C160.5,169.0 174.5,172.0 174.5,344.0"/>
-<rect class="fa-lbg" x="24.0" y="132.0" width="245" height="34" rx="4"/>
-<text class="fa-ev" x="146.5" y="146.0" text-anchor="middle">decrease-charge</text>
-<text class="fa-gd" x="146.5" y="160.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; mode != 0 …]</text>
-</g>
-<g class="fa-edge" data-i="6">
-<path class="fa-line" d="M110.5,344.0 C110.5,118.0 128.5,115.0 146.5,115.0 C164.5,115.0 182.5,118.0 182.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M110.5,344.0 C110.5,118.0 128.5,115.0 146.5,115.0 C164.5,115.0 182.5,118.0 182.5,344.0"/>
-<rect class="fa-lbg" x="24.0" y="78.0" width="245" height="34" rx="4"/>
-<text class="fa-ev" x="146.5" y="92.0" text-anchor="middle">increase-charge</text>
-<text class="fa-gd" x="146.5" y="106.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; (mode == 0…]</text>
-</g>
-<g class="fa-edge" data-i="7">
-<path class="fa-line" d="M102.5,344.0 C102.5,64.0 124.5,61.0 146.5,61.0 C168.5,61.0 190.5,64.0 190.5,344.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M102.5,344.0 C102.5,64.0 124.5,61.0 146.5,61.0 C168.5,61.0 190.5,64.0 190.5,344.0"/>
-<rect class="fa-lbg" x="24.0" y="24.0" width="245" height="34" rx="4"/>
-<text class="fa-ev" x="146.5" y="38.0" text-anchor="middle">increase-charge</text>
-<text class="fa-gd" x="146.5" y="52.0" text-anchor="middle">[selected &lt;= lastRow &amp;&amp; mode != 0 …]</text>
-</g>
-<circle class="fa-dot" cx="413" cy="442" r="6"/>
+<circle class="fa-dot" cx="38.0" cy="92.0" r="6.5"/>
 <g class="fa-state fa-initial" data-id="hidden">
-<rect x="465" y="372" width="104" height="44" rx="22"/>
-<text x="517" y="399" text-anchor="middle">Hidden</text>
+<rect x="92.0" y="70.0" width="108" height="44" rx="22"/>
+<text x="146.0" y="97.5" text-anchor="middle">Hidden</text>
 </g>
 <g class="fa-state" data-id="shown">
-<rect x="94.5" y="344" width="104" height="44" rx="22"/>
-<text x="146.5" y="371" text-anchor="middle">Shown</text>
+<rect x="404.0" y="30.0" width="390" height="164" rx="22"/>
+<text x="599.0" y="57.5" text-anchor="middle">Shown</text>
+<line class="fa-list" x1="418.0" x2="780.0" y1="74.0" y2="74.0"/>
+<g class="fa-edge fa-stay" data-i="2"><rect class="fa-row" x="414.0" y="79.0" width="366" height="18" rx="3"/><path class="fa-loop" transform="translate(422.0,91.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="434.0" y="92.0"><tspan class="fa-ev">Locate building</tspan><tspan class="fa-gd" dx="7">[selected &lt;= lastRow]</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="3"><rect class="fa-row" x="414.0" y="97.0" width="366" height="18" rx="3"/><path class="fa-loop" transform="translate(422.0,109.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="434.0" y="110.0"><tspan class="fa-ev">Repair building</tspan><tspan class="fa-gd" dx="7">[selected &lt;= lastRow]</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="4"><rect class="fa-row" x="414.0" y="115.0" width="366" height="18" rx="3"/><path class="fa-loop" transform="translate(422.0,127.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="434.0" y="128.0"><tspan class="fa-ev">Decrease charge</tspan><tspan class="fa-gd" dx="7">[selected &lt;= lastRow &amp;&amp; (mode == 0…]</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="5"><rect class="fa-row" x="414.0" y="133.0" width="366" height="18" rx="3"/><path class="fa-loop" transform="translate(422.0,145.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="434.0" y="146.0"><tspan class="fa-ev">Decrease charge</tspan><tspan class="fa-gd" dx="7">[selected &lt;= lastRow &amp;&amp; mode != 0 …]</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="6"><rect class="fa-row" x="414.0" y="151.0" width="366" height="18" rx="3"/><path class="fa-loop" transform="translate(422.0,163.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="434.0" y="164.0"><tspan class="fa-ev">Increase charge</tspan><tspan class="fa-gd" dx="7">[selected &lt;= lastRow &amp;&amp; (mode == 0…]</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="7"><rect class="fa-row" x="414.0" y="169.0" width="366" height="18" rx="3"/><path class="fa-loop" transform="translate(422.0,181.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="434.0" y="182.0"><tspan class="fa-ev">Increase charge</tspan><tspan class="fa-gd" dx="7">[selected &lt;= lastRow &amp;&amp; mode != 0 …]</tspan></text></g>
 </g>
 </g></svg>

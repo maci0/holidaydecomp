@@ -4,10 +4,11 @@ import { ATLAS, ROOT, loadLedger, loadMachines, readSources } from "./cli";
 import { type CoverageReport, computeCoverage, coverageMarkdown, coverageSvg } from "./coverage";
 import { atlasSvg, curiositiesMarkdown, functionsMarkdown, glossaryMarkdown, indexMarkdown, machineMarkdown, questionsMarkdown, sliceMarkdown } from "./docs";
 import { type Term, retailCoverage, retailCuriosities, retailGlossary, modOnlyFile, retailMachines, validateRetailCitations, validateRetailMachines } from "./editions";
-import { type ProcedureData, buildKnowledgeGraph } from "./graph";
+import { type KnowledgeGraph, type ProcedureData, buildKnowledgeGraph, withProcedures } from "./graph";
 import { type Build, MOD_BUILDS, RETAIL_BUILDS, buildProcedureGraph, parsePascal } from "./pascal";
 import { scan, sliceOf } from "./scan";
 import { type Curiosity, type Machine, validateCuriosities } from "./schema";
+import { type LayoutNode, chartData, settledLayout, unitOf } from "./site/graph-layout";
 import { renderSvg } from "./svg";
 
 function loadGlossary(): Term[] {
@@ -121,18 +122,35 @@ export async function main(cmd: string | undefined, args: string[]): Promise<voi
   const dist = await buildSite();
   writeSiteData(dist, retail, retailSvgs, retailReport, retailCuriosities(curiosityList, retailIds), retailGlossary(glossary));
   writeSiteData(join(dist, "mod"), machines, svgs, report, curiosityList, glossary);
-  writeProcedures(dist, retailBuilds, retail);
-  writeProcedures(join(dist, "mod"), parsePascal(readSources(scanned.all), MOD_BUILDS), machines);
+  writeGraph(dist, retailBuilds, retail, retailCuriosities(curiosityList, retailIds));
+  writeGraph(join(dist, "mod"), parsePascal(readSources(scanned.all), MOD_BUILDS), machines, curiosityList);
   console.log(`site: ${dist}`);
 }
 
-function writeProcedures(dist: string, builds: readonly Build[], machines: Machine[]): void {
+// The machine graph, the Pascal routines behind it, and settled node positions for both views of the graph page.
+function writeGraph(dist: string, builds: readonly Build[], machines: Machine[], curiosities: Curiosity[]): void {
   const { nodes, edges } = buildProcedureGraph(builds, machines);
   const data: ProcedureData = {
     nodes: nodes.map(({ id, file, name, line, end, machines }) => ({ id, name, file, line, end, slice: sliceOf(file), machines })),
     edges,
   };
-  writeFileSync(join(dist, "data/procedures.json"), JSON.stringify(data));
+  const graph = buildKnowledgeGraph(machines, curiosities);
+  const byId = new Map(machines.map((m) => [m.id, m]));
+  const procedures = new Map(data.nodes.map((p) => [p.id, p]));
+  const layoutNodes = (g: KnowledgeGraph): LayoutNode[] =>
+    g.nodes.map(({ id }) => {
+      const m = byId.get(id);
+      const p = procedures.get(id);
+      return m
+        ? { level: m.level, subsystem: m.subsystem, procedure: false, unit: `${m.subsystem}/${unitOf(m.sources.find((s) => s.file)?.file)}` }
+        : { level: 5, subsystem: p?.slice ?? "", procedure: true, unit: `${p?.slice}/${unitOf(p?.file)}` };
+    });
+  const full = withProcedures(graph, data);
+  writeFileSync(join(dist, "data/graph.json"), JSON.stringify({ ...graph, layout: settledLayout(layoutNodes(graph), graph.edges) }));
+  const nodesOf = layoutNodes(full);
+  const layout = settledLayout(nodesOf, full.edges);
+  writeFileSync(join(dist, "data/procedures.json"), JSON.stringify({ ...data, layout }));
+  writeFileSync(join(dist, "data/chart.json"), JSON.stringify(chartData(nodesOf, layout, full.edges)));
 }
 
 async function buildSite(): Promise<string> {
@@ -141,17 +159,11 @@ async function buildSite(): Promise<string> {
   mkdirSync(dist, { recursive: true });
   const site = join(ROOT, "tools/fsm-atlas/src/site");
   const hash = (f: string): string => new Bun.CryptoHasher("sha256").update(new Uint8Array(readFileSync(join(dist, f)))).digest("hex").slice(0, 12);
-  cpSync(join(site, "banner.webp"), join(dist, "banner.webp"));
-  cpSync(join(site, "banner-small.webp"), join(dist, "banner-small.webp"));
   const result = await Bun.build({
     entrypoints: [join(site, "app.ts")],
     outdir: dist,
     minify: true,
     target: "browser",
-    define: {
-      BANNER_URL: JSON.stringify(`banner.webp?v=${hash("banner.webp")}`),
-      BANNER_SMALL_URL: JSON.stringify(`banner-small.webp?v=${hash("banner-small.webp")}`),
-    },
   });
   if (!result.success) {
     for (const l of result.logs) console.error(l);
@@ -164,12 +176,15 @@ async function buildSite(): Promise<string> {
     .replace('src="app.js"', `src="app.js?v=${hash("app.js")}"`);
   if (!html.includes("style.css?v=") || !html.includes("app.js?v=")) throw new Error("index.html: style.css or app.js reference not found");
   writeFileSync(join(dist, "index.html"), html);
-  cpSync(join(site, "favicon.svg"), join(dist, "favicon.svg"));
+  for (const f of ["favicon.svg", "social.png"]) cpSync(join(site, f), join(dist, f));
   writeFileSync(join(dist, ".nojekyll"), "");
   const mods = join(ROOT, "tools/fsm-atlas/node_modules");
   const fontFiles: [string, string][] = [
     ["@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2", "plex-sans.woff2"],
     ["@fontsource-variable/ibm-plex-sans/LICENSE", "plex-sans-LICENSE.txt"],
+    ["@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2", "barlow-condensed-600.woff2"],
+    ["@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2", "barlow-condensed-800.woff2"],
+    ["@fontsource/barlow-condensed/LICENSE", "barlow-condensed-LICENSE.txt"],
     ["@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", "mono.woff2"],
     ["@fontsource-variable/jetbrains-mono/LICENSE", "mono-LICENSE.txt"],
   ];
@@ -201,6 +216,7 @@ function writeSiteData(
     native: m.sources.some((s) => s.basis === "native"),
     stateNames: m.states.flatMap((s) => [s.id, s.label]),
     functions: m.sources.map((s) => s.function),
+    unit: `${m.subsystem}/${unitOf(m.sources.find((s) => s.file)?.file)}`,
   }));
   writeFileSync(join(dist, "data/index.json"), JSON.stringify(index));
   writeFileSync(join(dist, "data/coverage.json"), JSON.stringify(report));
@@ -208,7 +224,6 @@ function writeSiteData(
   writeFileSync(join(dist, "data/notes.json"), JSON.stringify(noted.map((m) => ({ id: m.id, title: m.title, subsystem: m.subsystem, notes: m.notes ?? [], findings: m.findings ?? [] }))));
   writeFileSync(join(dist, "data/glossary.json"), JSON.stringify(glossary));
   writeFileSync(join(dist, "data/curiosities.json"), JSON.stringify(curiosities));
-  writeFileSync(join(dist, "data/graph.json"), JSON.stringify(buildKnowledgeGraph(machines, curiosities)));
   for (const m of machines) {
     writeFileSync(join(dist, "data/m", `${m.id}.json`), JSON.stringify(m));
     writeFileSync(join(dist, "svg", `${m.id}.svg`), svgs.get(m.id) as string);
