@@ -1294,7 +1294,7 @@ begin
 {$IFDEF MULTIPLAYER}
   if ActsForGuest then LanCompanyStatusCode := MessageIndex;
 {$ENDIF}
-  PlaySoundEffect(12);
+  PlaySoundEffect(SoundDuck);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
@@ -1322,7 +1322,7 @@ begin
         LanCompanyStatusTileY := TileY;
       end;
 {$ENDIF}
-      PlaySoundEffect(12);
+      PlaySoundEffect(SoundDuck);
     end;
   end
   else

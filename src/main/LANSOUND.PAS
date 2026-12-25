@@ -57,8 +57,8 @@ procedure PassOn(Effect: Word);
 var
   Now: DWORD;
 begin
-  if Effect = SoundEffect3Alias then Effect := 3;
-  if Effect = SoundEffect2Alias then Effect := 2;
+  if Effect = SoundEffect3Alias then Effect := SoundHorn;
+  if Effect = SoundEffect2Alias then Effect := SoundChikli;
   if not Placed then
   begin
     Place.TileX := Everywhere;

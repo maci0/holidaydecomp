@@ -300,7 +300,7 @@ begin
       MAP.NewsSpeechOpen := 0;
     end;
     TV.Hide;
-    PlaySoundEffect(14);
+    PlaySoundEffect(SoundWindowClose);
     Main.Show;
   end;
   DATEN.NewsAudioAndPauseFlags[1] := 0;
@@ -426,7 +426,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        PlaySoundEffect(36);
+        PlaySoundEffect(SoundNews);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     1:
@@ -449,7 +449,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        PlaySoundEffect(36);
+        PlaySoundEffect(SoundNews);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     2:
@@ -472,7 +472,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        PlaySoundEffect(36);
+        PlaySoundEffect(SoundNews);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     3:
@@ -495,7 +495,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        PlaySoundEffect(36);
+        PlaySoundEffect(SoundNews);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     4:
@@ -511,7 +511,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        PlaySoundEffect(36);
+        PlaySoundEffect(SoundNews);
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
   end;
@@ -583,7 +583,7 @@ begin
 {$IFDEF HD}
     RaiseGamePanel(TV, TControl(MAP.MainScreenFormPtr));
 {$ENDIF}
-    PlaySoundEffect(13);
+    PlaySoundEffect(SoundWindowOpen);
     MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
   end
   else
@@ -631,27 +631,27 @@ begin
     PressedRegion := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[2].MinX, Bounds.Regions[2].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[3].MinX, Bounds.Regions[3].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := 1;
     TV.tvimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[4].MinX, Bounds.Regions[4].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end;
   MAP.NewsMonitorInputReady := 0;
 end;
@@ -669,7 +669,7 @@ begin
       MAP.SelectedNewsIndex := 0;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 3) then
   begin
@@ -679,7 +679,7 @@ begin
       MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 1) then
   begin
@@ -689,7 +689,7 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
         Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
     end
     else
     begin
@@ -697,13 +697,13 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
     end;
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 4) then
   begin
     MAP.NewsMonitorCloseRequested := 1;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
   end;
   MAP.NewsMonitorInputReady := 1;
   if MAP.NewsMonitorCloseRequested = 1 then
@@ -1087,7 +1087,7 @@ begin
             MAP.SelectedNewsIndex := 0;
           Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
-          PlaySoundEffect(9);
+          PlaySoundEffect(SoundButtonMid);
         end;
       VK_RIGHT:
         begin
@@ -1098,7 +1098,7 @@ begin
             MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
           Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
-          PlaySoundEffect(9);
+          PlaySoundEffect(SoundButtonMid);
         end;
       VK_RETURN:
         begin
@@ -1110,7 +1110,7 @@ begin
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
               Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
-            PlaySoundEffect(9);
+            PlaySoundEffect(SoundButtonMid);
           end
           else
           begin
@@ -1119,7 +1119,7 @@ begin
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
-            PlaySoundEffect(9);
+            PlaySoundEffect(SoundButtonMid);
           end;
         end;
     end;

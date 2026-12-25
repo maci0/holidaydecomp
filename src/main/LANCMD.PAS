@@ -201,7 +201,7 @@ begin
           else Status := GFX.ValidateTilePlacement(X, Y, Argument, ActiveCompany, Cost);
           if Status = 0 then
           begin
-            PlaySoundEffect(31);
+            PlaySoundEffect(SoundKlong);
             WORLDOBJ.PlaceConstruction(Position, Argument, ActiveCompany, 11, Cost);
           end
           else
@@ -226,7 +226,7 @@ begin
               PFinanceWindowStateView(MAP.FinanceMenuFormPtr), ActiveCompany);
             GELDMENU.RefreshFinanceTotalsIfVisible(PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
             ANIM.SpawnFloatingValueIndicator(Position, Cost);
-            PlaySoundEffect(31);
+            PlaySoundEffect(SoundKlong);
           end
           else
             ShowTileCommandStatus(Status);

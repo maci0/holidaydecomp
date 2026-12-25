@@ -496,7 +496,7 @@ begin
 {$ENDIF}
   if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
   begin
-    PlaySoundEffect(9);
+    PlaySoundEffect(SoundButtonMid);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));

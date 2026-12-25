@@ -317,7 +317,7 @@ begin
                       PSignedActorSlots(Slots)^[ActorIndex].TileX +
                       PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28 + 22] + 24;
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(1);
+                  PlaySoundEffect(SoundWhale);
                 PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                   PSignedActorSlots(Slots)^[ActorIndex].TileY] := Byte(Kind);
               end;
@@ -370,7 +370,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 12;
                 Slots^[ActorIndex].SpriteIndex := 227;
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(6);
+                  PlaySoundEffect(SoundElectricity);
               end;
             27:
               begin
@@ -387,7 +387,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 40;
                 Slots^[ActorIndex].SpriteIndex := 239;
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(30);
+                  PlaySoundEffect(SoundSewagePlant);
               end;
             28:
               begin
@@ -404,7 +404,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
                 Slots^[ActorIndex].SpriteIndex := 259;
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(25);
+                  PlaySoundEffect(SoundElephant);
               end;
             29:
               begin
@@ -421,7 +421,7 @@ begin
                 PActorStates(Slots)^[ActorIndex].KindSpecificValue := 8;
                 Slots^[ActorIndex].SpriteIndex := 267;
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(7);
+                  PlaySoundEffect(SoundLion);
               end;
             30:
               begin
@@ -532,11 +532,11 @@ begin
                   0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                   case Random(5) of
-                    0: PlaySoundEffect(19);
-                    1: PlaySoundEffect(33);
-                    2: PlaySoundEffect(38);
-                    3: PlaySoundEffect(39);
-                    4: PlaySoundEffect(32);
+                    0: PlaySoundEffect(SoundHammer);
+                    1: PlaySoundEffect(SoundCircularSaw);
+                    2: PlaySoundEffect(SoundJackhammer);
+                    3: PlaySoundEffect(SoundSaw);
+                    4: PlaySoundEffect(SoundCrane);
                   end;
               end;
             39: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 14, 3, 0, 359, 1, 0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
@@ -633,7 +633,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), Word(-16), Word(-29), 0, 502, 1, 0, 1,
                   Byte(Kind), 0, 20, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(42);
+                  PlaySoundEffect(SoundDisco);
               end;
             60:
               begin
@@ -721,7 +721,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 59, 2, 0, 603, 1, 0, 1, Byte(Kind), 0, 10, 0,
                   0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(40);
+                  PlaySoundEffect(SoundGolfPutt);
               end;
             72:
               begin
@@ -730,7 +730,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), Word(-8), Word(-4), 0, 613, 1, 0, 1,
                   Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(40);
+                  PlaySoundEffect(SoundGolfPutt);
               end;
             73:
               begin
@@ -739,7 +739,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 49, Word(-9), 0, 623, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(40);
+                  PlaySoundEffect(SoundGolfPutt);
               end;
             74:
               begin
@@ -748,7 +748,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 22, 0, 0, 633, 1, 0, 1, Byte(Kind), 0, 10, 0,
                   0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(40);
+                  PlaySoundEffect(SoundGolfPutt);
               end;
             75:
               begin
@@ -757,7 +757,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 27, 11, 0, 643, 1, 0, 1, Byte(Kind), 0, 10, 0,
                   0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(40);
+                  PlaySoundEffect(SoundGolfPutt);
               end;
             76:
               begin
@@ -766,7 +766,7 @@ begin
                   Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 10, Word(-12), 0, 653, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
-                  PlaySoundEffect(40);
+                  PlaySoundEffect(SoundGolfPutt);
               end;
             77:
               begin
@@ -815,8 +815,8 @@ begin
                 16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Random(2) of
-                  0: PlaySoundEffect(22);
-                  1: PlaySoundEffect(23);
+                  0: PlaySoundEffect(SoundExplosion1);
+                  1: PlaySoundEffect(SoundExplosion2);
                 end;
             end;
           MAP.DemolitionActorKind:
@@ -835,8 +835,8 @@ begin
                 16 - PAnimationSpriteMetricsTable(ActorSpriteMetricsTablePtr)^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                 case Random(2) of
-                  0: PlaySoundEffect(21);
-                  1: PlaySoundEffect(5);
+                  0: PlaySoundEffect(SoundCrash);
+                  1: PlaySoundEffect(SoundDemolition);
                 end;
             end;
           42:
@@ -2140,13 +2140,13 @@ begin
   case Slots^[ActorIndex].Kind of
     21, 22:
       case Random(3) of
-        0: PlaySoundEffect(2);
-        1: PlaySoundEffect(15);
+        0: PlaySoundEffect(SoundChikli);
+        1: PlaySoundEffect(SoundBicycle);
         2: PlaySoundEffect(SoundEffect2Alias);
       end;
-    17: PlaySoundEffect(4);
+    17: PlaySoundEffect(SoundHorn3);
     18: PlaySoundEffect(SoundEffect3Alias);
-    19, 20: PlaySoundEffect(3);
+    19, 20: PlaySoundEffect(SoundHorn);
   end;
 end;
 

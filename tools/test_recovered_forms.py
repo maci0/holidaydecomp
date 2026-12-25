@@ -385,7 +385,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = _free(17, "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
         self.assertIn("if Random(100) = 1 then", body)
         self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case Slots^[ActorIndex].Kind of"))
-        for arm in ("21, 22:", "17: PlaySoundEffect(4);", "18: PlaySoundEffect(SoundEffect3Alias);", "19, 20: PlaySoundEffect(3);"):
+        for arm in ("21, 22:", "17: PlaySoundEffect(SoundHorn3);", "18: PlaySoundEffect(SoundEffect3Alias);", "19, 20: PlaySoundEffect(SoundHorn);"):
             self.assertIn(arm, body)
         self.assertIn("2: PlaySoundEffect(SoundEffect2Alias);", body)
         self.assertIn("  SoundEffect3Alias = 43;\n  SoundEffect2Alias = 44;", _unit("MAP"))

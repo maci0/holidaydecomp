@@ -178,21 +178,21 @@ begin
       MAP.EndMenuResources.PressedControlId := 1;
       DrawPressedEndMenuButton(1, @PByteValue(Self)^);
       EndeImage.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if PointInEndMenuRegion(X, Y, 5) then
     begin
       MAP.EndMenuResources.PressedControlId := 5;
       DrawPressedEndMenuButton(4, @PByteValue(Self)^);
       EndeImage.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if PointInEndMenuRegion(X, Y, 7) then
     begin
       MAP.EndMenuResources.PressedControlId := 7;
       DrawPressedEndMenuButton(6, @PByteValue(Self)^);
       EndeImage.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if PointInEndMenuRegion(X, Y, 2) then
     begin
@@ -226,7 +226,7 @@ begin
     begin
       RestoreReleasedEndMenuButton(1, @PByteValue(Self)^);
       EndeImage.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if PointInEndMenuRegion(X, Y, 1) then
       begin
         Hide;
@@ -237,7 +237,7 @@ begin
     begin
       RestoreReleasedEndMenuButton(4, @PByteValue(Self)^);
       EndeImage.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if PointInEndMenuRegion(X, Y, 5) then
       begin
         Hide;
@@ -248,7 +248,7 @@ begin
     begin
       RestoreReleasedEndMenuButton(6, @PByteValue(Self)^);
       EndeImage.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;

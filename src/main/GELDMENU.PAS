@@ -305,42 +305,42 @@ begin
             FinancePressedButton := 23;
             DrawFinancePressedItem(23, PFinanceItemTableView(Self)^);
             BildImage.Refresh;
-            PlaySoundEffect(8);
+            PlaySoundEffect(SoundButtonHigh);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 24;
             DrawFinancePressedItem(24, PFinanceItemTableView(Self)^);
             BildImage.Refresh;
-            PlaySoundEffect(8);
+            PlaySoundEffect(SoundButtonHigh);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 18;
             DrawFinancePressedItem(18, PFinanceItemTableView(Self)^);
             BildImage.Refresh;
-            PlaySoundEffect(8);
+            PlaySoundEffect(SoundButtonHigh);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 19;
             DrawFinancePressedItem(19, PFinanceItemTableView(Self)^);
             BildImage.Refresh;
-            PlaySoundEffect(8);
+            PlaySoundEffect(SoundButtonHigh);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 20;
             DrawFinancePressedItem(20, PFinanceItemTableView(Self)^);
             BildImage.Refresh;
-            PlaySoundEffect(8);
+            PlaySoundEffect(SoundButtonHigh);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
             FinancePressedButton := 21;
             DrawFinancePressedItem(21, PFinanceItemTableView(Self)^);
             BildImage.Refresh;
-            PlaySoundEffect(8);
+            PlaySoundEffect(SoundButtonHigh);
           end;
       end;
 end;
@@ -403,7 +403,7 @@ begin
       else ApplyLanFinanceAction(ReleasedButton);
     end;
     BildImage.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     Exit;
   end;
 {$ENDIF}
@@ -422,7 +422,7 @@ begin
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
           BildImage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
         end
         else if FinancePressedButton = 24 then
         begin
@@ -434,7 +434,7 @@ begin
             DrawFinanceAccountValues(PFinanceInteractionView(Self)^);
           end;
           BildImage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
         end
         else if FinancePressedButton = 18 then
         begin
@@ -446,7 +446,7 @@ begin
               PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
         end
         else if FinancePressedButton = 19 then
         begin
@@ -459,7 +459,7 @@ begin
               PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
         end
         else if FinancePressedButton = 20 then
         begin
@@ -474,7 +474,7 @@ begin
                 DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
         end
         else if FinancePressedButton = 21 then
         begin
@@ -489,7 +489,7 @@ begin
                 DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           BildImage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
         end;
     end;
     FinancePressedButton := 0;
@@ -509,7 +509,7 @@ begin
     FinancePressedButton := 5;
     DrawFinancePressedItem(5, PFinanceItemTableView(Self)^);
     UeberschriftImage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end;
   if HitTestFinanceItem(Word(X), Word(Y), 6, PFinanceItemTableView(Self)^) <> 0 then
   begin
@@ -540,7 +540,7 @@ begin
   begin
     RestoreFinanceReleasedItem(5, PFinanceItemTableView(Self)^);
     UeberschriftImage.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
@@ -566,7 +566,7 @@ begin
       FinancePressedButton := 15;
       DrawFinancePressedItem(15, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else
       for ItemIndex := 9 to 14 do
@@ -574,7 +574,7 @@ begin
           if FinanceModeTables.ModeByItem[ItemIndex] <> FinanceViewMode then
           begin
             SetFinanceViewMode(FinanceModeTables.ModeByItem[ItemIndex], PFinanceInteractionView(Self)^);
-            PlaySoundEffect(9);
+            PlaySoundEffect(SoundButtonMid);
           end;
 end;
 
@@ -596,7 +596,7 @@ begin
     begin
       RestoreFinanceReleasedItem(15, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if HitTestFinanceItem(Word(X), Word(Y), 15, PFinanceItemTableView(Self)^) <> 0 then
         CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
     end;
@@ -1348,17 +1348,17 @@ begin
 {$ELSE}
   TControl(@Window).Height := PFinanceItemTableView(@Window)^.ItemBounds^[0].Bottom - 1;
 {$ENDIF}
-  PlaySoundEffect(13);
+  PlaySoundEffect(SoundWindowOpen);
   if Window.ViewMode = 1 then
-    PlaySoundEffect(37)
+    PlaySoundEffect(SoundPayment)
   else
-    PlaySoundEffect(13);
+    PlaySoundEffect(SoundWindowOpen);
 end;
 
 { ADDRESS: MAIN 0x000e2bb4 }
 procedure CloseFinanceWindow(Window: Pointer);
 begin
-  PlaySoundEffect(14);
+  PlaySoundEffect(SoundWindowClose);
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(4);
   TControl(Window).Height := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;

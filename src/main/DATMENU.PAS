@@ -465,49 +465,49 @@ begin
     MAP.FileMenuState.PressedRegion := 1;
     DrawPressedFileMenuButton(1, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 20) then
   begin
     MAP.FileMenuState.PressedRegion := 20;
     DrawPressedFileMenuButton(19, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 22) then
   begin
     MAP.FileMenuState.PressedRegion := 22;
     DrawPressedFileMenuButton(21, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 16) then
   begin
     MAP.FileMenuState.PressedRegion := 16;
     DrawPressedFileMenuButton(15, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 9) then
   begin
     MAP.FileMenuState.PressedRegion := 9;
     DrawPressedFileMenuButton(8, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 11) then
   begin
     MAP.FileMenuState.PressedRegion := 11;
     DrawPressedFileMenuButton(10, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 14) then
   begin
     MAP.FileMenuState.PressedRegion := 14;
     DrawPressedFileMenuButton(13, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if IsFileMenuRegionHit(X, Y, 2) then
   begin
@@ -525,7 +525,7 @@ begin
   begin
     RestoreFileMenuButton(1, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 1) then
     begin
       TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -536,7 +536,7 @@ begin
   begin
     RestoreFileMenuButton(19, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 20) then
     begin
       TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -547,7 +547,7 @@ begin
   begin
     RestoreFileMenuButton(21, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 22) then
     begin
       TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -558,7 +558,7 @@ begin
   begin
     RestoreFileMenuButton(15, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 16) then
     begin
       TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -569,7 +569,7 @@ begin
   begin
     RestoreFileMenuButton(8, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 9) then LoadSelectedFileMenuGame(PFileMenuControlView(Window)^);
     MAP.FileMenuState.NameEntryAction := 0;
   end
@@ -577,7 +577,7 @@ begin
   begin
     RestoreFileMenuButton(10, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave(PFileMenuControlView(Window)^);
     MAP.FileMenuState.NameEntryAction := 1;
   end
@@ -585,7 +585,7 @@ begin
   begin
     RestoreFileMenuButton(13, @PByteValue(Window)^);
     Window.Dateimenuebild.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
   end
   else if MAP.FileMenuState.PressedRegion = 2 then
@@ -758,56 +758,56 @@ begin
       MAP.FileMenuState.PressedRegion := 1;
       DrawPressedFileMenuButton(1, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 20) then
     begin
       MAP.FileMenuState.PressedRegion := 20;
       DrawPressedFileMenuButton(19, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 22) then
     begin
       MAP.FileMenuState.PressedRegion := 22;
       DrawPressedFileMenuButton(21, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 18) then
     begin
       MAP.FileMenuState.PressedRegion := 18;
       DrawPressedFileMenuButton(17, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 9) then
     begin
       MAP.FileMenuState.PressedRegion := 9;
       DrawPressedFileMenuButton(8, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 11) then
     begin
       MAP.FileMenuState.PressedRegion := 11;
       DrawPressedFileMenuButton(10, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 14) then
     begin
       MAP.FileMenuState.PressedRegion := 14;
       DrawPressedFileMenuButton(13, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 16) then
     begin
       MAP.FileMenuState.PressedRegion := 16;
       DrawPressedFileMenuButton(15, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
@@ -824,49 +824,49 @@ begin
       MAP.FileMenuState.PressedRegion := 1;
       DrawPressedFileMenuButton(1, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 18) then
     begin
       MAP.FileMenuState.PressedRegion := 18;
       DrawPressedFileMenuButton(17, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 20) then
     begin
       MAP.FileMenuState.PressedRegion := 20;
       DrawPressedFileMenuButton(19, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 16) then
     begin
       MAP.FileMenuState.PressedRegion := 16;
       DrawPressedFileMenuButton(15, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 9) then
     begin
       MAP.FileMenuState.PressedRegion := 9;
       DrawPressedFileMenuButton(8, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 11) then
     begin
       MAP.FileMenuState.PressedRegion := 11;
       DrawPressedFileMenuButton(10, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 14) then
     begin
       MAP.FileMenuState.PressedRegion := 14;
       DrawPressedFileMenuButton(13, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
     end
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
@@ -921,7 +921,7 @@ begin
     begin
       RestoreFileMenuButton(1, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 1) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -932,7 +932,7 @@ begin
     begin
       RestoreFileMenuButton(19, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 20) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -943,7 +943,7 @@ begin
     begin
       RestoreFileMenuButton(21, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 22) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -954,7 +954,7 @@ begin
     begin
       RestoreFileMenuButton(17, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 18) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -965,7 +965,7 @@ begin
     begin
       RestoreFileMenuButton(8, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 9) then LoadSelectedFileMenuGame(PFileMenuControlView(Self)^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
@@ -973,7 +973,7 @@ begin
     begin
       RestoreFileMenuButton(10, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave(PFileMenuControlView(Self)^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
@@ -981,14 +981,14 @@ begin
     begin
       RestoreFileMenuButton(13, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Self)^);
     end
     else if MAP.FileMenuState.PressedRegion = 16 then
     begin
       RestoreFileMenuButton(15, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
@@ -1003,7 +1003,7 @@ begin
     begin
       RestoreFileMenuButton(1, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 1) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -1014,7 +1014,7 @@ begin
     begin
       RestoreFileMenuButton(17, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 18) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -1025,7 +1025,7 @@ begin
     begin
       RestoreFileMenuButton(19, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 20) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -1036,7 +1036,7 @@ begin
     begin
       RestoreFileMenuButton(15, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 16) then
       begin
         TForm(MAP.FileMenuState.FormPtr).Hide;
@@ -1047,7 +1047,7 @@ begin
     begin
       RestoreFileMenuButton(8, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 9) then LoadSelectedFileMenuGame(PFileMenuControlView(Self)^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
@@ -1055,7 +1055,7 @@ begin
     begin
       RestoreFileMenuButton(10, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave(PFileMenuControlView(Self)^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
@@ -1063,7 +1063,7 @@ begin
     begin
       RestoreFileMenuButton(13, @PByteValue(Self)^);
       Dateimenuebild.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then

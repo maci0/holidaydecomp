@@ -169,7 +169,7 @@ begin
       Tables.StageSpritePositions[Auction.StageSpriteFrame].Y, SRCCOPY);
     Inc(Auction.StageSpriteFrame);
     if Auction.StageSpriteFrame = 5 then
-      PlaySoundEffect(20);
+      PlaySoundEffect(SoundAuctionGavel);
     if Auction.StageSpriteFrame = 7 then
     begin
       Auction.StageSpriteFrame := 0;
@@ -637,9 +637,9 @@ begin
           Inc(Auction.Phase);
           Auction.TickStamp := GetTickCount;
           case Auction.Phase of
-            1: PlaySoundEffect(26);
-            2: PlaySoundEffect(27);
-            3: PlaySoundEffect(28);
+            1: PlaySoundEffect(SoundAuctionGoingOnce);
+            2: PlaySoundEffect(SoundAuctionGoingTwice);
+            3: PlaySoundEffect(SoundAuctionSold);
           end;
           Auction.StageSpriteAnimating := True;
           DrawAuctionBidPanel(Auction.Bidder);

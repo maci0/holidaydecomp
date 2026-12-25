@@ -94,7 +94,9 @@ class OverviewInterpolationTest(unittest.TestCase):
         end = map_source.index("\n  end;", start) + len("\n  end;")
         text_start = map_source.index("  TSharedTextPointerView = packed record")
         text_end = map_source.index("\n  end;", text_start) + len("\n  end;")
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + map_source[start:end]
+        sound_consts = "\n".join(line for line in map_source.splitlines()
+                                 if re.match(r"  Sound\w+ = \d+;", line))
+        (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype\n" + map_source[start:end]
                                       + "\n" + map_source[text_start:text_end]
                                       + "\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")

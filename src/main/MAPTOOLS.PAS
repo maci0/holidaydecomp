@@ -38,7 +38,7 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-    PlaySoundEffect(31);
+    PlaySoundEffect(SoundKlong);
   end
   else if EditResult = MAP.StatusBuildingInWay then
     GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
@@ -67,7 +67,7 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-    PlaySoundEffect(31);
+    PlaySoundEffect(SoundKlong);
   end
   else if EditResult = MAP.StatusBuildingInWay then
     GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
@@ -93,7 +93,7 @@ begin
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = 0 then
   begin
-    PlaySoundEffect(31);
+    PlaySoundEffect(SoundKlong);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
   end
   else if PlacementResult = MAP.StatusBuildingInWay then

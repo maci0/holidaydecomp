@@ -1513,7 +1513,7 @@ begin
       end;
   end;
   if (Owner = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and Changed then
-    PlaySoundEffect(17);
+    PlaySoundEffect(SoundRoadBuild);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;
   TryPlaceOwnedTileLine := Changed;

@@ -1277,7 +1277,7 @@ begin
     begin
       DrawInfoBoxPressedButton(ButtonIndex, PInfoBoxState(Self)^);
       Infoimage.Refresh;
-      PlaySoundEffect(8);
+      PlaySoundEffect(SoundButtonHigh);
       PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 1;
     end;
 end;
@@ -1293,7 +1293,7 @@ begin
     begin
       DrawInfoBoxReleasedButton(ButtonIndex, PInfoBoxState(Self)^);
       Infoimage.Refresh;
-      PlaySoundEffect(10);
+      PlaySoundEffect(SoundButtonLow);
       if PointInInfoBoxButton(X, Y, ButtonIndex) then
         DispatchInfoBoxAction(ButtonIndex, PInfoBoxState(Self)^);
       PInfoBoxButtonTable(MAP.InfoBoxTables.Buttons)^[ButtonIndex].Pressed := 0;

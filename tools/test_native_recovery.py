@@ -6667,7 +6667,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseUp(')))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 0)'), 4)
-        self.assertEqual(body.count('PlaySoundEffect(10);'), 5)
+        self.assertEqual(body.count('PlaySoundEffect(SoundButtonLow);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
         self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex)', body)
         self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
@@ -6679,7 +6679,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
-        self.assertEqual(body.count('PlaySoundEffect(8);'), 4)
+        self.assertEqual(body.count('PlaySoundEffect(SoundButtonHigh);'), 4)
         for column in (36, 72, 108):
             self.assertIn(f'ButtonStripHandle, {column}, 0, SRCCOPY', body)
         self.assertNotIn('else if', body)
@@ -7604,7 +7604,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIn(f'TV.{field}.{dimension} := 0;', body)
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
-        self.assertIn('PlaySoundEffect(14);', body)
+        self.assertIn('PlaySoundEffect(SoundWindowClose);', body)
         self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[1] := 0;\n  if DATEN.GameFeatureFlags[1] <> 0 then', body)
         self.assertEqual(body.count('SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 

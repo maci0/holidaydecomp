@@ -718,7 +718,7 @@ function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; C: Pointer):
 begin
   if inherited HandleMouseDown(PointerX, PointerY, C) then
   begin
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
     HandleMouseDown := True;
   end
   else
@@ -730,7 +730,7 @@ function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; C: Pointer): B
 begin
   if inherited HandleMouseUp(PointerX, PointerY, C) then
   begin
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     HandleMouseUp := True;
   end
   else
@@ -762,7 +762,7 @@ end;
 procedure TToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  PlaySoundEffect(9);
+  PlaySoundEffect(SoundButtonMid);
 end;
 
 { ADDRESS: ENGLISH 0x00022446 }
@@ -787,7 +787,7 @@ end;
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  PlaySoundEffect(9);
+  PlaySoundEffect(SoundButtonMid);
 end;
 
 {$IFDEF ENGLISH}
@@ -813,7 +813,7 @@ end;
 procedure TScenarioToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  PlaySoundEffect(9);
+  PlaySoundEffect(SoundButtonMid);
 end;
 {$ENDIF}
 
@@ -832,7 +832,7 @@ end;
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  PlaySoundEffect(9);
+  PlaySoundEffect(SoundButtonMid);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
@@ -858,21 +858,21 @@ end;
 procedure TSliderCallbacks.OnArrowPress;
 begin
   inherited OnArrowPress;
-  PlaySoundEffect(8);
+  PlaySoundEffect(SoundButtonHigh);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
   inherited OnRelease;
-  PlaySoundEffect(10);
+  PlaySoundEffect(SoundButtonLow);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
   inherited OnPageStep;
-  PlaySoundEffect(9);
+  PlaySoundEffect(SoundButtonMid);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
@@ -924,7 +924,7 @@ end;
 procedure TListCallbacks.OnSelectionChange;
 begin
   inherited OnSelectionChange;
-  PlaySoundEffect(9);
+  PlaySoundEffect(SoundButtonMid);
 end;
 
 { ADDRESS: MAIN 0x00021931 }
@@ -1663,7 +1663,7 @@ procedure ToggleSelectedModeButton;
 begin
   if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
   begin
-    PlaySoundEffect(9);
+    PlaySoundEffect(SoundButtonMid);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));

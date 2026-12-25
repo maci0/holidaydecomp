@@ -142,21 +142,21 @@ begin
     SabotageWindowState.PressedControlIndex := SabotageCloseRegion;
     Malbuttonpressed(SabotageCloseRegion);
     Saboimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if PointInSabotageControl(X, Y, SabotageCancelRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageCancelRegion;
     Malbuttonpressed(SabotageCancelRegion);
     Saboimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if PointInSabotageControl(X, Y, SabotageApplyRegion) then
   begin
     SabotageWindowState.PressedControlIndex := SabotageApplyRegion;
     Malbuttonpressed(SabotageApplyRegion);
     Saboimage.Refresh;
-    PlaySoundEffect(8);
+    PlaySoundEffect(SoundButtonHigh);
   end
   else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
@@ -176,7 +176,7 @@ begin
       Textefestlegen;
       Saboimage.Refresh;
     end;
-    PlaySoundEffect(9);
+    PlaySoundEffect(SoundButtonMid);
   end;
 end;
 
@@ -203,7 +203,7 @@ begin
   begin
     Malbuttonunpressed(SabotageCloseRegion);
     Saboimage.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if PointInSabotageControl(X, Y, SabotageCloseRegion) then
     begin
       TSabowin(SabotageWindowState.Form).Hide;
@@ -216,7 +216,7 @@ begin
   begin
     Malbuttonunpressed(SabotageCancelRegion);
     Saboimage.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     if PointInSabotageControl(X, Y, SabotageCancelRegion) then
     begin
       TSabowin(SabotageWindowState.Form).Hide;
@@ -229,7 +229,7 @@ begin
   begin
     Malbuttonunpressed(SabotageApplyRegion);
     Saboimage.Refresh;
-    PlaySoundEffect(10);
+    PlaySoundEffect(SoundButtonLow);
     MAP.ActiveMapToolMode := 21;
     MAP.SabotageTargetSelectionFlag := 1;
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
@@ -365,13 +365,13 @@ begin
 {$ENDIF}
   Textefestlegen;
   Saboimage.Refresh;
-  PlaySoundEffect(13);
+  PlaySoundEffect(SoundWindowOpen);
 end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide(Sender: TObject);
 begin
-  PlaySoundEffect(14);
+  PlaySoundEffect(SoundWindowClose);
   SabotageWindowState.BackgroundBitmap.Free;
   SabotageWindowState.PressedButtonBitmap.Free;
 end;
@@ -469,7 +469,7 @@ begin
         begin
           Malbuttonunpressed(SabotageApplyRegion);
           Saboimage.Refresh;
-          PlaySoundEffect(10);
+          PlaySoundEffect(SoundButtonLow);
           MAP.ActiveMapToolMode := 21;
           MAP.SabotageTargetSelectionFlag := 1;
           TSabowin(SabotageWindowState.Form).Hide;
@@ -510,7 +510,7 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-    PlaySoundEffect(31);
+    PlaySoundEffect(SoundKlong);
   end
   else if EditResult = MAP.StatusBuildingInWay then
     GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
@@ -540,7 +540,7 @@ begin
       @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
-    PlaySoundEffect(31);
+    PlaySoundEffect(SoundKlong);
   end
   else if EditResult = MAP.StatusBuildingInWay then
     GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)
@@ -568,7 +568,7 @@ begin
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = 0 then
   begin
-    PlaySoundEffect(31);
+    PlaySoundEffect(SoundKlong);
     WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
   end
   else if PlacementResult = MAP.StatusBuildingInWay then
