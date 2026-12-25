@@ -173,8 +173,8 @@ begin
         PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
     if ({$IFDEF MULTIPLAYER}not IsHumanCompany(Actor){$ELSE}Actor > 1{$ENDIF}) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
-        1: Balances[Actor] := Balances[Actor] - Amount div 6;
-        2: Balances[Actor] := Balances[Actor] - Amount div 3;
+        DATEN.EconomyDifficultyNormal: Balances[Actor] := Balances[Actor] - Amount div 6;
+        DATEN.EconomyDifficultyHard: Balances[Actor] := Balances[Actor] - Amount div 3;
       end;
   end;
 end;
@@ -1371,26 +1371,26 @@ begin
     SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, Byte(ActorIndex));
   end;
   case DATEN.EconomyDifficulty of
-    0:
+    DATEN.EconomyDifficultyEasy:
       begin
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit * 2;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-        DATEN.GameFeatureFlags[5] := 0;
+        DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 0;
         DATEN.PlayerRatingPenaltyFlag := 1;
       end;
-    1:
+    DATEN.EconomyDifficultyNormal:
       begin
         { The self-assignment is kept: dropping it changes the generated code. }
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-        DATEN.GameFeatureFlags[5] := 1;
+        DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 1;
         DATEN.PlayerRatingPenaltyFlag := 0;
       end;
-    2:
+    DATEN.EconomyDifficultyHard:
       begin
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-        DATEN.GameFeatureFlags[5] := 1;
+        DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 1;
         DATEN.PlayerRatingPenaltyFlag := 0;
       end;
   end;

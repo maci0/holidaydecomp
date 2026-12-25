@@ -41,6 +41,17 @@ const
   EndMenuBoundsOffset = FileMenuBoundsCount * 8;
   ContextHintCount = 35;
   TileDistanceNotFound = $FFFF;
+  FeatureContextHints = 0;
+  FeatureSoundEffects = 1;
+  FeatureWaveAudioAvailable = 2;
+  FeatureAuctionStartPrompt = 3;
+  FeatureAutoFinanceDisplay = 4;
+  FeatureDisasters = 5;
+  MapOverlayOwnership = 0;
+  MapOverlayRating = 1;
+  EconomyDifficultyEasy = 0;
+  EconomyDifficultyNormal = 1;
+  EconomyDifficultyHard = 2;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
@@ -583,8 +594,8 @@ begin
   if PlayerRatingPenaltyFlag <> 0 then
     Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
   case EconomyDifficulty of
-    0: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 20));
-    1: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
+    EconomyDifficultyEasy: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 20));
+    EconomyDifficultyNormal: Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
   end;
   ComputePlayerRatingScore := Score;
 end;
@@ -1669,9 +1680,9 @@ begin
           end;
         4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
         5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
-        6: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
-        7: MAP.ActiveMapToolMode := MapToolLowerTerrain;
-        8: MAP.ActiveMapToolMode := MapToolDemolish;
+        MapToolRaiseTerrain: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
+        MapToolLowerTerrain: MAP.ActiveMapToolMode := MapToolLowerTerrain;
+        MapToolDemolish: MAP.ActiveMapToolMode := MapToolDemolish;
         9:
           begin
             MAP.ActiveMapToolMode := 9;
@@ -1707,7 +1718,7 @@ begin
             MAP.ActiveMapToolMode := 15;
             BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
-        16:
+        MapToolConstructionLine:
           begin
             MAP.ActiveMapToolMode := MapToolConstructionLine;
             MAP.DragPreviewStartX := MAP.HoveredTileX;
@@ -1736,12 +1747,12 @@ begin
             MAP.ActiveMapToolMode := 20;
             BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
           end;
-        21:
+        MapToolSabotage:
           begin
             MAP.ActiveMapToolMode := MapToolSabotage;
             TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
           end;
-        22: MAP.ActiveMapToolMode := MapToolPointer;
+        MapToolPointer: MAP.ActiveMapToolMode := MapToolPointer;
       end;
     end;
   end;
@@ -1817,7 +1828,7 @@ begin
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
             2:
-              if GameFeatureFlags[5] <> 0 then
+              if GameFeatureFlags[FeatureDisasters] <> 0 then
               begin
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
                 case MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo of

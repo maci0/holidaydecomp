@@ -304,7 +304,7 @@ begin
     Main.Show;
   end;
   DATEN.NewsAudioAndPauseFlags[1] := 0;
-  if DATEN.GameFeatureFlags[1] <> 0 then
+  if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then
   begin
     ActivateWaveMixer;
     SetWaveOutputVolume(MAP.WaveEffectsVolume);

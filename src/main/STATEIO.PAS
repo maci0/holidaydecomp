@@ -64,19 +64,19 @@ begin
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
   BlockWrite(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
-  BlockWrite(StateFile, MapOverlayFlags[0], 1);
-  BlockWrite(StateFile, MapOverlayFlags[1], 1);
+  BlockWrite(StateFile, MapOverlayFlags[MapOverlayOwnership], 1);
+  BlockWrite(StateFile, MapOverlayFlags[MapOverlayRating], 1);
   BlockWrite(StateFile, DATEN.MusicOptionsView.SavedOnlyByte, 1);
   BlockWrite(StateFile, DATEN.MusicOptionsView.Enabled, 1);
-  BlockWrite(StateFile, GameFeatureFlags[1], 1);
-  BlockWrite(StateFile, GameFeatureFlags[0], 1);
+  BlockWrite(StateFile, GameFeatureFlags[FeatureSoundEffects], 1);
+  BlockWrite(StateFile, GameFeatureFlags[FeatureContextHints], 1);
   BlockWrite(StateFile, NewsCategoryFlags01[0], 1);
   BlockWrite(StateFile, NewsCategoryFlags01[1], 1);
   BlockWrite(StateFile, NewsCategoryFlags23[0], 1);
   BlockWrite(StateFile, NewsCategoryFlags23[1], 1);
-  BlockWrite(StateFile, GameFeatureFlags[3], 1);
-  BlockWrite(StateFile, GameFeatureFlags[4], 1);
-  BlockWrite(StateFile, GameFeatureFlags[5], 1);
+  BlockWrite(StateFile, GameFeatureFlags[FeatureAuctionStartPrompt], 1);
+  BlockWrite(StateFile, GameFeatureFlags[FeatureAutoFinanceDisplay], 1);
+  BlockWrite(StateFile, GameFeatureFlags[FeatureDisasters], 1);
   BlockWrite(StateFile, NewsAudioAndPauseFlags[0], 1);
   BlockWrite(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockWrite(StateFile, MapFacing, 1);
@@ -187,19 +187,19 @@ begin
   BlockRead(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
   BlockRead(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockRead(StateFile, DATEN.ActorUpdateFlags[1], 1);
-  BlockRead(StateFile, DATEN.MapOverlayFlags[0], 1);
-  BlockRead(StateFile, DATEN.MapOverlayFlags[1], 1);
+  BlockRead(StateFile, DATEN.MapOverlayFlags[MapOverlayOwnership], 1);
+  BlockRead(StateFile, DATEN.MapOverlayFlags[MapOverlayRating], 1);
   BlockRead(StateFile, DATEN.MusicOptionsView.SavedOnlyByte, 1);
   BlockRead(StateFile, DATEN.MusicOptionsView.Enabled, 1);
-  BlockRead(StateFile, DATEN.GameFeatureFlags[1], 1);
-  BlockRead(StateFile, DATEN.GameFeatureFlags[0], 1);
+  BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureSoundEffects], 1);
+  BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureContextHints], 1);
   BlockRead(StateFile, DATEN.NewsCategoryFlags01[0], 1);
   BlockRead(StateFile, DATEN.NewsCategoryFlags01[1], 1);
   BlockRead(StateFile, DATEN.NewsCategoryFlags23[0], 1);
   BlockRead(StateFile, DATEN.NewsCategoryFlags23[1], 1);
-  BlockRead(StateFile, DATEN.GameFeatureFlags[3], 1);
-  BlockRead(StateFile, DATEN.GameFeatureFlags[4], 1);
-  BlockRead(StateFile, DATEN.GameFeatureFlags[5], 1);
+  BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureAuctionStartPrompt], 1);
+  BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureAutoFinanceDisplay], 1);
+  BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureDisasters], 1);
   BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[0], 1);
   BlockRead(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockRead(StateFile, DATEN.MapFacing, 1);
@@ -433,9 +433,9 @@ begin
   else
     MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmhi\';
   ReadLn(SetupFile, SetupLine);
-  DATEN.GameFeatureFlags[2] := Ord(SetupLine <> 'N');
+  DATEN.GameFeatureFlags[FeatureWaveAudioAvailable] := Ord(SetupLine <> 'N');
   MAP.GraphicResources.LowQualitySound := 0;
-  if DATEN.GameFeatureFlags[2] <> 0 then
+  if DATEN.GameFeatureFlags[FeatureWaveAudioAvailable] <> 0 then
     if SetupLine = 'L' then
     begin
       MAP.MapScenarioSoundPaths.SoundDirectory := 'SoundLo\';
@@ -518,18 +518,18 @@ begin
   ActorFrameEnabled := 1;
   ActorUpdateFlags[1] := 1;
   OwnershipOverlayFlag := 0;
-  MapOverlayFlags[1] := 1;
+  MapOverlayFlags[MapOverlayRating] := 1;
   DATEN.MusicOptionsView.SavedOnlyByte := 0;
   DATEN.MusicOptionsView.Enabled := 1;
   NewsCategory0Flag := 1;
   NewsCategoryFlags01[1] := 1;
   NewsCategory2Flag := 1;
   NewsCategoryFlags23[1] := 1;
-  GameFeatureFlags[0] := 1;
-  GameFeatureFlags[1] := 1;
-  GameFeatureFlags[3] := 1;
-  GameFeatureFlags[4] := 1;
-  GameFeatureFlags[5] := 1;
+  GameFeatureFlags[FeatureContextHints] := 1;
+  GameFeatureFlags[FeatureSoundEffects] := 1;
+  GameFeatureFlags[FeatureAuctionStartPrompt] := 1;
+  GameFeatureFlags[FeatureAutoFinanceDisplay] := 1;
+  GameFeatureFlags[FeatureDisasters] := 1;
   NewsAudioAndPauseFlags[1] := 0;
   Score.RatingScore := 0;
   Score.HasRecordedHighScore := 0;

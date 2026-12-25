@@ -237,7 +237,7 @@ begin
     Auction.PanelBitmapDC, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, TextAlignCenter, Auction.Texts^[0]);
   GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, TextAlignCenter, Auction.Texts^[1]);
-  if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
+  if (DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0) and not Auction.Active then
   begin
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter, Auction.Texts^[0]);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, TextAlignCenter, Auction.Texts^[11]);
@@ -495,7 +495,7 @@ begin
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, TextAlignCenter,
       GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
         PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
-    if DATEN.GameFeatureFlags[3] <> 0 then
+    if DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0 then
     begin
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter, Auction.Texts^[0]);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, TextAlignCenter, Auction.Texts^[11]);
@@ -745,7 +745,7 @@ end;
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
-  if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
+  if (DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0) and not Auction.Active then
   begin
     if PointInAuctionRegion(X, Y, 3) then
     begin
@@ -813,7 +813,7 @@ end;
 { ADDRESS: MAIN 0x00052208 }
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
+  if (DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0) and not Auction.Active then
   begin
     if PointInAuctionRegion(X, Y, 3) and (Auction.PressedRegion = 3) then
     begin
@@ -924,7 +924,7 @@ begin
         end;
 {$IFNDEF ENGLISH}
       VK_RETURN:
-        if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then
+        if (DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0) and not Auction.Active then
         begin
           Auction.Active := True;
           Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;

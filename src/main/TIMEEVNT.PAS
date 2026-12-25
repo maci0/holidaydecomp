@@ -68,7 +68,7 @@ begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
               end;
             2:
-              if GameFeatureFlags[5] <> 0 then
+              if GameFeatureFlags[FeatureDisasters] <> 0 then
               begin
                 MAP.TimedEventTablePtr^[Index].ElapsedTicks := 1;
                 case MAP.TimedEventTablePtr^[Index].StartMessage.Lo of

@@ -1318,7 +1318,7 @@ begin
             begin
               UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
                 Footprints^[Kind].Width + TileX - 1, Footprints^[Kind].Height + TileY - 1);
-              if DATEN.MapOverlayFlags[1] <> 0 then
+              if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);
             end;
@@ -1733,7 +1733,7 @@ begin
             begin
               UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
                 Footprints^[Kind].Width + TileX - 1, Footprints^[Kind].Height + TileY - 1);
-              if DATEN.MapOverlayFlags[1] <> 0 then
+              if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);
             end;
@@ -2005,7 +2005,7 @@ begin
   with GELDMENU.TGeldmenuform(FinanceMenuFormPtr) do
   begin
     RollFinanceAccountValues;
-    if DATEN.GameFeatureFlags[4] <> 0 then OpenFinanceView(1);
+    if DATEN.GameFeatureFlags[DATEN.FeatureAutoFinanceDisplay] <> 0 then OpenFinanceView(1);
   end;
   FirstChildCursor := FirstChildHead;
   while FirstChildCursor <> nil do
@@ -2048,9 +2048,9 @@ begin
     SecondChildCursor := SecondChildCursor^.Next;
   end;
   case DATEN.EconomyDifficulty of
-    0: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 100000;
-    1: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 50000;
-    2: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 10000;
+    DATEN.EconomyDifficultyEasy: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 100000;
+    DATEN.EconomyDifficultyNormal: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 50000;
+    DATEN.EconomyDifficultyHard: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 10000;
   end;
 end;
 {$F+}

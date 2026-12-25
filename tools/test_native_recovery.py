@@ -7747,7 +7747,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
         self.assertIn('PlaySoundEffect(SoundWindowClose);', body)
-        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[1] := 0;\n  if DATEN.GameFeatureFlags[1] <> 0 then', body)
+        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[1] := 0;\n  if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then', body)
         self.assertEqual(body.count('SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
@@ -7977,7 +7977,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('byte ptr es:[di + 0x10f], 0', operands)
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsDisastersEnabledToggle.Activate;'))
-        self.assertIn('GameFeatureFlags[5] := Selected;', body)
+        self.assertIn('GameFeatureFlags[FeatureDisasters] := Selected;', body)
         self.assertIn('if Selected = 0 then', body)
         self.assertIn('PlayerRatingPenaltyFlag := 1;', body)
         self.assertEqual(0x12ca + 0x72, 0x133c)

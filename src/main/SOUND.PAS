@@ -386,8 +386,8 @@ var
   PackedTile: Pointer absolute TileX;
 {$ENDIF}
 begin
-  SavedSoundEffectsEnabled := DATEN.GameFeatureFlags[1];
-  DATEN.GameFeatureFlags[1] := 0;
+  SavedSoundEffectsEnabled := DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects];
+  DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] := 0;
   for TileX := 0 to MAP.LastMapTileIndex do
     for TileY := 0 to MAP.LastMapTileIndex do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
@@ -406,7 +406,7 @@ begin
               SecondaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
             end;
       end;
-  DATEN.GameFeatureFlags[1] := SavedSoundEffectsEnabled;
+  DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] := SavedSoundEffectsEnabled;
 end;
 
 { ADDRESS: MAIN 0x00140b49 }
@@ -1022,7 +1022,7 @@ procedure SetWaveOutputVolume(Volume: LongInt);
 var
   WaveResult: Word;
 begin
-  if DATEN.GameFeatureFlags[2] <> 0 then
+  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume :=
@@ -1037,7 +1037,7 @@ var
   WaveResult: Word;
   UnusedFrameLong: LongInt;
 begin
-  if DATEN.GameFeatureFlags[2] <> 0 then
+  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume :=
       MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
@@ -1048,7 +1048,8 @@ end;
 { ADDRESS: MAIN 0x00142518 }
 procedure DeactivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
+  if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
+    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
   begin
     WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0, 0, WaveMixAll);
     PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active :=
@@ -1059,7 +1060,8 @@ end;
 { ADDRESS: MAIN 0x0014254f }
 procedure ActivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
+  if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
+    not PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
     PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active :=
       WaveMixActivate(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 1) = 0;
 end;
@@ -1069,7 +1071,7 @@ procedure ShutdownWaveMixer;
 var
   WaveIndex: Integer;
 begin
-  if DATEN.GameFeatureFlags[2] <> 0 then
+  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession = 0 then Exit;
@@ -1164,7 +1166,7 @@ var
   Mixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
   LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
-  if DATEN.GameFeatureFlags[2] <> 0 then
+  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     WaveResult := waveOutGetVolume(0, @Mixer.StereoVolume);
     MAP.WaveEffectsVolume := (Mixer.StereoVolume and LowWordMask) div 655;
@@ -1206,7 +1208,8 @@ const
 var
   Playback: TWaveMixPlayParams;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and (DATEN.GameFeatureFlags[1] <> 0) then
+  if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
+    (DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0) then
   begin
     if EffectIndex = MAP.SoundEffect3Alias then EffectIndex := SoundHorn;
     if EffectIndex = MAP.SoundEffect2Alias then EffectIndex := SoundChikli;

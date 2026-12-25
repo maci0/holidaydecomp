@@ -1205,7 +1205,7 @@ begin
     Dec(StatusTicks);
     if StatusTicks = 0 then GFX.DrawStatusText(' ');
   end;
-  if DATEN.GameFeatureFlags[0] <> 0 then
+  if DATEN.GameFeatureFlags[DATEN.FeatureContextHints] <> 0 then
   begin
     Found := False;
     with GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr) do

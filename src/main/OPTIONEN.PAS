@@ -427,7 +427,7 @@ end;
 { ADDRESS: MAIN 0x000c04f9 }
 procedure TOptionsSoundEffectsEnabledToggle.Activate;
 begin
-  GameFeatureFlags[1] := Selected;
+  GameFeatureFlags[FeatureSoundEffects] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c050b }
@@ -475,19 +475,19 @@ end;
 { ADDRESS: MAIN 0x000c0595 }
 procedure TOptionsAutoFinanceDisplayToggle.Activate;
 begin
-  GameFeatureFlags[4] := Selected;
+  GameFeatureFlags[FeatureAutoFinanceDisplay] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05a7 }
 procedure TOptionsAuctionStartPromptToggle.Activate;
 begin
-  GameFeatureFlags[3] := Selected;
+  GameFeatureFlags[FeatureAuctionStartPrompt] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05b9 }
 procedure TOptionsContextHintsEnabledToggle.Activate;
 begin
-  GameFeatureFlags[0] := Selected;
+  GameFeatureFlags[FeatureContextHints] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05cb }
@@ -519,7 +519,7 @@ end;
 { ADDRESS: MAIN 0x000c0637 }
 procedure TOptionsDisastersEnabledToggle.Activate;
 begin
-  GameFeatureFlags[5] := Selected;
+  GameFeatureFlags[FeatureDisasters] := Selected;
   if Selected = 0 then
     PlayerRatingPenaltyFlag := 1;
 end;
@@ -527,8 +527,8 @@ end;
 { ADDRESS: MAIN 0x000c0656 }
 procedure TOptionsOwnershipOverlayToggle.Activate;
 begin
-  DATEN.MapOverlayFlags[0] := 1;
-  DATEN.MapOverlayFlags[1] := 0;
+  DATEN.MapOverlayFlags[MapOverlayOwnership] := 1;
+  DATEN.MapOverlayFlags[MapOverlayRating] := 0;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
     RatingOverlayToggle.ClearSelection(bild);
@@ -541,8 +541,8 @@ end;
 { ADDRESS: MAIN 0x000c06ba }
 procedure TOptionsRatingOverlayToggle.Activate;
 begin
-  DATEN.MapOverlayFlags[0] := 0;
-  DATEN.MapOverlayFlags[1] := 1;
+  DATEN.MapOverlayFlags[MapOverlayOwnership] := 0;
+  DATEN.MapOverlayFlags[MapOverlayRating] := 1;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
     OwnershipOverlayToggle.ClearSelection(bild);
@@ -555,8 +555,8 @@ end;
 { ADDRESS: MAIN 0x000c071e }
 procedure TOptionsNoOverlayToggle.Activate;
 begin
-  DATEN.MapOverlayFlags[0] := 0;
-  DATEN.MapOverlayFlags[1] := 0;
+  DATEN.MapOverlayFlags[MapOverlayOwnership] := 0;
+  DATEN.MapOverlayFlags[MapOverlayRating] := 0;
   with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
     OwnershipOverlayToggle.ClearSelection(bild);
@@ -596,10 +596,10 @@ begin
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := 100;
   MidiVolumeSlider.Value := MAP.MidiVolumePercent;
-  SoundEffectsEnabledToggle.Selected := DATEN.GameFeatureFlags[1];
+  SoundEffectsEnabledToggle.Selected := DATEN.GameFeatureFlags[FeatureSoundEffects];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := 100;
-  if DATEN.GameFeatureFlags[2] <> 0 then
+  if DATEN.GameFeatureFlags[FeatureWaveAudioAvailable] <> 0 then
     WaveVolumeSlider.Value := MAP.WaveEffectsVolume
   else
     WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
@@ -611,17 +611,18 @@ begin
   NewsCategory1EnabledToggle.Selected := DATEN.NewsCategoryFlags01[1];
   NewsCategory2EnabledToggle.Selected := DATEN.NewsCategoryFlags23[0];
   NewsCategory3EnabledToggle.Selected := DATEN.NewsCategoryFlags23[1];
-  AutoFinanceDisplayToggle.Selected := DATEN.GameFeatureFlags[4];
-  AuctionStartPromptToggle.Selected := DATEN.GameFeatureFlags[3];
-  ContextHintsEnabledToggle.Selected := DATEN.GameFeatureFlags[0];
+  AutoFinanceDisplayToggle.Selected := DATEN.GameFeatureFlags[FeatureAutoFinanceDisplay];
+  AuctionStartPromptToggle.Selected := DATEN.GameFeatureFlags[FeatureAuctionStartPrompt];
+  ContextHintsEnabledToggle.Selected := DATEN.GameFeatureFlags[FeatureContextHints];
   AnimationsEnabledToggle.Selected := DATEN.ActorProcessingOptions.AnimationsEnabled;
   GameSpeedSlider.Value := 100 - DATEN.GameSpeedPeriod;
   GameSpeedSlider.Minimum := 80;
   GameSpeedSlider.Maximum := 99;
-  DisastersEnabledToggle.Selected := DATEN.GameFeatureFlags[5];
-  OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[0];
-  RatingOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
-  NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
+  DisastersEnabledToggle.Selected := DATEN.GameFeatureFlags[FeatureDisasters];
+  OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[MapOverlayOwnership];
+  RatingOverlayToggle.Selected := DATEN.MapOverlayFlags[MapOverlayRating];
+  NoOverlayToggle.Selected :=
+    Ord((DATEN.MapOverlayFlags[MapOverlayOwnership] = 0) and (DATEN.MapOverlayFlags[MapOverlayRating] = 0));
 {$IFDEF HD}
   LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}

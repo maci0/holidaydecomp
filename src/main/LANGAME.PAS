@@ -484,7 +484,7 @@ begin
         Changed.Bottom := GFX.MaxInt32(Changed.Bottom, GFX.MinInt32(Y + 1, LanSide - 1));
         if Height then
           DARSTELL.RedrawMapBetweenPoints(X, Y, GFX.MinInt32(X + 1, LanSide - 1), GFX.MinInt32(Y + 1, LanSide - 1))
-        else if not RatingOnly or (DATEN.MapOverlayFlags[1] <> 0) then DARSTELL.RedrawMapRect(X, Y, 1, 1);
+        else if not RatingOnly or (DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0) then DARSTELL.RedrawMapRect(X, Y, 1, 1);
       end;
     DARSTELL.DrawHeldMapColumns;
     with Changed do Overview.RedrawOverviewMapCellRect(AllOverviewLayers, Left, Top, Right, Bottom, 1);

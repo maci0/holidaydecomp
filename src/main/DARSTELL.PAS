@@ -979,7 +979,7 @@ begin
                 Painted := 1;
               end;
             end
-            else if DATEN.MapOverlayFlags[1] <> 0 then
+            else if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
             begin
               RatingBand := MinInt32(10, Integer(TileRatingMap^[R.WorldX, R.WorldY]) div 10);
               ImageTop := R.ObjectElevation * 9 +
