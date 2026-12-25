@@ -29,77 +29,61 @@
             ShowStatusMessage(STATUS_SABOTAGE_NOT_POSSIBLE);                                                           \
     }
 #define COMPENSATE_HALF_PRICE(X, Y)                                                                                    \
-    EventCompensationAmount =                                                                                          \
-        LONG_SUM(LONG_QUOTIENT(2, BuildingPrices[StructureTileKindMap[X][Y]].BasePrice), EventCompensationAmount)
+    EventCompensationAmount = (EventCompensationAmount + BuildingPrices[StructureTileKindMap[X][Y]].BasePrice / 2)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140002 */
 uint8_t NEAR PackedMapPositionsEqual(int32_t FirstPosition, int32_t SecondPosition)
 {
-    uint8_t Result;
-    if (LOW_WORD(FirstPosition) != LOW_WORD(SecondPosition) || HIGH_WORD(FirstPosition) != HIGH_WORD(SecondPosition))
-        _AL = 0;
-    else
-        _AL = 1;
-    Result = _AL;
-    return Result;
+    return LOW_WORD(FirstPosition) == LOW_WORD(SecondPosition) && HIGH_WORD(FirstPosition) == HIGH_WORD(SecondPosition);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140026 */
 #define LAST_FOOTPRINT_X (Footprints[Kind].Width + OriginX - 1)
 #define LAST_FOOTPRINT_Y (Footprints[Kind].Height + OriginY - 1)
-#define REMOVE_ACTORS(IsRemoved)                                                                                       \
-    LastActor = ActorSlotHighWater;                                                                                    \
-    ActorIndex = ACTOR_SLOT_HIGH_WATER_START;                                                                          \
-    if (ActorIndex <= LastActor) {                                                                                     \
-        for (;; ActorIndex++) {                                                                                        \
-            _AL = Slots[ActorIndex].Kind;                                                                              \
-            if (IsRemoved)                                                                                             \
-                RemoveActorSlot(ActorIndex);                                                                           \
-            if (ActorIndex == LastActor)                                                                               \
-                break;                                                                                                 \
-        }                                                                                                              \
-    }
-/* FRAME 16 */
-/* IF CHAIN */
 void NEAR ReplaceBuildingFootprintKind(uint16_t OriginY, uint16_t OriginX, uint8_t Kind)
 {
     TAccountingCategoryNode *Node;
     uint8_t TileX, TileY;
     const TRegionState *Region;
     int ActorIndex;
-    _AL = Kind;
-    if (_AL == 111) {
-        int LastActor;
-        REMOVE_ACTORS(_AL >= 77 && _AL <= 80)
-    } else if (_AL == 122 || _AL == 121) {
-        int LastActor;
-        REMOVE_ACTORS(_AL == 65)
+    switch (Kind) {
+        case 111: {
+            int LastActor;
+            LastActor = ActorSlotHighWater;
+            for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= LastActor; ActorIndex++) {
+                switch (Slots[ActorIndex].Kind) {
+                    case 77 ... 80:
+                        RemoveActorSlot(ActorIndex);
+                        break;
+                }
+            }
+
+        } break;
+        case 122:
+        case 121: {
+            int LastActor;
+            LastActor = ActorSlotHighWater;
+            for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= LastActor; ActorIndex++) {
+                switch (Slots[ActorIndex].Kind) {
+                    case 65:
+                        RemoveActorSlot(ActorIndex);
+                        break;
+                }
+            }
+
+        } break;
     }
     Node = (TAccountingCategoryNode *)FindClassifiedNodeAtPoint(OriginY, OriginX);
     {
         uint8_t LastX, LastY;
-        _AX = LAST_FOOTPRINT_X;
-        LastX = _AL;
-        TileX = OriginX;
-        if (TileX <= LastX) {
-            for (;; TileX++) {
-                _AX = LAST_FOOTPRINT_Y;
-                LastY = _AL;
-                TileY = OriginY;
-                if (TileY <= LastY) {
-                    for (;; TileY++) {
-                        _CL = Kind;
-                        MAP_CELL(StructureTileKindMap, TileX, TileY) = _CL;
-                        if (TileY == LastY)
-                            break;
-                    }
-                }
-                if (TileX == LastX)
-                    break;
+        LastX = LAST_FOOTPRINT_X;
+        for (TileX = OriginX; TileX <= LastX; TileX++) {
+            LastY = LAST_FOOTPRINT_Y;
+            for (TileY = OriginY; TileY <= LastY; TileY++) {
+                StructureTileKindMap[TileX][TileY] = Kind;
             }
         }
     }
@@ -109,8 +93,7 @@ void NEAR ReplaceBuildingFootprintKind(uint16_t OriginY, uint16_t OriginX, uint8
         With = Node;
         Region = FindRegionById(GetRegionIdAtCell(With->TileX, With->TileY));
         With->AllocatedQuantity = MinInt32((int32_t)PlacementRules[With->Kind].Capacity, Region->Boards[1].Total);
-        With->CapacityPercent =
-            LONG_QUOTIENT((int32_t)PlacementRules[With->Kind].Capacity, With->AllocatedQuantity * 100);
+        With->CapacityPercent = With->AllocatedQuantity * 100 / (int32_t)PlacementRules[With->Kind].Capacity;
     } else if (IN_SET(ResetAmountBuildingKinds, Kind)) {
         Node->AllocatedQuantity = 0;
         Node->CapacityPercent = 0;
@@ -119,12 +102,9 @@ void NEAR ReplaceBuildingFootprintKind(uint16_t OriginY, uint16_t OriginX, uint8
     RefreshOverviewChangedArea(OriginX, OriginY, LAST_FOOTPRINT_X, LAST_FOOTPRINT_Y, OverviewMapFormPtr);
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001402ad */
-/* FRAME 8 */
 void QueueBuildingSpecialEvent(int32_t Position, uint8_t BuildingKind)
 {
     int EventIndex;
@@ -133,7 +113,7 @@ void QueueBuildingSpecialEvent(int32_t Position, uint8_t BuildingKind)
     Queued = 0;
     while (EventIndex <= 3 && Queued == 0) {
         TBuildingEventSlot *With; /* with BuildingEvents^[EventIndex] */
-        With = &(BuildingEvents - 1)[EventIndex];
+        With = &BuildingEvents[EventIndex - 1];
         if (With->Used == 0) {
             Queued = 1;
             With->Location = Position;
@@ -161,23 +141,17 @@ void QueueBuildingSpecialEvent(int32_t Position, uint8_t BuildingKind)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140346 */
-/* FRAME 2 */
 void ReplaceActorOwnershipGridValue(uint8_t OldOwner, uint8_t NewOwner)
 {
     uint8_t TileX, TileY;
-    for (TileX = 0;; TileX++) {
-        for (TileY = 0;; TileY++) {
+    for (TileX = 0; TileX <= 250; TileX++) {
+        for (TileY = 0; TileY <= 250; TileY++) {
             if (TileOwnerIdMap[TileX][TileY] == OldOwner)
                 TileOwnerIdMap[TileX][TileY] = NewOwner;
-            if (TileY == 250)
-                break;
         }
-        if (TileX == 250)
-            break;
     }
     RedrawMainMap(MainScreenFormPtr);
     RefreshOverviewChangedArea(1, 1, 249, 249, OverviewMapFormPtr);
@@ -190,7 +164,6 @@ void ReplaceActorOwnershipGridValue(uint8_t OldOwner, uint8_t NewOwner)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001403ca */
-/* FRAME 8 */
 /* WITH CALL */
 void SetBuildingFootprintOwner(int32_t Position, uint8_t Actor)
 {
@@ -199,21 +172,11 @@ void SetBuildingFootprintOwner(int32_t Position, uint8_t Actor)
         const TPlacementNode *With; /* with FindPlacementContainingPoint()^ */
         uint8_t LastX, LastY;
         With = FindPlacementContainingPoint(HIGH_WORD(Position), LOW_WORD(Position));
-        LastX = _AX = LAST_X(With->Kind);
-        TileX = LOW_WORD(Position);
-        if (TileX <= LastX) {
-            for (;; TileX++) {
-                LastY = _AX = LAST_Y(With->Kind);
-                TileY = HIGH_WORD(Position);
-                if (TileY <= LastY) {
-                    for (;; TileY++) {
-                        TileOwnerIdMap[TileX][TileY] = Actor;
-                        if (TileY == LastY)
-                            break;
-                    }
-                }
-                if (TileX == LastX)
-                    break;
+        LastX = LAST_X(With->Kind);
+        for (TileX = LOW_WORD(Position); TileX <= LastX; TileX++) {
+            LastY = LAST_Y(With->Kind);
+            for (TileY = HIGH_WORD(Position); TileY <= LastY; TileY++) {
+                TileOwnerIdMap[TileX][TileY] = Actor;
             }
         }
         RedrawMapRect(LOW_WORD(Position), HIGH_WORD(Position), LAST_X(With->Kind), LAST_Y(With->Kind));
@@ -221,21 +184,11 @@ void SetBuildingFootprintOwner(int32_t Position, uint8_t Actor)
                                    OverviewMapFormPtr);
     } else if (TILE_KIND != 255) {
         uint8_t LastX, LastY;
-        LastX = _AX = LAST_X(TILE_KIND);
-        TileX = LOW_WORD(Position);
-        if (TileX <= LastX) {
-            for (;; TileX++) {
-                LastY = _AX = LAST_Y(TILE_KIND);
-                TileY = HIGH_WORD(Position);
-                if (TileY <= LastY) {
-                    for (;; TileY++) {
-                        TileOwnerIdMap[TileX][TileY] = Actor;
-                        if (TileY == LastY)
-                            break;
-                    }
-                }
-                if (TileX == LastX)
-                    break;
+        LastX = LAST_X(TILE_KIND);
+        for (TileX = LOW_WORD(Position); TileX <= LastX; TileX++) {
+            LastY = LAST_Y(TILE_KIND);
+            for (TileY = HIGH_WORD(Position); TileY <= LastY; TileY++) {
+                TileOwnerIdMap[TileX][TileY] = Actor;
             }
         }
         RedrawMapRect(LOW_WORD(Position), HIGH_WORD(Position), LAST_X(TILE_KIND), LAST_Y(TILE_KIND));
@@ -245,8 +198,6 @@ void SetBuildingFootprintOwner(int32_t Position, uint8_t Actor)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140691 */
 void DispatchBuildingChoiceForActor(uint8_t BuildingKind, uint8_t Actor)
@@ -254,17 +205,26 @@ void DispatchBuildingChoiceForActor(uint8_t BuildingKind, uint8_t Actor)
     switch (Actor) {
         case 0:
             AddBuildMenuChoice(BuildingKind, BuildMenuFormPtr);
-            _AL = BuildingKind;
-            if (_AL == 96 || _AL == 100 || _AL == 104) {
-                AddBuildingToMatchingChoices(BuildingKind);
-                AddBuildingToMatchingChoices(UNFOLDED(BuildingKind + 1));
-                AddBuildingToMatchingChoices(UNFOLDED(BuildingKind + 2));
-                AddBuildingToMatchingChoices(UNFOLDED(BuildingKind + 3));
-            } else if (_AL == 44 || _AL == 46 || _AL == 48 || _AL == 50) {
-                AddBuildingToMatchingChoices(BuildingKind);
-                AddBuildingToMatchingChoices(UNFOLDED(BuildingKind + 1));
-            } else
-                AddBuildingToMatchingChoices(BuildingKind);
+            switch (BuildingKind) {
+                case 96:
+                case 100:
+                case 104:
+                    AddBuildingToMatchingChoices(BuildingKind);
+                    AddBuildingToMatchingChoices(BuildingKind + 1);
+                    AddBuildingToMatchingChoices(BuildingKind + 2);
+                    AddBuildingToMatchingChoices(BuildingKind + 3);
+                    break;
+                case 44:
+                case 46:
+                case 48:
+                case 50:
+                    AddBuildingToMatchingChoices(BuildingKind);
+                    AddBuildingToMatchingChoices(BuildingKind + 1);
+                    break;
+                default:
+                    AddBuildingToMatchingChoices(BuildingKind);
+                    break;
+            }
             break;
         case 1:
             AddBuildMenuChoice(BuildingKind, BuildMenuFormPtr);
@@ -280,23 +240,18 @@ void DispatchBuildingChoiceForActor(uint8_t BuildingKind, uint8_t Actor)
     }
 }
 #endif
-#pragma option -O
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0014074d */
 #define IS_FLAT_WATER(Tile)                                                                                            \
     (ReadBoundedTerrainBaseKind((Tile).X, (Tile).Y) == WATER_TERRAIN &&                                                \
      ReadBoundedTerrainSlopeKind((Tile).X, (Tile).Y) == 16)
 /* an oil spill on flat water two tiles off a beach, spread at random over the water around it */
-/* FRAME 12 */
-/* IF CHAIN */
 void BeginOilSpill(TPoint *OutputPosition)
 {
     int AttemptIndex, StepIndex;
     TPoint Tile, Next;
-    for (AttemptIndex = 0;; AttemptIndex++) {
+    for (AttemptIndex = 0; AttemptIndex <= 1000; AttemptIndex++) {
         Tile.X = Random(250);
         Tile.Y = Random(250);
         if (IS_FLAT_WATER(Tile) && (ReadBoundedTerrainBaseKind(Tile.X + 2, Tile.Y) == SAND_TERRAIN ||
@@ -304,27 +259,27 @@ void BeginOilSpill(TPoint *OutputPosition)
                                     ReadBoundedTerrainBaseKind(Tile.X, Tile.Y + 2) == SAND_TERRAIN ||
                                     ReadBoundedTerrainBaseKind(Tile.X, Tile.Y - 2) == SAND_TERRAIN)) {
             AttemptIndex = 1000;
-            for (_AX = 0, StepIndex = _AX;; StepIndex++) {
-                Next.X = LONG_DIFFERENCE(1, LONG_SUM((uint16_t)Random(3), (int32_t)Tile.X));
-                Next.Y = LONG_DIFFERENCE(1, LONG_SUM((uint16_t)Random(3), (int32_t)Tile.Y));
+            for (StepIndex = 0; StepIndex <= 50; StepIndex++) {
+                Next.X = (int32_t)Tile.X + (uint16_t)Random(3) - 1;
+                Next.Y = (int32_t)Tile.Y + (uint16_t)Random(3) - 1;
                 if (IS_FLAT_WATER(Next)) {
                     POINT_BITS(Tile) = POINT_BITS(Next);
                     if (HasAnyActorAtTile(Tile.Y, Tile.X) == 0) {
-                        _AX = Random(3);
-                        if (_AX == 0)
-                            SpawnActorAtPosition(POINT_BITS(Tile), 43);
-                        else if (_AX == 1)
-                            SpawnActorAtPosition(POINT_BITS(Tile), 44);
-                        else if (_AX == 2)
-                            SpawnActorAtPosition(POINT_BITS(Tile), 45);
+                        switch (Random(3)) {
+                            case 0:
+                                SpawnActorAtPosition(POINT_BITS(Tile), 43);
+                                break;
+                            case 1:
+                                SpawnActorAtPosition(POINT_BITS(Tile), 44);
+                                break;
+                            case 2:
+                                SpawnActorAtPosition(POINT_BITS(Tile), 45);
+                                break;
+                        }
                     }
                 }
-                if (StepIndex == 50)
-                    break;
             }
         }
-        if (AttemptIndex == 1000)
-            break;
     }
     *(int32_t *)OutputPosition = POINT_BITS(Tile);
     POINT_BITS(OilSpillCenterX) = *(int32_t *)OutputPosition;
@@ -333,12 +288,9 @@ void BeginOilSpill(TPoint *OutputPosition)
     ScaleCoarseMapDiamondAndRedraw(OutputPosition->X, OutputPosition->Y, 50, 30, 0);
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140915 */
-/* FRAME 4 */
 void FinishOilSpill(void)
 {
     int ActorIndex, Last;
@@ -349,25 +301,17 @@ void FinishOilSpill(void)
         RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr);
     }
     Last = ActorSlotHighWater;
-    ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
-    if (ActorIndex <= Last) {
-        for (;; ActorIndex++) {
-            if (Slots[ActorIndex].Kind == 43 || Slots[ActorIndex].Kind == 44 || Slots[ActorIndex].Kind == 45) {
-                RemoveActorSlot(ActorIndex);
-                MAP_CELL(PrimaryActorTileStateMap, Slots[ActorIndex].TileX, Slots[ActorIndex].TileY) = 255;
-            }
-            if (ActorIndex == Last)
-                break;
+    for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= Last; ActorIndex++) {
+        if (Slots[ActorIndex].Kind == 43 || Slots[ActorIndex].Kind == 44 || Slots[ActorIndex].Kind == 45) {
+            RemoveActorSlot(ActorIndex);
+            PrimaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] = 255;
         }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001409ea */
-/* FRAME 10 */
 void ClearActorOwnedMapObjects(uint8_t Actor)
 {
     int TileY, TileX, ActorIndex;
@@ -375,51 +319,38 @@ void ClearActorOwnedMapObjects(uint8_t Actor)
     int Last;
     SavedSoundEffectsEnabled = GameFeatureFlags[1];
     GameFeatureFlags[1] = 0;
-    for (TileX = 0;; TileX++) {
-        for (TileY = 0;; TileY++) {
+    for (TileX = 0; TileX <= 250; TileX++) {
+        for (TileY = 0; TileY <= 250; TileY++) {
             if ((!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[TileX][TileY]) ||
                  IN_RANGE(TerrainBaseKindMap[TileX][TileY], FIRST_ROAD_TERRAIN, LAST_RIVER_BRIDGE_TERRAIN)) &&
                 TileOwnerIdMap[TileX][TileY] == Actor) {
                 DemolishTileOrBuilding(MAKE_LONG(TileX, TileY), 0);
                 if (PrimaryActorTileStateMap[TileX][TileY] != 255 || SecondaryActorTileStateMap[TileX][TileY] != 255) {
                     Last = ActorSlotHighWater;
-                    ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
-                    if (ActorIndex <= Last) {
-                        for (;; ActorIndex++) {
-                            if (Slots[ActorIndex].TileX == (uint16_t)TileX &&
-                                Slots[ActorIndex].TileY == (uint16_t)TileY) {
-                                RemoveActorSlot(ActorIndex);
-                                PrimaryActorTileStateMap[TileX][TileY] = 255;
-                                SecondaryActorTileStateMap[TileX][TileY] = 255;
-                            }
-                            if (ActorIndex == Last)
-                                break;
+                    for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= Last; ActorIndex++) {
+                        if (Slots[ActorIndex].TileX == (uint16_t)TileX && Slots[ActorIndex].TileY == (uint16_t)TileY) {
+                            RemoveActorSlot(ActorIndex);
+                            PrimaryActorTileStateMap[TileX][TileY] = 255;
+                            SecondaryActorTileStateMap[TileX][TileY] = 255;
                         }
                     }
                 }
             }
-            if (TileY == 250)
-                break;
         }
-        if (TileX == 250)
-            break;
     }
     GameFeatureFlags[1] = SavedSoundEffectsEnabled;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140b49 */
-/* FRAME 8 */
 void ApplyStormSurge(void)
 {
     int TileY, TileX, ActorIndex, Last;
     EventCompensationEnabled = EndingFinanceColorState[2];
     EventCompensationAmount = 0;
-    for (TileX = 0;; TileX++) {
-        for (TileY = 0;; TileY++) {
+    for (TileX = 0; TileX <= 250; TileX++) {
+        for (TileY = 0; TileY <= 250; TileY++) {
             if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[TileX][TileY])) {
                 if (GetMinCellHeight(TileX, TileY) <= 1) {
                     if (TileOwnerIdMap[TileX][TileY] == 1)
@@ -429,30 +360,19 @@ void ApplyStormSurge(void)
                 if (GetMinCellHeight(TileX, TileY) <= 1 && (PrimaryActorTileStateMap[TileX][TileY] != 255 ||
                                                             SecondaryActorTileStateMap[TileX][TileY] != 255)) {
                     Last = ActorSlotHighWater;
-                    ActorIndex = ACTOR_SLOT_HIGH_WATER_START;
-                    if (ActorIndex <= Last) {
-                        for (;; ActorIndex++) {
-                            if (Slots[ActorIndex].TileX == (uint16_t)TileX &&
-                                Slots[ActorIndex].TileY == (uint16_t)TileY) {
-                                RemoveActorSlot(ActorIndex);
-                                PrimaryActorTileStateMap[TileX][TileY] = 255;
-                                SecondaryActorTileStateMap[TileX][TileY] = 255;
-                            }
-                            if (ActorIndex == Last)
-                                break;
+                    for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= Last; ActorIndex++) {
+                        if (Slots[ActorIndex].TileX == (uint16_t)TileX && Slots[ActorIndex].TileY == (uint16_t)TileY) {
+                            RemoveActorSlot(ActorIndex);
+                            PrimaryActorTileStateMap[TileX][TileY] = 255;
+                            SecondaryActorTileStateMap[TileX][TileY] = 255;
                         }
                     }
                 }
             }
-            if (TileY == 250)
-                break;
         }
-        if (TileX == 250)
-            break;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140cce */
@@ -477,11 +397,10 @@ void BeginEarthquake(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140d1c */
-/* FRAME 6 */
 void ApplyEarthquakeDamageBatch(void)
 {
     uint16_t SampleIndex, TileY, TileX;
-    for (SampleIndex = 1;; SampleIndex++) {
+    for (SampleIndex = 1; SampleIndex <= 100; SampleIndex++) {
         TileX = Random(250);
         TileY = Random(250);
         if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[TileX][TileY])) {
@@ -490,8 +409,6 @@ void ApplyEarthquakeDamageBatch(void)
             ClearTileActorsAndSpawnDemolition(TileY, TileX);
             DemolishTileOrBuilding(MAKE_LONG(TileX, TileY), 0);
         }
-        if (SampleIndex == 100)
-            break;
     }
 }
 #endif
@@ -508,10 +425,8 @@ void CreditEarthquakeCompensation(void)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140e17 */
-/* FRAME 8 */
 void ShortenRunwaySoapCountdown(int32_t Location)
 {
     int EventIndex;
@@ -524,24 +439,21 @@ void ShortenRunwaySoapCountdown(int32_t Location)
     EventIndex = 1;
     Found = 0;
     while (EventIndex <= SABOTAGE_EVENT_SLOTS && Found == 0) {
-        if (PackedMapPositionsEqual((SabotageEvents - 1)[EventIndex].Location, POINT_BITS(Origin)) &&
-            (SabotageEvents - 1)[EventIndex].Kind == SABOTAGE_RUNWAY_SOAP)
+        if (PackedMapPositionsEqual(SabotageEvents[EventIndex - 1].Location, POINT_BITS(Origin)) &&
+            SabotageEvents[EventIndex - 1].Kind == SABOTAGE_RUNWAY_SOAP)
             Found = 1;
         else
             EventIndex++;
     }
     if (Found)
-        (SabotageEvents - 1)[EventIndex].Delay = 1;
+        SabotageEvents[EventIndex - 1].Delay = 1;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140ec8 */
-/* FRAME 10 */
 uint8_t HasSabotageKindAtPosition(int32_t Location, uint8_t Kind)
 {
-    uint8_t Result;
     int EventIndex;
     uint8_t Found;
     TPoint Origin;
@@ -552,19 +464,17 @@ uint8_t HasSabotageKindAtPosition(int32_t Location, uint8_t Kind)
     EventIndex = 1;
     Found = 0;
     while (EventIndex <= SABOTAGE_EVENT_SLOTS && Found == 0) {
-        if (PackedMapPositionsEqual((SabotageEvents - 1)[EventIndex].Location, POINT_BITS(Origin)) &&
-            (SabotageEvents - 1)[EventIndex].Kind == Kind)
+        if (PackedMapPositionsEqual(SabotageEvents[EventIndex - 1].Location, POINT_BITS(Origin)) &&
+            SabotageEvents[EventIndex - 1].Kind == Kind)
             Found = 1;
         EventIndex++;
     }
-    Result = Found;
-    return Result;
+    return Found;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00140f6c */
-/* FRAME 2 */
 void AllocateSabotageAndBuildingEventBuffers(void)
 {
     int EventIndex;
@@ -572,15 +482,11 @@ void AllocateSabotageAndBuildingEventBuffers(void)
     BuildingEvents = GetMem(BUILDING_EVENT_SLOTS * sizeof(TBuildingEventSlot));
     FillChar(SabotageEvents, SABOTAGE_EVENT_SLOTS * sizeof(TSabotageEventSlot), 0);
     FillChar(BuildingEvents, BUILDING_EVENT_SLOTS * sizeof(TBuildingEventSlot), 0);
-    for (EventIndex = 1;; EventIndex++) {
-        (SabotageEvents - 1)[EventIndex].Used = 0;
-        if (EventIndex == SABOTAGE_EVENT_SLOTS)
-            break;
+    for (EventIndex = 1; EventIndex <= SABOTAGE_EVENT_SLOTS; EventIndex++) {
+        SabotageEvents[EventIndex - 1].Used = 0;
     }
-    for (EventIndex = 1;; EventIndex++) {
-        (BuildingEvents - 1)[EventIndex].Used = 0;
-        if (EventIndex == BUILDING_EVENT_SLOTS)
-            break;
+    for (EventIndex = 1; EventIndex <= BUILDING_EVENT_SLOTS; EventIndex++) {
+        BuildingEvents[EventIndex - 1].Used = 0;
     }
 }
 #endif
@@ -595,7 +501,6 @@ void FreeSabotageBuffer(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00141000 */
-/* FRAME 10 */
 void NEAR ClearSabotageTargetAtTile(int Y, int X)
 {
     int TileY, TileX;
@@ -607,142 +512,138 @@ void NEAR ClearSabotageTargetAtTile(int Y, int X)
     ClearToolPreviewActorSlots(Y, X);
     if (!IN_SET(TerrainLikeStructureKinds, Kind)) {
         LastX = Footprints[Kind].Width + X - 1;
-        TileX = X;
-        if (TileX > LastX)
-            return;
-        for (;; TileX++) {
+        for (TileX = X; TileX <= LastX; TileX++) {
             LastY = Footprints[Kind].Height + Y - 1;
-            TileY = Y;
-            if (TileY <= LastY) {
-                for (;; TileY++) {
-                    SpawnActorAtPosition(MAKE_LONG(TileX, TileY), 219);
-                    if (TileY == LastY)
-                        break;
-                }
+            for (TileY = Y; TileY <= LastY; TileY++) {
+                SpawnActorAtPosition(MAKE_LONG(TileX, TileY), 219);
             }
-            if (TileX == LastX)
-                break;
         }
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001410c6 */
-/* FRAME 6 */
 void NEAR SpawnSurfChampionshipActors(int Y, int X)
 {
     int TargetY, TargetX, AttemptIndex;
-    for (AttemptIndex = 1;; AttemptIndex++) {
+    for (AttemptIndex = 1; AttemptIndex <= 5; AttemptIndex++) {
         if (FindClearFlatWaterTileDistance(15, X, Y, X + 1, Y + 1, (uint16_t *)&TargetX, (uint16_t *)&TargetY) !=
             TILE_DISTANCE_NOT_FOUND) {
-            _AX = Random(2);
-            if (_AX == 0) {
-                if (TrySpawnOriginLinkedActor(MAKE_LONG(X, Y), TargetY, TargetX, 32))
-                    PrimaryActorTileStateMap[X][Y]++;
-            } else if (_AX == 1) {
-                if (TrySpawnOriginLinkedActor(MAKE_LONG(X, Y), TargetY, TargetX, 33))
-                    PrimaryActorTileStateMap[X][Y]++;
+            switch (Random(2)) {
+                case 0:
+                    if (TrySpawnOriginLinkedActor(MAKE_LONG(X, Y), TargetY, TargetX, 32))
+                        PrimaryActorTileStateMap[X][Y]++;
+                    break;
+                case 1:
+                    if (TrySpawnOriginLinkedActor(MAKE_LONG(X, Y), TargetY, TargetX, 33))
+                        PrimaryActorTileStateMap[X][Y]++;
+                    break;
             }
         }
-        if (AttemptIndex == 5)
-            break;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0014117e */
 #define EVENT_X LOW_INT(With->Location)
 #define EVENT_Y HIGH_INT(With->Location)
-#define EVENT_BUILDING MAP_CELL(StructureTileKindMap, EVENT_X, EVENT_Y)
-#define EVENT_OWNER MAP_CELL(TileOwnerIdMap, EVENT_X, EVENT_Y)
-#define RATING(Actor) (ActorStatusPtr->Ratings - 1)[Actor]
-#define RAISE_OWNER_RATING(Points)                                                                                     \
-    _CL = MinInt32(100, RATING(EVENT_OWNER) + (Points));                                                               \
-    RATING(EVENT_OWNER) = _CL
+#define EVENT_BUILDING StructureTileKindMap[EVENT_X][EVENT_Y]
+#define EVENT_OWNER TileOwnerIdMap[EVENT_X][EVENT_Y]
+#define RATING(Actor) ActorStatusPtr->Ratings[Actor - 1]
+#define RAISE_OWNER_RATING(Points) RATING(EVENT_OWNER) = MinInt32(100, RATING(EVENT_OWNER) + (Points))
 /* one step of every sabotage and building event under way */
-/* FRAME 14 */
-/* IF CHAIN */
 void AdvanceSabotageAndBuildingEvents(void)
 {
     int EventIndex;
     TPlacementNode *Node;
-    for (EventIndex = 1;; EventIndex++) {
+    for (EventIndex = 1; EventIndex <= SABOTAGE_EVENT_SLOTS; EventIndex++) {
         TSabotageEventSlot *With; /* with SabotageEvents^[EventIndex] */
-        With = &(SabotageEvents - 1)[EventIndex];
+        With = &SabotageEvents[EventIndex - 1];
         if (With->Used != 0) {
             switch ((int8_t)With->Kind) {
                 case SABOTAGE_PIRANHAS:
-                    _AX = With->Delay;
-                    if (_AX == 120) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 0);
-                    } else if (_AX == 0) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 1);
+                    switch (With->Delay) {
+                        case 120:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 0);
+                            break;
+                        case 0:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 1);
+                            break;
                     }
                     break;
                 case SABOTAGE_SHARK_DIVER:
-                    _AX = With->Delay;
-                    if (_AX == 119) {
-                        QueueNewsMessage(NEWS_KILLER_SHARKS_SIGHTED, With->InitiatingActor, 0, 0, 0, With->Location, 0);
-                    } else if (_AX == 118) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 10, 0);
-                    } else if (_AX == 0) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 10, 1);
+                    switch (With->Delay) {
+                        case 119:
+                            QueueNewsMessage(NEWS_KILLER_SHARKS_SIGHTED, With->InitiatingActor, 0, 0, 0, With->Location,
+                                             0);
+                            break;
+                        case 118:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 10, 0);
+                            break;
+                        case 0:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 10, 1);
+                            break;
                     }
                     break;
                 case SABOTAGE_BOMB:
-                    _AX = With->Delay;
-                    if (_AX == 9) {
-                        QueueNewsMessage(NEWS_GAS_EXPLOSION, With->InitiatingActor, With->TargetOwner, 0, 0,
-                                         With->Location, 0);
+                    switch (With->Delay) {
+                        case 9:
+                            QueueNewsMessage(NEWS_GAS_EXPLOSION, With->InitiatingActor, With->TargetOwner, 0, 0,
+                                             With->Location, 0);
+                            break;
                     }
                     break;
                 case SABOTAGE_STINK_BOMB:
-                    _AX = With->Delay;
-                    if (_AX == 90) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 0);
-                    } else if (_AX == 0) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 1);
+                    switch (With->Delay) {
+                        case 90:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 0);
+                            break;
+                        case 0:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 1);
+                            break;
                     }
                     break;
                 case SABOTAGE_RATS:
-                    _AX = With->Delay;
-                    if (_AX == 90) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 0);
-                    } else if (_AX == 0) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 1);
+                    switch (With->Delay) {
+                        case 90:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 0);
+                            break;
+                        case 0:
+                            ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 60, 1, 1);
+                            break;
                     }
                     break;
                 case SABOTAGE_RUNWAY_SOAP:
-                    _AX = With->Delay;
-                    if (_AX == 2) {
-                        With->Delay = 1;
-                    } else if (_AX == 1) {
-                        QueueNewsMessage(NEWS_PLANE_CRASH, With->InitiatingActor, 0, 0, 0, With->Location, 0);
+                    switch (With->Delay) {
+                        case 2:
+                            With->Delay = 1;
+                            break;
+                        case 1:
+                            QueueNewsMessage(NEWS_PLANE_CRASH, With->InitiatingActor, 0, 0, 0, With->Location, 0);
+                            break;
                     }
                     break;
                 case SABOTAGE_CONSTRUCTION_DELAY:
-                    _AX = With->Delay;
-                    if (_AX == 10) {
-                        if (EVENT_BUILDING == CONSTRUCTION_SITE) {
-                            TPlacementNode *WithNode; /* with Node^ */
-                            Node = FindPlacementContainingPoint(EVENT_Y, EVENT_X);
-                            WithNode = Node;
-                            WithNode->TicksRemaining =
-                                (uint16_t)PlacementRules[WithNode->Kind].InitialCountdown + WithNode->TicksRemaining;
-                        } else
-                            With->Delay = 0;
+                    switch (With->Delay) {
+                        case 10:
+                            if (EVENT_BUILDING == CONSTRUCTION_SITE) {
+                                TPlacementNode *WithNode; /* with Node^ */
+                                Node = FindPlacementContainingPoint(EVENT_Y, EVENT_X);
+                                WithNode = Node;
+                                WithNode->TicksRemaining = (uint16_t)PlacementRules[WithNode->Kind].InitialCountdown +
+                                                           WithNode->TicksRemaining;
+                            } else
+                                With->Delay = 0;
+                            break;
                     }
                     break;
                 case SABOTAGE_SMEAR_CAMPAIGN:
-                    _AX = With->Delay;
-                    if (_AX == 10) {
-                        _DL = MaxInt32(0, RATING(With->TargetOwner) - 50);
-                        RATING(With->TargetOwner) = _DL;
+                    switch (With->Delay) {
+                        case 10:
+                            RATING(With->TargetOwner) = MaxInt32(0, RATING(With->TargetOwner) - 50);
+                            break;
                     }
                     break;
             }
@@ -751,104 +652,139 @@ void AdvanceSabotageAndBuildingEvents(void)
             else
                 With->Delay--;
         }
-        if (EventIndex == SABOTAGE_EVENT_SLOTS)
-            break;
     }
-    for (EventIndex = 1;; EventIndex++) {
+    for (EventIndex = 1; EventIndex <= 3; EventIndex++) {
         TBuildingEventSlot *With; /* with BuildingEvents^[EventIndex] */
-        With = &(BuildingEvents - 1)[EventIndex];
+        With = &BuildingEvents[EventIndex - 1];
         if (With->Used != 0) {
-            _AL = With->Kind;
-            if (_AL == 0) { /* a tennis event */
-                _AL = EVENT_BUILDING;
-                if (_AL == 111 || _AL == 112) {
-                    _AX = With->Delay;
-                    if (_AX == 55) {
-                        ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, 112);
-                    } else if (_AX == 54) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 0);
-                    } else if (_AX == 53) {
-                        RAISE_OWNER_RATING(50);
-                    } else if (_AX == 52) {
-                        QueueNewsMessage(NEWS_TENNIS_EVENT_CROWDS, EVENT_OWNER, 0, 0, 0, With->Location, 1);
-                    } else if (_AX == 2) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 1);
-                    } else if (_AX == 1) {
-                        ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, 111);
+            switch (With->Kind) {
+                case 0:
+                    /* a tennis event */
+                    switch (EVENT_BUILDING) {
+                        case 111:
+                        case 112:
+                            switch (With->Delay) {
+                                case 55:
+                                    ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, 112);
+                                    break;
+                                case 54:
+                                    ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 0);
+                                    break;
+                                case 53:
+                                    RAISE_OWNER_RATING(50);
+                                    break;
+                                case 52:
+                                    QueueNewsMessage(NEWS_TENNIS_EVENT_CROWDS, EVENT_OWNER, 0, 0, 0, With->Location, 1);
+                                    break;
+                                case 2:
+                                    ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 1);
+                                    break;
+                                case 1:
+                                    ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, 111);
+                                    break;
+                            }
+                            break;
                     }
-                }
-            } else if (_AL == 1) { /* a surf championship */
-                _AL = EVENT_BUILDING;
-                if (_AL >= 113 && _AL <= 120) {
-                    _AX = With->Delay;
-                    if (_AX == 56) {
-                        ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, UNFOLDED(EVENT_BUILDING + 4));
-                    } else if (_AX == 55) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 0);
-                    } else if (_AX == 54) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 53) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 52) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 51) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 50) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 49) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 43) {
-                        RAISE_OWNER_RATING(50);
-                    } else if (_AX == 42) {
-                        QueueNewsMessage(NEWS_SURF_CHAMPIONSHIP_RUNNING, EVENT_OWNER, 0, 0, 0, With->Location, 1);
-                    } else if (_AX == 36) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 30) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 20) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 10) {
-                        SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 3) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 1);
-                    } else if (_AX == 2) {
-                        RemoveOriginLinkedActors(EVENT_Y, EVENT_X);
-                    } else if (_AX == 1) {
-                        ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, UNFOLDED(EVENT_BUILDING - 4));
+                    break;
+                case 1:
+                    /* a surf championship */
+                    switch (EVENT_BUILDING) {
+                        case 113 ... 120:
+                            switch (With->Delay) {
+                                case 56:
+                                    ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, EVENT_BUILDING + 4);
+                                    break;
+                                case 55:
+                                    ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 0);
+                                    break;
+                                case 54:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 53:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 52:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 51:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 50:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 49:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 43:
+                                    RAISE_OWNER_RATING(50);
+                                    break;
+                                case 42:
+                                    QueueNewsMessage(NEWS_SURF_CHAMPIONSHIP_RUNNING, EVENT_OWNER, 0, 0, 0,
+                                                     With->Location, 1);
+                                    break;
+                                case 36:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 30:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 20:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 10:
+                                    SpawnSurfChampionshipActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 3:
+                                    ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 1);
+                                    break;
+                                case 2:
+                                    RemoveOriginLinkedActors(EVENT_Y, EVENT_X);
+                                    break;
+                                case 1:
+                                    ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, EVENT_BUILDING - 4);
+                                    break;
+                            }
+                            break;
                     }
-                }
-            } else if (_AL == 2) { /* a Miss Holiday contest */
-                _AL = EVENT_BUILDING;
-                if (_AL >= 121 && _AL <= 124) {
-                    _AX = With->Delay;
-                    if (_AX == 25) {
-                        ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, UNFOLDED(EVENT_BUILDING + 2));
-                    } else if (_AX == 24) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 0);
-                    } else if (_AX == 23) {
-                        RAISE_OWNER_RATING(30);
-                    } else if (_AX == 20) {
-                        QueueNewsMessage(NEWS_MISS_HOLIDAY_CONTEST_RUNNING, EVENT_OWNER, 0, 0, 0, With->Location, 1);
-                    } else if (_AX == 2) {
-                        ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 1);
-                    } else if (_AX == 1) {
-                        ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, UNFOLDED(EVENT_BUILDING - 2));
+                    break;
+                case 2:
+                    /* a Miss Holiday contest */
+                    switch (EVENT_BUILDING) {
+                        case 121 ... 124:
+                            switch (With->Delay) {
+                                case 25:
+                                    ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, EVENT_BUILDING + 2);
+                                    break;
+                                case 24:
+                                    ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 0);
+                                    break;
+                                case 23:
+                                    RAISE_OWNER_RATING(30);
+                                    break;
+                                case 20:
+                                    QueueNewsMessage(NEWS_MISS_HOLIDAY_CONTEST_RUNNING, EVENT_OWNER, 0, 0, 0,
+                                                     With->Location, 1);
+                                    break;
+                                case 2:
+                                    ScaleCoarseMapDiamondAndRedraw(EVENT_X, EVENT_Y, 160, 1, 1);
+                                    break;
+                                case 1:
+                                    ReplaceBuildingFootprintKind(EVENT_Y, EVENT_X, EVENT_BUILDING - 2);
+                                    break;
+                            }
+                            break;
                     }
-                }
+                    break;
             }
             if (With->Delay <= 0)
                 With->Used = 0;
             else
                 With->Delay--;
         }
-        if (EventIndex == 3)
-            break;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001419d2 */
 #define REPORT_SABOTAGE(News) QueueNewsMessage(News, Actor, TileOwnerIdMap[X][Y], 0, 0, MAKE_LONG(X, Y), 0)
@@ -884,15 +820,12 @@ void NEAR ApplySuccessfulSabotageEffects(uint8_t Actor, int8_t Kind, int Y, int 
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00141b31 */
 void NEAR ApplyDetectedSabotagePenalty(uint8_t Actor, int8_t Kind, int Y, int X)
 {
-    _DL = MaxInt32(0, RATING(Actor) - 50);
-    RATING(Actor) = _DL;
+    RATING(Actor) = MaxInt32(0, RATING(Actor) - 50);
     switch (Kind) {
         case SABOTAGE_PIRANHAS:
             REPORT_SABOTAGE(NEWS_PIRANHA_SABOTAGE_THWARTED);
@@ -924,13 +857,9 @@ void NEAR ApplyDetectedSabotagePenalty(uint8_t Actor, int8_t Kind, int Y, int X)
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00141d5e */
-/* FRAME 4 */
-/* IF CHAIN */
 void NEAR ChargeAndAttemptSabotage(uint8_t Actor, int8_t Kind, int Y, int X, uint16_t Delay)
 {
     int EventIndex;
@@ -950,18 +879,14 @@ void NEAR ChargeAndAttemptSabotage(uint8_t Actor, int8_t Kind, int Y, int X, uin
         EventIndex = 1;
         Queued = 0;
         while (EventIndex <= 5 && Queued == 0) {
-            if ((SabotageEvents - 1)[EventIndex].Used == 0) {
+            if (SabotageEvents[EventIndex - 1].Used == 0) {
                 Queued = 1;
-                _DL = Actor;
-                (SabotageEvents - 1)[EventIndex].InitiatingActor = _DL;
-                _DL = TileOwnerIdMap[X][Y];
-                (SabotageEvents - 1)[EventIndex].TargetOwner = _DL;
-                _DL = Kind;
-                (SabotageEvents - 1)[EventIndex].Kind = _DL;
-                (SabotageEvents - 1)[EventIndex].Location = MAKE_LONG(X, Y);
-                _DX = Delay;
-                (SabotageEvents - 1)[EventIndex].Delay = _DX;
-                (SabotageEvents - 1)[EventIndex].Used = 1;
+                SabotageEvents[EventIndex - 1].InitiatingActor = Actor;
+                SabotageEvents[EventIndex - 1].TargetOwner = TileOwnerIdMap[X][Y];
+                SabotageEvents[EventIndex - 1].Kind = Kind;
+                SabotageEvents[EventIndex - 1].Location = MAKE_LONG(X, Y);
+                SabotageEvents[EventIndex - 1].Delay = Delay;
+                SabotageEvents[EventIndex - 1].Used = 1;
             }
             EventIndex++;
         }
@@ -972,12 +897,9 @@ void NEAR ChargeAndAttemptSabotage(uint8_t Actor, int8_t Kind, int Y, int X, uin
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00141f65 */
-/* FRAME 6 */
 void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X)
 {
     int AllowedKindIndex;
@@ -986,7 +908,7 @@ void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X)
         ShowStatusMessage(STATUS_OUTSIDE_MAP);
     else if (TileOwnerIdMap[X][Y] == Actor)
         ShowStatusMessage(STATUS_ALREADY_YOURS);
-    else if (Actor == 1 && LONG_GREATER(GetActorBalance(Actor), SabotageActionTable[Kind].Cost))
+    else if (Actor == 1 && SabotageActionTable[Kind].Cost > GetActorBalance(Actor))
         ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
     else
         switch (Kind) {
@@ -994,8 +916,8 @@ void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X)
                 if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[X][Y])) {
                     AllowedKindIndex = 0;
                     while (AllowedKindIndex <= 5) {
-                        if (WORD_RIGHT_FIRST(_CX, StructureTileKindMap[X][Y], ==,
-                                             SabotageActionTable[Kind].AllowedBuildingKinds[AllowedKindIndex])) {
+                        if (StructureTileKindMap[X][Y] ==
+                            SabotageActionTable[Kind].AllowedBuildingKinds[AllowedKindIndex]) {
                             AllowedKindIndex = 5;
                             NormalizeMapPoint(MAKE_LONG(X, Y), &Coord);
                             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 120);
@@ -1054,11 +976,9 @@ void RequestSabotageAtTile(uint8_t Actor, int8_t Kind, int Y, int X)
         }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0014232f */
-/* FRAME 350 */
 void WriteSabotageAndBuildingEventState(void *StateFile)
 {
     uint8_t Padding[350];
@@ -1074,7 +994,6 @@ void WriteSabotageAndBuildingEventState(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001423c9 */
-/* FRAME 350 */
 void ReadSabotageAndBuildingEventState(void *StateFile)
 {
     uint8_t Padding[350];
@@ -1089,14 +1008,12 @@ void ReadSabotageAndBuildingEventState(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00142453 */
-/* FRAME 2 */
 void SetWaveOutputVolume(int32_t Volume)
 {
     uint16_t WaveResult;
     if (GameFeatureFlags_L0002[0] != 0) {
         WaveEffectsVolume = Volume;
-        StereoVolume = LONG_SUM(LONG_PRODUCT(RIGHT_CHANNEL, LONG_PRODUCT(VOLUME_STEP, WaveEffectsVolume)),
-                                LONG_PRODUCT(VOLUME_STEP, WaveEffectsVolume));
+        StereoVolume = WaveEffectsVolume * VOLUME_STEP + WaveEffectsVolume * VOLUME_STEP * RIGHT_CHANNEL;
         WaveResult = waveOutSetVolume(0, StereoVolume);
         (void)WaveResult;
     }
@@ -1110,8 +1027,7 @@ void ApplyNewsVolume(uint16_t UnusedFirstWord, uint16_t UnusedSecondWord)
 {
     uint16_t WaveResult;
     if (GameFeatureFlags_L0002[0] != 0) {
-        StereoVolume = LONG_SUM(LONG_PRODUCT(RIGHT_CHANNEL, LONG_PRODUCT(VOLUME_STEP, NewsVolume)),
-                                LONG_PRODUCT(VOLUME_STEP, NewsVolume));
+        StereoVolume = NewsVolume * VOLUME_STEP + NewsVolume * VOLUME_STEP * RIGHT_CHANNEL;
         WaveResult = waveOutSetVolume(0, StereoVolume);
         (void)WaveResult;
     }
@@ -1153,30 +1069,23 @@ void SoundReadStateHook(void *StateFile)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00142577 */
 #define SOUND_EFFECT_COUNT 42
-/* FRAME 2 */
 void ShutdownWaveMixer(void)
 {
     int WaveIndex;
     if (GameFeatureFlags[2] != 0) {
         SetWaveOutputVolume(SavedOutputVolume);
-        if (WaveMixSession == 0) {
-            ARM_ENDS();
-            goto Done;
-        }
+        if (WaveMixSession == 0)
+            return;
         WaveMixCloseChannel(WaveMixSession, 0, WAVE_MIX_ALL);
-        for (WaveIndex = 1;; WaveIndex++) {
+        for (WaveIndex = 1; WaveIndex <= SOUND_EFFECT_COUNT; WaveIndex++) {
             if (WaveHandles[WaveIndex] != 0)
                 WaveMixFreeWave(WaveMixSession, WaveHandles[WaveIndex]);
-            if (WaveIndex == SOUND_EFFECT_COUNT)
-                break;
         }
         WaveMixCloseSession(WaveMixSession);
-    Done:;
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00142824 */
 #define EFFECT_PATH(Directory, FileName)                                                                               \
@@ -1184,7 +1093,6 @@ void ShutdownWaveMixer(void)
     PStrCat(Temp, CODE_LITERAL(FileName));                                                                             \
     PStrStore(Temp, FilePath, 255)
 /* the wave file of a sound effect, 1..42 */
-/* FRAME 512 */
 /* STRING RESULT */
 void NEAR GetSoundEffectFilePath(uint8_t *Result, uint8_t WaveIndex)
 {
@@ -1321,47 +1229,43 @@ void NEAR GetSoundEffectFilePath(uint8_t *Result, uint8_t WaveIndex)
 }
 #undef EFFECT_PATH
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00142f5e */
-/* FRAME 908 */
 void InitializeWaveMixer(void)
 {
-    struct {
-        uint8_t Temp[256];
-        char FileName[102];
-        uint16_t WaveResult;
-        uint8_t Unused[514];
-        uint16_t WaveIndex, Error;
-        TWaveMixConfig Config;
-        TWaveMixInfo Info;
-    } L;
+    TWaveMixInfo Info;
+    TWaveMixConfig Config;
+    uint16_t Error, WaveIndex;
+    uint8_t Unused[514];
+    uint16_t WaveResult;
+    char FileName[102];
+    uint8_t Temp[256];
+    (void)Unused;
     if (GameFeatureFlags[2] != 0) {
-        L.WaveResult = waveOutGetVolume(0, &StereoVolume);
+        WaveResult = waveOutGetVolume(0, &StereoVolume);
+        (void)WaveResult;
         WaveEffectsVolume = LONG_LOW_WORD(StereoVolume) / VOLUME_STEP;
         NewsVolume = WaveEffectsVolume;
         SavedOutputVolume = WaveEffectsVolume;
         MidiVolumePercent = WaveEffectsVolume;
         FillChar(&WaveHandles[1], SOUND_EFFECT_COUNT * sizeof(int32_t), 0);
         WaveMixSession = 0;
-        L.Info.Size = sizeof(TWaveMixInfo);
-        if (WaveMixGetInfo(&L.Info) != 0)
+        Info.Size = sizeof(TWaveMixInfo);
+        if (WaveMixGetInfo(&Info) != 0)
             MessageBeep(0xFFFF);
-        L.Config.Size = sizeof(TWaveMixConfig);
-        L.Config.Flags = WAVE_MIX_CONFIG_CHANNELS;
-        L.Config.Channels = 1;
-        WaveMixSession = WaveMixConfigureInit(&L.Config);
-        for (L.WaveIndex = 1;; L.WaveIndex++) {
-            StrPCopy(L.FileName, (GetSoundEffectFilePath(L.Temp, (uint8_t)L.WaveIndex), L.Temp));
-            WaveHandles[L.WaveIndex] = WaveMixOpenWave(WaveMixSession, L.FileName, 0, WAVE_MIX_FILE);
-            SoundLoadedFlags[L.WaveIndex] = WaveHandles[L.WaveIndex] != 0;
-            (SoundReplayCountdowns - 1)[L.WaveIndex] = 0;
-            if (L.WaveIndex == SOUND_EFFECT_COUNT)
-                break;
+        Config.Size = sizeof(TWaveMixConfig);
+        Config.Flags = WAVE_MIX_CONFIG_CHANNELS;
+        Config.Channels = 1;
+        WaveMixSession = WaveMixConfigureInit(&Config);
+        for (WaveIndex = 1; WaveIndex <= SOUND_EFFECT_COUNT; WaveIndex++) {
+            StrPCopy(FileName, (GetSoundEffectFilePath(Temp, (uint8_t)WaveIndex), Temp));
+            WaveHandles[WaveIndex] = WaveMixOpenWave(WaveMixSession, FileName, 0, WAVE_MIX_FILE);
+            SoundLoadedFlags[WaveIndex] = WaveHandles[WaveIndex] != 0;
+            SoundReplayCountdowns[WaveIndex - 1] = 0;
         }
-        L.Error = WaveMixOpenChannel(WaveMixSession, 0, WAVE_MIX_ALL);
-        if (L.Error != 0) {
+        Error = WaveMixOpenChannel(WaveMixSession, 0, WAVE_MIX_ALL);
+        if (Error != 0) {
             MessageBeep(0xFFFF);
             MessageBeep(0xFFFF);
         }
@@ -1373,7 +1277,6 @@ void InitializeWaveMixer(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001430b6 */
-/* FRAME 18 */
 void PlaySoundEffect(uint16_t EffectIndex)
 {
     TWaveMixPlayParams Playback;
@@ -1382,7 +1285,7 @@ void PlaySoundEffect(uint16_t EffectIndex)
             EffectIndex = 3;
         if (EffectIndex == 44)
             EffectIndex = 2;
-        if ((SoundReplayCountdowns - 1)[EffectIndex] == 0) {
+        if (SoundReplayCountdowns[EffectIndex - 1] == 0) {
             Playback.Size = sizeof(TWaveMixPlayParams);
             Playback.MixSession = WaveMixSession;
             Playback.NotifyWindow = 0;
@@ -1391,7 +1294,7 @@ void PlaySoundEffect(uint16_t EffectIndex)
             Playback.Channel = 0;
             Playback.Wave = WaveHandles[EffectIndex];
             WaveMixPlay(&Playback);
-            (SoundReplayCountdowns - 1)[EffectIndex] = SoundReplayDelays[EffectIndex];
+            SoundReplayCountdowns[EffectIndex - 1] = SoundReplayDelays[EffectIndex];
         }
     }
 }

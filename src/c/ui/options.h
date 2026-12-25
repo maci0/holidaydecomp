@@ -12,7 +12,8 @@ typedef struct TOptionenform {
     void *Bild; /* TImage */
     struct {
         uint8_t Active;
-        int OriginX, OriginY, CurrentX, CurrentY, SavedHeight;
+        TPoint Origin, Current;
+        int SavedHeight;
         uint8_t Latched;
     } Drag;
     void *BackgroundBitmap, *ToggleBitmap, *ToggleSelectedBitmap, *SelectionBitmap, *SelectedSelectionBitmap,

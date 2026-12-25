@@ -13,31 +13,25 @@
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0004347d */
-/* FRAME 2 */
 uint8_t NEAR PointInEndMenuRegion(int X, int Y, int8_t RegionIndex)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(X, Y, EndMenuBounds[RegionIndex][0], EndMenuBounds[RegionIndex][1],
-                               EndMenuBounds[RegionIndex][2], EndMenuBounds[RegionIndex][3]);
-    return Result;
+    return PointWithinBounds(X, Y, EndMenuBounds[RegionIndex][0], EndMenuBounds[RegionIndex][1],
+                             EndMenuBounds[RegionIndex][2], EndMenuBounds[RegionIndex][3]);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000434ca */
-/* FRAME 4 */
-void RestoreEndMenuButtonBackground(int8_t ButtonIndex, void *Window)
+void RestoreEndMenuButtonBackground(int8_t ButtonIndex, TEndeform *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(((TEndeform *)Window)->EndeImage));
-    BitBlt(L.DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
-           EXTENT(EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][2]),
-           EXTENT(EndMenuBounds[ButtonIndex][1], EndMenuBounds[ButtonIndex][3]), L.SourceDC,
-           EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1], SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
+    BitBlt(DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
+           EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0] + 1,
+           EndMenuBounds[ButtonIndex][3] - EndMenuBounds[ButtonIndex][1] + 1, SourceDC, EndMenuBounds[ButtonIndex][0],
+           EndMenuBounds[ButtonIndex][1], SRCCOPY);
 }
 #endif
 
@@ -47,9 +41,8 @@ void DrawPressedEndMenuButtonCaption(int8_t ButtonIndex, uint8_t *CaptionArg, TE
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(*(TObject *)&Window->EndeImage, 9, EndMenuBounds[ButtonIndex][0] + 3,
-                   EndMenuBounds[ButtonIndex][1] + 2, EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0], 1,
-                   1, Caption);
+    DrawBitmapText(Window->EndeImage, 9, EndMenuBounds[ButtonIndex][0] + 3, EndMenuBounds[ButtonIndex][1] + 2,
+                   EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0], 1, 1, Caption);
 }
 #endif
 
@@ -59,9 +52,8 @@ void DrawReleasedEndMenuButtonCaption(int8_t ButtonIndex, uint8_t *CaptionArg, T
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(*(TObject *)&Window->EndeImage, 9, EndMenuBounds[ButtonIndex][0] + 2,
-                   EndMenuBounds[ButtonIndex][1] + 1, EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0], 1,
-                   1, Caption);
+    DrawBitmapText(Window->EndeImage, 9, EndMenuBounds[ButtonIndex][0] + 2, EndMenuBounds[ButtonIndex][1] + 1,
+                   EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0], 1, 1, Caption);
 }
 #endif
 
@@ -79,22 +71,24 @@ void RestoreReleasedEndMenuButton(int8_t ButtonIndex, void *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000436ce */
-/* FRAME 4 */
 void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
-    _AL = ButtonIndex; /* callers pass 1, 4 or 6; other source handles are undefined */
-    if (_AL == 1)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-    else if (_AL == 6 || _AL == 4)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndPressedButtonsBitmapPtr));
-    BitBlt(L.DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
-           EXTENT(EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][2]),
-           EXTENT(EndMenuBounds[ButtonIndex][1], EndMenuBounds[ButtonIndex][3]), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
+    /* callers pass 1, 4 or 6; other source handles are undefined */
+    switch (ButtonIndex) {
+        case 1:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+            break;
+        case 6:
+        case 4:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndPressedButtonsBitmapPtr));
+            break;
+    }
+    BitBlt(DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
+           EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0] + 1,
+           EndMenuBounds[ButtonIndex][3] - EndMenuBounds[ButtonIndex][1] + 1, SourceDC, 0, 0, SRCCOPY);
     if (ButtonIndex == 6)
         DrawPressedEndMenuButtonCaption(ButtonIndex, CommonCaptionsPtr[3], Window);
     else if (ButtonIndex == 4)
@@ -158,8 +152,6 @@ void TEndeform__EndeImageMouseMove(TObject Sender, uint8_t Shift, int X, int Y, 
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0004395f */
-/* FRAME 256 */
-/* ARM CALLS */
 void TEndeform__EndeImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TEndeform *Self)
 {
     uint8_t Temp[256];
@@ -201,35 +193,26 @@ void DrawEndMenuCaptions(TEndeform *Window)
 {
     DrawReleasedEndMenuButtonCaption(6, CommonCaptionsPtr[3], Window);
     DrawReleasedEndMenuButtonCaption(4, CommonCaptionsPtr[4], Window);
-    DrawBitmapText(*(TObject *)&Window->EndeImage, 1, EndMenuBounds[2][0], EndMenuBounds[2][1] + 1,
+    DrawBitmapText(Window->EndeImage, 1, EndMenuBounds[2][0], EndMenuBounds[2][1] + 1,
                    EndMenuBounds[2][2] - EndMenuBounds[2][0], 1, 1, CommonCaptionsPtr[1]);
-    DrawBitmapText(*(TObject *)&Window->EndeImage, 7, EndMenuBounds[3][0], EndMenuBounds[3][1],
+    DrawBitmapText(Window->EndeImage, 7, EndMenuBounds[3][0], EndMenuBounds[3][1],
                    EndMenuBounds[3][2] - EndMenuBounds[3][0], 1, 1, CommonCaptionsPtr[2]);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00043b5f */
-/* FRAME 260 */
 void TEndeform__FormShow(TObject Sender, TEndeform *Self)
 {
-    struct {
-        uint8_t Temp[256];
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    uint8_t Temp[256];
     PauseMainAnimationTimer();
     SaveAndDisableOtherWindows(3);
     TControl__SetEnabled(1, Self);
     /* EndMenuBounds[0] is the whole window: [2] Right, [3] Bottom */
-    _AX = DisplayHeight;
-    _AX -= EndMenuBounds[0][3];
-    _CX = 2;
-    TControl__SetTop((int)_AX / (int)_CX, Self);
-    _AX = DisplayWidth;
-    _AX -= EndMenuBounds[0][2];
-    _CX = 2;
-    TControl__SetLeft((int)_AX / (int)_CX, Self);
+    TControl__SetTop((int)(DisplayHeight - EndMenuBounds[0][3]) / 2, Self);
+    TControl__SetLeft((int)(DisplayWidth - EndMenuBounds[0][2]) / 2, Self);
     TControl__SetWidth(EndMenuBounds[0][2] + 1, Self);
     TControl__SetHeight(EndMenuBounds[0][3] + 1, Self);
     TControl__SetTop(0, Self->EndeImage);
@@ -237,16 +220,16 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     TControl__SetWidth(EndMenuBounds[0][2] + 1, Self->EndeImage);
     TControl__SetHeight(EndMenuBounds[0][3] + 1, Self->EndeImage);
     EndBackgroundBitmapPtr = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    PStrLoad(L.Temp, BitmapDirectory);
-    PStrCat(L.Temp, CODE_LITERAL(0x3B45)); /* Exitform.BMP; offset copied from the original */
-    TGraphic__LoadFromFile(L.Temp, EndBackgroundBitmapPtr);
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3B45)); /* Exitform.BMP; offset copied from the original */
+    TGraphic__LoadFromFile(Temp, EndBackgroundBitmapPtr);
     EndPressedButtonsBitmapPtr = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    PStrLoad(L.Temp, BitmapDirectory);
-    PStrCat(L.Temp, CODE_LITERAL(0x3B52)); /* BilButPr.BMP */
-    TGraphic__LoadFromFile(L.Temp, EndPressedButtonsBitmapPtr);
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->EndeImage));
-    BitBlt(L.DestinationDC, 0, 0, Self->Form.Width, Self->Form.Height, L.SourceDC, 0, 0, SRCCOPY); /* Width, Height */
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3B52)); /* BilButPr.BMP */
+    TGraphic__LoadFromFile(Temp, EndPressedButtonsBitmapPtr);
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->EndeImage));
+    BitBlt(DestinationDC, 0, 0, Self->Form.Width, Self->Form.Height, SourceDC, 0, 0, SRCCOPY); /* Width, Height */
     DrawEndMenuCaptions(Self);
     TControl__Refresh(Self->EndeImage);
 }
@@ -264,58 +247,56 @@ void TEndeform__FormHide(TObject Sender, void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00043d30 */
-/* FRAME 256 */
 void TEndeform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TEndeform *Self)
 {
     uint8_t Temp[256];
-    _AX = *Key;
-    if (_AX == 32 || _AX == 27) { /* VK_SPACE, VK_ESCAPE */
-        if (Self->QuitInProgress == 0) {
+    switch (*Key) {
+        case 32:
+        case 27:
+            /* VK_SPACE, VK_ESCAPE */
+            if (Self->QuitInProgress == 0) {
+                TForm__Hide(Self);
+                ResumeMainAnimationTimer();
+            }
+            break;
+        case 13:
+            /* VK_RETURN */
             TForm__Hide(Self);
-            ResumeMainAnimationTimer();
-        }
-    } else if (_AX == 13) { /* VK_RETURN */
-        TForm__Hide(Self);
-        Self->QuitInProgress = 1;
-        TApplication__ProcessMessages(Application);
-        SaveGameToFile((PStrLoad(Temp, MapDirectory), PStrCat(Temp, CODE_LITERAL(0x3D27)), Temp)); /* Last.map */
-        ShowQuitMovie(EndingFormPtr);
-        Self->QuitInProgress = 0;
+            Self->QuitInProgress = 1;
+            TApplication__ProcessMessages(Application);
+            SaveGameToFile((PStrLoad(Temp, MapDirectory), PStrCat(Temp, CODE_LITERAL(0x3D27)), Temp)); /* Last.map */
+            ShowQuitMovie(EndingFormPtr);
+            Self->QuitInProgress = 0;
+            break;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00043dc4 */
-/* FRAME 516 */
 void NEAR LoadCommonTextResources(void)
 {
-    struct {
-        uint8_t Path[256], UnusedByte0;
-        int8_t HintIndex;
-        uint8_t UnusedByte;
-        int8_t CaptionIndex;
-        TText CaptionFile;
-    } L;
-    AssignText(L.CaptionFile,
-               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x3DB7)), L.Path)); /* Sonstige.txt */
-    ResetText(L.CaptionFile);
-    ReadLnEnd(L.CaptionFile);
-    CurrencyFactor = ReadInteger(L.CaptionFile);
-    ReadLnEnd(L.CaptionFile);
-    for (L.CaptionIndex = 0;; L.CaptionIndex++) {
-        ReadLnEnd(L.CaptionFile);
-        READ_LINE(L.CaptionFile, CommonCaptionsPtr[L.CaptionIndex]);
-        if (L.CaptionIndex == 23)
-            break;
+    TText CaptionFile;
+    int8_t CaptionIndex;
+    uint8_t UnusedByte;
+    int8_t HintIndex;
+    uint8_t Path[256];
+    (void)UnusedByte;
+    AssignText(CaptionFile,
+               (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x3DB7)), Path)); /* Sonstige.txt */
+    ResetText(CaptionFile);
+    ReadLnEnd(CaptionFile);
+    CurrencyFactor = ReadInteger(CaptionFile);
+    ReadLnEnd(CaptionFile);
+    for (CaptionIndex = 0; CaptionIndex <= 23; CaptionIndex++) {
+        ReadLnEnd(CaptionFile);
+        READ_LINE(CaptionFile, CommonCaptionsPtr[CaptionIndex]);
     }
-    ReadLnEnd(L.CaptionFile);
-    for (L.HintIndex = 0;; L.HintIndex++) {
-        ReadLnEnd((ReadString(L.CaptionFile, ContextHintRows[L.HintIndex], 30), L.CaptionFile));
-        if (L.HintIndex == 34)
-            break;
+    ReadLnEnd(CaptionFile);
+    for (HintIndex = 0; HintIndex <= 34; HintIndex++) {
+        ReadLnEnd((ReadString(CaptionFile, ContextHintRows[HintIndex], 30), CaptionFile));
     }
-    CloseText(L.CaptionFile);
+    CloseText(CaptionFile);
 }
 #endif
 
@@ -337,8 +318,8 @@ void InitializeCommonTextResources(void)
 void ReleaseCommonTextResources(void)
 {
     FreeMem(UnusedTextBuffer, 0x4c8);
-    FreeMem(*(TObject NEAR *)&CommonCaptionsPtr, 0x1800);
-    FreeMem(*(TObject NEAR *)&CurrencyTextPtr, 0x100);
+    FreeMem(CommonCaptionsPtr, 0x1800);
+    FreeMem(CurrencyTextPtr, 0x100);
     FreeMem(ContextHints, 0x43d);
 }
 #endif

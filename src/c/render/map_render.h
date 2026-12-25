@@ -36,10 +36,6 @@ extern uint8_t NEAR RenderGroundKind, NEAR RenderStructureKind, NEAR RenderTileV
 extern void ReadRenderState(void *StateFile);
 extern void WriteRenderState(void *StateFile);
 
-/* DARSTELL.TTileKindView. */
-typedef struct {
-    uint8_t Kind;
-} TTileKindView;
-extern uint8_t RotateTileKindAndFrame(TTileKindView *Tile, uint8_t Frame);
+extern uint8_t RotateTileKindAndFrame(uint8_t *Kind, uint8_t Frame);
 
 #endif

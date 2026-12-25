@@ -8,7 +8,7 @@
 /* AUKTION.TAuktionsform. */
 typedef struct TAuktionsform {
     TFormFields Form;
-    void *AuktionsImage;            /* TImage */
+    TFormFields *AuktionsImage;     /* TImage */
     void *Timer1, *Timer2, *Timer3; /* TTimer */
     void *leiste, *knopfimage;      /* TImage */
 } TAuktionsform;

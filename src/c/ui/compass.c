@@ -9,7 +9,7 @@
 #include "render/bitmap_controls.h"
 #include "ui/compass.h"
 
-#define KOMPASS_BILD(Self) (*(TObject *)&(Self)->Bild)
+#define KOMPASS_BILD(Self) ((Self)->Bild)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000729e3 */
@@ -18,9 +18,9 @@ void TCompassSouthToggle__Activate(void *Self)
     TKompassform *W;
     SetMapOrientation(0);
     W = CompassFormPtr;
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[1]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[2]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[3]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[1]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[2]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[3]);
 }
 #endif
 
@@ -31,9 +31,9 @@ void TCompassEastToggle__Activate(void *Self)
     TKompassform *W;
     SetMapOrientation(3);
     W = CompassFormPtr;
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[0]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[2]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[3]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[0]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[2]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[3]);
 }
 #endif
 
@@ -44,9 +44,9 @@ void TCompassNorthToggle__Activate(void *Self)
     TKompassform *W;
     SetMapOrientation(2);
     W = CompassFormPtr;
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[0]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[1]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[3]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[0]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[1]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[3]);
 }
 #endif
 
@@ -57,9 +57,9 @@ void TCompassWestToggle__Activate(void *Self)
     TKompassform *W;
     SetMapOrientation(1);
     W = CompassFormPtr;
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[0]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[1]);
-    TBitmapToggle__ClearSelection(*(TObject *)&W->Bild, &W->ModeButtons[2]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[0]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[1]);
+    TBitmapToggle__ClearSelection(W->Bild, &W->ModeButtons[2]);
 }
 #endif
 
@@ -68,7 +68,7 @@ void TCompassWestToggle__Activate(void *Self)
 void TCompassCollapseButton__Activate(void *Self)
 {
     CollapseCompass(CompassFormPtr);
-    TBitmapToggle__ClearSelection(*(TObject *)&MainScreenFormPtr->eckimage, &MainScreenFormPtr->MainCompassToggle);
+    TBitmapToggle__ClearSelection(MainScreenFormPtr->eckimage, &MainScreenFormPtr->MainCompassToggle);
     TControl__Refresh(MainScreenFormPtr->eckimage);
 }
 #endif
@@ -83,7 +83,6 @@ void TCompassCollapseButton__Activate(void *Self)
 #define ENABLE_FACING(Index)                                                                                           \
     VMT_METHOD(TDrawMethod, Self->ModeButtons[Index].Label.Control, VMT_ENABLE)(KOMPASS_BILD(Self),                    \
                                                                                 &Self->ModeButtons[Index])
-/* FRAME 256 */
 void TKompassform__InitializeCompass(TKompassform *Self)
 {
     uint8_t Temp[256];
@@ -111,7 +110,7 @@ void TKompassform__InitializeCompass(TKompassform *Self)
     INITIALIZE_FACING(1, 37, 36, East);
     INITIALIZE_FACING(2, 20, 19, North);
     INITIALIZE_FACING(3, 3, 36, West);
-    TCanvas__Draw(0, 0, *(TObject *)&Self->Bitmaps[0], TImage__GetCanvas(Self->Bild));
+    TCanvas__Draw(0, 0, Self->Bitmaps[0], TImage__GetCanvas(Self->Bild));
     ENABLE_FACING(0);
     ENABLE_FACING(1);
     ENABLE_FACING(2);
@@ -154,15 +153,20 @@ void ReleaseCompassWindowResources(TKompassform *Window)
     (Compass)->ModeButtons[1].Selected = 0;                                                                            \
     (Compass)->ModeButtons[2].Selected = 0;                                                                            \
     (Compass)->ModeButtons[3].Selected = 0;                                                                            \
-    _AL = MapFacing;                                                                                                   \
-    if (_AL == 0)                                                                                                      \
-        (Compass)->ModeButtons[0].Selected = 1;                                                                        \
-    else if (_AL == 3)                                                                                                 \
-        (Compass)->ModeButtons[1].Selected = 1;                                                                        \
-    else if (_AL == 2)                                                                                                 \
-        (Compass)->ModeButtons[2].Selected = 1;                                                                        \
-    else if (_AL == 1)                                                                                                 \
-        (Compass)->ModeButtons[3].Selected = 1;                                                                        \
+    switch (MapFacing) {                                                                                               \
+        case 0:                                                                                                        \
+            (Compass)->ModeButtons[0].Selected = 1;                                                                    \
+            break;                                                                                                     \
+        case 3:                                                                                                        \
+            (Compass)->ModeButtons[1].Selected = 1;                                                                    \
+            break;                                                                                                     \
+        case 2:                                                                                                        \
+            (Compass)->ModeButtons[2].Selected = 1;                                                                    \
+            break;                                                                                                     \
+        case 1:                                                                                                        \
+            (Compass)->ModeButtons[3].Selected = 1;                                                                    \
+            break;                                                                                                     \
+    }                                                                                                                  \
     DRAW_MODE_BUTTON(Compass, 0);                                                                                      \
     DRAW_MODE_BUTTON(Compass, 1);                                                                                      \
     DRAW_MODE_BUTTON(Compass, 2);                                                                                      \
@@ -174,7 +178,7 @@ void ExpandCompass(TKompassform *Window)
 {
     VMT_METHOD(TDrawMethod, Window->CollapseButton.Control, VMT_ENABLE)(KOMPASS_BILD(Window), &Window->CollapseButton);
     SELECT_FACING_BUTTON(Window);
-    TControl__SetHeight(((TFormFields *)Window->Bild)->Height, Window);
+    TControl__SetHeight(Window->Bild->Height, Window);
 }
 #endif
 
@@ -207,11 +211,11 @@ void TKompassform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, 
         VMT_METHOD(TPointerMethod, Self->CollapseButton.Control, VMT_MOUSE_DOWN)(
             X, Y, KOMPASS_BILD(Self), &Self->CollapseButton)) /* ModeButtons[0..3], CollapseButton.HandleMouseDown */
         TControl__Refresh(Self->Bild);
-    else if (X >= 16 && (int)(_AX = X) <= Self->Form.Width && Y >= 0 && Y < 16) {
+    else if (X >= 16 && X <= Self->Form.Width && Y >= 0 && Y < 16) {
         Self->Drag.Active = 1;
-        GetCursorPos((TPoint *)&Self->Drag.OriginX);
-        Self->Drag.OriginX = Self->Drag.OriginX - Self->Form.Left;
-        Self->Drag.OriginY = Self->Drag.OriginY - Self->Form.Top;
+        GetCursorPos(&Self->Drag.Origin);
+        Self->Drag.Origin.X = Self->Drag.Origin.X - Self->Form.Left;
+        Self->Drag.Origin.Y = Self->Drag.Origin.Y - Self->Form.Top;
         if (Self->Drag.Latched == 0) {
             Self->Drag.SavedHeight = Self->Form.Height;
             TControl__SetHeight(16, Self);
@@ -226,12 +230,12 @@ void TKompassform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, 
 void TKompassform__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TKompassform *Self)
 {
     if (Self->Drag.Active != 0 && (Shift & 8) != 0) { /* ssLeft */
-        GetCursorPos((TPoint *)&Self->Drag.CurrentX);
+        GetCursorPos(&Self->Drag.Current);
         TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(Self->Drag.CurrentX - Self->Drag.OriginX))),
+                                        MaxInt32(0, (int32_t)(Self->Drag.Current.X - Self->Drag.Origin.X))),
                           Self);
         TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(Self->Drag.CurrentY - Self->Drag.OriginY))),
+                                       MaxInt32(0, (int32_t)(Self->Drag.Current.Y - Self->Drag.Origin.Y))),
                          Self);
     }
 }

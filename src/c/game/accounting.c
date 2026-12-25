@@ -17,80 +17,60 @@
 
 #define MAXIMUM_PERCENT 100
 /* Delphi computes the new count before the cell's address. */
-#define STORE_ACTOR_COUNT(Count)                                                                                       \
-    (_AX = (Count), _CL = _AL, MAP_CELL(PrimaryActorTileStateMap, With->OriginTileX, With->OriginTileY) = _CL)
+#define STORE_ACTOR_COUNT(Count) PrimaryActorTileStateMap[With->OriginTileX][With->OriginTileY] = (Count)
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010002 */
-/* FRAME 2 */
 uint8_t NEAR IsActorNewlyBankrupt(uint8_t ActorIndex)
 {
-    uint8_t Result;
-    if ((ActorStatusPtr->BankruptcyEventIssued - 1)[ActorIndex] != 0)
-        Result = 0;
+    if (ActorStatusPtr->BankruptcyEventIssued[ActorIndex - 1] != 0)
+        return 0;
     else if (ActorIndex == 1)
-        Result = LONG_GREATER(ComputeActorNetWorth(ActorIndex), -LoanLimit) &&
-                 GetFinanceAccountValue(PREVIOUS_TOTAL_ACCOUNT, FinanceMenuFormPtr) < 0;
-    else
-        Result = LONG_GREATER(ComputeActorNetWorth(ActorIndex), -LoanLimit) != 0;
-    return Result;
+        return -LoanLimit > ComputeActorNetWorth(ActorIndex) &&
+               GetFinanceAccountValue(PREVIOUS_TOTAL_ACCOUNT, FinanceMenuFormPtr) < 0;
+    return (-LoanLimit > ComputeActorNetWorth(ActorIndex)) != 0;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000100a2 */
-/* FRAME 8 */
 int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
 {
-    int32_t Result;
     AccountingTotal = 0;
     SecondChildAccountingCursor = SecondRegionChildHead;
     while (SecondChildAccountingCursor != 0) {
         const TAccountingCategoryNode *With; /* with SecondChildAccountingCursor^ */
         With = SecondChildAccountingCursor;
-        if (With->Kind == SURF_RENTAL_TILE_KIND && MAP_CELL(TileOwnerIdMap, With->TileX, With->TileY) == ActorIndex)
+        if (With->Kind == SURF_RENTAL_TILE_KIND && TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
             AccountingTotal = AccountingTotal + With->AllocatedQuantity;
         SecondChildAccountingCursor = ((TAccountingCategoryNode *)SecondChildAccountingCursor)->Next;
     }
-    Result = AccountingTotal;
-    return Result;
+    return AccountingTotal;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010134 */
-/* FRAME 8 */
 int32_t NEAR SumActorClassZeroCountsAboveFee320(uint8_t ActorIndex)
 {
-    int32_t Result;
     AccountingTotal = 0;
     FirstChildAccountingCursor = FirstRegionChildHead;
     while (FirstChildAccountingCursor != 0) {
         const TAccountingClassZeroNode *With; /* with FirstChildAccountingCursor^ */
         With = FirstChildAccountingCursor;
-        if (MAP_CELL(TileOwnerIdMap, With->TileX, With->TileY) == ActorIndex && With->Fee > 320)
+        if (TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex && With->Fee > 320)
             AccountingTotal = (int32_t)With->ClassZeroCount + AccountingTotal;
         FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
     }
-    Result = AccountingTotal;
-    return Result;
+    return AccountingTotal;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000101d2 */
 /* the regions' composite percentages, weighted by land tiles and rounded */
-/* FRAME 16 */
 int32_t NEAR ComputeWeightedRegionScore(void)
 {
-    int32_t Result;
     int32_t WeightedSum, TotalWeight;
     WeightedSum = 0;
     TotalWeight = 0;
@@ -98,24 +78,20 @@ int32_t NEAR ComputeWeightedRegionScore(void)
     while (RegionAccountingCursor != 0) {
         const TRegionState *With; /* with RegionAccountingCursor^ */
         With = RegionAccountingCursor;
-        WeightedSum = LONG_PRODUCT((int32_t)With->LandTileCount, (int32_t)With->CompositePercent) + WeightedSum;
+        WeightedSum = (int32_t)With->CompositePercent * (int32_t)With->LandTileCount + WeightedSum;
         TotalWeight = (int32_t)With->LandTileCount + TotalWeight;
-        RegionAccountingCursor = ((TRegionState *)RegionAccountingCursor)->Next;
+        RegionAccountingCursor = RegionAccountingCursor->Next;
     }
-    Result = (TotalWeight / 2 + WeightedSum) / TotalWeight;
-    return Result;
+    return (TotalWeight / 2 + WeightedSum) / TotalWeight;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010297 */
 #define BANKRUPT(Actor) (ActorStatusPtr->BankruptcyEventIssued[(Actor) - 1] != 0)
-/* FRAME 2 */
 uint8_t NEAR HasPlayerWonScenario(void)
 {
-    uint8_t Result, ScenarioWon;
+    uint8_t ScenarioWon;
     switch (ScenarioStateFlags[0]) {
         case 0:
             ScenarioWon = GetCalendarYear(GameCalendar) == 2056;
@@ -144,19 +120,15 @@ uint8_t NEAR HasPlayerWonScenario(void)
             ScenarioWon = (int)GetCalendarYear(GameCalendar) >= 2001 || ComputeActorNetWorth(PLAYER) >= 1000000;
             break;
     }
-    Result = ScenarioWon;
-    return Result;
+    return ScenarioWon;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0001042b */
-/* FRAME 2 */
 uint8_t NEAR HasPlayerLostScenario(void)
 {
-    uint8_t Result, ScenarioLost;
+    uint8_t ScenarioLost;
     switch (ScenarioStateFlags[0]) {
         case 0:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
@@ -187,16 +159,12 @@ uint8_t NEAR HasPlayerLostScenario(void)
                 ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
             break;
     }
-    Result = ScenarioLost;
-    return Result;
+    return ScenarioLost;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010512 */
-/* FRAME 512 */
 void NEAR CheckScenarioOutcome(void)
 {
     if (EndingFinanceColorState[1] == 0) {
@@ -214,7 +182,6 @@ void NEAR CheckScenarioOutcome(void)
                 EndingRatingScore = 0;
             }
             ShowGameOutcomeMovie(EndingFormPtr);
-            ARM_ENDS();
         } else if (HasPlayerLostScenario()) {
             EndingFinanceColorState[1] = 0;
             EndingRatingScore = 0;
@@ -224,82 +191,57 @@ void NEAR CheckScenarioOutcome(void)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000105d9 */
-/* FRAME 4 */
 int32_t ComputeActorCompanyCharge(uint8_t ActorIndex)
 {
-    int32_t Result;
-    Result = LONG_PRODUCT((uint16_t)(ActorStatusPtr->AdvertisingLevels - 1)[ActorIndex],
-                          (ActorStatusPtr->ClassZeroValueTotals - 1)[ActorIndex]) *
-             CompanyChargeMultiplier;
-    return Result;
+    return ActorStatusPtr->ClassZeroValueTotals[ActorIndex - 1] *
+           (uint16_t)ActorStatusPtr->AdvertisingLevels[ActorIndex - 1] * CompanyChargeMultiplier;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0001062c */
-/* FRAME 4 */
 int32_t ComputeSelectedPropertyValueCharge(void)
 {
-    int32_t Result;
     if (EndingFinanceColorState[2] != 0)
-        Result = ComputeActorPropertyValue(1) / 120;
-    else
-        Result = 0;
-    return Result;
+        return ComputeActorPropertyValue(1) / 120;
+    return 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010660 */
-/* FRAME 4 */
 int32_t ComputeBuildingRepairCost(uint8_t TileKind, uint8_t Condition)
 {
-    int32_t Result;
-    Result = LONG_QUOTIENT(1000, LONG_PRODUCT(LONG_PRODUCT(RepairCostFactor, RIGHT_FIRST(_DX, 127, -, Condition)),
-                                              BuildingPrices[TileKind].BasePrice));
-    return Result;
+    return BuildingPrices[TileKind].BasePrice * ((127 - Condition) * RepairCostFactor) / 1000;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000106b6 */
-/* FRAME 2 */
 uint8_t NEAR ComputeClampedHalfPercentRatio(int32_t Numerator, int32_t Denominator)
 {
-    uint8_t Result;
     if (Denominator > 0)
-        Result = MinInt32(MAXIMUM_PERCENT, MaxInt32(0, Numerator * 50 / Denominator));
-    else
-        Result = 0;
-    return Result;
+        return MinInt32(MAXIMUM_PERCENT, MaxInt32(0, Numerator * 50 / Denominator));
+    return 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010709 */
-/* FRAME 4 */
 int32_t NEAR InterpolateCategoryTargetValue(uint8_t Percent, int8_t CategoryIndex)
 {
-    int32_t Result;
-    Result =
-        LONG_SUM(LONG_PRODUCT(LONG_DIFFERENCE(CategoryLowerTargets[CategoryIndex], CategoryUpperTargets[CategoryIndex]),
-                              (int32_t)Percent) /
-                     100,
-                 CategoryLowerTargets[CategoryIndex]);
-    return Result;
+    return CategoryLowerTargets[CategoryIndex] +
+           (int32_t)Percent * (CategoryUpperTargets[CategoryIndex] - CategoryLowerTargets[CategoryIndex]) / 100;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010776 */
-/* FRAME 10 */
 uint8_t NEAR ComputeCategoryValueRatioScore(int32_t ActualValue, uint8_t Percent, uint8_t CategoryIndex)
 {
-    uint8_t Result;
     int32_t RatioScore, TargetValue;
     TargetValue = InterpolateCategoryTargetValue(Percent, CategoryIndex);
     if (ActualValue > 0)
@@ -307,58 +249,44 @@ uint8_t NEAR ComputeCategoryValueRatioScore(int32_t ActualValue, uint8_t Percent
     else
         RatioScore = MAXIMUM_PERCENT;
     if (RatioScore >= 50)
-        Result = MinInt32(MAXIMUM_PERCENT, MaxInt32(0, RatioScore));
-    else
-        Result = MinInt32(MAXIMUM_PERCENT, MaxInt32(0, (RatioScore - 25) * 2));
-    return Result;
+        return MinInt32(MAXIMUM_PERCENT, MaxInt32(0, RatioScore));
+    return MinInt32(MAXIMUM_PERCENT, MaxInt32(0, (RatioScore - 25) * 2));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010829 */
-/* FRAME 4 */
 int32_t NEAR InterpolateBaseTargetValue(uint8_t Percent)
 {
-    int32_t Result;
-    Result = LONG_SUM(BaseLowerTarget, LONG_QUOTIENT(100, LONG_PRODUCT(BaseTargetRange, (int32_t)Percent)));
-    return Result;
+    return (int32_t)Percent * BaseTargetRange / 100 + BaseLowerTarget;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010863 */
-/* FRAME 10 */
 uint8_t NEAR ComputeBaseValueRatioScore(int32_t ActualValue, uint8_t Percent)
 {
-    uint8_t Result;
     if (ActualValue == 0)
-        Result = MAXIMUM_PERCENT;
-    else {
+        return MAXIMUM_PERCENT;
+
+    {
         int32_t RatioScore, TargetValue;
         TargetValue = InterpolateBaseTargetValue(Percent);
         RatioScore = TargetValue * 50 / ActualValue;
         if (RatioScore >= 50)
-            Result = MinInt32(MAXIMUM_PERCENT, MaxInt32(0, RatioScore));
-        else
-            Result = MinInt32(MAXIMUM_PERCENT, MaxInt32(0, (RatioScore - 25) * 2));
+            return MinInt32(MAXIMUM_PERCENT, MaxInt32(0, RatioScore));
+        return MinInt32(MAXIMUM_PERCENT, MaxInt32(0, (RatioScore - 25) * 2));
     }
-    return Result;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010907 */
-/* FRAME 2 */
 uint8_t NEAR QuantizeCategoryValueBand(int32_t Value, int8_t CategoryIndex)
 { /* divides by the upper target, then subtracts the lower; QuantizeBaseValueBand divides by the range */
-    uint8_t Result;
-    Result = MinInt32(
-        9,
-        MaxInt32(0, LONG_DIFFERENCE(
-                        CategoryLowerTargets[CategoryIndex],
-                        LONG_QUOTIENT(CategoryUpperTargets[CategoryIndex],
-                                      LONG_PRODUCT(10, LONG_DIFFERENCE(CategoryLowerTargets[CategoryIndex], Value))))));
-    return Result;
+    return MinInt32(
+        9, MaxInt32(0, (Value - CategoryLowerTargets[CategoryIndex]) * 10 / CategoryUpperTargets[CategoryIndex] -
+                           CategoryLowerTargets[CategoryIndex]));
 }
 #endif
 
@@ -366,167 +294,122 @@ uint8_t NEAR QuantizeCategoryValueBand(int32_t Value, int8_t CategoryIndex)
 /* ADDRESS: MAIN 0x0001097f */
 uint8_t NEAR QuantizeBaseValueBand(int32_t Value)
 {
-    uint8_t Result;
-    Result = MinInt32(9, MaxInt32(0, LONG_PRODUCT(10, Value - BaseLowerTarget) / BaseTargetRange));
-    return Result;
+    return MinInt32(9, MaxInt32(0, (Value - BaseLowerTarget) * 10 / BaseTargetRange));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000109c8 */
-/* FRAME 6 */
 void NEAR ClearAccountingBoardTail(TRegionStatistics *Board)
 {
     uint8_t BandIndex;
     int8_t CategoryIndex;
     TRegionStatistics *With; /* with Board^ */
     With = Board;
-    for (CategoryIndex = 0;; CategoryIndex++) {
+    for (CategoryIndex = 0; CategoryIndex <= 2; CategoryIndex++) {
         With->CategoryRows[CategoryIndex].Total = 0;
-        for (BandIndex = 0;; BandIndex++) {
+        for (BandIndex = 0; BandIndex <= 9; BandIndex++) {
             With->CategoryRows[CategoryIndex].Bands[BandIndex] = 0;
-            if (BandIndex == 9)
-                break;
         }
-        if (CategoryIndex == 2)
-            break;
     }
-    for (CategoryIndex = 3;; CategoryIndex++) {
-        (With->CategoryValues - 3)[CategoryIndex] = 0;
-        if (CategoryIndex == 9)
-            break;
+    for (CategoryIndex = 3; CategoryIndex <= 9; CategoryIndex++) {
+        With->CategoryValues[CategoryIndex - 3] = 0;
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010a56 */
-/* FRAME 8 */
 int32_t NEAR ComputeBuildingCurrentValue(TObject Node)
 {
-    int32_t Result;
     const TRegionChildNode *With; /* with Node^ */
-    With = *(TRegionChildNode **)&Node;
+    With = Node;
     if ((int)PlacementRules[With->StructureKind].BaseScore > 0)
-        Result = LONG_QUOTIENT(
-            (int32_t)(int)PlacementRules[With->StructureKind].BaseScore,
-            LONG_PRODUCT((uint16_t)With->WeightedTargetPercent, BuildingPrices[With->StructureKind].BasePrice));
-    else
-        Result = LONG_PRODUCT((uint16_t)With->Condition, BuildingPrices[With->StructureKind].BasePrice) / 127;
-    return Result;
+        return BuildingPrices[With->StructureKind].BasePrice * (uint16_t)With->WeightedTargetPercent /
+               (int32_t)(int)PlacementRules[With->StructureKind].BaseScore;
+    return BuildingPrices[With->StructureKind].BasePrice * (uint16_t)With->Condition / 127;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010b0b */
 /* adds Value for every node of the list whose tile Actor owns */
 #define SUM_OWNED_NODES(Cursor, Head, Value)                                                                           \
     Cursor = Head;                                                                                                     \
     while (Cursor != 0) {                                                                                              \
-        if (MAP_CELL(TileOwnerIdMap, Cursor->X, Cursor->Y) == ActorIndex)                                              \
+        if (TileOwnerIdMap[Cursor->X][Cursor->Y] == ActorIndex)                                                        \
             AccountingTotal = Value + AccountingTotal;                                                                 \
         Cursor = Cursor->Next;                                                                                         \
     }
 #define FIRST_CHILD (*(TRegionChildNode * NEAR *)&FirstChildAccountingCursor)
 #define SECOND_CHILD (*(TRegionChildNode * NEAR *)&SecondChildAccountingCursor)
-/* FRAME 8 */
 int32_t ComputeActorPropertyValue(uint8_t ActorIndex)
 {
-    int32_t Result;
     AccountingTotal = 0;
-    SUM_OWNED_NODES(FIRST_CHILD, FirstRegionChildHead,
-                    ComputeBuildingCurrentValue(*(TObject NEAR *)&FirstChildAccountingCursor))
-    SUM_OWNED_NODES(SECOND_CHILD, SecondRegionChildHead,
-                    ComputeBuildingCurrentValue(*(TObject NEAR *)&SecondChildAccountingCursor))
+    SUM_OWNED_NODES(FIRST_CHILD, FirstRegionChildHead, ComputeBuildingCurrentValue(FirstChildAccountingCursor))
+    SUM_OWNED_NODES(SECOND_CHILD, SecondRegionChildHead, ComputeBuildingCurrentValue(SecondChildAccountingCursor))
     PlacementValueCursor = PlacementHead;
     while (PlacementValueCursor != 0) {
         const TPlacementNode *With; /* with PlacementValueCursor^ */
         With = PlacementValueCursor;
-        if (MAP_CELL(TileOwnerIdMap, With->CellX, With->CellY) == ActorIndex)
+        if (TileOwnerIdMap[With->CellX][With->CellY] == ActorIndex)
             AccountingTotal = BuildingPrices[With->Kind].BasePrice + AccountingTotal;
         PlacementValueCursor = PlacementValueCursor->Next;
     }
-    Result = AccountingTotal;
-    return Result;
+    return AccountingTotal;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010c6e */
-/* FRAME 12 */
 int32_t ComputeActorNetWorth(uint8_t ActorIndex)
 {
-    int32_t Result, PropertyValue, CashMinusLoans;
+    int32_t PropertyValue, CashMinusLoans;
     PropertyValue = ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
-    CashMinusLoans = LONG_DIFFERENCE(GetActorLoanBalance(ActorIndex), GetActorBalance(ActorIndex));
+    CashMinusLoans = GetActorBalance(ActorIndex) - GetActorLoanBalance(ActorIndex);
     if (CashMinusLoans > 0) {
-        if (LONG_DIFFERENCE(PropertyValue, LONG_DIFFERENCE(CashMinusLoans, 0x7FFFFFFF)) < 0) /* MaxLongInt */
-            Result = 0x7FFFFFFF;
-        else
-            Result = LONG_SUM(CashMinusLoans, PropertyValue);
-    } else
-        Result = LONG_SUM(CashMinusLoans, PropertyValue);
-    return Result;
+        if (0x7FFFFFFF - CashMinusLoans - PropertyValue < 0) /* MaxLongInt */
+            return 0x7FFFFFFF;
+        return PropertyValue + CashMinusLoans;
+    }
+    return PropertyValue + CashMinusLoans;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010d10 */
-/* FRAME 4 */
 int32_t NEAR NormalizeScorePercent(int32_t Score, int8_t BoundsIndex)
 {
-    int32_t Result;
     if (PercentLowerBounds[BoundsIndex] == 0 && PercentUpperBounds[BoundsIndex] == MAXIMUM_PERCENT)
-        Result = MaxInt32(0, MinInt32(MAXIMUM_PERCENT, Score));
-    else
-        Result = MaxInt32(
-            0, MinInt32(MAXIMUM_PERCENT,
-                        LONG_QUOTIENT(
-                            LONG_DIFFERENCE(PercentLowerBounds[BoundsIndex], PercentUpperBounds[BoundsIndex]),
-                            LONG_PRODUCT(MAXIMUM_PERCENT, LONG_DIFFERENCE(PercentLowerBounds[BoundsIndex], Score)))));
-    return Result;
+        return MaxInt32(0, MinInt32(MAXIMUM_PERCENT, Score));
+    return MaxInt32(0,
+                    MinInt32(MAXIMUM_PERCENT, (Score - PercentLowerBounds[BoundsIndex]) * MAXIMUM_PERCENT /
+                                                  (PercentUpperBounds[BoundsIndex] - PercentLowerBounds[BoundsIndex])));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010de9 */
-/* FRAME 4 */
 int32_t NEAR ApplyWeightedScoreFactor(int32_t Score, int32_t Factor, int8_t WeightIndex)
 {
-    int32_t Result;
-    Result = MaxInt32(
-        0, MinInt32(
-               MAXIMUM_PERCENT,
-               LONG_QUOTIENT(
-                   WeightDenominators[WeightIndex],
-                   LONG_SUM(LONG_QUOTIENT(50, LONG_PRODUCT(Factor, LONG_PRODUCT(Score, WeightNumerators[WeightIndex]))),
-                            LONG_PRODUCT(Score, LONG_DIFFERENCE(WeightNumerators[WeightIndex],
-                                                                WeightDenominators[WeightIndex]))))));
-    return Result;
+    return MaxInt32(
+        0, MinInt32(MAXIMUM_PERCENT, ((WeightDenominators[WeightIndex] - WeightNumerators[WeightIndex]) * Score +
+                                      WeightNumerators[WeightIndex] * Score * Factor / 50) /
+                                         WeightDenominators[WeightIndex]));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010ea1 */
-/* FRAME 4 */
 int32_t NEAR BlendTowardTargetScore(int32_t CurrentScore, int32_t TargetScore, int8_t WeightIndex)
 {
-    int32_t Result;
-    Result = MaxInt32(
-        0, MinInt32(MAXIMUM_PERCENT, LONG_SUM(LONG_QUOTIENT(WeightDenominators[WeightIndex],
-                                                            LONG_SUM(WeightDenominators[WeightIndex] / 2,
-                                                                     LONG_PRODUCT(WeightNumerators[WeightIndex],
-                                                                                  TargetScore - CurrentScore))),
-                                              CurrentScore)));
-    return Result;
+    return MaxInt32(
+        0, MinInt32(MAXIMUM_PERCENT, CurrentScore + ((TargetScore - CurrentScore) * WeightNumerators[WeightIndex] +
+                                                     WeightDenominators[WeightIndex] / 2) /
+                                                        WeightDenominators[WeightIndex]));
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010f37 */
 #define NEUTRAL_PERCENT 50
@@ -537,79 +420,68 @@ int32_t NEAR BlendTowardTargetScore(int32_t CurrentScore, int32_t TargetScore, i
 #define APPLY_SCORE(Score, Percent, Index) ApplyWeightedScoreFactor(Score, NormalizeScorePercent(Percent, Index), Index)
 #define SHARE(Part, Whole) ((Part) * NEUTRAL_PERCENT / (Whole))
 #define CATEGORY_SHARE(Category) SHARE(BOARD.CategoryValues[(Category) - 3], BOARD.Total)
-#define BAND_SHARE(Row)                                                                                                \
-    LONG_QUOTIENT(BOARD.Bands[L.BandIndex], BOARD.CategoryRows[Row].Bands[L.BandIndex] * NEUTRAL_PERCENT)
-#define BOARD L.With->Boards[0]
-#define CAPACITY (int32_t)(int)PlacementRules[L.WithNode->Kind].Capacity
-/* FRAME 236 */
+#define BAND_SHARE(Row) ((int32_t)(BOARD.CategoryRows[Row].Bands[BandIndex] * NEUTRAL_PERCENT) / BOARD.Bands[BandIndex])
+#define BOARD With->Boards[0]
+#define CAPACITY (int32_t)(int)PlacementRules[WithNode->Kind].Capacity
 void NEAR UpdateRegionCompositeScores(TRegionState *RegionState)
 {
-    struct {
-        TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
-        TRegionState *With;                /* with RegionState^ */
-        int BandIndex;
-        TRegionStatisticsRow Capacity, WeightedScore;
-        uint8_t Unused;
-        int8_t CategoryIndex;
-        TRegionStatisticsRow Transformed[3];
-        int32_t TileBalance;
-    } L;
+    int32_t TileBalance;
+    TRegionStatisticsRow Transformed[3];
+    int8_t CategoryIndex;
+    TRegionStatisticsRow WeightedScore, Capacity;
+    int BandIndex;
+    TRegionState *With;                      /* with RegionState^ */
+    const TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
     if (RegionState != 0) {
-        L.With = RegionState;
-        if (L.With->LandTileCount > 0) {
-            L.TileBalance =
-                LONG_DIFFERENCE((uint32_t)L.With->SecondaryRegionCount, (uint32_t)L.With->PalmAndFootprintCount);
-            L.TileBalance =
-                LONG_QUOTIENT((uint32_t)L.With->LandTileCount, L.TileBalance * NEUTRAL_PERCENT) + NEUTRAL_PERCENT;
-            L.With->TileCountBalancePercent = MaxInt32(MinInt32(L.TileBalance, MAXIMUM_PERCENT), 0);
+        With = RegionState;
+        if (With->LandTileCount > 0) {
+            TileBalance = (uint32_t)With->PalmAndFootprintCount - (uint32_t)With->SecondaryRegionCount;
+            TileBalance = TileBalance * NEUTRAL_PERCENT / (uint32_t)With->LandTileCount + NEUTRAL_PERCENT;
+            With->TileCountBalancePercent = MaxInt32(MinInt32(TileBalance, MAXIMUM_PERCENT), 0);
         } else
-            L.With->TileCountBalancePercent = NEUTRAL_PERCENT;
-        L.WeightedScore.Total = 0;
-        L.Capacity.Total = 0;
-        for (L.BandIndex = 0;; L.BandIndex++) {
-            L.WeightedScore.Bands[L.BandIndex] = 0;
-            L.Capacity.Bands[L.BandIndex] = 0;
-            if (L.BandIndex == BAND_COUNT - 1)
-                break;
+            With->TileCountBalancePercent = NEUTRAL_PERCENT;
+        WeightedScore.Total = 0;
+        Capacity.Total = 0;
+        for (BandIndex = 0; BandIndex <= BAND_COUNT - 1; BandIndex++) {
+            WeightedScore.Bands[BandIndex] = 0;
+            Capacity.Bands[BandIndex] = 0;
         }
-        for (SecondChildReferenceCursor = L.With->SecondChildReferences; SecondChildReferenceCursor != 0;
+        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
              SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
-            _AL = (ClassCategories + 1)[(int)PlacementRules[L.WithNode->Kind].ClassID];
-            if (_AL == 1) {
-                L.WeightedScore.Bands[L.WithNode->ValueBand] =
-                    LONG_SUM(LONG_PRODUCT(CAPACITY, (uint32_t)L.WithNode->ValueBand),
-                             L.WeightedScore.Bands[L.WithNode->ValueBand]);
-                L.Capacity.Bands[L.WithNode->ValueBand] = LONG_SUM(CAPACITY, L.Capacity.Bands[L.WithNode->ValueBand]);
-            } else if (_AL == 2) {
-                L.WeightedScore.Total =
-                    LONG_SUM(LONG_PRODUCT(CAPACITY, (uint32_t)L.WithNode->ValueRatioScore), L.WeightedScore.Total);
-                L.Capacity.Total = LONG_SUM(CAPACITY, L.Capacity.Total);
+            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+            switch ((ClassCategories + 1)[(int)PlacementRules[WithNode->Kind].ClassID]) {
+                case 1:
+                    WeightedScore.Bands[WithNode->ValueBand] =
+                        WeightedScore.Bands[WithNode->ValueBand] + (uint32_t)WithNode->ValueBand * CAPACITY;
+                    Capacity.Bands[WithNode->ValueBand] = Capacity.Bands[WithNode->ValueBand] + CAPACITY;
+                    break;
+                case 2:
+                    WeightedScore.Total = WeightedScore.Total + (uint32_t)WithNode->ValueRatioScore * CAPACITY;
+                    Capacity.Total = Capacity.Total + CAPACITY;
+                    break;
             }
         }
-        if (L.Capacity.Total > 0)
-            L.With->WeightedMeanPercent = L.WeightedScore.Total / L.Capacity.Total;
+        if (Capacity.Total > 0)
+            With->WeightedMeanPercent = WeightedScore.Total / Capacity.Total;
         else
-            L.With->WeightedMeanPercent = NEUTRAL_PERCENT;
+            With->WeightedMeanPercent = NEUTRAL_PERCENT;
         /* each band overwrites the mean, so the last one wins */
-        for (L.BandIndex = 0;; L.BandIndex++) {
-            if (L.Capacity.Bands[L.BandIndex] > 0)
-                L.With->WeightedMeanPercent = L.WeightedScore.Bands[L.BandIndex] / L.Capacity.Bands[L.BandIndex];
+        for (BandIndex = 0; BandIndex <= BAND_COUNT - 1; BandIndex++) {
+            if (Capacity.Bands[BandIndex] > 0)
+                With->WeightedMeanPercent = WeightedScore.Bands[BandIndex] / Capacity.Bands[BandIndex];
             else
-                L.With->WeightedMeanPercent = NEUTRAL_PERCENT;
-            if (L.BandIndex == BAND_COUNT - 1)
-                break;
+                With->WeightedMeanPercent = NEUTRAL_PERCENT;
         }
         if (BOARD.Total > 0)
-            L.With->CompositePercent = APPLY_SCORE(
+            With->CompositePercent = APPLY_SCORE(
                 APPLY_SCORE(
                     APPLY_SCORE(
                         APPLY_SCORE(
                             APPLY_SCORE(
                                 APPLY_SCORE(APPLY_SCORE(ApplyWeightedScoreFactor(
-                                                            NEUTRAL_PERCENT, (uint32_t)L.With->TileCountBalancePercent,
+                                                            NEUTRAL_PERCENT, (uint32_t)With->TileCountBalancePercent,
                                                             TILE_BALANCE_SCORE),
-                                                        (uint32_t)L.With->WeightedMeanPercent, WEIGHTED_MEAN_SCORE),
+                                                        (uint32_t)With->WeightedMeanPercent, WEIGHTED_MEAN_SCORE),
                                             CATEGORY_SHARE(4), 26),
                                 CATEGORY_SHARE(3), 27),
                             CATEGORY_SHARE(5), 28),
@@ -617,53 +489,43 @@ void NEAR UpdateRegionCompositeScores(TRegionState *RegionState)
                     CATEGORY_SHARE(8), 30),
                 CATEGORY_SHARE(9), 31);
         else {
-            L.With->CompositePercent = L.With->TileCountBalancePercent;
-            ARM_ENDS();
+            With->CompositePercent = With->TileCountBalancePercent;
         }
         if (BOARD.Total > 0) {
-            for (L.CategoryIndex = 0;; L.CategoryIndex++) {
-                RecordStore(&BOARD.CategoryRows[L.CategoryIndex], &L.Transformed[L.CategoryIndex],
+            for (CategoryIndex = 0; CategoryIndex <= 2; CategoryIndex++) {
+                RecordStore(&BOARD.CategoryRows[CategoryIndex], &Transformed[CategoryIndex],
                             sizeof(TRegionStatisticsRow));
-                TransformStatisticsVector(&L.Transformed[L.CategoryIndex]);
-                if (L.CategoryIndex == 2)
-                    break;
+                TransformStatisticsVector(&Transformed[CategoryIndex]);
             }
-            for (L.BandIndex = 0;; L.BandIndex++) {
-                if (BOARD.Bands[L.BandIndex] > 0)
-                    L.With->BandCompositePercents[L.BandIndex] =
-                        APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(NEUTRAL_PERCENT,
-                                                                        (uint32_t)L.With->BandScoreInputs[L.BandIndex],
-                                                                        FIRST_BAND_SCORE),
-                                                            BAND_SHARE(0), FIRST_BAND_SCORE + 1),
-                                                BAND_SHARE(1), FIRST_BAND_SCORE + 2),
-                                    BAND_SHARE(2), FIRST_BAND_SCORE + 3);
+            for (BandIndex = 0; BandIndex <= BAND_COUNT - 1; BandIndex++) {
+                if (BOARD.Bands[BandIndex] > 0)
+                    With->BandCompositePercents[BandIndex] = APPLY_SCORE(
+                        APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(NEUTRAL_PERCENT, (uint32_t)With->BandScoreInputs[BandIndex],
+                                                            FIRST_BAND_SCORE),
+                                                BAND_SHARE(0), FIRST_BAND_SCORE + 1),
+                                    BAND_SHARE(1), FIRST_BAND_SCORE + 2),
+                        BAND_SHARE(2), FIRST_BAND_SCORE + 3);
                 else
-                    L.With->BandCompositePercents[L.BandIndex] = NEUTRAL_PERCENT;
-                if (L.BandIndex == BAND_COUNT - 1)
-                    break;
+                    With->BandCompositePercents[BandIndex] = NEUTRAL_PERCENT;
             }
         } else
-            for (L.BandIndex = 0;; L.BandIndex++) {
-                L.With->BandCompositePercents[L.BandIndex] = NEUTRAL_PERCENT;
-                if (L.BandIndex == BAND_COUNT - 1)
-                    break;
+            for (BandIndex = 0; BandIndex <= BAND_COUNT - 1; BandIndex++) {
+                With->BandCompositePercents[BandIndex] = NEUTRAL_PERCENT;
             }
     }
 }
 #undef BOARD
 #undef CAPACITY
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000115dd */
-/* FRAME 10 */
 void NEAR AdjustOriginActorsNearClearRegionRoadTile(uint16_t ActorKind)
 {
     int TargetY, TargetX, ActiveActorCount;
     const TOriginActorAllocationView *With; /* with SecondChildAccountingCursor^ */
     With = SecondChildAccountingCursor;
-    ActiveActorCount = MAP_CELL(PrimaryActorTileStateMap, With->OriginTileX, With->OriginTileY);
+    ActiveActorCount = PrimaryActorTileStateMap[With->OriginTileX][With->OriginTileY];
     if (ActiveActorCount == 255)
         ActiveActorCount = 0;
     if ((With->CapacityPercent - 1) / 20 >= ActiveActorCount) {
@@ -672,20 +534,19 @@ void NEAR AdjustOriginActorsNearClearRegionRoadTile(uint16_t ActorKind)
                                             (uint16_t *)&TargetY) != TILE_DISTANCE_NOT_FOUND)
             if (TrySpawnOriginLinkedActor(MAKE_LONG(With->OriginTileX, With->OriginTileY), TargetY, TargetX, ActorKind))
                 STORE_ACTOR_COUNT(ActiveActorCount + 1);
-    } else if (RIGHT_FIRST(_SI, (With->CapacityPercent - 1) / 20, <, ActiveActorCount - 1) && ActiveActorCount != 0)
+    } else if (((With->CapacityPercent - 1) / 20 < ActiveActorCount - 1) && ActiveActorCount != 0)
         RemoveFirstOriginLinkedActor(With->OriginTileY, With->OriginTileX);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000116be */
-/* FRAME 10 */
 void NEAR AdjustOriginActorsNearClearFlatWaterTile(uint16_t ActorKind)
 {
     int TargetY, TargetX, ActiveActorCount;
     const TOriginActorAllocationView *With; /* with SecondChildAccountingCursor^ */
     With = SecondChildAccountingCursor;
-    ActiveActorCount = MAP_CELL(PrimaryActorTileStateMap, With->OriginTileX, With->OriginTileY);
+    ActiveActorCount = PrimaryActorTileStateMap[With->OriginTileX][With->OriginTileY];
     if (ActiveActorCount == 255)
         ActiveActorCount = 0;
     if ((With->CapacityPercent - 1) / 20 >= ActiveActorCount) {
@@ -694,7 +555,7 @@ void NEAR AdjustOriginActorsNearClearFlatWaterTile(uint16_t ActorKind)
                                            (uint16_t *)&TargetY) != TILE_DISTANCE_NOT_FOUND)
             if (TrySpawnOriginLinkedActor(MAKE_LONG(With->OriginTileX, With->OriginTileY), TargetY, TargetX, ActorKind))
                 STORE_ACTOR_COUNT(ActiveActorCount + 1);
-    } else if (RIGHT_FIRST(_SI, (With->CapacityPercent - 1) / 20, <, ActiveActorCount - 1) && ActiveActorCount != 0)
+    } else if (((With->CapacityPercent - 1) / 20 < ActiveActorCount - 1) && ActiveActorCount != 0)
         RemoveFirstOriginLinkedActor(With->OriginTileY, With->OriginTileX);
 }
 #endif
@@ -703,109 +564,98 @@ void NEAR AdjustOriginActorsNearClearFlatWaterTile(uint16_t ActorKind)
 /* ADDRESS: MAIN 0x0001179f */
 uint8_t NEAR IsClearGroundTileInRegion(uint16_t RegionId, int X, int Y)
 {
-    uint8_t Result, IsClear;
+    uint8_t IsClear;
     IsClear = 0;
     /* base kind 0: sand */
     if (IsValidMapPoint(X, Y) && GetRegionIdAtCell(X, Y) == RegionId && TerrainBaseKindMap[X][Y] == 0 &&
         TerrainSlopeKindMap[X][Y] == 16 && StructureTileKindMap[X][Y] == 255 && TileOwnerIdMap[X][Y] == 0 &&
         TerrainHeightMap[X][Y] == 1)
         IsClear = 1;
-    Result = IsClear;
-    return Result;
+    return IsClear;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011848 */
 #define LAST_CLEAR_GROUND_RADIUS 6
 #define KEEP_IF_CLEAR()                                                                                                \
-    if (IsClearGroundTileInRegion(L.RegionId, L.X, L.Y)) {                                                             \
-        L.Found = 1;                                                                                                   \
-        L.Result = 1;                                                                                                  \
+    if (IsClearGroundTileInRegion(RegionId, X, Y)) {                                                                   \
+        Found = 1;                                                                                                     \
+        Result = 1;                                                                                                    \
     }
-/* FRAME 20 */
-/* IF CHAIN */
 uint8_t NEAR FindClearGroundAroundFootprint(int AnchorY, int AnchorX, int32_t *Position)
 {
-    struct {
-        int EndY, EndX, StartY, StartX;
-        uint8_t Unused, Found;
-        int Radius, Y, X;
-        uint16_t RegionId;
-        uint8_t UnusedToo, Result;
-    } L;
-    L.StartX = AnchorX;
-    L.StartY = AnchorY;
-    L.EndX = Footprints[MAP_CELL(StructureTileKindMap, L.StartX, L.StartY)].Width + L.StartX - 1;
-    L.EndY = Footprints[MAP_CELL(StructureTileKindMap, L.StartX, L.StartY)].Height + L.StartY - 1;
-    L.RegionId = GetRegionIdAtCell(L.StartX, L.StartY);
-    L.Found = 0;
-    L.Radius = 1;
-    while (L.Found == 0 && L.Radius <= LAST_CLEAR_GROUND_RADIUS) {
-        L.X = L.StartX - L.Radius;
+    uint8_t Result;
+    uint16_t RegionId;
+    int X, Y, Radius;
+    uint8_t Found;
+    int StartX, StartY, EndX, EndY;
+    StartX = AnchorX;
+    StartY = AnchorY;
+    EndX = Footprints[StructureTileKindMap[StartX][StartY]].Width + StartX - 1;
+    EndY = Footprints[StructureTileKindMap[StartX][StartY]].Height + StartY - 1;
+    RegionId = GetRegionIdAtCell(StartX, StartY);
+    Found = 0;
+    Radius = 1;
+    while (Found == 0 && Radius <= LAST_CLEAR_GROUND_RADIUS) {
+        X = StartX - Radius;
         /* the rows above and below; each test of Found repeats the loop's, as the original does */
-        while (L.Found == 0 && L.EndX + L.Radius >= L.X) {
-            if (L.Found == 0) {
-                L.Y = L.StartY - L.Radius;
+        while (Found == 0 && EndX + Radius >= X) {
+            if (Found == 0) {
+                Y = StartY - Radius;
                 KEEP_IF_CLEAR();
             }
-            if (L.Found == 0) {
-                L.Y = L.EndY + L.Radius;
+            if (Found == 0) {
+                Y = EndY + Radius;
                 KEEP_IF_CLEAR();
             }
-            if (L.Found == 0)
-                L.X++;
+            if (Found == 0)
+                X++;
         }
-        if (L.Found == 0)
-            L.Y = L.StartY - L.Radius + 1;
-        while (L.Found == 0 && L.EndY + L.Radius - 1 >= L.Y) { /* the columns to the left and right */
-            if (L.Found == 0) {
-                L.X = L.StartX - L.Radius;
+        if (Found == 0)
+            Y = StartY - Radius + 1;
+        while (Found == 0 && EndY + Radius - 1 >= Y) { /* the columns to the left and right */
+            if (Found == 0) {
+                X = StartX - Radius;
                 KEEP_IF_CLEAR();
             }
-            if (L.Found == 0) {
-                L.X = L.EndX + L.Radius;
+            if (Found == 0) {
+                X = EndX + Radius;
                 KEEP_IF_CLEAR();
             }
-            if (L.Found == 0)
-                L.Y++;
+            if (Found == 0)
+                Y++;
         }
-        L.Radius++;
+        Radius++;
     }
-    if (L.Found == 0)
-        L.Result = 0;
+    if (Found == 0)
+        Result = 0;
     else {
-        ((TPoint *)Position)->X = L.X;
-        ((TPoint *)Position)->Y = L.Y;
+        ((TPoint *)Position)->X = X;
+        ((TPoint *)Position)->Y = Y;
     }
-    return L.Result;
+    return Result;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000119ea */
-/* FRAME 8 */
 void NEAR AddTouristTileNearNode(void)
 {
-    struct {
-        TTouristTileStorageView *With; /* with FirstChildAccountingCursor^ */
-        int32_t NewTilePosition;
-    } L;
-    L.With = FirstChildAccountingCursor;
-    if (FindClearGroundAroundFootprint(L.With->AnchorTileY, L.With->AnchorTileX, &L.NewTilePosition)) {
-        PlaceTouristTile(HIGH_WORD(L.NewTilePosition), LOW_WORD(L.NewTilePosition),
-                         MAP_CELL(TileOwnerIdMap, L.With->AnchorTileX, L.With->AnchorTileY));
-        L.With->TileCount++;
-        LONG_STORE(L.NewTilePosition, &L.With->TilePositions[L.With->TileCount]);
+    int32_t NewTilePosition;
+    TTouristTileStorageView *With; /* with FirstChildAccountingCursor^ */
+    With = FirstChildAccountingCursor;
+    if (FindClearGroundAroundFootprint(With->AnchorTileY, With->AnchorTileX, &NewTilePosition)) {
+        PlaceTouristTile(HIGH_WORD(NewTilePosition), LOW_WORD(NewTilePosition),
+                         TileOwnerIdMap[With->AnchorTileX][With->AnchorTileY]);
+        With->TileCount++;
+        With->TilePositions[With->TileCount] = NewTilePosition;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011a52 */
-/* FRAME 4 */
 void NEAR RemoveLastStoredTouristTile(void)
 {
     TTouristTileStorageView *Node;
@@ -817,25 +667,19 @@ void NEAR RemoveLastStoredTouristTile(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011a81 */
-/* FRAME 8 */
 void NEAR RandomizeStoredTouristTileVariant(void)
 {
-    struct {
-        TPoint *Tile;
-        TTouristTileStorageView *Node;
-    } L;
-    L.Node = FirstChildAccountingCursor;
-    L.Tile = (TPoint *)&L.Node->TilePositions[Random(L.Node->TileCount) + 1];
-    _CL = Random(Footprints[TOURIST_TILE_KIND].VariantCount);
-    MAP_CELL(TileVisualVariantMap, L.Tile->X, L.Tile->Y) = _CL;
-    RedrawMapRect(L.Tile->X, L.Tile->Y, 1, 1);
+    TTouristTileStorageView *Node;
+    const TPoint *Tile;
+    Node = FirstChildAccountingCursor;
+    Tile = (TPoint *)&Node->TilePositions[Random(Node->TileCount) + 1];
+    TileVisualVariantMap[Tile->X][Tile->Y] = Random(Footprints[TOURIST_TILE_KIND].VariantCount);
+    RedrawMapRect(Tile->X, Tile->Y, 1, 1);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011aea */
-/* FRAME 4 */
 void NEAR AdjustStoredTouristTileCount(uint8_t TargetCount)
 {
     const TTouristTileStorageView *With; /* with FirstChildAccountingCursor^ */
@@ -845,51 +689,57 @@ void NEAR AdjustStoredTouristTileCount(uint8_t TargetCount)
     else if (With->TileCount > TargetCount)
         RemoveLastStoredTouristTile();
     else {
-        _AX = Random(5);
-        if (_AX == 0) {
-            if (TargetCount < 5)
-                AddTouristTileNearNode();
-        } else if (_AX == 1) {
-            if (TargetCount > 0)
-                RemoveLastStoredTouristTile();
-        } else if (TargetCount > 0)
-            RandomizeStoredTouristTileVariant();
-    }
-}
-#endif
-#pragma option -O
-
-#pragma option -O- /* -O cross-jumps the arm tails */
-#ifdef SPLICE
-/* ADDRESS: MAIN 0x00011b4b */
-/* FRAME 4 */
-void UpdateClassZeroNodeTouristTiles(void)
-{
-    const TAccountingClassZeroNode *With; /* with FirstChildAccountingCursor^ */
-    for (FirstChildAccountingCursor = FirstRegionChildHeadOffset; FirstChildAccountingCursor != 0;
-         FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next) {
-        With = FirstChildAccountingCursor;
-        if (Random(30) == 0) {
-            _AX = With->ClassZeroCount;
-            if (IN_RANGE((int)_AX, 0, 2))
-                AdjustStoredTouristTileCount(0);
-            else if (IN_RANGE((int)_AX, 3, 10))
-                AdjustStoredTouristTileCount(1);
-            else if (IN_RANGE((int)_AX, 11, 30))
-                AdjustStoredTouristTileCount(2);
-            else if (IN_RANGE((int)_AX, 31, 60))
-                AdjustStoredTouristTileCount(3);
-            else if (IN_RANGE((int)_AX, 61, 110))
-                AdjustStoredTouristTileCount(4);
-            else
-                AdjustStoredTouristTileCount(5);
+        switch (Random(5)) {
+            case 0:
+                if (TargetCount < 5)
+                    AddTouristTileNearNode();
+                break;
+            case 1:
+                if (TargetCount > 0)
+                    RemoveLastStoredTouristTile();
+                break;
+            default:
+                if (TargetCount > 0)
+                    RandomizeStoredTouristTileVariant();
+                break;
         }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
+#ifdef SPLICE
+/* ADDRESS: MAIN 0x00011b4b */
+void UpdateClassZeroNodeTouristTiles(void)
+{
+    for (FirstChildAccountingCursor = FirstRegionChildHeadOffset; FirstChildAccountingCursor != 0;
+         FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next) {
+        const TAccountingClassZeroNode *With = FirstChildAccountingCursor;
+        if (Random(30) == 0) {
+            switch (With->ClassZeroCount) {
+                case 0 ... 2:
+                    AdjustStoredTouristTileCount(0);
+                    break;
+                case 3 ... 10:
+                    AdjustStoredTouristTileCount(1);
+                    break;
+                case 11 ... 30:
+                    AdjustStoredTouristTileCount(2);
+                    break;
+                case 31 ... 60:
+                    AdjustStoredTouristTileCount(3);
+                    break;
+                case 61 ... 110:
+                    AdjustStoredTouristTileCount(4);
+                    break;
+                default:
+                    AdjustStoredTouristTileCount(5);
+                    break;
+            }
+        }
+    }
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011bf7 */
 /* VALUE ARGS */ extern void NEAR UpdateRegionCompositeScores(TRegionState *RegionState);
@@ -910,39 +760,35 @@ void UpdateClassZeroNodeTouristTiles(void)
 #define OWNER_LEDGER(Row) OwnerLedger[Row][OWNER(With)]
 #define LAST_ACTOR ActorCountBytes[1]
 #define ACTOR_LIQUIDATION_EVENT 10
-#define OWNER(Node) MAP_CELL(TileOwnerIdMap, (Node)->TileX, (Node)->TileY)
+#define OWNER(Node) TileOwnerIdMap[(Node)->TileX][(Node)->TileY]
 #define CAPACITY(Node) (int32_t)(int)PlacementRules[(Node)->Kind].Capacity
 #define NODE_CLASS(Node) (ClassCategories + 1)[(int)PlacementRules[(Node)->Kind].ClassID]
 #define LAST_TILE_X(Node) (Footprints[(Node)->Kind].Width + (Node)->TileX - 1)
 #define LAST_TILE_Y(Node) (Footprints[(Node)->Kind].Height + (Node)->TileY - 1)
 /* Score, weighted by the owner's rating and advertising and by the tourist wave */
 #define OWNER_SCORES(Score, Index)                                                                                     \
-    APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(Score, (uint32_t)(ActorStatusPtr->Ratings - 1)[OWNER(L.WithNode)], Index),     \
-                            (uint32_t)(ActorStatusPtr->AdvertisingLevels - 1)[OWNER(L.WithNode)], (Index) + 1),        \
+    APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(Score, (uint32_t)ActorStatusPtr->Ratings[OWNER(WithNode) - 1], Index),         \
+                            (uint32_t)ActorStatusPtr->AdvertisingLevels[OWNER(WithNode) - 1], (Index) + 1),            \
                 (uint32_t)GlobalStatistics->WaveValue, (Index) + 2)
 /* phase 2 */
 static void ClearLedger(void)
 {
     int Last;
     Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            LEDGER(CLASS_0_INCOME) = 0;
-            LEDGER(CLASS_1_INCOME) = 0;
-            LEDGER(CLASS_2_INCOME) = 0;
-            LEDGER(CLASS_3_INCOME) = 0;
-            LEDGER(CLASS_0_UPKEEP) = 0;
-            LEDGER(CLASS_1_UPKEEP) = 0;
-            LEDGER(CLASS_2_UPKEEP) = 0;
-            LEDGER(CLASS_3_UPKEEP) = 0;
-            LEDGER(COMPANY_CHARGE) = 0;
-            LEDGER(PROPERTY_CHARGE) = 0;
-            LEDGER(LOAN_INTEREST) = 0;
-            LEDGER(BALANCE_CHANGE) = 0;
-            if (AccountingLoopIndex == Last)
-                break;
-        }
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        LEDGER(CLASS_0_INCOME) = 0;
+        LEDGER(CLASS_1_INCOME) = 0;
+        LEDGER(CLASS_2_INCOME) = 0;
+        LEDGER(CLASS_3_INCOME) = 0;
+        LEDGER(CLASS_0_UPKEEP) = 0;
+        LEDGER(CLASS_1_UPKEEP) = 0;
+        LEDGER(CLASS_2_UPKEEP) = 0;
+        LEDGER(CLASS_3_UPKEEP) = 0;
+        LEDGER(COMPANY_CHARGE) = 0;
+        LEDGER(PROPERTY_CHARGE) = 0;
+        LEDGER(LOAN_INTEREST) = 0;
+        LEDGER(BALANCE_CHANGE) = 0;
+    }
 }
 
 /* phase 4: advertising, property and loans */
@@ -953,24 +799,16 @@ static void ChargeCompanies(void)
     OwnerLedger[PROPERTY_CHARGE][PLAYER] = -ComputeSelectedPropertyValueCharge();
     OwnerLedger[LOAN_INTEREST][PLAYER] = GetActorLoanInterestCharge(PLAYER);
     Last = LAST_ACTOR;
-    _AX = 2;
-    if ((int)_AX <= Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            LEDGER(LOAN_INTEREST) = GetActorLoanInterestCharge(AccountingLoopIndex) / 6;
-            if (AccountingLoopIndex == Last)
-                break;
-        }
+    for (AccountingLoopIndex = 2; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        LEDGER(LOAN_INTEREST) = GetActorLoanInterestCharge(AccountingLoopIndex) / 6;
+    }
     OwnerLedger[PROPERTY_CHARGE][PLAYER] = OwnerLedger[PROPERTY_CHARGE][PLAYER] - AnnualFixedCharge;
     Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            AccountingTotal = -LEDGER(LOAN_INTEREST) + LEDGER(PROPERTY_CHARGE) - LEDGER(COMPANY_CHARGE);
-            LEDGER(BALANCE_CHANGE) = LEDGER(BALANCE_CHANGE) + AccountingTotal;
-            AdjustActorBalance(AccountingTotal, AccountingLoopIndex);
-            if (AccountingLoopIndex == Last)
-                break;
-        }
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        AccountingTotal = -LEDGER(LOAN_INTEREST) + LEDGER(PROPERTY_CHARGE) - LEDGER(COMPANY_CHARGE);
+        LEDGER(BALANCE_CHANGE) = LEDGER(BALANCE_CHANGE) + AccountingTotal;
+        AdjustActorBalance(AccountingTotal, AccountingLoopIndex);
+    }
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 9, -OwnerLedger[COMPANY_CHARGE][PLAYER], FinanceMenuFormPtr);
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 10, -OwnerLedger[LOAN_INTEREST][PLAYER], FinanceMenuFormPtr);
     AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, OwnerLedger[PROPERTY_CHARGE][PLAYER], FinanceMenuFormPtr);
@@ -980,29 +818,23 @@ static void ChargeCompanies(void)
 /* phase 6: the capacity of class 0, by fee band */
 static void SumClassZeroCapacity(void)
 {
-    struct {
-        TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
-        TRegionState *With;                 /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                       /* with RegionAccountingCursor^ */
+    const TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        L.With->Boards[0].Total = 0;
-        for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
-            L.With->Boards[0].Bands[AccountingLoopIndex] = 0;
-            if (AccountingLoopIndex == BAND_COUNT - 1)
-                break;
+        With = RegionAccountingCursor;
+        With->Boards[0].Total = 0;
+        for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
+            With->Boards[0].Bands[AccountingLoopIndex] = 0;
         }
-        for (FirstChildReferenceCursor = L.With->FirstChildReferences; FirstChildReferenceCursor != 0;
+        for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
-            L.With->Boards[0].Bands[QuantizeBaseValueBand(L.WithNode->Fee)] =
-                LONG_SUM(L.With->Boards[0].Bands[QuantizeBaseValueBand(L.WithNode->Fee)], CAPACITY(L.WithNode));
+            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            With->Boards[0].Bands[QuantizeBaseValueBand(WithNode->Fee)] =
+                CAPACITY(WithNode) + With->Boards[0].Bands[QuantizeBaseValueBand(WithNode->Fee)];
         }
-        for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
-            L.With->Boards[0].Total = L.With->Boards[0].Bands[AccountingLoopIndex] + L.With->Boards[0].Total;
-            if (AccountingLoopIndex == BAND_COUNT - 1)
-                break;
+        for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
+            With->Boards[0].Total = With->Boards[0].Bands[AccountingLoopIndex] + With->Boards[0].Total;
         }
     }
 }
@@ -1053,26 +885,24 @@ static void RateClassZeroValues(void)
 /* phase 16 */
 static void RequestClassZero(void)
 {
-    struct {
-        TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
-        TRegionState *With;                 /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                 /* with RegionAccountingCursor^ */
+    TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        for (FirstChildReferenceCursor = L.With->FirstChildReferences; FirstChildReferenceCursor != 0;
+        With = RegionAccountingCursor;
+        for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
             FirstWeightedScore =
                 OWNER_SCORES(ApplyWeightedScoreFactor(
-                                 ApplyWeightedScoreFactor(NEUTRAL_PERCENT, (uint32_t)L.With->CompositePercent, 3),
-                                 (uint32_t)L.With->BandCompositePercents[QuantizeBaseValueBand(L.WithNode->Fee)], 4),
+                                 ApplyWeightedScoreFactor(NEUTRAL_PERCENT, (uint32_t)With->CompositePercent, 3),
+                                 (uint32_t)With->BandCompositePercents[QuantizeBaseValueBand(WithNode->Fee)], 4),
                              5);
             SecondWeightedScore = ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor((uint32_t)AccountingScoreBytes[0], FirstWeightedScore, 9),
-                (uint32_t)L.WithNode->ValueRatioScore, 8);
-            L.WithNode->RequestedQuantity = MinInt32(
-                CAPACITY(L.WithNode), (CAPACITY(L.WithNode) * SecondWeightedScore + NEUTRAL_PERCENT) / MAXIMUM_PERCENT);
+                (uint32_t)WithNode->ValueRatioScore, 8);
+            WithNode->RequestedQuantity = MinInt32(
+                CAPACITY(WithNode), (CAPACITY(WithNode) * SecondWeightedScore + NEUTRAL_PERCENT) / MAXIMUM_PERCENT);
         }
     }
 }
@@ -1080,17 +910,16 @@ static void RequestClassZero(void)
 /* phase 18 */
 static void SumRequests(void)
 {
-    struct {
-        TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
-        TRegionState *Unused;
-    } L;
+    TRegionState *Unused;
+    const TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    (void)Unused;
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         for (FirstChildReferenceCursor = RegionAccountingCursor->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
             RegionAccountingCursor->RequestedTotal =
-                RegionAccountingCursor->RequestedTotal + L.WithNode->RequestedQuantity;
+                RegionAccountingCursor->RequestedTotal + WithNode->RequestedQuantity;
         }
     }
 }
@@ -1108,32 +937,30 @@ static void LimitRequests(void)
 /* phase 22: shares the allowed total out in proportion, carrying the remainder */
 static void AllocateClassZero(void)
 {
-    struct {
-        TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
-        TRegionState *With;                 /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                 /* with RegionAccountingCursor^ */
+    TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        FirstChildReferenceCursor = L.With->FirstChildReferences;
+        With = RegionAccountingCursor;
+        FirstChildReferenceCursor = With->FirstChildReferences;
         AccountingRemainder = 0;
         for (; FirstChildReferenceCursor != 0; FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
-            if (L.With->AllowedTotal < L.With->RequestedTotal) {
-                if (L.With->RequestedTotal > 0) {
-                    AccountingTotal = L.WithNode->RequestedQuantity * RegionAccountingCursor->AllowedTotal;
+            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            if (With->AllowedTotal < With->RequestedTotal) {
+                if (With->RequestedTotal > 0) {
+                    AccountingTotal = WithNode->RequestedQuantity * RegionAccountingCursor->AllowedTotal;
                     AccountingRemainder =
                         AccountingTotal % RegionAccountingCursor->RequestedTotal + AccountingRemainder;
-                    L.WithNode->ClassZeroCount = AccountingTotal / RegionAccountingCursor->RequestedTotal;
+                    WithNode->ClassZeroCount = AccountingTotal / RegionAccountingCursor->RequestedTotal;
                     if (AccountingRemainder >= RegionAccountingCursor->RequestedTotal) {
-                        L.WithNode->ClassZeroCount++;
+                        WithNode->ClassZeroCount++;
                         AccountingRemainder = AccountingRemainder - RegionAccountingCursor->RequestedTotal;
                     }
-                    L.WithNode->ClassZeroCount = MinInt32((int32_t)L.WithNode->ClassZeroCount, CAPACITY(L.WithNode));
+                    WithNode->ClassZeroCount = MinInt32((int32_t)WithNode->ClassZeroCount, CAPACITY(WithNode));
                 } else
-                    L.WithNode->ClassZeroCount = 0;
+                    WithNode->ClassZeroCount = 0;
             } else
-                L.WithNode->ClassZeroCount = L.WithNode->RequestedQuantity;
+                WithNode->ClassZeroCount = WithNode->RequestedQuantity;
         }
     }
 }
@@ -1143,8 +970,8 @@ static void VisitClassZero(void)
 {
     for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
         const TAccountingClassZeroNode *With = ClassZeroCursor;
-        if (OWNER(With) == PLAYER)
-            ARM_ENDS();
+        if (OWNER(With) == PLAYER) {
+        }
     }
 }
 
@@ -1153,13 +980,10 @@ static void EarnClassZeroFees(void)
 {
     for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
         const TAccountingClassZeroNode *With = ClassZeroCursor;
-        if ((int)PlacementRules[With->Kind].ClassID == 0) {
-            LONG_STORE(LONG_SUM((int32_t)With->ClassZeroCount * With->Fee, OWNER_LEDGER(CLASS_0_INCOME)),
-                       &OWNER_LEDGER(CLASS_0_INCOME));
-            ARM_ENDS();
-        } else
-            LONG_STORE(LONG_SUM((int32_t)With->ClassZeroCount * With->Fee, OWNER_LEDGER(CLASS_1_INCOME)),
-                       &OWNER_LEDGER(CLASS_1_INCOME));
+        if ((int)PlacementRules[With->Kind].ClassID == 0)
+            OWNER_LEDGER(CLASS_0_INCOME) = OWNER_LEDGER(CLASS_0_INCOME) + (int32_t)With->ClassZeroCount * With->Fee;
+        else
+            OWNER_LEDGER(CLASS_1_INCOME) = OWNER_LEDGER(CLASS_1_INCOME) + (int32_t)With->ClassZeroCount * With->Fee;
     }
 }
 
@@ -1168,43 +992,30 @@ static void PayClassZeroUpkeep(void)
 {
     for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
         const TAccountingClassZeroNode *With = ClassZeroCursor;
-        if ((int)PlacementRules[With->Kind].ClassID == 0) {
-            LONG_STORE(LONG_SUM(BuildingPrices[With->Kind].MaintenanceCost, OWNER_LEDGER(CLASS_0_UPKEEP)),
-                       &OWNER_LEDGER(CLASS_0_UPKEEP));
-            ARM_ENDS();
-        } else
-            LONG_STORE(LONG_SUM(BuildingPrices[With->Kind].MaintenanceCost, OWNER_LEDGER(CLASS_1_UPKEEP)),
-                       &OWNER_LEDGER(CLASS_1_UPKEEP));
+        if ((int)PlacementRules[With->Kind].ClassID == 0)
+            OWNER_LEDGER(CLASS_0_UPKEEP) = OWNER_LEDGER(CLASS_0_UPKEEP) + BuildingPrices[With->Kind].MaintenanceCost;
+        else
+            OWNER_LEDGER(CLASS_1_UPKEEP) = OWNER_LEDGER(CLASS_1_UPKEEP) + BuildingPrices[With->Kind].MaintenanceCost;
     }
 }
 
 /* Sets the rating of a building's tiles to AccountingTileRating; redraws them when it reaches another ten. */
 static void ShowTileRating(const TAccountingClassZeroNode *With)
 {
-    struct {
-        int LastY, LastX;
-        const void *Caller; /* the caller's `with` pointer */
-    } L;
-    if (RIGHT_FIRST(_SI, AccountingTileRating / 10, !=, (int)MAP_CELL(TileRatingMap, With->TileX, With->TileY) / 10))
+    const void *Caller; /* the caller's `with` pointer */
+    int LastX, LastY;
+    (void)Caller;
+    if (AccountingTileRating / 10 != (int)TileRatingMap[With->TileX][With->TileY] / 10)
         AccountingRatingBandChanged = 1;
     else
         AccountingRatingBandChanged = 0;
-    L.LastX = LAST_TILE_X(With);
-    _AX = With->TileX;
-    if ((int)_AX <= L.LastX)
-        for (AccountingFootprintX = _AX;; AccountingFootprintX++) {
-            L.LastY = LAST_TILE_Y(With);
-            _AX = With->TileY;
-            if ((int)_AX <= L.LastY)
-                for (AccountingFootprintY = _AX;; AccountingFootprintY++) {
-                    _CL = AccountingTileRating;
-                    MAP_CELL(TileRatingMap, AccountingFootprintX, AccountingFootprintY) = _CL;
-                    if (AccountingFootprintY == L.LastY)
-                        break;
-                }
-            if (AccountingFootprintX == L.LastX)
-                break;
+    LastX = LAST_TILE_X(With);
+    for (AccountingFootprintX = With->TileX; AccountingFootprintX <= LastX; AccountingFootprintX++) {
+        LastY = LAST_TILE_Y(With);
+        for (AccountingFootprintY = With->TileY; AccountingFootprintY <= LastY; AccountingFootprintY++) {
+            TileRatingMap[AccountingFootprintX][AccountingFootprintY] = AccountingTileRating;
         }
+    }
     if (AccountingRatingBandChanged != 0) {
         RefreshOverviewTileRatingArea(With->TileX, With->TileY, LAST_TILE_X(With), LAST_TILE_Y(With),
                                       OverviewMapFormPtr);
@@ -1229,16 +1040,12 @@ static void SettleClassZero(void)
 {
     int Last;
     Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            AccountingTotal =
-                LEDGER(CLASS_0_INCOME) - LEDGER(CLASS_0_UPKEEP) + LEDGER(CLASS_1_INCOME) - LEDGER(CLASS_1_UPKEEP);
-            LEDGER(BALANCE_CHANGE) = LEDGER(BALANCE_CHANGE) + AccountingTotal;
-            AdjustActorBalance(AccountingTotal, AccountingLoopIndex);
-            if (AccountingLoopIndex == Last)
-                break;
-        }
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        AccountingTotal =
+            LEDGER(CLASS_0_INCOME) - LEDGER(CLASS_0_UPKEEP) + LEDGER(CLASS_1_INCOME) - LEDGER(CLASS_1_UPKEEP);
+        LEDGER(BALANCE_CHANGE) = LEDGER(BALANCE_CHANGE) + AccountingTotal;
+        AdjustActorBalance(AccountingTotal, AccountingLoopIndex);
+    }
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT, OwnerLedger[CLASS_0_INCOME][PLAYER], FinanceMenuFormPtr);
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 4, -OwnerLedger[CLASS_0_UPKEEP][PLAYER], FinanceMenuFormPtr);
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 1, OwnerLedger[CLASS_1_INCOME][PLAYER], FinanceMenuFormPtr);
@@ -1249,25 +1056,20 @@ static void SettleClassZero(void)
 /* phase 34: the guests, by fee band */
 static void CountGuestsByBand(void)
 {
-    struct {
-        TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
-        TRegionState *With;                 /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                       /* with RegionAccountingCursor^ */
+    const TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
-            L.With->Boards[1].Bands[AccountingLoopIndex] = 0;
-            if (AccountingLoopIndex == BAND_COUNT - 1)
-                break;
+        With = RegionAccountingCursor;
+        for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
+            With->Boards[1].Bands[AccountingLoopIndex] = 0;
         }
-        for (FirstChildReferenceCursor = L.With->FirstChildReferences; FirstChildReferenceCursor != 0;
+        for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
-            AccountingValueBandIndex = QuantizeBaseValueBand(L.WithNode->Fee);
-            LONG_STORE(LONG_SUM((int32_t)L.WithNode->ClassZeroCount,
-                                RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex]),
-                       &RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex]);
+            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            AccountingValueBandIndex = QuantizeBaseValueBand(WithNode->Fee);
+            RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] =
+                RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] + (int32_t)WithNode->ClassZeroCount;
         }
     }
 }
@@ -1280,10 +1082,8 @@ static void SumGuests(void)
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = &RegionAccountingCursor->Boards[1];
         With->Total = 0;
-        for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
+        for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
             With->Total = With->Bands[AccountingLoopIndex] + With->Total;
-            if (AccountingLoopIndex == BAND_COUNT - 1)
-                break;
         }
     }
 }
@@ -1294,24 +1094,20 @@ static void SumGlobalGuests(void)
     union {
         TRegionStatistics *WithBoard; /* with GlobalStatistics^.SecondBoard */
         TRegionState *WithRegion;     /* with RegionAccountingCursor^ */
-    } L;
-    L.WithBoard = &GlobalStatistics->SecondBoard;
-    L.WithBoard->Total = 0;
-    for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
-        L.WithBoard->Bands[AccountingLoopIndex] = 0;
-        if (AccountingLoopIndex == BAND_COUNT - 1)
-            break;
+    } Shared;
+    Shared.WithBoard = &GlobalStatistics->SecondBoard;
+    Shared.WithBoard->Total = 0;
+    for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
+        Shared.WithBoard->Bands[AccountingLoopIndex] = 0;
     }
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.WithRegion = RegionAccountingCursor;
-        GlobalStatistics->SecondBoard.Total = GlobalStatistics->SecondBoard.Total + L.WithRegion->Boards[1].Total;
-        for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
-            LONG_STORE(LONG_SUM(L.WithRegion->Boards[1].Bands[AccountingLoopIndex],
-                                GlobalStatistics->SecondBoard.Bands[AccountingLoopIndex]),
-                       &GlobalStatistics->SecondBoard.Bands[AccountingLoopIndex]);
-            if (AccountingLoopIndex == BAND_COUNT - 1)
-                break;
+        Shared.WithRegion = RegionAccountingCursor;
+        GlobalStatistics->SecondBoard.Total = GlobalStatistics->SecondBoard.Total + Shared.WithRegion->Boards[1].Total;
+        for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
+            GlobalStatistics->SecondBoard.Bands[AccountingLoopIndex] =
+                GlobalStatistics->SecondBoard.Bands[AccountingLoopIndex] +
+                Shared.WithRegion->Boards[1].Bands[AccountingLoopIndex];
         }
     }
 }
@@ -1319,15 +1115,12 @@ static void SumGlobalGuests(void)
 /* phase 40 */
 static void CountActorGuests(void)
 {
-    for (AccountingLoopIndex = 1;; AccountingLoopIndex++) {
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= 8; AccountingLoopIndex++) {
         SetActorClassZeroCount(0, AccountingLoopIndex);
-        if (AccountingLoopIndex == 8)
-            break;
     }
     for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
         const TAccountingClassZeroNode *With = ClassZeroCursor;
-        SetActorClassZeroCount(LONG_SUM(GetActorClassZeroCount(OWNER(With)), (int32_t)With->ClassZeroCount),
-                               OWNER(With));
+        SetActorClassZeroCount((int32_t)With->ClassZeroCount + GetActorClassZeroCount(OWNER(With)), OWNER(With));
     }
 }
 
@@ -1368,52 +1161,44 @@ static void RateCategoryValues(void)
 {
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         TAccountingCategoryNode *With = CategoryCursor;
-        With->ValueRatioScore = ComputeCategoryValueRatioScore(
-            LONG_QUOTIENT(LONG_PRODUCT(30, CAPACITY(With)), With->Price * MAXIMUM_PERCENT), With->WeightedTargetPercent,
-            GetTileStatisticsCategory(With->Kind));
-        With->ValueBand =
-            QuantizeCategoryValueBand(LONG_QUOTIENT(LONG_PRODUCT(30, CAPACITY(With)), With->Price * MAXIMUM_PERCENT),
-                                      GetTileStatisticsCategory(With->Kind));
+        With->ValueRatioScore =
+            ComputeCategoryValueRatioScore(With->Price * MAXIMUM_PERCENT / (CAPACITY(With) * 30),
+                                           With->WeightedTargetPercent, GetTileStatisticsCategory(With->Kind));
+        With->ValueBand = QuantizeCategoryValueBand(With->Price * MAXIMUM_PERCENT / (CAPACITY(With) * 30),
+                                                    GetTileStatisticsCategory(With->Kind));
     }
 }
 
 /* phase 57: the capacity of the other classes, by category */
 static void SumCategoryCapacity(void)
 {
-    struct {
-        TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
-        TRegionState *With;                /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                      /* with RegionAccountingCursor^ */
+    const TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        ClearAccountingBoardTail(&L.With->Boards[0]);
-        for (SecondChildReferenceCursor = L.With->SecondChildReferences; SecondChildReferenceCursor != 0;
+        With = RegionAccountingCursor;
+        ClearAccountingBoardTail(&With->Boards[0]);
+        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
              SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
-            if (NODE_CLASS(L.WithNode) == 1)
-                L.With->Boards[0]
-                    .CategoryRows[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)]
-                    .Bands[L.WithNode->ValueBand] =
-                    LONG_SUM(L.With->Boards[0]
-                                 .CategoryRows[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)]
-                                 .Bands[L.WithNode->ValueBand],
-                             CAPACITY(L.WithNode));
-            else if (NODE_CLASS(L.WithNode) == 2)
-                (L.With->Boards[0].CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)] = LONG_SUM(
-                    (L.With->Boards[0].CategoryValues - 3)[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)],
-                    CAPACITY(L.WithNode));
+            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+            if (NODE_CLASS(WithNode) == 1)
+                With->Boards[0]
+                    .CategoryRows[(int8_t)GetTileStatisticsCategory(WithNode->Kind)]
+                    .Bands[WithNode->ValueBand] =
+                    CAPACITY(WithNode) + With->Boards[0]
+                                             .CategoryRows[(int8_t)GetTileStatisticsCategory(WithNode->Kind)]
+                                             .Bands[WithNode->ValueBand];
+            else if (NODE_CLASS(WithNode) == 2)
+                With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(WithNode->Kind) - 3] =
+                    CAPACITY(WithNode) +
+                    With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(WithNode->Kind) - 3];
         }
-        for (AccountingCategoryIndex = 0;; AccountingCategoryIndex++) {
-            for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
-                L.With->Boards[0].CategoryRows[AccountingCategoryIndex].Total =
-                    LONG_SUM(L.With->Boards[0].CategoryRows[AccountingCategoryIndex].Bands[AccountingLoopIndex],
-                             L.With->Boards[0].CategoryRows[AccountingCategoryIndex].Total);
-                if (AccountingLoopIndex == BAND_COUNT - 1)
-                    break;
+        for (AccountingCategoryIndex = 0; AccountingCategoryIndex <= 2; AccountingCategoryIndex++) {
+            for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
+                With->Boards[0].CategoryRows[AccountingCategoryIndex].Total =
+                    With->Boards[0].CategoryRows[AccountingCategoryIndex].Total +
+                    With->Boards[0].CategoryRows[AccountingCategoryIndex].Bands[AccountingLoopIndex];
             }
-            if (AccountingCategoryIndex == 2)
-                break;
         }
     }
 }
@@ -1421,46 +1206,44 @@ static void SumCategoryCapacity(void)
 /* phase 58 */
 static void RequestCategories(void)
 {
-    struct {
-        TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
-        TRegionState *With;                /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                /* with RegionAccountingCursor^ */
+    TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        for (SecondChildReferenceCursor = L.With->SecondChildReferences; SecondChildReferenceCursor != 0;
+        With = RegionAccountingCursor;
+        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
              SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
-            if (NODE_CLASS(L.WithNode) == 1) {
+            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+            if (NODE_CLASS(WithNode) == 1) {
                 FirstWeightedScore = OWNER_SCORES(
-                    APPLY_SCORE(APPLY_SCORE(NEUTRAL_PERCENT,
-                                            (uint32_t)ComputeClampedHalfPercentRatio(
-                                                L.With->Boards[2].Total,
-                                                L.With->Boards[0]
-                                                    .CategoryRows[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)]
-                                                    .Total),
-                                            13),
-                                (uint32_t)ComputeClampedHalfPercentRatio(
-                                    L.With->Boards[2].Bands[L.WithNode->ValueBand],
-                                    L.With->Boards[0]
-                                        .CategoryRows[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)]
-                                        .Bands[L.WithNode->ValueBand]),
-                                14),
+                    APPLY_SCORE(
+                        APPLY_SCORE(
+                            NEUTRAL_PERCENT,
+                            (uint32_t)ComputeClampedHalfPercentRatio(
+                                With->Boards[2].Total,
+                                With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(WithNode->Kind)].Total),
+                            13),
+                        (uint32_t)ComputeClampedHalfPercentRatio(
+                            With->Boards[2].Bands[WithNode->ValueBand],
+                            With->Boards[0]
+                                .CategoryRows[(int8_t)GetTileStatisticsCategory(WithNode->Kind)]
+                                .Bands[WithNode->ValueBand]),
+                        14),
                     15);
-                ARM_ENDS();
             } else
                 FirstWeightedScore = OWNER_SCORES(
-                    APPLY_SCORE(NEUTRAL_PERCENT,
-                                (uint32_t)ComputeClampedHalfPercentRatio(
-                                    L.With->Boards[2].Total, (L.With->Boards[0].CategoryValues -
-                                                              3)[(int8_t)GetTileStatisticsCategory(L.WithNode->Kind)]),
-                                18),
+                    APPLY_SCORE(
+                        NEUTRAL_PERCENT,
+                        (uint32_t)ComputeClampedHalfPercentRatio(
+                            With->Boards[2].Total,
+                            With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(WithNode->Kind) - 3]),
+                        18),
                     19);
             SecondWeightedScore = ApplyWeightedScoreFactor(
-                ApplyWeightedScoreFactor((uint32_t)AccountingScoreBytes[0], (uint32_t)L.WithNode->ValueRatioScore, 22),
+                ApplyWeightedScoreFactor((uint32_t)AccountingScoreBytes[0], (uint32_t)WithNode->ValueRatioScore, 22),
                 FirstWeightedScore, 23);
-            L.WithNode->RequestedQuantity = MinInt32(
-                CAPACITY(L.WithNode), (CAPACITY(L.WithNode) * SecondWeightedScore + NEUTRAL_PERCENT) / MAXIMUM_PERCENT);
+            WithNode->RequestedQuantity = MinInt32(
+                CAPACITY(WithNode), (CAPACITY(WithNode) * SecondWeightedScore + NEUTRAL_PERCENT) / MAXIMUM_PERCENT);
         }
     }
 }
@@ -1480,29 +1263,28 @@ static void ClearCategoryRequests(void)
 /* phase 62 */
 static void SumCategoryRequests(void)
 {
-    struct {
-        TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
-        TRegionState *With;                /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                      /* with RegionAccountingCursor^ */
+    const TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        for (SecondChildReferenceCursor = L.With->SecondChildReferences; SecondChildReferenceCursor != 0;
+        With = RegionAccountingCursor;
+        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
              SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
-            AccountingCategoryIndex = GetTileStatisticsCategory(L.WithNode->Kind);
-            _AL = NODE_CLASS(L.WithNode);
-            if (_AL == 1) {
-                LONG_STORE(L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Total +
-                               L.WithNode->RequestedQuantity,
-                           &L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Total);
-                LONG_STORE(L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand] +
-                               L.WithNode->RequestedQuantity,
-                           &L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand]);
-            } else if (_AL == 2)
-                LONG_STORE((L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex] +
-                               L.WithNode->RequestedQuantity,
-                           &(L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex]);
+            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+            AccountingCategoryIndex = GetTileStatisticsCategory(WithNode->Kind);
+            switch (NODE_CLASS(WithNode)) {
+                case 1:
+                    With->Boards[2].CategoryRows[AccountingCategoryIndex].Total =
+                        With->Boards[2].CategoryRows[AccountingCategoryIndex].Total + WithNode->RequestedQuantity;
+                    With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand] =
+                        With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand] +
+                        WithNode->RequestedQuantity;
+                    break;
+                case 2:
+                    With->Boards[2].CategoryValues[AccountingCategoryIndex - 3] =
+                        With->Boards[2].CategoryValues[AccountingCategoryIndex - 3] + WithNode->RequestedQuantity;
+                    break;
+            }
         }
     }
 }
@@ -1513,20 +1295,15 @@ static void AllowBandRequests(void)
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         TRegionState *With = RegionAccountingCursor;
-        for (AccountingCategoryIndex = 0;; AccountingCategoryIndex++) {
+        for (AccountingCategoryIndex = 0; AccountingCategoryIndex <= 2; AccountingCategoryIndex++) {
             AccountingRemainder = 0;
-            for (AccountingLoopIndex = BAND_COUNT - 1;; AccountingLoopIndex--) {
+            for (AccountingLoopIndex = BAND_COUNT - 1; AccountingLoopIndex >= 0; AccountingLoopIndex--) {
                 With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[AccountingLoopIndex] =
                     MinInt32(With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[AccountingLoopIndex],
                              With->Boards[2].Bands[AccountingLoopIndex] + AccountingRemainder);
-                AccountingRemainder =
-                    LONG_DIFFERENCE(With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[AccountingLoopIndex],
-                                    With->Boards[2].Bands[AccountingLoopIndex] + AccountingRemainder);
-                if (AccountingLoopIndex == 0)
-                    break;
+                AccountingRemainder = With->Boards[2].Bands[AccountingLoopIndex] + AccountingRemainder -
+                                      With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[AccountingLoopIndex];
             }
-            if (AccountingCategoryIndex == 2)
-                break;
         }
     }
 }
@@ -1537,17 +1314,20 @@ static void AllowCategoryRequests(void)
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         TRegionState *With = RegionAccountingCursor;
-        for (AccountingCategoryIndex = 3;; AccountingCategoryIndex++) {
-            _AL = AccountingCategoryIndex;
-            if (_AL == 7 || _AL == 9 || _AL == 8 || _AL == 6) {
-                (With->Boards[3].CategoryValues - 3)[AccountingCategoryIndex] =
-                    MinInt32((With->Boards[0].CategoryValues - 3)[AccountingCategoryIndex], With->Boards[2].Total);
-                ARM_ENDS();
-            } else
-                (With->Boards[3].CategoryValues - 3)[AccountingCategoryIndex] =
-                    MinInt32((With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex], With->Boards[2].Total);
-            if (AccountingCategoryIndex == 9)
-                break;
+        for (AccountingCategoryIndex = 3; AccountingCategoryIndex <= 9; AccountingCategoryIndex++) {
+            switch (AccountingCategoryIndex) {
+                case 7:
+                case 9:
+                case 8:
+                case 6:
+                    With->Boards[3].CategoryValues[AccountingCategoryIndex - 3] =
+                        MinInt32(With->Boards[0].CategoryValues[AccountingCategoryIndex - 3], With->Boards[2].Total);
+                    break;
+                default:
+                    With->Boards[3].CategoryValues[AccountingCategoryIndex - 3] =
+                        MinInt32(With->Boards[2].CategoryValues[AccountingCategoryIndex - 3], With->Boards[2].Total);
+                    break;
+            }
         }
     }
 }
@@ -1555,86 +1335,73 @@ static void AllowCategoryRequests(void)
 /* phase 68: as phase 22, with a remainder for each category and band */
 static void AllocateCategories(void)
 {
-    struct {
-        TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
-        TRegionState *With;                /* with RegionAccountingCursor^ */
-    } L;
+    TRegionState *With;                /* with RegionAccountingCursor^ */
+    TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        L.With = RegionAccountingCursor;
-        for (AccountingCategoryIndex = 0;; AccountingCategoryIndex++) {
-            for (AccountingLoopIndex = 0;; AccountingLoopIndex++) {
+        With = RegionAccountingCursor;
+        for (AccountingCategoryIndex = 0; AccountingCategoryIndex <= 2; AccountingCategoryIndex++) {
+            for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
                 CategoryBandRemainders[AccountingCategoryIndex][AccountingLoopIndex] = 0;
-                if (AccountingLoopIndex == BAND_COUNT - 1)
-                    break;
             }
-            if (AccountingCategoryIndex == 2)
-                break;
         }
-        for (AccountingCategoryIndex = 3;; AccountingCategoryIndex++) {
+        for (AccountingCategoryIndex = 3; AccountingCategoryIndex <= 9; AccountingCategoryIndex++) {
             CategoryRemainders[AccountingCategoryIndex] = 0;
-            if (AccountingCategoryIndex == 9)
-                break;
         }
-        for (SecondChildReferenceCursor = L.With->SecondChildReferences; SecondChildReferenceCursor != 0;
+        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
              SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            L.WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
-            if (!IN_SET(ResetAmountBuildingKinds, L.WithNode->Kind) &&
-                !IN_SET(RevenueRateCappedBuildingKinds, L.WithNode->Kind)) {
-                AccountingCategoryIndex = GetTileStatisticsCategory(L.WithNode->Kind);
-                _AL = NODE_CLASS(L.WithNode);
-                if (_AL == 1) {
-                    if (LONG_EQUAL(
-                            L.With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand],
-                            L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand]))
-                        L.WithNode->AllocatedQuantity = L.WithNode->RequestedQuantity;
-                    else if (L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand] > 0) {
-                        AccountingTotal =
-                            L.With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand] *
-                            L.WithNode->RequestedQuantity;
-                        LONG_STORE(LONG_SUM(AccountingTotal % L.With->Boards[2]
-                                                                  .CategoryRows[AccountingCategoryIndex]
-                                                                  .Bands[L.WithNode->ValueBand],
-                                            CategoryBandRemainders[AccountingCategoryIndex][L.WithNode->ValueBand]),
-                                   &CategoryBandRemainders[AccountingCategoryIndex][L.WithNode->ValueBand]);
-                        L.WithNode->AllocatedQuantity =
-                            AccountingTotal /
-                            L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand];
-                        if (LONG_AT_LEAST(
-                                L.With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[L.WithNode->ValueBand],
-                                CategoryBandRemainders[AccountingCategoryIndex][L.WithNode->ValueBand])) {
-                            L.WithNode->AllocatedQuantity++;
-                            LONG_STORE(
-                                LONG_DIFFERENCE(L.With->Boards[2]
-                                                    .CategoryRows[AccountingCategoryIndex]
-                                                    .Bands[L.WithNode->ValueBand],
-                                                CategoryBandRemainders[AccountingCategoryIndex][L.WithNode->ValueBand]),
-                                &CategoryBandRemainders[AccountingCategoryIndex][L.WithNode->ValueBand]);
+            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+            if (!IN_SET(ResetAmountBuildingKinds, WithNode->Kind) &&
+                !IN_SET(RevenueRateCappedBuildingKinds, WithNode->Kind)) {
+                AccountingCategoryIndex = GetTileStatisticsCategory(WithNode->Kind);
+                switch (NODE_CLASS(WithNode)) {
+                    case 1:
+                        if (With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand] ==
+                            With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand])
+                            WithNode->AllocatedQuantity = WithNode->RequestedQuantity;
+                        else if (With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand] > 0) {
+                            AccountingTotal =
+                                With->Boards[3].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand] *
+                                WithNode->RequestedQuantity;
+                            CategoryBandRemainders[AccountingCategoryIndex][WithNode->ValueBand] =
+                                CategoryBandRemainders[AccountingCategoryIndex][WithNode->ValueBand] +
+                                AccountingTotal %
+                                    With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand];
+                            WithNode->AllocatedQuantity =
+                                AccountingTotal /
+                                With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand];
+                            if (CategoryBandRemainders[AccountingCategoryIndex][WithNode->ValueBand] >=
+                                With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand]) {
+                                WithNode->AllocatedQuantity++;
+                                CategoryBandRemainders[AccountingCategoryIndex][WithNode->ValueBand] =
+                                    CategoryBandRemainders[AccountingCategoryIndex][WithNode->ValueBand] -
+                                    With->Boards[2].CategoryRows[AccountingCategoryIndex].Bands[WithNode->ValueBand];
+                            }
+                            WithNode->AllocatedQuantity = MinInt32(WithNode->AllocatedQuantity, CAPACITY(WithNode));
                         }
-                        L.WithNode->AllocatedQuantity = MinInt32(L.WithNode->AllocatedQuantity, CAPACITY(L.WithNode));
-                    }
-                } else if (_AL == 2) {
-                    if (LONG_EQUAL((L.With->Boards[3].CategoryValues - 3)[AccountingCategoryIndex],
-                                   (L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex]))
-                        L.WithNode->AllocatedQuantity = L.WithNode->RequestedQuantity;
-                    else if ((L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex] > 0) {
-                        AccountingTotal = (L.With->Boards[3].CategoryValues - 3)[AccountingCategoryIndex] *
-                                          L.WithNode->RequestedQuantity;
-                        LONG_STORE(
-                            LONG_SUM(AccountingTotal % (L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex],
-                                     CategoryRemainders[AccountingCategoryIndex]),
-                            &CategoryRemainders[AccountingCategoryIndex]);
-                        L.WithNode->AllocatedQuantity =
-                            AccountingTotal / (L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex];
-                        if (LONG_AT_LEAST((L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex],
-                                          CategoryRemainders[AccountingCategoryIndex])) {
-                            L.WithNode->AllocatedQuantity++;
-                            LONG_STORE(LONG_DIFFERENCE((L.With->Boards[2].CategoryValues - 3)[AccountingCategoryIndex],
-                                                       CategoryRemainders[AccountingCategoryIndex]),
-                                       &CategoryRemainders[AccountingCategoryIndex]);
+                        break;
+                    case 2:
+                        if (With->Boards[2].CategoryValues[AccountingCategoryIndex - 3] ==
+                            With->Boards[3].CategoryValues[AccountingCategoryIndex - 3])
+                            WithNode->AllocatedQuantity = WithNode->RequestedQuantity;
+                        else if (With->Boards[2].CategoryValues[AccountingCategoryIndex - 3] > 0) {
+                            AccountingTotal = With->Boards[3].CategoryValues[AccountingCategoryIndex - 3] *
+                                              WithNode->RequestedQuantity;
+                            CategoryRemainders[AccountingCategoryIndex] =
+                                CategoryRemainders[AccountingCategoryIndex] +
+                                AccountingTotal % With->Boards[2].CategoryValues[AccountingCategoryIndex - 3];
+                            WithNode->AllocatedQuantity =
+                                AccountingTotal / With->Boards[2].CategoryValues[AccountingCategoryIndex - 3];
+                            if (CategoryRemainders[AccountingCategoryIndex] >=
+                                With->Boards[2].CategoryValues[AccountingCategoryIndex - 3]) {
+                                WithNode->AllocatedQuantity++;
+                                CategoryRemainders[AccountingCategoryIndex] =
+                                    CategoryRemainders[AccountingCategoryIndex] -
+                                    With->Boards[2].CategoryValues[AccountingCategoryIndex - 3];
+                            }
+                            WithNode->AllocatedQuantity = MinInt32(WithNode->AllocatedQuantity, CAPACITY(WithNode));
                         }
-                        L.WithNode->AllocatedQuantity = MinInt32(L.WithNode->AllocatedQuantity, CAPACITY(L.WithNode));
-                    }
+                        break;
                 }
             }
         }
@@ -1646,7 +1413,7 @@ static void RateCategoryCapacity(void)
 {
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         TAccountingCategoryNode *With = CategoryCursor;
-        With->CapacityPercent = LONG_QUOTIENT(CAPACITY(With), With->AllocatedQuantity * MAXIMUM_PERCENT);
+        With->CapacityPercent = With->AllocatedQuantity * MAXIMUM_PERCENT / CAPACITY(With);
     }
 }
 
@@ -1667,18 +1434,13 @@ static void EarnCategoryPrices(void)
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         const TAccountingCategoryNode *With = CategoryCursor;
         if ((int)PlacementRules[With->Kind].ClassID == 2) {
-            LONG_STORE(
-                LONG_SUM(LONG_QUOTIENT(MAXIMUM_PERCENT,
-                                       LONG_PRODUCT(With->Price, (uint32_t)With->CapacityPercent) + NEUTRAL_PERCENT),
-                         OWNER_LEDGER(CLASS_2_INCOME)),
-                &OWNER_LEDGER(CLASS_2_INCOME));
-            ARM_ENDS();
+            OWNER_LEDGER(CLASS_2_INCOME) =
+                OWNER_LEDGER(CLASS_2_INCOME) +
+                ((uint32_t)With->CapacityPercent * With->Price + NEUTRAL_PERCENT) / MAXIMUM_PERCENT;
         } else
-            LONG_STORE(
-                LONG_SUM(LONG_QUOTIENT(MAXIMUM_PERCENT,
-                                       LONG_PRODUCT(With->Price, (uint32_t)With->CapacityPercent) + NEUTRAL_PERCENT),
-                         OWNER_LEDGER(CLASS_3_INCOME)),
-                &OWNER_LEDGER(CLASS_3_INCOME));
+            OWNER_LEDGER(CLASS_3_INCOME) =
+                OWNER_LEDGER(CLASS_3_INCOME) +
+                ((uint32_t)With->CapacityPercent * With->Price + NEUTRAL_PERCENT) / MAXIMUM_PERCENT;
     }
 }
 
@@ -1687,13 +1449,10 @@ static void PayCategoryUpkeep(void)
 {
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         const TAccountingCategoryNode *With = CategoryCursor;
-        if ((int)PlacementRules[With->Kind].ClassID == 2) {
-            LONG_STORE(LONG_SUM(BuildingPrices[With->Kind].MaintenanceCost, OWNER_LEDGER(CLASS_2_UPKEEP)),
-                       &OWNER_LEDGER(CLASS_2_UPKEEP));
-            ARM_ENDS();
-        } else
-            LONG_STORE(LONG_SUM(BuildingPrices[With->Kind].MaintenanceCost, OWNER_LEDGER(CLASS_3_UPKEEP)),
-                       &OWNER_LEDGER(CLASS_3_UPKEEP));
+        if ((int)PlacementRules[With->Kind].ClassID == 2)
+            OWNER_LEDGER(CLASS_2_UPKEEP) = OWNER_LEDGER(CLASS_2_UPKEEP) + BuildingPrices[With->Kind].MaintenanceCost;
+        else
+            OWNER_LEDGER(CLASS_3_UPKEEP) = OWNER_LEDGER(CLASS_3_UPKEEP) + BuildingPrices[With->Kind].MaintenanceCost;
     }
 }
 
@@ -1702,16 +1461,12 @@ static void SettleCategories(void)
 {
     int Last;
     Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            AccountingTotal =
-                LEDGER(CLASS_2_INCOME) - LEDGER(CLASS_2_UPKEEP) + LEDGER(CLASS_3_INCOME) - LEDGER(CLASS_3_UPKEEP);
-            LEDGER(BALANCE_CHANGE) = LEDGER(BALANCE_CHANGE) + AccountingTotal;
-            AdjustActorBalance(AccountingTotal, AccountingLoopIndex);
-            if (AccountingLoopIndex == Last)
-                break;
-        }
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        AccountingTotal =
+            LEDGER(CLASS_2_INCOME) - LEDGER(CLASS_2_UPKEEP) + LEDGER(CLASS_3_INCOME) - LEDGER(CLASS_3_UPKEEP);
+        LEDGER(BALANCE_CHANGE) = LEDGER(BALANCE_CHANGE) + AccountingTotal;
+        AdjustActorBalance(AccountingTotal, AccountingLoopIndex);
+    }
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 2, OwnerLedger[CLASS_2_INCOME][PLAYER], FinanceMenuFormPtr);
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 6, -OwnerLedger[CLASS_2_UPKEEP][PLAYER], FinanceMenuFormPtr);
     AddFinanceAccountValue(FIRST_PERIOD_ACCOUNT + 3, OwnerLedger[CLASS_3_INCOME][PLAYER], FinanceMenuFormPtr);
@@ -1724,7 +1479,7 @@ static void WearClassZero(void)
 {
     for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
         TAccountingClassZeroNode *With = ClassZeroCursor;
-        if (With->Condition > 0 && WORD_RIGHT_FIRST(_DX, (uint16_t)DecayProbabilities[0], >, Random(100)))
+        if (With->Condition > 0 && ((uint16_t)DecayProbabilities[0] > Random(100)))
             With->Condition--;
     }
 }
@@ -1734,8 +1489,7 @@ static void WearCategories(void)
 {
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         TAccountingCategoryNode *With = CategoryCursor;
-        if (With->Condition > 0 &&
-            WORD_RIGHT_FIRST(_DX, (uint16_t)DecayProbabilities[(int8_t)NODE_CLASS(With)], >, Random(100)))
+        if (With->Condition > 0 && ((uint16_t)DecayProbabilities[(int8_t)NODE_CLASS(With)] > Random(100)))
             With->Condition--;
     }
 }
@@ -1743,36 +1497,29 @@ static void WearCategories(void)
 /* phase 88 */
 static void SumActorCapacity(void)
 {
-    struct {
-        union {
-            TAccountingCategoryNode
-                *WithNode; /* with FirstChildAccountingCursor^, then with SecondChildAccountingCursor^ */
-            struct {
-                int Unused, Last;
-            } Actors;
-        } Shared;
-        TActorStatusTable *With; /* with ActorStatusPtr^ */
-    } L;
-    L.With = ActorStatusPtr;
-    L.Shared.Actors.Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= L.Shared.Actors.Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            (L.With->ClassZeroValueTotals - 1)[AccountingLoopIndex] = 0;
-            (L.With->ClassOneOrTwoValueTotals - 1)[AccountingLoopIndex] = 0;
-            if (AccountingLoopIndex == L.Shared.Actors.Last)
-                break;
-        }
+    TActorStatusTable *With; /* with ActorStatusPtr^ */
+    union {
+        TAccountingCategoryNode
+            *WithNode; /* with FirstChildAccountingCursor^, then with SecondChildAccountingCursor^ */
+        struct {
+            int Unused, Last;
+        } Actors;
+    } Shared;
+    With = ActorStatusPtr;
+    Shared.Actors.Last = LAST_ACTOR;
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Shared.Actors.Last; AccountingLoopIndex++) {
+        With->ClassZeroValueTotals[AccountingLoopIndex - 1] = 0;
+        With->ClassOneOrTwoValueTotals[AccountingLoopIndex - 1] = 0;
+    }
     for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        L.Shared.WithNode = (TAccountingCategoryNode *)ClassZeroCursor;
-        LONG_STORE(LONG_SUM(CAPACITY(L.Shared.WithNode), (L.With->ClassZeroValueTotals - 1)[OWNER(L.Shared.WithNode)]),
-                   &(L.With->ClassZeroValueTotals - 1)[OWNER(L.Shared.WithNode)]);
+        Shared.WithNode = (TAccountingCategoryNode *)ClassZeroCursor;
+        With->ClassZeroValueTotals[OWNER(Shared.WithNode) - 1] =
+            With->ClassZeroValueTotals[OWNER(Shared.WithNode) - 1] + CAPACITY(Shared.WithNode);
     }
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
-        L.Shared.WithNode = CategoryCursor;
-        LONG_STORE(
-            LONG_SUM(CAPACITY(L.Shared.WithNode), (L.With->ClassOneOrTwoValueTotals - 1)[OWNER(L.Shared.WithNode)]),
-            &(L.With->ClassOneOrTwoValueTotals - 1)[OWNER(L.Shared.WithNode)]);
+        Shared.WithNode = CategoryCursor;
+        With->ClassOneOrTwoValueTotals[OWNER(Shared.WithNode) - 1] =
+            With->ClassOneOrTwoValueTotals[OWNER(Shared.WithNode) - 1] + CAPACITY(Shared.WithNode);
     }
 }
 
@@ -1784,63 +1531,48 @@ static void AverageValueRatios(void)
         struct {
             int Unused, Last;
         } Actors;
-    } L;
-    L.Actors.Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= L.Actors.Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            (ActorStatusPtr->WeightedValueRatioAverages - 1)[AccountingLoopIndex] = 0;
-            if (AccountingLoopIndex == L.Actors.Last)
-                break;
-        }
-    for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
-        L.With = CategoryCursor;
-        LONG_STORE(LONG_SUM(LONG_PRODUCT(CAPACITY(L.With), (uint32_t)L.With->ValueRatioScore),
-                            (ActorStatusPtr->WeightedValueRatioAverages - 1)[OWNER(L.With)]),
-                   &(ActorStatusPtr->WeightedValueRatioAverages - 1)[OWNER(L.With)]);
+    } Shared;
+    Shared.Actors.Last = LAST_ACTOR;
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Shared.Actors.Last; AccountingLoopIndex++) {
+        ActorStatusPtr->WeightedValueRatioAverages[AccountingLoopIndex - 1] = 0;
     }
-    L.Actors.Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= L.Actors.Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            if ((ActorStatusPtr->ClassOneOrTwoValueTotals - 1)[AccountingLoopIndex] > 0)
-                LONG_STORE(LONG_QUOTIENT((ActorStatusPtr->ClassOneOrTwoValueTotals - 1)[AccountingLoopIndex],
-                                         (ActorStatusPtr->WeightedValueRatioAverages - 1)[AccountingLoopIndex]),
-                           &(ActorStatusPtr->WeightedValueRatioAverages - 1)[AccountingLoopIndex]);
-            else
-                (ActorStatusPtr->WeightedValueRatioAverages - 1)[AccountingLoopIndex] = NEUTRAL_PERCENT;
-            if (AccountingLoopIndex == L.Actors.Last)
-                break;
-        }
+    for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
+        Shared.With = CategoryCursor;
+        ActorStatusPtr->WeightedValueRatioAverages[OWNER(Shared.With) - 1] =
+            ActorStatusPtr->WeightedValueRatioAverages[OWNER(Shared.With) - 1] +
+            (uint32_t)Shared.With->ValueRatioScore * CAPACITY(Shared.With);
+    }
+    Shared.Actors.Last = LAST_ACTOR;
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Shared.Actors.Last; AccountingLoopIndex++) {
+        if (ActorStatusPtr->ClassOneOrTwoValueTotals[AccountingLoopIndex - 1] > 0)
+            ActorStatusPtr->WeightedValueRatioAverages[AccountingLoopIndex - 1] =
+                ActorStatusPtr->WeightedValueRatioAverages[AccountingLoopIndex - 1] /
+                ActorStatusPtr->ClassOneOrTwoValueTotals[AccountingLoopIndex - 1];
+        else
+            ActorStatusPtr->WeightedValueRatioAverages[AccountingLoopIndex - 1] = NEUTRAL_PERCENT;
+    }
 }
 
 /* phase 92 */
 static void RateActors(void)
 {
-    struct {
-        int Last;
-        TActorStatusTable *With; /* with ActorStatusPtr^ */
-    } L;
-    L.With = ActorStatusPtr;
-    L.Last = LAST_ACTOR;
-    _AX = 1;
-    if ((int)_AX <= L.Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            if ((L.With->ClassZeroValueTotals - 1)[AccountingLoopIndex] > 0)
-                (L.With->ClassCapacityRatioScores - 1)[AccountingLoopIndex] = MaxInt32(
-                    0, MinInt32(MAXIMUM_PERCENT,
-                                LONG_QUOTIENT((L.With->ClassZeroValueTotals - 1)[AccountingLoopIndex],
-                                              (L.With->ClassOneOrTwoValueTotals - 1)[AccountingLoopIndex] * 5)));
-            else
-                (L.With->ClassCapacityRatioScores - 1)[AccountingLoopIndex] = NEUTRAL_PERCENT;
-            (L.With->Ratings - 1)[AccountingLoopIndex] = BlendTowardTargetScore(
-                BlendTowardTargetScore(
-                    (uint32_t)(L.With->Ratings - 1)[AccountingLoopIndex],
-                    NormalizeScorePercent((L.With->WeightedValueRatioAverages - 1)[AccountingLoopIndex], 36), 36),
-                (uint32_t)(L.With->ClassCapacityRatioScores - 1)[AccountingLoopIndex], 37);
-            if (AccountingLoopIndex == L.Last)
-                break;
-        }
+    TActorStatusTable *With; /* with ActorStatusPtr^ */
+    int Last;
+    With = ActorStatusPtr;
+    Last = LAST_ACTOR;
+    for (AccountingLoopIndex = 1; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        if (With->ClassZeroValueTotals[AccountingLoopIndex - 1] > 0)
+            With->ClassCapacityRatioScores[AccountingLoopIndex - 1] =
+                MaxInt32(0, MinInt32(MAXIMUM_PERCENT, With->ClassOneOrTwoValueTotals[AccountingLoopIndex - 1] * 5 /
+                                                          With->ClassZeroValueTotals[AccountingLoopIndex - 1]));
+        else
+            With->ClassCapacityRatioScores[AccountingLoopIndex - 1] = NEUTRAL_PERCENT;
+        With->Ratings[AccountingLoopIndex - 1] = BlendTowardTargetScore(
+            BlendTowardTargetScore((uint32_t)With->Ratings[AccountingLoopIndex - 1],
+                                   NormalizeScorePercent(With->WeightedValueRatioAverages[AccountingLoopIndex - 1], 36),
+                                   36),
+            (uint32_t)With->ClassCapacityRatioScores[AccountingLoopIndex - 1], 37);
+    }
 }
 
 /* phase 100: a bankrupt company is for sale; the player's first 100,000, million and ten million */
@@ -1848,19 +1580,15 @@ static void ReportFortunes(void)
 {
     int Last;
     Last = LAST_ACTOR;
-    _AX = 2;
-    if ((int)_AX <= Last)
-        for (AccountingLoopIndex = _AX;; AccountingLoopIndex++) {
-            if (IsActorNewlyBankrupt(AccountingLoopIndex) &&
-                (ActorStatusPtr->BankruptcyEventIssued - 1)[AccountingLoopIndex] == 0) {
-                ArmTimedEvent(ACTOR_LIQUIDATION_EVENT, (int32_t)AccountingLoopIndex, 0,
-                              LONG_PRODUCT(3, LONG_QUOTIENT(5, ComputeActorPropertyValue(AccountingLoopIndex))) + 1000,
-                              0, ViewportOriginY, ViewportOriginX);
-                (ActorStatusPtr->BankruptcyEventIssued - 1)[AccountingLoopIndex] = 1;
-            }
-            if (AccountingLoopIndex == Last)
-                break;
+    for (AccountingLoopIndex = 2; AccountingLoopIndex <= Last; AccountingLoopIndex++) {
+        if (IsActorNewlyBankrupt(AccountingLoopIndex) &&
+            ActorStatusPtr->BankruptcyEventIssued[AccountingLoopIndex - 1] == 0) {
+            ArmTimedEvent(ACTOR_LIQUIDATION_EVENT, (int32_t)AccountingLoopIndex, 0,
+                          ComputeActorPropertyValue(AccountingLoopIndex) / 5 * 3 + 1000, 0, ViewportOriginY,
+                          ViewportOriginX);
+            ActorStatusPtr->BankruptcyEventIssued[AccountingLoopIndex - 1] = 1;
         }
+    }
     if (ScenarioStateFlags[1] == 0 && EndingFinanceColorState[0] == 0) {
         AccountingTotal = ComputeActorNetWorth(PLAYER);
         if (AccountingTotal > 100000) {
@@ -1881,31 +1609,47 @@ static void ReportFortunes(void)
 static void SpawnVisitors(void)
 {
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
-        _AL = CategoryCursor->Kind;
-        if (_AL == 26) {
-            _AX = Random(2);
-            if (_AX == 0)
-                AdjustOriginActorsNearClearRegionRoadTile(17);
-            else if (_AX == 1)
-                AdjustOriginActorsNearClearRegionRoadTile(18);
-        } else if (_AL == 10) {
-            _AX = Random(2);
-            if (_AX == 0)
-                AdjustOriginActorsNearClearRegionRoadTile(21);
-            else if (_AX == 1)
-                AdjustOriginActorsNearClearRegionRoadTile(22);
-        } else if (_AL == 27) {
-            _AX = Random(2);
-            if (_AX == 0)
-                AdjustOriginActorsNearClearRegionRoadTile(19);
-            else if (_AX == 1)
-                AdjustOriginActorsNearClearRegionRoadTile(20);
-        } else if (_AL == SURF_RENTAL_TILE_KIND) {
-            _AX = Random(2);
-            if (_AX == 0)
-                AdjustOriginActorsNearClearFlatWaterTile(32);
-            else if (_AX == 1)
-                AdjustOriginActorsNearClearFlatWaterTile(33);
+        switch (CategoryCursor->Kind) {
+            case 26:
+                switch (Random(2)) {
+                    case 0:
+                        AdjustOriginActorsNearClearRegionRoadTile(17);
+                        break;
+                    case 1:
+                        AdjustOriginActorsNearClearRegionRoadTile(18);
+                        break;
+                }
+                break;
+            case 10:
+                switch (Random(2)) {
+                    case 0:
+                        AdjustOriginActorsNearClearRegionRoadTile(21);
+                        break;
+                    case 1:
+                        AdjustOriginActorsNearClearRegionRoadTile(22);
+                        break;
+                }
+                break;
+            case 27:
+                switch (Random(2)) {
+                    case 0:
+                        AdjustOriginActorsNearClearRegionRoadTile(19);
+                        break;
+                    case 1:
+                        AdjustOriginActorsNearClearRegionRoadTile(20);
+                        break;
+                }
+                break;
+            case SURF_RENTAL_TILE_KIND:
+                switch (Random(2)) {
+                    case 0:
+                        AdjustOriginActorsNearClearFlatWaterTile(32);
+                        break;
+                    case 1:
+                        AdjustOriginActorsNearClearFlatWaterTile(33);
+                        break;
+                }
+                break;
         }
     }
 }
@@ -1942,189 +1686,234 @@ static void AdjustPrices(void)
 /* FRAME 8 */
 void NEAR RunAccountingPhase(uint16_t Phase)
 {
-    _AX = Phase;
-    if (_AX == 2)
-        ClearLedger();
-    else if (_AX == 4)
-        ChargeCompanies();
-    else if (_AX == 6)
-        SumClassZeroCapacity();
-    else if (_AX == 8)
-        UpdateRegionScores();
-    else if (_AX == 10)
-        ClearRegionTotals();
-    else if (_AX == 12)
-        WeighClassZeroTargets();
-    else if (_AX == 14)
-        RateClassZeroValues();
-    else if (_AX == 16)
-        RequestClassZero();
-    else if (_AX == 18)
-        SumRequests();
-    else if (_AX == 20)
-        LimitRequests();
-    else if (_AX == 22)
-        AllocateClassZero();
-    else if (_AX == 24)
-        VisitClassZero();
-    else if (_AX == 26)
-        EarnClassZeroFees();
-    else if (_AX == 28)
-        PayClassZeroUpkeep();
-    else if (_AX == 29)
-        RefreshMenu();
-    else if (_AX == 30)
-        RateClassZeroTiles();
-    else if (_AX == 32)
-        SettleClassZero();
-    else if (_AX == 34)
-        CountGuestsByBand();
-    else if (_AX == 36)
-        SumGuests();
-    else if (_AX == 38)
-        SumGlobalGuests();
-    else if (_AX == 40)
-        CountActorGuests();
-    else if (_AX == 50)
-        CopyGuests();
-    else if (_AX == 52)
-        TransformGuests();
-    else if (_AX == 54)
-        WeighCategoryTargets();
-    else if (_AX == 56)
-        RateCategoryValues();
-    else if (_AX == 57)
-        SumCategoryCapacity();
-    else if (_AX == 58)
-        RequestCategories();
-    else if (_AX == 60)
-        ClearCategoryRequests();
-    else if (_AX == 62)
-        SumCategoryRequests();
-    else if (_AX == 64)
-        AllowBandRequests();
-    else if (_AX == 66)
-        AllowCategoryRequests();
-    else if (_AX == 68)
-        AllocateCategories();
-    else if (_AX == 70)
-        RateCategoryCapacity();
-    else if (_AX == 71)
-        RefreshMenu();
-    else if (_AX == 72)
-        RateCategoryTiles();
-    else if (_AX == 74)
-        EarnCategoryPrices();
-    else if (_AX == 76)
-        PayCategoryUpkeep();
-    else if (_AX == 78)
-        SettleCategories();
-    else if (_AX == 80)
-        WearClassZero();
-    else if (_AX == 82)
-        WearCategories();
-    else if (_AX == 88)
-        SumActorCapacity();
-    else if (_AX == 90)
-        AverageValueRatios();
-    else if (_AX == 92)
-        RateActors();
-    else if (_AX == 100)
-        ReportFortunes();
-    else if (_AX == 120)
-        SpawnVisitors();
-    else if (_AX == 130)
-        AdjustFees();
-    else if (_AX == 132)
-        AdjustPrices();
-    else if (_AX == 139) {
-        RecordFinanceHistorySample(FinanceMenuFormPtr);
-        RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr);
-    } else if (ActorUpdateFlags[1] != 0)
-        StepNextActorTask();
+    switch (Phase) {
+        case 2:
+            ClearLedger();
+            break;
+        case 4:
+            ChargeCompanies();
+            break;
+        case 6:
+            SumClassZeroCapacity();
+            break;
+        case 8:
+            UpdateRegionScores();
+            break;
+        case 10:
+            ClearRegionTotals();
+            break;
+        case 12:
+            WeighClassZeroTargets();
+            break;
+        case 14:
+            RateClassZeroValues();
+            break;
+        case 16:
+            RequestClassZero();
+            break;
+        case 18:
+            SumRequests();
+            break;
+        case 20:
+            LimitRequests();
+            break;
+        case 22:
+            AllocateClassZero();
+            break;
+        case 24:
+            VisitClassZero();
+            break;
+        case 26:
+            EarnClassZeroFees();
+            break;
+        case 28:
+            PayClassZeroUpkeep();
+            break;
+        case 29:
+            RefreshMenu();
+            break;
+        case 30:
+            RateClassZeroTiles();
+            break;
+        case 32:
+            SettleClassZero();
+            break;
+        case 34:
+            CountGuestsByBand();
+            break;
+        case 36:
+            SumGuests();
+            break;
+        case 38:
+            SumGlobalGuests();
+            break;
+        case 40:
+            CountActorGuests();
+            break;
+        case 50:
+            CopyGuests();
+            break;
+        case 52:
+            TransformGuests();
+            break;
+        case 54:
+            WeighCategoryTargets();
+            break;
+        case 56:
+            RateCategoryValues();
+            break;
+        case 57:
+            SumCategoryCapacity();
+            break;
+        case 58:
+            RequestCategories();
+            break;
+        case 60:
+            ClearCategoryRequests();
+            break;
+        case 62:
+            SumCategoryRequests();
+            break;
+        case 64:
+            AllowBandRequests();
+            break;
+        case 66:
+            AllowCategoryRequests();
+            break;
+        case 68:
+            AllocateCategories();
+            break;
+        case 70:
+            RateCategoryCapacity();
+            break;
+        case 71:
+            RefreshMenu();
+            break;
+        case 72:
+            RateCategoryTiles();
+            break;
+        case 74:
+            EarnCategoryPrices();
+            break;
+        case 76:
+            PayCategoryUpkeep();
+            break;
+        case 78:
+            SettleCategories();
+            break;
+        case 80:
+            WearClassZero();
+            break;
+        case 82:
+            WearCategories();
+            break;
+        case 88:
+            SumActorCapacity();
+            break;
+        case 90:
+            AverageValueRatios();
+            break;
+        case 92:
+            RateActors();
+            break;
+        case 100:
+            ReportFortunes();
+            break;
+        case 120:
+            SpawnVisitors();
+            break;
+        case 130:
+            AdjustFees();
+            break;
+        case 132:
+            AdjustPrices();
+            break;
+        case 139:
+            RecordFinanceHistorySample(FinanceMenuFormPtr);
+            RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr);
+            break;
+        default:
+            if (ActorUpdateFlags[1] != 0)
+                StepNextActorTask();
+            break;
+    }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00014f64 */
 /* the owner of the building's tile, and how many years pass between its renovations */
-#define TILE_OWNER MAP_CELL(TileOwnerIdMap, L.With->X, L.With->Y)
-#define OWNER_PERIOD (RenovationPeriods - 1)[TILE_OWNER]
-#define REPAIR_COST ComputeBuildingRepairCost(L.With->StructureKind, L.With->Condition)
-/* FRAME 6 */
+#define TILE_OWNER TileOwnerIdMap[With->X][With->Y]
+#define OWNER_PERIOD RenovationPeriods[TILE_OWNER - 1]
+#define REPAIR_COST ComputeBuildingRepairCost(With->StructureKind, With->Condition)
 void NEAR RunAnnualAccountingRollover(void)
 {
-    struct {
-        TRegionChildNode *With; /* with FinanceMenuFormPtr^, then with FirstChildCursor^ and SecondChildCursor^ */
-        uint16_t Unused;
-    } L;
-    L.With = (TRegionChildNode *)FinanceMenuFormPtr;
-    RollFinanceAccountValues((TFinanceWindowState *)L.With);
+    uint16_t Unused;
+    TRegionChildNode *With; /* with FinanceMenuFormPtr^, then with FirstChildCursor^ and SecondChildCursor^ */
+    (void)Unused;
+    With = (TRegionChildNode *)FinanceMenuFormPtr;
+    RollFinanceAccountValues((TFinanceWindowState *)With);
     if (GameFeatureFlags[4] != 0)
-        OpenFinanceView(1, (TFinanceWindowState *)L.With);
+        OpenFinanceView(1, (TFinanceWindowState *)With);
     for (FirstChildAccountingCursor = FirstRegionChildHead; FirstChildAccountingCursor != 0;
          FirstChildAccountingCursor = ((TRegionChildNode *)FirstChildAccountingCursor)->Next) {
-        L.With = FirstChildAccountingCursor;
-        if (OWNER_PERIOD > 0 && INT_REMAINDER(OWNER_PERIOD, GetCalendarYear(GameCalendar)) == 0) {
+        With = FirstChildAccountingCursor;
+        if (OWNER_PERIOD > 0 && GetCalendarYear(GameCalendar) % OWNER_PERIOD == 0) {
             if (TILE_OWNER == PLAYER) {
                 AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
                 AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -REPAIR_COST, FinanceMenuFormPtr);
             }
-            L.With->Condition = 127;
+            With->Condition = 127;
         }
     }
     for (SecondChildAccountingCursor = SecondRegionChildHead; SecondChildAccountingCursor != 0;
          SecondChildAccountingCursor = ((TRegionChildNode *)SecondChildAccountingCursor)->Next) {
-        L.With = SecondChildAccountingCursor;
-        if (OWNER_PERIOD > 0 && INT_REMAINDER(OWNER_PERIOD, GetCalendarYear(GameCalendar)) == 0) {
+        With = SecondChildAccountingCursor;
+        if (OWNER_PERIOD > 0 && GetCalendarYear(GameCalendar) % OWNER_PERIOD == 0) {
             if (TILE_OWNER == PLAYER) {
                 AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
                 AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -REPAIR_COST, FinanceMenuFormPtr);
             }
-            L.With->Condition = 127;
+            With->Condition = 127;
         }
     }
-    _AX = EconomyDifficulty;
-    if (_AX == 0)
-        LoanLimit = LoanLimit + 100000;
-    else if (_AX == 1)
-        LoanLimit = LoanLimit + 50000;
-    else if (_AX == 2)
-        LoanLimit = LoanLimit + 10000;
+    switch (EconomyDifficulty) {
+        case 0:
+            LoanLimit = LoanLimit + 100000;
+            break;
+        case 1:
+            LoanLimit = LoanLimit + 50000;
+            break;
+        case 2:
+            LoanLimit = LoanLimit + 10000;
+            break;
+    }
 }
 #undef TILE_OWNER
 #undef OWNER_PERIOD
 #undef REPAIR_COST
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00015212 */
 /* Nested in DispatchAccountingTick. */
-/* FRAME 8 */
 void NEAR AdvancePlacementCountdowns(uint16_t Enclosing)
 {
-    struct {
-        TPlacementNode *Following, *Current;
-    } L;
-    for (L.Current = PlacementHead; L.Current != 0; L.Current = L.Following) {
-        L.Following = L.Current->Next;
-        L.Current->TicksRemaining = L.Current->TicksRemaining - 1;
-        if ((int)L.Current->TicksRemaining <= 0) {
-            if (InfoBoxFormPtr->InfoBoxActive != 0 && L.Current->CellX <= LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
-                L.Current->CellY <= HIGH_INT(InfoBoxFormPtr->PackedMapPoint) &&
-                Footprints[L.Current->Kind].Width + L.Current->CellX > LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
-                Footprints[L.Current->Kind].Height + L.Current->CellY > HIGH_INT(InfoBoxFormPtr->PackedMapPoint))
+    TPlacementNode *Current, *Following;
+    for (Current = PlacementHead; Current != 0; Current = Following) {
+        Following = Current->Next;
+        Current->TicksRemaining = Current->TicksRemaining - 1;
+        if ((int)Current->TicksRemaining <= 0) {
+            if (InfoBoxFormPtr->InfoBoxActive != 0 && Current->CellX <= LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
+                Current->CellY <= HIGH_INT(InfoBoxFormPtr->PackedMapPoint) &&
+                Footprints[Current->Kind].Width + Current->CellX > LOW_INT(InfoBoxFormPtr->PackedMapPoint) &&
+                Footprints[Current->Kind].Height + Current->CellY > HIGH_INT(InfoBoxFormPtr->PackedMapPoint))
                 HideInfoBox(InfoBoxFormPtr);
-            CompleteTimedPlacement(*(TObject *)&L.Current);
+            CompleteTimedPlacement(Current);
         }
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00015307 */
@@ -2189,51 +1978,44 @@ void WriteAccountingStateToFile(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000155ee */
-#define READ_BOUND(Table) LONG_STORE(ReadInteger(L.DataFile), &Table[L.BoundIndex])
+#define READ_BOUND(Table) Table[BoundIndex] = ReadInteger(DataFile)
 #define READ_CATEGORY_TARGETS(Table)                                                                                   \
-    for (AccountingCategoryIndex = 0;; AccountingCategoryIndex++) {                                                    \
-        LONG_STORE(ReadInteger(L.DataFile), &Table[AccountingCategoryIndex]);                                          \
-        ReadEnd(L.DataFile);                                                                                           \
-        if (AccountingCategoryIndex == 9)                                                                              \
-            break;                                                                                                     \
+    for (AccountingCategoryIndex = 0; AccountingCategoryIndex <= 9; AccountingCategoryIndex++) {                       \
+        Table[AccountingCategoryIndex] = ReadInteger(DataFile);                                                        \
+        ReadEnd(DataFile);                                                                                             \
     }
-/* FRAME 514 */
 void LoadAccountingTablesFromFile(void)
 {
-    struct {
-        uint8_t Temp[256], UnusedByte;
-        int8_t BoundIndex;
-        TText DataFile;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x55E1)), L.Temp)); /* abrechne.dat */
-    ResetText(L.DataFile);
-    for (L.BoundIndex = 0;; L.BoundIndex++) {
-        ReadLnEnd(L.DataFile); /* each value follows a line of comment */
+    TText DataFile;
+    int8_t BoundIndex;
+    uint8_t Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x55E1)), Temp)); /* abrechne.dat */
+    ResetText(DataFile);
+    for (BoundIndex = 0; BoundIndex <= 37; BoundIndex++) {
+        ReadLnEnd(DataFile); /* each value follows a line of comment */
         READ_BOUND(WeightNumerators);
-        ReadEnd(L.DataFile);
+        ReadEnd(DataFile);
         READ_BOUND(WeightDenominators);
-        ReadEnd(L.DataFile);
+        ReadEnd(DataFile);
         READ_BOUND(PercentLowerBounds);
-        ReadEnd(L.DataFile);
+        ReadEnd(DataFile);
         READ_BOUND(PercentUpperBounds);
-        ReadLnEnd(L.DataFile);
-        if (L.BoundIndex == 37)
-            break;
+        ReadLnEnd(DataFile);
     }
-    ReadLnEnd(L.DataFile);
-    BaseLowerTarget = ReadInteger(L.DataFile);
-    ReadLnEnd(L.DataFile);
-    ReadLnEnd(L.DataFile);
-    BaseUpperTarget = ReadInteger(L.DataFile);
-    ReadLnEnd(L.DataFile);
+    ReadLnEnd(DataFile);
+    BaseLowerTarget = ReadInteger(DataFile);
+    ReadLnEnd(DataFile);
+    ReadLnEnd(DataFile);
+    BaseUpperTarget = ReadInteger(DataFile);
+    ReadLnEnd(DataFile);
     BaseTargetRange = BaseUpperTarget - BaseLowerTarget;
-    ReadLnEnd(L.DataFile);
+    ReadLnEnd(DataFile);
     READ_CATEGORY_TARGETS(CategoryLowerTargets)
-    ReadLnEnd(L.DataFile);
-    ReadLnEnd(L.DataFile);
+    ReadLnEnd(DataFile);
+    ReadLnEnd(DataFile);
     READ_CATEGORY_TARGETS(CategoryUpperTargets)
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
@@ -2241,10 +2023,10 @@ void LoadAccountingTablesFromFile(void)
 /* ADDRESS: MAIN 0x000157dc */
 void InitializeAccountingTables(void)
 {
-    WeightNumerators = (int32_t *)GetMem(0x98);
-    WeightDenominators = (int32_t *)GetMem(0x98);
-    PercentLowerBounds = (int32_t *)GetMem(0x98);
-    PercentUpperBounds = (int32_t *)GetMem(0x98);
+    WeightNumerators = GetMem(0x98);
+    WeightDenominators = GetMem(0x98);
+    PercentLowerBounds = GetMem(0x98);
+    PercentUpperBounds = GetMem(0x98);
     LoadAccountingTablesFromFile();
     AccountingDayMark = 0;
     AccountingTick = 0;
@@ -2253,7 +2035,7 @@ void InitializeAccountingTables(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0001582f */
-#define FREE_POINTER(P, Size) FreeMem(*(TObject NEAR *)&(P), Size)
+#define FREE_POINTER(P, Size) FreeMem((P), Size)
 void FreeAccountingTables(void)
 {
     FREE_POINTER(WeightNumerators, 0x98);

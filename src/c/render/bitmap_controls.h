@@ -103,7 +103,7 @@ typedef struct TBitmapList {
     TBitmapControl Control;
     TOwnedBitmap *BackgroundBitmap;
     int NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity;
-    void *Items;
+    TCaption *Items;
     int SelectedIndex, ItemCount, FirstVisibleIndex;
 } TBitmapList;
 

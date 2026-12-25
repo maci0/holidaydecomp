@@ -30,7 +30,7 @@ void RefreshMenu(void)
 void TMenuRepairButton__Activate(void *Self)
 {
     if (MenuSelectedIndex <= MenuLastEntryIndex) {
-        RepairBuilding((TObject)MenuEntries[MenuSelectedIndex], 1);
+        RepairBuilding(MenuEntries[MenuSelectedIndex], 1);
         DrawMenuRows(MenuMode);
     }
 }
@@ -49,20 +49,20 @@ void TMenuLocateButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001001b2 */
-/* FRAME 4 */
 void TMenuDecreaseButton__Activate(void *Self)
 {
-    struct {
-        TMenuEntryView *Entry;
-    } L; /* with Entries^[Selected]^ */
+    TMenuEntryView *With; /* with Entries^[Selected]^ */
     if (MenuSelectedIndex <= MenuLastEntryIndex) {
-        _AX = MenuMode;
-        if (_AX == 0 || _AX == 1) {
-            L.Entry = MenuEntries[MenuSelectedIndex];
-            L.Entry->u.Building.UnitFee = StepFeeDown(L.Entry->u.Building.UnitFee);
-        } else {
-            L.Entry = MenuEntries[MenuSelectedIndex];
-            L.Entry->u.Category.CategoryPrice = StepPriceDown(L.Entry->u.Category.CategoryPrice);
+        switch (MenuMode) {
+            case 0:
+            case 1:
+                With = MenuEntries[MenuSelectedIndex];
+                With->u.Building.UnitFee = StepFeeDown(With->u.Building.UnitFee);
+                break;
+            default:
+                With = MenuEntries[MenuSelectedIndex];
+                With->u.Category.CategoryPrice = StepPriceDown(With->u.Category.CategoryPrice);
+                break;
         }
         DrawMenuRows(MenuMode);
     }
@@ -71,20 +71,20 @@ void TMenuDecreaseButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00100235 */
-/* FRAME 4 */
 void TMenuIncreaseButton__Activate(void *Self)
 {
-    struct {
-        TMenuEntryView *Entry;
-    } L; /* with Entries^[Selected]^ */
+    TMenuEntryView *With; /* with Entries^[Selected]^ */
     if (MenuSelectedIndex <= MenuLastEntryIndex) {
-        _AX = MenuMode;
-        if (_AX == 0 || _AX == 1) {
-            L.Entry = MenuEntries[MenuSelectedIndex];
-            L.Entry->u.Building.UnitFee = StepFeeUp(L.Entry->u.Building.UnitFee);
-        } else {
-            L.Entry = MenuEntries[MenuSelectedIndex];
-            L.Entry->u.Category.CategoryPrice = StepPriceUp(L.Entry->u.Category.CategoryPrice, L.Entry->BuildingKind);
+        switch (MenuMode) {
+            case 0:
+            case 1:
+                With = MenuEntries[MenuSelectedIndex];
+                With->u.Building.UnitFee = StepFeeUp(With->u.Building.UnitFee);
+                break;
+            default:
+                With = MenuEntries[MenuSelectedIndex];
+                With->u.Category.CategoryPrice = StepPriceUp(With->u.Category.CategoryPrice, With->BuildingKind);
+                break;
         }
         DrawMenuRows(MenuMode);
     }
@@ -102,115 +102,114 @@ void TMenuCloseButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001002d9 */
-#define ROW_FONT MenuRowFonts[(int8_t)(L.Index == MenuSelectedIndex)]
+#define ROW_FONT MenuRowFonts[(int8_t)(Index == MenuSelectedIndex)]
 #define MENU_DC TCanvas__GetHandle(TImage__GetCanvas(MenuState->bild))
 #define MENU_BACKGROUND_DC TCanvas__GetHandle(TBitmap__GetCanvas(MenuState->BackgroundBitmap))
 #define DRAW_GAUGE(Left, SourceX)                                                                                      \
-    BitBlt(MENU_DC, Left, L.Count * 16 + 47, 32, 16,                                                                   \
+    BitBlt(MENU_DC, Left, Count * 16 + 47, 32, 16,                                                                     \
            TCanvas__GetHandle(TBitmap__GetCanvas(MenuState->PercentGaugeBitmap)), SourceX, 0, SRCCOPY)
 /* one of ten 32-pixel gauges, the fullest first */
-#define GAUGE_X(Percent) (int)LONG_PRODUCT(32L, LONG_DIFFERENCE(LONG_QUOTIENT(10L, LONG_DIFFERENCE(1L, Percent)), 9L))
+#define GAUGE_X(Percent) (int)((9L - ((Percent) - 1L) / 10L) * 32L)
 #define OCCUPANCY_PERCENT                                                                                              \
-    LONG_QUOTIENT((int32_t)PlacementRules[L.With->BuildingKind].Capacity,                                              \
-                  LONG_PRODUCT(100L, (int32_t)L.With->u.Building.ClassZeroCount))
-#define CONDITION_PERCENT LONG_QUOTIENT(127L, LONG_PRODUCT(100L, (int32_t)L.With->Condition))
-/* FRAME 274 */
+    ((int32_t)With->u.Building.ClassZeroCount * 100L / (int32_t)PlacementRules[With->BuildingKind].Capacity)
+#define CONDITION_PERCENT ((int32_t)With->Condition * 100L / 127L)
 void DrawMenuRows(uint16_t UnusedMode)
 {
-    struct {
-        uint8_t Temp[256];
-        TMenuEntryView *With; /* with Entries^[Index]^ */
-        int Index, Count;
-        TRegionChildNode *SecondChild, *FirstChild;
-        int UnusedFrameWord;
-    } L;
-    L.UnusedFrameWord = 0;
+    int UnusedFrameWord;
+    TRegionChildNode *FirstChild, *SecondChild;
+    int Count, Index;
+    TMenuEntryView *With; /* with Entries^[Index]^ */
+    uint8_t Temp[256];
+    (void)UnusedFrameWord;
+    UnusedFrameWord = 0;
     BitBlt(MENU_DC, 0, 47, 290, 201, MENU_BACKGROUND_DC, 0, 47, SRCCOPY);
     BitBlt(MENU_DC, 200, 265, 67, 16, MENU_BACKGROUND_DC, 200, 67, SRCCOPY);
-    _AX = MenuMode;
-    if (_AX == 0 || _AX == 1) {
-        L.FirstChild = FirstRegionChildHead;
-        L.Count = 0;
-        for (; L.FirstChild != 0; L.FirstChild = L.FirstChild->Next) {
-            L.With = (TMenuEntryView *)L.FirstChild;
-            if (L.Count <= 500 && FAR_CELL(uint8_t, TileOwnerIdMap, L.With->TileX, L.With->TileY, _DX) == 1 &&
-                PlacementRules[L.With->BuildingKind].ClassID == MenuMode) {
-                MenuEntries[L.Count] = (TMenuEntryView *)L.FirstChild;
-                L.Count++;
+    switch (MenuMode) {
+        case 0:
+        case 1:
+            FirstChild = FirstRegionChildHead;
+            Count = 0;
+            for (; FirstChild != 0; FirstChild = FirstChild->Next) {
+                With = (TMenuEntryView *)FirstChild;
+                if (Count <= 500 && TileOwnerIdMap[With->TileX][With->TileY] == 1 &&
+                    PlacementRules[With->BuildingKind].ClassID == MenuMode) {
+                    MenuEntries[Count] = (TMenuEntryView *)FirstChild;
+                    Count++;
+                }
             }
-        }
-    } else {
-        L.SecondChild = SecondRegionChildHead;
-        L.Count = 0;
-        for (; L.SecondChild != 0; L.SecondChild = L.SecondChild->Next) {
-            L.With = (TMenuEntryView *)L.SecondChild;
-            if (L.Count <= 500 && FAR_CELL(uint8_t, TileOwnerIdMap, L.With->TileX, L.With->TileY, _DX) == 1 &&
-                PlacementRules[L.With->BuildingKind].ClassID == MenuMode) {
-                MenuEntries[L.Count] = (TMenuEntryView *)L.SecondChild;
-                L.Count++;
+            break;
+        default:
+            SecondChild = SecondRegionChildHead;
+            Count = 0;
+            for (; SecondChild != 0; SecondChild = SecondChild->Next) {
+                With = (TMenuEntryView *)SecondChild;
+                if (Count <= 500 && TileOwnerIdMap[With->TileX][With->TileY] == 1 &&
+                    PlacementRules[With->BuildingKind].ClassID == MenuMode) {
+                    MenuEntries[Count] = (TMenuEntryView *)SecondChild;
+                    Count++;
+                }
             }
-        }
-    }
-    MenuLastEntryIndex = L.Count - 1;
-    MenuState->ScrollBar.Maximum = MaxInt32(0, (int32_t)(MenuLastEntryIndex - 11));
-    VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(*(TObject *)&MenuState->bild,
-                                                                    &MenuState->ScrollBar);
-    for (L.Count = 0;; L.Count++) {
-        L.Index = (int)LONG_SUM((int32_t)L.Count, MenuState->ScrollBar.Value);
-        if (L.Index <= MenuLastEntryIndex) {
-            _AX = MenuMode;
-            if (_AX == 0 || _AX == 1) {
-                L.With = MenuEntries[L.Index];
-                DrawBitmapText(*(TObject *)&MenuState->bild, ROW_FONT, 8, L.Count * 16 + 48, 100, 0, 0,
-                               BuildingShortNames[L.With->BuildingKind]);
-                DRAW_GAUGE(108, GAUGE_X(OCCUPANCY_PERCENT));
-                DrawBitmapText(*(TObject *)&MenuState->bild, ROW_FONT, 108, L.Count * 16 + 48, 32, 0, 1,
-                               (IntToStr(L.Temp, OCCUPANCY_PERCENT), L.Temp));
-                DRAW_GAUGE(180, GAUGE_X(CONDITION_PERCENT));
-                DrawBitmapText(*(TObject *)&MenuState->bild, ROW_FONT, 180, L.Count * 16 + 48, 32, 0, 1,
-                               (IntToStr(L.Temp, CONDITION_PERCENT), L.Temp));
-                DrawBitmapText(
-                    *(TObject *)&MenuState->bild, ROW_FONT, 190, L.Count * 16 + 48, 100, 0, 2,
-                    (FormatScaledInteger(L.Temp, LONG_DIFFERENCE(BuildingPrices[L.With->BuildingKind].MaintenanceCost,
-                                                                 (int32_t)L.With->u.Building.ClassZeroCount *
-                                                                     L.With->u.Building.UnitFee)),
-                     L.Temp));
-            } else {
-                L.With = MenuEntries[L.Index];
-                DrawBitmapText(*(TObject *)&MenuState->bild, ROW_FONT, 8, L.Count * 16 + 48, 100, 0, 0,
-                               BuildingShortNames[L.With->BuildingKind]);
-                DRAW_GAUGE(108, RIGHT_FIRST(_DX, 9, -, ((int)L.With->u.Category.AllocatedPercent - 1) / 10) * 32);
-                DrawBitmapText(*(TObject *)&MenuState->bild, ROW_FONT, 108, L.Count * 16 + 48, 32, 0, 1,
-                               (IntToStr(L.Temp, (int32_t)L.With->u.Category.AllocatedPercent), L.Temp));
-                DRAW_GAUGE(180, GAUGE_X(CONDITION_PERCENT));
-                DrawBitmapText(*(TObject *)&MenuState->bild, ROW_FONT, 180, L.Count * 16 + 48, 32, 0, 1,
-                               (IntToStr(L.Temp, CONDITION_PERCENT), L.Temp));
-                DrawBitmapText(
-                    *(TObject *)&MenuState->bild, ROW_FONT, 190, L.Count * 16 + 48, 100, 0, 2,
-                    (FormatScaledInteger(
-                         L.Temp,
-                         LONG_DIFFERENCE(BuildingPrices[L.With->BuildingKind].MaintenanceCost,
-                                         LONG_QUOTIENT(100L, LONG_PRODUCT((int32_t)L.With->u.Category.AllocatedPercent,
-                                                                          L.With->u.Category.CategoryPrice)))),
-                     L.Temp));
-            }
-        }
-        if (L.Count == 11)
             break;
     }
+    MenuLastEntryIndex = Count - 1;
+    MenuState->ScrollBar.Maximum = MaxInt32(0, (int32_t)(MenuLastEntryIndex - 11));
+    VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(MenuState->bild, &MenuState->ScrollBar);
+    for (Count = 0; Count <= 11; Count++) {
+        Index = (int)(MenuState->ScrollBar.Value + (int32_t)Count);
+        if (Index <= MenuLastEntryIndex) {
+            switch (MenuMode) {
+                case 0:
+                case 1:
+                    With = MenuEntries[Index];
+                    DrawBitmapText(MenuState->bild, ROW_FONT, 8, Count * 16 + 48, 100, 0, 0,
+                                   BuildingShortNames[With->BuildingKind]);
+                    DRAW_GAUGE(108, GAUGE_X(OCCUPANCY_PERCENT));
+                    DrawBitmapText(MenuState->bild, ROW_FONT, 108, Count * 16 + 48, 32, 0, 1,
+                                   (IntToStr(Temp, OCCUPANCY_PERCENT), Temp));
+                    DRAW_GAUGE(180, GAUGE_X(CONDITION_PERCENT));
+                    DrawBitmapText(MenuState->bild, ROW_FONT, 180, Count * 16 + 48, 32, 0, 1,
+                                   (IntToStr(Temp, CONDITION_PERCENT), Temp));
+                    DrawBitmapText(
+                        MenuState->bild, ROW_FONT, 190, Count * 16 + 48, 100, 0, 2,
+                        (FormatScaledInteger(Temp, (int32_t)With->u.Building.ClassZeroCount * With->u.Building.UnitFee -
+                                                       BuildingPrices[With->BuildingKind].MaintenanceCost),
+                         Temp));
+                    break;
+                default:
+                    With = MenuEntries[Index];
+                    DrawBitmapText(MenuState->bild, ROW_FONT, 8, Count * 16 + 48, 100, 0, 0,
+                                   BuildingShortNames[With->BuildingKind]);
+                    DRAW_GAUGE(108, (9 - ((int)With->u.Category.AllocatedPercent - 1) / 10) * 32);
+                    DrawBitmapText(MenuState->bild, ROW_FONT, 108, Count * 16 + 48, 32, 0, 1,
+                                   (IntToStr(Temp, (int32_t)With->u.Category.AllocatedPercent), Temp));
+                    DRAW_GAUGE(180, GAUGE_X(CONDITION_PERCENT));
+                    DrawBitmapText(MenuState->bild, ROW_FONT, 180, Count * 16 + 48, 32, 0, 1,
+                                   (IntToStr(Temp, CONDITION_PERCENT), Temp));
+                    DrawBitmapText(
+                        MenuState->bild, ROW_FONT, 190, Count * 16 + 48, 100, 0, 2,
+                        (FormatScaledInteger(Temp, With->u.Category.CategoryPrice *
+                                                           (int32_t)With->u.Category.AllocatedPercent / 100L -
+                                                       BuildingPrices[With->BuildingKind].MaintenanceCost),
+                         Temp));
+                    break;
+            }
+        }
+    }
     if (MenuSelectedIndex <= MenuLastEntryIndex) {
-        _AX = MenuMode;
-        if (_AX == 0 || _AX == 1) {
-            L.With = MenuEntries[MenuSelectedIndex];
-            DrawBitmapText(*(TObject *)&MenuState->bild, 9, 200, 265, 67, 0, 1,
-                           (FormatScaledInteger(L.Temp, L.With->u.Building.UnitFee / 4), L.Temp));
-        } else {
-            L.With = MenuEntries[MenuSelectedIndex];
-            DrawBitmapText(
-                *(TObject *)&MenuState->bild, 9, 200, 265, 67, 0, 1,
-                (FormatScaledHundredths(L.Temp, LONG_QUOTIENT((int32_t)PlacementRules[L.With->BuildingKind].Capacity,
-                                                              L.With->u.Category.CategoryPrice * 100 / 30)),
-                 L.Temp));
+        switch (MenuMode) {
+            case 0:
+            case 1:
+                With = MenuEntries[MenuSelectedIndex];
+                DrawBitmapText(MenuState->bild, 9, 200, 265, 67, 0, 1,
+                               (FormatScaledInteger(Temp, With->u.Building.UnitFee / 4), Temp));
+                break;
+            default:
+                With = MenuEntries[MenuSelectedIndex];
+                DrawBitmapText(MenuState->bild, 9, 200, 265, 67, 0, 1,
+                               (FormatScaledHundredths(Temp, With->u.Category.CategoryPrice * 100 / 30 /
+                                                                 (int32_t)PlacementRules[With->BuildingKind].Capacity),
+                                Temp));
+                break;
         }
     }
 }
@@ -224,49 +223,44 @@ void TMenuScrollBar__Activate(void *Self)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00100bfb */
 #define MENU_FORM ((Tumenuform *)MenuWindowOffset)
 #define MENU_CANVAS_DC TCanvas__GetHandle(TImage__GetCanvas(MENU_FORM->bild))
 #define DRAW_MODE_BUTTON(Slot, Mode)                                                                                   \
-    BitBlt(MENU_CANVAS_DC, (Slot) * 25 + 8, 286, 25, 25, L.SourceDC, (Mode) * 25 + 264, 0, SRCCOPY)
+    BitBlt(MENU_CANVAS_DC, (Slot) * 25 + 8, 286, 25, 25, SourceDC, (Mode) * 25 + 264, 0, SRCCOPY)
 #define DRAW_HEADING(Text, Second)                                                                                     \
-    DrawBitmapText(*(TObject *)&MENU_FORM->bild, 9, 180, 249, 103, 0, 1,                                               \
-                   (Text, PStrCat(L.Temp, CODE_LITERAL(0xBF9)), /* '_' */                                              \
-                    PStrCat(L.Temp, Second), L.Temp))
-/* FRAME 260 */
+    DrawBitmapText(MENU_FORM->bild, 9, 180, 249, 103, 0, 1,                                                            \
+                   (Text, PStrCat(Temp, CODE_LITERAL(0xBF9)), /* '_' */                                                \
+                    PStrCat(Temp, Second), Temp))
 void NEAR DrawMenuModeHeader(int SelectedMode)
 {
-    struct {
-        uint8_t Temp[256];
-        uint16_t SourceDC;
-        int ButtonIndex;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(DisabledButtonBitmap));
-    for (L.ButtonIndex = 0;; L.ButtonIndex++) {
-        if (L.ButtonIndex < 7) {
-            DRAW_MODE_BUTTON(L.ButtonIndex, L.ButtonIndex);
-            ARM_ENDS();
+    int ButtonIndex;
+    uint16_t SourceDC;
+    uint8_t Temp[256];
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(DisabledButtonBitmap));
+    for (ButtonIndex = 0; ButtonIndex <= 10; ButtonIndex++) {
+        if (ButtonIndex < 7) {
+            DRAW_MODE_BUTTON(ButtonIndex, ButtonIndex);
         } else
-            DRAW_MODE_BUTTON(L.ButtonIndex, L.ButtonIndex + 1);
-        if (L.ButtonIndex == 10)
-            break;
+            DRAW_MODE_BUTTON(ButtonIndex, ButtonIndex + 1);
     }
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ButtonBitmap));
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ButtonBitmap));
     BitBlt(MENU_CANVAS_DC, 184, 249, 99, 16, TCanvas__GetHandle(TBitmap__GetCanvas(MENU_FORM->BackgroundBitmap)), 184,
            249, SRCCOPY);
-    _AX = SelectedMode;
-    if (_AX == 0 || _AX == 1) {
-        DRAW_HEADING(PStrLoad(L.Temp, MenuTextLines[6]), MenuTextLines[7]);
-        ARM_ENDS();
-    } else
-        DRAW_HEADING(GetMappedCategoryName(L.Temp, (uint8_t)SelectedMode), CurrencyTextPtr);
+    switch (SelectedMode) {
+        case 0:
+        case 1:
+            DRAW_HEADING(PStrLoad(Temp, MenuTextLines[6]), MenuTextLines[7]);
+            break;
+        default:
+            DRAW_HEADING(GetMappedCategoryName(Temp, (uint8_t)SelectedMode), CurrencyTextPtr);
+            break;
+    }
     if (SelectedMode < 7) {
         DRAW_MODE_BUTTON(SelectedMode, SelectedMode);
         MENU_FORM->ScrollBar.Value = 0;
         DrawMenuRows(SelectedMode);
-        ARM_ENDS();
     } else {
         DRAW_MODE_BUTTON(SelectedMode - 1, SelectedMode);
         MENU_FORM->ScrollBar.Value = 0;
@@ -274,7 +268,6 @@ void NEAR DrawMenuModeHeader(int SelectedMode)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00100e8b */
@@ -293,20 +286,19 @@ void HideMenu(void *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00100ea8 */
-#define ENABLE(Button) VMT_METHOD(TDrawMethod, Menu->Button, VMT_ENABLE)(*(TObject *)&Menu->bild, &Menu->Button)
+#define ENABLE(Button) VMT_METHOD(TDrawMethod, Menu->Button, VMT_ENABLE)(Menu->bild, &Menu->Button)
 #define DRAW_LABEL(FontIndex, Left, Top, Width, Alignment, Text)                                                       \
-    DrawBitmapText(*(TObject *)&Menu->bild, FontIndex, Left, Top, Width, 0, Alignment, Text)
+    DrawBitmapText(Menu->bild, FontIndex, Left, Top, Width, 0, Alignment, Text)
 #define JOIN(Text, Offset) (PStrLoad(Temp, Text), PStrCat(Temp, CODE_LITERAL(Offset)), Temp)
 #define PERCENT_HEADING(Text) JOIN(Text, 0xEA3)                                  /* '_%' */
 #define TWO_LINES(Text, Second) (JOIN(Text, 0xEA6), PStrCat(Temp, Second), Temp) /* '_' */
-/* FRAME 256 */
 void ShowMenu(Tumenuform *Menu)
 {
     uint8_t Temp[256];
     InitializeMenu(Menu);
     TControl__SetTop((int)(DisplayHeight - Menu->Form.Height) / 2, Menu);
     TControl__SetLeft((int)(DisplayWidth - Menu->Form.Width) / 2, Menu);
-    TCanvas__Draw(0, 0, *(TObject *)&Menu->BackgroundBitmap, TImage__GetCanvas(Menu->bild));
+    TCanvas__Draw(0, 0, Menu->BackgroundBitmap, TImage__GetCanvas(Menu->bild));
     ENABLE(ScrollBar.Control);
     ENABLE(RepairButton.Control);
     ENABLE(LocateButton.Control);
@@ -329,18 +321,14 @@ void ShowMenu(Tumenuform *Menu)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00101141 */
 #define READ_MENU_TEXT(Index)                                                                                          \
-    READ_LINE(L.DataFile, L.DataLine);                                                                                 \
-    PStrStore(L.DataLine, MenuTextLines[Index], 255)
-/* FRAME 768 */
+    READ_LINE(DataFile, DataLine);                                                                                     \
+    PStrStore(DataLine, MenuTextLines[Index], 255)
 void LoadMenuText(void *UnusedReceiver)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x1137)), L.Temp)); /* umenu.txt */
-    ResetText(L.DataFile);
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x1137)), Temp)); /* umenu.txt */
+    ResetText(DataFile);
     READ_MENU_TEXT(0);
     READ_MENU_TEXT(1);
     READ_MENU_TEXT(2);
@@ -352,14 +340,13 @@ void LoadMenuText(void *UnusedReceiver)
     READ_MENU_TEXT(8);
     READ_MENU_TEXT(9);
     READ_MENU_TEXT(10);
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0010145f */
 #define NO_CAPTION CODE_LITERAL(0x145E)
-/* FRAME 256 */
 void InitializeMenu(Tumenuform *Menu)
 {
     uint8_t Temp[256];
@@ -452,11 +439,10 @@ void ReleaseMenuResources(Tumenuform *Menu)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00101c3b */
 #define BUTTON_PRESSED(Button)                                                                                         \
-    VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_DOWN)(X, Y, *(TObject *)&Self->bild, &Self->Button)
+    VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_DOWN)(X, Y, Self->bild, &Self->Button)
 void Tumenuform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, Tumenuform *Self)
 {
     Self->TitleDragging = 0;
@@ -469,17 +455,16 @@ void Tumenuform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, in
             TControl__Refresh(Self->bild);
         }
         if (X >= 8 && X <= 300 && Y >= 48 && Y <= 240) {
-            MenuSelectedIndex = (int)LONG_SUM((int32_t)((Y - 48) / 16), Self->ScrollBar.Value);
+            MenuSelectedIndex = (int)(Self->ScrollBar.Value + (int32_t)((Y - 48) / 16));
             DrawMenuRows(MenuMode);
             TControl__Refresh(Self->bild);
         }
-        if (HandleSliderMouseDown(X, Y, *(TObject *)&Self->bild, &Self->ScrollBar) || BUTTON_PRESSED(RepairButton) ||
+        if (HandleSliderMouseDown(X, Y, Self->bild, &Self->ScrollBar) || BUTTON_PRESSED(RepairButton) ||
             BUTTON_PRESSED(LocateButton) || BUTTON_PRESSED(DecreaseButton) || BUTTON_PRESSED(IncreaseButton) ||
             BUTTON_PRESSED(CloseButton))
             TControl__Refresh(Self->bild);
         else if (X >= 16) {
-            _AX = X;
-            if ((int)_AX <= Self->Form.Width && Y >= 0 && Y < 16) {
+            if (X <= Self->Form.Width && Y >= 0 && Y < 16) {
                 Self->TitleDragging = 1;
                 GetCursorPos(&Self->TitleDragOffset);
                 Self->TitleDragOffset.X = Self->TitleDragOffset.X - Self->Form.Left;
@@ -494,13 +479,12 @@ void Tumenuform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, in
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00101e54 */
 void Tumenuform__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, Tumenuform *Self)
 {
-    if (Shift == 8 && HandleSliderMouseMove(X, Y, *(TObject *)&Self->bild, &Self->ScrollBar)) /* only ssLeft */
+    if (Shift == 8 && HandleSliderMouseMove(X, Y, Self->bild, &Self->ScrollBar)) /* only ssLeft */
         TControl__Refresh(Self->bild);
     if (Self->TitleDragging != 0 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&Self->TitleDragPosition);
@@ -517,10 +501,10 @@ void Tumenuform__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, Tume
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00101f18 */
 #define BUTTON_RELEASED(Button)                                                                                        \
-    VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_UP)(X, Y, *(TObject *)&Self->bild, &Self->Button)
+    VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_UP)(X, Y, Self->bild, &Self->Button)
 void Tumenuform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, Tumenuform *Self)
 {
-    if (HandleSliderMouseUp(X, Y, *(TObject *)&Self->bild, &Self->ScrollBar) || BUTTON_RELEASED(RepairButton) ||
+    if (HandleSliderMouseUp(X, Y, Self->bild, &Self->ScrollBar) || BUTTON_RELEASED(RepairButton) ||
         BUTTON_RELEASED(LocateButton) || BUTTON_RELEASED(DecreaseButton) || BUTTON_RELEASED(IncreaseButton) ||
         BUTTON_RELEASED(CloseButton))
         TControl__Refresh(Self->bild);
@@ -529,7 +513,6 @@ void Tumenuform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int 
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0010202b */
 #define ACTIVATE(Button) VMT_METHOD(TPlainMethod, Self->Button.Control, VMT_ACTIVATE)(&Self->Button)
@@ -543,67 +526,87 @@ void Tumenuform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int 
 void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, Tumenuform *Self)
 {
     if (Shift == 0 || Shift == 1) {
-        _AX = *Key;
-        if (_AX == 27 || _AX == 32) { /* Escape, Space */
-            HideMenu(Self);
-        } else if (_AX == 'R') {
-            ACTIVATE(RepairButton);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 37) { /* Left */
-            if (MenuMode == 0)
-                MenuMode = 11;
-            else
-                MenuMode--;
-            if (MenuMode == 7)
-                MenuMode = 6;
-            RESET_MENU_SELECTION();
-            DrawMenuModeHeader(MenuMode);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 39) { /* Right */
-            if (MenuMode == 11)
-                MenuMode = 0;
-            else
-                MenuMode++;
-            if (MenuMode == 7)
-                MenuMode = 8;
-            RESET_MENU_SELECTION();
-            DrawMenuModeHeader(MenuMode);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 38) { /* Up */
-            if (MenuSelectedIndex > 0)
-                MenuSelectedIndex--;
-            DrawMenuModeHeader(MenuMode);
-            if ((int32_t)MenuSelectedIndex > MenuState->ScrollBar.Value) {
-                MenuState->ScrollBar.Value =
-                    MENU_SCROLL_VALUE((int32_t)MenuSelectedIndex, (int32_t)(MenuLastEntryIndex - 11));
-                VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(*(TObject *)&MenuState->bild,
-                                                                                &MenuState->ScrollBar);
-            }
-            DrawMenuRows(MenuSelectedIndex);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 40) { /* Down */
-            if (MenuSelectedIndex < MenuLastEntryIndex)
-                MenuSelectedIndex++;
-            DrawMenuModeHeader(MenuMode);
-            if (MenuSelectedIndex >= 11) {
-                MenuState->ScrollBar.Value =
-                    MENU_SCROLL_VALUE((int32_t)(MenuSelectedIndex - 11), (int32_t)MenuLastEntryIndex);
-                VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(*(TObject *)&MenuState->bild,
-                                                                                &MenuState->ScrollBar);
-            }
-            DrawMenuRows(MenuSelectedIndex);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 187 || _AX == 107) { /* plus, keypad plus */
-            ACTIVATE(IncreaseButton);
-            DrawMenuModeHeader(MenuMode);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 189 || _AX == 109) { /* minus, keypad minus */
-            ACTIVATE(DecreaseButton);
-            DrawMenuModeHeader(MenuMode);
-            TControl__Refresh(Self->bild);
-        } else if (_AX == 13) { /* Enter */
-            ACTIVATE(LocateButton);
-            TControl__Refresh(Self->bild);
+        switch (*Key) {
+            case 27:
+            case 32:
+                /* Escape, Space */
+                HideMenu(Self);
+                break;
+            case 'R':
+                ACTIVATE(RepairButton);
+                TControl__Refresh(Self->bild);
+                break;
+            case 37:
+                /* Left */
+                if (MenuMode == 0)
+                    MenuMode = 11;
+                else
+                    MenuMode--;
+                if (MenuMode == 7)
+                    MenuMode = 6;
+                RESET_MENU_SELECTION();
+                DrawMenuModeHeader(MenuMode);
+                TControl__Refresh(Self->bild);
+                break;
+            case 39:
+                /* Right */
+                if (MenuMode == 11)
+                    MenuMode = 0;
+                else
+                    MenuMode++;
+                if (MenuMode == 7)
+                    MenuMode = 8;
+                RESET_MENU_SELECTION();
+                DrawMenuModeHeader(MenuMode);
+                TControl__Refresh(Self->bild);
+                break;
+            case 38:
+                /* Up */
+                if (MenuSelectedIndex > 0)
+                    MenuSelectedIndex--;
+                DrawMenuModeHeader(MenuMode);
+                if ((int32_t)MenuSelectedIndex > MenuState->ScrollBar.Value) {
+                    MenuState->ScrollBar.Value =
+                        MENU_SCROLL_VALUE((int32_t)MenuSelectedIndex, (int32_t)(MenuLastEntryIndex - 11));
+                    VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(MenuState->bild,
+                                                                                    &MenuState->ScrollBar);
+                }
+                DrawMenuRows(MenuSelectedIndex);
+                TControl__Refresh(Self->bild);
+                break;
+            case 40:
+                /* Down */
+                if (MenuSelectedIndex < MenuLastEntryIndex)
+                    MenuSelectedIndex++;
+                DrawMenuModeHeader(MenuMode);
+                if (MenuSelectedIndex >= 11) {
+                    MenuState->ScrollBar.Value =
+                        MENU_SCROLL_VALUE((int32_t)(MenuSelectedIndex - 11), (int32_t)MenuLastEntryIndex);
+                    VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(MenuState->bild,
+                                                                                    &MenuState->ScrollBar);
+                }
+                DrawMenuRows(MenuSelectedIndex);
+                TControl__Refresh(Self->bild);
+                break;
+            case 187:
+            case 107:
+                /* plus, keypad plus */
+                ACTIVATE(IncreaseButton);
+                DrawMenuModeHeader(MenuMode);
+                TControl__Refresh(Self->bild);
+                break;
+            case 189:
+            case 109:
+                /* minus, keypad minus */
+                ACTIVATE(DecreaseButton);
+                DrawMenuModeHeader(MenuMode);
+                TControl__Refresh(Self->bild);
+                break;
+            case 13:
+                /* Enter */
+                ACTIVATE(LocateButton);
+                TControl__Refresh(Self->bild);
+                break;
         }
     } else if (Shift == 2 && *Key == 115) { /* Alt+F4 */
         *Key = 255;
@@ -611,40 +614,29 @@ void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, Tumen
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001022be */
-/* FRAME 2 */
 uint16_t NEAR GetConstructionBankOffset(uint16_t TileX, uint16_t TileY)
 {
-    uint16_t Result;
     switch (ReadBoundedTerrainBaseKind(TileX, TileY)) {
         case 0: /* sand */
-            Result = 0;
-            break;
+            return 0;
         case 1: /* grass */
-            Result = 15;
-            break;
+            return 15;
         case 2: /* water */
-            Result = 95;
-            break;
+            return 95;
         case 3:
-            Result = 95;
-            break;
+            return 95;
         case 4: /* grass and sand */
         case 5:
-            Result = 30;
-            break;
+            return 30;
         default:
-            Result = 0;
-            break;
+            return 0;
     }
-    return Result;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0010232a */
 #define NEIGHBOR_KIND(OffsetX, OffsetY) ReadBoundedTerrainBaseKind(TileX OffsetX, TileY OffsetY)
@@ -655,125 +647,150 @@ uint16_t NEAR GetConstructionBankOffset(uint16_t TileX, uint16_t TileY)
       NEIGHBOR_KIND(OffsetX, OffsetY) <= LAST_BRIDGE_SPAN_TERRAIN))
 #define PLACE_BRIDGE(Variant)                                                                                          \
     TerrainKind = FIRST_RIVER_BRIDGE_TERRAIN + Variant;                                                                \
-    MAP_CELL(StructureTileKindMap, TileX, TileY) = 11;                                                                 \
-    MAP_CELL(TileVisualVariantMap, TileX, TileY) = Variant
-#define TERRAIN_FOR(Mask, Kind)                                                                                        \
-    case Mask:                                                                                                         \
-        TerrainKind = Kind;                                                                                            \
-        ARM_ENDS();                                                                                                    \
-        break
+    StructureTileKindMap[TileX][TileY] = 11;                                                                           \
+    TileVisualVariantMap[TileX][TileY] = Variant
 /* A river tile gets the bridge across it, land the road piece that joins its neighbors. */
-/* FRAME 6 */
 uint16_t NEAR SelectConnectedConstructionTile(uint16_t TileX, uint16_t TileY)
 {
-    uint16_t Result;
     uint16_t NeighborMask; /* 1 east, 2 south, 4 west, 8 north */
     uint16_t TerrainKind;
     NeighborMask = 0;
     if (ReadBoundedTerrainBaseKind(TileX, TileY) >= FIRST_RIVER_BRIDGE_TERRAIN) {
         TerrainKind = ReadBoundedTerrainBaseKind(TileX, TileY);
-        _AX = ReadBoundedTerrainBaseKind(TileX, TileY);
-        if (_AX == 59) {
-            PLACE_BRIDGE(0);
-            ARM_ENDS();
-        } else if (_AX == 60) {
-            PLACE_BRIDGE(2);
-            ARM_ENDS();
-        } else if (_AX == 61) {
-            PLACE_BRIDGE(1);
-            ARM_ENDS();
-        } else if (_AX == 62) {
-            PLACE_BRIDGE(3);
+        switch (ReadBoundedTerrainBaseKind(TileX, TileY)) {
+            case 59:
+                PLACE_BRIDGE(0);
+                break;
+            case 60:
+                PLACE_BRIDGE(2);
+                break;
+            case 61:
+                PLACE_BRIDGE(1);
+                break;
+            case 62:
+                PLACE_BRIDGE(3);
+                break;
         }
-        Result = TerrainKind;
-        ARM_ENDS();
-    } else {
-        RefreshTerrainTile((uint8_t)TileX, (uint8_t)TileY);
-        if (ROAD_OR_BRIDGE_AT(+1, +0))
-            NeighborMask = NeighborMask + 1;
-        if (ROAD_OR_BRIDGE_AT(+0, +1))
-            NeighborMask = NeighborMask + 2;
-        if (ROAD_OR_BRIDGE_AT(-1, +0))
-            NeighborMask = NeighborMask + 4;
-        if (ROAD_OR_BRIDGE_AT(+0, -1))
-            NeighborMask = NeighborMask + 8;
-        switch (NeighborMask) {
-            TERRAIN_FOR(0, 10);
-            TERRAIN_FOR(1, 11);
-            TERRAIN_FOR(2, 10);
-            TERRAIN_FOR(3, 19);
-            TERRAIN_FOR(4, 11);
-            TERRAIN_FOR(5, 11);
-            TERRAIN_FOR(6, 18);
-            TERRAIN_FOR(7, 13);
-            TERRAIN_FOR(8, 10);
-            TERRAIN_FOR(9, 20);
-            TERRAIN_FOR(10, 10);
-            TERRAIN_FOR(11, 14);
-            TERRAIN_FOR(12, 17);
-            TERRAIN_FOR(13, 15);
-            TERRAIN_FOR(14, 12);
-            TERRAIN_FOR(15, 16);
-        }
-        Result = GetConstructionBankOffset(TileX, TileY) + TerrainKind;
+        return TerrainKind;
     }
-    return Result;
+
+    RefreshTerrainTile((uint8_t)TileX, (uint8_t)TileY);
+    if (ROAD_OR_BRIDGE_AT(+1, +0))
+        NeighborMask = NeighborMask + 1;
+    if (ROAD_OR_BRIDGE_AT(+0, +1))
+        NeighborMask = NeighborMask + 2;
+    if (ROAD_OR_BRIDGE_AT(-1, +0))
+        NeighborMask = NeighborMask + 4;
+    if (ROAD_OR_BRIDGE_AT(+0, -1))
+        NeighborMask = NeighborMask + 8;
+    switch (NeighborMask) {
+        case 0:
+            TerrainKind = 10;
+            break;
+        case 1:
+            TerrainKind = 11;
+            break;
+        case 2:
+            TerrainKind = 10;
+            break;
+        case 3:
+            TerrainKind = 19;
+            break;
+        case 4:
+            TerrainKind = 11;
+            break;
+        case 5:
+            TerrainKind = 11;
+            break;
+        case 6:
+            TerrainKind = 18;
+            break;
+        case 7:
+            TerrainKind = 13;
+            break;
+        case 8:
+            TerrainKind = 10;
+            break;
+        case 9:
+            TerrainKind = 20;
+            break;
+        case 10:
+            TerrainKind = 10;
+            break;
+        case 11:
+            TerrainKind = 14;
+            break;
+        case 12:
+            TerrainKind = 17;
+            break;
+        case 13:
+            TerrainKind = 15;
+            break;
+        case 14:
+            TerrainKind = 12;
+            break;
+        case 15:
+            TerrainKind = 16;
+            break;
+    }
+    return GetConstructionBankOffset(TileX, TileY) + TerrainKind;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0010261a */
-/* FRAME 6 */
 uint16_t NEAR SelectConstructionCrossingTile(uint16_t TileX, uint16_t TileY)
 {
-    uint16_t Result, UnusedFrameWord, TerrainKind;
+    uint16_t UnusedFrameWord, TerrainKind;
     UnusedFrameWord = 0;
     (void)UnusedFrameWord;
     TerrainKind = ReadBoundedTerrainBaseKind(TileX, TileY);
-    _AX = ReadBoundedTerrainSlopeKind(TileX, TileY);
-    if (_AX == 16) {
-        if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) == 4 ||
-              ReadBoundedTileVisualVariant(TileX + 1, TileY) == 0 ||
-              ReadBoundedTileVisualVariant(TileX + 1, TileY) == 2) &&
-             ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 95 &&
-             ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 100) ||
-            ((ReadBoundedTileVisualVariant(TileX - 1, TileY) == 4 ||
-              ReadBoundedTileVisualVariant(TileX - 1, TileY) == 0 ||
-              ReadBoundedTileVisualVariant(TileX - 1, TileY) == 2) &&
-             ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95 &&
-             ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) {
-            TerrainKind = 99;
+    switch (ReadBoundedTerrainSlopeKind(TileX, TileY)) {
+        case 16:
+            if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) == 4 ||
+                  ReadBoundedTileVisualVariant(TileX + 1, TileY) == 0 ||
+                  ReadBoundedTileVisualVariant(TileX + 1, TileY) == 2) &&
+                 ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 95 &&
+                 ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 100) ||
+                ((ReadBoundedTileVisualVariant(TileX - 1, TileY) == 4 ||
+                  ReadBoundedTileVisualVariant(TileX - 1, TileY) == 0 ||
+                  ReadBoundedTileVisualVariant(TileX - 1, TileY) == 2) &&
+                 ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 95 &&
+                 ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 100)) {
+                TerrainKind = 99;
+                StructureTileKindMap[TileX][TileY] = 52;
+                TileVisualVariantMap[TileX][TileY] = 4;
+            } else {
+                TerrainKind = 100;
+                StructureTileKindMap[TileX][TileY] = 52;
+                TileVisualVariantMap[TileX][TileY] = 5;
+            }
+            break;
+        case 0:
+            TerrainKind = 95;
             StructureTileKindMap[TileX][TileY] = 52;
-            TileVisualVariantMap[TileX][TileY] = 4;
-        } else {
-            TerrainKind = 100;
+            TileVisualVariantMap[TileX][TileY] = 0;
+            break;
+        case 1:
+            TerrainKind = 96;
             StructureTileKindMap[TileX][TileY] = 52;
-            TileVisualVariantMap[TileX][TileY] = 5;
-        }
-    } else if (_AX == 0) {
-        TerrainKind = 95;
-        StructureTileKindMap[TileX][TileY] = 52;
-        TileVisualVariantMap[TileX][TileY] = 0;
-    } else if (_AX == 1) {
-        TerrainKind = 96;
-        StructureTileKindMap[TileX][TileY] = 52;
-        TileVisualVariantMap[TileX][TileY] = 1;
-    } else if (_AX == 2) {
-        TerrainKind = 97;
-        StructureTileKindMap[TileX][TileY] = 52;
-        TileVisualVariantMap[TileX][TileY] = 2;
-    } else if (_AX == 3) {
-        TerrainKind = 98;
-        StructureTileKindMap[TileX][TileY] = 52;
-        TileVisualVariantMap[TileX][TileY] = 3;
+            TileVisualVariantMap[TileX][TileY] = 1;
+            break;
+        case 2:
+            TerrainKind = 97;
+            StructureTileKindMap[TileX][TileY] = 52;
+            TileVisualVariantMap[TileX][TileY] = 2;
+            break;
+        case 3:
+            TerrainKind = 98;
+            StructureTileKindMap[TileX][TileY] = 52;
+            TileVisualVariantMap[TileX][TileY] = 3;
+            break;
     }
-    Result = TerrainKind;
-    return Result;
+    return TerrainKind;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00102831 */
 #define KEEP_LINE(OnStartLine)                                                                                         \
@@ -783,7 +800,6 @@ uint16_t NEAR SelectConstructionCrossingTile(uint16_t TileX, uint16_t TileY)
         else                                                                                                           \
             Result = 0;                                                                                                \
     }
-/* FRAME 2 */
 uint8_t CanExtendConstructionDragLine(uint16_t TileX, uint16_t TileY)
 { /* on a slope or a bridge the line keeps the row or column it started in */
     uint8_t Result;
@@ -793,29 +809,41 @@ uint8_t CanExtendConstructionDragLine(uint16_t TileX, uint16_t TileY)
          DragStartTerrainKind == 5 || (DragStartTerrainKind >= 10 && DragStartTerrainKind <= 58) ||
          (DragStartTerrainKind >= 59 && DragStartTerrainKind <= 62))) {
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) != 16) {
-            _AX = ReadBoundedTerrainSlopeKind(TileX, TileY);
-            if (_AX == 0)
-                KEEP_LINE(DragPreviewStartY == TileY)
-            else if (_AX == 1)
-                KEEP_LINE(DragPreviewStartX == TileX)
-            else if (_AX == 2)
-                KEEP_LINE(DragPreviewStartY == TileY)
-            else if (_AX == 3)
-                KEEP_LINE(DragPreviewStartX == TileX)
-            else
-                Result = 0;
+            switch (ReadBoundedTerrainSlopeKind(TileX, TileY)) {
+                case 0:
+                    KEEP_LINE(DragPreviewStartY == TileY)
+                    break;
+                case 1:
+                    KEEP_LINE(DragPreviewStartX == TileX)
+                    break;
+                case 2:
+                    KEEP_LINE(DragPreviewStartY == TileY)
+                    break;
+                case 3:
+                    KEEP_LINE(DragPreviewStartX == TileX)
+                    break;
+                default:
+                    Result = 0;
+                    break;
+            }
         } else if (ReadBoundedTerrainBaseKind(TileX, TileY) >= 58) {
-            _AX = ReadBoundedTerrainBaseKind(TileX, TileY);
-            if (_AX == 59)
-                KEEP_LINE(DragPreviewStartY == TileY)
-            else if (_AX == 60)
-                KEEP_LINE(DragPreviewStartY == TileY)
-            else if (_AX == 61)
-                KEEP_LINE(DragPreviewStartX == TileX)
-            else if (_AX == 62)
-                KEEP_LINE(DragPreviewStartX == TileX)
-            else
-                Result = 0;
+            switch (ReadBoundedTerrainBaseKind(TileX, TileY)) {
+                case 59:
+                    KEEP_LINE(DragPreviewStartY == TileY)
+                    break;
+                case 60:
+                    KEEP_LINE(DragPreviewStartY == TileY)
+                    break;
+                case 61:
+                    KEEP_LINE(DragPreviewStartX == TileX)
+                    break;
+                case 62:
+                    KEEP_LINE(DragPreviewStartX == TileX)
+                    break;
+                default:
+                    Result = 0;
+                    break;
+            }
         } else
             Result = 1;
     } else
@@ -823,25 +851,20 @@ uint8_t CanExtendConstructionDragLine(uint16_t TileX, uint16_t TileY)
     return Result;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001029d8 */
-/* FRAME 2 */
 uint8_t CanPlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY)
 {
-    uint8_t Result;
     if ((ReadBoundedStructureTileKind(TileX, TileY) == 255 || ReadBoundedStructureTileKind(TileX, TileY) == 12) &&
         ReadBoundedTerrainBaseKind(TileX, TileY) != 3 && ReadBoundedTerrainBaseKind(TileX, TileY) != 2) {
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 16 || ReadBoundedTerrainSlopeKind(TileX, TileY) == 0 ||
             ReadBoundedTerrainSlopeKind(TileX, TileY) == 1 || ReadBoundedTerrainSlopeKind(TileX, TileY) == 2 ||
             ReadBoundedTerrainSlopeKind(TileX, TileY) == 3)
-            Result = 1;
-        else
-            Result = 0;
-    } else
-        Result = 0;
-    return Result;
+            return 1;
+        return 0;
+    }
+    return 0;
 }
 #endif
 
@@ -871,56 +894,43 @@ void PlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY)
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 16) {
             TileVisualVariantMap[TileX][TileY] = 0;
             StructureTileKindMap[TileX][TileY] = 0xFF;
-            _CL = SelectConnectedConstructionTile(TileX, TileY);
-            TerrainBaseKindMap[TileX][TileY] = _CL;
+            TerrainBaseKindMap[TileX][TileY] = SelectConnectedConstructionTile(TileX, TileY);
         }
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 0) {
             TileVisualVariantMap[TileX][TileY] = 0;
             StructureTileKindMap[TileX][TileY] = 0xFF;
-            _AX = GetConstructionBankOffset(TileX, TileY) + 21;
-            _CL = _AL;
-            TerrainBaseKindMap[TileX][TileY] = _CL;
+            TerrainBaseKindMap[TileX][TileY] = GetConstructionBankOffset(TileX, TileY) + 21;
         }
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 1) {
             TileVisualVariantMap[TileX][TileY] = 0;
             StructureTileKindMap[TileX][TileY] = 0xFF;
-            _AX = GetConstructionBankOffset(TileX, TileY) + 22;
-            _CL = _AL;
-            TerrainBaseKindMap[TileX][TileY] = _CL;
+            TerrainBaseKindMap[TileX][TileY] = GetConstructionBankOffset(TileX, TileY) + 22;
         }
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 2) {
             TileVisualVariantMap[TileX][TileY] = 0;
             StructureTileKindMap[TileX][TileY] = 0xFF;
-            _AX = GetConstructionBankOffset(TileX, TileY) + 23;
-            _CL = _AL;
-            TerrainBaseKindMap[TileX][TileY] = _CL;
+            TerrainBaseKindMap[TileX][TileY] = GetConstructionBankOffset(TileX, TileY) + 23;
         }
         if (ReadBoundedTerrainSlopeKind(TileX, TileY) == 3) {
             TileVisualVariantMap[TileX][TileY] = 0;
             StructureTileKindMap[TileX][TileY] = 0xFF;
-            _AX = GetConstructionBankOffset(TileX, TileY) + 24;
-            _CL = _AL;
-            TerrainBaseKindMap[TileX][TileY] = _CL;
+            TerrainBaseKindMap[TileX][TileY] = GetConstructionBankOffset(TileX, TileY) + 24;
         }
         if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) == 16 && ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10 &&
             ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) {
-            _CL = SelectConnectedConstructionTile(TileX + 1, TileY);
-            TerrainBaseKindMap[TileX + 1][TileY] = _CL;
+            TerrainBaseKindMap[TileX + 1][TileY] = SelectConnectedConstructionTile(TileX + 1, TileY);
         }
         if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) == 16 && ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10 &&
             ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) {
-            _CL = SelectConnectedConstructionTile(TileX - 1, TileY);
-            TerrainBaseKindMap[TileX - 1][TileY] = _CL;
+            TerrainBaseKindMap[TileX - 1][TileY] = SelectConnectedConstructionTile(TileX - 1, TileY);
         }
         if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) == 16 && ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10 &&
             ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) {
-            _CL = SelectConnectedConstructionTile(TileX, TileY + 1);
-            MAP_CELL(TerrainBaseKindMap, TileX, TileY + 1) = _CL;
+            TerrainBaseKindMap[TileX][TileY + 1] = SelectConnectedConstructionTile(TileX, TileY + 1);
         }
         if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) == 16 && ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10 &&
             ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) {
-            _CL = SelectConnectedConstructionTile(TileX, TileY - 1);
-            MAP_CELL(TerrainBaseKindMap, TileX, TileY - 1) = _CL;
+            TerrainBaseKindMap[TileX][TileY - 1] = SelectConnectedConstructionTile(TileX, TileY - 1);
         }
         PrimaryActorTileStateMap[TileX][TileY] = 0xFF;
         SecondaryActorTileStateMap[TileX][TileY] = 0xFF;
@@ -933,30 +943,25 @@ void PlaceConstructionGroundTile(uint16_t TileX, uint16_t TileY)
 void NEAR PlaceConstructionCrossingTile(uint16_t TileX, uint16_t TileY)
 {
     if (CanPlaceConstructionCrossingTile(TileX, TileY)) {
-        _CL = SelectConstructionCrossingTile(TileX, TileY);
-        TerrainBaseKindMap[TileX][TileY] = _CL;
+        TerrainBaseKindMap[TileX][TileY] = SelectConstructionCrossingTile(TileX, TileY);
         PrimaryActorTileStateMap[TileX][TileY] = 0xFF;
         SecondaryActorTileStateMap[TileX][TileY] = 0xFF;
     }
     if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) == 16 && ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX + 1, TileY);
-        TerrainBaseKindMap[TileX + 1][TileY] = _CL;
+        TerrainBaseKindMap[TileX + 1][TileY] = SelectConnectedConstructionTile(TileX + 1, TileY);
     }
     if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) == 16 && ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX - 1, TileY);
-        TerrainBaseKindMap[TileX - 1][TileY] = _CL;
+        TerrainBaseKindMap[TileX - 1][TileY] = SelectConnectedConstructionTile(TileX - 1, TileY);
     }
     if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) == 16 && ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX, TileY + 1);
-        MAP_CELL(TerrainBaseKindMap, TileX, TileY + 1) = _CL;
+        TerrainBaseKindMap[TileX][TileY + 1] = SelectConnectedConstructionTile(TileX, TileY + 1);
     }
     if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) == 16 && ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX, TileY - 1);
-        MAP_CELL(TerrainBaseKindMap, TileX, TileY - 1) = _CL;
+        TerrainBaseKindMap[TileX][TileY - 1] = SelectConnectedConstructionTile(TileX, TileY - 1);
     }
 }
 #endif
@@ -967,23 +972,19 @@ void RefreshAdjacentConstructionTiles(uint16_t TileX, uint16_t TileY)
 {
     if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) == 16 && ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX + 1, TileY);
-        TerrainBaseKindMap[TileX + 1][TileY] = _CL;
+        TerrainBaseKindMap[TileX + 1][TileY] = SelectConnectedConstructionTile(TileX + 1, TileY);
     }
     if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) == 16 && ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX - 1, TileY);
-        TerrainBaseKindMap[TileX - 1][TileY] = _CL;
+        TerrainBaseKindMap[TileX - 1][TileY] = SelectConnectedConstructionTile(TileX - 1, TileY);
     }
     if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) == 16 && ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX, TileY + 1);
-        MAP_CELL(TerrainBaseKindMap, TileX, TileY + 1) = _CL;
+        TerrainBaseKindMap[TileX][TileY + 1] = SelectConnectedConstructionTile(TileX, TileY + 1);
     }
     if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) == 16 && ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= 10 &&
         ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) {
-        _CL = SelectConnectedConstructionTile(TileX, TileY - 1);
-        MAP_CELL(TerrainBaseKindMap, TileX, TileY - 1) = _CL;
+        TerrainBaseKindMap[TileX][TileY - 1] = SelectConnectedConstructionTile(TileX, TileY - 1);
     }
 }
 #endif
@@ -1007,7 +1008,6 @@ void BeginConstructionLineDrag(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001031ed */
-/* FRAME 4 */
 void PlaceSelectedConstructionLine(void)
 {
     TPoint LastPoint;
@@ -1016,13 +1016,12 @@ void PlaceSelectedConstructionLine(void)
 }
 #endif
 
-#define LINE_IS_WIDE() RIGHT_FIRST(_CX, __abs__(DISTANCE(StartX, EndX)), >, __abs__(DISTANCE(StartY, EndY)))
+#define LINE_IS_WIDE() (__abs__(EndX - StartX) > __abs__(EndY - StartY))
 #define PLACE_LINE(CanPlace, Place, Tile, Last, Within, Step)                                                          \
     while (CanPlace(TileX, TileY) && (Within)) {                                                                       \
         if ((ReadBoundedTerrainBaseKind(TileX, TileY) < FIRST_ROAD_TERRAIN ||                                          \
              ReadBoundedTerrainBaseKind(TileX, TileY) > LAST_RIVER_BRIDGE_TERRAIN) &&                                  \
-            (ReadBoundedTileOwnerId(TileX, TileY) == 0 ||                                                              \
-             RIGHT_FIRST(_DX, Owner, ==, ReadBoundedTileOwnerId(TileX, TileY)))) {                                     \
+            (ReadBoundedTileOwnerId(TileX, TileY) == 0 || (Owner == ReadBoundedTileOwnerId(TileX, TileY)))) {          \
             if (TileOwnerIdMap[TileX][TileY] == 0)                                                                     \
                 (*NewlyOwnedTileCount)++;                                                                              \
             Place(TileX, TileY);                                                                                       \
@@ -1040,11 +1039,10 @@ void PlaceSelectedConstructionLine(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00103216 */
-/* FRAME 8 */
 uint8_t TryPlaceOwnedTileLine(uint8_t Owner, uint8_t StartX, uint8_t StartY, uint8_t EndX, uint8_t EndY, uint8_t *LastX,
                               uint8_t *LastY, int32_t *NewlyOwnedTileCount)
 {
-    uint8_t Result, TileX, TileY, Changed;
+    uint8_t TileX, TileY, Changed;
     int StartSlopeKind, EndSlopeKind;
     *NewlyOwnedTileCount = 0;
     ActorFrameEnabled = 0;
@@ -1118,8 +1116,7 @@ uint8_t TryPlaceOwnedTileLine(uint8_t Owner, uint8_t StartX, uint8_t StartY, uin
         PlaySoundEffect(17);
     DragPreviewActiveFlag = 0;
     ActorFrameEnabled = 1;
-    Result = Changed;
-    return Result;
+    return Changed;
 }
 #endif
 

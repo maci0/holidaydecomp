@@ -12,7 +12,7 @@ typedef struct TEndeform {
     uint8_t QuitInProgress;
 } TEndeform;
 
-extern void RestoreEndMenuButtonBackground(int8_t ButtonIndex, void *Window);
+extern void RestoreEndMenuButtonBackground(int8_t ButtonIndex, TEndeform *Window);
 extern void DrawReleasedEndMenuButtonCaption(int8_t ButtonIndex, uint8_t *CaptionArg, TEndeform *Window);
 extern void NEAR LoadCommonTextResources(void);
 extern void InitializeCommonTextResources(void);

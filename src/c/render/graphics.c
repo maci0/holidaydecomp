@@ -36,29 +36,23 @@
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006000d */
-/* FRAME 770 */
 void *TCalendarState__Initialize(uint16_t Vmt, TCalendarTextView *Self)
 {
-    struct {
-        uint8_t Path[256], MonthName[256];
-        TText MonthFile;
-        uint8_t Unused, MonthIndex;
-    } L;
+    uint8_t MonthIndex;
+    TText MonthFile;
+    uint8_t MonthName[256], Path[256];
     if (ObjectInit(8)) {
         Self->MonthNames = GetMem(12 * 16);
-        AssignText(L.MonthFile,
-                   (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(2)), L.Path)); /* Monate.txt */
-        ResetText(L.MonthFile);
-        for (L.MonthIndex = 1;; L.MonthIndex++) {
-            if (Eof(L.MonthFile) == 0) {
-                READ_LINE(L.MonthFile, L.MonthName);
-                PStrStore(L.MonthName, Self->MonthNames + L.MonthIndex * 16 - 16, 15);
+        AssignText(MonthFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(2)), Path)); /* Monate.txt */
+        ResetText(MonthFile);
+        for (MonthIndex = 1; MonthIndex <= 12; MonthIndex++) {
+            if (Eof(MonthFile) == 0) {
+                READ_LINE(MonthFile, MonthName);
+                PStrStore(MonthName, Self->MonthNames + MonthIndex * 16 - 16, 15);
             } else
                 Halt(0);
-            if (L.MonthIndex == 12)
-                break;
         }
-        CloseText(L.MonthFile);
+        CloseText(MonthFile);
         Self->Day = 1;
         Self->Month = 1;
         Self->Year = 1996;
@@ -72,7 +66,7 @@ void *TCalendarState__Initialize(uint16_t Vmt, TCalendarTextView *Self)
 void AdvanceCalendarDay(TCalendarTextView *Calendar)
 {
     Calendar->Day++;
-    if ((_SI = Calendar->Month, _CX = 4, (CalendarMonthLengths[Calendar->Year % _CX] - 1)[_SI]) < Calendar->Day) {
+    if ((_SI = Calendar->Month, _CX = 4, CalendarMonthLengths[Calendar->Year % _CX][_SI - 1]) < Calendar->Day) {
         Calendar->Day = 1;
         Calendar->Month++;
         if (Calendar->Month > 12) {
@@ -83,39 +77,48 @@ void AdvanceCalendarDay(TCalendarTextView *Calendar)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060148 */
-/* FRAME 516 */
 /* STRING RESULT */
 void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar)
 {
-    struct {
-        uint8_t YearText[256], Text[256], Suffix[4];
-    } L;
-    _AL = LocaleMode;
-    if (_AL == 1 || _AL == 2) {
-        _AL = Calendar->Day;
-        if (_AL == 1 || _AL == 21 || _AL == 31)
-            PStrStore(CODE_LITERAL(0x138), L.Suffix, 3); /* st */
-        else if (_AL == 2 || _AL == 22)
-            PStrStore(CODE_LITERAL(0x13B), L.Suffix, 3); /* nd */
-        else if (_AL == 3 || _AL == 23)
-            PStrStore(CODE_LITERAL(0x13E), L.Suffix, 3); /* rd */
-        else
-            PStrStore(CODE_LITERAL(0x141), L.Suffix, 3); /* th */
-    } else if (_AL == 0)
-        PStrStore(CODE_LITERAL(0x144), L.Suffix, 3); /* . */
-    else if (_AL == 3)
-        L.Suffix[0] = 0;
-    PStrStore((IntToStr(L.Text, (uint32_t)Calendar->Day), PStrCat(L.Text, L.Suffix),
-               PStrCat(L.Text, CODE_LITERAL(0x146)), PStrCat(L.Text, Calendar->MonthNames + Calendar->Month * 16 - 16),
-               PStrCat(L.Text, CODE_LITERAL(0x146)),
-               PStrCat(L.Text, (IntToStr(L.YearText, (uint32_t)Calendar->Year), L.YearText)), L.Text),
+    uint8_t Suffix[4], Text[256], YearText[256];
+    /* . */
+    switch (LocaleMode) {
+        case 1:
+        case 2:
+            switch (Calendar->Day) {
+                case 1:
+                case 21:
+                case 31:
+                    PStrStore(CODE_LITERAL(0x138), Suffix, 3); /* st */
+                    break;
+                case 2:
+                case 22:
+                    PStrStore(CODE_LITERAL(0x13B), Suffix, 3); /* nd */
+                    break;
+                case 3:
+                case 23:
+                    PStrStore(CODE_LITERAL(0x13E), Suffix, 3); /* rd */
+                    break;
+                default:
+                    PStrStore(CODE_LITERAL(0x141), Suffix, 3); /* th */
+                    break;
+            }
+            break;
+        case 0:
+            PStrStore(CODE_LITERAL(0x144), Suffix, 3);
+            break;
+        case 3:
+            Suffix[0] = 0;
+            break;
+    }
+    PStrStore((IntToStr(Text, (uint32_t)Calendar->Day), PStrCat(Text, Suffix), PStrCat(Text, CODE_LITERAL(0x146)),
+               PStrCat(Text, Calendar->MonthNames + Calendar->Month * 16 - 16), PStrCat(Text, CODE_LITERAL(0x146)),
+               PStrCat(Text, (IntToStr(YearText, (uint32_t)Calendar->Year), YearText)), Text),
               Result, 255);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060263 */
@@ -123,10 +126,11 @@ void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar)
 /* STRING RESULT */
 void GetEarlierCalendarMonthName(uint8_t *Result, int32_t MonthsBefore, TCalendarTextView *Calendar)
 {
-    if (WORD_RIGHT_FIRST(_DX, (Calendar->Year - 1996) * 12, +, Calendar->Month) > MonthsBefore)
-        PStrStore((*(TMonthName **)&Calendar->MonthNames -
-                   1)[LONG_SUM(1, ((int32_t)(uint16_t)Calendar->Month + MONTH_WRAP_BIAS - MonthsBefore) % 12)],
-                  Result, 255);
+    if (((Calendar->Year - 1996) * 12 + Calendar->Month) > MonthsBefore)
+        PStrStore(
+            (*(TMonthName **)&Calendar
+                  ->MonthNames)[((int32_t)(uint16_t)Calendar->Month + MONTH_WRAP_BIAS - MonthsBefore) % 12 + 1 - 1],
+            Result, 255);
     else
         PStrStore(Calendar->MonthNames, Result, 255);
 }
@@ -135,7 +139,6 @@ void GetEarlierCalendarMonthName(uint8_t *Result, int32_t MonthsBefore, TCalenda
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000602ef */
 /* STRING RESULT */
-/* FRAME 256 */
 void FormatEarlierCalendarYear(uint8_t *Result, int32_t YearsBefore, TCalendarTextView *Calendar)
 {
     uint8_t Temp[256];
@@ -156,7 +159,6 @@ void GetCalendarMonthName(uint8_t *Result, TCalendarTextView *Calendar)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060357 */
 /* STRING RESULT */
-/* FRAME 256 */
 void FormatCalendarYear(uint8_t *Result, TCalendarTextView *Calendar)
 {
     uint8_t Temp[256];
@@ -169,9 +171,7 @@ void FormatCalendarYear(uint8_t *Result, TCalendarTextView *Calendar)
 /* ADDRESS: MAIN 0x00060382 */
 uint8_t GetCalendarDay(TCalendarTextView *Calendar)
 {
-    uint8_t Result;
-    Result = Calendar->Day;
-    return Result;
+    return Calendar->Day;
 }
 #endif
 
@@ -179,9 +179,7 @@ uint8_t GetCalendarDay(TCalendarTextView *Calendar)
 /* ADDRESS: MAIN 0x00060397 */
 uint8_t GetCalendarMonth(TCalendarTextView *Calendar)
 {
-    uint8_t Result;
-    Result = Calendar->Month;
-    return Result;
+    return Calendar->Month;
 }
 #endif
 
@@ -189,9 +187,7 @@ uint8_t GetCalendarMonth(TCalendarTextView *Calendar)
 /* ADDRESS: MAIN 0x000603ac */
 uint16_t GetCalendarYear(TCalendarTextView *Calendar)
 {
-    uint16_t Result;
-    Result = Calendar->Year;
-    return Result;
+    return Calendar->Year;
 }
 #endif
 
@@ -229,65 +225,57 @@ void GetMappedCategoryName(uint8_t *Result, uint8_t ClassID)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000604e3 */
-#define TERRAIN_BASE MAP_CELL(TerrainBaseKindMap, L.ScanX, L.ScanY)
-#define TERRAIN_SLOPE MAP_CELL(TerrainSlopeKindMap, L.ScanX, L.ScanY)
-#define STRUCTURE MAP_CELL(StructureTileKindMap, L.ScanX, L.ScanY)
-#define LAST_PLACED_X (UNFOLDED(Footprints[BuildingKind].Width + OriginX) - 1)
-#define LAST_PLACED_Y (UNFOLDED(Footprints[BuildingKind].Height + OriginY) - 1)
+#define TERRAIN_BASE TerrainBaseKindMap[ScanX][ScanY]
+#define TERRAIN_SLOPE TerrainSlopeKindMap[ScanX][ScanY]
+#define STRUCTURE StructureTileKindMap[ScanX][ScanY]
+#define LAST_PLACED_X (Footprints[BuildingKind].Width + OriginX - 1)
+#define LAST_PLACED_Y (Footprints[BuildingKind].Height + OriginY - 1)
 #define REQUIRE(Layer, Kind, Status)                                                                                   \
     if (Layer != (Kind))                                                                                               \
-    L.ResultCode = Status
+    ResultCode = Status
 #define LEVEL_SLOPE 16
-/* FRAME 10 */
 uint16_t ValidateTilePlacement(int OriginX, int OriginY, uint8_t BuildingKind, uint8_t Actor, int32_t *Cost)
 {
-    struct {
-        uint16_t ResultCode;
-        uint8_t Unused, BaseHeight;
-        int ScanX, ScanY;
-        uint16_t Result;
-    } L;
-    L.ResultCode = 0;
+    uint16_t Result;
+    int ScanY, ScanX;
+    uint8_t BaseHeight;
+    uint16_t ResultCode;
+    ResultCode = 0;
     if (OriginX < 0 || OriginY < 0 || LAST_PLACED_X > LAST_MAP_TILE || LAST_PLACED_Y > LAST_MAP_TILE) {
-        L.ResultCode = STATUS_OUTSIDE_MAP;
+        ResultCode = STATUS_OUTSIDE_MAP;
         goto Done;
     }
     *Cost = BuildingPrices[BuildingKind].BasePrice;
     if (GetActorBalance(Actor) < *Cost)
         if (Actor == ACTIVE_COMPANY) {
-            L.ResultCode = STATUS_PLAYER_CANNOT_AFFORD;
+            ResultCode = STATUS_PLAYER_CANNOT_AFFORD;
             goto Done;
         }
-    L.BaseHeight = GetMaxCellHeight(OriginX, OriginY);
-    for (L.ScanY = OriginY;; L.ScanY++) {
-        if (LAST_PLACED_Y < L.ScanY || L.ResultCode != 0)
-            break;
-        for (L.ScanX = OriginX;; L.ScanX++) {
-            if (LAST_PLACED_X < L.ScanX || L.ResultCode != 0)
-                break;
-            if (GetMinCellHeight(L.ScanX, L.ScanY) < GetMaxCellHeight(L.ScanX, L.ScanY))
+    BaseHeight = GetMaxCellHeight(OriginX, OriginY);
+    for (ScanY = OriginY; LAST_PLACED_Y >= ScanY && ResultCode == 0; ScanY++) {
+        for (ScanX = OriginX; LAST_PLACED_X >= ScanX && ResultCode == 0; ScanX++) {
+            if (GetMinCellHeight(ScanX, ScanY) < GetMaxCellHeight(ScanX, ScanY))
                 if (PlacementRules[BuildingKind].TerrainPlacementRule == 2 && BuildingKind != PALM_TREE_TILE_KIND) {
                     *Cost = *Cost + UnevenGroundCost;
                     if (GetActorBalance(Actor) < *Cost)
                         if (Actor == ACTIVE_COMPANY)
-                            L.ResultCode = STATUS_PLAYER_CANNOT_AFFORD;
+                            ResultCode = STATUS_PLAYER_CANNOT_AFFORD;
                 }
-            if (L.ResultCode == 0) {
+            if (ResultCode == 0) {
                 if (TERRAIN_BASE >= FIRST_ROAD_TERRAIN && TERRAIN_BASE < FIRST_RIVER_BRIDGE_TERRAIN)
-                    L.ResultCode = STATUS_ROAD_IN_WAY;
+                    ResultCode = STATUS_ROAD_IN_WAY;
                 else if (TERRAIN_BASE >= FIRST_RIVER_BRIDGE_TERRAIN && TERRAIN_BASE <= LAST_RIVER_BRIDGE_TERRAIN)
-                    L.ResultCode = STATUS_BRIDGE_IN_WAY;
+                    ResultCode = STATUS_BRIDGE_IN_WAY;
                 else if (TERRAIN_BASE > LAST_RIVER_BRIDGE_TERRAIN)
-                    L.ResultCode = STATUS_RIVER_IN_WAY;
+                    ResultCode = STATUS_RIVER_IN_WAY;
                 else if (STRUCTURE != 255 && STRUCTURE != PALM_TREE_TILE_KIND) {
-                    L.ResultCode = STATUS_BUILDING_IN_WAY;
-                    BlockedTileX = L.ScanX;
-                    BlockedTileY = L.ScanY;
-                } else if (GetMaxCellHeight(L.ScanX, L.ScanY) != L.BaseHeight)
-                    L.ResultCode = STATUS_TERRAIN_TOO_UNEVEN;
+                    ResultCode = STATUS_BUILDING_IN_WAY;
+                    BlockedTileX = ScanX;
+                    BlockedTileY = ScanY;
+                } else if (GetMaxCellHeight(ScanX, ScanY) != BaseHeight)
+                    ResultCode = STATUS_TERRAIN_TOO_UNEVEN;
                 else
                     switch (PlacementRules[BuildingKind].TerrainPlacementRule) {
                         case 0:
@@ -298,91 +286,91 @@ uint16_t ValidateTilePlacement(int OriginX, int OriginY, uint8_t BuildingKind, u
                             break;
                         case 2:
                             if (TERRAIN_BASE == WATER_TERRAIN)
-                                L.ResultCode = STATUS_WATER_NOT_BUILDABLE;
+                                ResultCode = STATUS_WATER_NOT_BUILDABLE;
                             break;
                         case 3:
                             REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
                             break;
                         case 4:
-                            if (L.ScanX == OriginX) {
+                            if (ScanX == OriginX) {
                                 REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
                             } else
                                 REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
                             break;
                         case 5:
-                            if (L.ScanY == OriginY) {
+                            if (ScanY == OriginY) {
                                 REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
                             } else
                                 REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
                             break;
                         case 6:
-                            if (L.ScanX == OriginX) {
+                            if (ScanX == OriginX) {
                                 REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
                             } else
                                 REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
                             break;
                         case 7:
-                            if (L.ScanY == OriginY) {
+                            if (ScanY == OriginY) {
                                 REQUIRE(TERRAIN_BASE, SAND_TERRAIN, STATUS_SAND_ONLY);
                             } else
                                 REQUIRE(TERRAIN_BASE, WATER_TERRAIN, STATUS_SHORE_ONLY);
                             break;
                     }
             }
-            if (L.ResultCode == 0)
+            if (ResultCode == 0)
                 switch (PlacementRules[BuildingKind].SlopePlacementRule) {
                     case 0:
                         REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
                         break;
                     case 1:
                         if (TERRAIN_SLOPE >= 8 && TERRAIN_SLOPE <= 11)
-                            L.ResultCode = STATUS_TERRAIN_TOO_STEEP;
+                            ResultCode = STATUS_TERRAIN_TOO_STEEP;
                         break;
                     case 2:
-                        if (TERRAIN_SLOPE < 0U || TERRAIN_SLOPE > 3)
-                            L.ResultCode = STATUS_CANNOT_BUILD_HERE;
+                        /* The first test never holds, but Delphi loads the column for it. */
+                        if (MAP_CELL(TerrainSlopeKindMap, ScanX, ScanY) < 0U || TERRAIN_SLOPE > 3)
+                            ResultCode = STATUS_CANNOT_BUILD_HERE;
                         break;
                     case 4:
-                        if (L.ScanX == OriginX) {
+                        if (ScanX == OriginX) {
                             REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
                         } else
                             REQUIRE(TERRAIN_SLOPE, 0, STATUS_CANNOT_BUILD_HERE);
                         break;
                     case 5:
-                        if (L.ScanY == OriginY) {
+                        if (ScanY == OriginY) {
                             REQUIRE(TERRAIN_SLOPE, 1, STATUS_CANNOT_BUILD_HERE);
                         } else
                             REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
                         break;
                     case 6:
-                        if (L.ScanX == OriginX) {
+                        if (ScanX == OriginX) {
                             REQUIRE(TERRAIN_SLOPE, 2, STATUS_CANNOT_BUILD_HERE);
                         } else
                             REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
                         break;
                     case 7:
-                        if (L.ScanY == OriginY) {
+                        if (ScanY == OriginY) {
                             REQUIRE(TERRAIN_SLOPE, LEVEL_SLOPE, STATUS_LEVEL_GROUND_REQUIRED);
                         } else
                             REQUIRE(TERRAIN_SLOPE, 3, STATUS_CANNOT_BUILD_HERE);
                         break;
                     case 8:
                         if (STRUCTURE == PALM_TREE_TILE_KIND)
-                            L.ResultCode = STATUS_PALM_ALREADY_HERE;
+                            ResultCode = STATUS_PALM_ALREADY_HERE;
                         break;
                 }
         }
     }
 Done:
-    L.Result = L.ResultCode;
-    return L.Result;
+    Result = ResultCode;
+    return Result;
 }
 #undef TERRAIN_BASE
 #undef TERRAIN_SLOPE
 #undef STRUCTURE
 #undef REQUIRE
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060ad2 */
@@ -395,54 +383,37 @@ void InitializeByteBuffer(uint8_t **Buffer)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060af2 */
-/* FRAME 2 */
 uint8_t AppendByteBufferEntry(uint8_t **Buffer, uint8_t Value)
 {
-    uint8_t Result;
     if (**Buffer < 254) {
         (**Buffer)++;
-        _DL = Value;
-        (*Buffer)[**Buffer] = _DL;
-        Result = **Buffer;
-    } else {
-        Result = 255;
+        (*Buffer)[**Buffer] = Value;
+        return **Buffer;
     }
-    return Result;
+    return 255;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060b3d */
-/* FRAME 2 */
 uint8_t GetByteBufferEntry(uint8_t **Buffer, uint8_t Index)
 {
-    uint8_t Result;
     if (GetByteBufferCount(Buffer) >= Index && Index > 0)
-        Result = (*Buffer)[Index];
-    else
-        Result = 255;
-    return Result;
+        return (*Buffer)[Index];
+    return 255;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060b76 */
-/* FRAME 4 */
 uint8_t RemoveByteBufferEntry(uint8_t **Buffer, uint8_t Index)
 {
     uint8_t Result, Cursor, Last;
     if (GetByteBufferCount(Buffer) >= Index && Index > 0) {
         Result = (*Buffer)[Index];
-        _AX = (uint16_t)GetByteBufferCount(Buffer);
-        Last = UNFOLDED(_AX - 1);
-        _AL = Index;
-        if (_AL <= Last) {
-            for (Cursor = _AL;; Cursor++) {
-                _DL = (*Buffer)[UNFOLDED(Cursor + 1)];
-                (*Buffer)[Cursor] = _DL;
-                if (Cursor == Last)
-                    break;
-            }
+        Last = GetByteBufferCount(Buffer) - 1;
+        for (Cursor = Index; Cursor <= Last; Cursor++) {
+            (*Buffer)[Cursor] = (*Buffer)[Cursor + 1];
         }
         (**Buffer)--;
     } else
@@ -455,9 +426,7 @@ uint8_t RemoveByteBufferEntry(uint8_t **Buffer, uint8_t Index)
 /* ADDRESS: MAIN 0x00060c01 */
 uint8_t GetByteBufferCount(uint8_t **Buffer)
 {
-    uint8_t Result;
-    Result = **Buffer;
-    return Result;
+    return **Buffer;
 }
 #endif
 
@@ -473,7 +442,7 @@ void ClearByteBuffer(uint8_t **Buffer)
 /* ADDRESS: MAIN 0x00060c29 */
 void ReleaseByteBuffer(uint8_t **Buffer)
 {
-    FreeMem((TObject)*Buffer, 0x100);
+    FreeMem(*Buffer, 0x100);
 }
 #endif
 
@@ -505,67 +474,51 @@ void InitializeCoordinateQueue(TCoordinateQueue *Queue)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060caf */
-/* FRAME 2 */
 uint8_t AppendCoordinateQueueEntry(TCoordinateQueue *Queue, uint16_t TileY, uint16_t TileX, uint8_t Value)
 {
-    uint8_t Result;
     if (IsValidPackedMapPoint(MAKE_LONG(TileX, TileY)) != 0) {
         uint8_t Index = AppendByteBufferEntry(&Queue->Values, Value);
         if (Index != 255 && AppendByteBufferEntry(&Queue->XCoordinates, (uint8_t)TileX) == Index &&
             AppendByteBufferEntry(&Queue->YCoordinates, (uint8_t)TileY) == Index)
-            Result = Index;
-        else
-            Result = 255;
-    } else {
-        Result = 255;
+            return Index;
+        return 255;
     }
-    return Result;
+    return 255;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060d20 */
-/* FRAME 2 */
 uint8_t GetCoordinateQueueEntry(TCoordinateQueue *Queue, uint8_t Index, TMapPoint *Point)
 {
-    uint8_t Result;
     Point->X = GetByteBufferEntry(&Queue->XCoordinates, Index);
     Point->Y = GetByteBufferEntry(&Queue->YCoordinates, Index);
-    Result = GetByteBufferEntry(&Queue->Values, Index);
-    return Result;
+    return GetByteBufferEntry(&Queue->Values, Index);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060d71 */
-/* FRAME 2 */
 uint8_t RemoveCoordinateQueueEntry(TCoordinateQueue *Queue, uint8_t Index)
 {
-    uint8_t Result;
     uint8_t EntryValue;
     EntryValue = RemoveByteBufferEntry(&Queue->Values, Index);
     if (EntryValue != 255 && RemoveByteBufferEntry(&Queue->YCoordinates, Index) != 255 &&
         RemoveByteBufferEntry(&Queue->XCoordinates, Index) != 255)
-        Result = EntryValue;
-    else
-        Result = 255;
-    return Result;
+        return EntryValue;
+    return 255;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060dcb */
-/* FRAME 2 */
 uint8_t GetCoordinateQueueCount(TCoordinateQueue *Queue)
 {
-    uint8_t Result;
     uint8_t Count;
     Count = GetByteBufferCount(&Queue->Values);
     if (GetByteBufferCount(&Queue->XCoordinates) == Count && GetByteBufferCount(&Queue->YCoordinates) == Count)
-        Result = Count;
-    else
-        Result = 255;
-    return Result;
+        return Count;
+    return 255;
 }
 #endif
 
@@ -611,60 +564,39 @@ void ReadCoordinateQueue(void *StateFile, TCoordinateQueue *Queue)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060ee7 */
-/* FRAME 4 */
 int32_t ClampNonNegative(int32_t Value)
 {
-    int32_t Result;
-    if (Value <= 0)
-        goto f;
-    Result = Value;
-    goto e;
-f:
-    Result = 0;
-e:
-    return Result;
+    if (Value > 0)
+        return Value;
+    return 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060f19 */
-/* FRAME 4 */
 int32_t MaxInt32(int32_t Left, int32_t Right)
 {
-    int32_t Result;
-    if (Left <= Right)
-        goto f;
-    Result = Left;
-    goto e;
-f:
-    Result = Right;
-e:
-    return Result;
+    if (Left > Right)
+        return Left;
+    return Right;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060f8d */
-/* FRAME 4 */
 int32_t SquareInt32(int32_t Value)
 {
-    int32_t Result;
-    Result = Value * Value;
-    return Result;
+    return Value * Value;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060f53 */
-/* FRAME 4 */
 int32_t MinInt32(int32_t Left, int32_t Right)
 {
-    int32_t Result;
     if (Left < Right)
-        Result = Left;
-    else
-        Result = Right;
-    return Result;
+        return Left;
+    return Right;
 }
 #endif
 
@@ -672,131 +604,119 @@ int32_t MinInt32(int32_t Left, int32_t Right)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060fb2 */
-/* FRAME 4 */
 int32_t AbsDifference32(int32_t Left, int32_t Right)
 {
-    int32_t Result;
-    Result = LONG_ABS(Left - Right);
-    return Result;
+    return LONG_ABS(Left - Right);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00060fdd */
-/* FRAME 518 */
 /* STRING RESULT */
 void FormatGroupedNumberString(uint8_t *Result, uint8_t *NumberArg)
 {
-    struct {
-        uint8_t Temp[256], UnusedByte, GroupSep;
-        int SignLength, SeparatorIndex;
-        uint8_t Number[256];
-    } L;
-    StrParam(L.Number, NumberArg);
-    _AL = LocaleMode;
-    if (_AL == 0)
-        L.GroupSep = '.';
-    else if (_AL == 3)
-        L.GroupSep = '_';
-    else
-        L.GroupSep = ',';
-    L.SeparatorIndex = L.Number[0] - 2;
-    if (L.Number[1] == '-')
-        L.SignLength = 1;
-    else
-        L.SignLength = 0;
-    while (L.SignLength + 2 <= L.SeparatorIndex) {
-        SysInsert((SysCharStr(L.Temp, L.GroupSep), L.Temp), L.Number, 255, L.SeparatorIndex);
-        L.SeparatorIndex = L.SeparatorIndex - 3;
+    uint8_t Number[256];
+    int SeparatorIndex, SignLength;
+    uint8_t GroupSep, Temp[256];
+    StrParam(Number, NumberArg);
+    switch (LocaleMode) {
+        case 0:
+            GroupSep = '.';
+            break;
+        case 3:
+            GroupSep = '_';
+            break;
+        default:
+            GroupSep = ',';
+            break;
     }
-    PStrStore(L.Number, Result, 255);
+    SeparatorIndex = Number[0] - 2;
+    if (Number[1] == '-')
+        SignLength = 1;
+    else
+        SignLength = 0;
+    while (SignLength + 2 <= SeparatorIndex) {
+        SysInsert((SysCharStr(Temp, GroupSep), Temp), Number, 255, SeparatorIndex);
+        SeparatorIndex = SeparatorIndex - 3;
+    }
+    PStrStore(Number, Result, 255);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006108b */
-/* FRAME 518 */
 /* STRING RESULT */
 void NEAR FormatHundredthsString(uint8_t *Result, uint8_t *NumberArg)
 {
-    struct {
-        uint8_t Temp[256], GroupSep, DecimalSep;
-        int SignLength, SeparatorIndex;
-        uint8_t Number[256];
-    } L;
-    StrParam(L.Number, NumberArg);
-    _AL = LocaleMode;
-    if (_AL == 0) {
-        L.DecimalSep = ',';
-        L.GroupSep = '.';
-    } else if (_AL == 3) {
-        L.DecimalSep = '.';
-        L.GroupSep = '_';
-    } else {
-        L.DecimalSep = '.';
-        L.GroupSep = ',';
+    uint8_t Number[256];
+    int SeparatorIndex, SignLength;
+    uint8_t DecimalSep, GroupSep, Temp[256];
+    StrParam(Number, NumberArg);
+    switch (LocaleMode) {
+        case 0:
+            DecimalSep = ',';
+            GroupSep = '.';
+            break;
+        case 3:
+            DecimalSep = '.';
+            GroupSep = '_';
+            break;
+        default:
+            DecimalSep = '.';
+            GroupSep = ',';
+            break;
     }
-    if (L.Number[1] == '-')
-        L.SignLength = 1;
+    if (Number[1] == '-')
+        SignLength = 1;
     else
-        L.SignLength = 0;
-    while (L.Number[0] - L.SignLength < 3) {
-        SysInsert(CODE_LITERAL(0x1089), L.Number, 255, L.SignLength + 1); /* 0 */
+        SignLength = 0;
+    while (Number[0] - SignLength < 3) {
+        SysInsert(CODE_LITERAL(0x1089), Number, 255, SignLength + 1); /* 0 */
     }
-    L.SeparatorIndex = L.Number[0] - 1;
-    SysInsert((SysCharStr(L.Temp, L.DecimalSep), L.Temp), L.Number, 255, L.SeparatorIndex);
-    L.SeparatorIndex = L.SeparatorIndex - 5;
-    while (L.SignLength + 2 <= L.SeparatorIndex) {
-        SysInsert((SysCharStr(L.Temp, L.GroupSep), L.Temp), L.Number, 255, L.SeparatorIndex);
-        L.SeparatorIndex = L.SeparatorIndex - 3;
+    SeparatorIndex = Number[0] - 1;
+    SysInsert((SysCharStr(Temp, DecimalSep), Temp), Number, 255, SeparatorIndex);
+    SeparatorIndex = SeparatorIndex - 5;
+    while (SignLength + 2 <= SeparatorIndex) {
+        SysInsert((SysCharStr(Temp, GroupSep), Temp), Number, 255, SeparatorIndex);
+        SeparatorIndex = SeparatorIndex - 3;
     }
-    PStrStore(L.Number, Result, 255);
+    PStrStore(Number, Result, 255);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000611a0 */
 #define MAX_LONG 0x7FFFFFFFL
 #define APPEND_GROUPED(Joined, Grouped, Number)                                                                        \
     PStrStore(                                                                                                         \
-        (PStrLoad(Joined, L.Sign), PStrCat(Joined, (FormatGroupedNumberString(Grouped, Number), Grouped)), Joined),    \
+        (PStrLoad(Joined, Sign), PStrCat(Joined, (FormatGroupedNumberString(Grouped, Number), Grouped)), Joined),      \
         Result, 255)
-/* FRAME 1030 */
 /* STRING RESULT */
 void FormatScaledInteger(uint8_t *Result, int32_t Value)
 {
-    struct {
-        uint8_t Joined4[256], Temp3[256], Temp2[256], Number[256];
-        uint8_t Sign[2];
-        int32_t Cents;
-    } L;
+    int32_t Cents;
+    uint8_t Sign[2];
+    uint8_t Number[256], Temp2[256], Temp3[256], Joined4[256];
     if (Value < 0)
-        PStrStore(CODE_LITERAL(0x119C), L.Sign, 1); /* '-' */
+        PStrStore(CODE_LITERAL(0x119C), Sign, 1); /* '-' */
     else
-        L.Sign[0] = 0;
+        Sign[0] = 0;
     Value = LONG_ABS(Value);
-    if (LONG_GREATER(Value, LONG_QUOTIENT(CurrencyFactor, MAX_LONG))) {
-        APPEND_GROUPED(L.Temp3, L.Temp2, (IntToStr(L.Number, LONG_PRODUCT(CurrencyFactor, Value)), L.Number));
-        ARM_ENDS();
+    if (MAX_LONG / CurrencyFactor > Value) {
+        APPEND_GROUPED(Temp3, Temp2, (IntToStr(Number, Value * CurrencyFactor), Number));
     } else { /* the product would overflow: scale the cents and the rest apart */
-        L.Cents = LONG_PRODUCT(CurrencyFactor, Value % 100);
-        Value = LONG_SUM(L.Cents / 100, LONG_PRODUCT(CurrencyFactor, Value / 100));
-        L.Cents = L.Cents % 100;
+        Cents = Value % 100 * CurrencyFactor;
+        Value = Value / 100 * CurrencyFactor + Cents / 100;
+        Cents = Cents % 100;
         if (Value == 0) {
-            APPEND_GROUPED(L.Temp3, L.Temp2, (IntToStr(L.Number, L.Cents), L.Number));
-            ARM_ENDS();
-        } else if (L.Cents < 10) {
-            APPEND_GROUPED(L.Joined4, L.Temp3,
-                           (IntToStr(L.Number, Value), PStrCat(L.Number, CODE_LITERAL(0x119E)), /* '0' */
-                            PStrCat(L.Number, (IntToStr(L.Temp2, L.Cents), L.Temp2)), L.Number));
-            ARM_ENDS();
+            APPEND_GROUPED(Temp3, Temp2, (IntToStr(Number, Cents), Number));
+        } else if (Cents < 10) {
+            APPEND_GROUPED(Joined4, Temp3,
+                           (IntToStr(Number, Value), PStrCat(Number, CODE_LITERAL(0x119E)), /* '0' */
+                            PStrCat(Number, (IntToStr(Temp2, Cents), Temp2)), Number));
         } else {
-            APPEND_GROUPED(
-                L.Joined4, L.Temp3,
-                (IntToStr(L.Number, Value), PStrCat(L.Number, (IntToStr(L.Temp2, L.Cents), L.Temp2)), L.Number));
-            ARM_ENDS();
+            APPEND_GROUPED(Joined4, Temp3,
+                           (IntToStr(Number, Value), PStrCat(Number, (IntToStr(Temp2, Cents), Temp2)), Number));
         }
     }
 }
@@ -804,12 +724,11 @@ void FormatScaledInteger(uint8_t *Result, int32_t Value)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000613da */
-/* FRAME 512 */
 /* STRING RESULT */
 void FormatScaledHundredths(uint8_t *Result, int32_t Value)
 {
     uint8_t Number[256], Formatted[256];
-    FormatHundredthsString(Formatted, (IntToStr(Number, LONG_PRODUCT(CurrencyFactor, Value)), Number));
+    FormatHundredthsString(Formatted, (IntToStr(Number, Value * CurrencyFactor), Number));
     PStrStore(Formatted, Result, 255);
 }
 #endif
@@ -833,15 +752,11 @@ void CacheBitmapCanvasHandles(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061517 */
-/* FRAME 2 */
 uint8_t PointWithinBounds(int X, int Y, int MinX, int MinY, int MaxX, int MaxY)
 {
-    uint8_t Result;
     if (X >= MinX && X <= MaxX && Y >= MinY && Y <= MaxY)
-        Result = 1;
-    else
-        Result = 0;
-    return Result;
+        return 1;
+    return 0;
 }
 #endif
 
@@ -855,21 +770,19 @@ void NormalizeMapPoint(int32_t Position, TPoint *Point)
     uint16_t Kind;
     int Width;
     Kind = StructureTileKindMap[LOW_INT(Position)][HIGH_INT(Position)];
-    CellOffset = (_CX = TileRenderDefinitionsPtr[Kind].VariantSpan,
-                  TileVisualVariantMap[LOW_INT(Position)][HIGH_INT(Position)]) %
-                 (int)_CX;
+    CellOffset =
+        TileVisualVariantMap[LOW_INT(Position)][HIGH_INT(Position)] % (int)TileRenderDefinitionsPtr[Kind].VariantSpan;
     Width = FOOTPRINT_WIDTH(Kind);
-    Point->X = (_DX = CellOffset % Width, LOW_INT(Position)) - (int)_DX;
-    Point->Y = (_DX = CellOffset / Width, HIGH_INT(Position)) - (int)_DX;
+    Point->X = LOW_INT(Position) - CellOffset % Width;
+    Point->Y = HIGH_INT(Position) - CellOffset / Width;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000615d2 */
-/* FRAME 2 */
 uint8_t NEAR IsRegionTileEligible(uint16_t RegionId, uint16_t TileX, uint16_t TileY)
 {
-    uint8_t Result, Eligible;
+    uint8_t Eligible;
     Eligible = 0;
     if (IsValidMapPoint(TileX, TileY) && GetRegionIdAtCell(TileX, TileY) == RegionId) {
         /* FirstRoadTerrainKind..LastRiverBridgeTerrainKind */
@@ -880,8 +793,7 @@ uint8_t NEAR IsRegionTileEligible(uint16_t RegionId, uint16_t TileX, uint16_t Ti
                   PlacementRules[StructureTileKindMap[TileX][TileY]].ClassID == 10))
             Eligible = 1;
     }
-    Result = Eligible;
-    return Result;
+    return Eligible;
 }
 #endif
 
@@ -889,20 +801,18 @@ uint8_t NEAR IsRegionTileEligible(uint16_t RegionId, uint16_t TileX, uint16_t Ti
 /* ADDRESS: MAIN 0x000616a2 */
 uint8_t GetRegionRoadOrBridgeFlag(uint16_t RegionId, int TileX, int TileY)
 {
-    uint8_t Result, RoadOrBridgeFlag;
+    uint8_t RoadOrBridgeFlag;
     RoadOrBridgeFlag = 0;
     /* 0x0A..0x3A: FirstRoadTerrainKind..LastRiverBridgeTerrainKind */
     if (IsValidMapPoint(TileX, TileY) && GetRegionIdAtCell(TileX, TileY) == RegionId &&
         TerrainBaseKindMap[TileX][TileY] >= 0x0A && TerrainBaseKindMap[TileX][TileY] <= 0x3A)
         RoadOrBridgeFlag = 1;
-    Result = RoadOrBridgeFlag;
-    return Result;
+    return RoadOrBridgeFlag;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061706 */
-/* FRAME 14 */
 uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int LastY)
 {
     uint16_t Result;
@@ -914,35 +824,25 @@ uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int L
     Distance = 1;
     while (Found == 0 && Distance < 5) {
         LastScan = LastX + Distance;
-        ScanX = FirstX - Distance;
-        if (ScanX <= LastScan) {
-            for (;; ScanX++) {
-                if (IsRegionTileEligible(RegionId, ScanX, FirstY - Distance)) {
-                    Found = 1;
-                    Result = Distance;
-                }
-                if (IsRegionTileEligible(RegionId, ScanX, LastY + Distance)) {
-                    Found = 1;
-                    Result = Distance;
-                }
-                if (ScanX == LastScan)
-                    break;
+        for (ScanX = FirstX - Distance; ScanX <= LastScan; ScanX++) {
+            if (IsRegionTileEligible(RegionId, ScanX, FirstY - Distance)) {
+                Found = 1;
+                Result = Distance;
+            }
+            if (IsRegionTileEligible(RegionId, ScanX, LastY + Distance)) {
+                Found = 1;
+                Result = Distance;
             }
         }
         LastScan = LastY + Distance - 1;
-        ScanY = FirstY - Distance + 1;
-        if (ScanY <= LastScan) {
-            for (;; ScanY++) {
-                if (IsRegionTileEligible(RegionId, FirstX - Distance, ScanY)) {
-                    Found = 1;
-                    Result = Distance;
-                }
-                if (IsRegionTileEligible(RegionId, LastX + Distance, ScanY)) {
-                    Found = 1;
-                    Result = Distance;
-                }
-                if (ScanY == LastScan)
-                    break;
+        for (ScanY = FirstY - Distance + 1; ScanY <= LastScan; ScanY++) {
+            if (IsRegionTileEligible(RegionId, FirstX - Distance, ScanY)) {
+                Found = 1;
+                Result = Distance;
+            }
+            if (IsRegionTileEligible(RegionId, LastX + Distance, ScanY)) {
+                Found = 1;
+                Result = Distance;
             }
         }
         Distance++;
@@ -955,55 +855,35 @@ uint16_t FindEligibleRegionTileDistance(int FirstX, int FirstY, int LastX, int L
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006180d */
-/* FRAME 2 */
 uint8_t GetCoarseMapValue(int X, int Y)
 {
-    uint8_t Result;
     if (X >= 0 && X <= 250 && Y >= 0 && Y <= 250)
-        Result = CoarseMapValues[X / 2][Y / 2];
-    else
-        Result = 0;
-    return Result;
+        return CoarseMapValues[X / 2][Y / 2];
+    return 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006185d */
-#define COARSE_VALUE MAP_CELL(CoarseMapValues, (int)L.CoarseX, (int)L.CoarseY)
+#define COARSE_VALUE CoarseMapValues[(int)CoarseX][(int)CoarseY]
 /* scales the coarse map values around a tile, by ScalePercent at its centre and by less with the distance from it */
-/* FRAME 36 */
 void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t ReverseScale)
 {
-    struct {
-        int32_t LastCoarseY, LastCoarseX, Unused, Distance, CellPercent, CoarseY, CoarseX, CenterY, CenterX;
-    } L;
+    int32_t CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Unused, LastCoarseX, LastCoarseY;
+    (void)Unused;
     if (ScalePercent == 100)
         return;
-    L.CenterX = TileX / 2;
-    L.CenterY = TileY / 2;
-    L.LastCoarseX = MinInt32(LAST_HALF_TILE, L.CenterX + Radius);
-    L.CoarseX = MaxInt32(0, L.CenterX - Radius);
-    if (L.CoarseX <= L.LastCoarseX) {
-        for (;; L.CoarseX++) {
-            L.LastCoarseY = MinInt32(LAST_HALF_TILE, L.CenterY + Radius);
-            L.CoarseY = MaxInt32(0, L.CenterY - Radius);
-            if (L.CoarseY <= L.LastCoarseY) {
-                for (;; L.CoarseY++) {
-                    L.Distance = LONG_SUM(LONG_ABS(L.CenterY - L.CoarseY), LONG_ABS(L.CenterX - L.CoarseX));
-                    L.CellPercent = LONG_QUOTIENT(Radius + 1, LONG_PRODUCT(MaxInt32(0, Radius + 1 - L.Distance),
-                                                                           ScalePercent - 100)) +
-                                    100;
-                    if (ReverseScale != 0)
-                        L.CellPercent = (L.CellPercent / 2 + 10000) / L.CellPercent;
-                    _CL = (uint8_t)MaxInt32(
-                        2, MinInt32(255, (LONG_PRODUCT(L.CellPercent, (uint32_t)COARSE_VALUE) + 50) / 100));
-                    COARSE_VALUE = _CL;
-                    if (L.CoarseY == L.LastCoarseY)
-                        break;
-                }
-            }
-            if (L.CoarseX == L.LastCoarseX)
-                break;
+    CenterX = TileX / 2;
+    CenterY = TileY / 2;
+    LastCoarseX = MinInt32(LAST_HALF_TILE, CenterX + Radius);
+    for (CoarseX = MaxInt32(0, CenterX - Radius); CoarseX <= LastCoarseX; CoarseX++) {
+        LastCoarseY = MinInt32(LAST_HALF_TILE, CenterY + Radius);
+        for (CoarseY = MaxInt32(0, CenterY - Radius); CoarseY <= LastCoarseY; CoarseY++) {
+            Distance = LONG_ABS(CenterX - CoarseX) + LONG_ABS(CenterY - CoarseY);
+            CellPercent = (ScalePercent - 100) * MaxInt32(0, Radius + 1 - Distance) / (Radius + 1) + 100;
+            if (ReverseScale != 0)
+                CellPercent = (CellPercent / 2 + 10000) / CellPercent;
+            COARSE_VALUE = (uint8_t)MaxInt32(2, MinInt32(255, ((uint32_t)COARSE_VALUE * CellPercent + 50) / 100));
         }
     }
     RefreshOverviewCoarseValueArea((uint16_t)MaxInt32(0, (int32_t)TileX - Radius),
@@ -1015,39 +895,23 @@ void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePercent, 
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061ae9 */
-/* FRAME 36 */
 void NEAR ScaleCoarseMapDiamond(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t ReverseScale)
 {
-    struct {
-        int32_t LastCoarseY, LastCoarseX, Unused, Distance, CellPercent, CoarseY, CoarseX, CenterY, CenterX;
-    } L;
+    int32_t CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Unused, LastCoarseX, LastCoarseY;
+    (void)Unused;
     if (ScalePercent == 100)
         return;
-    L.CenterX = TileX / 2;
-    L.CenterY = TileY / 2;
-    L.LastCoarseX = MinInt32(LAST_HALF_TILE, L.CenterX + Radius);
-    L.CoarseX = MaxInt32(0, L.CenterX - Radius);
-    if (L.CoarseX <= L.LastCoarseX) {
-        for (;; L.CoarseX++) {
-            L.LastCoarseY = MinInt32(LAST_HALF_TILE, L.CenterY + Radius);
-            L.CoarseY = MaxInt32(0, L.CenterY - Radius);
-            if (L.CoarseY <= L.LastCoarseY) {
-                for (;; L.CoarseY++) {
-                    L.Distance = LONG_SUM(LONG_ABS(L.CenterY - L.CoarseY), LONG_ABS(L.CenterX - L.CoarseX));
-                    L.CellPercent = LONG_QUOTIENT(Radius + 1, LONG_PRODUCT(MaxInt32(0, Radius + 1 - L.Distance),
-                                                                           ScalePercent - 100)) +
-                                    100;
-                    if (ReverseScale != 0)
-                        L.CellPercent = (L.CellPercent / 2 + 10000) / L.CellPercent;
-                    _CL = (uint8_t)MaxInt32(
-                        2, MinInt32(255, (LONG_PRODUCT(L.CellPercent, (uint32_t)COARSE_VALUE) + 50) / 100));
-                    COARSE_VALUE = _CL;
-                    if (L.CoarseY == L.LastCoarseY)
-                        break;
-                }
-            }
-            if (L.CoarseX == L.LastCoarseX)
-                break;
+    CenterX = TileX / 2;
+    CenterY = TileY / 2;
+    LastCoarseX = MinInt32(LAST_HALF_TILE, CenterX + Radius);
+    for (CoarseX = MaxInt32(0, CenterX - Radius); CoarseX <= LastCoarseX; CoarseX++) {
+        LastCoarseY = MinInt32(LAST_HALF_TILE, CenterY + Radius);
+        for (CoarseY = MaxInt32(0, CenterY - Radius); CoarseY <= LastCoarseY; CoarseY++) {
+            Distance = LONG_ABS(CenterX - CoarseX) + LONG_ABS(CenterY - CoarseY);
+            CellPercent = (ScalePercent - 100) * MaxInt32(0, Radius + 1 - Distance) / (Radius + 1) + 100;
+            if (ReverseScale != 0)
+                CellPercent = (CellPercent / 2 + 10000) / CellPercent;
+            COARSE_VALUE = (uint8_t)MaxInt32(2, MinInt32(255, ((uint32_t)COARSE_VALUE * CellPercent + 50) / 100));
         }
     }
 }
@@ -1081,17 +945,10 @@ void ApplyTileCoarseMapEffectAndRedraw(int TileX, int TileY, uint8_t BuildingKin
 }
 #endif
 
-/* TileRegionIdHalfMap[Col / 2][Row], the row's offset formed first */
-#ifdef __BORLANDC__
-#define REGION_AT(Col, Row) (_SI = (Row) << 1, *(uint16_t *)((uint8_t *)TileRegionIdHalfMap[(Col) / 2] + _SI))
-#else
-#define REGION_AT(Col, Row) (TileRegionIdHalfMap[(Col) / 2][Row])
-#endif
+#define REGION_AT(Col, Row) TileRegionIdHalfMap[(Col) / 2][Row]
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061e62 */
-/* FRAME 2 */
 uint16_t GetRegionIdAtCell(int TileX, int TileY)
 {
     uint16_t Result;
@@ -1100,33 +957,35 @@ uint16_t GetRegionIdAtCell(int TileX, int TileY)
     else if (REGION_AT(TileX, TileY) > 0)
         Result = REGION_AT(TileX, TileY);
     else {
-        _AL = TerrainSlopeKindMap[TileX][TileY];
-        if (_AL == 0)
-            Result = REGION_AT(TileX - 1, TileY);
-        else if (_AL == 1)
-            Result = REGION_AT(TileX, TileY + 1);
-        else if (_AL == 2)
-            Result = REGION_AT(TileX + 1, TileY);
-        else if (_AL == 3)
-            Result = REGION_AT(TileX, TileY - 1);
-        else
-            Result = 0;
+        switch (TerrainSlopeKindMap[TileX][TileY]) {
+            case 0:
+                Result = REGION_AT(TileX - 1, TileY);
+                break;
+            case 1:
+                Result = REGION_AT(TileX, TileY + 1);
+                break;
+            case 2:
+                Result = REGION_AT(TileX + 1, TileY);
+                break;
+            case 3:
+                Result = REGION_AT(TileX, TileY - 1);
+                break;
+            default:
+                Result = 0;
+                break;
+        }
     }
     return Result;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00061f93 */
 uint8_t IsValidMapPoint(int X, int Y)
 {
-    uint8_t Result;
     if (X < 0 || X > 250 || Y < 0 || Y > 250)
-        Result = 0;
-    else
-        Result = 1;
-    return Result;
+        return 0;
+    return 1;
 }
 #endif
 
@@ -1134,9 +993,7 @@ uint8_t IsValidMapPoint(int X, int Y)
 /* ADDRESS: MAIN 0x00061fc2 */
 uint8_t IsValidPackedMapPoint(int32_t Position)
 {
-    uint8_t Result;
-    Result = IsValidMapPoint(LOW_WORD(Position), HIGH_WORD(Position));
-    return Result;
+    return IsValidMapPoint(LOW_WORD(Position), HIGH_WORD(Position));
 }
 #endif
 
@@ -1144,39 +1001,30 @@ uint8_t IsValidPackedMapPoint(int32_t Position)
 /* ADDRESS: MAIN 0x00061fdb */
 /* a vertex height as a LongInt argument; the tile's corners are its own vertex, its left, upper and upper left one */
 #define VERTEX_HEIGHT(X, Y) ((uint16_t)TerrainHeightMap[X][Y])
-/* FRAME 2 */
 uint8_t GetMaxCellHeight(int TileX, int TileY)
 {
-    uint8_t Result;
     if (TileX <= 0 || TileX >= 250 || TileY <= 0 || TileY >= 250)
-        Result = 0;
-    else
-        Result = MaxInt32(VERTEX_HEIGHT(TileX, TileY),
-                          MaxInt32(VERTEX_HEIGHT(TileX - 1, TileY),
-                                   MaxInt32(VERTEX_HEIGHT(TileX, TileY - 1), VERTEX_HEIGHT(TileX - 1, TileY - 1))));
-    return Result;
+        return 0;
+    return MaxInt32(VERTEX_HEIGHT(TileX, TileY),
+                    MaxInt32(VERTEX_HEIGHT(TileX - 1, TileY),
+                             MaxInt32(VERTEX_HEIGHT(TileX, TileY - 1), VERTEX_HEIGHT(TileX - 1, TileY - 1))));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006208d */
-/* FRAME 2 */
 uint8_t GetMinCellHeight(int TileX, int TileY)
 {
-    uint8_t Result;
     if (TileX <= 0 || TileX >= 250 || TileY <= 0 || TileY >= 250)
-        Result = 0;
-    else
-        Result = MinInt32(VERTEX_HEIGHT(TileX, TileY),
-                          MinInt32(VERTEX_HEIGHT(TileX - 1, TileY),
-                                   MinInt32(VERTEX_HEIGHT(TileX, TileY - 1), VERTEX_HEIGHT(TileX - 1, TileY - 1))));
-    return Result;
+        return 0;
+    return MinInt32(VERTEX_HEIGHT(TileX, TileY),
+                    MinInt32(VERTEX_HEIGHT(TileX - 1, TileY),
+                             MinInt32(VERTEX_HEIGHT(TileX, TileY - 1), VERTEX_HEIGHT(TileX - 1, TileY - 1))));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006213f */
-/* FRAME 4 */
 void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
 {
     uint16_t DestinationDC, SourceDC;
@@ -1188,7 +1036,6 @@ void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000621a8 */
-/* FRAME 4 */
 void RestoreStatusImageStrip(uint16_t Left, uint16_t Width)
 {
     uint16_t DestinationDC, SourceDC;
@@ -1206,9 +1053,9 @@ void DrawSignedInfoText(uint8_t *SArg)
     StrParam(S, SArg);
     RestoreInfoImageStrip(0, 152);
     if (S[1] == 0x2D)
-        DrawBitmapText(*(TObject *)&MainScreenFormPtr->InfoImage, 11, 4, 1, 120, 1, 2, S);
+        DrawBitmapText(MainScreenFormPtr->InfoImage, 11, 4, 1, 120, 1, 2, S);
     else
-        DrawBitmapText(*(TObject *)&MainScreenFormPtr->InfoImage, 10, 4, 1, 120, 1, 2, S);
+        DrawBitmapText(MainScreenFormPtr->InfoImage, 10, 4, 1, 120, 1, 2, S);
 }
 #endif
 
@@ -1219,7 +1066,7 @@ void DrawRightInfoText(uint8_t *SArg)
     uint8_t S[256];
     StrParam(S, SArg);
     RestoreInfoImageStrip(400, 640);
-    DrawBitmapText(*(TObject *)&MainScreenFormPtr->InfoImage, 10, 450, 1, 182, 1, 2, S);
+    DrawBitmapText(MainScreenFormPtr->InfoImage, 10, 450, 1, 182, 1, 2, S);
 }
 #endif
 
@@ -1230,7 +1077,7 @@ void DrawStatusText(uint8_t *SArg)
     uint8_t S[256];
     StrParam(S, SArg);
     RestoreStatusImageStrip(0, 220);
-    DrawBitmapText(*(TObject *)&MainScreenFormPtr->Statusimage, 11, 2, 0, 200, 1, 1, S);
+    DrawBitmapText(MainScreenFormPtr->Statusimage, 11, 2, 0, 200, 1, 1, S);
 }
 #endif
 
@@ -1239,14 +1086,13 @@ void DrawStatusText(uint8_t *SArg)
 void ShowStatusMessage(uint16_t MessageIndex)
 {
     StatusMessageTicks = 20;
-    DrawStatusText((StatusMessagesPtr - 1)[MessageIndex]);
+    DrawStatusText(StatusMessagesPtr[MessageIndex - 1]);
     PlaySoundEffect(12);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006235a */
-/* FRAME 258 */
 void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
 {
     uint8_t Kind;
@@ -1257,7 +1103,7 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
             StatusMessageTicks = 20;
             PStrLoad(Temp, BuildingShortNames[Kind]);
             PStrCat(Temp, CODE_LITERAL(0x2358)); /* a space */
-            PStrCat(Temp, (StatusMessagesPtr - 1)[30]);
+            PStrCat(Temp, StatusMessagesPtr[30 - 1]);
             DrawStatusText(Temp);
             PlaySoundEffect(12);
         }
@@ -1266,129 +1112,119 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000623d3 */
-#define GLYPH (L.Text[L.CharacterIndex])
+#define GLYPH (Text[CharacterIndex])
 #define GLYPH_ADVANCE FontGlyphAdvanceBytes[GLYPH]
-#define LINE L.Lines[L.LineIndex]
+#define LINE Lines[LineIndex]
 #define MAXIMUM_TEXT_LINES 10
 #define GLYPH_WIDTH 12
 #define GLYPH_HEIGHT 14
-#define UNUSED_WIDTH (Width - L.WidthOrCursorX)
-#define UNUSED_WIDTH_WITHOUT_GLYPH RIGHT_FIRST(_DX, UNUSED_WIDTH, -, GLYPH_ADVANCE)
+#define UNUSED_WIDTH (Width - WidthOrCursorX)
+#define UNUSED_WIDTH_WITHOUT_GLYPH (UNUSED_WIDTH - GLYPH_ADVANCE)
 /* the line's start for text centred (1), right (2) or left aligned in the width left over */
 #define ALIGN_LINE(CentredSpace, RightSpace)                                                                           \
-    _AX = TextAlignment;                                                                                               \
-    if (_AX == 1)                                                                                                      \
-        LINE.OffsetX = (CentredSpace) / 2;                                                                             \
-    else if (_AX == 2)                                                                                                 \
-        LINE.OffsetX = RightSpace;                                                                                     \
-    else                                                                                                               \
-        LINE.OffsetX = 0;
-/* FRAME 314 */
+    switch (TextAlignment) {                                                                                           \
+        case 1:                                                                                                        \
+            LINE.OffsetX = (CentredSpace) / 2;                                                                         \
+            break;                                                                                                     \
+        case 2:                                                                                                        \
+            LINE.OffsetX = RightSpace;                                                                                 \
+            break;                                                                                                     \
+        default:                                                                                                       \
+            LINE.OffsetX = 0;                                                                                          \
+            break;                                                                                                     \
+    }
 void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Width, uint8_t RefreshAfterDraw,
                     uint16_t TextAlignment, void *TextArg)
 {
+    uint8_t Text[256];
+    uint16_t TargetCanvas;
+    int CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount;
     struct {
-        int LastCharacter, LastLine;
-        uint8_t FitsFirstLine, NoWordBreak;
-        struct {
-            int EndIndex, OffsetX;
-        } Lines[MAXIMUM_TEXT_LINES];
-        int SavedWidthOrLineCount, LineIndex, WidthOrCursorX, BreakOrLineIndex, CharacterIndex;
-        uint16_t TargetCanvas;
-        uint8_t Text[256];
-    } L;
-    StrParam(L.Text, TextArg);
-    if (L.Text[0] > 0) {
-        L.TargetCanvas = TCanvas__GetHandle(TImage__GetCanvas(REFERENCE(Image)));
+        int EndIndex, OffsetX;
+    } Lines[MAXIMUM_TEXT_LINES];
+    uint8_t NoWordBreak, FitsFirstLine;
+    int LastLine, LastCharacter;
+    StrParam(Text, TextArg);
+    if (Text[0] > 0) {
+        TargetCanvas = TCanvas__GetHandle(TImage__GetCanvas(REFERENCE(Image)));
         FontCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(FontBitmap));
-        for (L.CharacterIndex = 0;; L.CharacterIndex++) {
-            L.Lines[L.CharacterIndex].EndIndex = 0;
-            L.Lines[L.CharacterIndex].OffsetX = 0;
-            if (L.CharacterIndex == MAXIMUM_TEXT_LINES - 1)
-                break;
+        for (CharacterIndex = 0; CharacterIndex <= MAXIMUM_TEXT_LINES - 1; CharacterIndex++) {
+            Lines[CharacterIndex].EndIndex = 0;
+            Lines[CharacterIndex].OffsetX = 0;
         }
-        L.CharacterIndex = 1;
-        L.BreakOrLineIndex = 1;
-        L.LineIndex = 0;
-        L.WidthOrCursorX = 0;
-        L.SavedWidthOrLineCount = 0;
-        L.Lines[0].EndIndex = 0;
-        L.Lines[1].EndIndex = 1;
-        L.Lines[0].OffsetX = 0;
-        L.Lines[1].OffsetX = 0;
-        L.NoWordBreak = 1;
-        if (L.Text[0] > 1) {
-            while (L.Text[0] > L.CharacterIndex) {
-                while (GLYPH_ADVANCE + L.WidthOrCursorX <= Width && L.Text[0] > L.CharacterIndex) {
+        CharacterIndex = 1;
+        BreakOrLineIndex = 1;
+        LineIndex = 0;
+        WidthOrCursorX = 0;
+        SavedWidthOrLineCount = 0;
+        Lines[0].EndIndex = 0;
+        Lines[1].EndIndex = 1;
+        Lines[0].OffsetX = 0;
+        Lines[1].OffsetX = 0;
+        NoWordBreak = 1;
+        if (Text[0] > 1) {
+            while (Text[0] > CharacterIndex) {
+                while (GLYPH_ADVANCE + WidthOrCursorX <= Width && Text[0] > CharacterIndex) {
                     if (GLYPH == ' ') {
-                        L.BreakOrLineIndex = L.CharacterIndex;
-                        L.SavedWidthOrLineCount = L.WidthOrCursorX;
-                        L.NoWordBreak = 0;
+                        BreakOrLineIndex = CharacterIndex;
+                        SavedWidthOrLineCount = WidthOrCursorX;
+                        NoWordBreak = 0;
                     }
-                    L.WidthOrCursorX = GLYPH_ADVANCE + L.WidthOrCursorX;
-                    L.CharacterIndex++;
+                    WidthOrCursorX = GLYPH_ADVANCE + WidthOrCursorX;
+                    CharacterIndex++;
                 }
-                if (L.Text[0] <= L.CharacterIndex && L.LineIndex == 0)
-                    L.FitsFirstLine = 1;
+                if (Text[0] <= CharacterIndex && LineIndex == 0)
+                    FitsFirstLine = 1;
                 else
-                    L.FitsFirstLine = 0;
-                if (L.Text[0] > L.BreakOrLineIndex && GLYPH != ' ' && L.Text[0] > L.CharacterIndex &&
-                    GLYPH_ADVANCE + L.WidthOrCursorX > Width) {
-                    L.CharacterIndex = L.BreakOrLineIndex;
-                    L.WidthOrCursorX = L.SavedWidthOrLineCount;
-                    if (L.NoWordBreak == 1)
-                        L.CharacterIndex = L.Text[0];
-                    L.LineIndex++;
-                    LINE.EndIndex = L.CharacterIndex;
+                    FitsFirstLine = 0;
+                if (Text[0] > BreakOrLineIndex && GLYPH != ' ' && Text[0] > CharacterIndex &&
+                    GLYPH_ADVANCE + WidthOrCursorX > Width) {
+                    CharacterIndex = BreakOrLineIndex;
+                    WidthOrCursorX = SavedWidthOrLineCount;
+                    if (NoWordBreak == 1)
+                        CharacterIndex = Text[0];
+                    LineIndex++;
+                    LINE.EndIndex = CharacterIndex;
                     ALIGN_LINE(UNUSED_WIDTH, UNUSED_WIDTH)
                 } else {
-                    if (L.NoWordBreak != 0)
-                        L.CharacterIndex = L.Text[0];
-                    L.LineIndex++;
-                    LINE.EndIndex = L.CharacterIndex;
-                    if (L.NoWordBreak != 0) {
+                    if (NoWordBreak != 0)
+                        CharacterIndex = Text[0];
+                    LineIndex++;
+                    LINE.EndIndex = CharacterIndex;
+                    if (NoWordBreak != 0) {
                         ALIGN_LINE(UNUSED_WIDTH_WITHOUT_GLYPH, UNUSED_WIDTH_WITHOUT_GLYPH)
-                    } else if (L.FitsFirstLine != 0) {
+                    } else if (FitsFirstLine != 0) {
                         ALIGN_LINE(UNUSED_WIDTH_WITHOUT_GLYPH, UNUSED_WIDTH_WITHOUT_GLYPH)
                     } else {
                         ALIGN_LINE(UNUSED_WIDTH, UNUSED_WIDTH_WITHOUT_GLYPH)
                     }
                 }
-                L.WidthOrCursorX = 0;
+                WidthOrCursorX = 0;
             }
-            L.SavedWidthOrLineCount = L.LineIndex;
+            SavedWidthOrLineCount = LineIndex;
         } else {
-            L.LineIndex = 1;
-            ALIGN_LINE(RIGHT_FIRST(_DX, Width, -, FontGlyphAdvanceBytes[L.Text[1]]),
-                       RIGHT_FIRST(_DX, Width, -, FontGlyphAdvanceBytes[L.Text[1]]))
+            LineIndex = 1;
+            ALIGN_LINE(Width - FontGlyphAdvanceBytes[Text[1]], Width - FontGlyphAdvanceBytes[Text[1]])
         }
-        L.LineIndex = 1;
-        L.WidthOrCursorX = Left + LINE.OffsetX;
-        L.LastLine = L.SavedWidthOrLineCount;
-        L.BreakOrLineIndex = 0;
-        if (L.BreakOrLineIndex <= L.LastLine)
-            for (;; L.BreakOrLineIndex++) {
-                L.LastCharacter = LINE.EndIndex;
-                L.CharacterIndex = L.Lines[UNFOLDED(L.LineIndex - 1)].EndIndex + 1;
-                if (L.CharacterIndex <= L.LastCharacter)
-                    for (;; L.CharacterIndex++) {
-                        BitBlt(L.TargetCanvas, L.WidthOrCursorX, Top, GLYPH_WIDTH, GLYPH_HEIGHT, FontCanvasHandle,
-                               FontGlyphColumnBytes[GLYPH] * GLYPH_WIDTH, 0, SRCAND);
-                        BitBlt(L.TargetCanvas, L.WidthOrCursorX, Top, GLYPH_WIDTH, GLYPH_HEIGHT, FontCanvasHandle,
-                               FontGlyphColumnBytes[GLYPH] * GLYPH_WIDTH, FontIndex * GLYPH_HEIGHT, SRCINVERT);
-                        L.WidthOrCursorX = GLYPH_ADVANCE + L.WidthOrCursorX;
-                        if (L.CharacterIndex == L.LastCharacter)
-                            break;
-                    }
-                L.LineIndex++;
-                Top = Top + GLYPH_HEIGHT;
-                L.WidthOrCursorX = Left + LINE.OffsetX;
-                if (L.BreakOrLineIndex == L.LastLine)
-                    break;
+        LineIndex = 1;
+        WidthOrCursorX = Left + LINE.OffsetX;
+        LastLine = SavedWidthOrLineCount;
+        for (BreakOrLineIndex = 0; BreakOrLineIndex <= LastLine; BreakOrLineIndex++) {
+            LastCharacter = LINE.EndIndex;
+            for (CharacterIndex = Lines[LineIndex - 1].EndIndex + 1; CharacterIndex <= LastCharacter;
+                 CharacterIndex++) {
+                BitBlt(TargetCanvas, WidthOrCursorX, Top, GLYPH_WIDTH, GLYPH_HEIGHT, FontCanvasHandle,
+                       FontGlyphColumnBytes[GLYPH] * GLYPH_WIDTH, 0, SRCAND);
+                BitBlt(TargetCanvas, WidthOrCursorX, Top, GLYPH_WIDTH, GLYPH_HEIGHT, FontCanvasHandle,
+                       FontGlyphColumnBytes[GLYPH] * GLYPH_WIDTH, FontIndex * GLYPH_HEIGHT, SRCINVERT);
+                WidthOrCursorX = GLYPH_ADVANCE + WidthOrCursorX;
             }
+            LineIndex++;
+            Top = Top + GLYPH_HEIGHT;
+            WidthOrCursorX = Left + LINE.OffsetX;
+        }
         if (RefreshAfterDraw != 0)
             TControl__Refresh(REFERENCE(Image));
     }
@@ -1396,62 +1232,49 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
 #undef GLYPH
 #undef LINE
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00062972 */
-/* FRAME 772 */
 void NEAR LoadFontMetrics(void)
 {
-    struct {
-        uint8_t Temp[256], MetricLine[256];
-        TText MetricsFile;
-        int GlyphInLine, LineIndex;
-    } L;
-    AssignText(L.MetricsFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2958)), L.Temp)); /* fontdat1.dat */
-    ResetText(L.MetricsFile);
-    for (L.LineIndex = 0;; L.LineIndex++) {
-        if (Eof(L.MetricsFile) == 0)
-            READ_LINE(L.MetricsFile, L.MetricLine);
+    int LineIndex, GlyphInLine;
+    TText MetricsFile;
+    uint8_t MetricLine[256], Temp[256];
+    AssignText(MetricsFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2958)), Temp)); /* fontdat1.dat */
+    ResetText(MetricsFile);
+    for (LineIndex = 0; LineIndex <= 31; LineIndex++) {
+        if (Eof(MetricsFile) == 0)
+            READ_LINE(MetricsFile, MetricLine);
         else
             Halt(0);
-        for (L.GlyphInLine = 0;; L.GlyphInLine++) {
-            _DL = (uint8_t)StrToInt((SysCopy(L.Temp, L.MetricLine, 1, 5), L.Temp));
-            FontGlyphColumnBytes[UNFOLDED(L.LineIndex * 8 + L.GlyphInLine)] = _DL;
-            SysDelete(L.MetricLine, 1, 5);
-            if (L.GlyphInLine == 7)
-                break;
+        for (GlyphInLine = 0; GlyphInLine <= 7; GlyphInLine++) {
+            FontGlyphColumnBytes[LineIndex * 8 + GlyphInLine] =
+                (uint8_t)StrToInt((SysCopy(Temp, MetricLine, 1, 5), Temp));
+            SysDelete(MetricLine, 1, 5);
         }
-        if (L.LineIndex == 31)
-            break;
     }
-    CloseText(L.MetricsFile);
-    AssignText(L.MetricsFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2965)), L.Temp)); /* fontdat2.dat */
-    ResetText(L.MetricsFile);
-    for (L.LineIndex = 0;; L.LineIndex++) {
-        if (Eof(L.MetricsFile) == 0)
-            READ_LINE(L.MetricsFile, L.MetricLine);
+    CloseText(MetricsFile);
+    AssignText(MetricsFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2965)), Temp)); /* fontdat2.dat */
+    ResetText(MetricsFile);
+    for (LineIndex = 0; LineIndex <= 31; LineIndex++) {
+        if (Eof(MetricsFile) == 0)
+            READ_LINE(MetricsFile, MetricLine);
         else
             Halt(0);
-        for (L.GlyphInLine = 0;; L.GlyphInLine++) {
-            _DL = (uint8_t)StrToInt((SysCopy(L.Temp, L.MetricLine, 1, 5), L.Temp));
-            FontGlyphAdvanceBytes[UNFOLDED(L.LineIndex * 8 + L.GlyphInLine)] = _DL;
-            SysDelete(L.MetricLine, 1, 5);
-            if (L.GlyphInLine == 7)
-                break;
+        for (GlyphInLine = 0; GlyphInLine <= 7; GlyphInLine++) {
+            FontGlyphAdvanceBytes[LineIndex * 8 + GlyphInLine] =
+                (uint8_t)StrToInt((SysCopy(Temp, MetricLine, 1, 5), Temp));
+            SysDelete(MetricLine, 1, 5);
         }
-        if (L.LineIndex == 31)
-            break;
     }
-    CloseText(L.MetricsFile);
+    CloseText(MetricsFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00062b19 */
-/* FRAME 256 */
 void InitializeFontResources(void)
 {
     uint8_t Temp[256];
@@ -1496,30 +1319,19 @@ void ReadGameCalendar(void *Stream)
 /* FRAME 24 */
 void NEAR InitializeIsometricCoordinateGrid(void)
 {
-    struct {
-        char Pad1[10];
-        int Row;
-        int Col;
-        char Pad2[10];
-    } L; /* Delphi frame: Row [bp-0xe], Col [bp-0xc] */
+    char Pad2[10];
+    int Col;
+    int Row;
+    (void)Pad2;
     ViewportOriginX = 20;
     ViewportOriginY = 20;
     SavedMapPointBits.X = 20;
     SavedMapPointBits.Y = 20;
-    for (L.Row = 0;; L.Row++) {
-        for (L.Col = 0;; L.Col++) {
-            _DX = (L.Row + 1) / 2 + L.Col;
-            IsometricGrid[L.Col][L.Row].X = _DX;
-            _DX = L.Row / 2;
-            _AX = -L.Col;
-            _AX += _DX;
-            _DX = _AX;
-            IsometricGrid[L.Col][L.Row].Y = _DX;
-            if (L.Col == 10)
-                break;
+    for (Row = 0; Row <= 60; Row++) {
+        for (Col = 0; Col <= 10; Col++) {
+            IsometricGrid[Col][Row].X = (Row + 1) / 2 + Col;
+            IsometricGrid[Col][Row].Y = -Col + Row / 2;
         }
-        if (L.Row == 60)
-            break;
     }
 }
 #endif
@@ -1545,15 +1357,15 @@ void NEAR AllocateMapLayers(void)
 /* ADDRESS: MAIN 0x00062ceb */
 void NEAR ReleaseMapLayers(void)
 {
-    FreeMem(*(TObject NEAR *)&TerrainHeightMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&TerrainSlopeKindMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&TerrainBaseKindMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&StructureTileKindMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&TileVisualVariantMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&TileOwnerIdMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&TileRatingMap, 0xF619);
-    FreeMem(*(TObject NEAR *)&TileRegionIdHalfMap, 0xF714);
-    FreeMem(*(TObject NEAR *)&CoarseMapValues, 0x3E04);
+    FreeMem(TerrainHeightMap, 0xF619);
+    FreeMem(TerrainSlopeKindMap, 0xF619);
+    FreeMem(TerrainBaseKindMap, 0xF619);
+    FreeMem(StructureTileKindMap, 0xF619);
+    FreeMem(TileVisualVariantMap, 0xF619);
+    FreeMem(TileOwnerIdMap, 0xF619);
+    FreeMem(TileRatingMap, 0xF619);
+    FreeMem(TileRegionIdHalfMap, 0xF714);
+    FreeMem(CoarseMapValues, 0x3E04);
 }
 #endif
 
@@ -1611,7 +1423,7 @@ void NEAR InitializeGameDataTables(void)
 void NEAR ReleaseGameDataTables(void)
 {
     FreeMem(BuildingPositionsPtr, 0x3F18);
-    FreeMem(*(TObject NEAR *)&TileRenderDefinitionsPtr, 0x7F0);
+    FreeMem(TileRenderDefinitionsPtr, 0x7F0);
     FreeMem(GroundPositionsPtr, 0x69C);
     FreeMem(GroundNumberTablePtr, 0x17C);
     FreeMem(GraphicPositionsPtr, 0x63C);
@@ -1622,13 +1434,12 @@ void NEAR ReleaseGameDataTables(void)
     FreeMem(BuildingCategoryNamesPtr, 0x800);
     FreeMem(BuildingPricesPtr, 0x7F0);
     FreeMem(BuildingAttributesPtr, 0x9EC);
-    FreeMem(*(TObject NEAR *)&StatusMessagesPtr, 0x1F00);
+    FreeMem(StatusMessagesPtr, 0x1F00);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006307a */
-/* FRAME 256 */
 void NEAR LoadGameBitmaps(void)
 {
     uint8_t Temp[256];
@@ -1878,7 +1689,7 @@ void ReleaseGameSession(void)
     ReleaseContextHintBitmap(ContextHintFormPointer);
     ReleaseHighScoreResources(HighscoreFormPtr);
     ReleaseCompassWindowResources(CompassFormPtr);
-    FreeMem(*(TObject NEAR *)&GameCalendar, 10); /* SizeOf(TCalendarState) */
+    FreeMem(GameCalendar, 10); /* SizeOf(TCalendarState) */
     TObject__Free(PalmAtlasBitmap);
     TObject__Free(AircraftAtlasBitmap);
     TObject__Free(GroundAtlasBitmap);

@@ -5134,3 +5134,145 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: both retail executables match. All eight LAN replays, 1141 tests, the generator checks and the atlas check pass on the merged tree. The Flatpak contains the released launcher.
 - Not verified: a game played with the new Flatpak, Windows, and two computers on different internet connections.
+
+## 2026-12-25: counted loops as ordinary C
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 435 loops written as `for (I = A;; I++) { ...; if (I == E) break; }`, many with a test of the range before them, are now `for (I = A; I <= E; I++)`. One stays, in `DRAW_LABELS`, whose bounds are macro parameters. Two searches in `graphics.c` have their exit tests in the loop's header.
+- Change: `tools/cbuild/loops.py` spells a counted loop out before Borland compiles it, so the compiler still gets Pascal's loop. `counted_loop_entry` in `asmopt.py` accepts global counters and constant ends.
+- Limitation: in the game's code the counter keeps the end value after the loop; plain C leaves one more. [c-build.md](c-build.md) states the rule.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1158 tests and 3121 subtests pass and one fails: `tools/test_english_midi.py` does not list `KeepMusicPlaying`, which 0.28.0 added to `MIDIPLAY`.
+
+## 2026-12-25: Pascal's `case` as an ordinary `switch`
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 201 chains of tests on `_AX` or `_AL` are now `switch` statements. `HideFilteredActorKinds` and `ShowFilteredActorKinds` are a counted loop around a `switch`, without `goto`.
+- Change: `tools/cbuild/cases.py` spells a `switch` out before Borland compiles it: the selector is loaded once, in the register its declared type gives, and compared with the labels in source order. Jump tables and a few other forms stay Borland's; [c-build.md](c-build.md) lists them.
+- Limitation: chains stay where a test is a range or not a constant.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 482 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1171 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: stores to table cells as plain assignments
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 198 pairs such as `_DX = F(X); Slots[I].Tile = _DX;` are now `Slots[I].Tile = F(X);`. `tools/cbuild/stores.py` adds the register before Borland compiles them: `DX` for one subscript that varies, `CX` for two, `SI` for three. [c-build.md](c-build.md) lists the exceptions.
+- Limitation: 26 pairs stay, where the value is in a register already, the cell's macro names one, or the rule gives another register.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 500 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1189 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: 16-bit arithmetic with plain operators
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 218 uses of `RIGHT_FIRST(_DX, A, +, B)` are now `A + B`. `tools/cbuild/operands.py` writes the macro back before Borland compiles them: Delphi computes such a right operand first and holds it in `DX`, `CX` or `SI`, the first one that the left operand leaves free. [c-build.md](c-build.md) states the rule.
+- Limitation: ten uses stay in macros where the rule cannot tell.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 528 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1217 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: table cells with plain subscripts
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: the uses of `MAP_CELL`, `FAR_CELL` and `FAR_CELL3` are now `Map[X][Y]`, `Table[Row][Column]` and `Table[Plane][Row][Column]`. `tools/cbuild/cells.py` writes the macros back before Borland compiles them: Delphi computes the last index first and holds its offset in the first of `DX`, `CX` and `SI` that the rest of the address and a 32-bit value to store leave free. [c-build.md](c-build.md) states the rule. `BuildingChoiceBuckets` has its table type in `data.h`.
+- Limitation: two uses stay, a comparison Borland drops and a row of a record's array.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 567 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1256 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: 32-bit arithmetic with plain operators
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 404 uses of `LONG_SUM(B, A)`, `LONG_GREATER(B, A)` and the like are now `A + B`, `A > B` and so on. `tools/cbuild/operands.py` writes the pseudo-routines back before Borland compiles them, where Delphi puts the right operand on the stack first. [c-build.md](c-build.md) states the rule.
+- Limitation: one `LONG_AT_LEAST` stays in `ExtendActorBuildRoute`, where the rule gives other jumps.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 582 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1271 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: 32-bit stores and operands on the stack
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: the 57 uses of `LONG_STORE(Value, &Cell)` are now `Cell = Value`, and the uses of `WORD_SUM`, `WORD_DIFFERENCE`, `WORD_EQUAL`, `INT_QUOTIENT` and `INT_REMAINDER` are plain operators, except one of `WORD_SUM` and one of `INT_QUOTIENT`. `stores.py` and `operands.py` in `tools/cbuild` write them back before Borland compiles the code. [c-build.md](c-build.md) states the rules.
+- Change: 37 assignments to `_DX`, `_CX`, `_SI` or `_AX` that held an operand by hand are gone, among them those in `CORNER_FITS`, `SumCellCornerHeights`, `HEIGHT_ABOVE_NEIGHBOURS` and the choice tables of the building menu.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 596 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1285 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: near tables, arrays in records and rectangle sizes with plain C
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: tables in the data segment and arrays inside records are read with plain subscripts. `tools/cbuild/cells.py` writes `NEAR_CELL` and the record forms of `FAR_CELL` back before Borland compiles them. The macros that spelled registers for single tables, such as `FACING_CELL`, `COVER_OFFSET` and `HISTORY_SAMPLE`, are gone, and `CoverOffsets` has its record type in `data.h`. [c-build.md](c-build.md) states the rules.
+- Change: the 59 uses of `EXTENT`, `EXTENT_CX` and `DISTANCE` are plain subtractions, and the macros are removed.
+- Limitation: `QUEUED_CELL` and `BOUND_CELL` still name registers.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 603 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1292 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: returned values, `case` ranges and byte sums with plain C
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: about 150 functions return their value directly. `tools/cbuild/results.py` adds the `Result` variable and the jumps to the one exit before Borland compiles them.
+- Change: 25 chains on `_AX` or `_AL` are `switch` statements with range labels such as `case 'A' ... 'Z':`, and the key codes there have their `VK_` names. `goto` ladders that formed a boolean are `return A && B;`.
+- Change: a byte takes the low half of a 16-bit sum, a macro stores an argument, and a variable is compared with a field behind a pointer without naming a register. Lines in `.c` files that name one fell from 472 to 126. [c-build.md](c-build.md) states the rules.
+- Limitation: `Result` stays where a path leaves it unset, a macro stores it, or Borland merges arms that return the same value.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 625 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1314 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: table loaders and tables of nested routines with plain C
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: the table loaders, the placement of the info box and the tables that nested routines read use plain statements and subscripts.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 627 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1316 tests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: arms and frames without markers
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: the 311 `ARM_ENDS()` and the 550 lines with an optimization pragma are gone. Borland runs with `-O-` instead of `-O`, and `tools/cbuild/arms.py` ends each arm with an instruction that `asmopt.py` drops.
+- Change: `asmopt.py` takes a routine's frame from the listing, so 623 `/* FRAME n */` comments are now 22, where the original's frame differs. Of 65 other marker comments 17 stay.
+- Change: 34 rules of `asmopt.py` that no routine needs any more, and the 37 tests of removed rules, are deleted (6244 to 5399 lines).
+- Limitation: `AdvanceActorEventState` has too many arms for one of Borland's tables, so its `case` arms go without the added instruction.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 606 tests pass there.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1295 tests and 3121 subtests pass and one test fails.
+
+## 2026-12-25: plain local variables
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: the 238 `struct { ... } L;` that held a routine's variables are gone. The variables are declared plainly, in the original's order. `tools/cbuild/locals.py` puts them in the struct for Borland, with the bytes Delphi skips. [c-build.md](c-build.md) states the rules.
+- Change: variables the original never uses are named `Unused...` and marked `(void)Unused;`. `cppcheck.supp` lost the entries no longer needed.
+- Limitation: unions stay where the original reuses frame bytes, and one struct in `DrawInfoGroupFooter`.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 620 tests pass in a copy of it.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1309 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: sums and Pascal tables with plain C
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: `UNFOLDED(...)`, which kept Borland from rearranging a sum, stays on 10 lines of 114. `tools/cbuild/sums.py` adds it elsewhere.
+- Change: tables whose Pascal type starts at another index than 0 are read as `Ratings[Actor - 1]`, no longer as `(Ratings - 1)[Actor]`; 269 uses changed. `tools/cbuild/based.py` lists these tables. [c-build.md](c-build.md) states both rules.
+- Limitation: a macro's parameter keeps `UNFOLDED`, as its type is unknown there.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 649 tests pass in a copy of it.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1338 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: objects passed as plain variables
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: `TObject` is a pointer in the C source, so objects and memory are passed as `Refresh(Form->Image)`. The 334 `*(TObject *)&...` and `(TObject)` spellings are gone; `tools/cbuild/objects.py` adds them for Borland. [c-build.md](c-build.md) states the rule.
+- Change: 25 `*(void **)&Node = GetMem(...)` are plain assignments, and the list walks use the nodes' types.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint, ruff and the converter's 662 tests pass in a copy of it.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. In pytest 1351 tests and 3121 subtests pass and the same `tools/test_english_midi.py` test fails.
+
+## 2026-12-25: fields and tables with their real types
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: captions are declared as `TCaption *`, controls as `TControlFields *`, drag points as `TPoint` and `MapCorners` as `TMapPoint`, so their casts are gone. `TTileKindView` is removed.
+- Change: `RecordActorSortEntry`, the parity sum in `ScreenPointToMapCell` and `CENTERED` no longer name registers.
+- Decided by: user request.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. All 1352 tests pass with the change below.

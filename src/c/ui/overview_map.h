@@ -9,7 +9,7 @@
 /* UEMAP2.TOverviewWindowView. */
 typedef struct TOverviewWindowView {
     TFormFields Form;
-    void *HeadingImage, *ReliefToggleImage, *VerticalScrollImage, *MenuImage, *MapImage; /* TImage */
+    TControlFields *HeadingImage, *ReliefToggleImage, *VerticalScrollImage, *MenuImage, *MapImage; /* TImage */
     uint8_t *ScrollTimers[2]; /* vertical, horizontal TTimer */
     int8_t SelectedLayerControl, LayerIndex;
     uint8_t PressedControl;
@@ -17,7 +17,8 @@ typedef struct TOverviewWindowView {
     uint8_t ReliefEnabled;
     uint16_t SavedOnlyFirstWord, SavedOnlySecondWord;
     uint8_t SavedOnlyByte, DraggingVerticalThumb, ScrollUpPressed, ScrollDownPressed;
-    void *PressedLayerAtlasBounds, *HeadingCaption;
+    void *PressedLayerAtlasBounds;
+    TCaption *HeadingCaption;
     int MapScrollPixelX, MapScrollPixelY;
     TPoint HeadingDragOffset, HeadingDragCursor;
     int HorizontalThumbGrabX;

@@ -35,7 +35,7 @@ typedef struct TFinanceWindowState {
     TFormFields Form;
     void *Heading, *Image, *Menu; /* TImage */
     uint8_t ViewMode;
-    uint8_t *WindowLabels;     /* ^TFinanceWindowLabels */
+    TCaption *WindowLabels;    /* ^TFinanceWindowLabels */
     uint8_t *CloseLabelBank;   /* ^TFinanceCloseLabelView */
     int32_t AccountValues[29]; /* accounts FIRST_FINANCE_ACCOUNT..0x6E */
     uint8_t PressedButton;

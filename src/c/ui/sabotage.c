@@ -19,13 +19,10 @@
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00052ad7 */
-/* FRAME 2 */
 uint8_t NEAR PointInSabotageControl(int X, int Y, int8_t ControlIndex)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(X, Y, SaboButtonBounds[ControlIndex][0], SaboButtonBounds[ControlIndex][1],
-                               SaboButtonBounds[ControlIndex][2], SaboButtonBounds[ControlIndex][3]);
-    return Result;
+    return PointWithinBounds(X, Y, SaboButtonBounds[ControlIndex][0], SaboButtonBounds[ControlIndex][1],
+                             SaboButtonBounds[ControlIndex][2], SaboButtonBounds[ControlIndex][3]);
 }
 #endif
 
@@ -35,7 +32,7 @@ void TSabowin__Schreibaufpressedbutton(int8_t Index, uint8_t *CaptionArg, TSabow
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(*(TObject *)&Self->Saboimage, 9, SaboButtonBounds[Index][0] + 3, SaboButtonBounds[Index][1] + 2,
+    DrawBitmapText(Self->Saboimage, 9, SaboButtonBounds[Index][0] + 3, SaboButtonBounds[Index][1] + 2,
                    SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0], 1, 1, Caption);
 }
 #endif
@@ -46,7 +43,7 @@ void TSabowin__Schreibaufunpressedbutton(int8_t Index, uint8_t *CaptionArg, TSab
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(*(TObject *)&Self->Saboimage, 9, SaboButtonBounds[Index][0] + 2, SaboButtonBounds[Index][1] + 1,
+    DrawBitmapText(Self->Saboimage, 9, SaboButtonBounds[Index][0] + 2, SaboButtonBounds[Index][1] + 1,
                    SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0], 1, 1, Caption);
 }
 #endif
@@ -65,24 +62,23 @@ void TSabowin__Malbuttonunpressed(int8_t ControlIndex, TSabowin *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00052c62 */
-/* FRAME 4 */
 void TSabowin__Malbuttonpressed(int8_t ControlIndex, TSabowin *Self)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage)); /* Saboimage */
-    _AL = ControlIndex;
-    if (_AL == 2)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1)); /* SabotageCloseRegion */
-    else if (_AL == 4 || _AL == 6)
-        L.SourceDC = TCanvas__GetHandle(
-            TBitmap__GetCanvas(SaboPressedButtonBitmap)); /* SabotageCancelRegion, SabotageApplyRegion */
-    BitBlt(L.DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
-           DISTANCE(SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][2]),
-           DISTANCE(SabotageControlBounds[ControlIndex][1], SabotageControlBounds[ControlIndex][3]), L.SourceDC, 0, 0,
-           SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage)); /* Saboimage */
+    switch (ControlIndex) {
+        case 2: /* SabotageCloseRegion */
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+            break;
+        case 4:
+        case 6: /* SabotageCancelRegion, SabotageApplyRegion */
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboPressedButtonBitmap));
+            break;
+    }
+    BitBlt(DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
+           SabotageControlBounds[ControlIndex][2] - SabotageControlBounds[ControlIndex][0],
+           SabotageControlBounds[ControlIndex][3] - SabotageControlBounds[ControlIndex][1], SourceDC, 0, 0, SRCCOPY);
     if (ControlIndex == 4)
         TSabowin__Schreibaufpressedbutton(ControlIndex, SabotageCancelPtr, Self);
     else if (ControlIndex == 6)
@@ -155,7 +151,6 @@ void TSabowin__SaboimageMouseMove(TObject Sender, uint8_t Shift, int X, int Y, T
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00052f4e */
-/* ARM CALLS */
 void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TSabowin *Self)
 {
     if (Button != 0)
@@ -187,37 +182,28 @@ void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, i
 } /* SabotageWindowRegion.Bottom */
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00053079 */
 #define REGION(Index) SabotageControlBounds[Index]
 #define SELECTED_ACTION SabotageActionTable[(int8_t)SelectedSabotageItem]
 #define DRAW_IN_REGION(Font, Index, Top, Centered, Text)                                                               \
-    DrawBitmapText(*(TObject *)&Self->Saboimage, Font, REGION(Index)[0], Top, REGION(Index)[2] - REGION(Index)[0], 0,  \
-                   Centered, Text)
-/* FRAME 264 */
+    DrawBitmapText(Self->Saboimage, Font, REGION(Index)[0], Top, REGION(Index)[2] - REGION(Index)[0], 0, Centered, Text)
 void TSabowin__Textefestlegen(TSabowin *Self)
 {
-    struct {
-        uint8_t Temp[256];
-        uint16_t DestinationDC, SourceDC;
-        int DisplayRow;
-        uint8_t UnusedByte;
-        int8_t ItemIndex;
-    } L;
+    int8_t ItemIndex;
+    int DisplayRow;
+    uint16_t SourceDC, DestinationDC;
+    uint8_t Temp[256];
     TSabowin__Schreibaufunpressedbutton(4, SabotageCancelPtr, Self);
     TSabowin__Schreibaufunpressedbutton(6, SabotageApplyPtr, Self);
     DRAW_IN_REGION(1, 1, REGION(1)[1], 1, SabotageHeadingPtr);
-    L.DisplayRow = 0;
-    for (L.ItemIndex = 0;; L.ItemIndex++) {
-        if (L.ItemIndex == (int8_t)SelectedSabotageItem) {
-            DRAW_IN_REGION(11, 12, L.DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[L.ItemIndex].Name);
-            ARM_ENDS();
+    DisplayRow = 0;
+    for (ItemIndex = 0; ItemIndex <= 8; ItemIndex++) {
+        if (ItemIndex == (int8_t)SelectedSabotageItem) {
+            DRAW_IN_REGION(11, 12, DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[ItemIndex].Name);
         } else
-            DRAW_IN_REGION(9, 12, L.DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[L.ItemIndex].Name);
-        L.DisplayRow++;
-        if (L.ItemIndex == 8)
-            break;
+            DRAW_IN_REGION(9, 12, DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[ItemIndex].Name);
+        DisplayRow++;
     }
     TSabowin__ErneuerFenster(13, Self); /* the name */
     DRAW_IN_REGION(9, 13, REGION(13)[1], 1, SELECTED_ACTION.Name);
@@ -227,67 +213,60 @@ void TSabowin__Textefestlegen(TSabowin *Self)
     DRAW_IN_REGION(9, 14, REGION(14)[3] - 42, 1, SELECTED_ACTION.UsableOnText);
     DRAW_IN_REGION(9, 14, REGION(14)[3] - 28, 1, SabotageDetailTexts[1]);
     DRAW_IN_REGION(9, 14, REGION(14)[3] - 14, 1,
-                   (FormatScaledInteger(L.Temp, SELECTED_ACTION.Cost), PStrCat(L.Temp, CODE_LITERAL(0x3077)),
-                    PStrCat(L.Temp, CurrencyTextPtr), L.Temp));
+                   (FormatScaledInteger(Temp, SELECTED_ACTION.Cost), PStrCat(Temp, CODE_LITERAL(0x3077)),
+                    PStrCat(Temp, CurrencyTextPtr), Temp));
     SaboPreviewBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    PStrLoad(L.Temp, BitmapDirectory);
-    PStrCat(L.Temp, SELECTED_ACTION.ImageName);
-    TGraphic__LoadFromFile(L.Temp, SaboPreviewBitmap);
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboPreviewBitmap));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
-    BitBlt(L.DestinationDC, REGION(3)[0], REGION(3)[1], REGION(3)[2] - REGION(3)[0], REGION(3)[3] - REGION(3)[1],
-           L.SourceDC, 0, 0, SRCCOPY);
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, SELECTED_ACTION.ImageName);
+    TGraphic__LoadFromFile(Temp, SaboPreviewBitmap);
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboPreviewBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
+    BitBlt(DestinationDC, REGION(3)[0], REGION(3)[1], REGION(3)[2] - REGION(3)[0], REGION(3)[3] - REGION(3)[1],
+           SourceDC, 0, 0, SRCCOPY);
     TObject__Free(SaboPreviewBitmap);
     TControl__Refresh(SaboForm->Saboimage);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000533d0 */
-/* FRAME 4 */
 void TSabowin__ErneuerFenster(int8_t ControlIndex, TSabowin *Self)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage)); /* Saboimage */
-    BitBlt(L.DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
-           DISTANCE(SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][2]),
-           DISTANCE(SabotageControlBounds[ControlIndex][1], SabotageControlBounds[ControlIndex][3]), L.SourceDC,
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage)); /* Saboimage */
+    BitBlt(DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
+           SabotageControlBounds[ControlIndex][2] - SabotageControlBounds[ControlIndex][0],
+           SabotageControlBounds[ControlIndex][3] - SabotageControlBounds[ControlIndex][1], SourceDC,
            SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1], SRCCOPY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000534a2 */
-/* FRAME 260 */
 void TSabowin__FormShow(TObject Sender, TSabowin *Self)
 {
-    struct {
-        uint8_t Temp[256];
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    uint8_t Temp[256];
     TControl__SetClientWidth(SabotageControlBounds[0][2], SaboForm->Saboimage); /* Saboimage, region 0 */
     TControl__SetClientHeight(SabotageControlBounds[0][3], SaboForm->Saboimage);
     TForm__SetClientWidth(SabotageControlBounds[0][2], SaboForm);
     TForm__SetClientHeight(SabotageControlBounds[0][3], SaboForm);
     SaboBackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    PStrLoad(L.Temp, BitmapDirectory);
-    PStrCat(L.Temp, CODE_LITERAL(0x348C)); /* samenu.bmp; offset copied from the original */
-    TGraphic__LoadFromFile(L.Temp, SaboBackgroundBitmap);
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x348C)); /* samenu.bmp; offset copied from the original */
+    TGraphic__LoadFromFile(Temp, SaboBackgroundBitmap);
     SaboPressedButtonBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    PStrLoad(L.Temp, BitmapDirectory);
-    PStrCat(L.Temp, CODE_LITERAL(0x3497)); /* sabupr.BMP */
-    TGraphic__LoadFromFile(L.Temp, SaboPressedButtonBitmap);
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
-    BitBlt(L.DestinationDC, SabotageControlBounds[0][0], SabotageControlBounds[0][1],
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3497)); /* sabupr.BMP */
+    TGraphic__LoadFromFile(Temp, SaboPressedButtonBitmap);
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
+    BitBlt(DestinationDC, SabotageControlBounds[0][0], SabotageControlBounds[0][1],
            SabotageControlBounds[0][2] - SabotageControlBounds[0][0],
-           SabotageControlBounds[0][3] - SabotageControlBounds[0][1], L.SourceDC, 0, 0, SRCCOPY);
+           SabotageControlBounds[0][3] - SabotageControlBounds[0][1], SourceDC, 0, 0, SRCCOPY);
     TSabowin__Textefestlegen(Self);
     TControl__Refresh(Self->Saboimage);
     PlaySoundEffect(13);
@@ -304,80 +283,62 @@ void TSabowin__FormHide(TObject Sender, TSabowin *Self)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0005361f */
-#define ACTION SabotageActionTable[L.ActionIndex]
+#define ACTION SabotageActionTable[ActionIndex]
 #define READ_TEXT(Field, MaxLength)                                                                                    \
-    READ_LINE(L.DataFile, L.Line);                                                                                     \
-    PStrStore(L.Line, Field, MaxLength)
-/* ACTION.AllowedBuildingKinds[Index]; the kind's offset is formed first, in DX */
-#ifdef __BORLANDC__
-#define ALLOWED_KIND(Index) *(_DX = (Index) << 1, (uint16_t *)((uint8_t *)ACTION.AllowedBuildingKinds + _DX))
-#else
+    READ_LINE(DataFile, Line);                                                                                         \
+    PStrStore(Line, Field, MaxLength)
 #define ALLOWED_KIND(Index) ACTION.AllowedBuildingKinds[Index]
-#endif
-/* FRAME 774 */
 void LoadSabotageData(void)
 {
-    struct {
-        uint8_t Temp[256];
-        int KindIndex;
-        uint8_t Line[256], UnusedByte;
-        int8_t ActionIndex;
-        TText DataFile;
-        int FlagIndex;
-    } L;
+    int FlagIndex;
+    TText DataFile;
+    int8_t ActionIndex;
+    uint8_t Line[256];
+    int KindIndex;
+    uint8_t Temp[256];
     SabotageHeadingPtr = GetMem(256);
     SabotageCancelPtr = GetMem(256);
     SabotageApplyPtr = GetMem(256);
     SabotageActionTable = GetMem(9 * sizeof(TSabotageAction));
     SabotageDetailTexts = GetMem(2 * sizeof(TShortCaption));
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3612)), L.Temp)); /* sabotage.txt */
-    ResetText(L.DataFile);
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x3612)), Temp)); /* sabotage.txt */
+    ResetText(DataFile);
     READ_TEXT(SabotageDetailTexts[0], 20);
     READ_TEXT(SabotageDetailTexts[1], 20);
-    for (L.ActionIndex = 0;; L.ActionIndex++) {
-        if (Eof(L.DataFile) == 0) {
+    for (ActionIndex = 0; ActionIndex <= 8; ActionIndex++) {
+        if (Eof(DataFile) == 0) {
             READ_TEXT(ACTION.Name, 20);
             READ_TEXT(ACTION.ImageName, 12);
             READ_TEXT(ACTION.Description, 255);
             READ_TEXT(ACTION.UsableOnText, 255);
-            READ_LINE(L.DataFile, L.Line);
-            LONG_STORE(StrToInt(L.Line), &ACTION.Cost);
-            READ_LINE(L.DataFile, L.Line);
-            for (L.KindIndex = 0;; L.KindIndex++) {
-                _CX = (uint16_t)StrToInt((SysCopy(L.Temp, L.Line, 1, 5), L.Temp));
-                ALLOWED_KIND(L.KindIndex) = _CX;
-                SysDelete(L.Line, 1, 5);
-                if (L.KindIndex == 5)
-                    break;
+            READ_LINE(DataFile, Line);
+            ACTION.Cost = StrToInt(Line);
+            READ_LINE(DataFile, Line);
+            for (KindIndex = 0; KindIndex <= 5; KindIndex++) {
+                ALLOWED_KIND(KindIndex) = (uint16_t)StrToInt((SysCopy(Temp, Line, 1, 5), Temp));
+                SysDelete(Line, 1, 5);
             }
         } else
             Halt(0);
-        if (L.ActionIndex == 8)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
     LoadSabotageText();
-    for (L.FlagIndex = 0;; L.FlagIndex++) { /* one pass, as in the original */
-        (&SabotageTargetSelectionFlag)[L.FlagIndex] = 0;
-        if (L.FlagIndex == 0)
-            break;
+    for (FlagIndex = 0; FlagIndex <= 0; FlagIndex++) { /* one pass, as in the original */
+        (&SabotageTargetSelectionFlag)[FlagIndex] = 0;
     }
     SelectedSabotageItem = 0;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000538f8 */
 void FreeSabotageData(void)
 {
-    FreeMem(*(TObject NEAR *)&SabotageHeadingPtr, 0x100);
-    FreeMem(*(TObject NEAR *)&SabotageCancelPtr, 0x100);
-    FreeMem(*(TObject NEAR *)&SabotageApplyPtr, 0x100);
+    FreeMem(SabotageHeadingPtr, 0x100);
+    FreeMem(SabotageCancelPtr, 0x100);
+    FreeMem(SabotageApplyPtr, 0x100);
     FreeMem(SabotageActions, 0x13C2);
     FreeMem(SabotageDetailLabels, 0x2A);
 }
@@ -385,35 +346,39 @@ void FreeSabotageData(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0005394c */
-#pragma option -O-
 void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin *Self)
 {
     if (Shift == 0 || Shift == 1) {
-        _AX = *Key;
-        if (_AX == 27 || _AX == 32) {
-            TForm__Hide(SabotageWindowStorage);
-            DeactivateModeButton(21);
-            ActivateModeButton(22);
-            ActiveMapToolMode = 22;
-        } else if (_AX == 38) {
-            if (KEYBOARD_ORDER(SELECTED) > 0) {
-                SELECTED--;
-                TSabowin__Textefestlegen(Self);
+        switch (*Key) {
+            case 27:
+            case 32:
+                TForm__Hide(SabotageWindowStorage);
+                DeactivateModeButton(21);
+                ActivateModeButton(22);
+                ActiveMapToolMode = 22;
+                break;
+            case 38:
+                if (KEYBOARD_ORDER(SELECTED) > 0) {
+                    SELECTED--;
+                    TSabowin__Textefestlegen(Self);
+                    TControl__Refresh(Self->Saboimage);
+                }
+                break;
+            case 40:
+                if (KEYBOARD_ORDER(SELECTED) < 8) {
+                    SELECTED++;
+                    TSabowin__Textefestlegen(Self);
+                    TControl__Refresh(Self->Saboimage);
+                }
+                break;
+            case 13:
+                TSabowin__Malbuttonunpressed(6, Self);
                 TControl__Refresh(Self->Saboimage);
-            }
-        } else if (_AX == 40) {
-            if (KEYBOARD_ORDER(SELECTED) < 8) {
-                SELECTED++;
-                TSabowin__Textefestlegen(Self);
-                TControl__Refresh(Self->Saboimage);
-            }
-        } else if (_AX == 13) {
-            TSabowin__Malbuttonunpressed(6, Self);
-            TControl__Refresh(Self->Saboimage);
-            PlaySoundEffect(10);
-            ActiveMapToolMode = 21;
-            SabotageTargetSelectionFlag = 1;
-            TForm__Hide(SabotageWindowStorage);
+                PlaySoundEffect(10);
+                ActiveMapToolMode = 21;
+                SabotageTargetSelectionFlag = 1;
+                TForm__Hide(SabotageWindowStorage);
+                break;
         }
     } else if (Shift == 2 && *Key == 0x73) {
         *Key = 255;
@@ -423,7 +388,6 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
         ActiveMapToolMode = 22;
     }
 }
-#pragma option -O
 #endif
 
 #ifdef SPLICE /* the map-tool routines are {$IFNDEF ENGLISH} in SABOTAGE.PAS */
@@ -434,15 +398,20 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
         uint16_t EditResult;                                                                                           \
         TPoint CursorCell;                                                                                             \
         ReadCursorMapCellAbovePointer(&CursorCell);                                                                    \
-        _AL = MapFacingStorage[0];                                                                                     \
-        if (_AL == 0)                                                                                                  \
-            EditResult = EDIT(CursorCell.X, CursorCell.Y, Actor, &Cost);                                               \
-        else if (_AL == 1)                                                                                             \
-            EditResult = EDIT(CursorCell.X - 1, CursorCell.Y, Actor, &Cost);                                           \
-        else if (_AL == 2)                                                                                             \
-            EditResult = EDIT(CursorCell.X - 1, CursorCell.Y - 1, Actor, &Cost);                                       \
-        else if (_AL == 3)                                                                                             \
-            EditResult = EDIT(CursorCell.X, CursorCell.Y - 1, Actor, &Cost);                                           \
+        switch (MapFacingStorage[0]) {                                                                                 \
+            case 0:                                                                                                    \
+                EditResult = EDIT(CursorCell.X, CursorCell.Y, Actor, &Cost);                                           \
+                break;                                                                                                 \
+            case 1:                                                                                                    \
+                EditResult = EDIT(CursorCell.X - 1, CursorCell.Y, Actor, &Cost);                                       \
+                break;                                                                                                 \
+            case 2:                                                                                                    \
+                EditResult = EDIT(CursorCell.X - 1, CursorCell.Y - 1, Actor, &Cost);                                   \
+                break;                                                                                                 \
+            case 3:                                                                                                    \
+                EditResult = EDIT(CursorCell.X, CursorCell.Y - 1, Actor, &Cost);                                       \
+                break;                                                                                                 \
+        }                                                                                                              \
         Slots[0].Kind = 0;                                                                                             \
         if (EditResult == 0) {                                                                                         \
             AdjustActorBalance(-Cost, Actor);                                                                          \

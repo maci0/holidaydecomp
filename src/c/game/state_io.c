@@ -163,7 +163,6 @@ void WriteCoreGameState(void *StateFile)
 void ReadCoreGameState(void *StateFile){CORE_STATE(READ_FIELD)}
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000017bc */
 #define PATH_BYTES 144 /* string[144] */
@@ -173,71 +172,64 @@ void ReadCoreGameState(void *StateFile){CORE_STATE(READ_FIELD)}
     TTimer__SetEnabled(0, BackgroundFormPtr->Timer1);                                                                  \
     if (MessageDlg(CODE_LITERAL(Message), MT_INFORMATION, MB_OK_SET, 0) == MR_OK) {                                    \
         Halt(0);                                                                                                       \
-        ARM_ENDS();                                                                                                    \
     } else                                                                                                             \
         Halt(0)
 #define SET_PATH(Directory, Name) PStrStore(CODE_LITERAL(Name), Directory, PATH_BYTES)
 #define SET_INSTALLED_PATH(Directory, Name)                                                                            \
-    PStrStore((PStrLoad(L.Paths[21], InstallationDirectory), PStrCat(L.Paths[21], CODE_LITERAL(Name)), L.Paths[21]),   \
+    PStrStore((PStrLoad(Paths[21], InstallationDirectory), PStrCat(Paths[21], CODE_LITERAL(Name)), Paths[21]),         \
               Directory, PATH_BYTES)
-#define SETUP_LINE_IS(Text) (PStrDiffer(L.SetupLine, CODE_LITERAL(Text)) == 0)
+#define SETUP_LINE_IS(Text) (PStrDiffer(SetupLine, CODE_LITERAL(Text)) == 0)
 /* each of the checks in one expression has its own temporary */
 #define EXISTS(Temp, Directory, Name)                                                                                  \
-    FileExists((PStrLoad(L.Paths[Temp], Directory), PStrCat(L.Paths[Temp], CODE_LITERAL(Name)), L.Paths[Temp]))
-/* FRAME 6144 */
+    FileExists((PStrLoad(Paths[Temp], Directory), PStrCat(Paths[Temp], CODE_LITERAL(Name)), Paths[Temp]))
 void LoadAndValidateInstallationPaths(void)
 {
-    struct {
-        uint8_t Paths[22][256], SetupLine[256];
-        TText SetupFile;
-    } L;
+    TText SetupFile;
+    uint8_t SetupLine[256], Paths[22][256];
     if (FileExists(CODE_LITERAL(0x15A6)) == 0) { /* setup.dat */
         SHOW_MESSAGE_AND_HALT(0x15B0);           /* Bitte starten Sie zunaechst SETUP.EXE von der HOLIDAY ISLAND CD. */
     }
-    AssignText(L.SetupFile, CODE_LITERAL(0x15A6));
-    ResetText(L.SetupFile);
-    READ_LINE(L.SetupFile, L.SetupLine);
-    PStrStore(L.SetupLine, InstallationDirectory, PATH_BYTES);
+    AssignText(SetupFile, CODE_LITERAL(0x15A6));
+    ResetText(SetupFile);
+    READ_LINE(SetupFile, SetupLine);
+    PStrStore(SetupLine, InstallationDirectory, PATH_BYTES);
     SET_INSTALLED_PATH(GameDataDirectory, 0x15F0); /* Data\ */
     SET_INSTALLED_PATH(TextDirectory, 0x15F6);     /* Texte\ */
     SET_PATH(MapDirectory, 0x15FD);                /* Maps\ */
     SET_INSTALLED_PATH(ScenarioDirectory, 0x1603); /* Szenario\ */
     SET_PATH(SoundDirectory, 0x160D);              /* Sound\ */
     SET_PATH(MusicDirectory, 0x1614);              /* Musik\ */
-    READ_LINE(L.SetupFile, L.SetupLine);
+    READ_LINE(SetupFile, SetupLine);
     if (SETUP_LINE_IS(0x161B)) {                   /* '0': the speech stays on the CD */
         SET_PATH(SpeechDirectoryPaths[0], 0x161D); /* spradeu1\ */
         SET_PATH(SpeechDirectoryPaths[1], 0x1627); /* spradeu2\ */
         SET_PATH(SpeechDirectoryPaths[2], 0x1631); /* spradeu3\ */
-        ARM_ENDS();
     } else {
         SET_INSTALLED_PATH(SpeechDirectoryPaths[0], 0x161D);
         SET_INSTALLED_PATH(SpeechDirectoryPaths[1], 0x1627);
         SET_INSTALLED_PATH(SpeechDirectoryPaths[2], 0x1631);
     }
-    READ_LINE(L.SetupFile, L.SetupLine);
+    READ_LINE(SetupFile, SetupLine);
     if (SETUP_LINE_IS(0x161B)) {
         SET_PATH(BitmapDirectory, 0x163B); /* Grafik\ */
-        ARM_ENDS();
     } else {
         SET_INSTALLED_PATH(BitmapDirectory, 0x163B);
     }
-    READ_LINE(L.SetupFile, L.SetupLine);
+    READ_LINE(SetupFile, SetupLine);
     if (SETUP_LINE_IS(0x1643)) {                    /* 'L': low resolution */
         SET_INSTALLED_PATH(MovieDirectory, 0x1645); /* Filmlo\ */
-        ARM_ENDS();
     } else {
         SET_INSTALLED_PATH(MovieDirectory, 0x164D); /* Filmhi\ */
     }
-    READ_LINE(L.SetupFile, L.SetupLine);
-    GameFeatureFlags[2] = PStrDiffer(L.SetupLine, CODE_LITERAL(0x1655)) != 0; /* 'N': no sound */
+    READ_LINE(SetupFile, SetupLine);
+    GameFeatureFlags[2] = PStrDiffer(SetupLine, CODE_LITERAL(0x1655)) != 0; /* 'N': no sound */
     LowQualitySound = 0;
     if (GameFeatureFlags[2] != 0)
         if (SETUP_LINE_IS(0x1643)) {
             SET_PATH(SoundDirectory, 0x1657); /* SoundLo\ */
             LowQualitySound = 1;
         }
-    CloseText(L.SetupFile);
+    CloseText(SetupFile);
     if (!(EXISTS(21, GameDataDirectory, 0x1660) /* Modatyp.dat */ &&
           EXISTS(20, MovieDirectory, 0x166C) /* abende.avi */ && EXISTS(19, MovieDirectory, 0x1677) /* abgeld.avi */ &&
           EXISTS(18, MovieDirectory, 0x1682) /* abking.avi */ && EXISTS(17, MovieDirectory, 0x168D) /* ableute.avi */ &&
@@ -262,7 +254,6 @@ void LoadAndValidateInstallationPaths(void)
 #undef SETUP_LINE_IS
 #undef EXISTS
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00001e9b */

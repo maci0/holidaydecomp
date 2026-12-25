@@ -34,7 +34,7 @@
     if (CompassFormPtr->Form.Height > 0)                                                                               \
         RefreshCompassModeSelection(CompassFormPtr);                                                                   \
     if (FinanceMenuFormPtr->ValueToggle.Selected != EndingFinanceColorState[2])                                        \
-        ToggleBitmapSelection(*(TObject *)&FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->ValueToggle);               \
+        ToggleBitmapSelection(FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->ValueToggle);                            \
     RefreshFinanceSelection(FinanceMenuFormPtr);                                                                       \
     SetScrollCoordinatesFromViewportOrigin(MainScreenFormPtr);                                                         \
     RefreshMainMapScrollbars(MainScreenFormPtr);                                                                       \
@@ -49,38 +49,39 @@
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0002000e */
 #define READ_ITEM(Variable, Type)                                                                                      \
-    Variable = (Type)ReadInteger(L.DataFile);                                                                          \
-    ReadLnEnd(L.DataFile)
+    Variable = (Type)ReadInteger(DataFile);                                                                            \
+    ReadLnEnd(DataFile)
 /* a line that names the value, and the value */
 #define READ_NAMED(Variable, Type)                                                                                     \
-    ReadLnEnd(L.DataFile);                                                                                             \
+    ReadLnEnd(DataFile);                                                                                               \
     READ_ITEM(Variable, Type)
-/* FRAME 520 */
 void NEAR LoadEconomyModelData(void)
 {
-    struct {
-        uint8_t Temp[256];
-        uint8_t Unused;
-        int8_t DecayIndex;
-        int ColumnIndex, EntryIndex;
-        uint8_t UnusedToo, LocaleLetter;
-        uint8_t DataFile[256];
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x0002)), L.Temp)); /* MoDatyp.dat */
-    ResetText(L.DataFile);
-    ReadLnEnd(L.DataFile);
-    L.LocaleLetter = ReadChar(L.DataFile);
-    ReadLnEnd(L.DataFile);
-    _AL = L.LocaleLetter;
-    if (_AL == 'E')
-        LocaleMode = 2;
-    else if (_AL == 'A')
-        LocaleMode = 1;
-    else if (_AL == 'F')
-        LocaleMode = 3;
-    else
-        LocaleMode = 0;
+    uint8_t DataFile[256];
+    uint8_t LocaleLetter;
+    int EntryIndex, ColumnIndex;
+    int8_t DecayIndex;
+    uint8_t Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x0002)), Temp)); /* MoDatyp.dat */
+    ResetText(DataFile);
+    ReadLnEnd(DataFile);
+    LocaleLetter = ReadChar(DataFile);
+    ReadLnEnd(DataFile);
+    switch (LocaleLetter) {
+        case 'E':
+            LocaleMode = 2;
+            break;
+        case 'A':
+            LocaleMode = 1;
+            break;
+        case 'F':
+            LocaleMode = 3;
+            break;
+        default:
+            LocaleMode = 0;
+            break;
+    }
     READ_NAMED(CoarseMapEffectExtent, uint8_t);
     READ_NAMED(StructureClassEffectExtent, uint8_t);
     READ_NAMED(RepairCostFactor, int32_t);
@@ -99,38 +100,28 @@ void NEAR LoadEconomyModelData(void)
     READ_NAMED(UnevenGroundCost, int32_t);
     READ_NAMED(AnnualFixedCharge, int32_t);
     READ_NAMED(StatisticsDivisor, int32_t);
-    ReadLnEnd(L.DataFile);
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        for (L.ColumnIndex = 0;; L.ColumnIndex++) {
-            _CX = (uint16_t)ReadInteger(L.DataFile);
-            FAR_CELL(uint16_t, StatisticsWeights, L.EntryIndex, L.ColumnIndex, _DX) = _CX;
-            ReadEnd(L.DataFile);
-            if (L.ColumnIndex == 9)
-                break;
+    ReadLnEnd(DataFile);
+    for (EntryIndex = 0; EntryIndex <= 9; EntryIndex++) {
+        for (ColumnIndex = 0; ColumnIndex <= 9; ColumnIndex++) {
+            StatisticsWeights[EntryIndex][ColumnIndex] = (uint16_t)ReadInteger(DataFile);
+            ReadEnd(DataFile);
         }
-        ReadLnEnd(L.DataFile);
-        if (L.EntryIndex == 9)
-            break;
+        ReadLnEnd(DataFile);
     }
     READ_NAMED(RoadConnectionDivisor, uint8_t);
-    ReadLnEnd(L.DataFile);
-    for (L.EntryIndex = -1;; L.EntryIndex++) {
-        RoadConnectionConversions[L.EntryIndex + 1] = (uint8_t)ReadInteger(L.DataFile);
-        ReadEnd(L.DataFile);
-        if (L.EntryIndex == 4)
-            break;
+    ReadLnEnd(DataFile);
+    for (EntryIndex = -1; EntryIndex <= 4; EntryIndex++) {
+        RoadConnectionConversions[EntryIndex + 1] = (uint8_t)ReadInteger(DataFile);
+        ReadEnd(DataFile);
     }
-    ReadLnEnd(L.DataFile);
-    ReadLnEnd(L.DataFile);
-    for (L.DecayIndex = 0;; L.DecayIndex++) {
-        _DL = (uint8_t)ReadInteger(L.DataFile);
-        DecayProbabilities[L.DecayIndex] = _DL;
-        ReadEnd(L.DataFile);
-        if (L.DecayIndex == 2)
-            break;
+    ReadLnEnd(DataFile);
+    ReadLnEnd(DataFile);
+    for (DecayIndex = 0; DecayIndex <= 2; DecayIndex++) {
+        DecayProbabilities[DecayIndex] = (uint8_t)ReadInteger(DataFile);
+        ReadEnd(DataFile);
     }
-    ReadLnEnd(L.DataFile);
-    CloseText(L.DataFile);
+    ReadLnEnd(DataFile);
+    CloseText(DataFile);
 }
 #endif
 
@@ -138,59 +129,46 @@ void NEAR LoadEconomyModelData(void)
 /* ADDRESS: MAIN 0x00020414 */
 /* one line of DataFile, kept in Dest */
 #define READ_CAPTION(Dest)                                                                                             \
-    READ_LINE(L.DataFile, L.Line);                                                                                     \
-    PStrStore(L.Line, Dest, 255)
-/* FRAME 1440 */
+    READ_LINE(DataFile, Line);                                                                                         \
+    PStrStore(Line, Dest, 255)
 void LoadEconomyLabelsAndPlayerNames(void)
 {
-    struct {
-        uint8_t Temp[256];
-        int Step, ActorIndex;
-        uint8_t Line[256], Names[51][13], UnusedByte;
-        int NameCount, EntryIndex;
-        TText DataFile;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3FE)), L.Temp)); /* MoDatyp.txt */
-    ResetText(L.DataFile);
-    ReadLnEnd(L.DataFile);
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        ReadLnEnd((ReadString(L.DataFile, AdvertisingCaptionsPtr[L.EntryIndex], 20), L.DataFile));
-        if (L.EntryIndex == 7)
-            break;
+    TText DataFile;
+    int EntryIndex, NameCount;
+    uint8_t Names[51][13], Line[256];
+    int ActorIndex, Step;
+    uint8_t Temp[256];
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x3FE)), Temp)); /* MoDatyp.txt */
+    ResetText(DataFile);
+    ReadLnEnd(DataFile);
+    for (EntryIndex = 0; EntryIndex <= 7; EntryIndex++) {
+        ReadLnEnd((ReadString(DataFile, AdvertisingCaptionsPtr[EntryIndex], 20), DataFile));
     }
-    ReadLnEnd(L.DataFile);
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        ReadLnEnd((ReadString(L.DataFile, RenovationCaptionsPtr[L.EntryIndex], 20), L.DataFile));
-        if (L.EntryIndex == 5)
-            break;
+    ReadLnEnd(DataFile);
+    for (EntryIndex = 0; EntryIndex <= 5; EntryIndex++) {
+        ReadLnEnd((ReadString(DataFile, RenovationCaptionsPtr[EntryIndex], 20), DataFile));
     }
-    CloseText(L.DataFile);
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x40A)), L.Temp)); /* Namen.txt */
-    ResetText(L.DataFile);
+    CloseText(DataFile);
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x40A)), Temp)); /* Namen.txt */
+    ResetText(DataFile);
     READ_CAPTION(TileOwnerDisplayNames[0]);
     READ_CAPTION(TileOwnerDisplayNames[1]);
-    L.EntryIndex = 0;
+    EntryIndex = 0;
     do {
-        READ_LINE(L.DataFile, L.Line);
-        PStrStore(L.Line, L.Names[L.EntryIndex], 12);
-        L.EntryIndex++;
-    } while (L.Line[0] != 0);
-    L.NameCount = L.EntryIndex - 1;
-    CloseText(L.DataFile);
-    L.Step = PlayerNameSelectionStrides[Random(10)];
-    L.EntryIndex = Random(L.NameCount);
-    for (L.ActorIndex = 2;; L.ActorIndex++) {
-        PStrStore(L.Names[L.EntryIndex], TileOwnerDisplayNames[L.ActorIndex], 255);
-        L.EntryIndex = (L.EntryIndex + L.Step) % L.NameCount;
-        if (L.ActorIndex == 8)
-            break;
+        READ_LINE(DataFile, Line);
+        PStrStore(Line, Names[EntryIndex], 12);
+        EntryIndex++;
+    } while (Line[0] != 0);
+    NameCount = EntryIndex - 1;
+    CloseText(DataFile);
+    Step = PlayerNameSelectionStrides[Random(10)];
+    EntryIndex = Random(NameCount);
+    for (ActorIndex = 2; ActorIndex <= 8; ActorIndex++) {
+        PStrStore(Names[EntryIndex], TileOwnerDisplayNames[ActorIndex], 255);
+        EntryIndex = (EntryIndex + Step) % NameCount;
     }
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        PStrStore(TileOwnerDisplayNames[UNFOLDED(L.EntryIndex + 1)], PlayerNames[L.EntryIndex], 255);
-        if (L.EntryIndex == 7)
-            break;
+    for (EntryIndex = 0; EntryIndex <= 7; EntryIndex++) {
+        PStrStore(TileOwnerDisplayNames[EntryIndex + 1], PlayerNames[EntryIndex], 255);
     }
 }
 #endif
@@ -229,8 +207,8 @@ void InitializeEconomyAndWindowTable(void)
 void FreeEconomyModelBuffers(void)
 {
     FreeMem(StatisticsMatrix, 0xC8);
-    FreeMem(*(TObject *)&AdvertisingCaptionsPtr, 0xA8);
-    FreeMem(*(TObject *)&RenovationCaptionsPtr, 0x7E);
+    FreeMem(AdvertisingCaptionsPtr, 0xA8);
+    FreeMem(RenovationCaptionsPtr, 0x7E);
 }
 #endif
 
@@ -246,13 +224,12 @@ void FreeEconomyModelBuffers(void)
     if (HAS_GEOMETRY(WindowIndex))                                                                                     \
         SavedFlag = With->Field;                                                                                       \
     BlockWrite(StateFile, &SavedFlag, 1, 0)
-/* FRAME 10 */
 void NEAR WriteWindowStates(void *StateFile)
 {
     int8_t WindowIndex;
     int GeometryValue;
     uint8_t SavedFlag;
-    for (WindowIndex = 0;; WindowIndex++) {
+    for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
         if (WindowIndex != 2) {
             const TFormFields *With; /* with SessionControls[WindowIndex]^ */
             With = SessionControls[WindowIndex];
@@ -265,67 +242,57 @@ void NEAR WriteWindowStates(void *StateFile)
             WRITE_FLAG(Visible);
             WRITE_FLAG(Enabled);
         }
-        if (WindowIndex == 16)
-            break;
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000208d7 */
 #define READ_GEOMETRY(SetProperty)                                                                                     \
-    BlockRead(StateFile, &L.GeometryValue, 2, 0);                                                                      \
-    if (!IN_SET(WindowGeometryRestoreExclusions, L.WindowIndex))                                                       \
-    SetProperty(L.GeometryValue, L.With)
+    BlockRead(StateFile, &GeometryValue, 2, 0);                                                                        \
+    if (!IN_SET(WindowGeometryRestoreExclusions, WindowIndex))                                                         \
+    SetProperty(GeometryValue, With)
 /* IF CHAIN */
-/* FRAME 12 */
 void NEAR RestoreWindowStates(void *StateFile)
 {
-    struct {
-        TFormFields *With; /* with SessionControls[WindowIndex]^ */
-        void *UnusedPointer;
-        int GeometryValue;
-        uint8_t SavedFlag;
-        int8_t WindowIndex;
-    } L;
-    for (L.WindowIndex = 0;; L.WindowIndex++) {
-        if (L.WindowIndex != 2) {
-            L.With = (TFormFields *)SessionControls[L.WindowIndex];
+    int8_t WindowIndex;
+    uint8_t SavedFlag;
+    int GeometryValue;
+    void *UnusedPointer;
+    TFormFields *With; /* with SessionControls[WindowIndex]^ */
+    (void)UnusedPointer;
+    for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
+        if (WindowIndex != 2) {
+            With = (TFormFields *)SessionControls[WindowIndex];
             READ_GEOMETRY(TControl__SetTop);
             READ_GEOMETRY(TControl__SetLeft);
             READ_GEOMETRY(TControl__SetWidth);
             READ_GEOMETRY(TControl__SetHeight);
-            if (HAS_GEOMETRY(L.WindowIndex)) {
-                TControl__SetTop(
-                    (int)MinInt32(L.With->Top, LONG_DIFFERENCE(MaxInt32(L.With->Height, 16), (int)DisplayHeight)),
-                    L.With);
-                TControl__SetLeft((int)MinInt32(L.With->Left, (int)(DisplayWidth - L.With->Width)), L.With);
+            if (HAS_GEOMETRY(WindowIndex)) {
+                TControl__SetTop((int)MinInt32(With->Top, (int)DisplayHeight - MaxInt32(With->Height, 16)), With);
+                TControl__SetLeft((int)MinInt32(With->Left, (int)(DisplayWidth - With->Width)), With);
             }
-            BlockRead(StateFile, &L.SavedFlag, 1, 0);
-            if (HAS_GEOMETRY(L.WindowIndex)) {
-                if (L.SavedFlag != 0 && L.WindowIndex != 2 && L.WindowIndex != 9 && L.WindowIndex != 15)
-                    TForm__Show(L.With);
-                else if (L.WindowIndex == 15) {
-                    if (L.With->Visible != 0) {
+            BlockRead(StateFile, &SavedFlag, 1, 0);
+            if (HAS_GEOMETRY(WindowIndex)) {
+                if (SavedFlag != 0 && WindowIndex != 2 && WindowIndex != 9 && WindowIndex != 15)
+                    TForm__Show(With);
+                else if (WindowIndex == 15) {
+                    if (With->Visible != 0) {
                         HideMenu(MenuWindowOffset);
                         ReleaseMenuResources(MenuWindowOffset);
                     }
-                } else if (L.WindowIndex == 9) {
-                    if (L.With->Visible != 0)
+                } else if (WindowIndex == 9) {
+                    if (With->Visible != 0)
                         CloseNewsMonitor();
                 }
             }
-            BlockRead(StateFile, &L.SavedFlag, 1, 0);
-            if (HAS_GEOMETRY(L.WindowIndex))
-                TControl__SetEnabled(L.SavedFlag, L.With);
+            BlockRead(StateFile, &SavedFlag, 1, 0);
+            if (HAS_GEOMETRY(WindowIndex))
+                TControl__SetEnabled(SavedFlag, With);
         }
-        if (L.WindowIndex == 16)
-            break;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00020b02 */
@@ -384,47 +351,42 @@ void ResetSessionFlags(void)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00020faa */
 #define CLAMP_PERCENT(Value) MinInt32(100, MaxInt32(0, Value))
 #define LOWER_SCORE(Points) Score = MaxInt32(Score / 2, MaxInt32(0, Score - (Points)))
-/* FRAME 8 */
-/* IF CHAIN */
 int32_t ComputePlayerRatingScore(uint16_t UnusedActor)
 {
-    int32_t Result, Score;
-    Score = CLAMP_PERCENT(LONG_SUM(CLAMP_PERCENT(ComputeActorNetWorth(PLAYER) / 90000),
-                                   LONG_SUM(CLAMP_PERCENT(SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) / 1800),
-                                            CLAMP_PERCENT((uint16_t)ActorStatusPtr->Ratings[PLAYER - 1]))) /
+    int32_t Score;
+    Score = CLAMP_PERCENT((CLAMP_PERCENT((uint16_t)ActorStatusPtr->Ratings[PLAYER - 1]) +
+                           CLAMP_PERCENT(SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) / 1800) +
+                           CLAMP_PERCENT(ComputeActorNetWorth(PLAYER) / 90000)) /
                           3);
     if (PlayerRatingPenaltyFlag != 0)
         LOWER_SCORE(10);
-    _AX = EconomyDifficulty;
-    if (_AX == 0)
-        LOWER_SCORE(20);
-    else if (_AX == 1)
-        LOWER_SCORE(10);
-    Result = Score;
-    return Result;
+    switch (EconomyDifficulty) {
+        case 0:
+            LOWER_SCORE(20);
+            break;
+        case 1:
+            LOWER_SCORE(10);
+            break;
+    }
+    return Score;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021129 */
-/* FRAME 4 */
 void PlacePalmTree(uint16_t TileY, uint16_t TileX)
 {
     TRegionState *Region;
     Region = FindRegionById(GetRegionIdAtCell(TileX, TileY));
     Region->PalmAndFootprintCount++;
-    MAP_CELL(StructureTileKindMap, TileX, TileY) = PALM_TREE_TILE_KIND;
+    StructureTileKindMap[TileX][TileY] = PALM_TREE_TILE_KIND;
     ApplyTileCoarseMapEffect(TileX, TileY, PALM_TREE_TILE_KIND, 0);
-    _CL = UNFOLDED(
-        MAP_CELL(TileVisualVariantMap, TileX, TileY) * (uint16_t)Footprints[PALM_TREE_TILE_KIND].FramePeriod + 8);
-    _DX = TileY;
-    TileVisualVariantMap[TileX][_DX] = _CL;
+    TileVisualVariantMap[TileX][TileY] =
+        TileVisualVariantMap[TileX][TileY] * (uint16_t)Footprints[PALM_TREE_TILE_KIND].FramePeriod + 8;
     RedrawMapRect(TileX, TileY, 1, 1);
     RefreshOverviewChangedArea(TileX, TileY, 1, 1, OverviewMapFormPtr);
 }
@@ -435,8 +397,7 @@ void PlacePalmTree(uint16_t TileY, uint16_t TileX)
 void PlaceTouristTile(uint16_t TileY, uint16_t TileX, uint8_t UnusedOwner)
 {
     StructureTileKindMap[TileX][TileY] = TOURIST_TILE_KIND;
-    _CL = Random(TileRenderDefinitionsPtr[TOURIST_TILE_KIND].VariantCount);
-    TileVisualVariantMap[TileX][TileY] = _CL;
+    TileVisualVariantMap[TileX][TileY] = Random(TileRenderDefinitionsPtr[TOURIST_TILE_KIND].VariantCount);
     RedrawMapRect(TileX, TileY, 1, 1);
     RefreshOverviewChangedArea(TileX, TileY, 1, 1, OverviewMapFormPtr);
 }
@@ -447,11 +408,9 @@ void PlaceTouristTile(uint16_t TileY, uint16_t TileX, uint8_t UnusedOwner)
 #define AT (*(TPoint *)&Position)
 void ClearTouristTileAtPosition(int32_t Position)
 {
-    MAP_CELL(StructureTileKindMap, AT.X, AT.Y) = 255;
-    _CL = Random(1);
-    _DX = AT.Y;
-    TileVisualVariantMap[AT.X][_DX] = _CL;
-    MAP_CELL(TileOwnerIdMap, AT.X, AT.Y) = 0;
+    StructureTileKindMap[AT.X][AT.Y] = 255;
+    TileVisualVariantMap[AT.X][AT.Y] = Random(1);
+    TileOwnerIdMap[AT.X][AT.Y] = 0;
     RedrawMapRect(AT.X, AT.Y, 1, 1);
     RefreshOverviewPlacementArea(AT.X, AT.Y, 1, 1, OverviewMapFormPtr);
 }
@@ -460,28 +419,29 @@ void ClearTouristTileAtPosition(int32_t Position)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0002129e */
-/* FRAME 10 */
 void UpdatePalmTreeGrowth(void)
 {
     int TileX, TileY, SampleIndex;
     TPoint PalmTile;
-    for (SampleIndex = 1;; SampleIndex++) {
+    for (SampleIndex = 1; SampleIndex <= 30; SampleIndex++) {
         TileX = Random(LAST_MAP_TILE);
         TileY = Random(LAST_MAP_TILE);
         if (StructureTileKindMap[TileX][TileY] == PALM_TREE_TILE_KIND) {
-            _AX = TileVisualVariantMap[TileX][TileY] % Footprints[PALM_TREE_TILE_KIND].FramePeriod;
-            if (_AX == 8)
-                TileVisualVariantMap[TileX][TileY]++;
-            else if (_AX == 9) {
-                _AX = RIGHT_FIRST(_CX, TileVisualVariantMap[TileX][TileY] - 9, +, Random(8));
-                _CL = _AL;
-                TileVisualVariantMap[TileX][TileY] = _CL;
-            } else if (Random(100) < 60) {
-                _AX = TileVisualVariantMap[TileX][TileY] / Footprints[PALM_TREE_TILE_KIND].FramePeriod;
-                _CL = _AL;
-                TileVisualVariantMap[TileX][TileY] = _CL;
-                StructureTileKindMap[TileX][TileY] = 255;
-                ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, PALM_TREE_TILE_KIND, 1);
+            switch (TileVisualVariantMap[TileX][TileY] % Footprints[PALM_TREE_TILE_KIND].FramePeriod) {
+                case 8:
+                    TileVisualVariantMap[TileX][TileY]++;
+                    break;
+                case 9:
+                    TileVisualVariantMap[TileX][TileY] = TileVisualVariantMap[TileX][TileY] - 9 + (int)Random(8);
+                    break;
+                default:
+                    if (Random(100) < 60) {
+                        TileVisualVariantMap[TileX][TileY] =
+                            TileVisualVariantMap[TileX][TileY] / Footprints[PALM_TREE_TILE_KIND].FramePeriod;
+                        StructureTileKindMap[TileX][TileY] = 255;
+                        ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, PALM_TREE_TILE_KIND, 1);
+                    }
+                    break;
             }
             RedrawMapRect(TileX, TileY, 1, 1);
         } else if (StructureTileKindMap[TileX][TileY] == 255)
@@ -491,8 +451,6 @@ void UpdatePalmTreeGrowth(void)
                     PalmTile.Y = TileY;
                     PlacePalmTree(PalmTile.Y, PalmTile.X);
                 }
-        if (SampleIndex == 30)
-            break;
     }
 }
 #endif
@@ -515,13 +473,11 @@ void TButtonCallbacks__Draw(TObject C, TBitmapButton *Self)
 /* ADDRESS: MAIN 0x000214c1 */
 uint8_t TButtonCallbacks__HandleMouseDown(uint16_t PointerX, uint16_t PointerY, TObject C, TBitmapButton *Self)
 {
-    uint8_t Result;
     if (TBitmapControl__HandleMouseDown(PointerX, PointerY, C, Self)) {
         PlaySoundEffect(8);
-        Result = 1;
-    } else
-        Result = 0;
-    return Result;
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -529,13 +485,11 @@ uint8_t TButtonCallbacks__HandleMouseDown(uint16_t PointerX, uint16_t PointerY, 
 /* ADDRESS: MAIN 0x000214f7 */
 uint8_t TButtonCallbacks__HandleMouseUp(uint16_t PointerX, uint16_t PointerY, TObject C, TBitmapButton *Self)
 {
-    uint8_t Result;
     if (TBitmapControl__HandleMouseUp(PointerX, PointerY, C, Self)) {
         PlaySoundEffect(10);
-        Result = 1;
-    } else
-        Result = 0;
-    return Result;
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -622,7 +576,6 @@ void TAlternateToggleCallbacks__OnStateChange(TBitmapToggle *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0002172f */
-/* FRAME 256 */
 void TTextInputCallbacks__Draw(TObject C, TTextInput *Self)
 {
     uint8_t DisplayText[256];
@@ -665,40 +618,28 @@ void TSliderCallbacks__OnPageStep(TBitmapSlider *Self)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021838 */
 #define DRAW_ROW(FontIndex)                                                                                            \
-    DrawBitmapText(C, FontIndex, Self->Control.Left, L.VisibleRow * Self->RowHeight + Self->Control.Top,               \
-                   Self->Control.Width, 0, 1, ((TCaption *)Self->Items - 1)[L.ItemIndex])
-/* ARM CALLS */
-/* FRAME 6 */
+    DrawBitmapText(C, FontIndex, Self->Control.Left, VisibleRow * Self->RowHeight + Self->Control.Top,                 \
+                   Self->Control.Width, 0, 1, Self->Items[ItemIndex - 1])
 void TListCallbacks__Draw(TObject C, TBitmapList *Self)
 {
-    struct {
-        int Last;
-        uint16_t VisibleRow;
-        int ItemIndex;
-    } L;
-    TBitmapList__Draw(*(void **)&C, Self);
-    L.VisibleRow = 0;
-    L.Last = (int)MinInt32(Self->FirstVisibleIndex + Self->VisibleCapacity - 1, Self->ItemCount);
-    L.ItemIndex = Self->FirstVisibleIndex;
-    if (L.ItemIndex <= L.Last) {
-        for (;; L.ItemIndex++) {
-            _AX = L.ItemIndex;
-            if (_AX == Self->SelectedIndex)
-                DRAW_ROW(Self->SelectedFontIndex);
-            else
-                DRAW_ROW(Self->NormalFontIndex);
-            L.VisibleRow++;
-            if (L.ItemIndex == L.Last)
-                break;
-        }
+    int ItemIndex;
+    uint16_t VisibleRow;
+    int Last;
+    TBitmapList__Draw(C, Self);
+    VisibleRow = 0;
+    Last = (int)MinInt32(Self->FirstVisibleIndex + Self->VisibleCapacity - 1, Self->ItemCount);
+    for (ItemIndex = Self->FirstVisibleIndex; ItemIndex <= Last; ItemIndex++) {
+        if (ItemIndex == Self->SelectedIndex)
+            DRAW_ROW(Self->SelectedFontIndex);
+        else
+            DRAW_ROW(Self->NormalFontIndex);
+        VisibleRow++;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021919 */
@@ -709,38 +650,31 @@ void TListCallbacks__OnSelectionChange(TBitmapList *Self)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021c86 */
-/* FRAME 4 */
 int32_t StepPriceDown(int32_t Price)
 {
-    int32_t Result;
     if (Price > 163840L)
-        Result = Price - 40960L;
+        return Price - 40960L;
     else if (Price > 40960L)
-        Result = Price - 10240;
+        return Price - 10240;
     else if (Price > 10240)
-        Result = Price - 2560;
+        return Price - 2560;
     else if (Price > 2560)
-        Result = Price - 640;
+        return Price - 640;
     else if (Price > 640)
-        Result = Price - 160;
-    else
-        Result = MaxInt32(0, Price - 40);
-    return Result;
+        return Price - 160;
+    return MaxInt32(0, Price - 40);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021931 */
-/* FRAME 4 */
 void RepairBuilding(TObject Item, uint8_t Actor)
 {
     TRepairItemView *With; /* with Item^ */
     With = (TRepairItemView *)Item;
-    if (LONG_AT_LEAST(ComputeBuildingRepairCost(With->Kind, With->Condition), GetActorBalance(Actor))) {
+    if (GetActorBalance(Actor) >= ComputeBuildingRepairCost(With->Kind, With->Condition)) {
         AdjustActorBalance(-ComputeBuildingRepairCost(With->Kind, With->Condition), Actor);
         if (Actor == 1) {
             AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -ComputeBuildingRepairCost(With->Kind, With->Condition),
@@ -755,19 +689,18 @@ void RepairBuilding(TObject Item, uint8_t Actor)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000219f1 */
-/* FRAME 4 */
 void PayForConstructionSpeedup(void *ConstructionItem, uint8_t Actor)
 {
     TPlacementNode *With; /* with PPlacementNode(ConstructionItem)^ */
-    if (LONG_AT_LEAST(SPEEDUP_PRICE, GetActorBalance(Actor))) {
+    if (GetActorBalance(Actor) >= SPEEDUP_PRICE) {
         With = (TPlacementNode *)ConstructionItem;
         With->TicksRemaining =
             MinInt32((int)With->TicksRemaining,
                      MaxInt32((int)(With->TicksRemaining - 10),
-                              LONG_SUM(ClampNonNegative((_DX = PlacementRules[With->Kind].InitialCountdown / 4,
-                                                         (int)With->TicksRemaining - (int)_DX) /
-                                                        2),
-                                       (int32_t)(PlacementRules[With->Kind].InitialCountdown / 4))));
+                              (int32_t)(PlacementRules[With->Kind].InitialCountdown / 4) +
+                                  ClampNonNegative(((int)With->TicksRemaining -
+                                                    (int)(PlacementRules[With->Kind].InitialCountdown / 4)) /
+                                                   2)));
         AdjustActorBalance(-SPEEDUP_PRICE, Actor);
         if (Actor == 1) {
             AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -SPEEDUP_PRICE, FinanceMenuFormPtr);
@@ -778,14 +711,11 @@ void PayForConstructionSpeedup(void *ConstructionItem, uint8_t Actor)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021ae2 */
-/* FRAME 8 */
-/* IF CHAIN */
 int32_t StepPriceUp(int32_t Price, uint8_t Kind)
 {
-    int32_t Result, SteppedPrice;
+    int32_t SteppedPrice;
     if (Price < 640)
         SteppedPrice = Price + 40;
     else if (Price < 2560)
@@ -798,125 +728,81 @@ int32_t StepPriceUp(int32_t Price, uint8_t Kind)
         SteppedPrice = Price + 10240;
     else
         SteppedPrice = MinInt32(1000000, Price + 40960L);
-    _AX = PlacementRules[Kind].ClassID;
-    if (_AX == 9 || _AX == 10 || _AX == 11)
-        SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate);
-    else if (IN_SET(RevenueRateCappedBuildingKinds, Kind))
-        SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate);
-    else
-        SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate * 3);
-    Result = SteppedPrice;
-    return Result;
+    switch (PlacementRules[Kind].ClassID) {
+        case 9:
+        case 10:
+        case 11:
+            SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate);
+            break;
+        default:
+            if (IN_SET(RevenueRateCappedBuildingKinds, Kind))
+                SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate);
+            else
+                SteppedPrice = MinInt32(SteppedPrice, BuildingPrices[Kind].RevenueRate * 3);
+            break;
+    }
+    return SteppedPrice;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021d62 */
-/* FRAME 4 */
 int32_t StepFeeUp(int32_t Fee)
 {
-    int32_t Result;
     if (Fee < 80)
-        Result = Fee + 4;
+        return Fee + 4;
     else if (Fee < 200)
-        Result = Fee + 8;
+        return Fee + 8;
     else if (Fee < 400)
-        Result = Fee + 20;
+        return Fee + 20;
     else if (Fee <= 1560)
-        Result = Fee + 40;
-    else
-        Result = 1600;
-    return Result;
+        return Fee + 40;
+    return 1600;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021e05 */
-/* FRAME 4 */
 int32_t StepFeeDown(int32_t Fee)
 {
-    int32_t Result;
     if (Fee > 400)
-        Result = Fee - 40;
+        return Fee - 40;
     else if (Fee > 200)
-        Result = Fee - 20;
+        return Fee - 20;
     else if (Fee > 80)
-        Result = Fee - 8;
+        return Fee - 8;
     else if (Fee >= 4)
-        Result = Fee - 4;
-    else
-        Result = 0;
-    return Result;
+        return Fee - 4;
+    return 0;
 }
-#pragma option -O
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021ea5 */
-/* FRAME 2 */
 uint8_t NEAR AreMapTileLayersClear(uint16_t TileX, uint16_t TileY)
 {
-    uint8_t Result;
-    if (IsValidMapPoint(TileX, TileY)) {
-        if (PrimaryActorTileStateMap[TileX][TileY] != 255 || SecondaryActorTileStateMap[TileX][TileY] != 255)
-            _AL = 0;
-        else
-            _AL = 1;
-        Result = _AL;
-    } else
-        Result = 0;
-    return Result;
+    if (IsValidMapPoint(TileX, TileY))
+        return PrimaryActorTileStateMap[TileX][TileY] == 255 && SecondaryActorTileStateMap[TileX][TileY] == 255;
+    return 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021efa */
-/* FRAME 2 */
 uint8_t NEAR IsClearRegionRoadTile(uint16_t RegionId, uint16_t TileX, uint16_t TileY)
 {
-    uint8_t Result;
-    if (GetRegionRoadOrBridgeFlag(RegionId, TileX, TileY) == 0)
-        goto f;
-    if (AreMapTileLayersClear(TileX, TileY))
-        goto t;
-f:
-    _AL = 0;
-    goto e;
-t:
-    _AL = 1;
-e:
-    Result = _AL;
-    return Result;
+    return GetRegionRoadOrBridgeFlag(RegionId, TileX, TileY) && AreMapTileLayersClear(TileX, TileY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00021f2d */
-/* FRAME 2 */
 uint8_t NEAR IsClearFlatWaterTile(uint16_t TileX, uint16_t TileY)
 {
-    uint8_t Result;
-    if (IsValidMapPoint(TileX, TileY)) {
-        if (TerrainBaseKindMap[TileX][TileY] != 2)
-            goto f;
-        if (TerrainSlopeKindMap[TileX][TileY] != 16)
-            goto f;
-        if (AreMapTileLayersClear(TileX, TileY))
-            goto t;
-    f:
-        _AL = 0;
-        goto e;
-    t:
-        _AL = 1;
-    e:
-        Result = _AL;
-    } else
-        Result = 0;
-    return Result;
+    if (IsValidMapPoint(TileX, TileY))
+        return TerrainBaseKindMap[TileX][TileY] == 2 && TerrainSlopeKindMap[TileX][TileY] == 16 &&
+               AreMapTileLayersClear(TileX, TileY);
+    return 0;
 }
 #endif
 
@@ -927,7 +813,6 @@ uint8_t NEAR IsClearFlatWaterTile(uint16_t TileX, uint16_t TileY)
         Found = 1;                                                                                                     \
         Result = Radius;                                                                                               \
     }
-/* FRAME 12 */
 uint16_t FindClearRegionRoadTileDistance(int MaxRadius, int MinX, int MinY, int MaxX, int MaxY, uint16_t *FoundX,
                                          uint16_t *FoundY)
 { /* the nearest matching tile on rings around the rectangle */
@@ -979,7 +864,6 @@ uint16_t FindClearRegionRoadTileDistance(int MaxRadius, int MinX, int MinY, int 
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000220e0 */
-/* FRAME 12 */
 uint16_t FindClearFlatWaterTileDistance(int MaxRadius, int MinX, int MinY, int MaxX, int MaxY, uint16_t *FoundX,
                                         uint16_t *FoundY)
 { /* as FindClearRegionRoadTileDistance; RegionId is not read */
@@ -1033,48 +917,34 @@ uint16_t FindClearFlatWaterTileDistance(int MaxRadius, int MinX, int MinY, int M
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022225 */
-/* FRAME 410 */
 /* STRING RESULT */
 void AddRegionStatistics(TRegionStatistics *Result, TRegionStatistics *LeftArg, TRegionStatistics *RightArg)
 {
-    struct {
-        int8_t Row;
-        uint8_t Cell;
-        TRegionStatistics Right, Left;
-    } L;
-    RecordParam(&L.Left, LeftArg, sizeof L.Left);
-    RecordParam(&L.Right, RightArg, sizeof L.Right);
-    L.Left.Total = LONG_SUM(L.Right.Total, L.Left.Total);
-    for (L.Cell = 0;; L.Cell++) {
-        L.Left.Bands[L.Cell] = LONG_SUM(L.Right.Bands[L.Cell], L.Left.Bands[L.Cell]);
-        if (L.Cell == 9)
-            break;
+    TRegionStatistics Left, Right;
+    uint8_t Cell;
+    int8_t Row;
+    RecordParam(&Left, LeftArg, sizeof Left);
+    RecordParam(&Right, RightArg, sizeof Right);
+    Left.Total = Left.Total + Right.Total;
+    for (Cell = 0; Cell <= 9; Cell++) {
+        Left.Bands[Cell] = Left.Bands[Cell] + Right.Bands[Cell];
     }
-    for (L.Row = 0;; L.Row++) {
-        L.Left.CategoryRows[L.Row].Total =
-            LONG_SUM(L.Right.CategoryRows[L.Row].Total, L.Left.CategoryRows[L.Row].Total);
-        for (L.Cell = 0;; L.Cell++) {
-            L.Left.CategoryRows[L.Row].Bands[L.Cell] =
-                LONG_SUM(L.Right.CategoryRows[L.Row].Bands[L.Cell], L.Left.CategoryRows[L.Row].Bands[L.Cell]);
-            if (L.Cell == 9)
-                break;
+    for (Row = 0; Row <= 2; Row++) {
+        Left.CategoryRows[Row].Total = Left.CategoryRows[Row].Total + Right.CategoryRows[Row].Total;
+        for (Cell = 0; Cell <= 9; Cell++) {
+            Left.CategoryRows[Row].Bands[Cell] =
+                Left.CategoryRows[Row].Bands[Cell] + Right.CategoryRows[Row].Bands[Cell];
         }
-        if (L.Row == 2)
-            break;
     }
-    for (L.Row = 3;; L.Row++) {
-        L.Left.CategoryValues[L.Row - 3] =
-            LONG_SUM(L.Right.CategoryValues[L.Row - 3], L.Left.CategoryValues[L.Row - 3]);
-        if (L.Row == 9)
-            break;
+    for (Row = 3; Row <= 9; Row++) {
+        Left.CategoryValues[Row - 3] = Left.CategoryValues[Row - 3] + Right.CategoryValues[Row - 3];
     }
-    RecordStore(&L.Left, Result, sizeof L.Left);
+    RecordStore(&Left, Result, sizeof Left);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000223d6 */
-/* FRAME 6 */
 void ClearRegionStatistics(TRegionStatistics *Statistics)
 {
     uint8_t BandIndex;
@@ -1082,58 +952,55 @@ void ClearRegionStatistics(TRegionStatistics *Statistics)
     TRegionStatistics *With; /* with Statistics^ */
     With = Statistics;
     With->Total = 0;
-    for (BandIndex = 0;; BandIndex++) {
+    for (BandIndex = 0; BandIndex <= 9; BandIndex++) {
         With->Bands[BandIndex] = 0;
-        if (BandIndex == 9)
-            break;
     }
-    for (CategoryIndex = 0;; CategoryIndex++) {
+    for (CategoryIndex = 0; CategoryIndex <= 2; CategoryIndex++) {
         With->CategoryRows[CategoryIndex].Total = 0;
-        for (BandIndex = 0;; BandIndex++) {
+        for (BandIndex = 0; BandIndex <= 9; BandIndex++) {
             With->CategoryRows[CategoryIndex].Bands[BandIndex] = 0;
-            if (BandIndex == 9)
-                break;
         }
-        if (CategoryIndex == 2)
-            break;
     }
-    for (CategoryIndex = 3;; CategoryIndex++) {
-        (With->CategoryValues - 3)[CategoryIndex] = 0;
-        if (CategoryIndex == 9)
-            break;
+    for (CategoryIndex = 3; CategoryIndex <= 9; CategoryIndex++) {
+        With->CategoryValues[CategoryIndex - 3] = 0;
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022493 */
-/* FRAME 2 */
 uint8_t GetTileStatisticsCategory(uint8_t TileKind)
 {
     uint8_t Result;
-    _AL = ClassCategories[(int)PlacementRules[TileKind].ClassID + 1];
-    if (_AL >= 1 && _AL <= 2) {
-        if ((int)PlacementRules[TileKind].ClassID >= 2 && (int)PlacementRules[TileKind].ClassID <= 10)
-            Result = ClassSlotIndices[(int)PlacementRules[TileKind].ClassID];
-        else if ((int)PlacementRules[TileKind].ClassID == 11) {
-            _AL = TileKind;
-            if (_AL == 28)
-                Result = 9;
-            else if (_AL == 32)
-                Result = 7;
-            else if (_AL == 33)
-                Result = 8;
-            else
+    switch (ClassCategories[(int)PlacementRules[TileKind].ClassID + 1]) {
+        case 1 ... 2:
+            if ((int)PlacementRules[TileKind].ClassID >= 2 && (int)PlacementRules[TileKind].ClassID <= 10)
+                Result = ClassSlotIndices[(int)PlacementRules[TileKind].ClassID];
+            else if ((int)PlacementRules[TileKind].ClassID == 11) {
+                switch (TileKind) {
+                    case 28:
+                        Result = 9;
+                        break;
+                    case 32:
+                        Result = 7;
+                        break;
+                    case 33:
+                        Result = 8;
+                        break;
+                    default:
+                        Result = 10;
+                        break;
+                }
+            } else
                 Result = 10;
-        } else
+            break;
+        default:
             Result = 10;
-    } else
-        Result = 10;
+            break;
+    }
     return Result;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0002254d */
@@ -1156,25 +1023,20 @@ void SetMapOrientation(uint8_t Orientation)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000225dc */
-/* FRAME 258 */
 void ReturnToStartMenu(void)
 {
-    struct {
-        uint8_t Path[256], UnusedByte;
-        int8_t WindowIndex;
-    } L;
-    SaveGameToFile((PStrLoad(L.Path, MapDirectory), PStrCat(L.Path, CODE_LITERAL(0x25C7)), L.Path)); /* Last.map */
-    for (L.WindowIndex = 0;; L.WindowIndex++) {
-        if (L.WindowIndex != 11 && L.WindowIndex != 10)
-            TForm__Hide(SessionControls[L.WindowIndex]);
-        if (L.WindowIndex == 16)
-            break;
+    int8_t WindowIndex;
+    uint8_t Path[256];
+    SaveGameToFile((PStrLoad(Path, MapDirectory), PStrCat(Path, CODE_LITERAL(0x25C7)), Path)); /* Last.map */
+    for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
+        if (WindowIndex != 11 && WindowIndex != 10)
+            TForm__Hide(SessionControls[WindowIndex]);
     }
     ReleaseGameSession();
     TControl__Refresh(BackgroundFormPtr);
     InitializeSessionOptions();
     InitializeGameResources();
-    PStrStore((PStrLoad(L.Path, MusicDirectory), PStrCat(L.Path, CODE_LITERAL(0x25D0)), L.Path), /* holiday.mid */
+    PStrStore((PStrLoad(Path, MusicDirectory), PStrCat(Path, CODE_LITERAL(0x25D0)), Path), /* holiday.mid */
               MEDIA_FILE_NAME(BackgroundFormPtr->MusikMediaPlayer), 255);
     TMediaPlayer__Open(BackgroundFormPtr->MusikMediaPlayer);
     TMediaPlayer__Play(BackgroundFormPtr->MusikMediaPlayer);
@@ -1196,7 +1058,6 @@ void RestoreMainMapScrollbarBackgrounds(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000226fa */
-/* FRAME 256 */
 void RefreshGameWindowState(void)
 {
     uint8_t Temp[256];
@@ -1207,14 +1068,13 @@ void RefreshGameWindowState(void)
     REFRESH_OPEN_WINDOWS;
     TControl__Refresh(MainScreenFormPtr->Hauptbild);
     VMT_METHOD(TDrawMethod, MainScreenFormPtr->MainCompassToggle.Label.Control,
-               0x14)(*(TObject *)&MainScreenFormPtr->eckimage, &MainScreenFormPtr->MainCompassToggle); /* Draw */
+               0x14)(MainScreenFormPtr->eckimage, &MainScreenFormPtr->MainCompassToggle); /* Draw */
     TControl__BringToFront(MainScreenFormPtr);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022820 */
-/* FRAME 256 */
 void ApplyAudioAndRefreshWindows(void)
 {
     uint8_t Temp[256];
@@ -1228,7 +1088,7 @@ void ApplyAudioAndRefreshWindows(void)
     TControl__Refresh(MainScreenFormPtr->Hauptbild);
     TControl__SetEnabled(1, MainScreenFormPtr);
     VMT_METHOD(TDrawMethod, MainScreenFormPtr->MainCompassToggle.Label.Control,
-               0x14)(*(TObject *)&MainScreenFormPtr->eckimage, &MainScreenFormPtr->MainCompassToggle); /* Draw */
+               0x14)(MainScreenFormPtr->eckimage, &MainScreenFormPtr->MainCompassToggle); /* Draw */
     TControl__BringToFront(MainScreenFormPtr);
     RestoreWindowEnabledStates();
 }
@@ -1236,49 +1096,40 @@ void ApplyAudioAndRefreshWindows(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022970 */
-/* FRAME 2 */
 void SaveAndDisableOtherWindows(uint16_t KeepEnabledIndex)
 {
     int8_t WindowIndex;
-    for (WindowIndex = 0;; WindowIndex++) {
+    for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
         if (WindowIndex != 11 && WindowIndex != 10) {
             WindowEnabledStates[WindowIndex] = ((uint8_t *)SessionControls[WindowIndex])[0x2A];
             if (WindowIndex != (int8_t)KeepEnabledIndex)
                 TControl__SetEnabled(0, SessionControls[WindowIndex]);
         }
-        if (WindowIndex == 16)
-            break;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000229cc */
-/* FRAME 2 */
 void RestoreWindowEnabledStates(void)
 {
     int8_t WindowIndex;
-    for (WindowIndex = 0;; WindowIndex++) {
+    for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
         if (WindowIndex != 11 && WindowIndex != 10)
             TControl__SetEnabled(WindowEnabledStates[WindowIndex], SessionControls[WindowIndex]);
-        if (WindowIndex == 16)
-            break;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022a0c */
-/* FRAME 2 */
 void EnableGameWindowsIfUnblocked(void)
 {
     if (InfoBoxFormPtr->InfoBoxActive == 0 && EndingFormPtr->Form.Visible == 0) {
         int8_t WindowIndex;
-        for (WindowIndex = 0;; WindowIndex++) {
+        for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
             if (WindowIndex != 11 && WindowIndex != 10)
                 TControl__SetEnabled(1, SessionControls[WindowIndex]);
-            if (WindowIndex == 16)
-                break;
         }
     }
 }
@@ -1286,18 +1137,15 @@ void EnableGameWindowsIfUnblocked(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022a5a */
-/* FRAME 2 */
 void RestoreAndFocusGameWindows(void)
 {
     if (InfoBoxFormPtr->InfoBoxActive == 0 && EndingFormPtr->Form.Visible == 0) {
         int8_t WindowIndex;
         TApplication__Restore(Application);
         TApplication__ProcessMessages(Application);
-        for (WindowIndex = 0;; WindowIndex++) {
+        for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
             if (WindowIndex != 11 && WindowIndex != 10)
                 TControl__BringToFront(SessionControls[WindowIndex]);
-            if (WindowIndex == 16)
-                break;
         }
         TControl__BringToFront(SessionControls[13]);
     }
@@ -1321,17 +1169,14 @@ void DeactivateModeButton(int8_t ButtonIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022af5 */
-/* FRAME 2 */
 void RefreshModeButtonBar(void)
 {
     int8_t ButtonIndex;
-    for (ButtonIndex = 0;; ButtonIndex++) {
+    for (ButtonIndex = 0; ButtonIndex <= 22; ButtonIndex++) {
         if (ModeButtonStates[ButtonIndex] != 0)
             DrawActiveModeButton(ButtonIndex);
         else
             DrawInactiveModeButtons(ButtonIndex);
-        if (ButtonIndex == 22)
-            break;
     }
     TControl__Refresh(MainScreenFormPtr->ButtonImage);
 }
@@ -1350,7 +1195,7 @@ void RedrawModeButtons(void)
 /* ADDRESS: MAIN 0x00022b4c */
 void NEAR ActivateMappedModeButton(uint16_t ModeIndex)
 {
-    ActivateModeButton((ModeActivationButtonIndexBytes - 6)[ModeIndex]);
+    ActivateModeButton(ModeActivationButtonIndexBytes[ModeIndex - 6]);
 }
 #endif
 
@@ -1358,30 +1203,20 @@ void NEAR ActivateMappedModeButton(uint16_t ModeIndex)
 /* ADDRESS: MAIN 0x00022b60 */
 void RestoreBuildOrDefaultMode(void)
 {
-    _AL = (uint8_t)ActiveMapToolMode; /* in [9..15, 17..20] */
-    if (_AL < 9)
-        goto other;
-    if (_AL <= 15)
-        goto tool;
-    if (_AL < 17)
-        goto other;
-    if (_AL > 20)
-        goto other;
-tool:
-    if (BuildMenuFormPtr->ActiveToolLayoutShown != 0) {
+    _AL = (uint8_t)ActiveMapToolMode;
+    if (_AL >= 9 && (_AL <= 15 || (_AL >= 17 && _AL <= 20))) {
+        if (BuildMenuFormPtr->ActiveToolLayoutShown != 0) {
+            ActiveMapToolMode = 22;
+            ActivateModeButton(22);
+            TBaumenue__CollapseBuildMenu(BuildMenuFormPtr);
+        } else {
+            ShowBuildMenuForActiveTool(BuildMenuFormPtr);
+            ActivateMappedModeButton(ActiveMapToolMode);
+        }
+    } else {
         ActiveMapToolMode = 22;
         ActivateModeButton(22);
-        TBaumenue__CollapseBuildMenu(BuildMenuFormPtr);
-        goto x;
     }
-    ShowBuildMenuForActiveTool(BuildMenuFormPtr);
-    ActivateMappedModeButton(ActiveMapToolMode);
-x:
-    goto done;
-other:
-    ActiveMapToolMode = 22;
-    ActivateModeButton(22);
-done:
     DragPreviewActiveFlag = 0;
 }
 #endif
@@ -1416,7 +1251,6 @@ void HandleModeButtonClick(void)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022c8b */
 #define SHOW_BUILD_MENU(Mode)                                                                                          \
@@ -1590,17 +1424,14 @@ void ToggleSelectedModeButton(void)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022fa9 */
 void ResetModeButtonStates(void)
 {
     int8_t ButtonIndex;
-    for (ButtonIndex = 0;; ButtonIndex++) {
+    for (ButtonIndex = 0; ButtonIndex <= 23; ButtonIndex++) {
         ModeButtonStates[ButtonIndex] = 0;
-        if (ButtonIndex == 23)
-            break;
     }
     ModeButtonBarDirty = 1;
 }
@@ -1634,29 +1465,24 @@ void ArmTimedEvent(uint16_t EventIndex, int32_t FirstNamePair, int32_t Unused2, 
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00023084 */
-#define EVENT TimedEventTable[L.EventIndex]
+#define EVENT TimedEventTable[EventIndex]
 #define QUEUE_START_NEWS(CenterOnEvent)                                                                                \
-    QueueNewsMessage((uint16_t)EVENT.StartMessage, (uint16_t)EVENT.FirstNamePair, 0, EVENT.Amount, 0, L.Position,      \
+    QueueNewsMessage((uint16_t)EVENT.StartMessage, (uint16_t)EVENT.FirstNamePair, 0, EVENT.Amount, 0, Position,        \
                      CenterOnEvent)
 #define QUEUE_END_NEWS() QueueNewsMessage((uint16_t)EVENT.EndMessage, 0, 0, 0, 0, PackedViewportOrigin, 0)
-/* FRAME 6 */
 void AdvanceTimedEvents(void)
 {
-    struct {
-        int32_t Position;
-        uint8_t Unused;
-        int8_t EventIndex;
-    } L;
+    int8_t EventIndex;
+    int32_t Position;
     EventClock++;
-    for (L.EventIndex = 0;; L.EventIndex++) {
+    for (EventIndex = 0; EventIndex <= TIMED_EVENT_COUNT - 1; EventIndex++) {
         if (EVENT.ElapsedTicks == 0) {
             if (EVENT.FirstStartTick <= EventClock && EVENT.LastStartTick >= EventClock)
                 if (RandomRollBelowThreshold(EVENT.StartThreshold) == 1) {
                     EVENT.StartThreshold = 0;
-                    L.Position = PackedViewportOrigin;
+                    Position = PackedViewportOrigin;
                     switch (EVENT.Kind) {
                         case 0:
                             QUEUE_START_NEWS(0);
@@ -1669,25 +1495,28 @@ void AdvanceTimedEvents(void)
                         case 2:
                             if (GameFeatureFlags[5] != 0) {
                                 EVENT.ElapsedTicks = 1;
-                                _AX = (uint16_t)EVENT.StartMessage;
-                                if (_AX == NEWS_STORM_SURGE) {
-                                    StormSurgeActive = 1;
-                                    ApplyStormSurge();
-                                    RedrawMainMap(MainScreenFormPtr);
-                                } else if (_AX == NEWS_EARTHQUAKE) {
-                                    EarthquakeActive = 1;
-                                    BeginEarthquake();
-                                    MainWindowPositionBeforeEarthquake.X = MainScreenFormPtr->Form.Left;
-                                    MainWindowPositionBeforeEarthquake.Y = MainScreenFormPtr->Form.Top;
-                                } else if (_AX == NEWS_OIL_SPILL) {
-                                    OilSpillActive = 1;
-                                    BeginOilSpill((TPoint *)&L.Position);
+                                switch ((uint16_t)EVENT.StartMessage) {
+                                    case NEWS_STORM_SURGE:
+                                        StormSurgeActive = 1;
+                                        ApplyStormSurge();
+                                        RedrawMainMap(MainScreenFormPtr);
+                                        break;
+                                    case NEWS_EARTHQUAKE:
+                                        EarthquakeActive = 1;
+                                        BeginEarthquake();
+                                        MainWindowPositionBeforeEarthquake.X = MainScreenFormPtr->Form.Left;
+                                        MainWindowPositionBeforeEarthquake.Y = MainScreenFormPtr->Form.Top;
+                                        break;
+                                    case NEWS_OIL_SPILL:
+                                        OilSpillActive = 1;
+                                        BeginOilSpill((TPoint *)&Position);
+                                        break;
                                 }
                                 QUEUE_START_NEWS(0);
                             }
                             break;
                         case 3:
-                            L.Position = EVENT.PackedPosition;
+                            Position = EVENT.PackedPosition;
                             QUEUE_START_NEWS(0);
                             EVENT.ElapsedTicks = 1;
                             break;
@@ -1695,84 +1524,83 @@ void AdvanceTimedEvents(void)
                             QUEUE_START_NEWS(0);
                             break;
                         case 5:
-                            L.Position = EVENT.PackedPosition;
+                            Position = EVENT.PackedPosition;
                             QUEUE_START_NEWS(1);
                             EVENT.ElapsedTicks = 1;
                             break;
                         case 6:
-                            QueueNewsMessage((uint16_t)EVENT.StartMessage, 0, 0, 0, 0, L.Position, 0);
+                            QueueNewsMessage((uint16_t)EVENT.StartMessage, 0, 0, 0, 0, Position, 0);
                             DispatchBuildingChoiceForActor(EVENT.BuildingKind, 0);
                             break;
                     }
                 }
         } else {
             EVENT.ElapsedTicks++;
-            if (LONG_EQUAL(EVENT.CompletionTick, EVENT.ElapsedTicks)) {
-                _AX = EVENT.Kind;
-                if (_AX == 1) {
-                    QUEUE_END_NEWS();
-                    ScheduleAuction(EVENT.EndMessage, EVENT.Amount);
-                } else if (_AX == 2) {
-                    if (StormSurgeActive != 0 || EarthquakeActive != 0 || OilSpillActive != 0) {
+            if (EVENT.ElapsedTicks == EVENT.CompletionTick) {
+                switch (EVENT.Kind) {
+                    case 1:
                         QUEUE_END_NEWS();
-                        _AX = (uint16_t)EVENT.StartMessage;
-                        if (_AX == NEWS_STORM_SURGE) {
-                            StormSurgeActive = 0;
-                            CreditStormSurgeCompensation();
-                            RedrawMainMap(MainScreenFormPtr);
-                        } else if (_AX == NEWS_EARTHQUAKE) {
-                            EarthquakeActive = 0;
-                            CreditEarthquakeCompensation();
-                            TControl__SetLeft(MainWindowPositionBeforeEarthquake.X, MainScreenFormPtr);
-                            TControl__SetTop(MainWindowPositionBeforeEarthquake.Y, MainScreenFormPtr);
-                            TControl__SetTop(NewsWindowTop, MonitorFormPtr);
-                            TControl__SetLeft(NewsWindowLeft, MonitorFormPtr);
-                        } else if (_AX == NEWS_OIL_SPILL) {
-                            OilSpillActive = 0;
-                            FinishOilSpill();
+                        ScheduleAuction(EVENT.EndMessage, EVENT.Amount);
+                        break;
+                    case 2:
+                        if (StormSurgeActive != 0 || EarthquakeActive != 0 || OilSpillActive != 0) {
+                            QUEUE_END_NEWS();
+                            switch ((uint16_t)EVENT.StartMessage) {
+                                case NEWS_STORM_SURGE:
+                                    StormSurgeActive = 0;
+                                    CreditStormSurgeCompensation();
+                                    RedrawMainMap(MainScreenFormPtr);
+                                    break;
+                                case NEWS_EARTHQUAKE:
+                                    EarthquakeActive = 0;
+                                    CreditEarthquakeCompensation();
+                                    TControl__SetLeft(MainWindowPositionBeforeEarthquake.X, MainScreenFormPtr);
+                                    TControl__SetTop(MainWindowPositionBeforeEarthquake.Y, MainScreenFormPtr);
+                                    TControl__SetTop(NewsWindowTop, MonitorFormPtr);
+                                    TControl__SetLeft(NewsWindowLeft, MonitorFormPtr);
+                                    break;
+                                case NEWS_OIL_SPILL:
+                                    OilSpillActive = 0;
+                                    FinishOilSpill();
+                                    break;
+                            }
                         }
-                    }
-                } else if (_AX == 3) {
-                    ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
-                    EVENT.ElapsedTicks = 0;
-                } else if (_AX == 5) {
-                    ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
-                    EVENT.ElapsedTicks = 0;
+                        break;
+                    case 3:
+                        ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
+                        EVENT.ElapsedTicks = 0;
+                        break;
+                    case 5:
+                        ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
+                        EVENT.ElapsedTicks = 0;
+                        break;
                 }
             }
         }
-        if (L.EventIndex == TIMED_EVENT_COUNT - 1)
-            break;
     }
 }
 #undef EVENT
 #undef QUEUE_START_NEWS
 #undef QUEUE_END_NEWS
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000236f8 */
 #define READ_NUMBER(Field)                                                                                             \
-    LONG_STORE(StrToInt((SysCopy(L.Temp, L.RowText, 1, 10), L.Temp)),                                                  \
-               (int32_t *)&TimedEventTable[L.EventIndex].Field);                                                       \
-    SysDelete(L.RowText, 1, 10)
-/* FRAME 1026 */
+    *(int32_t *)&TimedEventTable[EventIndex].Field = StrToInt((SysCopy(Temp, RowText, 1, 10), Temp));                  \
+    SysDelete(RowText, 1, 10)
 void LoadTimedEventsFromFile(uint8_t *FilePathArg)
 {
-    struct {
-        uint8_t Temp[256], RowText[256], UnusedByte;
-        int8_t EventIndex;
-        TText EventFile;
-        uint8_t FilePath[256];
-    } L;
-    StrParam(L.FilePath, FilePathArg);
-    AssignText(L.EventFile, L.FilePath);
-    ResetText(L.EventFile);
-    for (L.EventIndex = 0;; L.EventIndex++) {
-        if (Eof(L.EventFile) == 0) {
-            READ_LINE(L.EventFile, L.RowText);
+    uint8_t FilePath[256];
+    TText EventFile;
+    int8_t EventIndex;
+    uint8_t RowText[256], Temp[256];
+    StrParam(FilePath, FilePathArg);
+    AssignText(EventFile, FilePath);
+    ResetText(EventFile);
+    for (EventIndex = 0; EventIndex <= TIMED_EVENT_COUNT - 1; EventIndex++) {
+        if (Eof(EventFile) == 0) {
+            READ_LINE(EventFile, RowText);
         } else
             Halt(0);
         READ_NUMBER(StartThreshold);
@@ -1787,38 +1615,31 @@ void LoadTimedEventsFromFile(uint8_t *FilePathArg)
         READ_NUMBER(BuildingKind); /* the byte and its padding */
         READ_NUMBER(Kind);         /* both words */
         READ_NUMBER(FirstNamePair);
-        if (L.EventIndex == TIMED_EVENT_COUNT - 1)
-            break;
     }
-    CloseText(L.EventFile);
+    CloseText(EventFile);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00023ab4 */
 /* the row's next field, ten characters wide */
 #define READ_EVENT_FIELD(Field)                                                                                        \
-    *(int32_t *)&TimedEventTable[L.EventIndex].Field = StrToInt((SysCopy(L.Temp, L.RowText, 1, 10), L.Temp));          \
-    SysDelete(L.RowText, 1, 10)
-/* FRAME 770 */
+    *(int32_t *)&TimedEventTable[EventIndex].Field = StrToInt((SysCopy(Temp, RowText, 1, 10), Temp));                  \
+    SysDelete(RowText, 1, 10)
 void AllocateAndLoadTimedEvents(void)
 {
-    struct {
-        uint8_t Temp[256];
-        uint8_t RowText[256];
-        uint8_t Unused;
-        int8_t EventIndex;
-        uint8_t EventFile[256];
-    } L;
-    *(int32_t *)EventClockStorage = 0;
+    uint8_t EventFile[256];
+    int8_t EventIndex;
+    uint8_t RowText[256];
+    uint8_t Temp[256];
+    EventClockStorage = 0;
     TimedEventTablePtr = GetMem((TIMED_EVENT_COUNT) * sizeof(TTimedEventRow));
-    AssignText(L.EventFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3AA7)), L.Temp)); /* ereignis.dat */
-    ResetText(L.EventFile);
-    for (L.EventIndex = 0;; L.EventIndex++) {
-        if (Eof(L.EventFile) == 0)
-            READ_LINE(L.EventFile, L.RowText);
+    AssignText(EventFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x3AA7)), Temp)); /* ereignis.dat */
+    ResetText(EventFile);
+    for (EventIndex = 0; EventIndex <= TIMED_EVENT_COUNT - 1; EventIndex++) {
+        if (Eof(EventFile) == 0)
+            READ_LINE(EventFile, RowText);
         else
             Halt(0);
         READ_EVENT_FIELD(StartThreshold);
@@ -1833,10 +1654,8 @@ void AllocateAndLoadTimedEvents(void)
         READ_EVENT_FIELD(BuildingKind);
         READ_EVENT_FIELD(Kind);
         READ_EVENT_FIELD(FirstNamePair);
-        if (L.EventIndex == TIMED_EVENT_COUNT - 1)
-            break;
     }
-    CloseText(L.EventFile);
+    CloseText(EventFile);
 }
 #endif
 
@@ -1844,7 +1663,7 @@ void AllocateAndLoadTimedEvents(void)
 /* ADDRESS: MAIN 0x00023e75 */
 void FreeTimedEventsTable(void)
 {
-    FreeMem(*(TObject NEAR *)&TimedEventTablePtr, 0x854);
+    FreeMem(TimedEventTablePtr, 0x854);
 }
 #endif
 
@@ -1853,7 +1672,7 @@ void FreeTimedEventsTable(void)
 void ReadTimedEventsState(void *StateFile)
 {
     BlockRead(StateFile, TimedEventTablePtr, 0x854, 0);
-    BlockRead(StateFile, EventClockStorage, 4, 0);
+    BlockRead(StateFile, &EventClockStorage, 4, 0);
     BlockRead(StateFile, &SavedOnlyEventWord, 2, 0);
     BlockRead(StateFile, SavedMainWindowPosition, 4, 0);
 }
@@ -1864,7 +1683,7 @@ void ReadTimedEventsState(void *StateFile)
 void WriteTimedEventsState(void *StateFile)
 {
     BlockWrite(StateFile, TimedEventTablePtr, 0x854, 0);
-    BlockWrite(StateFile, EventClockStorage, 4, 0);
+    BlockWrite(StateFile, &EventClockStorage, 4, 0);
     BlockWrite(StateFile, &SavedOnlyEventWord, 2, 0);
     BlockWrite(StateFile, SavedMainWindowPosition, 4, 0);
 }

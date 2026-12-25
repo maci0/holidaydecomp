@@ -40,8 +40,7 @@ extern void ClearActorTransitionTileLayers(uint16_t ActorIndex);
 extern void ClearActorTileLayers(uint16_t ActorIndex);
 extern void PlaceActorStateInTileLayer(uint16_t ActorIndex);
 /* the frame of the road actor ActorIndex in ActorFrames' row Row */
-#define ROAD_FRAME(Row, Register)                                                                                      \
-    FAR_CELL(TByteAnimationFrame, ActorFrames, Row, (uint16_t)Slots[ActorIndex].KindSpecificValue, Register)
+#define ROAD_FRAME(Row) ActorFrames[Row][(uint16_t)Slots[ActorIndex].KindSpecificValue]
 extern void UpdateRoadTrafficSpriteOffsets(uint16_t ActorIndex);
 extern void UpdateHelicopterSpritesAndOffsets(uint16_t ActorIndex);
 extern void UpdateHarborActorSpriteOffsets(uint16_t ActorIndex);

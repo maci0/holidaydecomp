@@ -14,23 +14,20 @@
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00003c01 */
-/* FRAME 256 */
 void InitializeDummyCloseImage(TDummyForm *FormStorage)
 {
-    struct {
-        uint8_t Temp[252];
-        uint8_t *Bild;
-    } L; /* Delphi frame: string temporary [bp-0x100], with-temporary [bp-4] inside it */
+    uint8_t *With;
+    uint8_t Temp[252];
     FormStorage->CloseBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT); /* CloseBitmap */
-    PStrLoad(L.Temp, BitmapDirectory);
-    PStrCat(L.Temp, CODE_LITERAL(0x3BF7)); /* close.bmp; offset copied from the original */
-    TGraphic__LoadFromFile(L.Temp, FormStorage->CloseBitmap);
-    L.Bild = FormStorage->Bild;
-    TControl__SetHeight(16, L.Bild);
-    TControl__SetWidth(16, L.Bild);
-    TControl__SetTop(0, L.Bild);
-    TControl__SetLeft(0, L.Bild);
-    TCanvas__Draw(0, 0, *(TObject *)&FormStorage->CloseBitmap, TImage__GetCanvas(L.Bild));
+    PStrLoad(Temp, BitmapDirectory);
+    PStrCat(Temp, CODE_LITERAL(0x3BF7)); /* close.bmp; offset copied from the original */
+    TGraphic__LoadFromFile(Temp, FormStorage->CloseBitmap);
+    With = FormStorage->Bild;
+    TControl__SetHeight(16, With);
+    TControl__SetWidth(16, With);
+    TControl__SetTop(0, With);
+    TControl__SetLeft(0, With);
+    TCanvas__Draw(0, 0, FormStorage->CloseBitmap, TImage__GetCanvas(With));
     TControl__SetHeight(0, FormStorage);
     TControl__SetWidth(16, FormStorage);
     TControl__SetTop(0, FormStorage);
@@ -63,96 +60,71 @@ void TDummyForm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void 
 /* ADDRESS: MAIN 0x00003d54 */
 uint16_t ReadBoundedActorTileState(uint16_t LayerIndex, int TileY, int TileX)
 {
-    uint16_t Result;
     if (IN_MAP(TileX, TileY)) {
         _DX = TileY;
         _AX = TileX * 251;
-        Result = *(ActorTileStateMaps[LayerIndex] + _AX + _DX);
-    } else {
-        Result = 0;
+        return *(ActorTileStateMaps[LayerIndex] + _AX + _DX);
     }
-    return Result;
+    return 0;
 }
 
 /* ADDRESS: MAIN 0x00003d9e */
 /* FRAME 10 */
 uint8_t RandomRollBelowThreshold(int32_t Threshold)
 {
-    uint8_t Result;
-    if ((int32_t)(uint16_t)(Random(65000) + 1) >= Threshold)
-        _AL = 0;
-    else
-        _AL = 1;
-    Result = _AL;
-    return Result;
+    return (int32_t)(uint16_t)(Random(65000) + 1) < Threshold;
 }
 #endif
 
 /* ADDRESS: MAIN 0x00003dc9 */
 int ReadBoundedStructureTileKind(int TileX, int TileY)
 {
-    int Result;
     if (IN_MAP(TileX, TileY)) {
-        Result = StructureTileKindMap[TileX][TileY];
-    } else
-        Result = 255;
-    return Result;
+        return StructureTileKindMap[TileX][TileY];
+    }
+    return 255;
 }
 
 /* ADDRESS: MAIN 0x00003e0d */
 int ReadBoundedTerrainBaseKind(int TileX, int TileY)
 {
-    int Result;
     if (IN_MAP(TileX, TileY)) {
-        Result = TerrainBaseKindMap[TileX][TileY];
-    } else
-        Result = 2;
-    return Result;
+        return TerrainBaseKindMap[TileX][TileY];
+    }
+    return 2;
 }
 
 /* ADDRESS: MAIN 0x00003e51 */
 uint16_t ReadBoundedMaxCellHeight(int TileX, int TileY)
 {
-    uint16_t Result;
     if (IN_MAP(TileX, TileY))
-        Result = GetMaxCellHeight(TileX, TileY);
-    else {
-        Result = 0;
-    }
-    return Result;
+        return GetMaxCellHeight(TileX, TileY);
+    return 0;
 }
 
 /* ADDRESS: MAIN 0x00003e8d */
 int ReadBoundedTerrainSlopeKind(int TileX, int TileY)
 {
-    int Result;
     if (IN_MAP(TileX, TileY)) {
-        Result = TerrainSlopeKindMap[TileX][TileY];
-    } else
-        Result = 16;
-    return Result;
+        return TerrainSlopeKindMap[TileX][TileY];
+    }
+    return 16;
 }
 
 /* ADDRESS: MAIN 0x00003ed1 */
 int ReadBoundedTileVisualVariant(int TileX, int TileY)
 {
-    int Result;
     if (IN_MAP(TileX, TileY)) {
-        Result = TileVisualVariantMap[TileX][TileY];
-    } else {
-        Result = 0;
+        return TileVisualVariantMap[TileX][TileY];
     }
-    return Result;
+    return 0;
 }
 
 /* ADDRESS: MAIN 0x00003f15 */
 int ReadBoundedTileOwnerId(int TileX, int TileY)
 {
-    int Result;
     if (IN_MAP(TileX, TileY)) {
-        Result = TileOwnerIdMap[TileX][TileY];
-    } else {
-        Result = 0;
+        return TileOwnerIdMap[TileX][TileY];
     }
-    return Result;
+    return 0;
 }

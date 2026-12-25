@@ -42,7 +42,6 @@ WORK = ROOT / ".scratch" / "convert"
 
 
 COMPILERS = 8  # compiler containers run at once; each batch has its own file names
-UNMERGED = "/* -O- */"  # ends the text of a variant compiled without -O
 BATCH_CODE = 24000  # bytes of original code times variants per compiled file
 MAX_CODE = 48000  # and per routine
 MAX_VARIANTS = 64  # choice vectors tried per routine: all of them up to this many, else a sample
@@ -146,9 +145,6 @@ def main() -> int:
             alike, single = choice_vectors(first.points)
             for vectors in (alike, single):
                 spelled = [(c, Translator(program, unit, r, out, is_far, c, literals(r.address)).translate(), out) for c in vectors]
-                if any(" else " in text or "goto" in text or "for (;;)" in text for _, text, _ in spelled):
-                    # Borland's -O merges equal arm tails and threads jumps
-                    spelled += [(c, f"{text}\n{UNMERGED}", o) for c, text, o in spelled]
                 seen = {text for _, text, _ in variants}
                 for spelling in spelled:
                     if spelling[1] not in seen:
@@ -187,9 +183,7 @@ def main() -> int:
                 structs.update(out.structs)
                 externs.update(out.externs)
                 text = text.replace(f" {name}(", f" CV{k}_{v}(", 1)  # one public per variant
-                unmerged = text.endswith(UNMERGED)
-                body = f"#ifdef SPLICE\n/* ADDRESS: MAIN {r.address:#010x} */\n{chain}{frame}{text}\n#endif\n"
-                bodies[f"CV{k}_{v}"] = f"#pragma option -O-\n{body}#pragma option -O\n" if unmerged else body
+                bodies[f"CV{k}_{v}"] = f"#ifdef SPLICE\n/* ADDRESS: MAIN {r.address:#010x} */\n{chain}{frame}{text}\n#endif\n"
         work = WORK / stem.lower()  # its own directory
         work.mkdir(exist_ok=True)
         source = work / f"{stem}.c"

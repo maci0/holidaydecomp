@@ -9,13 +9,13 @@
 /* KOMPASS.TKompassform. */
 typedef struct TKompassform {
     TFormFields Form;
-    void *Bild;                   /* TImage */
+    TControlFields *Bild;         /* TImage */
     void *Bitmaps[9];             /* TBitmap */
     TBitmapToggle ModeButtons[4]; /* south, east, north, west */
     TBitmapButton CollapseButton; /* TCompassCollapseButton */
     struct {
         uint8_t Active;
-        int OriginX, OriginY, CurrentX, CurrentY;
+        TPoint Origin, Current;
         int SavedHeight;
         uint8_t Latched;
     } Drag;

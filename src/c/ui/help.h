@@ -14,7 +14,7 @@ typedef struct THelpform {
 } THelpform;
 
 extern void ShowContextHint(int X, int Y, int8_t Kind, THelpform *HintForm);
-extern void CollapseControlHeight(TControlFields *Control);
+extern void CollapseControlHeight(void *Control);
 extern void InitializeContextHintWindow(THelpform *HintForm);
 extern void ReleaseContextHintBitmap(THelpform *HintForm);
 

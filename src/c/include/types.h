@@ -4,7 +4,12 @@
 
 #include "platform.h"
 
+/* An object, or memory, whatever its class; 32 bits to Borland, which then passes one as Delphi does. */
+#ifdef __BORLANDC__
 typedef uint32_t TObject;
+#else
+typedef void *TObject;
+#endif
 /* A Pascal method pointer (`procedure(...) of object`) */
 typedef struct {
     void *Code, *Self;
@@ -27,6 +32,7 @@ typedef struct {
 typedef struct {
     int Left, Top, Right, Bottom;
 } TRect;
+typedef uint8_t TCaption[256]; /* string */
 /* System file variables: a typed or untyped `file`, and `Text` */
 typedef uint8_t TFile[128];
 typedef uint8_t TText[256];
@@ -104,6 +110,14 @@ typedef void (*TPlainMethod)(void *Self);
 #else
 #define FAR_CELL3(Type, Table, Plane, Row, Col) ((Table)[Plane][Row][Col])
 #endif
+/* Table[Row][Col - First] of a table in the data segment, the column's offset first, in DX */
+#ifdef __BORLANDC__
+#define NEAR_CELL(Type, Table, Row, Col, First)                                                                        \
+    (*(Type NEAR *)(_DX = (Col) * sizeof(Type),                                                                        \
+                    &((uint8_t NEAR *)&(Table)[0][-(First)])[(Row) * sizeof((Table)[0]) + _DX]))
+#else
+#define NEAR_CELL(Type, Table, Row, Col, First) ((Table)[Row][(Col) - (First)])
+#endif
 /* Left Op Right with Right evaluated first, as Delphi does, and held in Register; WORD_RIGHT_FIRST is unsigned. */
 #ifdef __BORLANDC__
 #define RIGHT_FIRST(Register, Left, Op, Right) ((Register = (Right), Left) Op(int) Register)
@@ -113,19 +127,11 @@ typedef void (*TPlainMethod)(void *Self);
 #define WORD_RIGHT_FIRST(Register, Left, Op, Right) ((Left)Op(uint16_t)(Right))
 #endif
 
-/* Borland needs the register spelling to reproduce the original code; other compilers get the plain
-   expression. EXTENT and DISTANCE are Last - First + 1 and Last - First with First held in DX (EXTENT_CX:
-   in CX). MAKE_LONG reads Lo and Hi as one 32-bit value: under Borland they must be adjacent in memory, Hi
-   above Lo (two pascal parameters with Hi declared first, or a TPoint's X and Y). */
+/* Lo and Hi as one 32-bit value: under Borland they must be adjacent in memory, Hi above Lo (two pascal
+   parameters with Hi declared first, or a TPoint's X and Y). */
 #ifdef __BORLANDC__
-#define EXTENT(First, Last) (_DX = (First), (Last) - _DX + 1)
-#define EXTENT_CX(First, Last) (_CX = (First), (Last) - _CX + 1)
-#define DISTANCE(First, Last) (_DX = (First), (Last) - _DX)
 #define MAKE_LONG(Lo, Hi) (*(int32_t *)&(Lo))
 #else
-#define EXTENT(First, Last) ((Last) - (First) + 1)
-#define EXTENT_CX EXTENT
-#define DISTANCE(First, Last) ((Last) - (First))
 #define MAKE_LONG(Lo, Hi) ((int32_t)((uint32_t)(uint16_t)(Hi) << 16 | (uint16_t)(Lo)))
 #endif
 

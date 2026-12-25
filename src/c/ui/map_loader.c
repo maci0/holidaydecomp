@@ -17,39 +17,32 @@ void TLoaderMapList__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000736a2 */
-/* FRAME 2 */
 uint8_t TLoaderMapList__HandlePointerEvent(uint16_t PointerX, uint16_t PointerY, uint8_t ShiftState, TObject Image,
                                            void *Self)
 {
-    uint8_t Result;
     if (TBitmapList__HandlePointerEvent(PointerX, PointerY, ShiftState, Image, Self))
-        Result = 1;
-    else
-        Result = 0;
-    return Result;
+        return 1;
+    return 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000736d5 */
-#define LADEN_BILD(Self) (*(TObject *)&Self->Bild) /* TLadenForm.Bild */
-/* FRAME 4 */
+#define LADEN_BILD(Self) (Self->Bild) /* TLadenForm.Bild */
 void TLoaderUpButton__Activate(TBitmapButton *Self)
 {
-    struct {
-        TBitmapList *MapList;
-    } L; /* with TLadenForm(LoadGameFormPtr).MapList */
-    L.MapList = &LoadGameFormPtr->MapList;
-    if (TBitmapList__CanScrollBackward(L.MapList) != 0) {
-        L.MapList->FirstVisibleIndex--;
-        VMT_METHOD(TDrawMethod, L.MapList->Control, VMT_DRAW)(LADEN_BILD(LoadGameFormPtr), L.MapList); /* Draw */
+    TBitmapList *MapList; /* with TLadenForm(LoadGameFormPtr).MapList */
+    MapList = &LoadGameFormPtr->MapList;
+    if (TBitmapList__CanScrollBackward(MapList) != 0) {
+        MapList->FirstVisibleIndex--;
+        VMT_METHOD(TDrawMethod, MapList->Control, VMT_DRAW)(LADEN_BILD(LoadGameFormPtr), MapList); /* Draw */
     }
-    if (TBitmapList__CanScrollBackward(L.MapList) == 0) {
+    if (TBitmapList__CanScrollBackward(MapList) == 0) {
         VMT_METHOD(TRestoreMethod, Self->Control, VMT_DISABLE)(LADEN_BILD(LoadGameFormPtr),
                                                                &LoadGameFormPtr->BackgroundBitmap,
                                                                Self); /* Disable(Bild, BackgroundBitmap) */
     }
-    if (TBitmapList__CanScrollForward(L.MapList) != 0) {
+    if (TBitmapList__CanScrollForward(MapList) != 0) {
         VMT_METHOD(TDrawMethod, LoadGameFormPtr->DownButton.Control,
                    0xC)(LADEN_BILD(LoadGameFormPtr), &LoadGameFormPtr->DownButton); /* Enable(Bild) */
     }
@@ -58,23 +51,20 @@ void TLoaderUpButton__Activate(TBitmapButton *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073776 */
-/* FRAME 4 */
 void TLoaderDownButton__Activate(TBitmapButton *Self)
 {
-    struct {
-        TBitmapList *MapList;
-    } L; /* with TLadenForm(LoadGameFormPtr).MapList */
-    L.MapList = &LoadGameFormPtr->MapList;
-    if (TBitmapList__CanScrollForward(L.MapList) != 0) {
-        L.MapList->FirstVisibleIndex++;
-        VMT_METHOD(TDrawMethod, L.MapList->Control, VMT_DRAW)(LADEN_BILD(LoadGameFormPtr), L.MapList); /* Draw */
+    TBitmapList *MapList; /* with TLadenForm(LoadGameFormPtr).MapList */
+    MapList = &LoadGameFormPtr->MapList;
+    if (TBitmapList__CanScrollForward(MapList) != 0) {
+        MapList->FirstVisibleIndex++;
+        VMT_METHOD(TDrawMethod, MapList->Control, VMT_DRAW)(LADEN_BILD(LoadGameFormPtr), MapList); /* Draw */
     }
-    if (TBitmapList__CanScrollForward(L.MapList) == 0) {
+    if (TBitmapList__CanScrollForward(MapList) == 0) {
         VMT_METHOD(TRestoreMethod, Self->Control, VMT_DISABLE)(LADEN_BILD(LoadGameFormPtr),
                                                                &LoadGameFormPtr->BackgroundBitmap,
                                                                Self); /* Disable(Bild, BackgroundBitmap) */
     }
-    if (TBitmapList__CanScrollBackward(L.MapList) != 0) {
+    if (TBitmapList__CanScrollBackward(MapList) != 0) {
         VMT_METHOD(TDrawMethod, LoadGameFormPtr->UpButton.Control,
                    VMT_ENABLE)(LADEN_BILD(LoadGameFormPtr), &LoadGameFormPtr->UpButton); /* Enable(Bild) */
     }
@@ -101,14 +91,13 @@ void TLoaderLoadButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0007385b */
-/* FRAME 4 */
 void NEAR ClearMapFileList(void)
 {
     while (MapFileHead != 0) {
-        TObject FollowingNode;
-        FollowingNode = *(TObject *)&MapFileHead->Next;
-        FreeMem(*(TObject NEAR *)&MapFileHead, sizeof(TMapFileNameNode));
-        *(TObject NEAR *)&MapFileHead = FollowingNode;
+        TMapFileNameNode *FollowingNode;
+        FollowingNode = MapFileHead->Next;
+        FreeMem(MapFileHead, sizeof(TMapFileNameNode));
+        MapFileHead = FollowingNode;
     }
 }
 #endif
@@ -117,22 +106,18 @@ void NEAR ClearMapFileList(void)
 /* ADDRESS: MAIN 0x0007389d */
 void NEAR PrependMapFileName(uint8_t *FileNameArg)
 {
-    struct {
-        TMapFileNameNode *Node;
-        uint8_t FileName[256];
-    } L; /* Delphi's frame: FileName at [bp-0x100], Node at [bp-0x104] */
-    StrParam(L.FileName, FileNameArg);
-    L.Node = GetMem(sizeof(TMapFileNameNode));
-    L.Node->Next = MapFileHead;
-    PStrStore(L.FileName, L.Node->Text, 0xFF);
-    MapFileHead = L.Node;
+    uint8_t FileName[256];
+    TMapFileNameNode *Node;
+    StrParam(FileName, FileNameArg);
+    Node = GetMem(sizeof(TMapFileNameNode));
+    Node->Next = MapFileHead;
+    PStrStore(FileName, Node->Text, 0xFF);
+    MapFileHead = Node;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0007390d */
-/* FRAME 6 */
 /* STRING RESULT */
 void NEAR GetMapFileNameAt(uint8_t *Result, int FileIndex)
 {
@@ -150,40 +135,33 @@ void NEAR GetMapFileNameAt(uint8_t *Result, int FileIndex)
         PStrStore(CODE_LITERAL(0x3904), Result, 255); /* Fehler!! */
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073983 */
-/* FRAME 302 */
 void NEAR ScanMapFiles(void)
 {
-    struct {
-        uint8_t Mask[256];
-        int FileCount;
-        TSearchRec Search;
-    } L;
+    TSearchRec Search;
+    int FileCount;
+    uint8_t Mask[256];
     ClearMapFileList();
-    L.FileCount = 0;
-    if (FindFirst((PStrLoad(L.Mask, MapDirectory), PStrCat(L.Mask, CODE_LITERAL(0x397D)), L.Mask), ANY_FILE,
-                  &L.Search) == 0) {
+    FileCount = 0;
+    if (FindFirst((PStrLoad(Mask, MapDirectory), PStrCat(Mask, CODE_LITERAL(0x397D)), Mask), ANY_FILE, &Search) == 0) {
         /* *.map */
-        SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
-        PrependMapFileName(L.Search.Name);
-        L.FileCount = 1;
-        while (FindNext(&L.Search) == 0) {
-            SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
-            PrependMapFileName(L.Search.Name);
-            L.FileCount++;
+        SysDelete(Search.Name, Search.Name[0] - 3, 4);
+        PrependMapFileName(Search.Name);
+        FileCount = 1;
+        while (FindNext(&Search) == 0) {
+            SysDelete(Search.Name, Search.Name[0] - 3, 4);
+            PrependMapFileName(Search.Name);
+            FileCount++;
         }
     }
-    MapFileCount = L.FileCount;
+    MapFileCount = FileCount;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073a13 */
-/* FRAME 264 */
 void PopulateMapLoaderList(TLadenForm *Loader)
 {
     int RowIndex;
@@ -196,28 +174,21 @@ void PopulateMapLoaderList(TLadenForm *Loader)
     }
     With = &Loader->MapList;
     LastRow = MapFileCount;
-    RowIndex = 1;
-    if (RowIndex <= LastRow) {
-        for (;; RowIndex++) {
-            GetMapFileNameAt(Name, RowIndex - 1);
-            PStrStore(Name, ((uint8_t (*)[256])With->Items - 1)[RowIndex], 255);
-            if (RowIndex == LastRow)
-                break;
-        }
+    for (RowIndex = 1; RowIndex <= LastRow; RowIndex++) {
+        GetMapFileNameAt(Name, RowIndex - 1);
+        PStrStore(Name, With->Items[RowIndex - 1], 255);
     }
     With->ItemCount = MapFileCount;
     With->FirstVisibleIndex = 1;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073a95 */
-/* FRAME 256 */
 void QueueSelectedMapLoad(TLadenForm *State)
 {
     uint8_t Temp[256];
-    PStrStore((PStrLoad(Temp, ((TCaption *)State->MapList.Items - 1)[State->MapList.SelectedIndex]),
+    PStrStore((PStrLoad(Temp, State->MapList.Items[State->MapList.SelectedIndex - 1]),
                PStrCat(Temp, CODE_LITERAL(0x3A90)), Temp), /* .map */
               SelectedMapFileName, 12);
     TForm__Hide(StartFormPtr);
@@ -232,10 +203,8 @@ void QueueSelectedMapLoad(TLadenForm *State)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073b46 */
-#define ENABLE_CONTROL(Field)                                                                                          \
-    VMT_METHOD(TDrawMethod, Self->Field.Control, VMT_ENABLE)(*(TObject *)&Self->Bild, &Self->Field)
+#define ENABLE_CONTROL(Field) VMT_METHOD(TDrawMethod, Self->Field.Control, VMT_ENABLE)(Self->Bild, &Self->Field)
 #define NO_CAPTION CODE_LITERAL(0x3B45)
-/* FRAME 256 */
 void TLadenForm__InitializeMapLoader(TLadenForm *Self)
 {
     uint8_t Temp[256];
@@ -263,7 +232,7 @@ void TLadenForm__InitializeMapLoader(TLadenForm *Self)
     TControl__SetLeft(0, Self->Bild);
     TControl__SetTop(DisplayHeight - Self->Form.Height, Self);
     TControl__SetLeft((int)(DisplayWidth - Self->Form.Width) / 2, Self);
-    TCanvas__Draw(0, 0, *(TObject *)&Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
+    TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
     ENABLE_CONTROL(MapList);
     if (TBitmapList__CanScrollBackward(&Self->MapList))
         ENABLE_CONTROL(UpButton);

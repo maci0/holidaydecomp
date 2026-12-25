@@ -58,420 +58,396 @@ void THintergrund__FormShow(TObject Sender, THintergrund *Self)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00002466 */
 /* Timer1.Tag is the step of the start-up and of a new game: these are the German edition's */
 #define NEXT_STEP(Step) COMPONENT_TAG(Self->Timer1) = (Step)
 #define NEXT_TICK(Milliseconds) TTimer__SetInterval(Milliseconds, Self->Timer1)
 #define PROGRESS_FORM (*(TWasNunForm **)&MapWorkspacePointers[15]) /* TerrainProgressSlot */
-#define PATH_IN(Directory, Name) (PStrLoad(L.Temp, Directory), PStrCat(L.Temp, Name), L.Temp)
+#define PATH_IN(Directory, Name) (PStrLoad(Shared.Temp, Directory), PStrCat(Shared.Temp, Name), Shared.Temp)
 #define DISPLAY_IS(Width, Height) (DisplayWidth == (Width) && DisplayHeight == (Height))
-#define SHOW_BACKGROUND(Name)                                                                                          \
-    TPicture__LoadFromFile(PATH_IN(BitmapDirectory, Name), ((TImageFields *)Self->backgroundimage)->Picture)
-#define FILM_ENDED                                                                                                     \
-    LONG_EQUAL(TMediaPlayer__GetLength(Self->FilmMediaPlayer), TMediaPlayer__GetPosition(Self->FilmMediaPlayer))
-/* FRAME 258 */
+#define SHOW_BACKGROUND(Name) TPicture__LoadFromFile(PATH_IN(BitmapDirectory, Name), Self->backgroundimage->Picture)
+#define FILM_ENDED (TMediaPlayer__GetPosition(Self->FilmMediaPlayer) == TMediaPlayer__GetLength(Self->FilmMediaPlayer))
 void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
 {
+    int ActorIndex;
     union { /* the original reuses the string's frame bytes */
         uint8_t Temp[256];
         struct {
             uint8_t Fill[254];
             int Last;
         } Loop;
-    } L;
-    int ActorIndex;
-    _AX = (uint16_t)COMPONENT_TAG(Self->Timer1);
-    if (_AX == 100) {
-        InitializeGameResources();
-        CREATE_BITMAP(SharedButtonBitmaps[0]);
-        CREATE_BITMAP(SharedButtonBitmaps[1]);
-        CREATE_BITMAP(SharedButtonBitmaps[2]);
-        CREATE_BITMAP(SharedButtonBitmaps[3]);
-        CREATE_BITMAP(SharedButtonBitmaps[4]);
-        CREATE_BITMAP(SharedButtonBitmaps[5]);
-        CREATE_BITMAP(SharedButtonBitmaps[6]);
-        CREATE_BITMAP(SharedButtonBitmaps[7]);
-        CREATE_BITMAP(SharedButtonBitmaps[8]);
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x22BB), SharedButtonBitmaps[0]); /* close.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x22C5), SharedButtonBitmaps[1]); /* closepre.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x22D2), SharedButtonBitmaps[2]); /* datB1.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x22DC), SharedButtonBitmaps[3]); /* datB1pr.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x22E8), SharedButtonBitmaps[4]); /* datListe.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x22F5), SharedButtonBitmaps[5]); /* datDow.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2300), SharedButtonBitmaps[6]); /* datDowPr.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x230D), SharedButtonBitmaps[7]); /* datUp.bmp */
-        LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2317), SharedButtonBitmaps[8]); /* datUpPr.bmp */
-        DeactivateWaveMixer();
-        NEXT_STEP(110);
-        NEXT_TICK(1);
-        ARM_ENDS();
-    } else if (_AX == 110) {
-        TControl__SetHeight(320, Self->FilmPanel);
-        TControl__SetWidth(432, Self->FilmPanel);
-        TControl__SetTop((Self->Form.Height - ((TControlFields *)Self->FilmPanel)->Height) / 2, Self->FilmPanel);
-        TControl__SetLeft((Self->Form.Width - ((TControlFields *)Self->FilmPanel)->Width) / 2, Self->FilmPanel);
-        if (Self->Form.Height >= 580 && Self->Form.Width >= 780 && Self->Form.Height <= 620 &&
-            Self->Form.Width <= 820) {
-            DisplayWidth = 800;
-            DisplayHeight = 600;
-        } else if (Self->Form.Height >= 460 && Self->Form.Width >= 620 && Self->Form.Height <= 500 &&
-                   Self->Form.Width <= 660) {
-            DisplayWidth = 640;
-            DisplayHeight = 480;
-        } else if (Self->Form.Width >= 1004 && Self->Form.Width <= 1044 && Self->Form.Height >= 748 &&
-                   Self->Form.Height <= 788) {
-            DisplayWidth = 1024;
-            DisplayHeight = 768;
-        } else if (Self->Form.Width >= 1132 && Self->Form.Width <= 1172 && Self->Form.Height >= 850 &&
-                   Self->Form.Height <= 890) {
-            DisplayWidth = 1152;
-            DisplayHeight = 870;
-        } else if (Self->Form.Width >= 1260 && Self->Form.Width <= 1300 && Self->Form.Height >= 1004 &&
-                   Self->Form.Height <= 1044) {
-            DisplayWidth = 1280;
-            DisplayHeight = 1024;
-        } else {
-            DisplayWidth = Self->Form.Width;
-            DisplayHeight = Self->Form.Height;
-        }
-        TControl__SetWidth(DisplayWidth, Self->backgroundimage);
-        TControl__SetHeight(DisplayHeight, Self->backgroundimage);
-        TControl__SetTop(0, Self->backgroundimage);
-        TControl__SetLeft(0, Self->backgroundimage);
-        NEXT_STEP(300);
-        NEXT_TICK(1);
-        ARM_ENDS();
-    } else if (_AX == 300) {
-        NEXT_STEP(400);
-        NEXT_TICK(1);
-        ARM_ENDS();
-    } else if (_AX == 400) {
-        NEXT_STEP(410);
-        NEXT_TICK(200);
-        TControl__SetEnabled(1, Self);
-        TControl__SetEnabled(1, Self->backgroundimage);
-        TControl__SetEnabled(1, Self->FilmPanel);
-        TControl__Show(Self->FilmPanel);
-        TControl__BringToFront(Self->FilmPanel);
-        PStrStore(PATH_IN(MovieDirectory, CODE_LITERAL(0x2323)), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
-                  255); /* sunflow.avi */
-        if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
+    } Shared;
+    switch ((uint16_t)COMPONENT_TAG(Self->Timer1)) {
+        case 100:
+            InitializeGameResources();
+            CREATE_BITMAP(SharedButtonBitmaps[0]);
+            CREATE_BITMAP(SharedButtonBitmaps[1]);
+            CREATE_BITMAP(SharedButtonBitmaps[2]);
+            CREATE_BITMAP(SharedButtonBitmaps[3]);
+            CREATE_BITMAP(SharedButtonBitmaps[4]);
+            CREATE_BITMAP(SharedButtonBitmaps[5]);
+            CREATE_BITMAP(SharedButtonBitmaps[6]);
+            CREATE_BITMAP(SharedButtonBitmaps[7]);
+            CREATE_BITMAP(SharedButtonBitmaps[8]);
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22BB), SharedButtonBitmaps[0]); /* close.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22C5), SharedButtonBitmaps[1]); /* closepre.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22D2), SharedButtonBitmaps[2]); /* datB1.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22DC), SharedButtonBitmaps[3]); /* datB1pr.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22E8), SharedButtonBitmaps[4]); /* datListe.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22F5), SharedButtonBitmaps[5]); /* datDow.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x2300), SharedButtonBitmaps[6]); /* datDowPr.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x230D), SharedButtonBitmaps[7]); /* datUp.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x2317), SharedButtonBitmaps[8]); /* datUpPr.bmp */
+            DeactivateWaveMixer();
+            NEXT_STEP(110);
+            NEXT_TICK(1);
+            break;
+        case 110:
+            TControl__SetHeight(320, Self->FilmPanel);
+            TControl__SetWidth(432, Self->FilmPanel);
+            TControl__SetTop((Self->Form.Height - Self->FilmPanel->Height) / 2, Self->FilmPanel);
+            TControl__SetLeft((Self->Form.Width - Self->FilmPanel->Width) / 2, Self->FilmPanel);
+            if (Self->Form.Height >= 580 && Self->Form.Width >= 780 && Self->Form.Height <= 620 &&
+                Self->Form.Width <= 820) {
+                DisplayWidth = 800;
+                DisplayHeight = 600;
+            } else if (Self->Form.Height >= 460 && Self->Form.Width >= 620 && Self->Form.Height <= 500 &&
+                       Self->Form.Width <= 660) {
+                DisplayWidth = 640;
+                DisplayHeight = 480;
+            } else if (Self->Form.Width >= 1004 && Self->Form.Width <= 1044 && Self->Form.Height >= 748 &&
+                       Self->Form.Height <= 788) {
+                DisplayWidth = 1024;
+                DisplayHeight = 768;
+            } else if (Self->Form.Width >= 1132 && Self->Form.Width <= 1172 && Self->Form.Height >= 850 &&
+                       Self->Form.Height <= 890) {
+                DisplayWidth = 1152;
+                DisplayHeight = 870;
+            } else if (Self->Form.Width >= 1260 && Self->Form.Width <= 1300 && Self->Form.Height >= 1004 &&
+                       Self->Form.Height <= 1044) {
+                DisplayWidth = 1280;
+                DisplayHeight = 1024;
+            } else {
+                DisplayWidth = Self->Form.Width;
+                DisplayHeight = Self->Form.Height;
+            }
+            TControl__SetWidth(DisplayWidth, Self->backgroundimage);
+            TControl__SetHeight(DisplayHeight, Self->backgroundimage);
+            TControl__SetTop(0, Self->backgroundimage);
+            TControl__SetLeft(0, Self->backgroundimage);
+            NEXT_STEP(300);
+            NEXT_TICK(1);
+            break;
+        case 300:
+            NEXT_STEP(400);
+            NEXT_TICK(1);
+            break;
+        case 400:
+            NEXT_STEP(410);
+            NEXT_TICK(200);
+            TControl__SetEnabled(1, Self);
+            TControl__SetEnabled(1, Self->backgroundimage);
+            TControl__SetEnabled(1, Self->FilmPanel);
+            TControl__Show(Self->FilmPanel);
+            TControl__BringToFront(Self->FilmPanel);
+            PStrStore(PATH_IN(MovieDirectory, CODE_LITERAL(0x2323)), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
+                      255); /* sunflow.avi */
+            if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
+                TMediaPlayer__Open(Self->FilmMediaPlayer);
+            if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
+                TMediaPlayer__Play(Self->FilmMediaPlayer);
+            else
+                NEXT_STEP(420);
+            break;
+        case 410:
+            if (FILM_ENDED) {
+                NEXT_STEP(420);
+                NEXT_TICK(1);
+            }
+            break;
+        case 420:
+            if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
+                TMediaPlayer__Stop(Self->FilmMediaPlayer);
+            TMediaPlayer__Close(Self->FilmMediaPlayer);
+            TControl__Hide(Self->FilmPanel);
+            TControl__SetEnabled(0, Self);
+            TControl__SetEnabled(0, Self->backgroundimage);
+            ReleaseFontResources();
+            InitializeFontResources();
+            NEXT_TICK(10);
+            NEXT_STEP(422);
+            break;
+        case 422:
+            PStrStore(PATH_IN(MusicDirectory, CODE_LITERAL(0x232F)), MEDIA_FILE_NAME(Self->MusikMediaPlayer),
+                      255); /* holiday.mid */
+            TMediaPlayer__Open(Self->MusikMediaPlayer);
+            NEXT_TICK(1);
+            NEXT_STEP(424);
+            break;
+        case 424:
+            if (MEDIA_ERROR(Self->MusikMediaPlayer) == 0)
+                TMediaPlayer__Play(Self->MusikMediaPlayer);
+            NEXT_TICK(1000);
+            NEXT_STEP(430);
+            break;
+        case 430:
+            if (DISPLAY_IS(800, 600)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x233B)); /* tit80x60.BMP */
+            } else if (DISPLAY_IS(640, 480)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2348)); /* tit64x48.BMP */
+            } else if (DISPLAY_IS(1024, 768)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2355)); /* tit10x76.BMP */
+            } else if (DISPLAY_IS(1152, 870)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2362)); /* tit11x87.BMP */
+            } else if (DISPLAY_IS(1280, 1024)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x236F)); /* tit12x10.BMP */
+            }
+            NEXT_TICK(1);
+            NEXT_STEP(440);
+            break;
+        case 440:
+            TControl__Show(Self->backgroundimage);
+            NEXT_TICK(3000);
+            NEXT_STEP(450);
+            break;
+        case 450:
+            if (DISPLAY_IS(800, 600)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
+            } else if (DISPLAY_IS(640, 480)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2389)); /* bck64x48.BMP */
+            } else if (DISPLAY_IS(1024, 768)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2396)); /* bck10x76.BMP */
+            } else if (DISPLAY_IS(1152, 870)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x23A3)); /* bck11x87.BMP */
+            } else if (DISPLAY_IS(1280, 1024)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+            }
+            NEXT_TICK(1);
+            NEXT_STEP(500);
+            break;
+        case 500:
+            TTimer__SetEnabled(0, Self->Timer1);
+            TControl__SetEnabled(0, Self);
+            StartFormPtr = TForm__Create(ApplicationObject, NEW_INSTANCE, TStartform_VMT);
+            InitializeStartWindow(StartFormPtr);
+            ActivateWaveMixer();
+            ShowStartWindow(StartFormPtr);
+            break;
+        case 700:
+            TTimer__SetEnabled(0, Self->Timer1);
+            TControl__SetEnabled(0, Self);
+            GenerateMapWithBusyCursor();
+            SaveTerrainMapToFile(PendingGeneratedMapFileName);
+            ShowStartWindow(StartFormPtr);
+            break;
+        case 1000:
+            ReleaseStartWindowBitmaps(StartFormPtr);
+            if (Self->ScenarioModeFlag != 0) {
+                PStrStore(StartFormPtr->PlayerNameInput.Text, ScenarioPlayerName, 255);
+                RecordStore(PlayerColorOrder, ScenarioPlayerColorOrder, 8);
+                StartMenuEconomyLevel = StartFormPtr->EconomyLevelSlider.Value;
+            }
+            TObject__Free(StartFormPtr);
+            NEXT_STEP(1111);
+            NEXT_TICK(1);
+            break;
+        case 1111:
+            NEXT_STEP(1113);
+            NEXT_TICK(200);
+            TControl__SetEnabled(1, Self);
+            DeactivateWaveMixer();
+            TControl__SetEnabled(1, Self->backgroundimage);
+            TControl__SetEnabled(1, Self->FilmPanel);
+            TWinControl__SetFocus(DummyFormPtr);
+            PStrStore(PATH_IN(MovieDirectory, CODE_LITERAL(0x23BD)), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
+                      255); /* titel.avi */
             TMediaPlayer__Open(Self->FilmMediaPlayer);
-        if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
-            TMediaPlayer__Play(Self->FilmMediaPlayer);
-        else
-            NEXT_STEP(420);
-        ARM_ENDS();
-    } else if (_AX == 410) {
-        if (FILM_ENDED) {
-            NEXT_STEP(420);
-            NEXT_TICK(1);
-        }
-        ARM_ENDS();
-    } else if (_AX == 420) {
-        if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
-            TMediaPlayer__Stop(Self->FilmMediaPlayer);
-        TMediaPlayer__Close(Self->FilmMediaPlayer);
-        TControl__Hide(Self->FilmPanel);
-        TControl__SetEnabled(0, Self);
-        TControl__SetEnabled(0, Self->backgroundimage);
-        ReleaseFontResources();
-        InitializeFontResources();
-        NEXT_TICK(10);
-        NEXT_STEP(422);
-        ARM_ENDS();
-    } else if (_AX == 422) {
-        PStrStore(PATH_IN(MusicDirectory, CODE_LITERAL(0x232F)), MEDIA_FILE_NAME(Self->MusikMediaPlayer),
-                  255); /* holiday.mid */
-        TMediaPlayer__Open(Self->MusikMediaPlayer);
-        NEXT_TICK(1);
-        NEXT_STEP(424);
-        ARM_ENDS();
-    } else if (_AX == 424) {
-        if (MEDIA_ERROR(Self->MusikMediaPlayer) == 0)
-            TMediaPlayer__Play(Self->MusikMediaPlayer);
-        NEXT_TICK(1000);
-        NEXT_STEP(430);
-        ARM_ENDS();
-    } else if (_AX == 430) {
-        if (DISPLAY_IS(800, 600)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x233B)); /* tit80x60.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(640, 480)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2348)); /* tit64x48.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1024, 768)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2355)); /* tit10x76.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1152, 870)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2362)); /* tit11x87.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1280, 1024)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x236F)); /* tit12x10.BMP */
-        }
-        NEXT_TICK(1);
-        NEXT_STEP(440);
-        ARM_ENDS();
-    } else if (_AX == 440) {
-        TControl__Show(Self->backgroundimage);
-        NEXT_TICK(3000);
-        NEXT_STEP(450);
-        ARM_ENDS();
-    } else if (_AX == 450) {
-        if (DISPLAY_IS(800, 600)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(640, 480)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2389)); /* bck64x48.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1024, 768)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2396)); /* bck10x76.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1152, 870)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x23A3)); /* bck11x87.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1280, 1024)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
-        }
-        NEXT_TICK(1);
-        NEXT_STEP(500);
-        ARM_ENDS();
-    } else if (_AX == 500) {
-        TTimer__SetEnabled(0, Self->Timer1);
-        TControl__SetEnabled(0, Self);
-        StartFormPtr = TForm__Create(ApplicationObject, NEW_INSTANCE, TStartform_VMT);
-        InitializeStartWindow(StartFormPtr);
-        ActivateWaveMixer();
-        ShowStartWindow(StartFormPtr);
-        ARM_ENDS();
-    } else if (_AX == 700) {
-        TTimer__SetEnabled(0, Self->Timer1);
-        TControl__SetEnabled(0, Self);
-        GenerateMapWithBusyCursor();
-        SaveTerrainMapToFile(PendingGeneratedMapFileName);
-        ShowStartWindow(StartFormPtr);
-        ARM_ENDS();
-    } else if (_AX == 1000) {
-        ReleaseStartWindowBitmaps(StartFormPtr);
-        if (Self->ScenarioModeFlag != 0) {
-            PStrStore(StartFormPtr->PlayerNameInput.Text, ScenarioPlayerName, 255);
-            RecordStore(PlayerColorOrder, ScenarioPlayerColorOrder, 8);
-            StartMenuEconomyLevel = StartFormPtr->EconomyLevelSlider.Value;
-        }
-        TObject__Free(StartFormPtr);
-        NEXT_STEP(1111);
-        NEXT_TICK(1);
-        ARM_ENDS();
-    } else if (_AX == 1111) {
-        NEXT_STEP(1113);
-        NEXT_TICK(200);
-        TControl__SetEnabled(1, Self);
-        DeactivateWaveMixer();
-        TControl__SetEnabled(1, Self->backgroundimage);
-        TControl__SetEnabled(1, Self->FilmPanel);
-        TWinControl__SetFocus(DummyFormPtr);
-        PStrStore(PATH_IN(MovieDirectory, CODE_LITERAL(0x23BD)), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
-                  255); /* titel.avi */
-        TMediaPlayer__Open(Self->FilmMediaPlayer);
-        if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
-            TMediaPlayer__Play(Self->FilmMediaPlayer);
-        else
-            NEXT_STEP(1120);
-        TApplication__ProcessMessages(Application);
-        TControl__Show(Self->FilmPanel);
-        TControl__BringToFront(Self->FilmPanel);
-        ARM_ENDS();
-    } else if (_AX == 1113) {
-        if (FILM_ENDED) {
-            NEXT_STEP(1120);
-            NEXT_TICK(1);
-        }
-        ARM_ENDS();
-    } else if (_AX == 1120) {
-        if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
-            TMediaPlayer__Stop(Self->FilmMediaPlayer);
-        TMediaPlayer__Close(Self->FilmMediaPlayer);
-        TControl__Hide(Self->FilmPanel);
-        TControl__SetEnabled(0, Self);
-        TControl__SetEnabled(0, Self->backgroundimage);
-        ActivateWaveMixer();
-        ReleaseFontResources();
-        InitializeFontResources();
-        NEXT_TICK(10);
-        NEXT_STEP(1200);
-        ARM_ENDS();
-    } else if (_AX == 1130) {
-        if (DISPLAY_IS(800, 600)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(640, 480)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2389)); /* bck64x48.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1024, 768)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x2396)); /* bck10x76.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1152, 870)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x23A3)); /* bck11x87.BMP */
-            ARM_ENDS();
-        } else if (DISPLAY_IS(1280, 1024)) {
-            SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
-        }
-        NEXT_TICK(10);
-        NEXT_STEP(1140);
-        ARM_ENDS();
-    } else if (_AX == 1140) {
-        TControl__Show(Self->backgroundimage);
-        NEXT_TICK(10);
-        NEXT_STEP(1200);
-        ARM_ENDS();
-    } else if (_AX == 1200) {
-        PROGRESS_FORM = TForm__Create(*(TObject *)&Self, NEW_INSTANCE, TWasNunForm_VMT);
-        ShowProgressWindow(PROGRESS_FORM);
-        TControl__SetEnabled(0, Self);
-        NEXT_STEP(1210);
-        NEXT_TICK(10);
-        ARM_ENDS();
-    } else if (_AX == 1210) {
-        TTimer__SetEnabled(0, Self->Timer1);
-        NEXT_STEP(1220);
-        NEXT_TICK(10);
-        GenerateMapWithBusyCursor();
-        TTimer__SetEnabled(1, Self->Timer1);
-        ARM_ENDS();
-    } else if (_AX == 1220) {
-        TTimer__SetEnabled(0, Self->Timer1);
-        NEXT_STEP(1225);
-        NEXT_TICK(200);
-        ShowProgressMessage(2, PROGRESS_FORM);
-        LoadGameResources();
-        NEXT_STEP(1500);
-        NEXT_TICK(2);
-        TTimer__SetEnabled(1, Self->Timer1);
-        ARM_ENDS();
-    } else if (_AX == 1225) {
-
-        ARM_ENDS();
-    } else if (_AX == 1500) {
-        InitializeMainWindowControls(MainScreenFormPtr);
-        TTimer__SetEnabled(0, Self->Timer1);
-        if (Self->LoadMapFlag != 0) {
-            ShowProgressMessage(0, PROGRESS_FORM);
-            UpdateProgressPercent(100, PROGRESS_FORM);
-            RestoreMainMapScrollbarBackgrounds();
-            UpdateProgressPercent(100, PROGRESS_FORM);
-            LoadSavedGame(PATH_IN(MapDirectory, SelectedMapFileName));
-            ApplyAudioAndRefreshWindows();
-        }
-        if (Self->ScenarioModeFlag != 0) {
-            ShowProgressMessage(0, PROGRESS_FORM);
-            UpdateProgressPercent(100, PROGRESS_FORM);
-            RestoreMainMapScrollbarBackgrounds();
-            switch (ScenarioStateFlags[0]) {
-                case 1:
-                    LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23C7))); /* Geld.his */
-                    break;
-                case 2:
-                    LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23D0))); /* Urlauber.his */
-                    break;
-                case 3:
-                    LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23DD))); /* Koenig.his */
-                    break;
-                case 4:
-                    LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23E8))); /* Luxus.his */
-                    break;
-                case 5:
-                    LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23F2))); /* Surfer.his */
-                    break;
-                case 6:
-                    LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23FD))); /* Oeko.his */
-                    break;
+            if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
+                TMediaPlayer__Play(Self->FilmMediaPlayer);
+            else
+                NEXT_STEP(1120);
+            TApplication__ProcessMessages(Application);
+            TControl__Show(Self->FilmPanel);
+            TControl__BringToFront(Self->FilmPanel);
+            break;
+        case 1113:
+            if (FILM_ENDED) {
+                NEXT_STEP(1120);
+                NEXT_TICK(1);
             }
-            PStrStore(ScenarioPlayerName, FirstOwnerDisplayName, 255);
-            RecordStore(ScenarioPlayerColorOrder, PlayerColorOrder, 8);
-            EconomyDifficulty = *(uint16_t *)&StartMenuEconomyLevel;
-            _AX = EconomyDifficulty;
-            if (_AX == 0) {
-                LoanLimit = LONG_PRODUCT(2, LoanLimit);
-                InitialFunds = LoanLimit / 2;
-                GameFeatureFlags[5] = 0;
-                PlayerRatingPenaltyFlag = 1;
-                ARM_ENDS();
-            } else if (_AX == 1) {
-                LoanLimit = LoanLimit; /* in the original too */
-                InitialFunds = LoanLimit / 2;
-                GameFeatureFlags[5] = 1;
-                PlayerRatingPenaltyFlag = 0;
-                ARM_ENDS();
-            } else if (_AX == 2) {
-                LoanLimit = LoanLimit / 2;
-                InitialFunds = LoanLimit / 2;
-                GameFeatureFlags[5] = 1;
-                PlayerRatingPenaltyFlag = 0;
+            break;
+        case 1120:
+            if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
+                TMediaPlayer__Stop(Self->FilmMediaPlayer);
+            TMediaPlayer__Close(Self->FilmMediaPlayer);
+            TControl__Hide(Self->FilmPanel);
+            TControl__SetEnabled(0, Self);
+            TControl__SetEnabled(0, Self->backgroundimage);
+            ActivateWaveMixer();
+            ReleaseFontResources();
+            InitializeFontResources();
+            NEXT_TICK(10);
+            NEXT_STEP(1200);
+            break;
+        case 1130:
+            if (DISPLAY_IS(800, 600)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
+            } else if (DISPLAY_IS(640, 480)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2389)); /* bck64x48.BMP */
+            } else if (DISPLAY_IS(1024, 768)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x2396)); /* bck10x76.BMP */
+            } else if (DISPLAY_IS(1152, 870)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x23A3)); /* bck11x87.BMP */
+            } else if (DISPLAY_IS(1280, 1024)) {
+                SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
             }
-            LoanChargeFactor = 6;
-            ActorBalances[PLAYER] = InitialFunds;
-            SetActorLoanBalance(InitialFunds, PLAYER);
-            switch (ScenarioStateFlags[0]) {
-                case 1:
-                    ActorCountBytes[0] = 1; /* ComputerOpponentCountIndex */
-                    LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2412))); /* ereign1.dat */
-                    RemoveScenarioBuildingChoices();
-                    break;
-                case 2:
-                    ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
-                    LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x241E))); /* ereign2.dat */
-                    break;
-                case 3:
-                    ActorCountBytes[0] = 7; /* ComputerOpponentCountIndex */
-                    LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x242A))); /* ereign3.dat */
-                    break;
-                case 4:
-                    ActorCountBytes[0] = 2; /* ComputerOpponentCountIndex */
-                    LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2436))); /* ereign4.dat */
-                    RemoveScenarioBuildingChoices();
-                    break;
-                case 5:
-                    ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
-                    LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2442))); /* ereign5.dat */
-                    break;
-                case 6:
-                    ActorCountBytes[0] = 0; /* ComputerOpponentCountIndex */
-                    LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x244E))); /* ereign6.dat */
-                    RemoveScenarioBuildingChoices();
-                    break;
+            NEXT_TICK(10);
+            NEXT_STEP(1140);
+            break;
+        case 1140:
+            TControl__Show(Self->backgroundimage);
+            NEXT_TICK(10);
+            NEXT_STEP(1200);
+            break;
+        case 1200:
+            PROGRESS_FORM = TForm__Create(Self, NEW_INSTANCE, TWasNunForm_VMT);
+            ShowProgressWindow(PROGRESS_FORM);
+            TControl__SetEnabled(0, Self);
+            NEXT_STEP(1210);
+            NEXT_TICK(10);
+            break;
+        case 1210:
+            TTimer__SetEnabled(0, Self->Timer1);
+            NEXT_STEP(1220);
+            NEXT_TICK(10);
+            GenerateMapWithBusyCursor();
+            TTimer__SetEnabled(1, Self->Timer1);
+            break;
+        case 1220:
+            TTimer__SetEnabled(0, Self->Timer1);
+            NEXT_STEP(1225);
+            NEXT_TICK(200);
+            ShowProgressMessage(2, PROGRESS_FORM);
+            LoadGameResources();
+            NEXT_STEP(1500);
+            NEXT_TICK(2);
+            TTimer__SetEnabled(1, Self->Timer1);
+            break;
+        case 1225:
+            break;
+        case 1500:
+            InitializeMainWindowControls(MainScreenFormPtr);
+            TTimer__SetEnabled(0, Self->Timer1);
+            if (Self->LoadMapFlag != 0) {
+                ShowProgressMessage(0, PROGRESS_FORM);
+                UpdateProgressPercent(100, PROGRESS_FORM);
+                RestoreMainMapScrollbarBackgrounds();
+                UpdateProgressPercent(100, PROGRESS_FORM);
+                LoadSavedGame(PATH_IN(MapDirectory, SelectedMapFileName));
+                ApplyAudioAndRefreshWindows();
             }
-            ActorCountBytes[1] = ActorCountBytes[0] + 1; /* LastConfiguredActorIndex */
-            L.Loop.Last = ActorCountBytes[1];
-            ActorIndex = 1;
-            if (ActorIndex <= L.Loop.Last)
-                for (;; ActorIndex++) {
+            if (Self->ScenarioModeFlag != 0) {
+                ShowProgressMessage(0, PROGRESS_FORM);
+                UpdateProgressPercent(100, PROGRESS_FORM);
+                RestoreMainMapScrollbarBackgrounds();
+                switch (ScenarioStateFlags[0]) {
+                    case 1:
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23C7))); /* Geld.his */
+                        break;
+                    case 2:
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23D0))); /* Urlauber.his */
+                        break;
+                    case 3:
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23DD))); /* Koenig.his */
+                        break;
+                    case 4:
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23E8))); /* Luxus.his */
+                        break;
+                    case 5:
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23F2))); /* Surfer.his */
+                        break;
+                    case 6:
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23FD))); /* Oeko.his */
+                        break;
+                }
+                PStrStore(ScenarioPlayerName, FirstOwnerDisplayName, 255);
+                RecordStore(ScenarioPlayerColorOrder, PlayerColorOrder, 8);
+                EconomyDifficulty = *(uint16_t *)&StartMenuEconomyLevel;
+                switch (EconomyDifficulty) {
+                    case 0:
+                        LoanLimit = LoanLimit * 2;
+                        InitialFunds = LoanLimit / 2;
+                        GameFeatureFlags[5] = 0;
+                        PlayerRatingPenaltyFlag = 1;
+                        break;
+                    case 1:
+                        LoanLimit = LoanLimit; /* in the original too */
+                        InitialFunds = LoanLimit / 2;
+                        GameFeatureFlags[5] = 1;
+                        PlayerRatingPenaltyFlag = 0;
+                        break;
+                    case 2:
+                        LoanLimit = LoanLimit / 2;
+                        InitialFunds = LoanLimit / 2;
+                        GameFeatureFlags[5] = 1;
+                        PlayerRatingPenaltyFlag = 0;
+                        break;
+                }
+                LoanChargeFactor = 6;
+                ActorBalances[PLAYER] = InitialFunds;
+                SetActorLoanBalance(InitialFunds, PLAYER);
+                switch (ScenarioStateFlags[0]) {
+                    case 1:
+                        ActorCountBytes[0] = 1; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2412))); /* ereign1.dat */
+                        RemoveScenarioBuildingChoices();
+                        break;
+                    case 2:
+                        ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x241E))); /* ereign2.dat */
+                        break;
+                    case 3:
+                        ActorCountBytes[0] = 7; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x242A))); /* ereign3.dat */
+                        break;
+                    case 4:
+                        ActorCountBytes[0] = 2; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2436))); /* ereign4.dat */
+                        RemoveScenarioBuildingChoices();
+                        break;
+                    case 5:
+                        ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2442))); /* ereign5.dat */
+                        break;
+                    case 6:
+                        ActorCountBytes[0] = 0; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x244E))); /* ereign6.dat */
+                        RemoveScenarioBuildingChoices();
+                        break;
+                }
+                ActorCountBytes[1] = ActorCountBytes[0] + 1; /* LastConfiguredActorIndex */
+                Shared.Loop.Last = ActorCountBytes[1];
+                for (ActorIndex = 1; ActorIndex <= Shared.Loop.Last; ActorIndex++) {
                     ActorStatusPtr->BankruptcyEventIssued[ActorIndex - 1] = 0;
-                    if (ActorIndex == L.Loop.Last)
-                        break;
                 }
-            _AX = ActorCountBytes[1] + 1;
-            if ((int)_AX <= 8)
-                for (ActorIndex = _AX;; ActorIndex++) {
+                for (ActorIndex = ActorCountBytes[1] + 1; ActorIndex <= 8; ActorIndex++) {
                     ActorStatusPtr->BankruptcyEventIssued[ActorIndex - 1] = 1;
-                    if (ActorIndex == 8)
-                        break;
                 }
-            ClearFinanceAccountValues(FinanceMenuFormPtr);
-            NewsAudioAndPauseFlags[0] = 1;
-            MusicEnabled = 1;
-            InitializeActorBuildSeeds();
-            ApplyAudioAndRefreshWindows();
-        }
-        UpdateProgressPercent(100, PROGRESS_FORM);
-        HideProgressWindow(PROGRESS_FORM);
-        TObject__Free(PROGRESS_FORM);
-        ActivateMainWindowAfterStartup(MainScreenFormPtr);
+                ClearFinanceAccountValues(FinanceMenuFormPtr);
+                NewsAudioAndPauseFlags[0] = 1;
+                MusicEnabled = 1;
+                InitializeActorBuildSeeds();
+                ApplyAudioAndRefreshWindows();
+            }
+            UpdateProgressPercent(100, PROGRESS_FORM);
+            HideProgressWindow(PROGRESS_FORM);
+            TObject__Free(PROGRESS_FORM);
+            ActivateMainWindowAfterStartup(MainScreenFormPtr);
+            break;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00003938 */

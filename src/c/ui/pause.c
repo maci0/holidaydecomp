@@ -40,13 +40,12 @@ void TPauseform__FormClose(void *Sender, uint8_t *Action, uint8_t *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00083a45 */
-/* FRAME 260 */
 void ShowPauseWindow(TPauseform *PauseWindow)
 {
     uint16_t SourceDC, DestinationDC;
     uint8_t Temp[256];
     PauseMainAnimationTimer();
-    CollapseControlHeight((TControlFields *)ContextHintFormPointer);
+    CollapseControlHeight(ContextHintFormPointer);
     SaveAndDisableOtherWindows(11);
     TForm__SetClientHeight(PAUSE_HEIGHT, PauseWindow);
     TForm__SetClientWidth(PAUSE_WIDTH, PauseWindow);

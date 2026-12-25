@@ -41,18 +41,29 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import groupby
 from pathlib import Path
 
+from cbuild.arms import spell_arms
+from cbuild.based import spell_based
+from cbuild.cases import edition, spell_cases
+from cbuild.cells import spell_cells
 from cbuild.link import Routine, Segment, link_routine, read_symbols
 from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_places
+from cbuild.locals import spell_locals
+from cbuild.loops import spell_out
+from cbuild.stores import spell_stores
+from cbuild.sums import spell_sums
+from cbuild.objects import spell_objects
+from cbuild.operands import spell_operands
 from cbuild.oracle import PROBE_USES, Oracle
 from cbuild.pascal import lex, string_value
 from cbuild.reach import widen
+from cbuild.results import spell_results
 from cbuild.sources import C_INCLUDE, C_ROOT, c_sources, unit_of
 
 BORLAND_IMAGE = "fx8-d2-fixed/borland:3.1-decompme-win16"
 WATCOM_IMAGE = "fx9-v1196/watcom:2.0-win16"
 # -p: pascal by default; -r-: no register variables, required by the BX->DI rename; -w-par: event handlers
 # ignore most of their parameters, and Borland stops at 100 warnings
-BORLAND_FLAGS = ["-ml", "-p", "-2", "-O", "-r-", "-w-par"]
+BORLAND_FLAGS = ["-ml", "-p", "-2", "-O-", "-r-", "-w-par"]
 SKIP = {".git", ".scratch", ".venv", "build", "output", "dist", "bin", ".rebrew", ".pytest_cache"}
 TARGETS = {"main": ("measurement", "HOLIDAY.EXE"), "english": ("english_measurement", "HOLIDAYE.EXE")}
 C_ADDRESS = re.compile(r"/\* ADDRESS: MAIN (0x[0-9a-fA-F]+) \*/")
@@ -225,7 +236,7 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
     tools = root / "tools" / "cbuild"
     stem = name + "".join(f"-{d[0].lower()}" for d in defines)
     # Borland compares 32 characters of a name, but all of one that straddles its input buffer
-    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", flatten(source))
+    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", spell_cells(spell_operands(spell_stores(spell_cases(spell_out(spell_locals(spell_results(spell_arms(spell_sums(spell_based(spell_objects(edition(flatten(source), defines)))))))))))))
     (work / f"{stem}.c").write_text(text, encoding="latin-1")
     def run(*argv: str) -> None:
         result = subprocess.run(argv, capture_output=True, text=True)

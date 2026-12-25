@@ -1,90 +1,24 @@
 # cppcheck --suppressions-list for src/c; each entry is a pattern the byte match needs.
 # Parameters keep the pointer types of the Pascal declarations and callback typedefs they implement.
 constParameterPointer
-# Frame-layout pad members place the live locals at the original BP offsets.
-unusedStructMember:src/c/game/animation.c
-unusedStructMember:src/c/game/construction.c
-unusedStructMember:src/c/ui/finance_menu.c
-unusedStructMember:src/c/render/graphics.c
-unusedStructMember:src/c/ui/high_scores.c
-unusedStructMember:src/c/ui/info_box.c
-unusedStructMember:src/c/ui/news_tv.c
-unusedStructMember:src/c/ui/progress.c
-unusedStructMember:src/c/ui/auction.c
-unusedStructMember:src/c/ui/end_menu.c
-unusedStructMember:src/c/ui/main_window.c
-unusedStructMember:src/c/game/objects.c
-unusedStructMember:src/c/game/world_objects.c
-unusedStructMember:src/c/game/events.c
-unusedStructMember:src/c/game/game_data.c
-unusedStructMember:src/c/render/bitmap_controls.c
-unusedStructMember:src/c/ui/overview_map.c
-unusedStructMember:src/c/ui/build_menu.c
+# Locals keep the original's frame slots: the unused ones stay, and none moves to an inner block.
+unassignedVariable
+variableScope
 # LOW_WORD/HIGH_WORD (types.h) read the halves of a 32-bit variable in place, as the original code does.
-objectIndex:src/c/game/animation.c
 objectIndex:src/c/render/graphics.c
-objectIndex:src/c/game/sound.c
-objectIndex:src/c/ui/file_menu.c
-# Base-relative index into the mode table; ModeIndex starts at 6.
-pointerOutOfBounds:src/c/game/game_data.c
-# Pascal array[9..20] fields indexed by BuildMode, as the original addresses them.
-pointerOutOfBounds:src/c/ui/build_menu.c
-# The original leaves EditResult unset when the facing is above 3 (kept bug).
-legacyUninitvar:src/c/ui/sabotage.c
-# The original blits with SourceDC unset when the button index matches no case (kept bug).
-uninitvar:src/c/ui/build_menu.c
-uninitStructMember:src/c/ui/build_menu.c
-uninitvar:src/c/ui/end_menu.c
-uninitvar:src/c/ui/file_menu.c
 # The original returns an unset image for an item index outside its ranges (kept bug).
 uninitvar:src/c/ui/finance_menu.c
-uninitvar:src/c/ui/sabotage.c
-# The original keeps L at function scope and stores a frame slot it never reads.
-variableScope:src/c/ui/auction.c
-variableScope:src/c/ui/top_menu.c
-unreadVariable:src/c/ui/info_box.c
-# Pascal arrays indexed from 1, as the original addresses them.
-pointerOutOfBounds:src/c/game/accounting.c
-pointerOutOfBounds:src/c/game/construction.c
-pointerOutOfBounds:src/c/game/sound.c
-pointerOutOfBounds:src/c/game/world_objects.c
+# The original turns Direction again and never reads it.
+unreadVariable:src/c/game/objects.c
 # The original compares an unsigned delay with `<= 0`.
 unsignedLessThanZero:src/c/game/sound.c
-# The original tests Found again after the loop condition has.
-knownConditionTrueFalse:src/c/game/game_data.c
-# Delphi tests a loop bound that the enclosing count test already settles.
-knownConditionTrueFalse:src/c/game/events.c
-# The original looks the region up and never reads it.
-unreadVariable:src/c/game/game_data.c
-# The original leaves the frame unset when the facing is above 3 (kept bug).
-uninitvar:src/c/render/map_render.c
-legacyUninitvar:src/c/render/map_render.c
 # The original levels from an unset height when Direction is above 3 (kept bug).
 uninitvar:src/c/game/map.c
-uninitStructMember:src/c/game/map.c
-# Nested routines write through these, by the frame.
-constVariablePointer:src/c/game/map.c
 # The original tests a status it has just cleared, stores a result twice and compares heights with `<= 0`.
 knownConditionTrueFalse:src/c/game/map.c
 redundantAssignment:src/c/game/map.c
 unsignedLessThanZero:src/c/game/map.c
 unsignedLessThanZero:src/c/render/graphics.c
-# Locals keep the original's frame slots, which declarations in an inner block would not get.
-variableScope:src/c/game/animation.c
-variableScope:src/c/game/construction.c
-variableScope:src/c/game/game_data.c
-variableScope:src/c/game/map.c
-variableScope:src/c/game/objects.c
-variableScope:src/c/game/sound.c
-variableScope:src/c/game/world_objects.c
-variableScope:src/c/render/graphics.c
-variableScope:src/c/ui/game_over.c
-variableScope:src/c/ui/info_box.c
-variableScope:src/c/game/events.c
-variableScope:src/c/ui/main_window.c
-variableScope:src/c/ui/overview_map.c
-variableScope:src/c/ui/build_menu.c
-variableScope:src/c/ui/finance_menu.c
 # The original assigns LoanLimit to itself at medium difficulty.
 selfAssignment:src/c/game/world_objects.c
 # The original returns an unset result when the harbor heading or the node is not found (kept bug).
@@ -94,41 +28,21 @@ uninitvar:src/c/game/world_objects.c
 unreadVariable:src/c/ui/game_over.c
 # The original returns an unset result for a leveling phase it does not know (kept bug).
 uninitvar:src/c/game/construction.c
-# Delphi reserves a frame byte that no code touches.
-unassignedVariable:src/c/game/construction.c
-unassignedVariable:src/c/ui/overview_map.c
-unusedStructMember:src/c/game/map.c
 # The original adjusts X and Y, its own value parameters, and never reads them again.
 uselessAssignmentArg:src/c/ui/overview_map.c
 unreadVariable:src/c/ui/overview_map.c
-unusedStructMember:src/c/game/accounting.c
-unusedStructMember:src/c/ui/sabotage.c
 objectIndex:src/c/ui/sabotage.c
-# The original stores IOResult and never reads it.
-unreadVariable:src/c/ui/high_scores.c
-# The original tests Found again right after its loop condition did.
-knownConditionTrueFalse:src/c/game/accounting.c
-# InitializeWaveMixer: the original's unused locals, and a waveOutGetVolume result it stores and never tests
-unusedStructMember:src/c/game/sound.c
-unreadVariable:src/c/game/sound.c
-# LoadRenderTablesFromFile: alignment bytes
-unusedStructMember:src/c/render/map_render.c
 # DrawBuildingPreview: values the original stores and never reads, and locals its nested routine reads through BP
 unreadVariable:src/c/ui/build_menu.c
-# Locals the original declares, or sets to 0, and never reads.
-unreadVariable:src/c/ui/news_tv.c
-unreadVariable:src/c/ui/top_menu.c
-unusedStructMember:src/c/ui/start_screen.c
-# DemolishTileOrBuilding: the bridge cost its nested routine adds up through BP and nothing charges
-unreadVariable:src/c/game/world_objects.c
-# AdvanceEventActors: SoundReplayCountdowns counts from 1, as in the original
-pointerOutOfBounds:src/c/game/events.c
+# Members nested routines and layouts reach by offset.
+unusedStructMember:src/c/game/animation.c
+unusedStructMember:src/c/game/map.c
+# SpawnActorAtPosition tests the slot before the index, as in the original.
+arrayIndexThenCheck:src/c/game/animation.c
 # SpawnActorAtPosition: the second surfer's origin is stored twice, as in the original
 redundantAssignment:src/c/game/animation.c
-# THintergrund.Timer1Timer: the original's self-assignment, its loop's test before the first step, and its frame layout
+# THintergrund.Timer1Timer: the original's self-assignment and its loop's test before the first step
 selfAssignment:src/c/ui/background.c
-knownConditionTrueFalse:src/c/ui/background.c
-variableScope:src/c/ui/background.c
 # AppOnActivate is stored as an event handler; its Self is a plain object pointer like every method's
 constParameterCallback:src/c/ui/background.c
 # the searches by rings test Found again inside the loops that already test it, as in the original
@@ -136,3 +50,5 @@ identicalInnerCondition:src/c/game/game_data.c
 identicalInnerCondition:src/c/game/accounting.c
 # the islands' average rating divides by their land area, zero on a map without islands, as in the original
 zerodivcond:src/c/game/accounting.c
+# The original tests the flag before it clears it.
+duplicateConditionalAssign:src/c/game/construction.c

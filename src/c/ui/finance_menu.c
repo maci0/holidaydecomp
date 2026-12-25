@@ -25,7 +25,6 @@ void TFinanceMenuButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e01fc */
-/* FRAME 256 */
 void TFinanceValueToggle__Activate(TBitmapToggle *Self)
 {
     uint8_t Temp[256];
@@ -35,22 +34,19 @@ void TFinanceValueToggle__Activate(TBitmapToggle *Self)
                PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
               FinanceMenuFormPtr->ValueCaption.Text, 255);
     VMT_METHOD(TRestoreMethod, FinanceMenuFormPtr->ValueCaption.Control, VMT_RESTORE_BACKGROUND)
-    (*(TObject *)&FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->Bitmaps[1], /* FinanceMode0Bitmap */
+    (FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->Bitmaps[1], /* FinanceMode0Bitmap */
      &FinanceMenuFormPtr->ValueCaption);
     VMT_METHOD(TDrawMethod, FinanceMenuFormPtr->ValueCaption.Control, VMT_DRAW)
-    (*(TObject *)&FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->ValueCaption);
+    (FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->ValueCaption);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0294 */
-/* FRAME 2 */
 uint8_t HitTestFinanceItem(uint16_t X, uint16_t Y, int8_t ItemIndex, TFinanceWindowState *Window)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(X, Y, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
-                               Window->ItemBounds[ItemIndex].Right, Window->ItemBounds[ItemIndex].Bottom);
-    return Result;
+    return PointWithinBounds(X, Y, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
+                             Window->ItemBounds[ItemIndex].Right, Window->ItemBounds[ItemIndex].Bottom);
 }
 #endif
 
@@ -64,13 +60,11 @@ uint8_t HitTestFinanceItem(uint16_t X, uint16_t Y, int8_t ItemIndex, TFinanceWin
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0300 */
-/* ARM CALLS */
-#pragma option -O-  /* -O cross-jumps the six arm tails */
 void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                        TFinanceWindowState *Self)
 {
     if (Button == 0) { /* mbLeft */
-        if (ToggleSelectionAtPoint(X, Y, *(TObject *)&Self->Image, &Self->ValueToggle) != 0)
+        if (ToggleSelectionAtPoint(X, Y, Self->Image, &Self->ValueToggle) != 0)
             TControl__Refresh(Self->Image);
         else
             switch (Self->ViewMode) { /* a one-label case as in Delphi */
@@ -90,10 +84,8 @@ void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t S
             }
     }
 }
-#pragma option -O
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e04d3 */
 #define RELEASE_ITEM(ItemIndex, Action)                                                                                \
@@ -115,17 +107,14 @@ void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t S
     ActorStatusPtr->AdvertisingLevels[0] = (uint8_t)Level;                                                             \
     DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Self);                        \
     DrawFinanceText(26, 4,                                                                                             \
-                    (FormatScaledInteger(L.Temp, ComputeActorCompanyCharge(PLAYER)),                                   \
-                     PStrCat(L.Temp, CODE_LITERAL(0x4D1)), /* a space */                                               \
-                     PStrCat(L.Temp, CommonCaptionsPtr[5]), L.Temp),                                                   \
+                    (FormatScaledInteger(Temp, ComputeActorCompanyCharge(PLAYER)),                                     \
+                     PStrCat(Temp, CODE_LITERAL(0x4D1)), /* a space */                                                 \
+                     PStrCat(Temp, CommonCaptionsPtr[5]), Temp),                                                       \
                     Self)
-/* FRAME 256 */
 void TGeldmenuform__BildimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                      TFinanceWindowState *Self)
 {
-    struct {
-        uint8_t Temp[256];
-    } L;
+    uint8_t Temp[256];
     if (Button == 0) {            /* mbLeft */
         switch (Self->ViewMode) { /* a one-label case as in Delphi */
             case 0:
@@ -146,7 +135,6 @@ void TGeldmenuform__BildimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0820 */
@@ -209,13 +197,12 @@ void TGeldmenuform__UeberschriftUp(TObject Sender, uint8_t Button, uint8_t Shift
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e09f7 */
-/* FRAME 2 */
 void TGeldmenuform__MenuImageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                        TFinanceWindowState *Self)
 {
     if (Button == 0) { /* mbLeft */
         if (VMT_METHOD(TPointerMethod, Self->MenuButton.Control, VMT_MOUSE_DOWN)(
-                X, Y, *(TObject *)&Self->Menu, &Self->MenuButton)) /* FinanceMenuButton.HandleMouseDown(MenuImage) */
+                X, Y, Self->Menu, &Self->MenuButton)) /* FinanceMenuButton.HandleMouseDown(MenuImage) */
             TControl__Refresh(Self->Menu);
         else if (HitTestFinanceItem(X, Y, 15, Self) != 0) {
             Self->PressedButton = 15;
@@ -223,18 +210,12 @@ void TGeldmenuform__MenuImageMouseDown(TObject Sender, uint8_t Button, uint8_t S
             TControl__Refresh(Self->Menu);
             PlaySoundEffect(8);
         } else {
-            struct {
-                uint8_t Pad;
-                int8_t ItemIndex;
-            } L; /* Delphi frame: ItemIndex [bp-1] */
-            for (L.ItemIndex = 9;; L.ItemIndex++) {
-                if (HitTestFinanceItem(X, Y, L.ItemIndex, Self) != 0 &&
-                    FinanceModeByItem[L.ItemIndex] != Self->ViewMode) {
-                    SetFinanceViewMode(FinanceModeByItem[L.ItemIndex], Self);
+            int8_t ItemIndex;
+            for (ItemIndex = 9; ItemIndex <= 14; ItemIndex++) {
+                if (HitTestFinanceItem(X, Y, ItemIndex, Self) != 0 && FinanceModeByItem[ItemIndex] != Self->ViewMode) {
+                    SetFinanceViewMode(FinanceModeByItem[ItemIndex], Self);
                     PlaySoundEffect(9);
                 }
-                if (L.ItemIndex == 14)
-                    break;
             }
         }
     }
@@ -256,7 +237,7 @@ void TGeldmenuform__MenuImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
 {
     if (Button == 0) { /* mbLeft */
         if (VMT_METHOD(TPointerMethod, Self->MenuButton.Control, VMT_MOUSE_UP)(
-                X, Y, *(TObject *)&Self->Menu, &Self->MenuButton)) /* FinanceMenuButton.HandleMouseUp(MenuImage) */
+                X, Y, Self->Menu, &Self->MenuButton)) /* FinanceMenuButton.HandleMouseUp(MenuImage) */
             TControl__Refresh(Self->Menu);
         else if (Self->PressedButton == 15) {
             RestoreFinanceReleasedItem(15, Self);
@@ -272,7 +253,6 @@ void TGeldmenuform__MenuImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0b76 */
-/* FRAME 4 */
 void *SelectFinanceItemImage(int8_t ItemIndex, TFinanceWindowState *Window)
 {
     void *Result;
@@ -289,18 +269,21 @@ void *SelectFinanceItemImage(int8_t ItemIndex, TFinanceWindowState *Window)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0be5 */
 /* the unscrolled picture behind an item; undefined for items below 4, as in the original */
-/* FRAME 4 */
 void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinanceWindowState *Self)
 {
     void *Result;
     if (IN_RANGE(ItemIndex, 17, 117)) {
-        _AL = Self->ViewMode;
-        if (_AL == 0)
-            Result = Self->Bitmaps[1];
-        else if (_AL == 1)
-            Result = Self->Bitmaps[2];
-        else
-            Result = Self->Bitmaps[3];
+        switch (Self->ViewMode) {
+            case 0:
+                Result = Self->Bitmaps[1];
+                break;
+            case 1:
+                Result = Self->Bitmaps[2];
+                break;
+            default:
+                Result = Self->Bitmaps[3];
+                break;
+        }
     } else if (IN_RANGE(ItemIndex, 8, 16))
         Result = Self->Bitmaps[4];
     else if (IN_RANGE(ItemIndex, 4, 7))
@@ -313,9 +296,7 @@ void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinanceWindo
 /* ADDRESS: MAIN 0x000e0c8b */
 uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 {
-    uint16_t Result;
-    Result = TCanvas__GetHandle(TImage__GetCanvas(SelectFinanceItemImage(ItemIndex, Window)));
-    return Result;
+    return TCanvas__GetHandle(TImage__GetCanvas(SelectFinanceItemImage(ItemIndex, Window)));
 }
 #endif
 
@@ -323,161 +304,147 @@ uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 /* ADDRESS: MAIN 0x000e0cbd */
 uint16_t GetFinanceItemBackgroundDC(uint8_t ItemIndex, TFinanceWindowState *Window)
 {
-    uint16_t Result;
-    Result = TCanvas__GetHandle(TBitmap__GetCanvas(TFinanceBackgroundBitmapView__SelectBitmap(ItemIndex, Window)));
-    return Result;
+    return TCanvas__GetHandle(TBitmap__GetCanvas(TFinanceBackgroundBitmapView__SelectBitmap(ItemIndex, Window)));
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0cef */
-/* FRAME 4 */
 void RestoreFinanceItemBackground(int8_t ItemIndex, TFinanceWindowState *Window)
 {
-    struct {
-        uint16_t DestinationDC, SourceDC;
-    } L;
-    L.SourceDC = GetFinanceItemBackgroundDC(ItemIndex, Window);
-    L.DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
-    BitBlt(L.DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
-           EXTENT(Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Right),
-           EXTENT(Window->ItemBounds[ItemIndex].Top, Window->ItemBounds[ItemIndex].Bottom), L.SourceDC,
+    uint16_t SourceDC, DestinationDC;
+    SourceDC = GetFinanceItemBackgroundDC(ItemIndex, Window);
+    DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
+    BitBlt(DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
+           Window->ItemBounds[ItemIndex].Right - Window->ItemBounds[ItemIndex].Left + 1,
+           Window->ItemBounds[ItemIndex].Bottom - Window->ItemBounds[ItemIndex].Top + 1, SourceDC,
            Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top, SRCCOPY);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e0dea */
 /* Style: 0 and 4 to 7 write a number; 4 to 7 first restore the background under it. */
 #define TEXT_BOUNDS Window->ItemBounds[ItemIndex]
 #define DRAW_ITEM_TEXT(Font, X, Y, Alignment)                                                                          \
-    DrawBitmapText(L.Image, Font, X, Y, EXTENT(TEXT_BOUNDS.Left, TEXT_BOUNDS.Right), 0, Alignment, L.Text)
-/* FRAME 260 */
+    DrawBitmapText(Image, Font, X, Y, TEXT_BOUNDS.Right - TEXT_BOUNDS.Left + 1, 0, Alignment, Text)
 void DrawFinanceText(int8_t ItemIndex, int8_t Style, uint8_t *TextArg, TFinanceWindowState *Window)
 {
-    struct {
-        TObject Image;
-        uint8_t Text[256];
-    } L;
-    StrParam(L.Text, TextArg);
-    _AL = Style;
-    if (_AL == 4 || _AL == 7 || _AL == 5 || _AL == 6)
-        RestoreFinanceItemBackground(ItemIndex, Window);
-    *(void **)&L.Image = SelectFinanceItemImage(ItemIndex, Window);
+    uint8_t Text[256];
+    TObject Image;
+    StrParam(Text, TextArg);
+    switch (Style) {
+        case 4:
+        case 7:
+        case 5:
+        case 6:
+            RestoreFinanceItemBackground(ItemIndex, Window);
+            break;
+    }
+    Image = SelectFinanceItemImage(ItemIndex, Window);
     switch (Style) {
         case 2:
         case 6:
             DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 0);
-            ARM_ENDS();
             break;
         case 1:
         case 5:
         case 9:
             DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 1);
-            ARM_ENDS();
             break;
         case 3:
             DRAW_ITEM_TEXT(1, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 1);
-            ARM_ENDS();
             break;
         case 0:
         case 4:
             DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 2);
-            ARM_ENDS();
             break;
         case 7:
             DRAW_ITEM_TEXT(11, TEXT_BOUNDS.Left, TEXT_BOUNDS.Top, 2);
-            ARM_ENDS();
             break;
         case 8:
             DRAW_ITEM_TEXT(9, TEXT_BOUNDS.Left + 1, TEXT_BOUNDS.Top + 1, 1);
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1100 */
 void RestoreFinanceReleasedItem(uint8_t ItemIndex, TFinanceWindowState *Window)
 {
     RestoreFinanceItemBackground(ItemIndex, Window);
-    _AL = ItemIndex;
-    if (_AL == 23)
-        DrawFinanceText(32, 9, Window->WindowLabels + 0x400, Window);
-    else if (_AL == 24)
-        DrawFinanceText(33, 9, Window->WindowLabels + 0x500, Window);
-    else if (_AL == 15)
-        DrawFinanceText(16, 9, Window->CloseLabelBank, Window);
+    switch (ItemIndex) {
+        case 23:
+            DrawFinanceText(32, 9, Window->WindowLabels[4], Window);
+            break;
+        case 24:
+            DrawFinanceText(33, 9, Window->WindowLabels[5], Window);
+            break;
+        case 15:
+            DrawFinanceText(16, 9, Window->CloseLabelBank, Window);
+            break;
+    }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1178 */
-/* FRAME 4 */
 void DrawFinancePressedItem(int8_t ItemIndex, TFinanceWindowState *Window)
 {
-    struct {
-        uint16_t DestinationDC, SourceDC;
-    } L;
-    L.DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
-    _AL = ItemIndex;
-    if (_AL == 5)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-    else if (_AL == 23 || _AL == 24)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_LOAN_BITMAP]));
-    else if (_AL == 20 || _AL == 18)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[8]));
-    else if (_AL == 21 || _AL == 19)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[10]));
-    else if (_AL == 15)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_CLOSE_BITMAP]));
-    BitBlt(L.DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
-           EXTENT(Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Right),
-           EXTENT(Window->ItemBounds[ItemIndex].Top, Window->ItemBounds[ItemIndex].Bottom), L.SourceDC, 0, 0, SRCCOPY);
-    _AL = ItemIndex;
-    if (_AL == 23)
-        DrawFinanceText(32, 8, Window->WindowLabels + 0x400, Window);
-    else if (_AL == 24)
-        DrawFinanceText(33, 8, Window->WindowLabels + 0x500, Window);
-    else if (_AL == 15)
-        DrawFinanceText(16, 8, Window->CloseLabelBank, Window);
+    uint16_t SourceDC, DestinationDC;
+    DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
+    switch (ItemIndex) {
+        case 5:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+            break;
+        case 23:
+        case 24:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_LOAN_BITMAP]));
+            break;
+        case 20:
+        case 18:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[8]));
+            break;
+        case 21:
+        case 19:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[10]));
+            break;
+        case 15:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_CLOSE_BITMAP]));
+            break;
+    }
+    BitBlt(DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
+           Window->ItemBounds[ItemIndex].Right - Window->ItemBounds[ItemIndex].Left + 1,
+           Window->ItemBounds[ItemIndex].Bottom - Window->ItemBounds[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
+    switch (ItemIndex) {
+        case 23:
+            DrawFinanceText(32, 8, Window->WindowLabels[4], Window);
+            break;
+        case 24:
+            DrawFinanceText(33, 8, Window->WindowLabels[5], Window);
+            break;
+        case 15:
+            DrawFinanceText(16, 8, Window->CloseLabelBank, Window);
+            break;
+    }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1345 */
-/* FRAME 16 */
 int32_t SumRecentFinanceHistory(uint8_t SeriesIndex, TFinanceWindowState *Window)
 {
-    int32_t Result;
-    struct {
-        int32_t Total;
-        uint8_t Unused, SampleIndex;
-    } L;
+    uint8_t SampleIndex;
+    int32_t Total;
     const TFinanceHistory *With; /* with Window->HistoryGraphs[4] */
     uint8_t LastSample;
     With = &Window->HistoryGraphs[4 - 2];
-    L.Total = 0;
+    Total = 0;
     LastSample = MinInt32((uint16_t)With->Count, 12);
-    L.SampleIndex = 1;
-    if (L.SampleIndex <= LastSample) {
-        for (;; L.SampleIndex++) {
-            _SI = SeriesIndex << 2;
-            _CX = L.SampleIndex;
-            _DX = With->First;
-            L.Total = LONG_SUM(
-                L.Total, *(int32_t *)((uint8_t *)With->Rows[(With->Count + (int)_DX - (int)_CX) % 120] + _SI - 4));
-            if (L.SampleIndex == LastSample)
-                break;
-        }
+    for (SampleIndex = 1; SampleIndex <= LastSample; SampleIndex++) {
+        Total = With->Rows[(With->Count + With->First - SampleIndex) % 120][SeriesIndex - 1] + Total;
     }
-    Result = L.Total;
-    return Result;
+    return Total;
 }
 #endif
 
@@ -485,9 +452,7 @@ int32_t SumRecentFinanceHistory(uint8_t SeriesIndex, TFinanceWindowState *Window
 /* ADDRESS: MAIN 0x000e13f1 */
 int32_t GetFinanceAccountValue(int8_t AccountIndex, TFinanceWindowState *Window)
 {
-    int32_t Result;
-    Result = ACCOUNT_VALUE(Window, AccountIndex);
-    return Result;
+    return ACCOUNT_VALUE(Window, AccountIndex);
 }
 #endif
 
@@ -501,16 +466,13 @@ void AddFinanceAccountValue(int8_t AccountIndex, int32_t Amount, TFinanceWindowS
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1452 */
-/* FRAME 2 */
 void RefreshFinanceAccountTotals(TFinanceWindowState *Window)
 {
     int8_t AccountIndex;
     ACCOUNT_VALUE(Window, PERIOD_TOTAL_ACCOUNT) = 0;
-    for (AccountIndex = FIRST_PERIOD_ACCOUNT;; AccountIndex++) {
+    for (AccountIndex = FIRST_PERIOD_ACCOUNT; AccountIndex <= LAST_PERIOD_ACCOUNT; AccountIndex++) {
         ACCOUNT_VALUE(Window, PERIOD_TOTAL_ACCOUNT) =
             ACCOUNT_VALUE(Window, AccountIndex) + ACCOUNT_VALUE(Window, PERIOD_TOTAL_ACCOUNT);
-        if (AccountIndex == LAST_PERIOD_ACCOUNT)
-            break;
     }
     RefreshFinanceAccountSummary(Window);
     RedrawFinanceWindow(Window);
@@ -519,7 +481,6 @@ void RefreshFinanceAccountTotals(TFinanceWindowState *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e14b4 */
-/* FRAME 4 */
 void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceWindowState *Window)
 {
     uint16_t DestinationDC, SourceDC;
@@ -529,59 +490,46 @@ void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceW
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e151b */
 /* FRAME 32 */
 void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TFinanceWindowState *Window)
 {
-    struct {
-        int Last;
-        double Delta, Interpolated, Step;
-        int SwapCoordinate, Coordinate;
-    } L;
-    if (RIGHT_FIRST(_CX, INT_ABS(Y1 - Y2), >, INT_ABS(X1 - X2))) {
+    int Coordinate, SwapCoordinate;
+    double Step, Interpolated, Delta;
+    int Last;
+    if (INT_ABS(Y1 - Y2) > INT_ABS(X1 - X2)) {
         if (Y1 > Y2) {
-            L.SwapCoordinate = Y1;
+            SwapCoordinate = Y1;
             Y1 = Y2;
-            Y2 = L.SwapCoordinate;
-            L.SwapCoordinate = X1;
+            Y2 = SwapCoordinate;
+            SwapCoordinate = X1;
             X1 = X2;
-            X2 = L.SwapCoordinate;
+            X2 = SwapCoordinate;
         }
-        L.Delta = (int32_t)(X2 - X1);
-        L.Step = L.Delta / (int32_t)(Y2 - Y1);
-        L.Interpolated = X1;
+        Delta = (int32_t)(X2 - X1);
+        Step = Delta / (int32_t)(Y2 - Y1);
+        Interpolated = X1;
         DrawFinanceGraphPoint(ColorIndex, X1, Y1, Window);
-        L.Last = Y2;
-        _AX = Y1 + 1;
-        if ((int)_AX <= L.Last)
-            for (L.Coordinate = _AX;; L.Coordinate++) {
-                L.Interpolated = L.Interpolated + L.Step;
-                DrawFinanceGraphPoint(ColorIndex, (int)ROUND(L.Interpolated), L.Coordinate, Window);
-                if (L.Coordinate == L.Last)
-                    break;
-            }
+        Last = Y2;
+        for (Coordinate = Y1 + 1; Coordinate <= Last; Coordinate++) {
+            Interpolated = Interpolated + Step;
+            DrawFinanceGraphPoint(ColorIndex, (int)ROUND(Interpolated), Coordinate, Window);
+        }
     } else {
-        L.Delta = (int32_t)(Y2 - Y1);
-        L.Step = L.Delta / (int32_t)(X2 - X1);
-        L.Interpolated = Y1;
+        Delta = (int32_t)(Y2 - Y1);
+        Step = Delta / (int32_t)(X2 - X1);
+        Interpolated = Y1;
         DrawFinanceGraphPoint(ColorIndex, X1, Y1, Window);
-        L.Last = X2;
-        _AX = X1 + 1;
-        if ((int)_AX <= L.Last)
-            for (L.Coordinate = _AX;; L.Coordinate++) {
-                L.Interpolated = L.Interpolated + L.Step;
-                DrawFinanceGraphPoint(ColorIndex, L.Coordinate, (int)ROUND(L.Interpolated), Window);
-                if (L.Coordinate == L.Last)
-                    break;
-            }
+        Last = X2;
+        for (Coordinate = X1 + 1; Coordinate <= Last; Coordinate++) {
+            Interpolated = Interpolated + Step;
+            DrawFinanceGraphPoint(ColorIndex, Coordinate, (int)ROUND(Interpolated), Window);
+        }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e16b7 */
 /* STRING RESULT */ extern void GetEarlierCalendarMonthName(uint8_t *Result, int32_t Months, void *Calendar);
@@ -590,93 +538,86 @@ void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TF
 /* STRING RESULT */ extern void FormatCalendarYear(uint8_t *Result, void *Calendar);
 #define GRAPH_BOUNDS (Window->ItemBounds[111])
 /* the graph's X at sample Number, and its Y for the history row at Sample */
-#define GRAPH_X(Number)                                                                                                \
-    (int)LONG_SUM(LONG_QUOTIENT(L.With->Count - 1, LONG_PRODUCT(L.Width, Number)), (int32_t)GRAPH_BOUNDS.Left)
-#define GRAPH_Y(Sample) (int)ROUND((L.With->Rows[(int)((Sample) % 120)] - 1)[(int)L.Series] * L.Scale + L.Origin)
+#define GRAPH_X(Number) (int)((int32_t)GRAPH_BOUNDS.Left + (int32_t)((Number) * Width) / (With->Count - 1))
+#define GRAPH_Y(Sample) (int)ROUND((With->Rows[(int)((Sample) % 120)] - 1)[(int)Series] * Scale + Origin)
 #define DRAW_AMOUNT(Item, Amount)                                                                                      \
     DrawFinanceText(Item, 2,                                                                                           \
-                    (FormatScaledInteger(L.Shared.Text.First, Amount),                                                 \
-                     PStrCat(L.Shared.Text.First, CODE_LITERAL(0x16B5)), /* _ */                                       \
-                     PStrCat(L.Shared.Text.First, CommonCaptionsPtr[5]), L.Shared.Text.First),                         \
+                    (FormatScaledInteger(Shared.Text.First, Amount),                                                   \
+                     PStrCat(Shared.Text.First, CODE_LITERAL(0x16B5)), /* _ */                                         \
+                     PStrCat(Shared.Text.First, CommonCaptionsPtr[5]), Shared.Text.First),                             \
                     Window)
 #define DRAW_NUMBER(Item, Amount)                                                                                      \
-    DrawFinanceText(Item, 0, (IntToStr(L.Shared.Text.First, Amount), L.Shared.Text.First), Window)
+    DrawFinanceText(Item, 0, (IntToStr(Shared.Text.First, Amount), Shared.Text.First), Window)
 /* FRAME 568 */
 void DrawFinanceHistoryGraphs(TFinanceWindowState *Window)
 {
-    struct {
-        union {
-            struct {
-                uint8_t Second[256], First[256];
-            } Text;
-            struct {
-                uint8_t Unused[506];
-                int32_t Last;
-            } Loop;
-            struct {
-                uint8_t Unused[508];
-                int32_t Difference;
-            } Wide;
-        } Shared;
-        TFinanceHistory *With; /* with Window->HistoryGraphs^[ViewMode] */
-        int32_t Sample, Series, Width;
-        double Top, Bottom, Span, Origin, Scale;
-    } L;
-    _AL = Window->ViewMode;
-    if (_AL >= 2 && _AL <= 5) {
-        L.With = &(Window->HistoryGraphs - 2)[(int8_t)Window->ViewMode];
-        L.Shared.Wide.Difference = LONG_DIFFERENCE(L.With->MinValue / 2, L.With->MaxValue / 2);
-        L.Span = L.Shared.Wide.Difference;
-        if (L.Span != CODE_SINGLE(0x16AB, 0)) {
-            L.Shared.Loop.Last = GRAPH_BOUNDS.Bottom - 1;
-            L.Bottom = L.Shared.Loop.Last;
-            L.Top = GRAPH_BOUNDS.Top;
-            L.Scale = (L.Top - L.Bottom) / L.Span / CODE_SINGLE(0x16AF, 2);
-            L.Origin = (L.With->MaxValue * L.Bottom - L.With->MinValue * L.Top) / L.Span / CODE_SINGLE(0x16AF, 2);
-            L.Width = GRAPH_BOUNDS.Right - 1 - GRAPH_BOUNDS.Left;
-            L.Series = (uint16_t)ActorCountBytes[1];
-            if (L.Series >= 1)
-                for (;; L.Series--) {
-                    L.Shared.Loop.Last = L.With->Count - 1;
-                    L.Sample = 1;
-                    if (L.Sample <= L.Shared.Loop.Last)
-                        for (;; L.Sample++) {
-                            DrawFinanceGraphLine(
-                                OwnerPaletteIndices[(int)L.Series], GRAPH_X(LONG_DIFFERENCE(1, L.Sample)),
-                                GRAPH_Y(LONG_DIFFERENCE(1, (int32_t)(uint16_t)L.With->First + L.Sample)),
-                                GRAPH_X(L.Sample), GRAPH_Y((int32_t)(uint16_t)L.With->First + L.Sample), Window);
-                            if (L.Sample == L.Shared.Loop.Last)
-                                break;
-                        }
-                    if (L.Series == 1)
-                        break;
+    double Scale, Origin, Span, Bottom, Top;
+    int32_t Width, Series, Sample;
+    const TFinanceHistory *With; /* with Window->HistoryGraphs^[ViewMode] */
+    union {
+        struct {
+            uint8_t Second[256], First[256];
+        } Text;
+        struct {
+            uint8_t Unused[506];
+            int32_t Last;
+        } Loop;
+        struct {
+            uint8_t Unused[508];
+            int32_t Difference;
+        } Wide;
+    } Shared;
+    switch (Window->ViewMode) {
+        case 2 ... 5:
+            With = &Window->HistoryGraphs[(int8_t)Window->ViewMode - 2];
+            Shared.Wide.Difference = With->MaxValue / 2 - With->MinValue / 2;
+            Span = Shared.Wide.Difference;
+            if (Span != CODE_SINGLE(0x16AB, 0)) {
+                Shared.Loop.Last = GRAPH_BOUNDS.Bottom - 1;
+                Bottom = Shared.Loop.Last;
+                Top = GRAPH_BOUNDS.Top;
+                Scale = (Top - Bottom) / Span / CODE_SINGLE(0x16AF, 2);
+                Origin = (With->MaxValue * Bottom - With->MinValue * Top) / Span / CODE_SINGLE(0x16AF, 2);
+                Width = GRAPH_BOUNDS.Right - 1 - GRAPH_BOUNDS.Left;
+                for (Series = (uint16_t)ActorCountBytes[1]; Series >= 1; Series--) {
+                    Shared.Loop.Last = With->Count - 1;
+                    for (Sample = 1; Sample <= Shared.Loop.Last; Sample++) {
+                        DrawFinanceGraphLine(OwnerPaletteIndices[(int)Series], GRAPH_X(Sample - 1),
+                                             GRAPH_Y((int32_t)(uint16_t)With->First + Sample - 1), GRAPH_X(Sample),
+                                             GRAPH_Y((int32_t)(uint16_t)With->First + Sample), Window);
+                    }
                 }
-        }
-        DrawFinanceText(
-            116, 2,
-            (GetEarlierCalendarMonthName(L.Shared.Text.First, 120, GameCalendar),
-             PStrCat(L.Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
-             PStrCat(L.Shared.Text.First,
-                     (FormatEarlierCalendarYear(L.Shared.Text.Second, 10, GameCalendar), L.Shared.Text.Second)),
-             L.Shared.Text.First),
-            Window);
-        DrawFinanceText(117, 0,
-                        (GetCalendarMonthName(L.Shared.Text.First, GameCalendar),
-                         PStrCat(L.Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
-                         PStrCat(L.Shared.Text.First,
-                                 (FormatCalendarYear(L.Shared.Text.Second, GameCalendar), L.Shared.Text.Second)),
-                         L.Shared.Text.First),
-                        Window);
-        _AL = Window->ViewMode;
-        if (_AL == 2 || _AL == 3) {
-            DRAW_AMOUNT(113, L.With->MaxValue);
-            DRAW_AMOUNT(114, (L.With->MaxValue + L.With->MinValue) / 2);
-            DRAW_AMOUNT(115, L.With->MinValue);
-        } else if (_AL == 4 || _AL == 5) {
-            DRAW_NUMBER(113, L.With->MaxValue);
-            DRAW_NUMBER(114, (L.With->MaxValue + L.With->MinValue) / 2);
-            DRAW_NUMBER(115, L.With->MinValue);
-        }
+            }
+            DrawFinanceText(
+                116, 2,
+                (GetEarlierCalendarMonthName(Shared.Text.First, 120, GameCalendar),
+                 PStrCat(Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
+                 PStrCat(Shared.Text.First,
+                         (FormatEarlierCalendarYear(Shared.Text.Second, 10, GameCalendar), Shared.Text.Second)),
+                 Shared.Text.First),
+                Window);
+            DrawFinanceText(
+                117, 0,
+                (GetCalendarMonthName(Shared.Text.First, GameCalendar),
+                 PStrCat(Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
+                 PStrCat(Shared.Text.First, (FormatCalendarYear(Shared.Text.Second, GameCalendar), Shared.Text.Second)),
+                 Shared.Text.First),
+                Window);
+            switch (Window->ViewMode) {
+                case 2:
+                case 3:
+                    DRAW_AMOUNT(113, With->MaxValue);
+                    DRAW_AMOUNT(114, (With->MaxValue + With->MinValue) / 2);
+                    DRAW_AMOUNT(115, With->MinValue);
+                    break;
+                case 4:
+                case 5:
+                    DRAW_NUMBER(113, With->MaxValue);
+                    DRAW_NUMBER(114, (With->MaxValue + With->MinValue) / 2);
+                    DRAW_NUMBER(115, With->MinValue);
+                    break;
+            }
+            break;
     }
 }
 #undef GRAPH_BOUNDS
@@ -685,14 +626,13 @@ void DrawFinanceHistoryGraphs(TFinanceWindowState *Window)
 #undef DRAW_AMOUNT
 #undef DRAW_NUMBER
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1ba5 */
 #define HIDE_CONTROL(Name, Background)                                                                                 \
     if (Window->Name.Enabled != 0)                                                                                     \
         VMT_METHOD(TRestoreMethod, Window->Name, VMT_DISABLE)                                                          \
-    (*(TObject *)&Window->Image, &Window->Bitmaps[Background], &Window->Name)
+    (Window->Image, &Window->Bitmaps[Background], &Window->Name)
 #define HIDE_VALUE_CONTROLS(Background)                                                                                \
     HIDE_CONTROL(ValueToggle.Label.Control, Background);                                                               \
     HIDE_CONTROL(PrimaryCaption.Control, Background);                                                                  \
@@ -700,13 +640,16 @@ void DrawFinanceHistoryGraphs(TFinanceWindowState *Window)
     HIDE_CONTROL(ValueCaption.Control, Background)
 void HideFinanceValueControls(TFinanceWindowState *Window)
 {
-    _AL = Window->ViewMode;
-    if (_AL == 0)
-        ;
-    else if (_AL == 1) {
-        HIDE_VALUE_CONTROLS(FINANCE_MODE_1_BITMAP);
-    } else {
-        HIDE_VALUE_CONTROLS(FINANCE_OTHER_MODE_BITMAP);
+    switch (Window->ViewMode) {
+        case 0:
+
+            break;
+        case 1:
+            HIDE_VALUE_CONTROLS(FINANCE_MODE_1_BITMAP);
+            break;
+        default:
+            HIDE_VALUE_CONTROLS(FINANCE_OTHER_MODE_BITMAP);
+            break;
     }
 }
 #endif
@@ -715,11 +658,10 @@ void HideFinanceValueControls(TFinanceWindowState *Window)
 /* ADDRESS: MAIN 0x000e1d1f */
 #define DRAW_CONTROL(Name)                                                                                             \
     if (Window->Name.Enabled == 0)                                                                                     \
-        VMT_METHOD(TDrawMethod, Window->Name, VMT_ENABLE)(*(TObject *)&Window->Image, &Window->Name);                  \
+        VMT_METHOD(TDrawMethod, Window->Name, VMT_ENABLE)(Window->Image, &Window->Name);                               \
     VMT_METHOD(TRestoreMethod, Window->Name, VMT_RESTORE_BACKGROUND)                                                   \
-    (*(TObject *)&Window->Image, &Window->Bitmaps[FINANCE_MODE_0_BITMAP], &Window->Name);                              \
-    VMT_METHOD(TDrawMethod, Window->Name, VMT_DRAW)(*(TObject *)&Window->Image, &Window->Name)
-/* FRAME 256 */
+    (Window->Image, &Window->Bitmaps[FINANCE_MODE_0_BITMAP], &Window->Name);                                           \
+    VMT_METHOD(TDrawMethod, Window->Name, VMT_DRAW)(Window->Image, &Window->Name)
 void RefreshFinanceValueCaptions(TFinanceWindowState *Window)
 {
     uint8_t Temp[256];
@@ -763,25 +705,21 @@ void DrawFinanceHeading(TFinanceWindowState *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e1f79 */
-/* FRAME 6 */
 void DrawFinanceMenuSelection(TFinanceWindowState *Window)
 {
-    struct {
-        uint8_t Unused;
-        int8_t SelectedItemIndex;
-        uint16_t DestinationDC, SourceDC;
-    } L;
+    uint16_t SourceDC, DestinationDC;
+    int8_t SelectedItemIndex;
     RestoreFinanceItemBackground(8, Window);
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_MENU_BITMAP]));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Menu));
-    L.SelectedItemIndex = FinanceSelectedItems[(int8_t)Window->ViewMode];
-    BitBlt(L.DestinationDC, Window->ItemBounds[L.SelectedItemIndex].Left, Window->ItemBounds[L.SelectedItemIndex].Top,
-           EXTENT(Window->ItemBounds[L.SelectedItemIndex].Left, Window->ItemBounds[L.SelectedItemIndex].Right),
-           EXTENT(Window->ItemBounds[L.SelectedItemIndex].Top, Window->ItemBounds[L.SelectedItemIndex].Bottom),
-           L.SourceDC, Window->ItemBounds[L.SelectedItemIndex].Left - Window->ItemBounds[9].Left,
-           Window->ItemBounds[L.SelectedItemIndex].Top - Window->ItemBounds[9].Top, SRCCOPY);
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_MENU_BITMAP]));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Menu));
+    SelectedItemIndex = FinanceSelectedItems[(int8_t)Window->ViewMode];
+    BitBlt(DestinationDC, Window->ItemBounds[SelectedItemIndex].Left, Window->ItemBounds[SelectedItemIndex].Top,
+           Window->ItemBounds[SelectedItemIndex].Right - Window->ItemBounds[SelectedItemIndex].Left + 1,
+           Window->ItemBounds[SelectedItemIndex].Bottom - Window->ItemBounds[SelectedItemIndex].Top + 1, SourceDC,
+           Window->ItemBounds[SelectedItemIndex].Left - Window->ItemBounds[9].Left,
+           Window->ItemBounds[SelectedItemIndex].Top - Window->ItemBounds[9].Top, SRCCOPY);
     RestoreFinanceReleasedItem(15, Window);
-    VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_DRAW)(*(TObject *)&Window->Menu, &Window->MenuButton);
+    VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_DRAW)(Window->Menu, &Window->MenuButton);
     TControl__Repaint(Window->Menu);
 }
 #endif
@@ -796,13 +734,10 @@ void SetFinanceViewMode(uint8_t Mode, TFinanceWindowState *Window)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e210a */
 /* the current sample of Actor's series */
-#define SAMPLE                                                                                                         \
-    (*(int32_t *)(_SI = ActorIndex << 2,                                                                               \
-                  (uint8_t *)With->Rows[RIGHT_FIRST(_DX, With->First, +, With->Count) % 120] + _SI - 4))
+#define SAMPLE With->Rows[(With->First + With->Count) % 120][ActorIndex - 1]
 #define ADVANCE_SAMPLE                                                                                                 \
     if (With->Count < 120)                                                                                             \
         With->Count++;                                                                                                 \
@@ -814,7 +749,6 @@ void SetFinanceViewMode(uint8_t Mode, TFinanceWindowState *Window)
     With->MinValue = MinInt32(SAMPLE, With->MinValue);                                                                 \
     With->MaxValue = MaxInt32(-With->MinValue, With->MaxValue);                                                        \
     With->MinValue = MinInt32(With->MinValue, -With->MaxValue)
-/* FRAME 8 */
 void RecordFinanceHistorySample(TFinanceWindowState *Window)
 {
     uint8_t ActorIndex;
@@ -823,57 +757,36 @@ void RecordFinanceHistorySample(TFinanceWindowState *Window)
     /* HistoryGraphs^[2]: the balances without the loans */
     With = &Window->HistoryGraphs[0];
     LastActor = ActorCountBytes[1];
-    ActorIndex = 1;
-    if (ActorIndex <= LastActor) {
-        for (;; ActorIndex++) {
-            LONG_STORE(LONG_DIFFERENCE(GetActorLoanBalance(ActorIndex), GetActorBalance(ActorIndex)), &SAMPLE);
-            WIDEN_SCALE;
-            if (ActorIndex == LastActor)
-                break;
-        }
+    for (ActorIndex = 1; ActorIndex <= LastActor; ActorIndex++) {
+        SAMPLE = GetActorBalance(ActorIndex) - GetActorLoanBalance(ActorIndex);
+        WIDEN_SCALE;
     }
     ADVANCE_SAMPLE;
     /* [3]: the net worths */
     With = &Window->HistoryGraphs[1];
     LastActor = ActorCountBytes[1];
-    ActorIndex = 1;
-    if (ActorIndex <= LastActor) {
-        for (;; ActorIndex++) {
-            LONG_STORE(ComputeActorNetWorth(ActorIndex), &SAMPLE);
-            WIDEN_SCALE;
-            if (ActorIndex == LastActor)
-                break;
-        }
+    for (ActorIndex = 1; ActorIndex <= LastActor; ActorIndex++) {
+        SAMPLE = ComputeActorNetWorth(ActorIndex);
+        WIDEN_SCALE;
     }
     ADVANCE_SAMPLE;
     /* [4]: the class zero counts, under an even maximum */
     With = &Window->HistoryGraphs[2];
     LastActor = ActorCountBytes[1];
-    ActorIndex = 1;
-    if (ActorIndex <= LastActor) {
-        for (;; ActorIndex++) {
-            LONG_STORE(GetActorClassZeroCount(ActorIndex), &SAMPLE);
-            With->MaxValue = LONG_PRODUCT(2, (MaxInt32(SAMPLE, With->MaxValue) + 1) / 2);
-            if (ActorIndex == LastActor)
-                break;
-        }
+    for (ActorIndex = 1; ActorIndex <= LastActor; ActorIndex++) {
+        SAMPLE = GetActorClassZeroCount(ActorIndex);
+        With->MaxValue = (MaxInt32(SAMPLE, With->MaxValue) + 1) / 2 * 2;
     }
     ADVANCE_SAMPLE;
     /* [5]: the ratings */
     With = &Window->HistoryGraphs[3];
     LastActor = ActorCountBytes[1];
-    ActorIndex = 1;
-    if (ActorIndex <= LastActor) {
-        for (;; ActorIndex++) {
-            LONG_STORE((uint16_t)ActorStatusPtr->Ratings[ActorIndex - 1], &SAMPLE);
-            if (ActorIndex == LastActor)
-                break;
-        }
+    for (ActorIndex = 1; ActorIndex <= LastActor; ActorIndex++) {
+        SAMPLE = (uint16_t)ActorStatusPtr->Ratings[ActorIndex - 1];
     }
     ADVANCE_SAMPLE;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e2617 */
@@ -898,7 +811,6 @@ void RefreshFinanceSelection(TFinanceWindowState *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e2653 */
-/* FRAME 2 */
 void ClearFinanceAccountValues(TFinanceWindowState *Window)
 {
     int8_t PreviousIndex, CurrentIndex;
@@ -915,7 +827,6 @@ void ClearFinanceAccountValues(TFinanceWindowState *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e269d */
-/* FRAME 2 */
 void RollFinanceAccountValues(TFinanceWindowState *Window)
 {
     int8_t PreviousIndex, CurrentIndex;
@@ -932,66 +843,52 @@ void RollFinanceAccountValues(TFinanceWindowState *Window)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e270f */
 /* the account's value, in the warning color when it is negative */
 #define DRAW_ACCOUNT(Index)                                                                                            \
     if (ACCOUNT_VALUE(Window, Index) >= 0) {                                                                           \
-        DrawFinanceText(Index, 4, (FormatScaledInteger(L.Temp, ACCOUNT_VALUE(Window, Index)), L.Temp), Window);        \
-        ARM_ENDS();                                                                                                    \
+        DrawFinanceText(Index, 4, (FormatScaledInteger(Temp, ACCOUNT_VALUE(Window, Index)), Temp), Window);            \
     } else                                                                                                             \
-        DrawFinanceText(Index, 7, (FormatScaledInteger(L.Temp, ACCOUNT_VALUE(Window, Index)), L.Temp), Window)
-/* FRAME 258 */
+        DrawFinanceText(Index, 7, (FormatScaledInteger(Temp, ACCOUNT_VALUE(Window, Index)), Temp), Window)
 void DrawFinanceAccountValues(TFinanceWindowState *Window)
 {
-    struct {
-        uint8_t Temp[256];
-        uint8_t Unused;
-        int8_t ItemIndex;
-    } L;
-    _AL = Window->ViewMode;
-    if (_AL == 0) {
-        DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Window);
-        DrawFinanceText(26, 4,
-                        (FormatScaledInteger(L.Temp, ComputeActorCompanyCharge(1)),
-                         PStrCat(L.Temp, CODE_LITERAL(0x270D)), /* a space */
-                         PStrCat(L.Temp, CommonCaptionsPtr[5]), L.Temp),
-                        Window);
-        DrawFinanceText(27, 5, RenovationCaptionsPtr[RenovationPeriods[0]], Window);
-        for (L.ItemIndex = BALANCE_ACCOUNT;; L.ItemIndex++) {
-            DRAW_ACCOUNT(L.ItemIndex);
-            if (L.ItemIndex == NET_ACCOUNT)
-                break;
-        }
-    } else if (_AL == 1) {
-        for (L.ItemIndex = FIRST_FINANCE_ACCOUNT;; L.ItemIndex++) {
-            DRAW_ACCOUNT(L.ItemIndex);
-            if (L.ItemIndex == NET_ACCOUNT)
-                break;
-        }
+    int8_t ItemIndex;
+    uint8_t Temp[256];
+    switch (Window->ViewMode) {
+        case 0:
+            DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Window);
+            DrawFinanceText(26, 4,
+                            (FormatScaledInteger(Temp, ComputeActorCompanyCharge(1)),
+                             PStrCat(Temp, CODE_LITERAL(0x270D)), /* a space */
+                             PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
+                            Window);
+            DrawFinanceText(27, 5, RenovationCaptionsPtr[RenovationPeriods[0]], Window);
+            for (ItemIndex = BALANCE_ACCOUNT; ItemIndex <= NET_ACCOUNT; ItemIndex++) {
+                DRAW_ACCOUNT(ItemIndex);
+            }
+            break;
+        case 1:
+            for (ItemIndex = FIRST_FINANCE_ACCOUNT; ItemIndex <= NET_ACCOUNT; ItemIndex++) {
+                DRAW_ACCOUNT(ItemIndex);
+            }
+            break;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e28d3 */
 #define DRAW_LABELS(First, Last, Style, Text)                                                                          \
-    for (L.ItemIndex = First;; L.ItemIndex++) {                                                                        \
-        DrawFinanceText(L.ItemIndex, Style, Text, Window);                                                             \
-        if (L.ItemIndex == (Last))                                                                                     \
+    for (ItemIndex = First;; ItemIndex++) {                                                                            \
+        DrawFinanceText(ItemIndex, Style, Text, Window);                                                               \
+        if (ItemIndex == (Last))                                                                                       \
             break;                                                                                                     \
     }
-#define ITEM_LABEL ((TCaption *)Window->WindowLabels - 28)[L.ItemIndex]
-/* FRAME 2 */
+#define ITEM_LABEL Window->WindowLabels[ItemIndex - 28]
 void DrawFinanceViewLabels(TFinanceWindowState *Window)
 {
-    struct {
-        uint8_t Unused;
-        int8_t ItemIndex;
-    } L;
+    int8_t ItemIndex;
     switch ((int8_t)Window->ViewMode) {
         case 0: /* the one-pass loops are the original's */
             DRAW_LABELS(28, 28, 2, ITEM_LABEL)
@@ -1014,7 +911,6 @@ void DrawFinanceViewLabels(TFinanceWindowState *Window)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e2ab8 */
@@ -1022,7 +918,7 @@ void RefreshFinanceAccountSummary(TFinanceWindowState *Window)
 {
     ACCOUNT_VALUE(Window, 0x6C) = GetActorBalance(1);
     ACCOUNT_VALUE(Window, 0x6D) = -GetActorLoanBalance(1);
-    ACCOUNT_VALUE(Window, 0x6E) = LONG_DIFFERENCE(GetActorLoanBalance(1), GetActorBalance(1));
+    ACCOUNT_VALUE(Window, 0x6E) = GetActorBalance(1) - GetActorLoanBalance(1);
 }
 #endif
 
@@ -1071,119 +967,93 @@ void CloseFinanceWindow(void *Window)
 /* ADDRESS: MAIN 0x000e2bfa */
 #define FIRST_FINANCE_LABEL 28
 #define LAST_FINANCE_LABEL 52
-/* FRAME 770 */
 void LoadFinanceWindowData(TFinanceWindowState *Finance)
 {
-    struct {
-        uint8_t Temp[256];
-        uint8_t LineText[256];
-        uint8_t InputFile[256];
-        int8_t CoordinateIndex, ItemIndex;
-    } L;
-    AssignText(L.InputFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2BE0)), L.Temp)); /* Geldmenu.txt */
-    ResetText(L.InputFile);
-    READ_LINE_OR_HALT(L.InputFile, L.LineText);
-    for (L.ItemIndex = FIRST_FINANCE_LABEL;; L.ItemIndex++) {
-        READ_LINE_OR_HALT(L.InputFile, L.LineText);
-        PStrStore(L.LineText, ((TCaption *)Finance->WindowLabels - FIRST_FINANCE_LABEL)[L.ItemIndex], 255);
-        if (L.ItemIndex == LAST_FINANCE_LABEL)
-            break;
+    int8_t ItemIndex, CoordinateIndex;
+    uint8_t InputFile[256];
+    uint8_t LineText[256];
+    uint8_t Temp[256];
+    AssignText(InputFile,
+               (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x2BE0)), Temp)); /* Geldmenu.txt */
+    ResetText(InputFile);
+    READ_LINE_OR_HALT(InputFile, LineText);
+    for (ItemIndex = FIRST_FINANCE_LABEL; ItemIndex <= LAST_FINANCE_LABEL; ItemIndex++) {
+        READ_LINE_OR_HALT(InputFile, LineText);
+        PStrStore(LineText, Finance->WindowLabels[ItemIndex - FIRST_FINANCE_LABEL], 255);
     }
-    READ_LINE(L.InputFile, L.LineText);
-    PStrStore(L.LineText, Finance->CloseLabelBank, 255);
-    CloseText(L.InputFile);
-    AssignText(L.InputFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2BED)), L.Temp)); /* Geldmenu.dat */
-    ResetText(L.InputFile);
-    for (L.ItemIndex = 0;; L.ItemIndex++) {
-        if (Eof(L.InputFile) == 0) {
-            ReadLnEnd(L.InputFile);
-            ARM_ENDS();
-        } else
+    READ_LINE(InputFile, LineText);
+    PStrStore(LineText, Finance->CloseLabelBank, 255);
+    CloseText(InputFile);
+    AssignText(InputFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2BED)), Temp)); /* Geldmenu.dat */
+    ResetText(InputFile);
+    for (ItemIndex = 0; ItemIndex <= 117; ItemIndex++) {
+        if (Eof(InputFile) == 0)
+            ReadLnEnd(InputFile);
+        else
             Halt(0);
-        for (L.CoordinateIndex = 0;; L.CoordinateIndex++) {
-            _CX = (uint16_t)ReadInteger(L.InputFile);
-            FAR_CELL(uint16_t, (uint16_t (*)[4])Finance->ItemBounds, L.ItemIndex, L.CoordinateIndex, _DX) = _CX;
-            ReadEnd(L.InputFile);
-            if (L.CoordinateIndex == 3)
-                break;
+        for (CoordinateIndex = 0; CoordinateIndex <= 3; CoordinateIndex++) {
+            ((uint16_t (*)[4])Finance->ItemBounds)[ItemIndex][CoordinateIndex] = (uint16_t)ReadInteger(InputFile);
+            ReadEnd(InputFile);
         }
-        if (L.ItemIndex == 117)
-            break;
     }
-    CloseText(L.InputFile);
+    CloseText(InputFile);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e2e6c */
-#define HISTORY (Window->HistoryGraphs - 2)[L.GraphIndex]
-#ifdef __BORLANDC__
-#define HISTORY_SAMPLE                                                                                                 \
-    (*(int32_t *)(_CX = L.SeriesIndex * 4, _DX = L.SampleIndex * 32, (uint8_t *)&HISTORY + _DX + _CX - 4))
-#else
-#define HISTORY_SAMPLE HISTORY.Rows[L.SampleIndex][L.SeriesIndex - 1]
-#endif
+#define HISTORY Window->HistoryGraphs[GraphIndex - 2]
+#define HISTORY_SAMPLE HISTORY.Rows[SampleIndex][SeriesIndex - 1]
 #define FILL_HISTORY(Value)                                                                                            \
-    for (L.SeriesIndex = 1;; L.SeriesIndex++) {                                                                        \
-        for (L.SampleIndex = 0;; L.SampleIndex++) {                                                                    \
+    for (SeriesIndex = 1; SeriesIndex <= 8; SeriesIndex++) {                                                           \
+        for (SampleIndex = 0; SampleIndex <= 119; SampleIndex++) {                                                     \
             HISTORY_SAMPLE = Value;                                                                                    \
-            if (L.SampleIndex == 119)                                                                                  \
-                break;                                                                                                 \
         }                                                                                                              \
-        if (L.SeriesIndex == 8)                                                                                        \
-            break;                                                                                                     \
     }
-/* FRAME 262 */
 void InitializeFinanceWindow(TFinanceWindowState *Window)
 {
-    struct {
-        uint8_t Temp[256];
-        int SeriesIndex, SampleIndex;
-        int8_t GraphIndex, AccountIndex;
-    } L;
+    int8_t AccountIndex, GraphIndex;
+    int SampleIndex, SeriesIndex;
+    uint8_t Temp[256];
     Window->ViewMode = 0;
-    *(void **)&Window->ItemBounds = GetMem(0x3B0);
-    *(void **)&Window->WindowLabels = GetMem(0x1900);
-    *(void **)&Window->CloseLabelBank = GetMem(0x100);
-    *(void **)&Window->HistoryGraphs = GetMem(0x3C28);
-    for (L.GraphIndex = 2;; L.GraphIndex++) {
-        _AL = L.GraphIndex;
-        if (_AL == 2 || _AL == 3) {
-            HISTORY.MinValue = -1;
-            HISTORY.MaxValue = 1;
-            HISTORY.Count = 1;
-            HISTORY.First = 0;
-            FILL_HISTORY(0);
-            ARM_ENDS();
-        } else if (_AL == 4) {
-            HISTORY.MinValue = 0;
-            HISTORY.MaxValue = 2;
-            HISTORY.Count = 1;
-            HISTORY.First = 0;
-            FILL_HISTORY(0);
-            ARM_ENDS();
-        } else if (_AL == 5) {
-            HISTORY.MinValue = 1;
-            HISTORY.MaxValue = 100;
-            HISTORY.Count = 1;
-            HISTORY.First = 0;
-            FILL_HISTORY(50);
+    Window->ItemBounds = GetMem(0x3B0);
+    Window->WindowLabels = GetMem(0x1900);
+    Window->CloseLabelBank = GetMem(0x100);
+    Window->HistoryGraphs = GetMem(0x3C28);
+    for (GraphIndex = 2; GraphIndex <= 5; GraphIndex++) {
+        switch (GraphIndex) {
+            case 2:
+            case 3:
+                HISTORY.MinValue = -1;
+                HISTORY.MaxValue = 1;
+                HISTORY.Count = 1;
+                HISTORY.First = 0;
+                FILL_HISTORY(0);
+                break;
+            case 4:
+                HISTORY.MinValue = 0;
+                HISTORY.MaxValue = 2;
+                HISTORY.Count = 1;
+                HISTORY.First = 0;
+                FILL_HISTORY(0);
+                break;
+            case 5:
+                HISTORY.MinValue = 1;
+                HISTORY.MaxValue = 100;
+                HISTORY.Count = 1;
+                HISTORY.First = 0;
+                FILL_HISTORY(50);
+                break;
         }
-        if (L.GraphIndex == 5)
-            break;
     }
     LoadFinanceWindowData(Window);
-    for (L.AccountIndex = FIRST_FINANCE_ACCOUNT;; L.AccountIndex++) {
-        ACCOUNT_VALUE(Window, L.AccountIndex) = 0;
-        if (L.AccountIndex == PERIOD_TOTAL_ACCOUNT)
-            break;
+    for (AccountIndex = FIRST_FINANCE_ACCOUNT; AccountIndex <= PERIOD_TOTAL_ACCOUNT; AccountIndex++) {
+        ACCOUNT_VALUE(Window, AccountIndex) = 0;
     }
     ACCOUNT_VALUE(Window, BALANCE_ACCOUNT) = GetActorBalance(PLAYER);
     ACCOUNT_VALUE(Window, LOAN_ACCOUNT) = -GetActorLoanBalance(PLAYER);
-    ACCOUNT_VALUE(Window, NET_ACCOUNT) = LONG_DIFFERENCE(GetActorLoanBalance(PLAYER), GetActorBalance(PLAYER));
+    ACCOUNT_VALUE(Window, NET_ACCOUNT) = GetActorBalance(PLAYER) - GetActorLoanBalance(PLAYER);
     CREATE_BITMAP(Window->Bitmaps[0]);
     CREATE_BITMAP(Window->Bitmaps[1]);
     CREATE_BITMAP(Window->Bitmaps[2]);
@@ -1195,29 +1065,29 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
     CREATE_BITMAP(Window->Bitmaps[9]);
     CREATE_BITMAP(Window->Bitmaps[10]);
     CREATE_BITMAP(Window->Bitmaps[6]);
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DB0), Window->Bitmaps[0]);  /* spieler.bmp */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DBC), Window->Bitmaps[1]);  /* geldfin.bmp */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DC8), Window->Bitmaps[2]);  /* geldbil.bmp */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DD4), Window->Bitmaps[3]);  /* geldstat.bmp */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DE1), Window->Bitmaps[4]);  /* geldmenu.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DEE), Window->Bitmaps[5]);  /* geldueb.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2DFA), Window->Bitmaps[7]);  /* geldb1pr.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E07), Window->Bitmaps[8]);  /* geldb7pr.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E14), Window->Bitmaps[9]);  /* geldb3pr.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E21), Window->Bitmaps[10]); /* geldb2pr.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E2E), Window->Bitmaps[6]);  /* geldmepr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DB0), Window->Bitmaps[0]);  /* spieler.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DBC), Window->Bitmaps[1]);  /* geldfin.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DC8), Window->Bitmaps[2]);  /* geldbil.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DD4), Window->Bitmaps[3]);  /* geldstat.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DE1), Window->Bitmaps[4]);  /* geldmenu.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DEE), Window->Bitmaps[5]);  /* geldueb.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DFA), Window->Bitmaps[7]);  /* geldb1pr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E07), Window->Bitmaps[8]);  /* geldb7pr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E14), Window->Bitmaps[9]);  /* geldb3pr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E21), Window->Bitmaps[10]); /* geldb2pr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E2E), Window->Bitmaps[6]);  /* geldmepr.BMP */
     CREATE_BITMAP(Window->Bitmaps[13]);
     CREATE_BITMAP(Window->Bitmaps[14]);
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E3B), Window->Bitmaps[13]); /* geldb5.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E46), Window->Bitmaps[14]); /* geldb5pr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E3B), Window->Bitmaps[13]); /* geldb5.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E46), Window->Bitmaps[14]); /* geldb5pr.BMP */
     TBitmapButton__Initialize(&Window->Bitmaps[13], &Window->Bitmaps[14], CommonCaptionsPtr[21], 9, 8, 5, 112, 32,
                               VMT_OFFSET(TNativeFinanceMenuButton_VMT), &Window->MenuButton);
     CREATE_BITMAP(Window->Bitmaps[11]);
     CREATE_BITMAP(Window->Bitmaps[12]);
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E53), Window->Bitmaps[11]); /* geldch.BMP */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x2E5E), Window->Bitmaps[12]); /* geldchpr.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E53), Window->Bitmaps[11]); /* geldch.BMP */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E5E), Window->Bitmaps[12]); /* geldchpr.BMP */
     TBitmapToggle__Initialize(&Window->Bitmaps[11], &Window->Bitmaps[12],
-                              ((TCaption *)Window->WindowLabels)[31 - FIRST_FINANCE_LABEL], 0, 9, 242, 124, 130, 18,
+                              Window->WindowLabels[31 - FIRST_FINANCE_LABEL], 0, 9, 242, 124, 130, 18,
                               VMT_OFFSET(TNativeFinanceValueToggle_VMT), &Window->ValueToggle);
     TTextLabel__Initialize(CommonCaptionsPtr[22], 0, 9, 10, 124, 200, 18, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->PrimaryCaption);
@@ -1242,13 +1112,12 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
     TControl__SetTop(Window->ItemBounds[3].Top, Window->Menu);
     DrawFinanceHeading(Window);
     RedrawFinanceWindow(Window);
-    VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_ENABLE)(*(TObject *)&Window->Menu, &Window->MenuButton);
+    VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_ENABLE)(Window->Menu, &Window->MenuButton);
     DrawFinanceMenuSelection(Window);
     TControl__SetHeight(0, Window);
     TForm__Show(Window);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e38d2 */
@@ -1256,10 +1125,10 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
 void ReleaseFinanceWindowResources(TFinanceWindowState *Window)
 {
     TForm__Hide(Window);
-    FreeMem(*(TObject *)&Window->CloseLabelBank, 0x100);
-    FreeMem(*(TObject *)&Window->WindowLabels, 0x1900);
-    FreeMem(*(TObject *)&Window->ItemBounds, 0x3B0);
-    FreeMem(*(TObject *)&Window->HistoryGraphs, 0x3C28);
+    FreeMem(Window->CloseLabelBank, 0x100);
+    FreeMem(Window->WindowLabels, 0x1900);
+    FreeMem(Window->ItemBounds, 0x3B0);
+    FreeMem(Window->HistoryGraphs, 0x3C28);
     TObject__Free(Window->Bitmaps[0]);
     TObject__Free(Window->Bitmaps[1]);
     TObject__Free(Window->Bitmaps[2]);
@@ -1272,7 +1141,6 @@ void ReleaseFinanceWindowResources(TFinanceWindowState *Window)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e39bf */
 #define SELECT_MODE(Mode)                                                                                              \
@@ -1283,29 +1151,42 @@ void ReleaseFinanceWindowResources(TFinanceWindowState *Window)
 void TGeldmenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TFinanceWindowState *Self)
 {
     if (Shift == 0 || Shift == 1) { /* ssShift */
-        _AX = *Key;
-        if (_AX == 13 || _AX == 27) /* VK_RETURN, VK_ESCAPE */
-            CloseFinanceWindow(Self);
-        else if (_AX == 32) /* VK_SPACE */
-            TControl__BringToFront(MainScreenFormPtr);
-        else if (_AX == 37) /* VK_LEFT */
-            SetFinanceViewMode(FinancePreviousMode[(int8_t)Self->ViewMode], Self);
-        else if (_AX == 39) /* VK_RIGHT */
-            SetFinanceViewMode(FinanceNextMode[(int8_t)Self->ViewMode], Self);
-        else if (_AX == '1')
-            SELECT_MODE(0)
-        else if (_AX == '2')
-            SELECT_MODE(1)
-        else if (_AX == '3')
-            SELECT_MODE(2)
-        else if (_AX == '4')
-            SELECT_MODE(3)
-        else if (_AX == '5')
-            SELECT_MODE(4)
-        else if (_AX == '6')
-            SELECT_MODE(5)
-        else
-            THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
+        switch (*Key) {
+            case VK_RETURN:
+            case VK_ESCAPE:
+                CloseFinanceWindow(Self);
+                break;
+            case VK_SPACE:
+                TControl__BringToFront(MainScreenFormPtr);
+                break;
+            case VK_LEFT:
+                SetFinanceViewMode(FinancePreviousMode[(int8_t)Self->ViewMode], Self);
+                break;
+            case VK_RIGHT:
+                SetFinanceViewMode(FinanceNextMode[(int8_t)Self->ViewMode], Self);
+                break;
+            case '1':
+                SELECT_MODE(0)
+                break;
+            case '2':
+                SELECT_MODE(1)
+                break;
+            case '3':
+                SELECT_MODE(2)
+                break;
+            case '4':
+                SELECT_MODE(3)
+                break;
+            case '5':
+                SELECT_MODE(4)
+                break;
+            case '6':
+                SELECT_MODE(5)
+                break;
+            default:
+                THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
+                break;
+        }
     } else if (Shift == 2) { /* ssAlt */
         if (*Key == 115) {   /* VK_F4 */
             *Key = 255;
@@ -1314,7 +1195,6 @@ void TGeldmenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TF
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e3b27 */

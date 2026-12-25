@@ -67,25 +67,16 @@ void TEndingCloseButton__Activate(void *Self)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d023a */
 /* Nested in LoadEndingText. */
-/* FRAME 4 */
 void NEAR SkipEndingTextLines(void *Stream, uint16_t LineCount, uint16_t Enclosing)
 {
-    struct {
-        uint16_t LastLine, LineIndex;
-    } L;
-    L.LastLine = LineCount;
-    L.LineIndex = 1;
-    if (L.LineIndex <= L.LastLine) {
-        for (;; L.LineIndex++) {
-            ReadLnEnd(Stream);
-            if (L.LineIndex == L.LastLine)
-                break;
-        }
+    uint16_t LineIndex, LastLine;
+    LastLine = LineCount;
+    for (LineIndex = 1; LineIndex <= LastLine; LineIndex++) {
+        ReadLnEnd(Stream);
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d0288 */
 #ifdef ENGLISH
@@ -98,33 +89,30 @@ void NEAR SkipEndingTextLines(void *Stream, uint16_t LineCount, uint16_t Enclosi
 #define SUMMARY_LABEL(Number) Window->SummaryLabels[(Number) - 1].Text /* from 1 */
 #define A_SPACE CODE_LITERAL(0x286)
 #define READ_TEXT(Text)                                                                                                \
-    READ_LINE(L.CaptionFile, L.TextLine);                                                                              \
-    PStrStore(L.TextLine, Text, 255)
-#define SKIP_LINES(Count) SkipEndingTextLines(L.CaptionFile, Count, ENCLOSING_FRAME)
-/* FRAME 1024 */
+    READ_LINE(CaptionFile, TextLine);                                                                                  \
+    PStrStore(TextLine, Text, 255)
+#define SKIP_LINES(Count) SkipEndingTextLines(CaptionFile, Count, ENCLOSING_FRAME)
 void LoadEndingText(TEndingWindowView *Window)
 {
-    struct {
-        uint8_t NumberText[256], Temp[256], TextLine[256];
-        TText CaptionFile;
-    } L;
-    AssignText(L.CaptionFile, (PStrLoad(L.Temp, ENDING_TEXT_DIRECTORY), PStrCat(L.Temp, CODE_LITERAL(0x26A)),
-                               L.Temp)); /* Schluss.txt */
-    ResetText(L.CaptionFile);
+    TText CaptionFile;
+    uint8_t TextLine[256], Temp[256], NumberText[256];
+    AssignText(CaptionFile,
+               (PStrLoad(Temp, ENDING_TEXT_DIRECTORY), PStrCat(Temp, CODE_LITERAL(0x26A)), Temp)); /* Schluss.txt */
+    ResetText(CaptionFile);
     READ_TEXT(SUMMARY_LABEL(1));
     READ_TEXT(SUMMARY_LABEL(2));
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0) {
         READ_TEXT(SUMMARY_LABEL(3));
-        ReadLnEnd(L.CaptionFile);
+        ReadLnEnd(CaptionFile);
     } else {
-        ReadLnEnd(L.CaptionFile);
+        ReadLnEnd(CaptionFile);
         READ_TEXT(SUMMARY_LABEL(3));
     }
     if (ScenarioStateFlags[1] != 0) {
         READ_TEXT(SUMMARY_LABEL(4));
         SKIP_LINES(2 * ENDING_COUNT);
     } else {
-        ReadLnEnd(L.CaptionFile);
+        ReadLnEnd(CaptionFile);
         if (EndingFinanceColorState[1] == 0)
             SKIP_LINES(ENDING_COUNT);
         switch (ScenarioStateFlags[0]) {
@@ -134,7 +122,7 @@ void LoadEndingText(TEndingWindowView *Window)
                 SKIP_LINES(13);
                 break;
             case 7:
-                ReadLnEnd(L.CaptionFile);
+                ReadLnEnd(CaptionFile);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(12);
                 break;
@@ -203,7 +191,7 @@ void LoadEndingText(TEndingWindowView *Window)
                 SKIP_LINES(7);
                 break;
             case 7:
-                ReadLnEnd(L.CaptionFile);
+                ReadLnEnd(CaptionFile);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(6);
                 break;
@@ -241,37 +229,35 @@ void LoadEndingText(TEndingWindowView *Window)
         if (EndingFinanceColorState[1] != 0)
             SKIP_LINES(ENDING_COUNT);
     }
-    READ_LINE(L.CaptionFile, L.TextLine);
-    PStrStore((PStrLoad(L.Temp, L.TextLine), PStrCat(L.Temp, A_SPACE),
-               PStrCat(L.Temp, (FormatScaledInteger(L.NumberText, ComputeActorNetWorth(1)), L.NumberText)), L.Temp),
+    READ_LINE(CaptionFile, TextLine);
+    PStrStore((PStrLoad(Temp, TextLine), PStrCat(Temp, A_SPACE),
+               PStrCat(Temp, (FormatScaledInteger(NumberText, ComputeActorNetWorth(1)), NumberText)), Temp),
               SUMMARY_LABEL(5), 255);
-    READ_LINE(L.CaptionFile, L.TextLine);
-    PStrStore((PStrLoad(L.Temp, SUMMARY_LABEL(5)), PStrCat(L.Temp, A_SPACE), PStrCat(L.Temp, L.TextLine), L.Temp),
+    READ_LINE(CaptionFile, TextLine);
+    PStrStore((PStrLoad(Temp, SUMMARY_LABEL(5)), PStrCat(Temp, A_SPACE), PStrCat(Temp, TextLine), Temp),
               SUMMARY_LABEL(5), 255);
-    READ_LINE(L.CaptionFile, L.TextLine);
-    PStrStore((PStrLoad(L.Temp, L.TextLine), PStrCat(L.Temp, A_SPACE),
-               PStrCat(L.Temp, (IntToStr(L.NumberText, SumRecentFinanceHistory(1, FinanceMenuFormPtr)), L.NumberText)),
-               L.Temp),
+    READ_LINE(CaptionFile, TextLine);
+    PStrStore((PStrLoad(Temp, TextLine), PStrCat(Temp, A_SPACE),
+               PStrCat(Temp, (IntToStr(NumberText, SumRecentFinanceHistory(1, FinanceMenuFormPtr)), NumberText)), Temp),
               SUMMARY_LABEL(6), 255);
-    READ_LINE(L.CaptionFile, L.TextLine);
-    PStrStore((PStrLoad(L.Temp, SUMMARY_LABEL(6)), PStrCat(L.Temp, A_SPACE), PStrCat(L.Temp, L.TextLine), L.Temp),
+    READ_LINE(CaptionFile, TextLine);
+    PStrStore((PStrLoad(Temp, SUMMARY_LABEL(6)), PStrCat(Temp, A_SPACE), PStrCat(Temp, TextLine), Temp),
               SUMMARY_LABEL(6), 255);
-    READ_LINE(L.CaptionFile, L.TextLine);
-    PStrStore((PStrLoad(L.Temp, L.TextLine), PStrCat(L.Temp, A_SPACE),
-               PStrCat(L.Temp, (IntToStr(L.NumberText, EndingRatingScore), L.NumberText)), L.Temp),
+    READ_LINE(CaptionFile, TextLine);
+    PStrStore((PStrLoad(Temp, TextLine), PStrCat(Temp, A_SPACE),
+               PStrCat(Temp, (IntToStr(NumberText, EndingRatingScore), NumberText)), Temp),
               SUMMARY_LABEL(7), 255);
-    READ_LINE(L.CaptionFile, L.TextLine);
-    PStrStore((PStrLoad(L.Temp, SUMMARY_LABEL(7)), PStrCat(L.Temp, A_SPACE), PStrCat(L.Temp, L.TextLine), L.Temp),
+    READ_LINE(CaptionFile, TextLine);
+    PStrStore((PStrLoad(Temp, SUMMARY_LABEL(7)), PStrCat(Temp, A_SPACE), PStrCat(Temp, TextLine), Temp),
               SUMMARY_LABEL(7), 255);
     READ_TEXT(SUMMARY_LABEL(8));
     READ_TEXT(Window->SummaryButtons[0].Text);
     READ_TEXT(Window->SummaryButtons[1].Text);
     READ_TEXT(Window->SummaryButtons[2].Text);
     READ_TEXT(Window->SummaryButtons[3].Text);
-    CloseText(L.CaptionFile);
+    CloseText(CaptionFile);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d09a5 */
@@ -282,21 +268,18 @@ void LoadEndingText(TEndingWindowView *Window)
 #define INITIALIZE_LABEL(Index, FontIndex, Top, Width, Height)                                                         \
     TTextLabel__Initialize(NO_CAPTION, 1, FontIndex, 16, Top, Width, Height, VMT_OFFSET(TNativeTextLabel_VMT),         \
                            &Window->SummaryLabels[Index])
-/* FRAME 256 */
 void InitializeEndingWindow(TEndingWindowView *Window)
 {
-    struct {
-        uint8_t Temp[252];
-        void *With;
-    } L;
+    void *With;
+    uint8_t Temp[252];
     Window->MusicActive = 0;
     CREATE_BITMAP(Window->Bitmaps[0]);
     CREATE_BITMAP(Window->Bitmaps[1]);
     CREATE_BITMAP(Window->Bitmaps[2]);
     CREATE_BITMAP(Window->Bitmaps[3]);
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x97F), Window->Bitmaps[1]); /* schlrahm.bmp */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x98C), Window->Bitmaps[2]); /* schlkn.bmp */
-    LOAD_BITMAP(L.Temp, CODE_LITERAL(0x997), Window->Bitmaps[3]); /* schlknpr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x97F), Window->Bitmaps[1]); /* schlrahm.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x98C), Window->Bitmaps[2]); /* schlkn.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x997), Window->Bitmaps[3]); /* schlknpr.bmp */
     INITIALIZE_BUTTON(0, 15, TNativeEndingResumeButton);
     INITIALIZE_BUTTON(1, 119, TNativeEndingScoresButton);
     INITIALIZE_BUTTON(2, 223, TNativeEndingQuitButton);
@@ -313,22 +296,22 @@ void InitializeEndingWindow(TEndingWindowView *Window)
     INITIALIZE_LABEL(7, 9, 268, 400, 16);
     TControl__SetHeight(330, Window);
     TControl__SetWidth(442, Window);
-    L.With = (void *)Window->Bild;
-    TControl__SetHeight(320, L.With);
-    TControl__SetWidth(432, L.With);
-    TControl__SetLeft(0, L.With);
-    TControl__SetTop(0, L.With);
-    L.With = (void *)Window->Image1;
-    TControl__SetHeight(330, L.With);
-    TControl__SetWidth(442, L.With);
-    TControl__SetLeft(0, L.With);
-    TControl__SetTop(0, L.With);
-    TCanvas__Draw(0, 0, *(TObject *)&Window->Bitmaps[1], TImage__GetCanvas(L.With));
-    L.With = (void *)Window->Panel1;
-    TControl__SetHeight(320, L.With);
-    TControl__SetWidth(432, L.With);
-    TControl__SetLeft(5, L.With);
-    TControl__SetTop(5, L.With);
+    With = (void *)Window->Bild;
+    TControl__SetHeight(320, With);
+    TControl__SetWidth(432, With);
+    TControl__SetLeft(0, With);
+    TControl__SetTop(0, With);
+    With = (void *)Window->Image1;
+    TControl__SetHeight(330, With);
+    TControl__SetWidth(442, With);
+    TControl__SetLeft(0, With);
+    TControl__SetTop(0, With);
+    TCanvas__Draw(0, 0, Window->Bitmaps[1], TImage__GetCanvas(With));
+    With = (void *)Window->Panel1;
+    TControl__SetHeight(320, With);
+    TControl__SetWidth(432, With);
+    TControl__SetLeft(5, With);
+    TControl__SetTop(5, With);
     TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
     TControl__SetEnabled(1, Window);
@@ -350,7 +333,6 @@ void FreeEndingWindowBitmaps(TEndingWindowView *BitmapView)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d0e68 */
-/* FRAME 256 */
 void PlayQuitMovie(TEndingWindowView *Window)
 {
     uint8_t Temp[256];
@@ -392,7 +374,6 @@ void ShowQuitMovie(void *EndingForm)
 /* ADDRESS: MAIN 0x000d1016 */
 #define PLAY_FILE(Player, Directory, Name)                                                                             \
     PStrStore((PStrLoad(Temp, Directory), PStrCat(Temp, Name), Temp), MEDIA_FILE_NAME(Window->Player), 255)
-/* FRAME 256 */
 void ShowGameOutcomeMovie(TEndingWindowView *Window)
 {
     uint8_t Temp[256];
@@ -402,7 +383,7 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
     PauseMainAnimationTimer();
     Window->MusicWasEnabled = MusicEnabled;
     StopMusicPlayback();
-    CollapseControlHeight((TControlFields *)ContextHintFormPointer);
+    CollapseControlHeight(ContextHintFormPointer);
     CloseNewsMonitor();
     SaveAndDisableOtherWindows(14);
     InitializeEndingWindow(Window);
@@ -476,11 +457,10 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
 /* ADDRESS: MAIN 0x000d1340 */
 #define ENABLE_SUMMARY_LABEL(Index)                                                                                    \
     VMT_METHOD(TDrawMethod, Window->SummaryLabels[Index].Control, VMT_ENABLE)                                          \
-    (*(TObject *)&Window->Bild, &Window->SummaryLabels[Index])
+    (Window->Bild, &Window->SummaryLabels[Index])
 #define ENABLE_SUMMARY_BUTTON(Index)                                                                                   \
     VMT_METHOD(TDrawMethod, Window->SummaryButtons[Index].Control, VMT_ENABLE)                                         \
-    (*(TObject *)&Window->Bild, &Window->SummaryButtons[Index])
-/* FRAME 256 */
+    (Window->Bild, &Window->SummaryButtons[Index])
 void ShowEndingSummary(TEndingWindowView *Window)
 {
     uint8_t Temp[256];
@@ -492,7 +472,7 @@ void ShowEndingSummary(TEndingWindowView *Window)
     PStrLoad(Temp, BitmapDirectory);
     PStrCat(Temp, CODE_LITERAL(0x1334)); /* schluss.bmp */
     TGraphic__LoadFromFile(Temp, Window->Bitmaps[0]);
-    TCanvas__Draw(0, 0, *(TObject *)&Window->Bitmaps[0], TImage__GetCanvas(Window->Bild));
+    TCanvas__Draw(0, 0, Window->Bitmaps[0], TImage__GetCanvas(Window->Bild));
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0)
         ENABLE_SUMMARY_BUTTON(0);
     ENABLE_SUMMARY_BUTTON(1);
@@ -538,7 +518,7 @@ void CloseEndingWindow(TEndingWindowView *WindowView)
 /* VMT slots 0x1C and 0x20: HandleMouseDown and HandleMouseUp */
 #define SUMMARY_BUTTON(Index, Slot)                                                                                    \
     VMT_METHOD(TPointerMethod, Self->SummaryButtons[Index].Control, Slot)                                              \
-    (X, Y, *(TObject *)&Self->Bild, &Self->SummaryButtons[Index])
+    (X, Y, Self->Bild, &Self->SummaryButtons[Index])
 void TSchlussform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TEndingWindowView *Self)
 {
     if (SUMMARY_BUTTON(0, 0x1C) || SUMMARY_BUTTON(1, 0x1C) || SUMMARY_BUTTON(2, 0x1C) || SUMMARY_BUTTON(3, 0x1C) ||
@@ -563,21 +543,23 @@ void FinishEndingMovie(TEndingWindowView *Window)
 {
     if (Window->FilmPlaying != 0) {
         Window->FilmPlaying = 0;
-        _AL = Window->MovieExitMode;
-        if (_AL == MOVIE_EXIT_SUMMARY) {
-            TMediaPlayer__Stop(Window->Filmplayer);
-            TMediaPlayer__Eject(Window->Filmplayer);
-            TMediaPlayer__Close(Window->Filmplayer);
-            TControl__Hide(Window->Panel1);
-            ShowEndingSummary(Window);
-        } else if (_AL == MOVIE_EXIT_QUIT) {
-            TMediaPlayer__Stop(Window->Filmplayer);
-            TMediaPlayer__Eject(Window->Filmplayer);
-            TMediaPlayer__Close(Window->Filmplayer);
-            TControl__Hide(Window->Panel1);
-            CloseEndingWindow(EndingFormPtr);
-            ReleaseGameSession();
-            Halt(0);
+        switch (Window->MovieExitMode) {
+            case MOVIE_EXIT_SUMMARY:
+                TMediaPlayer__Stop(Window->Filmplayer);
+                TMediaPlayer__Eject(Window->Filmplayer);
+                TMediaPlayer__Close(Window->Filmplayer);
+                TControl__Hide(Window->Panel1);
+                ShowEndingSummary(Window);
+                break;
+            case MOVIE_EXIT_QUIT:
+                TMediaPlayer__Stop(Window->Filmplayer);
+                TMediaPlayer__Eject(Window->Filmplayer);
+                TMediaPlayer__Close(Window->Filmplayer);
+                TControl__Hide(Window->Panel1);
+                CloseEndingWindow(EndingFormPtr);
+                ReleaseGameSession();
+                Halt(0);
+                break;
         }
         ActivateWaveMixer();
     }
@@ -587,19 +569,16 @@ void FinishEndingMovie(TEndingWindowView *Window)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d187f */
 #define ENDING_LOOP(Temp) (PStrLoad(Temp, MusicDirectory), PStrCat(Temp, CODE_LITERAL(0x1872)), Temp) /* endeloop.mid */
-#define FINISHED(Player) LONG_EQUAL(TMediaPlayer__GetPosition(Player), TMediaPlayer__GetLength(Player))
-/* FRAME 512 */
+#define FINISHED(Player) (TMediaPlayer__GetLength(Player) == TMediaPlayer__GetPosition(Player))
 void TSchlussform__Timer1Timer(TObject Sender, TEndingWindowView *Self)
 {
-    struct {
-        uint8_t NewName[256], Name[256];
-    } L;
+    uint8_t Name[256], NewName[256];
     if (Self->FilmPlaying != 0 && FINISHED(Self->Filmplayer))
         FinishEndingMovie(Self);
     if (Self->MusicActive != 0 && FINISHED(Self->MusikPlayer)) {
-        if (PStrDiffer(MEDIA_FILE_NAME(Self->MusikPlayer), ENDING_LOOP(L.Name)) != 0) {
+        if (PStrDiffer(MEDIA_FILE_NAME(Self->MusikPlayer), ENDING_LOOP(Name)) != 0) {
             TMediaPlayer__Eject(Self->MusikPlayer);
-            PStrStore(ENDING_LOOP(L.NewName), MEDIA_FILE_NAME(Self->MusikPlayer), 255);
+            PStrStore(ENDING_LOOP(NewName), MEDIA_FILE_NAME(Self->MusikPlayer), 255);
             TMediaPlayer__Open(Self->MusikPlayer);
         }
         TMediaPlayer__Play(Self->MusikPlayer);
@@ -668,13 +647,12 @@ void ResetSecondRegionChildReferences(TRegionChildReference **Head)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1a08 */
-/* FRAME 12 */
 void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
 {
     TFirstRegionChild *Node;
     TRegionState *Parent;
     TFirstRegionChild *With; /* with Node^ */
-    *(void **)&Node = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
+    Node = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
     With = Node;
     With->Node.X = TileX;
     With->Node.Y = TileY;
@@ -699,13 +677,12 @@ void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1b3e */
-/* FRAME 12 */
 void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
 {
     TSecondRegionChild *Node;
     TRegionState *Parent;
     TSecondRegionChild *With; /* with Node^ */
-    *(void **)&Node = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
+    Node = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
     With = Node;
     With->Node.StructureKind = StructureKind;
     With->Node.X = TileX;
@@ -731,12 +708,11 @@ void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1c7d */
-/* FRAME 8 */
 void AddPlacementNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind, uint8_t PlacementCategoryIndex)
 {
     TPlacementNode *Node;
     TPlacementNode *With; /* with Node^ */
-    *(void **)&Node = GetMem(sizeof(TPlacementNode));
+    Node = GetMem(sizeof(TPlacementNode));
     With = Node;
     With->CellX = TileX;
     With->CellY = TileY;
@@ -754,12 +730,11 @@ void AddPlacementNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind, uint8
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1d05 */
-/* FRAME 8 */
 void PrependFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node;
     TRegionChildReference *With;
-    *(void **)&Node = GetMem(sizeof(TRegionChildReference));
+    Node = GetMem(sizeof(TRegionChildReference));
     With = Node;
     With->Child = ChildNode;
     With->Next = *Head;
@@ -769,12 +744,11 @@ void PrependFirstRegionChildReference(TRegionChildReference **Head, TRegionChild
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1d55 */
-/* FRAME 8 */
 void PrependSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node;
     TRegionChildReference *With;
-    *(void **)&Node = GetMem(sizeof(TRegionChildReference));
+    Node = GetMem(sizeof(TRegionChildReference));
     With = Node;
     With->Child = ChildNode;
     With->Next = *Head;
@@ -782,10 +756,8 @@ void PrependSecondRegionChildReference(TRegionChildReference **Head, TRegionChil
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1da5 */
-/* FRAME 4 */
 void AppendFirstRegionChildReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
 {
     TRegionChildReference *Tail;
@@ -800,12 +772,9 @@ void AppendFirstRegionChildReferences(TRegionChildReference **Head, TRegionChild
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1e09 */
-/* FRAME 4 */
 void AppendSecondRegionChildReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
 {
     TRegionChildReference *Tail;
@@ -820,12 +789,9 @@ void AppendSecondRegionChildReferences(TRegionChildReference **Head, TRegionChil
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1e6d */
-/* FRAME 14 */
 void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
 {
     TRegionChildNode *Current, *Previous;
@@ -840,7 +806,7 @@ void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
         Parent = FindRegionById(GetRegionIdAtCell(FirstRegionChildHead->X, FirstRegionChildHead->Y));
         RemoveFirstRegionChildReference(&Parent->FirstChildReferences, FirstRegionChildHead);
         FirstRegionChildHead = FirstRegionChildHead->Next;
-        FreeMem(*(TObject *)&Current, FIRST_REGION_CHILD_NODE_BYTES);
+        FreeMem(Current, FIRST_REGION_CHILD_NODE_BYTES);
         Found = 1;
         FirstRegionChildCount--;
     } else {
@@ -857,18 +823,15 @@ void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
             Parent = FindRegionById(GetRegionIdAtCell(Current->X, Current->Y));
             RemoveFirstRegionChildReference(&Parent->FirstChildReferences, Current);
             Previous->Next = Current->Next;
-            FreeMem(*(TObject *)&Current, FIRST_REGION_CHILD_NODE_BYTES);
+            FreeMem(Current, FIRST_REGION_CHILD_NODE_BYTES);
             FirstRegionChildCount--;
         }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1fe0 */
-/* FRAME 14 */
 void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY)
 {
     TRegionChildNode *Current, *Previous;
@@ -883,7 +846,7 @@ void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY)
         Parent = FindRegionById(GetRegionIdAtCell(SecondRegionChildHead->X, SecondRegionChildHead->Y));
         RemoveSecondRegionChildReference(&Parent->SecondChildReferences, SecondRegionChildHead);
         SecondRegionChildHead = SecondRegionChildHead->Next;
-        FreeMem(*(TObject *)&Current, SECOND_REGION_CHILD_NODE_BYTES);
+        FreeMem(Current, SECOND_REGION_CHILD_NODE_BYTES);
         Found = 1;
         SecondRegionChildCount--;
     } else {
@@ -900,18 +863,15 @@ void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY)
             Parent = FindRegionById(GetRegionIdAtCell(Current->X, Current->Y));
             RemoveSecondRegionChildReference(&Parent->SecondChildReferences, Current);
             Previous->Next = Current->Next;
-            FreeMem(*(TObject *)&Current, SECOND_REGION_CHILD_NODE_BYTES);
+            FreeMem(Current, SECOND_REGION_CHILD_NODE_BYTES);
             SecondRegionChildCount--;
         }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2153 */
-/* FRAME 10 */
 void RemovePlacementNode(TPlacementNode *Placement)
 {
     TPlacementNode *Current, *Previous;
@@ -922,7 +882,7 @@ void RemovePlacementNode(TPlacementNode *Placement)
         Found = 0;
         if (PlacementHead == Placement) {
             PlacementHead = PlacementHead->Next;
-            FreeMem(*(TObject *)&Current, sizeof(TPlacementNode));
+            FreeMem(Current, sizeof(TPlacementNode));
             Found = 1;
             PlacementNodeCount--;
         } else {
@@ -937,19 +897,16 @@ void RemovePlacementNode(TPlacementNode *Placement)
             }
             if (Found) {
                 Previous->Next = Current->Next;
-                FreeMem(*(TObject *)&Current, sizeof(TPlacementNode));
+                FreeMem(Current, sizeof(TPlacementNode));
                 PlacementNodeCount--;
             }
         }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2243 */
-/* FRAME 10 */
 void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node, *Previous;
@@ -960,7 +917,7 @@ void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildN
         Found = 0;
         if ((*Head)->Child == ChildNode) {
             *Head = (*Head)->Next;
-            FreeMem(*(TObject *)&Node, 8);
+            FreeMem(Node, 8);
             Found = 1;
         } else {
             Node = (*Head)->Next;
@@ -974,18 +931,15 @@ void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildN
             }
             if (Found) {
                 Previous->Next = Node->Next;
-                FreeMem(*(TObject *)&Node, 8);
+                FreeMem(Node, 8);
             }
         }
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d233c */
-/* FRAME 10 */
 void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node, *Previous;
@@ -996,7 +950,7 @@ void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChild
         Found = 0;
         if ((*Head)->Child == ChildNode) {
             *Head = (*Head)->Next;
-            FreeMem(*(TObject *)&Node, 8);
+            FreeMem(Node, 8);
             Found = 1;
         } else {
             Node = (*Head)->Next;
@@ -1010,24 +964,22 @@ void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChild
             }
             if (Found) {
                 Previous->Next = Node->Next;
-                FreeMem(*(TObject *)&Node, 8);
+                FreeMem(Node, 8);
             }
         }
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2435 */
-/* FRAME 4 */
 void FreeFirstRegionChildList(void)
 {
     while (FirstRegionChildHead != 0) {
-        TObject Next;
-        Next = *(TObject *)&FirstRegionChildHead->Next;
-        FreeMem(*(TObject NEAR *)&FirstRegionChildHead, FIRST_REGION_CHILD_NODE_BYTES);
-        *(TObject NEAR *)&FirstRegionChildHead = Next;
+        TRegionChildNode *Next;
+        Next = FirstRegionChildHead->Next;
+        FreeMem(FirstRegionChildHead, FIRST_REGION_CHILD_NODE_BYTES);
+        FirstRegionChildHead = Next;
     }
     FirstRegionChildCount = 0;
 }
@@ -1035,14 +987,13 @@ void FreeFirstRegionChildList(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2479 */
-/* FRAME 4 */
 void FreeSecondRegionChildList(void)
 {
     while (SecondRegionChildHead != 0) {
-        TObject Next;
-        Next = *(TObject *)&SecondRegionChildHead->Next;
-        FreeMem(*(TObject NEAR *)&SecondRegionChildHead, SECOND_REGION_CHILD_NODE_BYTES);
-        *(TObject NEAR *)&SecondRegionChildHead = Next;
+        TRegionChildNode *Next;
+        Next = SecondRegionChildHead->Next;
+        FreeMem(SecondRegionChildHead, SECOND_REGION_CHILD_NODE_BYTES);
+        SecondRegionChildHead = Next;
     }
     SecondRegionChildCount = 0;
 }
@@ -1050,14 +1001,13 @@ void FreeSecondRegionChildList(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d24bd */
-/* FRAME 4 */
 void FreePlacementList(void)
 {
     while (PlacementHead != 0) {
-        TObject Next;
-        Next = *(TObject *)&PlacementHead->Next;
-        FreeMem(*(TObject NEAR *)&PlacementHead, sizeof(TPlacementNode));
-        *(TObject NEAR *)&PlacementHead = Next;
+        TPlacementNode *Next;
+        Next = PlacementHead->Next;
+        FreeMem(PlacementHead, sizeof(TPlacementNode));
+        PlacementHead = Next;
     }
     PlacementCount = 0;
 }
@@ -1065,39 +1015,35 @@ void FreePlacementList(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2501 */
-/* FRAME 4 */
 void FreeFirstRegionChildReferences(TRegionChildReference **Head)
 {
     while (*Head != 0) {
-        TObject Next;
-        Next = *(TObject *)&(*Head)->Next;
-        FreeMem(*(TObject *)Head, sizeof(TRegionChildReference));
-        *(TObject *)Head = Next;
+        TRegionChildReference *Next;
+        Next = (*Head)->Next;
+        FreeMem(*Head, sizeof(TRegionChildReference));
+        *Head = Next;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2549 */
-/* FRAME 4 */
 void FreeSecondRegionChildReferences(TRegionChildReference **Head)
 {
     while (*Head != 0) {
-        TObject Next;
-        Next = *(TObject *)&(*Head)->Next;
-        FreeMem(*(TObject *)Head, sizeof(TRegionChildReference));
-        *(TObject *)Head = Next;
+        TRegionChildReference *Next;
+        Next = (*Head)->Next;
+        FreeMem(*Head, sizeof(TRegionChildReference));
+        *Head = Next;
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2591 */
-/* FRAME 10 */
 TRegionState *FindRegionById(uint16_t RegionId)
 {
-    TRegionState *Result, *Current;
+    TRegionState *Current;
     uint8_t Found;
     Found = 0;
     Current = RegionHead;
@@ -1107,22 +1053,19 @@ TRegionState *FindRegionById(uint16_t RegionId)
         else
             Current = Current->Next;
     }
-    Result = Current;
-    return Result;
+    return Current;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d25fd */
-/* FRAME 8 */
 void NEAR CountRegionLandAndPalmTiles(void)
 {
     uint8_t TileX, TileY;
     uint16_t RegionId;
     TRegionState *Region;
-    for (TileY = 0;; TileY++) {
-        for (TileX = 0;; TileX++) {
+    for (TileY = 0; TileY <= 250; TileY++) {
+        for (TileX = 0; TileX <= 250; TileX++) {
             RegionId = GetRegionIdAtCell(TileX, TileY);
             if (RegionId > 0 && TerrainHeightMap[TileX][TileY] > 0) {
                 Region = FindRegionById(RegionId);
@@ -1130,24 +1073,19 @@ void NEAR CountRegionLandAndPalmTiles(void)
                 if (StructureTileKindMap[TileX][TileY] == 12)
                     Region->PalmAndFootprintCount++;
             }
-            if (TileX == 250)
-                break;
         }
-        if (TileY == 250)
-            break;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2698 */
-/* FRAME 12 */
 uint16_t CreateRegion(void)
 {
-    uint16_t Result, BandIndex;
+    uint16_t BandIndex;
     TRegionState *Node, *With;
     HighestRegionId++;
-    *(void **)&Node = GetMem(sizeof(TRegionState));
+    Node = GetMem(sizeof(TRegionState));
     Node->Next = RegionHead;
     RegionHead = Node;
     With = RegionHead;
@@ -1159,8 +1097,7 @@ uint16_t CreateRegion(void)
     ClearRegionStatistics(&With->Boards[0]);
     ClearRegionStatistics(&With->Boards[2]);
     ClearRegionStatistics(&With->Boards[3]);
-    _AX = 0;
-    With->SecondaryRegionCount = _AX;
+    With->SecondaryRegionCount = 0;
     _AX = 0;
     With->PalmAndFootprintCount = _AX;
     With->LandTileCount = 1;
@@ -1169,101 +1106,80 @@ uint16_t CreateRegion(void)
     With->TileCountBalancePercent = 50;
     With->CompositePercent = 50;
     With->WeightedMeanPercent = 50;
-    for (BandIndex = 0;; BandIndex++) {
+    for (BandIndex = 0; BandIndex <= 9; BandIndex++) {
         With->BandCompositePercents[BandIndex] = 50;
         With->BandScoreInputs[BandIndex] = 50;
-        if (BandIndex == 9)
-            break;
     }
-    Result = HighestRegionId;
-    return Result;
+    return HighestRegionId;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d27a5 */
 #define ADD_BOARD(Index)                                                                                               \
     RecordStore((AddRegionStatistics(&Sum, &With->Boards[Index], &Source->Boards[Index]), &Sum), &With->Boards[Index], \
                 sizeof Sum)
-/* FRAME 222 */
 uint16_t MergeRegions(uint16_t TargetId, uint16_t SourceId)
 {
-    uint16_t Result;
     uint8_t HalfX, TileY;
     TRegionState *Source, *Target;
     uint16_t BandIndex;
     TRegionState *With; /* with Target^ */
     TRegionStatistics Sum;
     if (TargetId == 0)
-        Result = SourceId;
+        return SourceId;
     else if (SourceId == 0 || SourceId == TargetId)
-        Result = TargetId;
-    else {
-        Source = FindRegionById(SourceId);
-        Target = FindRegionById(TargetId);
-        With = Target;
-        _DX = Source->ClassNineOrTenTileCount;
-        _AX = With->ClassNineOrTenTileCount;
-        _AX += _DX;
-        With->ClassNineOrTenTileCount = _AL;
-        With->RequestedTotal = With->RequestedTotal + Source->RequestedTotal;
-        With->AllowedTotal = With->AllowedTotal + Source->AllowedTotal;
-        ADD_BOARD(1);
-        ADD_BOARD(0);
-        ADD_BOARD(2);
-        ADD_BOARD(3);
-        With->SecondaryRegionCount = With->SecondaryRegionCount + Source->SecondaryRegionCount;
-        With->PalmAndFootprintCount = With->PalmAndFootprintCount + Source->PalmAndFootprintCount;
-        With->LandTileCount = With->LandTileCount + Source->LandTileCount;
-        AppendFirstRegionChildReferences(&With->FirstChildReferences, Source->FirstChildReferences);
-        AppendSecondRegionChildReferences(&With->SecondChildReferences, Source->SecondChildReferences);
-        With->TileCountBalancePercent = 50;
-        With->CompositePercent = 50;
-        With->WeightedMeanPercent = 50;
-        for (BandIndex = 0;; BandIndex++) {
-            With->BandCompositePercents[BandIndex] = 50;
-            With->BandScoreInputs[BandIndex] = 50;
-            if (BandIndex == 9)
-                break;
-        }
-        for (HalfX = 0;; HalfX++) {
-            for (TileY = 0;; TileY++) {
-                if (FAR_CELL(uint16_t, TileRegionIdHalfMap, HalfX, TileY, _DX) == SourceId) {
-                    _CX = TargetId;
-                    FAR_CELL(uint16_t, TileRegionIdHalfMap, HalfX, TileY, _DX) = _CX;
-                }
-                if (TileY == 250)
-                    break;
-            }
-            if (HalfX == 125)
-                break;
-        }
-        RemoveRegionAndCompactIds(SourceId);
-        Result = Target->RegionId;
+        return TargetId;
+
+    Source = FindRegionById(SourceId);
+    Target = FindRegionById(TargetId);
+    With = Target;
+    With->ClassNineOrTenTileCount = With->ClassNineOrTenTileCount + Source->ClassNineOrTenTileCount;
+    With->RequestedTotal = With->RequestedTotal + Source->RequestedTotal;
+    With->AllowedTotal = With->AllowedTotal + Source->AllowedTotal;
+    ADD_BOARD(1);
+    ADD_BOARD(0);
+    ADD_BOARD(2);
+    ADD_BOARD(3);
+    With->SecondaryRegionCount = With->SecondaryRegionCount + Source->SecondaryRegionCount;
+    With->PalmAndFootprintCount = With->PalmAndFootprintCount + Source->PalmAndFootprintCount;
+    With->LandTileCount = With->LandTileCount + Source->LandTileCount;
+    AppendFirstRegionChildReferences(&With->FirstChildReferences, Source->FirstChildReferences);
+    AppendSecondRegionChildReferences(&With->SecondChildReferences, Source->SecondChildReferences);
+    With->TileCountBalancePercent = 50;
+    With->CompositePercent = 50;
+    With->WeightedMeanPercent = 50;
+    for (BandIndex = 0; BandIndex <= 9; BandIndex++) {
+        With->BandCompositePercents[BandIndex] = 50;
+        With->BandScoreInputs[BandIndex] = 50;
     }
-    return Result;
+    for (HalfX = 0; HalfX <= 125; HalfX++) {
+        for (TileY = 0; TileY <= 250; TileY++) {
+            if (TileRegionIdHalfMap[HalfX][TileY] == SourceId) {
+                TileRegionIdHalfMap[HalfX][TileY] = TargetId;
+            }
+        }
+    }
+    RemoveRegionAndCompactIds(SourceId);
+    return Target->RegionId;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2a2b */
-/* FRAME 20 */
 void RemoveRegionAndCompactIds(uint16_t RegionId)
 {
     TRegionState *Node, *Previous, *Next, *NewHead;
     uint16_t HalfX, TileY;
     if (HighestRegionId == RegionId) {
         Node = RegionHead->Next;
-        FreeMem(*(TObject NEAR *)&RegionHead, sizeof(TRegionState));
+        FreeMem(RegionHead, sizeof(TRegionState));
         RegionHead = Node;
     } else {
         if (RegionId + 1 == HighestRegionId) {
             Node = RegionHead->Next;
             RegionHead->Next = Node->Next;
-            FreeMem(*(TObject *)&Node, sizeof(TRegionState));
+            FreeMem(Node, sizeof(TRegionState));
             RegionHead->RegionId = RegionId;
         } else {
             Previous = FindRegionById(RegionId + 1);
@@ -1273,29 +1189,22 @@ void RemoveRegionAndCompactIds(uint16_t RegionId)
             Previous->Next = RegionHead;
             RegionHead->Next = Next;
             RegionHead = NewHead;
-            FreeMem(*(TObject *)&Node, sizeof(TRegionState));
+            FreeMem(Node, sizeof(TRegionState));
             Previous->Next->RegionId = RegionId;
         }
-        for (HalfX = 0;; HalfX++) {
-            for (TileY = 0;; TileY++) {
+        for (HalfX = 0; HalfX <= 125; HalfX++) {
+            for (TileY = 0; TileY <= 250; TileY++) {
                 if (TileRegionIdHalfMap[HalfX][TileY] == HighestRegionId)
                     TileRegionIdHalfMap[HalfX][TileY] = RegionId;
-                if (TileY == 250)
-                    break;
             }
-            if (HalfX == 125)
-                break;
         }
     }
     HighestRegionId--;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2bba */
-/* FRAME 14 */
 void InitializeRegionList(void)
 {
     int RegionIndex, BandIndex;
@@ -1304,50 +1213,39 @@ void InitializeRegionList(void)
     TRegionState *With;
     RegionHead = 0;
     Last = HighestRegionId;
-    RegionIndex = 1;
-    if (RegionIndex <= Last) {
-        for (;; RegionIndex++) {
-            *(void **)&Node = GetMem(sizeof(TRegionState));
-            Node->Next = RegionHead;
-            RegionHead = Node;
-            With = RegionHead;
-            With->RegionId = RegionIndex;
-            With->ClassNineOrTenTileCount = 0;
-            With->RequestedTotal = 0;
-            With->AllowedTotal = 0;
-            ClearRegionStatistics(&With->Boards[1]);
-            ClearRegionStatistics(&With->Boards[0]);
-            ClearRegionStatistics(&With->Boards[2]);
-            ClearRegionStatistics(&With->Boards[3]);
-            _AX = 0;
-            With->SecondaryRegionCount = _AX;
-            _AX = 0;
-            With->PalmAndFootprintCount = _AX;
-            _AX = 0;
-            With->LandTileCount = _AX;
-            ResetFirstRegionChildReferences(&With->FirstChildReferences);
-            ResetSecondRegionChildReferences(&With->SecondChildReferences);
-            With->TileCountBalancePercent = 50;
-            With->CompositePercent = 50;
-            With->WeightedMeanPercent = 50;
-            for (BandIndex = 0;; BandIndex++) {
-                With->BandCompositePercents[BandIndex] = 50;
-                With->BandScoreInputs[BandIndex] = 50;
-                if (BandIndex == 9)
-                    break;
-            }
-            if (RegionIndex == Last)
-                break;
+    for (RegionIndex = 1; RegionIndex <= Last; RegionIndex++) {
+        Node = GetMem(sizeof(TRegionState));
+        Node->Next = RegionHead;
+        RegionHead = Node;
+        With = RegionHead;
+        With->RegionId = RegionIndex;
+        With->ClassNineOrTenTileCount = 0;
+        With->RequestedTotal = 0;
+        With->AllowedTotal = 0;
+        ClearRegionStatistics(&With->Boards[1]);
+        ClearRegionStatistics(&With->Boards[0]);
+        ClearRegionStatistics(&With->Boards[2]);
+        ClearRegionStatistics(&With->Boards[3]);
+        With->SecondaryRegionCount = 0;
+        _AX = 0;
+        With->PalmAndFootprintCount = _AX;
+        With->LandTileCount = 0;
+        ResetFirstRegionChildReferences(&With->FirstChildReferences);
+        ResetSecondRegionChildReferences(&With->SecondChildReferences);
+        With->TileCountBalancePercent = 50;
+        With->CompositePercent = 50;
+        With->WeightedMeanPercent = 50;
+        for (BandIndex = 0; BandIndex <= 9; BandIndex++) {
+            With->BandCompositePercents[BandIndex] = 50;
+            With->BandScoreInputs[BandIndex] = 50;
         }
     }
     CountRegionLandAndPalmTiles();
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2ce9 */
-/* FRAME 4 */
 void FreeRegionList(void)
 {
     while (RegionHead != 0) {
@@ -1355,16 +1253,14 @@ void FreeRegionList(void)
         Next = RegionHead->Next;
         FreeFirstRegionChildReferences(&RegionHead->FirstChildReferences);
         FreeSecondRegionChildReferences(&RegionHead->SecondChildReferences);
-        FreeMem(*(TObject NEAR *)&RegionHead, sizeof(TRegionState));
+        FreeMem(RegionHead, sizeof(TRegionState));
         RegionHead = Next;
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2d49 */
-/* FRAME 12 */
 void NEAR RebuildRegionChildReferences(void)
 {
     TRegionChildNode *FirstChild, *SecondChild;
@@ -1379,12 +1275,9 @@ void NEAR RebuildRegionChildReferences(void)
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2e05 */
-/* FRAME 12 */
 void NEAR ReadFirstRegionChildren(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1398,25 +1291,17 @@ void NEAR ReadFirstRegionChildren(void *StateFile)
     }
     Current = FirstRegionChildHead;
     Last = FirstRegionChildCount;
-    NodeIndex = 2;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            *(void **)&Node = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
-            BlockRead(StateFile, Node, FIRST_REGION_CHILD_NODE_BYTES, 0);
-            Current->Next = Node;
-            Current = Node;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 2; NodeIndex <= Last; NodeIndex++) {
+        Node = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
+        BlockRead(StateFile, Node, FIRST_REGION_CHILD_NODE_BYTES, 0);
+        Current->Next = Node;
+        Current = Node;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2ebc */
-/* FRAME 12 */
 void NEAR ReadSecondRegionChildren(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1430,25 +1315,17 @@ void NEAR ReadSecondRegionChildren(void *StateFile)
     }
     Current = SecondRegionChildHead;
     Last = SecondRegionChildCount;
-    NodeIndex = 2;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            *(void **)&Node = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
-            BlockRead(StateFile, Node, SECOND_REGION_CHILD_NODE_BYTES, 0);
-            Current->Next = Node;
-            Current = Node;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 2; NodeIndex <= Last; NodeIndex++) {
+        Node = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
+        BlockRead(StateFile, Node, SECOND_REGION_CHILD_NODE_BYTES, 0);
+        Current->Next = Node;
+        Current = Node;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2f73 */
-/* FRAME 8 */
 void NEAR WriteFirstRegionChildren(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1457,23 +1334,15 @@ void NEAR WriteFirstRegionChildren(void *StateFile)
     Current = FirstRegionChildHead;
     BlockWrite(StateFile, &FirstRegionChildCount, 2, 0);
     Last = FirstRegionChildCount;
-    NodeIndex = 1;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            BlockWrite(StateFile, Current, FIRST_REGION_CHILD_NODE_BYTES, 0);
-            Current = Current->Next;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
+        BlockWrite(StateFile, Current, FIRST_REGION_CHILD_NODE_BYTES, 0);
+        Current = Current->Next;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2fe1 */
-/* FRAME 8 */
 void NEAR WriteSecondRegionChildren(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1482,23 +1351,15 @@ void NEAR WriteSecondRegionChildren(void *StateFile)
     Current = SecondRegionChildHead;
     BlockWrite(StateFile, &SecondRegionChildCount, 2, 0);
     Last = SecondRegionChildCount;
-    NodeIndex = 1;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            BlockWrite(StateFile, Current, SECOND_REGION_CHILD_NODE_BYTES, 0);
-            Current = Current->Next;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
+        BlockWrite(StateFile, Current, SECOND_REGION_CHILD_NODE_BYTES, 0);
+        Current = Current->Next;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d304f */
-/* FRAME 8 */
 void NEAR ReadPlacementNodes(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1507,25 +1368,17 @@ void NEAR ReadPlacementNodes(void *StateFile)
     FreePlacementList();
     BlockRead(StateFile, &PlacementNodeCount, 2, 0);
     Last = PlacementNodeCount;
-    NodeIndex = 1;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            *(void **)&Node = GetMem(sizeof(TPlacementNode));
-            BlockRead(StateFile, Node, sizeof(TPlacementNode), 0);
-            Node->Next = PlacementHead;
-            PlacementHead = Node;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
+        Node = GetMem(sizeof(TPlacementNode));
+        BlockRead(StateFile, Node, sizeof(TPlacementNode), 0);
+        Node->Next = PlacementHead;
+        PlacementHead = Node;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d30d0 */
-/* FRAME 8 */
 void NEAR WritePlacementNodes(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1534,23 +1387,15 @@ void NEAR WritePlacementNodes(void *StateFile)
     Current = PlacementHead;
     BlockWrite(StateFile, &PlacementNodeCount, 2, 0);
     Last = PlacementNodeCount;
-    NodeIndex = 1;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            BlockWrite(StateFile, Current, sizeof(TPlacementNode), 0);
-            Current = Current->Next;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
+        BlockWrite(StateFile, Current, sizeof(TPlacementNode), 0);
+        Current = Current->Next;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d313e */
-/* FRAME 12 */
 void NEAR ReadRegionNodes(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1566,28 +1411,20 @@ void NEAR ReadRegionNodes(void *StateFile)
     }
     Current = RegionHead;
     Last = HighestRegionId;
-    NodeIndex = 2;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            *(void **)&Node = GetMem(sizeof(TRegionState));
-            BlockRead(StateFile, Node, sizeof(TRegionState), 0);
-            ResetFirstRegionChildReferences(&Node->FirstChildReferences);
-            ResetSecondRegionChildReferences(&Node->SecondChildReferences);
-            Current->Next = Node;
-            Current = Node;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 2; NodeIndex <= Last; NodeIndex++) {
+        Node = GetMem(sizeof(TRegionState));
+        BlockRead(StateFile, Node, sizeof(TRegionState), 0);
+        ResetFirstRegionChildReferences(&Node->FirstChildReferences);
+        ResetSecondRegionChildReferences(&Node->SecondChildReferences);
+        Current->Next = Node;
+        Current = Node;
     }
     Current->Next = 0;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d3244 */
-/* FRAME 8 */
 void NEAR WriteRegionNodes(void *StateFile)
 {
     uint16_t NodeIndex;
@@ -1596,18 +1433,12 @@ void NEAR WriteRegionNodes(void *StateFile)
     BlockWrite(StateFile, &HighestRegionId, 2, 0);
     Current = RegionHead;
     Last = HighestRegionId;
-    NodeIndex = 1;
-    if (NodeIndex <= Last) {
-        for (;; NodeIndex++) {
-            BlockWrite(StateFile, Current, sizeof(TRegionState), 0);
-            Current = Current->Next;
-            if (NodeIndex == Last)
-                break;
-        }
+    for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
+        BlockWrite(StateFile, Current, sizeof(TRegionState), 0);
+        Current = Current->Next;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d32b5 */

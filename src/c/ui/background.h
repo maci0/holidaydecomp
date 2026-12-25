@@ -8,11 +8,11 @@
 /* BACKGROU.THintergrund. */
 typedef struct THintergrund {
     TFormFields Form;
-    void *FilmMediaPlayer;  /* TMediaPlayer */
-    void *backgroundimage;  /* TImage */
-    void *Timer1;           /* TTimer */
-    void *MusikMediaPlayer; /* TMediaPlayer */
-    void *FilmPanel;        /* TPanel */
+    void *FilmMediaPlayer;         /* TMediaPlayer */
+    TImageFields *backgroundimage; /* TImage */
+    void *Timer1;                  /* TTimer */
+    void *MusikMediaPlayer;        /* TMediaPlayer */
+    TControlFields *FilmPanel;     /* TPanel */
     uint8_t LoadMapFlag, ScenarioModeFlag;
 } THintergrund;
 

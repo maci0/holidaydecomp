@@ -121,24 +121,6 @@ def test_long_compare_jne_after_jl_becomes_jg() -> None:
     assert run(body, WORD)[1:3] == ["jl short @1@1", "jg short @1@2"]
 
 
-def test_merged_result_store_is_copied_into_each_arm() -> None:
-    body = ("\tenter\t4,0\n\tcmp\tword ptr [bp+4],7\n\tjle\tshort @1@1\n\tmov\tax,word ptr [bp+4]\n\tsub\tax,8\n"
-            "\tjmp\tshort @1@2\n@1@1:\n\tmov\tax,word ptr [bp+4]\n@1@2:\n\tmov\tword ptr [bp-2],ax\n"
-            "\tmov\tax,word ptr [bp-2]\n\tleave\t\n\tret\t2")
-    out = run(body, WORD)
-    assert out[out.index("sub ax,8") + 1] == "mov word ptr [bp-2],ax"
-    assert sum(x == "mov word ptr [bp-2],ax" for x in out) == 2
-
-
-def test_long_pair_renamed_to_ax_low() -> None:
-    body = ("\tenter\t4,0\n\tmov\tdx,word ptr [bp+10]\n\tmov\tax,word ptr [bp+12]\n\tcmp\tax,word ptr [bp+8]\n"
-            "\tjg\tshort @1@1\n\tmov\tword ptr [bp-4],dx\n\tmov\tword ptr [bp-2],ax\n@1@1:\n"
-            "\tmov\tax,word ptr [bp-4]\n\tmov\tdx,word ptr [bp-2]\n\tleave\t\n\tretf\t8")
-    out = run(body, WORD)
-    assert out[1:4] == ["mov ax,word ptr [bp+10]", "mov dx,word ptr [bp+12]", "cmp dx,word ptr [bp+8]"]
-    assert out[-4:-2] == ["mov ax,word ptr [bp-4]", "mov dx,word ptr [bp-2]"]
-
-
 def test_imul_folds_across_an_independent_load() -> None:
     out = run("\tmov\tax,word ptr [bp+6]\n\tmov\tdx,word ptr [bp+8]\n\timul\tax,ax,251\n\tret\t4", WORD)
     assert out[:2] == ["mov dx,word ptr [bp+8]", "imul ax,word ptr [bp+6],251"]
@@ -147,47 +129,6 @@ def test_imul_folds_across_an_independent_load() -> None:
 def test_long_compare_tests_less_first() -> None:
     out = run("\tcmp\tdx,word ptr [bp+8]\n\tjg\tshort @1@2\n\tjl\tshort @1@3\n@1@2:\n@1@3:\n\tret\t4", WORD)
     assert out[1:3] == ["jl short @1@3", "jg short @1@2"]
-
-
-def test_switch_reshaped_to_delphi_case() -> None:
-    work = ROOT / ".scratch" / f"test-asmopt-{uuid.uuid4().hex}"
-    work.mkdir(parents=True)
-    (work / "in.asm").write_text(
-        "F\tproc\tfar\n\tmov\tbx,word ptr DGROUP:MODE\n\tsub\tbx,6\n\tcmp\tbx,2\n\tja\tshort @1@9\n\tshl\tbx,1\n"
-        "\tjmp\tword ptr cs:@1@C1[bx]\n@1@2:\n\tcall\tnear ptr A\n@1@3:\n\tjmp\tshort @1@9\n"
-        "\tjmp\tshort @1@9\n@1@4:\n\tcall\tnear ptr B\n\tjmp\tshort @1@3\n@1@9:\n\tret\t\nF\tendp\n"
-        "@1@C1\tlabel\tword\n\tdw\t@1@2\n\tdw\t@1@9\n\tdw\t@1@4\n")
-    (work / "src.c").write_text(VOID)
-    subprocess.run([sys.executable, str(SCRIPT), str(work / "in.asm"), str(work / "out.asm"), str(work / "src.c")],
-                   check=True)
-    out = [x.strip().replace("\t", " ") for x in (work / "out.asm").read_text().splitlines()]
-    for path in work.iterdir():
-        path.unlink()
-    work.rmdir()
-    # Table first, the empty arm's entry on its own jmp, index through AX, arms jump straight to the end.
-    assert out[:4] == ["@1@C1 label word", "dw @1@2", "dw @1@2@empty", "dw @1@4"]
-    assert out[5:11] == ["mov ax,word ptr DGROUP:MODE", "sub ax,6", "cmp ax,2", "ja short @1@9", "mov bx,ax", "shl bx,1"]
-    assert "@1@2@empty:" in out and out.count("jmp @1@9") == 3
-
-
-def test_empty_case_zero_gets_its_table_entry_back() -> None:
-    work = ROOT / ".scratch" / f"test-asmopt-{uuid.uuid4().hex}"
-    work.mkdir(parents=True)
-    (work / "in.asm").write_text(
-        "F\tproc\tfar\n\tles\tbx,dword ptr [bp+6]\n\tmov\tbx,word ptr es:[bx+12]\n\tdec\tbx\n\tcmp\tbx,1\n"
-        "\tja\tshort @1@9\n\tshl\tbx,1\n\tjmp\tword ptr cs:@1@C1[bx]\n\tjmp\t@1@9\n@1@2:\n\tcall\tnear ptr A\n"
-        "\tjmp\t@1@9\n@1@4:\n\tcall\tnear ptr B\n@1@9:\n\tret\t\nF\tendp\n"
-        "@1@C1\tlabel\tword\n\tdw\t@1@2\n\tdw\t@1@4\n")
-    (work / "src.c").write_text(VOID)
-    subprocess.run([sys.executable, str(SCRIPT), str(work / "in.asm"), str(work / "out.asm"), str(work / "src.c")],
-                   check=True)
-    out = [x.strip().replace("\t", " ") for x in (work / "out.asm").read_text().splitlines()]
-    for path in work.iterdir():
-        path.unlink()
-    work.rmdir()
-    assert out[:4] == ["@1@C1 label word", "dw @1@C1@zero", "dw @1@2", "dw @1@4"]
-    assert out[5:13] == ["les di,dword ptr [bp+6]", "mov ax,word ptr es:[di+12]", "cmp ax,2", "ja short @1@9",
-                         "mov bx,ax", "shl bx,1", "jmp word ptr cs:@1@C1[bx]", "@1@C1@zero:"]
 
 
 def test_code_segment_literal_pushed_through_di() -> None:
@@ -760,13 +701,6 @@ def test_unspilled_with_keeps_pointer_in_es_di() -> None:
     assert "mov word ptr [bp-6],di" in kept
 
 
-def test_empty_compare_arm_ends_chain_with_jne() -> None:
-    out = run("\tcmp\tal,6\n\tje\tshort @1@5\n\tcmp\tal,9\n\tje\tshort @1@5\n\tjmp\t@1@3\n\tjmp\t@1@5\n@1@3:\n"
-              "\tmov\tbyte ptr [bx],0\n@1@5:\n\tret", VOID)
-    assert out[1].startswith("je short @emptyarm@") and out[3] == "jne short @1@3"
-    assert out[4] == out[1].split()[-1] + ":" and out[5] == "jmp @1@5"
-
-
 def test_far_pointer_local_passed_with_les_only_for_ref_args() -> None:
     out = run("\tpush\tword ptr [bp-258]\n\tpush\tword ptr [bp-260]\n\tpush\t255\n\tcall\tfar ptr G\n\tret",
               "/* REF ARGS */ extern void far pascal G(Byte far *P, Byte N);\nvoid far pascal F(void);\n")
@@ -817,12 +751,6 @@ def test_local_embedded_address_reloads_es_di_for_a_later_use() -> None:
     # The add consumes DI, so a later ES:DI use needs the local reloaded.
     assert out[:6] == ["les di,dword ptr [bp-4]", "db 81h,0C7h,96,52", "push es", "push di",
                        "les di,dword ptr [bp-4]", "push word ptr es:[di+5]"]
-
-
-def test_di_unsaved_marker_drops_the_save_pair() -> None:
-    body = "\tpush\tbp\n\tmov\tbp,sp\n\tpush\tdi\n\tmov\tdi,ax\n\tpop\tdi\n\tpop\tbp\n\tret\t6"
-    assert run(body, "/* DI UNSAVED */\n" + VOID)[2:4] == ["mov di,ax", "pop bp"]
-    assert run(body, VOID)[2] == "push di"
 
 
 def test_merged_tail_to_epilogue_is_split_at_the_arm_store() -> None:
@@ -899,15 +827,6 @@ def test_unread_with_local_formed_in_es_di_and_not_stored() -> None:
     assert run(body, src)[:3] == ["les di,dword ptr DGROUP:T", "db 81h,0C7h,43,0", "mov byte ptr es:[di+37],2"]
 
 
-def test_wide_sub_marker_restores_the_32_bit_subtraction() -> None:
-    body = ("\tpush\tax\n\tcall\tfar ptr L\n\tles\tdi,dword ptr [bp+6]\n\tmov\tdx,word ptr es:[di+411]\n"
-            "\tsub\tdx,ax\n\tpush\tdx\n\tleave\t\n\tret\t")
-    out = run(body, "/* WIDE SUB */\n" + VOID)
-    assert out[2:9] == ["mov cx,ax", "mov bx,dx", "les di,dword ptr [bp+6]", "mov ax,word ptr es:[di+411]",
-                        "cwd", "sub ax,cx", "db 1Bh,0D3h"]
-    assert "sub dx,ax" in run(body, VOID)
-
-
 def test_row_index_is_multiplied_straight_into_the_index_register() -> None:
     body = "\tmov\tal,byte ptr [bp+6]\n\tcbw\t\n\timul\tax,ax,20\n\tmov\tbx,ax\n\tpush\tword ptr DGROUP:T[bx+4]\n\tleave\t\n\tret\t2"
     out = run(body, VOID)
@@ -929,20 +848,6 @@ def test_far_table_row_and_column_keep_delphis_register_roles() -> None:
     assert run(body, VOID)[2:10] == ["imul ax,ax,67", "mov dx,ax", "imul ax,word ptr [bp-4],469",
                                      "les di,dword ptr DGROUP:T", "add di,ax", "add di,dx", "db 81h,0C7h,21,0",
                                      "push es"]
-
-
-def test_arm_calls_copies_a_tail_reached_by_a_backward_jump() -> None:
-    body = ("\tcmp\tax,1\n\tjne\tshort @1@2\n\tpush\t1\n@1@1:\n\tcall\tfar ptr G\n\tpush\t8\n\tcall\tfar ptr H\n"
-            "\tjmp\tshort @1@9\n@1@2:\n\tcmp\tax,5\n\tjne\tshort @1@9\n\tpush\t4\n\tjmp\tshort @1@1\n@1@9:\n\tleave\t\n\tret\t")
-    out = run(body, "/* ARM CALLS */\n" + VOID)
-    assert out.count("call far ptr G") == 2 and "jmp short @1@1" not in out
-    assert run(body, VOID).count("call far ptr G") == 1
-
-
-def test_arm_calls_marker_may_precede_the_frame_marker() -> None:
-    body = ("\tcmp\tax,1\n\tjne\tshort @1@2\n\tpush\t1\n@1@1:\n\tcall\tfar ptr G\n\tpush\t8\n\tcall\tfar ptr H\n"
-            "\tjmp\tshort @1@9\n@1@2:\n\tcmp\tax,5\n\tjne\tshort @1@9\n\tpush\t4\n\tjmp\tshort @1@1\n@1@9:\n\tleave\t\n\tret\t")
-    assert run(body, "/* ARM CALLS */\n/* FRAME 2 */\n" + VOID).count("call far ptr G") == 2
 
 
 def test_one_label_byte_switch_compares_al() -> None:
@@ -1079,13 +984,6 @@ def test_word_zero_store_kept_when_ax_live() -> None:
     assert "mov word ptr [bp-2],0" in run("\tmov\tword ptr [bp-2],0\n\tpush\tax\n\tret\n", VOID)
 
 
-def test_map_column_index_loaded_into_dx_first() -> None:
-    body = ("\tmov\tax,word ptr [bp+8]\n\timul\tax,ax,251\n\tles\tbx,dword ptr DGROUP:M\n\tadd\tbx,ax\n"
-            "\tadd\tbx,word ptr [bp+6]\n\tmov\tal,byte ptr es:[bx]\n\tret\n")
-    assert run(body, BYTE)[0] == "mov dx,word ptr [bp+6]"
-    assert "add di,dx" in run(body, BYTE) or "add bx,dx" in run(body, BYTE)
-
-
 def test_global_word_zero_goes_through_ax_but_long_halves_stay() -> None:
     assert run("\tmov\tword ptr DGROUP:G,0\n\tret\n", VOID)[:2] == ["xor ax,ax", "mov word ptr DGROUP:G,ax"]
     # Borland stores a LongInt constant high half first; 80000000h is one, a small count above a zero is two Words
@@ -1137,17 +1035,6 @@ def test_field_add_goes_through_ax() -> None:
     body = "\tles\tdi,dword ptr [bp+6]\n\tadd\tword ptr es:[di+4],2\n\tret\n"
     out = run(body, VOID)  # a later pass turns `add ax,2` into Delphi's `inc ax; inc ax`
     assert out[1] == "mov ax,word ptr es:[di+4]" and out[-2] == "mov word ptr es:[di+4],ax"
-
-
-def test_switch_on_a_result_in_ax_and_arm_copies() -> None:
-    body = ("\tcall\tfar ptr G\n\tmov\tbx,ax\n\tcmp\tbx,2\n\tja\tshort @1@9\n\tshl\tbx,1\n"
-            "\tjmp\tword ptr cs:@1@C1[bx]\n@1@2:\n\tjmp\tshort @1@9\n@1@3:\n\tmov\tword ptr [bp-2],15\n"
-            "\tjmp\tshort @1@10\n@1@9:\n\tmov\tword ptr [bp-2],0\n@1@10:\n\tmov\tax,word ptr [bp-2]\n\tret\n")
-    out = run(body, VOID + "void far pascal G(void);\n")
-    assert out[1:5] == ["cmp ax,2", "ja short @1@9", "mov bx,ax", "shl bx,1"]
-    # case 0 had Borland's stub into the default; Delphi compiles its own copy of the arm
-    at = out.index("@1@2:")
-    assert out[at + 1:at + 4] == ["xor ax,ax", "mov word ptr [bp-2],ax", "jmp @1@10"]
 
 
 def test_switch_leaves_an_inner_ifs_jump_to_its_arms_end() -> None:
@@ -1318,18 +1205,6 @@ def test_long_quotient_pseudo_routine_declares_its_helper() -> None:
     out = run("\tpush\t0\n\tpush\t2\n\tpush\tword ptr [bp+6]\n\tpush\tword ptr [bp+4]\n\tcall\tfar ptr LONG_QUOTIENT\n"
               "\tmov\tword ptr DGROUP:T,ax\n\tmov\tword ptr DGROUP:T+2,dx\n\tret\t4", source)
     assert out[0] == "F proc far"  # run drops the first line: the extrn is in front
-
-
-def test_boolean_is_stored_in_every_arm() -> None:
-    sys.path.insert(0, str(SCRIPT.parent))
-    import asmopt
-    arm = ["\tcmp\tax,{0}", "\tmov\tal,0", "\tjne\tshort @1@{0}", "\tinc\tax", "@1@{0}:"]
-    first, last = ([x.format(n) for x in arm] for n in (5, 6))
-    tail = ["@1@9:", "\tmov\tbyte ptr [bp-2],al", "\tjmp\t@1@30"]
-    out = asmopt.bool_store([*first, "\tjmp\t@1@9", *last, *tail])
-    assert out == [*first, *tail[1:], *last, *tail]
-    other = [*first, "\tjmp\t@1@9", "\tcall\tfar ptr G", *tail]  # the shared store takes a call's result
-    assert asmopt.bool_store(other) == other
 
 
 def test_if_chain_tag_keeps_the_compares_in_memory() -> None:

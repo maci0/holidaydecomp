@@ -29,30 +29,27 @@
 
 /* The data files hold numbers in columns of this width; NEXT_NUMBER reads the first one left in the line. */
 #define NUMBER_WIDTH 5
-#define NEXT_NUMBER StrToInt((SysCopy(L.Temp, L.DataLine, 1, NUMBER_WIDTH), L.Temp))
+#define NEXT_NUMBER StrToInt((SysCopy(Temp, DataLine, 1, NUMBER_WIDTH), Temp))
 
 /* the message texts, one table per wording */
 #define NEWS_TEMPLATES(Variant) ((uint8_t (*)[256])NewsTemplateTablePtrs[Variant])
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000901bd */
-/* FRAME 514 */
 void NEAR PlayMonitorVideo(uint8_t *FileNameArg)
 {
-    struct {
-        uint8_t Temp[256];
-        uint8_t SavedMainEnabled, SavedTimerEnabled;
-        uint8_t FileName[256];
-    } L;
-    StrParam(L.FileName, FileNameArg);
+    uint8_t FileName[256];
+    uint8_t SavedTimerEnabled, SavedMainEnabled;
+    uint8_t Temp[256];
+    StrParam(FileName, FileNameArg);
     if (MonitorFormPtr->Form.Visible != 0) {
         DeactivateWaveMixer();
-        L.SavedTimerEnabled = TIMER_ENABLED(MainScreenFormPtr->AnimationsTimer);
+        SavedTimerEnabled = TIMER_ENABLED(MainScreenFormPtr->AnimationsTimer);
         TTimer__SetEnabled(0, MainScreenFormPtr->AnimationsTimer);
-        L.SavedMainEnabled = MainScreenFormPtr->Form.Enabled;
+        SavedMainEnabled = MainScreenFormPtr->Form.Enabled;
         TControl__SetEnabled(1, MainScreenFormPtr);
         TWinControl__SetFocus(MainScreenFormPtr);
-        TControl__SetEnabled(L.SavedMainEnabled, MainScreenFormPtr);
+        TControl__SetEnabled(SavedMainEnabled, MainScreenFormPtr);
         TApplication__ProcessMessages(Application);
         *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 1; /* Playback.Phase */
         TControl__SetHeight(0, MonitorFormPtr->Panel1);
@@ -62,13 +59,13 @@ void NEAR PlayMonitorVideo(uint8_t *FileNameArg)
         TControl__SetTop(25, MonitorFormPtr->Panel1);
         TControl__SetWidth(332, MonitorFormPtr->Panel1);
         NewsVideoPlaying = 1;
-        PStrStore((PStrLoad(L.Temp, MovieDirectory), PStrCat(L.Temp, L.FileName), L.Temp),
+        PStrStore((PStrLoad(Temp, MovieDirectory), PStrCat(Temp, FileName), Temp),
                   MEDIA_FILE_NAME(MonitorFormPtr->MediaPlayer1), 255);
         TMediaPlayer__Open(MonitorFormPtr->MediaPlayer1);
         TMediaPlayer__Play(MonitorFormPtr->MediaPlayer1);
         TApplication__ProcessMessages(Application);
         TControl__SetHeight(256, MonitorFormPtr->Panel1);
-        TTimer__SetEnabled(L.SavedTimerEnabled, MainScreenFormPtr->AnimationsTimer);
+        TTimer__SetEnabled(SavedTimerEnabled, MainScreenFormPtr->AnimationsTimer);
     }
 }
 #endif
@@ -94,71 +91,77 @@ void NEAR StopMonitorVideo(void)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000903c5 */
 #define TEMPLATE_CODE NewsQueuePtr[NewsIndex].TemplateCode
-#define TEMPLATE_CHAR NEWS_TEMPLATES(TEMPLATE_CODE % 3)[TEMPLATE_CODE / 3][L.CharIndex]
-#define APPEND(Text) PStrStore((PStrLoad(L.Temp, L.Message), PStrCat(L.Temp, Text), L.Temp), L.Message, 255)
-#define APPEND_RESULT(Text)                                                                                            \
-    PStrStore((PStrLoad(L.Joined, L.Message), PStrCat(L.Joined, Text), L.Joined), L.Message, 255)
+#define TEMPLATE_CHAR NEWS_TEMPLATES(TEMPLATE_CODE % 3)[TEMPLATE_CODE / 3][CharIndex]
+#define APPEND(Text) PStrStore((PStrLoad(Temp, Message), PStrCat(Temp, Text), Temp), Message, 255)
+#define APPEND_RESULT(Text) PStrStore((PStrLoad(Joined, Message), PStrCat(Joined, Text), Joined), Message, 255)
 #define SPACE CODE_LITERAL(0x03C3)
-/* FRAME 786 */
 /* STRING RESULT */
 void NEAR FormatNewsMessage(uint8_t *Result, uint16_t NewsIndex)
 {
-    struct {
-        uint8_t Joined[256], Temp[256], Pad0[4];
-        uint16_t UnusedFirst;
-        uint8_t Pad6[2];
-        uint16_t UnusedSecond;
-        uint8_t PadA[3], UnusedLast, PadE[2];
-        int CharIndex;
-        uint8_t Message[256];
-    } L;
-    L.CharIndex = 1;
-    L.UnusedLast = 0;
-    L.Message[0] = 0;
-    L.UnusedSecond = 0;
-    L.UnusedFirst = 0;
+    uint8_t Message[256];
+    int CharIndex;
+    uint8_t PadE[2], UnusedLast, PadA[3];
+    uint16_t UnusedSecond;
+    uint8_t Pad6[2];
+    uint16_t UnusedFirst;
+    uint8_t Pad0[4], Temp[256], Joined[256];
+    (void)PadE;
+    (void)UnusedLast;
+    (void)PadA;
+    (void)UnusedSecond;
+    (void)Pad6;
+    (void)UnusedFirst;
+    (void)Pad0;
+    CharIndex = 1;
+    UnusedLast = 0;
+    Message[0] = 0;
+    UnusedSecond = 0;
+    UnusedFirst = 0;
     do {
-        _AL = TEMPLATE_CHAR;
-        if (_AL == '&') { /* a hotelier's name */
-            L.CharIndex++;
-            _AL = TEMPLATE_CHAR;
-            if (_AL == '1') {
-                APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].FirstNameIndex]);
-                L.CharIndex++;
-                ARM_ENDS();
-            } else if (_AL == '2') {
-                APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].SecondNameIndex]);
-                L.CharIndex++;
-                ARM_ENDS();
-            }
-            APPEND(SPACE);
-            ARM_ENDS();
-        } else if (_AL == '}') { /* an amount */
-            L.CharIndex++;
-            _AL = TEMPLATE_CHAR;
-            if (_AL == '1') {
-                APPEND_RESULT((FormatScaledInteger(L.Temp, NewsQueuePtr[NewsIndex].FirstAmount), L.Temp));
-                L.CharIndex++;
-                ARM_ENDS();
-            } else if (_AL == '2') {
-                APPEND_RESULT((FormatScaledInteger(L.Temp, NewsQueuePtr[NewsIndex].SecondAmount), L.Temp));
-                L.CharIndex++;
-                ARM_ENDS();
-            }
-            APPEND(SPACE);
-            ARM_ENDS();
-        } else if (_AL == '$') { /* the currency */
-            L.CharIndex++;
-            APPEND(CurrencyTextPtr);
-            APPEND(SPACE);
-            ARM_ENDS();
-        } else {
-            APPEND_RESULT((SysCharStr(L.Temp, TEMPLATE_CHAR), L.Temp));
-            ARM_ENDS();
+        switch ((uint8_t)TEMPLATE_CHAR) {
+            case '&':
+                /* a hotelier's name */
+                CharIndex++;
+                switch ((uint8_t)TEMPLATE_CHAR) {
+                    case '1':
+                        APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].FirstNameIndex]);
+                        CharIndex++;
+                        break;
+                    case '2':
+                        APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].SecondNameIndex]);
+                        CharIndex++;
+                        break;
+                }
+                APPEND(SPACE);
+                break;
+            case '}':
+                /* an amount */
+                CharIndex++;
+                switch ((uint8_t)TEMPLATE_CHAR) {
+                    case '1':
+                        APPEND_RESULT((FormatScaledInteger(Temp, NewsQueuePtr[NewsIndex].FirstAmount), Temp));
+                        CharIndex++;
+                        break;
+                    case '2':
+                        APPEND_RESULT((FormatScaledInteger(Temp, NewsQueuePtr[NewsIndex].SecondAmount), Temp));
+                        CharIndex++;
+                        break;
+                }
+                APPEND(SPACE);
+                break;
+            case '$':
+                /* the currency */
+                CharIndex++;
+                APPEND(CurrencyTextPtr);
+                APPEND(SPACE);
+                break;
+            default:
+                APPEND_RESULT((SysCharStr(Temp, TEMPLATE_CHAR), Temp));
+                break;
         }
-        L.CharIndex++;
+        CharIndex++;
     } while (TEMPLATE_CHAR != '*');
-    PStrStore(L.Message, Result, 255);
+    PStrStore(Message, Result, 255);
 }
 #endif
 
@@ -199,7 +202,6 @@ void CloseNewsMonitor(void)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009087f */
 #define NEWS_ENTRY NewsQueuePtr[NewsIndex]
-/* FRAME 256 */
 void NEAR DrawNewsEntry(uint16_t NewsIndex)
 {
     uint8_t Temp[256];
@@ -219,9 +221,8 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
         BitBlt(NewsTitleDestDC, MonitorControlBounds[1][0], MonitorControlBounds[1][1], 32, 32,
                NewsButtonStripCanvasHandle, 0, 0, SRCCOPY);
     }
-    DrawBitmapText(*(TObject *)&MonitorFormPtr->tvimage, 9, 192, 38, 135, 0, 1, NEWS_ENTRY.DateText);
-    DrawBitmapText(*(TObject *)&MonitorFormPtr->tvimage, 10, 24, 214, 305, 0, 1,
-                   (FormatNewsMessage(Temp, NewsIndex), Temp));
+    DrawBitmapText(MonitorFormPtr->tvimage, 9, 192, 38, 135, 0, 1, NEWS_ENTRY.DateText);
+    DrawBitmapText(MonitorFormPtr->tvimage, 10, 24, 214, 305, 0, 1, (FormatNewsMessage(Temp, NewsIndex), Temp));
     TControl__Refresh(MonitorFormPtr->tvimage);
 }
 #endif
@@ -240,8 +241,8 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
     ShowNewsEntry(SelectedNewsIndex);                                                                                  \
     NewsAutoPlaybackActive = 1;                                                                                        \
     if (NewsAudioAndPauseFlags[0] != 0 && PStrDiffer(NewsMediaNames[SELECTED_NEWS.Kind].Sound, NO_SPEECH)) {           \
-        PStrStore((PStrLoad(L.Temp, SpeechDirectoryPaths[SELECTED_NEWS.TemplateCode % 3]),                             \
-                   PStrCat(L.Temp, NewsMediaNames[SELECTED_NEWS.Kind].Sound), L.Temp),                                 \
+        PStrStore((PStrLoad(Temp, SpeechDirectoryPaths[SELECTED_NEWS.TemplateCode % 3]),                               \
+                   PStrCat(Temp, NewsMediaNames[SELECTED_NEWS.Kind].Sound), Temp),                                     \
                   MEDIA_FILE_NAME(MonitorFormPtr->MediaPlayer2), 255);                                                 \
         TMediaPlayer__Open(MonitorFormPtr->MediaPlayer2);                                                              \
         NewsSpeechOpen = 1;                                                                                            \
@@ -250,39 +251,33 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
 #define START_NEWS_PLAYBACK()                                                                                          \
     PlaySoundEffect(36);                                                                                               \
     NewsPlaybackStartTick = GetTickCount()
-/* FRAME 262 */
 void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t SecondNameIndex, int32_t FirstAmount,
                       int32_t SecondAmount, int32_t EventPoint, uint8_t CenterOnEvent)
 {
-    struct {
-        uint8_t Temp[256];
-        int SlotIndex, ShiftIndex, Unused;
-    } L;
+    int Unused, ShiftIndex, SlotIndex;
+    uint8_t Temp[256];
+    (void)Unused;
     NewsQueueEmptyFlag = 0;
-    for (L.SlotIndex = 0;; L.SlotIndex++) {
-        if (NewsQueuePtr[L.SlotIndex].Stamp == -1 || L.SlotIndex == NEWS_SLOTS - 1) {
-            SelectedNewsIndex = L.SlotIndex;
-            LatestNewsSlotIndex = L.SlotIndex;
-            if (L.SlotIndex == NEWS_SLOTS - 1) { /* full: the oldest message goes */
-                for (L.ShiftIndex = 0;; L.ShiftIndex++) {
-                    NewsQueuePtr[L.ShiftIndex].Stamp = NewsQueuePtr[L.ShiftIndex + 1].Stamp;
-                    NewsQueuePtr[L.ShiftIndex].FirstNameIndex = NewsQueuePtr[L.ShiftIndex + 1].FirstNameIndex;
-                    NewsQueuePtr[L.ShiftIndex].SecondNameIndex = NewsQueuePtr[L.ShiftIndex + 1].SecondNameIndex;
-                    NewsQueuePtr[L.ShiftIndex].FirstAmount = NewsQueuePtr[L.ShiftIndex + 1].FirstAmount;
-                    NewsQueuePtr[L.ShiftIndex].SecondAmount = NewsQueuePtr[L.ShiftIndex + 1].SecondAmount;
-                    NewsQueuePtr[L.ShiftIndex].TemplateCode = NewsQueuePtr[L.ShiftIndex + 1].TemplateCode;
-                    NewsQueuePtr[L.ShiftIndex].Kind = NewsQueuePtr[L.ShiftIndex + 1].Kind;
-                    PStrStore(NewsQueuePtr[L.ShiftIndex + 1].DateText, NewsQueuePtr[L.ShiftIndex].DateText, 255);
-                    EVENT_POINT(NewsQueuePtr[L.ShiftIndex]) = EVENT_POINT(NewsQueuePtr[L.ShiftIndex + 1]);
-                    PREVIOUS_VIEWPORT(NewsQueuePtr[L.ShiftIndex]) = PREVIOUS_VIEWPORT(NewsQueuePtr[L.ShiftIndex + 1]);
-                    if (L.ShiftIndex == NEWS_SLOTS - 2)
-                        break;
+    for (SlotIndex = 0; SlotIndex <= NEWS_SLOTS - 1; SlotIndex++) {
+        if (NewsQueuePtr[SlotIndex].Stamp == -1 || SlotIndex == NEWS_SLOTS - 1) {
+            SelectedNewsIndex = SlotIndex;
+            LatestNewsSlotIndex = SlotIndex;
+            if (SlotIndex == NEWS_SLOTS - 1) { /* full: the oldest message goes */
+                for (ShiftIndex = 0; ShiftIndex <= NEWS_SLOTS - 2; ShiftIndex++) {
+                    NewsQueuePtr[ShiftIndex].Stamp = NewsQueuePtr[ShiftIndex + 1].Stamp;
+                    NewsQueuePtr[ShiftIndex].FirstNameIndex = NewsQueuePtr[ShiftIndex + 1].FirstNameIndex;
+                    NewsQueuePtr[ShiftIndex].SecondNameIndex = NewsQueuePtr[ShiftIndex + 1].SecondNameIndex;
+                    NewsQueuePtr[ShiftIndex].FirstAmount = NewsQueuePtr[ShiftIndex + 1].FirstAmount;
+                    NewsQueuePtr[ShiftIndex].SecondAmount = NewsQueuePtr[ShiftIndex + 1].SecondAmount;
+                    NewsQueuePtr[ShiftIndex].TemplateCode = NewsQueuePtr[ShiftIndex + 1].TemplateCode;
+                    NewsQueuePtr[ShiftIndex].Kind = NewsQueuePtr[ShiftIndex + 1].Kind;
+                    PStrStore(NewsQueuePtr[ShiftIndex + 1].DateText, NewsQueuePtr[ShiftIndex].DateText, 255);
+                    EVENT_POINT(NewsQueuePtr[ShiftIndex]) = EVENT_POINT(NewsQueuePtr[ShiftIndex + 1]);
+                    PREVIOUS_VIEWPORT(NewsQueuePtr[ShiftIndex]) = PREVIOUS_VIEWPORT(NewsQueuePtr[ShiftIndex + 1]);
                 }
             }
-            L.SlotIndex = NEWS_SLOTS - 1;
+            SlotIndex = NEWS_SLOTS - 1;
         }
-        if (L.SlotIndex == NEWS_SLOTS - 1)
-            break;
     }
     NewsCenterOnEvent = CenterOnEvent;
     SELECTED_NEWS.Stamp = EventClock;
@@ -290,9 +285,9 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
     SELECTED_NEWS.SecondNameIndex = SecondNameIndex;
     SELECTED_NEWS.FirstAmount = FirstAmount;
     SELECTED_NEWS.SecondAmount = SecondAmount;
-    SELECTED_NEWS.TemplateCode = (int)LONG_SUM((uint32_t)Random(3), (int32_t)(int)(MessageKind * 3));
+    SELECTED_NEWS.TemplateCode = (int)((int32_t)(int)(MessageKind * 3) + (uint32_t)Random(3));
     SELECTED_NEWS.Kind = MessageKind;
-    PStrStore((FormatCalendarDate(L.Temp, GameCalendar), L.Temp), SELECTED_NEWS.DateText, 255);
+    PStrStore((FormatCalendarDate(Temp, GameCalendar), Temp), SELECTED_NEWS.DateText, 255);
     PREVIOUS_VIEWPORT(SELECTED_NEWS) = PackedViewportOrigin;
     EVENT_POINT(SELECTED_NEWS) = EventPoint;
     switch (NewsCategoryByMessageKind[MessageKind]) {
@@ -302,7 +297,6 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
                 SHOW_SELECTED_NEWS();
                 START_NEWS_PLAYBACK();
             }
-            ARM_ENDS();
             break;
         case 1:
             if (NewsCategoryFlags01[1] != 0) {
@@ -310,7 +304,6 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
                 SHOW_SELECTED_NEWS();
                 START_NEWS_PLAYBACK();
             }
-            ARM_ENDS();
             break;
         case 2:
             if (NewsCategoryFlags23[0] != 0) {
@@ -318,7 +311,6 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
                 SHOW_SELECTED_NEWS();
                 START_NEWS_PLAYBACK();
             }
-            ARM_ENDS();
             break;
         case 3:
             if (NewsCategoryFlags23[1] != 0) {
@@ -326,12 +318,10 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
                 SHOW_SELECTED_NEWS();
                 START_NEWS_PLAYBACK();
             }
-            ARM_ENDS();
             break;
         case 4:
             SHOW_SELECTED_NEWS();
             START_NEWS_PLAYBACK();
-            ARM_ENDS();
             break;
     }
 }
@@ -339,13 +329,10 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000912e9 */
-/* FRAME 18 */
 void ShowNewsEntry(uint16_t NewsIndex)
 {
-    struct {
-        int LastOffsetY, LastOffsetX, OffsetY, OffsetX, StructureKind;
-        TPoint FootprintTile, Base;
-    } L;
+    TPoint Base, FootprintTile;
+    int StructureKind, OffsetX, OffsetY, LastOffsetX, LastOffsetY;
     if (NewsQueueEmptyFlag == 0) {
         TControl__Hide(MonitorFormPtr->Panel1);
         NewsAudioAndPauseFlags[1] = 1;
@@ -356,25 +343,15 @@ void ShowNewsEntry(uint16_t NewsIndex)
         TControl__SetTop(NewsWindowTop, MonitorFormPtr);
         TControl__SetLeft(NewsWindowLeft, MonitorFormPtr);
         if (NewsQueuePtr[NewsIndex].Kind == 21) {
-            NormalizeMapPoint(*(int32_t *)&NewsQueuePtr[NewsIndex].EventX, &L.Base);
-            L.StructureKind = ReadBoundedStructureTileKind(L.Base.X, L.Base.Y);
-            L.LastOffsetX = Footprints[L.StructureKind].Width - 1;
-            L.OffsetX = 0;
-            if (L.OffsetX <= L.LastOffsetX) {
-                for (;; L.OffsetX++) {
-                    L.LastOffsetY = Footprints[L.StructureKind].Height - 1;
-                    L.OffsetY = 0;
-                    if (L.OffsetY <= L.LastOffsetY) {
-                        for (;; L.OffsetY++) {
-                            L.FootprintTile.X = L.Base.X + L.OffsetX;
-                            L.FootprintTile.Y = L.Base.Y + L.OffsetY;
-                            SpawnActorAtPosition(*(int32_t *)&L.FootprintTile, 70);
-                            if (L.OffsetY == L.LastOffsetY)
-                                break;
-                        }
-                    }
-                    if (L.OffsetX == L.LastOffsetX)
-                        break;
+            NormalizeMapPoint(POINT_BITS(NewsQueuePtr[NewsIndex].EventX), &Base);
+            StructureKind = ReadBoundedStructureTileKind(Base.X, Base.Y);
+            LastOffsetX = Footprints[StructureKind].Width - 1;
+            for (OffsetX = 0; OffsetX <= LastOffsetX; OffsetX++) {
+                LastOffsetY = Footprints[StructureKind].Height - 1;
+                for (OffsetY = 0; OffsetY <= LastOffsetY; OffsetY++) {
+                    FootprintTile.X = Base.X + OffsetX;
+                    FootprintTile.Y = Base.Y + OffsetY;
+                    SpawnActorAtPosition(POINT_BITS(FootprintTile), 70);
                 }
             }
             TControl__SetLeft(0, MonitorFormPtr);
@@ -393,8 +370,8 @@ void ShowNewsEntry(uint16_t NewsIndex)
         NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsTitleBackgroundBitmap));
         NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
         BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
-        DrawBitmapText(*(TObject *)&MonitorFormPtr->tvleiimage, 10, 0, 0,
-                       MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0, 1, NewsTitleTextPtr);
+        DrawBitmapText(MonitorFormPtr->tvleiimage, 10, 0, 0, MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0,
+                       1, NewsTitleTextPtr);
         NewsButtonStripCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(NewsButtonStripBitmap));
         HideInfoBox(InfoBoxFormPtr);
         TControl__SetEnabled(1, MonitorFormPtr);
@@ -408,13 +385,10 @@ void ShowNewsEntry(uint16_t NewsIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00091599 */
-/* FRAME 2 */
 uint8_t NEAR IsMonitorControlHit(int X, int Y, int8_t RegionIndex)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(X, Y, MonitorControlBounds[RegionIndex][0], MonitorControlBounds[RegionIndex][1],
-                               MonitorControlBounds[RegionIndex][2], MonitorControlBounds[RegionIndex][3]);
-    return Result;
+    return PointWithinBounds(X, Y, MonitorControlBounds[RegionIndex][0], MonitorControlBounds[RegionIndex][1],
+                             MonitorControlBounds[RegionIndex][2], MonitorControlBounds[RegionIndex][3]);
 }
 #endif
 
@@ -459,14 +433,13 @@ void HandleMonitorImageMouseDown(int X, int Y)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00091794 */
-/* ARM CALLS */
 void HandleMonitorImageMouseUp(int X, int Y)
 {
     if (IsMonitorControlHit(X, Y, 2) && NewsMonitorInputReady == 0 && NewsPressedRegion == 2) {
         if ((int)SelectedNewsIndex > 0)
             SelectedNewsIndex--;
         else
-            SelectedNewsIndex = (_AX = 0, _AX);
+            SelectedNewsIndex = 0;
         *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 3; /* Playback.Phase */
         DrawNewsEntry(SelectedNewsIndex);
         PlaySoundEffect(10);
@@ -550,8 +523,8 @@ void HandleMonitorTitleMouseUp(int X, int Y)
     NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsTitleBackgroundBitmap));
     NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
     BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(*(TObject *)&MonitorFormPtr->tvleiimage, 10, 0, 0,
-                   MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0, 1, NewsTitleTextPtr);
+    DrawBitmapText(MonitorFormPtr->tvleiimage, 10, 0, 0, MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0, 1,
+                   NewsTitleTextPtr);
     TControl__Refresh(MonitorFormPtr->tvleiimage);
     if (NewsMonitorCloseRequested == 0)
         DrawNewsEntry(SelectedNewsIndex);
@@ -559,14 +532,13 @@ void HandleMonitorTitleMouseUp(int X, int Y)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00091b3e */
 #define SELECTED_MEDIA NewsMediaNames[NewsQueuePtr[SelectedNewsIndex].Kind]
 #define NO_FILE CODE_LITERAL(0x1B39) /* 'kein' */
 #define SPEECH_DELAY 3000            /* milliseconds */
 #define SILENT_NEWS_TIME 6000
-#define PLAYBACK_ENDED(Player) LONG_EQUAL(TMediaPlayer__GetPosition(Player), TMediaPlayer__GetLength(Player))
+#define PLAYBACK_ENDED(Player) (TMediaPlayer__GetLength(Player) == TMediaPlayer__GetPosition(Player))
 #define DRAW_MOUTH(SourceX) BitBlt(NewsBackDC, 242, 117, 40, 16, NewsSpriteDC, SourceX, 0, SRCCOPY)
 #define DRAW_EYES(SourceX) BitBlt(NewsBackDC, 243, 91, 40, 20, NewsSpriteDC, SourceX, 16, SRCCOPY)
 #define DRAW_SILENT_SPEAKER()                                                                                          \
@@ -610,7 +582,6 @@ void UpdateNewsMonitorPlayback(void)
                     if (Random(20) == 1)
                         DRAW_EYES((Random(3) + 1) * 40);
                     TControl__Refresh(MonitorFormPtr->tvimage);
-                    ARM_ENDS();
                 } else
                     DRAW_SILENT_SPEAKER()
             } else
@@ -627,7 +598,6 @@ void UpdateNewsMonitorPlayback(void)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00091ffd */
@@ -635,68 +605,55 @@ void UpdateNewsMonitorPlayback(void)
 #define NEWS_TEMPLATE_BYTES 0x5A00 /* 90 strings */
 #define NEWS_MEDIA_ROWS ((TNewsMediaName *)NewsMediaNamesPtr)
 #define OPEN_DATA(File, Name)                                                                                          \
-    AssignText(File, (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, Name), L.Temp));                            \
+    AssignText(File, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, Name), Temp));                                  \
     ResetText(File)
 #define LOAD_MEDIA_NAMES(Name, Field)                                                                                  \
-    OPEN_DATA(L.DataFile, Name);                                                                                       \
-    for (L.EntryIndex = 0;; L.EntryIndex++) {                                                                          \
-        READ_LINE(L.DataFile, L.Line);                                                                                 \
-        PStrStore(L.Line, NewsMediaNames[L.EntryIndex].Field, 12);                                                     \
-        if (L.EntryIndex == NEWS_KINDS - 1)                                                                            \
-            break;                                                                                                     \
+    OPEN_DATA(DataFile, Name);                                                                                         \
+    for (EntryIndex = 0; EntryIndex <= NEWS_KINDS - 1; EntryIndex++) {                                                 \
+        READ_LINE(DataFile, Line);                                                                                     \
+        PStrStore(Line, NewsMediaNames[EntryIndex].Field, 12);                                                         \
     }                                                                                                                  \
-    CloseText(L.DataFile)
+    CloseText(DataFile)
 #define LOAD_NEWS_BITMAP(Bitmap, Name)                                                                                 \
     Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);                                                               \
-    TGraphic__LoadFromFile((PStrLoad(L.Temp, BitmapDirectory), PStrCat(L.Temp, Name), L.Temp), Bitmap)
-/* FRAME 900 */
+    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, Name), Temp), Bitmap)
 void LoadNewsMonitorResources(void)
 {
-    struct {
-        uint8_t Temp[256];
-        uint8_t DataFile[256];
-        uint8_t Line[256];
-        uint16_t TemplateIndex, EntryIndex;
-        uint8_t Unused[128];
-    } L;
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        NewsTemplateTablePtrs[L.EntryIndex] = (TObject)GetMem(NEWS_TEMPLATE_BYTES);
-        if (L.EntryIndex == 2)
-            break;
+    uint8_t Unused[128];
+    uint16_t EntryIndex, TemplateIndex;
+    uint8_t Line[256];
+    uint8_t DataFile[256];
+    uint8_t Temp[256];
+    (void)Unused;
+    for (EntryIndex = 0; EntryIndex <= 2; EntryIndex++) {
+        NewsTemplateTablePtrs[EntryIndex] = GetMem(NEWS_TEMPLATE_BYTES);
     }
     NewsTitleTextPtr = GetMem(31);
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x1F91)), L.Temp)); /* nachrich.txt */
-    ResetText(L.DataFile);
-    READ_LINE(L.DataFile, L.Line);
-    PStrStore(L.Line, NewsTitleTextPtr, 30);
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        for (L.TemplateIndex = 0;; L.TemplateIndex++) {
-            READ_LINE(L.DataFile, L.Line);
-            PStrStore(L.Line, NEWS_TEMPLATES(L.TemplateIndex)[L.EntryIndex], 255);
-            if (L.TemplateIndex == 2)
-                break;
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x1F91)), Temp)); /* nachrich.txt */
+    ResetText(DataFile);
+    READ_LINE(DataFile, Line);
+    PStrStore(Line, NewsTitleTextPtr, 30);
+    for (EntryIndex = 0; EntryIndex <= NEWS_KINDS - 1; EntryIndex++) {
+        for (TemplateIndex = 0; TemplateIndex <= 2; TemplateIndex++) {
+            READ_LINE(DataFile, Line);
+            PStrStore(Line, NEWS_TEMPLATES(TemplateIndex)[EntryIndex], 255);
         }
-        if (L.EntryIndex == NEWS_KINDS - 1)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
     NewsMediaNames = GetMem(NEWS_KINDS * sizeof(TNewsMediaName));
     NewsQueuePtr = GetMem(26 * sizeof(TNewsQueueEntry));
     LOAD_MEDIA_NAMES(CODE_LITERAL(0x1F9E), Image); /* filename.dat */
     LOAD_MEDIA_NAMES(CODE_LITERAL(0x1FAB), Video); /* filmname.dat */
     LOAD_MEDIA_NAMES(CODE_LITERAL(0x1FB8), Sound); /* sounname.dat */
-    for (L.EntryIndex = 0;; L.EntryIndex++) {
-        NewsQueuePtr[L.EntryIndex].Stamp = -1;
-        NewsQueuePtr[L.EntryIndex].FirstNameIndex = 0;
-        NewsQueuePtr[L.EntryIndex].SecondNameIndex = 0;
-        NewsQueuePtr[L.EntryIndex].FirstAmount = 0;
-        NewsQueuePtr[L.EntryIndex].SecondAmount = 0;
-        NewsQueuePtr[L.EntryIndex].TemplateCode = 0;
-        NewsQueuePtr[L.EntryIndex].Kind = 0;
-        PStrStore(CODE_LITERAL(0x1FC5), NewsQueuePtr[L.EntryIndex].DateText, 255); /* kein Datum */
-        if (L.EntryIndex == 25)
-            break;
+    for (EntryIndex = 0; EntryIndex <= 25; EntryIndex++) {
+        NewsQueuePtr[EntryIndex].Stamp = -1;
+        NewsQueuePtr[EntryIndex].FirstNameIndex = 0;
+        NewsQueuePtr[EntryIndex].SecondNameIndex = 0;
+        NewsQueuePtr[EntryIndex].FirstAmount = 0;
+        NewsQueuePtr[EntryIndex].SecondAmount = 0;
+        NewsQueuePtr[EntryIndex].TemplateCode = 0;
+        NewsQueuePtr[EntryIndex].Kind = 0;
+        PStrStore(CODE_LITERAL(0x1FC5), NewsQueuePtr[EntryIndex].DateText, 255);
     }
     NewsWindowTop = ((int)DisplayHeight - 334) / 2;
     NewsWindowLeft = ((int)DisplayWidth - 352) / 2;
@@ -714,18 +671,15 @@ void LoadNewsMonitorResources(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009249d */
-/* FRAME 2 */
 void FreeNewsMonitorResources(void)
 {
     uint16_t TemplateIndex;
-    for (TemplateIndex = 0;; TemplateIndex++) {
+    for (TemplateIndex = 0; TemplateIndex <= 2; TemplateIndex++) {
         FreeMem(NewsTemplateTablePtrs[TemplateIndex], 0x5A00);
-        if (TemplateIndex == 2)
-            break;
     }
     FreeMem(NewsMediaNamesPtr, 0xDB6);
-    FreeMem((TObject)NewsQueuePtr, 26 * sizeof(TNewsQueueEntry));
-    FreeMem((TObject)NewsTitleTextPtr, 0x1F);
+    FreeMem(NewsQueuePtr, 26 * sizeof(TNewsQueueEntry));
+    FreeMem(NewsTitleTextPtr, 0x1F);
     TObject__Free(NewsWindowBackgroundBitmap);
     TObject__Free(NewsTitleBackgroundBitmap);
     TObject__Free(NewsButtonStripBitmap);
@@ -801,7 +755,6 @@ void NEAR StopNewsPlayback(uint16_t Enclosing)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000926f6 */
 #define SHOW_SELECTED_ENTRY()                                                                                          \
@@ -816,33 +769,38 @@ void NEAR StopNewsPlayback(uint16_t Enclosing)
 void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self)
 {
     if (Shift == 0 || Shift == SHIFT_KEY) {
-        _AX = *Key;
-        if (_AX == VK_ESCAPE || _AX == VK_SPACE) {
-            StopNewsPlayback(ENCLOSING_FRAME);
-            CloseNewsMonitor();
-        } else if (_AX == VK_LEFT) {
-            StopNewsPlayback(ENCLOSING_FRAME);
-            if ((int)SelectedNewsIndex > 0)
-                SelectedNewsIndex--;
-            else
-                SelectedNewsIndex = 0;
-            SHOW_SELECTED_ENTRY();
-        } else if (_AX == VK_RIGHT) {
-            StopNewsPlayback(ENCLOSING_FRAME);
-            if ((int)SelectedNewsIndex < (int)LatestNewsSlotIndex)
-                SelectedNewsIndex++;
-            else
-                SelectedNewsIndex = LatestNewsSlotIndex;
-            SHOW_SELECTED_ENTRY();
-        } else if (_AX == VK_RETURN) {
-            StopNewsPlayback(ENCLOSING_FRAME);
-            if (NewsCenterOnEvent == 1) {
-                NewsCenterOnEvent = 0;
-                CENTER_MAP(PreviousViewportX, PreviousViewportY);
-            } else {
-                NewsCenterOnEvent = 1;
-                CENTER_MAP(EventX, EventY);
-            }
+        switch (*Key) {
+            case VK_ESCAPE:
+            case VK_SPACE:
+                StopNewsPlayback(ENCLOSING_FRAME);
+                CloseNewsMonitor();
+                break;
+            case VK_LEFT:
+                StopNewsPlayback(ENCLOSING_FRAME);
+                if ((int)SelectedNewsIndex > 0)
+                    SelectedNewsIndex--;
+                else
+                    SelectedNewsIndex = 0;
+                SHOW_SELECTED_ENTRY();
+                break;
+            case VK_RIGHT:
+                StopNewsPlayback(ENCLOSING_FRAME);
+                if ((int)SelectedNewsIndex < (int)LatestNewsSlotIndex)
+                    SelectedNewsIndex++;
+                else
+                    SelectedNewsIndex = LatestNewsSlotIndex;
+                SHOW_SELECTED_ENTRY();
+                break;
+            case VK_RETURN:
+                StopNewsPlayback(ENCLOSING_FRAME);
+                if (NewsCenterOnEvent == 1) {
+                    NewsCenterOnEvent = 0;
+                    CENTER_MAP(PreviousViewportX, PreviousViewportY);
+                } else {
+                    NewsCenterOnEvent = 1;
+                    CENTER_MAP(EventX, EventY);
+                }
+                break;
         }
     } else if (Shift == ALT_KEY) {
         if (*Key == VK_F4) {
@@ -852,14 +810,13 @@ void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void 
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009288f */
 void TFernseher__tvleiimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TFernseher *Self)
 {
     Self->TitleDragging = 0;
-    if (X >= 16 && (int)(_AX = X) <= Self->Form.Width && Y >= 0 && Y < 16) {
+    if (X >= 16 && X <= Self->Form.Width && Y >= 0 && Y < 16) {
         Self->TitleDragging = 1;
         GetCursorPos(&Self->TitleDragAnchor);
         Self->TitleDragAnchor.X = Self->TitleDragAnchor.X - Self->Form.Left;
@@ -877,7 +834,6 @@ void TFernseher__tvleiimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shi
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092922 */
-#pragma option -O-  /* Delphi's inner jne targets the then-arm's jmp; -O threads it */
 void TFernseher__tvleiimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TFernseher *Self)
 {
     if (Self->TitleDragging != 0) {
@@ -886,7 +842,6 @@ void TFernseher__tvleiimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift
     } else
         HandleMonitorTitleMouseUp(X, Y);
 }
-#pragma option -O
 #endif
 
 #ifdef SPLICE
@@ -928,517 +883,412 @@ void InitializeSessionOptions(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092a19 */
-/* FRAME 640 */
 void LoadSavedGame(uint8_t *FileNameArg)
 {
-    struct {
-        uint8_t Header[256];
-        TFile StateFile;
-        uint8_t FileName[256];
-    } L;
-    StrParam(L.FileName, FileNameArg);
-    AssignFile(L.StateFile, L.FileName);
-    ResetFile(L.StateFile, 1);
-    BlockRead(L.StateFile, L.Header, 6, 0);
-    ReadCoreGameState(L.StateFile);
-    ReadRegionState(L.StateFile);
-    ReadEconomyAndWindowStates(L.StateFile);
-    ReadAccountingStateFromFile(L.StateFile);
-    ReadAnimationState(L.StateFile);
-    ReadAuctionState(L.StateFile);
-    ReadBuildMenuState(L.StateFile, BuildMenuFormPtr);
-    SabotageReadStateHook(L.StateFile);
-    ReadModeButtonStates(L.StateFile);
-    ReadBuildState(L.StateFile);
-    ReadRenderState(L.StateFile);
-    FileMenuReadStateHook(L.StateFile);
-    ReadTimedEventsState(L.StateFile);
-    ReadFinanceWindowState(L.StateFile, FinanceMenuFormPtr);
-    ReadGameCalendar(L.StateFile);
-    ReadCursorState(L.StateFile);
-    BuildMenuReadStateHook(L.StateFile);
-    ReadNewsMonitorState(L.StateFile);
-    BackgroundReadStateHook(L.StateFile);
-    ReadMainWindowState(L.StateFile, MainScreenFormPtr);
-    SoundReadStateHook(L.StateFile);
-    ReadFinanceAndStatisticsState(L.StateFile);
-    ReadConstructionDragState(L.StateFile);
-    EndMenuReadStateHook(L.StateFile);
-    ReadOverviewWindowState(L.StateFile, OverviewMapFormPtr);
-    ReadSabotageAndBuildingEventState(L.StateFile);
-    CloseFile(L.StateFile);
+    uint8_t FileName[256];
+    TFile StateFile;
+    uint8_t Header[256];
+    StrParam(FileName, FileNameArg);
+    AssignFile(StateFile, FileName);
+    ResetFile(StateFile, 1);
+    BlockRead(StateFile, Header, 6, 0);
+    ReadCoreGameState(StateFile);
+    ReadRegionState(StateFile);
+    ReadEconomyAndWindowStates(StateFile);
+    ReadAccountingStateFromFile(StateFile);
+    ReadAnimationState(StateFile);
+    ReadAuctionState(StateFile);
+    ReadBuildMenuState(StateFile, BuildMenuFormPtr);
+    SabotageReadStateHook(StateFile);
+    ReadModeButtonStates(StateFile);
+    ReadBuildState(StateFile);
+    ReadRenderState(StateFile);
+    FileMenuReadStateHook(StateFile);
+    ReadTimedEventsState(StateFile);
+    ReadFinanceWindowState(StateFile, FinanceMenuFormPtr);
+    ReadGameCalendar(StateFile);
+    ReadCursorState(StateFile);
+    BuildMenuReadStateHook(StateFile);
+    ReadNewsMonitorState(StateFile);
+    BackgroundReadStateHook(StateFile);
+    ReadMainWindowState(StateFile, MainScreenFormPtr);
+    SoundReadStateHook(StateFile);
+    ReadFinanceAndStatisticsState(StateFile);
+    ReadConstructionDragState(StateFile);
+    EndMenuReadStateHook(StateFile);
+    ReadOverviewWindowState(StateFile, OverviewMapFormPtr);
+    ReadSabotageAndBuildingEventState(StateFile);
+    CloseFile(StateFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092bae */
-/* FRAME 384 */
 void SaveGameToFile(uint8_t *FileNameArg)
 {
-    struct {
-        TFile StateFile;
-        uint8_t FileName[256];
-    } L;
-    StrParam(L.FileName, FileNameArg);
-    AssignFile(L.StateFile, L.FileName);
-    RewriteFile(L.StateFile, 1);
-    BlockWrite(L.StateFile, GameSaveVersionBytes, 6, 0);
-    WriteCoreGameState(L.StateFile);
-    WriteRegionState(L.StateFile);
-    WriteEconomyAndWindowStates(L.StateFile);
-    WriteAccountingStateToFile(L.StateFile);
-    WriteAnimationState(L.StateFile);
-    WriteAuctionState(L.StateFile);
-    WriteBuildMenuState(L.StateFile, BuildMenuFormPtr);
-    SabotageWriteStateHook(L.StateFile);
-    WriteModeButtonStates(L.StateFile);
-    WriteBuildState(L.StateFile);
-    WriteRenderState(L.StateFile);
-    FileMenuWriteStateHook(L.StateFile);
-    CloseFile(L.StateFile);
-    ResetFile(L.StateFile, 1);
-    SeekFile(L.StateFile, FileSize(L.StateFile));
-    WriteTimedEventsState(L.StateFile);
-    WriteFinanceWindowState(L.StateFile, FinanceMenuFormPtr);
-    WriteGameCalendar(L.StateFile);
-    WriteCursorState(L.StateFile);
-    BuildMenuWriteStateHook(L.StateFile);
-    WriteNewsMonitorState(L.StateFile);
-    BackgroundWriteStateHook(L.StateFile);
-    WriteMainWindowState(L.StateFile, MainScreenFormPtr);
-    SoundWriteStateHook(L.StateFile);
-    WriteFinanceAndStatisticsState(L.StateFile);
-    WriteConstructionDragState(L.StateFile);
-    EndMenuWriteStateHook(L.StateFile);
-    WriteOverviewWindowState(L.StateFile, OverviewMapFormPtr);
-    WriteSabotageAndBuildingEventState(L.StateFile);
-    CloseFile(L.StateFile);
+    uint8_t FileName[256];
+    TFile StateFile;
+    StrParam(FileName, FileNameArg);
+    AssignFile(StateFile, FileName);
+    RewriteFile(StateFile, 1);
+    BlockWrite(StateFile, GameSaveVersionBytes, 6, 0);
+    WriteCoreGameState(StateFile);
+    WriteRegionState(StateFile);
+    WriteEconomyAndWindowStates(StateFile);
+    WriteAccountingStateToFile(StateFile);
+    WriteAnimationState(StateFile);
+    WriteAuctionState(StateFile);
+    WriteBuildMenuState(StateFile, BuildMenuFormPtr);
+    SabotageWriteStateHook(StateFile);
+    WriteModeButtonStates(StateFile);
+    WriteBuildState(StateFile);
+    WriteRenderState(StateFile);
+    FileMenuWriteStateHook(StateFile);
+    CloseFile(StateFile);
+    ResetFile(StateFile, 1);
+    SeekFile(StateFile, FileSize(StateFile));
+    WriteTimedEventsState(StateFile);
+    WriteFinanceWindowState(StateFile, FinanceMenuFormPtr);
+    WriteGameCalendar(StateFile);
+    WriteCursorState(StateFile);
+    BuildMenuWriteStateHook(StateFile);
+    WriteNewsMonitorState(StateFile);
+    BackgroundWriteStateHook(StateFile);
+    WriteMainWindowState(StateFile, MainScreenFormPtr);
+    SoundWriteStateHook(StateFile);
+    WriteFinanceAndStatisticsState(StateFile);
+    WriteConstructionDragState(StateFile);
+    EndMenuWriteStateHook(StateFile);
+    WriteOverviewWindowState(StateFile, OverviewMapFormPtr);
+    WriteSabotageAndBuildingEventState(StateFile);
+    CloseFile(StateFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092d72 */
-/* FRAME 384 */
 void SaveTerrainMapToFile(uint8_t *FileNameArg)
 {
-    struct {
-        TFile StateFile;
-        uint8_t FileName[256];
-    } L;
-    StrParam(L.FileName, FileNameArg);
-    AssignFile(L.StateFile, L.FileName);
-    RewriteFile(L.StateFile, 1);
-    BlockWrite(L.StateFile, TerrainMapHeader, 256, 0);
-    WriteTerrainSnapshot(L.StateFile);
-    BlockWrite(L.StateFile, TerrainMapTrailer, 256, 0);
-    CloseFile(L.StateFile);
+    uint8_t FileName[256];
+    TFile StateFile;
+    StrParam(FileName, FileNameArg);
+    AssignFile(StateFile, FileName);
+    RewriteFile(StateFile, 1);
+    BlockWrite(StateFile, TerrainMapHeader, 256, 0);
+    WriteTerrainSnapshot(StateFile);
+    BlockWrite(StateFile, TerrainMapTrailer, 256, 0);
+    CloseFile(StateFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092dff */
-/* FRAME 772 */
 void LoadBuildingPositions(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        uint8_t UnusedByte;
-        int8_t FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2DF3)), L.Temp)); /* Hauspos.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, BuildingPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 11)
-                break;
+    int RowIndex;
+    int8_t FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2DF3)), Temp)); /* Hauspos.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 672; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
+        for (FieldIndex = 0; FieldIndex <= 11; FieldIndex++) {
+            BuildingPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 672)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092ed8 */
-/* FRAME 772 */
 void LoadBuildingNumbers(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        uint8_t UnusedByte;
-        int8_t FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2ECD)), L.Temp)); /* HausNr.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
+    int RowIndex;
+    int8_t FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2ECD)), Temp)); /* HausNr.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
         else
             Halt(0);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, FootprintRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 7)
-                break;
+        for (FieldIndex = 0; FieldIndex <= 7; FieldIndex++) {
+            FootprintRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 126)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00092fbd */
-/* FRAME 772 */
 void LoadGroundPositions(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        int FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x2FB0)), L.Temp)); /* grounpos.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, GroundPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 5)
-                break;
+    int RowIndex;
+    int FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2FB0)), Temp)); /* grounpos.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 140; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
+        for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
+            GroundPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 140)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00093098 */
-/* FRAME 772 */
 void LoadGroundNumbers(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        uint8_t UnusedByte;
-        int8_t FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x308B)), L.Temp)); /* groundNr.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, GroundNumberRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 1)
-                break;
+    int RowIndex;
+    int8_t FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x308B)), Temp)); /* groundNr.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 94; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
+        for (FieldIndex = 0; FieldIndex <= 1; FieldIndex++) {
+            GroundNumberRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 94)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00093172 */
-/* FRAME 772 */
 void LoadGraphicPositions(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        int FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3167)), L.Temp)); /* gfxpos.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
+    int RowIndex;
+    int FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x3167)), Temp)); /* gfxpos.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 132; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
         else
             Halt(0);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, GraphicPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 5)
-                break;
+        for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
+            GraphicPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 132)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00093256 */
-/* FRAME 772 */
 void LoadRoadPositions(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        int FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3249)), L.Temp)); /* straspos.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
+    int RowIndex;
+    int FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x3249)), Temp)); /* straspos.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 44; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
         else
             Halt(0);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, RoadPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 5)
-                break;
+        for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
+            RoadPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 44)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00093339 */
-/* FRAME 772 */
 void LoadRiverPositions(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        int FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x332C)), L.Temp)); /* Flusspos.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        if (Eof(L.DataFile) == 0)
-            READ_LINE(L.DataFile, L.DataLine);
+    int RowIndex;
+    int FieldIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x332C)), Temp)); /* Flusspos.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 39; RowIndex++) {
+        if (Eof(DataFile) == 0)
+            READ_LINE(DataFile, DataLine);
         else
             Halt(0);
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)NEXT_NUMBER;
-            FAR_CELL(uint16_t, RiverPositionRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            SysDelete(L.DataLine, 1, NUMBER_WIDTH);
-            if (L.FieldIndex == 5)
-                break;
+        for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
+            RiverPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
-        if (L.RowIndex == 39)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009341c */
-/* FRAME 772 */
 void LoadBuildingPrices(void)
 {
-    struct {
-        uint8_t Path[256], Unused[256];
-        TText DataFile;
-        uint8_t UnusedByte;
-        int8_t FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Path, GameDataDirectory), PStrCat(L.Path, CODE_LITERAL(0x340F)), L.Path)); /* Hausprei.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            FAR_CELL(int32_t, BuildingPriceRows, L.RowIndex, L.FieldIndex, _CX) = ReadInteger(L.DataFile);
-            ReadEnd(L.DataFile);
-            if (L.FieldIndex == 2)
-                break;
+    int RowIndex;
+    int8_t FieldIndex;
+    TText DataFile;
+    uint8_t Unused[256], Path[256];
+    (void)Unused;
+    AssignText(DataFile,
+               (PStrLoad(Path, GameDataDirectory), PStrCat(Path, CODE_LITERAL(0x340F)), Path)); /* Hausprei.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
+        for (FieldIndex = 0; FieldIndex <= 2; FieldIndex++) {
+            BuildingPriceRows[RowIndex][FieldIndex] = ReadInteger(DataFile);
+            ReadEnd(DataFile);
         }
-        BuildingPrices[L.RowIndex].InitialRevenueRate = BuildingPrices[L.RowIndex].RevenueRate;
-        ReadLnEnd(L.DataFile);
-        if (L.RowIndex == 126)
-            break;
+        BuildingPrices[RowIndex].InitialRevenueRate = BuildingPrices[RowIndex].RevenueRate;
+        ReadLnEnd(DataFile);
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000934ee */
-/* FRAME 772 */
 void LoadBuildingData(void)
 {
-    struct {
-        uint8_t Path[256], Unused[256];
-        TText DataFile;
-        uint8_t UnusedByte;
-        int8_t FieldIndex;
-        int RowIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Path, GameDataDirectory), PStrCat(L.Path, CODE_LITERAL(0x34E1)), L.Path)); /* Hausdata.dat */
-    ResetText(L.DataFile);
-    for (L.RowIndex = 0;; L.RowIndex++) {
-        for (L.FieldIndex = 0;; L.FieldIndex++) {
-            _CX = (uint16_t)ReadInteger(L.DataFile);
-            FAR_CELL(uint16_t, BuildingAttributeRows, L.RowIndex, L.FieldIndex, _DX) = _CX;
-            ReadEnd(L.DataFile);
-            if (L.FieldIndex == 9)
-                break;
+    int RowIndex;
+    int8_t FieldIndex;
+    TText DataFile;
+    uint8_t Unused[256], Path[256];
+    (void)Unused;
+    AssignText(DataFile,
+               (PStrLoad(Path, GameDataDirectory), PStrCat(Path, CODE_LITERAL(0x34E1)), Path)); /* Hausdata.dat */
+    ResetText(DataFile);
+    for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
+        for (FieldIndex = 0; FieldIndex <= 9; FieldIndex++) {
+            BuildingAttributeRows[RowIndex][FieldIndex] = (uint16_t)ReadInteger(DataFile);
+            ReadEnd(DataFile);
         }
-        ReadLnEnd(L.DataFile);
-        if (L.RowIndex == 126)
-            break;
+        ReadLnEnd(DataFile);
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009358f */
-#define END_OF_LIST (L.DataLine[1] == '*' && L.DataLine[2] == '*' && L.DataLine[3] == '*')
-/* FRAME 772 */
+#define END_OF_LIST (DataLine[1] == '*' && DataLine[2] == '*' && DataLine[3] == '*')
 void LoadBuildingNames(void)
 {
-    struct {
-        uint8_t Path[256], UnusedByte, Done, DataLine[256];
-        TText DataFile;
-        int NameIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x3582)), L.Path)); /* HausName.txt */
-    ResetText(L.DataFile);
-    L.NameIndex = 0;
-    L.Done = 0;
+    int NameIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Done, Path[256];
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x3582)), Path)); /* HausName.txt */
+    ResetText(DataFile);
+    NameIndex = 0;
+    Done = 0;
     do {
-        READ_LINE(L.DataFile, L.DataLine);
+        READ_LINE(DataFile, DataLine);
         if (END_OF_LIST)
-            L.Done = 1;
-        else if (L.NameIndex <= 126) {
-            PStrStore(L.DataLine, BuildingShortNames[L.NameIndex], 255);
-            L.NameIndex++;
+            Done = 1;
+        else if (NameIndex <= 126) {
+            PStrStore(DataLine, BuildingShortNames[NameIndex], 255);
+            NameIndex++;
         }
-    } while (L.Done == 0);
-    L.NameIndex = 0;
-    L.Done = 0;
+    } while (Done == 0);
+    NameIndex = 0;
+    Done = 0;
     do {
-        READ_LINE(L.DataFile, L.DataLine);
-        if (END_OF_LIST || L.NameIndex > 126)
-            L.Done = 1;
+        READ_LINE(DataFile, DataLine);
+        if (END_OF_LIST || NameIndex > 126)
+            Done = 1;
         else {
-            PStrStore(L.DataLine, BuildingLongNames[L.NameIndex], 255);
-            L.NameIndex++;
+            PStrStore(DataLine, BuildingLongNames[NameIndex], 255);
+            NameIndex++;
         }
-    } while (L.Done == 0);
-    CloseText(L.DataFile);
+    } while (Done == 0);
+    CloseText(DataFile);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000936b2 */
-/* FRAME 770 */
 void LoadBuildingCategoryNames(void)
 {
-    struct {
-        uint8_t Path[256], DataLine[256];
-        TText DataFile;
-        int CategoryIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x36A6)), L.Path)); /* Auswahl.txt */
-    ResetText(L.DataFile);
-    READ_LINE(L.DataFile, L.DataLine);
-    for (L.CategoryIndex = 0;; L.CategoryIndex++) {
-        READ_LINE(L.DataFile, L.DataLine);
-        PStrStore(L.DataLine, BuildingCategoryNames[L.CategoryIndex], 255);
-        if (L.CategoryIndex == 7)
-            break;
+    int CategoryIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Path[256];
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x36A6)), Path)); /* Auswahl.txt */
+    ResetText(DataFile);
+    READ_LINE(DataFile, DataLine);
+    for (CategoryIndex = 0; CategoryIndex <= 7; CategoryIndex++) {
+        READ_LINE(DataFile, DataLine);
+        PStrStore(DataLine, BuildingCategoryNames[CategoryIndex], 255);
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009375e */
-/* FRAME 768 */
 void LoadSabotageText(void)
 {
-    struct {
-        uint8_t Path[256], DataLine[256];
-        TText DataFile;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Path, TextDirectory), PStrCat(L.Path, CODE_LITERAL(0x3751)), L.Path)); /* Sabotext.txt */
-    ResetText(L.DataFile);
-    READ_LINE(L.DataFile, L.DataLine);
-    READ_LINE(L.DataFile, L.DataLine);
-    PStrStore(L.DataLine, SabotageHeadingPtr, 255);
-    READ_LINE(L.DataFile, L.DataLine);
-    READ_LINE(L.DataFile, L.DataLine);
-    PStrStore(L.DataLine, SabotageCancelPtr, 255);
-    READ_LINE(L.DataFile, L.DataLine);
-    READ_LINE(L.DataFile, L.DataLine);
-    PStrStore(L.DataLine, SabotageApplyPtr, 255);
-    CloseText(L.DataFile);
+    TText DataFile;
+    uint8_t DataLine[256], Path[256];
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x3751)), Path)); /* Sabotext.txt */
+    ResetText(DataFile);
+    READ_LINE(DataFile, DataLine);
+    READ_LINE(DataFile, DataLine);
+    PStrStore(DataLine, SabotageHeadingPtr, 255);
+    READ_LINE(DataFile, DataLine);
+    READ_LINE(DataFile, DataLine);
+    PStrStore(DataLine, SabotageCancelPtr, 255);
+    READ_LINE(DataFile, DataLine);
+    READ_LINE(DataFile, DataLine);
+    PStrStore(DataLine, SabotageApplyPtr, 255);
+    CloseText(DataFile);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0009387c */
-/* FRAME 770 */
 void LoadErrorMessages(void)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        int MessageIndex;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x3871)), L.Temp)); /* Fehler.txt */
-    ResetText(L.DataFile);
-    for (L.MessageIndex = 1;; L.MessageIndex++) {
-        if (Eof(L.DataFile) == 0) {
-            READ_LINE(L.DataFile, L.DataLine);
-            SysDelete(L.DataLine, 1, 3); /* the number */
-            PStrStore(L.DataLine, (StatusMessagesPtr - 1)[L.MessageIndex], 255);
+    int MessageIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x3871)), Temp)); /* Fehler.txt */
+    ResetText(DataFile);
+    for (MessageIndex = 1; MessageIndex <= 31; MessageIndex++) {
+        if (Eof(DataFile) == 0) {
+            READ_LINE(DataFile, DataLine);
+            SysDelete(DataLine, 1, 3); /* the number */
+            PStrStore(DataLine, StatusMessagesPtr[MessageIndex - 1], 255);
         } else
             Halt(0);
-        if (L.MessageIndex == 31)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif

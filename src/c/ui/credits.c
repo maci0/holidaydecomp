@@ -14,7 +14,6 @@ void TCreditCloseButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00063c42 */
-/* FRAME 256 */
 void ShowCredits(TCreditform *Window)
 {
     uint8_t Temp[256];
@@ -32,12 +31,12 @@ void ShowCredits(TCreditform *Window)
     TControl__SetWidth(640, Window->Bild);
     TControl__SetTop(0, Window->Bild);
     TControl__SetLeft(0, Window->Bild);
-    TCanvas__Draw(0, 0, *(TObject *)&Window->CreditBackgroundBitmap, TImage__GetCanvas(Window->Bild));
+    TCanvas__Draw(0, 0, Window->CreditBackgroundBitmap, TImage__GetCanvas(Window->Bild));
     TControl__SetHeight(480, Window);
     TControl__SetWidth(640, Window);
     TControl__SetTop((int)(DisplayHeight - 480) / 2, Window);
     TControl__SetLeft((int)(DisplayWidth - 640) / 2, Window);
-    VMT_METHOD(TDrawMethod, Window->CreditCornerCloseButton.Control, VMT_ENABLE)(*(TObject *)&Window->Bild,
+    VMT_METHOD(TDrawMethod, Window->CreditCornerCloseButton.Control, VMT_ENABLE)(Window->Bild,
                                                                                  &Window->CreditCornerCloseButton);
     TControl__SetEnabled(0, OptionsFormPtr);
     TForm__Show(Window);
@@ -62,8 +61,8 @@ void CloseCredits(TCreditform *Window)
 void TCreditform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TCreditform *Self)
 {
     if (VMT_METHOD(TPointerMethod, Self->CreditCornerCloseButton.Control,
-                   VMT_MOUSE_DOWN)(X, Y, *(TObject *)&Self->Bild, &Self->CreditCornerCloseButton) ||
-        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, VMT_MOUSE_DOWN)(X, Y, *(TObject *)&Self->Bild,
+                   VMT_MOUSE_DOWN)(X, Y, Self->Bild, &Self->CreditCornerCloseButton) ||
+        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, VMT_MOUSE_DOWN)(X, Y, Self->Bild,
                                                                                     &Self->CreditCloseButton))
         TControl__Refresh(Self->Bild);
 }
@@ -74,8 +73,8 @@ void TCreditform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, i
 void TCreditform__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TCreditform *Self)
 {
     if (VMT_METHOD(TPointerMethod, Self->CreditCornerCloseButton.Control,
-                   VMT_MOUSE_UP)(X, Y, *(TObject *)&Self->Bild, &Self->CreditCornerCloseButton) ||
-        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, VMT_MOUSE_UP)(X, Y, *(TObject *)&Self->Bild,
+                   VMT_MOUSE_UP)(X, Y, Self->Bild, &Self->CreditCornerCloseButton) ||
+        VMT_METHOD(TPointerMethod, Self->CreditCloseButton.Control, VMT_MOUSE_UP)(X, Y, Self->Bild,
                                                                                   &Self->CreditCloseButton))
         TControl__Refresh(Self->Bild);
 }

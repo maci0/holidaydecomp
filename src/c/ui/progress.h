@@ -9,7 +9,7 @@
 /* WASNUN.TWasNunForm. */
 typedef struct TWasNunForm {
     TFormFields Form;
-    void *Bild; /* TImage */
+    TControlFields *Bild; /* TImage */
     uint16_t ProgressPercent;
     uint8_t ProgressMessageText[256];                                                          /* string */
     uint8_t (*ProgressMessageBuffer)[256];                                                     /* 4 messages */

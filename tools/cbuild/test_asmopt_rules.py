@@ -1,7 +1,5 @@
 """Single asmopt.py rules on short instruction lists: what each rewrites, and what it leaves alone."""
 
-import re
-
 import asmopt
 import pytest
 
@@ -61,20 +59,8 @@ REWRITES = {
                         "mov ax,word ptr DGROUP:P; or ax,word ptr DGROUP:P+2; je @1@4o; call far ptr F; les bx,dword ptr DGROUP:P; "
                         "mov ax,word ptr es:[bx]; mov dx,word ptr es:[bx+2]; mov word ptr DGROUP:P,ax; mov word ptr DGROUP:P+2,dx; jmp @1@4; "
                         "@1@4o:; ret "),
-    "long_add_fields": ("les di,dword ptr [bp-8]; mov dx,word ptr es:[di+26]; mov ax,word ptr es:[di+28]; les di,dword ptr [bp-4]; "
-                        "add dx,word ptr es:[di+26]; adc ax,word ptr es:[di+28]; les di,dword ptr [bp-8]; mov word ptr es:[di+26],dx; "
-                        "mov word ptr es:[di+28],ax; ret ",
-                        "les di,dword ptr [bp-8]; mov ax,word ptr es:[di+26]; mov dx,word ptr es:[di+28]; les di,dword ptr [bp-4]; "
-                        "add ax,word ptr es:[di+26]; adc dx,word ptr es:[di+28]; les di,dword ptr [bp-8]; mov word ptr es:[di+26],ax; "
-                        "mov word ptr es:[di+28],dx; ret "),
     "field_index_first": ("les di,dword ptr [bp+6]; les di,dword ptr es:[di+388]; imul ax,word ptr [bp-2],160; add di,ax; ret ",
                           "imul ax,word ptr [bp-2],160; les di,dword ptr [bp+6]; les di,dword ptr es:[di+388]; add di,ax; ret "),
-    "element_copy": (f"push si; mov al,byte ptr [bp-1]; mov ah,0; shl ax,2; les bx,{HEAD}; add bx,ax; mov ax,word ptr es:[bx-6]; "
-                     "mov dx,word ptr es:[bx-8]; mov bl,byte ptr [bp-1]; mov bh,0; shl bx,2; les si,dword ptr DGROUP:T; add si,bx; "
-                     f"mov word ptr es:[si-6],ax; mov word ptr es:[si-8],dx; les bx,{HEAD}; mov byte ptr es:[bx],0; pop si; ret ",
-                     f"mov al,byte ptr [bp-1]; mov ah,0; shl ax,2; les di,{HEAD}; add di,ax; mov cx,word ptr es:[di-8]; mov bx,word ptr es:[di-6]; "
-                     "mov al,byte ptr [bp-1]; xor ah,ah; shl ax,2; les di,dword ptr DGROUP:T; add di,ax; mov word ptr es:[di-8],cx; "
-                     f"mov word ptr es:[di-6],bx; les di,{HEAD}; mov byte ptr es:[di],0; ret "),
     "scale_by_six": ("imul ax,word ptr [bp-2],6; ret ", "mov ax,word ptr [bp-2]; shl ax,1; mov si,ax; shl ax,1; db 01h,0F0h; ret "),
     "result_pointer": ("call far ptr F; mov di,ax; mov es,dx; ret ", "call far ptr F; db 89h,0C7h; mov es,dx; ret "),
     "widened_store": ("add ax,3; mov word ptr [bp-2],0; mov word ptr [bp-4],ax; ret ",
@@ -104,10 +90,6 @@ REWRITES = {
     "global_les_reload": (f"les di,{HEAD}; cmp ax,word ptr es:[di+5]; jne @1@9; push word ptr es:[di+3]; push word ptr es:[di+5]",
                           f"les di,{HEAD}; cmp ax,word ptr es:[di+5]; jne @1@9; les di,{HEAD}; push word ptr es:[di+3]; "
                           f"les di,{HEAD}; push word ptr es:[di+5]"),
-    "label_les_reload": (f"les di,{WITH}; cmp word ptr es:[di+20],0; jg @1@5; jl @1@9; cmp word ptr es:[di+18],320; jbe @1@9; @1@5:; "
-                         "mov ax,word ptr es:[di+16]",
-                         f"les di,{WITH}; cmp word ptr es:[di+20],0; jg @1@5; jl @1@9; cmp word ptr es:[di+18],320; jbe @1@9; @1@5:; "
-                         f"les di,{WITH}; mov ax,word ptr es:[di+16]"),
     "long_sum_order": (f"les di,{WITH}; mov dx,word ptr DGROUP:T; mov ax,word ptr DGROUP:T+2; add dx,word ptr es:[di+12]; "
                        "adc ax,word ptr es:[di+14]; mov word ptr DGROUP:T,dx; mov word ptr DGROUP:T+2,ax; ret ",
                        f"mov ax,word ptr DGROUP:T; mov dx,word ptr DGROUP:T+2; les di,{WITH}; add ax,word ptr es:[di+12]; "
@@ -116,7 +98,6 @@ REWRITES = {
                            "mov word ptr DGROUP:A[di],ax; mov word ptr DGROUP:A[di+2],dx",
                            "mov ax,word ptr DGROUP:F; mov dx,word ptr DGROUP:F+2; mov di,word ptr [bp-2]; shl di,2; "
                            "mov word ptr DGROUP:A[di],ax; mov word ptr DGROUP:A[di+2],dx"),
-    "add_unsigned_low": ("sub ax,11073; adc dx,1", "add ax,54463; adc dx,1"),
     "long_copy_names": (f"mov dx,word ptr es:[di+73]; mov ax,word ptr es:[di+75]; push ax; mov al,byte ptr [bp-1]; cbw ; shl ax,2; les di,{WITH}; "
                         "add di,ax; pop ax; mov word ptr es:[di+73],dx; mov word ptr es:[di+75],ax; ret ",
                         f"mov cx,word ptr es:[di+73]; mov bx,word ptr es:[di+75]; mov al,byte ptr [bp-1]; cbw ; shl ax,2; les di,{WITH}; "
@@ -142,10 +123,8 @@ UNCHANGED = {
     # the halves of one LongInt come from one load
     "global_les_reload": f"les di,{HEAD}; push word ptr es:[di+5]; push word ptr es:[di+3]",
     # Delphi keeps ES:DI across the label a Boolean conversion leaves
-    "label_les_reload": f"les di,{WITH}; cmp byte ptr es:[di],0; jne @1@5; inc ax; @1@5:; mov al,byte ptr es:[di+1]",
     "bool_or_value": "jne @1@4; mov ax,1; jmp @1@5; @1@4:; xor ax,ax; @1@5:; mov byte ptr [bp-1],al; ret ",
     "byte_index": "les di,dword ptr [bp+6]; add di,word ptr [bp-2]; mov byte ptr es:[di],al",
-    "add_unsigned_low": "sub ax,11073; sbb dx,1",
 }
 
 
@@ -163,12 +142,6 @@ def test_with_pointer_copied_to_the_frame_is_not_loaded_from_its_global_again() 
 def labels(lines: list[str]) -> list[str]:
     """Generated label names replaced by L."""
     return [x.replace("\t", " ").strip() for x in (asmopt.re.sub(r"@(unthread|exit|uncross|compare|arms|true|abs)@\d+", "L", y) for y in lines)]
-
-
-def test_nested_chain_at_the_end_of_a_case_arm_reaches_the_arms_own_jump() -> None:
-    arm = "@1@2:; cmp ax,0; jne @1@3; call far ptr G; jmp @1@9; @1@3:; cmp ax,1; jne @1@9; call far ptr H; jmp @1@9; jmp @1@9; @1@4:"
-    assert labels(asmopt.unthread_arm(code(arm))) == [
-        "@1@2:", "cmp ax,0", "jne @1@3", "call far ptr G", "jmp L", "@1@3:", "cmp ax,1", "jne L", "call far ptr H", "L:", "jmp @1@9", "@1@4:"]
 
 
 def test_results_two_loads_become_one_at_the_end() -> None:
@@ -189,14 +162,6 @@ def test_value_string_parameters_share_one_ds_save() -> None:
     out = asmopt.string_param(code(copy(256, 10) + copy(512, 6)))
     assert out.count("\tcld") == out.count("\tmov\tds,bx") == 1
     assert out[-1] == "\tmov\tds,bx" and out.count("\trep\tmovsb") == 2
-
-
-def test_nested_case_that_ends_a_then_part_reaches_the_then_parts_own_jump() -> None:
-    arm = ("cmp bx,1; ja @1@9; shl bx,1; jmp word ptr cs:@1@T[bx]; @1@2:; call far ptr G; jmp @1@9; @1@3:; call far ptr H; "
-           "jmp @1@9; jmp @1@9; @1@4:; call far ptr I; @1@9:; jmp @1@4")
-    assert labels(asmopt.unthread_arm(code(arm))) == [
-        "cmp bx,1", "ja L", "shl bx,1", "jmp word ptr cs:@1@T[bx]", "@1@2:", "call far ptr G", "jmp L", "@1@3:", "call far ptr H", "L:",
-        "jmp @1@9", "@1@4:", "call far ptr I", "@1@9:", "jmp @1@4"]
 
 
 FORMED_IN_ES_DI = {
@@ -241,13 +206,6 @@ def test_address_and_operand_registers(form: str, monkeypatch: pytest.MonkeyPatc
 def test_call_result_stays_in_dx_ax_without_the_with_call_tag() -> None:
     lines = code(FORMED_IN_ES_DI["call"][1])
     assert asmopt.with_field_pointer(lines) == lines
-
-
-def test_merged_switch_arms_each_get_their_last_statement() -> None:
-    body = code("jmp word ptr cs:T[bx]; @1@1:; mov al,1; jmp @1@8; @1@2:; mov al,2; @1@8:; mov byte ptr [bp-1],al; jmp @1@9; @1@9:; ret ")
-    assert asmopt.switch_tail_copies(body) == code(
-        "jmp word ptr cs:T[bx]; @1@1:; mov al,1; mov byte ptr [bp-1],al; jmp @1@9; @1@2:; mov al,2; mov byte ptr [bp-1],al; jmp @1@9; "
-        "@1@9:; ret ")
 
 
 def test_long_conditions_compare_the_high_words_first() -> None:
@@ -362,6 +320,11 @@ def test_long_store_keeps_the_value_on_the_stack_and_forms_the_address_in_es_bx(
         "pop ax; pop dx; mov word ptr es:[bx+0],ax; mov word ptr es:[bx+2],dx; ret ")
     widened = code("mov ah,0; push 0; push ax; mov ax,word ptr [bp-6]; push word ptr [bp-4]; push ax; call far ptr LONG_STORE; ret ")
     assert asmopt.long_store(widened)[:4] == code("mov ah,0; xor dx,dx; push dx; push ax")
+    two = code("push dx; push ax; imul ax,ax,44; mov dx,word ptr [bp-4]; add dx,ax; mov ax,word ptr DGROUP:K; shl ax,2; add dx,ax; add dx,694; "
+               "push word ptr [bp-2]; push dx; call far ptr LONG_STORE; ret ")
+    assert asmopt.long_store(two) == code(  # AX is formed twice
+        "push dx; push ax; imul ax,ax,44; les bx,dword ptr [bp-4]; add bx,ax; mov ax,word ptr DGROUP:K; shl ax,2; add bx,ax; "
+        "pop ax; pop dx; mov word ptr es:[bx+694],ax; mov word ptr es:[bx+696],dx; ret ")
     with pytest.raises(ValueError, match="far pointer in memory"):
         asmopt.long_store(code("push dx; push ax; push ds; push ax; call far ptr LONG_STORE; ret "))
 
@@ -378,35 +341,6 @@ def test_a_stored_long_from_memory_travels_in_bx_cx() -> None:
 
 def test_word_sum_adds_the_word_on_the_stack() -> None:
     assert asmopt.word_right_first(code("push ax; mov ax,1; push ax; call far ptr WORD_SUM")) == code("push ax; mov ax,1; pop dx; add ax,dx")
-
-
-def test_equal_arms_are_both_compiled() -> None:
-    lines = ["\tjne\tshort @1@8", "\tjmp\tshort @1@8", "@1@8:", "   ;\t        X = 1; /* } */", "   ;\t    } else {", "\tmov\tcx,1",
-             "   ;\t    }", "\tmov\tdx,2"]
-    assert labels([x for x in asmopt.equal_arms(lines) if ";" not in x]) == [
-        "jne short @1@8", "mov cx,1", "jmp L", "@1@8:", "mov cx,1", "L:", "mov dx,2"]
-    unclosed = lines[:-2]
-    assert asmopt.equal_arms(unclosed) == unclosed
-
-
-def test_an_arm_jumping_to_an_equal_arm_gets_its_body() -> None:
-    body = code("jmp word ptr cs:T[bx]; @1@1:; call far ptr F; jmp @1@3; @1@2:; jmp @1@9; @1@3:; mov cx,1; jmp @1@9; @1@9:; ret ")
-    assert asmopt.switch_tail_copies(body) == code(
-        "jmp word ptr cs:T[bx]; @1@1:; call far ptr F; mov cx,1; jmp @1@9; @1@2:; jmp @1@9; @1@3:; mov cx,1; jmp @1@9; @1@9:; ret ")
-    tested = code("jmp word ptr cs:T[bx]; @1@1:; call far ptr F; jmp @1@3; @1@2:; je @1@3; jmp @1@9; @1@3:; mov cx,1; jmp @1@9; @1@9:; ret ")
-    assert asmopt.switch_tail_copies(tested) == tested
-
-
-def test_a_jump_over_a_nested_switch_keeps_reaching_its_arms_end() -> None:
-    body = code("jmp word ptr cs:T[bx]; @1@1:; je @1@2; jmp @1@7; @1@2:; jmp word ptr cs:U[bx]; @1@3:; mov ax,1; jmp @1@6; @1@4:; mov ax,2; "
-                "@1@6:; mov cx,1; @1@7:; jmp @1@9; @1@8:; mov ax,3; @1@9:; ret ")
-    tables = ["T\tlabel\tword", "\tdw\t@1@1", "\tdw\t@1@8", "U\tlabel\tword", "\tdw\t@1@3", "\tdw\t@1@4"]
-    at = body.index("@1@7:")
-    assert not asmopt.passes_arm(body + tables, 3, at)
-    assert asmopt.passes_arm(body + tables, 3, len(body))
-    assert asmopt.passes_arm(body + tables, body.index("@1@3:"), at)
-    for rule in (asmopt.switch_tail_copies, asmopt.switch_dispatch):
-        assert "\tjmp\t@1@7" in rule(body + tables)
 
 
 def test_a_long_and_constant_spells_out_the_high_zero() -> None:
@@ -479,14 +413,6 @@ def test_the_halves_of_a_long_constant_in_a_table_stay_immediate() -> None:
     assert "\txor\tax,ax" in asmopt.zero_word_store(code("mov word ptr DGROUP:T[di-4],0; ret "))
 
 
-def test_abs_of_a_longint_is_computed_in_place() -> None:
-    lines = code("mov dx,word ptr [bp+10]; mov ax,word ptr [bp+12]; sub dx,word ptr [bp+6]; sbb ax,word ptr [bp+8]; "
-                 "push ax; push dx; call far ptr LONG_ABS; ret ")
-    assert labels(asmopt.long_abs(lines)) == [
-        "mov ax,word ptr [bp+10]", "mov dx,word ptr [bp+12]", "sub ax,word ptr [bp+6]", "sbb dx,word ptr [bp+8]",
-        "or dx,dx", "jns L", "not dx", "neg ax", "sbb dx,-1", "L:", "ret"]
-
-
 def test_a_small_set_mask_is_rotated() -> None:
     assert asmopt.set_mask(code("mov al,1; shl al,cl; test byte ptr [bp+22],al; ret "))[1] == "\trol\tal,cl"
     shifted = code("mov al,3; shl al,cl; ret ")
@@ -500,11 +426,6 @@ def test_typecast_fields_pushed_in_turn_follow_the_pointers_again(monkeypatch: p
     assert asmopt.typecast_reload(lines) == lines[:3] + lines[:2] + lines[3:]
 
 
-def test_a_byte_result_passed_as_a_longint_clears_dx() -> None:
-    lines = code("call far ptr GETMINCELLHEIGHT; mov ah,0; push 0; push ax; call far ptr G; ret ")
-    assert asmopt.zero_extended_arg(lines)[2:5] == ["\txor\tdx,dx", "\tpush\tdx", "\tpush\tax"]
-
-
 def test_readinteger_leaves_its_file_for_readend(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(asmopt, "FILE_STAYS", {"READINTEGER"})
     file = "lea di,word ptr [bp-256]; push ss; push di; "
@@ -513,14 +434,6 @@ def test_readinteger_leaves_its_file_for_readend(monkeypatch: pytest.MonkeyPatch
     assert asmopt.string_result_reuse(lines) == code(f"{file}call far ptr READINTEGER; {store}call far ptr READEND; ret ")
     with pytest.raises(ValueError, match="ReadEnd does not follow"):
         asmopt.string_result_reuse(code(f"{file}call far ptr READINTEGER; {store}push ax; push bx; push cx; call far ptr F; ret "))
-
-
-def test_a_long_field_sum_stored_in_the_object_still_held() -> None:
-    held = "les di,dword ptr [bp-4]; {} dx,word ptr es:[di+26]; {} ax,word ptr es:[di+28]; mov word ptr es:[di+30],dx; mov word ptr es:[di+32],ax; ret "
-    lines = code("mov dx,word ptr es:[di+26]; mov ax,word ptr es:[di+28]; " + held.format("add", "adc"))
-    assert asmopt.long_add_fields(lines) == code(
-        "mov ax,word ptr es:[di+26]; mov dx,word ptr es:[di+28]; les di,dword ptr [bp-4]; add ax,word ptr es:[di+26]; "
-        "adc dx,word ptr es:[di+28]; mov word ptr es:[di+30],ax; mov word ptr es:[di+32],dx; ret ")
 
 
 def test_a_field_pointer_before_its_own_object(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -566,15 +479,6 @@ def test_a_case_range_from_zero_compares_with_zero() -> None:
     assert asmopt.idioms(lines)[0] == "\tcmp\tax,0"
     sign = code("or ax,ax; jl short @1@9; ret ; @1@9:; ret ")
     assert asmopt.idioms(sign) == sign
-
-
-def test_a_long_element_under_a_word_index_travels_in_bx_cx() -> None:
-    lines = code("push si; mov ax,word ptr [bp-2]; shl ax,4; les bx,dword ptr DGROUP:T; add bx,ax; mov ax,word ptr es:[bx+10]; "
-                 "mov dx,word ptr es:[bx+8]; mov bx,word ptr [bp-2]; shl bx,4; les si,dword ptr DGROUP:T; add si,bx; "
-                 "mov word ptr es:[si+14],ax; mov word ptr es:[si+12],dx; pop si; ret ")
-    assert asmopt.element_copy(lines) == code(
-        "mov ax,word ptr [bp-2]; shl ax,4; les di,dword ptr DGROUP:T; add di,ax; mov cx,word ptr es:[di+8]; mov bx,word ptr es:[di+10]; "
-        "mov ax,word ptr [bp-2]; shl ax,4; les di,dword ptr DGROUP:T; add di,ax; mov word ptr es:[di+12],cx; mov word ptr es:[di+14],bx; ret ")
 
 
 def test_a_long_result_stored_in_a_table_waits_in_bx_cx() -> None:
@@ -627,15 +531,6 @@ def test_two_zero_words_side_by_side_are_two_fields() -> None:
     assert asmopt.field_zero(longint) == longint
 
 
-def test_long_field_difference_moves_to_ax_dx() -> None:
-    borland = ["\tmov\tdx,word ptr es:[di+44]", "\tmov\tax,word ptr es:[di+46]", "\tsub\tdx,word ptr es:[di+52]",
-               "\tsbb\tax,word ptr es:[di+54]", "\tmov\tword ptr es:[di+44],dx", "\tmov\tword ptr es:[di+46],ax", "\tret\t"]
-    swap = {"ax": "dx", "dx": "ax"}
-    assert asmopt.long_field_names(borland) == [re.sub(r"\b(ax|dx)\b", lambda m: swap[m[1]], x) for x in borland]
-    local = [x.replace("es:[di+", "[bp-") for x in borland]
-    assert asmopt.long_field_names(local) == local
-
-
 def test_a_word_subtracted_from_ax_stays_in_bx() -> None:
     lines = ["\tles\tbx,dword ptr [bp+6]", "\tpush\tword ptr es:[bx+4]", "\tmov\tbx,ax", "\tmov\tax,word ptr X", "\tsub\tax,bx", "\tret\t"]
     out = asmopt.rename_bx(lines)
@@ -678,11 +573,6 @@ def test_a_virtual_call_on_an_array_element_loads_it_once(monkeypatch: pytest.Mo
     lines = code("push word ptr DGROUP:T+6; push word ptr DGROUP:T+4; les di,dword ptr DGROUP:T+4; les di,dword ptr es:[di]; "
                  "call dword ptr es:[di+48]; ret ")
     assert asmopt.far_args(lines) == code("les di,dword ptr DGROUP:T+4; push es; push di; les di,dword ptr es:[di]; call dword ptr es:[di+48]; ret ")
-
-
-def test_a_label_before_the_first_switch_is_no_arm() -> None:
-    body = code("jmp @1@8; @1@1:; mov al,1; jne @1@2; jmp @1@8; @1@2:; jmp word ptr cs:T[bx]; @1@3:; mov al,2; @1@8:; mov cx,1; jmp @1@9; @1@9:; ret ")
-    assert asmopt.switch_tail_copies(body) == body
 
 
 def test_a_second_field_address_reloads_the_record(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -760,14 +650,6 @@ def test_stacked_field_value_keeps_a_call_result_in_bx_cx_for_a_far_table():
 def test_string_compare_answers_in_the_zero_flag():
     assert asmopt.object_lifetime(code("call far ptr PSTRDIFFER; or al,al; je short @1")) == code(
         "call far ptr PSTRDIFFER; je short @1")
-
-
-def test_long_field_names_covers_a_difference_of_globals():
-    assert asmopt.long_field_names(code(
-        "mov dx,word ptr DGROUP:B; mov ax,word ptr DGROUP:B+2; sub dx,word ptr DGROUP:A; sbb ax,word ptr DGROUP:A+2; "
-        "mov word ptr DGROUP:C,dx; mov word ptr DGROUP:C+2,ax; mov ax,0; mov dx,0; ret ")) == code(
-        "mov ax,word ptr DGROUP:B; mov dx,word ptr DGROUP:B+2; sub ax,word ptr DGROUP:A; sbb dx,word ptr DGROUP:A+2; "
-        "mov word ptr DGROUP:C,ax; mov word ptr DGROUP:C+2,dx; mov ax,0; mov dx,0; ret ")
 
 
 def test_arm_ends_marker_leaves_no_instruction():
@@ -902,29 +784,6 @@ def test_code_literal_takes_offsets_borland_prints_signed(offset, printed):
 QUEUE = "dword ptr DGROUP:QUEUE"
 
 
-def test_a_row_copied_to_another_row_travels_in_bx_cx_also_for_other_row_sizes():
-    out = asmopt.element_copy(code(
-        f"push si; imul ax,ax,284; les bx,{QUEUE}; add bx,ax; mov ax,word ptr es:[bx+2]; mov dx,word ptr es:[bx]; mov bx,word ptr [bp-4]; "
-        f"imul bx,bx,284; les si,{QUEUE}; add si,bx; mov word ptr es:[si+2],ax; mov word ptr es:[si],dx; pop si; ret "))
-    assert out == code(
-        f"imul ax,ax,284; les di,{QUEUE}; add di,ax; mov cx,word ptr es:[di]; mov bx,word ptr es:[di+2]; mov ax,word ptr [bp-4]; "
-        f"imul ax,ax,284; les di,{QUEUE}; add di,ax; mov word ptr es:[di],cx; mov word ptr es:[di+2],bx; ret ")
-
-
-def test_a_word_copied_between_rows_waits_in_dx():
-    copy = f"mov {{}},word ptr es:[di+4]; imul {{}},word ptr [bp-4],284; les di,{QUEUE}; add di,{{}}; mov word ptr es:[di+4],{{}}; "
-    assert asmopt.word_element_copy(code(copy.format("ax", "dx", "dx", "ax") + "ret ")) == code(copy.format("dx", "ax", "ax", "dx") + "ret ")
-    used = code(copy.format("ax", "dx", "dx", "ax") + "push ax; ret ")
-    assert asmopt.word_element_copy(used) == used
-
-
-def test_the_low_word_of_a_long_sum_moves_to_dx_before_the_row():
-    out = asmopt.word_element_copy(code(
-        f"adc dx,bx; imul dx,word ptr DGROUP:N,284; les di,{QUEUE}; add di,dx; mov word ptr es:[di+16],ax; ret "))
-    assert out == code(
-        f"adc dx,bx; mov dx,ax; imul ax,word ptr DGROUP:N,284; les di,{QUEUE}; add di,ax; mov word ptr es:[di+16],dx; ret ")
-
-
 def test_a_row_picked_by_a_remainder_is_passed_from_di():
     row = "idiv cx; imul dx,dx,145; add dx,offset DGROUP:PATHS; push ds; push dx; "
     assert asmopt.remainder_row(code("cwd; " + row + "call far ptr F; ret ")) == code(
@@ -943,11 +802,6 @@ def test_a_jump_table_ends_the_life_of_every_register_but_its_index():
     lines = code("jmp word ptr cs:@1@C9[di]; @1@4:; mov cx,1; mov dx,2; ret ")
     assert asmopt.dead(lines, 0, {"cx", "dx"}) and not asmopt.dead(lines, 0, {"di"})
     assert not asmopt.dead(code("jmp word ptr cs:@1@C9[di]; @1@4:; push cx; ret "), 0, {"cx"})
-
-
-def test_a_long_argument_has_its_low_word_in_ax():
-    text = "mov {0},word ptr [bp-2]; mov {1},word ptr [bp-4]; add {1},word ptr [bp+6]; adc {0},word ptr [bp+8]; push {0}; push {1}; call far ptr F; ret "
-    assert asmopt.long_argument_names(code(text.format("ax", "dx"))) == code(text.format("dx", "ax"))
 
 
 def test_a_long_function_result_is_tested_with_delphis_or():
@@ -1030,11 +884,6 @@ def test_a_remainder_plus_a_constant_is_formed_in_ax():
     assert asmopt.remainder_operand(code("idiv cx; add dx,2; mov ax,dx; cwd ; idiv bx; ret "))[:3] == code("idiv cx; xchg dx,ax; add ax,2")
     assert asmopt.remainder_operand(code("idiv cx; add dx,2; mov word ptr [bp-2],dx; ret ")) == code(
         "idiv cx; xchg dx,ax; add ax,2; mov word ptr [bp-2],ax; ret ")
-
-
-def test_an_empty_switch_arm_stays_a_jump_to_the_end():
-    lines = code("jmp word ptr cs:@1@C9[bx]; @1@4:; jmp @1@8; @1@5:; call far ptr F; jmp @1@8; @1@8:; call far ptr G; jmp @1@7; @1@7:; ret ")
-    assert asmopt.switch_arm_copies(lines) == lines
 
 
 def test_equal_counts_stored_in_two_words_keep_their_order():
@@ -1311,12 +1160,6 @@ def test_a_range_label_from_zero_compares_with_zero(jump):
     assert out[0] == "\tcmp\tax,0"
 
 
-def test_switch_tail_copies_takes_no_label_behind_an_emptied_arm_for_a_case():
-    lines = code("jmp word ptr cs:@1@C7[bx]; @1@50:; call far ptr F; jne OVER28712_4; jmp short @1@90; OVER28712_4:; "
-                 "@1@60:; mov ax,1; @1@90:; call far ptr G; jmp @1@99; @1@99:; ret ")
-    assert asmopt.switch_tail_copies(lines) == lines
-
-
 def test_a_stored_value_is_read_again_to_be_scaled():
     assert asmopt.idioms(code("mov ax,word ptr [bp+18]; mov word ptr DGROUP:G,ax; imul ax,ax,40; ret ")) == code(
         "mov ax,word ptr [bp+18]; mov word ptr DGROUP:G,ax; imul ax,word ptr [bp+18],40; ret ")
@@ -1528,3 +1371,10 @@ def test_a_step_shared_by_both_ends_of_a_loop_is_repeated():
     assert asmopt.pretested_loops(code(
         "jmp short @1@3; @1@2:; call far ptr G; @1@3:; dec word ptr [bp-4]; cmp word ptr [bp-4],9; jg short @1@2; ret ")) == code(
         "dec word ptr [bp-4]; @1@3:; cmp word ptr [bp-4],9; jle\t@1@3o; call far ptr G; dec word ptr [bp-4]; jmp\t@1@3; @1@3o:; ret ")
+
+
+def test_a_counted_loop_on_a_global_with_a_constant_end_is_tested_in_ax():
+    entry = "{}jg @1@9; jmp @1@3; @1@2:; inc word ptr DGROUP:I; @1@3:; call far ptr F; cmp word ptr DGROUP:I,29; jne @1@2; @1@9:; ret "
+    assert asmopt.counted_loop_entry(code(entry.format("mov ax,word ptr DGROUP:G; mov word ptr DGROUP:I,ax; cmp word ptr DGROUP:I,29; "))) == code(
+        "mov ax,word ptr DGROUP:G; cmp ax,29; jg @1@9; mov word ptr DGROUP:I,ax; jmp @1@3; "
+        + entry.format("").removeprefix("jg @1@9; jmp @1@3; "))

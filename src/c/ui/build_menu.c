@@ -12,59 +12,29 @@
 #include "ui/build_menu.h"
 
 /* Obj->ControlBounds^[Obj->LayoutIndex, Control], LayoutIndex from 1 */
-#define MENU_BOUND(Obj, Control) (((Obj)->ControlBounds - 1)[(Obj)->LayoutIndex][Control])
-
-#ifdef __BORLANDC__ /* the control offset is formed first, in DX */
-#define CONTROL_BOUNDS(Obj, Control)                                                                                   \
-    (_DX = (int)(Control) << 3,                                                                                        \
-     (TRect *)((uint8_t *)(Obj)->ControlBounds + ((uint16_t)(Obj)->LayoutIndex << 8) + _DX - 0x100))
-#else
-#define CONTROL_BOUNDS(Obj, Control) (&MENU_BOUND(Obj, Control))
-#endif
+#define MENU_BOUND(Obj, Control) ((Obj)->ControlBounds[(Obj)->LayoutIndex - 1][Control])
+#define CONTROL_BOUND(Obj, Index) ((Obj)->ControlBounds[(Obj)->LayoutIndex - 1][Index]) /* of a variable control */
 
 /* Obj.ChoiceVariants^[Obj.BuildMode, Choice, Variant]: a building kind */
-#ifdef __BORLANDC__ /* the variant's offset is formed first, in CX, then the choice's, in DX */
-#define CHOICE_VARIANT(Obj, Choice, Variant)                                                                           \
-    (_DX = (Choice) << 3, ((int *)((uint8_t *)((Obj)->ChoiceVariants - 9)[(Obj)->BuildMode] + _DX))[Variant])
-#define ROTATED_CHOICE_KIND(Obj, Choice, Rotation)                                                                     \
-    (_CX = (Rotation) << 1, _DX = (Choice) << 3,                                                                       \
-     *(int *)((uint8_t *)((Obj)->ChoiceVariants - 9)[(Obj)->BuildMode] + _DX + _CX))
-#else
-#define CHOICE_VARIANT(Obj, Choice, Variant) (((Obj)->ChoiceVariants - 9)[(Obj)->BuildMode][Choice][Variant])
-#define ROTATED_CHOICE_KIND CHOICE_VARIANT
-#endif
+#define CHOICE_VARIANT(Obj, Choice, Variant) ((Obj)->ChoiceVariants[(Obj)->BuildMode - 9][Choice][Variant])
+#define ROTATED_CHOICE_KIND(Obj, Choice, Rotation) ((Obj)->ChoiceVariants[(Obj)->BuildMode - 9][Choice][Rotation])
 #define CHOICE_KIND(Obj, Choice) CHOICE_VARIANT(Obj, Choice, 0)
 
-/* a choice's variant of any mode; the choice's offset is formed first, in DX */
-#ifdef __BORLANDC__
-#define MODE_CHOICE(Mode, Choice, Variant)                                                                             \
-    (*(int *)(_DX = (Choice) << 3, (uint8_t *)(Obj->ChoiceVariants - 9)[Mode] + _DX + (Variant) * 2))
-#else
-#define MODE_CHOICE(Mode, Choice, Variant) ((Obj->ChoiceVariants - 9)[Mode][Choice][Variant])
-#endif
+/* a choice's variant of any mode */
+#define MODE_CHOICE(Mode, Choice, Variant) (Obj->ChoiceVariants[Mode - 9][Choice][Variant])
 
 /* the variant of the choice after the mode's last */
-#ifdef __BORLANDC__ /* the choice's offset is formed first, in DX */
-#define NEW_CHOICE(Obj, Mode, Variant)                                                                                 \
-    (*(int *)(_DX = ((Obj)->ChoiceCounts - 9)[Mode] << 3,                                                              \
-              (uint8_t *)((Obj)->ChoiceVariants - 9)[Mode] + _DX + (Variant) * 2))
-#else
-#define NEW_CHOICE(Obj, Mode, Variant) (((Obj)->ChoiceVariants - 9)[Mode][((Obj)->ChoiceCounts - 9)[Mode]][Variant])
-#endif
+#define NEW_CHOICE(Obj, Mode, Variant) ((Obj)->ChoiceVariants[Mode - 9][(Obj)->ChoiceCounts[Mode - 9]][Variant])
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0003015f */
-/* FRAME 2 */
 uint8_t HitTestBuildMenuControl(int X, int Y, int8_t ControlIndex, TBuildMenuState *Obj)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(X, Y, CONTROL_BOUNDS(Obj, ControlIndex)->Left, CONTROL_BOUNDS(Obj, ControlIndex)->Top,
-                               CONTROL_BOUNDS(Obj, ControlIndex)->Right, CONTROL_BOUNDS(Obj, ControlIndex)->Bottom);
-    return Result;
+    return PointWithinBounds(X, Y, CONTROL_BOUND(Obj, ControlIndex).Left, CONTROL_BOUND(Obj, ControlIndex).Top,
+                             CONTROL_BOUND(Obj, ControlIndex).Right, CONTROL_BOUND(Obj, ControlIndex).Bottom);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00030208 */
 #define PRESS_CONTROL(Control, DrawPressed)                                                                            \
@@ -87,8 +57,7 @@ void TBaumenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int
         else if (HitTestBuildMenuControl(X, Y, 7, Self))
             PRESS_CONTROL(7, DrawPressedBuildScrollDownButton)
         else if (HitTestBuildMenuControl(X, Y, 8, Self)) { /* the choice list */
-            _DX = (Self->ControlBounds - 1)[Self->LayoutIndex][8].Top;
-            SelectBuildChoiceAtListY(Y - _DX, Self);
+            SelectBuildChoiceAtListY(Y - MENU_BOUND(Self, 8).Top, Self);
             TControl__Refresh(Self->MenuImage);
             PlaySoundEffect(8);
             if (Shift & 0x40) /* ssDouble */
@@ -108,7 +77,6 @@ void TBaumenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00030461 */
@@ -126,14 +94,13 @@ void TBaumenue__BaumenuebildMouseMove(TObject Sender, uint8_t Shift, int X, int 
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000304e7 */
 #define RELEASE_CONTROL(Release)                                                                                       \
     Release(Self);                                                                                                     \
     TControl__Refresh(Self->MenuImage);                                                                                \
     PlaySoundEffect(10)
-#define FIRST_VISIBLE_CHOICE (Self->FirstVisibleChoice - 9)[Self->BuildMode]
+#define FIRST_VISIBLE_CHOICE Self->FirstVisibleChoice[Self->BuildMode - 9]
 /* Delphi TBaumenue.BaumenuebildMouseUp; shortened (Borland keeps 31 characters) */
 void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TBuildMenuState *Self)
 {
@@ -158,9 +125,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             ReleaseBuildRotationButton(Self);
             PlaySoundEffect(10);
             if (HitTestBuildMenuControl(X, Y, 10, Self)) {
-                _AX = ((Self->ChoiceRotation - 9)[Self->BuildMode] + 1) % 4;
-                _DL = _AL;
-                (Self->ChoiceRotation - 9)[Self->BuildMode] = _DL;
+                Self->ChoiceRotation[Self->BuildMode - 9] = (Self->ChoiceRotation[Self->BuildMode - 9] + 1) % 4;
                 DrawSelectedBuildingDetails(Self);
             }
             TControl__Refresh(Self->MenuImage);
@@ -168,8 +133,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             RestoreBuildScrollUpButton(Self);
             PlaySoundEffect(10);
             if (HitTestBuildMenuControl(X, Y, 5, Self)) {
-                _DX = (int)MaxInt32(0, FIRST_VISIBLE_CHOICE - 1);
-                FIRST_VISIBLE_CHOICE = _DX;
+                FIRST_VISIBLE_CHOICE = (int)MaxInt32(0, FIRST_VISIBLE_CHOICE - 1);
                 DrawBuildMenuChoiceList(Self);
             }
             TControl__Refresh(Self->MenuImage);
@@ -177,21 +141,19 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             RestoreBuildScrollDownButton(Self);
             PlaySoundEffect(10);
             if (HitTestBuildMenuControl(X, Y, 7, Self)) {
-                _DX = (int)MinInt32(MaxInt32(0, RIGHT_FIRST(_DX, (Self->ChoiceCounts - 9)[Self->BuildMode], -,
-                                                            (BuildMenuVisibleRows - 1)[Self->LayoutIndex])),
-                                    FIRST_VISIBLE_CHOICE + 1);
-                FIRST_VISIBLE_CHOICE = _DX;
+                FIRST_VISIBLE_CHOICE = (int)MinInt32(
+                    MaxInt32(0, Self->ChoiceCounts[Self->BuildMode - 9] - BuildMenuVisibleRows[Self->LayoutIndex - 1]),
+                    FIRST_VISIBLE_CHOICE + 1);
                 DrawBuildMenuChoiceList(Self);
             }
             TControl__Refresh(Self->MenuImage);
         }
     }
     if (Self->PressedControl == 2 && Self->TitleDoubleClick == 0)
-        TForm__SetClientHeight((Self->ControlBounds - 1)[Self->LayoutIndex][0].Bottom + 1, BuildMenuFormPtr);
+        TForm__SetClientHeight(Self->ControlBounds[Self->LayoutIndex - 1][0].Bottom + 1, BuildMenuFormPtr);
     Self->PressedControl = 0;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0003080f */
@@ -199,76 +161,53 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
 #define BOUND_CELL(Layout, Control, Field)                                                                             \
     ((int *)(_CX = (Field) << 1, _DX = (Control) << 3, _AX = (Layout) << 8,                                            \
              (uint8_t *)Obj->ControlBounds + _AX + _DX + _CX))[-128]
-/* FRAME 778 */
 void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
 {
-    struct {
-        uint8_t Temp[256], Line[256], DataFile[256];
-        uint8_t UnusedByte;
-        int8_t FieldIndex, ControlIndex, CaptionIndex;
-        int VariantIndex, EntryIndex;
-        uint8_t UnusedByte2;
-        uint8_t Mode;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x7F7)), L.Temp)); /* Baumenu.txt */
-    ResetText(L.DataFile);
-    READ_LINE_OR_HALT(L.DataFile, L.Line);
-    for (L.EntryIndex = 9;; L.EntryIndex++) {
-        READ_LINE_OR_HALT(L.DataFile, L.Line);
-        PStrStore(L.Line, ((TCaption *)Obj->ModeCaptions - 9)[L.EntryIndex], 255);
-        if (L.EntryIndex == 20)
-            break;
+    uint8_t Mode;
+    int EntryIndex, VariantIndex;
+    int8_t CaptionIndex, ControlIndex, FieldIndex;
+    uint8_t DataFile[256], Line[256], Temp[256];
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x7F7)), Temp)); /* Baumenu.txt */
+    ResetText(DataFile);
+    READ_LINE_OR_HALT(DataFile, Line);
+    for (EntryIndex = 9; EntryIndex <= 20; EntryIndex++) {
+        READ_LINE_OR_HALT(DataFile, Line);
+        PStrStore(Line, Obj->ModeCaptions[EntryIndex - 9], 255);
     }
-    READ_LINE_OR_HALT(L.DataFile, L.Line);
-    for (L.CaptionIndex = 0;; L.CaptionIndex++) {
-        READ_LINE_OR_HALT(L.DataFile, L.Line);
-        PStrStore(L.Line, ((TCaption *)Obj->ControlCaptions)[L.CaptionIndex], 255);
-        if (L.CaptionIndex == 9)
-            break;
+    READ_LINE_OR_HALT(DataFile, Line);
+    for (CaptionIndex = 0; CaptionIndex <= 9; CaptionIndex++) {
+        READ_LINE_OR_HALT(DataFile, Line);
+        PStrStore(Line, Obj->ControlCaptions[CaptionIndex], 255);
     }
-    CloseText(L.DataFile);
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x803)), L.Temp)); /* Baumenu.dat */
-    ResetText(L.DataFile);
-    for (L.Mode = 9;; L.Mode++) {
-        READ_LINE_OR_HALT(L.DataFile, L.Line);
-        (Obj->ChoiceCounts - 9)[L.Mode] = 0;
-        for (L.EntryIndex = 0;; L.EntryIndex++) {
-            for (L.VariantIndex = 0;; L.VariantIndex++) {
-                _SI = (uint16_t)ReadInteger(L.DataFile);
-                FAR_CELL3(int, Obj->ChoiceVariants - 9, L.Mode, L.EntryIndex, L.VariantIndex) = _SI;
-                ReadEnd(L.DataFile);
-                if (L.VariantIndex == 3)
-                    break;
+    CloseText(DataFile);
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x803)), Temp)); /* Baumenu.dat */
+    ResetText(DataFile);
+    for (Mode = 9; Mode <= 20; Mode++) {
+        READ_LINE_OR_HALT(DataFile, Line);
+        Obj->ChoiceCounts[Mode - 9] = 0;
+        for (EntryIndex = 0; EntryIndex <= 19; EntryIndex++) {
+            for (VariantIndex = 0; VariantIndex <= 3; VariantIndex++) {
+                Obj->ChoiceVariants[Mode - 9][EntryIndex][VariantIndex] = (uint16_t)ReadInteger(DataFile);
+                ReadEnd(DataFile);
             }
-            if (MODE_CHOICE(L.Mode, L.EntryIndex, 0) != -1)
-                (Obj->ChoiceCounts - 9)[L.Mode]++;
-            ReadLnEnd(L.DataFile);
-            if (L.EntryIndex == 19)
-                break;
+            if (MODE_CHOICE(Mode, EntryIndex, 0) != -1)
+                Obj->ChoiceCounts[Mode - 9]++;
+            ReadLnEnd(DataFile);
         }
-        if (L.Mode == 20)
-            break;
     }
-    READ_LINE_OR_HALT(L.DataFile, L.Line);
-    for (L.EntryIndex = 1;; L.EntryIndex++) {
-        for (L.ControlIndex = 0;; L.ControlIndex++) {
-            READ_LINE_OR_HALT(L.DataFile, L.Line);
-            for (L.FieldIndex = 0;; L.FieldIndex++) {
-                _SI = (int)StrToInt((SysCopy(L.Temp, L.Line, 1, 5), L.Temp));
-                BOUND_CELL(L.EntryIndex, L.ControlIndex, L.FieldIndex) = _SI;
-                SysDelete(L.Line, 1, 5);
-                if (L.FieldIndex == 3)
-                    break;
+    READ_LINE_OR_HALT(DataFile, Line);
+    for (EntryIndex = 1; EntryIndex <= 2; EntryIndex++) {
+        for (ControlIndex = 0; ControlIndex <= 31; ControlIndex++) {
+            READ_LINE_OR_HALT(DataFile, Line);
+            for (FieldIndex = 0; FieldIndex <= 3; FieldIndex++) {
+                _SI = (int)StrToInt((SysCopy(Temp, Line, 1, 5), Temp));
+                BOUND_CELL(EntryIndex, ControlIndex, FieldIndex) = _SI;
+                SysDelete(Line, 1, 5);
             }
-            if (L.ControlIndex == 31)
-                break;
         }
-        if (L.EntryIndex == 2)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
 
@@ -282,35 +221,31 @@ void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
 #define PREVIEW_BOUNDS                                                                                                 \
     (_AX = (uint16_t)PREVIEW_MENU->LayoutIndex << 8, (TRect *)((uint8_t *)PREVIEW_MENU->ControlBounds + _AX - 0x100))[9]
 #define SPRITE BuildingSpritePositions[Tile]
-/* FRAME 12 */
 void NEAR BlitBuildPreviewTile(uint16_t Tile, uint16_t Bank, int X, int Y, uint16_t Enclosing)
 {
-    struct {
-        int BlitHeight, BlitWidth, BottomClip, TopClip, RightClip, LeftClip;
-    } L;
-    L.LeftClip = (int)ClampNonNegative(-X);
-    L.TopClip = (int)ClampNonNegative(-Y);
-    L.BlitWidth = SPRITE.Width;
-    L.BlitHeight = SPRITE.Height;
-    L.RightClip = (int)ClampNonNegative((_AX = X + L.BlitWidth, (int)_AX - CLIP_WIDTH));
-    L.BottomClip = (int)ClampNonNegative((_AX = Y + L.BlitHeight, (int)_AX - CLIP_HEIGHT));
-    X = PREVIEW_BOUNDS.Left + X + L.LeftClip;
-    Y = PREVIEW_BOUNDS.Top + Y + L.TopClip;
-    L.BlitWidth = L.BlitWidth - L.LeftClip - L.RightClip;
-    L.BlitHeight = L.BlitHeight - L.TopClip - L.BottomClip;
-    if (L.BlitWidth == 62) { /* two overlapping halves, each 32 wide */
-        BitBlt(PREVIEW_DC, X, Y, 32, L.BlitHeight, BitmapCanvasDCs[Bank], SPRITE.AndX, SPRITE.AndY + L.TopClip, SRCAND);
-        BitBlt(PREVIEW_DC, X, Y, 32, L.BlitHeight, BitmapCanvasDCs[Bank], SPRITE.XorX, SPRITE.XorY + L.TopClip,
+    int LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight;
+    LeftClip = (int)ClampNonNegative(-X);
+    TopClip = (int)ClampNonNegative(-Y);
+    BlitWidth = SPRITE.Width;
+    BlitHeight = SPRITE.Height;
+    RightClip = (int)ClampNonNegative(UNFOLDED(X + BlitWidth) - CLIP_WIDTH);
+    BottomClip = (int)ClampNonNegative(UNFOLDED(Y + BlitHeight) - CLIP_HEIGHT);
+    X = PREVIEW_BOUNDS.Left + X + LeftClip;
+    Y = PREVIEW_BOUNDS.Top + Y + TopClip;
+    BlitWidth = BlitWidth - LeftClip - RightClip;
+    BlitHeight = BlitHeight - TopClip - BottomClip;
+    if (BlitWidth == 62) { /* two overlapping halves, each 32 wide */
+        BitBlt(PREVIEW_DC, X, Y, 32, BlitHeight, BitmapCanvasDCs[Bank], SPRITE.AndX, SPRITE.AndY + TopClip, SRCAND);
+        BitBlt(PREVIEW_DC, X, Y, 32, BlitHeight, BitmapCanvasDCs[Bank], SPRITE.XorX, SPRITE.XorY + TopClip, SRCINVERT);
+        BitBlt(PREVIEW_DC, X + 30, Y, 32, BlitHeight, BitmapCanvasDCs[Bank], SPRITE.AndX + 30, SPRITE.AndY + TopClip,
+               SRCAND);
+        BitBlt(PREVIEW_DC, X + 30, Y, 32, BlitHeight, BitmapCanvasDCs[Bank], SPRITE.XorX + 30, SPRITE.XorY + TopClip,
                SRCINVERT);
-        BitBlt(PREVIEW_DC, X + 30, Y, 32, L.BlitHeight, BitmapCanvasDCs[Bank], SPRITE.AndX + 30,
-               SPRITE.AndY + L.TopClip, SRCAND);
-        BitBlt(PREVIEW_DC, X + 30, Y, 32, L.BlitHeight, BitmapCanvasDCs[Bank], SPRITE.XorX + 30,
-               SPRITE.XorY + L.TopClip, SRCINVERT);
-    } else if (L.BlitWidth > 0 && L.BlitHeight > 0) {
-        BitBlt(PREVIEW_DC, X, Y, L.BlitWidth, L.BlitHeight, BitmapCanvasDCs[Bank], SPRITE.AndX + L.LeftClip,
-               SPRITE.AndY + L.TopClip, SRCAND);
-        BitBlt(PREVIEW_DC, X, Y, L.BlitWidth, L.BlitHeight, BitmapCanvasDCs[Bank], SPRITE.XorX + L.LeftClip,
-               SPRITE.XorY + L.TopClip, SRCINVERT);
+    } else if (BlitWidth > 0 && BlitHeight > 0) {
+        BitBlt(PREVIEW_DC, X, Y, BlitWidth, BlitHeight, BitmapCanvasDCs[Bank], SPRITE.AndX + LeftClip,
+               SPRITE.AndY + TopClip, SRCAND);
+        BitBlt(PREVIEW_DC, X, Y, BlitWidth, BlitHeight, BitmapCanvasDCs[Bank], SPRITE.XorX + LeftClip,
+               SPRITE.XorY + TopClip, SRCINVERT);
     }
 }
 #endif
@@ -318,61 +253,48 @@ void NEAR BlitBuildPreviewTile(uint16_t Tile, uint16_t Bank, int X, int Y, uint1
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00030e4d */
 #define PREVIEW_AREA MENU_BOUND(Obj, 9)
-#define KIND_FOOTPRINT Footprints[L.Kind]
-/* FRAME 42 */
+#define KIND_FOOTPRINT Footprints[Kind]
 void DrawBuildingPreview(TBuildMenuState *Obj)
 {
-    struct {
-        int LastRow, LastColumn;
-        uint8_t UnusedByte;
-        uint8_t Kind;
-        uint16_t Tile;
-        int YBase, XBase, WholeHeight, WholeWidth, Sum;
-        uint16_t RowCount, ColumnCount;
-        int Row, Column;
-        uint16_t Unused, VariantSpan, FirstTile;
-        int ClipHeight, ClipWidth, CenterY, CenterX;
-        uint16_t DestinationDC;
-    } L;
+    uint16_t DestinationDC;
+    int CenterX, CenterY, ClipWidth, ClipHeight;
+    uint16_t FirstTile, VariantSpan, Unused;
+    int Column, Row;
+    uint16_t ColumnCount, RowCount;
+    int Sum, WholeWidth, WholeHeight, XBase, YBase;
+    uint16_t Tile;
+    uint8_t Kind;
+    int LastColumn, LastRow;
+    (void)Unused;
+    (void)DestinationDC; /* PREVIEW_DC */
+    (void)CenterX;       /* this and the next two are never read in the original */
+    (void)CenterY;
+    (void)VariantSpan;
     CacheBitmapCanvasHandles();
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    L.Kind = SelectedConstructionKindStorage[0];
-    RotateTileKindAndFrame((TTileKindView *)&L.Kind, 0);
-    L.FirstTile = KIND_FOOTPRINT.FirstObjectIndex;
-    L.VariantSpan = KIND_FOOTPRINT.VariantSpan; /* never read in the original, like CenterX and CenterY */
-    L.ClipWidth = EXTENT(PREVIEW_AREA.Left, PREVIEW_AREA.Right);
-    L.ClipHeight = EXTENT(PREVIEW_AREA.Top, PREVIEW_AREA.Bottom);
-    L.CenterX = RIGHT_FIRST(_DX, PREVIEW_AREA.Left, +, L.ClipWidth / 2);
-    L.CenterY = RIGHT_FIRST(_DX, PREVIEW_AREA.Top, +, L.ClipHeight / 2);
-    L.ColumnCount = KIND_FOOTPRINT.Width;
-    L.RowCount = KIND_FOOTPRINT.Height;
-    L.Sum = L.ColumnCount + L.RowCount;
-    L.WholeWidth = L.Sum * 31;
-    L.WholeHeight = RIGHT_FIRST(_DX, L.Sum * 16, +, BuildingSpritePositions[L.FirstTile].Lift);
-    L.XBase = (L.ClipWidth - L.WholeWidth) / 2;
-    L.YBase = RIGHT_FIRST(_SI, (L.ClipHeight - L.WholeHeight) / 2, +, BuildingSpritePositions[L.FirstTile].Lift);
-    L.LastColumn = L.ColumnCount - 1;
-    L.Column = 0;
-    if (L.Column <= L.LastColumn) {
-        for (;; L.Column++) {
-            L.LastRow = L.RowCount - 1;
-            L.Row = 0;
-            if (L.Row <= L.LastRow) {
-                for (;; L.Row++) {
-                    L.Tile = WORD_RIGHT_FIRST(_DX, L.FirstTile + L.Column, +, L.Row * L.ColumnCount);
-                    BlitBuildPreviewTile(L.Tile, KIND_FOOTPRINT.ObjectSheetIndex,
-                                         RIGHT_FIRST(_DX, (L.RowCount - 1 - L.Row + L.Column) * 31 + L.XBase, +,
-                                                     BuildingSpritePositions[L.Tile].ShiftX),
-                                         RIGHT_FIRST(_CX,
-                                                     RIGHT_FIRST(_DX, L.YBase, -, BuildingSpritePositions[L.Tile].Lift),
-                                                     +, (L.Column + L.Row) * 16),
-                                         ENCLOSING_FRAME);
-                    if (L.Row == L.LastRow)
-                        break;
-                }
-            }
-            if (L.Column == L.LastColumn)
-                break;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    Kind = SelectedConstructionKindStorage[0];
+    RotateTileKindAndFrame(&Kind, 0);
+    FirstTile = KIND_FOOTPRINT.FirstObjectIndex;
+    VariantSpan = KIND_FOOTPRINT.VariantSpan;
+    ClipWidth = PREVIEW_AREA.Right - PREVIEW_AREA.Left + 1;
+    ClipHeight = PREVIEW_AREA.Bottom - PREVIEW_AREA.Top + 1;
+    CenterX = PREVIEW_AREA.Left + ClipWidth / 2;
+    CenterY = PREVIEW_AREA.Top + ClipHeight / 2;
+    ColumnCount = KIND_FOOTPRINT.Width;
+    RowCount = KIND_FOOTPRINT.Height;
+    Sum = ColumnCount + RowCount;
+    WholeWidth = Sum * 31;
+    WholeHeight = Sum * 16 + BuildingSpritePositions[FirstTile].Lift;
+    XBase = (ClipWidth - WholeWidth) / 2;
+    YBase = (ClipHeight - WholeHeight) / 2 + BuildingSpritePositions[FirstTile].Lift;
+    LastColumn = ColumnCount - 1;
+    for (Column = 0; Column <= LastColumn; Column++) {
+        LastRow = RowCount - 1;
+        for (Row = 0; Row <= LastRow; Row++) {
+            Tile = FirstTile + Column + Row * ColumnCount;
+            BlitBuildPreviewTile(Tile, KIND_FOOTPRINT.ObjectSheetIndex,
+                                 (RowCount - 1 - Row + Column) * 31 + XBase + BuildingSpritePositions[Tile].ShiftX,
+                                 YBase - BuildingSpritePositions[Tile].Lift + (Column + Row) * 16, ENCLOSING_FRAME);
         }
     }
 }
@@ -380,7 +302,6 @@ void DrawBuildingPreview(TBuildMenuState *Obj)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000310a9 */
-/* FRAME 4 */
 void DrawBuildingPreviewBackground(TBuildMenuState *Obj)
 {
     uint16_t SourceDC, DestinationDC;
@@ -391,113 +312,99 @@ void DrawBuildingPreviewBackground(TBuildMenuState *Obj)
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.GrassBackground));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 9).Left, MENU_BOUND(Obj, 9).Top,
-           EXTENT(MENU_BOUND(Obj, 9).Left, MENU_BOUND(Obj, 9).Right),
-           EXTENT(MENU_BOUND(Obj, 9).Top, MENU_BOUND(Obj, 9).Bottom), SourceDC, 0, 0, SRCCOPY);
+           MENU_BOUND(Obj, 9).Right - MENU_BOUND(Obj, 9).Left + 1,
+           MENU_BOUND(Obj, 9).Bottom - MENU_BOUND(Obj, 9).Top + 1, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000311ce */
-/* FRAME 4 */
 void RestoreBuildMenuControlBitmap(int8_t ControlIndex, TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC, SourceDC;
-    } L;
-    _AL = Obj->LayoutIndex;
-    if (_AL == 1)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.FirstLayoutBackground));
-    else if (_AL == 2)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.SecondLayoutBackground));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, CONTROL_BOUNDS(Obj, ControlIndex)->Left, CONTROL_BOUNDS(Obj, ControlIndex)->Top,
-           EXTENT_CX(CONTROL_BOUNDS(Obj, ControlIndex)->Left, CONTROL_BOUNDS(Obj, ControlIndex)->Right),
-           EXTENT_CX(CONTROL_BOUNDS(Obj, ControlIndex)->Top, CONTROL_BOUNDS(Obj, ControlIndex)->Bottom), L.SourceDC,
-           CONTROL_BOUNDS(Obj, ControlIndex)->Left, CONTROL_BOUNDS(Obj, ControlIndex)->Top, SRCCOPY);
+    uint16_t SourceDC, DestinationDC;
+    switch (Obj->LayoutIndex) {
+        case 1:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.FirstLayoutBackground));
+            break;
+        case 2:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.SecondLayoutBackground));
+            break;
+    }
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, CONTROL_BOUND(Obj, ControlIndex).Left, CONTROL_BOUND(Obj, ControlIndex).Top,
+           CONTROL_BOUND(Obj, ControlIndex).Right - CONTROL_BOUND(Obj, ControlIndex).Left + 1,
+           CONTROL_BOUND(Obj, ControlIndex).Bottom - CONTROL_BOUND(Obj, ControlIndex).Top + 1, SourceDC,
+           CONTROL_BOUND(Obj, ControlIndex).Left, CONTROL_BOUND(Obj, ControlIndex).Top, SRCCOPY);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031374 */
-/* FRAME 4 */
 void RestoreBuildRotationButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.RotationButton));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
-           EXTENT(MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Right),
-           EXTENT(MENU_BOUND(Obj, 10).Top, MENU_BOUND(Obj, 10).Bottom), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.RotationButton));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
+           MENU_BOUND(Obj, 10).Right - MENU_BOUND(Obj, 10).Left + 1,
+           MENU_BOUND(Obj, 10).Bottom - MENU_BOUND(Obj, 10).Top + 1, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031468 */
-/* FRAME 4 */
 void RestoreBuildMenuRect(int X0, int Y0, int X1, int Y1, TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    _AL = Obj->LayoutIndex;
-    if (_AL == 1)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.FirstLayoutBackground));
-    else if (_AL == 2)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.SecondLayoutBackground));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, L.SourceDC, X0, Y0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    switch (Obj->LayoutIndex) {
+        case 1:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.FirstLayoutBackground));
+            break;
+        case 2:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.SecondLayoutBackground));
+            break;
+    }
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, SourceDC, X0, Y0, SRCCOPY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031502 */
-/* FRAME 256 */
 void DrawBuildMenuControlText(int8_t ControlIndex, uint16_t Alignment, uint16_t FontIndex, uint8_t *TextArg,
                               TBuildMenuState *Obj)
 {
     uint8_t Text[256];
     StrParam(Text, TextArg);
     RestoreBuildMenuControlBitmap(ControlIndex, Obj);
-    DrawBitmapText(
-        *(TObject *)&Obj->MenuImage, FontIndex, CONTROL_BOUNDS(Obj, ControlIndex)->Left,
-        CONTROL_BOUNDS(Obj, ControlIndex)->Top - 1,
-        RIGHT_FIRST(_CX, CONTROL_BOUNDS(Obj, ControlIndex)->Right, -, CONTROL_BOUNDS(Obj, ControlIndex)->Left), 0,
-        Alignment, Text);
+    DrawBitmapText(Obj->MenuImage, FontIndex, CONTROL_BOUND(Obj, ControlIndex).Left,
+                   CONTROL_BOUND(Obj, ControlIndex).Top - 1,
+                   CONTROL_BOUND(Obj, ControlIndex).Right - CONTROL_BOUND(Obj, ControlIndex).Left, 0, Alignment, Text);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000315e1 */
-/* FRAME 256 */
 void DrawBuildMenuButtonLabel(int8_t ControlIndex, uint8_t *CaptionArg, TBuildMenuState *Obj)
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(
-        *(TObject *)&Obj->MenuImage, 9, CONTROL_BOUNDS(Obj, ControlIndex)->Left,
-        CONTROL_BOUNDS(Obj, ControlIndex)->Top + 1,
-        RIGHT_FIRST(_CX, CONTROL_BOUNDS(Obj, ControlIndex)->Right, -, CONTROL_BOUNDS(Obj, ControlIndex)->Left), 0, 1,
-        Caption);
+    DrawBitmapText(Obj->MenuImage, 9, CONTROL_BOUND(Obj, ControlIndex).Left, CONTROL_BOUND(Obj, ControlIndex).Top + 1,
+                   CONTROL_BOUND(Obj, ControlIndex).Right - CONTROL_BOUND(Obj, ControlIndex).Left, 0, 1, Caption);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000316c8 */
-#define SELECTED_CHOICE(Obj) (((Obj)->SelectedChoice - 9)[(Obj)->BuildMode])
-#define CHOICE_ROTATION(Obj) (((Obj)->ChoiceRotation - 9)[(Obj)->BuildMode])
+#define SELECTED_CHOICE(Obj) ((Obj)->SelectedChoice[(Obj)->BuildMode - 9])
+#define CHOICE_ROTATION(Obj) ((Obj)->ChoiceRotation[(Obj)->BuildMode - 9])
 #define SELECTED_RULE PlacementRules[SelectedConstructionKind]
 #define SELECTED_PRICE BuildingPrices[SelectedConstructionKind]
 /* a detail line from a string function, evaluated between the arguments */
 #define DRAW_DETAIL(Control, Function, Value)                                                                          \
     DrawBuildMenuControlText(Control, 2, 9, (Function(Temp, Value), Temp), Obj)
-/* FRAME 256 */
 void DrawSelectedBuildingDetails(TBuildMenuState *Obj)
 {
     uint8_t Temp[256];
@@ -535,32 +442,25 @@ void DrawSelectedBuildingDetails(TBuildMenuState *Obj)
         RestoreBuildRotationButton(Obj);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031917 */
-/* FRAME 258 */
 void DrawBuildChoiceRow(int Row, uint8_t Selected, uint8_t *TextArg, TBuildMenuState *Obj)
 {
-    struct {
-        int RowTop;
-        uint8_t Text[256];
-    } L;
-    StrParam(L.Text, TextArg);
-    L.RowTop = RIGHT_FIRST(_DX, MENU_BOUND(Obj, 8).Top + 2, +, Row * 15);
-    RestoreBuildMenuRect(MENU_BOUND(Obj, 8).Left, L.RowTop + 1, MENU_BOUND(Obj, 8).Right, L.RowTop + 15, Obj);
+    uint8_t Text[256];
+    int RowTop;
+    StrParam(Text, TextArg);
+    RowTop = MENU_BOUND(Obj, 8).Top + 2 + Row * 15;
+    RestoreBuildMenuRect(MENU_BOUND(Obj, 8).Left, RowTop + 1, MENU_BOUND(Obj, 8).Right, RowTop + 15, Obj);
     if (Selected != 0)
-        DrawBitmapText(*(TObject *)&Obj->MenuImage, 10, MENU_BOUND(Obj, 8).Left + 2, L.RowTop, 200, 0, 0, L.Text);
+        DrawBitmapText(Obj->MenuImage, 10, MENU_BOUND(Obj, 8).Left + 2, RowTop, 200, 0, 0, Text);
     else
-        DrawBitmapText(*(TObject *)&Obj->MenuImage, 9, MENU_BOUND(Obj, 8).Left + 2, L.RowTop, 200, 0, 0, L.Text);
+        DrawBitmapText(Obj->MenuImage, 9, MENU_BOUND(Obj, 8).Left + 2, RowTop, 200, 0, 0, Text);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031a43 */
-/* FRAME 4 */
-/* ARM CALLS */
 void DrawBuildMenuChoiceList(TBuildMenuState *Obj)
 {
     int ChoiceIndex, Row;
@@ -577,10 +477,10 @@ void DrawBuildMenuChoiceList(TBuildMenuState *Obj)
         case 19:
         case 20:
             Row = 0;
-            ChoiceIndex = (Obj->FirstVisibleChoice - 9)[Obj->BuildMode];
-            while ((BuildMenuVisibleRows - 1)[Obj->LayoutIndex] > Row &&
-                   (int)(Obj->ChoiceCounts - 9)[Obj->BuildMode] > ChoiceIndex) {
-                if ((Obj->SelectedChoice - 9)[Obj->BuildMode] == ChoiceIndex)
+            ChoiceIndex = Obj->FirstVisibleChoice[Obj->BuildMode - 9];
+            while (BuildMenuVisibleRows[Obj->LayoutIndex - 1] > Row &&
+                   (int)Obj->ChoiceCounts[Obj->BuildMode - 9] > ChoiceIndex) {
+                if (Obj->SelectedChoice[Obj->BuildMode - 9] == ChoiceIndex)
                     DrawBuildChoiceRow(Row, 1, BuildingShortNames[CHOICE_KIND(Obj, ChoiceIndex)], Obj);
                 else
                     DrawBuildChoiceRow(Row, 0, BuildingShortNames[CHOICE_KIND(Obj, ChoiceIndex)], Obj);
@@ -591,16 +491,13 @@ void DrawBuildMenuChoiceList(TBuildMenuState *Obj)
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031b5e */
-#define CONTROL_CAPTION(Index) (Obj->ControlCaptions + ((Index) << 8))
-/* ARM CALLS */
+#define CONTROL_CAPTION(Index) Obj->ControlCaptions[Index]
 void DrawBuildMenuModeLabels(TBuildMenuState *Obj)
 {
-    DrawBuildMenuControlText(3, 1, 1, ((TCaption *)Obj->ModeCaptions - 9)[Obj->BuildMode], Obj);
+    DrawBuildMenuControlText(3, 1, 1, Obj->ModeCaptions[Obj->BuildMode - 9], Obj);
     DrawBuildMenuControlText(13, 0, 9, CONTROL_CAPTION(0), Obj);
     DrawBuildMenuControlText(15, 0, 9, CurrencyTextPtr, Obj);
     DrawBuildMenuControlText(16, 0, 9, CONTROL_CAPTION(1), Obj);
@@ -608,18 +505,21 @@ void DrawBuildMenuModeLabels(TBuildMenuState *Obj)
     DrawBuildMenuControlText(21, 0, 9, CONTROL_CAPTION(3), Obj);
     DrawBuildMenuControlText(22, 0, 9, CONTROL_CAPTION(4), Obj);
     DrawBuildMenuControlText(24, 0, 9, CONTROL_CAPTION(5), Obj);
-    _AL = Obj->BuildMode;
-    if (_AL == 9 || _AL == 10)
-        DrawBuildMenuControlText(25, 0, 9, CONTROL_CAPTION(6), Obj);
-    else
-        DrawBuildMenuControlText(25, 0, 9, CONTROL_CAPTION(7), Obj);
+    switch (Obj->BuildMode) {
+        case 9:
+        case 10:
+            DrawBuildMenuControlText(25, 0, 9, CONTROL_CAPTION(6), Obj);
+            break;
+        default:
+            DrawBuildMenuControlText(25, 0, 9, CONTROL_CAPTION(7), Obj);
+            break;
+    }
     DrawBuildMenuControlText(27, 0, 9, CONTROL_CAPTION(3), Obj);
     DrawBuildMenuButtonLabel(30, CONTROL_CAPTION(9), Obj);
     DrawBuildMenuButtonLabel(28, CONTROL_CAPTION(8), Obj);
     DrawBuildMenuChoiceList(Obj);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031cff */
@@ -642,7 +542,7 @@ void ReleaseBuildRotationButton(void *Menu)
 void RestoreBuildMenuKeepToolButton(TBuildMenuState *Obj)
 {
     RestoreBuildMenuControlBitmap(30, Obj);
-    DrawBuildMenuButtonLabel(30, Obj->ControlCaptions + 0x900, Obj);
+    DrawBuildMenuButtonLabel(30, Obj->ControlCaptions[9], Obj);
 }
 #endif
 
@@ -651,93 +551,78 @@ void RestoreBuildMenuKeepToolButton(TBuildMenuState *Obj)
 void RestoreBuildMenuCancelButton(TBuildMenuState *Obj)
 {
     RestoreBuildMenuControlBitmap(28, Obj);
-    DrawBuildMenuButtonLabel(28, Obj->ControlCaptions + 0x800, Obj);
+    DrawBuildMenuButtonLabel(28, Obj->ControlCaptions[8], Obj);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031d7d */
-/* FRAME 4 */
 void DrawPressedBuildMenuCloseButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC, SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 1).Left, MENU_BOUND(Obj, 1).Top,
-           EXTENT(MENU_BOUND(Obj, 1).Left, MENU_BOUND(Obj, 1).Right),
-           EXTENT(MENU_BOUND(Obj, 1).Top, MENU_BOUND(Obj, 1).Bottom), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC, DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 1).Left, MENU_BOUND(Obj, 1).Top,
+           MENU_BOUND(Obj, 1).Right - MENU_BOUND(Obj, 1).Left + 1,
+           MENU_BOUND(Obj, 1).Bottom - MENU_BOUND(Obj, 1).Top + 1, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031e6d */
-/* FRAME 4 */
 void DrawPressedBuildRotationButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedRotationButton));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
-           EXTENT(MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Right),
-           EXTENT(MENU_BOUND(Obj, 10).Top, MENU_BOUND(Obj, 10).Bottom), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedRotationButton));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
+           MENU_BOUND(Obj, 10).Right - MENU_BOUND(Obj, 10).Left + 1,
+           MENU_BOUND(Obj, 10).Bottom - MENU_BOUND(Obj, 10).Top + 1, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00031f61 */
-/* FRAME 4 */
 void DrawPressedBuildMenuKeepToolButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedButton));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 30).Left, MENU_BOUND(Obj, 30).Top,
-           EXTENT(MENU_BOUND(Obj, 30).Left, MENU_BOUND(Obj, 30).Right),
-           EXTENT(MENU_BOUND(Obj, 30).Top, MENU_BOUND(Obj, 30).Bottom), L.SourceDC, 0, 0, SRCCOPY);
-    DrawBuildMenuButtonLabel(31, Obj->ControlCaptions + 0x900, Obj);
-} /* ControlCaptions^[9] */
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedButton));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 30).Left, MENU_BOUND(Obj, 30).Top,
+           MENU_BOUND(Obj, 30).Right - MENU_BOUND(Obj, 30).Left + 1,
+           MENU_BOUND(Obj, 30).Bottom - MENU_BOUND(Obj, 30).Top + 1, SourceDC, 0, 0, SRCCOPY);
+    DrawBuildMenuButtonLabel(31, Obj->ControlCaptions[9], Obj);
+}
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00032069 */
-/* FRAME 4 */
 void DrawPressedBuildMenuCancelButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedButton));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 28).Left, MENU_BOUND(Obj, 28).Top,
-           EXTENT(MENU_BOUND(Obj, 28).Left, MENU_BOUND(Obj, 28).Right),
-           EXTENT(MENU_BOUND(Obj, 28).Top, MENU_BOUND(Obj, 28).Bottom), L.SourceDC, 0, 0, SRCCOPY);
-    DrawBuildMenuButtonLabel(29, Obj->ControlCaptions + 0x800, Obj);
-} /* ControlCaptions^[8] */
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedButton));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 28).Left, MENU_BOUND(Obj, 28).Top,
+           MENU_BOUND(Obj, 28).Right - MENU_BOUND(Obj, 28).Left + 1,
+           MENU_BOUND(Obj, 28).Bottom - MENU_BOUND(Obj, 28).Top + 1, SourceDC, 0, 0, SRCCOPY);
+    DrawBuildMenuButtonLabel(29, Obj->ControlCaptions[8], Obj);
+}
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00032171 */
-/* FRAME 4 */
 void DrawPressedBuildScrollUpButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedScrollUp));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 4).Left, MENU_BOUND(Obj, 4).Top,
-           EXTENT(MENU_BOUND(Obj, 4).Left, MENU_BOUND(Obj, 4).Right),
-           EXTENT(MENU_BOUND(Obj, 4).Top, MENU_BOUND(Obj, 4).Bottom), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedScrollUp));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 4).Left, MENU_BOUND(Obj, 4).Top,
+           MENU_BOUND(Obj, 4).Right - MENU_BOUND(Obj, 4).Left + 1,
+           MENU_BOUND(Obj, 4).Bottom - MENU_BOUND(Obj, 4).Top + 1, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -751,18 +636,15 @@ void RestoreBuildScrollUpButton(void *Menu)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00032278 */
-/* FRAME 4 */
 void DrawPressedBuildScrollDownButton(TBuildMenuState *Obj)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedScrollDown));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
-    BitBlt(L.DestinationDC, MENU_BOUND(Obj, 6).Left, MENU_BOUND(Obj, 6).Top,
-           EXTENT(MENU_BOUND(Obj, 6).Left, MENU_BOUND(Obj, 6).Right),
-           EXTENT(MENU_BOUND(Obj, 6).Top, MENU_BOUND(Obj, 6).Bottom), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedScrollDown));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Obj->MenuImage));
+    BitBlt(DestinationDC, MENU_BOUND(Obj, 6).Left, MENU_BOUND(Obj, 6).Top,
+           MENU_BOUND(Obj, 6).Right - MENU_BOUND(Obj, 6).Left + 1,
+           MENU_BOUND(Obj, 6).Bottom - MENU_BOUND(Obj, 6).Top + 1, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -780,104 +662,88 @@ void SelectBuildChoiceAtListY(int ListY, TBuildMenuState *Obj)
 {
     ListY = ListY / 15; /* ChoiceRowHeight */
     /* the choice arrays are Pascal array[9..20]: index from BuildMode 9 */
-    ListY = (Obj->FirstVisibleChoice - 9)[Obj->BuildMode] + ListY;
-    if (ListY >= 0 && (Obj->SelectableCount - 9)[Obj->BuildMode] - 1 >= ListY) {
-        _DX = ListY;
-        (Obj->SelectedChoice - 9)[Obj->BuildMode] = _DX;
+    ListY = Obj->FirstVisibleChoice[Obj->BuildMode - 9] + ListY;
+    if (ListY >= 0 && Obj->SelectableCount[Obj->BuildMode - 9] - 1 >= ListY) {
+        Obj->SelectedChoice[Obj->BuildMode - 9] = ListY;
         DrawBuildMenuChoiceList(Obj);
         DrawSelectedBuildingDetails(Obj);
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000323f8 */
-/* FRAME 2 */
 void AddBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj)
 {
     int Mode;
     Mode = ClassBuildModes[PlacementRules[BuildingKind].ClassID];
-    if ((Obj->ChoiceCounts - 9)[Mode] < 20) {
-        _CX = BuildingKind;
-        NEW_CHOICE(Obj, Mode, 0) = _CX;
-        _AL = BuildingKind;
-        if (_AL == 113 || _AL == 117 || _AL == 88 || _AL == 92 || _AL == 96 || _AL == 100 || _AL == 104) {
-            _CX = BuildingKind + 1;
-            NEW_CHOICE(Obj, Mode, 1) = _CX;
-            _CX = BuildingKind + 2;
-            NEW_CHOICE(Obj, Mode, 2) = _CX;
-            _CX = BuildingKind + 3;
-            NEW_CHOICE(Obj, Mode, 3) = _CX;
-        } else if (WORD_RIGHT_FIRST(_DX, Footprints[BuildingKind].QuarterTurnKind, !=, BuildingKind)) {
-            _CX = Footprints[BuildingKind].QuarterTurnKind;
-            NEW_CHOICE(Obj, Mode, 1) = _CX;
-            _CX = BuildingKind;
-            NEW_CHOICE(Obj, Mode, 2) = _CX;
-            _CX = Footprints[BuildingKind].QuarterTurnKind;
-            NEW_CHOICE(Obj, Mode, 3) = _CX;
-        } else {
-            NEW_CHOICE(Obj, Mode, 1) = -1;
-            NEW_CHOICE(Obj, Mode, 2) = -1;
-            NEW_CHOICE(Obj, Mode, 3) = -1;
+    if (Obj->ChoiceCounts[Mode - 9] < 20) {
+        NEW_CHOICE(Obj, Mode, 0) = BuildingKind;
+        switch (BuildingKind) {
+            case 113:
+            case 117:
+            case 88:
+            case 92:
+            case 96:
+            case 100:
+            case 104:
+                NEW_CHOICE(Obj, Mode, 1) = BuildingKind + 1;
+                NEW_CHOICE(Obj, Mode, 2) = BuildingKind + 2;
+                NEW_CHOICE(Obj, Mode, 3) = BuildingKind + 3;
+                break;
+            default:
+                if (Footprints[BuildingKind].QuarterTurnKind != BuildingKind) {
+                    NEW_CHOICE(Obj, Mode, 1) = Footprints[BuildingKind].QuarterTurnKind;
+                    NEW_CHOICE(Obj, Mode, 2) = BuildingKind;
+                    NEW_CHOICE(Obj, Mode, 3) = Footprints[BuildingKind].QuarterTurnKind;
+                } else {
+                    NEW_CHOICE(Obj, Mode, 1) = -1;
+                    NEW_CHOICE(Obj, Mode, 2) = -1;
+                    NEW_CHOICE(Obj, Mode, 3) = -1;
+                }
+                break;
         }
-        (Obj->ChoiceCounts - 9)[Mode]++;
-        (Obj->SelectableCount - 9)[Mode]++;
+        Obj->ChoiceCounts[Mode - 9]++;
+        Obj->SelectableCount[Mode - 9]++;
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000326b9 */
-#define CHOICE_COUNT (Obj->ChoiceCounts - 9)[Mode]
-#define IS_CHOICE(Variant) WORD_RIGHT_FIRST(_DX, BuildingKind, ==, MODE_CHOICE(Mode, ChoiceIndex, Variant))
-#define MOVE_CHOICE_DOWN(Variant)                                                                                      \
-    _CX = MODE_CHOICE(Mode, ChoiceIndex + 1, Variant);                                                                 \
-    MODE_CHOICE(Mode, ChoiceIndex, Variant) = _CX
-/* FRAME 8 */
+#define CHOICE_COUNT Obj->ChoiceCounts[Mode - 9]
+#define IS_CHOICE(Variant) (BuildingKind == (uint16_t)MODE_CHOICE(Mode, ChoiceIndex, Variant))
+#define MOVE_CHOICE_DOWN(Variant) MODE_CHOICE(Mode, ChoiceIndex, Variant) = MODE_CHOICE(Mode, ChoiceIndex + 1, Variant)
 void RemoveBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj)
 {
     int Mode, FoundIndex, ChoiceIndex, Last;
     FoundIndex = 255;
     Mode = ClassBuildModes[PlacementRules[BuildingKind].ClassID];
     Last = CHOICE_COUNT - 1;
-    ChoiceIndex = 0;
-    if (ChoiceIndex <= Last) {
-        for (;; ChoiceIndex++) {
-            if (IS_CHOICE(0) || IS_CHOICE(1) || IS_CHOICE(2) || IS_CHOICE(3)) {
-                FoundIndex = ChoiceIndex;
-                ChoiceIndex = CHOICE_COUNT - 1;
-            }
-            if (ChoiceIndex == Last)
-                break;
+    for (ChoiceIndex = 0; ChoiceIndex <= Last; ChoiceIndex++) {
+        if (IS_CHOICE(0) || IS_CHOICE(1) || IS_CHOICE(2) || IS_CHOICE(3)) {
+            FoundIndex = ChoiceIndex;
+            ChoiceIndex = CHOICE_COUNT - 1;
         }
     }
     if (FoundIndex != 255) {
         Last = CHOICE_COUNT - 2;
-        ChoiceIndex = FoundIndex;
-        if (ChoiceIndex <= Last) {
-            for (;; ChoiceIndex++) {
-                MOVE_CHOICE_DOWN(0);
-                MOVE_CHOICE_DOWN(1);
-                MOVE_CHOICE_DOWN(2);
-                MOVE_CHOICE_DOWN(3);
-                if (ChoiceIndex == Last)
-                    break;
-            }
+        for (ChoiceIndex = FoundIndex; ChoiceIndex <= Last; ChoiceIndex++) {
+            MOVE_CHOICE_DOWN(0);
+            MOVE_CHOICE_DOWN(1);
+            MOVE_CHOICE_DOWN(2);
+            MOVE_CHOICE_DOWN(3);
         }
         MODE_CHOICE(Mode, CHOICE_COUNT - 1, 0) = -1;
         MODE_CHOICE(Mode, CHOICE_COUNT - 1, 1) = -1;
         MODE_CHOICE(Mode, CHOICE_COUNT - 1, 2) = -1;
         MODE_CHOICE(Mode, CHOICE_COUNT - 1, 3) = -1;
         CHOICE_COUNT--;
-        (Obj->SelectableCount - 9)[Mode]--;
-        (Obj->SelectedChoice - 9)[Mode] = 0;
+        Obj->SelectableCount[Mode - 9]--;
+        Obj->SelectedChoice[Mode - 9] = 0;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000329f7 */
@@ -894,11 +760,16 @@ void RefreshBuildMenuForActiveTool(TBuildMenuState *Obj)
 {
     Obj->BuildMode = (uint8_t)ActiveMapToolMode;
     Obj->MainMenuItem = MainMenuItemIndex;
-    _AL = Obj->BuildMode;
-    if (_AL == 10 || _AL == 18 || _AL == 14)
-        Obj->LayoutIndex = 2;
-    else
-        Obj->LayoutIndex = 1;
+    switch (Obj->BuildMode) {
+        case 10:
+        case 18:
+        case 14:
+            Obj->LayoutIndex = 2;
+            break;
+        default:
+            Obj->LayoutIndex = 1;
+            break;
+    }
     Obj->PressedControl = 0;
     TControl__SetWidth(MENU_BOUND(Obj, 0).Right + 1, Obj->MenuImage);
     TControl__SetHeight(MENU_BOUND(Obj, 0).Bottom + 1, Obj->MenuImage);
@@ -917,11 +788,16 @@ void ShowBuildMenuForActiveTool(TBuildMenuState *Obj)
 {
     Obj->BuildMode = (uint8_t)ActiveMapToolMode;
     Obj->MainMenuItem = MainMenuItemIndex;
-    _AL = Obj->BuildMode;
-    if (_AL == 10 || _AL == 18 || _AL == 14)
-        Obj->LayoutIndex = 2;
-    else
-        Obj->LayoutIndex = 1;
+    switch (Obj->BuildMode) {
+        case 10:
+        case 18:
+        case 14:
+            Obj->LayoutIndex = 2;
+            break;
+        default:
+            Obj->LayoutIndex = 1;
+            break;
+    }
     Obj->PressedControl = 0;
     TControl__SetWidth(MENU_BOUND(Obj, 0).Right + 1, Obj);
     TControl__SetWidth(MENU_BOUND(Obj, 0).Right + 1, Obj->MenuImage);
@@ -955,7 +831,6 @@ void TBaumenue__CollapseBuildMenu(TBuildMenuState *Self)
 /* ADDRESS: MAIN 0x00032d12 */
 #define LOAD_MENU_BITMAP(Name, FileName)                                                                               \
     TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, FileName), Temp), Self->MenuBitmaps.Name)
-/* FRAME 256 */
 void TBaumenue__FormCreate(TObject Sender, TBuildMenuState *Self)
 {
     uint8_t Temp[256];
@@ -982,12 +857,9 @@ void TBaumenue__FormCreate(TObject Sender, TBuildMenuState *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00032fa2 */
-/* FRAME 2 */
 void InitializeBuildMenu(TBuildMenuState *Obj)
 {
-    struct {
-        uint8_t Unused, Mode;
-    } L;
+    uint8_t Mode;
     Obj->ChoiceCounts = GetMem(12);
     Obj->ChoiceVariants = GetMem(12 * 20 * 4 * 2);
     Obj->ControlCaptions = GetMem(10 * 256);
@@ -995,14 +867,11 @@ void InitializeBuildMenu(TBuildMenuState *Obj)
     Obj->ControlBounds = GetMem(2 * 32 * 8);
     LoadBuildMenuCaptionsAndBounds(Obj);
     Obj->FirstVisibleChoice = GetMem(12 * 2);
-    for (L.Mode = 9;; L.Mode++) {
-        (Obj->SelectedChoice - 9)[L.Mode] = 0;
-        (Obj->ChoiceRotation - 9)[L.Mode] = 0;
-        _DX = (Obj->ChoiceCounts - 9)[L.Mode];
-        (Obj->SelectableCount - 9)[L.Mode] = _DX;
-        (Obj->FirstVisibleChoice - 9)[L.Mode] = 0;
-        if (L.Mode == 20)
-            break;
+    for (Mode = 9; Mode <= 20; Mode++) {
+        Obj->SelectedChoice[Mode - 9] = 0;
+        Obj->ChoiceRotation[Mode - 9] = 0;
+        Obj->SelectableCount[Mode - 9] = Obj->ChoiceCounts[Mode - 9];
+        Obj->FirstVisibleChoice[Mode - 9] = 0;
     }
     Obj->PressedControl = 0;
     TControl__SetHeight(0, Obj);
@@ -1039,40 +908,47 @@ void TBaumenue__FormDestroy(void *Sender, TBuildMenuState *Self)
 /* ADDRESS: MAIN 0x00033203 */
 void ReleaseBuildMenuTables(TBuildMenuState *Obj)
 {
-    FreeMem(*(TObject *)&Obj->FirstVisibleChoice, 0x18);
-    FreeMem(*(TObject *)&Obj->ChoiceCounts, 0xC);
-    FreeMem(*(TObject *)&Obj->ChoiceVariants, 0x780);
-    FreeMem(*(TObject *)&Obj->ControlCaptions, 0xA00);
-    FreeMem(*(TObject *)&Obj->ModeCaptions, 0xC00);
-    FreeMem(*(TObject *)&Obj->ControlBounds, 0x200);
+    FreeMem(Obj->FirstVisibleChoice, 0x18);
+    FreeMem(Obj->ChoiceCounts, 0xC);
+    FreeMem(Obj->ChoiceVariants, 0x780);
+    FreeMem(Obj->ControlCaptions, 0xA00);
+    FreeMem(Obj->ModeCaptions, 0xC00);
+    FreeMem(Obj->ControlBounds, 0x200);
     TForm__Hide(Obj);
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033290 */
 void TBaumenue__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TBuildMenuState *Self)
 {
-    _AX = *Key;
-    if (IN_RANGE(_AX, 0x70, 0x7B) || IN_RANGE(_AX, '1', '9') || _AX == 19) /* VK_F1 to VK_F12, VK_PAUSE */
-        THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
-    else if (_AX == 39) { /* VK_RIGHT */
-        MainMenuItemIndex = BuildMenuNextMode[Self->BuildMode];
-        ToggleSelectedModeButton();
-    } else if (_AX == 37) { /* VK_LEFT */
-        MainMenuItemIndex = BuildMenuPreviousMode[Self->BuildMode];
-        ToggleSelectedModeButton();
-    } else if (_AX == 27) { /* VK_ESCAPE */
-        DeactivateModeAndSelectDefault(Self->MainMenuItem);
-        TBaumenue__CollapseBuildMenu(Self);
-    } else if (_AX == 13) /* VK_RETURN */
-        TBaumenue__CollapseBuildMenu(Self);
-    else if (_AX == 32) /* VK_SPACE */
-        TControl__BringToFront(MainScreenFormPtr);
+    switch (*Key) {
+        case VK_F1 ... VK_F12:
+        case '1' ... '9':
+        case VK_PAUSE:
+            THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
+            break;
+        case VK_RIGHT:
+            MainMenuItemIndex = BuildMenuNextMode[Self->BuildMode];
+            ToggleSelectedModeButton();
+            break;
+        case VK_LEFT:
+            MainMenuItemIndex = BuildMenuPreviousMode[Self->BuildMode];
+            ToggleSelectedModeButton();
+            break;
+        case VK_ESCAPE:
+            DeactivateModeAndSelectDefault(Self->MainMenuItem);
+            TBaumenue__CollapseBuildMenu(Self);
+            break;
+        case VK_RETURN:
+            TBaumenue__CollapseBuildMenu(Self);
+            break;
+        case VK_SPACE:
+            TControl__BringToFront(MainScreenFormPtr);
+            break;
+    }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033350 */
@@ -1116,13 +992,11 @@ void ReadBuildMenuState(void *StateFile, TBuildMenuState *Menu)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000335f0 */
-/* FRAME 2 */
 void SetMidiOutputVolume(int32_t VolumePercent)
 {
     uint16_t MidiResultCode;
     MidiVolumePercent = VolumePercent;
-    ScaledMidiVolume = LONG_SUM(LONG_PRODUCT(RIGHT_CHANNEL, LONG_PRODUCT(VOLUME_STEP, MidiVolumePercent)),
-                                LONG_PRODUCT(VOLUME_STEP, MidiVolumePercent));
+    ScaledMidiVolume = MidiVolumePercent * VOLUME_STEP + MidiVolumePercent * VOLUME_STEP * RIGHT_CHANNEL;
     MidiResultCode = midiOutSetVolume(MEDIA_DEVICE_ID(BackgroundFormPtr->MusikMediaPlayer), ScaledMidiVolume);
     (void)MidiResultCode;
     MidiResultCode = midiOutSetVolume(MEDIA_DEVICE_ID(BackgroundFormPtr->MusikMediaPlayer) + 1, ScaledMidiVolume);
@@ -1130,7 +1004,6 @@ void SetMidiOutputVolume(int32_t VolumePercent)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0003367e */
 #define MUSIC_PLAYER BackgroundFormPtr->MusikMediaPlayer
@@ -1138,18 +1011,15 @@ void SetMidiOutputVolume(int32_t VolumePercent)
     SelectedMusicTrack++;                                                                                              \
     if ((int)SelectedMusicTrack > 6)                                                                                   \
     SelectedMusicTrack = 0
-/* FRAME 258 */
 void UpdateMidiPlayback(void)
 {
-    struct {
-        uint8_t Temp[256];
-        int PreviousTrackIndex;
-    } L;
+    int PreviousTrackIndex;
+    uint8_t Temp[256];
     if (MusicEnabled != 0) {
         if (TMediaPlayer__GetPosition(MUSIC_PLAYER) == SavedMusicPosition) {
-            L.PreviousTrackIndex = SelectedMusicTrack;
+            PreviousTrackIndex = SelectedMusicTrack;
             NEXT_TRACK();
-            while (MusicTrackEnabledFlags[SelectedMusicTrack] == 0 && L.PreviousTrackIndex != SelectedMusicTrack) {
+            while (MusicTrackEnabledFlags[SelectedMusicTrack] == 0 && PreviousTrackIndex != SelectedMusicTrack) {
                 NEXT_TRACK();
             }
             if (MEDIA_ERROR(MUSIC_PLAYER) == 0)
@@ -1157,7 +1027,7 @@ void UpdateMidiPlayback(void)
             if (MEDIA_ERROR(MUSIC_PLAYER) == 0)
                 TMediaPlayer__Eject(MUSIC_PLAYER);
             TMediaPlayer__Close(MUSIC_PLAYER);
-            PStrStore((PStrLoad(L.Temp, MusicDirectory), PStrCat(L.Temp, TrackFileNames[SelectedMusicTrack]), L.Temp),
+            PStrStore((PStrLoad(Temp, MusicDirectory), PStrCat(Temp, TrackFileNames[SelectedMusicTrack]), Temp),
                       MEDIA_FILE_NAME(MUSIC_PLAYER), 255);
             if (MEDIA_ERROR(MUSIC_PLAYER) == 0)
                 TMediaPlayer__Open(MUSIC_PLAYER);
@@ -1168,19 +1038,14 @@ void UpdateMidiPlayback(void)
     }
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000337de */
-/* FRAME 2 */
 void ResetMidiPlaylist(void)
 {
     int TrackIndex;
-    for (TrackIndex = 0;; TrackIndex++) {
+    for (TrackIndex = 0; TrackIndex <= 6; TrackIndex++) {
         MusicTrackEnabledFlags[TrackIndex] = 1;
-        if (TrackIndex == 6)
-            break;
     }
     SelectedMusicTrack = 0;
     SavedMusicPosition = 12345;
@@ -1188,7 +1053,6 @@ void ResetMidiPlaylist(void)
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033814 */
@@ -1245,41 +1109,33 @@ void BuildMenuReadStateHook(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033904 */
-/* FRAME 2 */
 void UpdateHoveredMainMenuItem(void)
 {
     int8_t ItemIndex;
     MainMenuItemIndex = 23;
-    for (ItemIndex = 0;; ItemIndex++) {
+    for (ItemIndex = 0; ItemIndex <= 22; ItemIndex++) {
         if (ModeBarBounds[ItemIndex][0] <= PointerMouseX && ModeBarBounds[ItemIndex][1] >= PointerMouseX) {
             MainMenuItemIndex = ItemIndex;
             ItemIndex = 22;
         }
-        if (ItemIndex == 22)
-            break;
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0003394e */
-/* FRAME 2 */
 int8_t GetMainMenuItemUnderCursor(void)
 {
-    struct {
-        int8_t ItemIndex;
-        int8_t Result;
-    } L; /* Delphi frame: ItemIndex [bp-2], Result [bp-1] */
-    L.Result = 0x17;
-    for (L.ItemIndex = 0;; L.ItemIndex++) { /* NoMainMenuItem */
-        if (ModeBarBounds[L.ItemIndex][0] <= PointerMouseX && ModeBarBounds[L.ItemIndex][1] >= PointerMouseX) {
-            L.Result = L.ItemIndex;
-            L.ItemIndex = 22;
+    int8_t Result;
+    int8_t ItemIndex;
+    Result = 0x17;
+    for (ItemIndex = 0; ItemIndex <= 22; ItemIndex++) { /* NoMainMenuItem */
+        if (ModeBarBounds[ItemIndex][0] <= PointerMouseX && ModeBarBounds[ItemIndex][1] >= PointerMouseX) {
+            Result = ItemIndex;
+            ItemIndex = 22;
         }
-        if (L.ItemIndex == 22)
-            break;
     }
-    return L.Result;
+    return Result;
 }
 #endif
 
@@ -1308,74 +1164,66 @@ void UpdateHoveredMapTile(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000339c2 */
-typedef int TRowOffsets[27];
 #define ON_MAP(X, Y) ((X) >= 0 && (Y) >= 0 && (X) <= LAST_MAP_TILE && (Y) <= LAST_MAP_TILE)
-#define FIRST_ROW_OFFSET(Table) (*FAR_CELL(TRowOffsets, Table, MapFacing, L.Parity, _DX))
-#define STEP(Table, Parity) FAR_CELL(int, Table, MapFacing, Parity, _DX)
+#define FIRST_ROW_OFFSET(Table) Table[MapFacing][Parity][0]
+#define STEP(Table, Parity) Table[MapFacing][Parity]
 /* the tile's top edge on the screen; off the map a flat tile at height 0 */
 #define PROJECT_TILE()                                                                                                 \
-    if (ON_MAP(L.WorldX, L.WorldY)) {                                                                                  \
-        L.CornerHeight = GetViewCornerHeight(L.WorldX, L.WorldY);                                                      \
-        L.SlopeVariant = FAR_CELL(uint8_t, SlopeRotationTablePtr, MapFacing,                                           \
-                                  MAP_CELL(TerrainSlopeKindMap, L.WorldX, L.WorldY), _DX);                             \
+    if (ON_MAP(WorldX, WorldY)) {                                                                                      \
+        CornerHeight = GetViewCornerHeight(WorldX, WorldY);                                                            \
+        SlopeVariant = SlopeRotationTablePtr[MapFacing][TerrainSlopeKindMap[WorldX][WorldY]];                          \
     } else {                                                                                                           \
-        L.CornerHeight = _AX = 0;                                                                                      \
-        L.SlopeVariant = 16;                                                                                           \
+        CornerHeight = _AX = 0;                                                                                        \
+        SlopeVariant = 16;                                                                                             \
     }                                                                                                                  \
-    L.HeightPixels = L.CornerHeight * 9 + TerrainSlopeHeights[L.SlopeVariant];                                         \
-    L.TileTop = L.YOffset - L.HeightPixels
-/* FRAME 28 */
+    HeightPixels = CornerHeight * 9 + TerrainSlopeHeights[SlopeVariant];                                               \
+    TileTop = YOffset - HeightPixels
 void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint)
 {
-    struct {
-        uint8_t Unused, Found;
-        int HeightPixels, SlopeVariant, CornerHeight, WorldY, WorldX;
-        int MouseY, Parity, NextParity, PixelX, PixelY, TileTop, YOffset, Column;
-    } L;
+    int Column, YOffset, TileTop, PixelY, PixelX, NextParity, Parity, ClickY;
+    int WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels;
+    uint8_t Found;
     X = X - MainScreenControl->Left - MainScreenFormPtr->Hauptbild->Control.Left;
     X = MaxInt32(0L, (int32_t)X);
     X = MinInt32((int32_t)MainScreenFormPtr->Hauptbild->Control.Width, (int32_t)X);
     Y = Y - MainScreenControl->Top - MainScreenFormPtr->Hauptbild->Control.Top;
     Y = MaxInt32(0L, (int32_t)Y);
     Y = MinInt32((int32_t)MainScreenFormPtr->Hauptbild->Control.Height, (int32_t)Y);
-    L.Column = X / 32;
+    Column = X / 32;
     CacheBitmapCanvasHandles();
-    L.MouseY = Y;
-    _AX = L.Column % 2 + ViewportParityBias;
-    L.Parity = (int)_AX % 2;
-    L.Found = 0;
-    L.YOffset = -16;
-    L.WorldX = RIGHT_FIRST(_SI, FAR_CELL3(int, ColumnOffsetsX, MapFacing, L.Parity, L.Column) + ViewportOriginXSigned,
-                           +, FIRST_ROW_OFFSET(RowOffsetsX));
-    L.WorldY = RIGHT_FIRST(_SI, FAR_CELL3(int, ColumnOffsetsY, MapFacing, L.Parity, L.Column) + ViewportOriginYSigned,
-                           +, FIRST_ROW_OFFSET(RowOffsetsY));
-    L.NextParity = 1 - L.Parity;
+    ClickY = Y;
+    Parity = (int)(Column % 2 + ViewportParityBias) % 2;
+    Found = 0;
+    YOffset = -16;
+    WorldX = ColumnOffsetsX[MapFacing][Parity][Column] + ViewportOriginXSigned + FIRST_ROW_OFFSET(RowOffsetsX);
+    WorldY = ColumnOffsetsY[MapFacing][Parity][Column] + ViewportOriginYSigned + FIRST_ROW_OFFSET(RowOffsetsY);
+    NextParity = 1 - Parity;
     do {
         PROJECT_TILE();
-        if (L.TileTop > L.MouseY) {
-            L.Found = 1;
-            L.YOffset = L.YOffset - 16;
-            L.NextParity = 1 - L.NextParity;
-            L.WorldX = RIGHT_FIRST(_DX, L.WorldX, -, STEP(RowStepsX, L.NextParity));
-            L.WorldY = RIGHT_FIRST(_DX, L.WorldY, -, STEP(RowStepsY, L.NextParity));
+        if (TileTop > ClickY) {
+            Found = 1;
+            YOffset = YOffset - 16;
+            NextParity = 1 - NextParity;
+            WorldX = WorldX - STEP(RowStepsX, NextParity);
+            WorldY = WorldY - STEP(RowStepsY, NextParity);
             PROJECT_TILE();
-            L.PixelY = L.MouseY - L.TileTop;
-            L.PixelX = RIGHT_FIRST(_SI, X % 32, +, L.NextParity * 32);
-            if (GetPixel(GroundAtlasDC, GraphicPositionRows[L.SlopeVariant][1] + L.PixelX,
-                         GraphicPositionRows[L.SlopeVariant][2] + L.PixelY) ==
+            PixelY = ClickY - TileTop;
+            PixelX = X % 32 + NextParity * 32;
+            if (GetPixel(GroundAtlasDC, GraphicPositionRows[SlopeVariant][1] + PixelX,
+                         GraphicPositionRows[SlopeVariant][2] + PixelY) ==
                 0) { /* outside the tile's diamond: the row above */
-                ((TPoint *)OutputPoint)->X = RIGHT_FIRST(_DX, L.WorldX, -, STEP(RowStepsX, 1 - L.NextParity));
-                ((TPoint *)OutputPoint)->Y = RIGHT_FIRST(_DX, L.WorldY, -, STEP(RowStepsY, 1 - L.NextParity));
+                ((TPoint *)OutputPoint)->X = WorldX - STEP(RowStepsX, 1 - NextParity);
+                ((TPoint *)OutputPoint)->Y = WorldY - STEP(RowStepsY, 1 - NextParity);
             } else {
-                ((TPoint *)OutputPoint)->X = L.WorldX;
-                ((TPoint *)OutputPoint)->Y = L.WorldY;
+                ((TPoint *)OutputPoint)->X = WorldX;
+                ((TPoint *)OutputPoint)->Y = WorldY;
             }
         }
-        L.YOffset = L.YOffset + 16;
-        L.WorldX = STEP(RowStepsX, L.NextParity) + L.WorldX;
-        L.WorldY = STEP(RowStepsY, L.NextParity) + L.WorldY;
-        L.NextParity = 1 - L.NextParity;
-    } while (L.Found == 0);
+        YOffset = YOffset + 16;
+        WorldX = STEP(RowStepsX, NextParity) + WorldX;
+        WorldY = STEP(RowStepsY, NextParity) + WorldY;
+        NextParity = 1 - NextParity;
+    } while (Found == 0);
 }
 #undef STEP
 #undef ON_MAP
@@ -1383,7 +1231,6 @@ void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033d8d */
-/* FRAME 4 */
 void ReadCursorMapCell(void *OutputPoint)
 {
     TPoint CursorPos;
@@ -1394,7 +1241,6 @@ void ReadCursorMapCell(void *OutputPoint)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00033dad */
-/* FRAME 4 */
 void ReadCursorMapCellAbovePointer(void *OutputPoint)
 {
     TPoint CursorPos;

@@ -23,10 +23,10 @@ typedef struct TBuildMenuState {
     uint8_t ChoiceRotation[12];
     uint8_t CanRotateChoice;
     uint8_t PressedControl;
-    uint8_t LayoutIndex;      /* 1 or 2 */
-    int *FirstVisibleChoice;  /* ^array[9..20] of Integer */
-    uint8_t *ControlCaptions; /* ^array[0..9] of string[255] */
-    uint8_t *ModeCaptions;    /* ^array[9..20] of string[255] */
+    uint8_t LayoutIndex;       /* 1 or 2 */
+    int *FirstVisibleChoice;   /* ^array[9..20] of Integer */
+    TCaption *ControlCaptions; /* [0..9] */
+    TCaption *ModeCaptions;    /* [9..20] */
     uint8_t TitleDoubleClick;
     TRect (*ControlBounds)[32]; /* ^array[1..2, 0..31] of TRect */
     uint8_t ActiveToolLayoutShown;

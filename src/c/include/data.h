@@ -33,13 +33,13 @@ extern int32_t NEAR StartMenuEconomyLevel; /* DATEN.StartMenuEconomyLevelSnapsho
 extern uint8_t NEAR ScenarioPlayerColorOrder[8], NEAR ScenarioPlayerName[256]; /* MAP.PlayerSetupSnapshot */
 extern uint8_t NEAR PendingGeneratedMapFileName[145];                          /* MAP */
 #define PLAYER 1                                                               /* the human company */
-extern uint8_t NEAR TerrainPresetRowBytes[2];
-extern uint8_t NEAR TerrainPresetColumnBytes[2];
+extern uint16_t NEAR TerrainPresetRowBytes;
+extern uint16_t NEAR TerrainPresetColumnBytes;
 extern uint16_t NEAR TerrainPresetRow, TerrainPresetColumn;
 extern int NEAR TerrainPathPointBounds[13][4];   /* MAP: lowest X and Y, highest X and Y of each path point */
 extern uint8_t NEAR CalendarMonthLengths[4][12]; /* by year mod 4 */
-extern uint16_t NEAR MapCorners[4][2];           /* OBJEKT.GetNearestMapCorner */
-extern uint8_t NEAR GeneratedRiverCountBytes[2];
+extern TMapPoint NEAR MapCorners[4];             /* OBJEKT.GetNearestMapCorner */
+extern uint16_t NEAR GeneratedRiverCountBytes;
 extern uint16_t NEAR GeneratedRiverCount;
 extern uint8_t NEAR StormSurgeActive, NEAR EarthquakeActive, NEAR OilSpillActive; /* DATEN.TerrainEventFlags */
 extern uint16_t NEAR ScheduledEventPhase;
@@ -66,7 +66,6 @@ extern uint8_t NEAR
     ActorCountBytes[]; /* DATEN; [0x1478] ComputerOpponentCountIndex, [0x1479] LastConfiguredActorIndex */
 extern uint8_t NEAR ModeActivationButtonIndexBytes[]; /* ModeActivationButtonIndices[6..22] */
 extern uint8_t NEAR ModeDeactivationButtonIndices[];
-typedef uint8_t TCaption[256];     /* string */
 typedef uint8_t TShortCaption[21]; /* string[20] */
 /* SCHIRM.TMainControlLayoutRow. */
 typedef struct {
@@ -302,13 +301,7 @@ extern uint8_t NEAR StructureClassEffectExtent;
 extern uint8_t NEAR RoadConnectionConversions[]; /* by road tile distance, from -1 (not found) */
 typedef uint16_t TRegionIdRow[251];              /* one region id per 2 x 1 tiles */
 extern TRegionIdRow *NEAR TileRegionIdHalfMap;
-/* TileRegionIdHalfMap[HalfX][Y], the row's offset formed first, as Delphi does, and held in DX */
-#ifdef __BORLANDC__
-#define REGION_ID_HALF_CELL(HalfX, Y) (*(uint16_t *)(_DX = (Y) << 1, (uint8_t *)TileRegionIdHalfMap[HalfX] + _DX))
-#else
-#define REGION_ID_HALF_CELL(HalfX, Y) (TileRegionIdHalfMap[HalfX][Y])
-#endif
-#define REGION_ID_CELL(X, Y) REGION_ID_HALF_CELL((uint16_t)(X) / 2, Y)
+#define REGION_ID_CELL(X, Y) TileRegionIdHalfMap[(uint16_t)(X) / 2][Y]
 extern uint16_t NEAR HighestRegionId;
 extern uint16_t ViewportOriginX;
 extern int NEAR ViewportOriginXSigned;
@@ -439,7 +432,7 @@ typedef struct {
 #define BUILDING_AUCTION_EVENT 9             /* TimedEventTable's row */
 extern TTimedEventRow *NEAR TimedEventTable; /* MAP.TimedEventTablePtr */
 extern void *NEAR TimedEventTablePtr;
-extern uint8_t NEAR EventClockStorage[4];
+extern int32_t NEAR EventClockStorage;
 extern int32_t NEAR EventClock;                        /* EventClockStorage */
 extern uint16_t NEAR SavedOnlyEventWord;               /* MAP.AuctionDecisions.SavedOnlyEventWord */
 extern uint8_t NEAR AuctionStateStorage[126];          /* SelectionState: SelectedSabotageItem at 124 */
@@ -721,22 +714,7 @@ typedef struct {
 extern TEventSite NEAR EventSites[12];      /* structures 40 to 51 */
 extern TPoint NEAR HarborActorOffsets[256]; /* UBERMENU.Data3A00 + 2, by structure kind */
 extern uint16_t NEAR ActorSpriteCycle[62];  /* UBERMENU.Data3A00 + 434 */
-/* Table[MapFacing][Structure - First] of a table of points */
-#ifdef __BORLANDC__
-#define FACING_POINT(Table, Structure, First)                                                                          \
-    (*(TPoint NEAR *)(_DX = (Structure) << 2,                                                                          \
-                      &((uint8_t NEAR *)&(Table)[0][-(First)])[MapFacing * sizeof((Table)[0]) + _DX]))
-#else
-#define FACING_POINT(Table, Structure, First) ((Table)[MapFacing][(Structure) - (First)])
-#endif
-/* Table[MapFacing][Col], the column's offset formed first, as Delphi does, and held in DX */
-#ifdef __BORLANDC__
-#define FACING_CELL(Table, Col)                                                                                        \
-    (_DX = (Col) << 1, *(int NEAR *)&((uint8_t NEAR *)(Table))[MapFacing * sizeof((Table)[0]) + _DX])
-#else
-#define FACING_CELL(Table, Col) ((Table)[MapFacing][Col])
-#endif
-extern int NEAR SpriteOffsets[4][8]; /* TAnimationLookupSpan, by map facing */
+extern int NEAR SpriteOffsets[4][8];        /* TAnimationLookupSpan, by map facing */
 extern int NEAR FacingFrameRows[4][40];
 extern int NEAR ActorSpriteHalfWidth; /* MAP, with SpriteHalfHeight */
 extern int NEAR SpriteHalfHeight;
@@ -767,7 +745,10 @@ extern struct TCoverSlope {
     int Height, Width, SourceX, SourceY, MaskX, MaskY, Lift, OffsetX;
 } NEAR CoverSlope; /* DATEN.PadData1200_0000 + 12 */
 /* UBERMENU.Data3600 + 418: the tiles that may cover a sprite, nearest first, by map facing: map and screen offsets */
-extern int NEAR CoverOffsets[4][30][4];
+typedef struct {
+    int X, Y, Column, Row; /* from the tile: the cover's tile, and its place on the map image */
+} TCoverOffset;
+extern TCoverOffset NEAR CoverOffsets[4][30];
 extern int32_t NEAR SpawnOriginPosition;
 extern int NEAR SpawnOriginLowWord; /* low word of SpawnOriginPosition */
 extern int NEAR PointerMouseX;      /* MAP.PointerInput.MouseX */
@@ -838,7 +819,8 @@ extern uint8_t (*NEAR AIBuildStepStates)[12];               /* AIBuildStepStateT
 extern struct TBuildStepCounters *NEAR AIBuildStepCounters; /* likewise */
 extern TCoordinateQueue *NEAR FootprintRouteQueues;
 extern TCoordinateQueue *NEAR RouteCandidateQueues; /* MAP.AIQueues, indexed from 2 */
-extern TObject NEAR BuildingChoiceBuckets;
+typedef uint8_t TBuildingChoiceBucket[41];          /* how many building kinds match a rule, and those kinds */
+extern TBuildingChoiceBucket *NEAR BuildingChoiceBuckets;
 extern void *NEAR MapWorkspacePointers[18];
 extern uint8_t (*NEAR EditHeights)[EDIT_GRID_SPAN];    /* MapWorkspacePointers[TerrainEditHeightSlot] */
 extern uint8_t (*NEAR EditStructures)[EDIT_GRID_SPAN]; /* MapWorkspacePointers[TerrainEditStructureSlot] */

@@ -12,12 +12,8 @@
 #define THUMB_SIZE 14 /* pixels, along the scroll bar */
 
 #define OVERVIEW_BOUND(Window, Control) (Window->LayoutControlBounds[Window->LayoutIndex][Control])
-#ifdef __BORLANDC__ /* the control offset is formed first, in DX */
-#define CONTROL_BOUNDS(Window, Control)                                                                                \
-    (_DX = (int)(Control) << 3, (TRect *)((uint8_t *)(Window)->LayoutControlBounds[(Window)->LayoutIndex] + _DX))
-#else
-#define CONTROL_BOUNDS(Window, Control) (&OVERVIEW_BOUND((Window), Control))
-#endif
+#define CONTROL_BOUND(Window, Index)                                                                                   \
+    (Window->LayoutControlBounds[Window->LayoutIndex][Index]) /* of a variable control */
 #define IS_ROAD_OR_BRIDGE(Kind)                                                                                        \
     (IN_RANGE(Kind, FIRST_ROAD_TERRAIN, LAST_RIVER_BRIDGE_TERRAIN) ||                                                  \
      IN_RANGE(Kind, FIRST_BRIDGE_SPAN_TERRAIN, LAST_BRIDGE_SPAN_TERRAIN))
@@ -25,29 +21,25 @@
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001702e9 */
-/* FRAME 2 */
 uint8_t HitTestOverviewControl(uint16_t PixelX, uint16_t PixelY, int8_t ControlIndex, TOverviewWindowView *Window)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(PixelX, PixelY, CONTROL_BOUNDS(Window, ControlIndex)->Left,
-                               CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Right,
-                               CONTROL_BOUNDS(Window, ControlIndex)->Bottom);
-    return Result;
+    return PointWithinBounds(PixelX, PixelY, CONTROL_BOUND(Window, ControlIndex).Left,
+                             CONTROL_BOUND(Window, ControlIndex).Top, CONTROL_BOUND(Window, ControlIndex).Right,
+                             CONTROL_BOUND(Window, ControlIndex).Bottom);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017038d */
-/* FRAME 2 */
 void OverviewPixelsToMapCell(int PixelX, int PixelY, int *CellX, int *CellY, int *PixelRemainderX, int *PixelRemainderY,
                              TOverviewWindowView *Window)
 {
     int HalfProjectedX;
     HalfProjectedX = (PixelX + Window->MapScrollPixelX) / 2;
     /* biased by 1000 so negative halves round down */
-    *CellY = (UNFOLDED(PixelY + Window->MapScrollPixelY - HalfProjectedX + 250) + 1000) / 2 - 500;
+    *CellY = (PixelY + Window->MapScrollPixelY - HalfProjectedX + 250 + 1000) / 2 - 500;
     *PixelRemainderY = (PixelY + Window->MapScrollPixelY - HalfProjectedX + 250) % 2;
-    *CellX = (UNFOLDED(PixelY + Window->MapScrollPixelY + HalfProjectedX - 250) + 1000) / 2 - 500;
+    *CellX = (PixelY + Window->MapScrollPixelY + HalfProjectedX - 250 + 1000) / 2 - 500;
     *PixelRemainderX = (PixelX + Window->MapScrollPixelX) % 2;
 }
 #endif
@@ -56,9 +48,7 @@ void OverviewPixelsToMapCell(int PixelX, int PixelY, int *CellX, int *CellY, int
 /* ADDRESS: MAIN 0x00170422 */
 uint16_t ProjectOverviewPixelX(uint16_t CellX, uint16_t CellY, TOverviewWindowView *Window)
 {
-    uint16_t Result;
-    Result = (CellX - CellY + 250) * 2 - Window->MapScrollPixelX;
-    return Result;
+    return (CellX - CellY + 250) * 2 - Window->MapScrollPixelX;
 }
 #endif
 
@@ -66,167 +56,128 @@ uint16_t ProjectOverviewPixelX(uint16_t CellX, uint16_t CellY, TOverviewWindowVi
 /* ADDRESS: MAIN 0x00170443 */
 uint16_t ProjectOverviewPixelY(uint16_t CellX, uint16_t CellY, TOverviewWindowView *Window)
 {
-    uint16_t Result;
-    Result = CellX + CellY - Window->MapScrollPixelY;
-    return Result;
+    return CellX + CellY - Window->MapScrollPixelY;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017045f */
-/* FRAME 2 */
 uint16_t GetOwnershipReliefAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN &&
         IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
-        Result = 50;
-    else
-        Result = 48;
-    return Result;
+        return 50;
+    return 48;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001704b1 */
-/* FRAME 2 */
 uint16_t GetOwnershipReliefAtlasY(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY]))
-        Result = 24;
+        return 24;
     else if (IS_RIVER(TerrainBaseKindMap[CellX][CellY]))
-        Result = 26;
+        return 26;
     else if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
-        Result = (OwnerPaletteIndices[TileOwnerIdMap[CellX][CellY]] - 1) * 2;
+        return (OwnerPaletteIndices[TileOwnerIdMap[CellX][CellY]] - 1) * 2;
     else if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
-        Result = (uint16_t)MinInt32((TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
-    else
-        Result = TerrainHeightMap[CellX][CellY] * 2 + 26;
-    return Result;
+        return (uint16_t)MinInt32((TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
+    return TerrainHeightMap[CellX][CellY] * 2 + 26;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001705f8 */
-/* FRAME 2 */
 uint16_t GetOwnershipSlopeAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY])) {
         if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
-            Result = 54;
+            return 54;
         else if (TerrainBaseKindMap[CellX][CellY] == 0 || TerrainBaseKindMap[CellX][CellY] == 4)
-            Result = 52;
-        else
-            Result = 48;
-    } else
-        Result = 48;
-    return Result;
+            return 52;
+        return 48;
+    }
+    return 48;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170684 */
-/* FRAME 2 */
 uint16_t GetOwnershipSlopeAtlasY(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (IS_ROAD_OR_BRIDGE(TerrainBaseKindMap[CellX][CellY]))
-        Result = 24;
+        return 24;
     else if (IS_RIVER(TerrainBaseKindMap[CellX][CellY]))
-        Result = 26;
+        return 26;
     else if (!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
-        Result = (OwnerPaletteIndices[TileOwnerIdMap[CellX][CellY]] - 1) * 2;
-    else
-        Result = TerrainSlopeKindMap[CellX][CellY] * 2;
-    return Result;
+        return (OwnerPaletteIndices[TileOwnerIdMap[CellX][CellY]] - 1) * 2;
+    return TerrainSlopeKindMap[CellX][CellY] * 2;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170786 */
-/* FRAME 2 */
 uint16_t GetTerrainReliefAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (TerrainBaseKindMap[CellX][CellY] == 1 ||
         (TerrainBaseKindMap[CellX][CellY] >= 0x19 && TerrainBaseKindMap[CellX][CellY] <= 0x27))
-        Result = 50;
-    else
-        Result = 48;
-    return Result;
+        return 50;
+    return 48;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001707df */
-/* FRAME 2 */
 uint16_t GetTerrainReliefAtlasY(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (TerrainBaseKindMap[CellX][CellY] >= 55 && TerrainBaseKindMap[CellX][CellY] <= 94)
-        Result = 26;
+        return 26;
     else if (TerrainBaseKindMap[CellX][CellY] == 1 ||
              (TerrainBaseKindMap[CellX][CellY] >= 25 && TerrainBaseKindMap[CellX][CellY] <= 39))
-        Result = MinInt32(((int)TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
-    else
-        Result = TerrainHeightMap[CellX][CellY] * 2 + 26;
-    return Result;
+        return MinInt32(((int)TerrainHeightMap[CellX][CellY] - 3) * 2, 36);
+    return TerrainHeightMap[CellX][CellY] * 2 + 26;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001708a8 */
-/* FRAME 2 */
 uint16_t GetTerrainSlopeAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (TerrainBaseKindMap[CellX][CellY] >= 0x37 && TerrainBaseKindMap[CellX][CellY] <= 0x5E)
-        Result = 48;
+        return 48;
     else if (TerrainBaseKindMap[CellX][CellY] == 1 ||
              (TerrainBaseKindMap[CellX][CellY] >= 0x19 && TerrainBaseKindMap[CellX][CellY] <= 0x27))
-        Result = 54;
-    else
-        Result = 52;
-    return Result;
+        return 54;
+    return 52;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170934 */
-/* FRAME 2 */
 uint16_t GetTerrainSlopeAtlasY(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (TerrainBaseKindMap[CellX][CellY] >= 0x37 && TerrainBaseKindMap[CellX][CellY] <= 0x5E)
-        Result = 26;
-    else
-        Result = TerrainSlopeKindMap[CellX][CellY] * 2;
-    return Result;
+        return 26;
+    return TerrainSlopeKindMap[CellX][CellY] * 2;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017098c */
-/* FRAME 2 */
 uint16_t GetStructureReliefAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (!IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY]))
-        Result = 56;
+        return 56;
     else if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN &&
              IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY]))
-        Result = 50;
-    else
-        Result = 48;
-    return Result;
+        return 50;
+    return 48;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170a0a */
-/* FRAME 2 */
 uint16_t GetStructureReliefAtlasY(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
@@ -250,28 +201,23 @@ uint16_t GetStructureReliefAtlasY(uint16_t CellX, uint16_t CellY)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170b57 */
-/* FRAME 2 */
 uint16_t GetStructureSlopeAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (!IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY]))
-        Result = 56;
+        return 56;
     else if (IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[CellX][CellY])) {
         if (TerrainBaseKindMap[CellX][CellY] == GRASS_TERRAIN)
-            Result = 54;
+            return 54;
         else if (TerrainBaseKindMap[CellX][CellY] == 0 || TerrainBaseKindMap[CellX][CellY] == 4)
-            Result = 52;
-        else
-            Result = 48;
-    } else
-        Result = 48;
-    return Result;
+            return 52;
+        return 48;
+    }
+    return 48;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170c10 */
-/* FRAME 2 */
 uint16_t GetStructureSlopeAtlasY(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
@@ -295,23 +241,15 @@ uint16_t GetStructureSlopeAtlasY(uint16_t CellX, uint16_t CellY)
 /* ADDRESS: MAIN 0x00170d18 */
 uint16_t GetCoarseValuesAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
-    Result = 58;
-    return Result;
+    return 58;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170d28 */
-/* FRAME 2 */
 uint16_t GetCoarseValuesAtlasY(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
-    _AX = GetCoarseMapValue(CellX, CellY) * 36;
-    _CX = 255;
-    _DX = (int)_AX / (int)_CX;
-    Result = 36 - _DX;
-    return Result;
+    return 36 - (int)(GetCoarseMapValue(CellX, CellY) * 36) / 255;
 }
 #endif
 
@@ -319,26 +257,18 @@ uint16_t GetCoarseValuesAtlasY(uint16_t CellX, uint16_t CellY)
 /* ADDRESS: MAIN 0x00170d53 */
 uint16_t GetTileRatingAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
-    Result = 60;
-    return Result;
+    return 60;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170d63 */
-/* FRAME 2 */
 uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
     if (IN_SET(TerrainDisplayStructureKinds, StructureTileKindMap[CellX][CellY])) {
-        Result = 36;
-    } else {
-        _DX = CellY;
-        _DX = (int)(TileRatingMap[CellX][_DX] << 5) / 100;
-        Result = 32 - _DX;
+        return 36;
     }
-    return Result;
+    return 32 - (int)(TileRatingMap[CellX][CellY] << 5) / 100;
 }
 #endif
 
@@ -346,16 +276,12 @@ uint16_t GetTileRatingAtlasY(uint16_t CellX, uint16_t CellY)
 /* ADDRESS: MAIN 0x00170dc2 */
 uint16_t GetStructureClassesAtlasX(uint16_t CellX, uint16_t CellY)
 {
-    uint16_t Result;
-    Result = 56;
-    return Result;
+    return 56;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170dd2 */
-/* FRAME 2 */
 uint16_t GetStructureClassesAtlasY(uint16_t CellX, uint16_t CellY)
 {
     uint16_t Result;
@@ -381,9 +307,7 @@ uint16_t GetStructureClassesAtlasY(uint16_t CellX, uint16_t CellY)
     return Result;
 }
 #endif
-#pragma option -O
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00170eeb */
 #define BACKDROP_WIDTH 48
@@ -393,79 +317,51 @@ uint16_t GetStructureClassesAtlasY(uint16_t CellX, uint16_t CellY)
 /* the part the whole backdrop tiles leave at the right and at the bottom */
 #define REST_LEFT ((int)(COLUMNS * BACKDROP_WIDTH + Left))
 #define REST_TOP ((int)(ROWS * BACKDROP_HEIGHT + Top))
-#define REST_WIDTH RIGHT_FIRST(_DX, (int)Right, -, REST_LEFT)
-#define REST_HEIGHT RIGHT_FIRST(_DX, (int)Bottom, -, REST_TOP)
-#define TILE_LEFT ((int)(L.PixelX * BACKDROP_WIDTH + Left))
-#define TILE_TOP ((int)(L.PixelY * BACKDROP_HEIGHT + Top))
-/* FRAME 28 */
+#define REST_WIDTH ((int)Right - REST_LEFT)
+#define REST_HEIGHT ((int)Bottom - REST_TOP)
+#define TILE_LEFT ((int)(PixelX * BACKDROP_WIDTH + Left))
+#define TILE_TOP ((int)(PixelY * BACKDROP_HEIGHT + Top))
 void BlitOverviewTiles(uint16_t Left, uint16_t Top, uint16_t Right, uint16_t Bottom, TAtlasCoordinate AtlasX,
                        TAtlasCoordinate AtlasY, void *Window)
 {
-    struct {
-        int LastColumn, Last;
-        uint16_t SourceDC, DestinationDC;
-        int PixelRemainderX, PixelRemainderY, CellX, CellY;
-        int Unused[4];
-        int PixelY, PixelX;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(((TOverviewWindowView *)Window)->MapImage));
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(((TOverviewWindowView *)Window)->MapTileAtlas));
-    L.Last = ROWS - 1;
-    L.PixelY = 0;
-    if (L.PixelY <= L.Last) {
-        for (;; L.PixelY++) {
-            L.LastColumn = COLUMNS - 1;
-            L.PixelX = 0;
-            if (L.PixelX <= L.LastColumn) {
-                for (;; L.PixelX++) {
-                    BitBlt(L.DestinationDC, TILE_LEFT, TILE_TOP, BACKDROP_WIDTH, BACKDROP_HEIGHT, L.SourceDC, 0, 0,
-                           SRCCOPY);
-                    if (L.PixelX == L.LastColumn)
-                        break;
-                }
-            }
-            if (L.PixelY == L.Last)
-                break;
+    int PixelX, PixelY;
+    int Unused[4];
+    int CellY, CellX, PixelRemainderY, PixelRemainderX;
+    uint16_t DestinationDC, SourceDC;
+    int Last, LastColumn;
+    (void)Unused;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(((TOverviewWindowView *)Window)->MapImage));
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(((TOverviewWindowView *)Window)->MapTileAtlas));
+    Last = ROWS - 1;
+    for (PixelY = 0; PixelY <= Last; PixelY++) {
+        LastColumn = COLUMNS - 1;
+        for (PixelX = 0; PixelX <= LastColumn; PixelX++) {
+            BitBlt(DestinationDC, TILE_LEFT, TILE_TOP, BACKDROP_WIDTH, BACKDROP_HEIGHT, SourceDC, 0, 0, SRCCOPY);
         }
     }
-    L.Last = ROWS - 1;
-    L.PixelY = 0;
-    if (L.PixelY <= L.Last) {
-        for (;; L.PixelY++) {
-            BitBlt(L.DestinationDC, REST_LEFT, TILE_TOP, REST_WIDTH, BACKDROP_HEIGHT, L.SourceDC, 0, 0, SRCCOPY);
-            if (L.PixelY == L.Last)
-                break;
-        }
+    Last = ROWS - 1;
+    for (PixelY = 0; PixelY <= Last; PixelY++) {
+        BitBlt(DestinationDC, REST_LEFT, TILE_TOP, REST_WIDTH, BACKDROP_HEIGHT, SourceDC, 0, 0, SRCCOPY);
     }
-    L.Last = COLUMNS - 1;
-    L.PixelX = 0;
-    if (L.PixelX <= L.Last) {
-        for (;; L.PixelX++) {
-            BitBlt(L.DestinationDC, TILE_LEFT, REST_TOP, BACKDROP_WIDTH, REST_HEIGHT, L.SourceDC, 0, 0, SRCCOPY);
-            if (L.PixelX == L.Last)
-                break;
-        }
+    Last = COLUMNS - 1;
+    for (PixelX = 0; PixelX <= Last; PixelX++) {
+        BitBlt(DestinationDC, TILE_LEFT, REST_TOP, BACKDROP_WIDTH, REST_HEIGHT, SourceDC, 0, 0, SRCCOPY);
     }
-    BitBlt(L.DestinationDC, REST_LEFT, REST_TOP, REST_WIDTH, REST_HEIGHT, L.SourceDC, 0, 0, SRCCOPY);
-    L.PixelY = Top - 2;
-    ARM_ENDS();
-    while (L.PixelY <= (int)(Bottom + 2)) {
-        L.PixelX = Left - 1;
-        ARM_ENDS();
-        while (L.PixelX <= (int)(Right + 1)) {
-            OverviewPixelsToMapCell(L.PixelX, L.PixelY, &L.CellX, &L.CellY, &L.PixelRemainderX, &L.PixelRemainderY,
-                                    Window);
-            if (IsValidPackedMapPoint(*(int32_t *)&L.CellX) &&
-                MAP_CELL(TerrainBaseKindMap, L.CellX, L.CellY) != WATER_TERRAIN)
-                BitBlt(L.DestinationDC, L.PixelX - L.PixelRemainderX, L.PixelY - L.PixelRemainderY - 2, 2, 2,
-                       L.SourceDC, AtlasX(L.CellX, L.CellY), AtlasY(L.CellX, L.CellY), SRCCOPY);
-            L.PixelX = L.PixelX + 2;
+    BitBlt(DestinationDC, REST_LEFT, REST_TOP, REST_WIDTH, REST_HEIGHT, SourceDC, 0, 0, SRCCOPY);
+    PixelY = Top - 2;
+    while (PixelY <= (int)(Bottom + 2)) {
+        PixelX = Left - 1;
+        while (PixelX <= (int)(Right + 1)) {
+            OverviewPixelsToMapCell(PixelX, PixelY, &CellX, &CellY, &PixelRemainderX, &PixelRemainderY, Window);
+            if (IsValidPackedMapPoint(POINT_BITS(CellX)) && TerrainBaseKindMap[CellX][CellY] != WATER_TERRAIN)
+                BitBlt(DestinationDC, PixelX - PixelRemainderX, PixelY - PixelRemainderY - 2, 2, 2, SourceDC,
+                       AtlasX(CellX, CellY), AtlasY(CellX, CellY), SRCCOPY);
+            PixelX = PixelX + 2;
         }
-        L.PixelY = L.PixelY + 2;
+        PixelY = PixelY + 2;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001711b4 */
@@ -556,51 +452,38 @@ void DrawOverviewTerrainSlopes(uint16_t LeftPixel, uint16_t TopPixel, uint16_t R
 }
 #endif
 
-#ifdef __BORLANDC__
-#define OUTLINE_X(Window)                                                                                              \
-    (_DX = OutlineGeometry[MapFacing][6], MainScreenFormPtr->ScrollCoordinateX * 2 - 1 - Window->MapScrollPixelX - _DX)
-#define OUTLINE_Y(Window)                                                                                              \
-    (_DX = OutlineGeometry[MapFacing][7], MainScreenFormPtr->ScrollCoordinateY - Window->MapScrollPixelY - _DX)
-#else
 #define OUTLINE_X(Window)                                                                                              \
     (MainScreenFormPtr->ScrollCoordinateX * 2 - 1 - Window->MapScrollPixelX - OutlineGeometry[MapFacing][6])
 #define OUTLINE_Y(Window)                                                                                              \
     (MainScreenFormPtr->ScrollCoordinateY - Window->MapScrollPixelY - OutlineGeometry[MapFacing][7])
-#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171349 */
-/* FRAME 4 */
 void DrawOverviewViewportOutline(TOverviewWindowView *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MapImage));
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->ViewportOutlineBitmap));
-    BitBlt(L.DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
-           OutlineGeometry[MapFacing][1], L.SourceDC, OutlineGeometry[MapFacing][2], OutlineGeometry[MapFacing][3],
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MapImage));
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->ViewportOutlineBitmap));
+    BitBlt(DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
+           OutlineGeometry[MapFacing][1], SourceDC, OutlineGeometry[MapFacing][2], OutlineGeometry[MapFacing][3],
            SRCAND);
-    BitBlt(L.DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
-           OutlineGeometry[MapFacing][1], L.SourceDC, OutlineGeometry[MapFacing][4], OutlineGeometry[MapFacing][5],
+    BitBlt(DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
+           OutlineGeometry[MapFacing][1], SourceDC, OutlineGeometry[MapFacing][4], OutlineGeometry[MapFacing][5],
            SRCINVERT);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171485 */
-/* FRAME 4 */
 void EraseOverviewViewportOutline(TOverviewWindowView *Window)
 {
-    struct {
-        int OutlineY;
-        int OutlineX;
-    } L;
-    L.OutlineX = OUTLINE_X(Window);
-    L.OutlineY = OUTLINE_Y(Window);
-    DrawOverviewPixels(L.OutlineX - 1, L.OutlineY - 1, OutlineGeometry[MapFacing][0] + L.OutlineX,
-                       OutlineGeometry[MapFacing][1] + L.OutlineY, Window);
+    int OutlineX;
+    int OutlineY;
+    OutlineX = OUTLINE_X(Window);
+    OutlineY = OUTLINE_Y(Window);
+    DrawOverviewPixels(OutlineX - 1, OutlineY - 1, OutlineGeometry[MapFacing][0] + OutlineX,
+                       OutlineGeometry[MapFacing][1] + OutlineY, Window);
 }
 #endif
 
@@ -689,11 +572,11 @@ void RefreshOverviewLayers1To4Area(uint16_t FirstCellX, uint16_t FirstCellY, uin
 void RedrawOverviewMapCellRect(uint8_t LayerMask, uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,
                                uint16_t LastCellY, uint8_t ExpandLayerBounds, void *Window)
 {
-    RedrawOverviewPixelRect(
-        LayerMask, WORD_DIFFERENCE((LastCellY - FirstCellY) * 2, ProjectOverviewPixelX(FirstCellX, FirstCellY, Window)),
-        ProjectOverviewPixelY(FirstCellX, FirstCellY, Window),
-        WORD_RIGHT_FIRST(_DX, (LastCellY - FirstCellY) * 2, +, ProjectOverviewPixelX(LastCellX, LastCellY, Window)),
-        ProjectOverviewPixelY(LastCellX, LastCellY, Window) + 1, ExpandLayerBounds, Window);
+    RedrawOverviewPixelRect(LayerMask,
+                            ProjectOverviewPixelX(FirstCellX, FirstCellY, Window) - (LastCellY - FirstCellY) * 2,
+                            ProjectOverviewPixelY(FirstCellX, FirstCellY, Window),
+                            (LastCellY - FirstCellY) * 2 + ProjectOverviewPixelX(LastCellX, LastCellY, Window),
+                            ProjectOverviewPixelY(LastCellX, LastCellY, Window) + 1, ExpandLayerBounds, Window);
 }
 #endif
 
@@ -731,8 +614,7 @@ void RedrawOverviewPixelsWithOutline(uint8_t Layers, uint16_t LeftPixel, uint16_
                                      uint16_t BottomPixel, uint8_t ExpandLayerBounds, uint8_t EraseOldOutline,
                                      TOverviewWindowView *Window)
 {
-    _CL = Window->LayerIndex;
-    if (IN_SMALL_SET(Layers, _CL)) {
+    if (IN_SMALL_SET(Layers, Window->LayerIndex)) {
         if (EraseOldOutline != 0)
             EraseOverviewViewportOutline(Window);
         DrawOverviewPixelsForActiveLayer(Layers, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds,
@@ -742,7 +624,6 @@ void RedrawOverviewPixelsWithOutline(uint8_t Layers, uint16_t LeftPixel, uint16_
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001717cf */
 #define EXPANDED(Extent)                                                                                               \
@@ -751,84 +632,63 @@ void RedrawOverviewPixelsWithOutline(uint8_t Layers, uint16_t LeftPixel, uint16_
 void DrawOverviewPixelsForActiveLayer(uint8_t Layers, uint16_t LeftPixel, uint16_t TopPixel, uint16_t RightPixel,
                                       uint16_t BottomPixel, uint8_t ExpandLayerBounds, void *Window)
 {
-    _CL = ((TOverviewWindowView *)Window)->LayerIndex;
-    if (IN_SMALL_SET(Layers, _CL)) {
+    if (IN_SMALL_SET(Layers, ((TOverviewWindowView *)Window)->LayerIndex)) {
         if (((TOverviewWindowView *)Window)->ReliefEnabled == 1) {
             switch (((TOverviewWindowView *)Window)->LayerIndex) {
                 case 0:
                     DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
                 case 1:
                     DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
                 case 2:
-                    if (ExpandLayerBounds != 0) {
+                    if (ExpandLayerBounds != 0)
                         DrawOverviewCoarseValues(EXPANDED(CoarseMapEffectExtent));
-                        ARM_ENDS();
-                    } else {
+                    else {
                         DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                        ARM_ENDS();
                     }
-                    ARM_ENDS();
                     break;
                 case 3:
-                    if (ExpandLayerBounds != 0) {
+                    if (ExpandLayerBounds != 0)
                         DrawOverviewStructureClasses(EXPANDED(StructureClassEffectExtent));
-                        ARM_ENDS();
-                    } else {
+                    else {
                         DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                        ARM_ENDS();
                     }
-                    ARM_ENDS();
                     break;
                 case 4:
                     DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
                 case 5:
                     DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
             }
         } else {
             switch (((TOverviewWindowView *)Window)->LayerIndex) {
                 case 0:
                     DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
                 case 1:
                     DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
                 case 2:
-                    if (ExpandLayerBounds != 0) {
+                    if (ExpandLayerBounds != 0)
                         DrawOverviewCoarseValues(EXPANDED(CoarseMapEffectExtent));
-                        ARM_ENDS();
-                    } else {
+                    else {
                         DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                        ARM_ENDS();
                     }
-                    ARM_ENDS();
                     break;
                 case 3:
-                    if (ExpandLayerBounds != 0) {
+                    if (ExpandLayerBounds != 0)
                         DrawOverviewStructureClasses(EXPANDED(StructureClassEffectExtent));
-                        ARM_ENDS();
-                    } else {
+                    else {
                         DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                        ARM_ENDS();
                     }
-                    ARM_ENDS();
                     break;
                 case 4:
                     DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
                 case 5:
                     DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, Window);
-                    ARM_ENDS();
                     break;
             }
         }
@@ -836,7 +696,6 @@ void DrawOverviewPixelsForActiveLayer(uint8_t Layers, uint16_t LeftPixel, uint16
 }
 #undef EXPANDED
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171a49 */
@@ -848,8 +707,6 @@ void RedrawWholeOverview(TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171a6e */
-/* WIDE SUB */
-/* FRAME 2 */
 void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
 {
     uint16_t DestinationDC;
@@ -863,10 +720,10 @@ void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
     else if (Window->MapScrollPixelY + DeltaY < Window->VerticalScrollMinimum)
         DeltaY = Window->VerticalScrollMinimum - Window->MapScrollPixelY;
     BitBlt(DestinationDC, (uint16_t)ClampNonNegative(-DeltaX), (uint16_t)ClampNonNegative(-DeltaY),
-           DISTANCE(__abs__(DeltaX), Window->MapImageWidth), DISTANCE(__abs__(DeltaY), Window->MapImageHeight),
-           DestinationDC, (uint16_t)ClampNonNegative(DeltaX), (uint16_t)ClampNonNegative(DeltaY), SRCCOPY);
-    Window->MapScrollPixelX = (_AX = Window->MapScrollPixelX, _AX + DeltaX);
-    Window->MapScrollPixelY = (_AX = Window->MapScrollPixelY, _AX + DeltaY);
+           Window->MapImageWidth - __abs__(DeltaX), Window->MapImageHeight - __abs__(DeltaY), DestinationDC,
+           (uint16_t)ClampNonNegative(DeltaX), (uint16_t)ClampNonNegative(DeltaY), SRCCOPY);
+    Window->MapScrollPixelX = (Window->MapScrollPixelX + DeltaX);
+    Window->MapScrollPixelY = (Window->MapScrollPixelY + DeltaY);
     if (DeltaX > 0)
         DrawOverviewExposedPixels(Window->MapImageWidth - DeltaX, 0, Window->MapImageWidth, Window->MapImageHeight,
                                   Window);
@@ -886,22 +743,19 @@ void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171c74 */
-/* FRAME 4 */
 /* Delphi TUebersichtsmap2.UmschaltbildMouseDown; shortened (Borland keeps 31 characters) */
 void TUebersichtsmap2__UmschaltDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                     TOverviewWindowView *Self)
 {
-    struct {
-        uint16_t DestinationDC, SourceDC;
-    } L;
+    uint16_t SourceDC, DestinationDC;
     if (Button == 0) { /* mbLeft */
         if (Self->ReliefEnabled == 1)
-            L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedReliefToggleBitmap));
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedReliefToggleBitmap));
         else
-            L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedSlopeToggleBitmap));
-        L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->ReliefToggleImage));
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedSlopeToggleBitmap));
+        DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->ReliefToggleImage));
         Self->PressedControl = 4;
-        BitBlt(L.DestinationDC, 0, 0, 16, 16, L.SourceDC, 0, 0, SRCCOPY);
+        BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(Self->ReliefToggleImage);
         PlaySoundEffect(8);
     }
@@ -910,14 +764,11 @@ void TUebersichtsmap2__UmschaltDown(TObject Sender, uint8_t Button, uint8_t Shif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171d21 */
-/* FRAME 4 */
 /* Delphi TUebersichtsmap2.UmschaltbildMouseUp; shortened (Borland keeps 31 characters) */
 void TUebersichtsmap2__UmschaltUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                   TOverviewWindowView *Self)
 {
-    struct {
-        uint16_t DestinationDC, SourceDC;
-    } L;
+    uint16_t SourceDC, DestinationDC;
     if (Button == 0) { /* mbLeft */
         if (Self->PressedControl == 4 && PointWithinBounds(X, Y, 0, 0, 16, 16)) {
             if (Self->ReliefEnabled == 1)
@@ -928,11 +779,11 @@ void TUebersichtsmap2__UmschaltUp(TObject Sender, uint8_t Button, uint8_t Shift,
             TControl__Refresh(Self->MapImage);
         }
         if (Self->ReliefEnabled == 1)
-            L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->ReliefToggleBitmap));
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->ReliefToggleBitmap));
         else
-            L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->SlopeToggleBitmap));
-        L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->ReliefToggleImage));
-        BitBlt(L.DestinationDC, 0, 0, 16, 16, L.SourceDC, 0, 0, SRCCOPY);
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->SlopeToggleBitmap));
+        DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->ReliefToggleImage));
+        BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(Self->ReliefToggleImage);
         PlaySoundEffect(10);
         Self->PressedControl = 0;
@@ -973,56 +824,46 @@ void SetOverviewVerticalThumb(uint16_t Value, TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171e96 */
-/* FRAME 28 */
 int32_t GetOverviewVerticalThumbY(TOverviewWindowView *Window)
 {
-    int32_t Result, Minimum, Maximum, ScrollValue, TrackStartY, TrackEndY, ThumbY;
+    int32_t Minimum, Maximum, ScrollValue, TrackStartY, TrackEndY, ThumbY;
     Minimum = Window->VerticalScrollMinimum;
     Maximum = Window->VerticalScrollMaximum;
     ScrollValue = Window->VerticalScrollValue;
     TrackStartY = SCROLL_ARROW_PIXELS;
-    TrackEndY =
-        UNFOLDED(((TControlFields *)Window->VerticalScrollImage)->Height - SCROLL_ARROW_PIXELS) - THUMB_TRAVEL_INSET;
-    ThumbY = LONG_QUOTIENT(Maximum - Minimum, LONG_SUM(LONG_PRODUCT(TrackStartY, Maximum - Minimum),
-                                                       LONG_PRODUCT(TrackEndY - TrackStartY, ScrollValue - Minimum)));
-    Result = ThumbY;
-    return Result;
+    TrackEndY = Window->VerticalScrollImage->Height - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
+    ThumbY =
+        ((ScrollValue - Minimum) * (TrackEndY - TrackStartY) + (Maximum - Minimum) * TrackStartY) / (Maximum - Minimum);
+    return ThumbY;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171f52 */
-/* FRAME 28 */
 int32_t OverviewVerticalThumbYToScrollValue(int32_t ThumbY, TOverviewWindowView *Window)
 {
-    int32_t Result, Minimum, Maximum, ScrollValue, TrackStartY, TrackEndY, ThumbPixelY;
+    int32_t Minimum, Maximum, ScrollValue, TrackStartY, TrackEndY, ThumbPixelY;
     Minimum = Window->VerticalScrollMinimum;
     Maximum = Window->VerticalScrollMaximum;
     ThumbPixelY = ThumbY;
     TrackStartY = SCROLL_ARROW_PIXELS;
-    TrackEndY =
-        UNFOLDED(((TControlFields *)Window->VerticalScrollImage)->Height - SCROLL_ARROW_PIXELS) - THUMB_TRAVEL_INSET;
-    ScrollValue =
-        LONG_QUOTIENT(TrackEndY - TrackStartY, LONG_SUM(LONG_PRODUCT(Minimum, TrackEndY - TrackStartY),
-                                                        LONG_PRODUCT(Maximum - Minimum, ThumbPixelY - TrackStartY)));
-    Result = ScrollValue;
-    return Result;
+    TrackEndY = Window->VerticalScrollImage->Height - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
+    ScrollValue = ((ThumbPixelY - TrackStartY) * (Maximum - Minimum) + (TrackEndY - TrackStartY) * Minimum) /
+                  (TrackEndY - TrackStartY);
+    return ScrollValue;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017200e */
-/* FRAME 4 */
 void DrawOverviewVerticalThumb(TOverviewWindowView *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->VerticalScrollImage));
-    BitBlt(L.DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, L.SourceDC, 0, 16, SRCAND);
-    BitBlt(L.DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, L.SourceDC, 16, 16, SRCINVERT);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->VerticalScrollImage));
+    BitBlt(DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, SourceDC, 0, 16, SRCAND);
+    BitBlt(DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, SourceDC, 16, 16, SRCINVERT);
     TControl__Refresh(Window->VerticalScrollImage);
 }
 #endif
@@ -1040,17 +881,14 @@ void EraseOverviewVerticalThumb(TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001720f2 */
-/* FRAME 2 */
 void StepOverviewVerticalScroll(int ScrollDelta, TOverviewWindowView *Window)
 {
     int NewScrollValue;
     NewScrollValue = Window->VerticalScrollValue + ScrollDelta;
-    _AX = NewScrollValue;
-    if ((int)_AX < Window->VerticalScrollMinimum)
+    if (NewScrollValue < Window->VerticalScrollMinimum)
         NewScrollValue = Window->VerticalScrollMinimum;
     else {
-        _AX = NewScrollValue;
-        if ((int)_AX > Window->VerticalScrollMaximum)
+        if (NewScrollValue > Window->VerticalScrollMaximum)
             NewScrollValue = Window->VerticalScrollMaximum;
     }
     EraseOverviewVerticalThumb(Window);
@@ -1103,16 +941,14 @@ void StopOverviewVerticalScroll(void *UnusedWindow)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017222b */
 /* Delphi TUebersichtsmap2.NSScrollBildMouseDown; shortened like NSScrollMove */
-#define SCROLLBAR ((TControlFields *)Self->VerticalScrollImage)
+#define SCROLLBAR Self->VerticalScrollImage
 #define DRAW_PRESSED_ARROW(Bitmap, Top)                                                                                \
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Bitmap));                                                         \
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->VerticalScrollImage));                                  \
     BitBlt(DestinationDC, 0, Top, 16, 16, SourceDC, 0, 0, SRCCOPY)
-/* FRAME 4 */
 void TUebersichtsmap2__NSScrollDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                     TOverviewWindowView *Self)
 {
@@ -1123,35 +959,33 @@ void TUebersichtsmap2__NSScrollDown(TObject Sender, uint8_t Button, uint8_t Shif
         TControl__Refresh(Self->VerticalScrollImage);
         PlaySoundEffect(9);
         StepOverviewVerticalScroll(-5, Self);
-        StartOverviewVerticalScroll(1, *(TObject *)&Self);
+        StartOverviewVerticalScroll(1, Self);
     } else if (SCROLLBAR->Height - 16 <= Y) {
         DRAW_PRESSED_ARROW(DownPressedBitmap, SCROLLBAR->Height - 16);
         Self->ScrollDownPressed = 1;
         TControl__Refresh(Self->VerticalScrollImage);
         PlaySoundEffect(9);
         StepOverviewVerticalScroll(5, Self);
-        StartOverviewVerticalScroll(4, *(TObject *)&Self);
-    } else if (LONG_LESS(GetOverviewVerticalThumbY(Self), (int32_t)Y)) {
+        StartOverviewVerticalScroll(4, Self);
+    } else if ((int32_t)Y < GetOverviewVerticalThumbY(Self)) {
         StepOverviewVerticalScroll(-30, Self);
         PlaySoundEffect(9);
-        StartOverviewVerticalScroll(2, *(TObject *)&Self);
-    } else if (LONG_GREATER(GetOverviewVerticalThumbY(Self) + 15, (int32_t)Y)) {
+        StartOverviewVerticalScroll(2, Self);
+    } else if ((int32_t)Y > GetOverviewVerticalThumbY(Self) + 15) {
         StepOverviewVerticalScroll(30, Self);
         PlaySoundEffect(9);
-        StartOverviewVerticalScroll(3, *(TObject *)&Self);
+        StartOverviewVerticalScroll(3, Self);
     } else {
-        Self->VerticalThumbGrabY = (uint16_t)LONG_DIFFERENCE(GetOverviewVerticalThumbY(Self), (int32_t)Y);
+        Self->VerticalThumbGrabY = (uint16_t)((int32_t)Y - GetOverviewVerticalThumbY(Self));
         PlaySoundEffect(9);
         Self->DraggingVerticalThumb = 1;
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00172421 */
 /* Delphi TUebersichtsmap2.NSScrollbildMouseMove; shortened (Borland keeps 31 characters) */
-/* FRAME 2 */
 void TUebersichtsmap2__NSScrollMove(TObject Sender, uint8_t Shift, int X, int Y, TOverviewWindowView *Self)
 {
     int ThumbPixelY;
@@ -1159,11 +993,10 @@ void TUebersichtsmap2__NSScrollMove(TObject Sender, uint8_t Shift, int X, int Y,
         ThumbPixelY = Y - (int)Self->VerticalThumbGrabY;
         if (ThumbPixelY < 0)
             ThumbPixelY = 0;
-        else if (((TControlFields *)Self->VerticalScrollImage)->Height - THUMB_SIZE < ThumbPixelY)
-            ThumbPixelY = ((TControlFields *)Self->VerticalScrollImage)->Height - THUMB_SIZE;
-        StepOverviewVerticalScroll((int)LONG_DIFFERENCE((int32_t)Self->MapScrollPixelY,
-                                                        OverviewVerticalThumbYToScrollValue(ThumbPixelY, Self)),
-                                   Self);
+        else if (Self->VerticalScrollImage->Height - THUMB_SIZE < ThumbPixelY)
+            ThumbPixelY = Self->VerticalScrollImage->Height - THUMB_SIZE;
+        StepOverviewVerticalScroll(
+            (int)(OverviewVerticalThumbYToScrollValue(ThumbPixelY, Self) - (int32_t)Self->MapScrollPixelY), Self);
     }
 }
 #endif
@@ -1171,8 +1004,6 @@ void TUebersichtsmap2__NSScrollMove(TObject Sender, uint8_t Shift, int X, int Y,
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001724a1 */
 /* Delphi TUebersichtsmap2.NSScrollBildMouseUp; shortened like NSScrollMove */
-/* FRAME 4 */
-/* ARM CALLS */
 void TUebersichtsmap2__NSScrollUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                   TOverviewWindowView *Self)
 {
@@ -1223,57 +1054,48 @@ void SetOverviewHorizontalThumb(int Value, TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001725cb */
-/* FRAME 28 */
 int32_t GetOverviewHorizontalThumbX(TOverviewWindowView *Window)
 {
-    int32_t Result, MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbX;
+    int32_t MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbX;
     MinimumScrollValue = Window->HorizontalScrollMinimum;
     MaximumScrollValue = Window->HorizontalScrollMaximum;
     ScrollValue = Window->HorizontalScrollValue;
     TrackStartX = 16;
-    TrackEndX = (int)EXTENT(OVERVIEW_BOUND(Window, 13).Left, OVERVIEW_BOUND(Window, 13).Right);
-    ThumbX = LONG_QUOTIENT(LONG_DIFFERENCE(MinimumScrollValue, MaximumScrollValue),
-                           LONG_SUM(LONG_PRODUCT(TrackStartX, LONG_DIFFERENCE(MinimumScrollValue, MaximumScrollValue)),
-                                    LONG_PRODUCT(LONG_DIFFERENCE(TrackStartX, TrackEndX),
-                                                 LONG_DIFFERENCE(MinimumScrollValue, ScrollValue))));
-    Result = ThumbX;
-    return Result;
+    TrackEndX = (int)(OVERVIEW_BOUND(Window, 13).Right - OVERVIEW_BOUND(Window, 13).Left + 1);
+    ThumbX = ((ScrollValue - MinimumScrollValue) * (TrackEndX - TrackStartX) +
+              (MaximumScrollValue - MinimumScrollValue) * TrackStartX) /
+             (MaximumScrollValue - MinimumScrollValue);
+    return ThumbX;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001726a8 */
-/* FRAME 28 */
 int32_t OverviewHorizontalThumbXToScrollValue(int32_t ThumbX, TOverviewWindowView *Window)
 {
-    int32_t Result, MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbPixelX;
+    int32_t MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbPixelX;
     MinimumScrollValue = Window->HorizontalScrollMinimum;
     MaximumScrollValue = Window->HorizontalScrollMaximum;
     ThumbPixelX = ThumbX;
     TrackStartX = 16;
-    TrackEndX = (int)EXTENT(OVERVIEW_BOUND(Window, 13).Left, OVERVIEW_BOUND(Window, 13).Right);
-    ScrollValue = LONG_QUOTIENT(LONG_DIFFERENCE(TrackStartX, TrackEndX),
-                                LONG_SUM(LONG_PRODUCT(MinimumScrollValue, LONG_DIFFERENCE(TrackStartX, TrackEndX)),
-                                         LONG_PRODUCT(LONG_DIFFERENCE(MinimumScrollValue, MaximumScrollValue),
-                                                      LONG_DIFFERENCE(TrackStartX, ThumbPixelX))));
-    Result = ScrollValue;
-    return Result;
+    TrackEndX = (int)(OVERVIEW_BOUND(Window, 13).Right - OVERVIEW_BOUND(Window, 13).Left + 1);
+    ScrollValue = ((ThumbPixelX - TrackStartX) * (MaximumScrollValue - MinimumScrollValue) +
+                   (TrackEndX - TrackStartX) * MinimumScrollValue) /
+                  (TrackEndX - TrackStartX);
+    return ScrollValue;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00172785 */
-/* FRAME 4 */
 void DrawOverviewHorizontalThumb(TOverviewWindowView *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
-    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 0, 0, SRCAND);
-    BitBlt(L.DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, L.SourceDC, 20, 0, SRCINVERT);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
+    BitBlt(DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, SourceDC, 0, 0, SRCAND);
+    BitBlt(DestinationDC, (int)GetOverviewHorizontalThumbX(Window), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
     TControl__Refresh(Window->MenuImage);
 }
 #endif
@@ -1291,17 +1113,14 @@ void EraseOverviewHorizontalThumb(TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00172869 */
-/* FRAME 2 */
 void StepOverviewHorizontalScroll(int ScrollDelta, TOverviewWindowView *Window)
 {
     int NewScrollValue;
     NewScrollValue = Window->HorizontalScrollValue + ScrollDelta;
-    _AX = NewScrollValue;
-    if ((int)_AX < Window->HorizontalScrollMinimum)
+    if (NewScrollValue < Window->HorizontalScrollMinimum)
         NewScrollValue = Window->HorizontalScrollMinimum;
     else {
-        _AX = NewScrollValue;
-        if ((int)_AX > Window->HorizontalScrollMaximum)
+        if (NewScrollValue > Window->HorizontalScrollMaximum)
             NewScrollValue = Window->HorizontalScrollMaximum;
     }
     EraseOverviewHorizontalThumb(Window);
@@ -1354,7 +1173,6 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001729a2 */
 #define DRAW_PRESSED_MENU_ARROW(Bitmap, Left)                                                                          \
@@ -1365,7 +1183,6 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 #define PRESS_CONTROL(Control)                                                                                         \
     Self->PressedControl = Control;                                                                                    \
     PlaySoundEffect(9)
-/* FRAME 4 */
 void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                          TOverviewWindowView *Self)
 {
@@ -1378,25 +1195,25 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
         TControl__Refresh(Self->MenuImage);
         PlaySoundEffect(9);
         StepOverviewHorizontalScroll(-5, Self);
-        StartOverviewHorizontalScroll(1, *(TObject *)&Self);
+        StartOverviewHorizontalScroll(1, Self);
     } else if (CONTROL_HIT(14)) {
         DRAW_PRESSED_MENU_ARROW(RightScrollPressedBitmap, OVERVIEW_BOUND(Self, 14).Left);
         Self->PressedControl = 14;
         TControl__Refresh(Self->MenuImage);
         PlaySoundEffect(9);
         StepOverviewHorizontalScroll(5, Self);
-        StartOverviewHorizontalScroll(4, *(TObject *)&Self);
+        StartOverviewHorizontalScroll(4, Self);
     } else if (CONTROL_HIT(13)) {
-        if (LONG_LESS(GetOverviewHorizontalThumbX(Self), (int32_t)X)) {
+        if ((int32_t)X < GetOverviewHorizontalThumbX(Self)) {
             StepOverviewHorizontalScroll(-30, Self);
             PlaySoundEffect(9);
-            StartOverviewHorizontalScroll(2, *(TObject *)&Self);
-        } else if (LONG_GREATER(GetOverviewHorizontalThumbX(Self) + 15, (int32_t)X)) {
+            StartOverviewHorizontalScroll(2, Self);
+        } else if ((int32_t)X > GetOverviewHorizontalThumbX(Self) + 15) {
             StepOverviewHorizontalScroll(30, Self);
             PlaySoundEffect(9);
-            StartOverviewHorizontalScroll(3, *(TObject *)&Self);
+            StartOverviewHorizontalScroll(3, Self);
         } else {
-            Self->HorizontalThumbGrabX = (int)LONG_DIFFERENCE(GetOverviewHorizontalThumbX(Self), (int32_t)X);
+            Self->HorizontalThumbGrabX = (int)((int32_t)X - GetOverviewHorizontalThumbX(Self));
             PlaySoundEffect(9);
             Self->PressedControl = 13;
         }
@@ -1414,9 +1231,9 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedMenuAtlas));
         DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->MenuImage));
         BitBlt(DestinationDC, OVERVIEW_BOUND(Self, 21).Left, OVERVIEW_BOUND(Self, 21).Top,
-               DISTANCE(OVERVIEW_BOUND(Self, 21).Left, OVERVIEW_BOUND(Self, 21).Right),
-               EXTENT(OVERVIEW_BOUND(Self, 21).Top, OVERVIEW_BOUND(Self, 21).Bottom), SourceDC,
-               DISTANCE(OVERVIEW_BOUND(Self, 16).Left, OVERVIEW_BOUND(Self, 21).Left), 0, SRCCOPY);
+               OVERVIEW_BOUND(Self, 21).Right - OVERVIEW_BOUND(Self, 21).Left,
+               OVERVIEW_BOUND(Self, 21).Bottom - OVERVIEW_BOUND(Self, 21).Top + 1, SourceDC,
+               OVERVIEW_BOUND(Self, 21).Left - OVERVIEW_BOUND(Self, 16).Left, 0, SRCCOPY);
         DrawOverviewCloseCaption(Self);
         Self->PressedControl = 21;
         TControl__Refresh(Self->MenuImage);
@@ -1424,7 +1241,6 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00172e01 */
@@ -1433,22 +1249,19 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
 /* FRAME 6 */
 void TUebersichtsmap2__MenubildMove(TObject Sender, uint8_t Shift, int X, int Y, TOverviewWindowView *Self)
 {
-    struct {
-        int UnusedWord, NewScrollValue, ThumbPixelX;
-    } L;
+    int ThumbPixelX, NewScrollValue;
     if ((Shift & 8) != 0 && Self->PressedControl == 13) { /* ssLeft */
-        L.ThumbPixelX = X - Self->HorizontalThumbGrabX;
-        if (L.ThumbPixelX < 0)
-            L.ThumbPixelX = 0;
-        else if (THUMB_BOUNDS.Right - THUMB_SIZE < L.ThumbPixelX)
-            L.ThumbPixelX = THUMB_BOUNDS.Right - THUMB_SIZE;
-        L.NewScrollValue = (int)OverviewHorizontalThumbXToScrollValue(L.ThumbPixelX, Self);
-        StepOverviewHorizontalScroll(L.NewScrollValue - Self->MapScrollPixelX, Self);
+        ThumbPixelX = X - Self->HorizontalThumbGrabX;
+        if (ThumbPixelX < 0)
+            ThumbPixelX = 0;
+        else if (THUMB_BOUNDS.Right - THUMB_SIZE < ThumbPixelX)
+            ThumbPixelX = THUMB_BOUNDS.Right - THUMB_SIZE;
+        NewScrollValue = (int)OverviewHorizontalThumbXToScrollValue(ThumbPixelX, Self);
+        StepOverviewHorizontalScroll(NewScrollValue - Self->MapScrollPixelX, Self);
     }
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00172e99 */
 /* Delphi TUebersichtsmap2.MenubildMouseUp; shortened like NSScrollMove */
@@ -1457,49 +1270,45 @@ void TUebersichtsmap2__MenubildMove(TObject Sender, uint8_t Shift, int X, int Y,
         RestoreOverviewControlBitmap(&Self->MenuImage, Index, &Self->LargeMenuBitmap, Self);                           \
     else                                                                                                               \
         RestoreOverviewControlBitmap(&Self->MenuImage, Index, &Self->SmallMenuBitmap, Self)
-/* FRAME 4 */
-/* ARM CALLS */
 void TUebersichtsmap2__MenubildUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                   TOverviewWindowView *Self)
 {
     int32_t Unused; /* never used in the original */
     (void)Unused;
-    _AL = Self->PressedControl;
-    if (_AL == 12) {
-        RESTORE_MENU_CONTROL(12);
-        TControl__Refresh(Self->MenuImage);
-    } else if (_AL == 14) {
-        RESTORE_MENU_CONTROL(14);
-        TControl__Refresh(Self->MenuImage);
-    } else if (IN_RANGE(_AL, 16, 20)) {
-        if (HitTestOverviewControl(X, Y, Self->PressedControl, Self) != 0)
-            SelectOverviewLayer(Self->PressedControl, Self);
-    } else if (_AL == 21) {
-        RESTORE_MENU_CONTROL(21);
-        DrawOverviewCloseCaption(Self);
-        TControl__Refresh(Self->MenuImage);
-        PlaySoundEffect(10);
-        if (HitTestOverviewControl(X, Y, Self->PressedControl, Self) != 0)
-            CloseOverviewWindow(Self);
+    switch (Self->PressedControl) {
+        case 12:
+            RESTORE_MENU_CONTROL(12);
+            TControl__Refresh(Self->MenuImage);
+            break;
+        case 14:
+            RESTORE_MENU_CONTROL(14);
+            TControl__Refresh(Self->MenuImage);
+            break;
+        case 16 ... 20:
+            if (HitTestOverviewControl(X, Y, Self->PressedControl, Self) != 0)
+                SelectOverviewLayer(Self->PressedControl, Self);
+            break;
+        case 21:
+            RESTORE_MENU_CONTROL(21);
+            DrawOverviewCloseCaption(Self);
+            TControl__Refresh(Self->MenuImage);
+            PlaySoundEffect(10);
+            if (HitTestOverviewControl(X, Y, Self->PressedControl, Self) != 0)
+                CloseOverviewWindow(Self);
+            break;
     }
     Self->PressedControl = 0;
     StopOverviewHorizontalScroll(Self);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017303e */
-#define SELECTED_ATLAS_BOUNDS ((TRect *)Window->PressedLayerAtlasBounds - 16)[Window->SelectedLayerControl]
-#define SELECTED_BOUNDS                                                                                                \
-    FAR_CELL(TRect, Window->LayoutControlBounds, Window->LayoutIndex, Window->SelectedLayerControl, _DX)
-/* FRAME 4 */
-/* ARM CALLS */
+#define SELECTED_ATLAS_BOUNDS ((TRect *)Window->PressedLayerAtlasBounds)[Window->SelectedLayerControl - 16]
+#define SELECTED_BOUNDS Window->LayoutControlBounds[Window->LayoutIndex][Window->SelectedLayerControl]
 void SelectOverviewLayer(int8_t ControlIndex, TOverviewWindowView *Window)
 {
-    struct {
-        uint16_t SourceDC, DestinationDC;
-    } L;
+    uint16_t DestinationDC, SourceDC;
     if (ControlIndex != 10) {
         if (Window->SelectedLayerControl == ControlIndex) {
             Window->SelectedLayerControl = 10;
@@ -1530,10 +1339,10 @@ void SelectOverviewLayer(int8_t ControlIndex, TOverviewWindowView *Window)
     else
         RestoreOverviewControlBitmap(&Window->MenuImage, 15, &Window->SmallMenuBitmap, Window);
     if (Window->SelectedLayerControl != 10) {
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->PressedMenuAtlas));
-        L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
-        BitBlt(L.DestinationDC, SELECTED_BOUNDS.Left, SELECTED_BOUNDS.Top, 32, 32, L.SourceDC,
-               SELECTED_ATLAS_BOUNDS.Left, SELECTED_ATLAS_BOUNDS.Top, SRCCOPY);
+        SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->PressedMenuAtlas));
+        DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
+        BitBlt(DestinationDC, SELECTED_BOUNDS.Left, SELECTED_BOUNDS.Top, 32, 32, SourceDC, SELECTED_ATLAS_BOUNDS.Left,
+               SELECTED_ATLAS_BOUNDS.Top, SRCCOPY);
     }
     TControl__Refresh(Window->MenuImage);
     RedrawWholeOverview(Window);
@@ -1543,19 +1352,16 @@ void SelectOverviewLayer(int8_t ControlIndex, TOverviewWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001731f8 */
-/* FRAME 4 */
 void RestoreOverviewControlBitmap(void *Image, int8_t ControlIndex, void *Bitmap, TOverviewWindowView *Window)
 {
-    struct {
-        uint16_t SourceDC;
-        uint16_t DestinationDC;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(*(void **)Image));
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*(void **)Bitmap));
-    BitBlt(L.DestinationDC, CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Top,
-           EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Right),
-           EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Bottom),
-           L.SourceDC, CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Top, SRCCOPY);
+    uint16_t DestinationDC;
+    uint16_t SourceDC;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(*(void **)Image));
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*(void **)Bitmap));
+    BitBlt(DestinationDC, CONTROL_BOUND(Window, ControlIndex).Left, CONTROL_BOUND(Window, ControlIndex).Top,
+           CONTROL_BOUND(Window, ControlIndex).Right - CONTROL_BOUND(Window, ControlIndex).Left + 1,
+           CONTROL_BOUND(Window, ControlIndex).Bottom - CONTROL_BOUND(Window, ControlIndex).Top + 1, SourceDC,
+           CONTROL_BOUND(Window, ControlIndex).Left, CONTROL_BOUND(Window, ControlIndex).Top, SRCCOPY);
 }
 #endif
 
@@ -1563,36 +1369,32 @@ void RestoreOverviewControlBitmap(void *Image, int8_t ControlIndex, void *Bitmap
 /* ADDRESS: MAIN 0x00173363 */
 void SetOverviewImageBounds(void *Image, int8_t ControlIndex, TOverviewWindowView *Window)
 {
-    TControl__SetWidth(
-        EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Right), Image);
-    TControl__SetHeight(
-        EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Bottom), Image);
-    TControl__SetLeft(CONTROL_BOUNDS(Window, ControlIndex)->Left, Image);
-    TControl__SetTop(CONTROL_BOUNDS(Window, ControlIndex)->Top, Image);
+    TControl__SetWidth(CONTROL_BOUND(Window, ControlIndex).Right - CONTROL_BOUND(Window, ControlIndex).Left + 1, Image);
+    TControl__SetHeight(CONTROL_BOUND(Window, ControlIndex).Bottom - CONTROL_BOUND(Window, ControlIndex).Top + 1,
+                        Image);
+    TControl__SetLeft(CONTROL_BOUND(Window, ControlIndex).Left, Image);
+    TControl__SetTop(CONTROL_BOUND(Window, ControlIndex).Top, Image);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0017346a */
-/* FRAME 4 */
-void CopyOverviewImageBackground(void **Image, int8_t ControlIndex, void **Bitmap, TOverviewWindowView *Window)
+void CopyOverviewImageBackground(TControlFields **Image, int8_t ControlIndex, void **Bitmap,
+                                 TOverviewWindowView *Window)
 {
-    struct {
-        uint16_t SourceDC;
-        uint16_t DestinationDC;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(*Image));
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Bitmap));
-    BitBlt(L.DestinationDC, 0, 0,
-           EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Left, CONTROL_BOUNDS(Window, ControlIndex)->Right),
-           EXTENT_CX(CONTROL_BOUNDS(Window, ControlIndex)->Top, CONTROL_BOUNDS(Window, ControlIndex)->Bottom),
-           L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t DestinationDC;
+    uint16_t SourceDC;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(*Image));
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Bitmap));
+    BitBlt(DestinationDC, 0, 0,
+           CONTROL_BOUND(Window, ControlIndex).Right - CONTROL_BOUND(Window, ControlIndex).Left + 1,
+           CONTROL_BOUND(Window, ControlIndex).Bottom - CONTROL_BOUND(Window, ControlIndex).Top + 1, SourceDC, 0, 0,
+           SRCCOPY);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00173553 */
-/* ARM CALLS */
 void LayoutOverviewControls(TOverviewWindowView *Window)
 {
     SetOverviewImageBounds(Window->MapImage, 9, Window);
@@ -1601,8 +1403,8 @@ void LayoutOverviewControls(TOverviewWindowView *Window)
     SetOverviewImageBounds(Window->ReliefToggleImage, 4, Window);
     SetOverviewImageBounds(Window->MenuImage, 10, Window);
     Window->MapImageHeight =
-        EXTENT(OVERVIEW_BOUND(Window, 9).Top, OVERVIEW_BOUND(Window, 9).Bottom); /* MapImageHeight: control 9 */
-    Window->MapImageWidth = EXTENT(OVERVIEW_BOUND(Window, 9).Left, OVERVIEW_BOUND(Window, 9).Right);
+        OVERVIEW_BOUND(Window, 9).Bottom - OVERVIEW_BOUND(Window, 9).Top + 1; /* MapImageHeight: control 9 */
+    Window->MapImageWidth = OVERVIEW_BOUND(Window, 9).Right - OVERVIEW_BOUND(Window, 9).Left + 1;
     Window->MapScrollPixelY = (int)MinInt32(Window->MapScrollPixelY, 502 - Window->MapImageHeight);
     Window->MapScrollPixelX = (int)MinInt32(Window->MapScrollPixelX, 1002 - Window->MapImageWidth);
     InitializeOverviewVerticalScroll(0, 502 - Window->MapImageHeight, Window->MapScrollPixelY, Window);
@@ -1621,28 +1423,25 @@ void LayoutOverviewControls(TOverviewWindowView *Window)
     else
         CopyOverviewImageBackground(&Window->ReliefToggleImage, 4, &Window->SlopeToggleBitmap, Window);
     DrawOverviewCloseCaption(Window);
-    DrawBitmapText(*(TObject *)&Window->HeadingImage, 9, 0, 2, OVERVIEW_BOUND(Window, 1).Right, 1, 1,
-                   Window->HeadingCaption);
+    DrawBitmapText(Window->HeadingImage, 9, 0, 2, OVERVIEW_BOUND(Window, 1).Right, 1, 1, Window->HeadingCaption[0]);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001737f5 */
 #define MAP_BOUNDS OVERVIEW_BOUND(Self, 9)
-#define MAP_IMAGE ((TControlFields *)Self->MapImage)
+#define MAP_IMAGE Self->MapImage
 /* IF CHAIN */
-/* FRAME 8 */
 void TUebersichtsmap2__MapBildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                         TOverviewWindowView *Self)
 {
-    struct {
-        TPoint CursorPos;
-        int32_t Unused;
-    } L;
+    int32_t Unused;
+    TPoint CursorPos;
+    (void)Unused;
     if (Shift == 8) { /* only ssLeft */
         EraseOverviewViewportOutline(Self);
-        X = RIGHT_FIRST(_DX, X, -, OutlineGeometry[MapFacing][8]);
-        Y = RIGHT_FIRST(_DX, Y, -, OutlineGeometry[MapFacing][9]);
+        X = X - OutlineGeometry[MapFacing][8];
+        Y = Y - OutlineGeometry[MapFacing][9];
         MainScreenFormPtr->ScrollCoordinateX = (X + Self->MapScrollPixelX) / 2;
         MainScreenFormPtr->ScrollCoordinateY = Y + Self->MapScrollPixelY;
         X = OutlineGeometry[MapFacing][8] + X; /* not read again */
@@ -1652,12 +1451,12 @@ void TUebersichtsmap2__MapBildMouseDown(TObject Sender, uint8_t Button, uint8_t 
         RefreshMainMapScrollbars(MainScreenFormPtr);
         RedrawMainMap(MainScreenFormPtr);
     } else if (Shift == 16) { /* only ssRight */
-        Self->PanAnchorX = RIGHT_FIRST(_DX, OverviewMapFormPtr->Form.Left + MAP_IMAGE->Left, +,
-                                       (int)DISTANCE(MAP_BOUNDS.Left, MAP_BOUNDS.Right) / 2);
-        Self->PanAnchorY = RIGHT_FIRST(_DX, OverviewMapFormPtr->Form.Top + MAP_IMAGE->Top, +,
-                                       (int)DISTANCE(MAP_BOUNDS.Top, MAP_BOUNDS.Bottom) / 2);
-        GetCursorPos(&L.CursorPos);
-        PanOverviewMap(-Self->PanAnchorX + L.CursorPos.X, -Self->PanAnchorY + L.CursorPos.Y, Self);
+        Self->PanAnchorX =
+            OverviewMapFormPtr->Form.Left + MAP_IMAGE->Left + (int)(MAP_BOUNDS.Right - MAP_BOUNDS.Left) / 2;
+        Self->PanAnchorY =
+            OverviewMapFormPtr->Form.Top + MAP_IMAGE->Top + (int)(MAP_BOUNDS.Bottom - MAP_BOUNDS.Top) / 2;
+        GetCursorPos(&CursorPos);
+        PanOverviewMap(-Self->PanAnchorX + CursorPos.X, -Self->PanAnchorY + CursorPos.Y, Self);
         SyncOverviewScrollThumbs(Self);
         TControl__Refresh(Self->MapImage);
     }
@@ -1666,26 +1465,23 @@ void TUebersichtsmap2__MapBildMouseDown(TObject Sender, uint8_t Button, uint8_t 
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001739b1 */
-/* FRAME 8 */
 void TUebersichtsmap2__MapBildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TOverviewWindowView *Self)
 {
     uint8_t Unused[8]; /* never used in the original */
     (void)Unused;
     if (X < 0)
         return;
-    _AX = X;
-    if ((int)_AX > ((TFormFields *)Self->MapImage)->Width)
+    if (X > Self->MapImage->Width)
         return;
     if (Y < 0)
         return;
-    _AX = Y;
-    if ((int)_AX > ((TFormFields *)Self->MapImage)->Height)
+    if (Y > Self->MapImage->Height)
         return;
     if (Shift != 8) /* only ssLeft */
         return;
     EraseOverviewViewportOutline(Self);
-    X = RIGHT_FIRST(_DX, X, -, OutlineGeometry[MapFacing][8]);
-    Y = RIGHT_FIRST(_DX, Y, -, OutlineGeometry[MapFacing][9]);
+    X = X - OutlineGeometry[MapFacing][8];
+    Y = Y - OutlineGeometry[MapFacing][9];
     MainScreenFormPtr->ScrollCoordinateX = (X + Self->MapScrollPixelX) / 2;
     MainScreenFormPtr->ScrollCoordinateY = Y + Self->MapScrollPixelY;
     X = OutlineGeometry[MapFacing][8] + X; /* not read again */
@@ -1707,23 +1503,19 @@ void TUebersichtsmap2__MapBildMouseUp(TObject Sender, uint8_t Button, uint8_t Sh
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00173ac3 */
 /* Delphi TUebersichtsmap2.UeberschriftbildMouseDown */
-/* FRAME 4 */
 void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                    TOverviewWindowView *Self)
 {
-    struct {
-        uint16_t SourceDC, DestinationDC;
-    } L;
+    uint16_t DestinationDC, SourceDC;
     if (OVERVIEW_BOUND(Self, 2).Right >= X) {
         if ((Shift & 8) != 0) { /* ssLeft */
             Self->PressedControl = 2;
-            L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-            L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
-            BitBlt(L.DestinationDC, 0, 0, 16, 16, L.SourceDC, 0, 0, SRCCOPY);
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+            DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
+            BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
             TControl__Refresh(Self->HeadingImage);
             PlaySoundEffect(8);
         }
@@ -1731,11 +1523,11 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
         if ((Shift & 8) != 0) {
             Self->PressedControl = 3;
             if (Self->LayoutIndex == 0)
-                L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->SmallPressedHeadingBitmap));
+                SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->SmallPressedHeadingBitmap));
             else
-                L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->LargePressedHeadingBitmap));
-            L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
-            BitBlt(L.DestinationDC, OVERVIEW_BOUND(Self, 3).Left, 0, 16, 16, L.SourceDC, 0, 0, SRCCOPY);
+                SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->LargePressedHeadingBitmap));
+            DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
+            BitBlt(DestinationDC, OVERVIEW_BOUND(Self, 3).Left, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
             TControl__Refresh(Self->HeadingImage);
             PlaySoundEffect(8);
         }
@@ -1749,7 +1541,6 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00173c9b */
@@ -1771,7 +1562,6 @@ void TUebersichtsmap2__HeadingMove(TObject Sender, uint8_t Shift, int X, int Y, 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00173d2b */
 /* Delphi TUebersichtsmap2.UeberschriftbildMouseUp */
-/* ARM CALLS */
 void TUebersichtsmap2__HeadingUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TOverviewWindowView *Self)
 {
     if (Self->PressedControl == 2) {
@@ -1817,10 +1607,10 @@ void ResizeOverviewForLayout(TOverviewWindowView *Window)
 /* ADDRESS: MAIN 0x00173eee */
 void DrawOverviewCloseCaption(TOverviewWindowView *Window)
 {
-    DrawBitmapText(*(TObject *)&Window->MenuImage, 9, Window->LayoutControlBounds[Window->LayoutIndex][21].Left,
+    DrawBitmapText(Window->MenuImage, 9, Window->LayoutControlBounds[Window->LayoutIndex][21].Left,
                    Window->LayoutControlBounds[Window->LayoutIndex][21].Top + 8,
-                   DISTANCE(Window->LayoutControlBounds[Window->LayoutIndex][21].Left,
-                            Window->LayoutControlBounds[Window->LayoutIndex][21].Right),
+                   Window->LayoutControlBounds[Window->LayoutIndex][21].Right -
+                       Window->LayoutControlBounds[Window->LayoutIndex][21].Left,
                    0, 1, CommonCaptionsPtr[13]);
 }
 #endif
@@ -1863,12 +1653,10 @@ void ResetOverviewToLargeLayout(TOverviewWindowView *Window)
 #define CLAMP_SCROLL(Position, Highest) ((int)MaxInt32(MinInt32(Position, Highest), 0))
 void ActivateOverviewWindow(TOverviewWindowView *Window)
 {
-    Window->MapScrollPixelX =
-        CLAMP_SCROLL(RIGHT_FIRST(_DX, (MainScreenFormPtr->ScrollCoordinateX + 10) * 2, -, Window->MapImageWidth / 2),
-                     1002 - Window->MapImageWidth);
-    Window->MapScrollPixelY =
-        CLAMP_SCROLL(RIGHT_FIRST(_DX, MainScreenFormPtr->ScrollCoordinateY + 13, -, Window->MapImageHeight / 2),
-                     502 - Window->MapImageHeight);
+    Window->MapScrollPixelX = CLAMP_SCROLL((MainScreenFormPtr->ScrollCoordinateX + 10) * 2 - Window->MapImageWidth / 2,
+                                           1002 - Window->MapImageWidth);
+    Window->MapScrollPixelY = CLAMP_SCROLL(MainScreenFormPtr->ScrollCoordinateY + 13 - Window->MapImageHeight / 2,
+                                           502 - Window->MapImageHeight);
     InitializeOverviewVerticalScroll(0, 502 - Window->MapImageHeight, Window->MapScrollPixelY, Window);
     InitializeOverviewHorizontalScroll(0, 1002 - Window->MapImageWidth, Window->MapScrollPixelX, Window);
     SelectOverviewLayer(10, Window);
@@ -1880,77 +1668,53 @@ void ActivateOverviewWindow(TOverviewWindowView *Window)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001741ad */
-#define NEXT_NUMBER() (int)StrToInt((SysCopy(L.Temp, L.DataLine, 1, 5), L.Temp))
-#define DROP_NUMBER() SysDelete(L.DataLine, 1, 5)
+#define NEXT_NUMBER() (int)StrToInt((SysCopy(Temp, DataLine, 1, 5), Temp))
+#define DROP_NUMBER() SysDelete(DataLine, 1, 5)
 /* a bound's offset is formed before its row's */
-#define PRESSED_BOUND(Control, Bound)                                                                                  \
-    *(_DX = (Bound) << 1, (int *)((uint8_t *)&((TRect *)Window->PressedLayerAtlasBounds - 16)[Control] + _DX))
-/* FRAME 772 */
-#define LAYOUT_BOUND(Layout, Control, Bound)                                                                           \
-    *(_CX = (Bound) << 1, _DX = (Control) << 3, (int *)((uint8_t *)Window->LayoutControlBounds[Layout] + _DX + _CX))
+#define PRESSED_BOUND(Control, Bound) (((int (*)[4])Window->PressedLayerAtlasBounds)[Control - 16][Bound])
+#define LAYOUT_BOUND(Layout, Control, Bound) (((int (*)[22][4])Window->LayoutControlBounds)[Layout][Control][Bound])
 void LoadOverviewCaptionsAndBounds(TOverviewWindowView *Window)
 {
-    struct {
-        uint8_t Temp[256], DataLine[256];
-        TText DataFile;
-        uint8_t UnusedByte;
-        int8_t BoundIndex, ControlIndex, Layout;
-    } L;
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, TextDirectory), PStrCat(L.Temp, CODE_LITERAL(0x4193)), L.Temp)); /* Uebermap.txt */
-    ResetText(L.DataFile);
-    READ_LINE_OR_HALT(L.DataFile, L.DataLine);
-    for (L.ControlIndex = 1;; L.ControlIndex++) { /* one pass, as in the original */
-        READ_LINE_OR_HALT(L.DataFile, L.DataLine);
-        PStrStore(L.DataLine, ((TCaption *)Window->HeadingCaption - 1)[L.ControlIndex], 255);
-        if (L.ControlIndex == 1)
-            break;
+    int8_t Layout, ControlIndex, BoundIndex;
+    TText DataFile;
+    uint8_t DataLine[256], Temp[256];
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x4193)), Temp)); /* Uebermap.txt */
+    ResetText(DataFile);
+    READ_LINE_OR_HALT(DataFile, DataLine);
+    for (ControlIndex = 1; ControlIndex <= 1; ControlIndex++) { /* one pass, as in the original */
+        READ_LINE_OR_HALT(DataFile, DataLine);
+        PStrStore(DataLine, Window->HeadingCaption[ControlIndex - 1], 255);
     }
-    CloseText(L.DataFile);
-    AssignText(L.DataFile,
-               (PStrLoad(L.Temp, GameDataDirectory), PStrCat(L.Temp, CODE_LITERAL(0x41A0)), L.Temp)); /* Uebermap.dat */
-    ResetText(L.DataFile);
-    READ_LINE_OR_HALT(L.DataFile, L.DataLine);
-    for (L.ControlIndex = 16;; L.ControlIndex++) {
-        READ_LINE_OR_HALT(L.DataFile, L.DataLine);
-        for (L.BoundIndex = 0;; L.BoundIndex++) {
-            _CX = NEXT_NUMBER();
-            PRESSED_BOUND(L.ControlIndex, L.BoundIndex) = _CX;
+    CloseText(DataFile);
+    AssignText(DataFile,
+               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x41A0)), Temp)); /* Uebermap.dat */
+    ResetText(DataFile);
+    READ_LINE_OR_HALT(DataFile, DataLine);
+    for (ControlIndex = 16; ControlIndex <= 21; ControlIndex++) {
+        READ_LINE_OR_HALT(DataFile, DataLine);
+        for (BoundIndex = 0; BoundIndex <= 3; BoundIndex++) {
+            PRESSED_BOUND(ControlIndex, BoundIndex) = NEXT_NUMBER();
             DROP_NUMBER();
-            if (L.BoundIndex == 3)
-                break;
         }
-        if (L.ControlIndex == 21)
-            break;
     }
-    READ_LINE_OR_HALT(L.DataFile, L.DataLine);
-    for (L.Layout = 0;; L.Layout++) {
-        for (L.ControlIndex = 0;; L.ControlIndex++) {
-            READ_LINE_OR_HALT(L.DataFile, L.DataLine);
-            for (L.BoundIndex = 0;; L.BoundIndex++) {
-                _SI = NEXT_NUMBER();
-                LAYOUT_BOUND(L.Layout, L.ControlIndex, L.BoundIndex) = _SI;
+    READ_LINE_OR_HALT(DataFile, DataLine);
+    for (Layout = 0; Layout <= 1; Layout++) {
+        for (ControlIndex = 0; ControlIndex <= 21; ControlIndex++) {
+            READ_LINE_OR_HALT(DataFile, DataLine);
+            for (BoundIndex = 0; BoundIndex <= 3; BoundIndex++) {
+                LAYOUT_BOUND(Layout, ControlIndex, BoundIndex) = NEXT_NUMBER();
                 DROP_NUMBER();
-                if (L.BoundIndex == 3)
-                    break;
             }
-            if (L.ControlIndex == 21)
-                break;
         }
-        if (L.Layout == 1)
-            break;
     }
-    CloseText(L.DataFile);
+    CloseText(DataFile);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00174538 */
-/* FRAME 256 */
 void InitializeOverviewWindow(TOverviewWindowView *Window)
 {
     uint8_t Temp[256];
@@ -1985,7 +1749,7 @@ void InitializeOverviewWindow(TOverviewWindowView *Window)
     LOAD_BITMAP(Temp, CODE_LITERAL(0x4520), Window->LargeVerticalScrollBitmap); /* uebigns.BMP */
     LOAD_BITMAP(Temp, CODE_LITERAL(0x452C), Window->SmallVerticalScrollBitmap); /* uesmans.BMP */
     Window->PressedLayerAtlasBounds = GetMem(LAYER_ATLAS_BOUNDS_BYTES);
-    *(void **)&Window->LayoutControlBounds = GetMem(2 * sizeof(*Window->LayoutControlBounds));
+    Window->LayoutControlBounds = GetMem(2 * sizeof(*Window->LayoutControlBounds));
     Window->HeadingCaption = GetMem(256);
     LoadOverviewCaptionsAndBounds(Window);
     Window->MapImageWidth = 0;
@@ -2006,12 +1770,10 @@ void InitializeOverviewWindow(TOverviewWindowView *Window)
     TControl__SetWidth(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1, Window);
     TControl__SetTop(0, Window);
     TControl__SetLeft(0, Window);
-    Window->MapScrollPixelX =
-        CLAMP_SCROLL(RIGHT_FIRST(_DX, (MainScreenFormPtr->ScrollCoordinateX + 10) * 2, -, Window->MapImageWidth / 2),
-                     1002 - Window->MapImageWidth);
-    Window->MapScrollPixelY =
-        CLAMP_SCROLL(RIGHT_FIRST(_DX, MainScreenFormPtr->ScrollCoordinateY + 13, -, Window->MapImageHeight / 2),
-                     502 - Window->MapImageHeight);
+    Window->MapScrollPixelX = CLAMP_SCROLL((MainScreenFormPtr->ScrollCoordinateX + 10) * 2 - Window->MapImageWidth / 2,
+                                           1002 - Window->MapImageWidth);
+    Window->MapScrollPixelY = CLAMP_SCROLL(MainScreenFormPtr->ScrollCoordinateY + 13 - Window->MapImageHeight / 2,
+                                           502 - Window->MapImageHeight);
     InitializeOverviewVerticalScroll(0, 502 - Window->MapImageHeight, Window->MapScrollPixelY, Window);
     InitializeOverviewHorizontalScroll(0, 1002 - Window->MapImageWidth, Window->MapScrollPixelX, Window);
     TForm__Show(Window);
@@ -2038,9 +1800,9 @@ void ReleaseOverviewWindowAssets(TOverviewWindowView *Window)
     TObject__Free(Window->PressedMenuAtlas);
     TObject__Free(Window->LargeVerticalScrollBitmap);
     TObject__Free(Window->SmallVerticalScrollBitmap);
-    FreeMem(*(TObject *)&Window->PressedLayerAtlasBounds, LAYER_ATLAS_BOUNDS_BYTES);
-    FreeMem(*(TObject *)&Window->LayoutControlBounds, 2 * sizeof(*Window->LayoutControlBounds));
-    FreeMem(*(TObject *)&Window->HeadingCaption, 256);
+    FreeMem(Window->PressedLayerAtlasBounds, LAYER_ATLAS_BOUNDS_BYTES);
+    FreeMem(Window->LayoutControlBounds, 2 * sizeof(*Window->LayoutControlBounds));
+    FreeMem(Window->HeadingCaption, 256);
 }
 #endif
 
@@ -2055,46 +1817,76 @@ void NEAR PanOverviewFromKeyboard(int DeltaX, int DeltaY, uint16_t Enclosing)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00174c95 */
 #define PAN(DeltaX, DeltaY) PanOverviewFromKeyboard(DeltaX, DeltaY, ENCLOSING_FRAME)
 void TUebersichtsmap2__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TOverviewWindowView *Self)
 {
     if (Shift == 0 || Shift == SHIFT_KEY) {
-        _AX = *Key;
-        if (_AX == '1' || _AX == VK_F1)
-            SelectOverviewLayer(16, Self);
-        else if (_AX == '2' || _AX == VK_F2)
-            SelectOverviewLayer(17, Self);
-        else if (_AX == '3' || _AX == VK_F3)
-            SelectOverviewLayer(18, Self);
-        else if (_AX == '4' || _AX == VK_F4)
-            SelectOverviewLayer(19, Self);
-        else if (_AX == '5' || _AX == VK_F5)
-            SelectOverviewLayer(20, Self);
-        else if (_AX == VK_END || _AX == VK_NUMPAD1)
-            PAN(-20, 20);
-        else if (_AX == VK_DOWN || _AX == VK_NUMPAD2)
-            PAN(0, 20);
-        else if (_AX == VK_NEXT || _AX == VK_NUMPAD3)
-            PAN(20, 20);
-        else if (_AX == VK_LEFT || _AX == VK_NUMPAD4)
-            PAN(-20, 0);
-        else if (_AX == VK_RIGHT || _AX == VK_NUMPAD6)
-            PAN(20, 0);
-        else if (_AX == VK_HOME || _AX == VK_NUMPAD7)
-            PAN(-20, -20);
-        else if (_AX == VK_UP || _AX == VK_NUMPAD8)
-            PAN(0, -20);
-        else if (_AX == VK_PRIOR || _AX == VK_NUMPAD9)
-            PAN(20, -20);
-        else if (_AX == VK_RETURN || _AX == VK_ESCAPE)
-            CloseOverviewWindow(Self);
-        else if (_AX == VK_SPACE)
-            TControl__BringToFront(MainScreenFormPtr);
-        else
-            THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
+        switch (*Key) {
+            case '1':
+            case VK_F1:
+                SelectOverviewLayer(16, Self);
+                break;
+            case '2':
+            case VK_F2:
+                SelectOverviewLayer(17, Self);
+                break;
+            case '3':
+            case VK_F3:
+                SelectOverviewLayer(18, Self);
+                break;
+            case '4':
+            case VK_F4:
+                SelectOverviewLayer(19, Self);
+                break;
+            case '5':
+            case VK_F5:
+                SelectOverviewLayer(20, Self);
+                break;
+            case VK_END:
+            case VK_NUMPAD1:
+                PAN(-20, 20);
+                break;
+            case VK_DOWN:
+            case VK_NUMPAD2:
+                PAN(0, 20);
+                break;
+            case VK_NEXT:
+            case VK_NUMPAD3:
+                PAN(20, 20);
+                break;
+            case VK_LEFT:
+            case VK_NUMPAD4:
+                PAN(-20, 0);
+                break;
+            case VK_RIGHT:
+            case VK_NUMPAD6:
+                PAN(20, 0);
+                break;
+            case VK_HOME:
+            case VK_NUMPAD7:
+                PAN(-20, -20);
+                break;
+            case VK_UP:
+            case VK_NUMPAD8:
+                PAN(0, -20);
+                break;
+            case VK_PRIOR:
+            case VK_NUMPAD9:
+                PAN(20, -20);
+                break;
+            case VK_RETURN:
+            case VK_ESCAPE:
+                CloseOverviewWindow(Self);
+                break;
+            case VK_SPACE:
+                TControl__BringToFront(MainScreenFormPtr);
+                break;
+            default:
+                THauptschirm__FormKeyDown(Sender, Key, Shift, MainScreenFormPtr);
+                break;
+        }
     } else if (Shift == ALT_KEY) {
         if (*Key == VK_F4) {
             *Key = 255;
@@ -2103,7 +1895,6 @@ void TUebersichtsmap2__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift,
     }
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00174e34 */

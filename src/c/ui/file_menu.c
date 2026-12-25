@@ -22,7 +22,6 @@ void TFileList__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080192 */
-/* FRAME 2 */
 uint8_t TFileList__HandlePointerEvent(uint16_t PointerX, uint16_t PointerY, uint8_t ShiftState, TObject Image,
                                       TBitmapList *Self)
 {
@@ -30,13 +29,11 @@ uint8_t TFileList__HandlePointerEvent(uint16_t PointerX, uint16_t PointerY, uint
     if (TBitmapList__HandlePointerEvent(PointerX, PointerY, ShiftState, Image, Self) != 0) {
         Result = 1;
         if (Self->SelectedIndex <= Self->ItemCount && Self->SelectedIndex >= 1)
-            PStrStore(((TCaption *)Self->Items - 1)[Self->SelectedIndex], FileMenuStateFormPtr->FileNameInput.Text,
-                      255);
+            PStrStore(Self->Items[Self->SelectedIndex - 1], FileMenuStateFormPtr->FileNameInput.Text, 255);
         VMT_METHOD(TRestoreMethod, FileMenuStateFormPtr->FileNameInput.Control, VMT_RESTORE_BACKGROUND)
-        (*(TObject *)&FileMenuStateFormPtr->Dateimenuebild, &FileMenuBackgroundBitmapPtr,
-         &FileMenuStateFormPtr->FileNameInput);
+        (FileMenuStateFormPtr->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &FileMenuStateFormPtr->FileNameInput);
         VMT_METHOD(TDrawMethod, FileMenuStateFormPtr->FileNameInput.Control, VMT_DRAW)
-        (*(TObject *)&FileMenuStateFormPtr->Dateimenuebild, &FileMenuStateFormPtr->FileNameInput);
+        (FileMenuStateFormPtr->Dateimenuebild, &FileMenuStateFormPtr->FileNameInput);
     } else
         Result = 0;
     return Result;
@@ -51,7 +48,7 @@ void TFileListUpButton__Activate(void *Self)
     L = &FileMenuForm->FileListState;
     if (TBitmapList__CanScrollBackward(L)) {
         L->FirstVisibleIndex--;
-        VMT_METHOD(TDrawMethod, L->Control, VMT_DRAW)(*(TObject *)&FileMenuForm->Dateimenuebild, L);
+        VMT_METHOD(TDrawMethod, L->Control, VMT_DRAW)(FileMenuForm->Dateimenuebild, L);
     }
 }
 #endif
@@ -64,7 +61,7 @@ void TFileListDownButton__Activate(void *Self)
     L = &FileMenuForm->FileListState;
     if (TBitmapList__CanScrollForward(L)) {
         L->FirstVisibleIndex++;
-        VMT_METHOD(TDrawMethod, L->Control, VMT_DRAW)(*(TObject *)&FileMenuForm->Dateimenuebild, L);
+        VMT_METHOD(TDrawMethod, L->Control, VMT_DRAW)(FileMenuForm->Dateimenuebild, L);
     }
 }
 #endif
@@ -79,30 +76,24 @@ void TFileNameInput__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000802da */
-/* FRAME 2 */
 uint8_t NEAR IsFileMenuRegionHit(int X, int Y, int8_t RegionIndex)
 {
-    uint8_t Result;
-    Result = PointWithinBounds(X, Y, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
-                               FileMenuBounds[RegionIndex][2], FileMenuBounds[RegionIndex][3]);
-    return Result;
+    return PointWithinBounds(X, Y, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
+                             FileMenuBounds[RegionIndex][2], FileMenuBounds[RegionIndex][3]);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080327 */
-/* FRAME 4 */
 void RestoreFileMenuRegionBackground(int8_t RegionIndex, TDateimenue *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
-    BitBlt(L.DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
-           EXTENT(FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][2]),
-           EXTENT(FileMenuBounds[RegionIndex][1], FileMenuBounds[RegionIndex][3]), L.SourceDC,
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
+    BitBlt(DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
+           FileMenuBounds[RegionIndex][2] - FileMenuBounds[RegionIndex][0] + 1,
+           FileMenuBounds[RegionIndex][3] - FileMenuBounds[RegionIndex][1] + 1, SourceDC,
            FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1], SRCCOPY);
 }
 #endif
@@ -113,7 +104,7 @@ void DrawPressedFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateim
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(*(TObject *)&Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 3, FileMenuBounds[Index][1] + 2,
+    DrawBitmapText(Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 3, FileMenuBounds[Index][1] + 2,
                    FileMenuBounds[Index][2] - FileMenuBounds[Index][0], 1, 1, Caption);
 }
 #endif
@@ -124,7 +115,7 @@ void DrawFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateimenue *W
 {
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
-    DrawBitmapText(*(TObject *)&Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 2, FileMenuBounds[Index][1] + 1,
+    DrawBitmapText(Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 2, FileMenuBounds[Index][1] + 1,
                    FileMenuBounds[Index][2] - FileMenuBounds[Index][0], 1, 1, Caption);
 }
 #endif
@@ -151,22 +142,28 @@ void RestoreFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000805a4 */
-/* FRAME 4 */
 void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 {
-    struct {
-        uint16_t DestinationDC;
-        uint16_t SourceDC;
-    } L;
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
-    _AL = RegionIndex; /* German case order; the English build keeps its Pascal */
-    if (_AL == 1)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-    else if (_AL == 8 || _AL == 10 || _AL == 13 || _AL == 15 || _AL == 19 || _AL == 17)
-        L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap3));
-    BitBlt(L.DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
-           EXTENT(FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][2]),
-           EXTENT(FileMenuBounds[RegionIndex][1], FileMenuBounds[RegionIndex][3]), L.SourceDC, 0, 0, SRCCOPY);
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
+    /* German case order; the English build keeps its Pascal */
+    switch (RegionIndex) {
+        case 1:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
+            break;
+        case 8:
+        case 10:
+        case 13:
+        case 15:
+        case 19:
+        case 17:
+            SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap3));
+            break;
+    }
+    BitBlt(DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
+           FileMenuBounds[RegionIndex][2] - FileMenuBounds[RegionIndex][0] + 1,
+           FileMenuBounds[RegionIndex][3] - FileMenuBounds[RegionIndex][1] + 1, SourceDC, 0, 0, SRCCOPY);
     if (RegionIndex == 8)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[7], Window);
     else if (RegionIndex == 10)
@@ -182,7 +179,6 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0008073c */
 #define PRESS(Region, Button)                                                                                          \
@@ -193,9 +189,7 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
         PlaySoundEffect(8);                                                                                            \
     }
 #define BUTTON_DOWN(Button)                                                                                            \
-    VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_DOWN)(X, Y, *(TObject *)&Self->Dateimenuebild,          \
-                                                                     &Self->Button)
-/* ARM CALLS */
+    VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_DOWN)(X, Y, Self->Dateimenuebild, &Self->Button)
 /* Delphi TDateimenue.DateimenuebildMouseDown; shortened like BildMouseMove */
 void TDateimenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TDateimenue *Self)
 {
@@ -217,20 +211,18 @@ void TDateimenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, i
         else if (IsFileMenuRegionHit(X, Y, 2)) {
             FileMenuPressedRegion = 2;
             GetCursorPos(&WindowDragOffset);
-            WindowDragOffset.X = WindowDragOffset.X - ((TFormFields *)FileMenuStateFormPtr)->Left;
-            WindowDragOffset.Y = WindowDragOffset.Y - ((TFormFields *)FileMenuStateFormPtr)->Top;
+            WindowDragOffset.X = WindowDragOffset.X - FileMenuStateFormPtr->Form.Left;
+            WindowDragOffset.Y = WindowDragOffset.Y - FileMenuStateFormPtr->Form.Top;
             TForm__SetClientHeight(16, FileMenuStateFormPtr);
         }
     }
     if (VMT_METHOD(TListPointerMethod, Self->FileListState.Control,
-                   VMT_POINTER_EVENT)(X, Y, Shift, *(TObject *)&Self->Dateimenuebild, &Self->FileListState) ||
-        HandleTextInputPointer(X, Y, *(TObject *)&Self->Dateimenuebild, &FileMenuBackgroundBitmapPtr,
-                               &Self->FileNameInput) ||
+                   VMT_POINTER_EVENT)(X, Y, Shift, Self->Dateimenuebild, &Self->FileListState) ||
+        HandleTextInputPointer(X, Y, Self->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Self->FileNameInput) ||
         BUTTON_DOWN(FileListDownButton) || BUTTON_DOWN(FileListUpButton))
         TControl__Refresh(Self->Dateimenuebild);
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000809ca */
@@ -250,8 +242,7 @@ void TDateimenue__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TDa
 #endif
 
 #define BUTTON_UP(Self, Button)                                                                                        \
-    VMT_METHOD(TPointerMethod, (Self)->Button.Control, VMT_MOUSE_UP)(X, Y, *(TObject *)&(Self)->Dateimenuebild,        \
-                                                                     &(Self)->Button)
+    VMT_METHOD(TPointerMethod, (Self)->Button.Control, VMT_MOUSE_UP)(X, Y, (Self)->Dateimenuebild, &(Self)->Button)
 #define RELEASE(Button)                                                                                                \
     {                                                                                                                  \
         RestoreFileMenuButton((Button), Self);                                                                         \
@@ -261,9 +252,7 @@ void TDateimenue__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TDa
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080a4c */
-/* ARM CALLS */
 /* Delphi TDateimenue.DateimenuebildMouseUp; shortened because Borland keeps 32 significant characters */
-#pragma option -O-  /* -O cross-jumps the arm tails */
 void TDateimenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TDateimenue *Self)
 {
     if (Button == 0) { /* mbLeft; German region order, the English build keeps its Pascal */
@@ -312,7 +301,6 @@ void TDateimenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int
     if (BUTTON_UP(Self, FileListDownButton) || BUTTON_UP(Self, FileListUpButton))
         TControl__Refresh(Self->Dateimenuebild);
 }
-#pragma option -O
 #endif
 
 #ifdef SPLICE
@@ -329,48 +317,36 @@ void TDateimenue__EditierfensterKeyDown(TObject Sender, uint16_t *Key, uint8_t S
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080d0f */
 #define IN_CHARS(C, First, Last) ((C) >= (First) && (C) <= (Last))
-/* FRAME 262 */
 uint8_t NEAR IsValidSaveFileBaseName(uint8_t *BaseNameArg)
 {
-    struct {
-        int Last, CharacterIndex;
-        uint8_t BaseName[257];
-        uint8_t Result;
-    } L; /* the first field is the lowest */
-    StrParam(L.BaseName, BaseNameArg);
-    L.Result = 1;
-    if (L.BaseName[0] < 1)
-        L.Result = 0;
-    else if (L.BaseName[0] > 8)
-        L.Result = 0;
-    else if (!(IN_CHARS(L.BaseName[1], 'a', 'z') || IN_CHARS(L.BaseName[1], 'A', 'Z')))
-        L.Result = 0;
+    uint8_t Result;
+    uint8_t BaseName[256];
+    int CharacterIndex, Last;
+    StrParam(BaseName, BaseNameArg);
+    Result = 1;
+    if (BaseName[0] < 1)
+        Result = 0;
+    else if (BaseName[0] > 8)
+        Result = 0;
+    else if (!(IN_CHARS(BaseName[1], 'a', 'z') || IN_CHARS(BaseName[1], 'A', 'Z')))
+        Result = 0;
     else {
-        L.Last = L.BaseName[0];
-        L.CharacterIndex = 2;
-        if (L.CharacterIndex <= L.Last) {
-            for (;; L.CharacterIndex++) {
-                if (!(IN_CHARS(L.BaseName[L.CharacterIndex], 'a', 'z') ||
-                      IN_CHARS(L.BaseName[L.CharacterIndex], 'A', 'Z') ||
-                      IN_CHARS(L.BaseName[L.CharacterIndex], '0', '9') || L.BaseName[L.CharacterIndex] == '_'))
-                    L.Result = 0;
-                if (L.CharacterIndex == L.Last)
-                    break;
-            }
+        Last = BaseName[0];
+        for (CharacterIndex = 2; CharacterIndex <= Last; CharacterIndex++) {
+            if (!(IN_CHARS(BaseName[CharacterIndex], 'a', 'z') || IN_CHARS(BaseName[CharacterIndex], 'A', 'Z') ||
+                  IN_CHARS(BaseName[CharacterIndex], '0', '9') || BaseName[CharacterIndex] == '_'))
+                Result = 0;
         }
     }
-    return L.Result;
+    return Result;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080e03 */
-/* FRAME 256 */
 void ActivateFileMenuSave(TDateimenue *Window)
 {
     uint8_t FileName[256];
@@ -381,19 +357,19 @@ void ActivateFileMenuSave(TDateimenue *Window)
                             PStrCat(FileName, CODE_LITERAL(0xDEB)), FileName)); /* .map */
             FileMenuMapListCached = 0;
             VMT_METHOD(TRestoreMethod, Window->FileListState.Control, VMT_RESTORE_BACKGROUND)
-            (*(TObject *)&Window->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Window->FileListState);
+            (Window->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Window->FileListState);
             PopulateFileMenuMapList(Window);
             VMT_METHOD(TDrawMethod, Window->FileListState.Control, VMT_DRAW)
-            (*(TObject *)&Window->Dateimenuebild, &Window->FileListState);
+            (Window->Dateimenuebild, &Window->FileListState);
             TScreen__SetCursor(CURSOR_DEFAULT, Screen);
         } else
             MessageDlg(CODE_LITERAL(0xDF0), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
     } else {
         Window->FileNameInput.Focused = 1;
         VMT_METHOD(TRestoreMethod, Window->FileNameInput.Control, VMT_RESTORE_BACKGROUND)
-        (*(TObject *)&Window->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Window->FileNameInput);
+        (Window->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Window->FileNameInput);
         VMT_METHOD(TDrawMethod, Window->FileNameInput.Control, VMT_DRAW)
-        (*(TObject *)&Window->Dateimenuebild, &Window->FileNameInput);
+        (Window->Dateimenuebild, &Window->FileNameInput);
     }
     TControl__Refresh(Window->Dateimenuebild);
 }
@@ -401,7 +377,6 @@ void ActivateFileMenuSave(TDateimenue *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080f27 */
-/* FRAME 256 */
 void LoadSelectedFileMenuGame(TDateimenue *Window)
 {
     uint8_t FileName[256];
@@ -409,10 +384,9 @@ void LoadSelectedFileMenuGame(TDateimenue *Window)
         Window->FileListState.SelectedIndex >= 1) {
         TScreen__SetCursor(CURSOR_HOURGLASS, Screen);
         RestoreMainMapScrollbarBackgrounds();
-        LoadSavedGame(
-            (PStrLoad(FileName, MapDirectory),
-             PStrCat(FileName, ((TCaption *)Window->FileListState.Items - 1)[Window->FileListState.SelectedIndex]),
-             PStrCat(FileName, CODE_LITERAL(0xF22)), FileName)); /* .map */
+        LoadSavedGame((PStrLoad(FileName, MapDirectory),
+                       PStrCat(FileName, Window->FileListState.Items[Window->FileListState.SelectedIndex - 1]),
+                       PStrCat(FileName, CODE_LITERAL(0xF22)), FileName)); /* .map */
         TScreen__SetCursor(CURSOR_DEFAULT, Screen);
         RefreshGameWindowState();
         TControl__BringToFront(Window);
@@ -430,14 +404,13 @@ void NEAR ClearFileMenuListHead(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080fbd */
-/* FRAME 4 */
 void NEAR ClearFileMenuMapCache(void)
 {
     while (FileMenuMapNameHead != 0) {
-        TObject FollowingNode;
-        FollowingNode = *(TObject *)&FileMenuMapNameHead->Next;
-        FreeMem(*(TObject NEAR *)&FileMenuMapNameHead, sizeof(TMapFileNameNode));
-        *(TObject NEAR *)&FileMenuMapNameHead = FollowingNode;
+        TMapFileNameNode *FollowingNode;
+        FollowingNode = FileMenuMapNameHead->Next;
+        FreeMem(FileMenuMapNameHead, sizeof(TMapFileNameNode));
+        FileMenuMapNameHead = FollowingNode;
     }
 }
 #endif
@@ -446,22 +419,18 @@ void NEAR ClearFileMenuMapCache(void)
 /* ADDRESS: MAIN 0x00080fff */
 void NEAR PrependFileMenuMapName(uint8_t *FileNameArg)
 {
-    struct {
-        TMapFileNameNode *Node;
-        uint8_t FileName[256];
-    } L; /* Delphi's frame: FileName at [bp-0x100], Node at [bp-0x104] */
-    StrParam(L.FileName, FileNameArg);
-    L.Node = GetMem(sizeof(TMapFileNameNode));
-    L.Node->Next = FileMenuMapNameHead;
-    PStrStore(L.FileName, L.Node->Text, 0xFF);
-    FileMenuMapNameHead = L.Node;
+    uint8_t FileName[256];
+    TMapFileNameNode *Node;
+    StrParam(FileName, FileNameArg);
+    Node = GetMem(sizeof(TMapFileNameNode));
+    Node->Next = FileMenuMapNameHead;
+    PStrStore(FileName, Node->Text, 0xFF);
+    FileMenuMapNameHead = Node;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0008106f */
-/* FRAME 6 */
 /* STRING RESULT */
 void NEAR GetFileMenuMapNameAt(uint8_t *Result, int Index)
 {
@@ -479,40 +448,33 @@ void NEAR GetFileMenuMapNameAt(uint8_t *Result, int Index)
         PStrStore(CODE_LITERAL(0x1066), Result, 255); /* Fehler!! */
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000810e5 */
-/* FRAME 302 */
 void NEAR ScanFileMenuMaps(void)
 {
-    struct {
-        uint8_t Mask[256];
-        int FileCount;
-        TSearchRec Search;
-    } L;
+    TSearchRec Search;
+    int FileCount;
+    uint8_t Mask[256];
     ClearFileMenuMapCache();
-    L.FileCount = 0;
-    if (FindFirst((PStrLoad(L.Mask, MapDirectory), PStrCat(L.Mask, CODE_LITERAL(0x10DF)), L.Mask), ANY_FILE,
-                  &L.Search) == 0) {
+    FileCount = 0;
+    if (FindFirst((PStrLoad(Mask, MapDirectory), PStrCat(Mask, CODE_LITERAL(0x10DF)), Mask), ANY_FILE, &Search) == 0) {
         /* *.map */
-        SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
-        PrependFileMenuMapName(L.Search.Name);
-        L.FileCount = 1;
-        while (FindNext(&L.Search) == 0) {
-            SysDelete(L.Search.Name, L.Search.Name[0] - 3, 4);
-            PrependFileMenuMapName(L.Search.Name);
-            L.FileCount++;
+        SysDelete(Search.Name, Search.Name[0] - 3, 4);
+        PrependFileMenuMapName(Search.Name);
+        FileCount = 1;
+        while (FindNext(&Search) == 0) {
+            SysDelete(Search.Name, Search.Name[0] - 3, 4);
+            PrependFileMenuMapName(Search.Name);
+            FileCount++;
         }
     }
-    FileMenuMapCount = L.FileCount;
+    FileMenuMapCount = FileCount;
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00081175 */
-/* FRAME 264 */
 void PopulateFileMenuMapList(TDateimenue *Window)
 {
     int RowIndex;
@@ -525,20 +487,14 @@ void PopulateFileMenuMapList(TDateimenue *Window)
     }
     With = &Window->FileListState;
     LastRow = FileMenuMapCount;
-    RowIndex = 1;
-    if (RowIndex <= LastRow) {
-        for (;; RowIndex++) {
-            GetFileMenuMapNameAt(Name, RowIndex - 1);
-            PStrStore(Name, ((uint8_t (*)[256])With->Items - 1)[RowIndex], 255);
-            if (RowIndex == LastRow)
-                break;
-        }
+    for (RowIndex = 1; RowIndex <= LastRow; RowIndex++) {
+        GetFileMenuMapNameAt(Name, RowIndex - 1);
+        PStrStore(Name, With->Items[RowIndex - 1], 255);
     }
     With->ItemCount = FileMenuMapCount;
     With->FirstVisibleIndex = 1;
 }
 #endif
-#pragma option -O
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000811f2 */
@@ -551,7 +507,7 @@ void DrawFileMenuCaptions(TDateimenue *Window)
     DrawFileMenuButtonCaption(15, CommonCaptionsPtr[10], Window);
     DrawFileMenuButtonCaption(19, CommonCaptionsPtr[3], Window);
     DrawFileMenuButtonCaption(17, CommonCaptionsPtr[4], Window);
-    DrawBitmapText(*(TObject *)&Window->Dateimenuebild, 1, FileMenuBounds[2][0], FileMenuBounds[2][1] + 1,
+    DrawBitmapText(Window->Dateimenuebild, 1, FileMenuBounds[2][0], FileMenuBounds[2][1] + 1,
                    FileMenuBounds[2][2] - FileMenuBounds[2][0], 1, 1, CommonCaptionsPtr[6]);
 }
 #endif
@@ -565,18 +521,14 @@ void DrawFileMenuCaptions(TDateimenue *Window)
 #endif
 #define FILE_MENU_WIDTH (FileEndMenuBounds[0][2] + 1)
 #define FILE_MENU_HEIGHT (FileEndMenuBounds[0][3] + 1)
-#define ENABLE(Item)                                                                                                   \
-    VMT_METHOD(TDrawMethod, Self->Item.Control, VMT_ENABLE)(*(TObject *)&Self->Dateimenuebild, &Self->Item)
+#define ENABLE(Item) VMT_METHOD(TDrawMethod, Self->Item.Control, VMT_ENABLE)(Self->Dateimenuebild, &Self->Item)
 #define NO_CAPTION CODE_LITERAL(0x12BD)
-/* FRAME 260 */
 void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
 {
-    struct {
-        uint8_t Path[256];
-        uint16_t DestinationDC, SourceDC;
-    } L;
+    uint16_t SourceDC, DestinationDC;
+    uint8_t Path[256];
     PauseMainAnimationTimer();
-    CollapseControlHeight((TControlFields *)ContextHintFormPointer);
+    CollapseControlHeight(ContextHintFormPointer);
     SaveAndDisableOtherWindows(2);
     TForm__SetClientWidth(FILE_MENU_WIDTH, FileMenuForm);
     TForm__SetClientHeight(FILE_MENU_HEIGHT, FileMenuForm);
@@ -585,13 +537,13 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
     TControl__SetWidth(FILE_MENU_WIDTH, Self->Dateimenuebild);
     TControl__SetHeight(FILE_MENU_HEIGHT, Self->Dateimenuebild);
     FileMenuBackgroundBitmapPtr = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    PStrLoad(L.Path, FILE_MENU_DIRECTORY);
-    PStrCat(L.Path, CODE_LITERAL(0x12B0));
-    TGraphic__LoadFromFile(L.Path, FileMenuBackgroundBitmapPtr);
-    L.SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
-    L.DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Dateimenuebild));
-    BitBlt(L.DestinationDC, 0, 0, TControl__GetClientWidth(FileMenuForm), TControl__GetClientHeight(FileMenuForm),
-           L.SourceDC, 0, 0, SRCCOPY);
+    PStrLoad(Path, FILE_MENU_DIRECTORY);
+    PStrCat(Path, CODE_LITERAL(0x12B0));
+    TGraphic__LoadFromFile(Path, FileMenuBackgroundBitmapPtr);
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Dateimenuebild));
+    BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(FileMenuForm), TControl__GetClientHeight(FileMenuForm),
+           SourceDC, 0, 0, SRCCOPY);
     DrawFileMenuCaptions(Self);
     TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108, VMT_OFFSET(TNativeFileList_VMT),
                             &Self->FileListState);
@@ -646,60 +598,64 @@ void FileMenuWriteStateHook(void *StateFile)
 }
 #endif
 
-#pragma option -O- /* -O cross-jumps the arm tails */
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00081572 */
 #define DRAW_CONTROL(Item) VMT_METHOD(TDrawMethod, (Item)->Control, VMT_DRAW)
-/* FRAME 4 */
 void TDateimenue__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TDateimenue *Self)
 {
-    struct {
-        TBitmapList *With;
-    } L;
-    if (HandleTextInputKeyDown(*Key, Shift, *(TObject *)&Self->Dateimenuebild, &FileMenuBackgroundBitmapPtr,
-                               &Self->FileNameInput))
+    TBitmapList *With;
+    if (HandleTextInputKeyDown(*Key, Shift, Self->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Self->FileNameInput))
         TControl__Refresh(Self->Dateimenuebild);
     else {
         if (Shift == 0 || Shift == SHIFT_KEY) {
-            _AX = *Key;
-            if (_AX == VK_ESCAPE || _AX == VK_SPACE) {
-                TForm__Hide(Self);
-                ResumeMainAnimationTimer();
-            } else if (_AX == VK_RETURN) {
-                Self->FileNameInput.Focused = 1;
-                VMT_METHOD(TRestoreMethod, Self->FileNameInput.Control, VMT_RESTORE_BACKGROUND)
-                (*(TObject *)&Self->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Self->FileNameInput);
-                DRAW_CONTROL (&Self->FileNameInput)(*(TObject *)&Self->Dateimenuebild, &Self->FileNameInput);
-            } else if (_AX == 'L')
-                LoadSelectedFileMenuGame(Self);
-            else if (_AX == 'S')
-                ActivateFileMenuSave(Self);
-            else if (_AX == 'Q') {
-                TForm__Hide(Self);
-                TForm__Show(EndFormPtr);
-            }
+            switch (*Key) {
+                case VK_ESCAPE:
+                case VK_SPACE:
+                    TForm__Hide(Self);
+                    ResumeMainAnimationTimer();
+                    break;
+                case VK_RETURN:
+                    Self->FileNameInput.Focused = 1;
+                    VMT_METHOD(TRestoreMethod, Self->FileNameInput.Control, VMT_RESTORE_BACKGROUND)
+                    (Self->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Self->FileNameInput);
+                    DRAW_CONTROL (&Self->FileNameInput)(Self->Dateimenuebild, &Self->FileNameInput);
+                    break;
+                case 'L':
+                    LoadSelectedFileMenuGame(Self);
+                    break;
+                case 'S':
+                    ActivateFileMenuSave(Self);
+                    break;
+                case 'Q':
+                    TForm__Hide(Self);
+                    TForm__Show(EndFormPtr);
+                    break;
 #ifdef ENGLISH
-            else if (_AX == 'D')
-                DeleteSelectedMapFile(Self);
+                case 'D':
+                    DeleteSelectedMapFile(Self);
+                    break;
 #endif
-            else if (_AX == 'N')
-                ReturnToStartMenu();
-            else if (_AX == VK_UP) {
-                L.With = &FileMenuForm->FileListState;
-                if (L.With->SelectedIndex > 1) {
-                    L.With->SelectedIndex--;
-                    if (L.With->SelectedIndex < L.With->FirstVisibleIndex)
-                        L.With->FirstVisibleIndex--;
-                    DRAW_CONTROL(L.With)(*(TObject *)&FileMenuForm->Dateimenuebild, L.With);
-                }
-            } else if (_AX == VK_DOWN) {
-                L.With = &FileMenuForm->FileListState;
-                if (L.With->SelectedIndex < L.With->ItemCount) {
-                    L.With->SelectedIndex++;
-                    if (L.With->FirstVisibleIndex + L.With->VisibleCapacity <= L.With->SelectedIndex)
-                        L.With->FirstVisibleIndex++;
-                    DRAW_CONTROL(L.With)(*(TObject *)&FileMenuForm->Dateimenuebild, L.With);
-                }
+                case 'N':
+                    ReturnToStartMenu();
+                    break;
+                case VK_UP:
+                    With = &FileMenuForm->FileListState;
+                    if (With->SelectedIndex > 1) {
+                        With->SelectedIndex--;
+                        if (With->SelectedIndex < With->FirstVisibleIndex)
+                            With->FirstVisibleIndex--;
+                        DRAW_CONTROL(With)(FileMenuForm->Dateimenuebild, With);
+                    }
+                    break;
+                case VK_DOWN:
+                    With = &FileMenuForm->FileListState;
+                    if (With->SelectedIndex < With->ItemCount) {
+                        With->SelectedIndex++;
+                        if (With->FirstVisibleIndex + With->VisibleCapacity <= With->SelectedIndex)
+                            With->FirstVisibleIndex++;
+                        DRAW_CONTROL(With)(FileMenuForm->Dateimenuebild, With);
+                    }
+                    break;
             }
         } else if (Shift == ALT_KEY && *Key == VK_F4) {
             *Key = 255;
@@ -710,4 +666,3 @@ void TDateimenue__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TDat
     TControl__Refresh(Self->Dateimenuebild);
 }
 #endif
-#pragma option -O

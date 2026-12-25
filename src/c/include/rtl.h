@@ -38,13 +38,11 @@ extern void SysHalt(void); /* System.Halt, exit code in AX */
 #define READ_LINE_OR_HALT(File, Line)                                                                                  \
     if (Eof(File) == 0) {                                                                                              \
         READ_LINE(File, Line);                                                                                         \
-        ARM_ENDS();                                                                                                    \
     } else                                                                                                             \
         Halt(0)
 #define SKIP_LINE_OR_HALT(File) /* the same with ReadLn(File) */                                                       \
     if (Eof(File) == 0) {                                                                                              \
         ReadLnEnd(File);                                                                                               \
-        ARM_ENDS();                                                                                                    \
     } else                                                                                                             \
         Halt(0)
 /* STRING RESULT */ extern void SysCopy(uint8_t *Temp, uint8_t *S, int Index,
@@ -73,7 +71,7 @@ SysSetMask(void); /* System: AL element, AH 1, DX set size -> DX byte index, AL 
 #endif
 /* `Element in Set` for a one-byte set, its Element in _CL */
 #ifdef __BORLANDC__
-#define IN_SMALL_SET(Set, Element) ((Element) < 8 && (_AL = 1, _AL <<= (Element), (Set) & _AL))
+#define IN_SMALL_SET(Set, Element) ((_CL = (Element), _CL) < 8 && (_AL = 1, _AL <<= _CL, (Set) & _AL))
 #else
 #define IN_SMALL_SET(Set, Element) ((Element) < 8 && ((Set) & 1 << (Element)))
 #endif
@@ -109,8 +107,6 @@ extern int CDECL __abs__(int Value);         /* compiled inline */
 #define INT_ABS(Value) __abs__(Value)
 /* System.Round of a Double: Borland's conversion, for which asmopt calls Delphi's Round */
 #define ROUND(Value) ((int32_t)(Value))
-/* Keeps an arm apart from others that end alike: an instruction of its own, which asmopt drops */
-#define ARM_ENDS() (_CX = 0x7000 + __LINE__)
 extern void LONG_STORE(int32_t Value, int32_t *Dest);            /* *Dest = Value, the value formed first */
 extern void METHOD_STORE(TMethod *Dest, void *Code, void *Self); /* *Dest = Self's method */
 extern uint8_t LONG_GREATER(int32_t Right, int32_t Left);        /* conditions only */
@@ -138,7 +134,6 @@ extern uint8_t LONG_EQUAL(int32_t Right, int32_t Left);
 #define LONG_LOW_WORD(Value) ((Value) & 0xFFFFL)
 #define LONG_NEGATED(Value) (-(int32_t)(Value))
 #define ROUND(Value) ((int32_t)((Value) < 0 ? (Value) - 0.5 : (Value) + 0.5)) /* Delphi rounds halves to even */
-#define ARM_ENDS() ((void)0)
 #define LONG_STORE(Value, Dest) (*(Dest) = (Value))
 #define METHOD_STORE(Dest, Method, Object) ((Dest)->Code = (Method), (Dest)->Self = (Object))
 #endif

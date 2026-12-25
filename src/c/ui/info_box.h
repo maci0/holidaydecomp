@@ -40,14 +40,16 @@ typedef struct TInfoBoxState {
     int *WidthRef, *HeightRef;
     uint8_t (*TextPairs)[2][256];  /* leading and trailing string by row */
     uint16_t (*TextAlignments)[3]; /* leading, trailing, value */
-    uint8_t (*Labels)[256];        /* terrain names */
+    TCaption *Labels;              /* terrain names */
     int LayoutHeight, LayoutWidth;
     uint8_t Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition;
     int32_t Money;
-    uint8_t UnitValue[4];
+    int32_t UnitValue;
     int CountOrPercent;
     uint8_t ValueRatioScore;
-    uint8_t *Placement, *Building, *Region;
+    struct TPlacementNode *Placement;
+    uint8_t *Building;
+    struct TRegionState *Region;
     void *Bitmaps[9]; /* TBitmap */
     int32_t PackedMapPoint;
     uint8_t InfoBoxActive;
