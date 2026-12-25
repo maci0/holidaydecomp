@@ -152,28 +152,28 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:113",
+      "src": "HOLIDAY.DPR:120",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:113",
+      "src": "HOLIDAY.DPR:120",
       "from": "app"
     },
     {
       "to": "ui",
       "event": "explore-ui",
       "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
-      "src": "HOLIDAY.DPR:105",
+      "src": "HOLIDAY.DPR:104",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:105",
+      "src": "HOLIDAY.DPR:104",
       "from": "ui"
     },
     {
@@ -236,28 +236,28 @@
       "to": "storage",
       "event": "explore-storage",
       "doc": "Trace how the game saves the island and restores it from a file.",
-      "src": "STATEIO.PAS:56",
+      "src": "STATEIO.PAS:59",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "STATEIO.PAS:56",
+      "src": "STATEIO.PAS:59",
       "from": "storage"
     },
     {
       "to": "network",
       "event": "explore-network",
       "doc": "See how the experimental Win32 HD edition connects a LAN guest and coordinates turns.",
-      "src": "LANGAME.PAS:377",
+      "src": "LANGAME.PAS:384",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "LANGAME.PAS:377",
+      "src": "LANGAME.PAS:384",
       "from": "network"
     }
   ],

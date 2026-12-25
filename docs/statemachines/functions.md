@@ -100,6 +100,7 @@ Game functions cited as the source of a machine.
 | `DispatchAccountingTick` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `DispatchInfoBoxAction` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `DispatchInfoBoxAction` | [Map tile information box](machines/ui/ui-info-box.md) | source |
+| `DrawOtherCursor` | [Showing the other pointer](machines/network/lan-pointer-view.md) (HD / network mod only) | source |
 | `DrawOutlineGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `DrawOverviewPixelsForActiveLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `DrawProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
@@ -119,6 +120,7 @@ Game functions cited as the source of a machine.
 | `HandleMonitorImageMouseUp` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `HasPlayerLostScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `HasPlayerWonScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
+| `HeardAt` | [Sounds of both players](machines/network/lan-sound.md) (HD / network mod only) | source |
 | `HideHighScoreWindow` | [Options window and modal children](machines/ui/ui-options.md) | source |
 | `HideProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `HOLIDAY` | [Holiday Island](machines/app/holiday-island.md) | source |
@@ -137,6 +139,7 @@ Game functions cited as the source of a machine.
 | `InitializeOverviewWindow` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `InitializeOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
 | `InitializeProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `InitializeStartWindow` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -168,13 +171,16 @@ Game functions cited as the source of a machine.
 | `OpenFinanceView` | [Finance window](machines/economy/finance-window.md) | source |
 | `OpenFinanceView` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `OpenSaveRead` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (HD / network mod only) | source |
+| `OtherCursor` | [Showing the other pointer](machines/network/lan-pointer-view.md) (HD / network mod only) | source |
 | `PauseMainAnimationTimer` | [Main animation timer tick](machines/ui/ui-main-animation-timer.md) | source |
 | `PlaceConstruction` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `PlaceConstruction` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `PlaceConstruction` | [Island objects and events](machines/objects/objects-overview.md) | source |
 | `PlayActorSoundWithRemovalChance` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
+| `PlayFromHost` | [Sounds of both players](machines/network/lan-sound.md) (HD / network mod only) | source |
 | `PlayMonitorVideo` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `PlayQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `PlaysHere` | [Sounds of both players](machines/network/lan-sound.md) (HD / network mod only) | source |
 | `PlaySoundEffect` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
@@ -183,6 +189,7 @@ Game functions cited as the source of a machine.
 | `QueueCommand` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `QueueMapTool` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `QueueNewsMessage` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
+| `QueueSelectedMapLoad` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `QueueSelectedMapLoad` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `RaiseAuctionBid` | [Auction bidding and hammer](machines/economy/auction-hammer.md) | source |
 | `RaiseTerrainVertexWithCost` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
@@ -236,10 +243,14 @@ Game functions cited as the source of a machine.
 | `ScheduleAuction` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `SelectOverviewLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `SendAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
+| `SendCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (HD / network mod only) | source |
+| `SendSound` | [Sounds of both players](machines/network/lan-sound.md) (HD / network mod only) | source |
 | `SetFinanceViewMode` | [Finance window](machines/economy/finance-window.md) | source |
+| `SettleWinningAuctionBid` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `SettleWinningAuctionBid` | [Auction settlement](machines/economy/auction-settlement.md) | source |
 | `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
+| `ShareCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (HD / network mod only) | source |
 | `ShowBuildMenuForActiveTool` | [Build menu](machines/ui/ui-build-menu.md) | source |
 | `ShowBuildMenuForActiveTool` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `ShowContextHint` | [Context hint display](machines/ui/ui-context-hints.md) | source |
@@ -382,6 +393,8 @@ Game functions cited as the source of a machine.
 | `TLanPeer.DeliverPacket` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.DeliverPacket` | [Showing the other pointer](machines/network/lan-pointer-view.md) (HD / network mod only) | source |
+| `TLanPeer.DeliverPacket` | [Sounds of both players](machines/network/lan-sound.md) (HD / network mod only) | source |
 | `TLanPeer.Dial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.Drop` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.EndTick` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
@@ -401,6 +414,7 @@ Game functions cited as the source of a machine.
 | `TLanPeer.Tick` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `TLanPeer.Tick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.TryDial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLoaderCancelButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TLoaderCancelButton.Activate` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLoaderLoadButton.Activate` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLoaderMapList.Activate` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
@@ -462,6 +476,7 @@ Game functions cited as the source of a machine.
 | `TStartGameButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartLoadButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartMode0Toggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
+| `TStartMode1Toggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartScenarioModeButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TUebersichtsmap2.MenubildMouseUp` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `TUebersichtsmap2.MenubildMouseUp` | [Overview map window](machines/world/overview-window.md) | source |

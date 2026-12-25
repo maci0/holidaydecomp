@@ -1,0 +1,154 @@
+{
+  "id": "lan-pointer-view",
+  "title": "Showing the other pointer",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "The other player's pointer glides to its newest place as an arrow in the company's color with the name below.",
+  "sources": [
+    {
+      "file": "src/main/LANCURS.PAS",
+      "function": "DrawOtherCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "OtherCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DeliverPacket",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Seen",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the other player points at the island, by the last message."
+    },
+    {
+      "name": "Distance",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "doc": "Tiles between the shown and the newest place."
+    },
+    {
+      "name": "InView",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the picture touches the visible map."
+    }
+  ],
+  "events": [
+    {
+      "id": "frame",
+      "label": "Frame",
+      "doc": "The map is drawn."
+    }
+  ],
+  "initial": "absent",
+  "states": [
+    {
+      "id": "absent",
+      "label": "Absent",
+      "doc": "No pointer is shown.",
+      "value": "Showing = False"
+    },
+    {
+      "id": "place",
+      "label": "Place",
+      "doc": "The shown place moves toward the newest one.",
+      "kind": "choice"
+    },
+    {
+      "id": "drawn",
+      "label": "Drawn",
+      "doc": "The arrow and the name lie on the map. The pixels below are kept for the next frame.",
+      "value": "Showing = True"
+    },
+    {
+      "id": "outside",
+      "label": "Outside the view",
+      "doc": "The pointer has a place, but nothing is drawn.",
+      "value": "Showing = True"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "absent",
+      "src": "LANCURS.PAS:213",
+      "doc": "Show nothing without a match, a connection or a pointer on the map.",
+      "event": "frame",
+      "guard": "!Seen"
+    },
+    {
+      "from": "absent",
+      "to": "place",
+      "src": "LANCURS.PAS:221",
+      "doc": "Start at the newest place.",
+      "event": "frame",
+      "guard": "Seen"
+    },
+    {
+      "from": "drawn",
+      "to": "place",
+      "src": "LANCURS.PAS:220",
+      "doc": "Glide: about two thirds of the way are done after 40 milliseconds.",
+      "event": "frame",
+      "guard": "Seen && Distance < 12"
+    },
+    {
+      "from": "drawn",
+      "to": "place",
+      "src": "LANCURS.PAS:218",
+      "doc": "Jump to a place twelve or more tiles away.",
+      "event": "frame",
+      "guard": "Seen && Distance >= 12"
+    },
+    {
+      "from": "outside",
+      "to": "place",
+      "src": "LANCURS.PAS:220",
+      "doc": "Glide on, also outside the view.",
+      "event": "frame",
+      "guard": "Seen && Distance < 12"
+    },
+    {
+      "from": "outside",
+      "to": "place",
+      "src": "LANCURS.PAS:218",
+      "doc": "Jump to a place twelve or more tiles away.",
+      "event": "frame",
+      "guard": "Seen && Distance >= 12"
+    },
+    {
+      "from": "place",
+      "to": "drawn",
+      "src": "LANCURS.PAS:239",
+      "doc": "Keep the map's pixels and draw the arrow and the name.",
+      "guard": "InView",
+      "calls": [
+        "PaintPicture"
+      ]
+    },
+    {
+      "from": "place",
+      "to": "outside",
+      "src": "LANCURS.PAS:236",
+      "doc": "Leave the map as it is.",
+      "guard": "!InView"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "The picture is painted anew only when the name or the color changes. The place stays when the player turns the map."
+  ]
+}

@@ -62,6 +62,11 @@
       "file": "src/main/AUKTION.PAS",
       "function": "TAuktionsform.FormKeyDown",
       "basis": "source"
+    },
+    {
+      "file": "src/main/AUKTION.PAS",
+      "function": "SettleWinningAuctionBid",
+      "basis": "source"
     }
   ],
   "variables": [

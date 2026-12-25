@@ -255,21 +255,21 @@
       "from": "options",
       "to": "midi-playlist",
       "doc": "Dispatch the music toggle to the playlist player.",
-      "src": "OPTIONEN.PAS:308",
+      "src": "OPTIONEN.PAS:309",
       "event": "visit-midi-playlist"
     },
     {
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:106",
+      "src": "CREDIT.PAS:117",
       "event": "visit-bitmap-button"
     },
     {
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:942",
+      "src": "SCHIRM.PAS:943",
       "event": "visit-info-box"
     },
     {
@@ -283,21 +283,21 @@
       "from": "main-map",
       "to": "options",
       "doc": "Open Options and acquire control of other windows.",
-      "src": "OPTIONEN.PAS:623",
+      "src": "OPTIONEN.PAS:624",
       "event": "visit-options"
     },
     {
       "from": "options",
       "to": "high-scores",
       "doc": "Open high scores from Options.",
-      "src": "OPTIONEN.PAS:289",
+      "src": "OPTIONEN.PAS:290",
       "event": "visit-high-scores"
     },
     {
       "from": "options",
       "to": "credits",
       "doc": "Create the credits panel from Options.",
-      "src": "OPTIONEN.PAS:301",
+      "src": "OPTIONEN.PAS:302",
       "event": "visit-credits"
     },
     {
@@ -311,21 +311,21 @@
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:225",
+      "src": "SCHIRM.PAS:226",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:616",
+      "src": "SCHIRM.PAS:617",
       "event": "visit-vertical-scrollbar"
     },
     {
       "from": "main-map",
       "to": "common-text",
       "doc": "Load the shared caption and hint resources.",
-      "src": "COMMONTX.PAS:69",
+      "src": "COMMONTX.PAS:82",
       "event": "visit-common-text"
     },
     {

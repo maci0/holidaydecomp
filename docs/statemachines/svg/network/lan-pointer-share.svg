@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1011 404" width="1011" height="404" role="img" aria-labelledby="t d" data-machine="lan-pointer-share" data-body="0 74 1011 330">
+<title id="t">Sharing the pointer</title><desc id="d">Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1011" height="404" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · network · 2 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">Sharing the pointer</text>
+<line class="fa-rule" x1="24" y1="66" x2="987" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M979.0,218.0 C979.0,218.0 966.5,240.0 854.0,262.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M979.0,218.0 C979.0,218.0 966.5,240.0 854.0,262.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M828.0,262.0 C828.0,240.0 828.0,222.5 828.0,207.9 C828.0,193.3 828.0,181.7 828.0,170.3 C828.0,159.0 828.0,148.0 619.0,124.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M828.0,262.0 C828.0,240.0 828.0,222.5 828.0,207.9 C828.0,193.3 828.0,181.7 828.0,170.3 C828.0,159.0 828.0,148.0 619.0,124.0"/>
+<rect class="fa-lbg" x="715.0" y="170.0" width="226" height="48" rx="4"/>
+<text class="fa-ev" x="828.0" y="184.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="828.0" y="198.0" text-anchor="middle">[Ready &amp;&amp; Elapsed &gt;= 50 &amp;&amp; OnMap]</text>
+<text class="fa-ac" x="828.0" y="212.0" text-anchor="middle">/ Elapsed = 0</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M776.0,276.7 C766.0,276.7 763.0,280.3 763.0,284.0 C763.0,287.7 766.0,291.3 776.0,291.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M776.0,276.7 C766.0,276.7 763.0,280.3 763.0,284.0 C763.0,287.7 766.0,291.3 776.0,291.3"/>
+<rect class="fa-lbg" x="528.0" y="267.0" width="232" height="34" rx="4"/>
+<text class="fa-ev" x="644.0" y="281.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="644.0" y="295.0" text-anchor="middle">[Ready &amp;&amp; Elapsed &gt;= 50 &amp;&amp; !OnMap]</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M550.0,97.6 C540.0,97.6 537.0,99.8 537.0,102.0 C537.0,104.2 540.0,106.4 550.0,106.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M550.0,97.6 C540.0,97.6 537.0,99.8 537.0,102.0 C537.0,104.2 540.0,106.4 550.0,106.4"/>
+<rect class="fa-lbg" x="289.0" y="78.0" width="245" height="48" rx="4"/>
+<text class="fa-ev" x="411.5" y="92.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="411.5" y="106.0" text-anchor="middle">[Ready &amp;&amp; Elapsed &gt;= 50 &amp;&amp; OnMap &amp;…]</text>
+<text class="fa-ac" x="411.5" y="120.0" text-anchor="middle">/ Elapsed = 0</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M550.0,88.8 C275.0,88.8 272.0,95.4 272.0,102.0 C272.0,108.6 275.0,115.2 550.0,115.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M550.0,88.8 C275.0,88.8 272.0,95.4 272.0,102.0 C272.0,108.6 275.0,115.2 550.0,115.2"/>
+<rect class="fa-lbg" x="24.0" y="85.0" width="245" height="34" rx="4"/>
+<text class="fa-ev" x="146.5" y="99.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="146.5" y="113.0" text-anchor="middle">[Ready &amp;&amp; Elapsed &gt;= 50 &amp;&amp; OnMap &amp;…]</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M585.0,124.0 C585.0,148.0 585.0,165.5 585.0,180.1 C585.0,194.7 585.0,206.3 585.0,217.7 C585.0,229.0 585.0,240.0 802.0,262.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M585.0,124.0 C585.0,148.0 585.0,165.5 585.0,180.1 C585.0,194.7 585.0,206.3 585.0,217.7 C585.0,229.0 585.0,240.0 802.0,262.0"/>
+<rect class="fa-lbg" x="469.0" y="170.0" width="232" height="48" rx="4"/>
+<text class="fa-ev" x="585.0" y="184.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="585.0" y="198.0" text-anchor="middle">[Ready &amp;&amp; Elapsed &gt;= 50 &amp;&amp; !OnMap]</text>
+<text class="fa-ac" x="585.0" y="212.0" text-anchor="middle">/ Elapsed = 0</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M208.0,36.0 C198.0,36.0 195.0,38.5 195.0,41.0 C195.0,43.5 198.0,46.0 208.0,46.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M208.0,36.0 C198.0,36.0 195.0,38.5 195.0,41.0 C195.0,43.5 198.0,46.0 208.0,46.0"/>
+<rect class="fa-lbg" x="24.0" y="24.0" width="168" height="34" rx="4"/>
+<text class="fa-ev" x="108.0" y="38.0" text-anchor="middle">frame</text>
+<text class="fa-gd" x="108.0" y="52.0" text-anchor="middle">[!Ready || Elapsed &lt; 50]</text>
+</g>
+<circle class="fa-dot" cx="979" cy="210" r="6"/>
+<g class="fa-any"><rect x="208" y="26" width="84" height="30" rx="15"/><text x="250" y="45" text-anchor="middle">any state</text></g>
+<g class="fa-state fa-initial" data-id="hidden">
+<rect x="776" y="262" width="104" height="44" rx="22"/>
+<text x="828" y="289" text-anchor="middle">Hidden</text>
+</g>
+<g class="fa-state" data-id="shown">
+<rect x="550" y="80" width="104" height="44" rx="22"/>
+<text x="602" y="107" text-anchor="middle">Shown</text>
+</g>
+</g></svg>

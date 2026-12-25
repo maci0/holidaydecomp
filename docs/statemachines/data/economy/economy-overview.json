@@ -122,7 +122,7 @@
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1716"
+      "src": "DATEN.PAS:1720"
     },
     {
       "from": "finance-window",
@@ -136,7 +136,7 @@
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:1976"
+      "src": "ABRECHNE.PAS:1978"
     },
     {
       "from": "finance-ledger",

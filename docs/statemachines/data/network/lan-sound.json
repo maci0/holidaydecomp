@@ -1,0 +1,225 @@
+{
+  "id": "lan-sound",
+  "title": "Sounds of both players",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "dispatcher",
+  "summary": "Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.",
+  "sources": [
+    {
+      "file": "src/main/LANSOUND.PAS",
+      "function": "HeardAt",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANSOUND.PAS",
+      "function": "PlaysHere",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANSOUND.PAS",
+      "function": "PlayFromHost",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "SendSound",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.DeliverPacket",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Hosting",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether this computer hosts a connected guest."
+    },
+    {
+      "name": "GuestActs",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the host is carrying out a command of the guest."
+    },
+    {
+      "name": "Placed",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the sound belongs to a tile."
+    },
+    {
+      "name": "HostSees",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the host's player sees the tile."
+    },
+    {
+      "name": "GuestSees",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the guest's player sees the tile."
+    },
+    {
+      "name": "Elapsed",
+      "role": "input",
+      "type": "int",
+      "init": 300,
+      "doc": "Milliseconds since this sound was last sent."
+    }
+  ],
+  "events": [
+    {
+      "id": "island-sound",
+      "label": "Sound on the island",
+      "doc": "The game is about to make a sound at a tile."
+    },
+    {
+      "id": "other-sound",
+      "label": "Other sound",
+      "doc": "The game is about to make a sound without a tile."
+    }
+  ],
+  "initial": "quiet",
+  "states": [
+    {
+      "id": "quiet",
+      "label": "Quiet",
+      "doc": "No sound is being decided."
+    },
+    {
+      "id": "sender",
+      "label": "Send?",
+      "doc": "The host decides whether the guest gets the sound.",
+      "kind": "choice"
+    },
+    {
+      "id": "host",
+      "label": "Play here?",
+      "doc": "The host decides whether its own player hears it.",
+      "kind": "choice"
+    },
+    {
+      "id": "guest",
+      "label": "Guest",
+      "doc": "The guest got the sound and decides whether its player hears it.",
+      "kind": "choice"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "quiet",
+      "to": "sender",
+      "src": "LANSOUND.PAS:32",
+      "doc": "Remember the tile. The sound goes on even if only the guest may see it.",
+      "event": "island-sound",
+      "guard": "Hosting",
+      "actions": [
+        "Placed = 1"
+      ],
+      "calls": [
+        "DARSTELL.IsMapTileVisible"
+      ]
+    },
+    {
+      "from": "quiet",
+      "to": "quiet",
+      "src": "LANSOUND.PAS:31",
+      "doc": "Play it by what this player sees, as without a guest.",
+      "event": "island-sound",
+      "guard": "!Hosting",
+      "calls": [
+        "DARSTELL.IsMapTileVisible"
+      ]
+    },
+    {
+      "from": "quiet",
+      "to": "sender",
+      "src": "LANSOUND.PAS:57",
+      "doc": "A sound of the guest's own command goes to the guest without a tile.",
+      "event": "other-sound",
+      "guard": "GuestActs",
+      "actions": [
+        "Placed = 0"
+      ]
+    },
+    {
+      "from": "quiet",
+      "to": "quiet",
+      "src": "LANSOUND.PAS:51",
+      "doc": "Play a sound of this player's own windows and commands here only.",
+      "event": "other-sound",
+      "guard": "!GuestActs"
+    },
+    {
+      "from": "sender",
+      "to": "guest",
+      "src": "LANSOUND.PAS:65",
+      "doc": "Send the sound with its tile.",
+      "guard": "!Placed || Elapsed >= 300",
+      "actions": [
+        "Elapsed = 0"
+      ],
+      "calls": [
+        "LANPLAY.SendSound"
+      ]
+    },
+    {
+      "from": "sender",
+      "to": "host",
+      "src": "LANSOUND.PAS:61",
+      "doc": "Do not send the same island sound again within 300 milliseconds.",
+      "guard": "Placed && Elapsed < 300"
+    },
+    {
+      "from": "guest",
+      "to": "host",
+      "src": "LANSOUND.PAS:75",
+      "doc": "The guest plays the sound if it sees the tile, and always one without a tile.",
+      "guard": "!Placed || GuestSees",
+      "calls": [
+        "WAVEFX.PlaySoundEffect"
+      ]
+    },
+    {
+      "from": "guest",
+      "to": "host",
+      "src": "LANSOUND.PAS:74",
+      "doc": "The guest stays silent.",
+      "guard": "Placed && !GuestSees"
+    },
+    {
+      "from": "host",
+      "to": "quiet",
+      "src": "LANSOUND.PAS:52",
+      "doc": "The host plays the sound only for a tile its own player sees.",
+      "guard": "Placed && HostSees",
+      "actions": [
+        "Placed = 0"
+      ]
+    },
+    {
+      "from": "host",
+      "to": "quiet",
+      "src": "LANSOUND.PAS:52",
+      "doc": "The host stays silent.",
+      "guard": "!(Placed && HostSees)",
+      "actions": [
+        "Placed = 0"
+      ]
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "The guest's part runs on the other computer when the message arrives. A sound number outside 1 to 42 drops the connection."
+  ]
+}

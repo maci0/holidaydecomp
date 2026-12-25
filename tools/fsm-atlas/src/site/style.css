@@ -215,7 +215,7 @@ main { min-width: 0; outline: none; }
 .btn.primary { background: var(--gold); border-color: var(--gold); color: #062430; font-weight: 600; }
 .btn.primary:hover:not(:disabled) { background: var(--gold-hi); color: #062430; }
 
-.panel { border-left: 1px solid var(--line); background: var(--bg-2); display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.panel { border-left: 1px solid var(--line); background: var(--bg-2); display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); padding: 0 10px; }
 .tabs button { flex: 1; padding: 13px 8px 11px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 500 13px var(--sans); letter-spacing: 0.04em; cursor: pointer; }
 .tabs button[aria-selected="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); }
@@ -224,7 +224,7 @@ main { min-width: 0; outline: none; }
 .pane h3 { font: 500 11px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 .now { padding: 14px 16px; border: 1px solid var(--gold); border-radius: 12px; background: linear-gradient(180deg, rgb(255 191 60 / 0.16), rgb(255 191 60 / 0.03)); }
 .now .eyebrow { color: var(--gold); }
-.now b { display: block; font: 700 23px/1.15 var(--serif); margin: 6px 0 4px; }
+.now b { display: block; font: 700 23px/1.15 var(--serif); margin: 6px 0 4px; overflow-wrap: anywhere; }
 .now p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
 .now-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .now-links:empty { display: none; }

@@ -1,10 +1,10 @@
 import type { CoverageReport } from "../coverage";
-import type { KnowledgeGraph } from "../graph";
+import { type KnowledgeGraph, type ProcedureData, withProcedures } from "../graph";
 import { mermaidOf } from "../mermaid";
 import type { Curiosity, Machine, State, Transition } from "../schema";
 import { Sim, type Step } from "../sim";
-import { renderGraphView } from "./graph-view";
-import { displayName } from "./names";
+import { type GraphMachineEntry, procedureEntry, renderGraphView } from "./graph-view";
+import { REPO, displayName } from "./names";
 
 declare const BANNER_URL: string;
 declare const BANNER_SMALL_URL: string;
@@ -26,7 +26,6 @@ type Entry = {
 type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | ((e: Event) => void) | undefined>;
 
-const REPO = "https://github.com/maci0/holidaydecomp/blob/main/";
 const isMod = new URLSearchParams(location.search).get("edition") === "mod";
 const assetRoot = isMod ? "mod/" : "";
 const LEVELS = ["Process", "Slice overview", "Feature", "Component", "Micro"];
@@ -406,14 +405,28 @@ async function loadGraph(): Promise<KnowledgeGraph> {
   return knowledgeGraph;
 }
 
+let procedureData: ProcedureData | undefined;
+async function loadProcedures(): Promise<ProcedureData> {
+  procedureData ??= await getJson<ProcedureData>("data/procedures.json");
+  return procedureData;
+}
+
 async function viewGraph(query: URLSearchParams): Promise<void> {
-  const [graph, curios] = await Promise.all([loadGraph(), loadCuriosities()]);
+  const detailed = query.get("nodes") !== "machines";
+  const [graph, curios, procedures] = await Promise.all([loadGraph(), loadCuriosities(), detailed ? loadProcedures() : undefined]);
   if (!location.hash.startsWith("#/graph")) return;
+  const nodes = new Map<string, GraphMachineEntry>(byId);
+  for (const p of procedures?.nodes ?? []) nodes.set(p.id, procedureEntry(p));
   cleanupView = renderGraphView({
     main,
-    index,
-    byId,
-    graph,
+    byId: nodes,
+    graph: procedures ? withProcedures(graph, procedures) : graph,
+    detailed,
+    onDetail: (next) => {
+      cleanupView?.();
+      cleanupView = undefined;
+      void viewGraph(next);
+    },
     curiosities: curios,
     query,
     onUrlChange: (nextQs) => updateEditionLinks("graph", undefined, nextQs),

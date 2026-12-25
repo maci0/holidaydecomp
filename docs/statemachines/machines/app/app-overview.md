@@ -67,21 +67,21 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Not running | launch |  | Program block | The program block starts. |  |  | [`HOLIDAY.DPR:73`](../../../../src/main/HOLIDAY.DPR#L73) |
-| 1 | Program block | automatic | `other_copy` | Second copy refused | Another copy runs; no window is created. |  |  | [`HOLIDAY.DPR:74`](../../../../src/main/HOLIDAY.DPR#L74) |
-| 2 | Program block | automatic | `!other_copy` | Intro sequence | Forms are created and the message loop starts; showing the background form arms the startup timer. | `phase = 1` | `Application.CreateForm` `Application.Run` `THintergrund.FormShow` | [`HOLIDAY.DPR:113`](../../../../src/main/HOLIDAY.DPR#L113) |
-| 3 | Intro sequence | intro-done |  | Start window | Tag 500 creates and shows the start window. | `phase = 2` | `START.ShowStartWindow` | [`BACKGROU.PAS:454`](../../../../src/main/BACKGROU.PAS#L454) |
+| 0 | Not running | launch |  | Program block | The program block starts. |  |  | [`HOLIDAY.DPR:72`](../../../../src/main/HOLIDAY.DPR#L72) |
+| 1 | Program block | automatic | `other_copy` | Second copy refused | Another copy runs; no window is created. |  |  | [`HOLIDAY.DPR:73`](../../../../src/main/HOLIDAY.DPR#L73) |
+| 2 | Program block | automatic | `!other_copy` | Intro sequence | Forms are created and the message loop starts; showing the background form arms the startup timer. | `phase = 1` | `Application.CreateForm` `Application.Run` `THintergrund.FormShow` | [`HOLIDAY.DPR:120`](../../../../src/main/HOLIDAY.DPR#L120) |
+| 3 | Intro sequence | intro-done |  | Start window | Tag 500 creates and shows the start window. | `phase = 2` | `START.ShowStartWindow` | [`BACKGROU.PAS:470`](../../../../src/main/BACKGROU.PAS#L470) |
 | 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:883`](../../../../src/main/START.PAS#L883) |
-| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:1071`](../../../../src/main/START.PAS#L1071) |
-| 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:753`](../../../../src/main/BACKGROU.PAS#L753) |
+| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:1096`](../../../../src/main/START.PAS#L1096) |
+| 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:769`](../../../../src/main/BACKGROU.PAS#L769) |
 | 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:298`](../../../../src/main/ENDE.PAS#L298) |
 | 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:230`](../../../../src/main/ENDE.PAS#L230) |
 | 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:255`](../../../../src/main/ENDE.PAS#L255) |
-| 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:631`](../../../../src/main/SCHLUSS.PAS#L631) |
-| 11 | Outcome and summary | resume | `won` | Main screen | After a win the player keeps building. | `phase = 3` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` | [`SCHLUSS.PAS:198`](../../../../src/main/SCHLUSS.PAS#L198) |
-| 12 | Outcome and summary | back-to-start |  | Start window | The player goes back to the start menu; the return path inside DATEN is outside this slice. | `phase = 2` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:224`](../../../../src/main/SCHLUSS.PAS#L224) |
-| 13 | Outcome and summary | confirm-quit |  | Farewell movie | Quit or close on the summary plays the farewell movie. |  | `PlayQuitMovie` | [`SCHLUSS.PAS:217`](../../../../src/main/SCHLUSS.PAS#L217) |
-| 14 | Farewell movie | movie-end |  | Program ended | Retail halts the program after the farewell movie. |  | `FinishEndingMovie` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:800`](../../../../src/main/SCHLUSS.PAS#L800) |
+| 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:718`](../../../../src/main/SCHLUSS.PAS#L718) |
+| 11 | Outcome and summary | resume | `won` | Main screen | After a win the player keeps building. | `phase = 3` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` | [`SCHLUSS.PAS:204`](../../../../src/main/SCHLUSS.PAS#L204) |
+| 12 | Outcome and summary | back-to-start |  | Start window | The player goes back to the start menu; the return path inside DATEN is outside this slice. | `phase = 2` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:230`](../../../../src/main/SCHLUSS.PAS#L230) |
+| 13 | Outcome and summary | confirm-quit |  | Farewell movie | Quit or close on the summary plays the farewell movie. |  | `PlayQuitMovie` | [`SCHLUSS.PAS:223`](../../../../src/main/SCHLUSS.PAS#L223) |
+| 14 | Farewell movie | movie-end |  | Program ended | Retail halts the program after the farewell movie. |  | `FinishEndingMovie` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:887`](../../../../src/main/SCHLUSS.PAS#L887) |
 
 ## Events
 
@@ -132,5 +132,5 @@ stateDiagram-v2
 
 - Retail German and English Win16 builds are the reference. Experimental HD, HD_WIN32, BILINGUAL and MULTIPLAYER builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.
 - Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.
-- The exit menu is shown from the file menu (DATMENU.PAS:704, DATMENU.PAS:786, DATMENU.PAS:1168) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
+- The exit menu is shown from the file menu (DATMENU.PAS:704, DATMENU.PAS:786, DATMENU.PAS:1179) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
 - The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer.

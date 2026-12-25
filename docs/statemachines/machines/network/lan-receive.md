@@ -51,12 +51,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | receive |  | Decode | Decode the token, world and figures from the message. |  | `TLanPeer.ReceiveState` `TLanPeer.DecodeState` | [`LANPLAY.PAS:649`](../../../../src/main/LANPLAY.PAS#L649) |
-| 1 | Decode | automatic | `!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)` | Rejected | Reject a damaged message, an oversized world or a negative token. | returns `False` |  | [`LANPLAY.PAS:876`](../../../../src/main/LANPLAY.PAS#L876) |
-| 2 | Decode | automatic | `Decodes && Size > 0 && Size <= 8388608 && Turn >= 0` | Apply | Continue with the decoded world, a changed copy of the baseline. |  |  | [`LANPLAY.PAS:876`](../../../../src/main/LANPLAY.PAS#L876) |
-| 3 | Apply | automatic | `!Applied` | Rejected | Return failure when the world callback rejects the candidate. | returns `False` | `FApply` | [`LANPLAY.PAS:888`](../../../../src/main/LANPLAY.PAS#L888) |
-| 4 | Apply | automatic | `Applied && !Stopping` | Committed | Store the applied snapshot and token and update connection status. | `BaselineSize = Size`<br>`FTurn = Turn`<br>returns `True` | `FApply` `TLanPeer.SetStatus` | [`LANPLAY.PAS:894`](../../../../src/main/LANPLAY.PAS#L894) |
-| 5 | Apply | automatic | `Applied && Stopping` | Stopping | Return success while teardown prevents committing the snapshot. | returns `True` | `FApply` | [`LANPLAY.PAS:889`](../../../../src/main/LANPLAY.PAS#L889) |
+| 0 | Ready | receive |  | Decode | Decode the token, world and figures from the message. |  | `TLanPeer.ReceiveState` `TLanPeer.DecodeState` | [`LANPLAY.PAS:714`](../../../../src/main/LANPLAY.PAS#L714) |
+| 1 | Decode | automatic | `!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)` | Rejected | Reject a damaged message, an oversized world or a negative token. | returns `False` |  | [`LANPLAY.PAS:930`](../../../../src/main/LANPLAY.PAS#L930) |
+| 2 | Decode | automatic | `Decodes && Size > 0 && Size <= 8388608 && Turn >= 0` | Apply | Continue with the decoded world, a changed copy of the baseline. |  |  | [`LANPLAY.PAS:930`](../../../../src/main/LANPLAY.PAS#L930) |
+| 3 | Apply | automatic | `!Applied` | Rejected | Return failure when the world callback rejects the candidate. | returns `False` | `FApply` | [`LANPLAY.PAS:942`](../../../../src/main/LANPLAY.PAS#L942) |
+| 4 | Apply | automatic | `Applied && !Stopping` | Committed | Store the applied snapshot and token and update connection status. | `BaselineSize = Size`<br>`FTurn = Turn`<br>returns `True` | `FApply` `TLanPeer.SetStatus` | [`LANPLAY.PAS:948`](../../../../src/main/LANPLAY.PAS#L948) |
+| 5 | Apply | automatic | `Applied && Stopping` | Stopping | Return success while teardown prevents committing the snapshot. | returns `True` | `FApply` | [`LANPLAY.PAS:943`](../../../../src/main/LANPLAY.PAS#L943) |
 
 ## Events
 

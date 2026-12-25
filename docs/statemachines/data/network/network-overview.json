@@ -124,6 +124,21 @@
       "id": "lan-world",
       "label": "LAN world",
       "doc": "Validate and copy the snapshot onto the guest world."
+    },
+    {
+      "id": "lan-pointer-share",
+      "label": "Pointer sharing",
+      "doc": "Each player sends where they point."
+    },
+    {
+      "id": "lan-pointer-view",
+      "label": "Other pointer",
+      "doc": "The other player's pointer glides over the map."
+    },
+    {
+      "id": "lan-sound",
+      "label": "Sounds",
+      "doc": "The host passes the island's sounds on to the guest."
     }
   ],
   "initial": "lan",
@@ -195,6 +210,27 @@
       "doc": "The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views.",
       "kind": "final",
       "machine": "lan-world"
+    },
+    {
+      "id": "lan-pointer-share",
+      "label": "Pointer sharing",
+      "doc": "Each player sends where they point.",
+      "kind": "final",
+      "machine": "lan-pointer-share"
+    },
+    {
+      "id": "lan-pointer-view",
+      "label": "Other pointer",
+      "doc": "The other player's pointer glides over the map.",
+      "kind": "final",
+      "machine": "lan-pointer-view"
+    },
+    {
+      "id": "lan-sound",
+      "label": "Sounds",
+      "doc": "The host passes the island's sounds on to the guest.",
+      "kind": "final",
+      "machine": "lan-sound"
     }
   ],
   "transitions": [
@@ -211,7 +247,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:966",
+      "src": "LANPLAY.PAS:1022",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -221,7 +257,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:649",
+      "src": "LANPLAY.PAS:714",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -231,7 +267,7 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action of the guest.",
-      "src": "LANPLAY.PAS:665",
+      "src": "LANPLAY.PAS:730",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -271,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1235",
+      "src": "MONITOR.PAS:1255",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -281,11 +317,41 @@
     {
       "to": "lan-world",
       "doc": "Validate the snapshot and copy its changes onto the guest world.",
-      "src": "LANGAME.PAS:271",
+      "src": "LANGAME.PAS:272",
       "from": "lan",
       "event": "lan-world",
       "calls": [
         "LANWORLD.ApplyWorld"
+      ]
+    },
+    {
+      "to": "lan-pointer-share",
+      "doc": "Each player sends where they point.",
+      "src": "LANCURS.PAS:127",
+      "from": "lan",
+      "event": "lan-pointer-share",
+      "calls": [
+        "LANPLAY.SendCursor"
+      ]
+    },
+    {
+      "to": "lan-pointer-view",
+      "doc": "The other player's pointer glides over the map.",
+      "src": "FRAMES.PAS:176",
+      "from": "lan",
+      "event": "lan-pointer-view",
+      "calls": [
+        "LANCURS.DrawOtherCursor"
+      ]
+    },
+    {
+      "to": "lan-sound",
+      "doc": "The host passes the island's sounds on to the guest.",
+      "src": "WAVEFX.PAS:229",
+      "from": "lan",
+      "event": "lan-sound",
+      "calls": [
+        "LANSOUND.PlaysHere"
       ]
     }
   ],

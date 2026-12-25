@@ -48,26 +48,26 @@
     { "id": "ended", "label": "Program ended", "kind": "final", "doc": "Application.Terminate or Halt(0) ended the process." }
   ],
   "transitions": [
-    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:73" },
-    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:74" },
-    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:113" },
-    { "from": "intro", "to": "start-window", "event": "intro-done", "actions": ["phase = 2"], "calls": ["START.ShowStartWindow"], "doc": "Tag 500 creates and shows the start window.", "src": "BACKGROU.PAS:454" },
+    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:72" },
+    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:73" },
+    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:120" },
+    { "from": "intro", "to": "start-window", "event": "intro-done", "actions": ["phase = 2"], "calls": ["START.ShowStartWindow"], "doc": "Tag 500 creates and shows the start window.", "src": "BACKGROU.PAS:470" },
     { "from": "start-window", "to": "building", "event": "start-game", "calls": ["TStartGameButton.Activate"], "doc": "The start window hides and the timer resumes at tag 1000.", "src": "START.PAS:883" },
-    { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:1071" },
-    { "from": "building", "to": "island", "event": "island-ready", "actions": ["phase = 3"], "calls": ["SCHIRM.ActivateMainWindowAfterStartup"], "doc": "The island is on screen and playable.", "src": "BACKGROU.PAS:753" },
+    { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:1096" },
+    { "from": "building", "to": "island", "event": "island-ready", "actions": ["phase = 3"], "calls": ["SCHIRM.ActivateMainWindowAfterStartup"], "doc": "The island is on screen and playable.", "src": "BACKGROU.PAS:769" },
     { "from": "island", "to": "exit-menu", "event": "exit-menu", "calls": ["TEndeform.FormShow"], "doc": "The exit menu pauses the island.", "src": "ENDE.PAS:298" },
     { "from": "exit-menu", "to": "island", "event": "cancel", "calls": ["ResumeMainAnimationTimer"], "doc": "The player changes their mind and keeps playing.", "src": "ENDE.PAS:230" },
     { "from": "exit-menu", "to": "quit-movie", "event": "confirm-quit", "actions": ["phase = 4"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "The island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:255" },
-    { "from": "island", "to": "ending", "event": "game-over", "actions": ["phase = 4"], "calls": ["ShowGameOutcomeMovie"], "doc": "The scenario goal or bankruptcy ends the game and the outcome movie plays.", "src": "SCHLUSS.PAS:631" },
-    { "from": "ending", "to": "island", "event": "resume", "guard": "won", "actions": ["phase = 3"], "calls": ["CloseEndingWindow", "SCHIRM.ResumeMainAnimationTimer"], "doc": "After a win the player keeps building.", "src": "SCHLUSS.PAS:198" },
-    { "from": "ending", "to": "start-window", "event": "back-to-start", "actions": ["phase = 2"], "calls": ["CloseEndingWindow", "DATEN.ReturnToStartMenu"], "doc": "The player goes back to the start menu; the return path inside DATEN is outside this slice.", "src": "SCHLUSS.PAS:224" },
-    { "from": "ending", "to": "quit-movie", "event": "confirm-quit", "calls": ["PlayQuitMovie"], "doc": "Quit or close on the summary plays the farewell movie.", "src": "SCHLUSS.PAS:217" },
-    { "from": "quit-movie", "to": "ended", "event": "movie-end", "calls": ["FinishEndingMovie", "ReleaseGameSession", "Halt"], "doc": "Retail halts the program after the farewell movie.", "src": "SCHLUSS.PAS:800" }
+    { "from": "island", "to": "ending", "event": "game-over", "actions": ["phase = 4"], "calls": ["ShowGameOutcomeMovie"], "doc": "The scenario goal or bankruptcy ends the game and the outcome movie plays.", "src": "SCHLUSS.PAS:718" },
+    { "from": "ending", "to": "island", "event": "resume", "guard": "won", "actions": ["phase = 3"], "calls": ["CloseEndingWindow", "SCHIRM.ResumeMainAnimationTimer"], "doc": "After a win the player keeps building.", "src": "SCHLUSS.PAS:204" },
+    { "from": "ending", "to": "start-window", "event": "back-to-start", "actions": ["phase = 2"], "calls": ["CloseEndingWindow", "DATEN.ReturnToStartMenu"], "doc": "The player goes back to the start menu; the return path inside DATEN is outside this slice.", "src": "SCHLUSS.PAS:230" },
+    { "from": "ending", "to": "quit-movie", "event": "confirm-quit", "calls": ["PlayQuitMovie"], "doc": "Quit or close on the summary plays the farewell movie.", "src": "SCHLUSS.PAS:223" },
+    { "from": "quit-movie", "to": "ended", "event": "movie-end", "calls": ["FinishEndingMovie", "ReleaseGameSession", "Halt"], "doc": "Retail halts the program after the farewell movie.", "src": "SCHLUSS.PAS:887" }
   ],
   "notes": [
     "Retail German and English Win16 builds are the reference. Experimental HD, HD_WIN32, BILINGUAL and MULTIPLAYER builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.",
     "Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.",
-    "The exit menu is shown from the file menu (DATMENU.PAS:704, DATMENU.PAS:786, DATMENU.PAS:1168) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.",
+    "The exit menu is shown from the file menu (DATMENU.PAS:704, DATMENU.PAS:786, DATMENU.PAS:1179) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.",
     "The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer."
   ]
 }

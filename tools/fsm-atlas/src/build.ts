@@ -1,11 +1,12 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ATLAS, ROOT, loadLedger, loadMachines } from "./cli";
+import { ATLAS, ROOT, loadLedger, loadMachines, readSources } from "./cli";
 import { type CoverageReport, computeCoverage, coverageMarkdown, coverageSvg } from "./coverage";
 import { atlasSvg, curiositiesMarkdown, functionsMarkdown, glossaryMarkdown, indexMarkdown, machineMarkdown, questionsMarkdown, sliceMarkdown } from "./docs";
-import { type Term, retailCoverage, retailCuriosities, retailGlossary, retailMachines, validateRetailMachines } from "./editions";
-import { buildKnowledgeGraph } from "./graph";
-import { scan } from "./scan";
+import { type Term, retailCoverage, retailCuriosities, retailGlossary, modOnlyFile, retailMachines, validateRetailCitations, validateRetailMachines } from "./editions";
+import { type ProcedureData, buildKnowledgeGraph } from "./graph";
+import { type Build, MOD_BUILDS, RETAIL_BUILDS, buildProcedureGraph, parsePascal } from "./pascal";
+import { scan, sliceOf } from "./scan";
 import { type Curiosity, type Machine, validateCuriosities } from "./schema";
 import { renderSvg } from "./svg";
 
@@ -54,6 +55,8 @@ export async function main(cmd: string | undefined, args: string[]): Promise<voi
   errors.push(...report.errors);
   const retail = retailMachines(machines);
   errors.push(...validateRetailMachines(retail));
+  const retailBuilds = parsePascal(readSources(scanned.all.filter((f) => !modOnlyFile(f))), RETAIL_BUILDS);
+  errors.push(...validateRetailCitations(retail, retailBuilds));
   const retailIds = new Set(retail.map((m) => m.id));
   const retailReport = retailCoverage(scanned, ledger.rows, retail);
   errors.push(...retailReport.errors.map((error) => `original: ${error}`));
@@ -118,7 +121,18 @@ export async function main(cmd: string | undefined, args: string[]): Promise<voi
   const dist = await buildSite();
   writeSiteData(dist, retail, retailSvgs, retailReport, retailCuriosities(curiosityList, retailIds), retailGlossary(glossary));
   writeSiteData(join(dist, "mod"), machines, svgs, report, curiosityList, glossary);
+  writeProcedures(dist, retailBuilds, retail);
+  writeProcedures(join(dist, "mod"), parsePascal(readSources(scanned.all), MOD_BUILDS), machines);
   console.log(`site: ${dist}`);
+}
+
+function writeProcedures(dist: string, builds: readonly Build[], machines: Machine[]): void {
+  const { nodes, edges } = buildProcedureGraph(builds, machines);
+  const data: ProcedureData = {
+    nodes: nodes.map(({ id, file, name, line, end, machines }) => ({ id, name, file, line, end, slice: sliceOf(file), machines })),
+    edges,
+  };
+  writeFileSync(join(dist, "data/procedures.json"), JSON.stringify(data));
 }
 
 async function buildSite(): Promise<string> {

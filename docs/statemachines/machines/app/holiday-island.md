@@ -63,10 +63,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:113`](../../../../src/main/HOLIDAY.DPR#L113) |
-| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:113`](../../../../src/main/HOLIDAY.DPR#L113) |
-| 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:105`](../../../../src/main/HOLIDAY.DPR#L105) |
-| 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:105`](../../../../src/main/HOLIDAY.DPR#L105) |
+| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:120`](../../../../src/main/HOLIDAY.DPR#L120) |
+| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:120`](../../../../src/main/HOLIDAY.DPR#L120) |
+| 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
+| 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
 | 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1375`](../../../../src/main/SCHIRM.PAS#L1375) |
 | 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1375`](../../../../src/main/SCHIRM.PAS#L1375) |
 | 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
@@ -75,10 +75,10 @@ stateDiagram-v2
 | 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
-| 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:56`](../../../../src/main/STATEIO.PAS#L56) |
-| 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:56`](../../../../src/main/STATEIO.PAS#L56) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:377`](../../../../src/main/LANGAME.PAS#L377) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:377`](../../../../src/main/LANGAME.PAS#L377) |
+| 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
+| 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
 
 ## Events
 

@@ -1,0 +1,145 @@
+{
+  "id": "lan-pointer-share",
+  "title": "Sharing the pointer",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.",
+  "sources": [
+    {
+      "file": "src/main/LANCURS.PAS",
+      "function": "ShareCursor",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "SendCursor",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "Ready",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the peer is connected, outside its own tick and has an empty send queue."
+    },
+    {
+      "name": "Elapsed",
+      "role": "input",
+      "type": "int",
+      "init": 50,
+      "doc": "Milliseconds since the last pointer message."
+    },
+    {
+      "name": "OnMap",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the pointer is over the visible island and not over a window."
+    },
+    {
+      "name": "Moved",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the place differs from the one sent last."
+    }
+  ],
+  "events": [
+    {
+      "id": "frame",
+      "label": "Frame",
+      "doc": "The map is about to be drawn."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "The other player was told that the pointer is off the map, or nothing yet.",
+      "value": "FCursorSent = False"
+    },
+    {
+      "id": "shown",
+      "label": "Shown",
+      "doc": "The other player has a place for the pointer.",
+      "value": "FCursorSent = True"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "shown",
+      "src": "LANPLAY.PAS:1164",
+      "doc": "Send the tile and the place within it.",
+      "event": "frame",
+      "guard": "Ready && Elapsed >= 50 && OnMap",
+      "actions": [
+        "Elapsed = 0"
+      ],
+      "calls": [
+        "TLanPeer.Queue"
+      ]
+    },
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "src": "LANPLAY.PAS:1160",
+      "doc": "Send nothing while the pointer stays off the map.",
+      "event": "frame",
+      "guard": "Ready && Elapsed >= 50 && !OnMap"
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "src": "LANPLAY.PAS:1164",
+      "doc": "Send the new place.",
+      "event": "frame",
+      "guard": "Ready && Elapsed >= 50 && OnMap && Moved",
+      "actions": [
+        "Elapsed = 0"
+      ],
+      "calls": [
+        "TLanPeer.Queue"
+      ]
+    },
+    {
+      "from": "shown",
+      "to": "shown",
+      "src": "LANPLAY.PAS:1160",
+      "doc": "Send nothing while the pointer rests.",
+      "event": "frame",
+      "guard": "Ready && Elapsed >= 50 && OnMap && !Moved"
+    },
+    {
+      "from": "shown",
+      "to": "hidden",
+      "src": "LANPLAY.PAS:1164",
+      "doc": "Send an empty message once the pointer leaves the map.",
+      "event": "frame",
+      "guard": "Ready && Elapsed >= 50 && !OnMap",
+      "actions": [
+        "Elapsed = 0"
+      ],
+      "calls": [
+        "TLanPeer.QueueEmpty"
+      ]
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "src": "LANPLAY.PAS:1158",
+      "doc": "Wait for the next frame when the connection is busy or the last message is under 50 milliseconds old.",
+      "event": "frame",
+      "guard": "!Ready || Elapsed < 50"
+    }
+  ],
+  "notes": [
+    "Experimental atlas of the multiplayer source.",
+    "The place is a tile and 64ths of it, so both players may look at the island from different sides and in different sizes."
+  ]
+}

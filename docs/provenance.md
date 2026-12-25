@@ -5308,3 +5308,13 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: a separate clone builds both editions with matching hashes and 1267 routines from C.
 - Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. All 1354 tests and 3121 subtests pass.
+
+## 2026-12-25: code layer and checked citations in the state machine atlas
+
+- Reason: the user asked for current state machines and a graph like the one in guild-rebrew. 128 of 1193 transitions cited lines outside their machine's routines, because `refs-rev.txt` had been advanced without moving the citations.
+- Change: the graph shows the procedures of `src/main` and the calls between them, joined to the machines that model them. `tools/fsm-atlas/src/pascal.ts` reads them for each build. A select shows machines only.
+- Change: `make atlas` rejects a citation unless its line is compiled in some build and lies in a routine of the machine, of a linked machine, in a caller of these, or in unit initialization.
+- Change: citations were corrected throughout. `lan-peer` gained the `wrong-version` transition. New machines: `lan-pointer-share`, `lan-pointer-view` and `lan-sound`.
+- Decided by: user request.
+- Verified: `make atlas-check`, `make check` with 1354 tests and `make docs-check` pass. The site was viewed at 1600x950 and 390x844 without console errors or overflow.
+- Not verified: the graph's frame rate in a foreground window. The launcher's state machines are not covered; the atlas reads `src/main` only.

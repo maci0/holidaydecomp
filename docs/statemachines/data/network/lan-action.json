@@ -160,14 +160,14 @@
     {
       "to": "window",
       "doc": "Read the token from the action payload.",
-      "src": "LANPLAY.PAS:663",
+      "src": "LANPLAY.PAS:728",
       "from": "ready",
       "event": "action"
     },
     {
       "to": "token",
       "doc": "Reset the window and count this as its first action.",
-      "src": "LANPLAY.PAS:655",
+      "src": "LANPLAY.PAS:720",
       "from": "window",
       "guard": "Elapsed >= 1000",
       "actions": [
@@ -177,7 +177,7 @@
     {
       "to": "token",
       "doc": "Count the action against the current window.",
-      "src": "LANPLAY.PAS:660",
+      "src": "LANPLAY.PAS:725",
       "from": "window",
       "guard": "Elapsed < 1000",
       "actions": [
@@ -187,7 +187,7 @@
     {
       "to": "rejected",
       "doc": "Reject more than 200 actions in the window.",
-      "src": "LANPLAY.PAS:661",
+      "src": "LANPLAY.PAS:726",
       "from": "token",
       "guard": "FActions > 200",
       "returns": "False"
@@ -195,7 +195,7 @@
     {
       "to": "ignored",
       "doc": "Ignore an old token while keeping the peer connected.",
-      "src": "LANPLAY.PAS:663",
+      "src": "LANPLAY.PAS:728",
       "from": "token",
       "guard": "FActions <= 200 && (FTurn == 0 || Turn != FTurn)",
       "returns": "True"
@@ -203,7 +203,7 @@
     {
       "to": "dispatch",
       "doc": "Pass the command to the host application callback.",
-      "src": "LANPLAY.PAS:665",
+      "src": "LANPLAY.PAS:730",
       "from": "token",
       "guard": "FActions <= 200 && FTurn != 0 && Turn == FTurn",
       "calls": [

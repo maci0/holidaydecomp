@@ -1,7 +1,7 @@
 import { isHub } from "./coverage";
 import type { Curiosity, Machine } from "./schema";
 
-export type EdgeKind = "hierarchy" | "calls" | "link" | "shared";
+export type EdgeKind = "hierarchy" | "calls" | "link" | "shared" | "models" | "code";
 
 export type GraphNodeMeta = {
   id: string;
@@ -38,6 +38,29 @@ export type SliceBridge = {
   b: string;
   count: number;
 };
+
+// One Pascal routine with the machines that model it.
+export type ProcedureInfo = { id: string; name: string; file: string; line: number; end: number; slice: string; machines: string[] };
+export type ProcedureData = { nodes: ProcedureInfo[]; edges: [number, number][] };
+
+// The machine graph with the routines behind it: "models" joins a machine to its routines, "code" is a call in the source.
+export function withProcedures(graph: KnowledgeGraph, procedures: ProcedureData): KnowledgeGraph {
+  const first = graph.nodes.length;
+  const machineAt = new Map(graph.nodes.map((n, i) => [n.id, i]));
+  return {
+    nodes: [...graph.nodes, ...procedures.nodes.map((p) => ({ id: p.id, curiosities: 0, findings: 0, notes: 0 }))],
+    edges: [
+      ...graph.edges,
+      ...procedures.nodes.flatMap((p, i) =>
+        p.machines.flatMap((id): GraphEdge[] => {
+          const s = machineAt.get(id);
+          return s === undefined ? [] : [{ s, t: first + i, k: "models" }];
+        }),
+      ),
+      ...procedures.edges.map(([s, t]): GraphEdge => ({ s: first + s, t: first + t, k: "code" })),
+    ],
+  };
+}
 
 const UNIT_NAME = /([^/]+)\.(?:PAS|DPR)$/i;
 

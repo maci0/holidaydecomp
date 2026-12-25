@@ -43,10 +43,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | credits-click |  | Allocated | Allocate a new credits form from the Options button handler. |  | `TCreditform.Create` | [`OPTIONEN.PAS:300`](../../../../src/main/OPTIONEN.PAS#L300) |
-| 1 | Allocated | automatic |  | Visible | Draw and center the credits panel, disable Options and show credits. |  | `TCreditform.Show` | [`CREDIT.PAS:88`](../../../../src/main/CREDIT.PAS#L88) |
+| 0 | Unallocated | credits-click |  | Allocated | Allocate a new credits form from the Options button handler. |  | `TCreditform.Create` | [`OPTIONEN.PAS:301`](../../../../src/main/OPTIONEN.PAS#L301) |
+| 1 | Allocated | automatic |  | Visible | Draw and center the credits panel, disable Options and show credits. |  | `TCreditform.Show` | [`CREDIT.PAS:99`](../../../../src/main/CREDIT.PAS#L99) |
 | 2 | Visible | close-credits |  | Closing | The shared activation handler closes credits for either close button. |  | `CloseCredits` | [`CREDIT.PAS:52`](../../../../src/main/CREDIT.PAS#L52) |
-| 3 | Closing | automatic |  | Freed | Set caFree so Delphi destroys the credits form. |  |  | [`CREDIT.PAS:122`](../../../../src/main/CREDIT.PAS#L122) |
+| 3 | Closing | automatic |  | Freed | Set caFree so Delphi destroys the credits form. |  |  | [`CREDIT.PAS:133`](../../../../src/main/CREDIT.PAS#L133) |
 
 ## Events
 

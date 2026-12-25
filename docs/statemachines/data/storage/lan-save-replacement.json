@@ -120,7 +120,7 @@
   "transitions": [
     {
       "to": "failed",
-      "src": "MONITOR.PAS:1180",
+      "src": "MONITOR.PAS:1194",
       "doc": "Reject a non-LAN extension or an overlong expanded destination path.",
       "from": "idle",
       "event": "save",
@@ -131,7 +131,7 @@
     },
     {
       "to": "name-accepted",
-      "src": "MONITOR.PAS:1414",
+      "src": "MONITOR.PAS:1444",
       "doc": "Validate the destination and derive its parent directory.",
       "from": "idle",
       "event": "save",
@@ -144,7 +144,7 @@
     },
     {
       "to": "temp-created",
-      "src": "MONITOR.PAS:1417",
+      "src": "MONITOR.PAS:1447",
       "doc": "Create the temporary file in the destination directory.",
       "from": "name-accepted",
       "event": "create",
@@ -155,7 +155,7 @@
     },
     {
       "to": "failed",
-      "src": "MONITOR.PAS:1417",
+      "src": "MONITOR.PAS:1447",
       "doc": "Raise the operating system error if temporary file creation fails.",
       "from": "name-accepted",
       "event": "create",
@@ -166,7 +166,7 @@
     },
     {
       "to": "failed",
-      "src": "MONITOR.PAS:1419",
+      "src": "MONITOR.PAS:1449",
       "doc": "Reject the overlong temporary name and run cleanup.",
       "from": "temp-created",
       "event": "write",
@@ -177,7 +177,7 @@
     },
     {
       "to": "failed",
-      "src": "MONITOR.PAS:1420",
+      "src": "MONITOR.PAS:1450",
       "doc": "Propagate the write exception and run temporary cleanup.",
       "from": "temp-created",
       "event": "write",
@@ -189,7 +189,7 @@
     },
     {
       "to": "written",
-      "src": "MONITOR.PAS:1380",
+      "src": "MONITOR.PAS:1450",
       "doc": "Write the snapshot with LAN tag, finance accounts, company turn and outcome, and finalize the LAN save.",
       "from": "temp-created",
       "event": "write",
@@ -202,7 +202,7 @@
     },
     {
       "to": "failed",
-      "src": "MONITOR.PAS:1421",
+      "src": "MONITOR.PAS:1452",
       "doc": "Raise the move failure and run temporary cleanup.",
       "from": "written",
       "event": "move",
@@ -215,7 +215,7 @@
     },
     {
       "to": "replaced",
-      "src": "MONITOR.PAS:1421",
+      "src": "MONITOR.PAS:1451",
       "doc": "Replace the destination and run the finally cleanup.",
       "from": "written",
       "event": "move",

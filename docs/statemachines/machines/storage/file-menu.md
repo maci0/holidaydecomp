@@ -43,7 +43,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Hidden | show |  | Visible | Pause animation, disable other windows, initialize the controls and rebuild the file list. |  | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` `PopulateFileMenuMapList` | [`DATMENU.PAS:1072`](../../../../src/main/DATMENU.PAS#L1072) |
-| 1 | Visible | hide |  | Hidden | Destroy the list, free the background and restore enabled states. |  | `DATEN.RestoreWindowEnabledStates` | [`DATMENU.PAS:1120`](../../../../src/main/DATMENU.PAS#L1120) |
+| 1 | Visible | hide |  | Hidden | Destroy the list, free the background and restore enabled states. |  | `DATEN.RestoreWindowEnabledStates` | [`DATMENU.PAS:1131`](../../../../src/main/DATMENU.PAS#L1131) |
 | 2 | Visible | save | `!focused` | Visible | Focus and redraw the filename field on the first save activation. | `focused = 1` |  | [`DATMENU.PAS:886`](../../../../src/main/DATMENU.PAS#L886) |
 | 3 | Visible | save | `focused && validName` | Visible | Save the named map file, invalidate the cache and redraw the rebuilt list. |  | `MONITOR.SaveGameToFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:865`](../../../../src/main/DATMENU.PAS#L865) |
 | 4 | Visible | save | `focused && !validName` | Visible | Display an invalid filename error and refresh the image. |  | `MessageDlg` | [`DATMENU.PAS:873`](../../../../src/main/DATMENU.PAS#L873) |

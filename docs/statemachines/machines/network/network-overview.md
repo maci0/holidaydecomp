@@ -12,7 +12,7 @@ The host owns simulation and shares world snapshots. The guest receives state an
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| dispatcher | 1 (Slice overview) | 10 | 9 |  |
+| dispatcher | 1 (Slice overview) | 13 | 12 |  |
 
 ![LAN multiplayer](../../svg/network/network-overview.svg)
 
@@ -29,6 +29,9 @@ stateDiagram-v2
     state "LAN outcome" as s7
     state "LAN save check" as s8
     state "LAN world" as s9
+    state "Pointer sharing" as s10
+    state "Other pointer" as s11
+    state "Sounds" as s12
     [*] --> s0
     s0 --> s1: lan-peer
     s0 --> s2: lan-publish
@@ -39,6 +42,9 @@ stateDiagram-v2
     s0 --> s7: lan-outcome
     s0 --> s8: lan-save-check
     s0 --> s9: lan-world
+    s0 --> s10: lan-pointer-share
+    s0 --> s11: lan-pointer-view
+    s0 --> s12: lan-sound
     s1 --> [*]
     s2 --> [*]
     s3 --> [*]
@@ -48,6 +54,9 @@ stateDiagram-v2
     s7 --> [*]
     s8 --> [*]
     s9 --> [*]
+    s10 --> [*]
+    s11 --> [*]
+    s12 --> [*]
 ```
 
 ## States
@@ -64,20 +73,26 @@ stateDiagram-v2
 | LAN outcome |  | final | At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy. | [LAN match outcome](lan-outcome.md) (HD / network mod only) |
 | LAN save check |  | final | CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body. | [LAN save envelope](lan-save-check.md) (HD / network mod only) |
 | LAN world |  | final | The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views. | [Guest world validation and install](lan-world.md) (HD / network mod only) |
+| Pointer sharing |  | final | Each player sends where they point. | [Sharing the pointer](lan-pointer-share.md) (HD / network mod only) |
+| Other pointer |  | final | The other player's pointer glides over the map. | [Showing the other pointer](lan-pointer-view.md) (HD / network mod only) |
+| Sounds |  | final | The host passes the island's sounds on to the guest. | [Sounds of both players](lan-sound.md) (HD / network mod only) |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with capture and action callbacks. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:457`](../../../../src/main/LANGAME.PAS#L457) |
-| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:966`](../../../../src/main/LANPLAY.PAS#L966) |
-| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:649`](../../../../src/main/LANPLAY.PAS#L649) |
-| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `FAct` | [`LANPLAY.PAS:665`](../../../../src/main/LANPLAY.PAS#L665) |
+| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1022`](../../../../src/main/LANPLAY.PAS#L1022) |
+| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:714`](../../../../src/main/LANPLAY.PAS#L714) |
+| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `FAct` | [`LANPLAY.PAS:730`](../../../../src/main/LANPLAY.PAS#L730) |
 | 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command on the host. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:370`](../../../../src/main/LANGAME.PAS#L370) |
 | 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:390`](../../../../src/main/LANGAME.PAS#L390) |
 | 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:360`](../../../../src/main/ABRECHNE.PAS#L360) |
-| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1235`](../../../../src/main/MONITOR.PAS#L1235) |
-| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:271`](../../../../src/main/LANGAME.PAS#L271) |
+| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1255`](../../../../src/main/MONITOR.PAS#L1255) |
+| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:272`](../../../../src/main/LANGAME.PAS#L272) |
+| 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:127`](../../../../src/main/LANCURS.PAS#L127) |
+| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:176`](../../../../src/main/FRAMES.PAS#L176) |
+| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:229`](../../../../src/main/WAVEFX.PAS#L229) |
 
 ## Events
 
@@ -92,6 +107,9 @@ stateDiagram-v2
 | `lan-outcome` | LAN outcome | Evaluate match outcome from calendar and company finances. |
 | `lan-save-check` | LAN save check | Check the LAN save envelope before loading the world. |
 | `lan-world` | LAN world | Validate and copy the snapshot onto the guest world. |
+| `lan-pointer-share` | Pointer sharing | Each player sends where they point. |
+| `lan-pointer-view` | Other pointer | The other player's pointer glides over the map. |
+| `lan-sound` | Sounds | The host passes the island's sounds on to the guest. |
 
 ## Sources
 
@@ -123,6 +141,9 @@ stateDiagram-v2
 - [LAN match outcome](lan-outcome.md) (HD / network mod only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
 - [LAN peer connection](lan-peer.md) (HD / network mod only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
 - [LAN save envelope](lan-save-check.md) (HD / network mod only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
+- [Sharing the pointer](lan-pointer-share.md) (HD / network mod only) · Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.
+- [Showing the other pointer](lan-pointer-view.md) (HD / network mod only) · The other player's pointer glides to its newest place as an arrow in the company's color with the name below.
+- [Sounds of both players](lan-sound.md) (HD / network mod only) · Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.
 
 ## Notes
 

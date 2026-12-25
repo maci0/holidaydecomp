@@ -1,4 +1,5 @@
 import { computeCoverage, isHub } from "./coverage";
+import { type Build, citationErrors } from "./pascal";
 import { retail as app } from "./retail-app";
 import { retail as economy } from "./retail-economy";
 import { retail as media } from "./retail-media";
@@ -55,6 +56,10 @@ export function retailMachines(machines: Machine[]): Machine[] {
     }
   }
   return projected;
+}
+
+export function validateRetailCitations(machines: Machine[], builds: readonly Build[]): string[] {
+  return [...citationErrors(builds, machines)].flatMap(([id, errors]) => errors.map((error) => `original/${id}: ${error}`));
 }
 
 export function validateRetailMachines(machines: Machine[]): string[] {

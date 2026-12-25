@@ -41,7 +41,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Collapsed | expand-compass |  | Expanded | Draw the current facing selection and restore compass panel height. | `selectedFacing = facing` | `CollapseButton.Enable` `ModeButtons.Draw` | [`KOMPASS.PAS:210`](../../../../src/main/KOMPASS.PAS#L210) |
-| 1 | Expanded | toggle-compass-off |  | Collapsed | The main compass toggle collapses the panel when cleared. |  | `CollapseCompass` | [`SCHIRM.PAS:227`](../../../../src/main/SCHIRM.PAS#L227) |
+| 1 | Expanded | toggle-compass-off |  | Collapsed | The main compass toggle collapses the panel when cleared. |  | `CollapseCompass` | [`SCHIRM.PAS:228`](../../../../src/main/SCHIRM.PAS#L228) |
 | 2 | Expanded | collapse-button |  | Collapsed | Collapse the compass and clear the main window compass selection. |  | `CollapseCompass` `ClearCompassSelection` | [`KOMPASS.PAS:113`](../../../../src/main/KOMPASS.PAS#L113) |
 | 3 | Expanded | refresh-facing |  | Expanded | Rebuild selection from the current DATEN.MapFacing and refresh the compass image. | `selectedFacing = facing` | `ModeButtons.Draw` `Bild.Refresh` | [`KOMPASS.PAS:229`](../../../../src/main/KOMPASS.PAS#L229) |
 | 4 | Expanded | face-south |  | Expanded | Orient the map south and clear the other three selections. | `selectedFacing = 0` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:65`](../../../../src/main/KOMPASS.PAS#L65) |

@@ -113,6 +113,7 @@ stateDiagram-v2
 | `TAuktionsform.leisteMouseDown` | Object Pascal source |  | [`AUKTION.PAS`](../../../../src/main/AUKTION.PAS) |
 | `TAuktionsform.leisteMouseUp` | Object Pascal source |  | [`AUKTION.PAS`](../../../../src/main/AUKTION.PAS) |
 | `TAuktionsform.FormKeyDown` | Object Pascal source |  | [`AUKTION.PAS`](../../../../src/main/AUKTION.PAS) |
+| `SettleWinningAuctionBid` | Object Pascal source |  | [`AUKTION.PAS`](../../../../src/main/AUKTION.PAS) |
 
 ## Sub-machines
 

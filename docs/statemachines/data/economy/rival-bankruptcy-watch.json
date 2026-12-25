@@ -141,7 +141,7 @@
       "to": "scan-rivals",
       "guard": "lanMatch == 0",
       "doc": "Retail path.",
-      "src": "ABRECHNE.PAS:1894"
+      "src": "ABRECHNE.PAS:1895"
     },
     {
       "from": "scan-rivals",

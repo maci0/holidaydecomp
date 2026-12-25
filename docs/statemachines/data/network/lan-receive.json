@@ -148,7 +148,7 @@
     {
       "to": "decode",
       "doc": "Decode the token, world and figures from the message.",
-      "src": "LANPLAY.PAS:649",
+      "src": "LANPLAY.PAS:714",
       "from": "ready",
       "event": "receive",
       "calls": [
@@ -159,7 +159,7 @@
     {
       "to": "rejected",
       "doc": "Reject a damaged message, an oversized world or a negative token.",
-      "src": "LANPLAY.PAS:876",
+      "src": "LANPLAY.PAS:930",
       "from": "decode",
       "guard": "!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)",
       "returns": "False"
@@ -167,14 +167,14 @@
     {
       "to": "apply",
       "doc": "Continue with the decoded world, a changed copy of the baseline.",
-      "src": "LANPLAY.PAS:876",
+      "src": "LANPLAY.PAS:930",
       "from": "decode",
       "guard": "Decodes && Size > 0 && Size <= 8388608 && Turn >= 0"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the world callback rejects the candidate.",
-      "src": "LANPLAY.PAS:888",
+      "src": "LANPLAY.PAS:942",
       "from": "apply",
       "guard": "!Applied",
       "calls": [
@@ -185,7 +185,7 @@
     {
       "to": "committed",
       "doc": "Store the applied snapshot and token and update connection status.",
-      "src": "LANPLAY.PAS:894",
+      "src": "LANPLAY.PAS:948",
       "from": "apply",
       "guard": "Applied && !Stopping",
       "actions": [
@@ -201,7 +201,7 @@
     {
       "to": "stopping",
       "doc": "Return success while teardown prevents committing the snapshot.",
-      "src": "LANPLAY.PAS:889",
+      "src": "LANPLAY.PAS:943",
       "from": "apply",
       "guard": "Applied && Stopping",
       "calls": [

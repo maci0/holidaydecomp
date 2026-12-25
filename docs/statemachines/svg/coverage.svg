@@ -2,17 +2,17 @@
 <style>.t{font:700 24px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:#173f3b}.k{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}.big{font:700 44px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:#08746b}.s{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:#173f3b}.n{font:400 11px ui-monospace,Menlo,Consolas,monospace;fill:#496363}</style>
 <rect width="980" height="388" rx="10" fill="#fff7e7"/>
 <text class="k" x="32" y="34">Coverage map · one cell per Pascal file</text>
-<text class="t" x="32" y="66">93 machines, 540 states, 1193 transitions</text>
+<text class="t" x="32" y="66">96 machines, 553 states, 1221 transitions</text>
 <text class="big" x="948" y="72" text-anchor="end">100.0%</text>
 <rect x="32" y="92" width="916" height="10" rx="5" fill="#ddf2ed"/>
-<rect x="32.0" y="92" width="793.9" height="10" fill="#08746b"/>
-<rect x="825.9" y="92" width="15.3" height="10" fill="#d9745b"/>
-<rect x="841.1" y="92" width="15.3" height="10" fill="#37836e"/>
-<rect x="856.4" y="92" width="91.6" height="10" fill="#a27d43"/>
-<rect x="32" y="116" width="10" height="10" rx="2" fill="#08746b"/><text class="s" x="48" y="125">machine 52</text>
+<rect x="32.0" y="92" width="824.4" height="10" fill="#08746b"/>
+<rect x="856.4" y="92" width="15.3" height="10" fill="#d9745b"/>
+<rect x="871.7" y="92" width="15.3" height="10" fill="#37836e"/>
+<rect x="886.9" y="92" width="61.1" height="10" fill="#a27d43"/>
+<rect x="32" y="116" width="10" height="10" rx="2" fill="#08746b"/><text class="s" x="48" y="125">machine 54</text>
 <rect x="164" y="116" width="10" height="10" rx="2" fill="#d9745b"/><text class="s" x="180" y="125">part-of 1</text>
 <rect x="296" y="116" width="10" height="10" rx="2" fill="#37836e"/><text class="s" x="312" y="125">lookup 1</text>
-<rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 6</text>
+<rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 4</text>
 <rect x="560" y="116" width="10" height="10" rx="2" fill="#a74536"/><text class="s" x="576" y="125">unruled 0</text>
 <text class="s" x="32" y="159">app</text>
 <text class="n" x="948" y="159" text-anchor="end">9/9</text>
@@ -43,13 +43,13 @@
 <text class="n" x="948" y="228" text-anchor="end">9/9</text>
 <rect x="150" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANCMD.PAS</title></rect>
 <rect x="161" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANCODE.PAS</title></rect>
-<rect x="172" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANGAME.PAS</title></rect>
-<rect x="183" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANPLAY.PAS</title></rect>
-<rect x="194" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANSTATE.PAS</title></rect>
-<rect x="205" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANWORLD.PAS</title></rect>
-<rect x="216" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/LANCURS.PAS</title></rect>
-<rect x="227" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/LANINFO.PAS</title></rect>
-<rect x="238" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/LANSOUND.PAS</title></rect>
+<rect x="172" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANCURS.PAS</title></rect>
+<rect x="183" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANGAME.PAS</title></rect>
+<rect x="194" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANPLAY.PAS</title></rect>
+<rect x="205" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANSOUND.PAS</title></rect>
+<rect x="216" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANSTATE.PAS</title></rect>
+<rect x="227" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/LANWORLD.PAS</title></rect>
+<rect x="238" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/LANINFO.PAS</title></rect>
 <text class="s" x="32" y="251">objects</text>
 <text class="n" x="948" y="251" text-anchor="end">6/6</text>
 <rect x="150" y="242" width="9" height="9" rx="1.5" fill="#08746b"><title>src/main/ANIM.PAS</title></rect>

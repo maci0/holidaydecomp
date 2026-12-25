@@ -13,8 +13,9 @@
   },
   {
     "file": "src/main/LANCURS.PAS",
-    "verdict": "stateless",
-    "reason": "Drawing and sending of the players' pointers."
+    "verdict": "machine",
+    "reason": "Sharing and drawing of the players' pointers.",
+    "machine": "lan-pointer-view"
   },
   {
     "file": "src/main/LANGAME.PAS",
@@ -35,8 +36,9 @@
   },
   {
     "file": "src/main/LANSOUND.PAS",
-    "verdict": "stateless",
-    "reason": "Choice of who hears a sound, and the list passed to the guest."
+    "verdict": "machine",
+    "reason": "Choice of who hears a sound, and what is passed to the guest.",
+    "machine": "lan-sound"
   },
   {
     "file": "src/main/LANSTATE.PAS",

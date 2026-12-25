@@ -47,7 +47,7 @@
     {
       "from": "ready",
       "to": "source",
-      "src": "MAP.PAS:2939",
+      "src": "MAP.PAS:2951",
       "doc": "A usable candidate lets the generator try to place its source pair.",
       "event": "attempt",
       "guard": "candidate",
@@ -58,7 +58,7 @@
     {
       "from": "ready",
       "to": "finished",
-      "src": "MAP.PAS:2939",
+      "src": "MAP.PAS:2951",
       "doc": "Skip this river when source selection finds no candidate.",
       "event": "attempt",
       "guard": "!candidate",
@@ -69,7 +69,7 @@
     {
       "from": "source",
       "to": "channel",
-      "src": "MAP.PAS:2942",
+      "src": "MAP.PAS:2954",
       "doc": "Begin downstream extension when source placement succeeds.",
       "event": "place",
       "guard": "result == 0",
@@ -80,7 +80,7 @@
     {
       "from": "source",
       "to": "finished",
-      "src": "MAP.PAS:2942",
+      "src": "MAP.PAS:2954",
       "doc": "Return after a source placement failure.",
       "event": "place",
       "guard": "result != 0",
@@ -91,7 +91,7 @@
     {
       "from": "channel",
       "to": "channel",
-      "src": "MAP.PAS:2946",
+      "src": "MAP.PAS:2958",
       "doc": "Keep extending while the downstream cell is above zero.",
       "event": "advance",
       "guard": "result == 0 && height != 0",
@@ -103,7 +103,7 @@
     {
       "from": "channel",
       "to": "finished",
-      "src": "MAP.PAS:2946",
+      "src": "MAP.PAS:2958",
       "doc": "Keep the channel when it reaches zero height without error.",
       "event": "advance",
       "guard": "result == 0 && height == 0",
@@ -115,7 +115,7 @@
     {
       "from": "channel",
       "to": "discard",
-      "src": "MAP.PAS:2947",
+      "src": "MAP.PAS:2959",
       "doc": "A failed advance requires erasing the channel, even at zero height.",
       "event": "advance",
       "guard": "result != 0",
@@ -127,7 +127,7 @@
     {
       "from": "discard",
       "to": "finished",
-      "src": "MAP.PAS:2948",
+      "src": "MAP.PAS:2960",
       "doc": "Erase the failed river using the cell and direction left by the advance.",
       "calls": [
         "EraseFailedRiver"

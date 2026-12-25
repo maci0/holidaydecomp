@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { ATLAS, ROOT } from "./cli";
 import { SRC_ROOT } from "./scan";
 
@@ -61,14 +61,16 @@ export function updateRefs(from?: string): void {
   const changes = parseDiff(git("diff", "-U0", "--no-renames", "--no-ext-diff", base, head, "--", SRC_ROOT));
   const files = readdirSync(ATLAS, { recursive: true })
     .map(String)
-    .filter((f) => /^(data|coverage)\/.*\.json$|^curiosities\.json$/.test(f));
+    .filter((f) => /^(data|coverage)\/.*\.json$|^curiosities\.json$/.test(f))
+    .map((f) => join(ATLAS, f));
+  // The original game models replace some citations in code.
+  for (const f of readdirSync(import.meta.dir)) if (/^retail-\w+\.ts$/.test(f)) files.push(join(import.meta.dir, f));
   let updated = 0;
-  for (const f of files) {
-    const path = join(ATLAS, f);
+  for (const path of files) {
     const text = readFileSync(path, "utf8");
     const edited: string[] = [];
     const moved = moveRefs(text, changes, edited);
-    for (const e of edited) console.log(`review ${f}: ${e} (the line was edited)`);
+    for (const e of edited) console.log(`review ${basename(path)}: ${e} (the line was edited)`);
     if (moved === text) continue;
     writeFileSync(path, moved);
     updated++;

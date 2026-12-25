@@ -60,7 +60,7 @@
       "from": "uninitialized",
       "to": "loading",
       "doc": "Allocate storage for common captions, currency text, the retained unused buffer and context hints.",
-      "src": "COMMONTX.PAS:69",
+      "src": "COMMONTX.PAS:82",
       "event": "initialize-text",
       "calls": [
         "GetMem",
@@ -71,7 +71,7 @@
       "from": "loading",
       "to": "ready",
       "doc": "After reading the factor and caption tables, copy currency text from the common caption row.",
-      "src": "COMMONTX.PAS:70",
+      "src": "COMMONTX.PAS:83",
       "calls": [
         "LoadCommonTextResources"
       ]
@@ -80,7 +80,7 @@
       "from": "ready",
       "to": "released",
       "doc": "Free common text allocations during resource teardown.",
-      "src": "COMMONTX.PAS:77",
+      "src": "COMMONTX.PAS:90",
       "event": "release-text",
       "calls": [
         "FreeMem"

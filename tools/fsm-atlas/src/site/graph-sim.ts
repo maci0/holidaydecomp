@@ -205,6 +205,8 @@ const EDGE_REST: Record<EdgeKind, number> = {
   shared: 52,
   link: 96,
   calls: 136,
+  models: 44,
+  code: 84,
 };
 
 const EDGE_STIFF: Record<EdgeKind, number> = {
@@ -212,6 +214,8 @@ const EDGE_STIFF: Record<EdgeKind, number> = {
   shared: 0.09,
   link: 0.055,
   calls: 0.022,
+  models: 0.07,
+  code: 0.024,
 };
 
 export class ForceSimulation {

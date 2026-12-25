@@ -13,6 +13,13 @@ Open a slice, follow a state into its child machine, and set inputs or fire
 events to step through the model. The transition details show source citations
 and any calls the model records.
 
+The graph shows the machines and every Pascal procedure behind them. It reads
+the calls from the source of each edition: the two retail builds for the
+original game, the HD build and its German variant for the mod. A procedure
+set as a handler counts as called. Calls through a variable appear only if its
+name has one declared type in the unit. Double-click a procedure for its
+source. **Machines only** hides the procedures.
+
 `make atlas` regenerates the atlas Markdown and SVGs and builds the static site
 in `tools/fsm-atlas/dist`. `make atlas-check` runs the tests, type checker and
 atlas validation.
@@ -40,8 +47,10 @@ slice. Use a state's optional `machine` field to link to a child.
 
 Base the model on `src/main/*.PAS` and `src/main/HOLIDAY.DPR`. Cite each
 transition at the relevant line using the exact source basename, for example
-`UNIT.PAS:123` or `HOLIDAY.DPR:123`. Recheck citations after moving Pascal
-code. Describe what happens in the game in each state and transition's
+`UNIT.PAS:123` or `HOLIDAY.DPR:123`. Validation rejects a line that no build
+compiles, and one outside the routines in the machine's `sources`, those of
+machines its states link to, routines that call one of these and unit
+initialization. Recheck citations after moving Pascal code. Describe what happens in the game in each state and transition's
 `doc`.
 
 The JSON files define the full models. The `retail-*.ts` modules under
@@ -75,5 +84,6 @@ source files classified in the ledger.
 
 From `tools/fsm-atlas`, run `bun run scan` to find likely stateful files and
 `bun run validate <slice>` to check a slice. After committing Pascal changes,
-`bun run refs` remaps citations from `refs-rev.txt` to `HEAD` and flags edited
-lines for manual review. Rebuild the atlas after reviewing those references.
+`bun run refs` remaps citations in the definitions and the `retail-*.ts`
+modules from `refs-rev.txt` to `HEAD` and flags edited lines for manual review.
+Run it before changing `refs-rev.txt`; a merge must not advance that file alone. Rebuild the atlas after reviewing those references.

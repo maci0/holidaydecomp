@@ -66,7 +66,7 @@
   "transitions": [
     {
       "to": "options",
-      "src": "STATEIO.PAS:56",
+      "src": "STATEIO.PAS:59",
       "doc": "Write the leading option, feature, generator and name fields.",
       "from": "idle",
       "event": "write",
@@ -79,7 +79,7 @@
     },
     {
       "to": "options",
-      "src": "STATEIO.PAS:179",
+      "src": "STATEIO.PAS:182",
       "doc": "Read the leading option, feature, generator and name fields.",
       "from": "idle",
       "event": "read",
@@ -92,7 +92,7 @@
     },
     {
       "to": "grids",
-      "src": "STATEIO.PAS:95",
+      "src": "STATEIO.PAS:98",
       "doc": "Write the terrain, two actor tile grids and region index data.",
       "from": "options",
       "guard": "writing",
@@ -102,7 +102,7 @@
     },
     {
       "to": "grids",
-      "src": "STATEIO.PAS:218",
+      "src": "STATEIO.PAS:221",
       "doc": "Read the terrain, two actor tile grids and region index data.",
       "from": "options",
       "guard": "!writing",
@@ -112,7 +112,7 @@
     },
     {
       "to": "tail",
-      "src": "STATEIO.PAS:107",
+      "src": "STATEIO.PAS:110",
       "doc": "Write the viewport grid and trailing window, render, drag and scenario fields.",
       "from": "grids",
       "guard": "writing",
@@ -122,7 +122,7 @@
     },
     {
       "to": "tail",
-      "src": "STATEIO.PAS:230",
+      "src": "STATEIO.PAS:233",
       "doc": "Read the viewport grid and trailing window, render, drag and scenario fields.",
       "from": "grids",
       "guard": "!writing",

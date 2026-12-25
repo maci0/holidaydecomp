@@ -1,3 +1,5 @@
+export const REPO = "https://github.com/maci0/holidaydecomp/blob/main/";
+
 const ACRONYMS = new Set(["fsm", "ui"]);
 
 // Display form of a slice or kind id: "economy" becomes "Economy", "ui" becomes "UI".

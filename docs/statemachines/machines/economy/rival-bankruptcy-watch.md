@@ -48,7 +48,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Tick 100 | automatic | `lanMatch != 0` | Phase done | MULTIPLAYER (experimental): a LAN match skips the phase. |  |  | [`ABRECHNE.PAS:1893`](../../../../src/main/ABRECHNE.PAS#L1893) |
-| 1 | Tick 100 | automatic | `lanMatch == 0` | Scan rivals | Retail path. |  |  | [`ABRECHNE.PAS:1894`](../../../../src/main/ABRECHNE.PAS#L1894) |
+| 1 | Tick 100 | automatic | `lanMatch == 0` | Scan rivals | Retail path. |  |  | [`ABRECHNE.PAS:1895`](../../../../src/main/ABRECHNE.PAS#L1895) |
 | 2 | Scan rivals | next-rival | `rivalBroke != 0 && issued == 0` | Scan rivals | A newly broke rival: a liquidation timed event is armed with price PropertyValue div 5 * 3 + 1000; it later opens auction selector 22. | `issued = 1` | `ArmTimedEvent` | [`ABRECHNE.PAS:1898`](../../../../src/main/ABRECHNE.PAS#L1898) |
 | 3 | Scan rivals | next-rival | `!(rivalBroke != 0 && issued == 0)` | Scan rivals | Rival solvent or already handled. |  |  | [`ABRECHNE.PAS:1896`](../../../../src/main/ABRECHNE.PAS#L1896) |
 | 4 | Scan rivals | automatic |  | Wealth milestones | All rivals visited. |  |  | [`ABRECHNE.PAS:1902`](../../../../src/main/ABRECHNE.PAS#L1902) |

@@ -47,6 +47,26 @@
       "file": "src/main/BACKGROU.PAS",
       "function": "THintergrund.Timer1Timer",
       "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "InitializeStartWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/START.PAS",
+      "function": "TStartMode1Toggle.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "TLoaderCancelButton.Activate",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LADEN.PAS",
+      "function": "QueueSelectedMapLoad",
+      "basis": "source"
     }
   ],
   "variables": [
@@ -178,7 +198,7 @@
         "START.ShowStartWindow"
       ],
       "doc": "The setup screen opens in free-game mode; InitializeStartWindow clears the scenario flag.",
-      "src": "START.PAS:1996"
+      "src": "START.PAS:2058"
     },
     {
       "from": "free-game",
@@ -201,7 +221,7 @@
         "scenario_index = 0"
       ],
       "doc": "Pressing the button again returns to free-game settings.",
-      "src": "START.PAS:957"
+      "src": "START.PAS:975"
     },
     {
       "from": "free-game",
@@ -211,7 +231,7 @@
         "terrain_mode = 1"
       ],
       "doc": "A terrain generator mode toggle selects its mode and clears the other two.",
-      "src": "START.PAS:1085"
+      "src": "START.PAS:1110"
     },
     {
       "from": "free-game",
@@ -247,7 +267,7 @@
         "TLadenForm.InitializeMapLoader"
       ],
       "doc": "Retail load path: the start form is disabled and the saved-island dialog opens.",
-      "src": "START.PAS:1061"
+      "src": "START.PAS:1086"
     },
     {
       "from": "scenario-setup",
@@ -257,7 +277,7 @@
         "TLadenForm.InitializeMapLoader"
       ],
       "doc": "The load button works the same in scenario mode.",
-      "src": "START.PAS:1061"
+      "src": "START.PAS:1086"
     },
     {
       "from": "load-dialog",
@@ -301,7 +321,7 @@
         "TStartform.MaperstButtonClick"
       ],
       "doc": "The map generator button hides the form and arms the timer with tag 700.",
-      "src": "START.PAS:1595"
+      "src": "START.PAS:1620"
     },
     {
       "from": "free-game",
@@ -312,7 +332,7 @@
         "Application.Terminate"
       ],
       "doc": "Exit button: the player leaves Holiday Island from the setup screen.",
-      "src": "START.PAS:1071"
+      "src": "START.PAS:1096"
     },
     {
       "from": "scenario-setup",
@@ -323,13 +343,13 @@
         "Application.Terminate"
       ],
       "doc": "Alt+F4 on the start form also terminates, from either mode.",
-      "src": "START.PAS:2202"
+      "src": "START.PAS:2273"
     }
   ],
   "notes": [
-    "Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:2091); German retail handles only toggles 1 to 6.",
-    "Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:1033-1056) and Start calls InitializeLanCompanies; those paths are not modelled.",
-    "TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:891, START.PAS:1601).",
+    "Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:2153); German retail handles only toggles 1 to 6.",
+    "Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:1058-1081) and Start calls InitializeLanCompanies; those paths are not modelled.",
+    "TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:891, START.PAS:1626).",
     "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:121, load at LADEN.PAS:242, which also clears ScenarioModeFlag (LADEN.PAS:243)."
   ]
 }

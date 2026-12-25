@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { MOD_BUILDS, RETAIL_BUILDS, citationErrors, parsePascal } from "./pascal";
 import { scan, sliceOf, SRC_ROOT } from "./scan";
 import { type LedgerRow, type Machine, validateMachine } from "./schema";
 
@@ -56,13 +57,16 @@ export function validatePascalSources(m: Machine, files: ReadonlyMap<string, Pas
   return errors;
 }
 
+export const readSources = (files: string[]): [string, string][] => files.map((file) => [file, readFileSync(join(ROOT, file), "utf8")]);
+
 export function loadMachines(sourceFiles = scan(ROOT).all): { machines: Machine[]; errors: string[]; broken: Set<string> } {
   const broken = new Set<string>();
   const machines: Machine[] = [];
   const errors: string[] = [];
   const dataDir = join(ATLAS, "data");
   if (!existsSync(dataDir)) return { machines, errors: ["atlas data directory missing"], broken };
-  const files = indexPascalFiles(sourceFiles.map((file) => [file, readFileSync(join(ROOT, file), "utf8")]));
+  const texts = readSources(sourceFiles);
+  const files = indexPascalFiles(texts);
   for (const slice of readdirSync(dataDir).sort()) {
     for (const f of readdirSync(join(dataDir, slice)).sort()) {
       if (!f.endsWith(".json")) continue;
@@ -97,6 +101,10 @@ export function loadMachines(sourceFiles = scan(ROOT).all): { machines: Machine[
     for (const s of m.states ?? []) {
       if (s.machine && !ids.has(s.machine)) errors.push(`${m.id}: state ${s.id} links to missing machine ${s.machine}`);
     }
+  }
+  for (const [id, list] of citationErrors(parsePascal(texts, [...RETAIL_BUILDS, ...MOD_BUILDS]), machines.filter((m) => !broken.has(m.id)))) {
+    for (const err of list) errors.push(`docs/statemachines/data/${ids.get(id)?.subsystem}/${id}.json: ${err}`);
+    broken.add(id);
   }
   return { machines, errors, broken };
 }
