@@ -143,7 +143,7 @@
       "event": "mouse-down",
       "guard": "toggleHit != 0 && lanMatch == 0",
       "doc": "A value toggle consumed the click (retail, or outside a LAN match).",
-      "src": "GELDMENU.PAS:246"
+      "src": "GELDMENU.PAS:247"
     },
     {
       "from": "idle",
@@ -157,7 +157,7 @@
         "DrawFinancePressedItem"
       ],
       "doc": "Mouse-down on a tab-0 button.",
-      "src": "GELDMENU.PAS:254"
+      "src": "GELDMENU.PAS:255"
     },
     {
       "from": "pressed",
@@ -171,7 +171,7 @@
         "RestoreFinanceReleasedItem"
       ],
       "doc": "Released off the button: no action.",
-      "src": "GELDMENU.PAS:362"
+      "src": "GELDMENU.PAS:363"
     },
     {
       "from": "pressed",
@@ -185,7 +185,7 @@
         "LANCMD.QueueFinanceAction"
       ],
       "doc": "MULTIPLAYER (experimental) guest: the action is queued for the host.",
-      "src": "GELDMENU.PAS:346"
+      "src": "GELDMENU.PAS:347"
     },
     {
       "from": "pressed",
@@ -199,7 +199,7 @@
         "ApplyLanFinanceAction"
       ],
       "doc": "MULTIPLAYER (experimental) host: ApplyLanFinanceAction performs the same six actions and refreshes totals.",
-      "src": "GELDMENU.PAS:347"
+      "src": "GELDMENU.PAS:348"
     },
     {
       "from": "pressed",
@@ -215,7 +215,7 @@
         "DrawFinanceAccountValues"
       ],
       "doc": "Take loan: WORLDOBJ.TryTakeActorLoan(AILoanStep).",
-      "src": "GELDMENU.PAS:364"
+      "src": "GELDMENU.PAS:365"
     },
     {
       "from": "pressed",
@@ -231,7 +231,7 @@
         "DrawFinanceAccountValues"
       ],
       "doc": "Repay loan: WORLDOBJ.TryRepayActorLoan(AILoanStep).",
-      "src": "GELDMENU.PAS:376"
+      "src": "GELDMENU.PAS:377"
     },
     {
       "from": "pressed",
@@ -246,7 +246,7 @@
         "DrawFinanceText"
       ],
       "doc": "Renovation period steps to RenovationCycles.Next: 1 to 2 to 3 to 4 to 5 to 0 (never), and 0 stays 0.",
-      "src": "GELDMENU.PAS:388"
+      "src": "GELDMENU.PAS:389"
     },
     {
       "from": "pressed",
@@ -261,7 +261,7 @@
         "DrawFinanceText"
       ],
       "doc": "Renovation period steps to RenovationCycles.Previous: 0 (never) to 5 to 4 to 3 to 2 to 1, and 1 stays 1.",
-      "src": "GELDMENU.PAS:400"
+      "src": "GELDMENU.PAS:401"
     },
     {
       "from": "pressed",
@@ -277,7 +277,7 @@
         "DrawFinanceText"
       ],
       "doc": "Advertising down, not below 0; the charge caption is redrawn.",
-      "src": "GELDMENU.PAS:412"
+      "src": "GELDMENU.PAS:413"
     },
     {
       "from": "pressed",
@@ -293,19 +293,19 @@
         "DrawFinanceText"
       ],
       "doc": "Advertising up, not above 7.",
-      "src": "GELDMENU.PAS:426"
+      "src": "GELDMENU.PAS:427"
     },
     {
       "from": "acted",
       "to": "idle",
       "doc": "Ready for the next click.",
-      "src": "GELDMENU.PAS:435"
+      "src": "GELDMENU.PAS:436"
     }
   ],
   "notes": [
     "RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.",
     "The captions for each period come from CaptionBanks.RenovationCaptions and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:1991.",
-    "The LAN host path (ApplyLanFinanceAction, MULTIPLAYER only) reads the same tables through its own Cycles view (GELDMENU.PAS:311).",
+    "The LAN host path (ApplyLanFinanceAction, MULTIPLAYER only) reads the same tables through its own Cycles view (GELDMENU.PAS:312).",
     "The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.",
     "The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4."
   ]

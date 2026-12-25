@@ -121,6 +121,6 @@ stateDiagram-v2
 
 ## Notes
 
-- German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:879 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.
+- German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:883 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.
 - SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:204).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.

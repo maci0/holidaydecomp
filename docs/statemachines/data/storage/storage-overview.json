@@ -198,7 +198,7 @@
   "transitions": [
     {
       "to": "file-menu",
-      "src": "DATMENU.PAS:1092",
+      "src": "DATMENU.PAS:1093",
       "doc": "Open the in-game File dialog.",
       "from": "idle",
       "event": "file-menu"
@@ -261,7 +261,7 @@
     },
     {
       "to": "window-state-restore",
-      "src": "DATEN.PAS:499",
+      "src": "DATEN.PAS:511",
       "doc": "Inspect the German window state table restore.",
       "from": "idle",
       "event": "window-state-restore"

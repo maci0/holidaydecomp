@@ -137,7 +137,7 @@
         "current += amount"
       ],
       "doc": "Retail: the amount is added to the window's row.",
-      "src": "GELDMENU.PAS:753"
+      "src": "GELDMENU.PAS:754"
     },
     {
       "from": "tracking",
@@ -148,7 +148,7 @@
         "current += amount"
       ],
       "doc": "LAN match: book per company (owner 0 means ActiveCompany).",
-      "src": "GELDMENU.PAS:747"
+      "src": "GELDMENU.PAS:748"
     },
     {
       "from": "lan-tracking",
@@ -158,7 +158,7 @@
         "current += amount"
       ],
       "doc": "Further LAN bookings.",
-      "src": "GELDMENU.PAS:747"
+      "src": "GELDMENU.PAS:748"
     },
     {
       "from": "tracking",
@@ -174,7 +174,7 @@
         "RefreshFinanceTotalsIfVisible"
       ],
       "doc": "Totals refreshed, current rows copied to previous and zeroed.",
-      "src": "GELDMENU.PAS:1125"
+      "src": "GELDMENU.PAS:1126"
     },
     {
       "from": "lan-tracking",
@@ -188,7 +188,7 @@
         "SelectLanFinanceCompany"
       ],
       "doc": "Each LAN company's rows roll; the window reselects ActiveCompany.",
-      "src": "GELDMENU.PAS:1116"
+      "src": "GELDMENU.PAS:1117"
     },
     {
       "from": "tracking",
@@ -199,7 +199,7 @@
         "count += 1"
       ],
       "doc": "Ring not full: append.",
-      "src": "GELDMENU.PAS:1010"
+      "src": "GELDMENU.PAS:1011"
     },
     {
       "from": "tracking",
@@ -210,7 +210,7 @@
         "first = (first + 1) % 120"
       ],
       "doc": "Ring full: overwrite the oldest sample.",
-      "src": "GELDMENU.PAS:1012"
+      "src": "GELDMENU.PAS:1013"
     },
     {
       "from": "lan-tracking",
@@ -221,7 +221,7 @@
         "count += 1"
       ],
       "doc": "Samples are taken the same way in LAN games.",
-      "src": "GELDMENU.PAS:1010"
+      "src": "GELDMENU.PAS:1011"
     },
     {
       "from": "*",
@@ -232,7 +232,7 @@
         "previous = 0"
       ],
       "doc": "New game clears both years (and LanFinanceAccounts in MULTIPLAYER).",
-      "src": "GELDMENU.PAS:1087"
+      "src": "GELDMENU.PAS:1088"
     }
   ],
   "notes": [

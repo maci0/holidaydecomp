@@ -74,4 +74,4 @@ stateDiagram-v2
 ## Notes
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:139). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1812) and DATEN.ArmTimedEvent (DATEN.PAS:1800) instead (SCHIRM.PAS:1288). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1812) and DATEN.ArmTimedEvent (DATEN.PAS:1800) instead (SCHIRM.PAS:1292). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.

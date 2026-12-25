@@ -76,17 +76,17 @@ stateDiagram-v2
 | 0 | Main map | visit-build-menu |  | Build menu | Show the build palette for the active tool. |  |  | [`BAUMENU.PAS:1175`](../../../../src/main/BAUMENU.PAS#L1175) |
 | 1 | Options | visit-midi-playlist |  | MIDI playlist | Dispatch the music toggle to the playlist player. |  |  | [`OPTIONEN.PAS:261`](../../../../src/main/OPTIONEN.PAS#L261) |
 | 2 | Credits | visit-bitmap-button |  | Bitmap button | Delegate a click to the common bitmap button protocol. |  |  | [`CREDIT.PAS:108`](../../../../src/main/CREDIT.PAS#L108) |
-| 3 | Main map | visit-info-box |  | Info box | Open tile information at the map cursor. |  |  | [`SCHIRM.PAS:885`](../../../../src/main/SCHIRM.PAS#L885) |
+| 3 | Main map | visit-info-box |  | Info box | Open tile information at the map cursor. |  |  | [`SCHIRM.PAS:889`](../../../../src/main/SCHIRM.PAS#L889) |
 | 4 | Info box | visit-building-overview |  | Building overview | Open the overview from information-box action 8. |  |  | [`INFOBOXU.PAS:1116`](../../../../src/main/INFOBOXU.PAS#L1116) |
 | 5 | Main map | visit-options |  | Options | Open Options and acquire control of other windows. |  |  | [`OPTIONEN.PAS:577`](../../../../src/main/OPTIONEN.PAS#L577) |
 | 6 | Options | visit-high-scores |  | High scores | Open high scores from Options. |  |  | [`OPTIONEN.PAS:242`](../../../../src/main/OPTIONEN.PAS#L242) |
 | 7 | Options | visit-credits |  | Credits | Create the credits panel from Options. |  |  | [`OPTIONEN.PAS:254`](../../../../src/main/OPTIONEN.PAS#L254) |
 | 8 | Main map | visit-context-hints |  | Context hints | Request a caption from the context hint form. |  |  | [`HELP.PAS:70`](../../../../src/main/HELP.PAS#L70) |
-| 9 | Main map | visit-compass |  | Compass | Expand the compass using the selected main toggle. |  |  | [`SCHIRM.PAS:164`](../../../../src/main/SCHIRM.PAS#L164) |
-| 10 | Main map | visit-vertical-scrollbar |  | Vertical scrollbar | Dispatch a left press to the vertical map scrollbar. |  |  | [`SCHIRM.PAS:554`](../../../../src/main/SCHIRM.PAS#L554) |
+| 9 | Main map | visit-compass |  | Compass | Expand the compass using the selected main toggle. |  |  | [`SCHIRM.PAS:168`](../../../../src/main/SCHIRM.PAS#L168) |
+| 10 | Main map | visit-vertical-scrollbar |  | Vertical scrollbar | Dispatch a left press to the vertical map scrollbar. |  |  | [`SCHIRM.PAS:558`](../../../../src/main/SCHIRM.PAS#L558) |
 | 11 | Main map | visit-common-text |  | Common text | Load the shared caption and hint resources. |  |  | [`COMMONTX.PAS:76`](../../../../src/main/COMMONTX.PAS#L76) |
-| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1649`](../../../../src/main/SCHIRM.PAS#L1649) |
-| 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1192`](../../../../src/main/SCHIRM.PAS#L1192) |
+| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1653`](../../../../src/main/SCHIRM.PAS#L1653) |
+| 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1196`](../../../../src/main/SCHIRM.PAS#L1196) |
 
 ## Events
 

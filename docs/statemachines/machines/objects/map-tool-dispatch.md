@@ -68,7 +68,7 @@ stateDiagram-v2
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `click` | ApplySelectedMapTool | The player clicks the island map with a tool selected (SCHIRM.PAS:879). |
+| `click` | ApplySelectedMapTool | The player clicks the island map with a tool selected (SCHIRM.PAS:883). |
 
 ## Variables
 
@@ -92,7 +92,7 @@ stateDiagram-v2
 
 ## Notes
 
-- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:501). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:879), outside this slice.
+- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:501). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:883), outside this slice.
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.

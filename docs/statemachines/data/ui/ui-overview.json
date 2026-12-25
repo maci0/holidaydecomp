@@ -269,7 +269,7 @@
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:885",
+      "src": "SCHIRM.PAS:889",
       "event": "visit-info-box"
     },
     {
@@ -311,14 +311,14 @@
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:164",
+      "src": "SCHIRM.PAS:168",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:554",
+      "src": "SCHIRM.PAS:558",
       "event": "visit-vertical-scrollbar"
     },
     {
@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1649",
+      "src": "SCHIRM.PAS:1653",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1192",
+      "src": "SCHIRM.PAS:1196",
       "event": "visit-main-animation-timer"
     }
   ],

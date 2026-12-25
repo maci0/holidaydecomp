@@ -147,7 +147,7 @@
         "ShowFinanceWindow"
       ],
       "doc": "Open on the requested tab; SetFinanceViewMode only when it differs.",
-      "src": "GELDMENU.PAS:1238"
+      "src": "GELDMENU.PAS:1239"
     },
     {
       "from": "shown",
@@ -160,7 +160,7 @@
         "ShowFinanceWindow"
       ],
       "doc": "Reopening an open window refreshes it.",
-      "src": "GELDMENU.PAS:1240"
+      "src": "GELDMENU.PAS:1241"
     },
     {
       "from": "shown",
@@ -176,7 +176,7 @@
         "DrawFinanceMenuSelection"
       ],
       "doc": "Another tab: redraw and highlight the menu.",
-      "src": "GELDMENU.PAS:516"
+      "src": "GELDMENU.PAS:517"
     },
     {
       "from": "shown",
@@ -184,7 +184,7 @@
       "event": "select-tab",
       "guard": "requestedMode == mode",
       "doc": "Same tab via menu or number key: nothing happens.",
-      "src": "GELDMENU.PAS:514"
+      "src": "GELDMENU.PAS:515"
     },
     {
       "from": "shown",
@@ -194,14 +194,14 @@
         "CloseFinanceWindow"
       ],
       "doc": "Close: sound 14, mode button 4 deactivated, height 0.",
-      "src": "GELDMENU.PAS:1270"
+      "src": "GELDMENU.PAS:1271"
     },
     {
       "from": "shown",
       "to": "collapsed",
       "event": "title-press",
       "doc": "Title drag starts; the window shrinks to its title.",
-      "src": "GELDMENU.PAS:460"
+      "src": "GELDMENU.PAS:461"
     },
     {
       "from": "collapsed",
@@ -209,7 +209,7 @@
       "event": "title-release",
       "guard": "doubleClick == 0",
       "doc": "Release after a single click restores the height.",
-      "src": "GELDMENU.PAS:487"
+      "src": "GELDMENU.PAS:488"
     },
     {
       "from": "collapsed",
@@ -217,7 +217,7 @@
       "event": "title-release",
       "guard": "doubleClick != 0",
       "doc": "Release after a double click keeps it collapsed.",
-      "src": "GELDMENU.PAS:487"
+      "src": "GELDMENU.PAS:488"
     },
     {
       "from": "collapsed",
@@ -227,20 +227,20 @@
         "CloseFinanceWindow"
       ],
       "doc": "Escape or another close while collapsed.",
-      "src": "GELDMENU.PAS:1468"
+      "src": "GELDMENU.PAS:1469"
     },
     {
       "from": "shown",
       "to": "shown",
       "event": "space",
       "doc": "Space brings the main screen forward; the window stays open behind it.",
-      "src": "GELDMENU.PAS:1472"
+      "src": "GELDMENU.PAS:1473"
     }
   ],
   "notes": [
-    "Opened from DATEN.PAS:1694 (MAIN) and SESSION.PAS:563 (ENGLISH) as mode button 4; closed from DATEN.PAS:1639 and SESSION.PAS:508 when another mode is chosen.",
+    "Opened from DATEN.PAS:1694 (MAIN) and SESSION.PAS:570 (ENGLISH) as mode button 4; closed from DATEN.PAS:1639 and SESSION.PAS:515 when another mode is chosen.",
     "Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.",
-    "Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1495).",
+    "Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1496).",
     "What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger."
   ]
 }

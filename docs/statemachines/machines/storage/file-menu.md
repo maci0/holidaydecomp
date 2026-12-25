@@ -42,16 +42,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | show |  | Visible | Pause animation, disable other windows, initialize the controls and rebuild the file list. |  | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` `PopulateFileMenuMapList` | [`DATMENU.PAS:1092`](../../../../src/main/DATMENU.PAS#L1092) |
-| 1 | Visible | hide |  | Hidden | Destroy the list, free the background and restore enabled states. |  | `DATEN.RestoreWindowEnabledStates` | [`DATMENU.PAS:1153`](../../../../src/main/DATMENU.PAS#L1153) |
-| 2 | Visible | save | `!focused` | Visible | Focus and redraw the filename field on the first save activation. | `focused = 1` |  | [`DATMENU.PAS:900`](../../../../src/main/DATMENU.PAS#L900) |
-| 3 | Visible | save | `focused && validName` | Visible | Save the named map file, invalidate the cache and redraw the rebuilt list. |  | `MONITOR.SaveGameToFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:880`](../../../../src/main/DATMENU.PAS#L880) |
-| 4 | Visible | save | `focused && !validName` | Visible | Display an invalid filename error and refresh the image. |  | `MessageDlg` | [`DATMENU.PAS:887`](../../../../src/main/DATMENU.PAS#L887) |
-| 5 | Visible | load | `validRow` | Visible | Load the selected save, refresh the game windows and bring the file menu to the front. |  | `DATEN.RestoreMainMapScrollbarBackgrounds` `MONITOR.LoadSavedGame` `DATEN.RefreshGameWindowState` | [`DATMENU.PAS:914`](../../../../src/main/DATMENU.PAS#L914) |
-| 6 | Visible | load | `!validRow` | Visible | Leave the menu in place when there is no valid selected row. |  |  | [`DATMENU.PAS:910`](../../../../src/main/DATMENU.PAS#L910) |
-| 7 | Visible | delete | `english && validRow && !confirmDelete` | Visible | Dismiss the confirmation without deleting the map file. |  | `MessageDlg` | [`DATMENU.PAS:938`](../../../../src/main/DATMENU.PAS#L938) |
-| 8 | Visible | delete | `english && validRow && confirmDelete` | Visible | Attempt deletion, refresh the list and clear the filename field. |  | `DeleteFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:941`](../../../../src/main/DATMENU.PAS#L941) |
-| 9 | Visible | delete | `english && !validRow` | Visible | Skip the deletion prompt when there is no valid selected row. |  |  | [`DATMENU.PAS:931`](../../../../src/main/DATMENU.PAS#L931) |
+| 0 | Hidden | show |  | Visible | Pause animation, disable other windows, initialize the controls and rebuild the file list. |  | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` `PopulateFileMenuMapList` | [`DATMENU.PAS:1093`](../../../../src/main/DATMENU.PAS#L1093) |
+| 1 | Visible | hide |  | Hidden | Destroy the list, free the background and restore enabled states. |  | `DATEN.RestoreWindowEnabledStates` | [`DATMENU.PAS:1154`](../../../../src/main/DATMENU.PAS#L1154) |
+| 2 | Visible | save | `!focused` | Visible | Focus and redraw the filename field on the first save activation. | `focused = 1` |  | [`DATMENU.PAS:901`](../../../../src/main/DATMENU.PAS#L901) |
+| 3 | Visible | save | `focused && validName` | Visible | Save the named map file, invalidate the cache and redraw the rebuilt list. |  | `MONITOR.SaveGameToFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:881`](../../../../src/main/DATMENU.PAS#L881) |
+| 4 | Visible | save | `focused && !validName` | Visible | Display an invalid filename error and refresh the image. |  | `MessageDlg` | [`DATMENU.PAS:888`](../../../../src/main/DATMENU.PAS#L888) |
+| 5 | Visible | load | `validRow` | Visible | Load the selected save, refresh the game windows and bring the file menu to the front. |  | `DATEN.RestoreMainMapScrollbarBackgrounds` `MONITOR.LoadSavedGame` `DATEN.RefreshGameWindowState` | [`DATMENU.PAS:915`](../../../../src/main/DATMENU.PAS#L915) |
+| 6 | Visible | load | `!validRow` | Visible | Leave the menu in place when there is no valid selected row. |  |  | [`DATMENU.PAS:911`](../../../../src/main/DATMENU.PAS#L911) |
+| 7 | Visible | delete | `english && validRow && !confirmDelete` | Visible | Dismiss the confirmation without deleting the map file. |  | `MessageDlg` | [`DATMENU.PAS:939`](../../../../src/main/DATMENU.PAS#L939) |
+| 8 | Visible | delete | `english && validRow && confirmDelete` | Visible | Attempt deletion, refresh the list and clear the filename field. |  | `DeleteFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:942`](../../../../src/main/DATMENU.PAS#L942) |
+| 9 | Visible | delete | `english && !validRow` | Visible | Skip the deletion prompt when there is no valid selected row. |  |  | [`DATMENU.PAS:932`](../../../../src/main/DATMENU.PAS#L932) |
 
 ## Events
 

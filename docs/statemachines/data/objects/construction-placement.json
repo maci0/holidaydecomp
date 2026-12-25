@@ -148,7 +148,7 @@
         "AdjustActorBalance"
       ],
       "doc": "A palm is planted and paid for.",
-      "src": "WORLDOBJ.PAS:849"
+      "src": "WORLDOBJ.PAS:852"
     },
     {
       "from": "empty",
@@ -168,7 +168,7 @@
         "BAUMENU.RemoveBuildMenuChoice"
       ],
       "doc": "A one-off building is placed by the player: paid, the site appears and the build menu entry is removed.",
-      "src": "WORLDOBJ.PAS:864"
+      "src": "WORLDOBJ.PAS:867"
     },
     {
       "from": "empty",
@@ -183,7 +183,7 @@
         "AdjustActorBalance"
       ],
       "doc": "The building is paid for and its footprint becomes a construction site. Palms in the way are removed from the region count.",
-      "src": "WORLDOBJ.PAS:851"
+      "src": "WORLDOBJ.PAS:854"
     },
     {
       "from": "construction-site",
@@ -197,7 +197,7 @@
         "SCHLUSS.RemovePlacementNode"
       ],
       "doc": "A building in the special range triggers its event when it opens.",
-      "src": "WORLDOBJ.PAS:936"
+      "src": "WORLDOBJ.PAS:939"
     },
     {
       "from": "construction-site",
@@ -213,7 +213,7 @@
         "SCHLUSS.RemovePlacementNode"
       ],
       "doc": "A scenario 11 object raises the owner's rating by 30, capped at 100.",
-      "src": "WORLDOBJ.PAS:938"
+      "src": "WORLDOBJ.PAS:941"
     },
     {
       "from": "construction-site",
@@ -225,13 +225,13 @@
         "SCHLUSS.RemovePlacementNode"
       ],
       "doc": "The construction site becomes the finished building and the builders leave.",
-      "src": "WORLDOBJ.PAS:925"
+      "src": "WORLDOBJ.PAS:928"
     }
   ],
   "notes": [
-    "For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:931); not modelled.",
+    "For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:934); not modelled.",
     "How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.",
-    "The experimental MULTIPLAYER build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:942).",
-    "Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1082) is not modelled here."
+    "The experimental MULTIPLAYER build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:945).",
+    "Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1085) is not modelled here."
   ]
 }

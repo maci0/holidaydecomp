@@ -294,6 +294,6 @@
     "Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2231); the simulator folds them into the segment-end transition.",
     "In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2141), and only for vehicles on screen, so off-screen jams never clear this way.",
     "Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1064).",
-    "The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1337)."
+    "The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1341)."
   ]
 }

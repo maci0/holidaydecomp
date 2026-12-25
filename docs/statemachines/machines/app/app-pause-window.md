@@ -42,7 +42,7 @@ stateDiagram-v2
 | 0 | Game running | pause-button |  | Pause picture shown | The pause window is created and shown with Pause1.BMP. | `animation_running = 0`<br>`pause_button = 1` | `PAUSE.TPauseform.Create` `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`PAUSE.PAS:45`](../../../../src/main/PAUSE.PAS#L45) |
 | 1 | Pause picture shown | key |  | Pause form freed | Any key ends the pause. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` `DATEN.RestoreWindowEnabledStates` `SCHIRM.ResumeMainAnimationTimer` | [`PAUSE.PAS:90`](../../../../src/main/PAUSE.PAS#L90) |
 | 2 | Pause picture shown | click |  | Pause form freed | A click on the picture ends the pause. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` | [`PAUSE.PAS:84`](../../../../src/main/PAUSE.PAS#L84) |
-| 3 | Pause picture shown | pause-button-again |  | Pause form freed | Toggling the pause mode button off closes the window through the same routine. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` | [`SESSION.PAS:505`](../../../../src/main/SESSION.PAS#L505) |
+| 3 | Pause picture shown | pause-button-again |  | Pause form freed | Toggling the pause mode button off closes the window through the same routine. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` | [`SESSION.PAS:512`](../../../../src/main/SESSION.PAS#L512) |
 
 ## Events
 

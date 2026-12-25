@@ -41,7 +41,7 @@
       "type": "int",
       "init": 100000,
       "min": 1,
-      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:320) and the AI (BAUEN.PAS:1250)."
+      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:321) and the AI (BAUEN.PAS:1248)."
     },
     {
       "name": "loan_limit",
@@ -153,7 +153,7 @@
         "AdjustActorLoanBalance"
       ],
       "doc": "The bank grants the step: cash and loan both rise and the interest charge is recomputed.",
-      "src": "WORLDOBJ.PAS:216"
+      "src": "WORLDOBJ.PAS:219"
     },
     {
       "from": "*",
@@ -163,7 +163,7 @@
         "refused = 1"
       ],
       "doc": "Over the limit: the bank refuses and the refusal flag is set.",
-      "src": "WORLDOBJ.PAS:222"
+      "src": "WORLDOBJ.PAS:225"
     },
     {
       "from": "in-debt",
@@ -181,7 +181,7 @@
         "AdjustActorLoanBalance"
       ],
       "doc": "The last of the loan is paid. The loan clamps at 0 even if the step was larger. AI companies on difficulty 1 or 2 get part of the payment back.",
-      "src": "WORLDOBJ.PAS:230"
+      "src": "WORLDOBJ.PAS:233"
     },
     {
       "from": "in-debt",
@@ -199,20 +199,20 @@
         "AdjustActorLoanBalance"
       ],
       "doc": "A partial repayment lowers the loan and its interest.",
-      "src": "WORLDOBJ.PAS:232"
+      "src": "WORLDOBJ.PAS:235"
     },
     {
       "from": "*",
       "to": "*",
       "event": "repay",
       "doc": "Not enough cash, or no loan to repay: nothing happens.",
-      "src": "WORLDOBJ.PAS:230"
+      "src": "WORLDOBJ.PAS:233"
     }
   ],
   "notes": [
-    "AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:146); the simulator does not model the saturation.",
-    "The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:163) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.",
-    "While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:141), and GetActorBalance reports 100000000 so repayment always passes the cash check.",
+    "AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:149); the simulator does not model the saturation.",
+    "The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:166) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.",
+    "While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:144), and GetActorBalance reports 100000000 so repayment always passes the cash check.",
     "Retail uses Actor > 1 for the AI test; the experimental MULTIPLAYER build uses not IsHumanCompany(Actor)."
   ]
 }

@@ -180,28 +180,28 @@
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1296",
+      "src": "SCHIRM.PAS:1300",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1296",
+      "src": "SCHIRM.PAS:1300",
       "from": "world"
     },
     {
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:851",
+      "src": "WORLDOBJ.PAS:854",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:851",
+      "src": "WORLDOBJ.PAS:854",
       "from": "objects"
     },
     {

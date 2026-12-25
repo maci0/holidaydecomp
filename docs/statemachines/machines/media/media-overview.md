@@ -46,11 +46,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `ENDE.InitializeCommonTextResources` | [`GFX.PAS:1811`](../../../../src/main/GFX.PAS#L1811) |
-| 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GFX.PAS:1848`](../../../../src/main/GFX.PAS#L1848) |
-| 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GFX.PAS:1790`](../../../../src/main/GFX.PAS#L1790) |
-| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `BAUMENU.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GFX.PAS:1851`](../../../../src/main/GFX.PAS#L1851) |
-| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `BAUMENU.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GFX.PAS:1871`](../../../../src/main/GFX.PAS#L1871) |
+| 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `ENDE.InitializeCommonTextResources` | [`GFX.PAS:1812`](../../../../src/main/GFX.PAS#L1812) |
+| 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GFX.PAS:1849`](../../../../src/main/GFX.PAS#L1849) |
+| 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GFX.PAS:1791`](../../../../src/main/GFX.PAS#L1791) |
+| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `BAUMENU.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GFX.PAS:1852`](../../../../src/main/GFX.PAS#L1852) |
+| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `BAUMENU.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GFX.PAS:1872`](../../../../src/main/GFX.PAS#L1872) |
 
 ## Events
 

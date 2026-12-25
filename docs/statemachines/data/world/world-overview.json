@@ -87,7 +87,7 @@
     {
       "from": "entry-points",
       "to": "terrain-generation",
-      "src": "GFX.PAS:1838",
+      "src": "GFX.PAS:1839",
       "doc": "Terrain setup runs during map initialization.",
       "event": "initialize-terrain",
       "calls": [
@@ -97,7 +97,7 @@
     {
       "from": "entry-points",
       "to": "map-tool-dispatch-en",
-      "src": "SCHIRM.PAS:879",
+      "src": "SCHIRM.PAS:883",
       "doc": "World tools are applied from the main map interaction.",
       "event": "apply-map-tool",
       "calls": [
@@ -117,7 +117,7 @@
     {
       "from": "entry-points",
       "to": "overview-window",
-      "src": "SESSION.PAS:564",
+      "src": "SESSION.PAS:571",
       "doc": "Main mode button five opens the overview window.",
       "event": "open-overview",
       "calls": [
@@ -127,14 +127,14 @@
     {
       "from": "terrain-generation",
       "to": "entry-points",
-      "src": "GFX.PAS:1838",
+      "src": "GFX.PAS:1839",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "map-tool-dispatch-en",
       "to": "entry-points",
-      "src": "SCHIRM.PAS:879",
+      "src": "SCHIRM.PAS:883",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -148,7 +148,7 @@
     {
       "from": "overview-window",
       "to": "entry-points",
-      "src": "SESSION.PAS:564",
+      "src": "SESSION.PAS:571",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },

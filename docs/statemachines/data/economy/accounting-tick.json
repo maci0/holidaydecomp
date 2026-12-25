@@ -134,7 +134,7 @@
       "to": "check-day",
       "event": "accounting-timer",
       "doc": "The accounting timer fires.",
-      "src": "SCHIRM.PAS:1304"
+      "src": "SCHIRM.PAS:1308"
     },
     {
       "from": "check-day",
