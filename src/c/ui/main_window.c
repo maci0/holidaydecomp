@@ -224,8 +224,8 @@ void SetRoundedViewportOriginFromScrollCoordinates(THauptschirm *Window)
 /* ADDRESS: MAIN 0x0004074d */
 void SetScrollCoordinatesFromViewportOrigin(THauptschirm *Window)
 {
-    Window->ScrollCoordinateX = (int32_t)ViewportOriginXSigned + 250 - (int32_t)ViewportOriginYSigned;
-    Window->ScrollCoordinateY = (int32_t)ViewportOriginXSigned + (int32_t)ViewportOriginYSigned;
+    Window->ScrollCoordinateX = (int32_t)ViewportOriginXSigned + 250 - ViewportOriginYSigned;
+    Window->ScrollCoordinateY = ViewportOriginXSigned + (int32_t)ViewportOriginYSigned;
 }
 #endif
 
@@ -346,8 +346,8 @@ void DrawVerticalMapScrollbarThumb(THauptschirm *Window)
     uint16_t SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->NSScrollbild));
-    BitBlt(DestinationDC, 0, (int)VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 0, 16, SRCAND);
-    BitBlt(DestinationDC, 0, (int)VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 16, 16, SRCINVERT);
+    BitBlt(DestinationDC, 0, VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 0, 16, SRCAND);
+    BitBlt(DestinationDC, 0, VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 16, 16, SRCINVERT);
     TControl__Refresh(Window->NSScrollbild);
 }
 #endif
@@ -359,8 +359,8 @@ void RestoreVerticalMapScrollbarBackground(THauptschirm *Window)
     uint16_t SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(VerticalTrackBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->NSScrollbild));
-    BitBlt(DestinationDC, 0, (int)VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 0,
-           (int)VerticalMapScrollbarThumbY(Window), SRCCOPY);
+    BitBlt(DestinationDC, 0, VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 0,
+           VerticalMapScrollbarThumbY(Window), SRCCOPY);
 }
 #endif
 
@@ -411,14 +411,14 @@ void THauptschirm__NSScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shi
             TControl__Refresh(Self->NSScrollbild);
             StepVerticalMapScrollbar(1, Self);
             REPEAT_SCROLL(4);
-        } else if ((int32_t)Y < VerticalMapScrollbarThumbY(Self)) {
+        } else if (Y < VerticalMapScrollbarThumbY(Self)) {
             StepVerticalMapScrollbar(-16, Self);
             REPEAT_SCROLL(2);
-        } else if ((int32_t)Y > VerticalMapScrollbarThumbY(Self) + 15) {
+        } else if (Y > VerticalMapScrollbarThumbY(Self) + 15) {
             StepVerticalMapScrollbar(16, Self);
             REPEAT_SCROLL(3);
         } else {
-            Self->VerticalThumbGrabOffset = (int)((int32_t)Y - VerticalMapScrollbarThumbY(Self));
+            Self->VerticalThumbGrabOffset = Y - VerticalMapScrollbarThumbY(Self);
             Self->VerticalThumbDragging = 1;
             Self->PreviousThumbOffset = Y - Self->VerticalThumbGrabOffset;
         }
@@ -439,11 +439,10 @@ void THauptschirm__NSScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y,
             ThumbOffset = 0;
         else if (ThumbOffset > TRACK_HEIGHT - 14)
             ThumbOffset = TRACK_HEIGHT - 14;
-        StepVerticalMapScrollbar(
-            (int)(((int32_t)((TRACK_HEIGHT - 47) / 2) +
-                   (ThumbOffset - Self->PreviousThumbOffset) * (Self->VerticalMaximum - Self->VerticalMinimum)) /
-                  (TRACK_HEIGHT - 48)),
-            Self);
+        StepVerticalMapScrollbar((((TRACK_HEIGHT - 47) / 2) + (ThumbOffset - Self->PreviousThumbOffset) *
+                                                                  (Self->VerticalMaximum - Self->VerticalMinimum)) /
+                                     (TRACK_HEIGHT - 48),
+                                 Self);
         Self->PreviousThumbOffset = ThumbOffset;
     }
 }
@@ -525,8 +524,8 @@ void DrawHorizontalMapScrollbarThumb(THauptschirm *Window)
     uint16_t SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->WOScrollbild));
-    BitBlt(DestinationDC, (int)HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC, 0, 0, SRCAND);
-    BitBlt(DestinationDC, (int)HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
+    BitBlt(DestinationDC, HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC, 0, 0, SRCAND);
+    BitBlt(DestinationDC, HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
     TControl__Refresh(Window->WOScrollbild);
 }
 #endif
@@ -538,8 +537,8 @@ void RestoreHorizontalMapScrollbarBackground(THauptschirm *Window)
     uint16_t SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(HorizontalTrackBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->WOScrollbild));
-    BitBlt(DestinationDC, (int)HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC,
-           (int)HorizontalMapScrollbarThumbX(Window), 0, SRCCOPY);
+    BitBlt(DestinationDC, HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC,
+           HorizontalMapScrollbarThumbX(Window), 0, SRCCOPY);
 }
 #endif
 
@@ -583,14 +582,14 @@ void THauptschirm__WOScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shi
             TControl__Refresh(Self->WOScrollbild);
             StepHorizontalMapScrollbar(1, Self);
             REPEAT_SCROLL(8);
-        } else if ((int32_t)X < HorizontalMapScrollbarThumbX(Self)) {
+        } else if (X < HorizontalMapScrollbarThumbX(Self)) {
             StepHorizontalMapScrollbar(-18, Self);
             REPEAT_SCROLL(6);
-        } else if ((int32_t)X > HorizontalMapScrollbarThumbX(Self) + 15) {
+        } else if (X > HorizontalMapScrollbarThumbX(Self) + 15) {
             StepHorizontalMapScrollbar(18, Self);
             REPEAT_SCROLL(7);
         } else {
-            Self->HorizontalThumbGrabOffset = (int)((int32_t)X - HorizontalMapScrollbarThumbX(Self));
+            Self->HorizontalThumbGrabOffset = X - HorizontalMapScrollbarThumbX(Self);
             Self->HorizontalThumbDragging = 1;
             Self->PreviousThumbOffset = X - Self->HorizontalThumbGrabOffset;
         }
@@ -613,9 +612,9 @@ void THauptschirm__WOScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y,
         else if (ThumbOffset > TRACK_WIDTH - 14)
             ThumbOffset = TRACK_WIDTH - 14;
         StepHorizontalMapScrollbar(
-            (int)(((int32_t)((TRACK_WIDTH - 47) / 2) +
-                   (ThumbOffset - Self->PreviousThumbOffset) * (Self->HorizontalMaximum - Self->HorizontalMinimum)) /
-                  (TRACK_WIDTH - 48)),
+            (((TRACK_WIDTH - 47) / 2) +
+             (ThumbOffset - Self->PreviousThumbOffset) * (Self->HorizontalMaximum - Self->HorizontalMinimum)) /
+                (TRACK_WIDTH - 48),
             Self);
         Self->PreviousThumbOffset = ThumbOffset;
     }
@@ -779,11 +778,11 @@ void THauptschirm__UeberschriftMove(TObject Sender, uint8_t Shift, int X, int Y,
 {
     if ((Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&WindowDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - MainScreenFormPtr->Form.Width),
-                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
+        TControl__SetLeft(MinInt32(DisplayWidth - MainScreenFormPtr->Form.Width,
+                                   MaxInt32(0, WindowDragCursor.X - WindowDragOffset.X)),
                           MainScreenFormPtr);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - MainScreenFormPtr->Form.Height),
-                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
+        TControl__SetTop(MinInt32(DisplayHeight - MainScreenFormPtr->Form.Height,
+                                  MaxInt32(0, WindowDragCursor.Y - WindowDragOffset.Y)),
                          MainScreenFormPtr);
     }
 }
@@ -818,7 +817,7 @@ void NEAR ApplyMainControlLayoutRow(void *Control, int RowIndex)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00041ce9 */
 /* the middle of the screen, less half the window */
-#define CENTERED(ScreenSize, WindowSize) ((int)(ScreenSize) / 2 - (WindowSize) / 2)
+#define CENTERED(ScreenSize, WindowSize) ((ScreenSize) / 2 - (WindowSize) / 2)
 void ApplyMainWindowLayout(void *Window)
 {
     TControl__SetWidth(MainControlLayoutRows[WINDOW_ROW].Width, Window);
@@ -876,8 +875,8 @@ void DrawMainWindowHeading(TObject UnusedWindow)
         ->LayoutControlBounds[((TOverviewWindowView *)F.Tail.With)->LayoutIndex][OverviewItem]
 #define HAS_FOCUS(Window) (TWinControl__Focused(Window) || TWinControl__Focused(ContextHintFormPointer))
 #define IS_PREVIEW_MODE                                                                                                \
-    (((int)ActiveMapToolMode <= 21 && (int)ActiveMapToolMode >= 8) || ActiveMapToolMode == 6 || ActiveMapToolMode == 7)
-#define SHAKE(Edge) ((int32_t)MainScreenControl->Edge + (uint32_t)Random(7) - 3)
+    ((ActiveMapToolMode <= 21 && ActiveMapToolMode >= 8) || ActiveMapToolMode == 6 || ActiveMapToolMode == 7)
+#define SHAKE(Edge) (MainScreenControl->Edge + (uint32_t)Random(7) - 3)
 void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
 {
     uint16_t Unused3;
@@ -969,13 +968,13 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
                 UpdateClassZeroNodeTouristTiles();
                 break;
         }
-        if ((int32_t)Self->CalendarTicks >= GameSpeedPeriod * 6) {
+        if (Self->CalendarTicks >= GameSpeedPeriod * 6) {
             Self->CalendarTicks = 0;
             AdvanceCalendarDay(GameCalendar);
             DrawRightInfoText((FormatCalendarDate(F.Temp, GameCalendar), F.Temp));
             UpdateMidiPlayback();
         }
-        if ((int32_t)Self->AccountingTicks >= GameSpeedPeriod * 1) {
+        if (Self->AccountingTicks >= GameSpeedPeriod * 1) {
             Self->AccountingTicks = 0;
             DispatchAccountingTick();
         }
@@ -1443,13 +1442,11 @@ void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THa
                 break;
 #ifndef ENGLISH
             case 'N':
-                TTimer__SetInterval((uint16_t)MaxInt32(SHORTEST_ANIMATION_INTERVAL,
-                                                       (uint16_t)(TIMER_INTERVAL(Self->AnimationsTimer) - 10)),
+                TTimer__SetInterval(MaxInt32(SHORTEST_ANIMATION_INTERVAL, TIMER_INTERVAL(Self->AnimationsTimer) - 10),
                                     Self->AnimationsTimer);
                 break;
             case 'M':
-                TTimer__SetInterval((uint16_t)MinInt32(LONGEST_ANIMATION_INTERVAL,
-                                                       (uint16_t)(TIMER_INTERVAL(Self->AnimationsTimer) + 10)),
+                TTimer__SetInterval(MinInt32(LONGEST_ANIMATION_INTERVAL, TIMER_INTERVAL(Self->AnimationsTimer) + 10),
                                     Self->AnimationsTimer);
                 break;
 #endif

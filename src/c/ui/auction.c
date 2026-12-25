@@ -148,7 +148,7 @@ void ScheduleAuction(int32_t Selector, int32_t Amount)
 {
     AuctionAmount0 = Amount;
     AuctionLastBidAmount = AuctionAmount0;
-    AuctionSelector = (int)Selector;
+    AuctionSelector = Selector;
     TTimer__SetEnabled(1, AuctionForm->Timer2);
 }
 #endif
@@ -160,11 +160,11 @@ void ScheduleAuction(int32_t Selector, int32_t Amount)
 /* the news of a sponsored event or sold landmark, and the building it gives */
 #define AWARD_AUCTION(News, BuildingKind)                                                                              \
     QueueNewsMessage(News, AuctionBidder, 0, AuctionAmount0, 0, ViewportPosition, 0);                                  \
-    DispatchBuildingChoiceForActor(BuildingKind, (uint8_t)AuctionBidder)
+    DispatchBuildingChoiceForActor(BuildingKind, AuctionBidder)
 void NEAR SettleWinningAuctionBid(void)
 {
     int32_t ViewportPosition;
-    AdjustActorBalance(-AuctionAmount0, (uint8_t)AuctionBidder);
+    AdjustActorBalance(-AuctionAmount0, AuctionBidder);
     if (AuctionBidder == 1) {
         AddFinanceAccountValue(0x67, -AuctionAmount0, FinanceMenuFormPtr);
         RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr);
@@ -199,15 +199,14 @@ void NEAR SettleWinningAuctionBid(void)
             QueueNewsMessage(NEWS_RESORT_CHANGED_OWNER, LOW_WORD(TimedEventTable[BUILDING_AUCTION_EVENT].FirstNamePair),
                              AuctionBidder, AuctionAmount0, 0, TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition,
                              1);
-            SetBuildingFootprintOwner(TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition, (uint8_t)AuctionBidder);
-            AdjustActorBalance(AuctionAmount0,
-                               (uint8_t)LOW_WORD(TimedEventTable[BUILDING_AUCTION_EVENT].FirstNamePair));
+            SetBuildingFootprintOwner(TimedEventTable[BUILDING_AUCTION_EVENT].PackedPosition, AuctionBidder);
+            AdjustActorBalance(AuctionAmount0, LOW_WORD(TimedEventTable[BUILDING_AUCTION_EVENT].FirstNamePair));
             break;
         case 22:
             QueueNewsMessage(NEWS_RESORT_BOUGHT_OUT, LOW_WORD(TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair),
                              AuctionBidder, AuctionAmount0, 0, ViewportPosition, 0);
-            ReplaceActorOwnershipGridValue((uint8_t)LOW_WORD(TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair),
-                                           (uint8_t)AuctionBidder);
+            ReplaceActorOwnershipGridValue(LOW_WORD(TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair),
+                                           AuctionBidder);
             break;
         case 60:
             AWARD_AUCTION(NEWS_BIG_BEN_SOLD, 110);
@@ -242,17 +241,17 @@ void NEAR ResolveAuctionWithComputerBid(void)
                                        MaxInt32(AuctionAmounts[6], MaxInt32(AuctionAmounts[7], AuctionAmounts[8])))))) >
         AuctionAmounts[0]) {
         for (Attempt = 0; Attempt <= 100; Attempt++) {
-            Offer = AuctionAmounts[0] + AuctionAmounts[0] / 20 * (int32_t)Random(20);
+            Offer = AuctionAmounts[0] + AuctionAmounts[0] / 20 * Random(20);
             Bidder = Random(7) + 2;
-            if (AuctionAmounts[(int)Bidder] > Offer) {
+            if (AuctionAmounts[Bidder] > Offer) {
                 Attempt = 100; /* leaves the loop */
-                AuctionBidder = (int)Bidder;
+                AuctionBidder = Bidder;
                 AuctionAmounts[0] = Offer;
                 SettleWinningAuctionBid();
             }
         }
     } else if (AuctionSelector == AUCTION_LIQUIDATION)
-        ClearActorOwnedMapObjects((uint8_t)*(uint16_t *)&TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair);
+        ClearActorOwnedMapObjects(*(uint16_t *)&TimedEventTable[ACTOR_LIQUIDATION_EVENT].FirstNamePair);
 }
 #endif
 
@@ -275,8 +274,8 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
         ResolveAuctionWithComputerBid();
     else {
         COMPONENT_TAG(AuctionForm->Timer1) = 0;
-        TControl__SetTop((int)(DisplayHeight - 235) / 2, AuctionForm);
-        TControl__SetLeft((int)(DisplayWidth - 340) / 2, AuctionForm);
+        TControl__SetTop((DisplayHeight - 235) / 2, AuctionForm);
+        TControl__SetLeft((DisplayWidth - 340) / 2, AuctionForm);
         TForm__SetClientWidth(340, AuctionForm);
         TForm__SetClientHeight(316, AuctionForm);
         TControl__SetTop(16, AuctionForm->AuktionsImage);
@@ -305,7 +304,7 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
         CREATE_BITMAP(AuctionAnimationBitmap);
         LOAD_BITMAP(Temp, CODE_LITERAL(0x0DC2), AuctionAnimationBitmap); /* auktanim.BMP */
         CREATE_BITMAP(AuctionWorkBitmap);
-        LOAD_BITMAP(Temp, NewsMediaNames[(int)Selector].Image, AuctionWorkBitmap);
+        LOAD_BITMAP(Temp, NewsMediaNames[Selector].Image, AuctionWorkBitmap);
         SHOW_WORK_BITMAP(AuctionForm->AuktionsImage, 54, 42, 125, 125);
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 8, 128, 0, 1, AuctionTexts[8]);
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 22, 128, 0, 1, PRICE_TEXT(AuctionAmount0));
@@ -420,7 +419,7 @@ void TAuktionsform__Timer2Timer(TObject Sender, void *Self)
 {
     if (NewsSpeechOpen == 0) {
         TTimer__SetEnabled(0, AuctionForm->Timer2);
-        BeginAuction((int32_t)AuctionSelector, AuctionAmount0);
+        BeginAuction(AuctionSelector, AuctionAmount0);
     }
 }
 #endif
@@ -469,10 +468,10 @@ void TAuktionsform__Timer3Timer(TObject Sender, void *Self)
                 AuctionSideSpriteAnimating = 1;
         }
         if (TIMER_ENABLED(AuctionForm->Timer1) == 0) {
-            Bidder = (uint16_t)(Random(7) + 2);
-            if ((int32_t)AuctionBidder != Bidder && AuctionPressedRegion == 0 && Random(30) == 1 &&
-                AuctionAmounts[(int)Bidder] > AuctionAmount0)
-                RaiseAuctionBid((int)Bidder);
+            Bidder = Random(7) + 2;
+            if (AuctionBidder != Bidder && AuctionPressedRegion == 0 && Random(30) == 1 &&
+                AuctionAmounts[Bidder] > AuctionAmount0)
+                RaiseAuctionBid(Bidder);
         }
         if (AuctionForm->AuktionsImage->Visible == 1)
             DrawAuctionAnimationFrame();
@@ -509,12 +508,12 @@ void TAuktionsform__leisteMouseMove(TObject Sender, uint8_t Shift, int X, int Y,
 {
     if (AuctionPressedRegion == 5 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&WindowDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - AuctionForm->Form.Width),
-                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
-                          AuctionForm);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - AuctionForm->Form.Height),
-                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
-                         AuctionForm);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - AuctionForm->Form.Width, MaxInt32(0, WindowDragCursor.X - WindowDragOffset.X)),
+            AuctionForm);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - AuctionForm->Form.Height, MaxInt32(0, WindowDragCursor.Y - WindowDragOffset.Y)),
+            AuctionForm);
     }
 }
 #endif

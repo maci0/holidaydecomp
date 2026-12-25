@@ -139,12 +139,10 @@ void TSabowin__SaboimageMouseMove(TObject Sender, uint8_t Shift, int X, int Y, T
 {
     if (SabotagePressedControlIndex == 1 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&WindowDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, WindowDragCursor.X - WindowDragOffset.X)), Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, WindowDragCursor.Y - WindowDragOffset.Y)), Self);
     }
 }
 #endif
@@ -185,7 +183,7 @@ void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, i
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00053079 */
 #define REGION(Index) SabotageControlBounds[Index]
-#define SELECTED_ACTION SabotageActionTable[(int8_t)SelectedSabotageItem]
+#define SELECTED_ACTION SabotageActionTable[SelectedSabotageItem]
 #define DRAW_IN_REGION(Font, Index, Top, Centered, Text)                                                               \
     DrawBitmapText(Self->Saboimage, Font, REGION(Index)[0], Top, REGION(Index)[2] - REGION(Index)[0], 0, Centered, Text)
 void TSabowin__Textefestlegen(TSabowin *Self)
@@ -199,7 +197,7 @@ void TSabowin__Textefestlegen(TSabowin *Self)
     DRAW_IN_REGION(1, 1, REGION(1)[1], 1, SabotageHeadingPtr);
     DisplayRow = 0;
     for (ItemIndex = 0; ItemIndex <= 8; ItemIndex++) {
-        if (ItemIndex == (int8_t)SelectedSabotageItem) {
+        if (ItemIndex == SelectedSabotageItem) {
             DRAW_IN_REGION(11, 12, DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[ItemIndex].Name);
         } else
             DRAW_IN_REGION(9, 12, DisplayRow * 14 + REGION(12)[1], 0, SabotageActionTable[ItemIndex].Name);
@@ -317,7 +315,7 @@ void LoadSabotageData(void)
             ACTION.Cost = StrToInt(Line);
             READ_LINE(DataFile, Line);
             for (KindIndex = 0; KindIndex <= 5; KindIndex++) {
-                ALLOWED_KIND(KindIndex) = (uint16_t)StrToInt((SysCopy(Temp, Line, 1, 5), Temp));
+                ALLOWED_KIND(KindIndex) = StrToInt((SysCopy(Temp, Line, 1, 5), Temp));
                 SysDelete(Line, 1, 5);
             }
         } else

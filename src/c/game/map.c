@@ -690,7 +690,7 @@ void NEAR EnterCell(uint8_t NextTileX, uint8_t NextTileY, uint16_t Enclosing)
 #define IS_UNASSIGNED(HalfX, Y) (TileRegionIdHalfMap[HalfX][Y] == UNASSIGNED_REGION)
 #define HALF_X ((uint16_t)TileX / 2)
 #define NEAR_HALF_X(Step) (HALF_X Step)
-#define STEPPED(Sum) ((uint8_t)UNFOLDED(Sum))
+#define STEPPED(Sum) (UNFOLDED(Sum))
 #define FILL_FROM(X, Y, Next)                                                                                          \
     PushState(Next, ENCLOSING_FRAME);                                                                                  \
     EnterCell(X, Y, ENCLOSING_FRAME)
@@ -1008,7 +1008,7 @@ void RefreshTerrainTile(uint8_t X, uint8_t Y)
 
 /* the vertex height plus the slope kind's delta is the height at (X, Y); Delphi evaluates right operands first */
 #define CORNER_FITS(Corner, X, Y)                                                                                      \
-    (TerrainHeightMap[TileX][TileY] + (int)SlopeCornerHeightDeltas[SlopeKind][Corner] == TerrainHeightMap[X][Y])
+    (TerrainHeightMap[TileX][TileY] + SlopeCornerHeightDeltas[SlopeKind][Corner] == TerrainHeightMap[X][Y])
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001633bc */
@@ -1110,7 +1110,7 @@ void NEAR RasterizeTerrainPolygonEdge(TPoint EdgeStart, TPoint EdgeEnd, uint16_t
         Shared.Loop.Last = EdgeEnd.Y;
         for (AxisIndex = EdgeStart.Y + 1; AxisIndex <= Shared.Loop.Last; AxisIndex++) {
             CrossAxis = CrossAxis + Slope;
-            POLYGON_CENTRE(TerrainPolygonMask)[(int)ROUND(CrossAxis)][AxisIndex] = 1;
+            POLYGON_CENTRE(TerrainPolygonMask)[ROUND(CrossAxis)][AxisIndex] = 1;
         }
     } else {
         if (EdgeStart.X > EdgeEnd.X)
@@ -1124,7 +1124,7 @@ void NEAR RasterizeTerrainPolygonEdge(TPoint EdgeStart, TPoint EdgeEnd, uint16_t
         Shared.Loop.Last = EdgeEnd.X;
         for (AxisIndex = EdgeStart.X + 1; AxisIndex <= Shared.Loop.Last; AxisIndex++) {
             CrossAxis = CrossAxis + Slope;
-            EDGE_CELL(AxisIndex, (int)ROUND(CrossAxis)) = 1;
+            EDGE_CELL(AxisIndex, ROUND(CrossAxis)) = 1;
         }
     }
 }
@@ -1151,11 +1151,11 @@ void NEAR RaiseRandomTerrainPolygon(int CenterX, int CenterY, int Radius)
                 POLYGON_CELL(TerrainPolygonBackup) = POLYGON_HEIGHT;
             }
         }
-        MinusXMinusY.X = (int)LONG_NEGATED(Random(Radius) + 1);
-        MinusXMinusY.Y = (int)LONG_NEGATED(Random(Radius) + 1);
+        MinusXMinusY.X = LONG_NEGATED(Random(Radius) + 1);
+        MinusXMinusY.Y = LONG_NEGATED(Random(Radius) + 1);
         PlusXMinusY.X = Random(Radius) + 1;
-        PlusXMinusY.Y = (int)LONG_NEGATED(Random(Radius) + 1);
-        MinusXPlusY.X = (int)LONG_NEGATED(Random(Radius) + 1);
+        PlusXMinusY.Y = LONG_NEGATED(Random(Radius) + 1);
+        MinusXPlusY.X = LONG_NEGATED(Random(Radius) + 1);
         MinusXPlusY.Y = Random(Radius) + 1;
         PlusXPlusY.X = Random(Radius) + 1;
         PlusXPlusY.Y = Random(Radius) + 1;
@@ -1203,16 +1203,16 @@ void NEAR RaiseRandomTerrainPolygon(int CenterX, int CenterY, int Radius)
 /* ADDRESS: MAIN 0x00163c5c */
 /* a random value from the first of a terrain bound's columns up to the second */
 #define RANDOM_BETWEEN(Row, Low, High)                                                                                 \
-    ((int32_t)TerrainPathPointBounds[Row][Low] +                                                                       \
+    (TerrainPathPointBounds[Row][Low] +                                                                                \
      (int32_t)Random(TerrainPathPointBounds[Row][High] - TerrainPathPointBounds[Row][Low]))
 /* SegmentPercent of the way along the path segment, plus a random offset around zero */
 #define SEGMENT_LENGTH(Axis) (PathPoints[PathIndex + 1].Axis - PathPoints[PathIndex].Axis)
 #define JITTERED_PATH(Axis, JitterSlot)                                                                                \
-    ((int32_t)(SEGMENT_LENGTH(Axis) * SegmentPercent / 100 + PathPoints[PathIndex].Axis) +                             \
-     (int32_t)Random(PRESET(JitterSlot)) - (int32_t)((int)PRESET(9) / 2))
+    ((SEGMENT_LENGTH(Axis) * SegmentPercent / 100 + PathPoints[PathIndex].Axis) +                                      \
+     (int32_t)Random(PRESET(JitterSlot)) - ((int)PRESET(9) / 2))
 #define EXTRA_POLYGON_COORDINATE(Low, High)                                                                            \
-    ((int32_t)TerrainPathPointBounds[12][Low] +                                                                        \
-     (int32_t)(TerrainPathPointBounds[12][High] - TerrainPathPointBounds[12][Low]) * (int32_t)Random(101) / 100)
+    (TerrainPathPointBounds[12][Low] +                                                                                 \
+     (TerrainPathPointBounds[12][High] - TerrainPathPointBounds[12][Low]) * (int32_t)Random(101) / 100)
 void NEAR GenerateClosedPathTerrain(void)
 {
     TPoint PathPoints[13];
@@ -1291,9 +1291,8 @@ void NEAR GenerateScatteredTerrain(int CircleCount)
     int CircleIndex, LastCircle;
     LastCircle = CircleCount;
     for (CircleIndex = 1; CircleIndex <= LastCircle; CircleIndex++) {
-        ScatterTerrainPolygonsInCircle(Random(200) + 25, Random(200) + 25,
-                                       (int)((int32_t)(int)PRESET(1) + (int32_t)Random(10)),
-                                       (int)((int32_t)(int)PRESET(0) + (int32_t)Random(15)), 15);
+        ScatterTerrainPolygonsInCircle(Random(200) + 25, Random(200) + 25, (int)PRESET(1) + (int32_t)Random(10),
+                                       (int)PRESET(0) + (int32_t)Random(15), 15);
     }
 }
 #endif
@@ -1436,7 +1435,7 @@ uint16_t NEAR PlaceRiverSourcePair(TPoint *RiverCell, uint8_t *Direction)
 {
     uint16_t Result;
     TPoint AdjacentCell;
-    *Direction = (uint8_t)Random(CARDINAL_DIRECTION_COUNT);
+    *Direction = Random(CARDINAL_DIRECTION_COUNT);
     AdjacentCell = *RiverCell;
     StepCellInCardinalDirection(&AdjacentCell, *Direction);
     if (FlattenRiverSourcePair(*RiverCell, AdjacentCell, *Direction) == 0) {
@@ -1516,7 +1515,7 @@ uint16_t NEAR GetRiverCandidateHeightScore(int CandidateX, int CandidateY, uint1
 #define BLOCK(Try, Score)                                                                                              \
     Try = 0;                                                                                                           \
     Score = BLOCKED_HEIGHT_SCORE
-#define SAMPLED(Operation, Coordinate) (int)Operation((uint32_t)SampleDistance, (int32_t)(Coordinate))
+#define SAMPLED(Operation, Coordinate) Operation(SampleDistance, Coordinate)
 /* compares ever farther tiles until one direction has the lowest ground */
 uint8_t NEAR ChooseRiverDirectionByHeight(int TileY, int TileX, uint8_t IncomingDirection)
 {
@@ -1552,8 +1551,7 @@ uint8_t NEAR ChooseRiverDirectionByHeight(int TileY, int TileX, uint8_t Incoming
             PlusYScore = GetRiverCandidateHeightScore(TileX, SAMPLED(LONG_SUM, TileY), ENCLOSING_FRAME);
         if (TryPlusX == 1)
             PlusXScore = GetRiverCandidateHeightScore(SAMPLED(LONG_SUM, TileX), TileY, ENCLOSING_FRAME);
-        BestScore = MinInt32((uint32_t)MinusYScore,
-                             MinInt32((uint32_t)MinusXScore, MinInt32((uint32_t)PlusYScore, (uint32_t)PlusXScore)));
+        BestScore = MinInt32(MinusYScore, MinInt32(MinusXScore, MinInt32(PlusYScore, PlusXScore)));
         if (MinusYScore > BestScore) {
             BLOCK(TryMinusY, MinusYScore);
         }
@@ -1673,12 +1671,12 @@ void NEAR EraseFailedRiver(TPoint RiverCell, uint8_t Direction)
     uint16_t EraseResult;
     StepCellInCardinalDirection(&RiverCell, GetOppositeCardinalDirection(Direction));
     if (TerrainBaseKindMap[RiverCell.X][RiverCell.Y] >= FIRST_RIVER_BRIDGE_TERRAIN)
-        RefreshTerrainTile((uint8_t)RiverCell.X, (uint8_t)RiverCell.Y);
+        RefreshTerrainTile(RiverCell.X, RiverCell.Y);
     EraseResult = StepToAdjacentRiverTileForErasure(&RiverCell, ENCLOSING_FRAME);
     for (;;) {
         if (EraseResult != 0)
             break;
-        RefreshTerrainTile((uint8_t)RiverCell.X, (uint8_t)RiverCell.Y);
+        RefreshTerrainTile(RiverCell.X, RiverCell.Y);
         EraseResult = StepToAdjacentRiverTileForErasure(&RiverCell, ENCLOSING_FRAME);
     }
 }
@@ -1752,8 +1750,8 @@ void NEAR PopulateTerrainVariantsAndPalmTrees(void)
                     if (Random(100) < InitialPalmTreeChance) {
                         StructureTileKindMap[Col][Row] = PALM_TREE_TILE_KIND;
                         TileVisualVariantMap[Col][Row] =
-                            (int32_t)(int)(TileVisualVariantMap[Col][Row] *
-                                           (uint16_t)TileRenderDefinitionsPtr[PALM_TREE_TILE_KIND].FramePeriod) +
+                            (TileVisualVariantMap[Col][Row] *
+                             TileRenderDefinitionsPtr[PALM_TREE_TILE_KIND].FramePeriod) +
                             (int32_t)Random(TileRenderDefinitionsPtr[PALM_TREE_TILE_KIND].VariantCount);
                     }
             }
@@ -1774,7 +1772,7 @@ void NEAR SmoothTerrainHeights(void)
     uint16_t TileX, TileY;
     for (TileX = 1; TileX <= 249; TileX++) {
         for (TileY = 1; TileY <= 249; TileY++) {
-            HeightAboveNeighbours = (int16_t)HEIGHT_ABOVE_NEIGHBOURS(TileX, TileY);
+            HeightAboveNeighbours = HEIGHT_ABOVE_NEIGHBOURS(TileX, TileY);
             if (HeightAboveNeighbours >= 3)
                 LowerHeightAboveZero(TileX, TileY);
             else if (HeightAboveNeighbours <= -3)
@@ -1783,7 +1781,7 @@ void NEAR SmoothTerrainHeights(void)
     }
     for (TileX = 249; TileX >= 1; TileX--) {
         for (TileY = 249; TileY >= 1; TileY--) {
-            HeightAboveNeighbours = (int16_t)HEIGHT_ABOVE_NEIGHBOURS(TileX, TileY);
+            HeightAboveNeighbours = HEIGHT_ABOVE_NEIGHBOURS(TileX, TileY);
             if (HeightAboveNeighbours >= 3)
                 LowerHeightAboveZero(TileX, TileY);
             else if (HeightAboveNeighbours <= -3)
@@ -1928,7 +1926,7 @@ void NEAR ReadMapDataGrid(uint16_t (*Grid)[5], uint16_t Enclosing)
     uint16_t Row, Column;
     for (Row = 0; Row <= 4; Row++) {
         for (Column = 0; Column <= 4; Column++) {
-            Grid[Row][Column] = (uint16_t)ReadInteger(MAP_FILE);
+            Grid[Row][Column] = ReadInteger(MAP_FILE);
             ReadEnd(MAP_FILE);
         }
         ReadLnEnd(MAP_FILE);

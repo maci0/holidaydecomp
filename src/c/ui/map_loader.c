@@ -231,7 +231,7 @@ void TLadenForm__InitializeMapLoader(TLadenForm *Self)
     TControl__SetTop(0, Self->Bild);
     TControl__SetLeft(0, Self->Bild);
     TControl__SetTop(DisplayHeight - Self->Form.Height, Self);
-    TControl__SetLeft((int)(DisplayWidth - Self->Form.Width) / 2, Self);
+    TControl__SetLeft((DisplayWidth - Self->Form.Width) / 2, Self);
     TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
     ENABLE_CONTROL(MapList);
     if (TBitmapList__CanScrollBackward(&Self->MapList))

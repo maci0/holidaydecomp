@@ -32,8 +32,7 @@ uint16_t NEAR ResolveAdjacentHarborHeading(uint16_t ActorIndex)
 /* ADDRESS: MAIN 0x001300ef */
 /* The steps from Position to a map corner; the Y part is formed first. */
 #define CORNER_DISTANCE(Corner)                                                                                        \
-    (__abs__((int)LOW_WORD(Position) - (int)MapCorners[Corner].X) +                                                    \
-     __abs__((int)HIGH_WORD(Position) - (int)MapCorners[Corner].Y))
+    (__abs__(LOW_WORD(Position) - MapCorners[Corner].X) + __abs__(HIGH_WORD(Position) - MapCorners[Corner].Y))
 int32_t GetNearestMapCorner(int32_t Position)
 {
     int CornerIndex;
@@ -71,8 +70,8 @@ uint8_t NEAR IsActorDirectionBlocked(int Direction, uint16_t ActorIndex)
 {
     int NextTileY, NextTileX;
     if (Direction >= 0 && Direction <= 7) {
-        NextTileX = (int)Slots[ActorIndex].TileX + MotionDeltas[Direction].X;
-        NextTileY = (int)Slots[ActorIndex].TileY + MotionDeltas[Direction].Y;
+        NextTileX = Slots[ActorIndex].TileX + MotionDeltas[Direction].X;
+        NextTileY = Slots[ActorIndex].TileY + MotionDeltas[Direction].Y;
         if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) == 2 && /* water */
             ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) == 16 &&
             ReadBoundedStructureTileKind(NextTileX, NextTileY) == 255 &&
@@ -92,8 +91,8 @@ uint8_t NEAR IsActorDirectionTerrainBlocked(int Direction, uint16_t ActorIndex)
 {
     int NextTileY, NextTileX;
     if (Direction >= 0 && Direction <= 7) {
-        NextTileX = (int)Slots[ActorIndex].TileX + MotionDeltas[Direction].X;
-        NextTileY = (int)Slots[ActorIndex].TileY + MotionDeltas[Direction].Y;
+        NextTileX = Slots[ActorIndex].TileX + MotionDeltas[Direction].X;
+        NextTileY = Slots[ActorIndex].TileY + MotionDeltas[Direction].Y;
         if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) == 2 && /* water */
             ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) == 16 &&
             ReadBoundedStructureTileKind(NextTileX, NextTileY) == 255)
@@ -111,8 +110,8 @@ uint8_t NEAR IsActorDirectionTerrainBlocked(int Direction, uint16_t ActorIndex)
 uint8_t NEAR CanActorStepToClearTile(uint16_t Direction, uint16_t ActorIndex)
 {
     int NextTileY, NextTileX;
-    NextTileX = (int)Slots[ActorIndex].TileX + MotionDeltas[Direction].X;
-    NextTileY = (int)Slots[ActorIndex].TileY + MotionDeltas[Direction].Y;
+    NextTileX = Slots[ActorIndex].TileX + MotionDeltas[Direction].X;
+    NextTileY = Slots[ActorIndex].TileY + MotionDeltas[Direction].Y;
     if (IsActorNavigationTileClear(NextTileY, NextTileX, ActorIndex))
         return 1;
     return 0;
@@ -126,8 +125,8 @@ void ChooseRandomActorTargetOrRemove(int SearchWidth, uint16_t ActorIndex, int L
     int AttemptIndex, TargetY, TargetX, Last;
     Last = LastAttempt;
     for (AttemptIndex = 0; AttemptIndex <= Last; AttemptIndex++) {
-        TargetX = (int32_t)(int)Slots[ActorIndex].TileX + (int32_t)Random(SearchWidth) - (SearchWidth - 1) / 2;
-        TargetY = (int32_t)(int)Slots[ActorIndex].TileY + (int32_t)Random(SearchWidth) - (SearchWidth - 1) / 2;
+        TargetX = Slots[ActorIndex].TileX + (int32_t)Random(SearchWidth) - (SearchWidth - 1) / 2;
+        TargetY = Slots[ActorIndex].TileY + (int32_t)Random(SearchWidth) - (SearchWidth - 1) / 2;
         if (IsActorNavigationTileClear(TargetY, TargetX, ActorIndex)) {
             AttemptIndex = LastAttempt;
             Slots[ActorIndex].KindSpecificFirstWord = TargetX;
@@ -185,8 +184,8 @@ void NEAR ChooseActorDetourOrRemove(uint16_t ActorIndex)
         Clear = 1;
         Direction = TURNED_HEADING;
         for (ProbeIndex = 0; ProbeIndex <= 9; ProbeIndex++) {
-            ProbeTile.X = Slots[ActorIndex].TileX + (uint16_t)MotionDeltas[Direction].X * ProbeIndex;
-            ProbeTile.Y = Slots[ActorIndex].TileY + (uint16_t)MotionDeltas[Direction].Y * ProbeIndex;
+            ProbeTile.X = Slots[ActorIndex].TileX + MotionDeltas[Direction].X * ProbeIndex;
+            ProbeTile.Y = Slots[ActorIndex].TileY + MotionDeltas[Direction].Y * ProbeIndex;
             if (IS_BLOCKED(ProbeTile)) {
                 Clear = 0;
                 break;
@@ -483,13 +482,13 @@ void UpdateActorTwoStepNegativeXOffsets(uint16_t ActorIndex)
 #define ACTOR_TILE PrimaryActorTileStateMap[SLOT.TileX][SLOT.TileY]
 #define TILE_EMPTY 255
 #define NEXT_FRAME SLOT.KindSpecificState++
-#define ENDED ((int32_t)(int)SLOT.KindSpecificState >= SLOT.KindSpecificValue)
+#define ENDED (SLOT.KindSpecificState >= SLOT.KindSpecificValue)
 #define SHOW_SPRITE(Sprite) SLOT.SpriteIndex = (Sprite)
 #define SHOW_CYCLED_SPRITE(Frame, First)                                                                               \
     _AX = (Frame);                                                                                                     \
-    SLOT.SpriteIndex = ActorSpriteCycle[(int)(_AX += (First))] + 24
+    SLOT.SpriteIndex = ActorSpriteCycle[_AX += (First)] + 24
 /* the frame, one step on for each tile to the south or east */
-#define STAGGERED_FRAME ((int)SLOT.KindSpecificState + (int)SLOT.TileX + (int)SLOT.TileY)
+#define STAGGERED_FRAME (SLOT.KindSpecificState + SLOT.TileX + SLOT.TileY)
 /* one tile on in the actor's direction */
 #define MOVE_ON                                                                                                        \
     SLOT.TileX = SLOT.TileX + MOTION_DELTA.X;                                                                          \
@@ -508,26 +507,26 @@ void UpdateActorTwoStepNegativeXOffsets(uint16_t ActorIndex)
      Frames[MOTION][(uint16_t)SLOT.KindSpecificValue].Y == 15)
 #define FIND_ROUTE                                                                                                     \
     ActorRouteMask = 0;                                                                                                \
-    if ((int)SLOT.TileX > (int)SLOT.KindSpecificFirstWord)                                                             \
+    if (SLOT.TileX > SLOT.KindSpecificFirstWord)                                                                       \
         ActorRouteMask = ActorRouteMask + 1;                                                                           \
-    if ((int)SLOT.TileX < (int)SLOT.KindSpecificFirstWord)                                                             \
+    if (SLOT.TileX < SLOT.KindSpecificFirstWord)                                                                       \
         ActorRouteMask = ActorRouteMask + 2;                                                                           \
-    if ((int)SLOT.TileY > (int)SLOT.KindSpecificSecondWord)                                                            \
+    if (SLOT.TileY > SLOT.KindSpecificSecondWord)                                                                      \
         ActorRouteMask = ActorRouteMask + 4;                                                                           \
-    if ((int)SLOT.TileY < (int)SLOT.KindSpecificSecondWord)                                                            \
+    if (SLOT.TileY < SLOT.KindSpecificSecondWord)                                                                      \
     ActorRouteMask = ActorRouteMask + 8
 #define TARGET_REACHED (RouteMotions[ActorRouteMask] == 255)
 #define TURN_TO_TARGET                                                                                                 \
     MOTION = RouteMotions[ActorRouteMask];                                                                             \
     SLOT.KindSpecificValue = MotionStartFrames[MOTION]
-#define IS_AT(X, Y) (RIGHT_FIRST(_DX, (int)SLOT.TileX, ==, X) && RIGHT_FIRST(_DX, (int)SLOT.TileY, ==, Y))
-#define NEXT_X ((int)SLOT.TileX + MOTION_DELTA.X)
-#define NEXT_Y ((int)SLOT.TileY + MOTION_DELTA.Y)
+#define IS_AT(X, Y) (RIGHT_FIRST(_DX, SLOT.TileX, ==, X) && RIGHT_FIRST(_DX, SLOT.TileY, ==, Y))
+#define NEXT_X (SLOT.TileX + MOTION_DELTA.X)
+#define NEXT_Y (SLOT.TileY + MOTION_DELTA.Y)
 #define RESTART_WALK                                                                                                   \
     if (SLOT.KindSpecificFirstWord == 0)                                                                               \
         RemoveActorSlot(ActorIndex);                                                                                   \
     SLOT.KindSpecificState = 1
-#define SHOW_WALKER(Kind) SHOW_SPRITE(FacingSpriteBases[MapFacing][(Kind) - 53] + (int)SLOT.KindSpecificState)
+#define SHOW_WALKER(Kind) SHOW_SPRITE(FacingSpriteBases[MapFacing][(Kind) - 53] + SLOT.KindSpecificState)
 /* a surfer: from target to target, a new one when it cannot go on */
 static void AdvanceSurfer(uint16_t ActorIndex)
 {
@@ -621,8 +620,8 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                     SpawnedWhaleCount--;
                     ACTOR_TILE = TILE_EMPTY;
                 } else {
-                    SHOW_CYCLED_SPRITE((int)SLOT.KindSpecificState % 28, 22);
-                    if ((int)SLOT.KindSpecificState % 28 == 0) {
+                    SHOW_CYCLED_SPRITE(SLOT.KindSpecificState % 28, 22);
+                    if (SLOT.KindSpecificState % 28 == 0) {
                         Probe.X = SLOT.TileX + WhaleSteps[MapFacing].X;
                         Probe.Y = SLOT.TileY + WhaleSteps[MapFacing].Y;
                         if (Probe.X > 0 && Probe.X < LAST_MAP_TILE && Probe.Y > 0 && Probe.Y < LAST_MAP_TILE) {
@@ -665,7 +664,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 239);
+                    SHOW_SPRITE(SLOT.KindSpecificState / 2 + 239);
                 }
                 break;
             case SHARK_ACTOR:
@@ -725,7 +724,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 359);
+                    SHOW_SPRITE(SLOT.KindSpecificState / 2 + 359);
                 }
                 break;
             case 40:
@@ -733,7 +732,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 8 + 364);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 8 + 364);
                 }
                 break;
             case 41:
@@ -770,7 +769,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                     case 0: /* rising; KindSpecificTailWord is the altitude */
                         if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
                             PlaySoundEffect(29);
-                        if ((int)SLOT.KindSpecificTailWord < 220)
+                        if (SLOT.KindSpecificTailWord < 220)
                             SLOT.KindSpecificTailWord = SLOT.KindSpecificTailWord + 3;
                         else {
                             SLOT.KindSpecificFirstWord = 2;
@@ -781,9 +780,9 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                         }
                         break;
                     case 1: /* landing */
-                        if ((int)SLOT.KindSpecificTailWord > 0) {
+                        if (SLOT.KindSpecificTailWord > 0) {
                             SLOT.KindSpecificTailWord = SLOT.KindSpecificTailWord - 3;
-                            if ((int)SLOT.KindSpecificTailWord <= 0) {
+                            if (SLOT.KindSpecificTailWord <= 0) {
                                 SLOT.KindSpecificTailWord = 0;
                                 SLOT.KindSpecificFirstWord = 4;
                                 SLOT.KindSpecificState = 20;
@@ -792,7 +791,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                         break;
                     case 2: /* a circuit of KindSpecificSecondWord more legs, OriginTileX tiles each */
                         SLOT.KindSpecificValue++;
-                        if (SLOT.KindSpecificValue > (int32_t)CoordinateFrameRanges[MOTION].LastFrame) {
+                        if (SLOT.KindSpecificValue > CoordinateFrameRanges[MOTION].LastFrame) {
                             SLOT.KindSpecificValue = 0;
                             MOVE_ON;
                             SHADOW.TileX = SLOT.TileX;
@@ -800,7 +799,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                         }
                         if (IS_CENTERED(CoordinateFrames)) {
                             SLOT.OriginTileY++;
-                            if ((int)SLOT.OriginTileY == (int)SLOT.OriginTileX) {
+                            if (SLOT.OriginTileY == SLOT.OriginTileX) {
                                 SLOT.OriginTileY = 0;
                                 MOTION = AdjustOctantDirectionOnce(MOTION + 1);
                                 SLOT.KindSpecificSecondWord--;
@@ -936,7 +935,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 2 + 502);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 2 + 502);
                 }
                 break;
             case 60:
@@ -944,7 +943,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 504);
+                    SHOW_SPRITE(SLOT.KindSpecificState / 2 + 504);
                 }
                 break;
             case 61:
@@ -952,7 +951,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 514);
+                    SHOW_SPRITE(SLOT.KindSpecificState / 2 + 514);
                 }
                 break;
             case 62:
@@ -960,7 +959,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 524);
+                    SHOW_SPRITE(SLOT.KindSpecificState / 2 + 524);
                 }
                 break;
             case 63:
@@ -968,7 +967,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 533);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 533);
                 }
                 break;
             case 64:
@@ -976,7 +975,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState / 2 + 543);
+                    SHOW_SPRITE(SLOT.KindSpecificState / 2 + 543);
                 }
                 break;
             case 65:
@@ -984,7 +983,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 553);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 553);
                 }
                 break;
             case 66:
@@ -992,7 +991,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 563);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 563);
                 }
                 break;
             case 67:
@@ -1000,7 +999,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 573);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 573);
                 }
                 break;
             case 68:
@@ -1008,7 +1007,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 583);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 583);
                 }
                 break;
             case 69:
@@ -1090,7 +1089,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 663);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 663);
                 }
                 break;
             case 78:
@@ -1098,7 +1097,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 673);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 673);
                 }
                 break;
             case 79:
@@ -1106,7 +1105,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 663);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 663);
                 }
                 break;
             case 80:
@@ -1114,7 +1113,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
-                    SHOW_SPRITE((int)SLOT.KindSpecificState % 10 + 663);
+                    SHOW_SPRITE(SLOT.KindSpecificState % 10 + 663);
                 }
                 break;
         }
@@ -1156,7 +1155,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
             NEXT_FRAME;
             if (ENDED)
                 SLOT.KindSpecificState = 0;
-            SHOW_SPRITE((SLOT.Kind - 43) * 3 + 399 + (int)SLOT.KindSpecificState / 10);
+            SHOW_SPRITE((SLOT.Kind - 43) * 3 + 399 + SLOT.KindSpecificState / 10);
             break;
     }
 }

@@ -68,7 +68,7 @@ int32_t NEAR ComputeRandomizedBidBudget(uint16_t Enclosing)
     if (BID_AMOUNT > AvailableFunds)
         Result = 0;
     else
-        Result = (int32_t)Random(1000) * (MinInt32(AvailableFunds, BID_AMOUNT * 3) - BID_AMOUNT) / 999 + BID_AMOUNT;
+        Result = Random(1000) * (MinInt32(AvailableFunds, BID_AMOUNT * 3) - BID_AMOUNT) / 999 + BID_AMOUNT;
     return Result;
 }
 #endif
@@ -118,7 +118,7 @@ void InitializeAuctionBidLimits(int32_t Amount)
 {
     int ActorIndex;
     for (ActorIndex = 1; ActorIndex <= 8; ActorIndex++) {
-        AuctionBidLimits[ActorIndex] = ComputeActorAuctionBidLimit((uint8_t)ActorIndex, Amount);
+        AuctionBidLimits[ActorIndex] = ComputeActorAuctionBidLimit(ActorIndex, Amount);
     }
 }
 #endif
@@ -279,7 +279,7 @@ uint8_t NEAR TrySelectActorBuildCategory(int32_t RegionValue, int32_t Threshold,
     TrySelectActorBuildCategory(Value, Threshold, Category, ENCLOSING_FRAME)
 /* three fifths of the region's capacity, blurred by up to Spread */
 #define TRY_SHARE(Value, Spread, Category)                                                                             \
-    TRY_CATEGORY((Value) + (uint32_t)Random(Spread), With->Boards[0].Total * 3 / 5, Category)
+    TRY_CATEGORY((Value) + Random(Spread), With->Boards[0].Total * 3 / 5, Category)
 #define CATEGORY_VALUE(Category) With->Boards[0].CategoryValues[(Category) - 3]
 uint8_t NEAR ChooseActorBuildCategory(uint8_t Actor)
 {
@@ -302,7 +302,7 @@ uint8_t NEAR ChooseActorBuildCategory(uint8_t Actor)
         if (TRY_CATEGORY(CATEGORY_VALUE(6), With->Boards[0].Total, 0) == 0 &&
             TRY_SHARE(CATEGORY_VALUE(7), 50, 1) == 0 && TRY_SHARE(CATEGORY_VALUE(8), 50, 2) == 0 &&
             TRY_SHARE(CATEGORY_VALUE(9), 50, 3) == 0 &&
-            TRY_CATEGORY((uint16_t)(With->TileCountBalancePercent + Random(20)), 51, 4) == 0 &&
+            TRY_CATEGORY(With->TileCountBalancePercent + Random(20), 51, 4) == 0 &&
             TRY_SHARE(CATEGORY_VALUE(5), 40, 4) == 0 && TRY_SHARE(CATEGORY_VALUE(4), 40, 5) == 0 &&
             TRY_SHARE(With->Boards[0].CategoryRows[1].Total, 40, 6) == 0 && TRY_SHARE(CATEGORY_VALUE(3), 40, 7) == 0 &&
             TRY_SHARE(With->Boards[0].CategoryRows[2].Total, 40, 9) == 0 &&
@@ -366,8 +366,7 @@ uint8_t NEAR HasActorRoadCoverage(uint8_t Actor, int TileX, int TileY, uint8_t W
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00150e30 */
 /* a step of up to two tiles either way, kept on the map */
-#define NEARBY_COORDINATE(Coordinate)                                                                                  \
-    MinInt32(LAST_MAP_TILE, MaxInt32(0, (int32_t)((Coordinate) - 1 - 1) + (int32_t)(uint16_t)Random(5)))
+#define NEARBY_COORDINATE(Coordinate) MinInt32(LAST_MAP_TILE, MaxInt32(0, ((Coordinate) - 1 - 1) + (int32_t)Random(5)))
 uint8_t NEAR FindActorBuildSeedInRegion(uint8_t Actor, int32_t *Seed)
 {
     uint8_t SeedFound;
@@ -381,7 +380,7 @@ uint8_t NEAR FindActorBuildSeedInRegion(uint8_t Actor, int32_t *Seed)
     while (SeedFound == 0 && Attempts < 100) {
         CandidateX = NEARBY_COORDINATE(CandidateX);
         CandidateY = NEARBY_COORDINATE(CandidateY);
-        if ((int32_t)SeedRegionId == (int32_t)(int)GetRegionIdAtCell(CandidateX, CandidateY)) {
+        if (SeedRegionId == (int32_t)(int)GetRegionIdAtCell(CandidateX, CandidateY)) {
             if ((*(uint8_t *NEAR *)&AIBuildBeforeCoverageFlags)[Actor - 2] != 0) {
                 SeedFound = 1;
                 ((TPoint *)Seed)->X = CandidateX;
@@ -503,13 +502,13 @@ uint8_t NEAR IsValidActorBuildSite(int SiteX, int SiteY, uint16_t Enclosing)
 {
     uint8_t Result;
     Result = 0;
-    if ((uint32_t)SEED_REGION(Enclosing) == (int32_t)(int)GetRegionIdAtCell(SiteX, SiteY)) {
+    if (SEED_REGION(Enclosing) == (int32_t)(int)GetRegionIdAtCell(SiteX, SiteY)) {
         if (IsBuildFootprintTerrainClear(ENCLOSING_FRAME) != 0) {
             if (AIBuildBeforeCoverageFlagBytes[SEARCHING_ACTOR(Enclosing) - 2] != 0)
                 Result = 1;
             else if (HasActorRoadCoverage(SEARCHING_ACTOR(Enclosing), SiteX, SiteY,
-                                          (uint8_t)Footprints[SEARCH_KIND(Enclosing)].Width,
-                                          (uint8_t)Footprints[SEARCH_KIND(Enclosing)].Height) != 0) {
+                                          Footprints[SEARCH_KIND(Enclosing)].Width,
+                                          Footprints[SEARCH_KIND(Enclosing)].Height) != 0) {
                 if (MeetsActorBuildSiteRules(ENCLOSING_FRAME) != 0)
                     Result = 1;
             }
@@ -727,7 +726,7 @@ uint8_t NEAR StepActorFootprintLeveling(uint8_t Actor)
 #define ROUTE_POINTS(Points) (*(TPoint * NEAR *)&(Points) - 2)
 #define QUEUE_ROUTE(Point, Direction)                                                                                  \
     AppendCoordinateQueueEntry(&RouteCandidateQueues[Actor - 2], (Point).Y, (Point).X, Direction)
-#define TURNED(Direction, Turns) ((uint8_t)((Direction + (Turns)) % 4)) /* quarter turns */
+#define TURNED(Direction, Turns) ((Direction + (Turns)) % 4) /* quarter turns */
 #define IS_LEVEL(Point) (GetMinCellHeight((Point).X, (Point).Y) == GetMaxCellHeight((Point).X, (Point).Y))
 /* builds a road from the actor's route start and queues the directions to go on from */
 uint8_t NEAR ExtendActorBuildRoute(uint8_t Actor)
@@ -869,16 +868,16 @@ uint8_t NEAR FindActorStartingIsland(uint8_t Actor)
         Attempts++;
         switch (Random(4)) {
             case 0:
-                Candidate.X = MinInt32(250, (int32_t)Candidate.X + (int32_t)Random(20));
+                Candidate.X = MinInt32(250, Candidate.X + (int32_t)Random(20));
                 break;
             case 1:
-                Candidate.X = MaxInt32(0, (int32_t)Candidate.X - (int32_t)Random(20));
+                Candidate.X = MaxInt32(0, Candidate.X - (int32_t)Random(20));
                 break;
             case 2:
-                Candidate.Y = MinInt32(250, (int32_t)Candidate.Y + (int32_t)Random(20));
+                Candidate.Y = MinInt32(250, Candidate.Y + (int32_t)Random(20));
                 break;
             case 3:
-                Candidate.Y = MaxInt32(0, (int32_t)Candidate.Y - (int32_t)Random(20));
+                Candidate.Y = MaxInt32(0, Candidate.Y - (int32_t)Random(20));
                 break;
         }
         RegionId = GetRegionIdAtCell(Candidate.X, Candidate.Y);
@@ -907,22 +906,22 @@ uint8_t NEAR FindDifferentIslandForActor(uint8_t Actor)
     InitialRegion = FindRegionById(InitialRegionId);
     Attempts = 0;
     while ((GetRegionIdAtCell(Candidate.X, Candidate.Y) == 0 ||
-            (int32_t)InitialRegionId == (int32_t)(int)GetRegionIdAtCell(Candidate.X, Candidate.Y) ||
+            InitialRegionId == (int32_t)(int)GetRegionIdAtCell(Candidate.X, Candidate.Y) ||
             InitialRegion->LandTileCount < 200) &&
            Attempts < 50) {
         Attempts++;
         switch (Random(4)) {
             case 0:
-                Candidate.X = MinInt32(250, (int32_t)Candidate.X + (int32_t)Random(15));
+                Candidate.X = MinInt32(250, Candidate.X + (int32_t)Random(15));
                 break;
             case 1:
-                Candidate.X = MaxInt32(0, (int32_t)Candidate.X - (int32_t)Random(15));
+                Candidate.X = MaxInt32(0, Candidate.X - (int32_t)Random(15));
                 break;
             case 2:
-                Candidate.Y = MinInt32(250, (int32_t)Candidate.Y + (int32_t)Random(15));
+                Candidate.Y = MinInt32(250, Candidate.Y + (int32_t)Random(15));
                 break;
             case 3:
-                Candidate.Y = MaxInt32(0, (int32_t)Candidate.Y - (int32_t)Random(15));
+                Candidate.Y = MaxInt32(0, Candidate.Y - (int32_t)Random(15));
                 break;
         }
     }
@@ -1100,8 +1099,7 @@ void NEAR BalanceActorLoans(uint8_t ActorIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00152ade */
-#define CAPACITY_PERCENT(Child)                                                                                        \
-    ((Child)->ClassZeroCount * 100 / (int)PlacementRules[(Child)->Node.StructureKind].Capacity)
+#define CAPACITY_PERCENT(Child) ((Child)->ClassZeroCount * 100 / PlacementRules[(Child)->Node.StructureKind].Capacity)
 uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Actor)
 {
     int BestPercent;
@@ -1113,7 +1111,7 @@ uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Ac
         const TFirstRegionChild *With; /* with FirstChild^ */
         With = FirstChild;
         if (TileOwnerIdMap[With->Node.X][With->Node.Y] == Actor)
-            if (BuildingPrices[With->Node.StructureKind].MaintenanceCost > With->Fee * (int32_t)With->ClassZeroCount)
+            if (BuildingPrices[With->Node.StructureKind].MaintenanceCost > With->Fee * With->ClassZeroCount)
                 if (CAPACITY_PERCENT(With) < BestPercent) {
                     *SelectedCoord = *(const TPoint *)&With->Node.X;
                     BestPercent = CAPACITY_PERCENT(With);
@@ -1240,7 +1238,7 @@ void StepNextActorTask(void)
     *(uint8_t NEAR *)&UnusedFrameWord = 0;
     AITaskIteration++;
     if (ActorCountBytes[0] > 0)
-        AdvanceActorTaskState((uint8_t)(AITaskIteration % ActorCountBytes[0] + 2));
+        AdvanceActorTaskState(AITaskIteration % ActorCountBytes[0] + 2);
 }
 #endif
 
@@ -1350,7 +1348,7 @@ void NEAR LoadActorBuildingRules(void)
     ResetText(RulesFile);
     for (CategoryIndex = 0; CategoryIndex <= 12; CategoryIndex++) {
         for (RuleEntryIndex = 0; RuleEntryIndex <= 6; RuleEntryIndex++) {
-            RuleValue = (int)ReadInteger(RulesFile);
+            RuleValue = ReadInteger(RulesFile);
             ReadEnd(RulesFile);
             if (RuleValue < 0) {
                 AIBuildingRuleRows[CategoryIndex][RuleEntryIndex] = 255;

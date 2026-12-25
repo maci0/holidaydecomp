@@ -105,11 +105,11 @@ void SpawnFloatingValueIndicator(int32_t Position, int32_t Value)
     POINT_BITS(SLOT.OriginTileX) = SpawnOriginPosition;                                                                \
     SpawnOriginLowWord = -1
 #define SHOW_CYCLED_SPRITE(Count, First)                                                                               \
-    _AX = ((int)SLOT.KindSpecificState + (int)SLOT.TileX + (int)SLOT.TileY) % (Count);                                 \
+    _AX = (SLOT.KindSpecificState + SLOT.TileX + SLOT.TileY) % (Count);                                                \
     SLOT.SpriteIndex = ActorSpriteCycle[(int)(_AX += (First))] + 24
 static void StartRoadActor(int32_t Position, uint16_t Kind, uint16_t ActorIndex)
 {
-    SLOT.Kind = (uint8_t)Kind;
+    SLOT.Kind = Kind;
     POINT_BITS(SLOT.TileX) = Position;
     SLOT.SpriteIndex = (Kind - 17) * 8 + 157;
     SLOT.KindSpecificSelector = 2;
@@ -123,14 +123,14 @@ static void StartActorAt(int32_t Position, uint16_t Kind, uint16_t ActorIndex)
 {
     SLOT.PixelOffsetX = 0;
     SLOT.PixelOffsetY = 0;
-    SLOT.Kind = (uint8_t)Kind;
+    SLOT.Kind = Kind;
     POINT_BITS(SLOT.TileX) = Position;
     SHOW_ACTOR(SLOT, 0);
 }
 static void StartWhale(uint16_t Kind, uint16_t ActorIndex)
 {
-    SLOT.KindSpecificState = 28 - ((int)SLOT.TileX + (int)SLOT.TileY) % 28;
-    SLOT.KindSpecificValue = (int)SLOT.KindSpecificState + 700;
+    SLOT.KindSpecificState = 28 - (SLOT.TileX + SLOT.TileY) % 28;
+    SLOT.KindSpecificValue = SLOT.KindSpecificState + 700;
     SHOW_CYCLED_SPRITE(28, 22);
     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)
         PlaySoundEffect(1);
@@ -149,8 +149,8 @@ static void StartEffect(uint16_t ActorIndex, uint16_t OffsetX, uint16_t OffsetY,
 /* for a tile within two of its own */
 static void SendSurfer(uint16_t Kind, uint16_t ActorIndex)
 {
-    SLOT.KindSpecificFirstWord = (int32_t)(int)SLOT.TileX + (int32_t)Random(5) - 2;
-    SLOT.KindSpecificSecondWord = (int32_t)(int)SLOT.TileY + (int32_t)Random(5) - 2;
+    SLOT.KindSpecificFirstWord = (int32_t)SLOT.TileX + (int32_t)Random(5) - 2;
+    SLOT.KindSpecificSecondWord = (int32_t)SLOT.TileY + (int32_t)Random(5) - 2;
     CLAIM_ACTOR_TILE;
     INHERIT_SPAWN_ORIGIN;
 }
@@ -160,7 +160,7 @@ static void StartShip(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint
     SLOT.KindSpecificFirstWord = UNFOLDED(SPAWN_TILE.X) + HarborActorOffsets[StructureKind].X;
     SLOT.KindSpecificSecondWord = UNFOLDED(SPAWN_TILE.Y) + HarborActorOffsets[StructureKind].Y;
     POINT_BITS(SLOT.OriginTileX) = POINT_BITS(SLOT.TileX);
-    SLOT.Kind = (uint8_t)Kind;
+    SLOT.Kind = Kind;
     SHOW_ACTOR(SLOT, 0);
     SLOT.KindSpecificState = 0;
     SLOT.KindSpecificValue = 0;
@@ -168,7 +168,7 @@ static void StartShip(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint
 }
 static void StartBlast(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint16_t Sprite)
 {
-    SLOT.Kind = (uint8_t)Kind;
+    SLOT.Kind = Kind;
     POINT_BITS(SLOT.TileX) = Position;
     SHOW_ACTOR(SLOT, 0);
     SLOT.KindSpecificState = 0;
@@ -212,7 +212,7 @@ static void ChooseApproach(int32_t Position, uint16_t ActorIndex)
             break;
     }
 }
-#define PLANE_FACING_SPRITE(First) (((int)SLOT.Kind - 7) * 8 + (First) + (int)SLOT.KindSpecificState)
+#define PLANE_FACING_SPRITE(First) (((int)SLOT.Kind - 7) * 8 + (First) + SLOT.KindSpecificState)
 #define COPY_TO_SHADOW                                                                                                 \
     POINT_BITS(SHADOW.TileX) = POINT_BITS(SLOT.TileX);                                                                 \
     SHADOW.KindSpecificSelector = SLOT.KindSpecificSelector;                                                           \
@@ -220,7 +220,7 @@ static void ChooseApproach(int32_t Position, uint16_t ActorIndex)
     SHADOW.KindSpecificState = 0
 static void StartPlane(uint16_t Kind, uint16_t ActorIndex, uint16_t ShadowIndex)
 {
-    SLOT.Kind = (uint8_t)Kind;
+    SLOT.Kind = Kind;
     POINT_BITS(SLOT.TileX) = GetNearestMapCorner(POINT_BITS(SLOT.KindSpecificFirstWord));
     SLOT.PixelOffsetX = 0;
     SLOT.PixelOffsetY = -5;
@@ -239,7 +239,7 @@ static void StartPlane(uint16_t Kind, uint16_t ActorIndex, uint16_t ShadowIndex)
 static void StartHelicopter(int32_t Position, uint16_t Kind, uint16_t ActorIndex, uint16_t ShadowIndex)
 {
     SLOT.KindSpecificFirstWord = 3;
-    SLOT.Kind = (uint8_t)Kind;
+    SLOT.Kind = Kind;
     POINT_BITS(SLOT.TileX) = Position;
     SHOW_ACTOR(SLOT, 1);
     SLOT.KindSpecificSelector = Random(8);
@@ -369,7 +369,7 @@ void SpawnActorAtPosition(int32_t Position, uint16_t Kind)
                                         break;
                                 }
                                 SHOW_ACTOR(SLOT, 0);
-                                PrimaryActorTileStateMap[SPAWN_TILE.X][SPAWN_TILE.Y] = (uint8_t)SLOT.KindSpecificState;
+                                PrimaryActorTileStateMap[SPAWN_TILE.X][SPAWN_TILE.Y] = SLOT.KindSpecificState;
                                 UpdateRoadTrafficSpriteOffsets(ActorIndex);
                                 INHERIT_SPAWN_ORIGIN;
                             }
@@ -781,8 +781,8 @@ void RemoveActorSlot(uint16_t ActorIndex)
                 PrimaryActorTileStateMap[Slots[ActorIndex].OriginTileX][Slots[ActorIndex].OriginTileY] = 0xFF;
             break;
         default:
-            if (Slots[ActorIndex].Kind != 0 && (int)Slots[ActorIndex].TileX > 0 && (int)Slots[ActorIndex].TileX < 250 &&
-                (int)Slots[ActorIndex].TileY > 0 && (int)Slots[ActorIndex].TileY < 250) {
+            if (Slots[ActorIndex].Kind != 0 && Slots[ActorIndex].TileX > 0 && Slots[ActorIndex].TileX < 250 &&
+                Slots[ActorIndex].TileY > 0 && Slots[ActorIndex].TileY < 250) {
                 PrimaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] = 0xFF;
                 SecondaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] = 0xFF;
             }
@@ -803,8 +803,8 @@ void NEAR RecordActorSortEntry(uint16_t ActorIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001130ba */
-#define VIEW_TILE_X ((int)Slots[ActorIndex].TileX - ViewportOriginXSigned)
-#define VIEW_TILE_Y ((int)Slots[ActorIndex].TileY - ViewportOriginYSigned)
+#define VIEW_TILE_X (Slots[ActorIndex].TileX - ViewportOriginXSigned)
+#define VIEW_TILE_Y (Slots[ActorIndex].TileY - ViewportOriginYSigned)
 /* rounded down for the negative columns left of the view */
 #define HALVED_COLUMN(Sum) (((Sum) + 1000) / 2 - 500)
 void NEAR ProjectActorToScreenCoords(int *ScreenX, int *ScreenY, uint16_t ActorIndex)
@@ -988,7 +988,7 @@ void RenderSortedVisibleActors(void)
     int SortedIndex;
     uint16_t Unused;
     (void)Unused;
-    if ((int)VisibleActorCount > 0) {
+    if (VisibleActorCount > 0) {
         int LastEntry;
         LastEntry = VisibleActorCount;
         for (SortedIndex = 1; SortedIndex <= LastEntry; SortedIndex++) {
@@ -996,8 +996,7 @@ void RenderSortedVisibleActors(void)
                 DrawSceneSprite(
                     VisibleActorsPtr[SortedIndex].ActorIndex, Slots[VisibleActorsPtr[SortedIndex].ActorIndex].TileX,
                     Slots[VisibleActorsPtr[SortedIndex].ActorIndex].TileY,
-                    (uint8_t)(Slots[VisibleActorsPtr[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup == 0), 5, 2,
-                    1);
+                    Slots[VisibleActorsPtr[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup == 0, 5, 2, 1);
         }
     }
 }
@@ -1025,8 +1024,8 @@ void RenderSortedVisibleActors(void)
 #define COVER_TILE_Y CoverOffsets[MapFacing][CoverIndex].Y
 #define COVER_COLUMN CoverOffsets[MapFacing][CoverIndex].Column
 #define COVER_ROW CoverOffsets[MapFacing][CoverIndex].Row
-#define SPRITE_RIGHT (SpriteScratchScreenX + (int)SpriteScratchClipWidth)
-#define SPRITE_BOTTOM (SpriteScratchScreenY + (int)SpriteScratchClipHeight)
+#define SPRITE_RIGHT (SpriteScratchScreenX + SpriteScratchClipWidth)
+#define SPRITE_BOTTOM (SpriteScratchScreenY + SpriteScratchClipHeight)
 #define CUT_COVER_LEFT                                                                                                 \
     Cover.MaskX = Cover.MaskX + SpriteScratchScreenX - Cover.Left;                                                     \
     Cover.SourceX = Cover.SourceX + SpriteScratchScreenX - Cover.Left
@@ -1040,12 +1039,12 @@ static void PlaceCover(int CoverIndex)
         case 0:
             Cover.Left = (ProjectedTileColumn << 6) + ((COVER_COLUMN + (ProjectedTileRow & 1)) << 5);
             Cover.BaseY = (COVER_ROW + ProjectedTileRow) << 4;
-            Cover.Left = Cover.Left + Cover.OffsetX + (int)(ViewportParityBias << 5);
+            Cover.Left = Cover.Left + Cover.OffsetX + (ViewportParityBias << 5);
             break;
         case 2:
             Cover.Left = (ProjectedTileColumn << 6) + ((COVER_COLUMN - (ProjectedTileRow & 1)) << 5);
             Cover.BaseY = (COVER_ROW + ProjectedTileRow) << 4;
-            Cover.Left = Cover.Left + Cover.OffsetX - (int)(ViewportParityBias << 5);
+            Cover.Left = Cover.Left + Cover.OffsetX - (ViewportParityBias << 5);
             break;
         case 3:
             Cover.Left = (ProjectedTileColumn << 6) + ((COVER_COLUMN - (ProjectedTileRow & 1)) << 5);
@@ -1209,10 +1208,10 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                                 PlaceCover(CoverIndex);
                                 Cover.Elevation = (Cover.TerrainHeight - 1) * 9 + CoverSlope.Lift;
                                 Cover.Top = Cover.BaseY - Cover.Elevation - 25;
-                                if ((int)SpriteScratchClipHeight + SpriteScratchScreenY > Cover.Top &&
+                                if (SpriteScratchClipHeight + SpriteScratchScreenY > Cover.Top &&
                                     SPRITE_RIGHT > Cover.Left && Cover.Left + Cover.Width > SpriteScratchScreenX) {
                                     if (Cover.Left > SpriteScratchScreenX)
-                                        Cover.Width = (int)SpriteScratchClipWidth - (Cover.Left - SpriteScratchScreenX);
+                                        Cover.Width = SpriteScratchClipWidth - (Cover.Left - SpriteScratchScreenX);
                                     else if (Cover.Left + Cover.Width < SPRITE_RIGHT) {
                                         Cover.Width = Cover.Width + Cover.Left - SpriteScratchScreenX;
                                         CUT_COVER_LEFT;
@@ -1223,8 +1222,7 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                                         Cover.Left = SpriteScratchScreenX;
                                     }
                                     if (Cover.Top > SpriteScratchScreenY) {
-                                        Cover.Height =
-                                            (int)SpriteScratchClipHeight - (Cover.Top - SpriteScratchScreenY);
+                                        Cover.Height = SpriteScratchClipHeight - (Cover.Top - SpriteScratchScreenY);
                                     } else {
                                         Cover.Height = SpriteScratchClipHeight;
                                         CUT_COVER_TOP;
@@ -1262,13 +1260,13 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                             PlaceCover(CoverIndex);
                             Cover.Elevation = (Cover.TerrainHeight - 1) * 9 + COVER_PATTERN.Lift;
                             Cover.Top = Cover.BaseY - Cover.Elevation - 25;
-                            if ((int)SpriteScratchClipHeight + SpriteScratchScreenY > Cover.Top &&
+                            if (SpriteScratchClipHeight + SpriteScratchScreenY > Cover.Top &&
                                 SPRITE_RIGHT > Cover.Left && Cover.Left + Cover.Width > SpriteScratchScreenX) {
                                 if (Cover.Left > SpriteScratchScreenX) {
                                     if (Cover.Left + Cover.Width < SPRITE_RIGHT) {
                                         /* all of it is within the sprite */
                                     } else {
-                                        Cover.Width = (int)SpriteScratchClipWidth - (Cover.Left - SpriteScratchScreenX);
+                                        Cover.Width = SpriteScratchClipWidth - (Cover.Left - SpriteScratchScreenX);
                                     }
                                 } else if (Cover.Left + Cover.Width < SPRITE_RIGHT) {
                                     Cover.Width = Cover.Width + Cover.Left - SpriteScratchScreenX;
@@ -1283,8 +1281,7 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                                     if (Cover.Top + Cover.Height < SPRITE_BOTTOM) {
                                         /* all of it is within the sprite */
                                     } else {
-                                        Cover.Height =
-                                            (int)SpriteScratchClipHeight - (Cover.Top - SpriteScratchScreenY);
+                                        Cover.Height = SpriteScratchClipHeight - (Cover.Top - SpriteScratchScreenY);
                                     }
                                 } else if (Cover.Top + Cover.Height < SPRITE_BOTTOM) {
                                     Cover.Height = Cover.Height + Cover.Top - SpriteScratchScreenY;
@@ -1536,7 +1533,7 @@ uint8_t IsNextActorStepBlocked(uint16_t Direction, uint16_t ActorIndex)
 /* the actor's tile in Map; Delphi loads the column index into DX first */
 #define ACTOR_TILE(Map) Map[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY]
 #define CLEAR_ACTOR_STATE(Map)                                                                                         \
-    if (ACTOR_TILE(Map) == (int)Slots[ActorIndex].KindSpecificState)                                                   \
+    if (ACTOR_TILE(Map) == Slots[ActorIndex].KindSpecificState)                                                        \
     ACTOR_TILE(Map) = 255
 void ClearActorTileLayers(uint16_t ActorIndex)
 { /* the two conditional clears are overwritten below */
@@ -1661,10 +1658,10 @@ void UpdateActorMotionForTerrain(uint16_t ActorIndex, uint16_t MotionState, uint
         }
     } else if ((PrimaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] == 0xFF &&
                 SecondaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] ==
-                    (int)Slots[ActorIndex].KindSpecificState) ||
+                    Slots[ActorIndex].KindSpecificState) ||
                (SecondaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] == 0xFF &&
                 PrimaryActorTileStateMap[Slots[ActorIndex].TileX][Slots[ActorIndex].TileY] ==
-                    (int)Slots[ActorIndex].KindSpecificState)) {
+                    Slots[ActorIndex].KindSpecificState)) {
         if (Random(100) < 50) {
             ClearActorTileLayers(ActorIndex);
             Slots[ActorIndex].KindSpecificState = MotionState;
@@ -1770,10 +1767,8 @@ void RemoveConstructionSiteActorsInFootprint(int TileY, int TileX, uint8_t TileK
 {
     uint16_t SlotIndex;
     for (SlotIndex = ACTOR_SLOT_HIGH_WATER_START; SlotIndex <= 1400; SlotIndex++) {
-        if ((int)Slots[SlotIndex].TileX >= TileX &&
-            ((int)Slots[SlotIndex].TileX < Footprints[TileKind].Width + TileX) &&
-            (int)Slots[SlotIndex].TileY >= TileY &&
-            ((int)Slots[SlotIndex].TileY < Footprints[TileKind].Height + TileY) &&
+        if (Slots[SlotIndex].TileX >= TileX && (Slots[SlotIndex].TileX < Footprints[TileKind].Width + TileX) &&
+            Slots[SlotIndex].TileY >= TileY && (Slots[SlotIndex].TileY < Footprints[TileKind].Height + TileY) &&
             Slots[SlotIndex].Kind == CONSTRUCTION_SITE_ACTOR)
             RemoveActorSlot(SlotIndex);
     }
@@ -1847,9 +1842,8 @@ void UpdateSurfChampionshipSpriteOffsets(uint16_t ActorIndex)
             Slots[ActorIndex].SpriteIndex = FACED_SPRITE(291) + 8;
             break;
     }
-    Slots[ActorIndex].PixelOffsetX = FACED_FRAME.X - (int)(ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2);
-    Slots[ActorIndex].PixelOffsetY =
-        FACED_FRAME.Y - (int)(ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2);
+    Slots[ActorIndex].PixelOffsetX = FACED_FRAME.X - (ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2);
+    Slots[ActorIndex].PixelOffsetY = FACED_FRAME.Y - (ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2);
 }
 #endif
 
@@ -1919,13 +1913,12 @@ void NEAR UpdatePlaneAndShadowSprites(uint16_t ActorIndex)
                     [(uint16_t)Slots[ActorIndex].KindSpecificValue]
 /* KindSpecificTailWord is the height above the ground */
 #define FLYING_OFFSET_Y                                                                                                \
-    (VIEWED_FRAME.Y - (int)Slots[ActorIndex].KindSpecificTailWord - 5 +                                                \
+    (VIEWED_FRAME.Y - Slots[ActorIndex].KindSpecificTailWord - 5 +                                                     \
      GetMaxCellHeight(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY) - SpriteHalfHeight)
 void UpdateHelicopterSpritesAndOffsets(uint16_t ActorIndex)
 {
     Slots[ActorIndex].SpriteIndex =
-        (int32_t)FACED_SPRITE(408) +
-        ((Slots[ActorIndex].KindSpecificValue + (int32_t)(int)Slots[ActorIndex].KindSpecificTailWord) & 1) * 8;
+        FACED_SPRITE(408) + ((Slots[ActorIndex].KindSpecificValue + Slots[ActorIndex].KindSpecificTailWord) & 1) * 8;
     ActorSpriteHalfWidth = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Width / 2;
     SpriteHalfHeight = ActorSpriteMetrics[Slots[ActorIndex].SpriteIndex].Height / 2;
     Slots[ActorIndex].PixelOffsetX = VIEWED_FRAME.X - ActorSpriteHalfWidth;
@@ -1957,8 +1950,7 @@ void UpdateHelicopterSpritesAndOffsets(uint16_t ActorIndex)
     Slots[ActorIndex].TileX = RotatedX;                                                                                \
     Slots[ActorIndex].TileY = RotatedY
 #define SHOW_FACING_SPRITE                                                                                             \
-    Slots[ActorIndex].SpriteIndex =                                                                                    \
-        (FACING_SPRITE_BASE(Slots[ActorIndex].Kind) + (int)Slots[ActorIndex].KindSpecificState)
+    Slots[ActorIndex].SpriteIndex = (FACING_SPRITE_BASE(Slots[ActorIndex].Kind) + Slots[ActorIndex].KindSpecificState)
 void NEAR RefreshActorsForViewRotation(void)
 {
     uint16_t ActorIndex;
@@ -2003,7 +1995,7 @@ void NEAR RefreshActorsForViewRotation(void)
             case 42:
             case 70:
                 Slots[ActorIndex].SpriteIndex =
-                    (uint16_t)GetRotatedSlopeKind(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY) + 380;
+                    GetRotatedSlopeKind(Slots[ActorIndex].TileX, Slots[ActorIndex].TileY) + 380;
                 break;
             case 17:
             case 18:
@@ -2118,7 +2110,7 @@ void ShowFilteredActorKinds(void)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00117fb1 */
 #define MAP_TOOL_PREVIEWED                                                                                             \
-    (((int)ActiveMapToolMode <= 21 && (int)ActiveMapToolMode >= 8) || ActiveMapToolMode == 6 || ActiveMapToolMode == 7)
+    ((ActiveMapToolMode <= 21 && ActiveMapToolMode >= 8) || ActiveMapToolMode == 6 || ActiveMapToolMode == 7)
 void RenderAnimationFrame(void)
 {
     RefreshActorsForViewRotation();
@@ -2188,7 +2180,7 @@ void NEAR LoadAnimationDataTables(void)
             READ_LINE_OR_HALT(AnimationFile, DataLine);
             for (FrameByte = 0; FrameByte <= 3; FrameByte++) {
                 _SI = NEXT_NUMBER(S.Row.Temp, 5);
-                ((uint8_t (*)[47][4])ActorFrames)[RowIndex][EntryIndex][FrameByte] = (uint8_t)_SI;
+                ((uint8_t (*)[47][4])ActorFrames)[RowIndex][EntryIndex][FrameByte] = _SI;
                 DROP_NUMBER(5);
             }
             EntryIndex++;
@@ -2201,7 +2193,7 @@ void NEAR LoadAnimationDataTables(void)
     for (RowIndex = 0; RowIndex <= 100; RowIndex++) {
         READ_LINE_OR_HALT(AnimationFile, DataLine);
         for (EntryIndex = 0; EntryIndex <= 3; EntryIndex++) {
-            NextPathStates[RowIndex][EntryIndex] = (uint8_t)NEXT_NUMBER(S.Row.Temp, 3);
+            NextPathStates[RowIndex][EntryIndex] = NEXT_NUMBER(S.Row.Temp, 3);
             DROP_NUMBER(3);
         }
     }

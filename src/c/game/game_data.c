@@ -103,7 +103,7 @@ void NEAR LoadEconomyModelData(void)
     ReadLnEnd(DataFile);
     for (EntryIndex = 0; EntryIndex <= 9; EntryIndex++) {
         for (ColumnIndex = 0; ColumnIndex <= 9; ColumnIndex++) {
-            StatisticsWeights[EntryIndex][ColumnIndex] = (uint16_t)ReadInteger(DataFile);
+            StatisticsWeights[EntryIndex][ColumnIndex] = ReadInteger(DataFile);
             ReadEnd(DataFile);
         }
         ReadLnEnd(DataFile);
@@ -111,13 +111,13 @@ void NEAR LoadEconomyModelData(void)
     READ_NAMED(RoadConnectionDivisor, uint8_t);
     ReadLnEnd(DataFile);
     for (EntryIndex = -1; EntryIndex <= 4; EntryIndex++) {
-        RoadConnectionConversions[EntryIndex + 1] = (uint8_t)ReadInteger(DataFile);
+        RoadConnectionConversions[EntryIndex + 1] = ReadInteger(DataFile);
         ReadEnd(DataFile);
     }
     ReadLnEnd(DataFile);
     ReadLnEnd(DataFile);
     for (DecayIndex = 0; DecayIndex <= 2; DecayIndex++) {
-        DecayProbabilities[DecayIndex] = (uint8_t)ReadInteger(DataFile);
+        DecayProbabilities[DecayIndex] = ReadInteger(DataFile);
         ReadEnd(DataFile);
     }
     ReadLnEnd(DataFile);
@@ -269,8 +269,8 @@ void NEAR RestoreWindowStates(void *StateFile)
             READ_GEOMETRY(TControl__SetWidth);
             READ_GEOMETRY(TControl__SetHeight);
             if (HAS_GEOMETRY(WindowIndex)) {
-                TControl__SetTop((int)MinInt32(With->Top, (int)DisplayHeight - MaxInt32(With->Height, 16)), With);
-                TControl__SetLeft((int)MinInt32(With->Left, (int)(DisplayWidth - With->Width)), With);
+                TControl__SetTop(MinInt32(With->Top, DisplayHeight - MaxInt32(With->Height, 16)), With);
+                TControl__SetLeft(MinInt32(With->Left, DisplayWidth - With->Width), With);
             }
             BlockRead(StateFile, &SavedFlag, 1, 0);
             if (HAS_GEOMETRY(WindowIndex)) {
@@ -386,7 +386,7 @@ void PlacePalmTree(uint16_t TileY, uint16_t TileX)
     StructureTileKindMap[TileX][TileY] = PALM_TREE_TILE_KIND;
     ApplyTileCoarseMapEffect(TileX, TileY, PALM_TREE_TILE_KIND, 0);
     TileVisualVariantMap[TileX][TileY] =
-        TileVisualVariantMap[TileX][TileY] * (uint16_t)Footprints[PALM_TREE_TILE_KIND].FramePeriod + 8;
+        TileVisualVariantMap[TileX][TileY] * Footprints[PALM_TREE_TILE_KIND].FramePeriod + 8;
     RedrawMapRect(TileX, TileY, 1, 1);
     RefreshOverviewChangedArea(TileX, TileY, 1, 1, OverviewMapFormPtr);
 }
@@ -432,7 +432,7 @@ void UpdatePalmTreeGrowth(void)
                     TileVisualVariantMap[TileX][TileY]++;
                     break;
                 case 9:
-                    TileVisualVariantMap[TileX][TileY] = TileVisualVariantMap[TileX][TileY] - 9 + (int)Random(8);
+                    TileVisualVariantMap[TileX][TileY] = TileVisualVariantMap[TileX][TileY] - 9 + Random(8);
                     break;
                 default:
                     if (Random(100) < 60) {
@@ -630,7 +630,7 @@ void TListCallbacks__Draw(TObject C, TBitmapList *Self)
     int Last;
     TBitmapList__Draw(C, Self);
     VisibleRow = 0;
-    Last = (int)MinInt32(Self->FirstVisibleIndex + Self->VisibleCapacity - 1, Self->ItemCount);
+    Last = MinInt32(Self->FirstVisibleIndex + Self->VisibleCapacity - 1, Self->ItemCount);
     for (ItemIndex = Self->FirstVisibleIndex; ItemIndex <= Last; ItemIndex++) {
         if (ItemIndex == Self->SelectedIndex)
             DRAW_ROW(Self->SelectedFontIndex);
@@ -695,12 +695,11 @@ void PayForConstructionSpeedup(void *ConstructionItem, uint8_t Actor)
     if (GetActorBalance(Actor) >= SPEEDUP_PRICE) {
         With = (TPlacementNode *)ConstructionItem;
         With->TicksRemaining =
-            MinInt32((int)With->TicksRemaining,
-                     MaxInt32((int)(With->TicksRemaining - 10),
-                              (int32_t)(PlacementRules[With->Kind].InitialCountdown / 4) +
-                                  ClampNonNegative(((int)With->TicksRemaining -
-                                                    (int)(PlacementRules[With->Kind].InitialCountdown / 4)) /
-                                                   2)));
+            MinInt32(With->TicksRemaining,
+                     MaxInt32(With->TicksRemaining - 10,
+                              (PlacementRules[With->Kind].InitialCountdown / 4) +
+                                  ClampNonNegative(
+                                      (With->TicksRemaining - (PlacementRules[With->Kind].InitialCountdown / 4)) / 2)));
         AdjustActorBalance(-SPEEDUP_PRICE, Actor);
         if (Actor == 1) {
             AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -SPEEDUP_PRICE, FinanceMenuFormPtr);
@@ -969,14 +968,14 @@ void ClearRegionStatistics(TRegionStatistics *Statistics)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00022493 */
-uint8_t GetTileStatisticsCategory(uint8_t TileKind)
+int8_t GetTileStatisticsCategory(uint8_t TileKind)
 {
     uint8_t Result;
-    switch (ClassCategories[(int)PlacementRules[TileKind].ClassID + 1]) {
+    switch (ClassCategories[PlacementRules[TileKind].ClassID + 1]) {
         case 1 ... 2:
             if ((int)PlacementRules[TileKind].ClassID >= 2 && (int)PlacementRules[TileKind].ClassID <= 10)
-                Result = ClassSlotIndices[(int)PlacementRules[TileKind].ClassID];
-            else if ((int)PlacementRules[TileKind].ClassID == 11) {
+                Result = ClassSlotIndices[PlacementRules[TileKind].ClassID];
+            else if (PlacementRules[TileKind].ClassID == 11) {
                 switch (TileKind) {
                     case 28:
                         Result = 9;
@@ -1203,7 +1202,7 @@ void NEAR ActivateMappedModeButton(uint16_t ModeIndex)
 /* ADDRESS: MAIN 0x00022b60 */
 void RestoreBuildOrDefaultMode(void)
 {
-    _AL = (uint8_t)ActiveMapToolMode;
+    _AL = ActiveMapToolMode;
     if (_AL >= 9 && (_AL <= 15 || (_AL >= 17 && _AL <= 20))) {
         if (BuildMenuFormPtr->ActiveToolLayoutShown != 0) {
             ActiveMapToolMode = 22;
@@ -1455,13 +1454,13 @@ void ReadModeButtonStates(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00023006 */
-void ArmTimedEvent(uint16_t EventIndex, int32_t FirstNamePair, int32_t Unused2, int32_t Amount, int32_t Unused4,
+void ArmTimedEvent(int8_t EventIndex, int32_t FirstNamePair, int32_t Unused2, int32_t Amount, int32_t Unused4,
                    uint16_t PositionY, uint16_t PositionX)
 {
-    TimedEventTable[(int8_t)EventIndex].StartThreshold = 0x3FFFC; /* armed */
-    TimedEventTable[(int8_t)EventIndex].Amount = Amount;
-    TimedEventTable[(int8_t)EventIndex].FirstNamePair = FirstNamePair;
-    TimedEventTable[(int8_t)EventIndex].PackedPosition = MAKE_LONG(PositionX, PositionY);
+    TimedEventTable[EventIndex].StartThreshold = 0x3FFFC; /* armed */
+    TimedEventTable[EventIndex].Amount = Amount;
+    TimedEventTable[EventIndex].FirstNamePair = FirstNamePair;
+    TimedEventTable[EventIndex].PackedPosition = MAKE_LONG(PositionX, PositionY);
 }
 #endif
 
@@ -1469,9 +1468,8 @@ void ArmTimedEvent(uint16_t EventIndex, int32_t FirstNamePair, int32_t Unused2, 
 /* ADDRESS: MAIN 0x00023084 */
 #define EVENT TimedEventTable[EventIndex]
 #define QUEUE_START_NEWS(CenterOnEvent)                                                                                \
-    QueueNewsMessage((uint16_t)EVENT.StartMessage, (uint16_t)EVENT.FirstNamePair, 0, EVENT.Amount, 0, Position,        \
-                     CenterOnEvent)
-#define QUEUE_END_NEWS() QueueNewsMessage((uint16_t)EVENT.EndMessage, 0, 0, 0, 0, PackedViewportOrigin, 0)
+    QueueNewsMessage(EVENT.StartMessage, EVENT.FirstNamePair, 0, EVENT.Amount, 0, Position, CenterOnEvent)
+#define QUEUE_END_NEWS() QueueNewsMessage(EVENT.EndMessage, 0, 0, 0, 0, PackedViewportOrigin, 0)
 void AdvanceTimedEvents(void)
 {
     int8_t EventIndex;
@@ -1529,7 +1527,7 @@ void AdvanceTimedEvents(void)
                             EVENT.ElapsedTicks = 1;
                             break;
                         case 6:
-                            QueueNewsMessage((uint16_t)EVENT.StartMessage, 0, 0, 0, 0, Position, 0);
+                            QueueNewsMessage(EVENT.StartMessage, 0, 0, 0, 0, Position, 0);
                             DispatchBuildingChoiceForActor(EVENT.BuildingKind, 0);
                             break;
                     }

@@ -105,35 +105,35 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
             FORMAT(FormatScaledInteger, BuildingPrices[Info->Kind].MaintenanceCost);
             break;
         case 6:
-            SET_VALUE((IntToStr(T.Row.Text, (int32_t)Info->CountOrPercent), APPEND(CODE_LITERAL(0x0125)),
+            SET_VALUE((IntToStr(T.Row.Text, Info->CountOrPercent), APPEND(CODE_LITERAL(0x0125)),
                        APPEND_NUMBER(CAPACITY), T.Row.Text));
             break;
         case 7:
-            SET_VALUE((IntToStr(T.Row.Text, (int32_t)Info->CountOrPercent * CAPACITY / 100L),
-                       APPEND(CODE_LITERAL(0x0125)), APPEND_NUMBER(CAPACITY), T.Row.Text));
+            SET_VALUE((IntToStr(T.Row.Text, Info->CountOrPercent * CAPACITY / 100L), APPEND(CODE_LITERAL(0x0125)),
+                       APPEND_NUMBER(CAPACITY), T.Row.Text));
             break;
         case 8:
             FORMAT(FormatScaledInteger, ((TFirstRegionChild *)Info->Building)->Fee / 4);
             break;
         case 9: /* with Info.Building^ */
             T.Rate.With = (TSecondRegionChild *)Info->Building;
-            SET_VALUE((FormatScaledHundredths(T.Rate.Text,
-                                              T.Rate.With->Price * 100 / 30 /
-                                                  (int32_t)PlacementRules[T.Rate.With->Node.StructureKind].Capacity),
-                       T.Rate.Text));
-            PStrStore(InfoBoxCategoryNames[(int8_t)GetTileStatisticsCategory(T.Rate.With->Node.StructureKind)],
+            SET_VALUE(
+                (FormatScaledHundredths(T.Rate.Text, T.Rate.With->Price * 100 / 30 /
+                                                         PlacementRules[T.Rate.With->Node.StructureKind].Capacity),
+                 T.Rate.Text));
+            PStrStore(InfoBoxCategoryNames[GetTileStatisticsCategory(T.Rate.With->Node.StructureKind)],
                       Info->TextPairs[9][0], 255);
             break;
         case 10:
-            FORMAT(IntToStr, (int32_t)(Info->Condition * 100 / 127));
+            FORMAT(IntToStr, Info->Condition * 100 / 127);
             break;
         case 11:
             SET_VALUE((PStrLoad(T.Row.Text, CommonCaptionsPtr[19]), APPEND(CODE_LITERAL(0x0127)),
-                       APPEND_NUMBER((int32_t)(int)Info->Placement->TicksRemaining), APPEND(CODE_LITERAL(0x0127)),
+                       APPEND_NUMBER(Info->Placement->TicksRemaining), APPEND(CODE_LITERAL(0x0127)),
                        APPEND(CommonCaptionsPtr[20]), T.Row.Text));
             break;
         case 12:
-            FORMAT(IntToStr, (int32_t)(Info->MaxTerrainCornerHeight * 3));
+            FORMAT(IntToStr, Info->MaxTerrainCornerHeight * 3);
             break;
         case 14:
             FORMAT(IntToStr, (uint32_t)Info->Region->CompositePercent);
@@ -142,7 +142,7 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
             FORMAT(IntToStr, Info->Region->Boards[1].Total);
             break;
         case 16:
-            FORMAT(IntToStr, (uint32_t)Info->Region->LandTileCount);
+            FORMAT(IntToStr, Info->Region->LandTileCount);
             break;
     }
     if (ROW.LeadingTextRight != 0)
@@ -152,7 +152,7 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
     if (ROW.TrailingTextRight != 0)
         DRAW_PART(Trailing, 1, Info->TextPairs[RowIndex][1]);
     Info->LayoutHeight = ROW.HeightAdvance + Info->LayoutHeight;
-    Info->LayoutWidth = MaxInt32((int32_t)Info->LayoutWidth, (int32_t)ROW.MinimumWindowWidth);
+    Info->LayoutWidth = MaxInt32(Info->LayoutWidth, ROW.MinimumWindowWidth);
 }
 #undef ROW
 #endif
@@ -210,7 +210,7 @@ void DrawInfoGroupHeader(int8_t Group, TInfoBoxState *Info)
         WithLayout = &InfoBoxGroupLayouts[Group];
         WithBuilding = Info->Building;
         DrawBitmapText(Info->Image, 9, WithLayout->HeaderLeft, Info->LayoutHeight, WithLayout->HeaderWidth, 0, 0,
-                       InfoBoxCategoryNames[(int8_t)GetTileStatisticsCategory(*WithBuilding)]);
+                       InfoBoxCategoryNames[GetTileStatisticsCategory(*WithBuilding)]);
     } else {
         WithLayout = &InfoBoxGroupLayouts[Group];
         DrawBitmapText(Info->Image, 9, WithLayout->HeaderLeft, Info->LayoutHeight, WithLayout->HeaderWidth, 0, 0,
@@ -242,8 +242,7 @@ void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info)
             } Shared;                           /* its place in the frame is that of the other Text */
             Shared.With = (TSecondRegionChild *)Info->Building;
             DRAW_FOOTER(Shared.Text, FormatScaledHundredths,
-                        Shared.With->Price * 100 / 30 /
-                            (int32_t)PlacementRules[Shared.With->Node.StructureKind].Capacity);
+                        Shared.With->Price * 100 / 30 / PlacementRules[Shared.With->Node.StructureKind].Capacity);
         } break;
     }
 }
@@ -266,14 +265,14 @@ void DrawInfoGroup(int8_t Group, TInfoBoxState *Info)
     if (With->HasFooter != 0)
         DrawInfoGroupFooter(Group, Info);
     Info->LayoutHeight = Info->LayoutHeight + With->HeightAdvance;
-    Info->LayoutWidth = (int)MaxInt32(Info->LayoutWidth, With->MinimumWindowWidth);
+    Info->LayoutWidth = MaxInt32(Info->LayoutWidth, With->MinimumWindowWidth);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00070e13 */
 #define READ_VALUE(Variable)                                                                                           \
-    Variable = (int)ReadInteger(DataFile);                                                                             \
+    Variable = ReadInteger(DataFile);                                                                                  \
     ReadEnd(DataFile)
 #define READ_TWO_LINES_OR_HALT() /* a heading and the line after it */                                                 \
     if (Eof(DataFile) == 0) {                                                                                          \
@@ -319,16 +318,16 @@ void LoadInfoBoxData(TInfoBoxState *Info)
     for (RowIndex = 0; RowIndex <= 16; RowIndex++) {
         READ_LINE_OR_HALT(DataFile, Line);
         for (Column = 0; Column <= 8; Column++) {
-            ((int (*)[9])Info->TextRows)[RowIndex][Column] = (int)StrToInt(LINE_START(S.Temp, 5));
+            ((int (*)[9])Info->TextRows)[RowIndex][Column] = StrToInt(LINE_START(S.Temp, 5));
             SysDelete(Line, 1, 5);
         }
     }
     READ_TWO_LINES_OR_HALT();
     READ_LINE_OR_HALT(DataFile, Line);
-    *Info->WidthRef = (int)StrToInt(LINE_START(S.Temp, 5));
+    *Info->WidthRef = StrToInt(LINE_START(S.Temp, 5));
     READ_TWO_LINES_OR_HALT();
     READ_LINE_OR_HALT(DataFile, Line);
-    *Info->HeightRef = (int)StrToInt(LINE_START(S.Temp, 5));
+    *Info->HeightRef = StrToInt(LINE_START(S.Temp, 5));
     READ_TWO_LINES_OR_HALT();
     for (RowIndex = 0; RowIndex <= 16; RowIndex++) {
         READ_LINE_OR_HALT(DataFile, Line);
@@ -522,7 +521,7 @@ void DrawVisibleInfoBoxSections(TInfoBoxState *Info)
         InfoBoxButtonTable[ButtonIndex].Visible = 0;
     }
     for (RowIndex = 0; RowIndex <= 16; RowIndex++) {
-        if (Info->RowVisibilityMasks[(int8_t)Info->DisplayMode][RowIndex] != 0)
+        if (Info->RowVisibilityMasks[Info->DisplayMode][RowIndex] != 0)
             DrawInfoBoxTextRow(RowIndex, Info);
     }
     if (InfoBoxLatched != 0) {
@@ -530,7 +529,7 @@ void DrawVisibleInfoBoxSections(TInfoBoxState *Info)
             if (TileOwnerIdMap[LOW_INT(Info->PackedMapPoint)][HIGH_INT(Info->PackedMapPoint)] <= 1 &&
                 TerrainBaseKindMap[LOW_INT(Info->PackedMapPoint)][HIGH_INT(Info->PackedMapPoint)] != WATER_TERRAIN) {
                 for (GroupIndex = 0; GroupIndex <= 7; GroupIndex++) {
-                    if (InfoBoxModeGroups[(int8_t)Info->DisplayMode][GroupIndex] != 0)
+                    if (InfoBoxModeGroups[Info->DisplayMode][GroupIndex] != 0)
                         DrawInfoGroup(GroupIndex, Info);
                 }
             } else

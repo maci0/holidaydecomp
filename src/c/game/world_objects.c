@@ -17,8 +17,8 @@
 
 /* The span of tiles whose road distance a line from Start to End can change, clipped to the map; the
    constants are the original's, added one by one. */
-#define LAST_TILE_NEAR(Start, End) (int)MaxInt32(MinInt32(250, MaxInt32(Start, End) + 5 - 1), 0)
-#define FIRST_TILE_NEAR(Start, End) (int)MinInt32(MaxInt32(0, MinInt32(Start, End) - 5 + 1 - 4), 250)
+#define LAST_TILE_NEAR(Start, End) MaxInt32(MinInt32(250, MaxInt32(Start, End) + 5 - 1), 0)
+#define FIRST_TILE_NEAR(Start, End) MinInt32(MaxInt32(0, MinInt32(Start, End) - 5 + 1 - 4), 250)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f0002 */
@@ -30,9 +30,8 @@ void TriggerPhaseScheduledNodeEvents(int FramePhase)
     while (FirstChild != 0) {
         const TFirstRegionChild *With; /* with FirstChild^ */
         With = FirstChild;
-        if ((int32_t)FramePhase == ((int32_t)(int)With->Node.X + (int32_t)(int)With->Node.Y) % 30)
-            if (Random(100) <
-                (int32_t)With->ClassZeroCount * 100 / (int32_t)PlacementRules[With->Node.StructureKind].Capacity)
+        if (FramePhase == ((int)With->Node.X + (int32_t)(int)With->Node.Y) % 30)
+            if (Random(100) < (int32_t)With->ClassZeroCount * 100 / PlacementRules[With->Node.StructureKind].Capacity)
                 SpawnActorsForTileKind(POINT_BITS(With->Node.X));
         FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
     }
@@ -40,7 +39,7 @@ void TriggerPhaseScheduledNodeEvents(int FramePhase)
     while (SecondChild != 0) {
         const TSecondRegionChild *With; /* with SecondChild^ */
         With = SecondChild;
-        if ((int32_t)FramePhase == (int32_t)(int)With->Node.X * (int32_t)(int)With->Node.Y % 30)
+        if (FramePhase == (int)With->Node.X * (int32_t)(int)With->Node.Y % 30)
             if (With->AllocatedPercent > Random(100))
                 SpawnActorsForTileKind(POINT_BITS(With->Node.X));
         SecondChild = (TSecondRegionChild *)SecondChild->Node.Next;
@@ -90,7 +89,7 @@ void AdjustActorBalance(int32_t Amount, uint8_t Actor)
             else
                 BALANCE = BALANCE + Amount;
         } else if (Amount < 0 && BALANCE < 0) {
-            if ((int32_t)0x80000000L - BALANCE - Amount > 0)
+            if (0x80000000L - BALANCE - Amount > 0)
                 BALANCE = 0x80000000L;
             else
                 BALANCE = BALANCE + Amount;
@@ -185,8 +184,8 @@ uint8_t ComputeCompositeSineWave(int32_t WaveInput)
     int32_t Rounded;
     long double FirstInput, SecondInput, FirstWave; /* intermediate results */
     REAL_STORE(InputValue, WaveInput);
-    REAL_STORE(PrimaryDivisor, (int)PrimaryWaveDivisor);
-    REAL_STORE(SecondaryDivisor, (int)SecondaryWaveDivisor);
+    REAL_STORE(PrimaryDivisor, PrimaryWaveDivisor);
+    REAL_STORE(SecondaryDivisor, SecondaryWaveDivisor);
     FirstInput = REAL_VALUE(InputValue);
     FirstWave = SysSin(FirstInput / REAL_VALUE(PrimaryDivisor)) * CODE_SINGLE(0x686, 90) + CODE_SINGLE(0x68A, 127);
     SecondInput = REAL_VALUE(InputValue);
@@ -217,8 +216,7 @@ void TransformStatisticsVector(void *Vector)
     for (OutputIndex = 0; OutputIndex <= 9; OutputIndex++) {
         Transformed.Bands[OutputIndex] = 0;
         for (InputIndex = 0; InputIndex <= 9; InputIndex++) {
-            Product = ((TRegionStatisticsRow *)Vector)->Bands[InputIndex] *
-                      (int32_t)StatisticsWeights[OutputIndex][InputIndex];
+            Product = ((TRegionStatisticsRow *)Vector)->Bands[InputIndex] * StatisticsWeights[OutputIndex][InputIndex];
             Transformed.Bands[OutputIndex] = Transformed.Bands[OutputIndex] + Product / StatisticsDivisor;
             RemainderCarry = RemainderCarry + Product % StatisticsDivisor;
             if (RemainderCarry >= StatisticsDivisor) {
@@ -319,13 +317,13 @@ void UpdateCellRegionMembership(uint8_t TileX, uint8_t TileY)
     } else {
         /* from here the four hold region ids */
         if (Up > 0)
-            Up = (uint8_t)GetRegionIdAtCell(TileX - 1, TileY);
+            Up = GetRegionIdAtCell(TileX - 1, TileY);
         if (Right > 0)
-            Right = (uint8_t)GetRegionIdAtCell(TileX, TileY + 1);
+            Right = GetRegionIdAtCell(TileX, TileY + 1);
         if (Left > 0)
-            Left = (uint8_t)GetRegionIdAtCell(TileX, TileY - 1);
+            Left = GetRegionIdAtCell(TileX, TileY - 1);
         if (Down > 0)
-            Down = (uint8_t)GetRegionIdAtCell(TileX + 1, TileY);
+            Down = GetRegionIdAtCell(TileX + 1, TileY);
         RegionId = MaxInt32(MaxInt32(MaxInt32((uint16_t)Up, (uint16_t)Down), (uint16_t)Right), (uint16_t)Left);
         if ((Up == 0 || Up == RegionId) && (Down == 0 || Down == RegionId) && (Right == 0 || Right == RegionId) &&
             (Left == 0 || Left == RegionId)) {
@@ -390,18 +388,18 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
                 Region->SecondaryRegionCount = Region->SecondaryRegionCount + (int32_t)Footprints[Kind].VariantSpan;
                 break;
         }
-        switch ((ClassCategories + 1)[(int)PlacementRules[Kind].ClassID]) {
+        switch ((ClassCategories + 1)[PlacementRules[Kind].ClassID]) {
             case 0:
                 AddFirstRegionChild(TileX, TileY, Kind);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
-                    With->Boards[0].Total = With->Boards[0].Total + (int32_t)PlacementRules[Kind].Capacity;
+                    With->Boards[0].Total = With->Boards[0].Total + PlacementRules[Kind].Capacity;
                 }
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.Total = With->FirstBoard.Total + (int32_t)PlacementRules[Kind].Capacity;
+                    With->FirstBoard.Total = With->FirstBoard.Total + PlacementRules[Kind].Capacity;
                 }
                 break;
             case 1:
@@ -409,16 +407,16 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
-                    With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
-                        (int32_t)PlacementRules[Kind].Capacity +
-                        With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total;
+                    With->Boards[0].CategoryRows[GetTileStatisticsCategory(Kind)].Total =
+                        PlacementRules[Kind].Capacity +
+                        With->Boards[0].CategoryRows[GetTileStatisticsCategory(Kind)].Total;
                 }
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
-                        (int32_t)PlacementRules[Kind].Capacity +
-                        With->FirstBoard.CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total;
+                    With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total =
+                        PlacementRules[Kind].Capacity +
+                        With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total;
                 }
                 break;
             case 2:
@@ -426,16 +424,16 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
-                    With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3] =
-                        (int32_t)PlacementRules[Kind].Capacity +
-                        With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3];
+                    With->Boards[0].CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
+                        PlacementRules[Kind].Capacity +
+                        With->Boards[0].CategoryValues[GetTileStatisticsCategory(Kind) - 3];
                 }
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3] =
-                        (int32_t)PlacementRules[Kind].Capacity +
-                        With->FirstBoard.CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3];
+                    With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
+                        PlacementRules[Kind].Capacity +
+                        With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3];
                 }
                 break;
         }
@@ -480,18 +478,18 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
                 Region->SecondaryRegionCount = Region->SecondaryRegionCount - (int32_t)Footprints[Kind].VariantSpan;
                 break;
         }
-        switch ((ClassCategories + 1)[(int)PlacementRules[Kind].ClassID]) {
+        switch ((ClassCategories + 1)[PlacementRules[Kind].ClassID]) {
             case 0:
                 RemoveFirstRegionChildAtTile(TileX, TileY);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
-                    With->Boards[0].Total = With->Boards[0].Total - (int32_t)PlacementRules[Kind].Capacity;
+                    With->Boards[0].Total = With->Boards[0].Total - PlacementRules[Kind].Capacity;
                 }
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.Total = With->FirstBoard.Total - (int32_t)PlacementRules[Kind].Capacity;
+                    With->FirstBoard.Total = With->FirstBoard.Total - PlacementRules[Kind].Capacity;
                 }
                 break;
             case 1:
@@ -499,16 +497,16 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
-                    With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
-                        With->Boards[0].CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total -
-                        (int32_t)PlacementRules[Kind].Capacity;
+                    With->Boards[0].CategoryRows[GetTileStatisticsCategory(Kind)].Total =
+                        With->Boards[0].CategoryRows[GetTileStatisticsCategory(Kind)].Total -
+                        PlacementRules[Kind].Capacity;
                 }
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total =
-                        With->FirstBoard.CategoryRows[(int8_t)GetTileStatisticsCategory(Kind)].Total -
-                        (int32_t)PlacementRules[Kind].Capacity;
+                    With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total =
+                        With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total -
+                        PlacementRules[Kind].Capacity;
                 }
                 break;
             case 2:
@@ -516,16 +514,16 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
-                    With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3] =
-                        With->Boards[0].CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3] -
-                        (int32_t)PlacementRules[Kind].Capacity;
+                    With->Boards[0].CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
+                        With->Boards[0].CategoryValues[GetTileStatisticsCategory(Kind) - 3] -
+                        PlacementRules[Kind].Capacity;
                 }
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3] =
-                        With->FirstBoard.CategoryValues[(int8_t)GetTileStatisticsCategory(Kind) - 3] -
-                        (int32_t)PlacementRules[Kind].Capacity;
+                    With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
+                        With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] -
+                        PlacementRules[Kind].Capacity;
                 }
                 break;
         }
@@ -625,7 +623,7 @@ void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *ConditionValue, in
             while (FirstChild != 0 && Found == 0) {
                 if (FirstChild->Node.X == Point.X && FirstChild->Node.Y == Point.Y) {
                     *ConditionValue = FirstChild->Node.Condition;
-                    *TotalValue = FirstChild->Fee * (int32_t)FirstChild->ClassZeroCount;
+                    *TotalValue = FirstChild->Fee * FirstChild->ClassZeroCount;
                     *UnitValue = FirstChild->Fee;
                     *CountOrPercent = FirstChild->ClassZeroCount;
                     *DistanceValue = FirstChild->Node.DistanceLookupValue;
@@ -727,9 +725,9 @@ void NEAR InitializeConstructionFootprint(uint8_t Kind, int OriginY, int OriginX
     TRegionState *Region;
     uint8_t TileX, TileY, LastTileX, LastTileY;
     Region = FindRegionById(GetRegionIdAtCell(OriginX, OriginY));
-    LastTileX = (uint8_t)(Footprints[Kind].Width + OriginX - 1);
+    LastTileX = Footprints[Kind].Width + OriginX - 1;
     for (TileX = OriginX; TileX <= LastTileX; TileX++) {
-        LastTileY = (uint8_t)(Footprints[Kind].Height + OriginY - 1);
+        LastTileY = Footprints[Kind].Height + OriginY - 1;
         for (TileY = OriginY; TileY <= LastTileY; TileY++) {
             if (StructureTileKindMap[TileX][TileY] == 12) {
                 Region->PalmAndFootprintCount--;
@@ -782,13 +780,12 @@ void NEAR ApplyCompletedPlacementTiles(TObject Placement)
     uint8_t LastTileY, LastTileX;
     (void)Unused;
     With = (TPlacementNode *)Placement;
-    if ((int)Footprints[With->Kind].VariantCount > 1) {
+    if (Footprints[With->Kind].VariantCount > 1) {
         switch (With->Kind) {
             case 12:
             case 0:
             case 21:
-                Variant = (uint8_t)(Footprints[With->Kind].VariantSpan *
-                                    (uint32_t)Random(Footprints[With->Kind].VariantCount));
+                Variant = Footprints[With->Kind].VariantSpan * (uint32_t)Random(Footprints[With->Kind].VariantCount);
                 break;
             case 59:
                 if (TerrainBaseKindMap[With->CellX][With->CellY] == 0)
@@ -802,15 +799,14 @@ void NEAR ApplyCompletedPlacementTiles(TObject Placement)
         }
     } else
         Variant = 0;
-    LastTileY = (uint8_t)(Footprints[With->Kind].Height + With->CellY - 1);
+    LastTileY = Footprints[With->Kind].Height + With->CellY - 1;
     for (TileY = With->CellY; TileY <= LastTileY; TileY++) {
-        LastTileX = (uint8_t)(Footprints[With->Kind].Width + With->CellX - 1);
+        LastTileX = Footprints[With->Kind].Width + With->CellX - 1;
         for (TileX = With->CellX; TileX <= LastTileX; TileX++) {
             ApplyTileCoarseMapEffect(TileX, TileY, 31, 1);
             StructureTileKindMap[TileX][TileY] = With->Kind;
             TileVisualVariantMap[TileX][TileY] =
-                (uint8_t)((uint16_t)(Variant + TileX - With->CellX) +
-                          (uint16_t)Footprints[With->Kind].Width * (TileY - With->CellY));
+                (Variant + TileX - With->CellX) + Footprints[With->Kind].Width * (TileY - With->CellY);
         }
     }
     AddTileToRegionStatistics(With->CellX, With->CellY, With->Kind);
@@ -823,7 +819,7 @@ void NEAR ApplyCompletedPlacementTiles(TObject Placement)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f203d */
-#define OWNER_CAPACITY ActorCategoryCapacities[Owner - 2][(int8_t)With->CategoryIndex]
+#define OWNER_CAPACITY ActorCategoryCapacities[Owner - 2][With->CategoryIndex]
 void CompleteTimedPlacement(TObject Placement)
 {
     uint8_t Owner;
@@ -832,7 +828,7 @@ void CompleteTimedPlacement(TObject Placement)
     With = Placement;
     Owner = TileOwnerIdMap[With->CellX][With->CellY];
     if (Owner >= 2 && Owner <= ActorCountBytes[1])
-        OWNER_CAPACITY = OWNER_CAPACITY - (int32_t)PlacementRules[With->Kind].Capacity;
+        OWNER_CAPACITY = OWNER_CAPACITY - PlacementRules[With->Kind].Capacity;
     RemoveConstructionSiteActorsInFootprint(With->CellY, With->CellX, With->Kind);
     switch (With->Kind) {
         case 111 ... 124:
@@ -858,7 +854,7 @@ void NEAR RefreshRegionNodeDistanceLookupsAroundLine(int StartX, int StartY, int
     Region = FindRegionById(GetRegionIdAtCell(StartX, StartY));
     if (DragStartTerrainKind != WATER_TERRAIN && DragStartTerrainKind != 3)
         Region->SecondaryRegionCount =
-            (uint16_t)(Region->SecondaryRegionCount + MaxInt32(__abs__(StartX - EndX), __abs__(StartY - EndY)) + 1);
+            Region->SecondaryRegionCount + MaxInt32(__abs__(StartX - EndX), __abs__(StartY - EndY)) + 1;
     LastX = LAST_TILE_NEAR(StartX, EndX);
     for (TileX = FIRST_TILE_NEAR(StartX, EndX); TileX <= LastX; TileX++) {
         LastY = LAST_TILE_NEAR(StartY, EndY);
@@ -887,8 +883,7 @@ uint8_t TryPlaceConstructionLine(int StartY, int StartX, int EndY, int EndX, TPo
                               GetActorBalance(1)) {
             ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
             DragPreviewActiveFlag = 0;
-        } else if (TryPlaceOwnedTileLine(Actor, (uint8_t)StartX, (uint8_t)StartY, (uint8_t)EndX, (uint8_t)EndY, &LastX,
-                                         &LastY, &NewlyOwnedTileCount)) {
+        } else if (TryPlaceOwnedTileLine(Actor, StartX, StartY, EndX, EndY, &LastX, &LastY, &NewlyOwnedTileCount)) {
             Result = 1;
             RefreshNodeDistancesAroundLine(StartX, StartY, LastX, LastY);
             RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, OverviewMapFormPtr);
@@ -990,7 +985,7 @@ void NEAR ClearDemolitionSegmentTile(uint16_t TileY, uint16_t TileX, uint16_t En
 #define CLEAR_TILE(X, Y)                                                                                               \
     StructureTileKindMap[X][Y] = EMPTY_CELL;                                                                           \
     TileVisualVariantMap[X][Y] = 0;                                                                                    \
-    RefreshTerrainTile((uint8_t)(X), (uint8_t)(Y));                                                                    \
+    RefreshTerrainTile(X, Y);                                                                                          \
     TileOwnerIdMap[X][Y] = 0;                                                                                          \
     TileRatingMap[X][Y] = 0
 #define BOOK_COST(Cost)                                                                                                \
@@ -1003,8 +998,8 @@ void NEAR ClearDemolitionSegmentTile(uint16_t TileY, uint16_t TileX, uint16_t En
         ClearDemolitionSegmentTile(Scan.Y, Scan.X, ENCLOSING_FRAME);                                                   \
         Then;                                                                                                          \
     }
-#define BEFORE_BRIDGE(Axis) (int)(MinInt32(First.Axis, Scan.Axis) - 1)
-#define BEYOND_BRIDGE(Axis) (int)(MaxInt32(First.Axis, Scan.Axis) + 1)
+#define BEFORE_BRIDGE(Axis) (MinInt32(First.Axis, Scan.Axis) - 1)
+#define BEYOND_BRIDGE(Axis) (MaxInt32(First.Axis, Scan.Axis) + 1)
 #define LAST_X(Kind, X) (Footprints[Kind].Width + (X) - 1)
 #define LAST_Y(Kind, Y) (Footprints[Kind].Height + (Y) - 1)
 void DemolishTileOrBuilding(int32_t Position, uint8_t Actor)
@@ -1047,11 +1042,11 @@ void DemolishTileOrBuilding(int32_t Position, uint8_t Actor)
                     ClearStoredNodeTouristTiles(Origin.Y, Origin.X);
                     RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
                     ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
-                    RemoveTileRegionContributions((uint8_t)Origin.X, (uint8_t)Origin.Y, Kind);
+                    RemoveTileRegionContributions(Origin.X, Origin.Y, Kind);
                     U.LastTile.X = LAST_X(Kind, Origin.X);
-                    for (TileX = (uint8_t)Origin.X; TileX <= U.LastTile.X; TileX++) {
+                    for (TileX = Origin.X; TileX <= U.LastTile.X; TileX++) {
                         U.LastTile.Y = LAST_Y(Kind, Origin.Y);
-                        for (TileY = (uint8_t)Origin.Y; TileY <= U.LastTile.Y; TileY++) {
+                        for (TileY = Origin.Y; TileY <= U.LastTile.Y; TileY++) {
                             CLEAR_TILE(TileX, TileY);
                         }
                     }
@@ -1073,7 +1068,7 @@ void DemolishTileOrBuilding(int32_t Position, uint8_t Actor)
                     ClearToolPreviewActorSlots(Scan.Y, Scan.X);
                 }
             }
-            Cost = -BuildingPrices[U.With->Kind].BasePrice * (int)U.With->TicksRemaining /
+            Cost = -BuildingPrices[U.With->Kind].BasePrice * U.With->TicksRemaining /
                    PlacementRules[U.With->Kind].InitialCountdown;
             AdjustActorBalance(-Cost, Actor);
             if (Actor == 1) {
@@ -1118,7 +1113,7 @@ void DemolishTileOrBuilding(int32_t Position, uint8_t Actor)
                         break;
                 }
             } else
-                RefreshTerrainTile((uint8_t)AT.X, (uint8_t)AT.Y);
+                RefreshTerrainTile(AT.X, AT.Y);
             RefreshAdjacentConstructionTiles(AT.X, AT.Y);
             RedrawMapBetweenPoints(AT.X - 1, AT.Y - 1, AT.X + 1, AT.Y + 1);
             RefreshOverviewRemovalArea(AT.X - 1, AT.Y - 1, AT.X + 1, AT.Y + 1, OverviewMapFormPtr);

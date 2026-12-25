@@ -60,6 +60,7 @@ extern int32_t NEAR Totals[8];
     ("Rows[X].Total = Rows[X].Total + 1;", "LONG_STORE(Rows[X].Total + 1, &Rows[X].Total);"),
     ("P->Sums[P->Count] = Long;", "LONG_STORE(Long, &P->Sums[P->Count]);"),
     ("*(int32_t *)&Rows[X].X = Long;", "LONG_STORE(Long, &*(int32_t *)&Rows[X].X);"),  # both words
+    ("Rows[X]\n    .Total = G(1);", "LONG_STORE(G(1), &Rows[X]\n    .Total);"),
 ])
 def test_32_bits_wait_on_the_stack(store: str, out: str, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setitem(globals(), "TYPES", LONGS)
@@ -69,6 +70,7 @@ def test_32_bits_wait_on_the_stack(store: str, out: str, monkeypatch: pytest.Mon
 @pytest.mark.parametrize("store", [
     "Rows[X].Total = 5;", "Rows->Total = G(1);", "Totals[Index] = G(1);", "Rows[X].Total = Long;",
     "L.Sums[X] = G(1);",  # in the frame
+    "Rows[G(1)].Sums[X] = G(1);",  # a row that calls a routine
 ])
 def test_these_32_bit_stores_need_none(store: str, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setitem(globals(), "TYPES", LONGS)

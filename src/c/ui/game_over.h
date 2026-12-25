@@ -59,8 +59,9 @@ typedef struct TRegionChildReference {
 typedef struct TPlacementNode {
     uint8_t UnreadPrefixByte;
     int CellX, CellY;
-    uint16_t TicksRemaining;
-    uint8_t Kind, CategoryIndex;
+    int TicksRemaining;
+    uint8_t Kind;
+    int8_t CategoryIndex;
     struct TPlacementNode *Next;
 } TPlacementNode;
 

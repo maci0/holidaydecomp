@@ -231,12 +231,10 @@ void TDateimenue__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TDa
 {
     if (FileMenuPressedRegion == 2 && (Shift & 8)) { /* ssLeft */
         GetCursorPos(&WindowDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, WindowDragCursor.X - WindowDragOffset.X)), Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, WindowDragCursor.Y - WindowDragOffset.Y)), Self);
     }
 }
 #endif

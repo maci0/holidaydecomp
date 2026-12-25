@@ -122,7 +122,7 @@ void TKompassform__InitializeCompass(TKompassform *Self)
     TControl__SetTop(0, Self->Bild);
     TControl__SetLeft(0, Self->Bild);
     TControl__SetTop(0, Self);
-    TControl__SetLeft((int)(DisplayWidth - Self->Form.Width), Self);
+    TControl__SetLeft(DisplayWidth - Self->Form.Width, Self);
     TControl__SetHeight(0, Self);
     TForm__Show(Self);
 }
@@ -231,12 +231,10 @@ void TKompassform__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TK
 {
     if (Self->Drag.Active != 0 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&Self->Drag.Current);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(Self->Drag.Current.X - Self->Drag.Origin.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(Self->Drag.Current.Y - Self->Drag.Origin.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, Self->Drag.Current.X - Self->Drag.Origin.X)), Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, Self->Drag.Current.Y - Self->Drag.Origin.Y)), Self);
     }
 }
 #endif

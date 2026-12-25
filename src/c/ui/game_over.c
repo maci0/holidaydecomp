@@ -312,8 +312,8 @@ void InitializeEndingWindow(TEndingWindowView *Window)
     TControl__SetWidth(432, With);
     TControl__SetLeft(5, With);
     TControl__SetTop(5, With);
-    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
-    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     TControl__SetEnabled(1, Window);
     LoadEndingText(Window);
     TTimer__SetEnabled(1, Window->Timer1);
@@ -467,8 +467,8 @@ void ShowEndingSummary(TEndingWindowView *Window)
     TControl__Hide(Window->Image1);
     TControl__SetHeight(320, Window);
     TControl__SetWidth(432, Window);
-    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
-    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     PStrLoad(Temp, BitmapDirectory);
     PStrCat(Temp, CODE_LITERAL(0x1334)); /* schluss.bmp */
     TGraphic__LoadFromFile(Temp, Window->Bitmaps[0]);
@@ -661,7 +661,7 @@ void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
     With->Fee = BuildingPrices[With->Node.StructureKind].RevenueRate;
     With->ValueRatioScore = 80;
     With->TouristTileCount = 0;
-    With->Node.WeightedTargetPercent = (uint8_t)PlacementRules[With->Node.StructureKind].BaseScore;
+    With->Node.WeightedTargetPercent = PlacementRules[With->Node.StructureKind].BaseScore;
     With->ClassZeroCount = 0;
     With->RequestedCount = 0;
     With->Node.DistanceLookupValue = (RoadConnectionConversions + 1)[FindEligibleRegionTileDistance(
@@ -692,7 +692,7 @@ void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
         Footprints[With->Node.StructureKind].Height + With->Node.Y - 1)];
     With->Node.Condition = 127;
     With->Node.Next = SecondRegionChildHead;
-    With->Node.WeightedTargetPercent = (uint8_t)PlacementRules[With->Node.StructureKind].BaseScore;
+    With->Node.WeightedTargetPercent = PlacementRules[With->Node.StructureKind].BaseScore;
     With->AllocatedCount = 0;
     With->RequestedCount = 0;
     With->ValueBand = 0;
@@ -1048,7 +1048,7 @@ TRegionState *FindRegionById(uint16_t RegionId)
     Found = 0;
     Current = RegionHead;
     while (Found == 0 && Current != 0) {
-        if ((int32_t)Current->RegionId == (int32_t)RegionId)
+        if (Current->RegionId == (int32_t)RegionId)
             Found = 1;
         else
             Current = Current->Next;

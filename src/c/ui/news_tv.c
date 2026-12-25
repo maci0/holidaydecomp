@@ -118,11 +118,11 @@ void NEAR FormatNewsMessage(uint8_t *Result, uint16_t NewsIndex)
     UnusedSecond = 0;
     UnusedFirst = 0;
     do {
-        switch ((uint8_t)TEMPLATE_CHAR) {
+        switch (TEMPLATE_CHAR) {
             case '&':
                 /* a hotelier's name */
                 CharIndex++;
-                switch ((uint8_t)TEMPLATE_CHAR) {
+                switch (TEMPLATE_CHAR) {
                     case '1':
                         APPEND(TileOwnerDisplayNames[NewsQueuePtr[NewsIndex].FirstNameIndex]);
                         CharIndex++;
@@ -137,7 +137,7 @@ void NEAR FormatNewsMessage(uint8_t *Result, uint16_t NewsIndex)
             case '}':
                 /* an amount */
                 CharIndex++;
-                switch ((uint8_t)TEMPLATE_CHAR) {
+                switch (TEMPLATE_CHAR) {
                     case '1':
                         APPEND_RESULT((FormatScaledInteger(Temp, NewsQueuePtr[NewsIndex].FirstAmount), Temp));
                         CharIndex++;
@@ -285,7 +285,7 @@ void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t Se
     SELECTED_NEWS.SecondNameIndex = SecondNameIndex;
     SELECTED_NEWS.FirstAmount = FirstAmount;
     SELECTED_NEWS.SecondAmount = SecondAmount;
-    SELECTED_NEWS.TemplateCode = (int)((int32_t)(int)(MessageKind * 3) + (uint32_t)Random(3));
+    SELECTED_NEWS.TemplateCode = (int)(MessageKind * 3) + (uint32_t)Random(3);
     SELECTED_NEWS.Kind = MessageKind;
     PStrStore((FormatCalendarDate(Temp, GameCalendar), Temp), SELECTED_NEWS.DateText, 255);
     PREVIOUS_VIEWPORT(SELECTED_NEWS) = PackedViewportOrigin;
@@ -436,7 +436,7 @@ void HandleMonitorImageMouseDown(int X, int Y)
 void HandleMonitorImageMouseUp(int X, int Y)
 {
     if (IsMonitorControlHit(X, Y, 2) && NewsMonitorInputReady == 0 && NewsPressedRegion == 2) {
-        if ((int)SelectedNewsIndex > 0)
+        if (SelectedNewsIndex > 0)
             SelectedNewsIndex--;
         else
             SelectedNewsIndex = 0;
@@ -445,7 +445,7 @@ void HandleMonitorImageMouseUp(int X, int Y)
         PlaySoundEffect(10);
     }
     if (IsMonitorControlHit(X, Y, 3) && NewsMonitorInputReady == 0 && NewsPressedRegion == 3) {
-        if ((int)SelectedNewsIndex < (int)LatestNewsSlotIndex)
+        if (SelectedNewsIndex < LatestNewsSlotIndex)
             SelectedNewsIndex++;
         else
             SelectedNewsIndex = LatestNewsSlotIndex;
@@ -655,8 +655,8 @@ void LoadNewsMonitorResources(void)
         NewsQueuePtr[EntryIndex].Kind = 0;
         PStrStore(CODE_LITERAL(0x1FC5), NewsQueuePtr[EntryIndex].DateText, 255);
     }
-    NewsWindowTop = ((int)DisplayHeight - 334) / 2;
-    NewsWindowLeft = ((int)DisplayWidth - 352) / 2;
+    NewsWindowTop = (DisplayHeight - 334) / 2;
+    NewsWindowLeft = (DisplayWidth - 352) / 2;
     NewsQueueEmptyFlag = 1;
     NewsMonitorInputReady = 1;
     NewsMonitorCloseRequested = 0;
@@ -777,7 +777,7 @@ void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void 
                 break;
             case VK_LEFT:
                 StopNewsPlayback(ENCLOSING_FRAME);
-                if ((int)SelectedNewsIndex > 0)
+                if (SelectedNewsIndex > 0)
                     SelectedNewsIndex--;
                 else
                     SelectedNewsIndex = 0;
@@ -785,7 +785,7 @@ void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void 
                 break;
             case VK_RIGHT:
                 StopNewsPlayback(ENCLOSING_FRAME);
-                if ((int)SelectedNewsIndex < (int)LatestNewsSlotIndex)
+                if (SelectedNewsIndex < LatestNewsSlotIndex)
                     SelectedNewsIndex++;
                 else
                     SelectedNewsIndex = LatestNewsSlotIndex;
@@ -861,12 +861,12 @@ void TFernseher__tvleiimageMouseMove(TObject Sender, uint8_t Shift, int X, int Y
 {
     if (Self->TitleDragging != 0 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&Self->TitleDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(Self->TitleDragCursor.X - Self->TitleDragAnchor.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(Self->TitleDragCursor.Y - Self->TitleDragAnchor.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, Self->TitleDragCursor.X - Self->TitleDragAnchor.X)),
+            Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, Self->TitleDragCursor.Y - Self->TitleDragAnchor.Y)),
+            Self);
     }
 }
 #endif
@@ -996,7 +996,7 @@ void LoadBuildingPositions(void)
         if (Eof(DataFile) == 0)
             READ_LINE(DataFile, DataLine);
         for (FieldIndex = 0; FieldIndex <= 11; FieldIndex++) {
-            BuildingPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            BuildingPositionRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1021,7 +1021,7 @@ void LoadBuildingNumbers(void)
         else
             Halt(0);
         for (FieldIndex = 0; FieldIndex <= 7; FieldIndex++) {
-            FootprintRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            FootprintRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1044,7 +1044,7 @@ void LoadGroundPositions(void)
         if (Eof(DataFile) == 0)
             READ_LINE(DataFile, DataLine);
         for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
-            GroundPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            GroundPositionRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1067,7 +1067,7 @@ void LoadGroundNumbers(void)
         if (Eof(DataFile) == 0)
             READ_LINE(DataFile, DataLine);
         for (FieldIndex = 0; FieldIndex <= 1; FieldIndex++) {
-            GroundNumberRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            GroundNumberRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1092,7 +1092,7 @@ void LoadGraphicPositions(void)
         else
             Halt(0);
         for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
-            GraphicPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            GraphicPositionRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1117,7 +1117,7 @@ void LoadRoadPositions(void)
         else
             Halt(0);
         for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
-            RoadPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            RoadPositionRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1142,7 +1142,7 @@ void LoadRiverPositions(void)
         else
             Halt(0);
         for (FieldIndex = 0; FieldIndex <= 5; FieldIndex++) {
-            RiverPositionRows[RowIndex][FieldIndex] = (uint16_t)NEXT_NUMBER;
+            RiverPositionRows[RowIndex][FieldIndex] = NEXT_NUMBER;
             SysDelete(DataLine, 1, NUMBER_WIDTH);
         }
     }
@@ -1188,7 +1188,7 @@ void LoadBuildingData(void)
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
         for (FieldIndex = 0; FieldIndex <= 9; FieldIndex++) {
-            BuildingAttributeRows[RowIndex][FieldIndex] = (uint16_t)ReadInteger(DataFile);
+            BuildingAttributeRows[RowIndex][FieldIndex] = ReadInteger(DataFile);
             ReadEnd(DataFile);
         }
         ReadLnEnd(DataFile);

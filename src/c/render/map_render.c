@@ -411,7 +411,7 @@ uint8_t RotateTileKindAndFrame(uint8_t *Kind, uint8_t Frame)
 #define BLT_TERRAIN(Rows, Sheet, FromX, FromY, Operation)                                                              \
     BitBlt(MainMapCanvasHandle, RenderScreenX, RenderDestinationY, HalfTileWidths[RenderRowParity], Rows, Sheet,       \
            FromX, FromY, Operation)
-#define RIGHT_HALF_OF(FromX) ((FromX) + (int)(RenderRowParity << 5))
+#define RIGHT_HALF_OF(FromX) ((FromX) + (RenderRowParity << 5))
 #define DRAW_TERRAIN(Sprite, Rows)                                                                                     \
     if (RenderGroundMaskPending != 0) {                                                                                \
         BLT_TERRAIN(Rows, GroundAtlasDC, RIGHT_HALF_OF(Sprite.MaskX), Sprite.MaskY, SRCAND);                           \
@@ -443,10 +443,10 @@ uint8_t RotateTileKindAndFrame(uint8_t *Kind, uint8_t Frame)
     RenderedTileImageHeightStorage = Mark.Height;                                                                      \
     RenderDestinationY = RenderScreenY - ElevationPixelOffset;                                                         \
     if (RenderDestinationY <= RenderLimitY) {                                                                          \
-        BLT_OBJECT(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), GroundAtlasDC,                            \
-                   OBJECT_COLUMN(_CX, Mark.AndX), Mark.AndY, SRCAND);                                                  \
-        BLT_OBJECT(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), GroundAtlasDC,                            \
-                   OBJECT_COLUMN(_CX, Mark.XorX), Mark.XorY, SRCPAINT);                                                \
+        BLT_OBJECT(MinInt32(ROWS_LEFT, RenderedTileImageHeightStorage), GroundAtlasDC, OBJECT_COLUMN(_CX, Mark.AndX),  \
+                   Mark.AndY, SRCAND);                                                                                 \
+        BLT_OBJECT(MinInt32(ROWS_LEFT, RenderedTileImageHeightStorage), GroundAtlasDC, OBJECT_COLUMN(_CX, Mark.XorX),  \
+                   Mark.XorY, SRCPAINT);                                                                               \
         RenderedTilePainted = 1;                                                                                       \
     }
 /* a structure in the storm surge: only palms stand */
@@ -478,7 +478,7 @@ void NEAR RenderMapColumns(int First, int Last, int Shift)
     else
         StartRow = 0;
     RenderScreenX = First << 5;
-    RenderColumnParity = (First % 2 + (int)ViewportParityBias) % 2;
+    RenderColumnParity = (First % 2 + ViewportParityBias) % 2;
     if (Shift < 0) {
         BitBlt(MainMapCanvasHandle, RenderScreenX, 0, (Last + 1 - First) << 5, -Shift << 4, MainMapCanvasHandle, 0, 0,
                BLACKNESS);
@@ -597,9 +597,9 @@ void NEAR RenderMapColumns(int First, int Last, int Shift)
                             RenderedTileImageHeightStorage = CoverSlope.Height;
                         RenderDestinationY = RenderScreenY - ElevationPixelOffset;
                         if (RenderDestinationY <= RenderLimitY) {
-                            BLT_TERRAIN(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), HouseAtlasDC,
+                            BLT_TERRAIN(MinInt32(ROWS_LEFT, RenderedTileImageHeightStorage), HouseAtlasDC,
                                         (RenderRowParity << 5) + CoverSlope.MaskX, CoverSlope.MaskY, SRCAND);
-                            BLT_TERRAIN(MinInt32(ROWS_LEFT, (int)RenderedTileImageHeightStorage), HouseAtlasDC,
+                            BLT_TERRAIN(MinInt32(ROWS_LEFT, RenderedTileImageHeightStorage), HouseAtlasDC,
                                         (RenderRowParity << 5) + CoverSlope.SourceX, CoverSlope.SourceY, SRCPAINT);
                             RenderGroundMaskPending = 1;
                             RenderedTilePainted = 1;
@@ -686,7 +686,7 @@ void RedrawMapRect(int TileX, int TileY, int TileWidth, int TileHeight)
     switch (MapFacingStorage[0]) {
         case 0:
             FirstColumn =
-                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - TileHeight;
+                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - TileHeight;
             LastColumn = FirstColumn + TileWidth + TileHeight - 1;
             LowerRow = TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
             UpperRow = LowerRow + TileWidth + TileHeight - 1 - 1;
@@ -695,7 +695,7 @@ void RedrawMapRect(int TileX, int TileY, int TileWidth, int TileHeight)
             break;
         case 2:
             Projection =
-                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - TileHeight;
+                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - TileHeight;
             FirstColumn = 19 - (Projection + TileWidth + TileHeight - 1);
             LastColumn = 19 - Projection;
             Projection = TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
@@ -708,7 +708,7 @@ void RedrawMapRect(int TileX, int TileY, int TileWidth, int TileHeight)
             FirstColumn = TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
             LastColumn = FirstColumn + TileWidth + TileHeight - 1;
             Projection =
-                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - TileHeight;
+                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - TileHeight;
             UpperRow = 19 - Projection;
             LowerRow = UpperRow - TileWidth - TileHeight + 1;
             LowerBoundHeight = GetMaxCellHeight(TileX + TileWidth - 1, TileY);
@@ -719,7 +719,7 @@ void RedrawMapRect(int TileX, int TileY, int TileWidth, int TileHeight)
             FirstColumn = 25 - (Projection + TileWidth + TileHeight - 1);
             LastColumn = 25 - Projection;
             Projection =
-                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - TileHeight;
+                TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - TileHeight;
             LowerRow = Projection;
             UpperRow = Projection + TileWidth + TileHeight - 1;
             LowerBoundHeight = GetMaxCellHeight(TileX + TileWidth - 1, TileY);
@@ -738,7 +738,7 @@ uint8_t IsMapTileVisible(int TileX, int TileY)
     int Projection, FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight;
     switch (MapFacingStorage[0]) {
         case 0:
-            FirstColumn = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - 1;
+            FirstColumn = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
             LastColumn = FirstColumn + 1;
             LowerRow = TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
             UpperRow = LowerRow;
@@ -746,7 +746,7 @@ uint8_t IsMapTileVisible(int TileX, int TileY)
             UpperBoundHeight = GetMaxCellHeight(TileX, TileY);
             break;
         case 2:
-            Projection = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - 1;
+            Projection = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
             FirstColumn = 19 - (Projection + 1);
             LastColumn = 19 - Projection;
             Projection = TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
@@ -758,7 +758,7 @@ uint8_t IsMapTileVisible(int TileX, int TileY)
         case 1:
             FirstColumn = TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
             LastColumn = FirstColumn + 1;
-            Projection = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - 1;
+            Projection = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
             UpperRow = 19 - Projection;
             LowerRow = UpperRow - 1;
             LowerBoundHeight = GetMaxCellHeight(TileX, TileY);
@@ -768,7 +768,7 @@ uint8_t IsMapTileVisible(int TileX, int TileY)
             Projection = TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
             FirstColumn = 25 - (Projection + 1);
             LastColumn = 25 - Projection;
-            Projection = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + (int)ViewportParityBias - 1;
+            Projection = TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
             LowerRow = Projection;
             UpperRow = Projection + 1;
             LowerBoundHeight = GetMaxCellHeight(TileX, TileY);
@@ -785,7 +785,7 @@ uint8_t IsMapTileVisible(int TileX, int TileY)
 /* ADDRESS: MAIN 0x000a264d */
 void RedrawMapBetweenPoints(int FirstX, int FirstY, int LastX, int LastY)
 {
-    RedrawMapRect((uint16_t)MinInt32(FirstX, LastX), (uint16_t)MinInt32(FirstY, LastY), __abs__(FirstX - LastX) + 1,
+    RedrawMapRect(MinInt32(FirstX, LastX), MinInt32(FirstY, LastY), __abs__(FirstX - LastX) + 1,
                   __abs__(FirstY - LastY) + 1);
 }
 #endif
@@ -812,7 +812,7 @@ void RedrawTopMapRows(int RowCount)
 void RedrawMapColumnRange(int FirstColumn, int LastColumn)
 {
     if (LastColumn >= 0 && FirstColumn <= LAST_VIEWPORT_COLUMN)
-        RenderMapColumns((uint16_t)MaxInt32(FirstColumn, 0), (uint16_t)MinInt32(LastColumn, LAST_VIEWPORT_COLUMN), 0);
+        RenderMapColumns(MaxInt32(FirstColumn, 0), MinInt32(LastColumn, LAST_VIEWPORT_COLUMN), 0);
 }
 #endif
 

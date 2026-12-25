@@ -26,11 +26,11 @@
 #define DEEP_WATER_TERRAIN 3
 #define PREVIEW_ACTOR 6
 #define INVALID_SPRITE 380 /* the first, by slope kind */
-#define DRAG_END_X (int)DragPreviewEndX
-#define DRAG_END_Y (int)DragPreviewEndY
-#define DRAG_START_X (int)DragPreviewStartX
-#define DRAG_START_Y (int)DragPreviewStartY
-#define SELECTED_ACTION SabotageActionTable[(int8_t)SelectedSabotageItem]
+#define DRAG_END_X DragPreviewEndX
+#define DRAG_END_Y DragPreviewEndY
+#define DRAG_START_X DragPreviewStartX
+#define DRAG_START_Y DragPreviewStartY
+#define SELECTED_ACTION SabotageActionTable[SelectedSabotageItem]
 #define ORIGIN_CELL(Map) Map[PreviewOrigin.X][PreviewOrigin.Y]
 #define ON_BUILDING (!IN_SET(TerrainLikeStructureKinds, ORIGIN_CELL(StructureTileKindMap)))
 #define SHOW_PREVIEW(ShownX, ShownY, FirstSprite)                                                                      \
@@ -120,7 +120,7 @@ void UpdateConstructionPreview(void)
     if (ActiveMapToolMode != TOOL_FIRST_PLACED && ActiveMapToolMode != LINE_TOOL &&
         ActiveMapToolMode != SABOTAGE_TOOL) {
         PreviewKindStorage = SelectedConstructionKindWord;
-        if (ValidateTilePlacement(PreviewOrigin.X, PreviewOrigin.Y, (uint8_t)PreviewKindStorage, 1, &Cost) == 0)
+        if (ValidateTilePlacement(PreviewOrigin.X, PreviewOrigin.Y, PreviewKindStorage, 1, &Cost) == 0)
             Invalid = 0;
         else
             Invalid = 1;
@@ -145,7 +145,7 @@ void UpdateConstructionPreview(void)
             if (ORIGIN_CELL(TileOwnerIdMap) != 1) {
                 if ((_AL = 1, _AL) /* as in the original */ && SELECTED_ACTION.Cost > GetActorBalance(1))
                     goto ShowFootprint;
-                switch ((int8_t)SelectedSabotageItem) {
+                switch (SelectedSabotageItem) {
                     case SABOTAGE_PIRANHAS:
                         if (ON_BUILDING) {
                             AllowedKindIndex = 0;
@@ -201,7 +201,7 @@ ShowFootprint:
     for (ScanX = 0; ScanX <= LastX; ScanX++) {
         LastY = Footprints[PreviewKindStorage].Height - 1;
         for (ScanY = 0; ScanY <= LastY; ScanY++) {
-            SlotIndex = ScanY + 1 + (uint16_t)Footprints[PreviewKindStorage].Height * (uint16_t)ScanX;
+            SlotIndex = ScanY + 1 + Footprints[PreviewKindStorage].Height * ScanX;
             switch (ActiveMapToolMode) {
                 case TOOL_FIRST_PLACED:
                 case SABOTAGE_TOOL:
@@ -249,7 +249,7 @@ ShowFootprint:
     ToolPreviewFrame++
 void UpdateMapToolPreview(void)
 {
-    switch ((int)ActiveMapToolMode) {
+    switch (ActiveMapToolMode) {
         case TOOL_POINTER_6:
         case TOOL_POINTER_7:
             ReadCursorMapCellAbovePointer(&HoveredTileX);
@@ -306,7 +306,7 @@ void UpdateMapToolPreview(void)
 void RenderMapToolPreview(void)
 {
     int ActorIndex, Last;
-    switch ((int)ActiveMapToolMode) {
+    switch (ActiveMapToolMode) {
         case TOOL_POINTER_6:
         case TOOL_POINTER_7:
             switch (ActiveMapToolMode) {
@@ -370,7 +370,7 @@ void RestoreObjectBackgroundRects(void)
 void RestoreSortedObjectBackgroundRects(void)
 {
     int SortedIndex, Last;
-    if ((int)VisibleActorCount > 0) {
+    if (VisibleActorCount > 0) {
         Last = VisibleActorCount;
         for (SortedIndex = 1; SortedIndex <= Last; SortedIndex++) {
             RESTORE_ACTOR_BACKGROUND(VisibleActorsPtr[SortedIndex].ActorIndex);
@@ -607,7 +607,7 @@ void SpawnWorldAndViewportActors(void)
     Tile.X = Random(LAST_MAP_TILE);
     Tile.Y = Random(LAST_MAP_TILE);
     if (ReadBoundedTerrainSlopeKind(Tile.X, Tile.Y) == FLAT_SLOPE && TERRAIN(Tile.X, Tile.Y) == WATER_TERRAIN &&
-        (int)SpawnedSharkCount < 10 && HasActorSpawnConflict(Tile.Y, Tile.X, SHARK_ACTOR, 0) == 0) {
+        SpawnedSharkCount < 10 && HasActorSpawnConflict(Tile.Y, Tile.X, SHARK_ACTOR, 0) == 0) {
         SpawnActorAtPosition(POINT_BITS(Tile), SHARK_ACTOR);
         SpawnedSharkCount++;
         /* no use: the tile is drawn again below */
@@ -619,7 +619,7 @@ void SpawnWorldAndViewportActors(void)
     Tile.X = Random(LAST_MAP_TILE);
     Tile.Y = Random(LAST_MAP_TILE);
     if (ReadBoundedTerrainSlopeKind(Tile.X, Tile.Y) == FLAT_SLOPE && TERRAIN(Tile.X, Tile.Y) == WATER_TERRAIN &&
-        (int)SpawnedWhaleCount < 10 && HasActorSpawnConflict(Tile.Y, Tile.X, WHALE_ACTOR, 0) == 0) {
+        SpawnedWhaleCount < 10 && HasActorSpawnConflict(Tile.Y, Tile.X, WHALE_ACTOR, 0) == 0) {
         SpawnActorAtPosition(POINT_BITS(Tile), WHALE_ACTOR);
         SpawnedWhaleCount++;
     }
@@ -762,7 +762,7 @@ uint8_t NEAR MatchesActorEventSite(uint16_t ActorIndex)
 #define PLANE_FRAME(Row) CoordinateFrames[Row][(uint16_t)SLOT.KindSpecificValue]
 #define VIEWED_FRAME CoordinateFrames[MotionRows[MapFacing][SLOT.KindSpecificState]][(uint16_t)SLOT.KindSpecificValue]
 #define SHOW_HEADING(Slot, FirstSprite, Heading)                                                                       \
-    Slot.SpriteIndex = ((int)SLOT.Kind - 7) * 8 + (FirstSprite) + SpriteOffsets[MapFacing][Heading]
+    Slot.SpriteIndex = (SLOT.Kind - 7) * 8 + (FirstSprite) + SpriteOffsets[MapFacing][Heading]
 #define FACE_MOTION SHOW_HEADING(SLOT, 107, SLOT.KindSpecificState)
 #define FACE_FRAME SHOW_HEADING(SLOT, 107, PLANE_FRAME(SLOT.KindSpecificState).Direction)
 #define SET_STATE(State)                                                                                               \
@@ -791,7 +791,7 @@ uint8_t NEAR MatchesActorEventSite(uint16_t ActorIndex)
 #define GROUND_HEIGHT                                                                                                  \
     ((ReadBoundedMaxCellHeight(SLOT.TileX, SLOT.TileY) - 1) * 9 +                                                      \
      TerrainSlopeHeights[ReadBoundedTerrainSlopeKind(SLOT.TileX, SLOT.TileY)])
-#define ABOVE_GROUND ((int)SLOT.KindSpecificTailWord - 3 > (int)GROUND_HEIGHT)
+#define ABOVE_GROUND (SLOT.KindSpecificTailWord - 3 > (int)GROUND_HEIGHT)
 #define CHANGE_ALTITUDE(Op) SLOT.KindSpecificTailWord = SLOT.KindSpecificTailWord Op 3
 #define TOUCH_DOWN                                                                                                     \
     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)                                                          \
@@ -811,7 +811,7 @@ uint8_t NEAR MatchesActorEventSite(uint16_t ActorIndex)
     PlaySoundEffect(TAKE_OFF_SOUND)
 #define CLIMB                                                                                                          \
     CHANGE_ALTITUDE(+);                                                                                                \
-    if ((int)SLOT.KindSpecificTailWord >= CRUISING_ALTITUDE) {                                                         \
+    if (SLOT.KindSpecificTailWord >= CRUISING_ALTITUDE) {                                                              \
         SLOT.KindSpecificTailWord = CRUISING_ALTITUDE;                                                                 \
         SET_STATE_AND_MOTION(LEAVING, 3);                                                                              \
     }
@@ -833,7 +833,7 @@ static void PlacePlaneSprites(uint16_t ActorIndex)
     ActorSpriteHalfWidth = ActorSpriteMetrics[SLOT.SpriteIndex].Width / 2;
     SpriteHalfHeight = ActorSpriteMetrics[SLOT.SpriteIndex].Height / 2;
     SLOT.PixelOffsetX = VIEWED_FRAME.X - ActorSpriteHalfWidth;
-    SLOT.PixelOffsetY = VIEWED_FRAME.Y - (int)SLOT.KindSpecificTailWord - 5 +
+    SLOT.PixelOffsetY = VIEWED_FRAME.Y - SLOT.KindSpecificTailWord - 5 +
                         (GetViewCornerHeightOrZero(SLOT.TileX, SLOT.TileY) - 1) * 9 +
                         TerrainSlopeHeights[GetRotatedSlopeKind(SLOT.TileX, SLOT.TileY)] - SpriteHalfHeight;
     SHOW_HEADING(SHADOW, 131, PLANE_FRAME(SLOT.KindSpecificState).Direction);
@@ -855,7 +855,7 @@ void AdvanceActorEventState(uint16_t ActorIndex)
         case 9:
             SLOT.KindSpecificValue++;
             if (SLOT.KindSpecificSelector != PARKED_X && SLOT.KindSpecificSelector != PARKED_Y) {
-                switch ((int)SLOT.KindSpecificSelector) {
+                switch (SLOT.KindSpecificSelector) {
                     case ARRIVING_X:
                     case LANDING_X:
                     case 0 ... LAST_CIRCLING_X:
@@ -865,7 +865,7 @@ void AdvanceActorEventState(uint16_t ActorIndex)
                     case LANDING_Y:
                     case CIRCLING_Y ... LAST_CIRCLING_Y:
                     case TAKING_OFF_Y:
-                        if (SLOT.KindSpecificValue > (int32_t)CoordinateFrameRanges[SLOT.KindSpecificState].LastFrame) {
+                        if (SLOT.KindSpecificValue > CoordinateFrameRanges[SLOT.KindSpecificState].LastFrame) {
                             SLOT.KindSpecificValue = 0;
                             SLOT.TileX = SLOT.TileX + MotionDeltas[SLOT.KindSpecificState].X;
                             SLOT.TileY = SLOT.TileY + MotionDeltas[SLOT.KindSpecificState].Y;
@@ -874,26 +874,26 @@ void AdvanceActorEventState(uint16_t ActorIndex)
                         }
                         break;
                     case SKIDDING_X:
-                        if (SLOT.KindSpecificValue > (int32_t)CoordinateFrameRanges[0].LastFrame)
+                        if (SLOT.KindSpecificValue > CoordinateFrameRanges[0].LastFrame)
                             MotionEnded = 1;
                         break;
                     case SKIDDING_Y:
-                        if (SLOT.KindSpecificValue > (int32_t)CoordinateFrameRanges[4].LastFrame)
+                        if (SLOT.KindSpecificValue > CoordinateFrameRanges[4].LastFrame)
                             MotionEnded = 1;
                         break;
                     case BRAKING_X:
-                        if (SLOT.KindSpecificValue > (int32_t)CoordinateFrameRanges[9].LastFrame) {
+                        if (SLOT.KindSpecificValue > CoordinateFrameRanges[9].LastFrame) {
                             SET_STATE(PARKED_X);
                         }
                         break;
                     case BRAKING_Y:
-                        if (SLOT.KindSpecificValue > (int32_t)CoordinateFrameRanges[12].LastFrame) {
+                        if (SLOT.KindSpecificValue > CoordinateFrameRanges[12].LastFrame) {
                             SET_STATE(PARKED_Y);
                         }
                         break;
                 }
                 if (PLANE_FRAME(SLOT.KindSpecificState).X == 31 && PLANE_FRAME(SLOT.KindSpecificState).Y == 15) {
-                    switch ((int)SLOT.KindSpecificSelector) {
+                    switch (SLOT.KindSpecificSelector) {
                         case 0 ... LAST_CIRCLING_X:
                             SLOT.KindSpecificSelector++;
                             if (SLOT.KindSpecificSelector == LAST_CIRCLING_X) {
@@ -940,13 +940,13 @@ void AdvanceActorEventState(uint16_t ActorIndex)
                         case LEAVING:
                         case ARRIVING_Y:
                             RouteMask = 0;
-                            if ((int)SLOT.TileX > (int)SLOT.KindSpecificFirstWord)
+                            if (SLOT.TileX > SLOT.KindSpecificFirstWord)
                                 RouteMask = RouteMask + 1;
-                            if ((int)SLOT.TileX < (int)SLOT.KindSpecificFirstWord)
+                            if (SLOT.TileX < SLOT.KindSpecificFirstWord)
                                 RouteMask = RouteMask + 2;
-                            if ((int)SLOT.TileY > (int)SLOT.KindSpecificSecondWord)
+                            if (SLOT.TileY > SLOT.KindSpecificSecondWord)
                                 RouteMask = RouteMask + 4;
-                            if ((int)SLOT.TileY < (int)SLOT.KindSpecificSecondWord)
+                            if (SLOT.TileY < SLOT.KindSpecificSecondWord)
                                 RouteMask = RouteMask + 8;
                             if (RouteMotions[RouteMask] == 255) { /* there */
                                 switch (SLOT.KindSpecificSelector) {
@@ -980,10 +980,9 @@ void AdvanceActorEventState(uint16_t ActorIndex)
                                         }
                                         break;
                                 }
-                            } else if (((int16_t)SLOT.KindSpecificSelector < 0 ||
-                                        (int)SLOT.KindSpecificSelector > LAST_CIRCLING_X) &&
-                                       ((int)SLOT.KindSpecificSelector < CIRCLING_Y ||
-                                        (int)SLOT.KindSpecificSelector > LAST_CIRCLING_Y)) {
+                            } else if ((SLOT.KindSpecificSelector < 0 || SLOT.KindSpecificSelector > LAST_CIRCLING_X) &&
+                                       (SLOT.KindSpecificSelector < CIRCLING_Y ||
+                                        SLOT.KindSpecificSelector > LAST_CIRCLING_Y)) {
                                 SET_MOTION(RouteMotions[RouteMask]);
                                 FACE_MOTION;
                             }
@@ -1167,7 +1166,7 @@ void AdvanceEventActors(void)
     uint16_t ActorIndex;
     int RoadPiece;
     for (ActorIndex = 1; ActorIndex <= SOUND_EFFECTS; ActorIndex++) {
-        if ((int)SoundReplayCountdowns[ActorIndex - 1] > 0)
+        if (SoundReplayCountdowns[ActorIndex - 1] > 0)
             SoundReplayCountdowns[ActorIndex - 1]--;
     }
     for (ActorIndex = FIRST_UPDATED_SLOT; ActorIndex <= LAST_SLOT; ActorIndex++) {

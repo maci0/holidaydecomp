@@ -84,12 +84,10 @@ void TBaumenue__BaumenuebildMouseMove(TObject Sender, uint8_t Shift, int X, int 
 {
     if (Self->PressedControl == 2 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&WindowDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, WindowDragCursor.X - WindowDragOffset.X)), Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, WindowDragCursor.Y - WindowDragOffset.Y)), Self);
     }
 }
 #endif
@@ -133,7 +131,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             RestoreBuildScrollUpButton(Self);
             PlaySoundEffect(10);
             if (HitTestBuildMenuControl(X, Y, 5, Self)) {
-                FIRST_VISIBLE_CHOICE = (int)MaxInt32(0, FIRST_VISIBLE_CHOICE - 1);
+                FIRST_VISIBLE_CHOICE = MaxInt32(0, FIRST_VISIBLE_CHOICE - 1);
                 DrawBuildMenuChoiceList(Self);
             }
             TControl__Refresh(Self->MenuImage);
@@ -141,7 +139,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             RestoreBuildScrollDownButton(Self);
             PlaySoundEffect(10);
             if (HitTestBuildMenuControl(X, Y, 7, Self)) {
-                FIRST_VISIBLE_CHOICE = (int)MinInt32(
+                FIRST_VISIBLE_CHOICE = MinInt32(
                     MaxInt32(0, Self->ChoiceCounts[Self->BuildMode - 9] - BuildMenuVisibleRows[Self->LayoutIndex - 1]),
                     FIRST_VISIBLE_CHOICE + 1);
                 DrawBuildMenuChoiceList(Self);
@@ -188,7 +186,7 @@ void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
         Obj->ChoiceCounts[Mode - 9] = 0;
         for (EntryIndex = 0; EntryIndex <= 19; EntryIndex++) {
             for (VariantIndex = 0; VariantIndex <= 3; VariantIndex++) {
-                Obj->ChoiceVariants[Mode - 9][EntryIndex][VariantIndex] = (uint16_t)ReadInteger(DataFile);
+                Obj->ChoiceVariants[Mode - 9][EntryIndex][VariantIndex] = ReadInteger(DataFile);
                 ReadEnd(DataFile);
             }
             if (MODE_CHOICE(Mode, EntryIndex, 0) != -1)
@@ -201,7 +199,7 @@ void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
         for (ControlIndex = 0; ControlIndex <= 31; ControlIndex++) {
             READ_LINE_OR_HALT(DataFile, Line);
             for (FieldIndex = 0; FieldIndex <= 3; FieldIndex++) {
-                _SI = (int)StrToInt((SysCopy(Temp, Line, 1, 5), Temp));
+                _SI = StrToInt((SysCopy(Temp, Line, 1, 5), Temp));
                 BOUND_CELL(EntryIndex, ControlIndex, FieldIndex) = _SI;
                 SysDelete(Line, 1, 5);
             }
@@ -219,17 +217,17 @@ void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
 #define CLIP_HEIGHT ENCLOSING_VALUE(int, Enclosing, -10)
 #define PREVIEW_MENU ENCLOSING_SELF(TBuildMenuState, Enclosing)
 #define PREVIEW_BOUNDS                                                                                                 \
-    (_AX = (uint16_t)PREVIEW_MENU->LayoutIndex << 8, (TRect *)((uint8_t *)PREVIEW_MENU->ControlBounds + _AX - 0x100))[9]
+    (_AX = PREVIEW_MENU->LayoutIndex << 8, (TRect *)((uint8_t *)PREVIEW_MENU->ControlBounds + _AX - 0x100))[9]
 #define SPRITE BuildingSpritePositions[Tile]
 void NEAR BlitBuildPreviewTile(uint16_t Tile, uint16_t Bank, int X, int Y, uint16_t Enclosing)
 {
     int LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight;
-    LeftClip = (int)ClampNonNegative(-X);
-    TopClip = (int)ClampNonNegative(-Y);
+    LeftClip = ClampNonNegative(-X);
+    TopClip = ClampNonNegative(-Y);
     BlitWidth = SPRITE.Width;
     BlitHeight = SPRITE.Height;
-    RightClip = (int)ClampNonNegative(UNFOLDED(X + BlitWidth) - CLIP_WIDTH);
-    BottomClip = (int)ClampNonNegative(UNFOLDED(Y + BlitHeight) - CLIP_HEIGHT);
+    RightClip = ClampNonNegative(UNFOLDED(X + BlitWidth) - CLIP_WIDTH);
+    BottomClip = ClampNonNegative(UNFOLDED(Y + BlitHeight) - CLIP_HEIGHT);
     X = PREVIEW_BOUNDS.Left + X + LeftClip;
     Y = PREVIEW_BOUNDS.Top + Y + TopClip;
     BlitWidth = BlitWidth - LeftClip - RightClip;
@@ -479,7 +477,7 @@ void DrawBuildMenuChoiceList(TBuildMenuState *Obj)
             Row = 0;
             ChoiceIndex = Obj->FirstVisibleChoice[Obj->BuildMode - 9];
             while (BuildMenuVisibleRows[Obj->LayoutIndex - 1] > Row &&
-                   (int)Obj->ChoiceCounts[Obj->BuildMode - 9] > ChoiceIndex) {
+                   Obj->ChoiceCounts[Obj->BuildMode - 9] > ChoiceIndex) {
                 if (Obj->SelectedChoice[Obj->BuildMode - 9] == ChoiceIndex)
                     DrawBuildChoiceRow(Row, 1, BuildingShortNames[CHOICE_KIND(Obj, ChoiceIndex)], Obj);
                 else
@@ -712,7 +710,7 @@ void AddBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000326b9 */
 #define CHOICE_COUNT Obj->ChoiceCounts[Mode - 9]
-#define IS_CHOICE(Variant) (BuildingKind == (uint16_t)MODE_CHOICE(Mode, ChoiceIndex, Variant))
+#define IS_CHOICE(Variant) (BuildingKind == MODE_CHOICE(Mode, ChoiceIndex, Variant))
 #define MOVE_CHOICE_DOWN(Variant) MODE_CHOICE(Mode, ChoiceIndex, Variant) = MODE_CHOICE(Mode, ChoiceIndex + 1, Variant)
 void RemoveBuildMenuChoice(uint8_t BuildingKind, TBuildMenuState *Obj)
 {
@@ -758,7 +756,7 @@ void RefreshSelectedBuildingPreview(TBuildMenuState *Menu)
 /* ADDRESS: MAIN 0x00032a17 */
 void RefreshBuildMenuForActiveTool(TBuildMenuState *Obj)
 {
-    Obj->BuildMode = (uint8_t)ActiveMapToolMode;
+    Obj->BuildMode = ActiveMapToolMode;
     Obj->MainMenuItem = MainMenuItemIndex;
     switch (Obj->BuildMode) {
         case 10:
@@ -786,7 +784,7 @@ void RefreshBuildMenuForActiveTool(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00032b01 */
 void ShowBuildMenuForActiveTool(TBuildMenuState *Obj)
 {
-    Obj->BuildMode = (uint8_t)ActiveMapToolMode;
+    Obj->BuildMode = ActiveMapToolMode;
     Obj->MainMenuItem = MainMenuItemIndex;
     switch (Obj->BuildMode) {
         case 10:
@@ -810,7 +808,7 @@ void ShowBuildMenuForActiveTool(TBuildMenuState *Obj)
     TControl__Refresh(Obj->MenuImage);
     TControl__BringToFront(Obj);
     Obj->ActiveToolLayoutShown = 1;
-    TControl__SetLeft((int)MinInt32(Obj->Form.Left, (int)DisplayWidth - Obj->Form.Width - 1), Obj);
+    TControl__SetLeft(MinInt32(Obj->Form.Left, DisplayWidth - Obj->Form.Width - 1), Obj);
     TControl__SetHeight(MENU_BOUND(Obj, 0).Bottom + 1, Obj);
     PlaySoundEffect(13);
 }
@@ -883,7 +881,7 @@ void InitializeBuildMenu(TBuildMenuState *Obj)
     TControl__SetTop(0, Obj->MenuImage);
     RestoreBuildMenuControlBitmap(0, Obj);
     Obj->ActiveToolLayoutShown = 0;
-    TControl__SetTop((int)(DisplayHeight - 480) / 2 + 59, Obj);
+    TControl__SetTop((DisplayHeight - 480) / 2 + 59, Obj);
     TControl__SetLeft(DisplayWidth - Obj->Form.Width - 1, Obj);
 }
 #endif
@@ -1184,15 +1182,15 @@ void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint)
     int WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels;
     uint8_t Found;
     X = X - MainScreenControl->Left - MainScreenFormPtr->Hauptbild->Control.Left;
-    X = MaxInt32(0L, (int32_t)X);
-    X = MinInt32((int32_t)MainScreenFormPtr->Hauptbild->Control.Width, (int32_t)X);
+    X = MaxInt32(0L, X);
+    X = MinInt32(MainScreenFormPtr->Hauptbild->Control.Width, X);
     Y = Y - MainScreenControl->Top - MainScreenFormPtr->Hauptbild->Control.Top;
-    Y = MaxInt32(0L, (int32_t)Y);
-    Y = MinInt32((int32_t)MainScreenFormPtr->Hauptbild->Control.Height, (int32_t)Y);
+    Y = MaxInt32(0L, Y);
+    Y = MinInt32(MainScreenFormPtr->Hauptbild->Control.Height, Y);
     Column = X / 32;
     CacheBitmapCanvasHandles();
     ClickY = Y;
-    Parity = (int)(Column % 2 + ViewportParityBias) % 2;
+    Parity = (Column % 2 + ViewportParityBias) % 2;
     Found = 0;
     YOffset = -16;
     WorldX = ColumnOffsetsX[MapFacing][Parity][Column] + ViewportOriginXSigned + FIRST_ROW_OFFSET(RowOffsetsX);

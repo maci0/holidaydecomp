@@ -578,8 +578,8 @@ void TStartform__SprachButtonClick(TObject Sender, void *Self)
 #define ENABLE_CONTROL(Field) VMT_METHOD(TDrawMethod, Window->Field.Control, VMT_ENABLE)(Window->Bild, &Window->Field)
 void ShowStartWindow(TStartform *Window)
 {
-    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
-    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     TCanvas__Draw(0, 0, Window->BackgroundBitmap, TImage__GetCanvas(Window->Bild));
     ENABLE_CONTROL(TerrainPresetRowSlider);
     ENABLE_CONTROL(TerrainPresetColumnSlider);
@@ -887,8 +887,8 @@ void InitializeStartWindow(TStartform *Window)
     TControl__SetWidth(500, Window->Bild);
     TControl__SetTop(0, Window->Bild);
     TControl__SetLeft(0, Window->Bild);
-    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
-    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     StartScenarioModeActive = 0;
     LoadStartWindowText(Window);
     PStrStore(StartNormalModeCaption, Window->ScenarioModeButton.Text, 255);

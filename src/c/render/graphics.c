@@ -115,7 +115,7 @@ void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar)
     }
     PStrStore((IntToStr(Text, (uint32_t)Calendar->Day), PStrCat(Text, Suffix), PStrCat(Text, CODE_LITERAL(0x146)),
                PStrCat(Text, Calendar->MonthNames + Calendar->Month * 16 - 16), PStrCat(Text, CODE_LITERAL(0x146)),
-               PStrCat(Text, (IntToStr(YearText, (uint32_t)Calendar->Year), YearText)), Text),
+               PStrCat(Text, (IntToStr(YearText, Calendar->Year), YearText)), Text),
               Result, 255);
 }
 #endif
@@ -127,10 +127,9 @@ void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar)
 void GetEarlierCalendarMonthName(uint8_t *Result, int32_t MonthsBefore, TCalendarTextView *Calendar)
 {
     if (((Calendar->Year - 1996) * 12 + Calendar->Month) > MonthsBefore)
-        PStrStore(
-            (*(TMonthName **)&Calendar
-                  ->MonthNames)[((int32_t)(uint16_t)Calendar->Month + MONTH_WRAP_BIAS - MonthsBefore) % 12 + 1 - 1],
-            Result, 255);
+        PStrStore((*(TMonthName **)&Calendar
+                        ->MonthNames)[((int32_t)Calendar->Month + MONTH_WRAP_BIAS - MonthsBefore) % 12 + 1 - 1],
+                  Result, 255);
     else
         PStrStore(Calendar->MonthNames, Result, 255);
 }
@@ -142,7 +141,7 @@ void GetEarlierCalendarMonthName(uint8_t *Result, int32_t MonthsBefore, TCalenda
 void FormatEarlierCalendarYear(uint8_t *Result, int32_t YearsBefore, TCalendarTextView *Calendar)
 {
     uint8_t Temp[256];
-    IntToStr(Temp, MaxInt32(1996, (int32_t)Calendar->Year - YearsBefore));
+    IntToStr(Temp, MaxInt32(1996, Calendar->Year - YearsBefore));
     PStrStore(Temp, Result, 255);
 }
 #endif
@@ -162,7 +161,7 @@ void GetCalendarMonthName(uint8_t *Result, TCalendarTextView *Calendar)
 void FormatCalendarYear(uint8_t *Result, TCalendarTextView *Calendar)
 {
     uint8_t Temp[256];
-    IntToStr(Temp, (int32_t)Calendar->Year);
+    IntToStr(Temp, Calendar->Year);
     PStrStore(Temp, Result, 255);
 }
 #endif
@@ -478,8 +477,8 @@ uint8_t AppendCoordinateQueueEntry(TCoordinateQueue *Queue, uint16_t TileY, uint
 {
     if (IsValidPackedMapPoint(MAKE_LONG(TileX, TileY)) != 0) {
         uint8_t Index = AppendByteBufferEntry(&Queue->Values, Value);
-        if (Index != 255 && AppendByteBufferEntry(&Queue->XCoordinates, (uint8_t)TileX) == Index &&
-            AppendByteBufferEntry(&Queue->YCoordinates, (uint8_t)TileY) == Index)
+        if (Index != 255 && AppendByteBufferEntry(&Queue->XCoordinates, TileX) == Index &&
+            AppendByteBufferEntry(&Queue->YCoordinates, TileY) == Index)
             return Index;
         return 255;
     }
@@ -771,7 +770,7 @@ void NormalizeMapPoint(int32_t Position, TPoint *Point)
     int Width;
     Kind = StructureTileKindMap[LOW_INT(Position)][HIGH_INT(Position)];
     CellOffset =
-        TileVisualVariantMap[LOW_INT(Position)][HIGH_INT(Position)] % (int)TileRenderDefinitionsPtr[Kind].VariantSpan;
+        TileVisualVariantMap[LOW_INT(Position)][HIGH_INT(Position)] % TileRenderDefinitionsPtr[Kind].VariantSpan;
     Width = FOOTPRINT_WIDTH(Kind);
     Point->X = LOW_INT(Position) - CellOffset % Width;
     Point->Y = HIGH_INT(Position) - CellOffset / Width;
@@ -865,7 +864,7 @@ uint8_t GetCoarseMapValue(int X, int Y)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0006185d */
-#define COARSE_VALUE CoarseMapValues[(int)CoarseX][(int)CoarseY]
+#define COARSE_VALUE CoarseMapValues[CoarseX][CoarseY]
 /* scales the coarse map values around a tile, by ScalePercent at its centre and by less with the distance from it */
 void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePercent, int32_t Radius, uint8_t ReverseScale)
 {
@@ -883,13 +882,12 @@ void ScaleCoarseMapDiamondAndRedraw(int TileX, int TileY, int32_t ScalePercent, 
             CellPercent = (ScalePercent - 100) * MaxInt32(0, Radius + 1 - Distance) / (Radius + 1) + 100;
             if (ReverseScale != 0)
                 CellPercent = (CellPercent / 2 + 10000) / CellPercent;
-            COARSE_VALUE = (uint8_t)MaxInt32(2, MinInt32(255, ((uint32_t)COARSE_VALUE * CellPercent + 50) / 100));
+            COARSE_VALUE = MaxInt32(2, MinInt32(255, ((uint32_t)COARSE_VALUE * CellPercent + 50) / 100));
         }
     }
-    RefreshOverviewCoarseValueArea((uint16_t)MaxInt32(0, (int32_t)TileX - Radius),
-                                   (uint16_t)MaxInt32(0, (int32_t)TileY - Radius),
-                                   (uint16_t)MinInt32(LAST_MAP_TILE, (int32_t)TileX + Radius),
-                                   (uint16_t)MinInt32(LAST_MAP_TILE, (int32_t)TileY + Radius), OverviewMapFormPtr);
+    RefreshOverviewCoarseValueArea(MaxInt32(0, TileX - Radius), MaxInt32(0, TileY - Radius),
+                                   MinInt32(LAST_MAP_TILE, TileX + Radius), MinInt32(LAST_MAP_TILE, TileY + Radius),
+                                   OverviewMapFormPtr);
 }
 #endif
 
@@ -911,7 +909,7 @@ void NEAR ScaleCoarseMapDiamond(int TileX, int TileY, int32_t ScalePercent, int3
             CellPercent = (ScalePercent - 100) * MaxInt32(0, Radius + 1 - Distance) / (Radius + 1) + 100;
             if (ReverseScale != 0)
                 CellPercent = (CellPercent / 2 + 10000) / CellPercent;
-            COARSE_VALUE = (uint8_t)MaxInt32(2, MinInt32(255, ((uint32_t)COARSE_VALUE * CellPercent + 50) / 100));
+            COARSE_VALUE = MaxInt32(2, MinInt32(255, ((uint32_t)COARSE_VALUE * CellPercent + 50) / 100));
         }
     }
 }
@@ -1249,8 +1247,7 @@ void NEAR LoadFontMetrics(void)
         else
             Halt(0);
         for (GlyphInLine = 0; GlyphInLine <= 7; GlyphInLine++) {
-            FontGlyphColumnBytes[LineIndex * 8 + GlyphInLine] =
-                (uint8_t)StrToInt((SysCopy(Temp, MetricLine, 1, 5), Temp));
+            FontGlyphColumnBytes[LineIndex * 8 + GlyphInLine] = StrToInt((SysCopy(Temp, MetricLine, 1, 5), Temp));
             SysDelete(MetricLine, 1, 5);
         }
     }
@@ -1264,8 +1261,7 @@ void NEAR LoadFontMetrics(void)
         else
             Halt(0);
         for (GlyphInLine = 0; GlyphInLine <= 7; GlyphInLine++) {
-            FontGlyphAdvanceBytes[LineIndex * 8 + GlyphInLine] =
-                (uint8_t)StrToInt((SysCopy(Temp, MetricLine, 1, 5), Temp));
+            FontGlyphAdvanceBytes[LineIndex * 8 + GlyphInLine] = StrToInt((SysCopy(Temp, MetricLine, 1, 5), Temp));
             SysDelete(MetricLine, 1, 5);
         }
     }

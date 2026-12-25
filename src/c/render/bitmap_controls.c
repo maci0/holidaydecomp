@@ -125,8 +125,8 @@ void TBitmapPercentIndicator__Draw(void *C, TBitmapPercentIndicator *Self)
     BitBlt(DestinationDC, Self->Control.Left, Self->Control.Top, Self->Control.Width, Self->Control.Height, SourceDC, 0,
            0, SRCCOPY);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->OverlayBitmap));
-    BitBlt(DestinationDC, Self->Control.Left, Self->Control.Top,
-           (int)((int32_t)Self->Control.Width * Self->Percent / 100), Self->Control.Height, SourceDC, 0, 0, SRCCOPY);
+    BitBlt(DestinationDC, Self->Control.Left, Self->Control.Top, Self->Control.Width * Self->Percent / 100,
+           Self->Control.Height, SourceDC, 0, 0, SRCCOPY);
 }
 #endif
 
@@ -482,7 +482,7 @@ void *TBitmapSlider__Initialize(TOwnedBitmap *DecreaseBitmapRef, TOwnedBitmap *I
 /* The thumb moves over SLIDER_TRAVEL: the length less two arrows and the thumb, all as long as the slider is thick. */
 #define SLIDER_TRAVEL(Length, Thickness) ((Length) - 3 * (Thickness))
 #define THUMB_OFFSET(Slider, Length, Thickness)                                                                        \
-    ((int32_t)((int32_t)SLIDER_TRAVEL(Length, Thickness) * ((Slider)->Value - (Slider)->Minimum)) /                    \
+    ((SLIDER_TRAVEL(Length, Thickness) * ((Slider)->Value - (Slider)->Minimum)) /                                      \
      ((Slider)->Maximum - (Slider)->Minimum))
 #define SLIDER_IMAGE_DC(Slider, Image) TCanvas__GetHandle(TBitmap__GetCanvas(*(Slider)->Images[Image]))
 void TBitmapSlider__Draw(void *C, TBitmapSlider *Self)
@@ -521,13 +521,13 @@ void TBitmapSlider__Draw(void *C, TBitmapSlider *Self)
         SourceDC = SLIDER_IMAGE_DC(Self, SLIDER_THUMB_IMAGE);
         if (Self->Horizontal != 0) {
             BitBlt(DestinationDC,
-                   (int)((int32_t)(Self->Control.Left + Self->Control.Height) +
-                         THUMB_OFFSET(Self, Self->Control.Width, Self->Control.Height)),
+                   (Self->Control.Left + Self->Control.Height) +
+                       THUMB_OFFSET(Self, Self->Control.Width, Self->Control.Height),
                    Self->Control.Top, Self->Control.Height, Self->Control.Height, SourceDC, 0, 0, SRCCOPY);
         } else
             BitBlt(DestinationDC, Self->Control.Left,
-                   (int)((int32_t)(Self->Control.Top + Self->Control.Width) +
-                         THUMB_OFFSET(Self, Self->Control.Height, Self->Control.Width)),
+                   (Self->Control.Top + Self->Control.Width) +
+                       THUMB_OFFSET(Self, Self->Control.Height, Self->Control.Width),
                    Self->Control.Width, Self->Control.Width, SourceDC, 0, 0, SRCCOPY);
     }
 }
@@ -601,39 +601,33 @@ uint8_t HandleSliderMouseDown(int PointerX, int PointerY, TObject Image, TBitmap
         if (Slider->Horizontal != 0) {
             if (Slider->PointerX <= Slider->Control.Height)
                 BeginSliderInteraction(SLIDER_DECREASE_ARROW, Slider);
-            else if ((int32_t)Slider->PointerX <=
-                     (int32_t)Slider->Control.Height +
-                         THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
+            else if (Slider->PointerX <=
+                     Slider->Control.Height + THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
                 BeginSliderInteraction(SLIDER_PAGE_DECREASE, Slider);
-            else if ((int32_t)Slider->PointerX <=
-                     (int32_t)(2 * Slider->Control.Height) +
-                         THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
+            else if (Slider->PointerX <=
+                     (2 * Slider->Control.Height) + THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
                 BeginSliderInteraction(SLIDER_THUMB, Slider);
             else if (Slider->Control.Width - Slider->Control.Height >= Slider->PointerX)
                 BeginSliderInteraction(SLIDER_PAGE_INCREASE, Slider);
             else
                 BeginSliderInteraction(SLIDER_INCREASE_ARROW, Slider);
-            Slider->PointerX = (int)((int32_t)Slider->PointerX -
-                                     ((int32_t)Slider->Control.Height +
-                                      THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height)));
+            Slider->PointerX = Slider->PointerX - (Slider->Control.Height +
+                                                   THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height));
         } else {
             if (Slider->PointerY <= Slider->Control.Width)
                 BeginSliderInteraction(SLIDER_DECREASE_ARROW, Slider);
-            else if ((int32_t)Slider->PointerY <=
-                     (int32_t)Slider->Control.Width +
-                         THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
+            else if (Slider->PointerY <=
+                     Slider->Control.Width + THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
                 BeginSliderInteraction(SLIDER_PAGE_DECREASE, Slider);
-            else if ((int32_t)Slider->PointerY <=
-                     (int32_t)(2 * Slider->Control.Width) +
-                         THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
+            else if (Slider->PointerY <=
+                     (2 * Slider->Control.Width) + THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
                 BeginSliderInteraction(SLIDER_THUMB, Slider);
             else if (Slider->Control.Height - Slider->Control.Width >= Slider->PointerY)
                 BeginSliderInteraction(SLIDER_PAGE_INCREASE, Slider);
             else
                 BeginSliderInteraction(SLIDER_INCREASE_ARROW, Slider);
-            Slider->PointerY = (int)((int32_t)Slider->PointerY -
-                                     ((int32_t)Slider->Control.Width +
-                                      THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width)));
+            Slider->PointerY = Slider->PointerY - (Slider->Control.Width +
+                                                   THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width));
         }
     }
     if (Slider->Changed != 0) {
@@ -662,9 +656,9 @@ uint8_t HandleSliderMouseMove(int PointerX, int PointerY, TObject Image, TBitmap
                 HorizontalTravel = 0;
             else if (SLIDER_TRAVEL(Slider->Control.Width, Slider->Control.Height) < HorizontalTravel)
                 HorizontalTravel = SLIDER_TRAVEL(Slider->Control.Width, Slider->Control.Height);
-            Slider->Value = ((int32_t)(SLIDER_TRAVEL(Slider->Control.Width, Slider->Control.Height) / 2) +
-                             (int32_t)HorizontalTravel * (Slider->Maximum - Slider->Minimum)) /
-                                (int32_t)SLIDER_TRAVEL(Slider->Control.Width, Slider->Control.Height) +
+            Slider->Value = ((SLIDER_TRAVEL(Slider->Control.Width, Slider->Control.Height) / 2) +
+                             HorizontalTravel * (Slider->Maximum - Slider->Minimum)) /
+                                SLIDER_TRAVEL(Slider->Control.Width, Slider->Control.Height) +
                             Slider->Minimum;
         } else {
             PointerY = PointerY - Slider->Control.Top;
@@ -673,9 +667,9 @@ uint8_t HandleSliderMouseMove(int PointerX, int PointerY, TObject Image, TBitmap
                 VerticalTravel = 0;
             else if (SLIDER_TRAVEL(Slider->Control.Height, Slider->Control.Width) < VerticalTravel)
                 VerticalTravel = SLIDER_TRAVEL(Slider->Control.Height, Slider->Control.Width);
-            Slider->Value = ((int32_t)(SLIDER_TRAVEL(Slider->Control.Height, Slider->Control.Width) / 2) +
-                             (int32_t)VerticalTravel * (Slider->Maximum - Slider->Minimum)) /
-                                (int32_t)SLIDER_TRAVEL(Slider->Control.Height, Slider->Control.Width) +
+            Slider->Value = ((SLIDER_TRAVEL(Slider->Control.Height, Slider->Control.Width) / 2) +
+                             VerticalTravel * (Slider->Maximum - Slider->Minimum)) /
+                                SLIDER_TRAVEL(Slider->Control.Height, Slider->Control.Width) +
                             Slider->Minimum;
         }
         Slider->Changed = (PreviousValue == Slider->Value) ? 0 : 1;
@@ -700,13 +694,11 @@ uint8_t HandleSliderMouseUp(int PointerX, int PointerY, TObject Image, TBitmapSl
         if (Slider->Horizontal != 0) {
             if (Slider->PointerX <= Slider->Control.Height)
                 FinishSliderInteraction(SLIDER_DECREASE_ARROW, Slider);
-            else if ((int32_t)Slider->PointerX <=
-                     (int32_t)Slider->Control.Height +
-                         THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
+            else if (Slider->PointerX <=
+                     Slider->Control.Height + THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
                 FinishSliderInteraction(SLIDER_PAGE_DECREASE, Slider);
-            else if ((int32_t)Slider->PointerX <=
-                     (int32_t)(2 * Slider->Control.Height) +
-                         THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
+            else if (Slider->PointerX <=
+                     (2 * Slider->Control.Height) + THUMB_OFFSET(Slider, Slider->Control.Width, Slider->Control.Height))
                 FinishSliderInteraction(SLIDER_THUMB, Slider);
             else if (Slider->Control.Width - Slider->Control.Height >= Slider->PointerX)
                 FinishSliderInteraction(SLIDER_PAGE_INCREASE, Slider);
@@ -715,13 +707,11 @@ uint8_t HandleSliderMouseUp(int PointerX, int PointerY, TObject Image, TBitmapSl
         } else {
             if (Slider->PointerY <= Slider->Control.Width)
                 FinishSliderInteraction(SLIDER_DECREASE_ARROW, Slider);
-            else if ((int32_t)Slider->PointerY <=
-                     (int32_t)Slider->Control.Width +
-                         THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
+            else if (Slider->PointerY <=
+                     Slider->Control.Width + THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
                 FinishSliderInteraction(SLIDER_PAGE_DECREASE, Slider);
-            else if ((int32_t)Slider->PointerY <=
-                     (int32_t)(2 * Slider->Control.Width) +
-                         THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
+            else if (Slider->PointerY <=
+                     (2 * Slider->Control.Width) + THUMB_OFFSET(Slider, Slider->Control.Height, Slider->Control.Width))
                 FinishSliderInteraction(SLIDER_THUMB, Slider);
             else if (Slider->Control.Height - Slider->Control.Width >= Slider->PointerY)
                 FinishSliderInteraction(SLIDER_PAGE_INCREASE, Slider);
@@ -804,7 +794,7 @@ uint8_t HandleTextInputKeyDown(uint16_t Key, uint8_t ShiftFlags, TObject Image, 
         switch (Key) {
             case 'A' ... 'Z':
                 if (ShiftFlags & SHIFT_KEY)
-                    InsertTextInputCharacter((int8_t)Key, Input);
+                    InsertTextInputCharacter(Key, Input);
                 else
                     InsertTextInputCharacter((int8_t)(Key - 'A' + 'a'), Input);
                 break;
@@ -834,7 +824,7 @@ uint8_t HandleTextInputKeyDown(uint16_t Key, uint8_t ShiftFlags, TObject Image, 
                 break;
             case '0' ... '9':
             case ' ':
-                InsertTextInputCharacter((int8_t)Key, Input);
+                InsertTextInputCharacter(Key, Input);
                 break;
             case VK_NUMPAD0 ... VK_NUMPAD9:
                 InsertTextInputCharacter((int8_t)(Key + '0' - VK_NUMPAD0), Input);

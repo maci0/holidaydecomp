@@ -133,12 +133,10 @@ void TEndeform__EndeImageMouseMove(TObject Sender, uint8_t Shift, int X, int Y, 
 {
     if (EndMenuPressedControlId == 2 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&WindowDragCursor);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(WindowDragCursor.X - WindowDragOffset.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(WindowDragCursor.Y - WindowDragOffset.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, WindowDragCursor.X - WindowDragOffset.X)), Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, WindowDragCursor.Y - WindowDragOffset.Y)), Self);
     }
 }
 #endif
@@ -211,8 +209,8 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     SaveAndDisableOtherWindows(3);
     TControl__SetEnabled(1, Self);
     /* EndMenuBounds[0] is the whole window: [2] Right, [3] Bottom */
-    TControl__SetTop((int)(DisplayHeight - EndMenuBounds[0][3]) / 2, Self);
-    TControl__SetLeft((int)(DisplayWidth - EndMenuBounds[0][2]) / 2, Self);
+    TControl__SetTop((DisplayHeight - EndMenuBounds[0][3]) / 2, Self);
+    TControl__SetLeft((DisplayWidth - EndMenuBounds[0][2]) / 2, Self);
     TControl__SetWidth(EndMenuBounds[0][2] + 1, Self);
     TControl__SetHeight(EndMenuBounds[0][3] + 1, Self);
     TControl__SetTop(0, Self->EndeImage);

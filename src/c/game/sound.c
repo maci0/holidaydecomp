@@ -92,8 +92,8 @@ void NEAR ReplaceBuildingFootprintKind(uint16_t OriginY, uint16_t OriginX, uint8
         TAccountingCategoryNode *With; /* with Node^ */
         With = Node;
         Region = FindRegionById(GetRegionIdAtCell(With->TileX, With->TileY));
-        With->AllocatedQuantity = MinInt32((int32_t)PlacementRules[With->Kind].Capacity, Region->Boards[1].Total);
-        With->CapacityPercent = With->AllocatedQuantity * 100 / (int32_t)PlacementRules[With->Kind].Capacity;
+        With->AllocatedQuantity = MinInt32(PlacementRules[With->Kind].Capacity, Region->Boards[1].Total);
+        With->CapacityPercent = With->AllocatedQuantity * 100 / PlacementRules[With->Kind].Capacity;
     } else if (IN_SET(ResetAmountBuildingKinds, Kind)) {
         Node->AllocatedQuantity = 0;
         Node->CapacityPercent = 0;
@@ -260,8 +260,8 @@ void BeginOilSpill(TPoint *OutputPosition)
                                     ReadBoundedTerrainBaseKind(Tile.X, Tile.Y - 2) == SAND_TERRAIN)) {
             AttemptIndex = 1000;
             for (StepIndex = 0; StepIndex <= 50; StepIndex++) {
-                Next.X = (int32_t)Tile.X + (uint16_t)Random(3) - 1;
-                Next.Y = (int32_t)Tile.Y + (uint16_t)Random(3) - 1;
+                Next.X = (int32_t)Tile.X + Random(3) - 1;
+                Next.Y = (int32_t)Tile.Y + Random(3) - 1;
                 if (IS_FLAT_WATER(Next)) {
                     POINT_BITS(Tile) = POINT_BITS(Next);
                     if (HasAnyActorAtTile(Tile.Y, Tile.X) == 0) {
@@ -328,7 +328,7 @@ void ClearActorOwnedMapObjects(uint8_t Actor)
                 if (PrimaryActorTileStateMap[TileX][TileY] != 255 || SecondaryActorTileStateMap[TileX][TileY] != 255) {
                     Last = ActorSlotHighWater;
                     for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= Last; ActorIndex++) {
-                        if (Slots[ActorIndex].TileX == (uint16_t)TileX && Slots[ActorIndex].TileY == (uint16_t)TileY) {
+                        if (Slots[ActorIndex].TileX == TileX && Slots[ActorIndex].TileY == TileY) {
                             RemoveActorSlot(ActorIndex);
                             PrimaryActorTileStateMap[TileX][TileY] = 255;
                             SecondaryActorTileStateMap[TileX][TileY] = 255;
@@ -361,7 +361,7 @@ void ApplyStormSurge(void)
                                                             SecondaryActorTileStateMap[TileX][TileY] != 255)) {
                     Last = ActorSlotHighWater;
                     for (ActorIndex = ACTOR_SLOT_HIGH_WATER_START; ActorIndex <= Last; ActorIndex++) {
-                        if (Slots[ActorIndex].TileX == (uint16_t)TileX && Slots[ActorIndex].TileY == (uint16_t)TileY) {
+                        if (Slots[ActorIndex].TileX == TileX && Slots[ActorIndex].TileY == TileY) {
                             RemoveActorSlot(ActorIndex);
                             PrimaryActorTileStateMap[TileX][TileY] = 255;
                             SecondaryActorTileStateMap[TileX][TileY] = 255;
@@ -632,8 +632,8 @@ void AdvanceSabotageAndBuildingEvents(void)
                                 TPlacementNode *WithNode; /* with Node^ */
                                 Node = FindPlacementContainingPoint(EVENT_Y, EVENT_X);
                                 WithNode = Node;
-                                WithNode->TicksRemaining = (uint16_t)PlacementRules[WithNode->Kind].InitialCountdown +
-                                                           WithNode->TicksRemaining;
+                                WithNode->TicksRemaining =
+                                    PlacementRules[WithNode->Kind].InitialCountdown + WithNode->TicksRemaining;
                             } else
                                 With->Delay = 0;
                             break;
@@ -1259,7 +1259,7 @@ void InitializeWaveMixer(void)
         Config.Channels = 1;
         WaveMixSession = WaveMixConfigureInit(&Config);
         for (WaveIndex = 1; WaveIndex <= SOUND_EFFECT_COUNT; WaveIndex++) {
-            StrPCopy(FileName, (GetSoundEffectFilePath(Temp, (uint8_t)WaveIndex), Temp));
+            StrPCopy(FileName, (GetSoundEffectFilePath(Temp, WaveIndex), Temp));
             WaveHandles[WaveIndex] = WaveMixOpenWave(WaveMixSession, FileName, 0, WAVE_MIX_FILE);
             SoundLoadedFlags[WaveIndex] = WaveHandles[WaveIndex] != 0;
             SoundReplayCountdowns[WaveIndex - 1] = 0;

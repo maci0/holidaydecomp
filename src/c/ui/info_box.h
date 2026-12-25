@@ -42,7 +42,9 @@ typedef struct TInfoBoxState {
     uint16_t (*TextAlignments)[3]; /* leading, trailing, value */
     TCaption *Labels;              /* terrain names */
     int LayoutHeight, LayoutWidth;
-    uint8_t Kind, MaxTerrainCornerHeight, BaseTerrainKind, DisplayMode, DistanceLookupValue, Condition;
+    uint8_t Kind, MaxTerrainCornerHeight, BaseTerrainKind;
+    int8_t DisplayMode;
+    uint8_t DistanceLookupValue, Condition;
     int32_t Money;
     int32_t UnitValue;
     int CountOrPercent;

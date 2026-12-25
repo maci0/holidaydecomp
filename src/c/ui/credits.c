@@ -34,8 +34,8 @@ void ShowCredits(TCreditform *Window)
     TCanvas__Draw(0, 0, Window->CreditBackgroundBitmap, TImage__GetCanvas(Window->Bild));
     TControl__SetHeight(480, Window);
     TControl__SetWidth(640, Window);
-    TControl__SetTop((int)(DisplayHeight - 480) / 2, Window);
-    TControl__SetLeft((int)(DisplayWidth - 640) / 2, Window);
+    TControl__SetTop((DisplayHeight - 480) / 2, Window);
+    TControl__SetLeft((DisplayWidth - 640) / 2, Window);
     VMT_METHOD(TDrawMethod, Window->CreditCornerCloseButton.Control, VMT_ENABLE)(Window->Bild,
                                                                                  &Window->CreditCornerCloseButton);
     TControl__SetEnabled(0, OptionsFormPtr);

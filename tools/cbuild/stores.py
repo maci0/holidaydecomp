@@ -16,7 +16,7 @@ from bisect import bisect_left
 from cbuild.cases import Types, constant, outer
 from cbuild.loops import closing, masked
 
-STORE = re.compile(r"(?<=[;{}):\s])((?!_|return\b|else\b)[A-Za-z(*][^;{}=\n]*?[\w\])]) =(?=[\s\\])[ \t]*")
+STORE = re.compile(r"(?<=[;{}):\s])((?!_|return\b|else\b)[A-Za-z(*](?:[^;{}=\n]|\n\s*(?=[.\[]|->))*?[\w\])]) =(?=[\s\\])[ \t]*")
 HOLDS = {1: {"_AL": "_DL", "_AX": "_DX"}, 2: {"_AL": "_CL", "_AX": "_CX"}, 3: {"_AX": "_SI"}}
 REGISTER = re.compile(r"(?:^|= )_[A-DS][XLHI]\)*$")  # the value is in one already
 
@@ -68,6 +68,8 @@ def waits(cell: str, value: str, at: int, types: Types) -> bool:
     base = re.match(r"(?:\(\w+ \*+\)|\W)*(\w+)([^\[]*)", cell)
     if not varying or base is None or base[1] not in types.globals and "->" not in base[2]:
         return False  # an address without a register, or in the frame
+    if any(re.search(r"\w\(", index) for index in varying[:-1]):
+        return False  # Borland already computes the value before a row that calls a routine
     variable = re.fullmatch(r"[\w.()]+", value := types.expanded(value, at).strip()) is not None and re.search(r"\w\(", value) is None
     return not variable or len(varying) > 1 or "->" in varying[0] or re.match(r"\(*\*\(int32_t \*\)", cell) is not None
 

@@ -104,7 +104,7 @@ void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t S
     RenovationPeriods[0] = Period;                                                                                     \
     DrawFinanceText(27, 5, RenovationCaptionsPtr[RenovationPeriods[0]], Self)
 #define SET_ADVERTISING_LEVEL(Level)                                                                                   \
-    ActorStatusPtr->AdvertisingLevels[0] = (uint8_t)Level;                                                             \
+    ActorStatusPtr->AdvertisingLevels[0] = Level;                                                                      \
     DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Self);                        \
     DrawFinanceText(26, 4,                                                                                             \
                     (FormatScaledInteger(Temp, ComputeActorCompanyCharge(PLAYER)),                                     \
@@ -127,9 +127,9 @@ void TGeldmenuform__BildimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
                 else if (Self->PressedButton == 19)
                     RELEASE_ITEM(19, SET_RENOVATION_PERIOD(RenovationPreviousPeriod[RenovationPeriods[0]]))
                 else if (Self->PressedButton == 20)
-                    RELEASE_ITEM(20, SET_ADVERTISING_LEVEL(MaxInt32(0, (int)ActorStatusPtr->AdvertisingLevels[0] - 1)))
+                    RELEASE_ITEM(20, SET_ADVERTISING_LEVEL(MaxInt32(0, ActorStatusPtr->AdvertisingLevels[0] - 1)))
                 else if (Self->PressedButton == 21)
-                    RELEASE_ITEM(21, SET_ADVERTISING_LEVEL(MinInt32(7, (int)ActorStatusPtr->AdvertisingLevels[0] + 1)))
+                    RELEASE_ITEM(21, SET_ADVERTISING_LEVEL(MinInt32(7, ActorStatusPtr->AdvertisingLevels[0] + 1)))
         }
         Self->PressedButton = 0;
     }
@@ -166,12 +166,10 @@ void TGeldmenuform__UeberschriftMove(TObject Sender, uint8_t Shift, int X, int Y
 {
     if (Self->PressedButton == 6 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&Self->DragPosition);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(Self->DragPosition.X - Self->DragOffset.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(Self->DragPosition.Y - Self->DragOffset.Y))),
-                         Self);
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, Self->DragPosition.X - Self->DragOffset.X)), Self);
+        TControl__SetTop(
+            MinInt32(DisplayHeight - Self->Form.Height, MaxInt32(0, Self->DragPosition.Y - Self->DragOffset.Y)), Self);
     }
 }
 #endif
@@ -514,7 +512,7 @@ void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TF
         Last = Y2;
         for (Coordinate = Y1 + 1; Coordinate <= Last; Coordinate++) {
             Interpolated = Interpolated + Step;
-            DrawFinanceGraphPoint(ColorIndex, (int)ROUND(Interpolated), Coordinate, Window);
+            DrawFinanceGraphPoint(ColorIndex, ROUND(Interpolated), Coordinate, Window);
         }
     } else {
         Delta = (int32_t)(Y2 - Y1);
@@ -524,7 +522,7 @@ void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TF
         Last = X2;
         for (Coordinate = X1 + 1; Coordinate <= Last; Coordinate++) {
             Interpolated = Interpolated + Step;
-            DrawFinanceGraphPoint(ColorIndex, Coordinate, (int)ROUND(Interpolated), Window);
+            DrawFinanceGraphPoint(ColorIndex, Coordinate, ROUND(Interpolated), Window);
         }
     }
 }
@@ -538,8 +536,8 @@ void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TF
 /* STRING RESULT */ extern void FormatCalendarYear(uint8_t *Result, void *Calendar);
 #define GRAPH_BOUNDS (Window->ItemBounds[111])
 /* the graph's X at sample Number, and its Y for the history row at Sample */
-#define GRAPH_X(Number) (int)((int32_t)GRAPH_BOUNDS.Left + (int32_t)((Number) * Width) / (With->Count - 1))
-#define GRAPH_Y(Sample) (int)ROUND((With->Rows[(int)((Sample) % 120)] - 1)[(int)Series] * Scale + Origin)
+#define GRAPH_X(Number) (GRAPH_BOUNDS.Left + ((Number) * Width) / (With->Count - 1))
+#define GRAPH_Y(Sample) ROUND((With->Rows[(Sample) % 120] - 1)[Series] * Scale + Origin)
 #define DRAW_AMOUNT(Item, Amount)                                                                                      \
     DrawFinanceText(Item, 2,                                                                                           \
                     (FormatScaledInteger(Shared.Text.First, Amount),                                                   \
@@ -582,9 +580,9 @@ void DrawFinanceHistoryGraphs(TFinanceWindowState *Window)
                 for (Series = (uint16_t)ActorCountBytes[1]; Series >= 1; Series--) {
                     Shared.Loop.Last = With->Count - 1;
                     for (Sample = 1; Sample <= Shared.Loop.Last; Sample++) {
-                        DrawFinanceGraphLine(OwnerPaletteIndices[(int)Series], GRAPH_X(Sample - 1),
-                                             GRAPH_Y((int32_t)(uint16_t)With->First + Sample - 1), GRAPH_X(Sample),
-                                             GRAPH_Y((int32_t)(uint16_t)With->First + Sample), Window);
+                        DrawFinanceGraphLine(OwnerPaletteIndices[Series], GRAPH_X(Sample - 1),
+                                             GRAPH_Y((uint16_t)With->First + Sample - 1), GRAPH_X(Sample),
+                                             GRAPH_Y((uint16_t)With->First + Sample), Window);
                     }
                 }
             }
@@ -993,7 +991,7 @@ void LoadFinanceWindowData(TFinanceWindowState *Finance)
         else
             Halt(0);
         for (CoordinateIndex = 0; CoordinateIndex <= 3; CoordinateIndex++) {
-            ((uint16_t (*)[4])Finance->ItemBounds)[ItemIndex][CoordinateIndex] = (uint16_t)ReadInteger(InputFile);
+            ((uint16_t (*)[4])Finance->ItemBounds)[ItemIndex][CoordinateIndex] = ReadInteger(InputFile);
             ReadEnd(InputFile);
         }
     }

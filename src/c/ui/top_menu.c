@@ -109,9 +109,8 @@ void TMenuCloseButton__Activate(void *Self)
     BitBlt(MENU_DC, Left, Count * 16 + 47, 32, 16,                                                                     \
            TCanvas__GetHandle(TBitmap__GetCanvas(MenuState->PercentGaugeBitmap)), SourceX, 0, SRCCOPY)
 /* one of ten 32-pixel gauges, the fullest first */
-#define GAUGE_X(Percent) (int)((9L - ((Percent) - 1L) / 10L) * 32L)
-#define OCCUPANCY_PERCENT                                                                                              \
-    ((int32_t)With->u.Building.ClassZeroCount * 100L / (int32_t)PlacementRules[With->BuildingKind].Capacity)
+#define GAUGE_X(Percent) ((9L - ((Percent) - 1L) / 10L) * 32L)
+#define OCCUPANCY_PERCENT (With->u.Building.ClassZeroCount * 100L / PlacementRules[With->BuildingKind].Capacity)
 #define CONDITION_PERCENT ((int32_t)With->Condition * 100L / 127L)
 void DrawMenuRows(uint16_t UnusedMode)
 {
@@ -152,10 +151,10 @@ void DrawMenuRows(uint16_t UnusedMode)
             break;
     }
     MenuLastEntryIndex = Count - 1;
-    MenuState->ScrollBar.Maximum = MaxInt32(0, (int32_t)(MenuLastEntryIndex - 11));
+    MenuState->ScrollBar.Maximum = MaxInt32(0, MenuLastEntryIndex - 11);
     VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(MenuState->bild, &MenuState->ScrollBar);
     for (Count = 0; Count <= 11; Count++) {
-        Index = (int)(MenuState->ScrollBar.Value + (int32_t)Count);
+        Index = MenuState->ScrollBar.Value + Count;
         if (Index <= MenuLastEntryIndex) {
             switch (MenuMode) {
                 case 0:
@@ -171,7 +170,7 @@ void DrawMenuRows(uint16_t UnusedMode)
                                    (IntToStr(Temp, CONDITION_PERCENT), Temp));
                     DrawBitmapText(
                         MenuState->bild, ROW_FONT, 190, Count * 16 + 48, 100, 0, 2,
-                        (FormatScaledInteger(Temp, (int32_t)With->u.Building.ClassZeroCount * With->u.Building.UnitFee -
+                        (FormatScaledInteger(Temp, With->u.Building.ClassZeroCount * With->u.Building.UnitFee -
                                                        BuildingPrices[With->BuildingKind].MaintenanceCost),
                          Temp));
                     break;
@@ -179,7 +178,7 @@ void DrawMenuRows(uint16_t UnusedMode)
                     With = MenuEntries[Index];
                     DrawBitmapText(MenuState->bild, ROW_FONT, 8, Count * 16 + 48, 100, 0, 0,
                                    BuildingShortNames[With->BuildingKind]);
-                    DRAW_GAUGE(108, (9 - ((int)With->u.Category.AllocatedPercent - 1) / 10) * 32);
+                    DRAW_GAUGE(108, (9 - (With->u.Category.AllocatedPercent - 1) / 10) * 32);
                     DrawBitmapText(MenuState->bild, ROW_FONT, 108, Count * 16 + 48, 32, 0, 1,
                                    (IntToStr(Temp, (int32_t)With->u.Category.AllocatedPercent), Temp));
                     DRAW_GAUGE(180, GAUGE_X(CONDITION_PERCENT));
@@ -207,7 +206,7 @@ void DrawMenuRows(uint16_t UnusedMode)
                 With = MenuEntries[MenuSelectedIndex];
                 DrawBitmapText(MenuState->bild, 9, 200, 265, 67, 0, 1,
                                (FormatScaledHundredths(Temp, With->u.Category.CategoryPrice * 100 / 30 /
-                                                                 (int32_t)PlacementRules[With->BuildingKind].Capacity),
+                                                                 PlacementRules[With->BuildingKind].Capacity),
                                 Temp));
                 break;
         }
@@ -254,7 +253,7 @@ void NEAR DrawMenuModeHeader(int SelectedMode)
             DRAW_HEADING(PStrLoad(Temp, MenuTextLines[6]), MenuTextLines[7]);
             break;
         default:
-            DRAW_HEADING(GetMappedCategoryName(Temp, (uint8_t)SelectedMode), CurrencyTextPtr);
+            DRAW_HEADING(GetMappedCategoryName(Temp, SelectedMode), CurrencyTextPtr);
             break;
     }
     if (SelectedMode < 7) {
@@ -296,8 +295,8 @@ void ShowMenu(Tumenuform *Menu)
 {
     uint8_t Temp[256];
     InitializeMenu(Menu);
-    TControl__SetTop((int)(DisplayHeight - Menu->Form.Height) / 2, Menu);
-    TControl__SetLeft((int)(DisplayWidth - Menu->Form.Width) / 2, Menu);
+    TControl__SetTop((DisplayHeight - Menu->Form.Height) / 2, Menu);
+    TControl__SetLeft((DisplayWidth - Menu->Form.Width) / 2, Menu);
     TCanvas__Draw(0, 0, Menu->BackgroundBitmap, TImage__GetCanvas(Menu->bild));
     ENABLE(ScrollBar.Control);
     ENABLE(RepairButton.Control);
@@ -409,8 +408,8 @@ void InitializeMenu(Tumenuform *Menu)
     TControl__SetWidth(320, Menu->bild);
     TControl__SetTop(0, Menu->bild);
     TControl__SetLeft(0, Menu->bild);
-    TControl__SetTop((int)(DisplayHeight - Menu->Form.Height) / 2, Menu);
-    TControl__SetLeft((int)(DisplayWidth - Menu->Form.Width) / 2, Menu);
+    TControl__SetTop((DisplayHeight - Menu->Form.Height) / 2, Menu);
+    TControl__SetLeft((DisplayWidth - Menu->Form.Width) / 2, Menu);
 }
 #endif
 
@@ -455,7 +454,7 @@ void Tumenuform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, in
             TControl__Refresh(Self->bild);
         }
         if (X >= 8 && X <= 300 && Y >= 48 && Y <= 240) {
-            MenuSelectedIndex = (int)(Self->ScrollBar.Value + (int32_t)((Y - 48) / 16));
+            MenuSelectedIndex = Self->ScrollBar.Value + ((Y - 48) / 16);
             DrawMenuRows(MenuMode);
             TControl__Refresh(Self->bild);
         }
@@ -488,11 +487,11 @@ void Tumenuform__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, Tume
         TControl__Refresh(Self->bild);
     if (Self->TitleDragging != 0 && (Shift & 8) != 0) { /* ssLeft */
         GetCursorPos(&Self->TitleDragPosition);
-        TControl__SetLeft((int)MinInt32((int32_t)((int)DisplayWidth - Self->Form.Width),
-                                        MaxInt32(0, (int32_t)(Self->TitleDragPosition.X - Self->TitleDragOffset.X))),
-                          Self);
-        TControl__SetTop((int)MinInt32((int32_t)((int)DisplayHeight - Self->Form.Height),
-                                       MaxInt32(0, (int32_t)(Self->TitleDragPosition.Y - Self->TitleDragOffset.Y))),
+        TControl__SetLeft(
+            MinInt32(DisplayWidth - Self->Form.Width, MaxInt32(0, Self->TitleDragPosition.X - Self->TitleDragOffset.X)),
+            Self);
+        TControl__SetTop(MinInt32(DisplayHeight - Self->Form.Height,
+                                  MaxInt32(0, Self->TitleDragPosition.Y - Self->TitleDragOffset.Y)),
                          Self);
     }
 }
@@ -565,9 +564,8 @@ void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, Tumen
                 if (MenuSelectedIndex > 0)
                     MenuSelectedIndex--;
                 DrawMenuModeHeader(MenuMode);
-                if ((int32_t)MenuSelectedIndex > MenuState->ScrollBar.Value) {
-                    MenuState->ScrollBar.Value =
-                        MENU_SCROLL_VALUE((int32_t)MenuSelectedIndex, (int32_t)(MenuLastEntryIndex - 11));
+                if (MenuSelectedIndex > MenuState->ScrollBar.Value) {
+                    MenuState->ScrollBar.Value = MENU_SCROLL_VALUE(MenuSelectedIndex, MenuLastEntryIndex - 11);
                     VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(MenuState->bild,
                                                                                     &MenuState->ScrollBar);
                 }
@@ -580,8 +578,7 @@ void Tumenuform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, Tumen
                     MenuSelectedIndex++;
                 DrawMenuModeHeader(MenuMode);
                 if (MenuSelectedIndex >= 11) {
-                    MenuState->ScrollBar.Value =
-                        MENU_SCROLL_VALUE((int32_t)(MenuSelectedIndex - 11), (int32_t)MenuLastEntryIndex);
+                    MenuState->ScrollBar.Value = MENU_SCROLL_VALUE(MenuSelectedIndex - 11, MenuLastEntryIndex);
                     VMT_METHOD(TDrawMethod, MenuState->ScrollBar.Control, VMT_DRAW)(MenuState->bild,
                                                                                     &MenuState->ScrollBar);
                 }
@@ -674,7 +671,7 @@ uint16_t NEAR SelectConnectedConstructionTile(uint16_t TileX, uint16_t TileY)
         return TerrainKind;
     }
 
-    RefreshTerrainTile((uint8_t)TileX, (uint8_t)TileY);
+    RefreshTerrainTile(TileX, TileY);
     if (ROAD_OR_BRIDGE_AT(+1, +0))
         NeighborMask = NeighborMask + 1;
     if (ROAD_OR_BRIDGE_AT(+0, +1))

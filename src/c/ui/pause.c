@@ -49,8 +49,8 @@ void ShowPauseWindow(TPauseform *PauseWindow)
     SaveAndDisableOtherWindows(11);
     TForm__SetClientHeight(PAUSE_HEIGHT, PauseWindow);
     TForm__SetClientWidth(PAUSE_WIDTH, PauseWindow);
-    TControl__SetTop((int)DisplayHeight / 2 - PAUSE_HEIGHT / 2, PauseWindow);
-    TControl__SetLeft((int)DisplayWidth / 2 - PAUSE_WIDTH / 2, PauseWindow);
+    TControl__SetTop(DisplayHeight / 2 - PAUSE_HEIGHT / 2, PauseWindow);
+    TControl__SetLeft(DisplayWidth / 2 - PAUSE_WIDTH / 2, PauseWindow);
     TControl__SetTop(0, PauseWindow->Pausebild);
     TControl__SetLeft(0, PauseWindow->Pausebild);
     TControl__SetHeight(PAUSE_HEIGHT, PauseWindow->Pausebild);

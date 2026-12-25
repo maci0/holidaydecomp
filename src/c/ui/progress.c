@@ -55,8 +55,8 @@ void InitializeProgressWindow(TWasNunForm *Window)
     TControl__SetLeft(0, Shared.Tail.With);
     TControl__SetHeight(Window->Bild->Height, Window);
     TControl__SetWidth(Window->Bild->Width, Window);
-    TControl__SetTop((int)(DisplayHeight - Window->Form.Height) / 2, Window);
-    TControl__SetLeft((int)(DisplayWidth - Window->Form.Width) / 2, Window);
+    TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
+    TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
 }
 #endif
 

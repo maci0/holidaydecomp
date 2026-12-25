@@ -42,8 +42,8 @@ void ShowContextHint(int X, int Y, int8_t Kind, THelpform *HintForm)
         HintForm->HintKind = Kind;
         TCanvas__Draw(0, 0, HintForm->HintBitmap, TImage__GetCanvas(HintForm->Bild));
         DrawBitmapText(HintForm->Bild, 9, 0, 1, 150, 1, 1, ContextHintRows[Kind]);
-        TControl__SetTop((int)MinInt32((int32_t)Y, (int32_t)((int)DisplayHeight - 16)), HintForm);
-        TControl__SetLeft((int)MinInt32((int32_t)X, (int32_t)((int)DisplayWidth - HintForm->Form.Width)), HintForm);
+        TControl__SetTop(MinInt32(Y, DisplayHeight - 16), HintForm);
+        TControl__SetLeft(MinInt32(X, DisplayWidth - HintForm->Form.Width), HintForm);
         TControl__SetEnabled(0, HintForm);
         TControl__SetHeight(16, HintForm);
         TControl__BringToFront(HintForm);

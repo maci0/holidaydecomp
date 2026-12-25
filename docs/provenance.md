@@ -5290,3 +5290,21 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request for a cleanup, merge and minor release.
 - Verified: both editions build from C with matching hashes. All 1352 tests, the generator checks, the C lint and ruff pass. The Flatpak contains the released launcher.
 - Not verified: the new Flatpak was not started.
+
+## 2026-12-25: numeric casts only where the bytes need them
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: 27 fields and variables that the game reads as signed are declared `int`, no longer `uint16_t`.
+- Change: every numeric cast was removed on trial and put back where a routine differed or the C lint refused. 292 of 974 remain.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C. The C lint and ruff pass in a copy of it.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. All 1352 tests and 3121 subtests pass.
+
+## 2026-12-25: signed coordinates and wrapped stores
+
+- Reason: the user asked for the C code to become idiomatic, with the byte match kept.
+- Change: an actor's `TileX` and `TileY` are declared `int`, and `GetTileStatisticsCategory` with five other category, event and mode values as `int8_t`. 221 numeric casts remain of 292.
+- Change: `tools/cbuild/stores.py` also finds a store whose cell spans lines, so reformatting no longer changes the code. It leaves a 32-bit cell alone in a row that calls a routine.
+- Decided by: user request.
+- Verified: a separate clone builds both editions with matching hashes and 1267 routines from C.
+- Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. All 1354 tests and 3121 subtests pass.

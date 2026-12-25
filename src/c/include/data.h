@@ -247,7 +247,7 @@ extern TObject NEAR RiverPositionsPtr;
 
 /* DARSTELL.TTileRenderDefinitionView: one tile kind's render entry. */
 typedef struct {
-    uint16_t VariantCount;
+    int VariantCount;
     uint8_t QuarterTurnKind, QuarterTurnKindHighByte;
     int FirstObjectIndex;
     uint8_t FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte;
@@ -280,8 +280,8 @@ typedef struct {
 extern TTerrainSpritePosition *NEAR GroundSprites, *NEAR RoadSprites, *NEAR RiverSprites; /* the same tables */
 extern TTerrainSpritePosition *NEAR GraphicSprites;
 extern uint8_t NEAR SabotageTargetSelectionFlag;
-extern uint16_t NEAR DisplayWidth;
-extern uint16_t NEAR DisplayHeight; /* MAP */
+extern int NEAR DisplayWidth;
+extern int NEAR DisplayHeight; /* MAP */
 /* a 251 x 251 byte map grid, indexed [X][Y] */
 typedef uint8_t TMapRow[251];
 extern TMapRow *NEAR TerrainHeightMap;
@@ -308,7 +308,7 @@ extern int NEAR ViewportOriginXSigned;
 extern int32_t NEAR PackedViewportOrigin; /* ViewportOriginX, ViewportOriginY */
 extern uint16_t ViewportOriginY;
 extern int NEAR ViewportOriginYSigned;
-extern uint16_t NEAR ViewportParityBias;
+extern int NEAR ViewportParityBias;
 extern int NEAR ProjectedTileColumn, ProjectedTileRow, ProjectedPixelX, ProjectedPixelY, ElevationPixelOffset;
 extern TPoint IsometricGrid[11][61];
 extern int8_t NEAR MainMenuItemIndex;
@@ -372,10 +372,12 @@ extern uint16_t NEAR SavedOnlyWord23;
 extern uint8_t NEAR SavedOnlyWord1[2], NEAR SavedOnlyWord17[2], NEAR SavedOnlyWord21[2], NEAR SavedOnlyWord22[2];
 extern void *NEAR SavedOnlyCell;
 extern uint8_t NEAR SavedOnlySpan[671];
-extern uint16_t NEAR SpriteDescriptorIndex, NEAR RenderedTileImageHeightStorage, NEAR RenderedObjectSheet; /* MAP */
+extern uint16_t NEAR SpriteDescriptorIndex;
+extern int NEAR RenderedTileImageHeightStorage;
+extern uint16_t NEAR RenderedObjectSheet; /* MAP */
 extern uint16_t NEAR RenderedTilePaintedStorage;
 extern uint8_t NEAR RenderedTilePainted; /* its low byte */
-extern uint16_t NEAR ActiveMapToolMode;
+extern int NEAR ActiveMapToolMode;
 extern uint8_t NEAR SelectedConstructionKindStorage[2]; /* SelectedConstructionKindByte */
 extern uint16_t NEAR SelectedConstructionKind;          /* the same as a Word */
 extern uint16_t NEAR HoveredTileX;
@@ -388,10 +390,10 @@ extern int32_t NEAR NewsVolume;
 extern int32_t NEAR MidiVolumePercent;
 extern int32_t NEAR ScaledMidiVolume; /* both channels */
 extern int32_t NEAR StereoVolume;     /* MAP.WaveMixerHintAndCurrencyStorage, both channels */
-extern uint16_t NEAR DragPreviewStartX;
-extern uint16_t NEAR DragPreviewStartY;
-extern uint16_t NEAR DragPreviewEndX;
-extern uint16_t NEAR DragPreviewEndY;
+extern int NEAR DragPreviewStartX;
+extern int NEAR DragPreviewStartY;
+extern int NEAR DragPreviewEndX;
+extern int NEAR DragPreviewEndY;
 extern uint8_t NEAR DragPreviewActiveFlag;
 extern struct THintergrund *NEAR BackgroundFormPtr;
 extern uint8_t NEAR WindowEnabledStates[];      /* MAP.WindowUiState.EnabledStates */
@@ -499,7 +501,7 @@ extern void *NEAR SaboPreviewBitmap;              /* SabotageWindowState.Preview
 extern void *NEAR SaboPressedButtonBitmap;        /* SabotageWindowState.PressedButtonBitmap */
 extern uint8_t NEAR SabotagePressedControlIndex;  /* SabotageWindowState.PressedControlIndex */
 extern TShortCaption *NEAR SabotageDetailTexts;   /* SabotageWindowState.DetailLabels */
-extern uint8_t NEAR SelectedSabotageItem;         /* SelectionState */
+extern int8_t NEAR SelectedSabotageItem;          /* SelectionState */
 extern TObject NEAR SabotageDetailLabels;         /* SabotageWindowState.DetailLabels */
 extern void *NEAR GameCalendar;
 extern TObject NEAR FontGlyphColumns;
@@ -545,7 +547,7 @@ extern uint8_t *NEAR NewsTitleTextPtr;             /* PSharedMonitorHeader */
 extern uint8_t NEAR NewsQueueEmptyFlag;            /* MAP */
 extern int NEAR NewsWindowLeft;                    /* MAP */
 extern int NEAR NewsWindowTop;
-extern uint16_t NEAR SelectedNewsIndex;           /* MAP */
+extern int NEAR SelectedNewsIndex;                /* MAP */
 extern struct TNewsQueueEntry *NEAR NewsQueuePtr; /* 26 entries */
 extern TObject NEAR NewsTemplateTablePtrs[3];
 extern uint8_t NEAR NewsPressedRegion; /* MAP.NewsPressedRegionStorage */
@@ -557,7 +559,7 @@ extern uint16_t NEAR NewsTitleSourceDC;
 extern uint16_t NEAR NewsTitleDestDC;          /* MAP.NewsCanvasHandleBytes: Source, Dest */
 extern uint8_t NEAR NewsMonitorCloseRequested; /* MAP */
 extern uint8_t NEAR NewsMonitorInputReady;
-extern uint16_t NEAR LatestNewsSlotIndex;           /* MAP */
+extern int NEAR LatestNewsSlotIndex;                /* MAP */
 extern uint16_t NEAR NewsCategoryByMessageKind[90]; /* KOMPASS: 0 to 3 index the news options, 4 always shows */
 extern void *NEAR NewsButtonStripBitmap;
 extern uint16_t NEAR NewsButtonStripCanvasHandle; /* MAP.NewsButtonStripCanvasHandleStorage */
@@ -603,7 +605,7 @@ extern struct TOptionenform *NEAR OptionsFormPtr; /* MAP.OptionsFormSlot.FormPtr
 extern struct Thighscoreform *NEAR HighscoreFormPtr;
 #define HIGH_SCORE_ROWS 10
 extern THighScoreRow *NEAR HighScoreTablePtr; /* [Row][Category] */
-extern uint8_t NEAR SelectedHighScoreCategory;
+extern int8_t NEAR SelectedHighScoreCategory;
 extern TObject NEAR HighScoreCaptionsPtr;
 extern TCaption *NEAR HighScoreCaptions; /* the same 16 lines */
 extern struct TEndingWindowView *NEAR EndingFormPtr;
@@ -651,8 +653,8 @@ extern int32_t NEAR LoanBalances[];
 extern int32_t NEAR LoanCharges[];
 extern int32_t NEAR ClassZeroCounts[];
 extern uint8_t NEAR ActorLoanRequestFlags[8];
-extern uint16_t NEAR PrimaryWaveDivisor;
-extern uint16_t NEAR SecondaryWaveDivisor;
+extern int NEAR PrimaryWaveDivisor;
+extern int NEAR SecondaryWaveDivisor;
 extern void *NEAR MenuWindowOffset;       /* the menu window slot */
 extern struct Tumenuform *NEAR MenuState; /* MenuWindowOffset as PMenuWindowState */
 extern uint16_t NEAR MenuMode;
@@ -669,13 +671,19 @@ extern TPoint NEAR ToolPreviewTile;         /* ToolPreviewState.TileX, TileY */
 extern uint8_t NEAR ToolPreviewFrame;       /* ToolPreviewState.AnimationFrame */
 /* MAP.TActorRuntimeStateView: one 40-byte actor slot. */
 typedef struct {
-    uint16_t TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex;
+    int TileX, TileY;
+    uint16_t PixelOffsetX, PixelOffsetY;
+    int KindSpecificSelector;
+    uint16_t SpriteIndex;
     uint16_t ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight;
     uint8_t UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible;
     uint8_t Kind;
-    uint16_t KindSpecificState; /* the low byte is TObjectSlotView.LayerValue */
+    int KindSpecificState; /* the low byte is TObjectSlotView.LayerValue */
     int32_t KindSpecificValue;
-    uint16_t KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord;
+    int KindSpecificFirstWord;
+    int KindSpecificSecondWord;
+    uint16_t OriginTileX, OriginTileY;
+    int KindSpecificTailWord;
 } TObjectSlotView;
 extern TObjectSlotView *NEAR ToolPreviewSlots; /* reserved actor slots */
 extern TObjectSlotView *NEAR Slots;            /* MAP.Slots */
@@ -723,13 +731,14 @@ extern TPoint NEAR PreviewOrigin;               /* MAP.PreviewOriginStorage */
 extern uint8_t NEAR ConstructionPreviewSprites; /* .Base: the first preview sprite, by slope kind */
 extern uint16_t NEAR ActorSlotHighWater;
 extern int NEAR InitialEffectTileTravelCount; /* for the next actor of kinds 53 to 58 */
-extern uint16_t NEAR SpawnedWhaleCount;
-extern uint16_t NEAR SpawnedSharkCount;
+extern int NEAR SpawnedWhaleCount;
+extern int NEAR SpawnedSharkCount;
 #define ACTOR_SLOT_HIGH_WATER_START 47 /* the scanned actors start here */
-extern uint16_t NEAR VisibleActorCount;
+extern int NEAR VisibleActorCount;
 extern TVisibleActorEntry *NEAR VisibleActorsPtr;
 /* MAP.SpriteBackgroundScratch: the sprite being drawn, clipped */
-extern uint16_t NEAR SpriteScratchClipHeight, NEAR SpriteScratchClipWidth;
+extern int NEAR SpriteScratchClipHeight;
+extern int NEAR SpriteScratchClipWidth;
 extern uint16_t NEAR SpriteScratchSourceX, NEAR SpriteScratchSourceY;
 extern int NEAR SpriteScratchScreenX, NEAR SpriteScratchScreenY;
 extern uint16_t NEAR SpriteScratchMaskX, NEAR SpriteScratchMaskY;
@@ -829,10 +838,10 @@ extern uint16_t (*NEAR TerrainPolygonMask)[101];       /* MapWorkspacePointers[T
 extern uint16_t (*NEAR TerrainPolygonBackup)[101];     /* MapWorkspacePointers[TerrainPolygonBackupSlot] */
 extern struct TCreditform *NEAR CreditWindowPtr;       /* MapWorkspacePointers[CreditWindowSlot] */
 extern struct TOverviewWindowView *NEAR OverviewMapFormPtr;
-extern int32_t NEAR WaveHandles[43];            /* wave mixer handles by sound effect, 1..42 used */
-extern uint8_t NEAR SoundLoadedFlags[];         /* by sound effect, from 1 */
-extern uint16_t NEAR SoundReplayCountdowns[42]; /* by sound effect, from 1 */
-extern uint16_t NEAR SoundReplayDelays[43];     /* by sound effect, 1..42 used */
+extern int32_t NEAR WaveHandles[43];        /* wave mixer handles by sound effect, 1..42 used */
+extern uint8_t NEAR SoundLoadedFlags[];     /* by sound effect, from 1 */
+extern int NEAR SoundReplayCountdowns[42];  /* by sound effect, from 1 */
+extern uint16_t NEAR SoundReplayDelays[43]; /* by sound effect, 1..42 used */
 extern uint16_t NEAR WaveMixSession;
 extern uint8_t NEAR WaveMixerActive;
 extern int32_t NEAR CurrencyFactor;                   /* MAP.CurrencyDisplayState.Factor */
@@ -858,7 +867,8 @@ typedef struct {
     int InitialCountdown, BuildTime;
     uint16_t Category;
     int Capacity;
-    uint16_t BaseScore, ClassID, BuildChoiceExclusionCode;
+    int BaseScore;
+    uint16_t ClassID, BuildChoiceExclusionCode;
     uint16_t TerrainPlacementRule, SlopePlacementRule;
     int CoarseMapScalePercent;
 } TPlacementTileRule;
@@ -872,7 +882,8 @@ extern TBuildingPrice *NEAR BuildingPrices;  /* MAP.BuildingPricesPtr */
 extern int32_t (*NEAR BuildingPriceRows)[4]; /* the same rows as LongInts */
 /* GFX.TFootprintView */
 typedef struct {
-    uint16_t VariantCount, QuarterTurnKind;
+    int VariantCount;
+    uint16_t QuarterTurnKind;
     int FirstObjectIndex;
     int Width, Height;
     int VariantSpan, FramePeriod;

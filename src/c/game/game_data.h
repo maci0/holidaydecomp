@@ -36,7 +36,7 @@ extern int32_t StepPriceUp(int32_t Price, uint8_t Kind);
 extern int32_t StepPriceDown(int32_t Price);
 extern int32_t StepFeeUp(int32_t Fee);
 extern int32_t StepFeeDown(int32_t Fee);
-extern uint8_t GetTileStatisticsCategory(uint8_t Kind);
+extern int8_t GetTileStatisticsCategory(uint8_t Kind);
 extern void SetMapOrientation(uint8_t Orientation);
 extern void ReturnToStartMenu(void);
 extern void RedrawModeButtons(void);
@@ -62,7 +62,7 @@ extern void PlacePalmTree(uint16_t TileY, uint16_t TileX);
 extern void ClearRegionStatistics(TRegionStatistics *Statistics);
 /* STRING RESULT */ extern void AddRegionStatistics(TRegionStatistics *Sum, TRegionStatistics *Left,
                                                     TRegionStatistics *Right);
-extern void ArmTimedEvent(uint16_t EventIndex, int32_t FirstNamePair, int32_t Unused2, int32_t Amount, int32_t Unused4,
+extern void ArmTimedEvent(int8_t EventIndex, int32_t FirstNamePair, int32_t Unused2, int32_t Amount, int32_t Unused4,
                           uint16_t PositionY, uint16_t PositionX);
 extern void ReadEconomyAndWindowStates(void *StateFile);
 extern void WriteEconomyAndWindowStates(void *StateFile);

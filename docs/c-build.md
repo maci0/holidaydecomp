@@ -97,8 +97,8 @@ computes the value first and holds it in the first register the address leaves f
 byte; `DX` for two in a table of the data segment), a 32-bit value on the stack. A sum is
 formed in `AX` even for a byte. `tools/cbuild/stores.py` adds that step, with the
 pseudo-routine `LONG_STORE` of `rtl.h` for 32 bits. It leaves alone constants, cells that
-`DI` alone reaches (an array in the data segment or the frame, by a word variable) and
-a lone parameter of an inlined `static` routine. Where a macro stores its parameter and
+`DI` alone reaches (an array in the data segment or the frame, by a word variable), a
+32-bit cell in a row that calls a routine, and a lone parameter of an inlined `static` routine. Where a macro stores its parameter and
 some uses pass a constant, the register goes around the other arguments. The registers remain in
 the source where the cell's own macro names one or its type is unclear.
 

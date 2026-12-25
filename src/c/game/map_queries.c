@@ -72,7 +72,7 @@ uint16_t ReadBoundedActorTileState(uint16_t LayerIndex, int TileY, int TileX)
 /* FRAME 10 */
 uint8_t RandomRollBelowThreshold(int32_t Threshold)
 {
-    return (int32_t)(uint16_t)(Random(65000) + 1) < Threshold;
+    return (Random(65000) + 1) < Threshold;
 }
 #endif
 
