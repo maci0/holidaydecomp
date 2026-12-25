@@ -319,7 +319,9 @@ export class ChartPainter {
           ),
         );
         names.push({ name, box, ashore });
-        taken.add(ashore ? { ...box, y1: y + 5 } : box);
+        taken.add(
+          ashore ? { ...box, x0: box.x0 - 5, x1: box.x1 + 5, y1: y + 5 } : box,
+        );
       }
     }
     // On a small sheet only the head machine of each island is named until the chart is closer.
