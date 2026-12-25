@@ -34,7 +34,7 @@ const
 
 type
   TStyle = (tsTitle, tsValue, tsTab, tsText, tsStrong, tsSmall);
-  TFlatKind = (fkTab, fkStub, fkPlain, fkChoice, fkCheck, fkDrop, fkPick);
+  TFlatKind = (fkTab, fkStub, fkPlain, fkQuiet, fkChoice, fkCheck, fkDrop, fkPick);
   TFlat = class(TCustomControl)
   private
     FHover, FDown, FChecked: Boolean;
@@ -106,6 +106,7 @@ type
     X, Y, W, H, RowHigh: Double;
     Checked: Integer; { the current choice of a menu }
     Action: string; { what a click on a row does }
+    Cue: string; { shown while there are no rows }
     Closed: DWORD; { when a menu lost the focus }
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -304,10 +305,15 @@ begin
   begin
     { The last folder matters most. }
     Slash := LastDelimiter('\', ExcludeTrailingPathDelimiter(Text));
-    if (Slash > 1) and (TextWide(Style, Dots + Copy(Text, Slash, MaxInt)) < W) then
+    if Slash > 1 then
     begin
       Tail := Copy(Text, Slash, MaxInt);
       Head := Copy(Text, 1, Slash - 1);
+      if TextWide(Style, Dots + Tail) >= W then
+      begin
+        Head := Dots + Tail;
+        Tail := '';
+      end;
     end;
   end;
   while (Head <> '') and (TextWide(Style, Head + Dots + Tail) > W) do Delete(Head, Length(Head), 1);
@@ -345,7 +351,7 @@ begin
   while TextWide(Style, Copy(Rest, 1, Fits + 1)) <= W do
   begin
     Inc(Fits);
-    if Rest[Fits] = ' ' then Space := Fits;
+    if Rest[Fits] in [' ', '\', '/'] then Space := Fits;
   end;
   if Rest[Fits + 1] = ' ' then Space := Fits + 1;
   { A word that is too long is cut. }
@@ -449,18 +455,24 @@ begin
     end;
 end;
 
-procedure BodyShape(W: Double);
+{ The tabs stand on its upper corners. The wide pass goes on to the right of them. }
+procedure TopCorners(W: Double);
 const
   Corner = 4;
 begin
+  Pen.Move(PassLeft, PassTop);
+  if W <= NarrowPass then Pen.Line(PassLeft + W, PassTop)
+  else Pen.Arc(PassLeft + W - Corner, PassTop + Corner, Corner, -90, 0);
+end;
+
+procedure BodyShape(W: Double);
+begin
   Pen.Clear;
   Pen.Turn := Scaled(Zoom);
-  Pen.Move(PassLeft + Corner, PassTop);
-  Pen.Arc(PassLeft + W - Corner, PassTop + Corner, Corner, -90, 0);
+  TopCorners(W);
   Pen.Arc(PassLeft + W, Perforation, Notch, -90, -180);
   TornEdge(W, Perforation, 1);
   Pen.Arc(PassLeft, Perforation, Notch, 0, -90);
-  Pen.Arc(PassLeft + Corner, PassTop + Corner, Corner, 180, 270);
   Pen.Close;
   Pen.Turn := NoTurn;
 end;
@@ -488,8 +500,7 @@ begin
   Pen.Turn := Scaled(Zoom);
   Pen.Turn.Y := ShadowDrop * Zoom;
   { The shadows of both parts are one, so that they do not add up. }
-  Pen.Move(PassLeft + 4, PassTop);
-  Pen.Arc(PassLeft + W - 4, PassTop + 4, 4, -90, 0);
+  TopCorners(W);
   Pen.Arc(PassLeft + W, Perforation, Notch, -90, -180);
   if not Torn then
   begin
@@ -499,7 +510,7 @@ begin
     Pen.Arc(PassLeft, Perforation, Notch, 90, 0);
   end;
   Pen.Arc(PassLeft, Perforation, Notch, 0, -90);
-  Pen.Arc(PassLeft + 4, PassTop + 4, 4, 180, 270);
+  Pen.Close;
   Pen.Draw(Sheet, ikInk, ShadowAlpha);
   BodyShape(W);
   Pen.Draw(Sheet, ikFoam);
@@ -579,8 +590,8 @@ begin
   if Ring then
   begin
     Pen.Clear;
-    Pen.Box(PassLeft + 14, Perforation + 16, W - 28, PassBottom - Perforation - 28, 4);
-    Pen.Box(PassLeft + 16.5, Perforation + 18.5, W - 33, PassBottom - Perforation - 33, 2, True);
+    Pen.Box(PassLeft + 8, Perforation + 10, W - 16, PassBottom - Perforation - 17, 4);
+    Pen.Box(PassLeft + 10.5, Perforation + 12.5, W - 21, PassBottom - Perforation - 22, 2, True);
     Pen.Draw(Sheet, ikInk);
   end;
   Room := W - 2 * Padding;
@@ -890,22 +901,30 @@ begin
         PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Y + 7, Caption);
         if Ring then PrintBlock(Desk, Ink, X + (W - Wide) / 2, Y + H - 6, Wide, 2.5, 0);
       end;
-    fkPlain, fkChoice, fkDrop:
+    fkPlain, fkQuiet, fkChoice, fkDrop:
       begin
         Fill := ikDeep;
         Edge := ikDeep;
         Style := tsStrong;
-        if Kind = fkPlain then
+        if Kind in [fkPlain, fkQuiet] then
         begin
-          Ink := ikFoam;
-          if FDown then Fill := ikInk else if FHover then Fill := ikLagoonDeep;
           if not Enabled then
           begin
             Fill := ikFoam;
             Edge := ikLine;
             Ink := ikSoft;
           end
-          else Edge := Fill;
+          else if Kind = fkQuiet then
+          begin
+            Fill := ikFoam;
+            if FDown then Fill := ikSun else if FHover then Fill := ikSunLight;
+          end
+          else
+          begin
+            Ink := ikFoam;
+            if FDown then Fill := ikInk else if FHover then Fill := ikLagoonDeep;
+            Edge := Fill;
+          end;
         end
         else
         begin
@@ -1229,11 +1248,12 @@ var
   I, Tab: Integer;
   Top, Room, Second, High_: Double;
   First, Rest: string;
-  Fill, Ink: TInk;
+  Soft: TInk;
 begin
   if Kind = rkMenu then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
   else if Focused and Keyboard then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
   else Framed(Desk, X, Y, W, H, 4, ikSand, ikDeep, Thin);
+  if (Count = 0) and (Cue <> '') then PrintBox(Desk, tsText, ikSoft, X + Rim + 10, Y + Rim + 6, W - 2 * Rim - 20, Cue);
   Room := W - 2 * Rim;
   if Count > Rows then Room := Room - BarRoom + Rim;
   for I := FTop to FTop + Rows - 1 do
@@ -1245,11 +1265,11 @@ begin
       PrintLine(Desk, tsText, ikInk, X + Rim + 8, Top + (RowHigh - 22) / 2, FLines[I]);
       Continue;
     end;
-    Ink := ikInk;
+    Soft := ikSoft;
     if I = FSelected then
     begin
-      Fill := ikSun;
-      PrintBlock(Desk, Fill, X + Rim, Top, Room, RowHigh, 2);
+      Soft := ikInk;
+      PrintBlock(Desk, ikSun, X + Rim, Top, Room, RowHigh, 2);
     end;
     First := FItems[I];
     Rest := '';
@@ -1269,16 +1289,16 @@ begin
       end;
       Second := 0;
       if Rest <> '' then Second := TextWide(tsSmall, Rest) + 20;
-      PrintLine(Desk, tsText, Ink, X + Rim + 26, Top + RowHigh / 2 - 11, First, Room - 34 - Second, True);
-      if Rest <> '' then PrintLine(Desk, tsSmall, ikSoft, X + Rim + Room - Second + 8, Top + RowHigh / 2 - 9, Rest);
+      PrintLine(Desk, tsText, ikInk, X + Rim + 26, Top + RowHigh / 2 - 11, First, Room - 34 - Second, True);
+      if Rest <> '' then PrintLine(Desk, tsSmall, Soft, X + Rim + Room - Second + 8, Top + RowHigh / 2 - 9, Rest);
     end
     else
     begin
       { A lobby: its host, the address, and what a click does. }
-      PrintLine(Desk, tsStrong, Ink, X + Rim + 10, Top + RowHigh / 2 - 19, First, Room - 110);
-      PrintLine(Desk, tsSmall, ikSoft, X + Rim + 10, Top + RowHigh / 2 + 2, Rest, Room - 110);
+      PrintLine(Desk, tsStrong, ikInk, X + Rim + 10, Top + RowHigh / 2 - 19, First, Room - 110);
+      PrintLine(Desk, tsSmall, Soft, X + Rim + 10, Top + RowHigh / 2 + 2, Rest, Room - 110);
       Second := TextWide(tsStrong, Action);
-      PrintLine(Desk, tsStrong, Ink, X + Rim + Room - Second - 12, Top + RowHigh / 2 - 11, Action);
+      PrintLine(Desk, tsStrong, ikInk, X + Rim + Room - Second - 12, Top + RowHigh / 2 - 11, Action);
     end;
   end;
   if Count > Rows then

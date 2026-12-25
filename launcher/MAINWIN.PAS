@@ -76,7 +76,7 @@ type
     FLanguages: array[Boolean] of TFlat;
     FStub: TFlat;
     { Play }
-    FGameDrop, FBuildDrop, FLook: TFlat;
+    FGameDrop, FBuildDrop, FLook, FAgain: TFlat;
     FKinds: array[Boolean] of TFlat;
     FHelpers: array[0..2] of TFlat;
     FCancel: TFlat;
@@ -84,7 +84,7 @@ type
     FName, FAddress, FCode, FSay: TField;
     FLobbies, FChat: TRoll;
     FNets: array[Boolean] of TFlat;
-    FLanGame, FJoinAddress, FJoinCode, FLeave, FSend: TFlat;
+    FLanGame, FJoinAddress, FJoinCode, FLeave, FUnready, FSend: TFlat;
     { Settings }
     FSize, FFrames: TFlat;
     FSizeText: TField;
@@ -165,6 +165,7 @@ type
     procedure BuildClick(Sender: TObject);
     procedure BuildChosen(Index: Integer);
     procedure LookClick(Sender: TObject);
+    procedure AgainClick(Sender: TObject);
     procedure KindClick(Sender: TObject);
     procedure NameChange(Sender: TObject);
     procedure NetClick(Sender: TObject);
@@ -178,6 +179,7 @@ type
     procedure SayKey(Sender: TObject; var Key: Char);
     procedure SayClick(Sender: TObject);
     procedure LeaveClick(Sender: TObject);
+    procedure UnreadyClick(Sender: TObject);
     procedure SizeClick(Sender: TObject);
     procedure SizeChosen(Index: Integer);
     procedure SizeChange(Sender: TObject);
@@ -532,14 +534,15 @@ var
   I: Integer;
 begin
   AddFlat(FStub, fkStub, StubClick);
-  AddFlat(FCancel, fkPlain, CancelClick);
+  AddFlat(FCancel, fkQuiet, CancelClick);
   for Second := True downto False do AddFlat(FKinds[Second], fkPick, KindClick, Ord(Second));
-  AddFlat(FHelpers[0], fkPlain, ImageClick);
-  AddFlat(FHelpers[1], fkPlain, SourceClick);
-  AddFlat(FHelpers[2], fkPlain, ArchiveClick);
+  AddFlat(FHelpers[0], fkQuiet, ImageClick);
+  AddFlat(FHelpers[1], fkQuiet, SourceClick);
+  AddFlat(FHelpers[2], fkQuiet, ArchiveClick);
   AddFlat(FGameDrop, fkDrop, GameClick);
   AddFlat(FBuildDrop, fkDrop, BuildClick);
-  AddFlat(FLook, fkPlain, LookClick);
+  AddFlat(FLook, fkQuiet, LookClick);
+  AddFlat(FAgain, fkQuiet, AgainClick);
 
   AddEdit(FName, MaxName, NameChange, nil);
   FFilling := True;
@@ -561,7 +564,8 @@ begin
   FChat.RowHigh := 22;
   AddEdit(FSay, MaxChat, nil, SayKey);
   AddFlat(FSend, fkPlain, SayClick);
-  AddFlat(FLeave, fkPlain, LeaveClick);
+  AddFlat(FUnready, fkQuiet, UnreadyClick);
+  AddFlat(FLeave, fkQuiet, LeaveClick);
 
   AddFlat(FSize, fkDrop, SizeClick);
   AddEdit(FSizeText, 11, SizeChange, nil);
@@ -571,12 +575,12 @@ begin
   for I := 0 to High(FChecks) do AddFlat(FChecks[I], fkCheck, CheckClick, I);
 
   for Kind := Low(TSourceKind) to High(TSourceKind) do
-    AddFlat(FSourceButtons[Kind], fkPlain, SourceButtonClick, Ord(Kind));
+    AddFlat(FSourceButtons[Kind], fkQuiet, SourceButtonClick, Ord(Kind));
   AddFlat(FAdders[0], fkPlain, ImageClick);
   AddFlat(FAdders[1], fkPlain, SourceClick);
   AddEdit(FTargetText, MAX_PATH, TargetChange, nil);
   FTargetText.Path := True;
-  AddFlat(FBrowse, fkPlain, BrowseClick);
+  AddFlat(FBrowse, fkQuiet, BrowseClick);
   for I := 0 to High(FUses) do AddFlat(FUses[I], fkChoice, UseClick, I);
   for Asset := Low(TAssetType) to High(TAssetType) do
     for Second := True downto False do AddFlat(FAssets[Asset, Second], fkChoice, AssetClick, Ord(Asset) * 2 + Ord(Second));
@@ -651,7 +655,6 @@ const
 var
   Kind: TSourceKind;
   Asset: TAssetType;
-  Second: Boolean;
   I: Integer;
   Edge: Double;
 
@@ -666,7 +669,8 @@ begin
   FCancel.Place(Inner, 430, 128, 34);
   FGameDrop.Place(Inner, 306, 400, FieldHigh);
   FBuildDrop.Place(Inner, 382, 196, FieldHigh);
-  FLook.Place(Inner, 374, 196, FieldHigh);
+  FLook.Place(Inner, 430, 196, 34);
+  FAgain.Place(Inner + 204, 430, 196, 34);
 
   FName.Place(Inner, 208, 316);
   FLanGame.Place(Inner, 282, 316, FieldHigh);
@@ -680,7 +684,8 @@ begin
   FChat.Place(Column, 208, 352, 2 * 4 + 9 * 22);
   FSay.Place(Column, 424, 230);
   FSend.Place(Column + 240, 424, 112, FieldHigh);
-  FLeave.Place(Inner, 424, 190, FieldHigh);
+  FLeave.Place(Inner, 424, 178, FieldHigh);
+  FUnready.Place(Inner + 188, 424, 128, FieldHigh);
 
   FSizeText.Place(Inner + 252, 206, 148);
   for I := 1 to 2 do
@@ -699,8 +704,10 @@ begin
   FBrowse.Place(Inner + 288, 426, 132, FieldHigh);
   for I := 0 to High(FUses) do FUses[I].Place(Inner + 456 + I * 82, 208, 84, FieldHigh);
   for Asset := Low(TAssetType) to High(TAssetType) do
-    for Second := False to True do
-      FAssets[Asset, Second].Place(Inner + 456 + 118 + Ord(not Second) * 64, 258 + Ord(Asset) * 32, 66, 28);
+  begin
+    FAssets[Asset, True].Place(Inner + 456 + 116, 258 + Ord(Asset) * 32, 78, 28);
+    FAssets[Asset, False].Place(Inner + 456 + 193, 258 + Ord(Asset) * 32, 57, 28);
+  end;
 end;
 
 { The widest pages need more paper. }
@@ -756,10 +763,11 @@ begin
   FocusStub;
 end;
 
-{ Enter does what the stub says unless something else has the focus. }
+{ Enter does what the stub says at the start and after a click on a tab. }
 procedure TMainForm.FocusStub;
 begin
-  if (ActiveControl = nil) and FStub.CanFocus then ActiveControl := FStub;
+  if FStub.CanFocus and ((ActiveControl = nil) or not Keyboard and (ActiveControl is TFlat) and
+    (TFlat(ActiveControl).Kind = fkTab)) then ActiveControl := FStub;
 end;
 
 procedure TMainForm.DoShow;
@@ -833,8 +841,6 @@ end;
 procedure TMainForm.TabClick(Sender: TObject);
 begin
   ShowPage(TPage(TFlat(Sender).Tag));
-  { After a click with the mouse, Enter does what the stub says. }
-  if not Keyboard and FStub.CanFocus then FStub.SetFocus;
 end;
 
 procedure TMainForm.Say_(const Text: string; IsError: Boolean);
@@ -994,7 +1000,6 @@ function TMainForm.ShortPath(const Path: string): string;
 begin
   Result := Path;
   if CompareText(WithSlash(Path), FBase) = 0 then Result := T('This folder', 'Dieser Ordner')
-  else if CompareText(Copy(Path, 1, Length(FHome)), FHome) = 0 then Result := Copy(Path, Length(FHome) + 1, MaxInt)
   else if CompareText(Copy(Path, 1, Length(FBase)), FBase) = 0 then Result := Copy(Path, Length(FBase) + 1, MaxInt);
 end;
 
@@ -1119,7 +1124,9 @@ begin
       FBuildDrop.Enabled := FGame = 0;
     end;
   Show_(FLook, First and (FLost <> '') and not Working);
+  Show_(FAgain, FLook.Visible);
   FLook.Caption := T('Look again', 'Noch einmal suchen');
+  FAgain.Caption := T('Install again', 'Neu installieren');
   for Kind := False to True do
   begin
     Show_(FKinds[Kind], First and (FLost = '') and not Working);
@@ -1216,6 +1223,7 @@ procedure TMainForm.ComposeFirst;
 var
   Percent: Integer;
   Text: string;
+  Y: Double;
 begin
   if FWork <> nil then
   begin
@@ -1236,12 +1244,12 @@ begin
       PrintTitle(Stage, ikInk, Inner, 184, 400, T('One moment', 'Einen Moment'));
       Text := T('Reading the files...', 'Die Dateien werden gelesen...');
     end;
-    PrintBox(Stage, tsText, ikSoft, Inner, 246, 400, Text, 3);
+    Y := 254 + PrintBox(Stage, tsText, ikSoft, Inner, 246, 400, Text, 3);
     if FThenPlay and (FWork is TDownload) then
-      PrintBox(Stage, tsText, ikSoft, Inner, 302, 400, T('Then the launcher installs the game and starts it.',
+      PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the launcher installs the game and starts it.',
         'Danach installiert und startet der Launcher das Spiel.'), 2)
     else if FThenPlay then
-      PrintBox(Stage, tsText, ikSoft, Inner, 302, 400, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
+      PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
     Exit;
   end;
   if FLost <> '' then
@@ -1257,16 +1265,18 @@ begin
   begin
     PrintTitle(Stage, ikInk, Inner, 184, 400, T('Install the game', 'Spiel installieren'));
     PrintLine(Stage, tsText, ikSoft, Inner, 242, T('Which one would you like to play?', 'Was m'#246'chten Sie spielen?'), 400);
-    PrintLine(Stage, tsSmall, ikSoft, Inner, 408, T('Where is the original game?', 'Wo ist das Originalspiel?'), 400);
+    PrintLine(Stage, tsSmall, ikSoft, Inner, 409, T('Where is the original game?', 'Wo ist das Originalspiel?'), 400);
   end;
   { In the place of the line above. }
   if (FNote <> '') and (FLost = '') then
   begin
     PrintBlock(Stage, ikFoam, Inner, 236, 400, 32, 0);
-    if FNoteIsError then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 234, 400, FNote, 2)
-    else PrintBox(Stage, tsSmall, ikInk, Inner, 234, 400, FNote, 2);
+    Y := 234;
+    if TextWide(tsSmall, FNote) <= 400 then Y := 243;
+    if FNoteIsError then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, Y, 400, FNote, 2)
+    else PrintBox(Stage, tsSmall, ikInk, Inner, Y, 400, FNote, 2);
   end
-  else if FNote <> '' then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 426, 400, FNote, 2);
+  else if FNote <> '' then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 382, 400, FNote, 2);
 end;
 
 procedure TMainForm.RefreshStub;
@@ -1290,7 +1300,7 @@ var
     else if Index < 0 then
     begin
       if not FSurveyed then Take(acNone, 'Play', 'Spielen', False)
-      else if FLost <> '' then Take(acLocate, 'Find it...', 'Suchen...')
+      else if FLost <> '' then Take(acLocate, 'Choose folder', 'Ordner w'#228'hlen')
       else if FWantOriginal and not HasOriginal then
         if (FSearch <> nil) and (GetTickCount - FSearchStart < SearchPatience) then Take(acNone, 'Searching', 'Suche', False)
         else Take(acGet, 'Choose the ISO...', 'ISO w'#228'hlen...')
@@ -1330,10 +1340,11 @@ begin
           Take(acOpenLobby, 'Open a lobby', 'Lobby '#246'ffnen', (FLobby.State = lsBrowsing) and not FDialing and (FWork = nil) and
             (LanGame >= 0) and (FGame = 0))
         else if FLobby.State = lsJoined then
-          if FLobby.Ready then Take(acReady, 'Not ready', 'Doch nicht bereit', FGame = 0)
+          if FLobby.Ready then Take(acNone, 'Waiting for the host', 'Warten auf Gastgeber', False)
           else Take(acReady, 'I am ready', 'Ich bin bereit', FLobby.SameGame and (FGame = 0))
         else if (FTunnel.State <> tsOff) and not FLobby.HasPeer then
-          Take(acCopyCode, 'Copy the invite code', 'Einladungscode kopieren', FTunnel.State = tsOpen)
+          if FCopied then Take(acCopyCode, 'Copy it again', 'Noch einmal kopieren', FTunnel.State = tsOpen)
+          else Take(acCopyCode, 'Copy the invite code', 'Einladungscode kopieren', FTunnel.State = tsOpen)
         else Take(acStart, 'Start the game', 'Spiel starten', FLobby.CanStart and (FGame = 0) and (FStarting = nil));
     end;
   if FAction = acInstall then Possible := Possible and (FProblem = '');
@@ -1401,7 +1412,7 @@ begin
         if FTunnel.State <> tsOff then Address := Loopback;
         Launch(BestGame(FGames, FLanFolder, gbPlus), gbPlus, gmHost, Address);
       end;
-    acReady: FLobby.SetReady(not FLobby.Ready);
+    acReady: FLobby.SetReady(True);
   end;
 end;
 
@@ -1579,6 +1590,11 @@ begin
   if FFinding = nil then FindGames;
 end;
 
+procedure TMainForm.AgainClick(Sender: TObject);
+begin
+  ShowPage(pgInstall);
+end;
+
 procedure TMainForm.LanGameClick(Sender: TObject);
 var
   Items: array of string;
@@ -1708,12 +1724,16 @@ begin
   Show_(FSay, Page and not Browsing);
   Show_(FSend, Page and not Browsing);
   Show_(FLeave, Page and not Browsing);
+  Show_(FUnready, Page and (FLobby.State = lsJoined) and FLobby.Ready);
   if not Page then Exit;
   if not Browsing then
   begin
     FSend.Caption := T('Send', 'Senden');
     FSend.Enabled := FLobby.HasPeer;
     FLeave.Caption := T('Leave the lobby', 'Lobby verlassen');
+    FUnready.Caption := T('Not ready', 'Nicht bereit');
+    FUnready.Enabled := FGame = 0;
+    FChat.Cue := T('Messages appear here.', 'Hier erscheinen die Nachrichten.');
     Exit;
   end;
   List := TStringList.Create;
@@ -1726,6 +1746,7 @@ begin
     List.Free;
   end;
   FLobbies.Action := T('Join', 'Beitreten');
+  FLobbies.Cue := T('Looking for lobbies on this network...', 'Lobbys in diesem Netzwerk werden gesucht...');
   I := LanGame;
   if I >= 0 then FLanGame.Caption := ShortPath(FGames[I].Folder) else FLanGame.Caption := T('None yet', 'Noch keins');
   Free := (I >= 0) and (FGame = 0) and (FWork = nil) and not FDialing;
@@ -1751,7 +1772,7 @@ begin
   PrintLine(Stage, tsSmall, ikSoft, Inner, 188, T('Your name', 'Ihr Name'));
   PrintField(Stage, Inner, 208, 316, FieldHigh, ActiveControl = FName);
   PrintLine(Stage, tsSmall, ikSoft, Inner, 262, T('Your game. The other player''s data may differ.',
-    'Ihr Spiel. Die Daten des anderen d'#252'rfen abweichen.'), 330);
+    'Ihr Spiel. Die Daten d'#252'rfen verschieden sein.'), 330);
   PrintLine(Stage, tsSmall, ikSoft, Inner, 336, T('Play with someone on', 'Mitspieler in'));
   Error := FFindText <> '';
   if FWork is TSetUpTunnel then
@@ -1850,6 +1871,9 @@ begin
     Line := T('Choose 2 players or load a LAN game. When the map opens, the other player joins: select Allow Guest.',
       'W'#228'hlen Sie 2 Spieler oder laden Sie ein LAN-Spiel. '#214'ffnet sich die Karte, tritt der andere Spieler bei: ' +
       'w'#228'hlen Sie Gast zulassen.')
+  else if FLobby.HostStarted and FLobby.Ready then
+    Line := T('The host is setting up the island. Your game starts by itself.',
+      'Der Gastgeber bereitet die Insel vor. Ihr Spiel startet von selbst.')
   else if FLobby.HostStarted then
     Line := T('The host is setting up the island. Your game starts by itself once you are ready.',
       'Der Gastgeber bereitet die Insel vor. Ihr Spiel startet von selbst, sobald Sie bereit sind.')
@@ -2068,6 +2092,11 @@ begin
   FLobby.Leave;
 end;
 
+procedure TMainForm.UnreadyClick(Sender: TObject);
+begin
+  FLobby.SetReady(False);
+end;
+
 procedure TMainForm.LobbyChat(const Text: string);
 begin
   FChat.Add(FLobby.PeerName + ': ' + Text);
@@ -2093,10 +2122,10 @@ begin
   if FLobby.State = lsHosting then FChat.Add(T('The other player: ', 'Der andere Spieler: ') + Text)
   else
   begin
-    FFindText := T('Lobby closed: ', 'Lobby geschlossen: ') + Text;
+    FFindText := T('Lobby closed: ', 'Lobby geschlossen: ') + Text + '.';
     if FTunnel.State <> tsOff then
-      FFindText := FFindText + T('. An invite code works only while its lobby is open.',
-        '. Ein Einladungscode gilt nur, solange die Lobby offen ist.');
+      FFindText := FFindText + T(' An invite code works only while its lobby is open.',
+        ' Ein Einladungscode gilt nur, solange die Lobby offen ist.');
     Refresh_;
   end;
 end;
@@ -2372,7 +2401,7 @@ var
   Titles: array[TSourceKind] of string;
   Line: string;
   Y: Double;
-  Working: Boolean;
+  Working, Plain: Boolean;
 begin
   Working := FWork <> nil;
   Titles[skGerman] := T('Original, German', 'Original, deutsch');
@@ -2395,13 +2424,19 @@ begin
     for Asset := Low(TAssetType) to High(TAssetType) do
       PrintLine(Stage, tsSmall, ikInk, Column, 263 + Ord(Asset) * 32, AssetTitle(Asset), 114);
   Line := FNote;
+  Plain := not FNoteIsError;
   if Working then Line := ''
-  else if (Line = '') and (FProblem <> '') then Line := FProblem;
+  else if (Line = '') and (FProblem <> '') then
+  begin
+    Line := FProblem;
+    { Nobody has done anything wrong yet. }
+    Plain := not HasOriginal and (FInstaller.SourcePath(skFree) = '');
+  end;
   Y := 262;
-  if FMix then Y := 446;
+  if FMix then Y := 448;
   if Line <> '' then
   begin
-    if (FNote <> '') and not FNoteIsError then PrintBox(Stage, tsSmall, ikInk, Column, Y, 248, Line, 7)
+    if Plain then PrintBox(Stage, tsSmall, ikInk, Column, Y, 248, Line, 7)
     else if FMix then PrintLine(Stage, tsSmall, ikCoralDeep, Column, Y, Line, 248)
     else PrintBox(Stage, tsSmall, ikCoralDeep, Column, Y, 248, Line, 7);
     Exit;
