@@ -635,7 +635,7 @@ procedure ClearTouristTileAtPosition(Position: LongInt);
 var
   XY: GFX.TMapPoint absolute Position;
 begin
-  MAP.StructureTileKindMap^[XY.X, XY.Y] := 255;
+  MAP.StructureTileKindMap^[XY.X, XY.Y] := MAP.EmptyStructureTileKind;
   MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
   MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
   DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
@@ -663,13 +663,13 @@ begin
         begin
           MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
-          MAP.StructureTileKindMap^[TileX, TileY] := 255;
+          MAP.StructureTileKindMap^[TileX, TileY] := MAP.EmptyStructureTileKind;
           GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
         end;
       end;
       DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
     end
-    else if MAP.StructureTileKindMap^[TileX, TileY] = 255 then
+    else if MAP.StructureTileKindMap^[TileX, TileY] = MAP.EmptyStructureTileKind then
       if MAP.TerrainBaseKindMap^[TileX, TileY] in PalmGrowthTerrainKinds then
         if Random(100) < 30 then
         begin
@@ -1058,7 +1058,7 @@ function IsClearFlatWaterTile(TileX, TileY: Word): Boolean;
 begin
   if IsValidMapPoint(TileX, TileY) then
     IsClearFlatWaterTile := (MAP.TerrainBaseKindMap^[TileX, TileY] = MAP.WaterTerrainKind) and
-      (MAP.TerrainSlopeKindMap^[TileX, TileY] = 16) and AreMapTileLayersClear(TileX, TileY)
+      (MAP.TerrainSlopeKindMap^[TileX, TileY] = MAP.FlatTerrainSlopeKind) and AreMapTileLayersClear(TileX, TileY)
   else
     IsClearFlatWaterTile := False;
 end;

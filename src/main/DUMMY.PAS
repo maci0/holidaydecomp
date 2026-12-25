@@ -103,7 +103,7 @@ begin
   if (TileX > 0) and (TileX < MAP.LastMapTileIndex) and (TileY > 0) and (TileY < MAP.LastMapTileIndex) then
     ReadBoundedStructureTileKind := StructureTileKindMap^[TileX, TileY]
   else
-    ReadBoundedStructureTileKind := 255;
+    ReadBoundedStructureTileKind := EmptyStructureTileKind;
 end;
 
 { ADDRESS: MAIN 0x00003e0d }
@@ -130,7 +130,7 @@ begin
   if (TileX > 0) and (TileX < MAP.LastMapTileIndex) and (TileY > 0) and (TileY < MAP.LastMapTileIndex) then
     ReadBoundedTerrainSlopeKind := TerrainSlopeKindMap^[TileX, TileY]
   else
-    ReadBoundedTerrainSlopeKind := 16;
+    ReadBoundedTerrainSlopeKind := FlatTerrainSlopeKind;
 end;
 
 { ADDRESS: MAIN 0x00003ed1 }

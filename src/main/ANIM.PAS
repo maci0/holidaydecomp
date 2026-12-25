@@ -1397,7 +1397,7 @@ begin
             SpriteOrActorIndex :=
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite)
-          else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> 255 then
+          else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> EmptyStructureTileKind then
             SpriteOrActorIndex :=
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
@@ -1500,7 +1500,8 @@ begin
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
               Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex +
                 Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
-              if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
+              if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> FlatTerrainSlopeKind) and
+                (Patterns^[Draw.Pattern].Behind = 1) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
                 Draw.DrawHeight := TileData.Height;
@@ -2166,7 +2167,7 @@ begin
     if (PSignedActorSlots(Slots)^[SlotIndex].TileX = TileX) and
       (PSignedActorSlots(Slots)^[SlotIndex].TileY = TileY) then
       RemoveActorSlot(SlotIndex);
-  if (ReadBoundedStructureTileKind(TileX, TileY) < 255) and
+  if (ReadBoundedStructureTileKind(TileX, TileY) < EmptyStructureTileKind) and
     (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
     GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Origin);

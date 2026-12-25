@@ -265,7 +265,7 @@ begin
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1, @PChar(OverviewMapFormPtr)^);
     end
-  else if StructureTileKindMap^[Coord.X, Coord.Y] <> 255 then
+  else if StructureTileKindMap^[Coord.X, Coord.Y] <> EmptyStructureTileKind then
   begin
     for TileX := Byte(Coord.X) to
       Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
@@ -329,7 +329,7 @@ begin
     Coord.X := Random(MAP.LastMapTileIndex);
     Coord.Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y) = WaterTerrainKind) and
-      (DUMMY.ReadBoundedTerrainSlopeKind(Coord.X, Coord.Y) = 16) and
+      (DUMMY.ReadBoundedTerrainSlopeKind(Coord.X, Coord.Y) = FlatTerrainSlopeKind) and
       ((DUMMY.ReadBoundedTerrainBaseKind(Coord.X + 2, Coord.Y) = SandTerrainKind) or
         (DUMMY.ReadBoundedTerrainBaseKind(Coord.X - 2, Coord.Y) = SandTerrainKind) or
         (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = SandTerrainKind) or
@@ -343,7 +343,7 @@ begin
         Next.X := Coord.X + Random(3) - 1;
         Next.Y := Coord.Y + Random(3) - 1;
         if (DUMMY.ReadBoundedTerrainBaseKind(Next.X, Next.Y) = WaterTerrainKind) and
-          (DUMMY.ReadBoundedTerrainSlopeKind(Next.X, Next.Y) = 16) then
+          (DUMMY.ReadBoundedTerrainSlopeKind(Next.X, Next.Y) = FlatTerrainSlopeKind) then
         begin
           Coord := Next;
           if not ANIM.HasAnyActorAtTile(Coord.Y, Coord.X) then
@@ -944,7 +944,7 @@ begin
         else
           GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);
       MAP.SabotageSharkDiver:
-        if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = WaterTerrainKind) then
+        if (TerrainSlopeKindMap^[X, Y] = FlatTerrainSlopeKind) and (TerrainBaseKindMap^[X, Y] = WaterTerrainKind) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
         else
           GFX.ShowStatusMessage(MAP.StatusSabotageNotPossible);

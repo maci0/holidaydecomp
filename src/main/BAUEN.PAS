@@ -1378,7 +1378,7 @@ begin
             begin
               NormalizeMapPoint(LongInt(DemolitionTarget), BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
-              if BuildingKind <> 255 then
+              if BuildingKind <> EmptyStructureTileKind then
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
                     PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].RevenueRate * 2, 0,

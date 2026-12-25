@@ -827,8 +827,9 @@ var
 begin
   IsClear := False;
   if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId) and
-    (TerrainBaseKindMap^[X, Y] = SandTerrainKind) and (TerrainSlopeKindMap^[X, Y] = 16) and
-    (StructureTileKindMap^[X, Y] = 255) and (TileOwnerIdMap^[X, Y] = 0) and (TerrainHeightMap^[X, Y] = 1) then
+    (TerrainBaseKindMap^[X, Y] = SandTerrainKind) and (TerrainSlopeKindMap^[X, Y] = FlatTerrainSlopeKind) and
+    (StructureTileKindMap^[X, Y] = EmptyStructureTileKind) and (TileOwnerIdMap^[X, Y] = 0) and
+    (TerrainHeightMap^[X, Y] = 1) then
     IsClear := True;
   IsClearGroundTileInRegion := IsClear;
 end;

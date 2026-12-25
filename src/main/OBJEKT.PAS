@@ -88,8 +88,10 @@ end;
 { ADDRESS: MAIN 0x001301c0 }
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 begin
-  if (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) and
-    (ReadBoundedActorTileState(0, TileY, TileX) = 255) and (ReadBoundedStructureTileKind(TileX, TileY) = 255) then
+  if (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) and
+    (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) and
+    (ReadBoundedActorTileState(0, TileY, TileX) = 255) and
+    (ReadBoundedStructureTileKind(TileX, TileY) = EmptyStructureTileKind) then
     IsActorNavigationTileClear := True
   else
     IsActorNavigationTileClear := False;
@@ -107,8 +109,8 @@ begin
     NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
     NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
-      (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
-      (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) and
+      (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
+      (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) and
       (ReadBoundedActorTileState(0, NextTileY, NextTileX) = 255) then
       IsActorDirectionBlocked := 0
     else
@@ -132,8 +134,8 @@ begin
     NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
     NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
-      (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = 16) and
-      (ReadBoundedStructureTileKind(NextTileX, NextTileY) = 255) then
+      (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
+      (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) then
       IsActorDirectionTerrainBlocked := 0
     else
       IsActorDirectionTerrainBlocked := 1;
@@ -243,7 +245,7 @@ begin
       ProbeTile.TileX := Slots^[ActorIndex].TileX + Word(Directions.MotionDeltas[Direction].X) * ProbeIndex;
       ProbeTile.TileY := Slots^[ActorIndex].TileY + Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex;
       if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
-        (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> 16) or
+        (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> FlatTerrainSlopeKind) or
         IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
       begin
         Clear := False;
@@ -272,7 +274,7 @@ begin
       { kept: ProbeTile never moves, so this pass tests the actor's own tile five times; Direction is not read. }
       for ProbeIndex := 0 to 4 do
         if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
-          (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> 16) or
+          (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> FlatTerrainSlopeKind) or
           IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
         begin
           Clear := False;
@@ -696,7 +698,7 @@ begin
                 (Frame.ProbeTileY < MAP.LastMapTileIndex) then
               begin
                 if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = WaterTerrainKind) and
-                  (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = 16) and
+                  (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = FlatTerrainSlopeKind) and
                   (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
                 begin
                   if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then

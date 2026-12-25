@@ -784,12 +784,12 @@ begin
                       Inc(R.TerrainElevation);
                     end;
                 else
-                  R.SlopeKind := 16;
+                  R.SlopeKind := FlatTerrainSlopeKind;
                 end;
                 if R.StructureKind <> PalmTreeTileKind then
                 begin
                   R.TileVariant := 0;
-                  R.StructureKind := 255;
+                  R.StructureKind := EmptyStructureTileKind;
                 end
                 else
                   R.TileVariant :=
@@ -808,7 +808,7 @@ begin
                 if R.StructureKind <> PalmTreeTileKind then
                 begin
                   R.TileVariant := 0;
-                  R.StructureKind := 255;
+                  R.StructureKind := EmptyStructureTileKind;
                 end
                 else
                   R.TileVariant :=
@@ -819,7 +819,7 @@ begin
         if (R.GroundKind >= FirstBridgeSpanTerrainKind) and (R.GroundKind <= LastBridgeSpanTerrainKind) then
           R.GroundKind := WaterTerrainKind;
 {$ENDIF}
-        if R.StructureKind = 255 then
+        if R.StructureKind = EmptyStructureTileKind then
         begin
           AllowGround := True;
           HasObject := False;
@@ -898,7 +898,7 @@ begin
           else
           begin
             GroundIndex := Background.SlopeTableOffsets[R.GroundKind] + R.SlopeKind;
-            if R.StructureKind = 255 then
+            if R.StructureKind = EmptyStructureTileKind then
               SpriteIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.TileVariant
             else
               SpriteIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
@@ -932,7 +932,7 @@ begin
         if HasObject then
         begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
-          if (R.SlopeKind <> 16) and (Objects^[ObjectIndex].Roof = 1) then
+          if (R.SlopeKind <> FlatTerrainSlopeKind) and (Objects^[ObjectIndex].Roof = 1) then
           begin
             ImageTop := R.ObjectElevation * 9 + Background.Top;
             if R.TerrainElevation = R.ObjectElevation then
@@ -1059,7 +1059,7 @@ begin
         R.TerrainElevation := TerrainHeightMap^[R.WorldX, R.WorldY];
         R.StructureKind := StructureTileKindMap^[R.WorldX, R.WorldY];
         R.TileVariant := TileVisualVariantMap^[R.WorldX, R.WorldY];
-        if R.StructureKind <> 255 then
+        if R.StructureKind <> EmptyStructureTileKind then
         begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           SpriteIndex :=

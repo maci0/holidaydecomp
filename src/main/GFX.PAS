@@ -467,7 +467,7 @@ ScanColumns:
     ResultCode := MAP.StatusRiverInWay;
     goto AfterBaseChecks;
   end;
-  if (MAP.StructureTileKindMap^[ScanX, ScanY] <> 255) and
+  if (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.EmptyStructureTileKind) and
     (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind) then
   begin
     ResultCode := MAP.StatusBuildingInWay;
@@ -517,7 +517,7 @@ ScanColumns:
 AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
-    0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
+    0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then ResultCode := MAP.StatusLevelGroundRequired;
     1:
       if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11) then
         ResultCode := MAP.StatusTerrainTooSteep;
@@ -528,7 +528,7 @@ AfterBaseChecks:
     4:
       if ScanX = OriginX then
       begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
+        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then ResultCode := MAP.StatusLevelGroundRequired;
       end
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then
         ResultCode := MAP.StatusCannotBuildHere;
@@ -537,19 +537,19 @@ AfterBaseChecks:
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusCannotBuildHere;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
         ResultCode := MAP.StatusLevelGroundRequired;
     6:
       if ScanX = OriginX then
       begin
         if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusCannotBuildHere;
       end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then
+      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
         ResultCode := MAP.StatusLevelGroundRequired;
     7:
       if ScanY = OriginY then
       begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 16 then ResultCode := MAP.StatusLevelGroundRequired;
+        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then ResultCode := MAP.StatusLevelGroundRequired;
       end
       else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then
         ResultCode := MAP.StatusCannotBuildHere;

@@ -131,6 +131,7 @@ const
   FirstHarborTileKind = 88;
   LastHarborTileKind = 107;
   SurfRentalTileKind = 109;
+  EmptyStructureTileKind = 255;
   { Actor kinds: whale, shark, tennis and helicopter by their DATA/ANIMDAT1.DAT sprite rows, explosion, demolition and
     construction-site actors by the effects they play. }
   WhaleActorKind = 2;
@@ -204,6 +205,7 @@ const
   LastRiverTerrainKind = 94;
   FirstBridgeSpanTerrainKind = 95;
   LastBridgeSpanTerrainKind = 100;
+  FlatTerrainSlopeKind = 16;
   { Status message indices: line numbers of TEXTE/FEHLER.TXT, loaded by MONITOR.LoadErrorMessages. }
   StatusBuildingInWay = 1;
   StatusRoadInWay = 2;
@@ -2167,8 +2169,8 @@ begin
     for Col := 0 to LastMapTileIndex do
     begin
       TerrainHeightMap^[Col, Row] := 0;
-      TerrainSlopeKindMap^[Col, Row] := 16;
-      StructureTileKindMap^[Col, Row] := 255;
+      TerrainSlopeKindMap^[Col, Row] := FlatTerrainSlopeKind;
+      StructureTileKindMap^[Col, Row] := EmptyStructureTileKind;
       TerrainBaseKindMap^[Col, Row] := WaterTerrainKind;
       TileVisualVariantMap^[Col, Row] := 0;
       TileOwnerIdMap^[Col, Row] := 0;
@@ -2188,7 +2190,7 @@ end;
 procedure RefreshTerrainTile(X, Y: Byte);
 begin
   if GFX.IsValidMapPoint(X, Y) then
-    if StructureTileKindMap^[X, Y] = 255 then
+    if StructureTileKindMap^[X, Y] = EmptyStructureTileKind then
     begin
       case GetMinCellHeight(X, Y) of
         0: TerrainBaseKindMap^[X, Y] := WaterTerrainKind;
@@ -2264,7 +2266,7 @@ begin
     for TileX := 1 to LastInteriorTileIndex do
       if GetMaxCellHeight(TileX, TileY) = 0 then
       begin
-        TerrainSlopeKindMap^[TileX, TileY] := 16;
+        TerrainSlopeKindMap^[TileX, TileY] := FlatTerrainSlopeKind;
         TerrainBaseKindMap^[TileX, TileY] := WaterTerrainKind;
       end
       else
@@ -2648,7 +2650,7 @@ begin
   end;
   if GraphicIndex <> 255 then
   begin
-    StructureTileKindMap^[TileX, TileY] := 255;
+    StructureTileKindMap^[TileX, TileY] := EmptyStructureTileKind;
     TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + FirstRiverBridgeTerrainKind;
   end;
 end;
@@ -2718,8 +2720,8 @@ begin
   StepCellInCardinalDirection(@AdjacentCell, Direction);
   if FlattenRiverSourcePair(RiverCell, AdjacentCell, Direction) = 0 then
   begin
-    StructureTileKindMap^[RiverCell.X, RiverCell.Y] := 255;
-    StructureTileKindMap^[AdjacentCell.X, AdjacentCell.Y] := 255;
+    StructureTileKindMap^[RiverCell.X, RiverCell.Y] := EmptyStructureTileKind;
+    StructureTileKindMap^[AdjacentCell.X, AdjacentCell.Y] := EmptyStructureTileKind;
     TerrainBaseKindMap^[RiverCell.X, RiverCell.Y] := Direction * 2 + 87;
     TerrainBaseKindMap^[AdjacentCell.X, AdjacentCell.Y] := Direction * 2 + 88;
     RiverCell := AdjacentCell;
@@ -2982,7 +2984,7 @@ begin
         (TerrainBaseKindMap^[Col, Row] = GrassSandTerrainKind) then
       begin
         if TerrainBaseKindMap^[Col, Row] <> GrassSandTerrainKind then
-          if TerrainSlopeKindMap^[Col, Row] = 16 then
+          if TerrainSlopeKindMap^[Col, Row] = FlatTerrainSlopeKind then
             case Random(6) of
               0..2: TileVisualVariantMap^[Col, Row] := 0;
               3: TileVisualVariantMap^[Col, Row] := 1;
@@ -2991,7 +2993,7 @@ begin
             end
           else
             TileVisualVariantMap^[Col, Row] := Random(2);
-        if StructureTileKindMap^[Col, Row] = 255 then
+        if StructureTileKindMap^[Col, Row] = EmptyStructureTileKind then
           if Random(100) < DATEN.InitialPalmTreeChance then
           begin
             StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
@@ -3044,12 +3046,12 @@ var
     if TerrainBaseKindMap^[TileX, TileY] >= FirstRiverBridgeTerrainKind then
       GFX.ScaleCoarseMapAtPoint(TileX, TileY, 112);
     if TerrainBaseKindMap^[TileX, TileY] = WaterTerrainKind then
-      if TerrainSlopeKindMap^[TileX, TileY] <> 16 then
+      if TerrainSlopeKindMap^[TileX, TileY] <> FlatTerrainSlopeKind then
         GFX.ScaleCoarseMapAtPoint(TileX, TileY, 108);
     if TerrainBaseKindMap^[TileX, TileY] = SandTerrainKind then
       if TerrainHeightMap^[TileX, TileY] <= 1 then
         GFX.ScaleCoarseMapAtPoint(TileX, TileY, 101);
-    if StructureTileKindMap^[TileX, TileY] <> 255 then
+    if StructureTileKindMap^[TileX, TileY] <> EmptyStructureTileKind then
       GFX.ApplyTileCoarseMapEffect(TileX, TileY, StructureTileKindMap^[TileX, TileY], 0);
   end;
 begin

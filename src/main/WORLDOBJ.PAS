@@ -1079,7 +1079,8 @@ begin
       end;
     end
     else if Actor = ActiveCompany then
-      if (MAP.StructureTileKindMap^[StartX, StartY] <> 255) and (MAP.StructureTileKindMap^[StartX, StartY] <> 11) and
+      if (MAP.StructureTileKindMap^[StartX, StartY] <> MAP.EmptyStructureTileKind) and
+        (MAP.StructureTileKindMap^[StartX, StartY] <> 11) and
         (MAP.StructureTileKindMap^[StartX, StartY] <> 52) then
         GFX.ShowTileStatusMessage(StartY, StartX)
       else if (MAP.TerrainBaseKindMap^[StartX, StartY] >= MAP.FirstRiverBridgeTerrainKind) and
@@ -1165,7 +1166,7 @@ var
   begin
     ANIM.ClearTileActorsAndSpawnDemolition(SegmentY, SegmentX);
     BridgeDemolitionCost := BridgeDemolitionCost + MAP.ConstructionCosts.DemolitionPerTile;
-    MAP.StructureTileKindMap^[SegmentX, SegmentY] := 255;
+    MAP.StructureTileKindMap^[SegmentX, SegmentY] := MAP.EmptyStructureTileKind;
     MAP.TileVisualVariantMap^[SegmentX, SegmentY] := 0;
     MAP.TerrainBaseKindMap^[SegmentX, SegmentY] := MAP.WaterTerrainKind;
     MAP.TileOwnerIdMap^[SegmentX, SegmentY] := 0;
@@ -1219,7 +1220,7 @@ begin
               for TileY := Byte(Origin.Y) to
                 Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1) do
               begin
-                MAP.StructureTileKindMap^[TileX, TileY] := 255;
+                MAP.StructureTileKindMap^[TileX, TileY] := MAP.EmptyStructureTileKind;
                 MAP.TileVisualVariantMap^[TileX, TileY] := 0;
                 MAP.RefreshTerrainTile(TileX, TileY);
                 MAP.TileOwnerIdMap^[TileX, TileY] := 0;
@@ -1245,7 +1246,7 @@ begin
             for ScanY := CellY to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1 do
             begin
               ANIM.ClearTileActorsAndSpawnDemolition(ScanY, ScanX);
-              MAP.StructureTileKindMap^[ScanX, ScanY] := 255;
+              MAP.StructureTileKindMap^[ScanX, ScanY] := MAP.EmptyStructureTileKind;
               MAP.TileVisualVariantMap^[ScanX, ScanY] := 0;
               MAP.RefreshTerrainTile(Byte(ScanX), Byte(ScanY));
               MAP.TileOwnerIdMap^[ScanX, ScanY] := 0;
@@ -1297,7 +1298,7 @@ begin
         if (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] >= MAP.FirstRiverBridgeTerrainKind) and
           (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] <= MAP.LastRiverBridgeTerrainKind) then
         begin
-          MAP.StructureTileKindMap^[TargetPoint.X, TargetPoint.Y] := 255;
+          MAP.StructureTileKindMap^[TargetPoint.X, TargetPoint.Y] := MAP.EmptyStructureTileKind;
           case MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] - MAP.FirstRiverBridgeTerrainKind of
             0: MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] := 59;
             1: MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] := 61;

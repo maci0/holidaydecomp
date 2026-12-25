@@ -93,7 +93,7 @@ begin
           ScanX := StartX;
           while (UBERMENU.CanExtendConstructionDragLine(ScanX, StartY) = True) and (ScanX <= Endpoint.X) do
           begin
-            if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = 255) or
+            if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = MAP.EmptyStructureTileKind) or
               (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
             begin
               SlotIndex := Preview.ActorCount + 1;
@@ -120,7 +120,7 @@ begin
           ScanX := StartX;
           while (UBERMENU.CanExtendConstructionDragLine(ScanX, StartY) = True) and (ScanX >= Endpoint.X) do
           begin
-            if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = 255) or
+            if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = MAP.EmptyStructureTileKind) or
               (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
             begin
               SlotIndex := Preview.ActorCount + 1;
@@ -148,7 +148,7 @@ begin
         ScanY := StartY;
         while (UBERMENU.CanExtendConstructionDragLine(StartX, ScanY) = True) and (ScanY <= Endpoint.Y) do
         begin
-          if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = 255) or
+          if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = MAP.EmptyStructureTileKind) or
             (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
           begin
             SlotIndex := Preview.ActorCount + 1;
@@ -175,7 +175,7 @@ begin
         ScanY := StartY;
         while (UBERMENU.CanExtendConstructionDragLine(StartX, ScanY) = True) and (ScanY >= Endpoint.Y) do
         begin
-          if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = 255) or
+          if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = MAP.EmptyStructureTileKind) or
             (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
           begin
             SlotIndex := Preview.ActorCount + 1;
@@ -303,7 +303,7 @@ begin
     if Origin.X > MAP.LastMapTileIndex then Origin.X := MAP.LastMapTileIndex;
     if Origin.Y > MAP.LastMapTileIndex then Origin.Y := MAP.LastMapTileIndex;
     if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = 21) then
-      if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < 255) and
+      if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < MAP.EmptyStructureTileKind) and
         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
         GFX.NormalizeMapPoint(MAP.HoveredTilePosition, PMapPointStorage(@Origin)^);
@@ -369,7 +369,7 @@ begin
                 end;
               end;
             MAP.SabotageSharkDiver:
-              if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
+              if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = MAP.FlatTerrainSlopeKind) and
                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
                 PreviewInvalid := False;
             MAP.SabotageBomb:
@@ -976,7 +976,7 @@ begin
   begin
     X := Random(MAP.LastMapTileIndex);
     Y := Random(MAP.LastMapTileIndex);
-    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
+    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = MAP.FlatTerrainSlopeKind) and
       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
       not ANIM.HasActorSpawnConflict(Y, X, MAP.SharkActorKind, 0) then
     begin
@@ -991,7 +991,7 @@ begin
     end;
     X := Random(MAP.LastMapTileIndex);
     Y := Random(MAP.LastMapTileIndex);
-    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
+    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = MAP.FlatTerrainSlopeKind) and
       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
       not ANIM.HasActorSpawnConflict(Y, X, MAP.WhaleActorKind, 0) then
     begin
