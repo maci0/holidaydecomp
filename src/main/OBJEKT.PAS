@@ -620,7 +620,7 @@ type
   TActorTilePair = packed record X, Y: SmallInt; end;
   TActorStateDispatchSlot = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: SmallInt;
-    Pad: array[0..7] of Byte;
+    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificCounter: SmallInt;
     KindSpecificLimit: LongInt;

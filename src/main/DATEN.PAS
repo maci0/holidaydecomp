@@ -242,6 +242,25 @@ type
   PSessionBuild = ^TSessionBuild;
   TSessionInfoBox = INFOBOXU.TInfoBoxState;
   PSessionInfoBox = ^TSessionInfoBox;
+{$IFNDEF HD_WIN32}
+  TSessionMainWindowView = packed record
+    FormAndLeadingImages: array[0..387] of Byte;
+    Image: TControl;
+    ScrollImagesThroughStatusImage: array[0..19] of Byte;
+    CornerImage: Pointer;
+    FieldsBeforeCompassToggle: array[0..619] of Byte;
+    CompassToggle: TSessionToggleStorage;
+  end;
+  PSessionMainWindowView = ^TSessionMainWindowView;
+  TSessionFinanceWindowView = packed record
+    FormAndHeadingImage: array[0..383] of Byte;
+    Image: Pointer;
+    MenuThroughTitleDoubleClick: array[0..1298] of Byte;
+    ValueToggle: TSessionToggleStorage;
+    ValueToggleSelected: Byte;
+  end;
+  PSessionFinanceWindowView = ^TSessionFinanceWindowView;
+{$ENDIF}
 
 {$IFNDEF ENGLISH}
 {$F-}
@@ -1365,26 +1384,6 @@ end;
 
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
-{$IFNDEF HD_WIN32}
-type
-  TSessionMain = packed record
-    Pad: array[0..387] of Byte;
-    Image: TControl;
-    ScrollImagesThroughStatusImage: array[0..19] of Byte;
-    CornerImage: Pointer;
-    Pad1A0: array[0..619] of Byte;
-    CompassToggle: TSessionToggleStorage;
-  end;
-  PSessionMain = ^TSessionMain;
-  TSessionMoney = packed record
-    Pad: array[0..383] of Byte;
-    Image: Pointer;
-    MenuThroughTitleDoubleClick: array[0..1298] of Byte;
-    ValueToggle: TSessionToggleStorage;
-    ValueToggleSelected: Byte;
-  end;
-  PSessionMoney = ^TSessionMoney;
-{$ENDIF}
 begin
 {$IFDEF HD_WIN32}
   if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
@@ -1405,14 +1404,15 @@ begin
     if ValueToggle.Selected <> EndingFinanceColorState[2] then
       UIBASE.ToggleBitmapSelection(Image, ValueToggle);
 {$ELSE}
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
-    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
-      PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
+  if PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
+    UIBASE.ToggleBitmapSelection(PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.Image,
+      PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggle);
 {$ENDIF}
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap({$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMain(MAP.MainScreenFormPtr)^{$ENDIF});
+  SCHIRM.RedrawMainMap(
+    {$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMainWindowView(MAP.MainScreenFormPtr)^{$ENDIF});
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(3);
@@ -1421,34 +1421,15 @@ begin
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
 {$ELSE}
-  PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
-  PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
+  PSessionMainWindowView(MAP.MainScreenFormPtr)^.Image.Refresh;
+  PSessionMainWindowView(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(
+    PSessionMainWindowView(MAP.MainScreenFormPtr)^.CornerImage);
 {$ENDIF}
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
-{$IFNDEF HD_WIN32}
-type
-  TSessionMain = packed record
-    Pad: array[0..387] of Byte;
-    Image: TControl;
-    ScrollImagesThroughStatusImage: array[0..19] of Byte;
-    CornerImage: Pointer;
-    Pad1A0: array[0..619] of Byte;
-    CompassToggle: TSessionToggleStorage;
-  end;
-  PSessionMain = ^TSessionMain;
-  TSessionMoney = packed record
-    Pad: array[0..383] of Byte;
-    Image: Pointer;
-    MenuThroughTitleDoubleClick: array[0..1298] of Byte;
-    ValueToggle: TSessionToggleStorage;
-    ValueToggleSelected: Byte;
-  end;
-  PSessionMoney = ^TSessionMoney;
-{$ENDIF}
 begin
 {$IFDEF HD_WIN32}
   if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
@@ -1474,14 +1455,15 @@ begin
     if ValueToggle.Selected <> EndingFinanceColorState[2] then
       UIBASE.ToggleBitmapSelection(Image, ValueToggle);
 {$ELSE}
-  if PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
-    UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.Image,
-      PSessionMoney(MAP.FinanceMenuFormPtr)^.ValueToggle);
+  if PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
+    UIBASE.ToggleBitmapSelection(PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.Image,
+      PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggle);
 {$ENDIF}
   GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap({$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMain(MAP.MainScreenFormPtr)^{$ENDIF});
+  SCHIRM.RedrawMainMap(
+    {$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMainWindowView(MAP.MainScreenFormPtr)^{$ENDIF});
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(3);
@@ -1491,9 +1473,10 @@ begin
   TControl(MAP.MainScreenFormPtr).Enabled := True;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
 {$ELSE}
-  PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  PSessionMainWindowView(MAP.MainScreenFormPtr)^.Image.Refresh;
   TControl(MAP.MainScreenFormPtr).Enabled := True;
-  PSessionMain(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.CornerImage);
+  PSessionMainWindowView(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(
+    PSessionMainWindowView(MAP.MainScreenFormPtr)^.CornerImage);
 {$ENDIF}
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;

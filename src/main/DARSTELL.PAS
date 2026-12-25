@@ -105,6 +105,11 @@ type
     ButtonImage: TImage;
   end;
   PMainModeImageView = ^TMainModeImageView;
+  TMainMapImageView = packed record
+    FormAndLeadingImages: array[0..{$IFDEF HD_WIN32}UIBASE.VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
+    Image: TImage;
+  end;
+  PMainMapImageView = ^TMainMapImageView;
   TRowStepPairs = MAP.TViewportSteps;
   TColumnOffsetRows = MAP.TViewportColumnOffsets;
   TRowOffsetRows = MAP.TViewportRowOffsets;
@@ -200,18 +205,9 @@ end;
 
 { ADDRESS: MAIN 0x000a0144 }
 procedure ScrollMapView(X, Y: Integer);
-type
-  TScrollMapFormView = packed record
-    Pad0: array[0..{$IFDEF HD_WIN32}UIBASE.VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
-    Image: TImage;
-  end;
-  PScrollMapFormView = ^TScrollMapFormView;
-  TRenderDimensions = packed record
-    Pad0: array[0..17] of Byte;
-    Width, Height: SmallInt;
-  end;
 var
-  Dimensions: TRenderDimensions {$IFNDEF HD_WIN32}absolute DATEN.SlopeAndDisplayStorage{$ENDIF};
+  MapImageWidth: SmallInt absolute DATEN.MapImageWidthWord;
+  MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
 {$IFDEF HD}
   Across, Down, Pixels: Integer;
 {$ENDIF}
@@ -233,7 +229,7 @@ begin
   else if Across <> 0 then
   begin
     { Even shifts preserve the alternating column origins and the actor-free backing bitmap. }
-    MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+    MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
     Pixels := Abs(Across) * 32;
     if Across > 0 then
     begin
@@ -249,10 +245,6 @@ begin
     end;
   end;
 {$ELSE}
-{$IFDEF HD_WIN32}
-  Dimensions.Width := DATEN.MapImageWidthWord;
-  Dimensions.Height := DATEN.MapImageHeightWord;
-{$ENDIF}
   if DATEN.MapOrientationSetFlag <> 0 then
   begin
     DATEN.MapOrientationSetFlag := 0;
@@ -263,32 +255,32 @@ begin
       0:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width - X * 32, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - X * 32, MapImageHeight,
               MainMapCanvasHandle, X * 32, 0, SRCCOPY);
             RedrawMapColumnRange(21 - X - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, X * (-32), 0, X * 32 + Dimensions.Width, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, X * (-32), 0, X * 32 + MapImageWidth, MapImageHeight,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, -X - 1);
           end;
         end
         else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Dimensions.Height - Y * 16,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, MapImageHeight - Y * 16,
               MainMapCanvasHandle, 0, Y * 16, SRCCOPY);
             RedrawBottomMapRows(Y + 1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * (-16), Dimensions.Width, Y * 16 + Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * (-16), MapImageWidth, Y * 16 + MapImageHeight,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(-Y);
           end;
@@ -298,32 +290,32 @@ begin
       1:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width - Y * 32, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - Y * 32, MapImageHeight,
               MainMapCanvasHandle, Y * 32, 0, SRCCOPY);
             RedrawMapColumnRange(21 - Y - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, Y * (-32), 0, Y * 32 + Dimensions.Width, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, Y * (-32), 0, Y * 32 + MapImageWidth, MapImageHeight,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, -Y - 1);
           end;
         end
         else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, X * 16 + Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, X * 16 + MapImageHeight,
               MainMapCanvasHandle, 0, X * (-16), SRCCOPY);
             RedrawBottomMapRows(-X + 1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * 16, Dimensions.Width, Dimensions.Height - X * 16,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * 16, MapImageWidth, MapImageHeight - X * 16,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(X);
           end;
@@ -333,32 +325,32 @@ begin
       2:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X * 32 + Dimensions.Width, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X * 32 + MapImageWidth, MapImageHeight,
               MainMapCanvasHandle, X * (-32), 0, SRCCOPY);
             RedrawMapColumnRange(X + 21 - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, X * 32, 0, Dimensions.Width - X * 32, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, X * 32, 0, MapImageWidth - X * 32, MapImageHeight,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, X - 1);
           end;
         end
         else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Dimensions.Width, Y * 16 + Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, Y * 16 + MapImageHeight,
               MainMapCanvasHandle, 0, Y * (-16), SRCCOPY);
             RedrawBottomMapRows(-Y + 1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * 16, Dimensions.Width, Dimensions.Height - Y * 16,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * 16, MapImageWidth, MapImageHeight - Y * 16,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(Y);
           end;
@@ -368,28 +360,28 @@ begin
       3:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y * 32 + Dimensions.Width, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y * 32 + MapImageWidth, MapImageHeight,
               MainMapCanvasHandle, Y * (-32), 0, SRCCOPY);
             RedrawMapColumnRange(Y + 21 - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, Y * 32, 0, Dimensions.Width - Y * 32, Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, Y * 32, 0, MapImageWidth - Y * 32, MapImageHeight,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, Y - 1);
           end;
         end
         else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X > 0 then
             RenderFullMapView
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * (-16), Dimensions.Width, X * 16 + Dimensions.Height,
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * (-16), MapImageWidth, X * 16 + MapImageHeight,
               MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(-X);
           end;
@@ -613,7 +605,7 @@ type
   end;
   PGraphicPositionView = ^TGraphicPositionView;
   TRenderResourceRoots = packed record
-    Pad0: array[0..1] of Byte;
+    LowQualitySound, UnusedAfterLowQualitySound: Byte;
     Graphic: PGraphicPositionView;
     Ground: PGroundSpritePositions;
   end;
@@ -636,17 +628,6 @@ type
     Pad0: array[0..2] of Byte;
     Values: array[0..8] of Byte;
   end;
-  TRenderSize = packed record
-{$IFNDEF HD_WIN32}
-    Pad0: array[0..19] of Byte;
-{$ENDIF}
-    Height: SmallInt;
-  end;
-  TRenderImage = packed record
-    Pad0: array[0..{$IFDEF HD_WIN32}UIBASE.VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
-    Image: TImage;
-  end;
-  PRenderImage = ^TRenderImage;
   TRenderDCs = array[0..16] of HDC;
 const
   GroundSpriteSizeCheck = 1 div Ord(SizeOf(TGroundSpritePositions) = SizeOf(MAP.TGroundPositionTable));
@@ -667,11 +648,10 @@ var
   Roots: TRenderResourceRoots absolute GraphicResourceStorage;
   Terrain: TTerrainSprites absolute TerrainPositionPointerStorage;
   Objects: PRenderRectsArray absolute BuildingPositionPointerStorage;
+  MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
 {$IFDEF HD_WIN32}
-  Size: TRenderSize absolute DATEN.MapImageHeightWord;
   Background: TRenderBackground absolute DATEN.TerrainSlopeTableOffsets;
 {$ELSE}
-  Size: TRenderSize absolute DATEN.SlopeAndDisplayStorage;
   Background: TRenderBackground absolute DATEN.PadData1200_0000;
 {$ENDIF}
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
@@ -709,14 +689,14 @@ begin
 {$ENDIF}
   RefreshMapAtlasHandles;
 {$ENDIF}
-  MainMapCanvasHandle := PRenderImage(MainScreenFormPtr)^.Image.Canvas.Handle;
+  MainMapCanvasHandle := PMainMapImageView(MainScreenFormPtr)^.Image.Canvas.Handle;
   if Shift < 0 then
     R.LimitY := (-Shift) * 16
   else
 {$IFDEF HD}
     R.LimitY := HDMapHeight;
 {$ELSE}
-    R.LimitY := Size.Height;
+    R.LimitY := MapImageHeight;
 {$ENDIF}
   if Shift > 0 then
     StartRow := 26 - Shift
@@ -733,9 +713,9 @@ begin
       MainMapCanvasHandle, 0, 0, BLACKNESS)
   else if Shift > 0 then
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
-      Size.Height - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
+      MapImageHeight - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
   else
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, Size.Height,
+    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, MapImageHeight,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
 {$ENDIF}
 {$IFDEF FREE_TERRAIN_PASS}

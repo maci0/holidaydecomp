@@ -96,9 +96,35 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
             self.assertEqual(len(rows), 1, (unit, name))
             return rows[0]
 
+        def active_source(text):
+            defined = {"ENGLISH"}
+            stack, out = [], []
+            for raw_line in text.splitlines(keepends=True):
+                stripped = raw_line.strip().upper()
+                if stripped.startswith("{$IFDEF ") and stripped.endswith("}"):
+                    symbol = stripped[8:-1].strip()
+                    stack.append((all(a for a, _ in stack), symbol in defined))
+                    out.append("\n")
+                elif stripped.startswith("{$IFNDEF ") and stripped.endswith("}"):
+                    symbol = stripped[9:-1].strip()
+                    stack.append((all(a for a, _ in stack), symbol not in defined))
+                    out.append("\n")
+                elif stripped == "{$ELSE}" and stack:
+                    parent, active = stack[-1]
+                    stack[-1] = (parent, not active)
+                    out.append("\n")
+                elif stripped == "{$ENDIF}" and stack:
+                    stack.pop()
+                    out.append("\n")
+                elif all(parent and active for parent, active in stack):
+                    out.append(raw_line)
+                else:
+                    out.append("\n")
+            return "".join(out)
+
         @functools.cache
         def method(unit, name):
-            source = sources[unit]
+            source = active_source(sources[unit])
             heads = list(re.finditer(r"(?m)^(?:procedure|function|constructor|destructor) "
                                      + re.escape(name) + r"(?!\w)", source))
             self.assertTrue(heads, (unit, name))

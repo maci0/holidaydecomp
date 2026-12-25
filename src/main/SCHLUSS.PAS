@@ -84,14 +84,6 @@ type
     Next: PRegionState;
   end;
   PPointerSlot = ^Pointer;
-  TEndingBitmapView = packed record
-    Pad: array[1..VclFormBytes + 24] of Byte;
-    SummaryBitmap: TObject;
-    MovieFrameBitmap: TObject;
-    SummaryButtonBitmap: TObject;
-    PressedSummaryButtonBitmap: TObject;
-  end;
-  PEndingBitmapView = ^TEndingBitmapView;
   TEndingSummaryButtonView = packed record
     Dispatch: OPTIONEN.TControlDispatchView;
     Pressed: Byte;
@@ -120,7 +112,7 @@ type
   PEndingWindowView = ^TEndingWindowView;
 procedure LoadEndingText(var Window: TEndingWindowView);
 procedure InitializeEndingWindow(var Window: TEndingWindowView);
-procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);
+procedure FreeEndingWindowBitmaps(var Window: TEndingWindowView);
 procedure PlayQuitMovie(var WindowView: TEndingWindowView);
 procedure ShowQuitMovie(EndingForm: Pointer);
 procedure ShowGameOutcomeMovie(var WindowView: TEndingWindowView);
@@ -632,12 +624,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0e1a }
-procedure FreeEndingWindowBitmaps(var BitmapView: TEndingBitmapView);
+procedure FreeEndingWindowBitmaps(var Window: TEndingWindowView);
 begin
-  BitmapView.SummaryButtonBitmap.Free;
-  BitmapView.PressedSummaryButtonBitmap.Free;
-  BitmapView.SummaryBitmap.Free;
-  BitmapView.MovieFrameBitmap.Free;
+  Window.Bitmaps[2].Free;
+  Window.Bitmaps[3].Free;
+  Window.Bitmaps[0].Free;
+  Window.Bitmaps[1].Free;
 end;
 
 {$IFDEF HD_WIN32}
@@ -839,7 +831,7 @@ begin
   end;
   DATEN.RestoreWindowEnabledStates;
   EndingWindow.Bild.Hide;
-  FreeEndingWindowBitmaps(PEndingBitmapView(EndingWindow)^);
+  FreeEndingWindowBitmaps(PEndingWindowView(EndingWindow)^);
 end;
 
 { ADDRESS: MAIN 0x000d1613 }

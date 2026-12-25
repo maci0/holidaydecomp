@@ -376,7 +376,7 @@ procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
   PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
   TBackgroundMusicPlayerView = packed record
-    Pad: array[1..VclFormBytes + 12] of Byte;
+    FormFieldsAndLeadingControls: array[1..VclFormBytes + 12] of Byte;
     Player: TMediaPlayer;
   end;
 var

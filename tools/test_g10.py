@@ -954,7 +954,10 @@ RenderOptionStorage:array[0..93]of Byte;
 Gap0102:array[0..4349]of Byte;
 PadData1200_0000:array[0..137]of Byte;
 Gap128A:array[0..31]of Byte;
-SlopeAndDisplayStorage:array[0..31]of Byte;
+SlopeAndDisplayPrefix:array[0..17]of Byte;
+MapImageWidthWord:Word;
+MapImageHeightWord:Word;
+SlopeAndDisplayTail:array[0..9]of Byte;
 Gap12CA:array[0..1845]of Byte;
 Data1A00_0000:array[0..141]of Byte;
 Gap1A8E:array[0..14925]of Byte;
@@ -1011,7 +1014,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         add_types(source, RENDER_TABLE_TYPES + 'type\n' +
                   source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions') +
-                  source_types('DARSTELL', 'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
+                  source_types('DARSTELL', 'TMainMapImageView', 'PMainMapImageView',
+                               'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
                                'TRiverSpritePositions', 'PRiverSpritePositions') +
                   source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries', 'TGroundPositionTable',
@@ -1258,7 +1262,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_imports = parse_imports(native.native.path)
         body = routine(10, 'procedure ScrollMapView(X,Y:Integer);')[1]
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayStorage:array[0..31]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype\n'+source_types('DARSTELL', 'TMainMapImageView', 'PMainMapImageView')+'var Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayPrefix:array[0..17]of Byte;\n MapImageWidthWord:Word;MapImageHeightWord:Word;\n SlopeAndDisplayTail:array[0..9]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+re.sub(r'\b(?:DataVal|DATEN)\.', '', body)+
                           '\nprocedure Run;begin ScrollMapView(1,0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
         self.assertTrue(probes)
