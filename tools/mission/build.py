@@ -66,11 +66,18 @@ def build(source: Path, out: Path, system: str, target: str, defines: str) -> No
         subprocess.run(["rebrew", "build", "delphi", stage / "HOLIDAY.DPR", "--target", target, *([f"--dcc-args=-D{defines}"] if defines else []),
                         "--output", out / "HOLIDAY.EXE", "--map", out / "HOLIDAY.MAP", "--work-dir", out / "work"], cwd=source, check=True)
         return
-    kit = Path(os.environ["DELPHI32"]).resolve()
     name = EDITIONS[target][0]
-    units = subprocess.run(["winepath", "-w", kit / "LIB/Obj"], capture_output=True, text=True, check=True).stdout.strip()
     subprocess.run(["i686-w64-mingw32-windres", "-J", "rc", "-O", "res", "-i", f"{name}.rc", "-o", f"{name}.RES"], cwd=stage, check=True)
-    subprocess.run(["wine", kit / "BIN/DCC32.EXE", "-Q", "-B", "-CG", "-GD", f"-U{units}", "-AWinTypes=Windows;WinProcs=Windows",
+    if "DELPHI32" in os.environ and os.environ["DELPHI32"]:
+        kit = Path(os.environ["DELPHI32"]).resolve()
+        units = subprocess.run(["winepath", "-w", kit / "LIB/Obj"], capture_output=True, text=True, check=True).stdout.strip()
+        compiler = ["wine", str(kit / "BIN/DCC32.EXE")]
+    else:
+        image = os.environ.get("BORLAND_IMAGE", "rebrew/borland:5.6-win32")
+        units = r"Z:\opt\bcc56\LIB\Obj"
+        compiler = ["docker", "run", "--rm", "-u", f"{os.getuid()}:{os.getgid()}", "-v", f"{stage.resolve()}:/work",
+                    "-w", "/work", "--entrypoint", "wine", image, "/opt/bcc56/BIN/DCC32.EXE"]
+    subprocess.run([*compiler, "-Q", "-B", "-CG", "-GD", f"-U{units}", "-AWinTypes=Windows;WinProcs=Windows",
                     f"-D{defines}", "-$H-", "-$J+", "-$A-", "-$Z1", "HOLIDAY.DPR"], cwd=stage, check=True)
     shutil.move(stage / "HOLIDAY.exe", out / "HOLIDAY.EXE")
     shutil.move(stage / "HOLIDAY.map", out / "HOLIDAY.MAP")

@@ -22,9 +22,23 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
     cmp original/holiday_en.exe dist/HOLIDAYE.EXE
     echo 'Both retail executables match.'
     if [ "$1" != hd ]; then
-        : "${DELPHI32:?Set DELPHI32 to the Delphi 6 SDK with BIN/DCC32.EXE and LIB/Obj}"
-        compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
-        units=$(winepath -w "$DELPHI32/LIB/Obj")
+        if [ -n "${DELPHI32:-}" ]; then
+            compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
+            units=$(winepath -w "$DELPHI32/LIB/Obj")
+            run_dcc32() { wine "$compiler" "$@"; }
+            run_win32() { wine "$@"; }
+        else
+            borland_image=${BORLAND_IMAGE:-rebrew/borland:5.6-win32}
+            units='Z:\opt\bcc56\LIB\Obj'
+            run_dcc32() {
+                docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work \
+                    --entrypoint wine "$borland_image" /opt/bcc56/BIN/DCC32.EXE "$@"
+            }
+            run_win32() {
+                docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work \
+                    --entrypoint wine "$borland_image" "$@"
+            }
+        fi
         mkdir -p build dist
         work=$(mktemp -d "build/$1.XXXXXX")
         # HOLIDAY32 and HOLIDAY32E are the original German and English game, HOLIDAYPLUS has every addition.
@@ -33,7 +47,7 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
             (
                 cd "$work/$1"
                 i686-w64-mingw32-windres -J rc -O res -i "$4.rc" -o "$4.RES"
-                wine "$compiler" -Q -B -CG -GD "-U$units" '-AWinTypes=Windows;WinProcs=Windows' \
+                run_dcc32 -Q -B -CG -GD "-U$units" '-AWinTypes=Windows;WinProcs=Windows' \
                     "-D$5" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" HOLIDAY.DPR
                 mv HOLIDAY.exe "../$1.EXE"
                 mv HOLIDAY.map "../$1.MAP"
@@ -46,9 +60,9 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
         (
             cd "$work/HOLIDAYPLUS"
             for name in LANREAD LANSTATECHECK; do
-                wine "$compiler" -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
+                run_dcc32 -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
             done
-            wine LANSTATECHECK.exe
+            run_win32 LANSTATECHECK.exe
         )
         mv "$work/HOLIDAYPLUS/LANREAD.exe" dist/LANREAD.EXE
         mv "$work"/HOLIDAY*.EXE "$work"/HOLIDAY*.MAP dist/

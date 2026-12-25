@@ -98,5 +98,28 @@ esac
                                   ("HOLIDAYPLUS", "ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
+
+            docker = root / "docker"
+            docker.write_text(
+                "#!/bin/sh\n"
+                "set -eu\n"
+                "while [ \"$1\" != --entrypoint ]; do shift; done\n"
+                "shift 3\n"
+                "if [ \"$1\" = /opt/bcc56/BIN/DCC32.EXE ]; then\n"
+                "    shift\n"
+                "    for name; do :; done\n"
+                "    name=${name%.*}\n"
+                "    printf '%s\\n' \"$@\" > \"$name.exe\"\n"
+                "    touch \"$name.map\"\n"
+                "fi\n"
+            )
+            docker.chmod(0o755)
+            docker_env = {k: v for k, v in env.items() if k != "DELPHI32"}
+            subprocess.run([build, "win32"], env=docker_env, check=True)
+            for name, defines in (("HOLIDAY32", "HD_WIN32"), ("HOLIDAY32E", "ENGLISH;HD_WIN32"),
+                                  ("HOLIDAYPLUS", "ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER")):
+                options = (root / f"dist/{name}.EXE").read_text().splitlines()
+                self.assertIn(f"-D{defines}", options)
+                self.assertIn(r"-UZ:\opt\bcc56\LIB\Obj", options)
                 self.assertEqual(options[-5:], ["-$H-", "-$J+", "-$A-", "-$Z1", "HOLIDAY.DPR"])
                 self.assertTrue((root / f"dist/{name}.MAP").is_file())

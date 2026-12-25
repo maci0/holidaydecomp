@@ -1516,7 +1516,7 @@ begin
   SetForegroundWindow(Handle);
   AnimationsTimer.Enabled := True;
 {$IFDEF MULTIPLAYER}
-  MONITOR.RestartAutoSave;
+  RestartAutoSave;
   if not LanGuest then StartLanGame;
 {$ENDIF}
 {$ELSE}

@@ -3,15 +3,41 @@
 # WAVEMIX.DLL, which every installation needs, comes from a sibling holiday-free-data checkout.
 set -eu
 cd "$(dirname "$0")/.."
-: "${DELPHI32:?Set DELPHI32 to the Delphi 6 SDK with BIN/DCC32.EXE and LIB/Obj}"
 export WINEDEBUG="${WINEDEBUG:--all}"
-compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
-units=$(winepath -w "$DELPHI32/LIB/Obj")
+if [ -n "${DELPHI32:-}" ]; then
+    compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
+    units=$(winepath -w "$DELPHI32/LIB/Obj")
+    run_dcc32() { wine "$compiler" "$@"; }
+    run_win32() { wine "$@"; }
+else
+    borland_image=${BORLAND_IMAGE:-rebrew/borland:5.6-win32}
+    units='Z:\opt\bcc56\LIB\Obj'
+    run_dcc32() {
+        docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work \
+            --entrypoint wine "$borland_image" /opt/bcc56/BIN/DCC32.EXE "$@"
+    }
+    run_win32() {
+        docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work \
+            --entrypoint wine "$borland_image" "$@"
+    }
+fi
 mkdir -p build dist
 work=$(mktemp -d build/launcher.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
-wavemix=${FREE_DATA:-../holiday-free-data}/runtime/build32.sh
-if [ ! -f dist/WAVEMIX.DLL ] && [ -f "$wavemix" ]; then "$wavemix" dist; fi
+wavemix_dir=${FREE_DATA:-../holiday-free-data}/runtime
+if [ ! -f dist/WAVEMIX.DLL ]; then
+    if [ -n "${DELPHI32:-}" ] && [ -f "$wavemix_dir/build32.sh" ]; then
+        "$wavemix_dir/build32.sh" dist
+    elif [ -f "$wavemix_dir/WAVEMIX.DPR" ]; then
+        wavemix_stage=$(mktemp -d "$work/wavemix.XXXXXX")
+        cp "$wavemix_dir/WAVEMIX.DPR" "$wavemix_stage/"
+        (
+            cd "$wavemix_stage"
+            run_dcc32 -Q -B "-U$units" "-\$H-" "-\$A-" WAVEMIX.DPR
+        )
+        mv "$wavemix_stage/WAVEMIX.dll" dist/WAVEMIX.DLL
+    fi
+fi
 for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     [ -f "dist/$program" ] || { echo "dist/$program is missing. Run make win32 first." >&2; exit 1; }
     cp "dist/$program" "$work/"
@@ -21,7 +47,7 @@ cp launcher/*.PAS launcher/*.DPR launcher/LAUNCHER.rc launcher/LAUNCHER.manifest
 i686-w64-mingw32-windres -J rc -O res -i "$work/LAUNCHER.rc" -o "$work/LAUNCHER.RES" -I "$work"
 cd "$work"
 for program in *.DPR; do
-    wine "$compiler" -Q -B "-U$units" "-\$H+" "-\$J-" "$program"
+    run_dcc32 -Q -B "-U$units" "-\$H+" "-\$J-" "$program"
 done
-wine LAUNCHCHECK.exe
+run_win32 LAUNCHCHECK.exe
 for program in INSTALL LAUNCHER; do mv "$program.exe" "../../dist/$program.EXE"; done
