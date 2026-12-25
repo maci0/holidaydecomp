@@ -299,7 +299,7 @@ var
   Credits: array[0..17] of TCreditform absolute MAP.MapWorkspacePointers;
 begin
   Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);
-  CREDIT.ShowCredits(Byte(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]^));
+  CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;
 end;
 
 { ADDRESS: MAIN 0x000c01dc }

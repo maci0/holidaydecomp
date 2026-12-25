@@ -196,11 +196,12 @@ class FormSourcesTest(unittest.TestCase):
         owners = {"STATEIO": ("WriteTerrainSnapshot", "WriteCoreGameState", "ReadCoreGameState",
                               "LoadAndValidateInstallationPaths", "GameResourceShutdownHook",
                               "InitializeGameOptions"),
-                  "DUMMY": ("InitializeDummyCloseImage", "ReleaseDummyCloseImage", "ReadBoundedActorTileState",
+                  "DUMMY": ("TDummyForm.InitializeDummyCloseImage", "TDummyForm.ReleaseDummyCloseImage",
+                            "ReadBoundedActorTileState",
                             "RandomRollBelowThreshold", "ReadBoundedStructureTileKind", "ReadBoundedTerrainBaseKind",
                             "ReadBoundedMaxCellHeight", "ReadBoundedTerrainSlopeKind",
                             "ReadBoundedTileVisualVariant", "ReadBoundedTileOwnerId")}
-        defined = {unit: [re.match(r"\w+\s+(\w+)", header)[1] for header, _ in
+        defined = {unit: [re.match(r"\w+\s+([\w.]+)", header)[1] for header, _ in
                           pascal_source.routines((ROOT / "src/main" / f"{unit}.PAS").read_text(encoding="latin-1"))]
                    for unit in ("STATEIO", "BACKGROU", "DUMMY")}
         for unit, names in owners.items():
@@ -210,7 +211,7 @@ class FormSourcesTest(unittest.TestCase):
         dummy = (ROOT / "src/main/DUMMY.PAS").read_text(encoding="latin-1")
         self.assertIn("BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);", dummy)
         implementation = dummy.index("\nimplementation\n")
-        self.assertLess(dummy.index("procedure InitializeDummyCloseImage", implementation),
+        self.assertLess(dummy.index("procedure TDummyForm.InitializeDummyCloseImage", implementation),
                         dummy.index("procedure TDummyForm.FormKeyDown", implementation))
 
     def test_every_form_callback_has_a_pascal_implementation(self):

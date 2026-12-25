@@ -60,46 +60,6 @@ const
   ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = VclFormBytes + 2833 + 10 * ControlExtraBytes);
 {$ENDIF}
 type
-{$IFDEF ENGLISH}
-  TProgressImageAnchor = DATVIEWS.TProgressImageAnchor;
-  PProgressImageAnchor = DATVIEWS.PProgressImageAnchor;
-  TProgressIndicatorDispatchView = DATVIEWS.TProgressIndicatorDispatchView;
-  PProgressIndicatorDispatchView = DATVIEWS.PProgressIndicatorDispatchView;
-  TProgressIndicatorPrefix = DATVIEWS.TProgressIndicatorPrefix;
-  TProgressWindowView = DATVIEWS.TProgressWindowView;
-  PProgressWindowView = DATVIEWS.PProgressWindowView;
-{$ELSE}
-  TProgressImageAnchor = packed record
-    OpaqueHead: array[0..0] of Byte;
-  end;
-  PProgressImageAnchor = ^TProgressImageAnchor;
-  TProgressIndicatorDispatchView = packed record
-    LeadingDispatchSlots: array[0..19] of Byte;
-    Draw: procedure(Receiver, Image: Pointer);
-  end;
-  PProgressIndicatorDispatchView = ^TProgressIndicatorDispatchView;
-  TProgressIndicatorPrefix = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    DispatchStorage: PProgressIndicatorDispatchView;
-    Rest: array[0..5] of Byte;
-  end;
-  TProgressWindowView = packed record
-    LeadingFormFields: array[0..33] of Byte;
-    MessageDrawWidth: Word;
-    UnusedWordAfterMessageWidth: Word;
-    FormFieldsAfterMessageWidth: array[0..341] of Byte;
-    Image: PProgressImageAnchor;
-    Percent: Word;
-    MessageText: string;
-    MessageBuffer: Pointer;
-    BackgroundBitmap: Pointer;
-    PercentBaseBitmap, PercentOverlayBitmap: TBitmap;
-    PercentIndicator: TProgressIndicatorPrefix;
-    IndicatorPercent: LongInt;
-  end;
-  PProgressWindowView = ^TProgressWindowView;
-{$ENDIF}
   PByteValue = ^Byte;
   PPointerSlot = ^Pointer;
   PFileNameNode = ^TFileNameNode;

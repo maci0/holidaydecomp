@@ -82,10 +82,10 @@ GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (5, 9473): 'SCHIRM.InitializeMainWindowControls',
  (5, 10299): 'SCHIRM.ActivateMainWindowAfterStartup',
  (6, 1780): 'TIMEEVNT.LoadTimedEventsFromFile',
- (6, 14819): 'WASNUN.ShowProgressMessage',
- (6, 14857): 'WASNUN.UpdateProgressPercent',
- (6, 15164): 'WASNUN.ShowProgressWindow',
- (6, 15274): 'WASNUN.HideProgressWindow',
+ (6, 14819): 'WASNUN.TWasNunForm.ShowProgressMessage',
+ (6, 14857): 'WASNUN.TWasNunForm.UpdateProgressPercent',
+ (6, 15164): 'WASNUN.TWasNunForm.ShowProgressWindow',
+ (6, 15274): 'WASNUN.TWasNunForm.HideProgressWindow',
  (7, 15489): 'GFX.InitializeFontResources',
  (7, 15590): 'GFX.ReleaseFontResources',
  (8, 13702): 'GAMELOAD.InitializeGameResources',
@@ -243,6 +243,7 @@ end.
         image, mapping = decompile.Image(result.exe_path), result.map_path.read_text()
         source = (work / "BACKGROU.PAS").read_text(encoding="latin1")
         start_source = (work / "START.PAS").read_text(encoding="latin1")
+        wasnun_source = (work / "WASNUN.PAS").read_text(encoding="latin1")
     scopes = [(int(segment, 16), int(offset, 16), int(length, 16), unit.upper())
               for segment, offset, length, unit in re.findall(
                   r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H\s+(\S+)\s+CODE\s*$",
@@ -275,6 +276,18 @@ end.
         line = start_source[:begin].count("\n") + 1
         _, segment, offset = min(point for point in start_points if point[0] >= line)
         symbols["START." + method] = {(segment, offset)}
+    wasnun_section = re.split(r"Line numbers for WASNUN\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    wasnun_points = [(int(line), int(segment, 16), int(offset, 16))
+                     for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", wasnun_section)]
+    wasnun_impl = wasnun_source.index("\nimplementation")
+    for method in ("TWasNunForm.ShowProgressMessage", "TWasNunForm.UpdateProgressPercent",
+                   "TWasNunForm.ShowProgressWindow", "TWasNunForm.HideProgressWindow"):
+        match = re.search(rf"^procedure {re.escape(method)}\b", wasnun_source[wasnun_impl:], re.M)
+        assert match is not None
+        begin = wasnun_source.index("\nbegin\n", wasnun_impl + match.start()) + 1
+        line = wasnun_source[:begin].count("\n") + 1
+        _, segment, offset = min(point for point in wasnun_points if point[0] >= line)
+        symbols["WASNUN." + method] = {(segment, offset)}
     return image, symbols, scopes, names
 
 

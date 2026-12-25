@@ -3132,15 +3132,15 @@ begin
   if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or
     (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
   begin
-    WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).ShowProgressMessage(3);
     ResetMapLayers;
-    WASNUN.UpdateProgressPercent(100, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(100);
   end
   else
   begin
-    WASNUN.ShowProgressMessage(1, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).ShowProgressMessage(1);
     ResetMapLayers;
-    WASNUN.UpdateProgressPercent(5, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(5);
     GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     case TerrainGeneratorMode of
@@ -3150,19 +3150,19 @@ begin
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
-    WASNUN.UpdateProgressPercent(26, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(26);
     SmoothTerrainHeights;
-    WASNUN.UpdateProgressPercent(32, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(32);
     UpdateAllTerrainSlopes;
-    WASNUN.UpdateProgressPercent(48, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(48);
     PopulateTerrainVariantsAndPalmTrees;
-    WASNUN.UpdateProgressPercent(51, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(51);
     GenerateRivers(GeneratedRiverCount);
-    WASNUN.UpdateProgressPercent(70, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(70);
     RebuildLandRegions;
-    WASNUN.UpdateProgressPercent(74, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(74);
     ApplyInitialCoarseMapEffects;
-    WASNUN.UpdateProgressPercent(100, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(100);
   end;
 end;
 

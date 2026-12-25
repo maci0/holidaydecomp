@@ -8,8 +8,6 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
-procedure InitializeDummyCloseImage(var FormStorage);
-procedure ReleaseDummyCloseImage(var FormStorage);
 function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
 function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
 function ReadBoundedStructureTileKind(TileX, TileY: Integer): Integer;
@@ -23,6 +21,9 @@ type
     Bild: TImage;
   private
     CloseBitmap: TBitmap;
+  public
+    procedure InitializeDummyCloseImage;
+    procedure ReleaseDummyCloseImage;
   published
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
@@ -40,30 +41,30 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00003c01 }
-procedure InitializeDummyCloseImage(var FormStorage);
+procedure TDummyForm.InitializeDummyCloseImage;
 begin
-  TDummyForm(@FormStorage).CloseBitmap := TBitmap.Create;
-  TDummyForm(@FormStorage).CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
-  with TDummyForm(@FormStorage).Bild do
+  CloseBitmap := TBitmap.Create;
+  CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+  with Bild do
   begin
     Height := 16;
     Width := 16;
     Top := 0;
     Left := 0;
-    Canvas.Draw(0, 0, TDummyForm(@FormStorage).CloseBitmap);
+    Canvas.Draw(0, 0, CloseBitmap);
   end;
-  TForm(@FormStorage).Height := 0;
-  TForm(@FormStorage).Width := 16;
-  TForm(@FormStorage).Top := 0;
-  TForm(@FormStorage).Left := 0;
-  TForm(@FormStorage).Show;
+  Height := 0;
+  Width := 16;
+  Top := 0;
+  Left := 0;
+  Show;
 end;
 
 { ADDRESS: MAIN 0x00003cec }
-procedure ReleaseDummyCloseImage(var FormStorage);
+procedure TDummyForm.ReleaseDummyCloseImage;
 begin
-  TDummyForm(@FormStorage).CloseBitmap.Free;
-  TForm(@FormStorage).Hide;
+  CloseBitmap.Free;
+  Hide;
 end;
 
 { ADDRESS: MAIN 0x00003d0c }

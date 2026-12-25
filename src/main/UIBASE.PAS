@@ -102,6 +102,7 @@ type
     constructor Initialize(Caption: string; InitialTextAlignment, InitialFontIndex: Word;
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
   end;
+  PBitmapPercentIndicator = ^TBitmapPercentIndicator;
   TBitmapPercentIndicator = object(TBitmapControl)
     BaseBitmap, OverlayBitmap: POwnedBitmapReference;
     Percent: LongInt;

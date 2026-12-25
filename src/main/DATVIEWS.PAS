@@ -24,35 +24,5 @@ type
     ReturnToOptions: Byte;
   end;
   PHighScoreFormView = ^THighScoreFormView;
-  TProgressImageAnchor = packed record
-    OpaqueHead: array[0..0] of Byte;
-  end;
-  PProgressImageAnchor = ^TProgressImageAnchor;
-  TProgressIndicatorDispatchView = packed record
-    LeadingDispatchSlots: array[0..19] of Byte;
-    Draw: procedure(Receiver, Image: Pointer);
-  end;
-  PProgressIndicatorDispatchView = ^TProgressIndicatorDispatchView;
-  TProgressIndicatorPrefix = packed record
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    DispatchStorage: PProgressIndicatorDispatchView;
-    Rest: array[0..5] of Byte;
-  end;
-  TProgressWindowView = packed record
-    LeadingFormFields: array[0..33] of Byte;
-    MessageDrawWidth: Word;
-    UnusedWordAfterMessageWidth: Word;
-    FormFieldsAfterMessageWidth: array[0..341] of Byte;
-    Image: PProgressImageAnchor;
-    Percent: Word;
-    MessageText: string;
-    MessageBuffer: Pointer;
-    BackgroundBitmap: Pointer;
-    PercentBaseBitmap, PercentOverlayBitmap: TBitmap;
-    PercentIndicator: TProgressIndicatorPrefix;
-    IndicatorPercent: LongInt;
-  end;
-  PProgressWindowView = ^TProgressWindowView;
 implementation
 end.

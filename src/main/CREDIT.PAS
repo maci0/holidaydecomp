@@ -12,23 +12,15 @@ type
   TCreditCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  TCreditWindowStateView = packed record
-    FormFields: array[1..VclFormBytes] of Byte;
-    Image: TImage;
-    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    CloseButton, CornerCloseButton: TCreditCloseButton;
-  end;
-  PCreditWindowStateView = ^TCreditWindowStateView;
 
-procedure ShowCredits(var Window);
-procedure CloseCredits(CreditWindowPtr: Pointer);
-
-type
   TCreditform = class(TForm)
     Bild: TImage;
   private
     CreditBackgroundBitmap, CreditButtonBitmap, CreditPressedButtonBitmap: Graphics.TBitmap;
     CreditCloseButton, CreditCornerCloseButton: TCreditCloseButton;
+  public
+    procedure ShowCredits;
+    procedure CloseCredits;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -49,69 +41,67 @@ uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
 begin
-  CloseCredits(@PByteValue(MAP.MapWorkspacePointers[MAP.CreditWindowSlot])^);
+  TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).CloseCredits;
 end;
 
 { ADDRESS: MAIN 0x00063c42 }
-procedure ShowCredits(var Window);
-const
-  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = VclFormBytes + 572 + 2 * ControlExtraBytes);
+procedure TCreditform.ShowCredits;
 begin
-  TCreditform(@Window).CreditBackgroundBitmap := Graphics.TBitmap.Create;
-  TCreditform(@Window).CreditButtonBitmap := Graphics.TBitmap.Create;
-  TCreditform(@Window).CreditPressedButtonBitmap := Graphics.TBitmap.Create;
+  CreditBackgroundBitmap := Graphics.TBitmap.Create;
+  CreditButtonBitmap := Graphics.TBitmap.Create;
+  CreditPressedButtonBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
   if MAP.GermanRetailMedia then
   begin
-  TCreditform(@Window).CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
+  CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
   end
   else
   begin
 {$ENDIF}
-  TCreditform(@Window).CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
+  CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
 {$ELSE}
-  TCreditform(@Window).CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
+  CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
 {$ENDIF}
-  TCreditform(@Window).CreditButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stkn.bmp');
-  TCreditform(@Window).CreditPressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
-  PNativeCreditCloseButton(@TCreditform(@Window).CreditCloseButton)^.Initialize(
-    @TCreditform(@Window).CreditButtonBitmap, @TCreditform(@Window).CreditPressedButtonBitmap,
+  CreditButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stkn.bmp');
+  CreditPressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
+  PNativeCreditCloseButton(@CreditCloseButton)^.Initialize(
+    @CreditButtonBitmap, @CreditPressedButtonBitmap,
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13], 9, 248, 452, 144, 22);
-  PNativeCreditCloseButton(@TCreditform(@Window).CreditCornerCloseButton)^.Initialize(
+  PNativeCreditCloseButton(@CreditCornerCloseButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
-  TCreditform(@Window).Bild.Height := 480;
-  TCreditform(@Window).Bild.Width := 640;
-  TCreditform(@Window).Bild.Top := 0;
-  TCreditform(@Window).Bild.Left := 0;
-  TCreditform(@Window).Bild.Canvas.Draw(0, 0, TCreditform(@Window).CreditBackgroundBitmap);
-  TForm(@Window).Height := 480;
-  TForm(@Window).Width := 640;
-  TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
-  TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
-  TCreditform(@Window).CreditCornerCloseButton.Enable(TCreditform(@Window).Bild);
+  Bild.Height := 480;
+  Bild.Width := 640;
+  Bild.Top := 0;
+  Bild.Left := 0;
+  Bild.Canvas.Draw(0, 0, CreditBackgroundBitmap);
+  Height := 480;
+  Width := 640;
+  Top := (Integer(MAP.DisplayHeight) - 480) div 2;
+  Left := (Integer(MAP.DisplayWidth) - 640) div 2;
+  CreditCornerCloseButton.Enable(Bild);
 {$IFDEF HD}
-  ScalePanel(TForm(@Window), TCreditform(@Window).Bild);
+  ScalePanel(Self, Bild);
 {$IFDEF HD_WIN32}
-  OwnPanel(TForm(@Window));
+  OwnPanel(Self);
 {$ENDIF}
 {$ENDIF}
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
-  TForm(@Window).Show;
+  Show;
 end;
 
 { ADDRESS: MAIN 0x00063e6f }
-procedure CloseCredits(CreditWindowPtr: Pointer);
+procedure TCreditform.CloseCredits;
 begin
-  TCreditform(CreditWindowPtr).Hide;
+  Hide;
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := True;
-  TCreditform(CreditWindowPtr).CreditBackgroundBitmap.Free;
-  TCreditform(CreditWindowPtr).CreditButtonBitmap.Free;
-  TCreditform(CreditWindowPtr).CreditPressedButtonBitmap.Free;
-  TCreditform(CreditWindowPtr).Close;
+  CreditBackgroundBitmap.Free;
+  CreditButtonBitmap.Free;
+  CreditPressedButtonBitmap.Free;
+  Close;
 end;
 
 { ADDRESS: MAIN 0x00063ec4 }

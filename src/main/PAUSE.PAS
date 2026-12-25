@@ -13,14 +13,14 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-procedure ShowPauseWindow(PauseWindow: Pointer);
-procedure ClosePauseWindow(PauseWindow: Pointer);
-
 type
   TPauseform = class(TForm)
     Pausebild: TImage;
   private
     PauseBitmap: TBitmap;
+  public
+    procedure ShowPauseWindow;
+    procedure ClosePauseWindow;
   published
     procedure PausebildClick(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -38,58 +38,58 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00083a45 }
-procedure ShowPauseWindow(PauseWindow: Pointer);
+procedure TPauseform.ShowPauseWindow;
 var
   SourceDC, DestinationDC: HDC;
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   DATEN.SaveAndDisableOtherWindows(11);
-  TForm(PauseWindow).ClientHeight := 210;
-  TForm(PauseWindow).ClientWidth := 350;
-  TForm(PauseWindow).Top := Integer(MAP.DisplayHeight) div 2 - 105;
-  TForm(PauseWindow).Left := Integer(MAP.DisplayWidth) div 2 - 175;
-  TPauseform(PauseWindow).Pausebild.Top := 0;
-  TPauseform(PauseWindow).Pausebild.Left := 0;
-  TPauseform(PauseWindow).Pausebild.Height := 210;
-  TPauseform(PauseWindow).Pausebild.Width := 350;
-  TPauseform(PauseWindow).PauseBitmap := Graphics.TBitmap.Create;
-  TPauseform(PauseWindow).PauseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Pause1.BMP');
-  SourceDC := TPauseform(PauseWindow).PauseBitmap.Canvas.Handle;
-  DestinationDC := TPauseform(PauseWindow).Pausebild.Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, 0, 0, TForm(PauseWindow).ClientWidth, TForm(PauseWindow).ClientHeight,
+  ClientHeight := 210;
+  ClientWidth := 350;
+  Top := Integer(MAP.DisplayHeight) div 2 - 105;
+  Left := Integer(MAP.DisplayWidth) div 2 - 175;
+  Pausebild.Top := 0;
+  Pausebild.Left := 0;
+  Pausebild.Height := 210;
+  Pausebild.Width := 350;
+  PauseBitmap := Graphics.TBitmap.Create;
+  PauseBitmap.LoadFromFile(MAP.BitmapDirectory + 'Pause1.BMP');
+  SourceDC := PauseBitmap.Canvas.Handle;
+  DestinationDC := Pausebild.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, 0, 0, ClientWidth, ClientHeight,
     SourceDC, 0, 0, SRCCOPY);
 {$IFDEF HD}
-  ScalePanel(TForm(PauseWindow), TPauseform(PauseWindow).Pausebild);
+  ScalePanel(Self, Pausebild);
 {$IFDEF HD_WIN32}
-  OwnPanel(TForm(PauseWindow));
+  OwnPanel(Self);
 {$ENDIF}
 {$ENDIF}
-  TForm(PauseWindow).Show;
+  Show;
 end;
 
 { ADDRESS: MAIN 0x00083bac }
-procedure ClosePauseWindow(PauseWindow: Pointer);
+procedure TPauseform.ClosePauseWindow;
 begin
-  TForm(PauseWindow).Hide;
+  Hide;
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonPause);
   DATEN.RestoreWindowEnabledStates;
-  TPauseform(PauseWindow).PauseBitmap.Free;
+  PauseBitmap.Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;
   SCHIRM.ResumeMainAnimationTimer;
-  TForm(PauseWindow).Close;
+  Close;
 end;
 
 { ADDRESS: MAIN 0x00083bf4 }
 procedure TPauseform.PausebildClick(Sender: TObject);
 begin
-  ClosePauseWindow(@PByteValue(Self)^);
+  ClosePauseWindow;
 end;
 
 { ADDRESS: MAIN 0x00083c05 }
 procedure TPauseform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  ClosePauseWindow(@PByteValue(Self)^);
+  ClosePauseWindow;
 end;
 
 { ADDRESS: MAIN 0x00083c16 }

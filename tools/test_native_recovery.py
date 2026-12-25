@@ -432,7 +432,13 @@ def _linked_symbols():
             ('SCHIRM', ('TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
-            ('CREDIT', ('TCreditCloseButton.Activate',)),
+            ('CREDIT', ('TCreditCloseButton.Activate', 'TCreditform.ShowCredits', 'TCreditform.CloseCredits')),
+            ('PAUSE', ('TPauseform.ShowPauseWindow', 'TPauseform.ClosePauseWindow')),
+            ('DUMMY', ('TDummyForm.InitializeDummyCloseImage', 'TDummyForm.ReleaseDummyCloseImage')),
+            ('WASNUN', ('TWasNunForm.LoadProgressMessages', 'TWasNunForm.InitializeProgressWindow',
+                        'TWasNunForm.FreeProgressMessageBuffer', 'TWasNunForm.ShowProgressMessage',
+                        'TWasNunForm.UpdateProgressPercent', 'TWasNunForm.DrawProgressWindow',
+                        'TWasNunForm.ShowProgressWindow', 'TWasNunForm.HideProgressWindow')),
             ('INFOBOXU', ('TInfoBoxState.ShowAtStoredPosition',)),
             ('KOMPASS', ('TKompassform.InitializeCompass',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
@@ -491,6 +497,7 @@ def _linked_symbols():
                 line = source[:implementation + declaration.start()].count('\n') + 1
             _, segment, offset = min(point for point in points if point[0] >= line)
             symbols[f'{unit}.{name}'] = {(segment, offset)}
+            symbols.setdefault(name, set()).add((segment, offset))
     # These private MAP providers have no public symbols; use their own fresh
     # source-line entries rather than inferring identity from similar opcodes.
     source = (ROOT / 'src/main/MAP.PAS').read_text()
@@ -2887,7 +2894,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['InitializeDummyCloseImage']
+        owner, entry = symbols['DUMMY.TDummyForm.InitializeDummyCloseImage']
         self._assert_bitmap_sequence(native, rebuilt, (0, 0x3C01),
                                      (owner, entry), 76, 1, symbols)
         reference = native.segments[0].at(0x3C01, 235)
@@ -3912,7 +3919,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['InitializeProgressWindow']
+        owner, entry = symbols['WASNUN.TWasNunForm.InitializeProgressWindow']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 461)
         self._assert_bitmap_sequence(native, rebuilt, (8, 0x355F + 0x20),
@@ -3946,7 +3953,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 providers.append((segment, offset))
                 if segment == 8:
                     self.assertEqual(offset, 0x34AF)
-                    target = symbols['LoadProgressMessages']
+                    target = symbols['WASNUN.TWasNunForm.LoadProgressMessages']
                 elif segment == 24:
                     self.assertEqual(offset, 0x0181)
                     target = symbols['UIBASE.TBitmapPercentIndicator.Initialize']
@@ -5550,7 +5557,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls, calls = [decompile.internal_call_address_targets(image)
                                for image in (native, rebuilt)]
         for segment, start, length, site, name in (
-                (8, 0x3A45, 20, 15, 'PAUSE.ShowPauseWindow'),
+                (8, 0x3A45, 20, 15, 'PAUSE.TPauseform.ShowPauseWindow'),
                 (13, 0x1016, 66, 61, 'SCHLUSS.ShowGameOutcomeMovie')):
             with self.subTest(caller=name):
                 owner, entry = symbols[name]
@@ -5579,7 +5586,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(actual[site - 2:site], bytes.fromhex('0657'))
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(metadata['MAIN', 0x83A45]['symbol'], 'ShowPauseWindow')
+        self.assertEqual(metadata['MAIN', 0x83A45]['symbol'], 'TPauseform.ShowPauseWindow')
         self.assertEqual(metadata['MAIN', 0x83A45]['size'], 359)
         for unit in ('PAUSE', 'SCHLUSS'):
             source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
@@ -5596,11 +5603,11 @@ class NativeRecoveryTest(unittest.TestCase):
                                for image in (native, rebuilt)]
         methods = dict(decompile.published_methods(rebuilt.segments[8], 'TPauseform'))
         checked_calls = 0
-        for name, start, length in (('ClosePauseWindow', 0x3BAC, 72),
+        for name, start, length in (('TPauseform.ClosePauseWindow', 0x3BAC, 72),
                                     ('PausebildClick', 0x3BF4, 17),
                                     ('FormKeyDown', 0x3C05, 17)):
             with self.subTest(routine=name):
-                owner, entry = symbols['PAUSE.' + name] if name == 'ClosePauseWindow' else (8, methods[name])
+                owner, entry = symbols['PAUSE.' + name] if name == 'TPauseform.ClosePauseWindow' else (8, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), length)
                 reference = native.segments[8].at(start, length)
@@ -5627,12 +5634,12 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-                if name != 'ClosePauseWindow':
+                if name != 'TPauseform.ClosePauseWindow':
                     self.assertEqual(actual[3:8], bytes.fromhex('c47e060657'))
-                    self.assertEqual(calls[owner, entry + 8], symbols['PAUSE.ClosePauseWindow'])
+                    self.assertEqual(calls[owner, entry + 8], symbols['PAUSE.TPauseform.ClosePauseWindow'])
         self.assertEqual(checked_calls, 8)
         row = metadata['MAIN', 0x83BAC]
-        self.assertEqual((row['symbol'], row['size']), ('ClosePauseWindow', 72))
+        self.assertEqual((row['symbol'], row['size']), ('TPauseform.ClosePauseWindow', 72))
 
     def test_tooltip_hide_uses_native_zero_tail_and_stock_setter(self) -> None:
         import decompile
@@ -7002,7 +7009,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x02C8, 18, 8, 'DATMENU.TFileNameInput.Activate', []),
                  (8, 0x12BE, 615, 241, 'DATMENU.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
                  (6, 0x3C0F, 18, 8, 'CREDIT.TCreditCloseButton.Activate', []),
-                 (6, 0x3C42, 557, 214, 'CREDIT.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
+                 (6, 0x3C42, 557, 214, 'CREDIT.TCreditform.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
                  (12, 0x0789, 1776, 525, 'OPTIONEN.TOptionenform.ShowOptionsWindow', []),
                  (12, 0x0E80, 67, 25, 'OPTIONEN.TOptionenform.CloseOptionsWindow', []),
                  (12, 0x0ED0, 1315, 494, 'OPTIONEN.TOptionenform.LoadOptionsText', ['Optionen.txt']),
@@ -7120,7 +7127,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.TCreditform.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -7569,7 +7576,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);', body)
         self.assertIn('absolute MAP.MapWorkspacePointers;', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
-        self.assertIn('CREDIT.ShowCredits(Byte(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]^));', body)
+        self.assertIn('CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;', body)
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         owner, entry = symbols['OPTIONEN.TOptionsCreditsButton.Activate']
@@ -7582,13 +7589,13 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         calls = decompile.internal_call_address_targets(rebuilt)
         self.assertEqual(calls[owner, entry + 0x16], (symbols['FORMS.$CODE'][0], 0x24BA))
-        self.assertEqual(calls[owner, entry + 0x28], symbols['ShowCredits'])
+        self.assertEqual(calls[owner, entry + 0x28], symbols['CREDIT.TCreditform.ShowCredits'])
         for at in (0x16, 0x28):
             fields.update(range(at + 1, at + 5))
         for candidate, code_owner, offset in ((image, 12, 0x1AB), (rebuilt, owner, entry)):
             data = candidate.segments[code_owner].data
             selector = _internal_selector_sites(candidate, code_owner)[offset + 0x12]
-            self.assertEqual(selector, 6 if candidate is image else symbols['ShowCredits'][0])
+            self.assertEqual(selector, 6 if candidate is image else symbols['CREDIT.TCreditform.ShowCredits'][0])
             vmt = struct.unpack_from('<H', data, offset + 0xF)[0]
             class_name = struct.unpack_from('<H', candidate.segments[selector].data, vmt - 24)[0]
             self.assertEqual(candidate.segments[selector].at(class_name, 12), b'\x0bTCreditform')
