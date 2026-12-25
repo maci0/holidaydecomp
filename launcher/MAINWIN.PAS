@@ -14,7 +14,7 @@ const
 type
   TPage = (pgPlay, pgLan, pgSettings, pgInstall);
   { What the stub does. }
-  TAction = (acNone, acPlay, acGet, acLocate, acInstallPage, acInstall, acOpenLobby, acCopyCode, acStart, acReady);
+  TAction = (acNone, acPlay, acGet, acLocate, acInstallPage, acInstall, acBuild, acSource, acOpenLobby, acCopyCode, acStart, acReady);
   TChosen = procedure(Index: Integer) of object;
   TMainForm = class(TForm)
   private
@@ -49,6 +49,13 @@ type
     FThenPlay: Boolean; { after the installation }
     FTarget: string; { chosen for the next installation, else '' }
     FDefaultTarget, FProblem, FProblemKey: string;
+    { The files to play with, chosen on the Play page. }
+    FWish: TAssetTypes;
+    FUnfolded: Boolean; { the choice by type is open }
+    FNew: Boolean; { no installed game has these files; Play installs it }
+    FChoice: TChoice; { what that takes }
+    FLack, FNewFolder: string;
+    FNewBytes: Int64;
     FNote, FFindText: string; { a failure to show on the page, or '' }
     FNoteIsError: Boolean;
     FGame: THandle;
@@ -112,8 +119,10 @@ type
     procedure RefreshLan;
     procedure RefreshSettings;
     procedure RefreshInstall;
+    procedure RefreshChoices(Page, Mix: Boolean; Left, Top, Wide, RowTop, RowStep: Double; Original: TAssetTypes);
     procedure Compose;
     procedure ComposePlay;
+    procedure ComposeWork;
     procedure ComposeFirst;
     procedure ComposeLan;
     procedure ComposeRoom;
@@ -145,6 +154,11 @@ type
     function GameLanguage(const Game: TGame; Build: TBuild; var German: Boolean): Boolean;
     function HasOriginal: Boolean;
     function FirstStart: Boolean;
+    function PlayJob: Boolean;
+    function Searching: Boolean;
+    procedure Wish(Original: TAssetTypes);
+    procedure Decide;
+    function NewFolder(Original: TAssetTypes): string;
     function ShortPath(const Path: string): string;
     function PickFolder(const Title: string; var Folder: string): Boolean;
     procedure PickGame;
@@ -198,7 +212,7 @@ type
     procedure BrowseClick(Sender: TObject);
     procedure CancelClick(Sender: TObject);
     procedure Download(Play: Boolean);
-    procedure Install(Play: Boolean);
+    procedure Install(Original: TAssetTypes; const Into: string; Play: Boolean);
     { Lobby }
     function LobbyReady: Boolean;
     procedure CreateLobby(Sender: TObject);
@@ -239,6 +253,7 @@ const
   UnitsHigh = 648;
   Inner = PassLeft + Padding; { left end of what is printed }
   TabTop = 126;
+  MixStep = 40; { between the types of files on the Play page }
   Sizes: array[0..9] of string = ('', '1024x768', '1280x720', '1280x960', '1600x1000', '1920x1080', '2560x1440',
     '3440x1440', '3840x2160', '7680x4320');
   FrameChoices: array[0..6] of Integer = (0, 10, 30, 60, 120, 144, 240);
@@ -539,6 +554,10 @@ begin
   AddFlat(FHelpers[0], fkQuiet, ImageClick);
   AddFlat(FHelpers[1], fkQuiet, SourceClick);
   AddFlat(FHelpers[2], fkQuiet, ArchiveClick);
+  for I := 0 to High(FUses) do AddFlat(FUses[I], fkChoice, UseClick, I);
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    for Second := True downto False do AddFlat(FAssets[Asset, Second], fkChoice, AssetClick, Ord(Asset) * 2 + Ord(Second));
+
   AddFlat(FGameDrop, fkDrop, GameClick);
   AddFlat(FBuildDrop, fkDrop, BuildClick);
   AddFlat(FLook, fkQuiet, LookClick);
@@ -581,10 +600,6 @@ begin
   AddEdit(FTargetText, MAX_PATH, TargetChange, nil);
   FTargetText.Path := True;
   AddFlat(FBrowse, fkQuiet, BrowseClick);
-  for I := 0 to High(FUses) do AddFlat(FUses[I], fkChoice, UseClick, I);
-  for Asset := Low(TAssetType) to High(TAssetType) do
-    for Second := True downto False do AddFlat(FAssets[Asset, Second], fkChoice, AssetClick, Ord(Asset) * 2 + Ord(Second));
-
   for Page := Low(TPage) to High(TPage) do AddFlat(FTabs[Page], fkTab, TabClick, Ord(Page));
   for Second := False to True do AddFlat(FLanguages[Second], fkChoice, LanguageClick, Ord(Second));
   FLanguages[False].Caption := 'English';
@@ -654,10 +669,8 @@ const
   Column = 420; { the second one of the wide pages }
 var
   Kind: TSourceKind;
-  Asset: TAssetType;
   I: Integer;
   Edge: Double;
-
 begin
   Edge := UnitsWide - PassLeft;
   FLanguages[False].Place(Edge - 176, 24, 89, 34);
@@ -665,10 +678,9 @@ begin
 
   FKinds[True].Place(Inner, 270, 400, 62);
   FKinds[False].Place(Inner, 340, 400, 62);
-  for I := 0 to 2 do FHelpers[I].Place(Inner + I * 136, 430, 128, 34);
   FCancel.Place(Inner, 430, 128, 34);
-  FGameDrop.Place(Inner, 306, 400, FieldHigh);
-  FBuildDrop.Place(Inner, 382, 196, FieldHigh);
+  FGameDrop.Place(Inner, 357, 400, FieldHigh);
+  FBuildDrop.Place(Inner, 424, 196, FieldHigh);
   FLook.Place(Inner, 430, 196, 34);
   FAgain.Place(Inner + 204, 430, 196, 34);
 
@@ -702,18 +714,13 @@ begin
   FAdders[1].Place(Inner + 136, 362, 160, 34);
   FTargetText.Place(Inner, 426, 278);
   FBrowse.Place(Inner + 288, 426, 132, FieldHigh);
-  for I := 0 to High(FUses) do FUses[I].Place(Inner + 456 + I * 82, 208, 84, FieldHigh);
-  for Asset := Low(TAssetType) to High(TAssetType) do
-  begin
-    FAssets[Asset, True].Place(Inner + 456 + 116, 258 + Ord(Asset) * 32, 78, 28);
-    FAssets[Asset, False].Place(Inner + 456 + 193, 258 + Ord(Asset) * 32, 57, 28);
-  end;
 end;
 
 { The widest pages need more paper. }
 function TMainForm.PassWide: Double;
 begin
-  if FPage in [pgLan, pgInstall] then Result := WidePass else Result := NarrowPass;
+  if (FPage in [pgLan, pgInstall]) or (FPage = pgPlay) and FUnfolded and (FLost = '') then Result := WidePass
+  else Result := NarrowPass;
 end;
 
 procedure Show_(Control: TControl; Visible: Boolean);
@@ -798,7 +805,13 @@ begin
   end;
   Stage.Take(FBoard, Rect(0, 0, Stage.Width, Stage.Height));
   case FPage of
-    pgPlay: if FirstStart then ComposeFirst else ComposePlay;
+    pgPlay:
+      if PlayJob then ComposeWork
+      else if FirstStart and not FNew then
+      begin
+        if FWork <> nil then ComposeWork else ComposeFirst;
+      end
+      else ComposePlay;
     pgLan: if FLobby.State in [lsBrowsing, lsJoining] then ComposeLan else ComposeRoom;
     pgSettings: ComposeSettings;
     pgInstall: ComposeInstall;
@@ -827,11 +840,26 @@ begin
 end;
 
 procedure TMainForm.ShowPage(Page: TPage);
+var
+  I: Integer;
+  Place: Integer;
+  Asset: TAssetType;
+  Original: Boolean;
 begin
   if Page <> FPage then FNote := '';
+  { The choice of files comes first on the Play page and last on the Install page. }
+  if (Page <> FPage) and (Page in [pgPlay, pgInstall]) then
+  begin
+    if Page = pgPlay then Place := FGameDrop.TabOrder else Place := FBrowse.TabOrder;
+    for Asset := High(TAssetType) downto Low(TAssetType) do
+      for Original := False to True do FAssets[Asset, Original].TabOrder := Place;
+    for I := High(FUses) downto 0 do FUses[I].TabOrder := Place;
+  end;
   FPage := Page;
   { The sources matter only here and at the first start. }
   if (Page = pgInstall) and not FSearched then SearchSources;
+  { They may have changed there. }
+  if FNew then Decide;
   Refresh_;
   { Opens ports, so the page comes first. }
   FLobby.Searching := (Page = pgLan) and not FSettings.Internet;
@@ -850,6 +878,8 @@ begin
 end;
 
 procedure TMainForm.LanguageClick(Sender: TObject);
+var
+  Index: Integer;
 begin
   if FSettings.German = (TFlat(Sender).Tag = 1) then Exit;
   FSettings.German := not FSettings.German;
@@ -858,6 +888,13 @@ begin
   FNote := '';
   FProblemKey := '';
   Changed;
+  { The same files in the new language may be installed, too. }
+  if FNew then Decide
+  else if Current >= 0 then
+  begin
+    Index := FindMix(FGames, Current, FGames[Current].Data.Original, FSettings.Build, FSettings.German);
+    if Index >= 0 then FSettings.Folder := FGames[Index].Folder;
+  end;
   Refresh_;
   { What a game lacks is told in the language, too. }
   if FFinding = nil then FindGames;
@@ -1081,9 +1118,10 @@ begin
       Changed;
     end;
   if FileExists(FOwnIni) and not FileExists(FUserIni) then Changed;
-  { The first start needs something to install from. }
-  if (FGames = nil) and not FSearched then SearchSources;
+  if FNew then Decide;
   Refresh_;
+  { The first start and another choice of files need something to install from. }
+  if not FSearched then SearchSources;
 end;
 
 { The game to play, or -1. The choice stays while its drive is away. }
@@ -1115,17 +1153,128 @@ begin
   Result := FSurveyed and (FGames = nil);
 end;
 
+{ Installs or downloads for the Play page, which shows it and starts the game after it. }
+function TMainForm.PlayJob: Boolean;
+begin
+  Result := (FWork <> nil) and FThenPlay and not (FWork is TSetUpTunnel);
+end;
+
+{ For so long that the page need not offer something else. }
+function TMainForm.Searching: Boolean;
+begin
+  Result := (FSearch <> nil) and (GetTickCount - FSearchStart < SearchPatience);
+end;
+
+{ The files to play with: switches to a game that has them, or offers to install one. }
+procedure TMainForm.Wish(Original: TAssetTypes);
+begin
+  FWish := Original;
+  FNote := '';
+  Decide;
+  Refresh_;
+end;
+
+procedure TMainForm.Decide;
+var
+  Game: Integer;
+begin
+  { The installer belongs to the job. }
+  if FWork is TInstall then Exit;
+  FChoice := FInstaller.Choose(FGames, Current, FWish, FSettings.Build, FSettings.German, Game, FLack);
+  FNew := FChoice <> chInstalled;
+  if FChoice = chNew then
+  begin
+    FNewBytes := FInstaller.Bytes;
+    FNewFolder := NewFolder(FWish);
+  end;
+  if FNew or (Game = Current) then Exit;
+  FSettings.Folder := FGames[Game].Folder;
+  Changed;
+end;
+
+{ A folder for these files that is not there yet, such as play\holiday-german. }
+function TMainForm.NewFolder(Original: TAssetTypes): string;
+var
+  Name: string;
+  Number: Integer;
+begin
+  Name := FHome + 'play\holiday-' + FInstaller.ShortName(Original);
+  Result := Name;
+  Number := 1;
+  while DirectoryExists(Result) or FileExists(Result) do
+  begin
+    Inc(Number);
+    Result := Name + '-' + IntToStr(Number);
+  end;
+end;
+
+{ The choice of files, on the Play page and on the Install page. }
+procedure TMainForm.RefreshChoices(Page, Mix: Boolean; Left, Top, Wide, RowTop, RowStep: Double; Original: TAssetTypes);
+var
+  I: Integer;
+  Asset: TAssetType;
+  Second: Boolean;
+begin
+  FUses[0].Caption := 'Original';
+  FUses[1].Caption := T('Free', 'Frei');
+  FUses[2].Caption := T('Mix', 'Mischen');
+  FUses[0].Checked := not Mix and (Original = AllAssets);
+  FUses[1].Checked := not Mix and (Original = []);
+  FUses[2].Checked := Mix;
+  for I := 0 to High(FUses) do
+  begin
+    FUses[I].Place(Left + I * Wide, Top, Wide + 1, FieldHigh);
+    Show_(FUses[I], Page);
+  end;
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    for Second := False to True do
+    begin
+      if Second then FAssets[Asset, Second].Place(Inner + 456 + 116, RowTop + Ord(Asset) * RowStep, 78, 28)
+      else FAssets[Asset, Second].Place(Inner + 456 + 193, RowTop + Ord(Asset) * RowStep, 57, 28);
+      if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
+      FAssets[Asset, Second].Checked := (Asset in Original) = Second;
+      Show_(FAssets[Asset, Second], Page and Mix);
+    end;
+end;
+
 procedure TMainForm.RefreshPlay;
 var
-  Page, First, Kind, Working: Boolean;
+  Page, First, Kind, Working, Choosing, Lacking: Boolean;
   Index: Integer;
   Build: TBuild;
+  Asset: TAssetType;
 begin
   Page := FPage = pgPlay;
-  First := Page and FirstStart;
   Working := FWork <> nil;
   Index := Current;
-  Show_(FGameDrop, Page and (Index >= 0));
+  { With both kinds of files at hand the first start offers a mix, too. }
+  if FirstStart and not FNew and not Working and (FLost = '') and HasOriginal and (FInstaller.SourcePath(skFree) <> '') then
+  begin
+    FWish := AllAssets;
+    Decide;
+  end;
+  if not FNew and (Index >= 0) then
+  begin
+    { What an incomplete game lacks counts as original. }
+    with FGames[Index].Data do
+      if Original = [] then FWish := [] else FWish := AllAssets - Free;
+    if (FWish <> []) and (FWish <> AllAssets) then FUnfolded := True;
+  end;
+  First := Page and FirstStart and not FNew;
+  Choosing := Page and not PlayJob and ((Index >= 0) or FNew);
+  if FPage <> pgInstall then
+  begin
+    RefreshChoices(Choosing or Page and PlayJob and FUnfolded, FUnfolded, Inner, 290, 133, 208, MixStep, FWish);
+    for Index := 0 to High(FUses) do
+    begin
+      if PlayJob then Show_(FUses[Index], False);
+      FUses[Index].Enabled := not Working and (FGame = 0) and (FStarting = nil);
+    end;
+    for Asset := Low(TAssetType) to High(TAssetType) do
+      for Kind := False to True do FAssets[Asset, Kind].Enabled := FUses[0].Enabled;
+    Index := Current;
+  end;
+  Show_(FGameDrop, Choosing and (Index >= 0));
   Show_(FBuildDrop, False);
   if Index >= 0 then
     with FGames[Index] do
@@ -1133,10 +1282,13 @@ begin
       Build := BuildOf(FGames[Index], FSettings.Build);
       FGameDrop.Caption := ShortPath(Folder);
       FBuildDrop.Caption := Titles[Build];
-      Show_(FBuildDrop, Page and (Builds <> [Build]));
+      Show_(FBuildDrop, Choosing and not FNew and (Builds <> [Build]));
       FGameDrop.Enabled := FGame = 0;
       FBuildDrop.Enabled := FGame = 0;
     end;
+  if FNew then
+    if FChoice = chNew then FGameDrop.Caption := T('New: ', 'Neu: ') + ShortPath(FNewFolder)
+    else FGameDrop.Caption := T('None has these files', 'Keines hat diese Dateien');
   Show_(FLook, First and (FLost <> '') and not Working);
   Show_(FAgain, FLook.Visible);
   FLook.Caption := T('Look again', 'Noch einmal suchen');
@@ -1162,12 +1314,28 @@ begin
     'Braucht Ihre CD oder ihr ISO-Abbild. Hier w'#228'hlen.');
   if FInstaller.SourcePath(skFree) <> '' then FKinds[False].Detail := ShortPath(FInstaller.SourcePath(skFree))
   else FKinds[False].Detail := T('New graphics, films and sound. Download, ', 'Neue Grafik, Filme, T'#246'ne. Download, ') + FreeSize;
-  for Index := 0 to High(FHelpers) do Show_(FHelpers[Index], First and (FLost = '') and not Working);
+  { Beside the choice of files they stand where the version is told. }
+  Lacking := Choosing and FNew and not Working and not Searching and
+    ((FChoice <> chNew) or not FInstaller.Speaks(FWish, FSettings.German));
+  for Index := 0 to High(FHelpers) do
+  begin
+    if First then FHelpers[Index].Place(Inner + Index * 136, 430, 128, 34)
+    else FHelpers[Index].Place(Inner + Index * 136, 426, 128, 34);
+    Show_(FHelpers[Index], Lacking or First and (FLost = '') and not Working);
+  end;
   FHelpers[0].Caption := T('ISO image...', 'ISO-Abbild...');
-  FHelpers[1].Caption := T('CD or folder...', 'CD, Ordner...');
-  FHelpers[2].Caption := 'archive.org...';
+  if FNew and (FChoice = chNoFree) then
+  begin
+    FHelpers[1].Caption := T('Folder...', 'Ordner...');
+    FHelpers[2].Caption := T('Get ', 'Laden, ') + FreeSize;
+  end
+  else
+  begin
+    FHelpers[1].Caption := T('CD or folder...', 'CD, Ordner...');
+    FHelpers[2].Caption := 'archive.org...';
+  end;
   { The same button serves the pages that show a running job. }
-  Show_(FCancel, Working and (First or (FPage = pgInstall)));
+  Show_(FCancel, Working and (First or Page and PlayJob or (FPage = pgInstall)));
   FCancel.Caption := T('Cancel', 'Abbrechen');
 end;
 
@@ -1176,96 +1344,154 @@ var
   Index: Integer;
   Game: TGame;
   Build: TBuild;
-  Speaks, InGerman, Error: Boolean;
+  Asset: TAssetType;
+  Speaks, InGerman, Error, Lacking: Boolean;
   Title, Line, Lack: string;
 begin
   Index := Current;
-  if Index < 0 then
+  if (Index < 0) and not FNew then
   begin
     PrintTitle(Stage, ikInk, Inner, 184, 400, T('One moment', 'Einen Moment'));
     PrintLine(Stage, tsText, ikSoft, Inner, 242, T('Looking for your game...', 'Ihr Spiel wird gesucht...'), 400);
     Exit;
   end;
-  Game := FGames[Index];
-  Build := BuildOf(Game, FSettings.Build);
-  Speaks := GameLanguage(Game, Build, InGerman);
-  Lack := Game.Missing[Build];
-  if FGame <> 0 then Title := T('The game is running', 'Das Spiel l'#228'uft')
-  else if FStarting <> nil then Title := T('Off you go', 'Gute Reise')
-  else if (Lack <> '') or not Speaks then Title := T('Not complete', 'Unvollst'#228'ndig')
-  else Title := T('Ready to play', 'Bereit zum Spielen');
-  PrintTitle(Stage, ikInk, Inner, 184, 400, Title);
-  Line := DataTitle(Game.Data);
-  Line := AnsiUpperCase(Copy(Line, 1, 1)) + Copy(Line, 2, MaxInt) + '. ';
-  if Lack <> '' then Line := T('Missing: ', 'Es fehlt: ') + Lack
-  else if not Speaks then Line := Line + T('This version cannot use it.', 'Diese Version kann sie nicht nutzen.')
-  else if InGerman <> FSettings.German then Line := Line + T('It speaks only German.', 'Es spricht nur Englisch.')
-  else if (Build in Game.English) and (Build in Game.German) then
-    Line := Line + T('In English, also in German.', 'Auf Deutsch, auch auf Englisch.')
-  else Line := Line + T('In English.', 'Auf Deutsch.');
-  PrintLine(Stage, tsText, ikSoft, Inner, 242, Line, 400);
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 286, T('Game', 'Spiel'));
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 362, 'Version');
-  if not FBuildDrop.Visible then PrintLine(Stage, tsValue, ikInk, Inner, 386, Game.Titles[Build], 196);
-  PrintLine(Stage, tsSmall, ikSoft, Inner + 212, 362, T('Screen', 'Bildschirm'));
-  if Builds[Build].Retail then Line := T('As on the CD', 'Wie auf der CD')
-  else if FSettings.Width = 0 then Line := T('Full desktop', 'Ganzer Desktop')
-  else Line := Format('%d x %d', [FSettings.Width, FSettings.Height]);
-  PrintLine(Stage, tsValue, ikInk, Inner + 212, 386, Line, 188);
-  Error := FNoteIsError and (FNote <> '');
-  Line := FNote;
-  if Line = '' then
-    if Lack = '' then Line := DataDetails(Game.Data)
+  Error := False;
+  Build := gbPlus;
+  if FNew then
+  begin
+    if FWish = [] then Title := T('The free version', 'Die freie Fassung')
+    else if FWish = AllAssets then Title := T('The original game', 'Das Originalspiel')
+    else Title := T('Your own mix', 'Ihre eigene Mischung');
+    case FChoice of
+      chNew:
+        if FInstaller.Speaks(FWish, FSettings.German) then
+          Line := T('Not installed yet. In English.', 'Noch nicht installiert. Auf Deutsch.')
+        else Line := T('Without the English CD it speaks only German.', 'Ohne die deutsche CD spricht es nur Englisch.');
+      chNoOriginal, chNoFree:
+        if Searching then Line := T('Looking for the files it needs...', 'Die Dateien daf'#252'r werden gesucht...')
+        else if FChoice = chNoFree then
+          Line := T('The files of the free version are missing.', 'Die Dateien der freien Fassung fehlen.')
+        else Line := T('A CD is missing, English or German.', 'Es fehlt eine CD, deutsch oder englisch.');
     else
+      Line := FLack;
+      Error := True;
+    end;
+  end
+  else
+  begin
+    Game := FGames[Index];
+    Build := BuildOf(Game, FSettings.Build);
+    Speaks := GameLanguage(Game, Build, InGerman);
+    Lack := Game.Missing[Build];
+    if FGame <> 0 then Title := T('The game is running', 'Das Spiel l'#228'uft')
+    else if FStarting <> nil then Title := T('Off you go', 'Gute Reise')
+    else if (Lack <> '') or not Speaks then Title := T('Not complete', 'Unvollst'#228'ndig')
+    else Title := T('Ready to play', 'Bereit zum Spielen');
+    Line := DataTitle(Game.Data);
+    Line := AnsiUpperCase(Copy(Line, 1, 1)) + Copy(Line, 2, MaxInt) + '. ';
+    if Lack <> '' then
     begin
       Error := True;
+      Line := T('Missing: ', 'Es fehlt: ') + Lack + '. ';
       if (Length(Lack) > 2) and (Lack[2] = ':') then
-        Line := T('This copy reads files from the CD. Insert it, or install the whole game.',
+        Line := Line + T('This copy reads files from the CD. Insert it, or install the whole game.',
           'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel.')
       else if (Build in [gbEnglish32, gbGerman32]) and (Game.Missing[gbPlus] = '') then
         Line := T('32-bit Classic is the original game and needs the CD of its language. Choose Plus.',
           '32-bit Classic ist das Originalspiel und braucht die CD seiner Sprache. W'#228'hlen Sie Plus.')
-      else Line := T('This copy is incomplete. Install the game again.',
+      else Line := Line + T('This copy is incomplete. Install the game again.',
         'Diese Kopie ist unvollst'#228'ndig. Installieren Sie das Spiel noch einmal.');
-    end;
-  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 430, 400, Line, 2)
-  else PrintBox(Stage, tsSmall, ikSoft, Inner, 430, 400, Line, 2);
+    end
+    else if not Speaks then Line := Line + T('This version cannot use it.', 'Diese Version kann sie nicht nutzen.')
+    else if InGerman <> FSettings.German then Line := Line + T('It speaks only German.', 'Es spricht nur Englisch.')
+    else if (Build in Game.English) and (Build in Game.German) then
+      Line := Line + T('In English, also in German.', 'Auf Deutsch, auch auf Englisch.')
+    else Line := Line + T('In English.', 'Auf Deutsch.');
+  end;
+  if FNote <> '' then
+  begin
+    Line := FNote;
+    Error := FNoteIsError;
+  end;
+  PrintTitle(Stage, ikInk, Inner, 180, 400, Title);
+  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 235, 400, Line, 2)
+  else if TextWide(tsText, Line) <= 400 then PrintLine(Stage, tsText, ikSoft, Inner, 238, Line, 400)
+  else PrintBox(Stage, tsSmall, ikSoft, Inner, 235, 400, Line, 2);
+  { Two lines need its place, and the choice explains itself. }
+  if TextWide(tsSmall, Line) <= 400 then
+    PrintLine(Stage, tsSmall, ikSoft, Inner, 271, T('Original or free files', 'Originale oder freie Dateien'));
+  if FUnfolded then
+  begin
+    PrintLine(Stage, tsSmall, ikSoft, Inner + 456, 186, T('Your mix', 'Ihre Mischung'));
+    for Asset := Low(TAssetType) to High(TAssetType) do
+      PrintLine(Stage, tsSmall, ikInk, Inner + 456, 213 + Ord(Asset) * MixStep, AssetTitle(Asset), 114);
+  end;
+  PrintLine(Stage, tsSmall, ikSoft, Inner, 338, T('Game', 'Spiel'));
+  if not FGameDrop.Visible then PrintLine(Stage, tsValue, ikInk, Inner, 361, ShortPath(FNewFolder), 400, True);
+  Lacking := FHelpers[0].Visible;
+  if Lacking then
+  begin
+    if FChoice = chNoFree then Line := T('Where is the free version?', 'Wo ist die freie Fassung?')
+    else if FChoice = chNew then Line := T('Where is the English CD?', 'Wo ist die deutsche CD?')
+    else Line := T('Where is the original game?', 'Wo ist das Originalspiel?');
+    PrintLine(Stage, tsSmall, ikSoft, Inner, 405, Line, 400);
+    Exit;
+  end;
+  PrintLine(Stage, tsSmall, ikSoft, Inner, 405, 'Version');
+  if not FBuildDrop.Visible then
+  begin
+    if FNew then Line := 'Plus' else Line := FGames[Index].Titles[Build];
+    PrintLine(Stage, tsValue, ikInk, Inner, 427, Line, 196);
+  end;
+  PrintLine(Stage, tsSmall, ikSoft, Inner + 212, 405, T('Screen', 'Bildschirm'));
+  if Builds[Build].Retail then Line := T('As on the CD', 'Wie auf der CD')
+  else if FSettings.Width = 0 then Line := T('Full desktop', 'Ganzer Desktop')
+  else Line := Format('%d x %d', [FSettings.Width, FSettings.Height]);
+  PrintLine(Stage, tsValue, ikInk, Inner + 212, 427, Line, 188);
+end;
+
+{ A download or an installation. }
+procedure TMainForm.ComposeWork;
+var
+  Percent: Integer;
+  Text: string;
+  Asset: TAssetType;
+  Y: Double;
+begin
+  FWork.Progress(Percent, Text);
+  if FWork is TInstall then
+  begin
+    PrintTitle(Stage, ikInk, Inner, 184, 400, T('Installing', 'Wird installiert'));
+    Text := T('Copying the game to ', 'Das Spiel wird kopiert nach ') + ShortPath(TInstall(FWork).Into) + '.';
+  end
+  else if FWork is TDownload then
+  begin
+    PrintTitle(Stage, ikInk, Inner, 184, 400, T('Downloading', 'Download l'#228'uft'));
+    Text := T('The free version is on its way. You can do something else in the meantime.',
+      'Die freie Fassung ist unterwegs. Sie k'#246'nnen inzwischen etwas anderes tun.');
+  end
+  else
+  begin
+    PrintTitle(Stage, ikInk, Inner, 184, 400, T('One moment', 'Einen Moment'));
+    Text := T('Reading the files...', 'Die Dateien werden gelesen...');
+  end;
+  Y := 254 + PrintBox(Stage, tsText, ikSoft, Inner, 246, 400, Text, 3);
+  if FThenPlay and (FWork is TDownload) then
+    PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the launcher installs the game and starts it.',
+      'Danach installiert und startet der Launcher das Spiel.'), 2)
+  else if FThenPlay then
+    PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
+  if not FUnfolded then Exit;
+  PrintLine(Stage, tsSmall, ikSoft, Inner + 456, 186, T('Your mix', 'Ihre Mischung'));
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    PrintLine(Stage, tsSmall, ikInk, Inner + 456, 213 + Ord(Asset) * MixStep, AssetTitle(Asset), 114);
 end;
 
 { Nothing is installed. }
 procedure TMainForm.ComposeFirst;
 var
-  Percent: Integer;
-  Text: string;
   Y: Double;
 begin
-  if FWork <> nil then
-  begin
-    FWork.Progress(Percent, Text);
-    if FWork is TInstall then
-    begin
-      PrintTitle(Stage, ikInk, Inner, 184, 400, T('Installing', 'Wird installiert'));
-      Text := T('Copying the game to ', 'Das Spiel wird kopiert nach ') + ShortPath(TInstall(FWork).Into) + '.';
-    end
-    else if FWork is TDownload then
-    begin
-      PrintTitle(Stage, ikInk, Inner, 184, 400, T('Downloading', 'Download l'#228'uft'));
-      Text := T('The free version is on its way. You can do something else in the meantime.',
-        'Die freie Fassung ist unterwegs. Sie k'#246'nnen inzwischen etwas anderes tun.');
-    end
-    else
-    begin
-      PrintTitle(Stage, ikInk, Inner, 184, 400, T('One moment', 'Einen Moment'));
-      Text := T('Reading the files...', 'Die Dateien werden gelesen...');
-    end;
-    Y := 254 + PrintBox(Stage, tsText, ikSoft, Inner, 246, 400, Text, 3);
-    if FThenPlay and (FWork is TDownload) then
-      PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the launcher installs the game and starts it.',
-        'Danach installiert und startet der Launcher das Spiel.'), 2)
-    else if FThenPlay then
-      PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
-    Exit;
-  end;
   if FLost <> '' then
   begin
     PrintTitle(Stage, ikInk, Inner, 184, 400, T('Where is the game?', 'Wo ist das Spiel?'));
@@ -1311,17 +1537,23 @@ var
   procedure TakePlay;
   begin
     if FGame <> 0 then Take(acNone, 'Play', 'Spielen', False)
+    else if FNew then
+      if FWork <> nil then Take(acNone, 'Play', 'Spielen', False, T('Another job is running', 'Ein anderer Vorgang l'#228'uft'))
+      else if FChoice = chNew then
+        Take(acBuild, 'Play', 'Spielen', True, T('Installs it first, ', 'Installiert zuerst, ') +
+          IntToStr(FNewBytes div (1024 * 1024)) + #160'MB')
+      else if Searching then Take(acNone, 'Searching', 'Suche', False)
+      else Take(acSource, 'Choose the ISO...', 'ISO w'#228'hlen...')
     else if Index < 0 then
     begin
       if not FSurveyed then Take(acNone, 'Play', 'Spielen', False)
       else if FLost <> '' then Take(acLocate, 'Choose folder', 'Ordner w'#228'hlen')
       else if FWantOriginal and not HasOriginal then
-        if (FSearch <> nil) and (GetTickCount - FSearchStart < SearchPatience) then Take(acNone, 'Searching', 'Suche', False)
+        if Searching then Take(acNone, 'Searching', 'Suche', False)
         else Take(acGet, 'Choose the ISO...', 'ISO w'#228'hlen...')
       else if FWantOriginal or (FInstaller.SourcePath(skFree) <> '') then
         Take(acGet, 'Install and play', 'Installieren und spielen')
-      else if (FSearch <> nil) and (GetTickCount - FSearchStart < SearchPatience) then
-        Take(acNone, 'Searching', 'Suche', False)
+      else if Searching then Take(acNone, 'Searching', 'Suche', False)
       else Take(acGet, 'Download and play', 'Laden und spielen', True, FreeSize);
     end
     else if (FGames[Index].Missing[Build] <> '') or not GameLanguage(FGames[Index], Build, German) then
@@ -1335,7 +1567,8 @@ begin
   if Index >= 0 then Build := BuildOf(FGames[Index], FSettings.Build);
   Percent := -1;
   Text := '';
-  if (FWork <> nil) and not (FWork is TSetUpTunnel) and ((Index < 0) or (FPage = pgInstall)) then
+  if (FWork <> nil) and not (FWork is TSetUpTunnel) and
+    ((Index < 0) or (FPage = pgInstall) or FThenPlay and (FPage in [pgPlay, pgSettings])) then
   begin
     FWork.Progress(Percent, Detail);
     if Percent < 0 then Percent := 0;
@@ -1397,11 +1630,17 @@ begin
       else
       begin
         if FWantOriginal then FOriginal := AllAssets else FOriginal := [];
-        Install(True);
+        Install(FOriginal, NewFolder(FOriginal), True);
       end;
+    acBuild:
+      begin
+        if FPage <> pgPlay then ShowPage(pgPlay);
+        Install(FWish, FNewFolder, True);
+      end;
+    acSource: ImageClick(nil);
     acLocate: PickGame;
     acInstallPage: ShowPage(pgInstall);
-    acInstall: Install(False);
+    acInstall: if FTarget <> '' then Install(FOriginal, FTarget, False) else Install(FOriginal, FDefaultTarget, False);
     acOpenLobby: CreateLobby(nil);
     acCopyCode:
       begin
@@ -1557,6 +1796,8 @@ begin
   begin
     FSettings.Folder := FGames[Index].Folder;
     FNote := '';
+    FNew := False;
+    FUnfolded := False;
     Changed;
     Refresh_;
   end;
@@ -1593,6 +1834,8 @@ begin
   end;
   if FAdded.IndexOf(Folder) < 0 then FAdded.Add(Folder);
   FNote := '';
+  FNew := False;
+  FUnfolded := False;
   Changed;
   if FFinding <> nil then FFinding.Cancel;
   FindGames(FSettings.Folder);
@@ -1638,6 +1881,8 @@ begin
       if Index = 0 then
       begin
         FSettings.Folder := FGames[I].Folder;
+        FNew := False;
+        FUnfolded := False;
         Changed;
         Refresh_;
         Exit;
@@ -2313,8 +2558,8 @@ var
   Page, HasFree, Original, Possible, Working: Boolean;
   Kind: TSourceKind;
   Asset: TAssetType;
-  I, Number: Integer;
-  Key, Name: string;
+  I: Integer;
+  Key: string;
 begin
   Page := FPage = pgInstall;
   Working := FWork <> nil;
@@ -2322,18 +2567,19 @@ begin
   for I := 0 to High(FAdders) do Show_(FAdders[I], Page);
   Show_(FTargetText, Page);
   Show_(FBrowse, Page and not Working);
-  for I := 0 to High(FUses) do Show_(FUses[I], Page);
-  for Asset := Low(TAssetType) to High(TAssetType) do
-    for Original := False to True do Show_(FAssets[Asset, Original], Page and FMix);
+  if Page then RefreshChoices(True, FMix, Inner + 456, 208, 82, 258, 32, FOriginal);
   if Page then FCancel.Place(Inner + 288, 426, 132, FieldHigh) else FCancel.Place(Inner, 430, 128, 34);
   if not Page or Working then
   begin
     { The installer belongs to the job. }
     for I := 0 to High(FAdders) do FAdders[I].Enabled := False;
     for Kind := Low(TSourceKind) to High(TSourceKind) do FSourceButtons[Kind].Enabled := False;
-    for I := 0 to High(FUses) do FUses[I].Enabled := False;
-    for Asset := Low(TAssetType) to High(TAssetType) do
-      for Original := False to True do FAssets[Asset, Original].Enabled := False;
+    if Page then
+    begin
+      for I := 0 to High(FUses) do FUses[I].Enabled := False;
+      for Asset := Low(TAssetType) to High(TAssetType) do
+        for Original := False to True do FAssets[Asset, Original].Enabled := False;
+    end;
     FTargetText.Enabled := False;
     Exit;
   end;
@@ -2353,9 +2599,7 @@ begin
   FAdders[0].Caption := T('ISO image...', 'ISO-Abbild...');
   FAdders[1].Caption := T('CD or folder...', 'CD oder Ordner...');
   FBrowse.Caption := T('Browse...', 'Durchsuchen...');
-  FUses[0].Caption := 'Original';
-  FUses[1].Caption := T('Free', 'Frei');
-  FUses[2].Caption := T('Mix', 'Mischen');
+  RefreshChoices(True, FMix, Inner + 456, 208, 82, 258, 32, FOriginal);
   FUses[0].Enabled := HasOriginal;
   FUses[1].Enabled := HasFree;
   FUses[2].Enabled := HasOriginal and HasFree;
@@ -2368,7 +2612,6 @@ begin
       if Original then Possible := HasOriginal else Possible := HasFree;
       FAssets[Asset, Original].Enabled := Possible;
       FAssets[Asset, Original].Checked := Possible and ((Asset in FOriginal) = Original);
-      if Original then FAssets[Asset, Original].Caption := 'Original' else FAssets[Asset, Original].Caption := T('Free', 'Frei');
     end;
   FTargetText.Enabled := True;
   Key := FTarget;
@@ -2385,15 +2628,7 @@ begin
   end
   else
   begin
-    { A new folder, such as play\holiday-german. }
-    Name := FHome + 'play\holiday-' + FInstaller.ShortName(FOriginal);
-    FDefaultTarget := Name;
-    Number := 1;
-    while DirectoryExists(FDefaultTarget) or FileExists(FDefaultTarget) do
-    begin
-      Inc(Number);
-      FDefaultTarget := Name + '-' + IntToStr(Number);
-    end;
+    FDefaultTarget := NewFolder(FOriginal);
     FProblem := FInstaller.Problem('', FOriginal);
     if (FProblem = '') and (FTarget <> '') and (DirectoryExists(FTarget) or FileExists(FTarget)) then
       FProblem := T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
@@ -2416,7 +2651,7 @@ var
   Line: string;
   I: Integer;
   Y: Double;
-  Working, Plain, Rules: Boolean;
+  Working, Plain: Boolean;
 begin
   Working := FWork <> nil;
   Titles[skGerman] := T('Original, German', 'Original, deutsch');
@@ -2466,9 +2701,7 @@ begin
     else Line := T('The game as it was on the CD, with the Plus version. ',
       'Das Spiel wie auf der CD, dazu die Version Plus. ') + Line;
     Y := Y + 8 + PrintBox(Stage, tsSmall, ikSoft, Column, Y, 248, Line, 5);
-    Rules := atRules in FOriginal;
-    I := SameGame(FGames, FOriginal, not Rules or (FInstaller.SourcePath(skEnglish) <> ''),
-      not Rules or (FInstaller.SourcePath(skGerman) <> ''));
+    I := FindMix(FGames, -1, FOriginal, gbPlus, FSettings.German);
     if I >= 0 then
     begin
       PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 248);
@@ -2500,6 +2733,8 @@ begin
   if FBase <> FHome then FSearch.Folders.Add(FBase);
   FSearch.Folders.Add(Downloads);
   for I := 0 to High(FGames) do FSearch.Last.Add(FGames[I].Folder);
+  { At the start it runs beside the first clicks. }
+  FSearch.Priority := tpLower;
   FSearch.Resume;
 end;
 
@@ -2518,12 +2753,14 @@ begin
   if FPreferOriginal and not Had and HasOriginal then FOriginal := AllAssets;
   if not FChoseKind and HasOriginal then FWantOriginal := True;
   if FInstaller.Complete and (FSearch <> nil) then FSearch.Cancel;
-  Refresh_;
+  SearchDone(nil);
 end;
 
 procedure TMainForm.SearchDone(Sender: TObject);
 begin
-  Refresh_;
+  if FNew then Decide;
+  { The other pages do not show the sources. }
+  if FNew or FirstStart or (FPage = pgInstall) then Refresh_ else FTimer.Enabled := Busy;
 end;
 
 function TMainForm.HasOriginal: Boolean;
@@ -2578,16 +2815,34 @@ begin
     else if Error <> '' then Say_(Error);
   end;
   Changed;
-  if not FirstStart and (FPage <> pgInstall) and (FNote = '') then ShowPage(pgInstall) else Refresh_;
+  if FNew then Decide;
+  if not FirstStart and (FPage <> pgInstall) and (FNote = '') and not FThenPlay then ShowPage(pgInstall) else Refresh_;
 end;
 
-{ The first source answers the question of the first start. }
+{ The first source answers the question of the first start, or brings what the chosen files needed. }
 procedure TMainForm.GoOn(Sender: TObject);
+var
+  Chosen: Boolean;
+  Before: TChoice;
 begin
+  Chosen := FNew;
+  Before := FChoice;
   SourcesOpened(Sender);
   if TJob(Sender).Cancelled or (TJob(Sender).Error <> '') then Exit;
+  if Chosen then
+  begin
+    if not FNew then Exit;
+    { It may still need another one. }
+    if (FChoice = chNew) and FInstaller.Speaks(FWish, FSettings.German) then Install(FWish, FNewFolder, True)
+    else if FChoice = Before then
+    begin
+      Say_(T('These are not the missing files.', 'Das sind nicht die fehlenden Dateien.'));
+      Refresh_;
+    end;
+    Exit;
+  end;
   if FWantOriginal then FOriginal := AllAssets else FOriginal := [];
-  Install(True);
+  Install(FOriginal, NewFolder(FOriginal), True);
 end;
 
 procedure TMainForm.SourceButtonClick(Sender: TObject);
@@ -2608,6 +2863,11 @@ end;
 
 procedure TMainForm.ArchiveClick(Sender: TObject);
 begin
+  if FNew and (FChoice = chNoFree) then
+  begin
+    Download(True);
+    Exit;
+  end;
   Offer(TFlat(Sender), [T('German CD', 'Deutsche CD') + #9'210 MB', T('English CD', 'Englische CD') + #9'347 MB'], -1,
     ArchiveChosen);
 end;
@@ -2647,6 +2907,7 @@ var
   I: Integer;
   Path: array[0..MAX_PATH] of Char;
   Paths: TStringList;
+  Play: Boolean;
 begin
   Paths := TStringList.Create;
   try
@@ -2657,8 +2918,9 @@ begin
     end;
     if FWork = nil then
     begin
-      if not FirstStart then ShowPage(pgInstall);
-      OpenSources(Paths, FirstStart);
+      Play := FirstStart or FNew and (FPage = pgPlay);
+      if not Play then ShowPage(pgInstall);
+      OpenSources(Paths, Play);
     end;
   finally
     Paths.Free;
@@ -2674,13 +2936,13 @@ begin
   Msg.Result := 1;
   if (Msg.WParam <> DBT_DEVICEARRIVAL) or not FSurveyed then Exit;
   if FFinding = nil then FindGames;
-  if FirstStart or (FPage = pgInstall) then SearchSources;
+  if FirstStart or FNew or (FPage = pgInstall) then SearchSources;
 end;
 
 { Back from the browser there may be an image in Downloads. }
 procedure TMainForm.Activated(Sender: TObject);
 begin
-  if FSurveyed and (FirstStart or (FPage = pgInstall)) and FSearched and (GetTickCount - FSearchStart > SearchAgain) then
+  if FSurveyed and (FirstStart or FNew or (FPage = pgInstall)) and FSearched and (GetTickCount - FSearchStart > SearchAgain) then
   begin
     SearchSources;
     if (FLost <> '') and (FFinding = nil) then FindGames;
@@ -2705,7 +2967,7 @@ begin
       '*.iso;*.bin;*.cue;*.img;*.ccd;*.mdf;*.mds';
     Dialog.Options := [ofFileMustExist, ofHideReadOnly, ofNoChangeDir];
     Dialog.InitialDir := Downloads;
-    if Dialog.Execute then OpenSource(Dialog.FileName, FirstStart);
+    if Dialog.Execute then OpenSource(Dialog.FileName, FirstStart or FNew and (FPage <> pgInstall));
   finally
     Dialog.Free;
   end;
@@ -2717,26 +2979,57 @@ var
 begin
   if FWork <> nil then Exit;
   if PickFolder(T('CD drive, copied CD or free assets', 'CD-Laufwerk, kopierte CD oder freie Daten'), Folder) then
-    OpenSource(Folder, FirstStart);
+    OpenSource(Folder, FirstStart or FNew and (FPage <> pgInstall));
 end;
 
 procedure TMainForm.UseClick(Sender: TObject);
+var
+  I: Integer;
 begin
-  FMix := TFlat(Sender).Tag = 2;
-  case TFlat(Sender).Tag of
-    0: FOriginal := AllAssets;
-    1: FOriginal := [];
+  if FPage = pgInstall then
+  begin
+    FMix := TFlat(Sender).Tag = 2;
+    case TFlat(Sender).Tag of
+      0: FOriginal := AllAssets;
+      1: FOriginal := [];
+    end;
+    FNote := '';
+    Refresh_;
+    Exit;
   end;
-  FNote := '';
-  Refresh_;
+  FUnfolded := TFlat(Sender).Tag = 2;
+  case TFlat(Sender).Tag of
+    0: Wish(AllAssets);
+    1: Wish([]);
+  else
+    { One that is installed, else the choice begins with the files of now. }
+    if (FWish = []) or (FWish = AllAssets) then
+      for I := 0 to High(FGames) do
+        with FGames[I].Data do
+          if (Original <> []) and (Original <> AllAssets) and
+            (FindMix(FGames, I, Original, FSettings.Build, FSettings.German, True) >= 0) then
+          begin
+            Wish(Original);
+            Exit;
+          end;
+    Refresh_;
+  end;
 end;
 
 procedure TMainForm.AssetClick(Sender: TObject);
 var
   Asset: TAssetType;
+  Original: TAssetTypes;
 begin
+  if FPage = pgInstall then Original := FOriginal else Original := FWish;
   Asset := TAssetType(TFlat(Sender).Tag div 2);
-  if Odd(TFlat(Sender).Tag) then Include(FOriginal, Asset) else Exclude(FOriginal, Asset);
+  if Odd(TFlat(Sender).Tag) then Include(Original, Asset) else Exclude(Original, Asset);
+  if FPage <> pgInstall then
+  begin
+    Wish(Original);
+    Exit;
+  end;
+  FOriginal := Original;
   Refresh_;
 end;
 
@@ -2763,21 +3056,15 @@ begin
   FTargetText.Text := WithSlash(Folder) + ExtractFileName(FDefaultTarget);
 end;
 
-procedure TMainForm.Install(Play: Boolean);
+procedure TMainForm.Install(Original: TAssetTypes; const Into: string; Play: Boolean);
+var
+  Problem: string;
 begin
   if FWork <> nil then Exit;
-  { For the first start the page has not made a plan. }
-  if FPage <> pgInstall then
+  Problem := FInstaller.Problem('', Original);
+  if Problem <> '' then
   begin
-    FTarget := '';
-    FProblemKey := '';
-    FPage := pgInstall;
-    RefreshInstall;
-    FPage := pgPlay;
-  end;
-  if FProblem <> '' then
-  begin
-    Say_(FProblem);
+    Say_(Problem);
     Refresh_;
     Exit;
   end;
@@ -2785,13 +3072,9 @@ begin
   FNote := '';
   FThenPlay := Play;
   FWork := TInstall.Create(FJobs, InstallDone);
-  with TInstall(FWork) do
-  begin
-    Installer := FInstaller;
-    Original := FOriginal;
-    Into := FTarget;
-    if Into = '' then Into := FDefaultTarget;
-  end;
+  TInstall(FWork).Installer := FInstaller;
+  TInstall(FWork).Original := Original;
+  TInstall(FWork).Into := Into;
   FWork.Resume;
   Refresh_;
 end;
@@ -2812,8 +3095,9 @@ begin
     FGames[High(FGames)] := Game;
     FKnown.Insert(0, Into);
     FSettings.Folder := Into;
-    FSettings.Build := gbPlus;
+    if not (FSettings.Build in Game.Builds) then FSettings.Build := gbPlus;
     FFindText := '';
+    FNew := False;
   end;
   Changed;
   ShowPage(pgPlay);

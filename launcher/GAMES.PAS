@@ -54,6 +54,8 @@ const
   { Earlier names of the Plus program: for LAN games until 0.26.0, and until 0.30.0. }
   OldPrograms: array[0..1] of string = ('HOLIDAY32MP.EXE', 'HOLIDAY32HD.EXE');
   AllAssets = [Low(TAssetType)..High(TAssetType)];
+  { The end of a folder's name while a game is installed into it. }
+  Unfinished = '.part';
   { The free files of these types do not fit the original game. }
   ClassicOriginals = [atGraphics, atRules];
   { One file of each type. Both CDs have it in this size, the free assets in another. }
@@ -105,8 +107,10 @@ function GameData(const Folder: string): TGameData;
 function DataTitle(const Data: TGameData): string;
 { For a mix: which types are original. }
 function DataDetails(const Data: TGameData): string;
-{ The first complete game with these original files, free ones for the rest, and at least these languages, or -1. }
-function SameGame(const Games: TGames; Original: TAssetTypes; English, German: Boolean): Integer;
+{ A complete game with exactly these original files and free ones for the rest, in this language and with this program if
+  such a game can have it, or -1. Current goes first. }
+function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
+  AnyLanguage: Boolean = False): Integer;
 function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
@@ -418,7 +422,8 @@ var
 
   procedure Check(const Folder: string);
   begin
-    if (Found.IndexOf(Folder) < 0) and IsGame(Folder) then Found.Add(Folder);
+    if (Found.IndexOf(Folder) < 0) and (CompareText(ExtractFileExt(Folder), Unfinished) <> 0) and IsGame(Folder) then
+      Found.Add(Folder);
   end;
 
   procedure CheckSubfolders(const Parent: string);
@@ -649,14 +654,26 @@ begin
   end;
 end;
 
-function SameGame(const Games: TGames; Original: TAssetTypes; English, German: Boolean): Integer;
-var
-  I: Integer;
+function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
+  AnyLanguage: Boolean): Integer;
+
+  function Has(const Game: TGame): Boolean;
+  var
+    Needed: TBuild;
+  begin
+    Needed := Build;
+    if not Builds[Build].Win32 or not Fits(Game.Data, Build) then Needed := gbPlus;
+    Result := (Game.Data.Original = Original) and (Game.Data.Free = AllAssets - Original) and (Needed in Game.Builds) and
+      (Game.Missing[Needed] = '') and ((German or AnyLanguage) and (Needed in Game.German) or
+      (not German or AnyLanguage) and (Needed in Game.English));
+  end;
+
 begin
+  Result := Current;
+  if (Current >= 0) and Has(Games[Current]) then Exit;
+  for Result := 0 to High(Games) do
+    if Has(Games[Result]) then Exit;
   Result := -1;
-  for I := High(Games) downto 0 do
-    if (Games[I].Data.Original = Original) and (Games[I].Data.Free = AllAssets - Original) and
-      (Games[I].Data.English or not English) and (Games[I].Data.German or not German) then Result := I;
 end;
 
 function DataDetails(const Data: TGameData): string;

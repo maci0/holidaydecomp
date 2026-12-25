@@ -42,6 +42,8 @@ type
   end;
   { False stops the installation. }
   TInstallProgress = function(Percent: Integer; const FileName: string): Boolean of object;
+  { What it takes to play a game with certain original files: nothing, an installation, or a source that is not there. }
+  TChoice = (chInstalled, chNew, chNoOriginal, chNoFree, chBroken);
   TInstaller = class
   private
     FSources: array[TSourceKind] of TAssetSource;
@@ -51,6 +53,7 @@ type
     procedure Plan(Original: TAssetTypes);
     function GermanTable(const Name: string): string;
   public
+    AddPrograms: procedure(const Folder: string); { for an Install without Programs, or nil }
     destructor Destroy; override;
     { Replaces the source of the same kind. }
     function Add(const Path: string): TSourceKind;
@@ -63,13 +66,21 @@ type
     function Count: Integer;
     procedure Remove(Kind: TSourceKind);
     function SourcePath(Kind: TSourceKind): string;
-    { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL; with '' the caller adds
-      them. Target must not exist; a failed or stopped installation leaves nothing behind. }
+    { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL; with '' AddPrograms
+      brings them. Target must not exist. It gets its name when the game is complete: a failed or stopped installation
+      leaves nothing behind, and one that was killed leaves a folder with the end Unfinished, which the next one removes. }
     procedure Install(const Programs, Target: string; Original: TAssetTypes; Progress: TInstallProgress);
     { '' if Install can start with these choices, else why not. }
     function Problem(const Programs: string; Original: TAssetTypes): string;
     { Of the finished game. }
     function Languages(Original: TAssetTypes): string;
+    function Speaks(Original: TAssetTypes; German: Boolean): Boolean;
+    { Of the files in the last plan, which Problem makes. }
+    function Bytes: Int64;
+    { Game is the installed one to switch to, or -1. Problem is '' or why chBroken cannot be installed. A game in the other
+      language counts if the sources have no better one. }
+    function Choose(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
+      var Game: Integer; var Lack: string): TChoice;
     { A word for the name of its folder. }
     function ShortName(Original: TAssetTypes): string;
   end;
@@ -722,13 +733,49 @@ begin
   end;
 end;
 
+function TInstaller.Speaks(Original: TAssetTypes; German: Boolean): Boolean;
+begin
+  Result := not (atRules in Original) or (FSources[skEnglish] <> nil) and (not German or
+    FSources[skEnglish].Has('DEUTSCH\START.TXT')) or German and (FSources[skGerman] <> nil);
+end;
+
 function TInstaller.Languages(Original: TAssetTypes): string;
 begin
-  if not (atRules in Original) or ((FSources[skEnglish] <> nil) and
-    ((FSources[skGerman] <> nil) or FSources[skEnglish].Has('DEUTSCH\START.TXT'))) then
-    Result := 'English, Deutsch'
-  else if FSources[skEnglish] <> nil then Result := 'English'
-  else Result := 'Deutsch';
+  if not Speaks(Original, False) then Result := 'Deutsch'
+  else if Speaks(Original, True) then Result := 'English, Deutsch'
+  else Result := 'English';
+end;
+
+function TInstaller.Bytes: Int64;
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := 0 to FPlan.Count - 1 do
+    Result := Result + TAssetSource(FPlan.Objects[I]).Size(Copy(FPlan[I], Pos('=', FPlan[I]) + 1, MaxInt));
+end;
+
+function TInstaller.Choose(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
+  var Game: Integer; var Lack: string): TChoice;
+begin
+  Result := chInstalled;
+  Lack := '';
+  Game := FindMix(Games, Current, Original, Build, German);
+  if Game >= 0 then Exit;
+  if (Original <> []) and (FSources[skGerman] = nil) and (FSources[skEnglish] = nil) then Result := chNoOriginal
+  else if (Original <> AllAssets) and (FSources[skFree] = nil) then Result := chNoFree
+  else
+  begin
+    Lack := Problem('', Original);
+    if Lack <> '' then Result := chBroken
+    else
+    begin
+      Result := chNew;
+      if Speaks(Original, German) then Exit;
+    end;
+  end;
+  Game := FindMix(Games, Current, Original, Build, German, True);
+  if Game >= 0 then Result := chInstalled;
 end;
 
 function TInstaller.ShortName(Original: TAssetTypes): string;
@@ -770,10 +817,13 @@ begin
 end;
 
 procedure TInstaller.Install(const Programs, Target: string; Original: TAssetTypes; Progress: TInstallProgress);
+const
+  FILE_FLAG_DELETE_ON_CLOSE = $04000000;
 var
-  Into, Name, From, FileName: string;
+  Into, Part, Name, From, FileName: string;
   Total, Done, Free, Whole: Int64;
   I: Integer;
+  Lock: THandle;
   Build: TBuild;
   Source: TAssetSource;
 
@@ -791,7 +841,7 @@ var
 
   procedure CopyProgram(const Name: string);
   begin
-    if not CopyFile(PChar(WithSlash(Programs) + Name), PChar(Into + '\' + Name), True) then
+    if not CopyFile(PChar(WithSlash(Programs) + Name), PChar(Part + '\' + Name), True) then
       raise Exception.Create(Name + ': ' + SysErrorMessage(GetLastError));
   end;
 
@@ -801,13 +851,18 @@ begin
   Into := ExcludeTrailingPathDelimiter(ExpandFileName(Target));
   if FileExists(Into) or DirectoryExists(Into) then
     raise Exception.Create(Into + Local(' already exists.', ' ist schon vorhanden.'));
-  Total := 1;
-  for I := 0 to FPlan.Count - 1 do
-    Total := Total + TAssetSource(FPlan.Objects[I]).Size(From_(I));
-  if not ForceDirectories(Into) then
-    raise Exception.Create(Into + Local(' cannot be created.', ' kann nicht angelegt werden.'));
+  Total := Bytes + 1;
+  Part := Into + Unfinished;
+  ForceDirectories(ExtractFileDir(Into));
+  { Another launcher may be at work on the same folder. }
+  Lock := CreateFile(PChar(Into + '.lock'), GENERIC_WRITE, 0, nil, CREATE_ALWAYS,
+    FILE_ATTRIBUTE_TEMPORARY or FILE_FLAG_DELETE_ON_CLOSE, 0);
+  if Lock = INVALID_HANDLE_VALUE then raise Exception.Create(Into + ': ' + SysErrorMessage(GetLastError));
   try
-    if GetDiskFreeSpaceEx(PChar(Into), Free, Whole, nil) and (Free < Total + 16 * 1024 * 1024) then
+    if DirectoryExists(Part) then RemoveTree(Part);
+    if not ForceDirectories(Part) then
+      raise Exception.Create(Into + Local(' cannot be created.', ' kann nicht angelegt werden.'));
+    if GetDiskFreeSpaceEx(PChar(Part), Free, Whole, nil) and (Free < Total + 16 * 1024 * 1024) then
       raise Exception.CreateFmt(Local('The game needs %d MB of free space.', 'Das Spiel braucht %d MB freien Speicher.'),
         [Total div (1024 * 1024) + 16]);
     Done := 0;
@@ -817,28 +872,44 @@ begin
       From := From_(I);
       Source := TAssetSource(FPlan.Objects[I]);
       if not Progress(Done * 100 div Total, Name) then Abort;
-      ForceDirectories(Into + '\' + ExtractFileDir(Name));
+      ForceDirectories(Part + '\' + ExtractFileDir(Name));
       FileName := ExtractFileName(Name);
       if (Source.Kind = skGerman) and (Copy(Name, 1, 8) = 'DEUTSCH\') and
         ((FileName = 'SZENARIO.TXT') or (FileName = 'SCHLUSS.TXT') or (FileName = 'SONSTIGE.TXT')) then
-        WriteText(Into + '\' + Name, GermanTable(FileName))
-      else Source.Copy(From, Into + '\' + Name);
+        WriteText(Part + '\' + Name, GermanTable(FileName))
+      else Source.Copy(From, Part + '\' + Name);
       Done := Done + Source.Size(From);
     end;
     if Programs <> '' then
     begin
       for Build := gbPlus to gbGerman32 do
-        if HasBuild(Programs, Build) and Fits(GameData(Into), Build) then
+        if HasBuild(Programs, Build) and Fits(GameData(Part), Build) then
           CopyProgram(Builds[Build].FileName);
       CopyProgram('WAVEMIX.DLL');
     end;
-    PrepareFolder(Into);
-    Progress(100, '');
+    PrepareFolder(Part);
+    if (Programs = '') and Assigned(AddPrograms) then
+    begin
+      AddPrograms(Part);
+      Name := MissingPart(Part, gbPlus);
+      if Name <> '' then raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + WithSlash(Into) + Name);
+    end;
+    if not Progress(100, '') then Abort;
+    { A virus scanner can hold a new file for a moment. }
+    I := 0;
+    while not MoveFile(PChar(Part), PChar(Into)) do
+    begin
+      if I = 50 then raise Exception.Create(Into + ': ' + SysErrorMessage(GetLastError));
+      Inc(I);
+      Sleep(100);
+    end;
   except
     ReleaseSources;
-    RemoveTree(Into);
+    RemoveTree(Part);
+    CloseHandle(Lock);
     raise;
   end;
+  CloseHandle(Lock);
   ReleaseSources;
 end;
 

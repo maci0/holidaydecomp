@@ -239,15 +239,6 @@ begin
   Check(BestGame(Games, 'C:\games\gone', gbPlus) = 2, 'a game beside one that is gone');
   Check(BestGame(Games, 'E:\gone', gbPlus) = 1, 'a complete game');
   Check((BuildOf(Games[2], gbPlus) = gbGerman32) and (BuildOf(Games[1], gbGerman16) = gbPlus), 'a version it has');
-  Games[1].Data.Original := AllAssets;
-  Games[1].Data.German := True;
-  Games[2].Data.Free := AllAssets;
-  Games[2].Data.English := True;
-  Games[2].Data.German := True;
-  Check(SameGame(Games, [], True, True) = 2, 'the free game is installed');
-  Check(SameGame(Games, AllAssets, False, True) = 1, 'the German CD is installed');
-  Check(SameGame(Games, AllAssets, True, True) = -1, 'both CDs are not installed');
-  Check(SameGame(Games, [atMusic], True, True) = -1, 'this mix is not installed');
 end;
 
 procedure CheckPaint;
@@ -537,6 +528,193 @@ begin
   Check(not DirectoryExists(Base), 'removed folder');
 end;
 
+type
+  { Stops an installation halfway. }
+  TBrake = class
+    Last: Integer;
+    function Progress(Percent: Integer; const FileName: string): Boolean;
+  end;
+
+function TBrake.Progress(Percent: Integer; const FileName: string): Boolean;
+begin
+  Last := Percent;
+  Result := Percent < 50;
+end;
+
+{ Lets it finish. }
+type
+  TQuiet = class
+    function Progress(Percent: Integer; const FileName: string): Boolean;
+  end;
+
+function TQuiet.Progress(Percent: Integer; const FileName: string): Boolean;
+begin
+  Result := True;
+end;
+
+procedure AddTestPrograms(const Folder: string);
+begin
+  MakeFile(Folder + '\HOLIDAYPLUS.EXE', 9);
+  MakeFile(Folder + '\WAVEMIX.DLL', 9);
+end;
+
+procedure AddNoPrograms(const Folder: string);
+begin
+end;
+
+{ The choice of original and free files on the Play page. }
+procedure CheckMixes;
+const
+  Movies: array[0..23] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE', 'ABSURFER',
+    'HAITAUCH', 'MISS', 'OEL', 'PIRANHAS', 'PLEITE', 'RATTEN', 'SAUFBIER', 'SPRENG', 'TITEL', 'TENNIS', 'ABFRIES', 'ABCAMPER',
+    'ABBBONLY', 'ABPRWUND', 'ABHURRY', 'ABCHALLE');
+  { As in the setup of a player who has the German CD and the free version. }
+  Mixed = [atMovies, atSpeech, atRules];
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Base, Lack: string;
+  Installer: TInstaller;
+  Games: TGames;
+  Brake: TBrake;
+  I, Game: Integer;
+  Added, Known, Found: TStringList;
+  Failed: Boolean;
+  Quiet: TQuiet;
+
+  { A source with every file that an installation needs. }
+  procedure MakeSource(const Folder: string; Free: Boolean);
+  var
+    I: Integer;
+    Asset: TAssetType;
+  begin
+    MakeFile(Folder + '\TEXTE\START.TXT', 5);
+    MakeFile(Folder + '\GRAFIK\FONT.BMP', 5);
+    MakeFile(Folder + '\MAPS\TUTORIAL.MAP', 5);
+    MakeFile(Folder + '\MUSIK\HOLIDAY.MID', 5);
+    MakeFile(Folder + '\SZENARIO\GELD.HIS', 5);
+    for I := Low(Movies) to High(Movies) do MakeFile(Folder + '\FILMHI\' + Movies[I] + '.AVI', 5);
+    { Some of the files above mark a type, by their size. }
+    for Asset := Low(TAssetType) to High(TAssetType) do
+      if Free then MakeFile(Folder + '\' + MarkNames[Asset], 100)
+      else MakeFile(Folder + '\' + MarkNames[Asset], MarkSizes[Asset]);
+    if not Free then Exit;
+    MakeFile(Folder + '\UPGRADE\DATWIN1D.BMP', 5);
+    MakeFile(Folder + '\UPGRADE\SZENARIO.TXT', 5);
+    MakeFile(Folder + '\DEUTSCH\START.TXT', 5);
+    MakeFile(Folder + '\SPRACHE1\ALARM.WAV', 5);
+  end;
+
+  function Choice(Original: TAssetTypes; Build: TBuild = gbPlus; German: Boolean = True): TChoice;
+  begin
+    Result := Installer.Choose(Games, 0, Original, Build, German, Game, Lack);
+  end;
+
+  { '' or why the installation failed. }
+  function Install(const Name: string; Original: TAssetTypes; Progress: TInstallProgress): string;
+  begin
+    Result := '';
+    try
+      Installer.Install('', Base + '\play\' + Name, Original, Progress);
+    except
+      on EAbort do Result := 'stopped';
+      on E: Exception do Result := E.Message;
+    end;
+  end;
+
+begin
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Base := WithSlash(Buffer) + 'launchmix' + IntToStr(GetCurrentProcessId);
+  Installer := TInstaller.Create;
+  Installer.AddPrograms := AddTestPrograms;
+  Brake := TBrake.Create;
+  Quiet := TQuiet.Create;
+  Added := TStringList.Create;
+  Known := TStringList.Create;
+  Found := TStringList.Create;
+  try
+    MakeSource(Base + '\cd', False);
+    MakeSource(Base + '\free', True);
+    { Two games: the German CD, and a mix. }
+    SetLength(Games, 2);
+    for I := 0 to 1 do
+    begin
+      Games[I].Folder := Base + '\play\' + IntToStr(I);
+      Games[I].Builds := [gbPlus];
+      Games[I].German := [gbPlus];
+      Games[I].Data.German := True;
+    end;
+    Include(Games[0].Builds, gbGerman32);
+    Include(Games[0].German, gbGerman32);
+    Games[0].Data.Original := AllAssets;
+    Games[1].Data.Original := Mixed;
+    Games[1].Data.Free := AllAssets - Mixed;
+    { What is installed needs no source. }
+    Check((Choice(AllAssets) = chInstalled) and (Game = 0), 'mix: the original game is installed');
+    Check((Choice(Mixed) = chInstalled) and (Game = 1), 'mix: this mix is installed');
+    Check((Choice(AllAssets, gbGerman32) = chInstalled) and (Game = 0), 'mix: with the classic program');
+    Check((Choice(Mixed, gbGerman32) = chInstalled) and (Game = 1), 'mix: one that the classic program cannot use');
+    { The sources that are missing. }
+    Check(Choice([]) = chNoFree, 'mix: no free files');
+    Check(Choice([atMovies]) = chNoOriginal, 'mix: no CD');
+    Installer.Add(Base + '\cd');
+    Check(Choice([atMovies]) = chNoFree, 'mix: a CD, but no free files');
+    Installer.Remove(skGerman);
+    Installer.Add(Base + '\free');
+    Check(Choice([atMovies]) = chNoOriginal, 'mix: free files, but no CD');
+    Check((Choice([]) = chNew) and (Installer.Bytes > 0), 'mix: the free version can be installed');
+    { A game in the other language is better than none, and no reason against a new one in this language. }
+    Check((Choice(AllAssets, gbPlus, False) = chInstalled) and (Game = 0), 'mix: German is better than nothing');
+    Installer.Add(Base + '\cd');
+    Check((Choice(AllAssets, gbPlus, False) = chInstalled) and (Game = 0), 'mix: the German CD speaks no English');
+    Check(Choice([atMovies], gbPlus, False) = chNew, 'mix: free texts speak English');
+    Check(Choice([atMovies]) = chNew, 'mix: this one can be installed');
+    { A game that is not whole does not count. }
+    Games[1].Missing[gbPlus] := 'MAPS';
+    Check(Choice(Mixed) = chNew, 'mix: half a game does not count');
+    Games[1].Missing[gbPlus] := '';
+    Exclude(Games[1].Data.Free, atMusic);
+    Check(Choice(Mixed) = chNew, 'mix: a game without its music does not count');
+    { A stopped installation leaves nothing, and nothing that looks like a game. }
+    Known.Add(Base + '\play\mine');
+    Check((Install('stopped', [atMovies], Brake.Progress) = 'stopped') and (Brake.Last >= 50), 'mix: stopped');
+    Check(not DirectoryExists(Base + '\play\stopped') and not DirectoryExists(Base + '\play\stopped' + Unfinished) and
+      not FileExists(Base + '\play\stopped.lock'), 'mix: a stopped installation leaves nothing');
+    Installer.AddPrograms := AddNoPrograms;
+    Check(Pos('HOLIDAYPLUS.EXE', Install('failed', [atMovies], Quiet.Progress)) > 0, 'mix: failed');
+    Check(not DirectoryExists(Base + '\play\failed') and not DirectoryExists(Base + '\play\failed' + Unfinished),
+      'mix: a failed installation leaves nothing');
+    Installer.AddPrograms := AddTestPrograms;
+    { One that was killed, with everything a game has but its name. }
+    MakeSource(Base + '\play\killed' + Unfinished, True);
+    AddTestPrograms(Base + '\play\killed' + Unfinished);
+    MakeFile(Base + '\play\killed' + Unfinished + '\OLD.TXT', 5);
+    FindFolders(Base, Base, Added, Known, Found);
+    Check(Found.Count = 0, 'mix: a killed installation is no game');
+    { A whole one. The folders of other games stay as they are. }
+    MakeFile(Base + '\play\mine\SAVE.HIS', 5);
+    Check(Install('killed', [atMovies], Quiet.Progress) = '', 'mix: installed');
+    Check(not DirectoryExists(Base + '\play\killed' + Unfinished) and not FileExists(Base + '\play\killed\OLD.TXT'),
+      'mix: the rest of a killed installation is gone');
+    FindFolders(Base, Base, Added, Known, Found);
+    Check((Found.Count = 1) and (Found[0] = Base + '\play\killed'), 'mix: the new game is found');
+    SetLength(Games, 3);
+    Games[2] := Survey(Base + '\play\killed');
+    Check((Choice([atMovies]) = chInstalled) and (Game = 2), 'mix: and used the next time');
+    Check((Choice([atMovies], gbPlus, False) = chInstalled) and (Game = 2), 'mix: also in English');
+    Failed := Install('mine', [atMovies], Quiet.Progress) <> '';
+    Check(Failed and FileExists(Base + '\play\mine\SAVE.HIS'), 'mix: never into a folder that is there');
+  finally
+    Found.Free;
+    Known.Free;
+    Added.Free;
+    Quiet.Free;
+    Brake.Free;
+    Installer.Free;
+    RemoveTree(Base);
+  end;
+  Check(not DirectoryExists(Base), 'mix: removed folder');
+end;
+
 var
   Host, Guest, Third: TLobby;
   HostEars, GuestEars, ThirdEars: TEars;
@@ -726,6 +904,7 @@ begin
   CheckTunnel;
   try
     CheckData;
+    CheckMixes;
     CheckProtocol;
   except
     on E: Exception do Check(False, E.Message);

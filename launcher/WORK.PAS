@@ -362,13 +362,9 @@ end;
 
 procedure TInstall.Work;
 begin
-  { UnpackPrograms brings the programs. }
+  Installer.AddPrograms := UnpackPrograms;
   Installer.Install('', Into, Original, Report);
-  UnpackPrograms(Into);
   Game := Survey(Into);
-  if Game.Missing[gbPlus] = '' then Exit;
-  RemoveTree(Into);
-  raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + WithSlash(Into) + Game.Missing[gbPlus]);
 end;
 
 procedure TStart.Work;
