@@ -1390,7 +1390,7 @@ begin
       end;
     end;
     if not Found then
-      HELP.CollapseControlHeight(TControl(@GFX.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
+      HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   end;
   if {$IFDEF MULTIPLAYER}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[1] = 0)
     {$IFDEF MULTIPLAYER}){$ENDIF} then

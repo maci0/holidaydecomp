@@ -43,7 +43,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SCHIRM.PauseMainAnimationTimer;
-  HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
+  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   DATEN.SaveAndDisableOtherWindows(11);
   ClientHeight := 210;
   ClientWidth := 350;

@@ -465,9 +465,18 @@ def _linked_symbols():
                        'TExtendedToggleCallbacks.Draw', 'TExtendedToggleCallbacks.OnStateChange')),
             ('DATMENU', ('IsValidSaveFileBaseName', 'TFileList.HandlePointerEvent',
                          'TFileList.Activate', 'TFileListUpButton.Activate',
-                         'TFileListDownButton.Activate', 'TFileNameInput.Activate')),
+                         'TFileListDownButton.Activate', 'TFileNameInput.Activate',
+                         'TDateimenue.RestoreFileMenuRegionBackground',
+                         'TDateimenue.DrawPressedFileMenuButtonCaption',
+                         'TDateimenue.DrawFileMenuButtonCaption',
+                         'TDateimenue.RestoreFileMenuButton',
+                         'TDateimenue.DrawPressedFileMenuButton',
+                         'TDateimenue.ActivateFileMenuSave',
+                         'TDateimenue.LoadSelectedFileMenuGame',
+                         'TDateimenue.PopulateFileMenuMapList',
+                         'TDateimenue.DrawFileMenuCaptions')),
             ('HELP', ('THelpform.InitializeContextHintWindow', 'THelpform.ReleaseContextHintBitmap',
-                      'THelpform.ShowContextHint')),
+                      'THelpform.ShowContextHint', 'THelpform.CollapseControlHeight')),
             ('HIGHSCOR', ('THighScoreCloseButton.Activate',
                          'THighScoreBackButton.Activate',
                          'THighScoreClearButton.Activate',
@@ -5598,7 +5607,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(calls[owner, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(native_calls[segment, start + site], (8, 0x3EAD))
-                self.assertEqual(calls[owner, entry + site], symbols['HELP.CollapseControlHeight'])
+                self.assertEqual(calls[owner, entry + site], symbols['HELP.THelpform.CollapseControlHeight'])
                 self.assertEqual(reference[site - 6:site], bytes.fromhex('c43e42730657'))
                 self.assertEqual(actual[site - 2:site], bytes.fromhex('0657'))
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
@@ -5662,7 +5671,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['CollapseControlHeight']
+        owner, entry = symbols['THelpform.CollapseControlHeight']
         record = native.native.segment_records[8]
         self.assertEqual(0x3EAD + 25, len(native.segments[8].data))
         self.assertEqual(record.min_allocation, record.length + 1)
@@ -7042,8 +7051,8 @@ class NativeRecoveryTest(unittest.TestCase):
                   + [''] * 5 + ['Anotrian', "Dub'o'What?", "Floatin'", 'Samba do...',
                                  'Ukanchi', 'Cuban Memories', 'Holiday Island'] + [''] * 29),
                  (2, 0x25DC, 270, 96, 'DATEN.ReturnToStartMenu', ['Last.map', 'holiday.mid']),
-                 (8, 0x0E03, 287, 102, 'DATMENU.ActivateFileMenuSave', ['.map', 'Dateiname ungültig']),
-                 (8, 0x0F27, 137, 46, 'DATMENU.LoadSelectedFileMenuGame', ['.map']),
+                 (8, 0x0E03, 287, 102, 'DATMENU.TDateimenue.ActivateFileMenuSave', ['.map', 'Dateiname ungültig']),
+                 (8, 0x0F27, 137, 46, 'DATMENU.TDateimenue.LoadSelectedFileMenuGame', ['.map']),
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
                  (8, 0x0192, 178, 60, 'DATMENU.TFileList.HandlePointerEvent', []),
@@ -7392,8 +7401,8 @@ class NativeRecoveryTest(unittest.TestCase):
 
         for image, calls, targets, global_slot in (
                 (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),
-                (rebuilt, actual_calls, {symbols['DATMENU.ActivateFileMenuSave']: 'save',
-                                         symbols['DATMENU.LoadSelectedFileMenuGame']: 'load'}, symbols['FileMenuStorage'][1])):
+                (rebuilt, actual_calls, {symbols['DATMENU.TDateimenue.ActivateFileMenuSave']: 'save',
+                                         symbols['DATMENU.TDateimenue.LoadSelectedFileMenuGame']: 'load'}, symbols['FileMenuStorage'][1])):
             receivers = collections.Counter()
             for (owner, site), target in calls.items():
                 if target not in targets:
@@ -7424,14 +7433,14 @@ class NativeRecoveryTest(unittest.TestCase):
                           and target[0] == controls_owner and target[1] in setters]
         self.assertEqual(len(native_setters), 8)
         self.assertEqual(actual_setters, native_setters)
-        owner = symbols['HELP.CollapseControlHeight'][0]
+        owner = symbols['HELP.THelpform.CollapseControlHeight'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TDateimenue'))
         entry = methods['FormShow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = [target for (segment, site), target in sorted(calls[1].items())
                   if segment == owner and entry <= site < entry + size]
         self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
-        self.assertEqual(actual[:2], [symbols['SCHIRM.PauseMainAnimationTimer'], symbols['HELP.CollapseControlHeight']])
+        self.assertEqual(actual[:2], [symbols['SCHIRM.PauseMainAnimationTimer'], symbols['HELP.THelpform.CollapseControlHeight']])
 
     def test_state_file_controllers_match_complete_bodies_and_named_hook_packets(self) -> None:
         import decompile

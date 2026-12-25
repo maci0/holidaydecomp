@@ -573,12 +573,9 @@ end;
 
 { ADDRESS: MAIN 0x000c0789 }
 procedure TOptionenform.ShowOptionsWindow;
-type
-  PControlByte = ^Byte;
 begin
   DATEN.SaveAndDisableOtherWindows(10);
-  { Preserve the native receiver load before passing the control. }
-  HELP.CollapseControlHeight(TControl(@PControlByte(MAP.ContextHintFormSlot.FormPointer)^));
+  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;

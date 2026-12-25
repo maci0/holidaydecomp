@@ -17,7 +17,7 @@ export function retail(m: Machine): Machine | null {
       m.notes = [...notes.slice(0, 2), "The caller that shows TEndeform is outside this slice."];
       break;
     case "app-progress-window":
-      m.notes = [notes[0], "The percent bar is drawn through PMenuControlDispatchView (WASNUN.PAS:140-147)."];
+      m.notes = [notes[0], "The percent bar is drawn through UIBASE.TBitmapPercentIndicator (WASNUN.PAS)."];
       break;
     case "app-program-entry":
       m.summary = "The Win16 program checks the module usage count to refuse a second running copy. The first copy creates the background form, validates installation paths, creates the other seventeen forms and enters Application.Run.";

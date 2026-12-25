@@ -220,7 +220,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             return [number(v) for v in re.findall(r"MAP\.FileMenuState\.PressedRegion = (\$[0-9A-F]+|\d+)", text)]
 
         def redraws(text: str) -> list[int]:
-            return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+),", text)]
+            return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+)\)", text)]
 
         down, main_down = variants(_method("TDateimenue", "DateimenuebildMouseDown"))
         self.assertEqual(hits(down), [1, 20, 22, 18, 9, 11, 14, 16, 2])
@@ -230,17 +230,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(regions(main_up), [1, 18, 20, 16, 9, 11, 14, 2])
         self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
         self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
-        self.assertIn("if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Self)^);", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile;", up)
         delete = up[up.index("else if MAP.FileMenuState.PressedRegion = 14"):up.index("else if MAP.FileMenuState.PressedRegion = 16")]
         self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;", up)
         key_body = _method("TDateimenue", "FormKeyDown")
-        guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Self)^);\n{$ENDIF}"
+        guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile;\n{$ENDIF}"
         self.assertEqual(key_body.count(guarded_delete), 1)
-        key = key_body.replace(guarded_delete, "      Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Self)^);")
+        key = key_body.replace(guarded_delete, "      Ord('D'): DeleteSelectedMapFile;")
         main_key = key_body.replace(guarded_delete, "")
-        self.assertIn("Ord('D'): DeleteSelectedMapFile(PFileMenuControlView(Self)^);", key)
+        self.assertIn("Ord('D'): DeleteSelectedMapFile;", key)
         self.assertLess(key.index("Ord('Q'):"), key.index("Ord('D'):"))
         self.assertLess(key.index("Ord('D'):"), key.index("Ord('N'):"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)
@@ -248,14 +248,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         def build(text: str, arm: int) -> str:
             return re.sub(r"\{\$IFDEF ENGLISH\}\n(.*?)\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}", lambda m: m[arm], text, flags=re.S)
 
-        for symbol, call in (("RestoreFileMenuButton", "DrawFileMenuButtonCaption"),
-                             ("DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
+        for symbol, call in (("TDateimenue.RestoreFileMenuButton", "DrawFileMenuButtonCaption"),
+                             ("TDateimenue.DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
             body = _defined("DATMENU", "procedure " + symbol)
             english, main = build(body, 1), build(body, 2)
             cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[(\d+)\]", english)
             self.assertEqual([(int(a), int(b)) for a, b in cases], expected)
             self.assertNotIn("^[24]", main)
-        body = _defined("DATMENU", "procedure DrawFileMenuCaptions")
+        body = _defined("DATMENU", "procedure TDateimenue.DrawFileMenuCaptions")
         english, main = build(body, 1), build(body, 2)
         calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),[^;]*?\^\[(\d+)\]", english)
         self.assertEqual([(int(a), int(b)) for a, b in calls], expected)

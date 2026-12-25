@@ -104,6 +104,15 @@ class EnglishEndingsTest(unittest.TestCase):
             line = cls.source[:begin].count("\n") + 1
             _, seg, off = min(point for point in points if point[0] >= line)
             cls.symbols[method.casefold()] = {(seg, off)}
+        help_src = (ROOT / "src/main/HELP.PAS").read_text()
+        help_sections = re.findall(r"Line numbers for Help\(HELP\.PAS\) segment Help\s*\n"
+                                   r"(.*?)(?=\nLine numbers for |\Z)", cls.mapping, re.S | re.I)
+        help_points = [(int(ln), int(s, 16), int(o, 16)) for section in help_sections
+                       for ln, s, o in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
+        help_begin = help_src.index("\nbegin\n", help_src.index("procedure THelpform.CollapseControlHeight;")) + 1
+        help_line = help_src[:help_begin].count("\n") + 1
+        _, hseg, hoff = min(point for point in help_points if point[0] >= help_line)
+        cls.symbols["thelpform.collapsecontrolheight"] = {(hseg, hoff)}
         cls.scopes = [(int(s, 16), int(o, 16), int(z, 16), name.upper())
                       for s, o, z, name in re.findall(
                           r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H"
@@ -252,7 +261,7 @@ class EnglishEndingsTest(unittest.TestCase):
                     0x6E: c["DATEN.ScenarioStateFlags"], 0x5098: c["MAP.MusicDirectoryStorage[$7A]"],
                     0x51BC: c["MAP.BitmapPathTail[$8E]"]}
         named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",
-                 (1, 0x3FAB): "CollapseControlHeight", (10, 0x77A): "CloseNewsMonitor",
+                 (1, 0x3FAB): "THelpform.CollapseControlHeight", (10, 0x77A): "CloseNewsMonitor",
                  (3, 0x39CA): "SaveAndDisableOtherWindows", (15, 0xB73): "TSchlussform.InitializeEndingWindow",
                  (9, 0x31ED): "DeactivateWaveMixer"}
         native, code = self.native.seg_bytes(14), self.image.seg_bytes(owner - 1)

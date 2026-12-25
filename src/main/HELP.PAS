@@ -13,8 +13,6 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-procedure CollapseControlHeight(const Control: TControl);
-
 type
   THelpform = class(TForm)
     Bild: TImage;
@@ -25,6 +23,7 @@ type
     procedure InitializeContextHintWindow;
     procedure ReleaseContextHintBitmap;
     procedure ShowContextHint(X, Y: Integer; Kind: ShortInt);
+    procedure CollapseControlHeight;
   end;
 
 implementation
@@ -89,8 +88,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083ead }
-procedure CollapseControlHeight(const Control: TControl);
+procedure THelpform.CollapseControlHeight;
 begin
-  if Control.Height <> 0 then Control.Height := 0;
+  if Height <> 0 then Height := 0;
 end;
 end.

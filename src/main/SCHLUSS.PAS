@@ -686,7 +686,7 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   MusicWasEnabled := DATEN.MusicOptionsView.Enabled;
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StopMusicPlayback;
-  HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
+  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   MONITOR.CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(14);
   InitializeEndingWindow;

@@ -36,7 +36,7 @@ def _english_datmenu_fixture():
         program = work / "ENGLISH.DPR"
         program.write_text(
             "program English; {$F+}\nuses Forms, Controls, ExtCtrls, Graphics, DATMENU, MAP, DATEN, ENDE, COMMONTX, DataVal;\n"
-            "var Menu: TFileMenuControlView; Captured: array[0..3] of Word;\n"
+            "var Captured: array[0..3] of Word;\n"
             " CommonSlots: array[0..8] of Word;\n"
             " BoundsSlots: array[0..8] of Word;\n"
             " ConsumerSlots: array[0..7] of Word; MenuForm: TDateimenue; Key: Word;\n"
@@ -81,13 +81,13 @@ def _english_datmenu_fixture():
             " ConsumerImage.Refresh; ConsumerForm.Hide; ConsumerForm.Show;\n"
             " ConsumerForm.ClientHeight := 16;\nend;\n"
             "procedure RetainFileMenuConsumers;\nbegin\n"
-            " RestoreFileMenuButton(1, @Menu); DrawPressedFileMenuButton(1, @Menu); DrawFileMenuCaptions(@Menu);\n"
+            " MenuForm.RestoreFileMenuButton(1); MenuForm.DrawPressedFileMenuButton(1); MenuForm.DrawFileMenuCaptions;\n"
             " MenuForm.DateimenuebildMouseDown(nil, mbLeft, [], 0, 0);\n"
             " MenuForm.DateimenuebildMouseUp(nil, mbLeft, [], 0, 0);\n"
             " MenuForm.FormKeyDown(nil, Key, []);\nend;\n"
             "begin CaptureBindings; CaptureCommonTextBindings; CaptureBoundsBindings; CaptureConsumerBindings;\n"
             " RetainFileMenuConsumers; CaptureConsumerSdkCalls;\n"
-            " DeleteSelectedMapFile(Menu); InitializeCommonTextResources;\n"
+            " MenuForm.DeleteSelectedMapFile; InitializeCommonTextResources;\n"
             " ReleaseCommonTextResources; end.\n")
         config = load_config(root=ROOT, target="english")
         assert config.compiler_profile == "delphi-1.0"
@@ -104,6 +104,23 @@ def _english_datmenu_fixture():
     for segment, offset, name in re.findall(
             r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$", mapping, re.M):
         symbols.setdefault(name, set()).add((int(segment, 16), int(offset, 16)))
+    datmenu_src = (ROOT / "src/main/DATMENU.PAS").read_text()
+    impl = datmenu_src.index("\nimplementation")
+    sections = re.findall(r"Line numbers for Datmenu\(DATMENU\.PAS\) segment Datmenu\s*\n"
+                          r"(.*?)(?=\nLine numbers for |\Z)", mapping, re.S | re.I)
+    points = [(int(ln), int(s, 16), int(o, 16)) for section in sections
+              for ln, s, o in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
+    for method in ("TDateimenue.RestoreFileMenuRegionBackground", "TDateimenue.DrawPressedFileMenuButtonCaption",
+                   "TDateimenue.DrawFileMenuButtonCaption", "TDateimenue.RestoreFileMenuButton",
+                   "TDateimenue.DrawPressedFileMenuButton", "TDateimenue.ActivateFileMenuSave",
+                   "TDateimenue.LoadSelectedFileMenuGame", "TDateimenue.DeleteSelectedMapFile",
+                   "TDateimenue.PopulateFileMenuMapList", "TDateimenue.DrawFileMenuCaptions"):
+        m = re.search(r"procedure " + re.escape(method) + r"\b", datmenu_src[impl:])
+        assert m is not None, method
+        begin = datmenu_src.index("\nbegin\n", impl + m.start()) + 1
+        line = datmenu_src[:begin].count("\n") + 1
+        _, seg, off = min(point for point in points if point[0] >= line)
+        symbols.setdefault(method, set()).add((seg, off))
     return image, symbols, scopes
 
 
@@ -117,7 +134,7 @@ class EnglishBindingTest(unittest.TestCase):
                  (0x812C9, 103, "PrependFileMenuMapName"),
                  (0x81339, 112, "GetFileMenuMapNameAt"),
                  (0x813AF, 144, "ScanFileMenuMaps"),
-                 (0x8143F, 125, "PopulateFileMenuMapList"))
+                 (0x8143F, 125, "TDateimenue.PopulateFileMenuMapList"))
         english = NeImage(REFERENCES[1])
         german = NeImage(REFERENCES[0])
         words = {
@@ -196,7 +213,7 @@ class EnglishBindingTest(unittest.TestCase):
         self.assertEqual(len(captured), 4)
         language, directory, menu, screen = captured
 
-        segment, entry = unique("DeleteSelectedMapFile")
+        segment, entry = unique("TDateimenue.DeleteSelectedMapFile")
         self.assertEqual(owner((segment, entry)), "DATMENU")
         actual = image.segments[segment - 1].data[entry:entry + 366]
         native_image = NeImage(REFERENCES[1])
@@ -250,7 +267,7 @@ class EnglishBindingTest(unittest.TestCase):
             self.assertEqual(original_calls[9, 0x110C + site], target)
             self.assertEqual(owner(actual_edges[site]), unit)
             excluded.update(range(site + 1, site + 5))
-        for site, name in ((127, "MessageDlg"), (208, "DeleteFile"), (257, "PopulateFileMenuMapList")):
+        for site, name in ((127, "MessageDlg"), (208, "DeleteFile"), (257, "TDateimenue.PopulateFileMenuMapList")):
             self.assertEqual(actual_edges[site], unique(name))
         self.assertEqual(actual_edges[54], actual_edges[79])
         self.assertEqual(actual_edges[79], actual_edges[108])
@@ -452,14 +469,17 @@ class EnglishBindingTest(unittest.TestCase):
         sdk_targets = dict(zip(((29, 0xE60), (30, 0x1F2E), (30, 0x56AC),
                                 (31, 0x22C6), (32, 0x56CE), (32, 0x56E1), (32, 0x2E58)),
                                (probes[0], probes[1], probes[2], *probes[4:]), strict=True))
-        game_names = {(9, 0x327): "RestoreFileMenuRegionBackground", (9, 0x3E5): "DrawPressedFileMenuButtonCaption", (9, 0x460): "DrawFileMenuButtonCaption",
-                      (9, 0x4D9): "RestoreFileMenuButton", (9, 0x5C3): "DrawPressedFileMenuButton", (9, 0x3D8B): "PlaySoundEffect",
+        game_names = {(9, 0x327): "TDateimenue.RestoreFileMenuRegionBackground",
+                      (9, 0x3E5): "TDateimenue.DrawPressedFileMenuButtonCaption",
+                      (9, 0x460): "TDateimenue.DrawFileMenuButtonCaption",
+                      (9, 0x4D9): "TDateimenue.RestoreFileMenuButton",
+                      (9, 0x5C3): "TDateimenue.DrawPressedFileMenuButton", (9, 0x3D8B): "PlaySoundEffect",
                       (7, 0x353B): "DrawBitmapText", (26, 0x1C1B): "HandleTextInputPointer",
                       (26, 0x19D7): "HandleTextInputKeyDown", (5, 0x24B7): "ResumeMainAnimationTimer",
-                      (3, 0x3582): "ReturnToStartMenu", (9, 0xEEF): "ActivateFileMenuSave",
-                      (9, 0x104E): "LoadSelectedFileMenuGame", (9, 0x110C): "DeleteSelectedMapFile"}
+                      (3, 0x3582): "ReturnToStartMenu", (9, 0xEEF): "TDateimenue.ActivateFileMenuSave",
+                      (9, 0x104E): "TDateimenue.LoadSelectedFileMenuGame", (9, 0x110C): "TDateimenue.DeleteSelectedMapFile"}
         game_targets = {target: unique(name) for target, name in game_names.items()}
-        background_segment, background_entry = unique("RestoreFileMenuRegionBackground")
+        background_segment, background_entry = unique("TDateimenue.RestoreFileMenuRegionBackground")
         hit_target = (background_segment, background_entry - 77)
         # The private near helper has no detailed-map symbol. Its complete
         # 77-byte body precedes the named background routine, and its only
@@ -482,10 +502,10 @@ class EnglishBindingTest(unittest.TestCase):
                          bytes(b for i, b in enumerate(actual_hit) if i not in hit_excluded))
         retained = procedure_calls("RetainFileMenuConsumers")
         self.assertEqual(len(retained), 6)
-        self.assertEqual(retained[:3], [unique(name) for name in ("RestoreFileMenuButton", "DrawPressedFileMenuButton", "DrawFileMenuCaptions")])
+        self.assertEqual(retained[:3], [unique(name) for name in ("TDateimenue.RestoreFileMenuButton", "TDateimenue.DrawPressedFileMenuButton", "TDateimenue.DrawFileMenuCaptions")])
         imports = [_far_ordinal_import_sites(item) for item in (reference, image)]
-        cases = ((0x4D9, 234, 101, 6, "RestoreFileMenuButton"), (0x5C3, 443, 186, 6, "DrawPressedFileMenuButton"),
-                 (0x14BC, 212, 85, 4, "DrawFileMenuCaptions"),
+        cases = ((0x4D9, 234, 101, 6, "TDateimenue.RestoreFileMenuButton"), (0x5C3, 443, 186, 6, "TDateimenue.DrawPressedFileMenuButton"),
+                 (0x14BC, 212, 85, 4, "TDateimenue.DrawFileMenuCaptions"),
                  (0x77E, 711, 249, 16, "TDateimenue.DateimenuebildMouseDown"),
                  (0xAC7, 716, 252, 16, "TDateimenue.DateimenuebildMouseUp"),
                  (0x1852, 492, 165, 14, "TDateimenue.FormKeyDown"))
