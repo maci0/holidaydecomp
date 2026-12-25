@@ -1161,8 +1161,8 @@ begin
   for Asset := Low(TAssetType) to High(TAssetType) do
     for Second := False to True do
     begin
-      if Second then FAssets[Asset, Second].Place(Inner + 456 + 114, RowTop + Ord(Asset) * RowStep, 78, High_)
-      else FAssets[Asset, Second].Place(Inner + 456 + 191, RowTop + Ord(Asset) * RowStep, 57, High_);
+      if Second then FAssets[Asset, Second].Place(Inner + 456 + 121, RowTop + Ord(Asset) * RowStep, 73, High_)
+      else FAssets[Asset, Second].Place(Inner + 456 + 193, RowTop + Ord(Asset) * RowStep, 55, High_);
       if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
       FAssets[Asset, Second].Checked := (Asset in Original) = Second;
       Show_(FAssets[Asset, Second], Page and Mix);
