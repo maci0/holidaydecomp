@@ -281,7 +281,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = _free(4, "function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;")
         implementation = _unit("ENDE").split("\nimplementation\n", 1)[1]
         self.assertIn("TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;", implementation)
-        self.assertEqual(body.count("PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex]."), 4)
+        self.assertEqual(body.count("EndMenuBounds.Rows[RegionIndex]."), 4)
         self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:

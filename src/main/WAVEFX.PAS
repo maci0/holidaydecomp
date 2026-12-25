@@ -42,6 +42,9 @@ function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; 
 const
   StereoVolumeHighWordScale = $10000;
 
+var
+  WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
+
 procedure SetWaveOutputVolume(Volume: LongInt);
 var
   WaveResult: Word;
@@ -49,9 +52,9 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume :=
+    WaveMixer.StereoVolume :=
       MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * StereoVolumeHighWordScale;
-    WaveResult := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume);
+    WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
   end;
 end;
 
@@ -62,29 +65,29 @@ var
 begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume :=
+    WaveMixer.StereoVolume :=
       MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
-    WaveResult := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume);
+    WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
   end;
 end;
 
 procedure DeactivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
+    WaveMixer.Active then
   begin
-    WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0, 0, WaveMixAll);
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active :=
-      WaveMixActivate(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0) <> 0;
+    WaveMixFlushChannel(WaveMixer.MixSession, 0, 0, WaveMixAll);
+    WaveMixer.Active :=
+      WaveMixActivate(WaveMixer.MixSession, 0) <> 0;
   end;
 end;
 
 procedure ActivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    not PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active :=
-      WaveMixActivate(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 1) = 0;
+    not WaveMixer.Active then
+    WaveMixer.Active :=
+      WaveMixActivate(WaveMixer.MixSession, 1) = 0;
 end;
 
 procedure ShutdownWaveMixer;
@@ -94,13 +97,13 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
-    if PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession = 0 then Exit;
-    WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0, 0, WaveMixAll);
+    if WaveMixer.MixSession = 0 then Exit;
+    WaveMixCloseChannel(WaveMixer.MixSession, 0, 0, WaveMixAll);
     for WaveIndex := 1 to MAP.SoundEffectCount do
-      if PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Waves[WaveIndex] <> 0 then
-        WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession,
-          PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Waves[WaveIndex]);
-    WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession);
+      if WaveMixer.Waves[WaveIndex] <> 0 then
+        WaveMixFreeWave(WaveMixer.MixSession,
+          WaveMixer.Waves[WaveIndex]);
+    WaveMixCloseSession(WaveMixer.MixSession);
   end;
 end;
 
@@ -236,12 +239,12 @@ begin
     if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
-      Playback.MixSession := PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession;
+      Playback.MixSession := WaveMixer.MixSession;
       Playback.NotifyWindow := 0;
       Playback.Flags := WaveMixUseLruChannel;
       Playback.Loops := 0;
       Playback.Channel := 0;
-      Playback.Wave := PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Waves[EffectIndex];
+      Playback.Wave := WaveMixer.Waves[EffectIndex];
       WaveMixPlay(Playback);
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] :=
         PSoundReplayDelayTable(@ReplayDelayTableBase)^[EffectIndex];

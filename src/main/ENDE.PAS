@@ -53,23 +53,27 @@ type
     Left, Top, Right, Bottom: SmallInt;
   end;
   TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
-  PEndMenuBoundsRows = ^TEndMenuBoundsRows;
+  TFileAndEndMenuBounds = packed record
+    FileMenuPrefix: array[0..DATEN.EndMenuBoundsOffset - 1] of Byte;
+    Rows: TEndMenuBoundsRows;
+  end;
 
-{$IFDEF HD_WIN32}
 var
+{$IFDEF HD_WIN32}
   { Win32 links the native prefixes and continuation separately. }
   FileEndMenuBoundsBytes: array[0..DATEN.EndMenuBoundsOffset + SizeOf(TEndMenuBoundsRows) - 1] of Byte;
 {$ENDIF}
+  EndMenuBounds: TFileAndEndMenuBounds absolute FileEndMenuBoundsBytes;
 
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
 function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
 begin
   PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex].Top,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex].Right,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex].Bottom);
+    EndMenuBounds.Rows[RegionIndex].Left,
+    EndMenuBounds.Rows[RegionIndex].Top,
+    EndMenuBounds.Rows[RegionIndex].Right,
+    EndMenuBounds.Rows[RegionIndex].Bottom);
 end;
 {$F+}
 
@@ -85,25 +89,25 @@ begin
   DestinationDC := EndeImage.Canvas.Handle;
 {$ENDIF}
   WinProcs.BitBlt(DestinationDC,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 1,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
+    EndMenuBounds.Rows[ButtonIndex].Left,
+    EndMenuBounds.Rows[ButtonIndex].Top,
+    EndMenuBounds.Rows[ButtonIndex].Right -
+      EndMenuBounds.Rows[ButtonIndex].Left + 1,
+    EndMenuBounds.Rows[ButtonIndex].Bottom -
+      EndMenuBounds.Rows[ButtonIndex].Top + 1,
     SourceDC,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top, SRCCOPY);
+    EndMenuBounds.Rows[ButtonIndex].Left,
+    EndMenuBounds.Rows[ButtonIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00043588 }
 procedure TEndeform.DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
   {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 3,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 2,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left{$IFDEF HD} - 4{$ENDIF},
+    EndMenuBounds.Rows[ButtonIndex].Left + 3,
+    EndMenuBounds.Rows[ButtonIndex].Top + 2,
+    EndMenuBounds.Rows[ButtonIndex].Right -
+      EndMenuBounds.Rows[ButtonIndex].Left{$IFDEF HD} - 4{$ENDIF},
     1, TextAlignCenter, Caption);
 end;
 
@@ -111,10 +115,10 @@ end;
 procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
   {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 2,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left{$IFDEF HD} - 4{$ENDIF},
+    EndMenuBounds.Rows[ButtonIndex].Left + 2,
+    EndMenuBounds.Rows[ButtonIndex].Top + 1,
+    EndMenuBounds.Rows[ButtonIndex].Right -
+      EndMenuBounds.Rows[ButtonIndex].Left{$IFDEF HD} - 4{$ENDIF},
     1, TextAlignCenter, Caption);
 end;
 
@@ -149,12 +153,12 @@ begin
     6, 4: SourceDC := Graphics.TBitmap(MAP.EndMenuResources.PressedButtonsBitmapPtr).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Right -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 1,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
+    EndMenuBounds.Rows[ButtonIndex].Left,
+    EndMenuBounds.Rows[ButtonIndex].Top,
+    EndMenuBounds.Rows[ButtonIndex].Right -
+      EndMenuBounds.Rows[ButtonIndex].Left + 1,
+    EndMenuBounds.Rows[ButtonIndex].Bottom -
+      EndMenuBounds.Rows[ButtonIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ButtonIndex of
     6:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
@@ -265,9 +269,9 @@ begin
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
 {$IFDEF HD}
-      Height := (PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1) * UIScale;
+      Height := (EndMenuBounds.Rows[0].Bottom + 1) * UIScale;
 {$ELSE}
-      Height := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1;
+      Height := EndMenuBounds.Rows[0].Bottom + 1;
 {$ENDIF}
     MAP.EndMenuResources.PressedControlId := 0;
   end;
@@ -279,16 +283,16 @@ begin
   DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
   DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
   {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
+    EndMenuBounds.Rows[2].Left,
+    EndMenuBounds.Rows[2].Top + 1,
+    EndMenuBounds.Rows[2].Right -
+      EndMenuBounds.Rows[2].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[1]);
   GFX.DrawBitmapText(EndeImage, 7,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
-      PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
+    EndMenuBounds.Rows[3].Left,
+    EndMenuBounds.Rows[3].Top,
+    EndMenuBounds.Rows[3].Right -
+      EndMenuBounds.Rows[3].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[2]);
 end;
 
@@ -310,15 +314,15 @@ begin
     SizeOf(EndMenuBoundsContinuationBytes));
 {$ENDIF}
   Top := (Integer(MAP.DisplayHeight) -
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom) div 2;
+    EndMenuBounds.Rows[0].Bottom) div 2;
   Left := (Integer(MAP.DisplayWidth) -
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Right) div 2;
-  Width := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Right + 1;
-  Height := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1;
+    EndMenuBounds.Rows[0].Right) div 2;
+  Width := EndMenuBounds.Rows[0].Right + 1;
+  Height := EndMenuBounds.Rows[0].Bottom + 1;
   EndeImage.Top := 0;
   EndeImage.Left := 0;
-  EndeImage.Width := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Right + 1;
-  EndeImage.Height := PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[0].Bottom + 1;
+  EndeImage.Width := EndMenuBounds.Rows[0].Right + 1;
+  EndeImage.Height := EndMenuBounds.Rows[0].Bottom + 1;
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;

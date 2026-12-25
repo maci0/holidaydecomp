@@ -959,14 +959,14 @@ begin
   Close(DataFile);
   for EntryIndex := 0 to 25 do
   begin
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].Stamp := -1;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].FirstNameIndex := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].SecondNameIndex := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].FirstAmount := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].SecondAmount := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].TemplateCode := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].Kind := 0;
-    PNewsQueueStorage(MAP.NewsQueuePtr)^[EntryIndex].DateText := 'kein Datum';
+    Queue^[EntryIndex].Stamp := -1;
+    Queue^[EntryIndex].FirstNameIndex := 0;
+    Queue^[EntryIndex].SecondNameIndex := 0;
+    Queue^[EntryIndex].FirstAmount := 0;
+    Queue^[EntryIndex].SecondAmount := 0;
+    Queue^[EntryIndex].TemplateCode := 0;
+    Queue^[EntryIndex].Kind := 0;
+    Queue^[EntryIndex].DateText := 'kein Datum';
   end;
   MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
   MAP.NewsWindowLeft := (ScreenWidth - 352) div 2;
@@ -1009,7 +1009,7 @@ begin
   BlockWrite(StateFile, MAP.LatestNewsSlotIndex, 2);
   BlockWrite(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
-  BlockWrite(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockWrite(StateFile, Queue^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
 {$IFDEF HD_WIN32}
   BlockWrite(StateFile, MAP.NewsWindowLeft, 2);
@@ -1031,7 +1031,7 @@ begin
   BlockRead(StateFile, MAP.LatestNewsSlotIndex, 2);
   BlockRead(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
-  BlockRead(StateFile, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockRead(StateFile, Queue^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
 {$IFDEF HD_WIN32}
   BlockRead(StateFile, MAP.NewsWindowLeft, 2);

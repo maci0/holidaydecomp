@@ -54,7 +54,6 @@ type
     UnusedAfterActive: Byte;
     StereoVolume: LongInt;
   end;
-  PWaveMixerPlaybackView = ^TWaveMixerPlaybackView;
 procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
@@ -106,6 +105,12 @@ type
   TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
 
+var
+  UnsignedFootprints: PUnsignedFootprintTable absolute MAP.TileRenderDefinitionsPtr;
+{$IFNDEF ENGLISH}
+  WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
+{$ENDIF}
+
 {$IFNDEF ENGLISH}
 { Native WAVEMIX imports; function names are descriptive. }
 const
@@ -155,8 +160,8 @@ begin
           ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := SCHLUSS.PSecondRegionChildNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
-  for TileX := Byte(OriginX) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1) do
-    for TileY := Byte(OriginY) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1) do
+  for TileX := Byte(OriginX) to Byte(Word(UnsignedFootprints^[Kind].Width) + OriginX - 1) do
+    for TileY := Byte(OriginY) to Byte(Word(UnsignedFootprints^[Kind].Height) + OriginY - 1) do
       StructureTileKindMap^[TileX, TileY] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
@@ -174,11 +179,11 @@ begin
       AllocatedPercent := 0;
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
+    Word(UnsignedFootprints^[Kind].Width) + OriginX - 1,
+    Word(UnsignedFootprints^[Kind].Height) + OriginY - 1);
   UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(OriginX, OriginY,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
+    Word(UnsignedFootprints^[Kind].Width) + OriginX - 1,
+    Word(UnsignedFootprints^[Kind].Height) + OriginY - 1);
 end;
 {$F+}
 
@@ -245,33 +250,33 @@ begin
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Y, Coord.X))^ do
     begin
       for TileX := Byte(Coord.X) to
-        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1) do
+        Byte(Word(UnsignedFootprints^[Kind].Width) + Coord.X - 1) do
         for TileY := Byte(Coord.Y) to
-          Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1) do
+          Byte(Word(UnsignedFootprints^[Kind].Height) + Coord.Y - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
       DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1);
+        Word(UnsignedFootprints^[Kind].Width) + Coord.X - 1,
+        Word(UnsignedFootprints^[Kind].Height) + Coord.Y - 1);
       UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1);
+        Word(UnsignedFootprints^[Kind].Width) + Coord.X - 1,
+        Word(UnsignedFootprints^[Kind].Height) + Coord.Y - 1);
     end
   else if StructureTileKindMap^[Coord.X, Coord.Y] <> EmptyStructureTileKind then
   begin
     for TileX := Byte(Coord.X) to
-      Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
+      Byte(Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
         Coord.X - 1) do
       for TileY := Byte(Coord.Y) to
-        Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+        Byte(Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
           Coord.Y - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
     UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
   end;
 end;
@@ -1025,9 +1030,9 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume :=
+    WaveMixer.StereoVolume :=
       MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * StereoVolumeHighWordScale;
-    WaveResult := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume);
+    WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
   end;
 end;
 
@@ -1039,9 +1044,9 @@ var
 begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume :=
+    WaveMixer.StereoVolume :=
       MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
-    WaveResult := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.StereoVolume);
+    WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
   end;
 end;
 
@@ -1049,11 +1054,11 @@ end;
 procedure DeactivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
+    WaveMixer.Active then
   begin
-    WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0, 0, WaveMixAll);
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active :=
-      WaveMixActivate(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0) <> 0;
+    WaveMixFlushChannel(WaveMixer.MixSession, 0, 0, WaveMixAll);
+    WaveMixer.Active :=
+      WaveMixActivate(WaveMixer.MixSession, 0) <> 0;
   end;
 end;
 
@@ -1061,9 +1066,9 @@ end;
 procedure ActivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    not PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active then
-    PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Active :=
-      WaveMixActivate(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 1) = 0;
+    not WaveMixer.Active then
+    WaveMixer.Active :=
+      WaveMixActivate(WaveMixer.MixSession, 1) = 0;
 end;
 
 { ADDRESS: MAIN 0x00142577 }
@@ -1074,13 +1079,13 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
-    if PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession = 0 then Exit;
-    WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession, 0, 0, WaveMixAll);
+    if WaveMixer.MixSession = 0 then Exit;
+    WaveMixCloseChannel(WaveMixer.MixSession, 0, 0, WaveMixAll);
     for WaveIndex := 1 to MAP.SoundEffectCount do
-      if PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Waves[WaveIndex] <> 0 then
-        WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession,
-          PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Waves[WaveIndex]);
-    WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession);
+      if WaveMixer.Waves[WaveIndex] <> 0 then
+        WaveMixFreeWave(WaveMixer.MixSession,
+          WaveMixer.Waves[WaveIndex]);
+    WaveMixCloseSession(WaveMixer.MixSession);
   end;
 end;
 
@@ -1216,12 +1221,12 @@ begin
     if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
-      Playback.MixSession := PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.MixSession;
+      Playback.MixSession := WaveMixer.MixSession;
       Playback.NotifyWindow := 0;
       Playback.Flags := WaveMixUseLruChannel;
       Playback.Loops := 0;
       Playback.Channel := 0;
-      Playback.Wave := PWaveMixerPlaybackView(@MAP.WaveMixerHintAndCurrencyStorage)^.Waves[EffectIndex];
+      Playback.Wave := WaveMixer.Waves[EffectIndex];
       WaveMixPlay(Playback);
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] :=
         PSoundReplayDelayTable(@ReplayDelayTableBase)^[EffectIndex];

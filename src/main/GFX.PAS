@@ -233,6 +233,12 @@ uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
   WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
+var
+  GlyphAdvances: PGlyphByteTable absolute MAP.FontGlyphAdvances;
+  GlyphColumns: PGlyphByteTable absolute MAP.FontGlyphColumns;
+  PlacementRules: PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
+  Footprints: PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
+
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 var
@@ -394,8 +400,8 @@ var
 begin
   ResultCode := 0;
   if (OriginX < 0) or (OriginY < 0) or
-    (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
-    (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
+    (Footprints^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
+    (Footprints^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
     ResultCode := MAP.StatusOutsideMap
   else
   begin
@@ -406,11 +412,11 @@ begin
     begin
       BaseHeight := GetMaxCellHeight(OriginX, OriginY);
       ScanY := OriginY;
-      while (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 >= ScanY) and
+      while (Footprints^[BuildingKind].Height + OriginY - 1 >= ScanY) and
         (ResultCode = 0) do
       begin
         ScanX := OriginX;
-        while (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 >= ScanX) and
+        while (Footprints^[BuildingKind].Width + OriginX - 1 >= ScanX) and
           (ResultCode = 0) do
         begin
 {$IFDEF MULTIPLAYER}
@@ -421,7 +427,7 @@ begin
 {$ENDIF}
           begin
             if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
-              if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
+              if (PlacementRules^[BuildingKind].TerrainPlacementRule = 2) and
                 (BuildingKind <> MAP.PalmTreeTileKind) then
               begin
                 Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
@@ -449,7 +455,7 @@ begin
               else if GetMaxCellHeight(ScanX, ScanY) <> BaseHeight then
                 ResultCode := MAP.StatusTerrainTooUneven
               else
-                case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
+                case PlacementRules^[BuildingKind].TerrainPlacementRule of
                   0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
                       ResultCode := MAP.StatusSandOnly;
                   1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.GrassTerrainKind then
@@ -494,7 +500,7 @@ begin
             end;
           end;
           if ResultCode = 0 then
-            case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
+            case PlacementRules^[BuildingKind].SlopePlacementRule of
               0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
                   ResultCode := MAP.StatusLevelGroundRequired;
               1:
@@ -932,8 +938,8 @@ begin
       (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[TileX, TileY] <= 127) and
-      ((PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 9) or
-        (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
+      ((PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 9) or
+        (PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
@@ -1057,11 +1063,11 @@ end;
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamond(
-    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width div 2 + TileX,
-    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
-    PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
+    Footprints^[BuildingKind].Width div 2 + TileX,
+    Footprints^[BuildingKind].Height div 2 + TileY,
+    PlacementRules^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-        Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
+        Abs(PlacementRules^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
@@ -1078,11 +1084,11 @@ end;
 procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamondAndRedraw(
-    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width div 2 + TileX,
-    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
-    PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
+    Footprints^[BuildingKind].Width div 2 + TileX,
+    Footprints^[BuildingKind].Height div 2 + TileY,
+    PlacementRules^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-        Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
+        Abs(PlacementRules^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
@@ -1367,7 +1373,7 @@ begin
     begin
       while Length(Text) > CharacterIndex do
       begin
-        while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
+        while (GlyphAdvances^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
           (Length(Text) > CharacterIndex) do
         begin
           if Text[CharacterIndex] = ' ' then
@@ -1376,7 +1382,7 @@ begin
             SavedWidthOrLineCount := WidthOrCursorX;
             NoWordBreak := 0;
           end;
-          WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+          WidthOrCursorX := WidthOrCursorX + GlyphAdvances^[Ord(Text[CharacterIndex])];
           Inc(CharacterIndex);
         end;
         if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then
@@ -1385,7 +1391,7 @@ begin
           FitsFirstLine := 0;
         if (Length(Text) > BreakOrLineIndex) and (Text[CharacterIndex] <> ' ') and
           (Length(Text) > CharacterIndex) and
-          (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX > Width) then
+          (GlyphAdvances^[Ord(Text[CharacterIndex])] + WidthOrCursorX > Width) then
         begin
           CharacterIndex := BreakOrLineIndex;
           WidthOrCursorX := SavedWidthOrLineCount;
@@ -1410,10 +1416,10 @@ begin
             case TextAlignment of
               TextAlignCenter:
                 Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+                  GlyphAdvances^[Ord(Text[CharacterIndex])]) div 2;
               TextAlignRight:
                 Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+                  GlyphAdvances^[Ord(Text[CharacterIndex])];
             else
               Lines[LineIndex].OffsetX := 0;
             end
@@ -1421,10 +1427,10 @@ begin
             case TextAlignment of
               TextAlignCenter:
                 Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+                  GlyphAdvances^[Ord(Text[CharacterIndex])]) div 2;
               TextAlignRight:
                 Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+                  GlyphAdvances^[Ord(Text[CharacterIndex])];
             else
               Lines[LineIndex].OffsetX := 0;
             end
@@ -1433,7 +1439,7 @@ begin
               TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
               TextAlignRight:
                 Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+                  GlyphAdvances^[Ord(Text[CharacterIndex])];
             else
               Lines[LineIndex].OffsetX := 0;
             end;
@@ -1447,9 +1453,9 @@ begin
       LineIndex := 1;
       case TextAlignment of
         TextAlignCenter:
-          Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
+          Lines[LineIndex].OffsetX := (Width - GlyphAdvances^[Ord(Text[1])]) div 2;
         TextAlignRight:
-          Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
+          Lines[LineIndex].OffsetX := Width - GlyphAdvances^[Ord(Text[1])];
       else
         Lines[LineIndex].OffsetX := 0;
       end;
@@ -1461,10 +1467,10 @@ begin
       for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
       begin
         WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-          PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
+          GlyphColumns^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
         WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-          PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
-        WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+          GlyphColumns^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
+        WidthOrCursorX := WidthOrCursorX + GlyphAdvances^[Ord(Text[CharacterIndex])];
       end;
       Inc(LineIndex);
       Top := Top + 14;
@@ -1499,7 +1505,7 @@ begin
       Halt(0);
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
-      PGlyphByteTable(MAP.FontGlyphColumns)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
+      GlyphColumns^[LineIndex * GlyphsPerLine + GlyphInLine] :=
         Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
       Delete(MetricLine, 1, MetricFieldWidth);
     end;
@@ -1515,7 +1521,7 @@ begin
       Halt(0);
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
-      PGlyphByteTable(MAP.FontGlyphAdvances)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
+      GlyphAdvances^[LineIndex * GlyphsPerLine + GlyphInLine] :=
         Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
       Delete(MetricLine, 1, MetricFieldWidth);
     end;
@@ -1535,7 +1541,7 @@ begin
   LoadFontMetrics;
 {$IFDEF HD}
   LoadOutlineInks(Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle,
-    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord('H')]);
+    GlyphColumns^[Ord('H')]);
 {$ENDIF}
 end;
 
