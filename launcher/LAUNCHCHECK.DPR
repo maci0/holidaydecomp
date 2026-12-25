@@ -392,9 +392,11 @@ end;
 procedure CheckInks;
 begin
   Check(Abs(Contrast(ikFoam, 0) - 21) < 0.01, 'contrast of black and white');
-  Check((Contrast(ikSoft, ikFoam) >= 4.5) and (Contrast(ikSoft, ikSand) >= 4.5), 'labels can be read');
-  Check((Contrast(ikCoralDeep, ikFoam) >= 4.5) and (Contrast(ikInk, ikCoral) >= 4.5) and
-    (Contrast(ikInk, ikCoralLight) >= 4.5), 'errors and the main button can be read');
+  Check((Contrast(ikSoft, ikFoam) >= 4.5) and (Contrast(ikSoft, ikSand) >= 4.5) and (Contrast(ikSoft, ikSandDeep) >= 4.5) and
+    (Contrast(ikDeep, ikSand) >= 4.5) and (Contrast(ikDeep, ikSun) >= 4.5), 'labels can be read');
+  Check((Contrast(ikCoralDeep, ikFoam) >= 4.5) and (Contrast(ikCoralDeep, ikSand) >= 4.5) and
+    (Contrast(ikInk, ikCoral) >= 4.5) and (Contrast(ikInk, ikCoralLight) >= 4.5) and (Contrast(ikInk, ikLagoon) >= 4.5),
+    'errors and the main button can be read');
 end;
 
 procedure CheckPrograms;
@@ -1230,8 +1232,8 @@ begin
     Click(Item(fkDrop, ''), 1, 'a closed list');
     Click(Item(fkChoice, 'Mischen'), 1, 'a mix');
     Click(Item(fkChoice, 'Original'), 1, 'the original files again');
-    Click(Item(fkChoice, 'English'), 1, 'English');
-    Click(Item(fkChoice, 'Deutsch'), 1, 'German');
+    Click(Item(fkLang, 'English'), 1, 'English');
+    Click(Item(fkLang, 'Deutsch'), 1, 'German');
     { The keyboard: from the main button to the list of games, and another game from it. }
     Click(Item(fkTab, 'Spielen'), 0, 'the same page');
     Check(Item(fkStub, '').Focused, 'the main button has the focus');

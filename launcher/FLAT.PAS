@@ -18,16 +18,18 @@ const
   ikCoralLight = $FF8A6E;
   ikCoralDeep = $B8351A;
   ikSand = $FFF1D2;
+  ikSandDeep = $F3E4C2; { disabled paper }
   ikFoam = $FFFFFF;
   ikSoft = $47626E; { less important text }
-  ikLine = $C9BFA4;
+  ikLine = $9B8F74; { muted border for disabled controls }
 
-  { The pass. Its stub hangs below the perforation. }
+  { Top navigation bar and the boarding pass. Its stub hangs below the perforation. }
+  HeaderHigh = 58;
   PassLeft = 40;
-  PassTop = 164;
-  Perforation = 484;
-  PassBottom = 620;
-  NarrowPass = 456;
+  PassTop = 94;
+  Perforation = 480;
+  PassBottom = 612;
+  NarrowPass = 468;
   WidePass = 760;
   Padding = 28;
   FieldHigh = 38;
@@ -35,7 +37,7 @@ const
   WM_SHOW_ = WM_USER + 10;
 
 type
-  TStyle = (tsTitle, tsValue, tsTab, tsText, tsStrong, tsSmall);
+  TStyle = (tsTitle, tsValue, tsTab, tsSection, tsText, tsStrong, tsSmall);
   TPoster = class;
   { A part of the poster that takes clicks and keys. It is no window: with Wine, showing and hiding windows took longer than
     drawing the page. }
@@ -74,7 +76,8 @@ type
     property Hover: Boolean read FHover;
     property OnClick: TNotifyEvent read FOnClick write FOnClick;
   end;
-  TFlatKind = (fkTab, fkStub, fkPlain, fkQuiet, fkChoice, fkCheck, fkDrop, fkPick);
+  TFlatKind = (fkTab, fkLang, fkStub, fkPlain, fkQuiet, fkChoice, fkCheck, fkDrop, fkPick);
+  TSegment = (sgSingle, sgLeft, sgMiddle, sgRight);
   TFlat = class(TItem)
   private
     FDown, FChecked: Boolean;
@@ -92,6 +95,7 @@ type
     function UseKey(Key: Word): Boolean; override;
   public
     Kind: TFlatKind;
+    Segment: TSegment;
     constructor Create(AOwner: TComponent); override;
     procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); override;
     property Checked: Boolean read FChecked write SetChecked;
@@ -262,6 +266,9 @@ function PrintBox(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y, W: Double; cons
 { The largest title that fits. }
 procedure PrintTitle(Sheet: TSheet; Ink: TInk; X, Y, W: Double; const Text: string);
 procedure PrintBlock(Sheet: TSheet; Ink: TInk; X, Y, W, H, Radius: Double);
+procedure Framed(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer);
+procedure FramedSegment(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer; Segment: TSegment);
+function Thin: Integer;
 { The pass without its stub, and the shadow of both. }
 procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
 { Drop and Angle move the stub away from its pass. Percent fills it, or is -1. }
@@ -275,13 +282,14 @@ implementation
 uses SysUtils, JPEG;
 
 const
-  LineHeights: array[TStyle] of Double = (54, 28, 26, 22, 22, 18);
-  Sizes: array[TStyle] of Double = (54, 24, 21, 15.5, 15.5, 13.57);
+  LineHeights: array[TStyle] of Double = (50, 28, 26, 20, 22, 22, 18);
+  Sizes: array[TStyle] of Double = (50, 24, 21, 17, 15.5, 15.5, 13.57);
   Notch = 12;
   Bite = 3;    { radius of a hole of the perforation }
   Pitch = 11.4; { between two holes }
   Lift = 5; { of a stub under the mouse }
-  ShadowDrop = 7;
+  ShadowX = 5;
+  ShadowDrop = 6;
 
 type
   TFaces = (fcPoster, fcLabel, fcText, fcStrong);
@@ -319,7 +327,7 @@ end;
 
 function FaceOf(Style: TStyle): TFace;
 const
-  Of_: array[TStyle] of TFaces = (fcPoster, fcLabel, fcLabel, fcText, fcStrong, fcText);
+  Of_: array[TStyle] of TFaces = (fcPoster, fcLabel, fcLabel, fcLabel, fcText, fcStrong, fcText);
 begin
   Result := Faces[Of_[Style]];
 end;
@@ -487,39 +495,176 @@ begin
 end;
 
 procedure PrintBlock(Sheet: TSheet; Ink: TInk; X, Y, W, H, Radius: Double);
-begin
-  Pen.Clear;
-  Pen.Box(Px(X), Px(Y), Px(X + W) - Px(X), Px(Y + H) - Px(Y), Radius * Zoom);
-  Pen.Draw(Sheet, Ink);
-end;
-
-{ A block with a line around it, Thick pixels wide. }
-procedure Framed(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer);
 var
-  L, T, R, B: Integer;
+  L, T, R, B, Band: Integer;
+  Rad: Double;
+  Clip, Strip: TRect;
 begin
   L := Px(X);
   T := Px(Y);
   R := Px(X + W);
   B := Px(Y + H);
+  Rad := Radius * Zoom;
+  if Rad <= 0 then
+  begin
+    Sheet.Fill(Rect(L, T, R, B), Ink);
+    Exit;
+  end;
+  Band := Trunc(Rad) + 2;
+  if B - T <= 2 * Band then
+  begin
+    Pen.Clear;
+    Pen.Box(L, T, R - L, B - T, Rad);
+    Pen.Draw(Sheet, Ink);
+    Exit;
+  end;
+  { Only the rounded top and bottom strips need polygon coverage. }
+  Clip := Sheet.Clip;
   Pen.Clear;
-  Pen.Box(L, T, R - L, B - T, Radius * Zoom);
-  Pen.Draw(Sheet, Edge);
-  Pen.Clear;
-  Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Radius * Zoom - Thick);
-  Pen.Draw(Sheet, Fill);
+  Pen.Box(L, T, R - L, B - T, Rad);
+  if IntersectRect(Strip, Clip, Rect(L - 1, T - 1, R + 1, T + Band)) then
+  begin
+    Sheet.Clip := Strip;
+    Pen.Draw(Sheet, Ink);
+  end;
+  if IntersectRect(Strip, Clip, Rect(L - 1, B - Band, R + 1, B + 1)) then
+  begin
+    Sheet.Clip := Strip;
+    Pen.Draw(Sheet, Ink);
+  end;
+  Sheet.Clip := Clip;
+  Sheet.Fill(Rect(L, T + Band, R, B - Band), Ink);
+end;
+
+{ A block with a line around it, Thick pixels wide. }
+procedure Framed(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer);
+var
+  L, T, R, B, Band: Integer;
+  Rad: Double;
+  Clip, Part: TRect;
+
+  procedure Strip(Top_, Bottom_: Integer);
+  begin
+    if not IntersectRect(Part, Clip, Rect(L - 1, Top_, R + 1, Bottom_)) then Exit;
+    Sheet.Clip := Part;
+    Pen.Clear;
+    Pen.Box(L, T, R - L, B - T, Rad);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Rad - Thick);
+    Pen.Draw(Sheet, Fill);
+  end;
+
+begin
+  L := Px(X);
+  T := Px(Y);
+  R := Px(X + W);
+  B := Px(Y + H);
+  Rad := Radius * Zoom;
+  Band := Trunc(Rad) + 2;
+  if (Rad <= 0) or (B - T <= 2 * Band) or (R - L <= 2 * Thick) then
+  begin
+    Pen.Clear;
+    Pen.Box(L, T, R - L, B - T, Rad);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Rad - Thick);
+    Pen.Draw(Sheet, Fill);
+    Exit;
+  end;
+  Clip := Sheet.Clip;
+  Strip(T - 1, T + Band);
+  Strip(B - Band, B + 1);
+  Sheet.Clip := Clip;
+  Sheet.Fill(Rect(L, T + Band, L + Thick, B - Band), Edge);
+  Sheet.Fill(Rect(R - Thick, T + Band, R, B - Band), Edge);
+  Sheet.Fill(Rect(L + Thick, T + Band, R - Thick, B - Band), Fill);
+end;
+
+{ A framed box whose inner seams in a segmented control stay square, as on the atlas toggle. }
+procedure FramedSegment(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer; Segment: TSegment);
+var
+  L, T, R, B, Band: Integer;
+  Rad, RL, RR: Double;
+  Clip, Part: TRect;
+
+  procedure BoxPath(Left_, Top_, Wide_, High_, RadL, RadR: Double);
+  begin
+    if RadL < 0 then RadL := 0;
+    if RadR < 0 then RadR := 0;
+    Pen.Move(Left_ + RadL, Top_);
+    if RadR > 0 then Pen.Arc(Left_ + Wide_ - RadR, Top_ + RadR, RadR, -90, 0)
+    else Pen.Line(Left_ + Wide_, Top_);
+    if RadR > 0 then Pen.Arc(Left_ + Wide_ - RadR, Top_ + High_ - RadR, RadR, 0, 90)
+    else Pen.Line(Left_ + Wide_, Top_ + High_);
+    if RadL > 0 then Pen.Arc(Left_ + RadL, Top_ + High_ - RadL, RadL, 90, 180)
+    else Pen.Line(Left_, Top_ + High_);
+    if RadL > 0 then Pen.Arc(Left_ + RadL, Top_ + RadL, RadL, 180, 270)
+    else Pen.Line(Left_, Top_);
+    Pen.Close;
+  end;
+
+  procedure Strip(Top_, Bottom_: Integer);
+  begin
+    if not IntersectRect(Part, Clip, Rect(L - 1, Top_, R + 1, Bottom_)) then Exit;
+    Sheet.Clip := Part;
+    Pen.Clear;
+    BoxPath(L, T, R - L, B - T, RL, RR);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    BoxPath(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, RL - Thick, RR - Thick);
+    Pen.Draw(Sheet, Fill);
+  end;
+
+begin
+  if Segment = sgSingle then
+  begin
+    Framed(Sheet, X, Y, W, H, Radius, Fill, Edge, Thick);
+    Exit;
+  end;
+  L := Px(X);
+  T := Px(Y);
+  R := Px(X + W);
+  B := Px(Y + H);
+  if Segment = sgMiddle then
+  begin
+    Sheet.Fill(Rect(L, T, R, B), Edge);
+    Sheet.Fill(Rect(L + Thick, T + Thick, R - Thick, B - Thick), Fill);
+    Exit;
+  end;
+  Rad := Radius * Zoom;
+  if Segment = sgLeft then begin RL := Rad; RR := 0; end
+  else begin RL := 0; RR := Rad; end;
+  Band := Trunc(Rad) + 2;
+  if (Rad <= 0) or (B - T <= 2 * Band) or (R - L <= 2 * Thick) then
+  begin
+    Pen.Clear;
+    BoxPath(L, T, R - L, B - T, RL, RR);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    BoxPath(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, RL - Thick, RR - Thick);
+    Pen.Draw(Sheet, Fill);
+    Exit;
+  end;
+  Clip := Sheet.Clip;
+  Strip(T - 1, T + Band);
+  Strip(B - Band, B + 1);
+  Sheet.Clip := Clip;
+  Sheet.Fill(Rect(L, T + Band, L + Thick, B - Band), Edge);
+  Sheet.Fill(Rect(R - Thick, T + Band, R, B - Band), Edge);
+  Sheet.Fill(Rect(L + Thick, T + Band, R - Thick, B - Band), Fill);
 end;
 
 function Thin: Integer;
 begin
-  Result := Px(1.25);
-  if Result < 1 then Result := 1;
+  Result := Round(1.8 * Zoom);
+  if Result < 2 then Result := 2;
 end;
 
 function Thick: Integer;
 begin
-  Result := Px(2.5);
-  if Result < 2 then Result := 2;
+  Result := Round(3.0 * Zoom);
+  if Result < 3 then Result := 3;
 end;
 
 { The torn edge at Y from left to right or back: half circles are bitten out of the paper. Down is 1 for paper above the
@@ -555,8 +700,8 @@ begin
   Place := Pen.Turn;
   Pen.Clear;
   Pen.Turn := Scaled(Zoom);
-  for I := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + I * Pitch, Perforation, Bite + 0.7);
-  Pen.Draw(Sheet, ikDeep);
+  for I := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + I * Pitch, Perforation, Bite + 0.8);
+  Pen.Draw(Sheet, ikInk);
   Pen.Clear;
   Pen.Turn := Place;
 end;
@@ -567,54 +712,80 @@ begin
   Result := Round(Units * Zoom) / Zoom;
 end;
 
-{ The tabs stand on its upper corners. The wide pass goes on to the right of them. }
-procedure TopCorners(W: Double);
-const
-  Corner = 4;
+{ Both upper corners of the pass are rounded, matching the atlas and free data cards. }
+procedure TopCorners(W, Inset: Double);
+var
+  R: Double;
 begin
-  Pen.Move(Whole(PassLeft), Whole(PassTop));
-  if W <= NarrowPass then Pen.Line(Whole(PassLeft + W), Whole(PassTop))
-  else Pen.Arc(Whole(PassLeft + W) - Corner, Whole(PassTop) + Corner, Corner, -90, 0);
+  R := 4 - Inset;
+  if R < 0 then R := 0;
+  if R > 0 then
+  begin
+    Pen.Move(Whole(PassLeft) + Inset, Whole(PassTop) + Inset + R);
+    Pen.Arc(Whole(PassLeft) + Inset + R, Whole(PassTop) + Inset + R, R, 180, 270);
+    Pen.Arc(Whole(PassLeft + W) - Inset - R, Whole(PassTop) + Inset + R, R, -90, 0);
+  end
+  else
+  begin
+    Pen.Move(Whole(PassLeft) + Inset, Whole(PassTop) + Inset);
+    Pen.Line(Whole(PassLeft + W) - Inset, Whole(PassTop) + Inset);
+  end;
 end;
 
-procedure BodyShape(W: Double);
+procedure BodyShape(W, Inset: Double);
 begin
   Pen.Clear;
   Pen.Turn := Scaled(Zoom);
-  TopCorners(W);
-  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -90, -180);
+  TopCorners(W, Inset);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch + Inset, -90, -180);
   TornEdge(W, Whole(Perforation), 1);
-  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 0, -90);
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch + Inset, 0, -90);
   Pen.Close;
   Pen.Turn := NoTurn;
 end;
 
 { Turn has the stub's place. }
-procedure StubShape(W: Double);
-const
-  Corner = 4;
+procedure StubShape(W, Inset: Double);
+var
+  R: Double;
 begin
-  Pen.Move(Whole(PassLeft) + Notch, Whole(Perforation));
+  R := 4 - Inset;
+  if R < 0 then R := 0;
+  Pen.Move(Whole(PassLeft) + Notch + Inset, Whole(Perforation));
   TornEdge(W, Whole(Perforation), -1);
-  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, 180, 90);
-  Pen.Arc(Whole(PassLeft + W) - Corner, Whole(PassBottom) - Corner, Corner, 0, 90);
-  Pen.Arc(Whole(PassLeft) + Corner, Whole(PassBottom) - Corner, Corner, 90, 180);
-  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 90, 0);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch + Inset, 180, 90);
+  if R > 0 then
+  begin
+    Pen.Arc(Whole(PassLeft + W) - Inset - R, Whole(PassBottom) - Inset - R, R, 0, 90);
+    Pen.Arc(Whole(PassLeft) + Inset + R, Whole(PassBottom) - Inset - R, R, 90, 180);
+  end
+  else
+  begin
+    Pen.Line(Whole(PassLeft + W) - Inset, Whole(PassBottom) - Inset);
+    Pen.Line(Whole(PassLeft) + Inset, Whole(PassBottom) - Inset);
+  end;
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch + Inset, 90, 0);
   Pen.Close;
 end;
 
 const
-  ShadowAlpha = 72;
+  ShadowAlpha = 148;
+  PassStripe = 10; { lagoon travel-line band along the top of the boarding pass }
 
 procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
 var
-  Clip: TRect;
+  Clip, Part: TRect;
+  B: Double;
+  L, T, R, MidTop, MidBot, BandY: Integer;
 begin
+  B := Thin / Zoom;
+  Clip := Sheet.Clip;
   Pen.Clear;
   Pen.Turn := Scaled(Zoom);
+  Pen.Turn.X := ShadowX * Zoom;
   Pen.Turn.Y := ShadowDrop * Zoom;
   { The shadows of both parts are one, so that they do not add up. }
-  TopCorners(W);
+  TopCorners(W, 0);
   Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -90, -180);
   if not Torn then
   begin
@@ -629,13 +800,44 @@ begin
   if not Torn then
   begin
     { The stub has the lower halves. }
-    Clip := Sheet.Clip;
-    Sheet.Clip.Bottom := Px(Perforation);
-    FillHoles(Sheet, W);
+    if IntersectRect(Part, Clip, Rect(Clip.Left, Clip.Top, Clip.Right, Px(Perforation))) then
+    begin
+      Sheet.Clip := Part;
+      FillHoles(Sheet, W);
+    end;
     Sheet.Clip := Clip;
   end;
-  BodyShape(W);
-  Pen.Draw(Sheet, ikFoam);
+  { Bold printed ink outline around warm sand cardstock, fast-filled across the straight middle band. }
+  L := Px(PassLeft);
+  T := Px(PassTop);
+  R := Px(PassLeft + W);
+  BandY := Px(PassTop + PassStripe);
+  MidTop := BandY + Thin;
+  MidBot := Px(Perforation - Notch - B) - 2;
+  if IntersectRect(Part, Clip, Rect(L - 1, T - 1, R + 1, MidTop)) then
+  begin
+    Sheet.Clip := Part;
+    BodyShape(W, 0);
+    Pen.Draw(Sheet, ikInk);
+    BodyShape(W, B);
+    Pen.Draw(Sheet, ikLagoon);
+    Sheet.Fill(Rect(L, BandY, R, BandY + Thin), ikInk);
+  end;
+  if IntersectRect(Part, Clip, Rect(L - 1, MidBot, R + 1, Px(Perforation) + 2)) then
+  begin
+    Sheet.Clip := Part;
+    BodyShape(W, 0);
+    Pen.Draw(Sheet, ikInk);
+    BodyShape(W, B);
+    Pen.Draw(Sheet, ikSand);
+  end;
+  Sheet.Clip := Clip;
+  if MidBot > MidTop then
+  begin
+    Sheet.Fill(Rect(L, MidTop, L + Thin, MidBot), ikInk);
+    Sheet.Fill(Rect(R - Thin, MidTop, R, MidBot), ikInk);
+    Sheet.Fill(Rect(L + Thin, MidTop, R - Thin, MidBot), ikSand);
+  end;
 end;
 
 { Code 128, set B: bars and gaps in turn, in modules. }
@@ -669,17 +871,18 @@ end;
 procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
   Percent: Integer; Ring: Boolean);
 const
-  Largest = 92;
+  Largest = 88;
   Module = 2; { width of the thinnest bar }
-  BarTop = Perforation + 40;
+  BarTop = Perforation + 36;
   BarHigh = 60;
 var
   Place: TTurn;
   Bars: string;
-  I: Integer;
-  X, Room, Size, BarWide, Middle, Base, Edge: Double;
+  I, BarY, BarBot, BarL, BarR: Integer;
+  X, Room, Size, BarWide, Middle, Base, Edge, B: Double;
   Clip: TRect;
 begin
+  B := Thin / Zoom;
   { Turns around the left end of the perforation. }
   Place.A := Cos(Angle * Pi / 180) * Zoom;
   Place.B := Sin(Angle * Pi / 180) * Zoom;
@@ -692,26 +895,27 @@ begin
   else if Angle = 0 then
   begin
     { The gap has the colour of the holes, not the many of the scene. }
-    Pen.Clear;
-    Pen.Turn := Scaled(Zoom);
-    Pen.Box(PassLeft + Notch, Whole(Perforation), W - 2 * Notch, Drop + Bite + 0.7, 0);
-    Pen.Draw(Sheet, ikDeep);
+    Sheet.Fill(Rect(Px(PassLeft + Notch), Px(Perforation), Px(PassLeft + W - Notch), Px(Perforation + Drop + Bite + 1)), ikInk);
   end;
   Pen.Clear;
   Pen.Turn := Place;
   if Drop > Lift then
   begin
+    Pen.Turn.X := Place.X + ShadowX * Zoom;
     Pen.Turn.Y := Place.Y + ShadowDrop * Zoom;
-    StubShape(W);
+    StubShape(W, 0);
     Pen.Draw(Sheet, ikInk, ShadowAlpha);
     Pen.Clear;
     Pen.Turn := Place;
   end;
-  StubShape(W);
+  StubShape(W, 0);
+  Pen.Draw(Sheet, ikInk);
+  Pen.Clear;
+  StubShape(W, B);
   if Percent < 0 then Pen.Draw(Sheet, Fill)
   else
   begin
-    Pen.Draw(Sheet, ikSand);
+    Pen.Draw(Sheet, ikSandDeep);
     Clip := Sheet.Clip;
     Edge := (PassLeft + W * Percent / 100) * Zoom;
     if Sheet.Clip.Right > Round(Edge) then Sheet.Clip.Right := Round(Edge);
@@ -721,8 +925,8 @@ begin
   if Ring then
   begin
     Pen.Clear;
-    Pen.Box(PassLeft + 8, Perforation + 10, W - 16, PassBottom - Perforation - 17, 4);
-    Pen.Box(PassLeft + 10.5, Perforation + 12.5, W - 21, PassBottom - Perforation - 22, 2, True);
+    Pen.Box(PassLeft + 8, Perforation + 10, W - 16, PassBottom - Perforation - 18, 4);
+    Pen.Box(PassLeft + 11, Perforation + 13, W - 22, PassBottom - Perforation - 24, 2, True);
     Pen.Draw(Sheet, ikInk);
   end;
   Room := W - 2 * Padding;
@@ -733,10 +937,10 @@ begin
     Bars := BarsOf(Code);
     for I := 1 to Length(Bars) do BarWide := BarWide + Module * (Ord(Bars[I]) - Ord('0'));
     { Long words need the place of the bars. }
-    if Faces[fcPoster].Wide(Text, 60) > Room - BarWide - Padding then Bars := '' else Room := Room - BarWide - Padding;
+    if Faces[fcPoster].Wide(Text, 58) > Room - BarWide - Padding then Bars := '' else Room := Room - BarWide - Padding;
   end;
   Size := Largest;
-  if Detail <> '' then Size := 66;
+  if Detail <> '' then Size := 64;
   X := Faces[fcPoster].Wide(Text, Size);
   if X > Room then Size := Size * Room / X;
   Middle := (Perforation + PassBottom) / 2 + 4;
@@ -756,13 +960,28 @@ begin
   if Bars <> '' then
   begin
     X := PassLeft + W - Padding - BarWide;
-    Pen.Clear;
-    for I := 1 to Length(Bars) do
+    if Angle = 0 then
     begin
-      if Odd(I) then Pen.Box(X, BarTop, Module * (Ord(Bars[I]) - Ord('0')), BarHigh, 0);
-      X := X + Module * (Ord(Bars[I]) - Ord('0'));
+      BarY := Px(BarTop + Drop);
+      BarBot := Px(BarTop + BarHigh + Drop);
+      for I := 1 to Length(Bars) do
+      begin
+        BarL := Px(X);
+        X := X + Module * (Ord(Bars[I]) - Ord('0'));
+        BarR := Px(X);
+        if Odd(I) then Sheet.Fill(Rect(BarL, BarY, BarR, BarBot), Ink);
+      end;
+    end
+    else
+    begin
+      Pen.Clear;
+      for I := 1 to Length(Bars) do
+      begin
+        if Odd(I) then Pen.Box(X, BarTop, Module * (Ord(Bars[I]) - Ord('0')), BarHigh, 0);
+        X := X + Module * (Ord(Bars[I]) - Ord('0'));
+      end;
+      Pen.Draw(Sheet, Ink);
     end;
-    Pen.Draw(Sheet, Ink);
   end;
   Pen.Turn := NoTurn;
 end;
@@ -915,16 +1134,21 @@ end;
 
 procedure TFlat.Place(AX, AY, AW, AH: Double);
 var
-  Room: Integer;
+  RoomX, RoomY: Integer;
 begin
   X := AX;
   Y := AY;
   W := AW;
   H := AH;
-  Room := 0;
-  { To lift the stub. }
-  if Kind = fkStub then Room := Px(Lift + ShadowDrop);
-  SetBounds(Px(X), Px(Y), Px(X + W), Px(Y + H) + Room);
+  RoomX := 0;
+  RoomY := 0;
+  { To lift the stub and cover its offset shadow. }
+  if Kind = fkStub then
+  begin
+    RoomX := Px(ShadowX) + 1;
+    RoomY := Px(Lift + ShadowDrop) + 1;
+  end;
+  SetBounds(Px(X), Px(Y), Px(X + W) + RoomX, Px(Y + H) + RoomY);
 end;
 
 procedure TFlat.SetChecked(Value: Boolean);
@@ -964,7 +1188,7 @@ end;
 
 procedure TFlat.Press(X, Y: Integer);
 begin
-  if Kind in [fkTab, fkChoice, fkDrop] then
+  if Kind in [fkTab, fkLang, fkChoice, fkDrop] then
   begin
     { These act at once, as tabs and lists do elsewhere. }
     FPoster.FHeld := nil;
@@ -992,7 +1216,7 @@ begin
   Drop := 0;
   if not Enabled and (FPercent < 0) then
   begin
-    Fill := ikSand;
+    Fill := ikSandDeep;
     Ink := ikSoft;
   end
   else if FHover and Enabled then
@@ -1027,38 +1251,57 @@ begin
     fkStub: DrawStub;
     fkTab:
       begin
-        Pen.Clear;
-        Pen.Turn := Scaled(Zoom);
-        Pen.Move(X, Whole(Y + H));
-        Pen.Arc(X + 4, Y + 4, 4, 180, 270);
-        Pen.Arc(X + W - 4, Y + 4, 4, -90, 0);
-        Pen.Line(X + W, Whole(Y + H));
-        Pen.Close;
-        Pen.Turn := NoTurn;
-        Fill := ikDeep;
-        Ink := ikFoam;
+        { Atlas-style navigation tab in the sand top bar, with a coral bar under the active page. }
+        Ink := ikDeep;
+        if FChecked then Ink := ikInk
+        else if FHover then
+        begin
+          PrintBlock(Desk, ikSunLight, X, Y + 6, W, H - 12, 4);
+          Ink := ikInk;
+        end;
+        if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 4, W - 4, 4, 0);
+        Wide := TextWide(tsTab, Caption);
+        PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
+        if Ring then Framed(Desk, X + 2, Y + 6, W - 4, H - 12, 4, ikSand, ikInk, Thick);
+        if Ring then
+        begin
+          if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 4, W - 4, 4, 0);
+          PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
+        end;
+      end;
+    fkLang:
+      begin
+        { Atlas-style segmented edition/language switch: solid ink when active, foam when inactive. }
+        Fill := ikFoam;
+        Ink := ikInk;
+        Style := tsText;
         if FChecked then
         begin
-          Fill := ikFoam;
-          Ink := ikInk;
+          Fill := ikInk;
+          Ink := ikFoam;
+          Style := tsStrong;
         end
-        else if FHover then Fill := ikLagoonDeep;
-        Pen.Draw(Desk, Fill);
-        if FChecked then PrintBlock(Desk, ikCoral, X, Y, W, 4, 0);
-        Wide := TextWide(tsTab, Caption);
-        PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Y + 7, Caption);
-        if Ring then PrintBlock(Desk, Ink, X + (W - Wide) / 2, Y + H - 6, Wide, 2.5, 0);
+        else if FHover then Fill := ikSunLight;
+        if Ring then
+        begin
+          FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thick, Segment);
+          if FChecked then FramedSegment(Desk, X + 3, Y + 3, W - 6, H - 6, 2, Fill, ikSun, Thin, Segment);
+        end
+        else FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thin, Segment);
+        Wide := TextWide(Style, Caption);
+        if Wide > W - 10 then Wide := W - 10;
+        PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption, W - 8);
       end;
     fkPlain, fkQuiet, fkChoice, fkDrop:
       begin
-        Fill := ikDeep;
-        Edge := ikDeep;
+        Fill := ikInk;
+        Edge := ikInk;
         Style := tsStrong;
         if Kind in [fkPlain, fkQuiet] then
         begin
           if not Enabled then
           begin
-            Fill := ikFoam;
+            Fill := ikSandDeep;
             Edge := ikLine;
             Ink := ikSoft;
           end
@@ -1070,13 +1313,13 @@ begin
           else
           begin
             Ink := ikFoam;
-            if FDown then Fill := ikInk else if FHover then Fill := ikLagoonDeep;
-            Edge := Fill;
+            if FDown then Fill := ikLagoonDeep else if FHover then Fill := ikDeep;
+            Edge := ikInk;
           end;
         end
         else
         begin
-          Fill := ikSand;
+          Fill := ikFoam;
           Style := tsText;
           if FChecked then
           begin
@@ -1089,17 +1332,17 @@ begin
             Edge := ikLine;
             if not FChecked then
             begin
-              Fill := ikFoam;
+              Fill := ikSandDeep;
               Ink := ikSoft;
             end;
           end;
         end;
         if Ring then
         begin
-          Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thick);
-          if Kind = fkPlain then Framed(Desk, X + 4, Y + 4, W - 8, H - 8, 2, Fill, ikSun, Thick);
+          FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thick, Segment);
+          if Kind = fkPlain then Framed(Desk, X + 4, Y + 4, W - 8, H - 8, 2, Fill, ikSun, Thin);
         end
-        else Framed(Desk, X, Y, W, H, 4, Fill, Edge, Thin);
+        else FramedSegment(Desk, X, Y, W, H, 4, Fill, Edge, Thin, Segment);
         if Kind = fkDrop then
         begin
           PrintLine(Desk, tsText, Ink, X + 12, Middle - 11, Caption, W - 46, FDetail = '');
@@ -1109,7 +1352,7 @@ begin
             Second := Fitting(tsSmall, FDetail, Wide, True);
             { Half a folder's name helps nobody. }
             if ExtractFileName(Second) = ExtractFileName(FDetail) then
-              PrintLine(Desk, tsSmall, ikSoft, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
+              PrintLine(Desk, tsSmall, ikDeep, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
           end;
           if Enabled then
           begin
@@ -1128,26 +1371,25 @@ begin
       end;
     fkCheck:
       begin
-        Fill := ikSand;
+        Fill := ikFoam;
         if FChecked then Fill := ikSun;
         if FHover and Enabled then Fill := ikSunLight;
         if not Enabled then Ink := ikSoft;
         if Ring then Framed(Desk, X, Middle - 11, 22, 22, 4, Fill, ikInk, Thick)
-        else Framed(Desk, X + 1, Middle - 10, 20, 20, 4, Fill, ikDeep, Thin);
+        else Framed(Desk, X + 1, Middle - 10, 20, 20, 4, Fill, ikInk, Thin);
         if FChecked then Tick(X + 6, Middle + 0.5);
         PrintLine(Desk, tsText, Ink, X + 32, Middle - 11, Caption, W - 32);
       end;
     fkPick:
       begin
         Fill := ikFoam;
-        if FChecked then Fill := ikSand;
+        if FChecked then Fill := ikSun;
         if FHover and Enabled then Fill := ikSunLight;
         if Ring then Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thick)
-        else if FChecked then Framed(Desk, X, Y, W, H, 4, Fill, ikDeep, Thin)
-        else Framed(Desk, X, Y, W, H, 4, Fill, ikLine, Thin);
+        else Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thin);
         Pen.Clear;
         Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 10);
-        Pen.Draw(Desk, ikDeep);
+        Pen.Draw(Desk, ikInk);
         Pen.Clear;
         Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 10 - Thin);
         Pen.Draw(Desk, ikFoam);
@@ -1158,7 +1400,7 @@ begin
           Pen.Draw(Desk, ikCoral);
         end;
         PrintLine(Desk, tsStrong, ikInk, X + 46, Middle - 20, Caption, W - 56);
-        PrintLine(Desk, tsSmall, ikSoft, X + 46, Middle + 2, FDetail, W - 56, True);
+        PrintLine(Desk, tsSmall, ikDeep, X + 46, Middle + 2, FDetail, W - 56, True);
       end;
   end;
 end;
@@ -1365,7 +1607,7 @@ var
 begin
   if Kind = rkMenu then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
   else if Focused and Keyboard then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
-  else Framed(Desk, X, Y, W, H, 4, ikSand, ikDeep, Thin);
+  else Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thin);
   if (Count = 0) and (Cue <> '') then PrintBox(Desk, tsText, ikSoft, X + Rim + 10, Y + Rim + 6, W - 2 * Rim - 20, Cue);
   Room := W - 2 * Rim;
   if Count > Rows then Room := Room - BarRoom + Rim;
@@ -1453,7 +1695,8 @@ begin
     Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick);
     Exit;
   end;
-  Framed(Desk, X, Y, W, H, 4, ikSand, ikDeep, Thin);
+  if Enabled then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thin)
+  else Framed(Desk, X, Y, W, H, 4, ikSandDeep, ikLine, Thin);
   Ink := ikInk;
   if not Enabled or (FText = '') then Ink := ikSoft;
   if FText = '' then PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, Cue)
@@ -1892,10 +2135,11 @@ var
   Picture: TJPEGImage;
   Bitmap: TBitmap;
   Stream: TResourceStream;
-  Art: TSheet;
+  Art, Target: TSheet;
   Wide: Boolean;
   X, Y: Integer;
   Row: PChar;
+  Dst: ^TInk;
 begin
   Stream := nil;
   Art := nil;
@@ -1912,18 +2156,29 @@ begin
       Bitmap := TBitmap.Create;
       Bitmap.Assign(Picture);
       Bitmap.PixelFormat := pf24bit;
-      Art := TSheet.Create(Bitmap.Width, Bitmap.Height);
-      for Y := 0 to Art.Height - 1 do
+      if (Bitmap.Width = FWidth) and (Bitmap.Height = FHeight) then Target := Scene
+      else
+      begin
+        Art := TSheet.Create(Bitmap.Width, Bitmap.Height);
+        Target := Art;
+      end;
+      for Y := 0 to Target.Height - 1 do
       begin
         Row := Bitmap.ScanLine[Y];
-        for X := 0 to Art.Width - 1 do
+        Dst := @Target.Inks^[Y * Target.Width];
+        for X := 0 to Target.Width - 1 do
         begin
-          Art.Inks^[Y * Art.Width + X] := Ord(Row[2]) shl 16 or Ord(Row[1]) shl 8 or Ord(Row[0]);
+          Dst^ := Ord(Row[2]) shl 16 or Ord(Row[1]) shl 8 or Ord(Row[0]);
           Inc(Row, 3);
+          Inc(Dst);
         end;
       end;
-      Scene.Fit(Art);
-      PrintPath(Scene, 'WORDMARK', PassLeft + 2, 28, 452);
+      if Art <> nil then Scene.Fit(Art);
+      { Warm sand navigation bar aligned with the state machine atlas and free data site. }
+      Scene.Fill(Rect(0, 0, FWidth, Px(HeaderHigh)), ikSand);
+      Scene.Fill(Rect(0, Px(HeaderHigh) - Thin, FWidth, Px(HeaderHigh)), ikInk);
+      PrintPath(Scene, 'MARK', 24, 9, 40);
+      PrintPath(Scene, 'WORDMARK', 76, 15, 190);
       for Wide := False to True do
       begin
         Boards[Wide] := TSheet.Create(FWidth, FHeight);

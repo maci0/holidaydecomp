@@ -17,7 +17,7 @@ for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     cp "dist/$program" "$work/"
 done
 cp launcher/*.PAS launcher/*.DPR launcher/LAUNCHER.rc launcher/LAUNCHER.manifest launcher/tunnel.sh launcher/clipboard.py launcher/launcher.ico \
-    launcher/scene.jpg launcher/wordmark.txt launcher/*.TTF "$work/"
+    launcher/scene.jpg launcher/mark.txt launcher/wordmark.txt launcher/*.TTF "$work/"
 i686-w64-mingw32-windres -J rc -O res -i "$work/LAUNCHER.rc" -o "$work/LAUNCHER.RES" -I "$work"
 cd "$work"
 for program in *.DPR; do

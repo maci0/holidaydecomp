@@ -82,6 +82,7 @@ type
     procedure Work; override;
   public
     Path: string;
+    NeedAddresses: Boolean;
     Exists: Boolean; { Path does }
     Addresses: string; { of this computer }
   end;
@@ -256,14 +257,17 @@ const
 var
   I, J: Integer;
   Name, Old: string;
+  HasData: Boolean;
+  Data: TGameData;
   Program_: TResourceStream;
   Current: TMemoryStream;
 begin
+  HasData := DirectoryExists(WithSlash(Folder) + 'DATA');
+  if HasData then Data := GameData(Folder);
   for I := Low(Names) to High(Names) do
   begin
     Name := WithSlash(Folder) + Names[I];
-    if (I <= High(Builds32)) and DirectoryExists(WithSlash(Folder) + 'DATA') and
-      not Fits(GameData(Folder), Builds32[I]) then Continue;
+    if (I <= High(Builds32)) and HasData and not Fits(Data, Builds32[I]) then Continue;
     Program_ := TResourceStream.CreateFromID(HInstance, I + 1, RT_RCDATA);
     Current := TMemoryStream.Create;
     try
@@ -453,6 +457,7 @@ var
   I: Integer;
 begin
   Exists := (Path <> '') and (DirectoryExists(Path) or FileExists(Path));
+  if not NeedAddresses then Exit;
   List := TStringList.Create;
   try
     LocalAddresses(List);
@@ -487,6 +492,17 @@ procedure TFindSources.Work;
 var
   I: Integer;
   Drive: Char;
+  Seen: TStringList;
+
+  procedure TryAdd(const Path: string);
+  var
+    Key: string;
+  begin
+    Key := ExcludeTrailingPathDelimiter(Path);
+    if (Key = '') or (Seen.IndexOf(Key) >= 0) then Exit;
+    Seen.Add(Key);
+    First.Add(Path);
+  end;
 
   procedure AddImages(const Folder: string);
   var
@@ -495,17 +511,25 @@ var
     if FindFirst(Folder + '*', 0, Search) <> 0 then Exit;
     repeat
       if Pos('|' + LowerCase(ExtractFileExt(Search.Name)) + '|', '|.iso|.mdf|.img|.bin|') > 0 then
-        First.Add(Folder + Search.Name);
+        TryAdd(Folder + Search.Name);
     until FindNext(Search) <> 0;
     SysUtils.FindClose(Search);
   end;
 
 begin
-  for I := 0 to Folders.Count - 1 do AddImages(Folders[I]);
-  First.AddStrings(Last);
-  { A drive can take seconds to spin up. }
-  for Drive := 'A' to 'Z' do
-    if GetDriveType(PChar(Drive + ':\')) = DRIVE_CDROM then First.Add(Drive + ':\');
+  Seen := TStringList.Create;
+  try
+    for I := First.Count - 1 downto 0 do
+      if Seen.IndexOf(ExcludeTrailingPathDelimiter(First[I])) >= 0 then First.Delete(I)
+      else Seen.Add(ExcludeTrailingPathDelimiter(First[I]));
+    for I := 0 to Folders.Count - 1 do AddImages(Folders[I]);
+    for I := 0 to Last.Count - 1 do TryAdd(Last[I]);
+    { A drive can take seconds to spin up. }
+    for Drive := 'A' to 'Z' do
+      if GetDriveType(PChar(Drive + ':\')) = DRIVE_CDROM then TryAdd(Drive + ':\');
+  finally
+    Seen.Free;
+  end;
   for I := 0 to First.Count - 1 do
   begin
     if FCancelled then Exit;

@@ -263,9 +263,8 @@ const
   UnitsWide = 1200;
   UnitsHigh = 648;
   Inner = PassLeft + Padding; { left end of what is printed }
-  TabTop = 126;
-  MixStep = 40; { between the types of files on the Play page }
-  MixTop = 254; { on the Install page }
+  MixStep = 45; { between the types of files on the Play page }
+  MixTop = 206; { on the Install page }
   Sizes: array[0..9] of string = ('', '1024x768', '1280x720', '1280x960', '1600x1000', '1920x1080', '2560x1440',
     '3440x1440', '3840x2160', '7680x4320');
   FrameChoices: array[0..6] of Integer = (0, 10, 30, 60, 120, 144, 240);
@@ -411,10 +410,10 @@ var
 begin
   inherited CreateWnd;
   DragAcceptFiles(Handle, True);
-  { Windows 11 paints the title bar in the poster's blue. Older ones refuse. }
+  { Windows 11 paints the title bar in the sand header's colour. Older ones refuse. }
   @SetAttribute := GetProcAddress(LoadLibrary('dwmapi.dll'), 'DwmSetWindowAttribute');
   if not Assigned(SetAttribute) then Exit;
-  Color := RGB($1E, $86, $D6);
+  Color := RGB($FF, $F1, $D2);
   SetAttribute(Handle, DWMWA_CAPTION_COLOR, @Color, SizeOf(Color));
   Color := RGB($05, $20, $2B);
   SetAttribute(Handle, DWMWA_TEXT_COLOR, @Color, SizeOf(Color));
@@ -524,8 +523,15 @@ begin
   AddFlat(FHelpers[1], fkQuiet, SourceClick);
   AddFlat(FHelpers[2], fkQuiet, ArchiveClick);
   for I := 0 to High(FUses) do AddFlat(FUses[I], fkChoice, UseClick, I);
+  FUses[0].Segment := sgLeft;
+  FUses[1].Segment := sgMiddle;
+  FUses[2].Segment := sgRight;
   for Asset := Low(TAssetType) to High(TAssetType) do
-    for Second := True downto False do AddFlat(FAssets[Asset, Second], fkChoice, AssetClick, Ord(Asset) * 2 + Ord(Second));
+    for Second := True downto False do
+    begin
+      AddFlat(FAssets[Asset, Second], fkChoice, AssetClick, Ord(Asset) * 2 + Ord(Second));
+      if Second then FAssets[Asset, Second].Segment := sgLeft else FAssets[Asset, Second].Segment := sgRight;
+    end;
 
   AddFlat(FGameDrop, fkDrop, GameClick);
   AddFlat(FBuildDrop, fkDrop, BuildClick);
@@ -535,6 +541,8 @@ begin
   AddField(FName, MaxName, NameChange, nil);
   AddFlat(FLanGame, fkDrop, LanGameClick);
   for Second := False to True do AddFlat(FNets[Second], fkChoice, NetClick, Ord(Second));
+  FNets[False].Segment := sgLeft;
+  FNets[True].Segment := sgRight;
   AddRoll(FLobbies, rkRows, LobbyPick);
   FLobbies.RowHigh := 42;
   AddField(FAddress, 15, AddressChange, AddressEnter);
@@ -556,6 +564,10 @@ begin
   AddField(FSizeText, 11, SizeChange, nil);
   for I := 1 to 2 do AddFlat(FScales[I], fkChoice, ScaleClick, I);
   for I := 1 to 2 do AddFlat(FMapScales[I], fkChoice, ScaleClick, 2 + I);
+  FScales[1].Segment := sgLeft;
+  FScales[2].Segment := sgRight;
+  FMapScales[1].Segment := sgLeft;
+  FMapScales[2].Segment := sgRight;
   AddFlat(FFrames, fkDrop, FramesClick);
   for I := 0 to High(FChecks) do AddFlat(FChecks[I], fkCheck, CheckClick, I);
 
@@ -567,7 +579,9 @@ begin
   FTargetText.Path := True;
   AddFlat(FBrowse, fkQuiet, BrowseClick);
   for Page := Low(TPage) to High(TPage) do AddFlat(FTabs[Page], fkTab, TabClick, Ord(Page));
-  for Second := False to True do AddFlat(FLanguages[Second], fkChoice, LanguageClick, Ord(Second));
+  for Second := False to True do AddFlat(FLanguages[Second], fkLang, LanguageClick, Ord(Second));
+  FLanguages[False].Segment := sgLeft;
+  FLanguages[True].Segment := sgRight;
   FLanguages[False].Caption := 'English';
   FLanguages[True].Caption := 'Deutsch';
   AddRoll(FMenu, rkMenu, MenuPick);
@@ -598,7 +612,7 @@ begin
   ClientWidth := Px(UnitsWide);
   ClientHeight := Px(UnitsHigh);
   { The pass, its shadow and the stub that falls off. }
-  PageArea := Rect(Px(PassLeft - 14), Px(PassTop), Px(PassLeft + WidePass + 14), Px(UnitsHigh));
+  PageArea := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(UnitsHigh));
   Arrange;
 end;
 
@@ -622,54 +636,54 @@ end;
 { Every item has one place, whatever page it is on. }
 procedure TMainForm.Arrange;
 const
-  Column = 420; { the second one of the wide pages }
+  Column = 416; { the second one of the wide pages }
 var
   Kind: TSourceKind;
   I: Integer;
   Edge: Double;
 begin
-  Edge := UnitsWide - PassLeft;
-  FLanguages[False].Place(Edge - 176, 24, 89, 34);
-  FLanguages[True].Place(Edge - 88, 24, 88, 34);
+  Edge := UnitsWide - 24;
+  FLanguages[False].Place(Edge - 174, 11, 88, 36);
+  FLanguages[True].Place(Edge - 88, 11, 88, 36);
 
-  FKinds[True].Place(Inner, 270, 400, 62);
-  FKinds[False].Place(Inner, 340, 400, 62);
-  FCancel.Place(Inner, 430, 128, 34);
-  FGameDrop.Place(Inner, 357, 400, FieldHigh);
-  FBuildDrop.Place(Inner, 424, 196, FieldHigh);
-  FLook.Place(Inner, 430, 196, 34);
-  FAgain.Place(Inner + 204, 430, 196, 34);
+  FKinds[True].Place(Inner, 216, 412, 68);
+  FKinds[False].Place(Inner, 296, 412, 68);
+  FCancel.Place(Inner, 408, 132, FieldHigh);
+  FGameDrop.Place(Inner, 326, 412, FieldHigh);
+  FBuildDrop.Place(Inner, 404, 200, FieldHigh);
+  FLook.Place(Inner, 408, 200, FieldHigh);
+  FAgain.Place(Inner + 212, 408, 200, FieldHigh);
 
-  FName.Place(Inner, 208, 316);
-  FLanGame.Place(Inner, 282, 316, FieldHigh);
-  FNets[False].Place(Inner, 356, 159, FieldHigh);
-  FNets[True].Place(Inner + 158, 356, 158, FieldHigh);
-  FLobbies.Place(Column, 208, 352, 2 * 4 + 4 * 42);
-  FAddress.Place(Column, 424, 230);
-  FJoinAddress.Place(Column + 240, 424, 112, FieldHigh);
-  FCode.Place(Column, 208, 230);
-  FJoinCode.Place(Column + 240, 208, 112, FieldHigh);
-  FChat.Place(Column, 208, 352, 2 * 4 + 9 * 22);
-  FSay.Place(Column, 424, 230);
-  FSend.Place(Column + 240, 424, 112, FieldHigh);
-  FLeave.Place(Inner, 424, 178, FieldHigh);
-  FUnready.Place(Inner + 188, 424, 128, FieldHigh);
+  FName.Place(Inner, 152, 316);
+  FLanGame.Place(Inner, 232, 316, FieldHigh);
+  FNets[False].Place(Inner, 312, 159, FieldHigh);
+  FNets[True].Place(Inner + 157, 312, 159, FieldHigh);
+  FLobbies.Place(Column, 152, 356, 2 * 4 + 5 * 42);
+  FAddress.Place(Column, 410, 234);
+  FJoinAddress.Place(Column + 244, 410, 112, FieldHigh);
+  FCode.Place(Column, 152, 234);
+  FJoinCode.Place(Column + 244, 152, 112, FieldHigh);
+  FChat.Place(Column, 152, 356, 2 * 4 + 10 * 22);
+  FSay.Place(Column, 410, 234);
+  FSend.Place(Column + 244, 410, 112, FieldHigh);
+  FLeave.Place(Inner, 410, 178, FieldHigh);
+  FUnready.Place(Inner + 188, 410, 128, FieldHigh);
 
-  FSizeText.Place(Inner + 252, 206, 148);
+  FSizeText.Place(Inner + 260, 152, 152);
   for I := 1 to 2 do
   begin
-    FScales[I].Place(Inner + (I - 1) * 95, 269, 96, FieldHigh);
-    FMapScales[I].Place(Inner + 209 + (I - 1) * 95, 269, 96, FieldHigh);
+    FScales[I].Place(Inner + (I - 1) * 98, 232, 100, FieldHigh);
+    FMapScales[I].Place(Inner + 214 + (I - 1) * 98, 232, 100, FieldHigh);
   end;
-  FFrames.Place(Inner, 332, 191, FieldHigh);
-  for I := 0 to High(FChecks) do FChecks[I].Place(Inner, 379 + I * 27, 400, 26);
+  FFrames.Place(Inner, 312, 198, FieldHigh);
+  for I := 0 to High(FChecks) do FChecks[I].Place(Inner, 368 + I * 30, 412, 26);
 
   for Kind := Low(TSourceKind) to High(TSourceKind) do
-    FSourceButtons[Kind].Place(Inner + 262, 212 + Ord(Kind) * 48, 158, 36);
-  FAdders[0].Place(Inner, 362, 128, 34);
-  FAdders[1].Place(Inner + 136, 362, 160, 34);
-  FTargetText.Place(Inner, 426, 278);
-  FBrowse.Place(Inner + 288, 426, 132, FieldHigh);
+    FSourceButtons[Kind].Place(Inner + 262, 156 + Ord(Kind) * 56, 158, 36);
+  FAdders[0].Place(Inner, 334, 205, 36);
+  FAdders[1].Place(Inner + 215, 334, 205, 36);
+  FTargetText.Place(Inner, 410, 278);
+  FBrowse.Place(Inner + 288, 410, 132, FieldHigh);
 end;
 
 { The widest pages need more paper. }
@@ -688,7 +702,7 @@ procedure TMainForm.Refresh_;
 var
   Page: TPage;
   German: Boolean;
-  Wide, At, Room: Double;
+  Wide, At: Double;
   Titles: array[TPage] of string;
 begin
   { Not while the window is created or destroyed. }
@@ -697,19 +711,16 @@ begin
   Titles[pgLan] := T('Multiplayer', 'Mehrspieler');
   Titles[pgSettings] := T('Settings', 'Einstellungen');
   Titles[pgInstall] := T('Install', 'Installieren');
-  { The tabs share the narrow pass. }
-  Wide := 0;
-  for Page := Low(TPage) to High(TPage) do Wide := Wide + TextWide(tsTab, Titles[Page]);
-  Room := (NarrowPass - Wide - 3 * 3) / 4;
-  At := PassLeft;
+  { The tabs sit in the sand top bar beside the wordmark, as in the state machine atlas. }
+  At := 304;
   for Page := Low(TPage) to High(TPage) do
   begin
-    Wide := TextWide(tsTab, Titles[Page]) + Room;
+    Wide := TextWide(tsTab, Titles[Page]) + 32;
     FTabs[Page].Caption := Titles[Page];
     FTabs[Page].Checked := Page = FPage;
-    FTabs[Page].Place(At, TabTop, Wide, PassTop - TabTop);
+    FTabs[Page].Place(At, 0, Wide, HeaderHigh - 2);
     Show_(FTabs[Page], True);
-    At := At + Wide + 3;
+    At := At + Wide + 4;
   end;
   for German := False to True do
   begin
@@ -798,7 +809,7 @@ begin
   FPage := Page;
   { The sources matter only here and at the first start. }
   if (Page = pgInstall) and not FSearched then SearchSources;
-  if Page in [pgInstall, pgLan] then Glance;
+  if (Page = pgInstall) or (Page = pgLan) and (FAddresses = '') then Glance;
   { They may have changed there. }
   if FNew then Decide;
   Refresh_;
@@ -1009,17 +1020,24 @@ begin
   if FGlance <> nil then Exit;
   FGlance := TGlance.Create(FJobs, GlanceDone);
   FGlance.Path := FTarget;
+  FGlance.NeedAddresses := (FPage = pgLan) or (FLobby.State = lsHosting) or (FAddresses = '');
   Run(FGlance);
 end;
 
 procedure TMainForm.GlanceDone(Sender: TObject);
+var
+  Changed_: Boolean;
 begin
-  FSeen := TGlance(Sender).Path;
-  FSeenExists := TGlance(Sender).Exists;
-  FAddresses := TGlance(Sender).Addresses;
+  with TGlance(Sender) do
+  begin
+    Changed_ := (FSeen <> Path) or (FSeenExists <> Exists) or NeedAddresses and (FAddresses <> Addresses);
+    FSeen := Path;
+    FSeenExists := Exists;
+    if NeedAddresses then FAddresses := Addresses;
+  end;
   { The player has typed on. }
   if FSeen <> FTarget then Glance;
-  Refresh_;
+  if Changed_ then Refresh_;
 end;
 
 procedure TMainForm.GamesFound(Sender: TObject);
@@ -1145,8 +1163,8 @@ var
   Second: Boolean;
   High_: Double;
 begin
-  High_ := 28;
-  if RowStep < 32 then High_ := 26;
+  High_ := 30;
+  if RowStep < 38 then High_ := 28;
   FUses[0].Caption := 'Original';
   FUses[1].Caption := T('Free', 'Frei');
   FUses[2].Caption := T('Mix', 'Mischen');
@@ -1155,14 +1173,14 @@ begin
   FUses[2].Checked := Mix;
   for I := 0 to High(FUses) do
   begin
-    FUses[I].Place(Left + I * Wide, Top, Wide + 1, FieldHigh);
+    FUses[I].Place(Left + I * Wide, Top, Wide + 2, FieldHigh);
     Show_(FUses[I], Page);
   end;
   for Asset := Low(TAssetType) to High(TAssetType) do
     for Second := False to True do
     begin
-      if Second then FAssets[Asset, Second].Place(Inner + 456 + 121, RowTop + Ord(Asset) * RowStep, 73, High_)
-      else FAssets[Asset, Second].Place(Inner + 456 + 193, RowTop + Ord(Asset) * RowStep, 55, High_);
+      if Second then FAssets[Asset, Second].Place(Inner + 448 + 124, RowTop + Ord(Asset) * RowStep, 76, High_)
+      else FAssets[Asset, Second].Place(Inner + 448 + 198, RowTop + Ord(Asset) * RowStep, 58, High_);
       if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
       FAssets[Asset, Second].Checked := (Asset in Original) = Second;
       Show_(FAssets[Asset, Second], Page and Mix);
@@ -1196,7 +1214,7 @@ begin
   Choosing := Page and not PlayJob and ((Index >= 0) or FNew);
   if FPage <> pgInstall then
   begin
-    RefreshChoices(Choosing or Page and PlayJob and FUnfolded, FUnfolded, Inner, 290, 133, 208, MixStep, FWish);
+    RefreshChoices(Choosing or Page and PlayJob and FUnfolded, FUnfolded, Inner, 250, 410 / 3, 156, MixStep, FWish);
     for Index := 0 to High(FUses) do
     begin
       if PlayJob then Show_(FUses[Index], False);
@@ -1259,8 +1277,8 @@ begin
     ((FChoice <> chNew) or not FInstaller.Speaks(FWish, FSettings.German));
   for Index := 0 to High(FHelpers) do
   begin
-    if First then FHelpers[Index].Place(Inner + Index * 136, 430, 128, 34)
-    else FHelpers[Index].Place(Inner + Index * 136, 426, 128, 34);
+    if First then FHelpers[Index].Place(Inner + Index * 140, 408, 132, 36)
+    else FHelpers[Index].Place(Inner + Index * 140, 404, 132, 38);
     Show_(FHelpers[Index], Lacking or First and (FLost = '') and not Working);
   end;
   FHelpers[0].Caption := T('ISO image...', 'ISO-Abbild...');
@@ -1291,8 +1309,8 @@ begin
   Index := Current;
   if (Index < 0) and not FNew then
   begin
-    PrintTitle(Stage, ikInk, Inner, 184, 400, T('One moment', 'Einen Moment'));
-    PrintLine(Stage, tsText, ikSoft, Inner, 242, T('Looking for your game...', 'Ihr Spiel wird gesucht...'), 400);
+    PrintTitle(Stage, ikInk, Inner, 122, 412, T('One moment', 'Einen Moment'));
+    PrintLine(Stage, tsText, ikDeep, Inner, 180, T('Looking for your game...', 'Ihr Spiel wird gesucht...'), 412);
     Exit;
   end;
   Error := False;
@@ -1353,41 +1371,40 @@ begin
     Line := FNote;
     Error := FNoteIsError;
   end;
-  PrintTitle(Stage, ikInk, Inner, 180, 400, Title);
-  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 235, 400, Line, 2)
-  else if TextWide(tsText, Line) <= 400 then PrintLine(Stage, tsText, ikSoft, Inner, 238, Line, 400)
-  else PrintBox(Stage, tsSmall, ikSoft, Inner, 235, 400, Line, 2);
-  { Two lines need its place, and the choice explains itself. }
-  if TextWide(tsSmall, Line) <= 400 then
-    PrintLine(Stage, tsSmall, ikSoft, Inner, 271, T('Original or free files', 'Originale oder freie Dateien'));
+  PrintTitle(Stage, ikInk, Inner, 122, 412, Title);
+  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 178, 412, Line, 2)
+  else if TextWide(tsText, Line) <= 412 then PrintLine(Stage, tsText, ikDeep, Inner, 178, Line, 412)
+  else PrintBox(Stage, tsSmall, ikDeep, Inner, 178, 412, Line, 2);
+  PrintLine(Stage, tsSection, ikInk, Inner, 224, T('Original or free files', 'Originale oder freie Dateien'));
   if FUnfolded then
   begin
-    PrintLine(Stage, tsSmall, ikSoft, Inner + 456, 186, T('Your mix', 'Ihre Mischung'));
+    PrintBlock(Stage, ikInk, Inner + 430, 126, 1, 326, 0);
+    PrintLine(Stage, tsSection, ikInk, Inner + 448, 126, T('Your mix', 'Ihre Mischung'));
     for Asset := Low(TAssetType) to High(TAssetType) do
-      PrintLine(Stage, tsSmall, ikInk, Inner + 456, 213 + Ord(Asset) * MixStep, AssetTitle(Asset), 114);
+      PrintLine(Stage, tsSmall, ikInk, Inner + 448, 162 + Ord(Asset) * MixStep, AssetTitle(Asset), 120);
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 338, T('Game', 'Spiel'));
-  if not FGameDrop.Visible then PrintLine(Stage, tsValue, ikInk, Inner, 361, ShortPath(FNewFolder), 400, True);
+  PrintLine(Stage, tsSection, ikInk, Inner, 300, T('Game', 'Spiel'));
+  if not FGameDrop.Visible then PrintLine(Stage, tsValue, ikInk, Inner, 328, ShortPath(FNewFolder), 412, True);
   Lacking := FHelpers[0].Visible;
   if Lacking then
   begin
     if FChoice = chNoFree then Line := T('Where is the free version?', 'Wo ist die freie Fassung?')
     else if FChoice = chNew then Line := T('Where is the English CD?', 'Wo ist die deutsche CD?')
     else Line := T('Where is the original game?', 'Wo ist das Originalspiel?');
-    PrintLine(Stage, tsSmall, ikSoft, Inner, 405, Line, 400);
+    PrintLine(Stage, tsSection, ikInk, Inner, 378, Line, 412);
     Exit;
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 405, 'Version');
+  PrintLine(Stage, tsSection, ikInk, Inner, 378, 'Version');
   if not FBuildDrop.Visible then
   begin
     if FNew then Line := 'Plus' else Line := FGames[Index].Titles[Build];
-    PrintLine(Stage, tsValue, ikInk, Inner, 427, Line, 196);
+    PrintLine(Stage, tsValue, ikInk, Inner, 408, Line, 200);
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner + 212, 405, T('Screen', 'Bildschirm'));
+  PrintLine(Stage, tsSection, ikInk, Inner + 216, 378, T('Screen', 'Bildschirm'));
   if Builds[Build].Retail then Line := T('As on the CD', 'Wie auf der CD')
   else if FSettings.Width = 0 then Line := T('Full desktop', 'Ganzer Desktop')
   else Line := Format('%d x %d', [FSettings.Width, FSettings.Height]);
-  PrintLine(Stage, tsValue, ikInk, Inner + 212, 427, Line, 188);
+  PrintLine(Stage, tsValue, ikInk, Inner + 216, 408, Line, 196);
 end;
 
 { A download or an installation. }
@@ -1401,30 +1418,31 @@ begin
   FWork.Progress(Percent, Text);
   if FWork is TInstall then
   begin
-    PrintTitle(Stage, ikInk, Inner, 184, 400, T('Installing', 'Wird installiert'));
+    PrintTitle(Stage, ikInk, Inner, 122, 412, T('Installing', 'Wird installiert'));
     Text := T('Copying the game to ', 'Das Spiel wird kopiert nach ') + ShortPath(TInstall(FWork).Into) + '.';
   end
   else if FWork is TDownload then
   begin
-    PrintTitle(Stage, ikInk, Inner, 184, 400, T('Downloading', 'Download l'#228'uft'));
+    PrintTitle(Stage, ikInk, Inner, 122, 412, T('Downloading', 'Download l'#228'uft'));
     Text := T('The free version is on its way. You can do something else in the meantime.',
       'Die freie Fassung ist unterwegs. Sie k'#246'nnen inzwischen etwas anderes tun.');
   end
   else
   begin
-    PrintTitle(Stage, ikInk, Inner, 184, 400, T('One moment', 'Einen Moment'));
+    PrintTitle(Stage, ikInk, Inner, 122, 412, T('One moment', 'Einen Moment'));
     Text := T('Reading the files...', 'Die Dateien werden gelesen...');
   end;
-  Y := 254 + PrintBox(Stage, tsText, ikSoft, Inner, 246, 400, Text, 3);
+  Y := 196 + PrintBox(Stage, tsText, ikDeep, Inner, 186, 412, Text, 3);
   if FThenPlay and (FWork is TDownload) then
-    PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the launcher installs the game and starts it.',
+    PrintBox(Stage, tsText, ikDeep, Inner, Y, 412, T('Then the launcher installs the game and starts it.',
       'Danach installiert und startet der Launcher das Spiel.'), 2)
   else if FThenPlay then
-    PrintBox(Stage, tsText, ikSoft, Inner, Y, 400, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
+    PrintBox(Stage, tsText, ikDeep, Inner, Y, 412, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
   if not FUnfolded then Exit;
-  PrintLine(Stage, tsSmall, ikSoft, Inner + 456, 186, T('Your mix', 'Ihre Mischung'));
+  PrintBlock(Stage, ikInk, Inner + 430, 126, 1, 326, 0);
+  PrintLine(Stage, tsSection, ikInk, Inner + 448, 126, T('Your mix', 'Ihre Mischung'));
   for Asset := Low(TAssetType) to High(TAssetType) do
-    PrintLine(Stage, tsSmall, ikInk, Inner + 456, 213 + Ord(Asset) * MixStep, AssetTitle(Asset), 114);
+    PrintLine(Stage, tsSmall, ikInk, Inner + 448, 162 + Ord(Asset) * MixStep, AssetTitle(Asset), 120);
 end;
 
 { Nothing is installed. }
@@ -1434,29 +1452,29 @@ var
 begin
   if FLost <> '' then
   begin
-    PrintTitle(Stage, ikInk, Inner, 184, 400, T('Where is the game?', 'Wo ist das Spiel?'));
-    PrintBox(Stage, tsText, ikInk, Inner, 246, 400, T('It is no longer in this folder:', 'Es ist nicht mehr in diesem Ordner:'));
-    PrintLine(Stage, tsStrong, ikInk, Inner, 270, FLost, 400, True);
-    PrintBox(Stage, tsText, ikSoft, Inner, 302, 400, T('Connect its drive, or show the launcher where you have moved it. ' +
+    PrintTitle(Stage, ikInk, Inner, 122, 412, T('Where is the game?', 'Wo ist das Spiel?'));
+    PrintBox(Stage, tsText, ikInk, Inner, 186, 412, T('It is no longer in this folder:', 'Es ist nicht mehr in diesem Ordner:'));
+    PrintLine(Stage, tsStrong, ikInk, Inner, 212, FLost, 412, True);
+    PrintBox(Stage, tsText, ikDeep, Inner, 246, 412, T('Connect its drive, or show the launcher where you have moved it. ' +
       'You can also install the game again.', 'Schlie'#223'en Sie das Laufwerk an oder zeigen Sie dem Launcher den neuen Ordner. ' +
       'Sie k'#246'nnen das Spiel auch neu installieren.'), 3);
   end
   else
   begin
-    PrintTitle(Stage, ikInk, Inner, 184, 400, T('Install the game', 'Spiel installieren'));
-    PrintLine(Stage, tsText, ikSoft, Inner, 242, T('Which one would you like to play?', 'Was m'#246'chten Sie spielen?'), 400);
-    PrintLine(Stage, tsSmall, ikSoft, Inner, 409, T('Where is the original game?', 'Wo ist das Originalspiel?'), 400);
+    PrintTitle(Stage, ikInk, Inner, 122, 412, T('Install the game', 'Spiel installieren'));
+    PrintLine(Stage, tsText, ikDeep, Inner, 180, T('Which one would you like to play?', 'Was m'#246'chten Sie spielen?'), 412);
+    PrintLine(Stage, tsSection, ikInk, Inner, 382, T('Where is the original game?', 'Wo ist das Originalspiel?'), 412);
   end;
   { In the place of the line above. }
   if (FNote <> '') and (FLost = '') then
   begin
-    PrintBlock(Stage, ikFoam, Inner, 236, 400, 32, 0);
-    Y := 234;
-    if TextWide(tsSmall, FNote) <= 400 then Y := 243;
-    if FNoteIsError then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, Y, 400, FNote, 2)
-    else PrintBox(Stage, tsSmall, ikInk, Inner, Y, 400, FNote, 2);
+    PrintBlock(Stage, ikSand, Inner, 174, 412, 36, 0);
+    Y := 174;
+    if TextWide(tsSmall, FNote) <= 412 then Y := 182;
+    if FNoteIsError then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, Y, 412, FNote, 2)
+    else PrintBox(Stage, tsSmall, ikInk, Inner, Y, 412, FNote, 2);
   end
-  else if FNote <> '' then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 382, 400, FNote, 2);
+  else if FNote <> '' then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 356, 412, FNote, 2);
 end;
 
 procedure TMainForm.RefreshStub;
@@ -1963,17 +1981,18 @@ end;
 
 procedure TMainForm.ComposeLan;
 const
-  Column = 420;
+  Column = 416;
 var
   Line: string;
   Percent: Integer;
   Y: Double;
   Error: Boolean;
 begin
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 188, T('Your name', 'Ihr Name'));
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 262, T('Your game. The other player''s data may differ.',
-    'Ihr Spiel. Die Daten d'#252'rfen verschieden sein.'), 330);
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 336, T('Play with someone on', 'Mitspieler in'));
+  PrintBlock(Stage, ikInk, Column - 16, 126, 1, 326, 0);
+  PrintLine(Stage, tsSection, ikInk, Inner, 126, T('Your name', 'Ihr Name'));
+  PrintLine(Stage, tsSection, ikInk, Inner, 206, T('Your game. The other player''s data may differ.',
+    'Ihr Spiel. Die Daten d'#252'rfen verschieden sein.'), 324);
+  PrintLine(Stage, tsSection, ikInk, Inner, 286, T('Play with someone on', 'Mitspieler in'));
   Error := FFindText <> '';
   if FWork is TSetUpTunnel then
   begin
@@ -1991,33 +2010,33 @@ begin
   else if FSettings.Internet then Line := T('Open a lobby and send its invite code to the other player.',
     #214'ffnen Sie eine Lobby und schicken Sie dem Mitspieler ihren Einladungscode.')
   else Line := T('Open a lobby, or join one from the list.', #214'ffnen Sie eine Lobby oder treten Sie einer aus der Liste bei.');
-  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 404, 316, Line, 3)
-  else PrintBox(Stage, tsSmall, ikInk, Inner, 404, 316, Line, 3);
+  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 364, 316, Line, 4)
+  else PrintBox(Stage, tsSmall, ikDeep, Inner, 364, 316, Line, 4);
   if not FSettings.Internet then
   begin
-    PrintLine(Stage, tsSmall, ikSoft, Column, 188, T('Open lobbies', 'Offene Lobbys'));
-    PrintLine(Stage, tsSmall, ikSoft, Column, 402, T('Not in the list? Enter the host''s address.',
-      'Nicht in der Liste? Adresse des Gastgebers eingeben.'), 352);
+    PrintLine(Stage, tsSection, ikInk, Column, 126, T('Open lobbies', 'Offene Lobbys'));
+    PrintLine(Stage, tsSection, ikInk, Column, 384, T('Not in the list? Enter the host''s address.',
+      'Nicht in der Liste? Adresse des Gastgebers eingeben.'), 356);
     Exit;
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Column, 188, T('Invite code from the host', 'Einladungscode des Gastgebers'));
-  Y := 262;
-  Y := Y + PrintBox(Stage, tsText, ikInk, Column, Y, 352, T('One player opens a lobby, copies the invite code and sends it ' +
+  PrintLine(Stage, tsSection, ikInk, Column, 126, T('Invite code from the host', 'Einladungscode des Gastgebers'));
+  Y := 208;
+  Y := Y + PrintBox(Stage, tsText, ikInk, Column, Y, 356, T('One player opens a lobby, copies the invite code and sends it ' +
     'to the other, who pastes it here.', 'Ein Spieler '#246'ffnet eine Lobby, kopiert den Einladungscode und schickt ihn ' +
-    'dem anderen, der ihn hier einf'#252'gt.')) + 10;
-  Y := Y + PrintBox(Stage, tsSmall, ikSoft, Column, Y, 352, T('The connection is encrypted and needs no account and no open ' +
+    'dem anderen, der ihn hier einf'#252'gt.')) + 12;
+  Y := Y + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 356, T('The connection is encrypted and needs no account and no open ' +
     'port. Whoever has the code can enter, so send it privately. It works until the host leaves.',
     'Die Verbindung ist verschl'#252'sselt und braucht weder Konto noch offenen Port. Wer den Code hat, kann beitreten: ' +
-    'Schicken Sie ihn privat. Er gilt, bis der Gastgeber geht.')) + 8;
+    'Schicken Sie ihn privat. Er gilt, bis der Gastgeber geht.')) + 10;
   if not FHasTailcat then
-    PrintBox(Stage, tsSmall, ikSoft, Column, Y, 352, T('The first time, the launcher downloads tailcat by Tailscale ' +
+    PrintBox(Stage, tsSmall, ikDeep, Column, Y, 356, T('The first time, the launcher downloads tailcat by Tailscale ' +
       '(7'#160'MB), which makes the connection.', 'Beim ersten Mal l'#228'dt der Launcher tailcat von Tailscale (7'#160'MB), ' +
       'das die Verbindung herstellt.'), 3);
 end;
 
 procedure TMainForm.ComposeRoom;
 const
-  Column = 420;
+  Column = 416;
 var
   Hosting, Inviting: Boolean;
   Line: string;
@@ -2026,37 +2045,38 @@ var
   var
     Wide: Double;
   begin
-    PrintLine(Stage, tsSmall, ikSoft, Inner, Y, Role);
+    PrintLine(Stage, tsSection, ikInk, Inner, Y, Role);
     Wide := TextWide(tsStrong, State);
-    PrintLine(Stage, tsValue, ikInk, Inner, Y + 18, Name, 316 - Wide - 40);
+    PrintLine(Stage, tsValue, ikInk, Inner, Y + 22, Name, 316 - Wide - 40);
     if State = '' then Exit;
-    if Ready then PrintBlock(Stage, ikLagoon, Inner + 316 - Wide - 20, Y + 18, Wide + 20, 28, 4);
-    PrintLine(Stage, tsStrong, ikInk, Inner + 316 - Wide - 10, Y + 21, State);
+    if Ready then Framed(Stage, Inner + 316 - Wide - 20, Y + 20, Wide + 20, 28, 4, ikLagoon, ikInk, Thin);
+    PrintLine(Stage, tsStrong, ikInk, Inner + 316 - Wide - 10, Y + 22, State);
   end;
 
 begin
+  PrintBlock(Stage, ikInk, Column - 16, 126, 1, 326, 0);
   Hosting := FLobby.State = lsHosting;
   if Hosting then
   begin
-    Player(188, T('Host', 'Gastgeber'), FSettings.PlayerName, T('ready', 'bereit'), True);
+    Player(126, T('Host', 'Gastgeber'), FSettings.PlayerName, T('ready', 'bereit'), True);
     if FLobby.HasPeer then
     begin
-      if FLobby.Ready then Player(246, T('Guest', 'Gast'), FLobby.PeerName, T('ready', 'bereit'), True)
-      else Player(246, T('Guest', 'Gast'), FLobby.PeerName, T('not ready', 'nicht bereit'), False);
+      if FLobby.Ready then Player(194, T('Guest', 'Gast'), FLobby.PeerName, T('ready', 'bereit'), True)
+      else Player(194, T('Guest', 'Gast'), FLobby.PeerName, T('not ready', 'nicht bereit'), False);
     end
     else
     begin
-      PrintLine(Stage, tsSmall, ikSoft, Inner, 246, T('Guest', 'Gast'));
-      PrintLine(Stage, tsValue, ikSoft, Inner, 264, T('Waiting for a player...', 'Warte auf einen Spieler...'), 316);
+      PrintLine(Stage, tsSection, ikInk, Inner, 194, T('Guest', 'Gast'));
+      PrintLine(Stage, tsValue, ikDeep, Inner, 216, T('Waiting for a player...', 'Warte auf einen Spieler...'), 316);
     end;
   end
   else
   begin
-    Player(188, T('Host', 'Gastgeber'), FLobby.PeerName, T('ready', 'bereit'), True);
-    if FLobby.Ready then Player(246, T('Guest', 'Gast'), FSettings.PlayerName, T('ready', 'bereit'), True)
-    else Player(246, T('Guest', 'Gast'), FSettings.PlayerName, T('not ready', 'nicht bereit'), False);
+    Player(126, T('Host', 'Gastgeber'), FLobby.PeerName, T('ready', 'bereit'), True);
+    if FLobby.Ready then Player(194, T('Guest', 'Gast'), FSettings.PlayerName, T('ready', 'bereit'), True)
+    else Player(194, T('Guest', 'Gast'), FSettings.PlayerName, T('not ready', 'nicht bereit'), False);
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Column, 188, 'Chat');
+  PrintLine(Stage, tsSection, ikInk, Column, 126, 'Chat');
   Inviting := Hosting and (FTunnel.State <> tsOff) and not FLobby.HasPeer;
   if FLobby.HasPeer and not FLobby.SameGame then
     Line := T('The two games have different LAN versions and cannot play together. Get the same release on both ' +
@@ -2099,7 +2119,7 @@ begin
   else if FLobby.Ready then
     Line := T('Waiting for the host to start the game.', 'Warte darauf, dass der Gastgeber das Spiel startet.')
   else Line := T('The host can start once you are ready.', 'Der Gastgeber kann starten, sobald Sie bereit sind.');
-  PrintBox(Stage, tsSmall, ikInk, Inner, 308, 316, Line, 6);
+  PrintBox(Stage, tsSmall, ikInk, Inner, 268, 316, Line, 6);
 end;
 
 procedure TMainForm.LobbyChange(Sender: TObject);
@@ -2133,6 +2153,7 @@ begin
       FTunnel.Serve;
     end;
     FLobby.Host(FSettings.PlayerName, FGames[LanGame].Protocol, Address);
+    if not FSettings.Internet then Glance;
   except
     { Tick then stops the tunnel. }
     on E: Exception do
@@ -2323,7 +2344,7 @@ begin
   Show_(FFrames, Page);
   for I := 0 to High(FChecks) do Show_(FChecks[I], Page);
   if not Page then Exit;
-  if FOtherSize then FSize.Place(Inner, 206, 242, FieldHigh) else FSize.Place(Inner, 206, 400, FieldHigh);
+  if FOtherSize then FSize.Place(Inner, 152, 250, FieldHigh) else FSize.Place(Inner, 152, 412, FieldHigh);
   if FOtherSize then FSize.Caption := T('Other size', 'Andere Gr'#246#223'e')
   else if FSettings.Width = 0 then FSize.Caption := T('Full desktop', 'Ganzer Desktop')
   else FSize.Caption := Format('%d x %d', [FSettings.Width, FSettings.Height]);
@@ -2341,23 +2362,23 @@ procedure TMainForm.ComposeSettings;
 var
   Index: Integer;
 begin
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 186, T('Window size', 'Fenstergr'#246#223'e'));
+  PrintLine(Stage, tsSection, ikInk, Inner, 126, T('Window size', 'Fenstergr'#246#223'e'));
   if FOtherSize then
   begin
-    if FNote = '' then PrintLine(Stage, tsSmall, ikSoft, Inner + 252, 186, T('Width x height', 'Breite x H'#246'he'))
-    else PrintLine(Stage, tsSmall, ikCoralDeep, Inner + 252, 186, T('Such as 1600x900', 'Etwa 1600x900'));
+    if FNote = '' then PrintLine(Stage, tsSection, ikInk, Inner + 260, 126, T('Width x height', 'Breite x H'#246'he'))
+    else PrintLine(Stage, tsSmall, ikCoralDeep, Inner + 260, 128, T('Such as 1600x900', 'Etwa 1600x900'));
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 249, T('Menus and buttons', 'Men'#252's und Kn'#246'pfe'));
-  PrintLine(Stage, tsSmall, ikSoft, Inner + 209, 249, T('Map', 'Karte'));
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 312, T('Frame limit', 'Bildratengrenze'));
+  PrintLine(Stage, tsSection, ikInk, Inner, 206, T('Menus and buttons', 'Men'#252's und Kn'#246'pfe'));
+  PrintLine(Stage, tsSection, ikInk, Inner + 214, 206, T('Map', 'Karte'));
+  PrintLine(Stage, tsSection, ikInk, Inner, 286, T('Frame limit', 'Bildratengrenze'));
   Index := Current;
   if (Index >= 0) and Builds[BuildOf(FGames[Index], FSettings.Build)].Retail then
-    PrintBox(Stage, tsSmall, ikCoralDeep, Inner + 209, 333, 191, T('Only Plus uses these settings.',
+    PrintBox(Stage, tsSmall, ikCoralDeep, Inner + 214, 312, 198, T('Only Plus uses these settings.',
       'Nur Plus nutzt diese Einstellungen.'), 2)
   else if FSettings.Scale = 2 then
-    PrintBox(Stage, tsSmall, ikSoft, Inner + 209, 333, 191, T('2x menus need a window of 1280 x 960 or more.',
+    PrintBox(Stage, tsSmall, ikDeep, Inner + 214, 312, 198, T('2x menus need a window of 1280 x 960 or more.',
       'Men'#252's in 2x brauchen ein Fenster ab 1280 x 960.'), 2)
-  else PrintBox(Stage, tsSmall, ikSoft, Inner + 209, 333, 191, T('In the game, Ctrl+F8 shows the frame rate.',
+  else PrintBox(Stage, tsSmall, ikDeep, Inner + 214, 312, 198, T('In the game, Ctrl+F8 shows the frame rate.',
     'Im Spiel zeigt Strg+F8 die Bildrate.'), 2);
 end;
 
@@ -2471,8 +2492,7 @@ begin
   for I := 0 to High(FAdders) do Show_(FAdders[I], Page);
   Show_(FTargetText, Page);
   Show_(FBrowse, Page and not Working);
-  if Page then RefreshChoices(True, FMix, Inner + 456, 208, 247 / 3, MixTop, 30, FOriginal);
-  if Page then FCancel.Place(Inner + 288, 426, 132, FieldHigh) else FCancel.Place(Inner, 430, 128, 34);
+  if Page then FCancel.Place(Inner + 288, 410, 132, FieldHigh) else FCancel.Place(Inner, 408, 132, FieldHigh);
   if not Page or Working then
   begin
     { The installer belongs to the job. }
@@ -2480,6 +2500,7 @@ begin
     for Kind := Low(TSourceKind) to High(TSourceKind) do FSourceButtons[Kind].Enabled := False;
     if Page then
     begin
+      RefreshChoices(True, FMix, Inner + 448, 152, 254 / 3, MixTop, 36, FOriginal);
       for I := 0 to High(FUses) do FUses[I].Enabled := False;
       for Asset := Low(TAssetType) to High(TAssetType) do
         for Original := False to True do FAssets[Asset, Original].Enabled := False;
@@ -2503,7 +2524,7 @@ begin
   FAdders[0].Caption := T('ISO image...', 'ISO-Abbild...');
   FAdders[1].Caption := T('CD or folder...', 'CD oder Ordner...');
   FBrowse.Caption := T('Browse...', 'Durchsuchen...');
-  RefreshChoices(True, FMix, Inner + 456, 208, 247 / 3, MixTop, 30, FOriginal);
+  RefreshChoices(True, FMix, Inner + 448, 152, 254 / 3, MixTop, 36, FOriginal);
   FUses[0].Enabled := HasOriginal;
   FUses[1].Enabled := HasFree;
   FUses[2].Enabled := HasOriginal and HasFree;
@@ -2544,7 +2565,7 @@ end;
 
 procedure TMainForm.ComposeInstall;
 const
-  Column = Inner + 456;
+  Column = Inner + 448;
 var
   Kind: TSourceKind;
   Asset: TAssetType;
@@ -2558,21 +2579,22 @@ begin
   Titles[skGerman] := T('Original, German', 'Original, deutsch');
   Titles[skEnglish] := T('Original, English', 'Original, englisch');
   Titles[skFree] := T('Free assets', 'Freie Daten');
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 188, T('Take the game from', 'Quellen f'#252'r das Spiel'));
+  PrintBlock(Stage, ikInk, Column - 14, 126, 1, 326, 0);
+  PrintLine(Stage, tsSection, ikInk, Inner, 126, T('Take the game from', 'Quellen f'#252'r das Spiel'));
   for Kind := Low(TSourceKind) to High(TSourceKind) do
   begin
-    Y := 208 + Ord(Kind) * 48;
+    Y := 154 + Ord(Kind) * 56;
     PrintLine(Stage, tsStrong, ikInk, Inner, Y + 1, Titles[Kind], 250);
     if FInstaller.SourcePath(Kind) <> '' then
-      PrintLine(Stage, tsSmall, ikSoft, Inner, Y + 23, ShortPath(FInstaller.SourcePath(Kind)), 250, True)
-    else if FSearch <> nil then PrintLine(Stage, tsSmall, ikSoft, Inner, Y + 23, T('Searching...', 'Wird gesucht...'))
+      PrintLine(Stage, tsSmall, ikDeep, Inner, Y + 23, ShortPath(FInstaller.SourcePath(Kind)), 250, True)
+    else if FSearch <> nil then PrintLine(Stage, tsSmall, ikDeep, Inner, Y + 23, T('Searching...', 'Wird gesucht...'))
     else PrintLine(Stage, tsSmall, ikSoft, Inner, Y + 23, T('Not added', 'Nicht hinzugef'#252'gt'));
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 406, T('Install to', 'Ziel'));
-  PrintLine(Stage, tsSmall, ikSoft, Column, 188, T('Use', 'Verwenden'));
+  PrintLine(Stage, tsSection, ikInk, Inner, 384, T('Install to', 'Ziel'));
+  PrintLine(Stage, tsSection, ikInk, Column, 126, T('Use', 'Verwenden'));
   if FMix then
     for Asset := Low(TAssetType) to High(TAssetType) do
-      PrintLine(Stage, tsSmall, ikInk, Column, MixTop + 4 + Ord(Asset) * 30, AssetTitle(Asset), 114);
+      PrintLine(Stage, tsSmall, ikInk, Column, MixTop + 5 + Ord(Asset) * 36, AssetTitle(Asset), 120);
   Line := FNote;
   Plain := not FNoteIsError;
   if Working then Line := ''
@@ -2582,30 +2604,30 @@ begin
     { Nobody has done anything wrong yet. }
     Plain := not HasOriginal and (FInstaller.SourcePath(skFree) = '');
   end;
-  Y := 262;
-  if FMix then Y := 440;
+  Y := 210;
+  if FMix then Y := 426;
   if Line <> '' then
   begin
-    if Plain then PrintBox(Stage, tsSmall, ikInk, Column, Y, 248, Line, 7)
-    else if FMix then PrintLine(Stage, tsSmall, ikCoralDeep, Column, Y, Line, 248)
-    else PrintBox(Stage, tsSmall, ikCoralDeep, Column, Y, 248, Line, 7);
+    if Plain then PrintBox(Stage, tsSmall, ikInk, Column, Y, 256, Line, 7)
+    else if FMix then PrintLine(Stage, tsSmall, ikCoralDeep, Column, Y, Line, 256)
+    else PrintBox(Stage, tsSmall, ikCoralDeep, Column, Y, 256, Line, 7);
     Exit;
   end;
   if Working then Exit;
   Line := T('Languages: ', 'Sprachen: ') + FInstaller.Languages(FOriginal) + '.';
-  if FMix then PrintLine(Stage, tsSmall, ikSoft, Column, Y, Line, 248)
+  if FMix then PrintLine(Stage, tsSmall, ikDeep, Column, Y, Line, 256)
   else
   begin
     if FOriginal = [] then
       Line := T('New graphics, films, sound, speech and texts. ', 'Neue Grafik, Filme, T'#246'ne, Sprache und Texte. ') + Line
     else Line := T('The game as it was on the CD, with the Plus version. ',
       'Das Spiel wie auf der CD, dazu die Version Plus. ') + Line;
-    Y := Y + 8 + PrintBox(Stage, tsSmall, ikSoft, Column, Y, 248, Line, 5);
+    Y := Y + 10 + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 256, Line, 5);
     I := FindMix(FGames, -1, FOriginal, gbPlus, FSettings.German);
     if I >= 0 then
     begin
-      PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 248);
-      PrintLine(Stage, tsSmall, ikInk, Column, Y + 18, ShortPath(FGames[I].Folder), 248, True);
+      PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 256);
+      PrintLine(Stage, tsSmall, ikInk, Column, Y + 18, ShortPath(FGames[I].Folder), 256, True);
     end;
   end;
 end;
