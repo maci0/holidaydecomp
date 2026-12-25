@@ -4,7 +4,7 @@ program LAUNCHCHECK;
 {$APPTYPE CONSOLE}
 {$R LAUNCHER.RES}
 
-uses Windows, Messages, WinSock, SysUtils, Classes, FileCtrl, Forms, ASSETS in 'ASSETS.PAS', FLAT in 'FLAT.PAS',
+uses Windows, Messages, WinSock, ShellAPI, ShlObj, SysUtils, Classes, FileCtrl, Forms, ASSETS in 'ASSETS.PAS', FLAT in 'FLAT.PAS',
   GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS', MAINWIN in 'MAINWIN.PAS', PAINT in 'PAINT.PAS', TUNNEL in 'TUNNEL.PAS',
   WORK in 'WORK.PAS';
 
@@ -1017,6 +1017,17 @@ begin
   Check(Pos('FindFirstFileA', Calls) + Pos('GetFileAttributesA', Calls) > 0, 'the watch over files');
 end;
 
+type
+  TTimers = class
+    Count: Integer;
+    procedure Note(var Msg: TMsg; var Handled: Boolean);
+  end;
+
+procedure TTimers.Note(var Msg: TMsg; var Handled: Boolean);
+begin
+  if Msg.message = WM_TIMER then Inc(Count);
+end;
+
 { The window in use: a click changes the picture once and at once, and waits for nothing. }
 procedure CheckWindow;
 const
@@ -1024,23 +1035,17 @@ const
 var
   Base: string;
   Form: TMainForm;
-  Timers: Integer;
+  Timers: TTimers;
   Shot: TSheet;
   Whole: TRect;
 
   procedure Pump(Time: DWORD);
   var
     Start: DWORD;
-    Msg: TMsg;
   begin
     Start := GetTickCount;
     repeat
-      while PeekMessage(Msg, 0, 0, 0, PM_REMOVE) do
-      begin
-        if Msg.message = WM_TIMER then Inc(Timers);
-        TranslateMessage(Msg);
-        DispatchMessage(Msg);
-      end;
+      Application.ProcessMessages;
       SleepEx(5, False);
     until GetTickCount - Start > Time;
   end;
@@ -1053,10 +1058,10 @@ var
     Rounds := 0;
     repeat
       Passes := Form.Passes;
-      Timers := 0;
+      Timers.Count := 0;
       Pump(200);
       Inc(Rounds);
-    until (Passes = Form.Passes) and (Timers = 0) and Form.AtRest or (Rounds = 100);
+    until (Passes = Form.Passes) and (Timers.Count = 0) and Form.AtRest or (Rounds = 100);
     Check(Rounds < 100, 'a window at rest');
   end;
 
@@ -1072,6 +1077,35 @@ var
         if Result.Visible and (Result.Kind = Kind) and ((Caption = '') or (Result.Caption = Caption)) then Exit;
       end;
     raise Exception.Create('The window lacks ' + Caption);
+  end;
+
+  procedure Key(Code: Word);
+  begin
+    PostMessage(GetFocus, WM_KEYDOWN, Code, 0);
+    PostMessage(GetFocus, WM_KEYUP, Code, 0);
+    Pump(50);
+  end;
+
+  { Down to the row with this text in the open list. }
+  procedure GoDown(const Text: string);
+  var
+    I: Integer;
+    List: TRoll;
+  begin
+    List := nil;
+    for I := 0 to Form.ComponentCount - 1 do
+      if (Form.Components[I] is TRoll) and TRoll(Form.Components[I]).Visible then List := TRoll(Form.Components[I]);
+    Check(List <> nil, 'an open list');
+    if List = nil then Exit;
+    for I := 1 to List.Items.Count do
+      if Pos(Text, List.Items[List.Selected]) = 0 then Key(VK_DOWN);
+  end;
+
+  procedure TakeWhole;
+  begin
+    Whole := Rect(0, 0, Desk.Width, Desk.Height);
+    Shot.Free;
+    Shot := TSheet.Create(Whole.Right, Whole.Bottom);
   end;
 
   { Since Shot. A partial drawing can round the edge of a shape differently, by one step of a color. }
@@ -1113,10 +1147,31 @@ var
     Check(Later or not Changed, Format('%s: drawn %d times more after it', [What, Form.Passes - Before]));
   end;
 
+  { As from the Explorer. }
+  procedure Drop(const Path: string);
+  type
+    TList = record
+      Head: TDropFiles;
+      Names: array[0..MAX_PATH] of Char;
+    end;
+  var
+    Handle: THandle;
+    List: ^TList;
+  begin
+    Handle := GlobalAlloc(GHND, SizeOf(TList));
+    List := GlobalLock(Handle);
+    List.Head.pFiles := SizeOf(TDropFiles);
+    StrPCopy(List.Names, Path);
+    GlobalUnlock(Handle);
+    SendMessage(Form.Handle, WM_DROPFILES, Handle, 0);
+  end;
+
 var
   Buffer: array[0..MAX_PATH] of Char;
   I: Integer;
   Settings: TSettings;
+  Name: TField;
+  Moved: TRect;
   Nothing: TStringList;
   Probe: HWND;
 begin
@@ -1132,6 +1187,8 @@ begin
   Nothing := TStringList.Create;
   Form := nil;
   Shot := nil;
+  Timers := TTimers.Create;
+  Application.OnMessage := Timers.Note;
   try
     { Two complete games, and a user of its own. }
     MakeSource(Base + '\games\one', False);
@@ -1160,8 +1217,7 @@ begin
     for I := Low(Watched) to LastFileCall do
       Check(Pos(' ' + Watched[I] + ' ', Calls + ' ') = 0, 'the start calls ' + Watched[I]);
     Settle;
-    Whole := Rect(0, 0, Desk.Width, Desk.Height);
-    Shot := TSheet.Create(Whole.Right, Whole.Bottom);
+    TakeWhole;
     Check(Item(fkDrop, '').Caption = 'Original, deutsch', 'the game of the window: ' + Item(fkDrop, '').Caption);
     Click(Item(fkTab, 'Einstellungen'), 1, 'settings');
     Click(Item(fkTab, 'Installieren'), 1, 'installation');
@@ -1176,13 +1232,59 @@ begin
     Click(Item(fkChoice, 'Original'), 1, 'the original files again');
     Click(Item(fkChoice, 'English'), 1, 'English');
     Click(Item(fkChoice, 'Deutsch'), 1, 'German');
+    { The keyboard: from the main button to the list of games, and another game from it. }
+    Click(Item(fkTab, 'Spielen'), 0, 'the same page');
+    Check(Item(fkStub, '').Focused, 'the main button has the focus');
+    Item(fkDrop, '').SetFocus;
+    Key(VK_SPACE);
+    GoDown('games\two');
+    Key(VK_RETURN);
+    Check(Item(fkDrop, '').Caption = 'Freie Fassung', 'a game from the list: ' + Item(fkDrop, '').Caption);
+    Key(VK_SPACE);
+    Key(VK_UP);
+    Key(VK_ESCAPE);
+    Check(Item(fkDrop, '').Caption = 'Freie Fassung', 'a list that was left');
+    Key(VK_TAB);
+    Check(not Item(fkDrop, '').Focused, 'the Tab key');
+    { A name in the only native control. }
+    Click(Item(fkTab, 'Mehrspieler'), 1, 'multiplayer again');
+    Name := nil;
+    for I := Form.ComponentCount - 1 downto 0 do
+      if (Form.Components[I] is TField) and (TField(Form.Components[I]).Text = 'Anna') then Name := TField(Form.Components[I]);
+    Check((Name <> nil) and Name.Visible, 'the field with the name');
+    Name.SetFocus;
+    Key(VK_END);
+    PostMessage(GetFocus, WM_CHAR, Ord('b'), 0);
+    Pump(50);
+    Check(Name.Text = 'Annab', 'typing: ' + Name.Text);
+    Click(Item(fkTab, 'Einstellungen'), 1, 'settings again');
     Settle;
-    { The programs of the test cannot run, so that Play ends with a message. }
+    Recall(Base + '\' + HomeFolder + '\LAUNCHER.INI', '', Settings, Nothing, Nothing);
+    Check((Settings.PlayerName = 'Annab') and (Settings.Folder = Base + '\games\two'), 'the settings are saved: ' +
+      Settings.PlayerName + ', ' + Settings.Folder);
+    { A source for an installation, and a screen with larger dots. }
+    Drop(Base + '\games\one');
+    Check(Item(fkTab, 'Installieren').Checked, 'a dropped folder opens the installation');
+    Settle;
+    Item(fkQuiet, 'Entfernen');
+    Moved := Form.BoundsRect;
+    SendMessage(Form.Handle, WM_DPICHANGED, MakeLong(72, 72), Integer(@Moved));
+    Check((Zoom = 0.75) and (Form.ClientWidth = 900) and (Stage.Width = 900) and (Desk.Height = 486), 'another scale');
+    TakeWhole;
+    Settle;
+    Click(Item(fkTab, 'Spielen'), 1, 'a click at another scale');
+    Settle;
+    { The launcher has put its own programs into the games. Without them Play ends with a message. }
+    SysUtils.DeleteFile(Base + '\games\one\HOLIDAYPLUS.EXE');
+    SysUtils.DeleteFile(Base + '\games\two\HOLIDAYPLUS.EXE');
     Click(Item(fkStub, 'Spielen'), 2, 'the main button', True);
+    Settle;
   finally
     Watching := False;
     Form.Free;
     Shot.Free;
+    Application.OnMessage := nil;
+    Timers.Free;
     GermanMessages := False;
     Nothing.Free;
     RemoveTree(Base);
