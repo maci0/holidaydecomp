@@ -347,7 +347,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_player_update_preserves_pointer_word_order(self) -> None:
         body = _free(4, "procedure RotateMapAndRefreshCompass(Orientation: Byte);")
         self.assertIn("DATEN.SetMapOrientation(Orientation);", body)
-        self.assertIn("KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));", body)
+        self.assertIn("KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;", body)
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
         body = _method("THauptschirm", "HauptbildMouseMove")
@@ -449,7 +449,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
         body = _free(4, "procedure TMainCloseButton.Activate;")
-        self.assertIn("if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then", body)
+        self.assertIn("if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then", body)
 
 
 if __name__ == "__main__":

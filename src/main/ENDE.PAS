@@ -18,9 +18,8 @@ procedure ReadStateHook(var StateFile: file);
 type
   TEndeform = class(TForm)
     EndeImage: TImage;
-  private
-    QuitInProgress: Byte;
   public
+    QuitInProgress: Byte;
     procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt);
     procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
     procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);

@@ -447,6 +447,10 @@ def _linked_symbols():
                         'TWasNunForm.ShowProgressWindow', 'TWasNunForm.HideProgressWindow')),
             ('INFOBOXU', ('TInfoBoxState.ShowAtStoredPosition',)),
             ('KOMPASS', ('TKompassform.InitializeCompass',
+                         'TKompassform.ReleaseCompassWindowResources',
+                         'TKompassform.ExpandCompass',
+                         'TKompassform.CollapseCompass',
+                         'TKompassform.RefreshCompassModeSelection',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
                          'TCompassNorthToggle.Activate', 'TCompassWestToggle.Activate',
                          'TCompassCollapseButton.Activate')),
@@ -1472,8 +1476,8 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         native_calls = decompile.internal_call_address_targets(native)
         for start, size, count, name, slots in (
-                (0x314F, 244, 75, 'ExpandCompass', [0x0C] + [0x14] * 4),
-                (0x3256, 211, 65, 'RefreshCompassModeSelection', [0x14] * 4)):
+                (0x314F, 244, 75, 'TKompassform.ExpandCompass', [0x0C] + [0x14] * 4),
+                (0x3256, 211, 65, 'TKompassform.RefreshCompassModeSelection', [0x14] * 4)):
             with self.subTest(procedure=name):
                 owner, entry = symbols['KOMPASS.' + name]
                 function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
@@ -1501,7 +1505,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
                 body = next(body for declaration, body in _segment_routines(7)
-                            if declaration.startswith('procedure ' + name + '('))
+                            if declaration == 'procedure ' + name + ';')
                 self.assertNotRegex(body, r'\basm\b|\binline\s*\(')
         for form in ('TKompassform', 'TLadenForm'):
             for method in ('BildMouseDown', 'BildMouseUp'):
@@ -6987,7 +6991,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x0288, 1783, 688, 'SCHLUSS.TSchlussform.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
                  (23, 0x4079, 282, 107, 'UEMAP2.ActivateOverviewWindow', []),
-                 (7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
+                 (7, 0x30B7, 152, 53, 'KOMPASS.TKompassform.ReleaseCompassWindowResources', []),
                  (4, 0x2909, 532, 256, 'SCHIRM.WriteMainWindowState', []),
                  (4, 0x2B1D, 532, 256, 'SCHIRM.ReadMainWindowState', []),
                  (23, 0x4E34, 682, 328, 'UEMAP2.WriteOverviewWindowState', []),
@@ -7342,7 +7346,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          'HandleListPointerEventBase'):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
-                ('GFX.ReleaseGameSession', 'KOMPASS.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
+                ('GFX.ReleaseGameSession', 'KOMPASS.TKompassform.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
                 ('DATEN.ToggleSelectedModeButton', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]

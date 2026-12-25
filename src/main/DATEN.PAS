@@ -1398,7 +1398,7 @@ begin
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
-    KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+    KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
 {$IFDEF HD_WIN32}
   with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
     if ValueToggle.Selected <> EndingFinanceColorState[2] then
@@ -1417,14 +1417,9 @@ begin
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
-{$IFDEF HD_WIN32}
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
-{$ELSE}
-  PSessionMainWindowView(MAP.MainScreenFormPtr)^.Image.Refresh;
-  PSessionMainWindowView(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(
-    PSessionMainWindowView(MAP.MainScreenFormPtr)^.CornerImage);
-{$ENDIF}
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).MainCompassToggle.Draw(
+    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).eckimage);
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1449,7 +1444,7 @@ begin
   if PSessionBuild(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
-    KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+    KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
 {$IFDEF HD_WIN32}
   with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
     if ValueToggle.Selected <> EndingFinanceColorState[2] then
@@ -1468,16 +1463,10 @@ begin
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
-{$IFDEF HD_WIN32}
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
   TControl(MAP.MainScreenFormPtr).Enabled := True;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).DrawCompassSelection;
-{$ELSE}
-  PSessionMainWindowView(MAP.MainScreenFormPtr)^.Image.Refresh;
-  TControl(MAP.MainScreenFormPtr).Enabled := True;
-  PSessionMainWindowView(MAP.MainScreenFormPtr)^.CompassToggle.Native.Draw(
-    PSessionMainWindowView(MAP.MainScreenFormPtr)^.CornerImage);
-{$ENDIF}
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).MainCompassToggle.Draw(
+    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).eckimage);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;
 end;

@@ -29,17 +29,6 @@ type
     Tag: Pointer;
   end;
   PStartupTimerTagView = ^TStartupTimerTagView;
-  { What MAP.EndFormPtr points at: ENDE.TEndeform, whose private QuitInProgress (+0x180, after EndeImage) is not
-    visible here. FormKeyDown, TMainCloseButton.Activate and CloseButtonDblClick read it; nothing here is allocated. }
-  TEndMenuQuitStateView = packed record
-{$IFDEF HD_WIN32}
-    FormAndEndeImageFields: array[1..VclFormBytes + 4] of Byte;
-{$ELSE}
-    FormAndEndeImageFields: array[0..383] of Byte; { 0x000 .. 0x17f }
-{$ENDIF}
-    QuitInProgress: Byte;       { 0x180 }
-  end;
-  PEndMenuQuitStateView = ^TEndMenuQuitStateView;
   TMapPanAnchor = packed record
     case Byte of
       0: (Bits: LongInt);
@@ -148,19 +137,15 @@ type
     MainCloseButton: TMainCloseButton;
     HasPointerShiftState: Byte;
     ScrollCoordinateX, ScrollCoordinateY: SmallInt;
-    MainCompassToggle: TMainCompassToggle;
-{$IFDEF HD_WIN32}
   public
-    procedure ClearCompassSelection;
-    procedure DrawCompassSelection;
-{$IFDEF HD}
+    MainCompassToggle: TMainCompassToggle;
+{$IFDEF HD_WIN32}{$IFDEF HD}
     procedure WndProc(var Message: TMessage); override;
     procedure ScrollByWheel(Up, Sideways: Boolean);
     procedure ScrollMap(DeltaX, DeltaY: Integer);
     { True if it is a key that the HD game adds. The panels ask first, but keep Enter, which closes them. }
     function HandleAddedKey(Key: Word; Shift: TShiftState): Boolean;
-{$ENDIF}
-{$ENDIF}
+{$ENDIF}{$ENDIF}
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
     procedure InfoboxInselbuttonClick(Sender: TObject);
@@ -213,32 +198,19 @@ uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
-{$IFDEF HD_WIN32}
-procedure THauptschirm.ClearCompassSelection;
-begin
-  MainCompassToggle.ClearSelection(eckimage);
-  eckimage.Refresh;
-end;
-
-procedure THauptschirm.DrawCompassSelection;
-begin
-  MainCompassToggle.Draw(eckimage);
-end;
-{$ENDIF}
-
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
 begin
   if Selected <> 0 then
-    ExpandCompass(MAP.CompassFormPtr^)
+    KOMPASS.TKompassform(MAP.CompassFormPtr).ExpandCompass
   else
-    CollapseCompass(MAP.CompassFormPtr^);
+    KOMPASS.TKompassform(MAP.CompassFormPtr).CollapseCompass;
 end;
 
 { ADDRESS: MAIN 0x00040480 }
 procedure TMainCloseButton.Activate;
 begin
-  if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+  if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
     TForm(MAP.EndFormPtr).Show;
 end;
 
@@ -319,7 +291,7 @@ end;
 { ADDRESS: MAIN 0x00040577 }
 procedure THauptschirm.CloseButtonDblClick(Sender: TObject);
 begin
-  if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+  if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
     TForm(MAP.EndFormPtr).Show;
 end;
 
@@ -1748,7 +1720,7 @@ var
   procedure RotateMapAndRefreshCompass(Orientation: Byte);
   begin
     DATEN.SetMapOrientation(Orientation);
-    KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+    KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   end;
 
   { ADDRESS: MAIN 0x00042d4c }
@@ -1797,7 +1769,7 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       VK_ESCAPE, Ord('Q'):
-        if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+        if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
           TForm(MAP.EndFormPtr).Show;
       Ord('1'), Ord('D'): ToggleModeButtonFromKeyboard(0);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
@@ -1860,7 +1832,7 @@ begin
     if Key = VK_F4 then
     begin
       Key := 255;
-      if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+      if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
         TForm(MAP.EndFormPtr).Show;
     end;
   end

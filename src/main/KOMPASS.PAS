@@ -9,6 +9,12 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
+  TCompassDragState = packed record
+    Active: Byte;
+    OriginX, OriginY, CurrentX, CurrentY: Integer;
+    SavedHeight: Integer;
+    Latched: Byte;
+  end;
   TCompassSouthToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
@@ -25,11 +31,6 @@ type
     procedure Activate; virtual;
   end;
 
-procedure ReleaseCompassWindowResources(var Window);
-procedure ExpandCompass(var Window);
-procedure CollapseCompass(var Window);
-procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
-
 type
   TKompassform = class(TForm)
     Bild: TImage;
@@ -41,6 +42,10 @@ type
   public
     { InitializeGameSubsystems calls this (GFX; GAMELOAD in the English build). }
     procedure InitializeCompass;
+    procedure ReleaseCompassWindowResources;
+    procedure ExpandCompass;
+    procedure CollapseCompass;
+    procedure RefreshCompassModeSelection;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -110,14 +115,10 @@ end;
 { ADDRESS: MAIN 0x00072b5b }
 procedure TCompassCollapseButton.Activate;
 begin
-  CollapseCompass(CompassFormPtr^);
-{$IFDEF HD_WIN32}
-  THauptschirm(MainScreenFormPtr).ClearCompassSelection;
-{$ELSE}
-  UIBASE.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)^.ClearSelection(
-    PMainCompassControlView(MainScreenFormPtr)^.CompassImage);
-  TControl(PMainCompassControlView(MainScreenFormPtr)^.CompassImage).Refresh;
-{$ENDIF}
+  TKompassform(CompassFormPtr).CollapseCompass;
+  SCHIRM.THauptschirm(MainScreenFormPtr).MainCompassToggle.ClearSelection(
+    SCHIRM.THauptschirm(MainScreenFormPtr).eckimage);
+  SCHIRM.THauptschirm(MainScreenFormPtr).eckimage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00072c04 }
@@ -174,70 +175,68 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000730b7 }
-procedure ReleaseCompassWindowResources(var Window);
+procedure TKompassform.ReleaseCompassWindowResources;
 begin
-  TForm(@Window).Hide;
-  TKompassform(@Window).Bitmaps[0].Free;
-  TKompassform(@Window).Bitmaps[1].Free;
-  TKompassform(@Window).Bitmaps[2].Free;
-  TKompassform(@Window).Bitmaps[3].Free;
-  TKompassform(@Window).Bitmaps[4].Free;
-  TKompassform(@Window).Bitmaps[5].Free;
-  TKompassform(@Window).Bitmaps[6].Free;
-  TKompassform(@Window).Bitmaps[7].Free;
-  TKompassform(@Window).Bitmaps[8].Free;
+  Hide;
+  Bitmaps[0].Free;
+  Bitmaps[1].Free;
+  Bitmaps[2].Free;
+  Bitmaps[3].Free;
+  Bitmaps[4].Free;
+  Bitmaps[5].Free;
+  Bitmaps[6].Free;
+  Bitmaps[7].Free;
+  Bitmaps[8].Free;
 end;
 
 { ADDRESS: MAIN 0x0007314f }
-procedure ExpandCompass(var Window);
+procedure TKompassform.ExpandCompass;
 begin
-  TKompassform(@Window).CollapseButton.Enable(TKompassform(@Window).Bild);
-  TKompassform(@Window).ModeButtons[0].Selected := 0;
-  TKompassform(@Window).ModeButtons[1].Selected := 0;
-  TKompassform(@Window).ModeButtons[2].Selected := 0;
-  TKompassform(@Window).ModeButtons[3].Selected := 0;
+  CollapseButton.Enable(Bild);
+  ModeButtons[0].Selected := 0;
+  ModeButtons[1].Selected := 0;
+  ModeButtons[2].Selected := 0;
+  ModeButtons[3].Selected := 0;
   case DATEN.MapFacing of
-    0: TKompassform(@Window).ModeButtons[0].Selected := 1;
-    3: TKompassform(@Window).ModeButtons[1].Selected := 1;
-    2: TKompassform(@Window).ModeButtons[2].Selected := 1;
-    1: TKompassform(@Window).ModeButtons[3].Selected := 1;
+    0: ModeButtons[0].Selected := 1;
+    3: ModeButtons[1].Selected := 1;
+    2: ModeButtons[2].Selected := 1;
+    1: ModeButtons[3].Selected := 1;
   end;
-  { Near VMT +14 redraws each button with the owning image. }
-  TKompassform(@Window).ModeButtons[0].Draw(TKompassform(@Window).Bild);
-  TKompassform(@Window).ModeButtons[1].Draw(TKompassform(@Window).Bild);
-  TKompassform(@Window).ModeButtons[2].Draw(TKompassform(@Window).Bild);
-  TKompassform(@Window).ModeButtons[3].Draw(TKompassform(@Window).Bild);
-  TForm(@Window).Height := TKompassform(@Window).Bild.Height;
+  ModeButtons[0].Draw(Bild);
+  ModeButtons[1].Draw(Bild);
+  ModeButtons[2].Draw(Bild);
+  ModeButtons[3].Draw(Bild);
+  Height := Bild.Height;
 {$IFDEF HD}
-  RaiseGamePanel(TForm(@Window), TControl(MAP.MainScreenFormPtr));
+  RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00073243 }
-procedure CollapseCompass(var Window);
+procedure TKompassform.CollapseCompass;
 begin
-  TForm(@Window).Height := 0;
+  Height := 0;
 end;
 
 { ADDRESS: MAIN 0x00073256 }
-procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
+procedure TKompassform.RefreshCompassModeSelection;
 begin
-  TKompassform(@Compass).ModeButtons[0].Selected := 0;
-  TKompassform(@Compass).ModeButtons[1].Selected := 0;
-  TKompassform(@Compass).ModeButtons[2].Selected := 0;
-  TKompassform(@Compass).ModeButtons[3].Selected := 0;
+  ModeButtons[0].Selected := 0;
+  ModeButtons[1].Selected := 0;
+  ModeButtons[2].Selected := 0;
+  ModeButtons[3].Selected := 0;
   case DATEN.MapFacing of
-    0: TKompassform(@Compass).ModeButtons[0].Selected := 1;
-    3: TKompassform(@Compass).ModeButtons[1].Selected := 1;
-    2: TKompassform(@Compass).ModeButtons[2].Selected := 1;
-    1: TKompassform(@Compass).ModeButtons[3].Selected := 1;
+    0: ModeButtons[0].Selected := 1;
+    3: ModeButtons[1].Selected := 1;
+    2: ModeButtons[2].Selected := 1;
+    1: ModeButtons[3].Selected := 1;
   end;
-  { Near VMT +14 redraws each button with the owning image. }
-  TKompassform(@Compass).ModeButtons[0].Draw(TKompassform(@Compass).Bild);
-  TKompassform(@Compass).ModeButtons[1].Draw(TKompassform(@Compass).Bild);
-  TKompassform(@Compass).ModeButtons[2].Draw(TKompassform(@Compass).Bild);
-  TKompassform(@Compass).ModeButtons[3].Draw(TKompassform(@Compass).Bild);
-  TKompassform(@Compass).Bild.Refresh;
+  ModeButtons[0].Draw(Bild);
+  ModeButtons[1].Draw(Bild);
+  ModeButtons[2].Draw(Bild);
+  ModeButtons[3].Draw(Bild);
+  Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00073329 }

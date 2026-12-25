@@ -9,23 +9,6 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  TCompassDragState = packed record
-    Active: Byte;
-    OriginX, OriginY, CurrentX, CurrentY: Integer;
-    SavedHeight: Integer;
-    Latched: Byte;
-  end;
-  TCompassModeButtonState = packed record
-    LeadingButtonFields: array[0..270] of Byte;
-    Selected: Byte;
-    TrailingButtonFields: array[0..7] of Byte;
-  end;
-  TCompassStateView = packed record
-    FormFields: array[0..379] of Byte;
-    Image: TImage;
-    Bitmaps: array[0..35] of Byte;
-    Buttons: array[0..3] of TCompassModeButtonState;
-  end;
   PMapFileNameNode = ^TMapFileNameNode;
   TMapFileNameNode = packed record
     Text: string[255];
@@ -176,13 +159,6 @@ type
     MapList: TEmbeddedControlListView;
     Buttons: array[0..3] of TMapLoaderButtonStorage;
     UnusedControlList: TEmbeddedControlListView;
-  end;
-  PMainCompassControlView = ^TMainCompassControlView;
-  TMainCompassControlView = packed record
-    FormAndLeadingControls: array[0..411] of Byte;
-    CompassImage: PFormImageAnchor;
-    ControlsBeforeCompassToggle: array[0..619] of Byte;
-    CompassToggle: TEmbeddedControlListView;
   end;
 
 procedure DrawInfoBoxTextRow(RowIndex: ShortInt; var Info: TInfoBoxState);

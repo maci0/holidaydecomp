@@ -1912,7 +1912,7 @@ begin
   DARSTELL.FreeRenderTables;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ReleaseContextHintBitmap;
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReleaseHighScoreResources;
-  KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
+  KOMPASS.TKompassform(MAP.CompassFormPtr).ReleaseCompassWindowResources;
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
   TObject(MAP.SharedBitmapSlots.PalmAtlasBitmap).Free;
   TObject(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Free;
