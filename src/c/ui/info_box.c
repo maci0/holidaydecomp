@@ -12,6 +12,7 @@
 #include "game/world_objects.h"
 #include "ui/top_menu.h"
 #include "ui/main_window.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0007014b */
@@ -41,17 +42,23 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
     ValueText[0] = 0;
     switch (RowIndex) {
         case 0:
-            switch (PlacementRules[Info->Kind].ClassID) {
-                case 0:
-                case 1:
-                case 2:
-                    SET_VALUE((PStrLoad(T.Row.Text, BuildingLongNames[Info->Kind]), APPEND(CODE_LITERAL(0x011E)),
-                               APPEND_NUMBER((uint32_t)Info->Building[1]), APPEND(CODE_LITERAL(0x0122)), T.Row.Text));
-                    break;
-                default:
-                    SET_VALUE(BuildingLongNames[Info->Kind]);
-                    break;
-            }
+#ifdef HD
+            if (Info->Building == 0) {
+                SET_VALUE(BuildingLongNames[Info->Kind]);
+            } else
+#endif
+                switch (PlacementRules[Info->Kind].ClassID) {
+                    case 0:
+                    case 1:
+                    case 2:
+                        SET_VALUE((PStrLoad(T.Row.Text, BuildingLongNames[Info->Kind]), APPEND(CODE_LITERAL(0x011E)),
+                                   APPEND_NUMBER((uint32_t)Info->Building[1]), APPEND(CODE_LITERAL(0x0122)),
+                                   T.Row.Text));
+                        break;
+                    default:
+                        SET_VALUE(BuildingLongNames[Info->Kind]);
+                        break;
+                }
             break;
         case 1:
             if (Info->Kind == CONSTRUCTION_SITE_TILE_KIND) {
@@ -165,7 +172,7 @@ void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info)
     uint16_t SourceDC;
     TInfoBoxButton *With; /* with InfoBoxButtonTable^[ButtonIndex] */
     With = &InfoBoxButtonTable[ButtonIndex];
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[With->ReleasedBitmapIndex]));
     BitBlt(DestinationDC, With->Left, With->Top, With->Width, With->Height, SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(Info->Image, 9, With->Left, With->Top + 2, With->Width, 0, 1, With->Text);
@@ -180,7 +187,7 @@ void DrawInfoBoxPressedButton(int8_t ButtonIndex, TInfoBoxState *Info)
     uint16_t SourceDC;
     TInfoBoxButton *With; /* with InfoBoxButtonTable^[ButtonIndex] */
     With = &InfoBoxButtonTable[ButtonIndex];
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[With->PressedBitmapIndex]));
     BitBlt(DestinationDC, With->Left, With->Top, With->Width, With->Height, SourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(Info->Image, 9, With->Left + 1, With->Top + 3, With->Width, 0, 1, With->Text);
@@ -496,10 +503,19 @@ void UpdateInfoBoxDescriptor(TInfoBoxState *Info)
             } else {
                 Info->DisplayMode = InfoBoxModesByClass[BuildingAttributeRows[Info->Kind][5]]; /* ClassID */
                 if (Info->Kind != 31) {                                                        /* a construction site */
+#ifdef HD
+                    Info->Building = (uint8_t *)FindClassifiedNodeAtPoint(TILE.Y, TILE.X);
+                    if (Info->Building == 0) {
+                        Info->DisplayMode = UNTRACKED_BUILDING_MODE;
+                        return;
+                    }
+#endif
                     QueryClassifiedNodeValues(TILE.Y, TILE.X, &Info->Condition, &Info->Money, &Info->UnitValue,
                                               &Info->CountOrPercent, &Info->DistanceLookupValue,
                                               &Info->ValueRatioScore);
+#ifndef HD
                     Info->Building = (uint8_t *)FindClassifiedNodeAtPoint(TILE.Y, TILE.X);
+#endif
                 } else
                     Info->Placement = FindPlacementContainingPoint(TILE.Y, TILE.X);
             }
@@ -520,6 +536,14 @@ void DrawVisibleInfoBoxSections(TInfoBoxState *Info)
     for (ButtonIndex = 0; ButtonIndex <= 8; ButtonIndex++) {
         InfoBoxButtonTable[ButtonIndex].Visible = 0;
     }
+#ifdef HD
+    if (Info->DisplayMode == UNTRACKED_BUILDING_MODE) {
+        DrawInfoBoxTextRow(0, Info);
+        if (InfoBoxLatched != 0)
+            DrawInfoGroup(7, Info);
+        return;
+    }
+#endif
     for (RowIndex = 0; RowIndex <= 16; RowIndex++) {
         if (Info->RowVisibilityMasks[Info->DisplayMode][RowIndex] != 0)
             DrawInfoBoxTextRow(RowIndex, Info);
@@ -547,7 +571,7 @@ void RedrawInfoBox(TInfoBoxState *Info)
     uint16_t DestinationDC;
     uint16_t SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[8])); /* Bitmaps[background] */
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
     BitBlt(DestinationDC, 0, 0, *Info->WidthRef, *Info->HeightRef, SourceDC, 0, 0, SRCCOPY);
     UpdateInfoBoxDescriptor(Info);
     _AX = 0;
@@ -555,7 +579,7 @@ void RedrawInfoBox(TInfoBoxState *Info)
     Info->LayoutHeight = 3; /* LayoutWidth, LayoutHeight */
     DrawVisibleInfoBoxSections(Info);
     Info->LayoutHeight += 2;
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Info->Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[8]));
     BitBlt(DestinationDC, Info->LayoutWidth - 3, 0, 4, Info->LayoutHeight, SourceDC, 283, 0, SRCCOPY);
     BitBlt(DestinationDC, 0, Info->LayoutHeight - 3, Info->LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
@@ -576,25 +600,35 @@ void PositionAndShowInfoBox(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBox
     TControl__SetLeft(0, Info->Image);
     TControl__SetWidth(*Info->WidthRef, Info->Image);
     TControl__SetHeight(*Info->HeightRef, Info->Image);
+#ifdef HD
+    if (UIScale > 1)
+        TPicture__SetGraphic(0, ((TImageFields *)Info->Image)->Picture);
+    PrepareScaledBitmap(Info->Image);
+#endif
     RedrawInfoBox(Info);
     TControl__SetWidth(Info->LayoutWidth, Info);
     TControl__SetWidth(Info->LayoutWidth, Info->Image);
     TControl__SetHeight(Info->LayoutHeight, Info->Image);
+#ifdef HD
+    PrepareScaledBitmap(Info->Image);
+    ScaleImage(Info->Image);
+    TControl__SetWidth(((TControlFields *)Info->Image)->Width, Info);
+#endif
     if (Info->UseStoredScreenPosition != 0) {
         TControl__SetLeft(AnchorX, Info);
         TControl__SetTop(AnchorY, Info);
     } else {
-        if (AnchorX + CURSOR_CLEARANCE + Info->LayoutWidth < TControl__GetClientWidth(MainScreenFormPtr))
+        if (AnchorX + CURSOR_CLEARANCE + UI_PIXELS(Info->LayoutWidth) < TControl__GetClientWidth(MainScreenFormPtr))
             TControl__SetLeft(AnchorX + CURSOR_GAP + MainScreenFormPtr->Form.Left, Info);
         else
-            TControl__SetLeft(AnchorX - CURSOR_GAP - Info->LayoutWidth + MainScreenFormPtr->Form.Left, Info);
-        if (AnchorY + CURSOR_CLEARANCE + Info->LayoutHeight < TControl__GetClientHeight(MainScreenFormPtr))
+            TControl__SetLeft(AnchorX - CURSOR_GAP - UI_PIXELS(Info->LayoutWidth) + MainScreenFormPtr->Form.Left, Info);
+        if (AnchorY + CURSOR_CLEARANCE + UI_PIXELS(Info->LayoutHeight) < TControl__GetClientHeight(MainScreenFormPtr))
             TControl__SetTop(AnchorY + CURSOR_GAP + MainScreenFormPtr->Form.Top, Info);
         else
-            TControl__SetTop(AnchorY - CURSOR_GAP - Info->LayoutHeight + MainScreenFormPtr->Form.Top, Info);
+            TControl__SetTop(AnchorY - CURSOR_GAP - UI_PIXELS(Info->LayoutHeight) + MainScreenFormPtr->Form.Top, Info);
     }
     TControl__BringToFront(Info);
-    TControl__SetHeight(Info->LayoutHeight, Info);
+    TControl__SetHeight(UI_PIXELS(Info->LayoutHeight), Info);
 }
 #endif
 

@@ -25,6 +25,7 @@
 #include "ui/auction.h"
 #include "game/map_queries.h"
 #include "game/game_data.h"
+#include "render/hd_view.h"
 
 /* What a loaded game or changed audio settings redraw; `Temp` is the date's string temporary. */
 #define REFRESH_OPEN_WINDOWS                                                                                           \
@@ -68,6 +69,9 @@ void NEAR LoadEconomyModelData(void)
     ReadLnEnd(DataFile);
     LocaleLetter = ReadChar(DataFile);
     ReadLnEnd(DataFile);
+#ifdef HD /* the /en and /de options choose */
+    (void)LocaleLetter;
+#else
     switch (LocaleLetter) {
         case 'E':
             LocaleMode = 2;
@@ -82,6 +86,7 @@ void NEAR LoadEconomyModelData(void)
             LocaleMode = 0;
             break;
     }
+#endif
     READ_NAMED(CoarseMapEffectExtent, uint8_t);
     READ_NAMED(StructureClassEffectExtent, uint8_t);
     READ_NAMED(RepairCostFactor, int32_t);
@@ -216,9 +221,30 @@ void FreeEconomyModelBuffers(void)
 /* ADDRESS: MAIN 0x00020799 */
 /* windows 10 and 11 have no saved geometry */
 #define HAS_GEOMETRY(Index) (Index != 11 && Index != 10)
-#define WRITE_GEOMETRY(Field)                                                                                          \
+#ifdef HD
+#define MAIN_SCREEN_WINDOW 13
+/* the windows saved in the original's pixels */
+#define IS_SCALED_WINDOW (_AL <= 1 || (_AL >= 3 && (_AL <= 9 || _AL == 12 || (_AL >= 15 && _AL <= 16))))
+#define SAVE_UNSCALED(MainScreenSize)                                                                                  \
+    if (WindowIndex == MAIN_SCREEN_WINDOW)                                                                             \
+        GeometryValue = MainScreenSize;                                                                                \
+    _AL = WindowIndex;                                                                                                 \
+    if (IS_SCALED_WINDOW)                                                                                              \
+    GeometryValue = GeometryValue / UIScale
+#define LOAD_SCALED                                                                                                    \
+    _AL = WindowIndex;                                                                                                 \
+    if (IS_SCALED_WINDOW)                                                                                              \
+    GeometryValue = GeometryValue * UIScale
+#define RESTORES_GEOMETRY RestoreGeometry != 0
+#else
+#define SAVE_UNSCALED(MainScreenSize)
+#define LOAD_SCALED
+#define RESTORES_GEOMETRY !IN_SET(WindowGeometryRestoreExclusions, WindowIndex)
+#endif
+#define WRITE_GEOMETRY(Field, Unscale)                                                                                 \
     if (HAS_GEOMETRY(WindowIndex))                                                                                     \
         GeometryValue = With->Field;                                                                                   \
+    Unscale;                                                                                                           \
     BlockWrite(StateFile, &GeometryValue, 2, 0)
 #define WRITE_FLAG(Field)                                                                                              \
     if (HAS_GEOMETRY(WindowIndex))                                                                                     \
@@ -235,10 +261,10 @@ void NEAR WriteWindowStates(void *StateFile)
             With = SessionControls[WindowIndex];
             GeometryValue = 0;
             SavedFlag = 0;
-            WRITE_GEOMETRY(Top);
-            WRITE_GEOMETRY(Left);
-            WRITE_GEOMETRY(Width);
-            WRITE_GEOMETRY(Height);
+            WRITE_GEOMETRY(Top, );
+            WRITE_GEOMETRY(Left, );
+            WRITE_GEOMETRY(Width, SAVE_UNSCALED(640));
+            WRITE_GEOMETRY(Height, SAVE_UNSCALED(479));
             WRITE_FLAG(Visible);
             WRITE_FLAG(Enabled);
         }
@@ -248,9 +274,10 @@ void NEAR WriteWindowStates(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000208d7 */
-#define READ_GEOMETRY(SetProperty)                                                                                     \
+#define READ_GEOMETRY(SetProperty, Scale)                                                                              \
     BlockRead(StateFile, &GeometryValue, 2, 0);                                                                        \
-    if (!IN_SET(WindowGeometryRestoreExclusions, WindowIndex))                                                         \
+    Scale;                                                                                                             \
+    if (RESTORES_GEOMETRY)                                                                                             \
     SetProperty(GeometryValue, With)
 /* IF CHAIN */
 void NEAR RestoreWindowStates(void *StateFile)
@@ -259,15 +286,22 @@ void NEAR RestoreWindowStates(void *StateFile)
     uint8_t SavedFlag;
     int GeometryValue;
     void *UnusedPointer;
+#ifdef HD
+    uint8_t RestoreGeometry;
+#endif
     TFormFields *With; /* with SessionControls[WindowIndex]^ */
     (void)UnusedPointer;
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
         if (WindowIndex != 2) {
             With = (TFormFields *)SessionControls[WindowIndex];
-            READ_GEOMETRY(TControl__SetTop);
-            READ_GEOMETRY(TControl__SetLeft);
-            READ_GEOMETRY(TControl__SetWidth);
-            READ_GEOMETRY(TControl__SetHeight);
+#ifdef HD
+            RestoreGeometry =
+                WindowIndex != MAIN_SCREEN_WINDOW && !IN_SET(WindowGeometryRestoreExclusions, WindowIndex);
+#endif
+            READ_GEOMETRY(TControl__SetTop, );
+            READ_GEOMETRY(TControl__SetLeft, );
+            READ_GEOMETRY(TControl__SetWidth, LOAD_SCALED);
+            READ_GEOMETRY(TControl__SetHeight, LOAD_SCALED);
             if (HAS_GEOMETRY(WindowIndex)) {
                 TControl__SetTop(MinInt32(With->Top, DisplayHeight - MaxInt32(With->Height, 16)), With);
                 TControl__SetLeft(MinInt32(With->Left, DisplayWidth - With->Width), With);
@@ -526,21 +560,19 @@ void TToggleCallbacks__OnStateChange(TBitmapToggle *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000215ea */
+/* a toggle with its text Indent pixels right of the button */
+#define DRAW_EXTENDED_TOGGLE(FontIndex, Indent)                                                                        \
+    DrawBitmapText(C, FontIndex, Self->Toggle.Label.Control.Left + Self->Toggle.Label.Control.Height + Indent,         \
+                   (Self->Toggle.Label.Control.Height - 12) / 2 + Self->Toggle.Label.Control.Top,                      \
+                   Self->Toggle.Label.Control.Width - Self->Toggle.Label.Control.Height - 3, 0,                        \
+                   Self->Toggle.Label.TextAlignment, Self->Toggle.Label.Text)
 void TExtendedToggleCallbacks__Draw(TObject C, TExtendedBitmapToggle *Self)
 {
     TBitmapToggle__Draw((void *)C, &Self->Toggle); /* inherited: TExtendedBitmapToggle keeps TBitmapToggle.Draw */
     if (Self->Toggle.Selected != 0)
-        DrawBitmapText(C, Self->SelectedFontIndex,
-                       Self->Toggle.Label.Control.Left + Self->Toggle.Label.Control.Height + 16,
-                       (Self->Toggle.Label.Control.Height - 12) / 2 + Self->Toggle.Label.Control.Top,
-                       Self->Toggle.Label.Control.Width - Self->Toggle.Label.Control.Height - 3, 0,
-                       Self->Toggle.Label.TextAlignment, Self->Toggle.Label.Text);
+        DRAW_EXTENDED_TOGGLE(Self->SelectedFontIndex, 16);
     else
-        DrawBitmapText(C, Self->Toggle.Label.FontIndex,
-                       Self->Toggle.Label.Control.Left + Self->Toggle.Label.Control.Height + 16,
-                       (Self->Toggle.Label.Control.Height - 12) / 2 + Self->Toggle.Label.Control.Top,
-                       Self->Toggle.Label.Control.Width - Self->Toggle.Label.Control.Height - 3, 0,
-                       Self->Toggle.Label.TextAlignment, Self->Toggle.Label.Text);
+        DRAW_EXTENDED_TOGGLE(Self->Toggle.Label.FontIndex, 16);
 }
 #endif
 
@@ -549,6 +581,27 @@ void TExtendedToggleCallbacks__Draw(TObject C, TExtendedBitmapToggle *Self)
 void TExtendedToggleCallbacks__OnStateChange(TExtendedBitmapToggle *Self)
 {
     TBitmapToggle__OnStateChange(&Self->Toggle); /* inherited: TExtendedBitmapToggle does not override it */
+    PlaySoundEffect(9);
+}
+#endif
+
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x00022511 */
+void TScenarioToggleCallbacks__Draw(TObject C, TExtendedBitmapToggle *Self)
+{
+    TBitmapToggle__Draw((void *)C, &Self->Toggle);
+    if (Self->Toggle.Selected != 0)
+        DRAW_EXTENDED_TOGGLE(Self->SelectedFontIndex, 5);
+    else
+        DRAW_EXTENDED_TOGGLE(Self->Toggle.Label.FontIndex, 5);
+}
+#endif
+
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x000225c4 */
+void TScenarioToggleCallbacks__OnStateChange(TExtendedBitmapToggle *Self)
+{
+    TBitmapToggle__OnStateChange(&Self->Toggle);
     PlaySoundEffect(9);
 }
 #endif
@@ -1025,6 +1078,9 @@ void SetMapOrientation(uint8_t Orientation)
 void ReturnToStartMenu(void)
 {
     int8_t WindowIndex;
+#ifdef ENGLISH
+    uint8_t RequiredMediaPresent, MessageText[256];
+#endif
     uint8_t Path[256];
     SaveGameToFile((PStrLoad(Path, MapDirectory), PStrCat(Path, CODE_LITERAL(0x25C7)), Path)); /* Last.map */
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
@@ -1033,13 +1089,44 @@ void ReturnToStartMenu(void)
     }
     ReleaseGameSession();
     TControl__Refresh(BackgroundFormPtr);
+#ifdef ENGLISH
+    do { /* the disc has the movies */
+        RequiredMediaPresent = 1;
+        if (FileExists((PStrLoad(Path, MovieDirectory), PStrCat(Path, CODE_TEXT("surfwm.avi")), Path)) == 0) {
+            RequiredMediaPresent = 0;
+            switch ((uint8_t)1) {
+                case 0:
+                    PStrStore(CODE_TEXT("Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk."), MessageText,
+                              255);
+                    break;
+                case 3:
+                    PStrStore(CODE_TEXT("Please put the HOLIDAY ISLAND CD in the CD-Rom Drive."), MessageText, 255);
+                    break;
+                case 1:
+                case 2:
+                    PStrStore(CODE_TEXT("Please put the HOLIDAY ISLAND CD in the CD-Rom Drive."), MessageText, 255);
+                    break;
+            }
+            if (MessageDlg(MessageText, MT_INFORMATION, MB_OK_CANCEL_SET, 0) == MR_CANCEL)
+                Halt(0);
+        }
+    } while (RequiredMediaPresent == 0);
+#endif
     InitializeSessionOptions();
+#ifdef HD
+    TControl__Show(BackgroundFormPtr);
+#endif
     InitializeGameResources();
     PStrStore((PStrLoad(Path, MusicDirectory), PStrCat(Path, CODE_LITERAL(0x25D0)), Path), /* holiday.mid */
               MEDIA_FILE_NAME(BackgroundFormPtr->MusikMediaPlayer), 255);
     TMediaPlayer__Open(BackgroundFormPtr->MusikMediaPlayer);
     TMediaPlayer__Play(BackgroundFormPtr->MusikMediaPlayer);
+#ifdef ENGLISH
+    TControl__SetEnabled(0, BackgroundFormPtr);
+    TControl__SetEnabled(0, BackgroundFormPtr->backgroundimage);
+#else
     TControl__SetEnabled(1, BackgroundFormPtr);
+#endif
     StartFormPtr = TForm__Create(ApplicationObject, NEW_INSTANCE, TStartform_VMT);
     InitializeStartWindow(StartFormPtr);
     ShowStartWindow(StartFormPtr);

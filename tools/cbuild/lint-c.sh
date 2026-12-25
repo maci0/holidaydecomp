@@ -2,8 +2,8 @@
 # Style and lint gate for src/c; exit 1 on any finding.
 #   clang-format: src/c/.clang-format
 #   cppcheck: findings the byte match needs are listed with reasons in src/c/cppcheck.supp
-#   gcc: compiles every unit as plain C (platform.h's non-Borland branch) in the German, SPLICE and
-#        ENGLISH configurations; integer/pointer size casts are the 16-bit far-pointer model, not findings
+#   gcc: compiles every unit as plain C (platform.h's non-Borland branch) in the German, SPLICE,
+#        ENGLISH and HD configurations; integer/pointer size casts are the 16-bit far-pointer model, not findings
 set -eu
 root=$(pwd)
 while [ ! -f "$root/rebrew-project.toml" ]; do
@@ -19,7 +19,7 @@ clang-format --dry-run -Werror --style="file:$c/.clang-format" $units $headers |
 # shellcheck disable=SC2086
 cppcheck -q -j 4 --std=c89 --language=c -I "$c" -I "$c/include" --enable=warning,style,portability \
     --suppressions-list="$c/cppcheck.supp" --error-exitcode=1 $units || status=1
-for define in "" SPLICE ENGLISH; do
+for define in "" SPLICE ENGLISH "ENGLISH -DSPLICE" "ENGLISH -DHD -DSPLICE"; do
     # shellcheck disable=SC2086
     printf '%s\n' $units | xargs -n 1 -P 4 gcc -fsyntax-only -std=c99 -Wall -Wextra -Wdeclaration-after-statement -Werror \
         -Wno-unused-parameter -Wno-unknown-pragmas -Wno-int-to-pointer-cast -Wno-pointer-to-int-cast \

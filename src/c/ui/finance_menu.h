@@ -69,7 +69,7 @@ extern void SetFinanceViewMode(uint8_t Mode, TFinanceWindowState *Window);
 extern void RefreshFinanceTotalsIfVisible(TFinanceWindowState *Window);
 extern void DrawFinanceAccountValues(TFinanceWindowState *Window);
 extern void DrawFinanceViewLabels(TFinanceWindowState *Window);
-extern void ShowFinanceWindow(TFinanceWindowState *Window);
+/* REF ARGS */ extern void ShowFinanceWindow(TFinanceWindowState *Window);
 extern void CloseFinanceWindow(void *Window);
 extern void RollFinanceAccountValues(TFinanceWindowState *Window);
 extern void OpenFinanceView(uint8_t Mode, TFinanceWindowState *Window);

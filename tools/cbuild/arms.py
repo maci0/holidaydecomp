@@ -6,6 +6,7 @@ each ends with an instruction of its own. c_build.py gives them one, which asmop
     if (A) { S; } else ...       ->   if (A) { S; _CX = 0x7000 + n; } else ...
     case K: S; break;            ->   case K: S; _CX = 0x7000 + n; break;
     if (A) return;               ->   if (A) { _CX = 0x7000 + n; return; }        a jump over a jump, as in Delphi
+    if (A) { S; return; }        ->   if (A) { S; _CX = 0x7C00 + n; return; }     a jump to the exit, not to another jump
 """
 from __future__ import annotations
 
@@ -56,6 +57,8 @@ def statement(blank: str, k: int) -> int:
         k = closing(blank, k) + 1 if blank[k] in "({[" else k + 1
     return k + 1
 
+EXIT = re.compile(r";\s*(return;)\s*\}(?!\s*\Z)")
+
 
 def arms(blank: str) -> tuple[dict[int, str], set[int]]:
     """What to insert into blank, by offset, with `MARK` for the instruction; and where `case` arms end."""
@@ -82,6 +85,8 @@ def arms(blank: str) -> tuple[dict[int, str], set[int]]:
                 elif blank[before(blank, k)] == ":" and re.search(r"[;{}]", blank[start + 1:k]):
                     marks[k] = "MARK "  # an empty arm; asmopt.py knows one that comes first (`zero_arm_switch`)
     marks |= dict.fromkeys(cases, "MARK ")
+    for m in EXIT.finditer(blank):
+        marks[m.start(1)] = "EXIT "
     for m in IF.finditer(blank):
         start = after(blank, closing(blank, m.end() - 1) + 1)
         try:
@@ -110,6 +115,6 @@ def spell_arms(text: str) -> str:
         marks |= {m.start() + k: v for k, v in arms(m[0] + "\0")[0].items()}
     out, at = [], 0
     for n, k in enumerate(sorted(marks)):
-        out += [text[at:k], marks[k].replace("MARK", f"_CX = 0x7000 + {n};")]
+        out += [text[at:k], marks[k].replace("MARK", f"_CX = 0x7000 + {n};").replace("EXIT", f"_CX = 0x7C00 + {n};")]
         at = k
     return "".join(out) + text[at:]

@@ -217,7 +217,9 @@ def test_long_conditions_compare_the_high_words_first() -> None:
                                  ("LONG_GREATER", "jne", ["jg @1@1", "jl L", "cmp ax,cx", "ja @1@1", "L:"])):
         assert labels(asmopt.long_right_first(code(call.format(name, jump)))) == head + branches + tail
     with pytest.raises(ValueError, match="not a condition"):
-        asmopt.long_right_first(code("push dx; push ax; push 0; push 1; call far ptr LONG_GREATER; mov cl,al; ret "))
+        asmopt.long_right_first(code("push dx; push ax; push 0; push 1; call far ptr LONG_GREATER; push ax; ret "))
+    kept = labels(asmopt.long_right_first(code(call.format("LONG_GREATER", "je").split("or al,al")[0] + "mov byte ptr [bp-5],al; ret ")))
+    assert kept[-7:] == ["mov al,0", "jmp short L", "L:", "mov al,1", "L:", "mov byte ptr [bp-5],al", "ret"]
 
 
 def test_store_shared_by_two_arms_is_copied_into_the_jumping_one() -> None:
@@ -1378,3 +1380,51 @@ def test_a_counted_loop_on_a_global_with_a_constant_end_is_tested_in_ax():
     assert asmopt.counted_loop_entry(code(entry.format("mov ax,word ptr DGROUP:G; mov word ptr DGROUP:I,ax; cmp word ptr DGROUP:I,29; "))) == code(
         "mov ax,word ptr DGROUP:G; cmp ax,29; jg @1@9; mov word ptr DGROUP:I,ax; jmp @1@3; "
         + entry.format("").removeprefix("jg @1@9; jmp @1@3; "))
+
+
+def test_odd_shifts_the_low_byte() -> None:
+    assert asmopt.odd_test(code("test word ptr [bp-2],1; jne short @1@1; ret ")) == code("mov al,byte ptr [bp-2]; shr al,1; jb short @1@1; ret ")
+    assert asmopt.odd_test(code("test word ptr [bp-2],1; je @1@1; ret ")) == code("mov al,byte ptr [bp-2]; shr al,1; jae @1@1; ret ")
+    for other in ("test byte ptr [bp-2],1; jne @1@1; ret ", "test word ptr [bp-2],2; jne @1@1; ret "):  # a set member; another bit
+        assert asmopt.odd_test(code(other)) == code(other)
+
+
+def test_a_parameter_is_compared_before_the_field_of_another() -> None:
+    compare = "les bx,dword ptr {}; mov ax,word ptr es:[bx+6]; mov dx,word ptr es:[bx+4]; cmp ax,word ptr [bp+12]; jne @1@1; cmp dx,word ptr [bp+10]; @1@1:; ret "
+    assert asmopt.parameter_compared_first(code(compare.format("[bp+6]"))) == code(
+        "mov ax,word ptr [bp+10]; mov dx,word ptr [bp+12]; les bx,dword ptr [bp+6]; cmp dx,word ptr es:[bx+6]; jne @1@1; cmp ax,word ptr es:[bx+4]; @1@1:; ret ")
+    kept = code(compare.format("es:[bx]"))
+    assert asmopt.parameter_compared_first(kept) == kept
+
+
+def test_a_sum_and_a_difference_stay_apart_when_tagged(monkeypatch: pytest.MonkeyPatch) -> None:
+    folded = code("add ax,19; adc dx,0; ret ")
+    assert asmopt.split_add(folded) == folded
+    monkeypatch.setattr(asmopt, "SPLIT_ADD", (20, 1))
+    assert asmopt.split_add(folded) == code("add ax,20; adc dx,0; sub ax,1; sbb dx,0; ret ")
+    other = code("add ax,18; adc dx,0; ret ")
+    assert asmopt.split_add(other) == other
+
+
+def test_an_increment_by_a_variable_ends_its_statement() -> None:
+    twice = code("mov ax,word ptr DGROUP:I; add word ptr [bp+8],ax; mov ax,word ptr DGROUP:I; add word ptr [bp+6],ax; ret ")
+    assert asmopt.reload_pass(twice) == twice
+
+
+def test_assign_takes_its_source_by_value() -> None:
+    call = "push word ptr [bp+8]; push word ptr [bp+6]; les bx,dword ptr [bp+6]; les bx,dword ptr es:[bx]; call dword ptr es:[bx+{}]"
+    assert asmopt._assigned_value(code(call.format(8)), 0)
+    assert not asmopt._assigned_value(code(call.format(12)), 0)
+
+
+def test_exception_frames() -> None:
+    before, body = asmopt.try_frames(code("call far ptr TRYENTER; call far ptr F; call far ptr TRYFINALLY; call far ptr G; call far ptr TRYEND; ret "), "R")
+    assert before == ["TRY1@R:", "\tdw\t0", "\tdd\tHANDLER1@R"]
+    frame = code("mov ax,offset TRY1@R; push cs; push ax; push bp; push word ptr DGROUP:EXCEPTLIST; mov word ptr DGROUP:EXCEPTLIST,sp; call far ptr F; "
+                 "pop word ptr DGROUP:EXCEPTLIST; add sp,6")
+    assert body == frame + code("mov ax,offset AFTER1@R; push cs; push ax; HANDLER1@R:; call far ptr G") + ["\tretf"] + code("AFTER1@R:; ret ")
+    before, body = asmopt.try_frames(code("call far ptr TRYENTER; call far ptr F; call far ptr TRYEXCEPT; call far ptr G; call far ptr TRYHANDLED; ret "), "R")
+    assert before == ["TRY1@R:", "\tdw\t1,0,0", "\tdd\tHANDLER1@R"]
+    assert body == frame + code("jmp AFTER1@R; HANDLER1@R:; call far ptr G; call far ptr DONEEXCEPT; AFTER1@R:; ret ")
+    with pytest.raises(ValueError, match="without END_TRY"):
+        asmopt.try_frames(code("call far ptr TRYENTER; ret "), "R")

@@ -10,6 +10,18 @@ extern void *GetMem(uint16_t Size);
    DI, is where the object holds its VMT offset. */
 extern uint8_t ObjectInit(uint16_t VmtOffset);
 extern void ObjectDone(uint16_t VmtOffset);
+/* Delphi's exception blocks: TRY { .. } FINALLY { .. } END_FINALLY, TRY { .. } EXCEPT { .. } END_EXCEPT. asmopt.py replaces
+   the calls with the exception frame. No `return` out of a block. */
+extern void TryEnter(void);
+extern void TryFinally(void);
+extern void TryExcept(void);
+extern void TryEnd(void);
+extern void TryHandled(void);
+#define TRY TryEnter();
+#define FINALLY TryFinally();
+#define END_FINALLY TryEnd();
+#define EXCEPT TryExcept();
+#define END_EXCEPT TryHandled();
 #define INHERITED (_AX = 0, _AX) /* the VMT argument of an inherited constructor or destructor call */
 extern void FreeMem(TObject P, uint16_t Size);
 /* REF ARGS */ extern void BlockRead(void *F, void *Buf, uint16_t Count, uint16_t *Result);
@@ -51,6 +63,7 @@ extern int32_t StrToInt(uint8_t *S);                                          /*
 extern int FindFirst(uint8_t *Mask, uint16_t Attributes, TSearchRec *Search); /* SysUtils */
 extern int FindNext(TSearchRec *Search);
 extern uint8_t FileExists(uint8_t *FileName);                             /* SysUtils */
+extern uint8_t DeleteFile(uint8_t *FileName);                             /* SysUtils */
 extern int32_t SysLongDiv(void);                                          /* System: DX:AX / BX:CX, result in DX:AX */
 /* STRING RESULT */ extern void PStrLoad(uint8_t *Temp, uint8_t *Source); /* System: Temp := Source */
 /* REF ARGS */ extern void PStrStore(uint8_t *Source, uint8_t *Dest, uint8_t MaxLength); /* System string assignment */
@@ -75,6 +88,7 @@ SysSetMask(void); /* System: AL element, AH 1, DX set size -> DX byte index, AL 
 #else
 #define IN_SMALL_SET(Set, Element) ((Element) < 8 && ((Set) & 1 << (Element)))
 #endif
+#define ODD(Value) ((Value) & 1) /* System.Odd of an Integer */
 /* A nested routine's hidden last argument: the enclosing routine's frame */
 #ifdef __BORLANDC__
 #define ENCLOSING_FRAME _BP

@@ -8,6 +8,7 @@
 #include "render/bitmap_controls.h"
 #include "win16.h"
 #include "ui/start_screen.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000b014d */
@@ -119,12 +120,12 @@ void TStartScenarioModeButton__Activate(void *Self)
         TObject__Free(With->BackgroundBitmap);
         CREATE_BITMAP(With->BackgroundBitmap);
 #ifdef ENGLISH
-        TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, "startsz1.bmp"), Temp),
+        TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("startsz1.bmp")), Temp),
                                With->BackgroundBitmap);
 #else
         LOAD_BITMAP(Temp, CODE_LITERAL(0x2B7), With->BackgroundBitmap); /* startsze.bmp */
 #endif
-        TCanvas__Draw(0, 0, With->BackgroundBitmap, TImage__GetCanvas(With->Bild));
+        TCanvas__Draw(0, 0, With->BackgroundBitmap, IMAGE_CANVAS(With->Bild));
         ENABLE(ScenarioDescriptionLabel);
         ENABLE(ScenarioToggles[0].Toggle.Label);
         ENABLE(ScenarioToggles[1].Toggle.Label);
@@ -161,7 +162,7 @@ void TStartScenarioModeButton__Activate(void *Self)
         TObject__Free(With->BackgroundBitmap);
         CREATE_BITMAP(With->BackgroundBitmap);
         LOAD_BITMAP(Temp, CODE_LITERAL(0x2C4), With->BackgroundBitmap); /* start1.bmp */
-        TCanvas__Draw(0, 0, With->BackgroundBitmap, TImage__GetCanvas(With->Bild));
+        TCanvas__Draw(0, 0, With->BackgroundBitmap, IMAGE_CANVAS(With->Bild));
         ENABLE(OpponentCountRowMiddleLabel);
         ENABLE(OpponentCountLabel);
         ENABLE(TerrainPresetRowLeftLabel);
@@ -395,28 +396,33 @@ void TStartGreenToggle__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000b14a5 */
+/* one scenario's toggle: the others lose their selection, and the description of this one is shown */
+#define CLEAR_SCENARIO(Index) TBitmapToggle__ClearSelection(Form->Bild, &Form->ScenarioToggles[Index].Toggle)
+#define SHOW_DESCRIPTION(Index)                                                                                        \
+    PStrStore(StartScenarioDescriptions[Index], Form->ScenarioDescriptionLabel.Text, 255);                             \
+    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control, VMT_RESTORE_BACKGROUND)                         \
+    (Form->Bild, &Form->BackgroundBitmap, &Form->ScenarioDescriptionLabel);                                            \
+    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,                              \
+                                                                              &Form->ScenarioDescriptionLabel)
 void TStartScenario1Toggle__Activate(void *Self)
 {
-    TStartform *Form; /* with PStartModeControlsView(MAP.StartFormPtr)^ */
+    TStartform *Form;
     ScenarioIndex = 1;
     Form = StartFormPtr;
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[1].Toggle); /* Scenario2Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[2].Toggle); /* Scenario3Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[3].Toggle); /* Scenario4Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[4].Toggle); /* Scenario5Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[5].Toggle); /* Scenario6Toggle.ClearSelection(StartImage) */
-    PStrStore(StartScenarioDescriptions[0], Form->ScenarioDescriptionLabel.Text,
-              0xFF); /* ScenarioDescriptionLabel.Text */
-    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control,
-               0x18)(Form->Bild, &Form->BackgroundBitmap,
-                     &Form->ScenarioDescriptionLabel); /* RestoreBackground(StartImage, @BackgroundBitmap) */
-    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,
-                                                                              &Form->ScenarioDescriptionLabel);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+#ifdef ENGLISH
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+#endif
+    SHOW_DESCRIPTION(0);
 }
 #endif
 
@@ -424,26 +430,23 @@ void TStartScenario1Toggle__Activate(void *Self)
 /* ADDRESS: MAIN 0x000b1584 */
 void TStartScenario2Toggle__Activate(void *Self)
 {
-    TStartform *Form; /* with PStartModeControlsView(MAP.StartFormPtr)^ */
+    TStartform *Form;
     ScenarioIndex = 2;
     Form = StartFormPtr;
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[0].Toggle); /* Scenario1Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[2].Toggle); /* Scenario3Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[3].Toggle); /* Scenario4Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[4].Toggle); /* Scenario5Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[5].Toggle); /* Scenario6Toggle.ClearSelection(StartImage) */
-    PStrStore(StartScenarioDescriptions[1], Form->ScenarioDescriptionLabel.Text,
-              0xFF); /* ScenarioDescriptionLabel.Text */
-    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control,
-               0x18)(Form->Bild, &Form->BackgroundBitmap,
-                     &Form->ScenarioDescriptionLabel); /* RestoreBackground(StartImage, @BackgroundBitmap) */
-    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,
-                                                                              &Form->ScenarioDescriptionLabel);
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+#ifdef ENGLISH
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+#endif
+    SHOW_DESCRIPTION(1);
 }
 #endif
 
@@ -451,26 +454,23 @@ void TStartScenario2Toggle__Activate(void *Self)
 /* ADDRESS: MAIN 0x000b1663 */
 void TStartScenario3Toggle__Activate(void *Self)
 {
-    TStartform *Form; /* with PStartModeControlsView(MAP.StartFormPtr)^ */
+    TStartform *Form;
     ScenarioIndex = 3;
     Form = StartFormPtr;
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[0].Toggle); /* Scenario1Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[1].Toggle); /* Scenario2Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[3].Toggle); /* Scenario4Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[4].Toggle); /* Scenario5Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[5].Toggle); /* Scenario6Toggle.ClearSelection(StartImage) */
-    PStrStore(StartScenarioDescriptions[2], Form->ScenarioDescriptionLabel.Text,
-              0xFF); /* ScenarioDescriptionLabel.Text */
-    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control,
-               0x18)(Form->Bild, &Form->BackgroundBitmap,
-                     &Form->ScenarioDescriptionLabel); /* RestoreBackground(StartImage, @BackgroundBitmap) */
-    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,
-                                                                              &Form->ScenarioDescriptionLabel);
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+#ifdef ENGLISH
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+#endif
+    SHOW_DESCRIPTION(2);
 }
 #endif
 
@@ -478,26 +478,23 @@ void TStartScenario3Toggle__Activate(void *Self)
 /* ADDRESS: MAIN 0x000b1742 */
 void TStartScenario4Toggle__Activate(void *Self)
 {
-    TStartform *Form; /* with PStartModeControlsView(MAP.StartFormPtr)^ */
+    TStartform *Form;
     ScenarioIndex = 4;
     Form = StartFormPtr;
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[0].Toggle); /* Scenario1Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[1].Toggle); /* Scenario2Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[2].Toggle); /* Scenario3Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[4].Toggle); /* Scenario5Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[5].Toggle); /* Scenario6Toggle.ClearSelection(StartImage) */
-    PStrStore(StartScenarioDescriptions[3], Form->ScenarioDescriptionLabel.Text,
-              0xFF); /* ScenarioDescriptionLabel.Text */
-    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control,
-               0x18)(Form->Bild, &Form->BackgroundBitmap,
-                     &Form->ScenarioDescriptionLabel); /* RestoreBackground(StartImage, @BackgroundBitmap) */
-    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,
-                                                                              &Form->ScenarioDescriptionLabel);
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+#ifdef ENGLISH
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+#endif
+    SHOW_DESCRIPTION(3);
 }
 #endif
 
@@ -505,26 +502,23 @@ void TStartScenario4Toggle__Activate(void *Self)
 /* ADDRESS: MAIN 0x000b1821 */
 void TStartScenario5Toggle__Activate(void *Self)
 {
-    TStartform *Form; /* with PStartModeControlsView(MAP.StartFormPtr)^ */
+    TStartform *Form;
     ScenarioIndex = 5;
     Form = StartFormPtr;
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[0].Toggle); /* Scenario1Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[1].Toggle); /* Scenario2Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[2].Toggle); /* Scenario3Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[3].Toggle); /* Scenario4Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[5].Toggle); /* Scenario6Toggle.ClearSelection(StartImage) */
-    PStrStore(StartScenarioDescriptions[4], Form->ScenarioDescriptionLabel.Text,
-              0xFF); /* ScenarioDescriptionLabel.Text */
-    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control,
-               0x18)(Form->Bild, &Form->BackgroundBitmap,
-                     &Form->ScenarioDescriptionLabel); /* RestoreBackground(StartImage, @BackgroundBitmap) */
-    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,
-                                                                              &Form->ScenarioDescriptionLabel);
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(5);
+#ifdef ENGLISH
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+#endif
+    SHOW_DESCRIPTION(4);
 }
 #endif
 
@@ -532,26 +526,145 @@ void TStartScenario5Toggle__Activate(void *Self)
 /* ADDRESS: MAIN 0x000b1900 */
 void TStartScenario6Toggle__Activate(void *Self)
 {
-    TStartform *Form; /* with PStartModeControlsView(MAP.StartFormPtr)^ */
+    TStartform *Form;
     ScenarioIndex = 6;
     Form = StartFormPtr;
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[0].Toggle); /* Scenario1Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[1].Toggle); /* Scenario2Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[2].Toggle); /* Scenario3Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[3].Toggle); /* Scenario4Toggle.ClearSelection(StartImage) */
-    TBitmapToggle__ClearSelection(Form->Bild,
-                                  &Form->ScenarioToggles[4].Toggle); /* Scenario5Toggle.ClearSelection(StartImage) */
-    PStrStore(StartScenarioDescriptions[5], Form->ScenarioDescriptionLabel.Text,
-              0xFF); /* ScenarioDescriptionLabel.Text */
-    VMT_METHOD(TRestoreMethod, Form->ScenarioDescriptionLabel.Control,
-               0x18)(Form->Bild, &Form->BackgroundBitmap,
-                     &Form->ScenarioDescriptionLabel); /* RestoreBackground(StartImage, @BackgroundBitmap) */
-    VMT_METHOD(TDrawMethod, Form->ScenarioDescriptionLabel.Control, VMT_DRAW)(Form->Bild,
-                                                                              &Form->ScenarioDescriptionLabel);
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+#ifdef ENGLISH
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+#endif
+    SHOW_DESCRIPTION(5);
+}
+#endif
+
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x000b1ead */
+void TStartScenario8Toggle__Activate(void *Self)
+{
+    TStartform *Form;
+    ScenarioIndex = 8;
+    Form = StartFormPtr;
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+    SHOW_DESCRIPTION(6);
+}
+
+/* ADDRESS: ENGLISH 0x000b201c */
+void TStartScenario9Toggle__Activate(void *Self)
+{
+    TStartform *Form;
+    ScenarioIndex = 9;
+    Form = StartFormPtr;
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+    SHOW_DESCRIPTION(7);
+}
+
+/* ADDRESS: ENGLISH 0x000b218b */
+void TStartScenario10Toggle__Activate(void *Self)
+{
+    TStartform *Form;
+    ScenarioIndex = 10;
+    Form = StartFormPtr;
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+    SHOW_DESCRIPTION(8);
+}
+
+/* ADDRESS: ENGLISH 0x000b22fa */
+void TStartScenario11Toggle__Activate(void *Self)
+{
+    TStartform *Form;
+    ScenarioIndex = 11;
+    Form = StartFormPtr;
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(10);
+    CLEAR_SCENARIO(11);
+    SHOW_DESCRIPTION(9);
+}
+
+/* ADDRESS: ENGLISH 0x000b2469 */
+void TStartScenario12Toggle__Activate(void *Self)
+{
+    TStartform *Form;
+    ScenarioIndex = 12;
+    Form = StartFormPtr;
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(11);
+    SHOW_DESCRIPTION(10);
+}
+
+/* ADDRESS: ENGLISH 0x000b25d8 */
+void TStartScenario13Toggle__Activate(void *Self)
+{
+    TStartform *Form;
+    ScenarioIndex = 13;
+    Form = StartFormPtr;
+    CLEAR_SCENARIO(0);
+    CLEAR_SCENARIO(1);
+    CLEAR_SCENARIO(2);
+    CLEAR_SCENARIO(3);
+    CLEAR_SCENARIO(4);
+    CLEAR_SCENARIO(5);
+    CLEAR_SCENARIO(6);
+    CLEAR_SCENARIO(7);
+    CLEAR_SCENARIO(8);
+    CLEAR_SCENARIO(9);
+    CLEAR_SCENARIO(10);
+    SHOW_DESCRIPTION(11);
 }
 #endif
 
@@ -580,7 +693,7 @@ void ShowStartWindow(TStartform *Window)
 {
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
-    TCanvas__Draw(0, 0, Window->BackgroundBitmap, TImage__GetCanvas(Window->Bild));
+    TCanvas__Draw(0, 0, Window->BackgroundBitmap, IMAGE_CANVAS(Window->Bild));
     ENABLE_CONTROL(TerrainPresetRowSlider);
     ENABLE_CONTROL(TerrainPresetColumnSlider);
     ENABLE_CONTROL(OpponentCountSlider);
@@ -703,6 +816,17 @@ void LoadStartWindowText(TStartform *Window)
     With->Minimum = 0;                                                                                                 \
     With->Maximum = Last;                                                                                              \
     With->Value = Position
+#ifdef ENGLISH
+#define SCENARIO_BITMAPS &Window->ScenarioToggleBitmap, &Window->ScenarioToggleSelectedBitmap
+#define SCENARIO_HEIGHT 13
+#else
+#define SCENARIO_BITMAPS &Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap
+#define SCENARIO_HEIGHT 16
+#endif
+#define INITIALIZE_SCENARIO(Index, Left, Top, Width, Scenario)                                                         \
+    TExtendedBitmapToggle__Initialize(SCENARIO_BITMAPS, NO_CAPTION, 0, 9, 10, Left, Top, Width, SCENARIO_HEIGHT,       \
+                                      VMT_OFFSET(TStartScenario##Scenario##Toggle_VMT),                                \
+                                      &Window->ScenarioToggles[Index])
 /* FRAME 256 */
 void InitializeStartWindow(TStartform *Window)
 {
@@ -719,6 +843,10 @@ void InitializeStartWindow(TStartform *Window)
     CREATE_BITMAP(Window->ButtonPressedBitmap);
     CREATE_BITMAP(Window->ModeToggleBitmap);
     CREATE_BITMAP(Window->ModeToggleSelectedBitmap);
+#ifdef ENGLISH
+    CREATE_BITMAP(Window->ScenarioToggleBitmap);
+    CREATE_BITMAP(Window->ScenarioToggleSelectedBitmap);
+#endif
     CREATE_BITMAP(Window->ToggleBitmaps[0]);
     CREATE_BITMAP(Window->ToggleBitmaps[1]);
     CREATE_BITMAP(Window->ToggleBitmaps[2]);
@@ -746,22 +874,28 @@ void InitializeStartWindow(TStartform *Window)
     LOAD_BITMAP(Temp, CODE_LITERAL(0x26D9), Window->ButtonPressedBitmap);         /* stknpr.bmp */
     LOAD_BITMAP(Temp, CODE_LITERAL(0x26E4), Window->ModeToggleBitmap);            /* strakn.bmp */
     LOAD_BITMAP(Temp, CODE_LITERAL(0x26EF), Window->ModeToggleSelectedBitmap);    /* straknpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26FC), Window->ToggleBitmaps[0]);            /* stgelb.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2707), Window->ToggleBitmaps[1]);            /* storan.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2712), Window->ToggleBitmaps[2]);            /* strot.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x271C), Window->ToggleBitmaps[3]);            /* stlila.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2727), Window->ToggleBitmaps[4]);            /* strosa.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2732), Window->ToggleBitmaps[5]);            /* stcyan.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x273D), Window->ToggleBitmaps[6]);            /* stblau.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2748), Window->ToggleBitmaps[7]);            /* stgrue.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2753), Window->ToggleSelectedBitmaps[0]);    /* stgelbpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2760), Window->ToggleSelectedBitmaps[1]);    /* storanpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x276D), Window->ToggleSelectedBitmaps[2]);    /* strotpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2779), Window->ToggleSelectedBitmaps[3]);    /* stlilapr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2786), Window->ToggleSelectedBitmaps[4]);    /* strosapr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2793), Window->ToggleSelectedBitmaps[5]);    /* stcyanpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x27A0), Window->ToggleSelectedBitmaps[6]);    /* stblaupr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x27AD), Window->ToggleSelectedBitmaps[7]);    /* stgruepr.bmp */
+#ifdef ENGLISH
+    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("strakn2.bmp")), Temp),
+                           Window->ScenarioToggleBitmap);
+    TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("strakn2p.bmp")), Temp),
+                           Window->ScenarioToggleSelectedBitmap);
+#endif
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x26FC), Window->ToggleBitmaps[0]);         /* stgelb.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2707), Window->ToggleBitmaps[1]);         /* storan.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2712), Window->ToggleBitmaps[2]);         /* strot.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x271C), Window->ToggleBitmaps[3]);         /* stlila.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2727), Window->ToggleBitmaps[4]);         /* strosa.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2732), Window->ToggleBitmaps[5]);         /* stcyan.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x273D), Window->ToggleBitmaps[6]);         /* stblau.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2748), Window->ToggleBitmaps[7]);         /* stgrue.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2753), Window->ToggleSelectedBitmaps[0]); /* stgelbpr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2760), Window->ToggleSelectedBitmaps[1]); /* storanpr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x276D), Window->ToggleSelectedBitmaps[2]); /* strotpr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2779), Window->ToggleSelectedBitmaps[3]); /* stlilapr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2786), Window->ToggleSelectedBitmaps[4]); /* strosapr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x2793), Window->ToggleSelectedBitmaps[5]); /* stcyanpr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x27A0), Window->ToggleSelectedBitmaps[6]); /* stblaupr.bmp */
+    LOAD_BITMAP(Temp, CODE_LITERAL(0x27AD), Window->ToggleSelectedBitmaps[7]); /* stgruepr.bmp */
     TBitmapSlider__Initialize(&Window->SliderDecreaseBitmap, &Window->SliderIncreaseBitmap,
                               &Window->SliderDecreasePressedBitmap, &Window->SliderIncreasePressedBitmap,
                               &Window->SliderThumbBitmap, &Window->SliderTrackBitmap, 322, 194, 96, 16,
@@ -859,26 +993,31 @@ void InitializeStartWindow(TStartform *Window)
                               16, 16, VMT_OFFSET(TStartBlueToggle_VMT), &Window->ColorToggles[6]);
     TBitmapToggle__Initialize(&Window->ToggleBitmaps[7], &Window->ToggleSelectedBitmaps[7], NO_CAPTION, 0, 9, 214, 194,
                               16, 16, VMT_OFFSET(TStartGreenToggle_VMT), &Window->ColorToggles[7]);
+#ifdef ENGLISH
+    TTextLabel__Initialize(NO_CAPTION, 1, 10, 16, 269, 468, 30, VMT_OFFSET(TNativeTextLabel_VMT),
+                           &Window->ScenarioDescriptionLabel);
+    INITIALIZE_SCENARIO(0, 5, 219, 111, 1);
+    INITIALIZE_SCENARIO(1, 5, 236, 111, 2);
+    INITIALIZE_SCENARIO(2, 5, 253, 111, 3);
+    INITIALIZE_SCENARIO(3, 119, 219, 129, 4);
+    INITIALIZE_SCENARIO(4, 119, 236, 129, 5);
+    INITIALIZE_SCENARIO(5, 119, 253, 129, 6);
+    INITIALIZE_SCENARIO(6, 251, 219, 120, 8);
+    INITIALIZE_SCENARIO(7, 251, 236, 120, 9);
+    INITIALIZE_SCENARIO(8, 251, 253, 120, 10);
+    INITIALIZE_SCENARIO(9, 374, 219, 120, 11);
+    INITIALIZE_SCENARIO(10, 374, 236, 120, 12);
+    INITIALIZE_SCENARIO(11, 374, 253, 120, 13);
+#else
     TTextLabel__Initialize(NO_CAPTION, 1, 10, 16, 260, 468, 37, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->ScenarioDescriptionLabel);
-    TExtendedBitmapToggle__Initialize(&Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap, NO_CAPTION, 0, 9,
-                                      10, 18, 220, 130, 16, VMT_OFFSET(TStartScenario1Toggle_VMT),
-                                      &Window->ScenarioToggles[0]);
-    TExtendedBitmapToggle__Initialize(&Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap, NO_CAPTION, 0, 9,
-                                      10, 18, 240, 130, 16, VMT_OFFSET(TStartScenario2Toggle_VMT),
-                                      &Window->ScenarioToggles[1]);
-    TExtendedBitmapToggle__Initialize(&Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap, NO_CAPTION, 0, 9,
-                                      10, 179, 220, 130, 16, VMT_OFFSET(TStartScenario3Toggle_VMT),
-                                      &Window->ScenarioToggles[2]);
-    TExtendedBitmapToggle__Initialize(&Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap, NO_CAPTION, 0, 9,
-                                      10, 179, 240, 130, 16, VMT_OFFSET(TStartScenario4Toggle_VMT),
-                                      &Window->ScenarioToggles[3]);
-    TExtendedBitmapToggle__Initialize(&Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap, NO_CAPTION, 0, 9,
-                                      10, 339, 220, 130, 16, VMT_OFFSET(TStartScenario5Toggle_VMT),
-                                      &Window->ScenarioToggles[4]);
-    TExtendedBitmapToggle__Initialize(&Window->ModeToggleBitmap, &Window->ModeToggleSelectedBitmap, NO_CAPTION, 0, 9,
-                                      10, 339, 240, 130, 16, VMT_OFFSET(TStartScenario6Toggle_VMT),
-                                      &Window->ScenarioToggles[5]);
+    INITIALIZE_SCENARIO(0, 18, 220, 130, 1);
+    INITIALIZE_SCENARIO(1, 18, 240, 130, 2);
+    INITIALIZE_SCENARIO(2, 179, 220, 130, 3);
+    INITIALIZE_SCENARIO(3, 179, 240, 130, 4);
+    INITIALIZE_SCENARIO(4, 339, 220, 130, 5);
+    INITIALIZE_SCENARIO(5, 339, 240, 130, 6);
+#endif
     TBitmapButton__Initialize(&Window->ButtonBitmap, &Window->ButtonPressedBitmap, NO_CAPTION, 9, 8, 142, 144, 22,
                               VMT_OFFSET(TStartAuxiliaryButton_VMT), &Window->AuxiliaryButton);
     TControl__SetHeight(334, Window);
@@ -887,6 +1026,7 @@ void InitializeStartWindow(TStartform *Window)
     TControl__SetWidth(500, Window->Bild);
     TControl__SetTop(0, Window->Bild);
     TControl__SetLeft(0, Window->Bild);
+    FIT_PANEL(Window, Window->Bild)
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     StartScenarioModeActive = 0;
@@ -929,6 +1069,10 @@ void ReleaseStartWindowBitmaps(TStartform *Window)
     TObject__Free(Window->ButtonPressedBitmap);
     TObject__Free(Window->ModeToggleBitmap);
     TObject__Free(Window->ModeToggleSelectedBitmap);
+#ifdef ENGLISH
+    TObject__Free(Window->ScenarioToggleBitmap);
+    TObject__Free(Window->ScenarioToggleSelectedBitmap);
+#endif
     TObject__Free(Window->ToggleBitmaps[0]);
     TObject__Free(Window->ToggleBitmaps[1]);
     TObject__Free(Window->ToggleBitmaps[2]);

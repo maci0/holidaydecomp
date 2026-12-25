@@ -5325,3 +5325,12 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: 36 hand-written Markdown files and the docstrings of 29 Python tools lose about 27,000 words. `AGENTS.md` keeps its rules in fewer words.
 - Decided by: user request.
 - Verified: the Python code is equal without its docstrings. `tools/token_check.py` was reviewed, and its remaining entries are repetitions, rewordings or examples in tool docstrings.
+
+## 2026-12-25: the 16-bit HD version in C
+
+- Reason: the user asked whether the C conversion also covers the HD version, and then for it.
+- Change: the C sources hold the HD and English-only code of their units under `#ifdef HD` and `#ifdef ENGLISH`, with the HD map renderer in `src/c/render/map_render.c`. `HDVIEW`, `HDTEXT`, `PERFVIEW`, `HOLIDAY.DPR`, six empty state hooks, and all Win32 and LAN code stay in the Pascal alone.
+- Change: `tools/c_build.py --check --edition english|hd` compares the C with that edition's code (`tools/cbuild/editions.py`) and fails when a name stands for two addresses or another routine. This found `ShowCredits` and `LoadBuildingPrices` naming the normal directories where the English game reads from `Upgrade`; both are corrected in the C. The C lint covers five configurations.
+- Decided by: user request.
+- Verified: in a separate clone 1267 German, 1289 English and 1300 HD routines match, without name conflicts, and both editions build from C with matching hashes. All 1369 tests and 3121 subtests, the generator checks, `make docs-check`, the C lint and ruff pass.
+- Not verified: no HD executable is linked from the C, so none was run.

@@ -14,6 +14,7 @@
 #include "ui/progress.h"
 #include "ui/start_screen.h"
 #include "ui/background.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000021a0 */
@@ -34,12 +35,47 @@ void NEAR RemoveScenarioBuildingChoices(void)
 }
 #endif
 
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x000201d5 */
+void NEAR RemoveEventVenueBuildingChoices(void)
+{
+    RemoveBuildMenuChoice(111, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(113, BuildMenuFormPtr);
+    RemoveBuildMenuChoice(121, BuildMenuFormPtr);
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00002241 */
 void THintergrund__AppOnActivate(TObject Sender, void *Self)
 {
     if (WindowActivationRestoreStorage[0] != 0)
         RestoreAndFocusGameWindows();
+}
+#endif
+
+/* the timer's steps at the start: German loads the game's pictures before the logo film, English after it */
+#ifdef ENGLISH
+#define FIRST_STEP 110
+#define STEP_AFTER_LOGO 100
+#define STEP_AFTER_RESOURCES 422
+#else
+#define FIRST_STEP 100
+#define STEP_AFTER_LOGO 422
+#define STEP_AFTER_RESOURCES 110
+#endif
+
+#if defined(SPLICE) && defined(HD)
+/* AVI drivers may stop at the last frame's index instead of the number of frames. */
+uint8_t AVIPlaybackFinished(TObject Player)
+{
+    uint8_t Result;
+    int32_t Position, MediaLength;
+    Position = TMediaPlayer__GetPosition(REFERENCE(Player));
+    MediaLength = TMediaPlayer__GetLength(REFERENCE(Player));
+    Result = Position == MediaLength ||
+             (Position == MediaLength - 1 && TMediaPlayer__GetMode(REFERENCE(Player)) == MP_STOPPED);
+    return Result;
 }
 #endif
 
@@ -51,7 +87,7 @@ void THintergrund__FormShow(TObject Sender, THintergrund *Self)
         TControl__Hide(Self->FilmPanel);
         TControl__Hide(Self->backgroundimage);
         TTimer__SetInterval(1, Self->Timer1);
-        COMPONENT_TAG(Self->Timer1) = 100; /* German; the English build keeps its Pascal */
+        COMPONENT_TAG(Self->Timer1) = FIRST_STEP;
         TTimer__SetEnabled(1, Self->Timer1);
         DeferBackgroundShowToTimer = 0;
     }
@@ -67,7 +103,11 @@ void THintergrund__FormShow(TObject Sender, THintergrund *Self)
 #define PATH_IN(Directory, Name) (PStrLoad(Shared.Temp, Directory), PStrCat(Shared.Temp, Name), Shared.Temp)
 #define DISPLAY_IS(Width, Height) (DisplayWidth == (Width) && DisplayHeight == (Height))
 #define SHOW_BACKGROUND(Name) TPicture__LoadFromFile(PATH_IN(BitmapDirectory, Name), Self->backgroundimage->Picture)
+#ifdef HD
+#define FILM_ENDED AVIPlaybackFinished(Self->FilmMediaPlayer)
+#else
 #define FILM_ENDED (TMediaPlayer__GetPosition(Self->FilmMediaPlayer) == TMediaPlayer__GetLength(Self->FilmMediaPlayer))
+#endif
 void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
 {
     int ActorIndex;
@@ -99,15 +139,46 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x2300), SharedButtonBitmaps[6]); /* datDowPr.bmp */
             LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x230D), SharedButtonBitmaps[7]); /* datUp.bmp */
             LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x2317), SharedButtonBitmaps[8]); /* datUpPr.bmp */
+#ifndef ENGLISH
             DeactivateWaveMixer();
-            NEXT_STEP(110);
+#endif
+            NEXT_STEP(STEP_AFTER_RESOURCES);
             NEXT_TICK(1);
             break;
         case 110:
+#ifdef ENGLISH
+            DeactivateWaveMixer();
+#endif
+#ifdef HD
+            TForm__SetWindowState(WS_NORMAL, Self);
+            DisplayWidth = TScreen__GetWidth(Screen);
+            DisplayHeight = TScreen__GetHeight(Screen);
+            TControl__SetBounds((TScreen__GetWidth(Screen) - WindowWidth) / 2,
+                                (TScreen__GetHeight(Screen) - WindowHeight) / 2, WindowWidth, WindowHeight, Self);
+            TImage__SetStretch(1, Self->backgroundimage);
+#endif
             TControl__SetHeight(320, Self->FilmPanel);
             TControl__SetWidth(432, Self->FilmPanel);
             TControl__SetTop((Self->Form.Height - Self->FilmPanel->Height) / 2, Self->FilmPanel);
             TControl__SetLeft((Self->Form.Width - Self->FilmPanel->Width) / 2, Self->FilmPanel);
+#ifdef HD
+            if ((int32_t)Self->Form.Width * 4 > (int32_t)Self->Form.Height * 5) { /* the pictures are 5 by 4 */
+                TControl__SetHeight(Self->Form.Height, Self->backgroundimage);
+                TControl__SetWidth((int32_t)Self->Form.Height * 5 / 4, Self->backgroundimage);
+            } else {
+                TControl__SetWidth(Self->Form.Width, Self->backgroundimage);
+                TControl__SetHeight((int32_t)Self->Form.Width * 4 / 5, Self->backgroundimage);
+            }
+            TControl__SetLeft((Self->Form.Width - Self->backgroundimage->Control.Width) / 2, Self->backgroundimage);
+            TControl__SetTop((Self->Form.Height - Self->backgroundimage->Control.Height) / 2, Self->backgroundimage);
+            if (SkipIntro != 0) {
+                TControl__Hide(Self->FilmPanel);
+                TControl__SetEnabled(0, Self);
+                TControl__SetEnabled(0, Self->backgroundimage);
+                NEXT_STEP(100);
+            } else
+                NEXT_STEP(300);
+#else
             if (Self->Form.Height >= 580 && Self->Form.Width >= 780 && Self->Form.Height <= 620 &&
                 Self->Form.Width <= 820) {
                 DisplayWidth = 800;
@@ -137,6 +208,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             TControl__SetTop(0, Self->backgroundimage);
             TControl__SetLeft(0, Self->backgroundimage);
             NEXT_STEP(300);
+#endif
             NEXT_TICK(1);
             break;
         case 300:
@@ -173,10 +245,12 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             TControl__Hide(Self->FilmPanel);
             TControl__SetEnabled(0, Self);
             TControl__SetEnabled(0, Self->backgroundimage);
+#ifndef ENGLISH
             ReleaseFontResources();
             InitializeFontResources();
+#endif
             NEXT_TICK(10);
-            NEXT_STEP(422);
+            NEXT_STEP(STEP_AFTER_LOGO);
             break;
         case 422:
             PStrStore(PATH_IN(MusicDirectory, CODE_LITERAL(0x232F)), MEDIA_FILE_NAME(Self->MusikMediaPlayer),
@@ -190,8 +264,18 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 TMediaPlayer__Play(Self->MusikMediaPlayer);
             NEXT_TICK(1000);
             NEXT_STEP(430);
+#ifdef HD
+            if (SkipIntro != 0) {
+                NEXT_STEP(450);
+                NEXT_TICK(1);
+                TControl__Show(Self->backgroundimage);
+            }
+#endif
             break;
         case 430:
+#ifdef HD
+            SHOW_BACKGROUND(CODE_LITERAL(0x236F)); /* tit12x10.BMP */
+#else
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_LITERAL(0x233B)); /* tit80x60.BMP */
             } else if (DISPLAY_IS(640, 480)) {
@@ -203,6 +287,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             } else if (DISPLAY_IS(1280, 1024)) {
                 SHOW_BACKGROUND(CODE_LITERAL(0x236F)); /* tit12x10.BMP */
             }
+#endif
             NEXT_TICK(1);
             NEXT_STEP(440);
             break;
@@ -212,6 +297,9 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             NEXT_STEP(450);
             break;
         case 450:
+#ifdef HD
+            SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+#else
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
             } else if (DISPLAY_IS(640, 480)) {
@@ -223,6 +311,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             } else if (DISPLAY_IS(1280, 1024)) {
                 SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
             }
+#endif
             NEXT_TICK(1);
             NEXT_STEP(500);
             break;
@@ -250,6 +339,10 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             }
             TObject__Free(StartFormPtr);
             NEXT_STEP(1111);
+#ifdef HD
+            if (SkipIntro != 0)
+                NEXT_STEP(1200);
+#endif
             NEXT_TICK(1);
             break;
         case 1111:
@@ -291,6 +384,9 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             NEXT_STEP(1200);
             break;
         case 1130:
+#ifdef HD
+            SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+#else
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
             } else if (DISPLAY_IS(640, 480)) {
@@ -302,6 +398,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             } else if (DISPLAY_IS(1280, 1024)) {
                 SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
             }
+#endif
             NEXT_TICK(10);
             NEXT_STEP(1140);
             break;
@@ -370,6 +467,26 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                     case 6:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23FD))); /* Oeko.his */
                         break;
+#ifdef ENGLISH
+                    case 8:
+                        LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Weltwund.his")));
+                        break;
+                    case 9:
+                        LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Camper.his")));
+                        break;
+                    case 10:
+                        LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("BBonly.his")));
+                        break;
+                    case 11:
+                        LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("PRWunder.his")));
+                        break;
+                    case 12:
+                        LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Hurryup.his")));
+                        break;
+                    case 13:
+                        LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Challeng.his")));
+                        break;
+#endif
                 }
                 PStrStore(ScenarioPlayerName, FirstOwnerDisplayName, 255);
                 RecordStore(ScenarioPlayerColorOrder, PlayerColorOrder, 8);
@@ -425,6 +542,38 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x244E))); /* ereign6.dat */
                         RemoveScenarioBuildingChoices();
                         break;
+#ifdef ENGLISH
+                    case 8:
+                        ActorCountBytes[0] = 4; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign7.dat")));
+                        RemoveScenarioBuildingChoices();
+                        break;
+                    case 9:
+                        ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign8.dat")));
+                        break;
+                    case 10:
+                        ActorCountBytes[0] = 7; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign9.dat")));
+                        SetScenario10BuildingChoiceCount();
+                        break;
+                    case 11:
+                        ActorCountBytes[0] = 4; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign10.dat")));
+                        RemoveEventVenueBuildingChoices();
+                        break;
+                    case 12:
+                        ActorCountBytes[0] = 0; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign11.dat")));
+                        RemoveScenarioBuildingChoices();
+                        ResetBuildMode14Scroll(BuildMenuFormPtr);
+                        break;
+                    case 13:
+                        ActorCountBytes[0] = 5; /* ComputerOpponentCountIndex */
+                        LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign12.dat")));
+                        RemoveScenarioBuildingChoices();
+                        break;
+#endif
                 }
                 ActorCountBytes[1] = ActorCountBytes[0] + 1; /* LastConfiguredActorIndex */
                 Shared.Loop.Last = ActorCountBytes[1];
@@ -437,7 +586,24 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 ClearFinanceAccountValues(FinanceMenuFormPtr);
                 NewsAudioAndPauseFlags[0] = 1;
                 MusicEnabled = 1;
+#ifdef ENGLISH
+                switch (ScenarioStateFlags[0]) {
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 11:
+                    case 13:
+                        InitializeActorBuildSeeds();
+                        break;
+                }
+#else
                 InitializeActorBuildSeeds();
+#endif
                 ApplyAudioAndRefreshWindows();
             }
             UpdateProgressPercent(100, PROGRESS_FORM);

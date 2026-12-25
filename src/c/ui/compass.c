@@ -1,4 +1,5 @@
 /* KOMPASS.PAS: C routines. */
+#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "win16.h"
@@ -123,6 +124,9 @@ void TKompassform__InitializeCompass(TKompassform *Self)
     TControl__SetLeft(0, Self->Bild);
     TControl__SetTop(0, Self);
     TControl__SetLeft(DisplayWidth - Self->Form.Width, Self);
+#ifdef HD
+    ScalePanel(Self, Self->Bild);
+#endif
     TControl__SetHeight(0, Self);
     TForm__Show(Self);
 }
@@ -179,6 +183,9 @@ void ExpandCompass(TKompassform *Window)
     VMT_METHOD(TDrawMethod, Window->CollapseButton.Control, VMT_ENABLE)(KOMPASS_BILD(Window), &Window->CollapseButton);
     SELECT_FACING_BUTTON(Window);
     TControl__SetHeight(Window->Bild->Height, Window);
+#ifdef HD
+    RaiseGamePanel(Window, MainScreenFormPtr);
+#endif
 }
 #endif
 
@@ -218,7 +225,7 @@ void TKompassform__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, 
         Self->Drag.Origin.Y = Self->Drag.Origin.Y - Self->Form.Top;
         if (Self->Drag.Latched == 0) {
             Self->Drag.SavedHeight = Self->Form.Height;
-            TControl__SetHeight(16, Self);
+            TControl__SetHeight(COLLAPSED_HEIGHT, Self);
         }
         Self->Drag.Latched = (Shift & 0x40) != 0;
     }

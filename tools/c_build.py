@@ -7,6 +7,8 @@ Each `src/c/<area>/<name>.c` names its Pascal unit on line 1 (`/* ANIM.PAS: ... 
 Pipeline per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm` (iterated with `cbuild/reach.py`), `cbuild/delphify.py`. Stages in .scratch/c-build, swaps Pascal bodies to `external` + `{$L}`, compiles twice (`-DENGLISH` second; German-only under `#ifndef ENGLISH`). `#ifdef SPLICE` routines (System helpers `{$L}` cannot name; exempt from suffix rule) patch built German EXE bytes outside relocations (`splice`). Rebuilds via ./build.sh and checks status.json SHA-256 (exit 1 on mismatch/refusal).
 
 `--check` compares compiled C routines directly against original/holiday.exe (relocations masked, up to C length since references may end in alignment padding); `--show` prints side-by-side diffs.
+
+`--check --edition english|hd` compares that edition's C routines with its code (`cbuild/editions.py`): original/holiday_en.exe, or the Pascal build dist/HOLIDAYHD.EXE from `./build.sh hd`.
 """
 
 import argparse
@@ -25,6 +27,7 @@ from cbuild.arms import spell_arms
 from cbuild.based import spell_based
 from cbuild.cases import edition, spell_cases
 from cbuild.cells import spell_cells
+from cbuild.editions import EDITIONS, TEXT_BASE, compare, name_conflicts, spell_texts
 from cbuild.link import Routine, Segment, link_routine, read_symbols
 from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_places
 from cbuild.locals import spell_locals
@@ -212,7 +215,7 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
     tools = root / "tools" / "cbuild"
     stem = name + "".join(f"-{d[0].lower()}" for d in defines)
     # Borland compares 32 characters of a name, but all of one that straddles its input buffer
-    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", spell_cells(spell_operands(spell_stores(spell_cases(spell_out(spell_locals(spell_results(spell_arms(spell_sums(spell_based(spell_objects(edition(flatten(source), defines)))))))))))))
+    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", spell_cells(spell_operands(spell_stores(spell_cases(spell_out(spell_locals(spell_results(spell_arms(spell_sums(spell_based(spell_objects(spell_texts(edition(flatten(source), defines))[0]))))))))))))
     (work / f"{stem}.c").write_text(text, encoding="latin-1")
     def run(*argv: str) -> None:
         result = subprocess.run(argv, capture_output=True, text=True)
@@ -713,10 +716,39 @@ def check(root: Path, objects: dict[Path, Path], show: bool) -> bool:
     return ok
 
 
+def check_edition(root: Path, name: str, sources: list[Path], work: Path, cache: Path) -> bool:
+    """Compare the C routines of another edition with its code; True when all match."""
+    from decompile import ORIGINAL, logical_segment_bytes
+    from rebrew.formats.ne_analysis import NeImage
+
+    exe, map_file, defines = EDITIONS[name]
+    if missing := [p for p in (exe, map_file) if not (root / p).is_file()]:
+        raise SystemExit(f"--edition {name} needs {', '.join(missing)}")
+    german = NeImage(ORIGINAL)
+    def compiled(source: Path) -> tuple[Path, bytes]:
+        """The unit's object and the constants its offsets name: the German segment's, then the texts of the C."""
+        obj = compile_unit(root, source, unit_of(source).lower(), work, defines, cache)
+        first = C_ADDRESS.search(source.read_text(encoding="latin-1"))
+        segment = logical_segment_bytes(german, int(first[1], 16) >> 16) if first else b""
+        return obj, segment.ljust(TEXT_BASE, b"\0") + spell_texts(edition(flatten(source), defines))[1]
+    with ThreadPoolExecutor(COMPILERS) as pool:
+        objects = dict(zip(map(unit_of, sources), pool.map(compiled, sources), strict=True))
+    found = compare(root / exe, root / map_file, objects)
+    for unit, rows in found.items():
+        for routine, span in rows:
+            print(f"  {unit}:{routine:32} " + (f"EXACT at {span.segment + 1:04X}:{span.start:04X}" if span else "diff"))
+    total, same = sum(map(len, found.values())), sum(span is not None for rows in found.values() for _, span in rows)
+    print(f"{name}: {same} of {total} routines match")
+    names, conflicts = name_conflicts(root / exe, objects, found)
+    print("\n".join([*conflicts, f"{names} names called or read, {len(conflicts)} conflicts"]))
+    return same == total and not conflicts
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", choices=TARGETS, action="append", help="default: both")
     parser.add_argument("--check", action="store_true", help="compare routines with the reference, no EXE build")
+    parser.add_argument("--edition", choices=EDITIONS, help="with --check: another edition than the German original")
     parser.add_argument("--show", action="store_true", help="with --check: listings for mismatches")
     parser.add_argument("units", nargs="*", help="Pascal units to check, as DUMMY (default: all)")
     args = parser.parse_args()
@@ -730,6 +762,10 @@ def main() -> int:
         raise SystemExit(f"no C for {', '.join(sorted(wanted - c_sources().keys()))}")
     sources = [s for u, s in c_sources().items() if not wanted or u in wanted]
     cache = root / ".scratch" / "convert" / "listings"
+    if args.edition and not args.check:
+        parser.error("--edition needs --check")
+    if args.edition:
+        return 0 if check_edition(root, args.edition, sources, work, cache) else 1
     if args.check:
         with ThreadPoolExecutor(COMPILERS) as pool:
             objects = pool.map(lambda s: compile_unit(root, s, unit_of(s).lower(), work, ("SPLICE",), cache), sources)

@@ -19,11 +19,12 @@ DECLARATION = re.compile(r"(?:const )?(?:struct|union|[A-Za-z_]\w*)\b[\s*]*(?=[A
 DECLARATOR = re.compile(r"(\**)\s*(\w+)((?:\[[^\]]*\])*)$")
 TYPE = re.compile(r"(?:const )?(?:struct )?(?:long double|\w+)")
 INITIALIZED = re.compile(r"\s*(?:const )?\w+ \*?\w+ = ")
-BYTES = ("uint8_t", "int8_t", "char")
+BYTES = frozenset({"uint8_t", "int8_t", "char"})  # the types of an odd size
+RECORD = re.compile(r"\btypedef struct(?: \w+)? \{([^{}]*)\} (\w+);")
 STATEMENTS = ("return", "goto", "else", "do", "case", "default", "break", "continue")
 
 
-def fields(blank: str, k: int, end: int) -> tuple[list[tuple[str, list[tuple[str, str, bool]]]], int]:
+def fields(blank: str, k: int, end: int, odd_types: frozenset[str] = BYTES) -> tuple[list[tuple[str, list[tuple[str, str, bool]]]], int]:
     """The declarations from k on, each as its type and its variables (declarator, name, whether it takes an odd number of
     bytes), and where they end."""
     out: list[tuple[str, list[tuple[str, str, bool]]]] = []
@@ -43,12 +44,22 @@ def fields(blank: str, k: int, end: int) -> tuple[list[tuple[str, list[tuple[str
         for item in text[len(head):].split(","):
             if (d := DECLARATOR.match(item.strip())) is None:
                 return out, k
-            size = int(head in BYTES and not d[1])
+            size = int(head in odd_types and not d[1])
             for n in re.findall(r"\[([^\]]*)\]", d[3]):
                 size *= int(n, 0) if re.fullmatch(r"\d+|0x[0-9A-Fa-f]+", n) else 2
             items.append((d[0], d[2], size % 2 == 1))
         out.append((head, items))
         k = stop + 1
+
+
+def odd_records(blank: str) -> frozenset[str]:
+    """The names of the file's struct types that take an odd number of bytes."""
+    odd: set[str] = set()
+    for m in RECORD.finditer(blank):
+        items = [i for _, group in fields(m[1], 0, len(m[1]), BYTES | odd)[0] for i in group]
+        if sum(single for _, _, single in items) % 2:
+            odd.add(m[2])
+    return frozenset(odd)
 
 
 def frame(declarations: list[tuple[str, list[tuple[str, str, bool]]]]) -> str:
@@ -58,7 +69,7 @@ def frame(declarations: list[tuple[str, list[tuple[str, str, bool]]]]) -> str:
     for head, items in declarations:
         group: list[str] = []
         for declarator, _, single in items:
-            if odd ^ single if "[" in declarator else odd and not single:
+            if odd ^ single if "[" in declarator or head not in BYTES and single else odd and not single:
                 if group:
                     out.append(f"{head} {', '.join(reversed(group))};")
                 out.append(f"uint8_t Pad{len(out)};")
@@ -108,13 +119,14 @@ def spell_locals(text: str) -> str:
                 spelled(inner, set())
         return word
 
+    odd_types = BYTES | odd_records(code)
     at = 0
     for m in ROUTINE.finditer(code):
         body = re.compile(r"\s*\{").match(code, closing(code, m.end()) + 1)
         if body is None:
             continue
         end = closing(code, body.end() - 1)
-        variables, stop = fields(code, body.end(), end)
+        variables, stop = fields(code, body.end(), end, odd_types)
         names = {name for _, items in variables for _, name, _ in items}
         if not variables or re.search(r"\bL;", code[body.end():end]) or inner_variables(code, stop, end):
             continue

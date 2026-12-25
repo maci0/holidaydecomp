@@ -43,6 +43,9 @@ typedef struct {
     uint8_t Name[14]; /* string[12] */
 } TSearchRec;
 #define ANY_FILE 0x3F
+typedef int (*TGetSize)(void *Self);
+typedef void (*TSetSize)(int Value, void *Self);
+typedef void (*TAssign)(void *Source, void *Self);
 typedef void (*TLoadFromFile)(uint8_t *FileName, void *Self);
 typedef uint8_t (*TPointerMethod)(uint16_t X, uint16_t Y, TObject Image, void *Self);
 typedef void (*TDrawMethod)(TObject C, void *Self);
@@ -62,10 +65,17 @@ typedef struct {
     int32_t RatingScore;
     uint8_t NetWorthText[21];
 } THighScoreEntry;
-typedef THighScoreEntry THighScoreRow[7];
+#ifdef ENGLISH
+#define HIGH_SCORE_CATEGORIES 14
+#else
+#define HIGH_SCORE_CATEGORIES 7
+#endif
+typedef THighScoreEntry THighScoreRow[HIGH_SCORE_CATEGORIES];
+typedef THighScoreEntry TLegacyHighScoreRow[7]; /* as the score files keep them */
 typedef void (*TRestoreMethod)(TObject C, void *Back, void *Self);
 typedef uint8_t (*TListPointerMethod)(uint16_t X, uint16_t Y, uint8_t Shift, TObject Image, void *Self);
 typedef void (*TFarMethod)(void *Self);
+typedef void (*TSetBounds)(int Left, int Top, int Width, int Height, void *Self);
 typedef void (*TVirtualProc)(void *Self);
 typedef uint16_t (*TAtlasCoordinate)(uint16_t CellX, uint16_t CellY);
 typedef void (*TPlainMethod)(void *Self);
@@ -137,5 +147,7 @@ typedef void (*TPlainMethod)(void *Self);
 
 #define CODE_LITERAL(Offset)                                                                                           \
     ((uint8_t *)(((uint32_t)_CS << 16) | (Offset))) /* a string constant Delphi keeps in this code segment */
+/* the same by its text, for one the German original does not have; the build puts in its offset */
+#define CODE_TEXT(Text) ((uint8_t *)(Text))
 
 #endif

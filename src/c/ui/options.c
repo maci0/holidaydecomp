@@ -15,6 +15,7 @@
 #include "game/sound.h"
 #include "render/bitmap_controls.h"
 #include "ui/options.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000c0151 */
@@ -465,7 +466,7 @@ void TOptionenform__ShowOptionsWindow(TOptionenform *Self)
     Self->OwnershipOverlayToggle.Selected = MapOverlayFlags[0];
     Self->RatingOverlayToggle.Selected = MapOverlayFlags[1];
     Self->NoOverlayToggle.Selected = MapOverlayFlags[0] != 0 || MapOverlayFlags[1] != 0 ? 0 : 1;
-    TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
+    TCanvas__Draw(0, 0, Self->BackgroundBitmap, IMAGE_CANVAS(Self->Bild));
     ENABLE(CloseButton);
     ENABLE(DoneButton);
     ENABLE(ScoresButton);
@@ -574,6 +575,19 @@ void TOptionenform__LoadOptionsText(TOptionenform *Self)
     READ_CAPTION(DoneButton);
     READ_CAPTION(ScoresButton);
     READ_CAPTION(CreditsButton);
+#ifdef HD
+/* the track names an added text file has after the original's lines */
+#define READ_ADDED_CAPTION(Control)                                                                                    \
+    if (Eof(OptionsFile) == 0)                                                                                         \
+        READ_LINE(OptionsFile, Self->Control.Text);
+    READ_ADDED_CAPTION(Track1EnabledToggle.Label)
+    READ_ADDED_CAPTION(Track2EnabledToggle.Label)
+    READ_ADDED_CAPTION(Track3EnabledToggle.Label)
+    READ_ADDED_CAPTION(Track4EnabledToggle.Label)
+    READ_ADDED_CAPTION(Track5EnabledToggle.Label)
+    READ_ADDED_CAPTION(Track6EnabledToggle.Label)
+    READ_ADDED_CAPTION(Track7EnabledToggle.Label)
+#endif
     CloseText(OptionsFile);
 }
 #endif
@@ -724,6 +738,7 @@ void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
     TControl__SetLeft(0, Self->Bild);
     TControl__SetTop(0, Self);
     TControl__SetLeft((DisplayWidth - Self->Form.Width) / 2, Self);
+    FIT_PANEL(Self, Self->Bild)
     TOptionenform__LoadOptionsText(Self);
 }
 #endif
@@ -800,7 +815,7 @@ void TOptionenform__bildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift,
         Self->Drag.Origin.Y = (Self->Drag.Origin.Y - Self->Form.Top);
         if (Self->Drag.Latched == 0) {
             Self->Drag.SavedHeight = Self->Form.Height;
-            TControl__SetHeight(16, Self);
+            TControl__SetHeight(COLLAPSED_HEIGHT, Self);
         }
         Self->Drag.Latched = (Shift & 0x40) != 0;
     }

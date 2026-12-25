@@ -88,7 +88,7 @@ extern void InitializeEndingWindow(TEndingWindowView *Window);
 #define MOVIE_EXIT_SUMMARY 0
 #define MOVIE_EXIT_QUIT 1
 extern void PlayQuitMovie(TEndingWindowView *Window);
-extern void ShowEndingSummary(TEndingWindowView *Window);
+/* REF ARGS */ extern void ShowEndingSummary(TEndingWindowView *Window);
 extern void ShowQuitMovie(void *EndingForm);
 extern void CloseEndingWindow(TEndingWindowView *WindowView);
 extern void FinishEndingMovie(TEndingWindowView *Window);

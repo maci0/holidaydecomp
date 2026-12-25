@@ -11,6 +11,7 @@
 #include "ui/file_menu.h"
 #include "ui/help.h"
 #include "ui/news_tv.h"
+#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080180 */
@@ -90,7 +91,7 @@ void RestoreFileMenuRegionBackground(int8_t RegionIndex, TDateimenue *Window)
     uint16_t SourceDC;
     uint16_t DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Dateimenuebild)); /* Window^.Image */
     BitBlt(DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
            FileMenuBounds[RegionIndex][2] - FileMenuBounds[RegionIndex][0] + 1,
            FileMenuBounds[RegionIndex][3] - FileMenuBounds[RegionIndex][1] + 1, SourceDC,
@@ -120,22 +121,41 @@ void DrawFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateimenue *W
 }
 #endif
 
+/* The regions of the lower buttons' pictures, each before the region that takes the click. The English menu has one
+   button more, which deletes a map. */
+#ifdef ENGLISH
+#define DELETE_BUTTON 13
+#define NEW_GAME_BUTTON 15
+#define QUIT_BUTTON 17
+#define RESUME_BUTTON 19
+#define RETURN_BUTTON 21
+#else
+#define NEW_GAME_BUTTON 13
+#define QUIT_BUTTON 15
+#define RESUME_BUTTON 17
+#define RETURN_BUTTON 19
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000804d9 */
 void RestoreFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 {
     RestoreFileMenuRegionBackground(RegionIndex, Window);
-    if (RegionIndex == 8) /* German case order; the English build keeps its Pascal */
+    if (RegionIndex == 8)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[7], Window);
     else if (RegionIndex == 10)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[8], Window);
-    else if (RegionIndex == 13)
+#ifdef ENGLISH
+    else if (RegionIndex == DELETE_BUTTON)
+        DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[24], Window);
+#endif
+    else if (RegionIndex == NEW_GAME_BUTTON)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[9], Window);
-    else if (RegionIndex == 15)
+    else if (RegionIndex == QUIT_BUTTON)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[10], Window);
-    else if (RegionIndex == 19)
+    else if (RegionIndex == RETURN_BUTTON)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[3], Window);
-    else if (RegionIndex == 17)
+    else if (RegionIndex == RESUME_BUTTON)
         DrawFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[4], Window);
 }
 #endif
@@ -146,18 +166,20 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 {
     uint16_t SourceDC;
     uint16_t DestinationDC;
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
-    /* German case order; the English build keeps its Pascal */
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Dateimenuebild)); /* Window^.Image */
     switch (RegionIndex) {
         case 1:
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
             break;
         case 8:
         case 10:
-        case 13:
-        case 15:
-        case 19:
-        case 17:
+        case NEW_GAME_BUTTON:
+        case QUIT_BUTTON:
+        case RETURN_BUTTON:
+        case RESUME_BUTTON:
+#ifdef ENGLISH
+        case DELETE_BUTTON:
+#endif
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap3));
             break;
     }
@@ -168,13 +190,17 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[7], Window);
     else if (RegionIndex == 10)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[8], Window);
-    else if (RegionIndex == 13)
+#ifdef ENGLISH
+    else if (RegionIndex == DELETE_BUTTON)
+        DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[24], Window);
+#endif
+    else if (RegionIndex == NEW_GAME_BUTTON)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[9], Window);
-    else if (RegionIndex == 15)
+    else if (RegionIndex == QUIT_BUTTON)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[10], Window);
-    else if (RegionIndex == 19)
+    else if (RegionIndex == RETURN_BUTTON)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[3], Window);
-    else if (RegionIndex == 17)
+    else if (RegionIndex == RESUME_BUTTON)
         DrawPressedFileMenuButtonCaption(RegionIndex, CommonCaptionsPtr[4], Window);
 }
 #endif
@@ -193,27 +219,31 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 /* Delphi TDateimenue.DateimenuebildMouseDown; shortened like BildMouseMove */
 void TDateimenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TDateimenue *Self)
 {
-    if (Button == 0) { /* mbLeft; German region order, the English build keeps its Pascal */
+    if (Button == 0) { /* mbLeft */
         if (IsFileMenuRegionHit(X, Y, 1))
             PRESS(1, 1)
-        else if (IsFileMenuRegionHit(X, Y, 18))
-            PRESS(18, 17)
-        else if (IsFileMenuRegionHit(X, Y, 20))
-            PRESS(20, 19)
-        else if (IsFileMenuRegionHit(X, Y, 16))
-            PRESS(16, 15)
+        else if (IsFileMenuRegionHit(X, Y, RESUME_BUTTON + 1))
+            PRESS(RESUME_BUTTON + 1, RESUME_BUTTON)
+        else if (IsFileMenuRegionHit(X, Y, RETURN_BUTTON + 1))
+            PRESS(RETURN_BUTTON + 1, RETURN_BUTTON)
+        else if (IsFileMenuRegionHit(X, Y, QUIT_BUTTON + 1))
+            PRESS(QUIT_BUTTON + 1, QUIT_BUTTON)
         else if (IsFileMenuRegionHit(X, Y, 9))
             PRESS(9, 8)
         else if (IsFileMenuRegionHit(X, Y, 11))
             PRESS(11, 10)
-        else if (IsFileMenuRegionHit(X, Y, 14))
-            PRESS(14, 13)
+#ifdef ENGLISH
+        else if (IsFileMenuRegionHit(X, Y, DELETE_BUTTON + 1))
+            PRESS(DELETE_BUTTON + 1, DELETE_BUTTON)
+#endif
+        else if (IsFileMenuRegionHit(X, Y, NEW_GAME_BUTTON + 1))
+            PRESS(NEW_GAME_BUTTON + 1, NEW_GAME_BUTTON)
         else if (IsFileMenuRegionHit(X, Y, 2)) {
             FileMenuPressedRegion = 2;
             GetCursorPos(&WindowDragOffset);
             WindowDragOffset.X = WindowDragOffset.X - FileMenuStateFormPtr->Form.Left;
             WindowDragOffset.Y = WindowDragOffset.Y - FileMenuStateFormPtr->Form.Top;
-            TForm__SetClientHeight(16, FileMenuStateFormPtr);
+            TForm__SetClientHeight(COLLAPSED_HEIGHT, FileMenuStateFormPtr);
         }
     }
     if (VMT_METHOD(TListPointerMethod, Self->FileListState.Control,
@@ -253,28 +283,28 @@ void TDateimenue__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TDa
 /* Delphi TDateimenue.DateimenuebildMouseUp; shortened because Borland keeps 32 significant characters */
 void TDateimenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TDateimenue *Self)
 {
-    if (Button == 0) { /* mbLeft; German region order, the English build keeps its Pascal */
+    if (Button == 0) { /* mbLeft */
         if (FileMenuPressedRegion == 1) {
             RELEASE(1)
             if (IsFileMenuRegionHit(X, Y, 1)) {
                 TForm__Hide(FileMenuStateFormPtr);
                 ResumeMainAnimationTimer();
             }
-        } else if (FileMenuPressedRegion == 18) {
-            RELEASE(17)
-            if (IsFileMenuRegionHit(X, Y, 18)) {
+        } else if (FileMenuPressedRegion == RESUME_BUTTON + 1) {
+            RELEASE(RESUME_BUTTON)
+            if (IsFileMenuRegionHit(X, Y, RESUME_BUTTON + 1)) {
                 TForm__Hide(FileMenuStateFormPtr);
                 ResumeMainAnimationTimer();
             }
-        } else if (FileMenuPressedRegion == 20) {
-            RELEASE(19)
-            if (IsFileMenuRegionHit(X, Y, 20)) {
+        } else if (FileMenuPressedRegion == RETURN_BUTTON + 1) {
+            RELEASE(RETURN_BUTTON)
+            if (IsFileMenuRegionHit(X, Y, RETURN_BUTTON + 1)) {
                 TForm__Hide(FileMenuStateFormPtr);
                 ResumeMainAnimationTimer();
             }
-        } else if (FileMenuPressedRegion == 16) {
-            RELEASE(15)
-            if (IsFileMenuRegionHit(X, Y, 16)) {
+        } else if (FileMenuPressedRegion == QUIT_BUTTON + 1) {
+            RELEASE(QUIT_BUTTON)
+            if (IsFileMenuRegionHit(X, Y, QUIT_BUTTON + 1)) {
                 TForm__Hide(FileMenuStateFormPtr);
                 TForm__Show(EndFormPtr);
             }
@@ -288,12 +318,18 @@ void TDateimenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int
             if (IsFileMenuRegionHit(X, Y, 11))
                 ActivateFileMenuSave(Self);
             FileMenuNameEntryAction = 1;
-        } else if (FileMenuPressedRegion == 14) {
-            RELEASE(13)
-            if (IsFileMenuRegionHit(X, Y, 14))
+#ifdef ENGLISH
+        } else if (FileMenuPressedRegion == DELETE_BUTTON + 1) {
+            RELEASE(DELETE_BUTTON)
+            if (IsFileMenuRegionHit(X, Y, DELETE_BUTTON + 1))
+                DeleteSelectedMapFile(Self);
+#endif
+        } else if (FileMenuPressedRegion == NEW_GAME_BUTTON + 1) {
+            RELEASE(NEW_GAME_BUTTON)
+            if (IsFileMenuRegionHit(X, Y, NEW_GAME_BUTTON + 1))
                 ReturnToStartMenu();
         } else if (FileMenuPressedRegion == 2)
-            TForm__SetClientHeight(FileEndMenuBounds[0][3] + 1, FileMenuStateFormPtr);
+            TForm__SetClientHeight(UI_PIXELS(FileEndMenuBounds[0][3] + 1), FileMenuStateFormPtr);
         FileMenuPressedRegion = 0;
     }
     if (BUTTON_UP(Self, FileListDownButton) || BUTTON_UP(Self, FileListUpButton))
@@ -361,7 +397,22 @@ void ActivateFileMenuSave(TDateimenue *Window)
             (Window->Dateimenuebild, &Window->FileListState);
             TScreen__SetCursor(CURSOR_DEFAULT, Screen);
         } else
+#ifdef ENGLISH
+            switch (LocaleMode) {
+                case 0:
+                    MessageDlg(CODE_LITERAL(0xDF0), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
+                    break;
+                case 3:
+                    MessageDlg(CODE_TEXT("Non valable nom de fichier"), MT_ERROR, MB_OK_SET, 0);
+                    break;
+                case 1:
+                case 2:
+                    MessageDlg(CODE_TEXT("Invalid Filename"), MT_ERROR, MB_OK_SET, 0);
+                    break;
+            }
+#else
             MessageDlg(CODE_LITERAL(0xDF0), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
+#endif
     } else {
         Window->FileNameInput.Focused = 1;
         VMT_METHOD(TRestoreMethod, Window->FileNameInput.Control, VMT_RESTORE_BACKGROUND)
@@ -494,17 +545,59 @@ void PopulateFileMenuMapList(TDateimenue *Window)
 }
 #endif
 
+#if defined(SPLICE) && defined(ENGLISH)
+/* ADDRESS: ENGLISH 0x0008110c */
+void DeleteSelectedMapFile(TDateimenue *Window)
+{
+    uint8_t Prompt[256], FileName[256];
+    if (Window->FileListState.SelectedIndex <= Window->FileListState.ItemCount &&
+        Window->FileListState.SelectedIndex >= 1) {
+        switch (LocaleMode) {
+            case 0:
+                PStrStore(CODE_TEXT("Wirklich loeschen?"), Prompt, 255);
+                break;
+            case 3:
+                PStrStore(CODE_TEXT("Vous \352tes s\373r?"), Prompt, 255);
+                break;
+            case 1:
+            case 2:
+                PStrStore(CODE_TEXT("Are you sure?"), Prompt, 255);
+                break;
+        }
+        if (MessageDlg(Prompt, MT_CONFIRMATION, MB_OK_CANCEL_SET, 0) == MR_OK) {
+            TScreen__SetCursor(CURSOR_HOURGLASS, Screen);
+            DeleteFile((PStrLoad(FileName, MapDirectory),
+                        PStrCat(FileName, Window->FileListState.Items[Window->FileListState.SelectedIndex - 1]),
+                        PStrCat(FileName, CODE_TEXT(".map")), FileName));
+            FileMenuMapListCached = 0;
+            VMT_METHOD(TRestoreMethod, Window->FileListState.Control, VMT_RESTORE_BACKGROUND)
+            (Window->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Window->FileListState);
+            PopulateFileMenuMapList(Window);
+            VMT_METHOD(TDrawMethod, Window->FileListState.Control, VMT_DRAW)
+            (Window->Dateimenuebild, &Window->FileListState);
+            TScreen__SetCursor(CURSOR_DEFAULT, Screen);
+            FileMenuForm->FileNameInput.Text[0] = 0;
+            VMT_METHOD(TRestoreMethod, FileMenuForm->FileNameInput.Control, VMT_RESTORE_BACKGROUND)
+            (FileMenuForm->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &FileMenuForm->FileNameInput);
+            TControl__Refresh(Window->Dateimenuebild);
+        }
+    }
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000811f2 */
 void DrawFileMenuCaptions(TDateimenue *Window)
 {
-    DrawFileMenuButtonCaption(8, CommonCaptionsPtr[7],
-                              Window); /* German captions; the English build keeps its Pascal */
+    DrawFileMenuButtonCaption(8, CommonCaptionsPtr[7], Window);
     DrawFileMenuButtonCaption(10, CommonCaptionsPtr[8], Window);
-    DrawFileMenuButtonCaption(13, CommonCaptionsPtr[9], Window);
-    DrawFileMenuButtonCaption(15, CommonCaptionsPtr[10], Window);
-    DrawFileMenuButtonCaption(19, CommonCaptionsPtr[3], Window);
-    DrawFileMenuButtonCaption(17, CommonCaptionsPtr[4], Window);
+#ifdef ENGLISH
+    DrawFileMenuButtonCaption(DELETE_BUTTON, CommonCaptionsPtr[24], Window);
+#endif
+    DrawFileMenuButtonCaption(NEW_GAME_BUTTON, CommonCaptionsPtr[9], Window);
+    DrawFileMenuButtonCaption(QUIT_BUTTON, CommonCaptionsPtr[10], Window);
+    DrawFileMenuButtonCaption(RETURN_BUTTON, CommonCaptionsPtr[3], Window);
+    DrawFileMenuButtonCaption(RESUME_BUTTON, CommonCaptionsPtr[4], Window);
     DrawBitmapText(Window->Dateimenuebild, 1, FileMenuBounds[2][0], FileMenuBounds[2][1] + 1,
                    FileMenuBounds[2][2] - FileMenuBounds[2][0], 1, 1, CommonCaptionsPtr[6]);
 }
@@ -513,9 +606,9 @@ void DrawFileMenuCaptions(TDateimenue *Window)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000812be */
 #ifdef ENGLISH
-#define FILE_MENU_DIRECTORY UpgradeDirectoryPath /* datwin1d.BMP */
+#define FILE_MENU_DIRECTORY UpgradeDirectoryPath
 #else
-#define FILE_MENU_DIRECTORY BitmapDirectory /* datwin1c.BMP */
+#define FILE_MENU_DIRECTORY BitmapDirectory
 #endif
 #define FILE_MENU_WIDTH (FileEndMenuBounds[0][2] + 1)
 #define FILE_MENU_HEIGHT (FileEndMenuBounds[0][3] + 1)
@@ -536,12 +629,17 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
     TControl__SetHeight(FILE_MENU_HEIGHT, Self->Dateimenuebild);
     FileMenuBackgroundBitmapPtr = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Path, FILE_MENU_DIRECTORY);
-    PStrCat(Path, CODE_LITERAL(0x12B0));
+#ifdef ENGLISH
+    PStrCat(Path, CODE_TEXT("datwin1d.BMP"));
+#else
+    PStrCat(Path, CODE_LITERAL(0x12B0)); /* datwin1c.BMP */
+#endif
     TGraphic__LoadFromFile(Path, FileMenuBackgroundBitmapPtr);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Dateimenuebild));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Dateimenuebild));
     BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(FileMenuForm), TControl__GetClientHeight(FileMenuForm),
            SourceDC, 0, 0, SRCCOPY);
+    FIT_PANEL(Self, Self->Dateimenuebild)
     DrawFileMenuCaptions(Self);
     TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108, VMT_OFFSET(TNativeFileList_VMT),
                             &Self->FileListState);

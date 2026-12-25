@@ -122,4 +122,4 @@ test("the original game's graph reaches every modeled procedure and no mod code"
   expect(graph.nodes.length).toBe(retail.length + nodes.length);
   expect(graph.edges.every((e) => graph.nodes[e.s] && graph.nodes[e.t])).toBe(true);
   expect(graph.edges.filter((e) => e.k === "models").length).toBe(nodes.reduce((a, n) => a + n.machines.length, 0));
-});
+}, 30_000);

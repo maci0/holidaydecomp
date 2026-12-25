@@ -38,7 +38,7 @@ Use `make build` to compile the tracked model and restore the local icon.
 
 Decoding or round-tripping proves structure and wiring, not event bodies (which may be empty stubs), runtime class layout, private fields or rendering.
 
-Callback addresses derive from managed identities and annotate Pascal implementations via brace comments, never DFM syntax. [Form tests](../tools/test_form_sources.py) verify round trips, asset-free snapshots, resource types, callback definitions and (with references present) exact local form streams. [English compiler fixture](../tools/test_english_bindings.py) compiles the shared program with English resources and verifies all 23 linked form streams and the icon against the English reference while confirming canonical source, model and German inputs stay unchanged; proving linked form payloads and icon, not the full NE resource table, SDK resources or EXE equality.
+Callback addresses derive from managed identities and annotate Pascal implementations via brace comments, never DFM syntax. [Form tests](../tools/test_form_sources.py) verify round trips, asset-free snapshots, resource types, callback definitions and (with references present) exact local form streams. [English compiler fixture](../tools/test_english_bindings.py) compiles the shared program with English resources and verifies all 23 linked form streams and the icon against the English reference while confirming canonical source, model and German inputs stay unchanged, proving linked form payloads and icon, not the full NE resource table, SDK resources or EXE equality.
 
 ## Runtime appearance
 

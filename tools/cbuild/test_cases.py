@@ -97,3 +97,11 @@ def test_a_range_is_two_comparisons():
 def test_a_call_with_a_cast_declares_nothing():
     types = Types("typedef struct { int Low; } TList;\nvoid F(TList *Self)\n{\n    Draw(*(void **)&C, Self);\n    G();\n}\n")
     assert types.of("Self->Low", len(types.blank) - 5) == "int"
+
+
+def test_an_edition_decides_joined_conditions():
+    text = "#if defined(SPLICE) && defined(HD)\nA\n#else\nB\n#endif\n#if defined(HD) && !defined(ENGLISH)\nC\n#endif\n#ifndef HD\nD\n#endif\n#if X > 1\nE\n#endif\n"
+    german, hd = edition(text, ("SPLICE",)), edition(text, ("SPLICE", "HD", "ENGLISH"))
+    assert german.split() == "B D #if X > 1 E #endif".split()
+    assert hd.split() == "#if defined(SPLICE) && defined(HD) A #else B #endif #if X > 1 E #endif".split()  # SPLICE is the compiler's
+    assert german.count("\n") == hd.count("\n") == text.count("\n")

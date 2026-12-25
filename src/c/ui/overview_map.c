@@ -8,6 +8,14 @@
 #include "ui/main_window.h"
 #include "game/sound.h"
 #include "ui/overview_map.h"
+#include "render/hd_view.h"
+#include "render/map_render.h"
+
+#ifdef HD
+#define SCROLL_HEIGHT(Image) TPicture__GetHeight(((TImageFields *)(Image))->Picture) /* in the original's pixels */
+#else
+#define SCROLL_HEIGHT(Image) ((Image)->Height)
+#endif
 
 #define THUMB_SIZE 14 /* pixels, along the scroll bar */
 
@@ -457,8 +465,90 @@ void DrawOverviewTerrainSlopes(uint16_t LeftPixel, uint16_t TopPixel, uint16_t R
 #define OUTLINE_Y(Window)                                                                                              \
     (MainScreenFormPtr->ScrollCoordinateY - Window->MapScrollPixelY - OutlineGeometry[MapFacing][7])
 
+#if defined(SPLICE) && defined(HD)
+/* The outline's place on the overview: as large as the map's window shows. */
+/* STRING RESULT */
+void HDOverviewOutline(TRect *Result, TOverviewWindowView *Window)
+{
+    int HorizontalGrowth, VerticalGrowth, HorizontalInset, VerticalInset;
+    TRect *With; /* with Result */
+    if (MapFacing % 2 == 0) {
+        HorizontalGrowth = (HDMapWidth - 624) / 16;
+        VerticalGrowth = (HDMapHeight - 404) / 16;
+    } else {
+        HorizontalGrowth = (HDMapHeight - 404) / 8;
+        VerticalGrowth = (HDMapWidth - 624) / 32;
+    }
+    HorizontalInset = HorizontalGrowth / 2;
+    VerticalInset = VerticalGrowth / 2;
+    /* quarter turns swap or reverse the window's offsets on the overview */
+    if (MapScale > 1)
+        switch (MapFacing) {
+            case 0:
+                HorizontalInset = HDColumnInset * 2;
+                VerticalInset = HDRowInset;
+                break;
+            case 1:
+                HorizontalInset = HorizontalGrowth - HDRowInset * 2;
+                VerticalInset = HDColumnInset;
+                break;
+            case 2:
+                HorizontalInset = HorizontalGrowth - HDColumnInset * 2;
+                VerticalInset = VerticalGrowth - HDRowInset;
+                break;
+            case 3:
+                HorizontalInset = HDRowInset * 2;
+                VerticalInset = VerticalGrowth - HDColumnInset;
+                break;
+        }
+    With = Result;
+    With->Left = OUTLINE_X(Window) - HorizontalInset;
+    With->Top = OUTLINE_Y(Window) - VerticalInset;
+    With->Right = OutlineGeometry[MapFacing][0] + With->Left + HorizontalGrowth;
+    With->Bottom = OutlineGeometry[MapFacing][1] + With->Top + VerticalGrowth;
+}
+
+void CenterMainMapFromOverview(int X, int Y, TOverviewWindowView *Window)
+{
+    TRect Bounds;
+    THauptschirm *With; /* with MainScreenFormPtr^ */
+    TRect Outline;
+    With = MainScreenFormPtr;
+    if (MapScale > 1) {
+        RecordStore((HDOverviewOutline(&Outline, Window), &Outline), &Bounds, sizeof(TRect));
+        With->ScrollCoordinateX =
+            (With->ScrollCoordinateX * 2 + X - Bounds.Left - (Bounds.Right - Bounds.Left) / 2) / 2;
+        With->ScrollCoordinateY = With->ScrollCoordinateY + Y - Bounds.Top - (Bounds.Bottom - Bounds.Top) / 2;
+    } else {
+        With->ScrollCoordinateX = (X - OutlineGeometry[MapFacing][8] + Window->MapScrollPixelX) / 2;
+        With->ScrollCoordinateY = Y - OutlineGeometry[MapFacing][9] + Window->MapScrollPixelY;
+    }
+}
+#endif
+
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171349 */
+#ifdef HD
+void DrawOverviewViewportOutline(TOverviewWindowView *Window)
+{
+    uint16_t SourceDC;
+    uint16_t DestinationDC;
+    TRect Bounds;
+    int PreviousMode;
+    TRect Outline;
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MapImage));
+    SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->ViewportOutlineBitmap));
+    RecordStore((HDOverviewOutline(&Outline, Window), &Outline), &Bounds, sizeof(TRect));
+    PreviousMode = SetStretchBltMode(DestinationDC, COLORONCOLOR);
+    StretchBlt(DestinationDC, Bounds.Left, Bounds.Top, Bounds.Right - Bounds.Left, Bounds.Bottom - Bounds.Top, SourceDC,
+               OutlineGeometry[MapFacing][2], OutlineGeometry[MapFacing][3], OutlineGeometry[MapFacing][0],
+               OutlineGeometry[MapFacing][1], SRCAND);
+    StretchBlt(DestinationDC, Bounds.Left, Bounds.Top, Bounds.Right - Bounds.Left, Bounds.Bottom - Bounds.Top, SourceDC,
+               OutlineGeometry[MapFacing][4], OutlineGeometry[MapFacing][5], OutlineGeometry[MapFacing][0],
+               OutlineGeometry[MapFacing][1], SRCINVERT);
+    SetStretchBltMode(DestinationDC, PreviousMode);
+}
+#else
 void DrawOverviewViewportOutline(TOverviewWindowView *Window)
 {
     uint16_t SourceDC;
@@ -473,9 +563,23 @@ void DrawOverviewViewportOutline(TOverviewWindowView *Window)
            SRCINVERT);
 }
 #endif
+#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00171485 */
+#ifdef HD
+void EraseOverviewViewportOutline(TOverviewWindowView *Window)
+{
+    TRect Bounds;
+    TRect Outline;
+    RecordStore((HDOverviewOutline(&Outline, Window), &Outline), &Bounds, sizeof(TRect));
+    if (Bounds.Right > 0 && Bounds.Bottom > 0 && Bounds.Left < Window->MapImageWidth &&
+        Bounds.Top < Window->MapImageHeight)
+        DrawOverviewPixels(MaxInt32(0, Bounds.Left - 1), MaxInt32(0, Bounds.Top - 1),
+                           MinInt32(Bounds.Right, Window->MapImageWidth),
+                           MinInt32(Bounds.Bottom, Window->MapImageHeight), Window);
+}
+#else
 void EraseOverviewViewportOutline(TOverviewWindowView *Window)
 {
     int OutlineX;
@@ -485,6 +589,7 @@ void EraseOverviewViewportOutline(TOverviewWindowView *Window)
     DrawOverviewPixels(OutlineX - 1, OutlineY - 1, OutlineGeometry[MapFacing][0] + OutlineX,
                        OutlineGeometry[MapFacing][1] + OutlineY, Window);
 }
+#endif
 #endif
 
 #ifdef SPLICE
@@ -829,7 +934,7 @@ int32_t GetOverviewVerticalThumbY(TOverviewWindowView *Window)
     Maximum = Window->VerticalScrollMaximum;
     ScrollValue = Window->VerticalScrollValue;
     TrackStartY = SCROLL_ARROW_PIXELS;
-    TrackEndY = Window->VerticalScrollImage->Height - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
+    TrackEndY = SCROLL_HEIGHT(Window->VerticalScrollImage) - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
     ThumbY =
         ((ScrollValue - Minimum) * (TrackEndY - TrackStartY) + (Maximum - Minimum) * TrackStartY) / (Maximum - Minimum);
     return ThumbY;
@@ -845,7 +950,7 @@ int32_t OverviewVerticalThumbYToScrollValue(int32_t ThumbY, TOverviewWindowView 
     Maximum = Window->VerticalScrollMaximum;
     ThumbPixelY = ThumbY;
     TrackStartY = SCROLL_ARROW_PIXELS;
-    TrackEndY = Window->VerticalScrollImage->Height - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
+    TrackEndY = SCROLL_HEIGHT(Window->VerticalScrollImage) - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
     ScrollValue = ((ThumbPixelY - TrackStartY) * (Maximum - Minimum) + (TrackEndY - TrackStartY) * Minimum) /
                   (TrackEndY - TrackStartY);
     return ScrollValue;
@@ -958,8 +1063,8 @@ void TUebersichtsmap2__NSScrollDown(TObject Sender, uint8_t Button, uint8_t Shif
         PlaySoundEffect(9);
         StepOverviewVerticalScroll(-5, Self);
         StartOverviewVerticalScroll(1, Self);
-    } else if (SCROLLBAR->Height - 16 <= Y) {
-        DRAW_PRESSED_ARROW(DownPressedBitmap, SCROLLBAR->Height - 16);
+    } else if (SCROLL_HEIGHT(SCROLLBAR) - 16 <= Y) {
+        DRAW_PRESSED_ARROW(DownPressedBitmap, SCROLL_HEIGHT(SCROLLBAR) - 16);
         Self->ScrollDownPressed = 1;
         TControl__Refresh(Self->VerticalScrollImage);
         PlaySoundEffect(9);
@@ -991,8 +1096,8 @@ void TUebersichtsmap2__NSScrollMove(TObject Sender, uint8_t Shift, int X, int Y,
         ThumbPixelY = Y - Self->VerticalThumbGrabY;
         if (ThumbPixelY < 0)
             ThumbPixelY = 0;
-        else if (Self->VerticalScrollImage->Height - THUMB_SIZE < ThumbPixelY)
-            ThumbPixelY = Self->VerticalScrollImage->Height - THUMB_SIZE;
+        else if (SCROLL_HEIGHT(Self->VerticalScrollImage) - THUMB_SIZE < ThumbPixelY)
+            ThumbPixelY = SCROLL_HEIGHT(Self->VerticalScrollImage) - THUMB_SIZE;
         StepOverviewVerticalScroll(OverviewVerticalThumbYToScrollValue(ThumbPixelY, Self) - Self->MapScrollPixelY,
                                    Self);
     }
@@ -1091,7 +1196,7 @@ void DrawOverviewHorizontalThumb(TOverviewWindowView *Window)
     uint16_t SourceDC;
     uint16_t DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->MenuImage));
     BitBlt(DestinationDC, GetOverviewHorizontalThumbX(Window), 0, 20, 16, SourceDC, 0, 0, SRCAND);
     BitBlt(DestinationDC, GetOverviewHorizontalThumbX(Window), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
     TControl__Refresh(Window->MenuImage);
@@ -1175,7 +1280,7 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 /* ADDRESS: MAIN 0x001729a2 */
 #define DRAW_PRESSED_MENU_ARROW(Bitmap, Left)                                                                          \
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Bitmap));                                                         \
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->MenuImage));                                            \
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->MenuImage));                                                 \
     BitBlt(DestinationDC, Left, 0, 16, 16, SourceDC, 0, 0, SRCCOPY)
 #define CONTROL_HIT(Control) (HitTestOverviewControl(X, Y, Control, Self) != 0)
 #define PRESS_CONTROL(Control)                                                                                         \
@@ -1227,7 +1332,7 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
         PRESS_CONTROL(20);
     } else if (CONTROL_HIT(21)) {
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedMenuAtlas));
-        DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->MenuImage));
+        DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->MenuImage));
         BitBlt(DestinationDC, OVERVIEW_BOUND(Self, 21).Left, OVERVIEW_BOUND(Self, 21).Top,
                OVERVIEW_BOUND(Self, 21).Right - OVERVIEW_BOUND(Self, 21).Left,
                OVERVIEW_BOUND(Self, 21).Bottom - OVERVIEW_BOUND(Self, 21).Top + 1, SourceDC,
@@ -1338,7 +1443,7 @@ void SelectOverviewLayer(int8_t ControlIndex, TOverviewWindowView *Window)
         RestoreOverviewControlBitmap(&Window->MenuImage, 15, &Window->SmallMenuBitmap, Window);
     if (Window->SelectedLayerControl != 10) {
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->PressedMenuAtlas));
-        DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MenuImage));
+        DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->MenuImage));
         BitBlt(DestinationDC, SELECTED_BOUNDS.Left, SELECTED_BOUNDS.Top, 32, 32, SourceDC, SELECTED_ATLAS_BOUNDS.Left,
                SELECTED_ATLAS_BOUNDS.Top, SRCCOPY);
     }
@@ -1354,7 +1459,7 @@ void RestoreOverviewControlBitmap(void *Image, int8_t ControlIndex, void *Bitmap
 {
     uint16_t DestinationDC;
     uint16_t SourceDC;
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(*(void **)Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(*(void **)Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*(void **)Bitmap));
     BitBlt(DestinationDC, CONTROL_BOUND(Window, ControlIndex).Left, CONTROL_BOUND(Window, ControlIndex).Top,
            CONTROL_BOUND(Window, ControlIndex).Right - CONTROL_BOUND(Window, ControlIndex).Left + 1,
@@ -1372,6 +1477,11 @@ void SetOverviewImageBounds(void *Image, int8_t ControlIndex, TOverviewWindowVie
                         Image);
     TControl__SetLeft(CONTROL_BOUND(Window, ControlIndex).Left, Image);
     TControl__SetTop(CONTROL_BOUND(Window, ControlIndex).Top, Image);
+#ifdef HD
+    if (Image == Window->HeadingImage || Image == Window->MenuImage)
+        PrepareScaledBitmap(Image);
+    ScaleChild(Image);
+#endif
 }
 #endif
 
@@ -1382,7 +1492,7 @@ void CopyOverviewImageBackground(TControlFields **Image, int8_t ControlIndex, vo
 {
     uint16_t DestinationDC;
     uint16_t SourceDC;
-    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(*Image));
+    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(*Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Bitmap));
     BitBlt(DestinationDC, 0, 0,
            CONTROL_BOUND(Window, ControlIndex).Right - CONTROL_BOUND(Window, ControlIndex).Left + 1,
@@ -1430,29 +1540,47 @@ void LayoutOverviewControls(TOverviewWindowView *Window)
 #define MAP_BOUNDS OVERVIEW_BOUND(Self, 9)
 #define MAP_IMAGE Self->MapImage
 /* IF CHAIN */
+#ifdef HD
+/* FRAME 12 */
+#endif
 void TUebersichtsmap2__MapBildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                         TOverviewWindowView *Self)
 {
     int32_t Unused;
     TPoint CursorPos;
+#ifdef HD
+    int32_t Unused2;
+    TOverviewWindowView *With; /* with Self */
+    (void)Unused2;
+    (void)CursorPos;
+#endif
     (void)Unused;
     if (Shift == 8) { /* only ssLeft */
         EraseOverviewViewportOutline(Self);
+#ifdef HD
+        CenterMainMapFromOverview(X, Y, Self);
+#else
         X = X - OutlineGeometry[MapFacing][8];
         Y = Y - OutlineGeometry[MapFacing][9];
         MainScreenFormPtr->ScrollCoordinateX = (X + Self->MapScrollPixelX) / 2;
         MainScreenFormPtr->ScrollCoordinateY = Y + Self->MapScrollPixelY;
         X = OutlineGeometry[MapFacing][8] + X; /* not read again */
         Y = OutlineGeometry[MapFacing][9] + Y;
+#endif
         DrawOverviewViewportOutline(Self);
         TControl__Refresh(Self->MapImage);
         RefreshMainMapScrollbars(MainScreenFormPtr);
         RedrawMainMap(MainScreenFormPtr);
     } else if (Shift == 16) { /* only ssRight */
+#ifdef HD
+        With = Self;
+        PanOverviewMap(X - With->MapImageWidth / 2, Y - With->MapImageHeight / 2, Self);
+#else
         Self->PanAnchorX = OverviewMapFormPtr->Form.Left + MAP_IMAGE->Left + (MAP_BOUNDS.Right - MAP_BOUNDS.Left) / 2;
         Self->PanAnchorY = OverviewMapFormPtr->Form.Top + MAP_IMAGE->Top + (MAP_BOUNDS.Bottom - MAP_BOUNDS.Top) / 2;
         GetCursorPos(&CursorPos);
         PanOverviewMap(-Self->PanAnchorX + CursorPos.X, -Self->PanAnchorY + CursorPos.Y, Self);
+#endif
         SyncOverviewScrollThumbs(Self);
         TControl__Refresh(Self->MapImage);
     }
@@ -1461,27 +1589,38 @@ void TUebersichtsmap2__MapBildMouseDown(TObject Sender, uint8_t Button, uint8_t 
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x001739b1 */
+#ifdef HD
+#define MAP_WIDTH Self->MapImageWidth
+#define MAP_HEIGHT Self->MapImageHeight
+#else
+#define MAP_WIDTH Self->MapImage->Width
+#define MAP_HEIGHT Self->MapImage->Height
+#endif
 void TUebersichtsmap2__MapBildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TOverviewWindowView *Self)
 {
     uint8_t Unused[8]; /* never used in the original */
     (void)Unused;
     if (X < 0)
         return;
-    if (X > Self->MapImage->Width)
+    if (X > MAP_WIDTH)
         return;
     if (Y < 0)
         return;
-    if (Y > Self->MapImage->Height)
+    if (Y > MAP_HEIGHT)
         return;
     if (Shift != 8) /* only ssLeft */
         return;
     EraseOverviewViewportOutline(Self);
+#ifdef HD
+    CenterMainMapFromOverview(X, Y, Self);
+#else
     X = X - OutlineGeometry[MapFacing][8];
     Y = Y - OutlineGeometry[MapFacing][9];
     MainScreenFormPtr->ScrollCoordinateX = (X + Self->MapScrollPixelX) / 2;
     MainScreenFormPtr->ScrollCoordinateY = Y + Self->MapScrollPixelY;
     X = OutlineGeometry[MapFacing][8] + X; /* not read again */
     Y = OutlineGeometry[MapFacing][9] + Y;
+#endif
     DrawOverviewViewportOutline(Self);
     TControl__Refresh(Self->MapImage);
     RefreshMainMapScrollbars(MainScreenFormPtr);
@@ -1510,7 +1649,7 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
         if ((Shift & 8) != 0) { /* ssLeft */
             Self->PressedControl = 2;
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-            DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
+            DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->HeadingImage));
             BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
             TControl__Refresh(Self->HeadingImage);
             PlaySoundEffect(8);
@@ -1522,7 +1661,7 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
                 SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->SmallPressedHeadingBitmap));
             else
                 SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->LargePressedHeadingBitmap));
-            DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
+            DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->HeadingImage));
             BitBlt(DestinationDC, OVERVIEW_BOUND(Self, 3).Left, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
             TControl__Refresh(Self->HeadingImage);
             PlaySoundEffect(8);
@@ -1532,7 +1671,7 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
         GetCursorPos(&Self->HeadingDragOffset);
         Self->HeadingDragOffset.X = Self->HeadingDragOffset.X - OverviewMapFormPtr->Form.Left;
         Self->HeadingDragOffset.Y = Self->HeadingDragOffset.Y - OverviewMapFormPtr->Form.Top;
-        TForm__SetClientHeight(16, OverviewMapFormPtr);
+        TForm__SetClientHeight(COLLAPSED_HEIGHT, OverviewMapFormPtr);
         Self->HeadingDoubleClick = (Shift & 0x40) != 0; /* ssDouble */
     }
 }
@@ -1581,7 +1720,7 @@ void TUebersichtsmap2__HeadingUp(TObject Sender, uint8_t Button, uint8_t Shift, 
             ResizeOverviewForLayout(Self);
         }
     } else if (Self->PressedControl == 1 && Self->HeadingDoubleClick == 0)
-        TControl__SetHeight(OVERVIEW_BOUND(Self, 0).Bottom + 1, Self);
+        TControl__SetHeight(UI_PIXELS(OVERVIEW_BOUND(Self, 0).Bottom + 1), Self);
     Self->PressedControl = 0;
 }
 #endif
@@ -1591,11 +1730,11 @@ void TUebersichtsmap2__HeadingUp(TObject Sender, uint8_t Button, uint8_t Shift, 
 void ResizeOverviewForLayout(TOverviewWindowView *Window)
 {
     TControl__SetHeight(0, Window);
-    TControl__SetWidth(OVERVIEW_BOUND(Window, 0).Right + 1, Window);
+    TControl__SetWidth(UI_PIXELS(OVERVIEW_BOUND(Window, 0).Right + 1), Window);
     LayoutOverviewControls(Window);
     SelectOverviewLayer(10, Window);
     SyncOverviewScrollThumbs(Window);
-    TControl__SetHeight(OVERVIEW_BOUND(Window, 0).Bottom + 1, Window);
+    TControl__SetHeight(UI_PIXELS(OVERVIEW_BOUND(Window, 0).Bottom + 1), Window);
 }
 #endif
 
@@ -1629,13 +1768,13 @@ void ResetOverviewToLargeLayout(TOverviewWindowView *Window)
     Window->LayoutIndex = 0;
     if (Window->Form.Height > 0) {
         TControl__SetHeight(0, Window);
-        TControl__SetWidth(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1, Window);
+        TControl__SetWidth(UI_PIXELS(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1), Window);
         LayoutOverviewControls(Window);
         SelectOverviewLayer(10, Window);
         SyncOverviewScrollThumbs(Window);
-        TControl__SetHeight(Window->LayoutControlBounds[Window->LayoutIndex][0].Bottom + 1, Window);
+        TControl__SetHeight(UI_PIXELS(Window->LayoutControlBounds[Window->LayoutIndex][0].Bottom + 1), Window);
     } else {
-        TControl__SetWidth(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1, Window);
+        TControl__SetWidth(UI_PIXELS(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1), Window);
         LayoutOverviewControls(Window);
         SelectOverviewLayer(10, Window);
         SyncOverviewScrollThumbs(Window);
@@ -1659,7 +1798,10 @@ void ActivateOverviewWindow(TOverviewWindowView *Window)
     TControl__BringToFront(Window);
     SyncOverviewScrollThumbs(Window);
     DrawOverviewCloseCaption(Window);
-    TControl__SetHeight(OVERVIEW_BOUND(Window, 0).Bottom + 1, Window);
+    TControl__SetHeight(UI_PIXELS_WORD(OVERVIEW_BOUND(Window, 0).Bottom + 1), Window);
+#ifdef HD
+    RaiseGamePanel(Window, MainScreenFormPtr);
+#endif
     PlaySoundEffect(13);
 }
 #endif
@@ -1763,7 +1905,7 @@ void InitializeOverviewWindow(TOverviewWindowView *Window)
     Window->LayerIndex = 5;
     LayoutOverviewControls(Window);
     TControl__SetHeight(0, Window);
-    TControl__SetWidth(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1, Window);
+    TControl__SetWidth(UI_PIXELS_WORD(Window->LayoutControlBounds[Window->LayoutIndex][0].Right + 1), Window);
     TControl__SetTop(0, Window);
     TControl__SetLeft(0, Window);
     Window->MapScrollPixelX = CLAMP_SCROLL((MainScreenFormPtr->ScrollCoordinateX + 10) * 2 - Window->MapImageWidth / 2,

@@ -52,7 +52,7 @@ extern void NEAR DrawMenuModeHeader(int SelectedMode);
 extern void LoadMenuText(void *UnusedReceiver);
 extern void HideMenu(void *Window);
 extern void ShowMenu(Tumenuform *Menu);
-extern void InitializeMenu(Tumenuform *Menu);
+/* REF ARGS */ extern void InitializeMenu(Tumenuform *Menu);
 #define MENU_ENTRIES_BYTES (501 * 4) /* a far pointer each */
 #define MENU_TEXT_LINES_BYTES (11 * 256)
 extern void ReleaseMenuResources(Tumenuform *Menu);

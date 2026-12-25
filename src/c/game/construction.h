@@ -39,6 +39,9 @@ extern void WriteBuildState(void *StateFile);
 extern void NEAR QueueBuildRouteStartsAroundFootprint(uint8_t Kind, int32_t Origin, uint8_t Actor);
 extern void InitializeAuctionBidLimits(int32_t Amount);
 extern void InitializeActorBuildSeeds(void);
+#ifdef ENGLISH
+extern void SetScenario10BuildingChoiceCount(void);
+#endif
 extern void StepNextActorTask(void);
 
 #endif

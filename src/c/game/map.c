@@ -170,6 +170,12 @@ uint16_t NEAR ValidateRaiseTerrainCell(int OffsetX, int OffsetY, uint16_t Enclos
 /* ADDRESS: MAIN 0x001603fa */
 void NEAR PropagateTerrainRaise(int OffsetX, int OffsetY, uint16_t Enclosing)
 {
+#ifdef HD
+    if (__abs__(OffsetX) >= EDIT_RADIUS || __abs__(OffsetY) >= EDIT_RADIUS) {
+        EDIT_RESULT(Enclosing) = STATUS_TERRAIN_TOO_STEEP;
+        return;
+    }
+#endif
     if (EDIT_RESULT(Enclosing) == 0)
         EDIT_RESULT(Enclosing) = ValidateRaiseTerrainCell(OffsetX, OffsetY, ENCLOSING_FRAME);
     if (EDIT_RESULT(Enclosing) == 0)
@@ -308,6 +314,12 @@ uint16_t NEAR ValidateFreeRaiseTerrainCell(int OffsetX, int OffsetY, uint16_t En
 /* ADDRESS: MAIN 0x00160ba3 */
 void NEAR PropagateFreeTerrainRaise(int OffsetX, int OffsetY, uint16_t Enclosing)
 {
+#ifdef HD
+    if (__abs__(OffsetX) >= EDIT_RADIUS || __abs__(OffsetY) >= EDIT_RADIUS) {
+        EDIT_RESULT(Enclosing) = STATUS_TERRAIN_TOO_STEEP;
+        return;
+    }
+#endif
     if (EDIT_RESULT(Enclosing) == 0)
         EDIT_RESULT(Enclosing) = ValidateFreeRaiseTerrainCell(OffsetX, OffsetY, ENCLOSING_FRAME);
     if (EDIT_RESULT(Enclosing) == 0)
@@ -449,6 +461,12 @@ uint16_t NEAR LowerHeightAboveZero(uint16_t VertexX, uint16_t VertexY)
 #define NEXT_Y (AT_Y + 1)
 void NEAR PropagateTerrainLower(int OffsetX, int OffsetY, uint16_t Enclosing)
 {
+#ifdef HD
+    if (__abs__(OffsetX) >= EDIT_RADIUS || __abs__(OffsetY) >= EDIT_RADIUS) {
+        EDIT_RESULT(Enclosing) = STATUS_TERRAIN_TOO_STEEP;
+        return;
+    }
+#endif
     CLEAR_STRUCTURE(OffsetX, OffsetY, AT_X, AT_Y)
     CLEAR_STRUCTURE(OffsetX + 1, OffsetY, NEXT_X, AT_Y)
     CLEAR_STRUCTURE(OffsetX, OffsetY + 1, AT_X, NEXT_Y)
@@ -568,6 +586,12 @@ uint16_t LowerTerrainVertexWithCost(int X, int Y, uint8_t ActorIndex, int32_t *E
     EDIT_RESULT(Enclosing) = STATUS_RIVER_IN_WAY
 void NEAR PropagateFreeTerrainLower(int OffsetX, int OffsetY, uint16_t Enclosing)
 {
+#ifdef HD
+    if (__abs__(OffsetX) >= EDIT_RADIUS || __abs__(OffsetY) >= EDIT_RADIUS) {
+        EDIT_RESULT(Enclosing) = STATUS_TERRAIN_TOO_STEEP;
+        return;
+    }
+#endif
     CUT_PALM(OffsetX, OffsetY);
     CUT_PALM(OffsetX + 1, OffsetY);
     CUT_PALM(OffsetX, OffsetY + 1);

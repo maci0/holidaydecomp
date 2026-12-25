@@ -10,7 +10,7 @@ Address comments use `{ ADDRESS: MAIN 0x... }` (managed-identity references, not
 
 ## Pointer argument shapes
 
-Four-byte value `Pointer` params can emit two memory-word pushes, whereas `var` object/record views can emit `les` + `push es; push di`; equal stack size, different instructions. Typed far-pointer arithmetic, field access and local spills alter pointer reloads; check caller/callee contracts before altering formals for push shape.
+Four-byte value `Pointer` params can emit two memory-word pushes, whereas `var` object/record views can emit `les` + `push es; push di`, equal stack size, different instructions. Typed far-pointer arithmetic, field access and local spills alter pointer reloads; check caller/callee contracts before altering formals for push shape.
 
 Taking the address of an existing typed record view can select `les` pushes without changing a pointer formal ([main timer check](findings.md#complete-main-timer-adoption-2026-12-01) verifies nine such arguments, storage owners and providers).
 
