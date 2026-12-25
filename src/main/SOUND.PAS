@@ -137,18 +137,8 @@ end;
 
 { ADDRESS: MAIN 0x00140026 }
 procedure ReplaceBuildingFootprintKind(OriginY, OriginX: Word; Kind: Byte);
-type
-  TClassifiedBuildingNodeView = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    NodeTileX, NodeTileY: Word;
-    Condition: Byte;
-    Next: Pointer;
-    Amount, RequestedQuantity: LongInt;
-    ValueBand, Percent: Byte;
-  end;
-  PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
 var
-  Node: PClassifiedBuildingNodeView;
+  Node: SCHLUSS.PSecondRegionChildNode;
   TileX, TileY: Byte;
   Region: SCHLUSS.PRegionState;
   ActorIndex: Integer;
@@ -164,7 +154,7 @@ begin
         if Slots^[ActorIndex].Kind in [65] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
-  Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
+  Node := SCHLUSS.PSecondRegionChildNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
   for TileX := Byte(OriginX) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1) do
     for TileY := Byte(OriginY) to Byte(Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1) do
       StructureTileKindMap^[TileX, TileY] := Kind;
@@ -172,15 +162,16 @@ begin
   if Kind in DATEN.StockInitializedBuildingKinds then
     with Node^ do
     begin
-      Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(NodeTileX, NodeTileY)));
-      Amount := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity, Region^.Board1.Total);
-      Percent := Amount * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
+      Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(UnsignedX, UnsignedY)));
+      AllocatedQuantity := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity,
+        Region^.Board1.Total);
+      AllocatedPercent := AllocatedQuantity * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
     end
   else if Kind in DATEN.ResetAmountBuildingKinds then
     with Node^ do
     begin
-      Amount := 0;
-      Percent := 0;
+      AllocatedQuantity := 0;
+      AllocatedPercent := 0;
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,

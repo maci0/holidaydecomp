@@ -1255,63 +1255,41 @@ end;
 { ADDRESS: MAIN 0x00152ade }
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 type
-  PFirstRegionChildView = ^TFirstRegionChildView;
-  TFirstRegionChildView = packed record
-    StructureKind: Byte;
-    WeightedTargetPercent, DistanceLookupValue: Byte;
-    Coord: TBuildCoordinate;
-    Condition: Byte;
-    Next: PFirstRegionChildView;
-    RequestedCount: LongInt;
-    ClassZeroCount: SmallInt;
-    Fee: LongInt;
-  end;
-  PSecondRegionChildView = ^TSecondRegionChildView;
-  TSecondRegionChildView = packed record
-    StructureKind: Byte;
-    WeightedTargetPercent, DistanceLookupValue: Byte;
-    Coord: TBuildCoordinate;
-    Condition: Byte;
-    Next: PSecondRegionChildView;
-    AllocatedCount, RequestedCount: LongInt;
-    ValueBand, AllocatedPercent: Byte;
-    Price: LongInt;
-  end;
   TConstructionCosts = GFX.TByteIndexedBuildingPrices;
   PConstructionCosts = ^TConstructionCosts;
   TConstructionRules = GFX.TByteIndexedPlacementRules;
   PConstructionRules = ^TConstructionRules;
-  PPFirstRegionChildView = ^PFirstRegionChildView;
-  PPSecondRegionChildView = ^PSecondRegionChildView;
+  PPFirstRegionChildNode = ^PFirstRegionChildNode;
+  PPSecondRegionChildNode = ^PSecondRegionChildNode;
 var
   BestPercent: Integer;
-  FirstChild: PFirstRegionChildView;
-  SecondChild: PSecondRegionChildView;
+  FirstChild: SCHLUSS.PFirstRegionChildNode;
+  SecondChild: SCHLUSS.PSecondRegionChildNode;
 begin
   BestPercent := 100;
-  FirstChild := PPFirstRegionChildView(@MAP.FirstRegionChildHeadOffset)^;
+  FirstChild := PPFirstRegionChildNode(@MAP.FirstRegionChildHeadOffset)^;
   while FirstChild <> nil do
   begin
     with FirstChild^ do
-      if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost > ClassZeroCount * Fee then
-          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[StructureKind].Capacity < BestPercent then
+      if TileOwnerIdMap^[TileX, TileY] = Actor then
+        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > ClassZeroCount * Fee then
+          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < BestPercent then
           begin
-            SelectedCoord := Coord;
-            BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[StructureKind].Capacity;
+            LongInt(SelectedCoord) := PackedPosition;
+            BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
           end;
     FirstChild := FirstChild^.Next;
   end;
-  SecondChild := PPSecondRegionChildView(@MAP.SecondRegionChildHeadOffset)^;
+  SecondChild := PPSecondRegionChildNode(@MAP.SecondRegionChildHeadOffset)^;
   while SecondChild <> nil do
   begin
     with SecondChild^ do
-      if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[StructureKind].MaintenanceCost > AllocatedPercent * Price div 100 then
+      if TileOwnerIdMap^[TileX, TileY] = Actor then
+        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > AllocatedPercent * Price div 100 then
           if AllocatedPercent < BestPercent then
-            if PConstructionRules(BuildingAttributesPtr)^[StructureKind].BuildChoiceExclusionCode <> 1 then
+            if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
-              SelectedCoord := Coord;
+              LongInt(SelectedCoord) := PackedPosition;
               BestPercent := AllocatedPercent;
             end;
     SecondChild := SecondChild^.Next;

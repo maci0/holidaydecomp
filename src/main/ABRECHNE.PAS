@@ -40,54 +40,7 @@ type
   PAccountingKinds = ^TAccountingKinds;
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
-  TPackedTilePosition = packed record TileX, TileY: SmallInt; end;
-  TTouristTileStorageView = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    AnchorTileX, AnchorTileY: SmallInt;
-    Condition: Byte;
-    Next: Pointer;
-    RequestedQuantity: LongInt;
-    ClassZeroCount: SmallInt;
-    Fee: LongInt;
-    ValueRatioScore: Byte;
-    case Boolean of
-      False: (TilePositions: array[1..5] of LongInt; TileCount: Byte);
-      True: (TileCoordinates: array[1..5] of TPackedTilePosition);
-  end;
-  PTouristTileStorageView = ^TTouristTileStorageView;
-  PAccountingClassZeroNode = ^TAccountingClassZeroNode;
-  TAccountingClassZeroNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: SmallInt;
-    Condition: Byte;
-    Next: PAccountingClassZeroNode;
-    RequestedQuantity: LongInt;
-    case Boolean of
-      False: (ClassZeroCount: SmallInt; Fee: LongInt; ValueRatioScore: Byte);
-      True: (AllocatedQuantity: SmallInt);
-  end;
-  PAccountingCategoryNode = ^TAccountingCategoryNode;
-  TAccountingCategoryNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: SmallInt;
-    Condition: Byte;
-    Next: PAccountingCategoryNode;
-    AllocatedQuantity, RequestedQuantity: LongInt;
-    ValueBand, CapacityPercent: Byte;
-    Price: LongInt;
-    ValueRatioScore: Byte;
-  end;
-  TOriginActorAllocationView = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Byte of
-      0: (OriginTileX, OriginTileY: SmallInt;
-          Condition: Byte;
-          Next: PAccountingCategoryNode;
-          AllocatedQuantity, RequestedQuantity: LongInt;
-          ValueBand, CapacityPercent: Byte);
-      1: (PackedOrigin: LongInt);
-  end;
-  POriginActorAllocationView = ^TOriginActorAllocationView;
+  TPackedTilePosition = SCHLUSS.TRegionTilePoint;
   TAccountingStateHeaderView = packed record
     UnusedPrefixWord: Word;
     Tick: LongInt;
@@ -123,8 +76,8 @@ end;
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
 var
-  CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursor;
+  CategoryHead: SCHLUSS.PSecondRegionChildNode absolute SecondRegionChildHeadOffset;
+  CategoryCursor: SCHLUSS.PSecondRegionChildNode absolute SecondChildAccountingCursor;
 begin
   AccountingTotal := 0;
   CategoryCursor := CategoryHead;
@@ -142,8 +95,8 @@ end;
 { ADDRESS: ENGLISH 0x00010134 }
 function SumActorCampingSiteClassZeroCount(ActorIndex: Byte): LongInt;
 var
-  ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
+  ClassZeroHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  ClassZeroCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
   ClassZeroCursor := ClassZeroHead;
@@ -161,8 +114,8 @@ end;
 { ADDRESS: MAIN 0x00010134 }
 function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 var
-  ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
+  ClassZeroHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  ClassZeroCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
   ClassZeroCursor := ClassZeroHead;
@@ -221,8 +174,8 @@ end;
 function HasNineScenario11Objects(ActorIndex: Byte): Boolean;
 var
   QualifyingObjects: Integer;
-  CategoryHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
-  CategoryCursor: PAccountingCategoryNode absolute SecondChildAccountingCursor;
+  CategoryHead: SCHLUSS.PSecondRegionChildNode absolute SecondRegionChildHeadOffset;
+  CategoryCursor: SCHLUSS.PSecondRegionChildNode absolute SecondChildAccountingCursor;
 begin
   QualifyingObjects := 0;
   CategoryCursor := CategoryHead;
@@ -230,7 +183,7 @@ begin
   begin
     with CategoryCursor^ do
       if (Kind in DATEN.ScenarioKindSets.Scenario11Objects) and
-        (CapacityPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
+        (AllocatedPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         Inc(QualifyingObjects);
     CategoryCursor := CategoryCursor^.Next;
   end;
@@ -244,8 +197,8 @@ var
   CellRegionId: Word;
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
-  ClassZeroHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
+  ClassZeroHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  ClassZeroCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
@@ -710,7 +663,7 @@ begin
       CategoryLink := SecondChildReferences;
       while CategoryLink <> nil do
       begin
-        with PAccountingCategoryNode(CategoryLink^.Child)^ do
+        with SCHLUSS.PSecondRegionChildNode(CategoryLink^.Child)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:
               begin
@@ -787,22 +740,22 @@ end;
 procedure AdjustOriginActorsNearClearRegionRoadTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Node: POriginActorAllocationView absolute SecondChildAccountingCursor;
+  Node: SCHLUSS.PSecondRegionChildNode absolute SecondChildAccountingCursor;
 begin
   with Node^ do
   begin
-    ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
+    ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
     if ActiveActorCount = 255 then
       ActiveActorCount := 0;
-    if (Integer(CapacityPercent) - 1) div 20 >= ActiveActorCount then
+    if (Integer(AllocatedPercent) - 1) div 20 >= ActiveActorCount then
     begin
-      if FindClearRegionRoadTileDistance(10, OriginTileX, OriginTileY,
-        OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
-        if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
-          PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
+      if FindClearRegionRoadTileDistance(10, TileX, TileY,
+        TileX + 1, TileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
+        if ANIM.TrySpawnOriginLinkedActor(PackedPosition, TargetY, TargetX, ActorKind) then
+          PrimaryActorTileStateMap^[TileX, TileY] := ActiveActorCount + 1;
     end
-    else if ((Integer(CapacityPercent) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
-      RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
+    else if ((Integer(AllocatedPercent) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
+      RemoveFirstOriginLinkedActor(TileY, TileX);
   end;
 end;
 
@@ -810,22 +763,22 @@ end;
 procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Node: POriginActorAllocationView absolute SecondChildAccountingCursor;
+  Node: SCHLUSS.PSecondRegionChildNode absolute SecondChildAccountingCursor;
 begin
   with Node^ do
   begin
-    ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
+    ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
     if ActiveActorCount = 255 then
       ActiveActorCount := 0;
-    if (Integer(CapacityPercent) - 1) div 20 >= ActiveActorCount then
+    if (Integer(AllocatedPercent) - 1) div 20 >= ActiveActorCount then
     begin
-      if FindClearFlatWaterTileDistance(10, OriginTileX, OriginTileY,
-        OriginTileX + 1, OriginTileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
-        if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, TargetY, TargetX, ActorKind) then
-          PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
+      if FindClearFlatWaterTileDistance(10, TileX, TileY,
+        TileX + 1, TileY + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
+        if ANIM.TrySpawnOriginLinkedActor(PackedPosition, TargetY, TargetX, ActorKind) then
+          PrimaryActorTileStateMap^[TileX, TileY] := ActiveActorCount + 1;
     end
-    else if ((Integer(CapacityPercent) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
-      RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
+    else if ((Integer(AllocatedPercent) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
+      RemoveFirstOriginLinkedActor(TileY, TileX);
   end;
 end;
 
@@ -931,13 +884,13 @@ end;
 procedure AddTouristTileNearNode;
 var
   NewTilePosition: LongInt;
-  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
+  Node: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   with Node^ do
-    if FindClearGroundAroundFootprint(AnchorTileY, AnchorTileX, NewTilePosition) then
+    if FindClearGroundAroundFootprint(TileY, TileX, NewTilePosition) then
     begin
       PlaceTouristTile(TPackedTilePosition(NewTilePosition).TileY, TPackedTilePosition(NewTilePosition).TileX,
-        TileOwnerIdMap^[AnchorTileX, AnchorTileY]);
+        TileOwnerIdMap^[TileX, TileY]);
       Inc(TileCount);
       TilePositions[TileCount] := NewTilePosition;
     end;
@@ -946,7 +899,7 @@ end;
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredTouristTile;
 var
-  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
+  Node: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   with Node^ do
   begin
@@ -958,7 +911,7 @@ end;
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredTouristTileVariant;
 var
-  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
+  Node: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     with TileCoordinates[Random(TileCount) + 1] do
@@ -972,7 +925,7 @@ end;
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredTouristTileCount(TargetCount: Byte);
 var
-  Node: PTouristTileStorageView absolute FirstChildAccountingCursor;
+  Node: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   with Node^ do
     if TileCount < TargetCount then
@@ -993,8 +946,8 @@ end;
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateClassZeroNodeTouristTiles;
 var
-  Head: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  Cursor: PAccountingClassZeroNode absolute FirstChildAccountingCursor;
+  Head: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  Cursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   Cursor := Head;
   while Cursor <> nil do
@@ -1041,8 +994,8 @@ type
     SecondChildReferences: PSecondAccountingChildRef;
     Next: PRegionAccountingState;
   end;
-  TFirstAccountingChildRef = packed record Child: PAccountingClassZeroNode; Next: PFirstAccountingChildRef; end;
-  TSecondAccountingChildRef = packed record Child: PAccountingCategoryNode; Next: PSecondAccountingChildRef; end;
+  TFirstAccountingChildRef = packed record Child: SCHLUSS.PFirstRegionChildNode; Next: PFirstAccountingChildRef; end;
+  TSecondAccountingChildRef = packed record Child: SCHLUSS.PSecondRegionChildNode; Next: PSecondAccountingChildRef; end;
   TAccountingLedgerView = packed record
     Prefix: array[0..103] of Byte;
     OwnerLedgerRows: array[0..11, 0..7] of LongInt;
@@ -1059,14 +1012,14 @@ var
   RegionCursor: PRegionAccountingState absolute MAP.RegionAccountingCursor;
   FirstChildReference: PFirstAccountingChildRef absolute MAP.FirstChildReferenceCursor;
   SecondChildReference: PSecondAccountingChildRef absolute MAP.SecondChildReferenceCursor;
-  FirstChildCursor: PAccountingClassZeroNode absolute MAP.FirstChildAccountingCursor;
-  SecondChildCursor: PAccountingCategoryNode absolute MAP.SecondChildAccountingCursor;
+  FirstChildCursor: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstChildAccountingCursor;
+  SecondChildCursor: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondChildAccountingCursor;
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
   RegionHead: PRegionAccountingState absolute RegionHeadOffset;
-  FirstChildHead: PAccountingClassZeroNode absolute FirstRegionChildHeadOffset;
-  SecondChildHead: PAccountingCategoryNode absolute SecondRegionChildHeadOffset;
+  FirstChildHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  SecondChildHead: SCHLUSS.PSecondRegionChildNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot: TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
 {$IFDEF HD_WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
@@ -1286,19 +1239,19 @@ begin
                   begin
                     MAP.AccountingTotal := RequestedQuantity * RegionCursor^.AllowedTotal;
                     MAP.AccountingRemainder := MAP.AccountingRemainder + MAP.AccountingTotal mod RegionCursor^.RequestedTotal;
-                    AllocatedQuantity := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
+                    ClassZeroCount := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
                     if MAP.AccountingRemainder >= RegionCursor^.RequestedTotal then
                     begin
-                      Inc(AllocatedQuantity);
+                      Inc(ClassZeroCount);
                       MAP.AccountingRemainder := MAP.AccountingRemainder - RegionCursor^.RequestedTotal;
                     end;
-                    AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
+                    ClassZeroCount := MinInt32(ClassZeroCount, BuildingRules^[Kind].Capacity);
                   end
                   else
-                    AllocatedQuantity := 0;
+                    ClassZeroCount := 0;
                 end
                 else
-                  AllocatedQuantity := RequestedQuantity;
+                  ClassZeroCount := RequestedQuantity;
               FirstChildReference := FirstChildReference^.Next;
             end;
           end;
@@ -1323,10 +1276,10 @@ begin
           with FirstChildCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
               Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(AllocatedQuantity) * Fee
+                Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(ClassZeroCount) * Fee
             else
               Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(AllocatedQuantity) * Fee;
+                Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(ClassZeroCount) * Fee;
           FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
@@ -1353,7 +1306,7 @@ begin
         begin
           with FirstChildCursor^ do
           begin
-            MAP.AccountingTileRating := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
+            MAP.AccountingTileRating := (ClassZeroCount * 100) div BuildingRules^[Kind].Capacity;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
               MAP.AccountingRatingBandChanged := True
             else
@@ -1414,7 +1367,7 @@ begin
               begin
                 MAP.AccountingValueBandIndex := QuantizeBaseValueBand(Fee);
                 RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] :=
-                  RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] + AllocatedQuantity;
+                  RegionCursor^.Boards[1].Full.Bands[MAP.AccountingValueBandIndex] + ClassZeroCount;
               end;
               FirstChildReference := FirstChildReference^.Next;
             end;
@@ -1463,7 +1416,7 @@ begin
         while FirstChildCursor <> nil do
         begin
           with FirstChildCursor^ do
-            WORLDOBJ.SetActorClassZeroCount(AllocatedQuantity + WORLDOBJ.GetActorClassZeroCount(TileOwnerIdMap^[TileX, TileY]),
+            WORLDOBJ.SetActorClassZeroCount(ClassZeroCount + WORLDOBJ.GetActorClassZeroCount(TileOwnerIdMap^[TileX, TileY]),
               TileOwnerIdMap^[TileX, TileY]);
           FirstChildCursor := FirstChildCursor^.Next;
         end;
@@ -1756,7 +1709,7 @@ begin
         while SecondChildCursor <> nil do
         begin
           with SecondChildCursor^ do
-            CapacityPercent := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
+            AllocatedPercent := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
           SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
@@ -1768,7 +1721,7 @@ begin
         begin
           with SecondChildCursor^ do
           begin
-            MAP.AccountingTileRating := CapacityPercent;
+            MAP.AccountingTileRating := AllocatedPercent;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
               MAP.AccountingRatingBandChanged := True
             else
@@ -1797,11 +1750,11 @@ begin
             if BuildingRules^[Kind].ClassID = 2 then
               Ledger.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] :=
                 Ledger.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
-                (LongInt(CapacityPercent) * Price + 50) div PercentDivisor
+                (LongInt(AllocatedPercent) * Price + 50) div PercentDivisor
             else
               Ledger.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] :=
                 Ledger.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] +
-                (LongInt(CapacityPercent) * Price + 50) div PercentDivisor;
+                (LongInt(AllocatedPercent) * Price + 50) div PercentDivisor;
           SecondChildCursor := SecondChildCursor^.Next;
         end;
       end;
@@ -1996,7 +1949,7 @@ begin
         begin
           with FirstChildCursor^ do
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
-              if BuildingRules^[Kind].Capacity = AllocatedQuantity then
+              if BuildingRules^[Kind].Capacity = ClassZeroCount then
                 Fee := DATEN.StepFeeUp(Fee)
               else if ValueRatioScore < MaximumPercent then
                 Fee := DATEN.StepFeeDown(Fee);
@@ -2010,7 +1963,7 @@ begin
         begin
           with SecondChildCursor^ do
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
-              if CapacityPercent = MaximumPercent then
+              if AllocatedPercent = MaximumPercent then
                 Price := DATEN.StepPriceUp(Price, Kind)
               else if ValueRatioScore < MaximumPercent then
                 Price := DATEN.StepPriceDown(Price);

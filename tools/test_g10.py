@@ -118,14 +118,14 @@ def add_accounting_probe_types(source):
 
 def add_tourist_tile_probe_types(source):
     gfx = (ROOT / 'src/main/GFX.PAS').read_text()
-    accounting = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
+    schluss = (ROOT / 'src/main/SCHLUSS.PAS').read_text()
     footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
-    node = re.search(r'  PAccountingClassZeroNode =.*?\n  end;', accounting, re.S).group()
-    position = re.search(r'  TPackedTilePosition =[^\n]+', accounting).group()
-    storage = re.search(r'  TTouristTileStorageView =.*?\n  PTouristTileStorageView =[^\n]+', accounting, re.S).group()
+    nodes = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =', schluss, re.S).group()
+    nodes = nodes.rsplit('  PPlacementNode =', 1)[0]
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
-    text = text.replace('GFX.PFootprintViews', 'PFootprintViews')
-    declarations = (footprint + '\n' + node + '\n' + position + '\n' + storage + '\n'
+    text = text.replace('GFX.PFootprintViews', 'PFootprintViews').replace('SCHLUSS.', '')
+    declarations = (footprint + '\n' + nodes +
+        '  TPackedTilePosition = TRegionTilePoint;\n'
         '  TByteIndexedFootprints = array[0..255] of TMultiTileFootprintView;\n'
         '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
         '  PFootprintViews = ^TFootprintViews;\n')
@@ -200,14 +200,13 @@ ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlac
                                             'TPlacementTileRuleTable', 'TAllocatedPlacementRuleTable',
                                             'TBuildingPriceView', 'TByteIndexedBuildingPrices') +
                                source_types('ABRECHNE', 'TAccountingKind', 'TAccountingKinds', 'PAccountingKinds',
-                                            'TBuildingBasePrices', 'PBuildingBasePrices',
-                                            'PAccountingClassZeroNode', 'TAccountingClassZeroNode',
-                                            'PAccountingCategoryNode', 'TAccountingCategoryNode',
-                                            'TOriginActorAllocationView', 'POriginActorAllocationView')
+                                            'TBuildingBasePrices', 'PBuildingBasePrices')
                                ).replace('GFX.', '')
 REGION_TYPES = 'type\n' + (source_types('DATEN', 'TRegionStatisticsRow', 'TRegionStatistics') +
                            source_types('SCHLUSS', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
-                                        'PRegionChildReference', 'TRegionChildReference', 'PPlacementNode',
+                                        'PRegionChildReference', 'TRegionChildReference',
+                                        'TRegionTilePoint', 'PFirstRegionChildNode', 'TFirstRegionChildNode',
+                                        'PSecondRegionChildNode', 'TSecondRegionChildNode', 'PPlacementNode',
                                         'TPlacementNode', 'PRegionState', 'TRegionState')
                            ).replace('DATEN.', '')
 MENU_ENTRY_TYPES = 'type\n' + source_types('UBERMENU', 'PMenuEntryView', 'TMenuEntryView', 'TMenuEntryTable',
@@ -807,18 +806,18 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Forms;\ntype\n  TAccountingBandRow = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n  end;\n  TAccountingBoard = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n    CategoryRows: array[0..2] of TAccountingBandRow;\n    CategoryValues: array[3..9] of LongInt;\n  end;\n  PAccountingBoard = ^TAccountingBoard;\n  TGeldmenuform = class(TForm)\n  public\n    procedure AddFinanceAccountValue(I: ShortInt; N: LongInt);\n    procedure RefreshFinanceTotalsIfVisible;\n    procedure RecordFinanceHistorySample;\n  end;\n  TUebersichtsmap2 = class(TForm)\n  public\n    procedure RefreshOverviewTileRatingArea(A0, A1, A2, A3: Word);\n  end;\nprocedure Run;\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;PByteValue=^Byte;\nvar\nGap0000:array[0..75]of Byte;\nAccountingScoreBytes:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nActorUpdateFlags:array[0..1]of Byte;\nMapOverlayFlags:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nScenarioStateFlags:array[0..1]of Byte;\nEndingFinanceColorState:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nProgramAndAccountingStorage:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nTileRenderDefinitionsPtr:Pointer;\nGap54F6:array[0..29]of Byte;\nTileOwnerIdMap:PTileByteGrid;\nTileRatingMap:PTileByteGrid;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nGap5534:array[0..4033]of Byte;\nEconomyModelStorage:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nTimedEventTableStorage:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nFinanceMenuFormPtr:Pointer;\nGap6F08:array[0..3]of Byte;\nRegionHeadOffset:array[0..3]of Byte;\nFirstRegionChildHeadOffset:array[0..3]of Byte;\nSecondRegionChildHeadOffset:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nGlobalStatisticsSlotStorage:array[0..5]of Byte;\nActorStatusPtr:Pointer;\nGap6F28:array[0..785]of Byte;\nOverviewMapFormPtr:Pointer;\nGap723E:array[0..303]of Byte;\nBuildingPricesPtr:Pointer;\nBuildingAttributesPtr:Pointer;\nAnchor,Marker:Word;AccountingScoreInput:ShortInt absolute AccountingScoreBytes;\nfunction ComputeActorCompanyCharge(A0: Byte): LongInt;\nbegin Marker:=$05D9;ComputeActorCompanyCharge:=0;end;\nfunction ComputeSelectedPropertyValueCharge: LongInt;\nbegin Marker:=$062C;ComputeSelectedPropertyValueCharge:=0;end;\nfunction GetActorLoanInterestCharge(Actor: Byte): LongInt;\nbegin Marker:=$05A0;GetActorLoanInterestCharge:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure TGeldmenuform.AddFinanceAccountValue(I: ShortInt; N: LongInt);\nbegin Marker:=$1419;end;\nprocedure TGeldmenuform.RefreshFinanceTotalsIfVisible;\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure TUebersichtsmap2.RefreshOverviewTileRatingArea(A0, A1, A2, A3: Word);\nbegin Marker:=$1534;end;\nprocedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);\nbegin Marker:=$0172;end;\nfunction GetActorClassZeroCount(Actor: Byte): LongInt;\nbegin Marker:=$014C;GetActorClassZeroCount:=0;end;\nprocedure TransformStatisticsVector(Vector: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nbegin Marker:=$0B0B;ComputeActorPropertyValue:=0;end;\nprocedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction ComputeActorNetWorth(A0: Byte): LongInt;\nbegin Marker:=$0C6E;ComputeActorNetWorth:=0;end;\nfunction StepFeeUp(N: LongInt): LongInt;\nbegin Marker:=$1D62;StepFeeUp:=0;end;\nfunction StepFeeDown(N: LongInt): LongInt;\nbegin Marker:=$1E05;StepFeeDown:=0;end;\nfunction StepPriceUp(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;StepPriceUp:=0;end;\nfunction StepPriceDown(A0: LongInt): LongInt;\nbegin Marker:=$1C86;StepPriceDown:=0;end;\nprocedure TGeldmenuform.RecordFinanceHistorySample;\nbegin Marker:=$210A;end;\nprocedure StepNextActorTask;\nbegin Marker:=$302E;end;\n{$F-}\nfunction QuantizeBaseValueBand(A0: LongInt): Byte;\nbegin Marker:=$097F;QuantizeBaseValueBand:=0;end;\nprocedure UpdateRegionCompositeScores(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;NormalizeScorePercent:=0;end;\nfunction ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;ApplyWeightedScoreFactor:=0;end;\nfunction ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;ComputeBaseValueRatioScore:=0;end;\nfunction ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;ComputeCategoryValueRatioScore:=0;end;\nfunction QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;QuantizeCategoryValueBand:=0;end;\nprocedure ClearAccountingBoardTail(P: PAccountingBoard);\nbegin Marker:=$09C8;end;\nfunction ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;ComputeClampedHalfPercentRatio:=0;end;\nfunction BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;BlendTowardTargetScore:=0;end;\nfunction IsActorNewlyBankrupt(A0: Byte): Boolean;\nbegin Marker:=$0002;IsActorNewlyBankrupt:=False;end;\nprocedure AdjustOriginActorsNearClearRegionRoadTile(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure AdjustOriginActorsNearClearFlatWaterTile(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin RunAccountingPhase(2);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
         gfx_source = (ROOT / 'src/main/GFX.PAS').read_text()
-        accounting_source = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
+        schluss_source = (ROOT / 'src/main/SCHLUSS.PAS').read_text()
         actor_types = re.search(r'  TActorStatusTable = packed record\n.*?  PActorStatusTable = \^TActorStatusTable;', map_source, re.S).group()
         event_types = re.search(r'  TTimedEventWordPair = packed record\n.*?\nconst', map_source, re.S).group().rsplit('\nconst', 1)[0]
         event_types += '\n  TTimedEventRows = array[0..40] of TTimedEventRow;\n  PTimedEventRows = ^TTimedEventRows;\n'
         footprint_type = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx_source, re.S).group()
         rule_types = re.search(r'  TPlacementBaseScore = packed record\n.*?  PBuildingPriceTable = \^TBuildingPriceTable;', gfx_source, re.S).group()
-        accounting_types = re.search(r'  PAccountingClassZeroNode =.*?  TOriginActorAllocationView', accounting_source, re.S).group().rsplit('  TOriginActorAllocationView', 1)[0]
+        accounting_types = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =', schluss_source, re.S).group().rsplit('  PPlacementNode =', 1)[0]
         probe_types = (actor_types + '\n' + event_types + footprint_type + '\n' + rule_types + '\n' + accounting_types +
             '  PAccountingKinds = ^TPlacementTileRuleTable;\n'
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')
-        probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '')
+        probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '').replace('SCHLUSS.', '')
         phase_storage = map_source.split('  RegionAccountingCursor:', 1)[1].split('  InstallationDirectoryStorage:', 1)[0]
         probe_source = probe_source.replace('ProgramAndAccountingStorage:array[0..717]of Byte;',
             'ProgramAndAccountingStorage:array[0..507]of Byte;\n  RegionAccountingCursor:' + phase_storage)
@@ -1967,9 +1966,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'begin B:=HasPlayerWonScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
                                  (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
-        accounting_types = re.search(r'  PAccountingClassZeroNode =.*?  TOriginActorAllocationView',
-                                     (ROOT / 'src/main/ABRECHNE.PAS').read_text(), re.S).group()
-        accounting_types = accounting_types.rsplit('  TOriginActorAllocationView', 1)[0]
+        accounting_types = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =',
+                                     (ROOT / 'src/main/SCHLUSS.PAS').read_text(), re.S).group()
+        accounting_types = accounting_types.rsplit('  PPlacementNode =', 1)[0]
         region_stats = re.search(r'  TRegionStatisticsRow =.*?  PRegionStatistics =',
                                  (ROOT / 'src/main/DATEN.PAS').read_text(), re.S).group()
         region_stats = region_stats.rsplit('  PRegionStatistics =', 1)[0]
@@ -1979,7 +1978,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         region_state = '  PRegionChildReference = Pointer;\n' + region_state
         probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
             'ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;').replace(
-            'SCHLUSS.PRegionState', 'PRegionState')
+            'SCHLUSS.', '')
         source.write_text(probe_source.replace('implementation\n type ',
                           'implementation\n type\n' + actor_status + '\n' +
                           '  PActorStatusTable = ^TActorStatusTable;\n' + accounting_types +
@@ -2514,6 +2513,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;begin RemoveFirstOriginLinkedActor:=False;end;\n{$F-}\n' +
                           body.replace('ANIM.','') + f'\n{{$F+}}\nprocedure Run;begin {symbol}(1);'
                           'Anchor:=Ofs(SecondChildAccountingCursor);end;\nend.\n')
+        add_region_types(source)
         add_types(source, ACCOUNTING_TYPES)
         probes = byte_match.compile_probe(source, f'g10-copy-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)

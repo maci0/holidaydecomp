@@ -52,6 +52,42 @@ const
   SecondRegionChildNodeBytes = 27;
   PlacementNodeBytes = 13;
 type
+  TRegionTilePoint = packed record
+    TileX, TileY: SmallInt;
+  end;
+  PFirstRegionChildNode = ^TFirstRegionChildNode;
+  TFirstRegionChildNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    case Byte of
+      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PFirstRegionChildNode;
+          RequestedQuantity: LongInt;
+          ClassZeroCount: SmallInt;
+          Fee: LongInt;
+          ValueRatioScore: Byte;
+          TilePositions: array[1..5] of LongInt;
+          TileCount: Byte);
+      1: (UnsignedX, UnsignedY: Word;
+          ConditionUnsigned: Byte;
+          NextUnsigned: PFirstRegionChildNode;
+          RequestedQuantityUnsigned: LongInt;
+          UnsignedClassZeroCount: Word;
+          FeeUnsigned: LongInt;
+          ValueRatioScoreUnsigned: Byte;
+          TileCoordinates: array[1..5] of TRegionTilePoint);
+      2: (PackedPosition: LongInt);
+  end;
+  PSecondRegionChildNode = ^TSecondRegionChildNode;
+  TSecondRegionChildNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    case Byte of
+      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PSecondRegionChildNode;
+          AllocatedQuantity, RequestedQuantity: LongInt;
+          ValueBand, AllocatedPercent: Byte;
+          Price: LongInt;
+          ValueRatioScore: Byte);
+      1: (UnsignedX, UnsignedY: Word);
+      2: (PackedPosition: LongInt);
+  end;
   PPlacementNode = ^TPlacementNode;
   TPlacementNode = packed record
     UnreadPrefixByte: Byte;
@@ -64,6 +100,8 @@ type
       True: (PackedPosition: LongInt);
   end;
 const
+  FirstRegionChildNodeSizeCheck = 1 div Ord(SizeOf(TFirstRegionChildNode) = FirstRegionChildNodeBytes);
+  SecondRegionChildNodeSizeCheck = 1 div Ord(SizeOf(TSecondRegionChildNode) = SecondRegionChildNodeBytes);
   PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
 type
   PRegionState = ^TRegionState;
@@ -89,8 +127,8 @@ procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;
 procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);
 procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
-procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
-procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
+procedure AddFirstRegionChild(CellX, CellY, StructureKind: Byte);
+procedure AddSecondRegionChild(CellX, CellY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
@@ -937,85 +975,59 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1a08 }
-procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
-type
-  PFirstRegionChild = ^TFirstRegionChild;
-  TFirstRegionChild = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    CellX, CellY: SmallInt;
-    Condition: Byte;
-    Next: PFirstRegionChild;
-    RequestedCount: LongInt;
-    ClassZeroCount: Word;
-    Fee: LongInt;
-    ValueRatioScore: Byte;
-    TouristTilePositions: array[1..5] of GFX.TMapPoint;
-    TouristTileCount: Byte;
-  end;
+procedure AddFirstRegionChild(CellX, CellY, StructureKind: Byte);
 var
-  Head: PFirstRegionChild absolute MAP.FirstRegionChildHeadOffset;
-  Node: PFirstRegionChild;
+  Head: PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
+  Node: PFirstRegionChildNode;
   Parent: PRegionState;
 begin
-  GetMem(Node, SizeOf(TFirstRegionChild));
+  GetMem(Node, SizeOf(TFirstRegionChildNode));
   with Node^ do
   begin
-    CellX := TileX;
-    CellY := TileY;
+    TileX := CellX;
+    TileY := CellY;
     Condition := 127;
     Kind := StructureKind;
     Fee := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 80;
-    TouristTileCount := 0;
+    TileCount := 0;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
-    ClassZeroCount := 0;
-    RequestedCount := 0;
+    UnsignedClassZeroCount := 0;
+    RequestedQuantity := 0;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
-      (GFX.FindEligibleRegionTileDistance(CellX, CellY,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1))];
+      (GFX.FindEligibleRegionTileDistance(TileX, TileY,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
     Next := Head;
   end;
   Head := Node;
   Inc(MAP.FirstRegionChildCount);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.TileX, Head^.TileY));
   PrependFirstRegionChildReference(Parent^.FirstChildReferences, PRegionChildCoordinatesView(Head));
 end;
 
 { ADDRESS: MAIN 0x000d1b3e }
-procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
-type
-  PSecondRegionChild = ^TSecondRegionChild;
-  TSecondRegionChild = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    CellX, CellY: SmallInt;
-    Condition: Byte;
-    Next: PSecondRegionChild;
-    AllocatedCount, RequestedCount: LongInt;
-    ValueBand, AllocatedPercent: Byte;
-    Price: LongInt;
-    ValueRatioScore: Byte;
-  end;
+procedure AddSecondRegionChild(CellX, CellY, StructureKind: Byte);
 var
-  Head: PSecondRegionChild absolute MAP.SecondRegionChildHeadOffset;
-  Node: PSecondRegionChild;
+  Head: PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
+  Node: PSecondRegionChildNode;
   Parent: PRegionState;
 begin
-  GetMem(Node, SizeOf(TSecondRegionChild));
+  GetMem(Node, SizeOf(TSecondRegionChildNode));
   with Node^ do
   begin
     Kind := StructureKind;
-    CellX := TileX;
-    CellY := TileY;
+    TileX := CellX;
+    TileY := CellY;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
-      (GFX.FindEligibleRegionTileDistance(CellX, CellY,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1))];
+      (GFX.FindEligibleRegionTileDistance(TileX, TileY,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
     Condition := 127;
     Next := Head;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
-    AllocatedCount := 0;
-    RequestedCount := 0;
+    AllocatedQuantity := 0;
+    RequestedQuantity := 0;
     ValueBand := 0;
     AllocatedPercent := 0;
     Price := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
@@ -1023,7 +1035,7 @@ begin
   end;
   Head := Node;
   Inc(MAP.SecondRegionChildCount);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.TileX, Head^.TileY));
   PrependSecondRegionChildReference(Parent^.SecondChildReferences, PRegionChildCoordinatesView(Head));
 end;
 

@@ -139,37 +139,10 @@ type
 
   PRegionLink = ^PRegionState;
   PPlacementLink = ^PPlacementNode;
-
-  PFirstBuilding = ^TFirstBuilding;
-  PFirstBuildingLink = ^PFirstBuilding;
-  TFirstBuilding = packed record
-    Kind, Age, Distance: Byte;
-    X, Y: Word;
-    Condition: Byte;
-    Next: PFirstBuilding;
-    Padding: array[0..3] of Byte;
-    Count: SmallInt;
-    UnitValue: LongInt;
-    Score: Byte;
-    Tail: array[0..20] of Byte;
-  end;
-
-  PSecondBuilding = ^TSecondBuilding;
-  PSecondBuildingLink = ^PSecondBuilding;
-  TSecondBuilding = packed record
-    Kind, Age, Distance: Byte;
-    X, Y: Word;
-    Condition: Byte;
-    Next: PSecondBuilding;
-    Padding: array[0..8] of Byte;
-    Count: Byte;
-    UnitValue: LongInt;
-    Score: Byte;
-  end;
+  PFirstRegionChildNodeLink = ^PFirstRegionChildNode;
+  PSecondRegionChildNodeLink = ^PSecondRegionChildNode;
 
 const
-  FirstBuildingSizeCheck = 1 div Ord(SizeOf(TFirstBuilding) = FirstRegionChildNodeBytes);
-  SecondBuildingSizeCheck = 1 div Ord(SizeOf(TSecondBuilding) = SecondRegionChildNodeBytes);
   { LANCODE knows these layouts only by their sizes. }
   HeaderSizeCheck = 1 div Ord(SizeOf(TWorldHeader) = LanHeaderBytes);
   MapSizeCheck = 1 div Ord(SizeOf(TWorldMap) = LanMapBytes);
@@ -190,8 +163,8 @@ var
   HiddenTiles: array[0..MaxHiddenTiles - 1] of THiddenTile; { no figures of the host are shown there for a while }
   HiddenCount: Integer;
   PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
-  FirstHead: PFirstBuilding absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: PSecondBuilding absolute MAP.SecondRegionChildHeadOffset;
+  FirstHead: PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
 
 { The visible figures as they stand on a map that faces north. Turning the map works out the place on the tile and the
@@ -335,8 +308,8 @@ var
   Calendar: PCalendarState;
   Finance: TGeldmenuform;
   Placement: PPlacementNode;
-  First: PFirstBuilding;
-  Second: PSecondBuilding;
+  First: PFirstRegionChildNode;
+  Second: PSecondRegionChildNode;
   Region: PRegionState;
   List: TLanList;
   Counts: TLanCounts;
@@ -406,30 +379,30 @@ begin
   for I := 0 to Integer(Header.FirstCount) - 1 do
     with TBuildings(Pointer(World.Lists[llFirst])^)[I] do
     begin
-      X := First^.X;
-      Y := First^.Y;
+      X := First^.UnsignedX;
+      Y := First^.UnsignedY;
       Kind := First^.Kind;
-      Age := First^.Age;
-      Distance := First^.Distance;
+      Age := First^.WeightedTargetPercent;
+      Distance := First^.DistanceLookupValue;
       Condition := First^.Condition;
-      Count := First^.Count;
-      UnitValue := First^.UnitValue;
-      ValueScore := First^.Score;
+      Count := First^.ClassZeroCount;
+      UnitValue := First^.Fee;
+      ValueScore := First^.ValueRatioScore;
       First := First^.Next;
     end;
   Second := SecondHead;
   for I := 0 to Integer(Header.SecondCount) - 1 do
     with TBuildings(Pointer(World.Lists[llSecond])^)[I] do
     begin
-      X := Second^.X;
-      Y := Second^.Y;
+      X := Second^.UnsignedX;
+      Y := Second^.UnsignedY;
       Kind := Second^.Kind;
-      Age := Second^.Age;
-      Distance := Second^.Distance;
+      Age := Second^.WeightedTargetPercent;
+      Distance := Second^.DistanceLookupValue;
       Condition := Second^.Condition;
-      Count := Second^.Count;
-      UnitValue := Second^.UnitValue;
-      ValueScore := Second^.Score;
+      Count := Second^.AllocatedPercent;
+      UnitValue := Second^.Price;
+      ValueScore := Second^.ValueRatioScore;
       Second := Second^.Next;
     end;
   Region := RegionHead;
@@ -447,8 +420,8 @@ end;
 procedure RemoveBuiltChoices;
 var
   Placement: PPlacementNode;
-  First: PFirstBuilding;
-  Second: PSecondBuilding;
+  First: PFirstRegionChildNode;
+  Second: PSecondRegionChildNode;
   Menu: BAUMENU.TBaumenue;
   Before: Integer;
 
@@ -793,13 +766,13 @@ var
   SameKeys, NewRegions: Boolean;
   Finance: TGeldmenuform;
   Placement, Placements: PPlacementNode;
-  First, FirstList: PFirstBuilding;
-  Second, SecondList: PSecondBuilding;
+  First, FirstList: PFirstRegionChildNode;
+  Second, SecondList: PSecondRegionChildNode;
   Region, Regions: PRegionState;
   RegionLink: PRegionLink;
   PlacementLink: PPlacementLink;
-  FirstLink: PFirstBuildingLink;
-  SecondLink: PSecondBuildingLink;
+  FirstLink: PFirstRegionChildNodeLink;
+  SecondLink: PSecondRegionChildNodeLink;
   PlacementData: ^TPlacements;
   FirstData, SecondData: ^TBuildings;
   RegionData: ^TRegions;
@@ -807,30 +780,30 @@ var
   I, X, Y, Kind, ClassId, Width, Height, CellOffset, OriginX, OriginY: Integer;
   ChangedCount, Series, Sample: Integer;
 
-  procedure FillFirst(var Node: TFirstBuilding; const BuildingData: TBuilding);
+  procedure FillFirst(var Node: TFirstRegionChildNode; const BuildingData: TBuilding);
   begin
-    Node.X := BuildingData.X;
-    Node.Y := BuildingData.Y;
+    Node.UnsignedX := BuildingData.X;
+    Node.UnsignedY := BuildingData.Y;
     Node.Kind := BuildingData.Kind;
-    Node.Age := BuildingData.Age;
-    Node.Distance := BuildingData.Distance;
+    Node.WeightedTargetPercent := BuildingData.Age;
+    Node.DistanceLookupValue := BuildingData.Distance;
     Node.Condition := BuildingData.Condition;
-    Node.Count := BuildingData.Count;
-    Node.UnitValue := BuildingData.UnitValue;
-    Node.Score := BuildingData.ValueScore;
+    Node.ClassZeroCount := BuildingData.Count;
+    Node.Fee := BuildingData.UnitValue;
+    Node.ValueRatioScore := BuildingData.ValueScore;
   end;
 
-  procedure FillSecond(var Node: TSecondBuilding; const BuildingData: TBuilding);
+  procedure FillSecond(var Node: TSecondRegionChildNode; const BuildingData: TBuilding);
   begin
-    Node.X := BuildingData.X;
-    Node.Y := BuildingData.Y;
+    Node.UnsignedX := BuildingData.X;
+    Node.UnsignedY := BuildingData.Y;
     Node.Kind := BuildingData.Kind;
-    Node.Age := BuildingData.Age;
-    Node.Distance := BuildingData.Distance;
+    Node.WeightedTargetPercent := BuildingData.Age;
+    Node.DistanceLookupValue := BuildingData.Distance;
     Node.Condition := BuildingData.Condition;
-    Node.Count := BuildingData.Count;
-    Node.UnitValue := BuildingData.UnitValue;
-    Node.Score := BuildingData.ValueScore;
+    Node.AllocatedPercent := BuildingData.Count;
+    Node.Price := BuildingData.UnitValue;
+    Node.ValueRatioScore := BuildingData.ValueScore;
   end;
 
   procedure FillRegion(var Node: TRegionState; const RegionData: TRegion);
@@ -1074,7 +1047,7 @@ begin
       for I := 0 to Integer(Header^.FirstCount) - 1 do
       begin
         New(First);
-        FillChar(First^, SizeOf(TFirstBuilding), 0);
+        FillChar(First^, SizeOf(TFirstRegionChildNode), 0);
         FirstLink^ := First;
         FirstLink := @First^.Next;
         FillFirst(First^, FirstData^[I]);
@@ -1083,7 +1056,7 @@ begin
       for I := 0 to Integer(Header^.SecondCount) - 1 do
       begin
         New(Second);
-        FillChar(Second^, SizeOf(TSecondBuilding), 0);
+        FillChar(Second^, SizeOf(TSecondRegionChildNode), 0);
         SecondLink^ := Second;
         SecondLink := @Second^.Next;
         FillSecond(Second^, SecondData^[I]);

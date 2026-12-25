@@ -74,48 +74,31 @@ type
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
-type
-  PClassZeroEventNodeView = ^TClassZeroEventNodeView;
-  TClassZeroEventNodeView = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Byte of
-      0: (X, Y: SmallInt; UnreadByteBeforeLink: Byte; Next: PClassZeroEventNodeView;
-        Gap: array[0..3] of Byte; ClassZeroCount: SmallInt; Rest: array[0..25] of Byte);
-      1: (XY: LongInt);
-  end;
-  PClassOneOrTwoEventNodeView = ^TClassOneOrTwoEventNodeView;
-  TClassOneOrTwoEventNodeView = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Byte of
-      0: (X, Y: SmallInt; UnreadByteBeforeLink: Byte; Next: PClassOneOrTwoEventNodeView;
-        Gap: array[0..8] of Byte; AllocatedPercent: Byte; Rest: array[0..4] of Byte);
-      1: (XY: LongInt);
-  end;
 const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
 var
-  ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
-  ClassOneOrTwoNodeHead: PClassOneOrTwoEventNodeView absolute MAP.SecondRegionChildHeadOffset;
-  ClassZeroNode: PClassZeroEventNodeView;
-  ClassOneOrTwoNode: PClassOneOrTwoEventNodeView;
+  ClassZeroNodeHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
+  ClassOneOrTwoNodeHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
+  ClassZeroNode: SCHLUSS.PFirstRegionChildNode;
+  ClassOneOrTwoNode: SCHLUSS.PSecondRegionChildNode;
 begin
   ClassZeroNode := ClassZeroNodeHead;
   while ClassZeroNode <> nil do
   begin
     with ClassZeroNode^ do
-      if LongInt(FramePhase) = (LongInt(X) + LongInt(Y)) mod SpawnPhaseCount then
+      if LongInt(FramePhase) = (LongInt(TileX) + LongInt(TileY)) mod SpawnPhaseCount then
         if Random(ChancePercentRange) < (LongInt(ClassZeroCount) * ChancePercentRange) div
           LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
-          EREIGN.SpawnActorsForTileKind(XY);
+          EREIGN.SpawnActorsForTileKind(PackedPosition);
     ClassZeroNode := ClassZeroNode^.Next;
   end;
   ClassOneOrTwoNode := ClassOneOrTwoNodeHead;
   while ClassOneOrTwoNode <> nil do
   begin
     with ClassOneOrTwoNode^ do
-      if LongInt(FramePhase) = (LongInt(X) * LongInt(Y)) mod SpawnPhaseCount then
-        if AllocatedPercent > Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(XY);
+      if LongInt(FramePhase) = (LongInt(TileX) * LongInt(TileY)) mod SpawnPhaseCount then
+        if AllocatedPercent > Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(PackedPosition);
     ClassOneOrTwoNode := ClassOneOrTwoNode^.Next;
   end;
 end;
@@ -694,43 +677,16 @@ end;
 { ADDRESS: MAIN 0x000f17a0 }
 procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
-type
-  PFirstRegionChildView = ^TFirstRegionChildView;
-  PSecondRegionChildView = ^TSecondRegionChildView;
-  TFirstRegionChildView = packed record
-    StructureKind, WeightedTargetPercent: Byte;
-    DistanceLookupValue: Byte;
-    TileX, TileY: Word;
-    Condition: Byte;
-    Next: PFirstRegionChildView;
-    RequestedQuantity: LongInt;
-    ClassZeroCount: SmallInt;
-    Fee: LongInt;
-    ValueRatioScore: Byte;
-    Rest: array[0..20] of Byte;
-  end;
-  TSecondRegionChildView = packed record
-    StructureKind, WeightedTargetPercent: Byte;
-    DistanceLookupValue: Byte;
-    TileX, TileY: Word;
-    Condition: Byte;
-    Next: PSecondRegionChildView;
-    AllocatedQuantity, RequestedQuantity: LongInt;
-    ValueBand: Byte;
-    AllocatedPercent: Byte;
-    Price: LongInt;
-    ValueRatioScore: Byte;
-  end;
 var
-  FirstChild: PFirstRegionChildView;
-  SecondChild: PSecondRegionChildView;
+  FirstChild: SCHLUSS.PFirstRegionChildNode;
+  SecondChild: SCHLUSS.PSecondRegionChildNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF HD_WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
-  FirstHead: PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
+  FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
@@ -742,7 +698,7 @@ begin
         FirstChild := FirstHead;
         while (FirstChild <> nil) and not Found do
         begin
-          if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
+          if (FirstChild^.UnsignedX = Point.X) and (FirstChild^.UnsignedY = Point.Y) then
           begin
             ConditionValue := FirstChild^.Condition;
             TotalValue := FirstChild^.Fee * LongInt(FirstChild^.ClassZeroCount);
@@ -760,7 +716,7 @@ begin
         SecondChild := SecondHead;
         while (SecondChild <> nil) and not Found do
         begin
-          if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
+          if (SecondChild^.UnsignedX = Point.X) and (SecondChild^.UnsignedY = Point.Y) then
           begin
             ConditionValue := SecondChild^.Condition;
             TotalValue := (SecondChild^.Price * LongInt(SecondChild^.AllocatedPercent)) div 100;
@@ -811,18 +767,11 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f1a66 }
 procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; DistanceLookupValue: Byte);
-type
-  PClassifiedNodeStateView = ^TClassifiedNodeStateView;
-  TClassifiedNodeStateView = packed record
-    UnreadKindByte, UnreadByteBeforeLookup, DistanceLookupValue: Byte;
-    TileX, TileY: Word;
-    UnreadByteBeforeLink: Byte;
-    Next: PClassifiedNodeStateView;
-  end;
 var
-  FirstHead: PClassifiedNodeStateView absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: PClassifiedNodeStateView absolute MAP.SecondRegionChildHeadOffset;
-  FirstChild, SecondChild: PClassifiedNodeStateView;
+  FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
+  FirstChild: SCHLUSS.PFirstRegionChildNode;
+  SecondChild: SCHLUSS.PSecondRegionChildNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF HD_WIN32}
@@ -838,7 +787,7 @@ begin
         FirstChild := FirstHead;
         while (FirstChild <> nil) and not Found do
         begin
-          if (FirstChild^.TileX = Point.X) and (FirstChild^.TileY = Point.Y) then
+          if (FirstChild^.UnsignedX = Point.X) and (FirstChild^.UnsignedY = Point.Y) then
           begin
             FirstChild^.DistanceLookupValue := DistanceLookupValue;
             Found := True;
@@ -851,7 +800,7 @@ begin
         SecondChild := SecondHead;
         while (SecondChild <> nil) and not Found do
         begin
-          if (SecondChild^.TileX = Point.X) and (SecondChild^.TileY = Point.Y) then
+          if (SecondChild^.UnsignedX = Point.X) and (SecondChild^.UnsignedY = Point.Y) then
           begin
             SecondChild^.DistanceLookupValue := DistanceLookupValue;
             Found := True;
