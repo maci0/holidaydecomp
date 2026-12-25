@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-info-box.json`](../../data/ui/ui-info-box.json). Do 
 
 The information tool supports a momentary display on single click and a latched display on double click.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-info-box) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-info-box)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-info-box) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-info-box)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

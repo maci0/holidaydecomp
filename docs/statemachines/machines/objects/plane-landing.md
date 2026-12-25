@@ -6,7 +6,7 @@ Generated from [`data/objects/plane-landing.json`](../../data/objects/plane-land
 
 An aircraft actor (kinds 7, 8, 9 with its shadow at slot + 100) flying to an island airport. It circles through approach selectors 0..24, lands if the event site gate is free, rolls to its stand, waits about 100 frames and climbs out to the nearest map corner. A runway soaped by sabotage makes the landing plane skid off the runway end, explode and demolish the tile ahead.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/plane-landing) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/plane-landing)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/plane-landing) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/plane-landing)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

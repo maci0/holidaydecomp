@@ -6,7 +6,7 @@ Generated from [`data/objects/timed-event-row.json`](../../data/objects/timed-ev
 
 One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters. Each game tick AdvanceTimedEvents either rolls to start a waiting row inside its tick window or counts a running row towards its completion tick.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/timed-event-row) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/timed-event-row)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/timed-event-row) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/timed-event-row)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

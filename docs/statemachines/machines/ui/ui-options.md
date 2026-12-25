@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-options.json`](../../data/ui/ui-options.json). Do no
 
 Options pauses main animation, takes control of input and can temporarily hand input to either scores or credits.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-options) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-options)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-options) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-options)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/world/overview-window.json`](../../data/world/overview-win
 
 Open the overview around the current main-map camera and return focus to the main map when closing it.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/overview-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/overview-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/overview-window) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/overview-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

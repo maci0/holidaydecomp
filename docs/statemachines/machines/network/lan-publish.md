@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-publish.json`](../../data/network/lan-publish.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-publish)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-publish)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

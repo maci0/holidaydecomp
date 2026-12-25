@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-control.json`](../../data/network/lan-control.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-control)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-control)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

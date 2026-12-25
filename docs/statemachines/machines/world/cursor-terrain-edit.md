@@ -6,7 +6,7 @@ Generated from [`data/world/cursor-terrain-edit.json`](../../data/world/cursor-t
 
 Adjust the target vertex for map facing, apply a raise or lower, and charge only for a successful edit.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/cursor-terrain-edit) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/cursor-terrain-edit)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/cursor-terrain-edit) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/cursor-terrain-edit)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

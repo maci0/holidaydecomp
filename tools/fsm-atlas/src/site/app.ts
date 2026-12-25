@@ -423,11 +423,11 @@ async function elsewhere(
   page(
     messagePage(
       name(other),
-      "This is behavior the HD + network mod adds. The original game does not have it.",
+      "This belongs to Plus. The original game does not have it.",
       h(
         "a",
         { class: "btn solid", href: editionUrl(true, hash).href },
-        "Open in HD + network mod",
+        "Open in Plus",
       ),
     ),
   );

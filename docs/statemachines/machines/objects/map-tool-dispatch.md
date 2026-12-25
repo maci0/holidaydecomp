@@ -6,7 +6,7 @@ Generated from [`data/objects/map-tool-dispatch.json`](../../data/objects/map-to
 
 ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-tool-dispatch) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-tool-dispatch)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-tool-dispatch) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-tool-dispatch)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

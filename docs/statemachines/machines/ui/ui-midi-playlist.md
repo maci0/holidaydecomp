@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-midi-playlist.json`](../../data/ui/ui-midi-playlist.
 
 Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-midi-playlist) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-midi-playlist)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-midi-playlist) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-midi-playlist)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

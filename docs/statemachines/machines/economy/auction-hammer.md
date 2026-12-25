@@ -6,7 +6,7 @@ Generated from [`data/economy/auction-hammer.json`](../../data/economy/auction-h
 
 Timer3 drives the bidding: rivals with a higher limit bid at random, each bid raises the price 5% and resets the hammer, and after a quiet spell Random(20) advances the going-once, going-twice, sold strokes with sounds 26 to 28.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/auction-hammer) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/auction-hammer)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/auction-hammer) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/auction-hammer)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

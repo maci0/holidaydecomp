@@ -6,7 +6,7 @@ Generated from [`data/storage/startup-map-loader.json`](../../data/storage/start
 
 The startup picker scans map basenames and defers a valid selection to the background startup timer.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/startup-map-loader) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/startup-map-loader)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/startup-map-loader) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/startup-map-loader)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

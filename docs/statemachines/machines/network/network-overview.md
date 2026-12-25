@@ -6,9 +6,9 @@ Generated from [`data/network/network-overview.json`](../../data/network/network
 
 The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/network-overview)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/network-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
@@ -64,18 +64,18 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
 | LAN |  | initial | Select a host, guest, or saved-game operation to inspect. |  |
-| LAN peer |  | final | A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup. | [LAN peer connection](lan-peer.md) (HD / network mod only) |
-| LAN publish |  | final | The host collects the figures of each tick, encodes them with the world against what it sent last, and queues the packet. | [Host snapshot publication](lan-publish.md) (HD / network mod only) |
-| LAN receive |  | final | An active guest reconstructs a snapshot or updates its permission and commits the baseline after the application callback succeeds. | [Guest snapshot receipt](lan-receive.md) (HD / network mod only) |
-| LAN action |  | final | Action receipt enforces the per-second window and guest's permission before dispatching a world command. | [Host action delivery](lan-action.md) (HD / network mod only) |
-| LAN command |  | final | The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company. | [Guest world commands](lan-command.md) (HD / network mod only) |
-| LAN control |  | final | Both players act at any time. Saving and a match result pause the game. | [Company control](lan-control.md) (HD / network mod only) |
-| LAN outcome |  | final | At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy. | [LAN match outcome](lan-outcome.md) (HD / network mod only) |
-| LAN save check |  | final | CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body. | [LAN save envelope](lan-save-check.md) (HD / network mod only) |
-| LAN world |  | final | The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views. | [Guest world validation and install](lan-world.md) (HD / network mod only) |
-| Pointer sharing |  | final | Each player sends where they point. | [Sharing the pointer](lan-pointer-share.md) (HD / network mod only) |
-| Other pointer |  | final | The other player's pointer glides over the map. | [Showing the other pointer](lan-pointer-view.md) (HD / network mod only) |
-| Sounds |  | final | The host passes the island's sounds on to the guest. | [Sounds of both players](lan-sound.md) (HD / network mod only) |
+| LAN peer |  | final | A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup. | [LAN peer connection](lan-peer.md) (Plus only) |
+| LAN publish |  | final | The host collects the figures of each tick, encodes them with the world against what it sent last, and queues the packet. | [Host snapshot publication](lan-publish.md) (Plus only) |
+| LAN receive |  | final | An active guest reconstructs a snapshot or updates its permission and commits the baseline after the application callback succeeds. | [Guest snapshot receipt](lan-receive.md) (Plus only) |
+| LAN action |  | final | Action receipt enforces the per-second window and guest's permission before dispatching a world command. | [Host action delivery](lan-action.md) (Plus only) |
+| LAN command |  | final | The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company. | [Guest world commands](lan-command.md) (Plus only) |
+| LAN control |  | final | Both players act at any time. Saving and a match result pause the game. | [Company control](lan-control.md) (Plus only) |
+| LAN outcome |  | final | At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy. | [LAN match outcome](lan-outcome.md) (Plus only) |
+| LAN save check |  | final | CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body. | [LAN save envelope](lan-save-check.md) (Plus only) |
+| LAN world |  | final | The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views. | [Guest world validation and install](lan-world.md) (Plus only) |
+| Pointer sharing |  | final | Each player sends where they point. | [Sharing the pointer](lan-pointer-share.md) (Plus only) |
+| Other pointer |  | final | The other player's pointer glides over the map. | [Showing the other pointer](lan-pointer-view.md) (Plus only) |
+| Sounds |  | final | The host passes the island's sounds on to the guest. | [Sounds of both players](lan-sound.md) (Plus only) |
 
 ## Transitions
 
@@ -132,18 +132,18 @@ stateDiagram-v2
 
 ## Sub-machines
 
-- [Company control](lan-control.md) (HD / network mod only) · Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.
-- [Guest snapshot receipt](lan-receive.md) (HD / network mod only) · An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.
-- [Guest world commands](lan-command.md) (HD / network mod only) · The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.
-- [Guest world validation and install](lan-world.md) (HD / network mod only) · The guest validates the changes of a world snapshot, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
-- [Host action delivery](lan-action.md) (HD / network mod only) · Action receipt enforces the per-second window and the guest's permission before dispatching a world command.
-- [Host snapshot publication](lan-publish.md) (HD / network mod only) · The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.
-- [LAN match outcome](lan-outcome.md) (HD / network mod only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
-- [LAN peer connection](lan-peer.md) (HD / network mod only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
-- [LAN save envelope](lan-save-check.md) (HD / network mod only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
-- [Sharing the pointer](lan-pointer-share.md) (HD / network mod only) · Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.
-- [Showing the other pointer](lan-pointer-view.md) (HD / network mod only) · The other player's pointer glides to its newest place as an arrow in the company's color with the name below.
-- [Sounds of both players](lan-sound.md) (HD / network mod only) · Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.
+- [Company control](lan-control.md) (Plus only) · Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.
+- [Guest snapshot receipt](lan-receive.md) (Plus only) · An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.
+- [Guest world commands](lan-command.md) (Plus only) · The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.
+- [Guest world validation and install](lan-world.md) (Plus only) · The guest validates the changes of a world snapshot, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
+- [Host action delivery](lan-action.md) (Plus only) · Action receipt enforces the per-second window and the guest's permission before dispatching a world command.
+- [Host snapshot publication](lan-publish.md) (Plus only) · The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.
+- [LAN match outcome](lan-outcome.md) (Plus only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
+- [LAN peer connection](lan-peer.md) (Plus only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
+- [LAN save envelope](lan-save-check.md) (Plus only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
+- [Sharing the pointer](lan-pointer-share.md) (Plus only) · Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.
+- [Showing the other pointer](lan-pointer-view.md) (Plus only) · The other player's pointer glides to its newest place as an arrow in the company's color with the name below.
+- [Sounds of both players](lan-sound.md) (Plus only) · Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.
 
 ## Notes
 

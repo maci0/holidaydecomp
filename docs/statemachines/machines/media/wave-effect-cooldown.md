@@ -6,7 +6,7 @@ Generated from [`data/media/wave-effect-cooldown.json`](../../data/media/wave-ef
 
 Each sound effect has a replay countdown. The playback routine resolves aliases before checking readiness, and actor updates decrement positive countdowns.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/wave-effect-cooldown) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/wave-effect-cooldown)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/wave-effect-cooldown) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/wave-effect-cooldown)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

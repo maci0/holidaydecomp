@@ -6,7 +6,7 @@ Generated from [`data/objects/sabotage-window.json`](../../data/objects/sabotage
 
 The German build's sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/sabotage-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/sabotage-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/sabotage-window) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/sabotage-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

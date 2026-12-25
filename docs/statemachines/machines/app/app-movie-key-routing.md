@@ -6,7 +6,7 @@ Generated from [`data/app/app-movie-key-routing.json`](../../data/app/app-movie-
 
 While a full-screen movie plays, keyboard focus sits on the invisible TDummyForm. Its FormKeyDown forwards every key to the ending form when that form is visible, otherwise to the background form, whose handler skips the logo or title movie when the startup timer is at tag 410 or 1113.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-movie-key-routing) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-movie-key-routing)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-movie-key-routing) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-movie-key-routing)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

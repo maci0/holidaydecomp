@@ -6,7 +6,7 @@ Generated from [`data/app/app-startup-sequencer.json`](../../data/app/app-startu
 
 THintergrund.Timer1Timer is a case over Timer1.Tag that walks the program from the company logo movie through the title music, splash bitmap and start window, then (after the start window sets tag 1000) through the title movie, map generation, resource loading and the hand-over to the main screen. Each step stores the next tag and a delay in Timer1.Interval.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-startup-sequencer) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-startup-sequencer)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-startup-sequencer) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-startup-sequencer)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
