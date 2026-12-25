@@ -1,10 +1,12 @@
 program LAUNCHCHECK;
-{ build.sh runs this after each build. It opens a lobby on this computer for about a second and makes small game folders in
-  the temporary folder. }
+{ build.sh runs this after each build. It opens a lobby on this computer for about a second, makes small game folders in
+  the temporary folder and opens the launcher's window for a few seconds, with settings of its own. }
 {$APPTYPE CONSOLE}
+{$R LAUNCHER.RES}
 
-uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS',
-  PAINT in 'PAINT.PAS', TUNNEL in 'TUNNEL.PAS';
+uses Windows, Messages, WinSock, SysUtils, Classes, FileCtrl, Forms, ASSETS in 'ASSETS.PAS', FLAT in 'FLAT.PAS',
+  GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS', MAINWIN in 'MAINWIN.PAS', PAINT in 'PAINT.PAS', TUNNEL in 'TUNNEL.PAS',
+  WORK in 'WORK.PAS';
 
 type
   TEars = class
@@ -360,6 +362,41 @@ begin
   Stream.Free;
 end;
 
+{ Difference of brightness as in WCAG 2: 4.5 is enough for small text. }
+function Contrast(Ink, Paper: TInk): Double;
+
+  function Light(Ink: TInk): Double;
+  const
+    Weights: array[0..2] of Double = (0.0722, 0.7152, 0.2126);
+  var
+    I: Integer;
+    Part: Double;
+  begin
+    Result := 0;
+    for I := 0 to 2 do
+    begin
+      Part := (Ink shr (8 * I) and $FF) / 255;
+      if Part <= 0.03928 then Part := Part / 12.92 else Part := Exp(Ln((Part + 0.055) / 1.055) * 2.4);
+      Result := Result + Weights[I] * Part;
+    end;
+  end;
+
+var
+  A, B: Double;
+begin
+  A := Light(Ink) + 0.05;
+  B := Light(Paper) + 0.05;
+  if A > B then Result := A / B else Result := B / A;
+end;
+
+procedure CheckInks;
+begin
+  Check(Abs(Contrast(ikFoam, 0) - 21) < 0.01, 'contrast of black and white');
+  Check((Contrast(ikSoft, ikFoam) >= 4.5) and (Contrast(ikSoft, ikSand) >= 4.5), 'labels can be read');
+  Check((Contrast(ikCoralDeep, ikFoam) >= 4.5) and (Contrast(ikInk, ikCoral) >= 4.5) and
+    (Contrast(ikInk, ikCoralLight) >= 4.5), 'errors and the main button can be read');
+end;
+
 procedure CheckPrograms;
 const
   Names: array[0..3] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
@@ -552,6 +589,32 @@ begin
   Result := True;
 end;
 
+procedure MakeSource(const Folder: string; Free: Boolean);
+const
+  Movies: array[0..23] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE', 'ABSURFER',
+    'HAITAUCH', 'MISS', 'OEL', 'PIRANHAS', 'PLEITE', 'RATTEN', 'SAUFBIER', 'SPRENG', 'TITEL', 'TENNIS', 'ABFRIES', 'ABCAMPER',
+    'ABBBONLY', 'ABPRWUND', 'ABHURRY', 'ABCHALLE');
+var
+  I: Integer;
+  Asset: TAssetType;
+begin
+  MakeFile(Folder + '\TEXTE\START.TXT', 5);
+  MakeFile(Folder + '\GRAFIK\FONT.BMP', 5);
+  MakeFile(Folder + '\MAPS\TUTORIAL.MAP', 5);
+  MakeFile(Folder + '\MUSIK\HOLIDAY.MID', 5);
+  MakeFile(Folder + '\SZENARIO\GELD.HIS', 5);
+  for I := Low(Movies) to High(Movies) do MakeFile(Folder + '\FILMHI\' + Movies[I] + '.AVI', 5);
+  { Some of the files above mark a type, by their size. }
+  for Asset := Low(TAssetType) to High(TAssetType) do
+    if Free then MakeFile(Folder + '\' + MarkNames[Asset], 100)
+    else MakeFile(Folder + '\' + MarkNames[Asset], MarkSizes[Asset]);
+  if not Free then Exit;
+  MakeFile(Folder + '\UPGRADE\DATWIN1D.BMP', 5);
+  MakeFile(Folder + '\UPGRADE\SZENARIO.TXT', 5);
+  MakeFile(Folder + '\DEUTSCH\START.TXT', 5);
+  MakeFile(Folder + '\SPRACHE1\ALARM.WAV', 5);
+end;
+
 procedure AddTestPrograms(const Folder: string);
 begin
   MakeFile(Folder + '\HOLIDAYPLUS.EXE', 9);
@@ -565,9 +628,6 @@ end;
 { The choice of original and free files on the Play page. }
 procedure CheckMixes;
 const
-  Movies: array[0..23] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE', 'ABSURFER',
-    'HAITAUCH', 'MISS', 'OEL', 'PIRANHAS', 'PLEITE', 'RATTEN', 'SAUFBIER', 'SPRENG', 'TITEL', 'TENNIS', 'ABFRIES', 'ABCAMPER',
-    'ABBBONLY', 'ABPRWUND', 'ABHURRY', 'ABCHALLE');
   { As in the setup of a player who has the German CD and the free version. }
   Mixed = [atMovies, atSpeech, atRules];
 var
@@ -582,28 +642,6 @@ var
   Quiet: TQuiet;
 
   { A source with every file that an installation needs. }
-  procedure MakeSource(const Folder: string; Free: Boolean);
-  var
-    I: Integer;
-    Asset: TAssetType;
-  begin
-    MakeFile(Folder + '\TEXTE\START.TXT', 5);
-    MakeFile(Folder + '\GRAFIK\FONT.BMP', 5);
-    MakeFile(Folder + '\MAPS\TUTORIAL.MAP', 5);
-    MakeFile(Folder + '\MUSIK\HOLIDAY.MID', 5);
-    MakeFile(Folder + '\SZENARIO\GELD.HIS', 5);
-    for I := Low(Movies) to High(Movies) do MakeFile(Folder + '\FILMHI\' + Movies[I] + '.AVI', 5);
-    { Some of the files above mark a type, by their size. }
-    for Asset := Low(TAssetType) to High(TAssetType) do
-      if Free then MakeFile(Folder + '\' + MarkNames[Asset], 100)
-      else MakeFile(Folder + '\' + MarkNames[Asset], MarkSizes[Asset]);
-    if not Free then Exit;
-    MakeFile(Folder + '\UPGRADE\DATWIN1D.BMP', 5);
-    MakeFile(Folder + '\UPGRADE\SZENARIO.TXT', 5);
-    MakeFile(Folder + '\DEUTSCH\START.TXT', 5);
-    MakeFile(Folder + '\SPRACHE1\ALARM.WAV', 5);
-  end;
-
   function Choice(Original: TAssetTypes; Build: TBuild = gbPlus; German: Boolean = True): TChoice;
   begin
     Result := Installer.Choose(Games, 0, Original, Build, German, Game, Lack);
@@ -885,6 +923,272 @@ begin
   closesocket(Socket);
 end;
 
+{ Calls of the launcher's own code that can wait for a disk, the registry, the network or another program. While Watching is
+  on, those of the main thread are noted in Calls. }
+const
+  Watched: array[0..38] of string = ('CreateFileA', 'CreateFileW', 'ReadFile', 'WriteFile', 'FindFirstFileA',
+    'GetFileAttributesA', 'GetFileAttributesExA', 'SetFileAttributesA', 'CreateDirectoryA', 'RemoveDirectoryA',
+    'DeleteFileA', 'MoveFileA', 'MoveFileExA', 'CopyFileA', 'GetPrivateProfileStringA', 'WritePrivateProfileStringA',
+    'GetDriveTypeA', 'GetLogicalDrives', 'GetVolumeInformationA', 'GetDiskFreeSpaceA', 'SearchPathA', 'LoadLibraryA',
+    'CreateProcessA', 'WaitForSingleObject', 'Sleep', 'RegOpenKeyExA', 'RegCreateKeyExA', 'RegQueryValueExA',
+    'ShellExecuteA', 'SHBrowseForFolder', 'socket', 'bind', 'send', 'sendto', 'recv', 'recvfrom', 'connect',
+    'gethostbyname', 'gethostname');
+  LastFileCall = 20; { in Watched }
+  Libraries: array[0..3] of string = ('kernel32.dll', 'advapi32.dll', 'shell32.dll', 'wsock32.dll');
+var
+  Watching: Boolean;
+  Calls: string;
+
+procedure NoteCall(Index: Integer);
+begin
+  if Watching and (GetCurrentThreadId = MainThreadID) then Calls := Calls + ' ' + Watched[Index];
+end;
+
+{ Sends the calls through NoteCall: each one gets a few instructions that report it and go on to the function. }
+procedure WatchCalls;
+type
+  TDetour = packed record
+    PushAll: Word; { pushfd, pushad }
+    LoadIndex: Byte;
+    Index: Integer;
+    LoadNote: Byte;
+    Note: Pointer;
+    CallNote: Word;
+    PopAll: Word;
+    Push: Byte;
+    Target: Pointer;
+    Return: Byte;
+  end;
+  TDetours = array[Low(Watched)..High(Watched)] of TDetour;
+  TImport = packed record
+    Names, Stamp, Forwarder, Library_, Entries: DWORD;
+  end;
+var
+  Detours: ^TDetours;
+  I, J: Integer;
+  Header: PImageNtHeaders;
+  Import: ^TImport;
+  Entry: ^Pointer;
+  Found: Integer;
+  Old: DWORD;
+begin
+  Detours := VirtualAlloc(nil, SizeOf(TDetours), MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+  for I := Low(Watched) to High(Watched) do
+    with Detours[I] do
+    begin
+      PushAll := $609C;
+      LoadIndex := $B8;
+      Index := I;
+      LoadNote := $BA;
+      Note := @NoteCall;
+      CallNote := $D2FF;
+      PopAll := $9D61;
+      Push := $68;
+      Return := $C3;
+      Target := nil;
+      for J := Low(Libraries) to High(Libraries) do
+        if Target = nil then Target := GetProcAddress(GetModuleHandle(PChar(Libraries[J])), PChar(Watched[I]));
+    end;
+  Found := 0;
+  Header := Pointer(HInstance + DWORD(PImageDosHeader(HInstance)._lfanew));
+  Import := Pointer(HInstance + Header.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
+  while Import.Library_ <> 0 do
+  begin
+    Entry := Pointer(HInstance + Import.Entries);
+    while Entry^ <> nil do
+    begin
+      for I := Low(Watched) to High(Watched) do
+        if Entry^ = Detours[I].Target then
+        begin
+          VirtualProtect(Entry, SizeOf(Pointer), PAGE_READWRITE, Old);
+          Entry^ := @Detours[I];
+          Inc(Found);
+          Break;
+        end;
+      Inc(Entry);
+    end;
+    Inc(Import);
+  end;
+  Check(Found >= 20, 'the watch over files, found ' + IntToStr(Found));
+  Calls := '';
+  Watching := True;
+  FileExists('LAUNCHER.INI');
+  Watching := False;
+  Check(Pos('FindFirstFileA', Calls) + Pos('GetFileAttributesA', Calls) > 0, 'the watch over files');
+end;
+
+{ The window in use: a click changes the picture once and at once, and waits for nothing. }
+procedure CheckWindow;
+const
+  WM_MOUSELEAVE = $02A3;
+var
+  Base: string;
+  Form: TMainForm;
+  Timers: Integer;
+  Shot: TSheet;
+  Whole: TRect;
+
+  procedure Pump(Time: DWORD);
+  var
+    Start: DWORD;
+    Msg: TMsg;
+  begin
+    Start := GetTickCount;
+    repeat
+      while PeekMessage(Msg, 0, 0, 0, PM_REMOVE) do
+      begin
+        if Msg.message = WM_TIMER then Inc(Timers);
+        TranslateMessage(Msg);
+        DispatchMessage(Msg);
+      end;
+      SleepEx(5, False);
+    until GetTickCount - Start > Time;
+  end;
+
+  { Until no job and no timer is running. }
+  procedure Settle;
+  var
+    Passes, Rounds: Integer;
+  begin
+    Rounds := 0;
+    repeat
+      Passes := Form.Passes;
+      Timers := 0;
+      Pump(200);
+      Inc(Rounds);
+    until (Passes = Form.Passes) and (Timers = 0) and Form.AtRest or (Rounds = 100);
+    Check(Rounds < 100, 'a window at rest');
+  end;
+
+  { The first one in sight. }
+  function Item(Kind: TFlatKind; const Caption: string): TFlat;
+  var
+    I: Integer;
+  begin
+    for I := 0 to Form.ComponentCount - 1 do
+      if Form.Components[I] is TFlat then
+      begin
+        Result := TFlat(Form.Components[I]);
+        if Result.Visible and (Result.Kind = Kind) and ((Caption = '') or (Result.Caption = Caption)) then Exit;
+      end;
+    raise Exception.Create('The window lacks ' + Caption);
+  end;
+
+  { Since Shot. A partial drawing can round the edge of a shape differently, by one step of a color. }
+  function Changed: Boolean;
+  var
+    I, Part: Integer;
+  begin
+    Result := True;
+    for I := 0 to Desk.Width * Desk.Height - 1 do
+      if Desk.Inks[I] <> Shot.Inks[I] then
+        for Part := 0 to 2 do
+          if Abs(Integer(Desk.Inks[I] shr (8 * Part) and $FF) - Integer(Shot.Inks[I] shr (8 * Part) and $FF)) > 1 then Exit;
+    Result := False;
+  end;
+
+  { Passes is how often the picture may change: once when the button goes down, once when it goes up. Later tells whether
+    the click starts something that reports after it. }
+  procedure Click(Item: TFlat; Passes: Integer; const What: string; Later: Boolean = False);
+  var
+    Place, Before: Integer;
+  begin
+    Place := MakeLong(Px(Item.X + Item.W / 2), Px(Item.Y + Item.H / 2));
+    Calls := '';
+    Watching := True;
+    Before := Form.Passes;
+    SendMessage(Form.Handle, WM_MOUSEMOVE, 0, Place);
+    Check(Form.Passes <= Before + 1, What + ': the mouse draws once');
+    Before := Form.Passes;
+    SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, Place);
+    SendMessage(Form.Handle, WM_LBUTTONUP, 0, Place);
+    Watching := False;
+    Check(Form.Passes = Before + Passes, Format('%s: drawn %d times', [What, Form.Passes - Before]));
+    Check(Calls = '', What + ' waits for' + Calls);
+    { The real mouse is elsewhere, and Windows would tell the window later. }
+    SendMessage(Form.Handle, WM_MOUSELEAVE, 0, 0);
+    Before := Form.Passes;
+    Shot.Take(Desk, Whole);
+    Pump(300);
+    Check(Later or not Changed, Format('%s: drawn %d times more after it', [What, Form.Passes - Before]));
+  end;
+
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  I: Integer;
+  Settings: TSettings;
+  Nothing: TStringList;
+  Probe: HWND;
+begin
+  Probe := CreateWindow('STATIC', '', WS_POPUP, 0, 0, 10, 10, 0, 0, HInstance, nil);
+  if Probe = 0 then
+  begin
+    WriteLn('Without a screen the window was not checked.');
+    Exit;
+  end;
+  DestroyWindow(Probe);
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Base := WithSlash(Buffer) + 'launchwin' + IntToStr(GetCurrentProcessId);
+  Nothing := TStringList.Create;
+  Form := nil;
+  Shot := nil;
+  try
+    { Two complete games, and a user of its own. }
+    MakeSource(Base + '\games\one', False);
+    MakeSource(Base + '\games\two', True);
+    AddTestPrograms(Base + '\games\one');
+    AddTestPrograms(Base + '\games\two');
+    PrepareFolder(Base + '\games\one');
+    PrepareFolder(Base + '\games\two');
+    SetEnvironmentVariable('APPDATA', PChar(Base));
+    SetEnvironmentVariable('LOCALAPPDATA', PChar(Base));
+    SetEnvironmentVariable('USERPROFILE', PChar(Base));
+    ForceDirectories(Base + '\' + HomeFolder);
+    Settings := DefaultSettings;
+    Settings.German := True;
+    Settings.PlayerName := 'Anna';
+    Settings.Folder := Base + '\games\one';
+    Nothing.Add(Base + '\games');
+    Check(Remember(Base + '\' + HomeFolder + '\LAUNCHER.INI', '', Settings, Nothing, Nothing), 'settings for the window');
+    WatchCalls;
+    { The window reads nothing itself. It waits a moment for the thread that does. }
+    Calls := '';
+    Watching := True;
+    Application.CreateForm(TMainForm, Form);
+    Form.Show;
+    Watching := False;
+    for I := Low(Watched) to LastFileCall do
+      Check(Pos(' ' + Watched[I] + ' ', Calls + ' ') = 0, 'the start calls ' + Watched[I]);
+    Settle;
+    Whole := Rect(0, 0, Desk.Width, Desk.Height);
+    Shot := TSheet.Create(Whole.Right, Whole.Bottom);
+    Check(Item(fkDrop, '').Caption = 'Original, deutsch', 'the game of the window: ' + Item(fkDrop, '').Caption);
+    Click(Item(fkTab, 'Einstellungen'), 1, 'settings');
+    Click(Item(fkTab, 'Installieren'), 1, 'installation');
+    Click(Item(fkTab, 'Mehrspieler'), 1, 'multiplayer');
+    Click(Item(fkTab, 'Spielen'), 1, 'play');
+    Click(Item(fkChoice, 'Frei'), 1, 'free files');
+    Check(Pos('Frei', Item(fkDrop, '').Caption) = 1, 'the free game: ' + Item(fkDrop, '').Caption);
+    Click(Item(fkChoice, 'Original'), 1, 'original files');
+    Click(Item(fkDrop, ''), 1, 'an opened list');
+    Click(Item(fkDrop, ''), 1, 'a closed list');
+    Click(Item(fkChoice, 'Mischen'), 1, 'a mix');
+    Click(Item(fkChoice, 'Original'), 1, 'the original files again');
+    Click(Item(fkChoice, 'English'), 1, 'English');
+    Click(Item(fkChoice, 'Deutsch'), 1, 'German');
+    Settle;
+    { The programs of the test cannot run, so that Play ends with a message. }
+    Click(Item(fkStub, 'Spielen'), 2, 'the main button', True);
+  finally
+    Watching := False;
+    Form.Free;
+    Shot.Free;
+    GermanMessages := False;
+    Nothing.Free;
+    RemoveTree(Base);
+  end;
+end;
+
 function NewLobby(var Ears: TEars): TLobby;
 begin
   Ears := TEars.Create;
@@ -900,12 +1204,14 @@ begin
   CheckMemory;
   CheckMoves;
   CheckPaint;
+  CheckInks;
   CheckPrograms;
   CheckTunnel;
   try
     CheckData;
     CheckMixes;
     CheckProtocol;
+    CheckWindow;
   except
     on E: Exception do Check(False, E.Message);
   end;
