@@ -23,7 +23,7 @@ class OverviewStateTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/overview-state-test"
         work.mkdir(parents=True, exist_ok=True)
-        unit = ("unit BMATCHU;{$F+}interface\nuses ExtCtrls,Graphics;\ntype\n"
+        unit = ("unit BMATCHU;{$F+}interface\nuses WinTypes,ExtCtrls,Graphics;\ntype\n"
                 "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n"
                 + body.splitlines()[0] + "\nvar ProbeFile:file;ProbeObj:TOverviewWindowView;\nimplementation\n" + body + "\nend.\n")
         (work / "BMATCHU.PAS").write_text(unit)

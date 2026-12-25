@@ -34,7 +34,7 @@ class OverviewFilesTest(unittest.TestCase):
         work = ROOT / (".scratch/files-test-" + unit.lower())
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
+            "unit BMATCHU;{$F+}interface\nuses WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
             "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n" + declaration
             + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
             + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")

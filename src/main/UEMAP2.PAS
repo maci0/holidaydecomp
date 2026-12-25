@@ -9,22 +9,6 @@ interface
 uses {$IFDEF HD_WIN32}UIBASE, {$ENDIF}WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
 
 type
-  TOverviewScrollTimerTag = packed record
-    LeadingComponentFields: array[0..11] of Byte;
-    Direction: Word;
-    TagHighWord: Word;
-  end;
-  POverviewScrollTimerTag = ^TOverviewScrollTimerTag;
-  TOverviewVerticalTimerView = packed record
-    FormAndLeadingImages: array[0..399] of Byte;
-    Timer: POverviewScrollTimerTag;
-  end;
-  POverviewVerticalTimerView = ^TOverviewVerticalTimerView;
-  TOverviewHorizontalTimerView = packed record
-    FormThroughVerticalTimer: array[0..403] of Byte;
-    Timer: POverviewScrollTimerTag;
-  end;
-  POverviewHorizontalTimerView = ^TOverviewHorizontalTimerView;
   TOverviewControlBounds = packed record Left, Top, Right, Bottom: Word; end;
   TOverviewLayoutBounds = array[0..1, 0..21] of TOverviewControlBounds;
   POverviewLayoutBounds = ^TOverviewLayoutBounds;
@@ -55,11 +39,7 @@ type
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
-{$IFDEF HD_WIN32}
     HeadingDragOffset, HeadingDragCursor: TPoint;
-{$ELSE}
-    HeadingDragOffsetBytes: array[0..7] of Byte;
-{$ENDIF}
     HorizontalThumbGrabX: SmallInt;
     VerticalThumbGrabY: Word;
     VerticalScrollMaximum, VerticalScrollMinimum: SmallInt;
@@ -118,11 +98,7 @@ type
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
-{$IFDEF HD_WIN32}
     HeadingDragOffset, HeadingDragCursor: TPoint;
-{$ELSE}
-    HeadingDragOffsetBytes: array[0..7] of Byte;
-{$ENDIF}
     HorizontalThumbGrabX: SmallInt;
     VerticalThumbGrabY: Word;
     VerticalScrollMaximum, VerticalScrollMinimum: SmallInt;
@@ -1252,11 +1228,7 @@ end;
 { ADDRESS: MAIN 0x0017216e }
 procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
 begin
-{$IFDEF HD_WIN32}
-  case NSScrolltimer.Tag of
-{$ELSE}
-  case POverviewVerticalTimerView(Self)^.Timer^.Direction of
-{$ENDIF}
+  case Word(NSScrolltimer.Tag) of
     0: ;
     1: StepOverviewVerticalScroll(-5, POverviewWindowView(Self)^);
     2: StepOverviewVerticalScroll(-30, POverviewWindowView(Self)^);
@@ -1467,11 +1439,7 @@ end;
 { ADDRESS: MAIN 0x001728e5 }
 procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
 begin
-{$IFDEF HD_WIN32}
-  case WOScrolltimer.Tag of
-{$ELSE}
-  case POverviewHorizontalTimerView(Self)^.Timer^.Direction of
-{$ENDIF}
+  case Word(WOScrolltimer.Tag) of
     0: ;
     1: StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
     2: StepOverviewHorizontalScroll(-30, POverviewWindowView(Self)^);
@@ -1805,12 +1773,6 @@ end;
 
 { ADDRESS: MAIN 0x001737f5 }
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TOverviewPanAnchorView = packed record
-    Prefix: array[0..459] of Byte;
-    X, Y: Integer;
-  end;
-  POverviewPanAnchorView = ^TOverviewPanAnchorView;
 var
   UnusedFrameLong: LongInt;
   CursorPos: TPoint;
@@ -1842,17 +1804,17 @@ begin
     with POverviewWindowView(Self)^ do
       PanOverviewMap(X - MapImageWidth div 2, Y - MapImageHeight div 2, POverviewWindowView(Self)^);
 {$ELSE}
-    POverviewPanAnchorView(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
+    POverviewWindowView(Self)^.PanAnchorX := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
       TImage(POverviewWindowView(Self)^.MapImage).Left +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Right) -
         Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Left)) div 2;
-    POverviewPanAnchorView(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top +
+    POverviewWindowView(Self)^.PanAnchorY := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top +
       TImage(POverviewWindowView(Self)^.MapImage).Top +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Bottom) -
         Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
     WinProcs.GetCursorPos(CursorPos);
-    PanOverviewMap(-POverviewPanAnchorView(Self)^.X + CursorPos.X, -POverviewPanAnchorView(Self)^.Y + CursorPos.Y,
-      POverviewWindowView(Self)^);
+    PanOverviewMap(-POverviewWindowView(Self)^.PanAnchorX + CursorPos.X,
+      -POverviewWindowView(Self)^.PanAnchorY + CursorPos.Y, POverviewWindowView(Self)^);
 {$ENDIF}
     SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
     TImage(POverviewWindowView(Self)^.MapImage).Refresh;
@@ -1939,19 +1901,11 @@ begin
   else
   begin
     State.PressedControl := 1;
-{$IFDEF HD_WIN32}
     WinProcs.GetCursorPos(State.HeadingDragOffset);
     State.HeadingDragOffset.X := State.HeadingDragOffset.X -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     State.HeadingDragOffset.Y := State.HeadingDragOffset.Y -
       TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
-{$ELSE}
-    WinProcs.GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
-    PPoint(@State.HeadingDragOffsetBytes)^.X := PPoint(@State.HeadingDragOffsetBytes)^.X -
-      TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
-    PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
-      TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
-{$ENDIF}
     TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     State.HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
@@ -1959,31 +1913,15 @@ end;
 
 { ADDRESS: MAIN 0x00173c9b }
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-{$IFNDEF HD_WIN32}
-type
-  TOverviewHeadingDragView = packed record
-    Prefix: array[0..435] of Byte;
-    DragOffset, Cursor: TPoint;
-  end;
-  POverviewHeadingDragView = ^TOverviewHeadingDragView;
-{$ENDIF}
 begin
   if ssLeft in Shift then
     if State.PressedControl = 1 then
     begin
-{$IFDEF HD_WIN32}
       WinProcs.GetCursorPos(State.HeadingDragCursor);
-      Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
-        GFX.MaxInt32(0, State.HeadingDragCursor.X - State.HeadingDragOffset.X));
-      Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
-        GFX.MaxInt32(0, State.HeadingDragCursor.Y - State.HeadingDragOffset.Y));
-{$ELSE}
-      WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.DragOffset.X))));
+        GFX.MaxInt32(0, LongInt(State.HeadingDragCursor.X - State.HeadingDragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.Y - POverviewHeadingDragView(Self)^.DragOffset.Y))));
-{$ENDIF}
+        GFX.MaxInt32(0, LongInt(State.HeadingDragCursor.Y - State.HeadingDragOffset.Y))));
     end;
 end;
 
@@ -2343,8 +2281,8 @@ begin
   WriteSavedPoint(Stream, Window.HeadingDragOffset);
   WriteSavedPoint(Stream, Window.HeadingDragCursor);
 {$ELSE}
-  BlockWrite(Stream, Window.HeadingDragOffsetBytes[0], 4);
-  BlockWrite(Stream, Window.HeadingDragOffsetBytes[4], 4);
+  BlockWrite(Stream, Window.HeadingDragOffset, 4);
+  BlockWrite(Stream, Window.HeadingDragCursor, 4);
 {$ENDIF}
   BlockWrite(Stream, Window.HorizontalThumbGrabX, 2);
   BlockWrite(Stream, Window.VerticalThumbGrabY, 2);
@@ -2382,8 +2320,8 @@ begin
   ReadSavedPoint(Stream, Window.HeadingDragOffset);
   ReadSavedPoint(Stream, Window.HeadingDragCursor);
 {$ELSE}
-  BlockRead(Stream, Window.HeadingDragOffsetBytes[0], 4);
-  BlockRead(Stream, Window.HeadingDragOffsetBytes[4], 4);
+  BlockRead(Stream, Window.HeadingDragOffset, 4);
+  BlockRead(Stream, Window.HeadingDragCursor, 4);
 {$ENDIF}
   BlockRead(Stream, Window.HorizontalThumbGrabX, 2);
   BlockRead(Stream, Window.VerticalThumbGrabY, 2);
