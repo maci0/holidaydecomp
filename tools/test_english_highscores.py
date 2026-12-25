@@ -27,7 +27,7 @@ def _fixture():
                    "Ofs(MAP.MapScenarioSoundPathStorage[$150])", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.TextFilesDirectory)",
                    "SizeOf(DATMENU.THighScoreEntry)", "SizeOf(DATMENU.TLegacyHighScoreTable) div 10",
                    "SizeOf(DATMENU.THighScoreTable) div 10", "SizeOf(DATMENU.TLegacyHighScoreTable)",
-                   "SizeOf(DATMENU.THighScoreTable)", "SizeOf(DATMENU.TScoreControlView)"]
+                   "SizeOf(DATMENU.THighScoreTable)", "Ofs(HIGHSCOR.Thighscoreform(nil).ReturnToOptions) + 1"]
     categories = (1, 2, 3, 4, 5, 6, 0, 8, 9, 10, 11, 12, 13)
     expressions += [f"Ofs(HIGHSCOR.ScoreCategory{category}VMT)" for category in categories]
     expressions += ["SizeOf(HIGHSCOR.TNativeHighScoreCategory1Toggle)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",
@@ -45,7 +45,7 @@ def _fixture():
         program = work / "SCORES.DPR"
         program.write_text("""program Scores; {$F+}
 uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, UIBASE, Forms, ExtCtrls, Graphics, Controls, SysUtils;
-var Captured: array[0..39] of Word; Window: DATVIEWS.THighScoreFormView;
+var Captured: array[0..39] of Word;
  F:file; T:Text; S,Other:string; Buffer,OtherBuffer:array[0..66]of Byte;
  P:Pointer; IoStatus:Integer; Toggle:UIBASE.TBitmapToggle;
  ExtendedToggle:UIBASE.TExtendedBitmapToggle; Button:UIBASE.TBitmapButton;
@@ -95,14 +95,14 @@ procedure ProbeIntToStr;
 begin Other:=IntToStr(IoStatus); end;
 procedure RetainScores;
 begin
- HIGHSCOR.ReadHighScoreFiles(@Window); HIGHSCOR.WriteHighScoreFiles(@Window);
- HIGHSCOR.LoadHighScoreCaptions(@Window);
- HIGHSCOR.InitializeHighScoreResources(@Window);
- HIGHSCOR.ReleaseHighScoreResources(@Window);
- HIGHSCOR.InitializeHighScoreWindow(Window); HIGHSCOR.ShowHighScoreWindow(Window);
- HIGHSCOR.SortAndSaveHighScoreTables(@Window); HIGHSCOR.HideHighScoreWindow(Window);
- HIGHSCOR.RecordCurrentHighScore(S,S,S,1,@Window); HIGHSCOR.RedrawHighScoreRows(@Window);
- HIGHSCOR.ReleaseHighScoreWindowBitmaps(@Window);
+ ScoreForm.ReadHighScoreFiles; ScoreForm.WriteHighScoreFiles;
+ ScoreForm.LoadHighScoreCaptions;
+ ScoreForm.InitializeHighScoreResources;
+ ScoreForm.ReleaseHighScoreResources;
+ ScoreForm.InitializeHighScoreWindow; ScoreForm.ShowHighScoreWindow;
+ ScoreForm.SortAndSaveHighScoreTables; ScoreForm.HideHighScoreWindow;
+ ScoreForm.RecordCurrentHighScore(S,S,S,1); ScoreForm.RedrawHighScoreRows;
+ ScoreForm.ReleaseHighScoreWindowBitmaps;
  ScoreForm.BildMouseDown(nil,mbLeft,[],0,0); ScoreForm.BildMouseUp(nil,mbLeft,[],0,0);
 end;
 begin
@@ -118,10 +118,26 @@ end.
         result = compile_ne(program, workdir=work / "compiler", timeout=config.compile_timeout,
                             extra_args=[*config.cflags.split(), "-GS", "-GD"], map_file=True)
         image, mapping = decompile.Image(result.exe_path), result.map_path.read_text()
+        hs_source = (work / "HIGHSCOR.PAS").read_text(encoding="latin1")
     symbols = {}
     for segment, offset, name in re.findall(
             r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$", mapping, re.M):
         symbols.setdefault(name, set()).add((int(segment, 16), int(offset, 16)))
+    hs_section = re.split(r"Line numbers for highscor\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    hs_points = [(int(line), int(segment, 16), int(offset, 16))
+                 for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", hs_section)]
+    hs_impl = hs_source.index("\nimplementation")
+    for method in ("SortAndSaveHighScoreTables", "HideHighScoreWindow", "RecordCurrentHighScore",
+                   "RedrawHighScoreRows", "ReadHighScoreFiles", "WriteHighScoreFiles",
+                   "ShowHighScoreWindow", "LoadHighScoreCaptions", "InitializeHighScoreWindow",
+                   "ReleaseHighScoreWindowBitmaps", "ReleaseHighScoreResources", "InitializeHighScoreResources"):
+        full = "Thighscoreform." + method
+        match = re.search(rf"^procedure {re.escape(full)}\b", hs_source[hs_impl:], re.M)
+        assert match is not None
+        begin = hs_source.index("\nbegin\n", hs_impl + match.start()) + 1
+        line = hs_source[:begin].count("\n") + 1
+        _, segment, offset = min(point for point in hs_points if point[0] >= line)
+        symbols[full] = {(segment, offset)}
     return image, symbols
 
 
@@ -171,6 +187,9 @@ class EnglishHighScoreTest(unittest.TestCase):
         def unique(name):
             if name in method_targets:
                 return method_targets[name]
+            if name in symbols:
+                self.assertEqual(len(symbols[name]), 1, name)
+                return next(iter(symbols[name]))
             if name.startswith("Thighscoreform."):
                 method = name.split(".")[1]
                 matches = [(segment.index + 1, entry) for segment in image.segments
@@ -224,23 +243,30 @@ class EnglishHighScoreTest(unittest.TestCase):
             self.assertEqual(len(targets), len(offsets), name)
             for target, identity in zip(targets, offsets, strict=True):
                 self.assertEqual(sdk.setdefault(identity, target), target)
-        games = {(14, 0x1ADF): unique("ReadHighScoreFiles"), (14, 0x2493): unique("LoadHighScoreCaptions"),
-                 (14, 0x1E08): unique("WriteHighScoreFiles"), (14, 0x109): unique("SortAndSaveHighScoreTables"),
-                 (14, 0x412): unique("HideHighScoreWindow"), (14, 0x319B): unique("ReleaseHighScoreWindowBitmaps"),
-                 (14, 0x5FF): unique("RedrawHighScoreRows"), (7, 0x353B): unique("DrawBitmapText"),
+        games = {(14, 0x1ADF): unique("Thighscoreform.ReadHighScoreFiles"),
+                 (14, 0x2493): unique("Thighscoreform.LoadHighScoreCaptions"),
+                 (14, 0x1E08): unique("Thighscoreform.WriteHighScoreFiles"),
+                 (14, 0x109): unique("Thighscoreform.SortAndSaveHighScoreTables"),
+                 (14, 0x412): unique("Thighscoreform.HideHighScoreWindow"),
+                 (14, 0x319B): unique("Thighscoreform.ReleaseHighScoreWindowBitmaps"),
+                 (14, 0x5FF): unique("Thighscoreform.RedrawHighScoreRows"),
+                 (7, 0x353B): unique("DrawBitmapText"),
                  (26, 0x666): unique("SelectBitmapToggleAtPoint")}
         # Private runtime edges are identified by independent source operations.
         # This does not compare SDK provider bodies or earn a linked verdict.
-        cases = (("ReadHighScoreFiles", 0x1ADF, 783, 271, 388), ("WriteHighScoreFiles", 0x1E08, 783, 271, 388),
-                 ("LoadHighScoreCaptions", 0x2493, 1214, 447, 770), ("InitializeHighScoreResources", 0x3234, 87, 28, 0),
-                 ("ReleaseHighScoreResources", 0x31ED, 71, 20, 0), ("SortAndSaveHighScoreTables", 0x109, 777, 280, 266),
-                 ("HideHighScoreWindow", 0x412, 73, 27, 0),
+        cases = (("Thighscoreform.ReadHighScoreFiles", 0x1ADF, 783, 271, 388),
+                 ("Thighscoreform.WriteHighScoreFiles", 0x1E08, 783, 271, 388),
+                 ("Thighscoreform.LoadHighScoreCaptions", 0x2493, 1214, 447, 770),
+                 ("Thighscoreform.InitializeHighScoreResources", 0x3234, 87, 28, 0),
+                 ("Thighscoreform.ReleaseHighScoreResources", 0x31ED, 71, 20, 0),
+                 ("Thighscoreform.SortAndSaveHighScoreTables", 0x109, 777, 280, 266),
+                 ("Thighscoreform.HideHighScoreWindow", 0x412, 73, 27, 0),
                  ("THighScoreBackButton.Activate", 0x45B, 29, 12, 0),
                  ("THighScoreCloseButton.Activate", 0x478, 29, 12, 0),
-                 ("RecordCurrentHighScore", 0x495, 200, 83, 768),
+                 ("Thighscoreform.RecordCurrentHighScore", 0x495, 200, 83, 768),
                  ("THighScoreClearButton.Activate", 0x55D, 158, 55, 2),
-                 ("RedrawHighScoreRows", 0x5FF, 495, 180, 260),
-                 ("ReleaseHighScoreWindowBitmaps", 0x319B, 82, 29, 0),
+                 ("Thighscoreform.RedrawHighScoreRows", 0x5FF, 495, 180, 260),
+                 ("Thighscoreform.ReleaseHighScoreWindowBitmaps", 0x319B, 82, 29, 0),
                  ("Thighscoreform.BildMouseDown", 0x328B, 617, 203, 0),
                  ("Thighscoreform.BildMouseUp", 0x34F4, 130, 45, 0))
         for name, start, size, count, frame in cases:
@@ -354,7 +380,7 @@ class EnglishHighScoreTest(unittest.TestCase):
                         site = original.address
                         native_target = native_calls[14, start + site]
                         self.assertIn(native_target, ((26, 0x6FE), (14, 0x5FF)))
-                        expected = clear_calls[0] if native_target == (26, 0x6FE) else unique("RedrawHighScoreRows")
+                        expected = clear_calls[0] if native_target == (26, 0x6FE) else unique("Thighscoreform.RedrawHighScoreRows")
                         self.assertEqual(actual_calls[segment, entry + site], expected)
                         excluded.update(range(site + 1, site + 5))
                 # Every clear receiver offset, its order and the selected value
@@ -406,10 +432,12 @@ class EnglishHighScoreTest(unittest.TestCase):
             self.assertEqual(len(targets), len(identities), name)
             providers.update(zip(identities, targets, strict=True))
         providers.update(zip(((35, 0x15CD), (35, 0x164C)), calls("ProbeFileRead")[:2], strict=True))
-        providers.update({(14, 0x109): unique("SortAndSaveHighScoreTables"), (14, 0x29AC): unique("InitializeHighScoreWindow"),
-                          (14, 0x5FF): unique("RedrawHighScoreRows"), (7, 0x353B): unique("DrawBitmapText")})
-        for name, start, size, count in (("InitializeHighScoreWindow", 0x29AC, 2031, 798),
-                                       ("ShowHighScoreWindow", 0x2117, 866, 287)):
+        providers.update({(14, 0x109): unique("Thighscoreform.SortAndSaveHighScoreTables"),
+                          (14, 0x29AC): unique("Thighscoreform.InitializeHighScoreWindow"),
+                          (14, 0x5FF): unique("Thighscoreform.RedrawHighScoreRows"),
+                          (7, 0x353B): unique("DrawBitmapText")})
+        for name, start, size, count in (("Thighscoreform.InitializeHighScoreWindow", 0x29AC, 2031, 798),
+                                         ("Thighscoreform.ShowHighScoreWindow", 0x2117, 866, 287)):
             with self.subTest(procedure=name):
                 self.assert_binding(start, name, size)
                 segment, entry = unique(name)

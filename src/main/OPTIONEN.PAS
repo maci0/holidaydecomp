@@ -239,8 +239,8 @@ procedure TOptionsScoresButton.Activate;
 var
   HighScoreForm: TControl absolute MAP.HighscoreFormPtr;
 begin
-  HIGHSCOR.ShowHighScoreWindow(DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^);
-  DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
+  HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;
+  HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;
   HighScoreForm.Enabled := True;
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;

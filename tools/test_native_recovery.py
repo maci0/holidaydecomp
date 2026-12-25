@@ -466,6 +466,8 @@ def _linked_symbols():
             ('DATMENU', ('IsValidSaveFileBaseName', 'TFileList.HandlePointerEvent',
                          'TFileList.Activate', 'TFileListUpButton.Activate',
                          'TFileListDownButton.Activate', 'TFileNameInput.Activate')),
+            ('HELP', ('THelpform.InitializeContextHintWindow', 'THelpform.ReleaseContextHintBitmap',
+                      'THelpform.ShowContextHint')),
             ('HIGHSCOR', ('THighScoreCloseButton.Activate',
                          'THighScoreBackButton.Activate',
                          'THighScoreClearButton.Activate',
@@ -475,7 +477,19 @@ def _linked_symbols():
                          'THighScoreCategory4Toggle.Activate',
                          'THighScoreCategory5Toggle.Activate',
                          'THighScoreCategory6Toggle.Activate',
-                         'THighScoreCategory0Toggle.Activate')),
+                         'THighScoreCategory0Toggle.Activate',
+                         'Thighscoreform.SortAndSaveHighScoreTables',
+                         'Thighscoreform.HideHighScoreWindow',
+                         'Thighscoreform.RecordCurrentHighScore',
+                         'Thighscoreform.RedrawHighScoreRows',
+                         'Thighscoreform.ReadHighScoreFiles',
+                         'Thighscoreform.WriteHighScoreFiles',
+                         'Thighscoreform.ShowHighScoreWindow',
+                         'Thighscoreform.LoadHighScoreCaptions',
+                         'Thighscoreform.InitializeHighScoreWindow',
+                         'Thighscoreform.ReleaseHighScoreWindowBitmaps',
+                         'Thighscoreform.ReleaseHighScoreResources',
+                         'Thighscoreform.InitializeHighScoreResources')),
             ('EREIGN', ('MatchesActorEventSite',)),
             ('SCHLUSS', ('RebuildRegionChildReferences', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingQuitButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate', 'TSchlussform.LoadEndingText', 'TSchlussform.InitializeEndingWindow', 'TSchlussform.FreeEndingWindowBitmaps', 'TSchlussform.PlayQuitMovie', 'TSchlussform.ShowQuitMovie', 'TSchlussform.ShowGameOutcomeMovie', 'TSchlussform.ShowEndingSummary', 'TSchlussform.CloseEndingWindow', 'TSchlussform.FinishEndingMovie')),
             ('BAUEN', ('ComputeRandomizedBidBudget', 'ComputeActorAuctionBidLimit', 'MatchesBuildingChoiceRule', 'TryOffsetBuildCoordinate',
@@ -1873,7 +1887,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['HIGHSCOR.InitializeHighScoreWindow']
+        owner, entry = symbols['HIGHSCOR.Thighscoreform.InitializeHighScoreWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(size, 1306)
         body = rebuilt.segments[owner].at(entry, size)
@@ -2243,8 +2257,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['TerrainHeightMap'], (data_segment, 0x5500))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
-        for caller, callee in (('SCHLUSS.TEndingScoresButton.Activate', 'HIGHSCOR.ShowHighScoreWindow'),
-                               ('HIGHSCOR.ShowHighScoreWindow', 'HIGHSCOR.InitializeHighScoreWindow'),
+        for caller, callee in (('SCHLUSS.TEndingScoresButton.Activate', 'HIGHSCOR.Thighscoreform.ShowHighScoreWindow'),
+                               ('HIGHSCOR.Thighscoreform.ShowHighScoreWindow', 'HIGHSCOR.Thighscoreform.InitializeHighScoreWindow'),
                                ('START.TStartLoadButton.Activate', 'LADEN.TLadenForm.InitializeMapLoader')):
             owner, entry = symbols[caller]
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
@@ -5180,7 +5194,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertFalse(any(ins.disp == slot + 1 for ins in actual))
             total += count
         self.assertEqual(total, 34)
-        owner, entry = symbols['HIGHSCOR.HideHighScoreWindow']
+        owner, entry = symbols['HIGHSCOR.Thighscoreform.HideHighScoreWindow']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), 0))
         self.assertEqual(sum(ins.disp == slot + 4 for ins in actual), 1)
@@ -6881,7 +6895,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (18, 0x155B, 731, 236, 'EREIGN.RenderMapToolPreview', []),
                  (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
-                 (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
+                 (8, 0x1B5C, 73, 27, 'HIGHSCOR.Thighscoreform.HideHighScoreWindow', []),
                  (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildReferences', []),
                  (13, 0X2E05, 183, 71, 'SCHLUSS.ReadFirstRegionChildren', []),
                  (13, 0X2EBC, 183, 71, 'SCHLUSS.ReadSecondRegionChildren', []),
@@ -7034,7 +7048,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
                  (8, 0x0192, 178, 60, 'DATMENU.TFileList.HandlePointerEvent', []),
                  (7, 0x36A2, 51, 19, 'LADEN.TLoaderMapList.HandlePointerEvent', []),
-                 (8, 0x3DC7, 230, 90, 'HELP.ShowContextHint', []),
+                 (8, 0x3DC7, 230, 90, 'HELP.THelpform.ShowContextHint', []),
                  (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.Draw', []),
                  (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseDown', []),
                  (2, 0x14F7, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseUp', []),
@@ -7092,7 +7106,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x1BA5, 29, 12, 'HIGHSCOR.THighScoreBackButton.Activate', []),
                  (8, 0x1BC2, 29, 12, 'HIGHSCOR.THighScoreCloseButton.Activate', []),
                  (8, 0x1CA7, 158, 55, 'HIGHSCOR.THighScoreClearButton.Activate', []),
-                 (8, 0x1D49, 495, 180, 'HIGHSCOR.RedrawHighScoreRows', ['...']),
+                 (8, 0x1D49, 495, 180, 'HIGHSCOR.Thighscoreform.RedrawHighScoreRows', ['...']),
                  (8, 0x1F38, 197, 57, 'HIGHSCOR.THighScoreCategory1Toggle.Activate', []),
                  (8, 0x1FFD, 197, 57, 'HIGHSCOR.THighScoreCategory2Toggle.Activate', []),
                  (8, 0x20C2, 197, 57, 'HIGHSCOR.THighScoreCategory3Toggle.Activate', []),
@@ -7100,7 +7114,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x224C, 197, 57, 'HIGHSCOR.THighScoreCategory5Toggle.Activate', []),
                  (8, 0x2311, 197, 57, 'HIGHSCOR.THighScoreCategory6Toggle.Activate', []),
                  (8, 0x23D6, 197, 57, 'HIGHSCOR.THighScoreCategory0Toggle.Activate', []),
-                 (8, 0x2579, 710, 239, 'HIGHSCOR.ShowHighScoreWindow', []),
+                 (8, 0x2579, 710, 239, 'HIGHSCOR.Thighscoreform.ShowHighScoreWindow', []),
                  (13, 0x01B3, 44, 18, 'SCHLUSS.TEndingScoresButton.Activate', []),
                  (13, 0x1593, 128, 43, 'SCHLUSS.TSchlussform.CloseEndingWindow', []),
                  (13, 0x0180, 51, 17, 'SCHLUSS.TEndingResumeButton.Activate', []),
@@ -7352,7 +7366,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          bytes(v for i, v in enumerate(packets[0]) if i not in fields))
         for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEMAP2.Far201C', 'UEMAP2.Far17E1', 'ANIM.Far68B9', 'ANIM.Far68F9'):
             self.assertNotIn(obsolete, symbols)
-        highscor_owner = symbols['HELP.ShowContextHint'][0]
+        highscor_owner = symbols['HELP.THelpform.ShowContextHint'][0]
         date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))
         initializer = next(f for f in decompile.discover(rebuilt.segments[highscor_owner])
                            if f.offset == date_methods['FormShow'])
@@ -7863,8 +7877,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
-        self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^);', body)
-        self.assertIn('DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
+        self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;', body)
+        self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;', body)
         self.assertIn('HighScoreForm.Enabled := True;', body)
         self.assertIn('TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;', body)
 

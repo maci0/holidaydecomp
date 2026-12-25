@@ -14,52 +14,6 @@ uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, 
 {$ENDIF}
 
 type
-{$IFDEF ENGLISH}
-  TImageBitmapFormView = DATVIEWS.TImageBitmapFormView;
-  PImageBitmapFormView = DATVIEWS.PImageBitmapFormView;
-  THighScoreFormView = DATVIEWS.THighScoreFormView;
-  PHighScoreFormView = DATVIEWS.PHighScoreFormView;
-{$ELSE}
-  TImageBitmapFormView = packed record
-    FormFields: array[0..VclFormBytes - 1] of Byte;
-    Image: TImage;
-    Bitmap: TBitmap;
-    HintKind: ShortInt;
-  end;
-  PImageBitmapFormView = ^TImageBitmapFormView;
-  THighScoreFormView = packed record
-    FormAndImageFields: array[0..VclFormBytes + 3] of Byte;
-    ActionButtonBitmap: Pointer;
-    PressedActionButtonBitmap: Pointer;
-    CategoryToggleBitmap: Pointer;
-    SelectedCategoryToggleBitmap: Pointer;
-    ButtonsAndCategoryToggles: array[0..2807 + 10 * ControlExtraBytes] of Byte;
-    HighScoreBackgroundBitmap: Pointer;
-    ReturnToOptions: Byte;
-  end;
-  PHighScoreFormView = ^THighScoreFormView;
-{$ENDIF}
-  TScoreControlView = packed record
-    SkippedBeforeControls: array[1..VclFormBytes + 20] of Byte;
-    CloseButton, BackButton, ClearButton: UIBASE.TBitmapButton;
-    Category1Toggle, Category2Toggle, Category3Toggle: UIBASE.TExtendedBitmapToggle;
-    Category4Toggle, Category5Toggle, Category6Toggle: UIBASE.TExtendedBitmapToggle;
-    Category0Toggle: UIBASE.TExtendedBitmapToggle;
-{$IFDEF ENGLISH}
-    Category8Toggle, Category9Toggle, Category10Toggle: UIBASE.TExtendedBitmapToggle;
-    Category11Toggle, Category12Toggle, Category13Toggle: UIBASE.TExtendedBitmapToggle;
-{$ENDIF}
-    HighScoreBackgroundBitmap: Pointer;
-    ReturnToOptions: Byte;
-  end;
-  PScoreControlView = ^TScoreControlView;
-const
-{$IFDEF ENGLISH}
-  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = VclFormBytes + 4525 + 16 * ControlExtraBytes);
-{$ELSE}
-  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = VclFormBytes + 2833 + 10 * ControlExtraBytes);
-{$ENDIF}
-type
   PByteValue = ^Byte;
   PPointerSlot = ^Pointer;
   PFileNameNode = ^TFileNameNode;

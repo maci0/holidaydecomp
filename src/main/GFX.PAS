@@ -1829,9 +1829,9 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(94);
   BAUMENU.ResetMidiPlaylist;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(96);
-  HELP.InitializeContextHintWindow(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
+  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).InitializeContextHintWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(98);
-  HIGHSCOR.InitializeHighScoreResources(@Byte(MAP.HighscoreFormPtr^));
+  HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).InitializeHighScoreResources;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(99);
   KOMPASS.TKompassform(MAP.CompassFormPtr).InitializeCompass;
   Screen.Cursor := crDefault;
@@ -1910,8 +1910,8 @@ begin
   DATEN.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
-  HIGHSCOR.ReleaseHighScoreResources(@PByteValue(MAP.HighscoreFormPtr)^);
+  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ReleaseContextHintBitmap;
+  HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReleaseHighScoreResources;
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
   TObject(MAP.SharedBitmapSlots.PalmAtlasBitmap).Free;
