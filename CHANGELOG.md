@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0
+
+- The state machine atlas has a new design for the home page, graph and machines, including on phones.
+- Mission replays give the session a screen size so `tools/mission/replay.py` no longer stops with an `AttributeError`.
+- The C sources write string constants with `CODE_TEXT(...)` and use `int16_t` and `HDC` for 16-bit globals and device contexts so all three editions still match under a 32-bit compiler.
+
 ## 0.31.0
 
 - The guest of a LAN or internet game no longer waits for the host after a click: its game builds at once. On a slow line (50 to 90 ms each way) a click shows after 10 ms instead of 169.
