@@ -668,7 +668,7 @@ begin
   LANGAME.StopLanGame;
 {$ENDIF}
   SCHIRM.PauseMainAnimationTimer;
-  MONITOR.CloseNewsMonitor;
+  CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(14);
   Application.ProcessMessages;
   InitializeEndingWindow;
@@ -687,7 +687,7 @@ begin
   MusicWasEnabled := DATEN.MusicOptionsView.Enabled;
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StopMusicPlayback;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
-  MONITOR.CloseNewsMonitor;
+  CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(14);
   InitializeEndingWindow;
   Show;

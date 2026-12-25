@@ -611,7 +611,8 @@ begin
     MAP.TileVisualVariantMap^[TileX, TileY] *
     Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod) + 8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF}, @MAP.OverviewMapFormPtr^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
+    TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -621,7 +622,8 @@ begin
   MAP.TileVisualVariantMap^[TileX, TileY] :=
     Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF}, @MAP.OverviewMapFormPtr^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
+    TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -633,7 +635,8 @@ begin
   MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
   MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
   DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
-  UEMAP2.RefreshOverviewPlacementArea(XY.X, XY.Y, {$IFDEF HD_WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF}, @MAP.OverviewMapFormPtr^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(
+    XY.X, XY.Y, {$IFDEF HD_WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x0002129e }
@@ -1272,14 +1275,14 @@ type
   PSessionMapState = ^TSessionMapState;
 begin
   ANIM.ClearToolPreviewActors;
-  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
   MapFacing := ShortInt(Orientation);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
   MapOrientationSetFlag := 1;
   SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
   SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
-  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
   if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshSelectedBuildingPreview;
@@ -1368,7 +1371,7 @@ begin
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
 {$ENDIF}
-  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ResetOverviewToLargeLayout;
   if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
@@ -1408,7 +1411,7 @@ begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
   end;
 {$ENDIF}
-  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ResetOverviewToLargeLayout;
   if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
@@ -1624,7 +1627,7 @@ begin
         2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
         4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
-        5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).CloseOverviewWindow;
         6: RestoreBuildOrDefaultMode;
         7: RestoreBuildOrDefaultMode;
         8: RestoreBuildOrDefaultMode;
@@ -1679,7 +1682,7 @@ begin
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
         4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
-        5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
         6: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         7: MAP.ActiveMapToolMode := MapToolLowerTerrain;
         8: MAP.ActiveMapToolMode := MapToolDemolish;

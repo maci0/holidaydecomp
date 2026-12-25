@@ -506,7 +506,7 @@ begin
         2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
         4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
-        5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).CloseOverviewWindow;
         6: RestoreBuildOrDefaultMode;
         7: RestoreBuildOrDefaultMode;
         8: RestoreBuildOrDefaultMode;
@@ -561,7 +561,7 @@ begin
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
         4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
-        5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
         6: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         7: MAP.ActiveMapToolMode := MapToolLowerTerrain;
         8: MAP.ActiveMapToolMode := MapToolDemolish;

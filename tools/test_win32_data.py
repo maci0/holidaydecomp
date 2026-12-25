@@ -89,12 +89,12 @@ class Win32DataTest(unittest.TestCase):
     def test_single_tile_overview_updates_use_tile_endpoints(self):
         source = ROOT / "src/main"
         for defines in EDITIONS:
-            data = compiled(source / "DATEN.PAS", defines)
-            self.assertEqual(data.count("RefreshOverviewChangedArea(TileX, TileY, TileX, TileY,"), 2)
-            self.assertIn("RefreshOverviewPlacementArea(XY.X, XY.Y, XY.X, XY.Y,", data)
+            data = re.sub(r"\s+", " ", compiled(source / "DATEN.PAS", defines))
+            self.assertEqual(data.count("RefreshOverviewChangedArea( TileX, TileY, TileX, TileY);"), 2)
+            self.assertIn("RefreshOverviewPlacementArea( XY.X, XY.Y, XY.X, XY.Y);", data)
             overview = compiled(source / "UEMAP2.PAS", defines)
             self.assertIn("if (FirstCellX > LastCellX) or (FirstCellY > LastCellY) then Exit;", overview)
-            self.assertIn("RightPixel := MinInt32(Overview^.MapImageWidth,", overview)
+            self.assertIn("RightPixel := MinInt32(MapImageWidth,", overview)
             self.assertIn("if (LeftPixel <= RightPixel) and (TopPixel <= BottomPixel) then", overview)
 
     def test_views_stay_inside_their_constant(self):

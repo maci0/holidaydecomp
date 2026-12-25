@@ -194,7 +194,7 @@ begin
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile); Mark;
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile); Mark;
   UBERMENU.WriteConstructionDragState(StateFile); Mark;
-  UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^); Mark;
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).WriteOverviewWindowState(StateFile); Mark;
   SOUND.WriteSabotageAndBuildingEventState(StateFile); Mark;
   BlockWrite(StateFile, Trailer, SizeOf(Trailer));
   CloseFile(StateFile);

@@ -1051,9 +1051,9 @@ begin
       MAP.CoarseMapValues^[CoarseX, CoarseY] := Byte(MaxInt32(2,
         MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
     end;
-  UEMAP2.RefreshOverviewCoarseValueArea(Word(MaxInt32(0, TileX - Radius)),
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewCoarseValueArea(Word(MaxInt32(0, TileX - Radius)),
     Word(MaxInt32(0, TileY - Radius)), Word(MinInt32(MAP.LastMapTileIndex, TileX + Radius)),
-    Word(MinInt32(MAP.LastMapTileIndex, TileY + Radius)), @PByteValue(MAP.OverviewMapFormPtr)^);
+    Word(MinInt32(MAP.LastMapTileIndex, TileY + Radius)));
 end;
 
 {$F-}
@@ -1815,7 +1815,7 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(75);
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).InitializeBuildMenu;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(77);
-  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).InitializeOverviewWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(80);
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InitializeInfoBox;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(82);
@@ -1902,7 +1902,7 @@ begin
   BAUEN.ReleaseBuildState;
   MONITOR.FreeNewsMonitorResources;
   AUKTION.FreeAuctionTextResources;
-  UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReleaseOverviewWindowAssets;
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).FreeInfoBoxResources;
   BAUMENU.CloseMidiPlayer;
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReleaseFinanceWindowResources;

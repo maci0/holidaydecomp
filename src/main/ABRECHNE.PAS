@@ -1363,8 +1363,8 @@ begin
                 TileRatingMap^[FootprintX, FootprintY] := MAP.AccountingTileRating;
             if MAP.AccountingRatingBandChanged then
             begin
-              UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                Footprints^[Kind].Height + TileY - 1, @PByteValue(OverviewMapFormPtr)^);
+              UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
+                Footprints^[Kind].Width + TileX - 1, Footprints^[Kind].Height + TileY - 1);
               if DATEN.MapOverlayFlags[1] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);
@@ -1778,8 +1778,8 @@ begin
                 TileRatingMap^[FootprintX, FootprintY] := MAP.AccountingTileRating;
             if MAP.AccountingRatingBandChanged then
             begin
-              UEMAP2.RefreshOverviewTileRatingArea(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                Footprints^[Kind].Height + TileY - 1, @PByteValue(OverviewMapFormPtr)^);
+              UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
+                Footprints^[Kind].Width + TileX - 1, Footprints^[Kind].Height + TileY - 1);
               if DATEN.MapOverlayFlags[1] <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
                   Footprints^[Kind].Height + TileY - 1);

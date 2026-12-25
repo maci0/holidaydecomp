@@ -873,7 +873,7 @@ begin
     if IsValidSaveFileBaseName(FileNameInput.Text) then
     begin
       Screen.Cursor := crHourGlass;
-      MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + FileNameInput.Text + '.map');
+      SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + FileNameInput.Text + '.map');
       MAP.FileMenuState.MapListCached := 0;
       FileList.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList;
@@ -907,7 +907,7 @@ begin
   begin
     Screen.Cursor := crHourGlass;
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory +
+    LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory +
       PFileMenuNameRows(FileList.Items)^[FileList.SelectedIndex] + '.map');
     Screen.Cursor := crDefault;
     DATEN.RefreshGameWindowState;

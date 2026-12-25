@@ -444,6 +444,39 @@ def _linked_symbols():
                          'TBaumenue.ShowBuildMenuForActiveTool', 'TBaumenue.CollapseBuildMenu',
                          'TBaumenue.InitializeBuildMenu', 'TBaumenue.ReleaseBuildMenuTables',
                          'TBaumenue.WriteBuildMenuState', 'TBaumenue.ReadBuildMenuState')),
+            ('UEMAP2', ('TUebersichtsmap2.HitTestOverviewControl', 'TUebersichtsmap2.OverviewPixelsToMapCell',
+                        'TUebersichtsmap2.ProjectOverviewPixelX', 'TUebersichtsmap2.ProjectOverviewPixelY',
+                        'TUebersichtsmap2.BlitOverviewTiles', 'TUebersichtsmap2.DrawOverviewOwnershipRelief',
+                        'TUebersichtsmap2.DrawOverviewStructureRelief', 'TUebersichtsmap2.DrawOverviewCoarseValues',
+                        'TUebersichtsmap2.DrawOverviewStructureClasses', 'TUebersichtsmap2.DrawOverviewTileRatings',
+                        'TUebersichtsmap2.DrawOverviewTerrainRelief', 'TUebersichtsmap2.DrawOverviewStructureSlopes',
+                        'TUebersichtsmap2.DrawOverviewOwnershipSlopes', 'TUebersichtsmap2.DrawOverviewTerrainSlopes',
+                        'TUebersichtsmap2.DrawOverviewViewportOutline', 'TUebersichtsmap2.EraseOverviewViewportOutline',
+                        'TUebersichtsmap2.RefreshOverviewMapArea', 'TUebersichtsmap2.RefreshOverviewTileRatingArea',
+                        'TUebersichtsmap2.RefreshOverviewPlacementArea', 'TUebersichtsmap2.RefreshOverviewRemovalArea',
+                        'TUebersichtsmap2.RefreshOverviewCoarseValueArea', 'TUebersichtsmap2.RefreshOverviewRouteArea',
+                        'TUebersichtsmap2.RefreshOverviewChangedArea', 'TUebersichtsmap2.RefreshOverviewLayers1To4Area',
+                        'TUebersichtsmap2.RedrawOverviewMapCellRect', 'TUebersichtsmap2.DrawOverviewPixels',
+                        'TUebersichtsmap2.DrawOverviewExposedPixels', 'TUebersichtsmap2.RedrawOverviewPixelRect',
+                        'TUebersichtsmap2.RedrawOverviewPixelsWithOutline', 'TUebersichtsmap2.DrawOverviewPixelsForActiveLayer',
+                        'TUebersichtsmap2.RedrawWholeOverview', 'TUebersichtsmap2.PanOverviewMap',
+                        'TUebersichtsmap2.SyncOverviewScrollThumbs', 'TUebersichtsmap2.InitializeOverviewVerticalScroll',
+                        'TUebersichtsmap2.SetOverviewVerticalThumb', 'TUebersichtsmap2.GetOverviewVerticalThumbY',
+                        'TUebersichtsmap2.OverviewVerticalThumbYToScrollValue', 'TUebersichtsmap2.DrawOverviewVerticalThumb',
+                        'TUebersichtsmap2.EraseOverviewVerticalThumb', 'TUebersichtsmap2.StepOverviewVerticalScroll',
+                        'TUebersichtsmap2.StartOverviewVerticalScroll', 'TUebersichtsmap2.StopOverviewVerticalScroll',
+                        'TUebersichtsmap2.InitializeOverviewHorizontalScroll', 'TUebersichtsmap2.SetOverviewHorizontalThumb',
+                        'TUebersichtsmap2.GetOverviewHorizontalThumbX', 'TUebersichtsmap2.OverviewHorizontalThumbXToScrollValue',
+                        'TUebersichtsmap2.DrawOverviewHorizontalThumb', 'TUebersichtsmap2.EraseOverviewHorizontalThumb',
+                        'TUebersichtsmap2.StepOverviewHorizontalScroll', 'TUebersichtsmap2.StartOverviewHorizontalScroll',
+                        'TUebersichtsmap2.StopOverviewHorizontalScroll', 'TUebersichtsmap2.SelectOverviewLayer',
+                        'TUebersichtsmap2.RestoreOverviewControlBitmap', 'TUebersichtsmap2.SetOverviewImageBounds',
+                        'TUebersichtsmap2.CopyOverviewImageBackground', 'TUebersichtsmap2.LayoutOverviewControls',
+                        'TUebersichtsmap2.ResizeOverviewForLayout', 'TUebersichtsmap2.DrawOverviewCloseCaption',
+                        'TUebersichtsmap2.CloseOverviewWindow', 'TUebersichtsmap2.ResetOverviewToLargeLayout',
+                        'TUebersichtsmap2.ActivateOverviewWindow', 'TUebersichtsmap2.LoadOverviewCaptionsAndBounds',
+                        'TUebersichtsmap2.InitializeOverviewWindow', 'TUebersichtsmap2.ReleaseOverviewWindowAssets',
+                        'TUebersichtsmap2.WriteOverviewWindowState', 'TUebersichtsmap2.ReadOverviewWindowState')),
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
@@ -2148,7 +2181,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
         self.assertEqual(len(calls), 2)
         targets = decompile.internal_call_address_targets(rebuilt)
-        for ins, symbol in zip(calls, ('RedrawMainMap', 'RefreshOverviewChangedArea')):
+        for ins, symbol in zip(calls, ('RedrawMainMap', 'TUebersichtsmap2.RefreshOverviewChangedArea')):
             self.assertEqual(targets[owner, start + ins.address], symbols[symbol])
             operands.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in operands),
@@ -3006,7 +3039,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['InitializeOverviewWindow']
+        owner, entry = symbols['TUebersichtsmap2.InitializeOverviewWindow']
         self._assert_bitmap_sequence(native, rebuilt, (23, 0x4538),
                                      (owner, entry), 0x43C, 15, symbols)
         reference = native.segments[23].at(0x4538, 1521)
@@ -4680,7 +4713,7 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         providers = {(6, 0x1E62): 'GetRegionIdAtCell', (13, 0x2591): 'FindRegionById',
                      (6, 0x1D10): 'ApplyTileCoarseMapEffect', (10, 0x21F9): 'RedrawMapRect',
-                     (23, 0x1624): 'RefreshOverviewChangedArea'}
+                     (23, 0x1624): 'TUebersichtsmap2.RefreshOverviewChangedArea'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
@@ -4860,8 +4893,8 @@ class NativeRecoveryTest(unittest.TestCase):
         providers = {(1, offset): 'ABRECHNE.' + _native_symbols()[1, offset]
                      for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
         providers.update({(2, 0x11CD): 'PlaceTouristTile', (2, 0x122F): 'ClearTouristTileAtPosition',
-                          (10, 0x21F9): 'RedrawMapRect', (23, 0x1624): 'RefreshOverviewChangedArea',
-                          (23, 0x1564): 'RefreshOverviewPlacementArea'})
+                          (10, 0x21F9): 'RedrawMapRect', (23, 0x1624): 'TUebersichtsmap2.RefreshOverviewChangedArea',
+                          (23, 0x1564): 'TUebersichtsmap2.RefreshOverviewPlacementArea'})
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
@@ -4980,10 +5013,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 122)
         self.assertEqual(actual[-4:], b'\xc9\xca\x02\x00')
         providers = {
-            (17, 0x6C8B): 'ClearToolPreviewActors', (23, 0x1485): 'EraseOverviewViewportOutline',
+            (17, 0x6C8B): 'ClearToolPreviewActors', (23, 0x1485): 'TUebersichtsmap2.EraseOverviewViewportOutline',
             (4, 0x074D): 'SetScrollCoordinatesFromViewportOrigin', (4, 0x05A7): 'RefreshMainMapScrollbars',
             (4, 0x04B0): 'RedrawMainMap', (17, 0x7FB1): 'RenderAnimationFrame',
-            (23, 0x1349): 'DrawOverviewViewportOutline', (3, 0x29F7): 'TBaumenue.RefreshSelectedBuildingPreview',
+            (23, 0x1349): 'TUebersichtsmap2.DrawOverviewViewportOutline', (3, 0x29F7): 'TBaumenue.RefreshSelectedBuildingPreview',
         }
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -6848,7 +6881,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import collections
         import decompile
         symbols, _ = _linked_symbols()
-        owner = symbols['UEMAP2.RedrawOverviewMapCellRect'][0]
+        owner = symbols['UEMAP2.TUebersichtsmap2.RedrawOverviewMapCellRect'][0]
         expected = {0x17C: 4, 0x180: 2, 0x184: 5, 0x188: 8, 0x18C: 15}
         for image, segment in ((_image(), 23), (decompile.Image(REBUILT), owner)):
             receivers = collections.Counter()
@@ -6866,7 +6899,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import collections
         import decompile
         symbols, _ = _linked_symbols()
-        owner = symbols['UEMAP2.RedrawOverviewMapCellRect'][0]
+        owner = symbols['UEMAP2.TUebersichtsmap2.RedrawOverviewMapCellRect'][0]
         expected = {(27, 0x0E60): 17, (28, 0x56AC): 19, (28, 0x1F2E): 36}
         for image, segment in ((_image(), 23), (decompile.Image(REBUILT), owner)):
             providers = collections.Counter()
@@ -6941,20 +6974,20 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['UBERMENU.Tumenuform.InitializeMenu'][0]
         symbols.update({'UBERMENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        overview_owner = symbols['UEMAP2.RedrawOverviewMapCellRect'][0]
+        overview_owner = symbols['UEMAP2.TUebersichtsmap2.RedrawOverviewMapCellRect'][0]
         symbols.update({'UEMAP2.TUebersichtsmap2.' + name: (overview_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[overview_owner], 'TUebersichtsmap2')})
         cases = (
                  (6, 0x23D3, 1413, 463, 'GFX.DrawBitmapText', []),
                  (23, 0x29A2, 1119, 398, 'UEMAP2.TUebersichtsmap2.MenubildMouseDown', []),
-                 (23, 0x1504, 48, 19, 'UEMAP2.RefreshOverviewMapArea', []),
-                 (23, 0x1534, 48, 19, 'UEMAP2.RefreshOverviewTileRatingArea', []),
-                 (23, 0x1564, 48, 19, 'UEMAP2.RefreshOverviewPlacementArea', []),
-                 (23, 0x1594, 48, 19, 'UEMAP2.RefreshOverviewRemovalArea', []),
-                 (23, 0x15C4, 48, 19, 'UEMAP2.RefreshOverviewCoarseValueArea', []),
-                 (23, 0x15F4, 48, 19, 'UEMAP2.RefreshOverviewRouteArea', []),
-                 (23, 0x1624, 48, 19, 'UEMAP2.RefreshOverviewChangedArea', []),
-                 (23, 0x1654, 48, 19, 'UEMAP2.RefreshOverviewLayers1To4Area', []),
+                 (23, 0x1504, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewMapArea', []),
+                 (23, 0x1534, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewTileRatingArea', []),
+                 (23, 0x1564, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewPlacementArea', []),
+                 (23, 0x1594, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewRemovalArea', []),
+                 (23, 0x15C4, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewCoarseValueArea', []),
+                 (23, 0x15F4, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewRouteArea', []),
+                 (23, 0x1624, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewChangedArea', []),
+                 (23, 0x1654, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewLayers1To4Area', []),
                  (18, 0x155B, 731, 236, 'EREIGN.RenderMapToolPreview', []),
                  (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
@@ -7037,12 +7070,12 @@ class NativeRecoveryTest(unittest.TestCase):
                  (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
                  (13, 0x0288, 1783, 688, 'SCHLUSS.TSchlussform.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
-                 (23, 0x4079, 282, 107, 'UEMAP2.ActivateOverviewWindow', []),
+                 (23, 0x4079, 282, 107, 'UEMAP2.TUebersichtsmap2.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.TKompassform.ReleaseCompassWindowResources', []),
                  (4, 0x2909, 532, 256, 'SCHIRM.WriteMainWindowState', []),
                  (4, 0x2B1D, 532, 256, 'SCHIRM.ReadMainWindowState', []),
-                 (23, 0x4E34, 682, 328, 'UEMAP2.WriteOverviewWindowState', []),
-                 (23, 0x50DE, 682, 328, 'UEMAP2.ReadOverviewWindowState', []),
+                 (23, 0x4E34, 682, 328, 'UEMAP2.TUebersichtsmap2.WriteOverviewWindowState', []),
+                 (23, 0x50DE, 682, 328, 'UEMAP2.TUebersichtsmap2.ReadOverviewWindowState', []),
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
                  (11, 0x1A30, 1161, 367, 'START.TStartform.ShowStartWindow', []),
                  (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
@@ -7215,7 +7248,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
                 if len(reference) != size:
-                    self.assertIn(name, ('GELDMENU.TGeldmenuform.ReadFinanceWindowState', 'UEMAP2.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
+                    self.assertIn(name, ('GELDMENU.TGeldmenuform.ReadFinanceWindowState', 'UEMAP2.TUebersichtsmap2.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
                     source = native.segments[segment]
                     self.assertEqual((len(reference), source.alloc - offset), (size - 1, size))
                     self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
@@ -7394,7 +7427,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
                 ('GFX.ReleaseGameSession', 'KOMPASS.TKompassform.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
-                ('DATEN.ToggleSelectedModeButton', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
+                ('DATEN.ToggleSelectedModeButton', 'UEMAP2.TUebersichtsmap2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]
                 caller = next(f for f in decompile.discover(rebuilt.segments[caller_owner])

@@ -1359,8 +1359,8 @@ begin
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
         RedrawMapBetweenPoints(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
-        RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1,
-          @UEMAP2.POverviewWindowView(OverviewMapFormPtr)^);
+        UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewMapArea(
+          DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
       end;
       FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteGrid));
       FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteGrid));
@@ -1736,8 +1736,8 @@ begin
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
         RedrawMapBetweenPoints(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
-        RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1,
-          @UEMAP2.POverviewWindowView(OverviewMapFormPtr)^);
+        UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewMapArea(
+          DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
         if TerrainHeightMap^[X, Y] = 0 then
           RemoveCellFromRegion(Byte(X), Byte(Y));
       end;

@@ -21,26 +21,27 @@ class OverviewGeometryTest(unittest.TestCase):
     def test_map_drag_and_logical_geometry(self):
         source = flat_data_references((ROOT / "src/main/UEMAP2.PAS").read_text())
         records = []
-        for name in ("TOverviewMapImageBounds", "TOverviewWindowView", "TOverviewFormState", "TMainViewportProjectionView", "TOverviewOutlineGeometry"):
+        for name in ("TMainViewportProjectionView", "TOverviewOutlineGeometry"):
             start = source.index("  " + name + " = packed record")
             records.append(source[start:source.index("\n  end;", start) + 7])
-        start = source.index("  TUebersichtsmap2 = class(TForm)")
-        form = source[start:source.index("\n  private", start)]
-        method = "TUebersichtsmap2.MapBildMouseMove"
-        start = source.index("procedure " + method + "(", source.index("\nimplementation\n"))
+        form_start = source.index("  TUebersichtsmap2 = class(TForm)")
+        form_end = source.index("    function HitTestOverviewControl(", form_start)
+        form = source[form_start:form_end]
+        impl = source.index("\nimplementation\n")
+        start = source.index("procedure TUebersichtsmap2.MapBildMouseMove(", impl)
         callback = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure TUebersichtsmap2.MapBildMouseDown(", source.index("\nimplementation\n"))
+        start = source.index("procedure TUebersichtsmap2.MapBildMouseDown(", impl)
         press = source[start:source.index("\nend;", start) + 5]
         bodies, declarations = [], []
         for name in ("DrawOverviewViewportOutline", "EraseOverviewViewportOutline", "SyncOverviewScrollThumbs"):
-            declarations.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
-            start = source.index("procedure " + name + "(", source.index("\nimplementation\n"))
+            declarations.append("    procedure " + name + ";")
+            start = source.index("procedure TUebersichtsmap2." + name + ";", impl)
             bodies.append(source[start:source.index("\nend;", start) + 5])
-        helper = next(line for line in source.splitlines() if line.startswith("procedure DrawOverviewPixels("))
-        other_helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
+        helper = next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure DrawOverviewPixels("))
+        other_helpers = [next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure " + name + "("))
                          for name in ("PanOverviewMap", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb")]
         method_decl = callback[:callback.index(");") + 2].replace("TUebersichtsmap2.", "")
-        method_decl += "\n" + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
+        method_decl += "\n    " + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
         grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                          for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"))
         outline = next(line for line in source.splitlines() if line.startswith("  OutlineGeometry: "))
@@ -48,19 +49,15 @@ class OverviewGeometryTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\ntype\n"
-            "TThing23=TObject;POverviewLayerAtlasBounds=Pointer;\n" + grid + "\n" + "\n".join(records)
-            + "\nPOverviewMapImageBounds=^TOverviewMapImageBounds;PMainViewportProjectionView=^TMainViewportProjectionView;\nPOverviewWindowView=^TOverviewWindowView;\n" + form
-            + "\nprivate State:TOverviewFormState;\npublic " + method_decl + "\nend;\n"
-            + "\n".join(declarations + [helper] + other_helpers)
-            + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\nvar\n" + outline + "\n"
-            "procedure Inspect(var A,B,C,D,E);begin end;\n" + helper + "begin end;\n"
-            + "\n".join(h + "begin end;" for h in other_helpers) + "\n"
+            "POverviewLayerAtlasBounds=Pointer;\n" + grid + "\n" + "\n".join(records)
+            + "\nPMainViewportProjectionView=^TMainViewportProjectionView;\n" + form
+            + "\n".join(declarations) + "\n    " + helper + "\n    " + "\n    ".join(other_helpers)
+            + "\n    " + method_decl + "\n  end;\n"
+            + "procedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\nvar\n" + outline + "\n"
+            "procedure Inspect(var A,B,C,D,E);begin end;\n"
+            + helper.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "begin end;\n"
+            + "\n".join(h.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "begin end;" for h in other_helpers) + "\n"
             + "\n".join(bodies + [callback, press]) + "\nend.\n")
-        # POverviewMapImageBounds is needed before TOverviewWindowView; preserve its declaration order.
-        p = work / "BMATCHU.PAS"
-        text = p.read_text().replace("\nPOverviewMapImageBounds=^TOverviewMapImageBounds;PMainViewportProjectionView", "\nPMainViewportProjectionView")
-        first_end = text.index("\n  end;", text.index("  TOverviewMapImageBounds =")) + 7
-        p.write_text(text[:first_end] + "\nPOverviewMapImageBounds=^TOverviewMapImageBounds;" + text[first_end:])
         # Isolated probe reads only these byte views, never VMTs.
         native_data = decompile.Image(ORIGINAL).data_segment()
         constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))

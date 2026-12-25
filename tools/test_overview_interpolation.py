@@ -34,44 +34,39 @@ class OverviewInterpolationTest(unittest.TestCase):
                  ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222), ("LayoutOverviewControls", 0x3553, 674), ("TUebersichtsmap2.MenubildMouseUp", 0x2E99, 411), ("TUebersichtsmap2.UeberschriftbildMouseDown", 0x3AC3, 472),
                  ("DrawOverviewVerticalThumb", 0x200E, 151), ("EraseOverviewVerticalThumb", 0x20A5, 77), ("StepOverviewVerticalScroll", 0x20F2, 114),
                  ("TUebersichtsmap2.NSScrollBildMouseDown", 0x222B, 502))
+        impl = source.index("\nimplementation\n")
         bodies = []
         for name, _, _ in cases:
-            prefix = "procedure " if "procedure " + name in source else "function "
-            start = source.index(prefix + name, source.index("\nimplementation\n"))
+            full = name if "." in name else "TUebersichtsmap2." + name
+            prefix = "procedure " if "procedure " + full in source[impl:] else "function "
+            start = source.index(prefix + full, impl)
             bodies.append(source[start:source.index("\nend;", start) + 5])
-        start = source.index("procedure TUebersichtsmap2.FormKeyDown", source.index("\nimplementation\n"))
+        start = source.index("procedure TUebersichtsmap2.FormKeyDown", impl)
         parent_end = source.index("\nend;", source.index("\n{$F+}", start)) + 5
         bodies.append(source[start:parent_end])
         cases += (("PanOverviewFromKeyboard", 0x4C59, 60), ("TUebersichtsmap2.FormKeyDown", 0x4C95, 415))
-        records = []
-        for name in ("TOverviewFormState", "TOverviewWindowView"):
-            start = source.index("  " + name + " = packed record")
-            records.append(source[start:source.index("\n  end;", start) + 7])
-        start = source.index("  TUebersichtsmap2 = class(TForm)")
-        form = source[start:source.index("\n  private", start)]
-        declarations = "\n".join(body[:body.index(");") + 2].replace("TUebersichtsmap2.", "") for body in bodies
-                                  if body.startswith("procedure TUebersichtsmap2."))
+        form_start = source.index("  TUebersichtsmap2 = class(TForm)")
+        form_end = source.index("    function HitTestOverviewControl(", form_start)
+        form = source[form_start:form_end].replace("\n  private\n", "\n  public\n")
+        declarations = "\n    ".join(body.splitlines()[0].replace("TUebersichtsmap2.", "") for body in bodies)
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds")]
-        def procedure_declaration(name):
-            return re.search(rf"(?m)^procedure {name}\([^)]*\);", source)[0]
 
-        free_decls = [procedure_declaration(name)
-                      for name in ("StepOverviewHorizontalScroll", "DrawOverviewCloseCaption", "RestoreOverviewControlBitmap", "PanOverviewMap", "SyncOverviewScrollThumbs", "SelectOverviewLayer", "CloseOverviewWindow", "SetOverviewImageBounds", "ReleaseOverviewWindowAssets", "CopyOverviewImageBackground", "InitializeOverviewHorizontalScroll", "InitializeOverviewVerticalScroll", "LayoutOverviewControls", "DrawOverviewVerticalThumb", "EraseOverviewVerticalThumb", "StepOverviewVerticalScroll")]
-        helper_decls = [procedure_declaration(name)
+        def method_declaration(name):
+            return next(line.strip() for line in source.splitlines()
+                        if line.strip().startswith(("procedure " + name + "(", "procedure " + name + ";")))
+
+        helper_decls = [method_declaration(name)
                         for name in ("EraseOverviewHorizontalThumb", "DrawOverviewHorizontalThumb", "StopOverviewVerticalScroll", "DrawOverviewExposedPixels", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb", "RedrawWholeOverview", "StopOverviewHorizontalScroll", "StartOverviewVerticalScroll")]
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Graphics,ExtCtrls,Controls,Forms,Classes;\ntype\n"
-            "TThing23=TObject; POverviewMapImageBounds=Pointer;\n"
-            + "\n".join(grid + records) + "\nPOverviewWindowView=^TOverviewWindowView;\n" + form
-            + "\n  private State:TOverviewFormState;\n  public " + declarations + "\n  end;\n"
-            + "\n".join(body.splitlines()[0] for body in bodies if body.startswith("function "))
-            + "\n" + "\n".join(free_decls + helper_decls)
-            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeObj:TOverviewWindowView;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
+            + "\n".join(grid) + "\n" + form
+            + "    " + declarations + "\n    " + "\n    ".join(helper_decls) + "\n  end;\n"
+            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);begin end;\n"
-            + "\n".join(header + "\nbegin end;" for header in helper_decls) + "\n"
+            + "\n".join(header.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "\nbegin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         draw_decl = re.search(r"(?m)^procedure DrawBitmapText\([^)]*\);", graphics)[0]
@@ -112,11 +107,11 @@ class OverviewInterpolationTest(unittest.TestCase):
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"
                                                  + captions + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nGetOverviewVerticalThumbY(ProbeObj);\n"
-                           "OverviewVerticalThumbYToScrollValue(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
-                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nOverviewHorizontalThumbXToScrollValue(0,ProbeObj);\n"
-                           "GetOverviewHorizontalThumbX(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "DrawOverviewCloseCaption(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nSelectOverviewLayer(16,ProbeObj);\nSetOverviewImageBounds(nil,0,ProbeObj);\nReleaseOverviewWindowAssets(ProbeObj);\nCopyOverviewImageBackground(ProbeObj.ReliefToggleImage,0,ProbeObj.MapTileAtlas,ProbeObj);\nInitializeOverviewHorizontalScroll(-4,123,7,ProbeObj);\nLayoutOverviewControls(ProbeObj);\nif HitTestOverviewControl(0,0,1,ProbeObj)<>0 then ProbeObj.PressedControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.MapScenarioSoundPathStorage,MAP.SharedButtonBitmaps[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.SharedBitmapStorage,MAP.SharedBitmapSlots.UpPressedBitmap,\nMAP.SharedBitmapSlots.DownPressedBitmap);\nend.\n")
+        program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProbeForm.GetOverviewVerticalThumbY;\n"
+                           "ProbeForm.OverviewVerticalThumbYToScrollValue(0);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
+                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProbeForm.OverviewHorizontalThumbXToScrollValue(0);\n"
+                           "ProbeForm.GetOverviewHorizontalThumbX;\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
+                           "ProbeForm.DrawOverviewCloseCaption;\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.SelectOverviewLayer(16);\nProbeForm.SetOverviewImageBounds(nil,0);\nProbeForm.ReleaseOverviewWindowAssets;\nProbeForm.CopyOverviewImageBackground(ProbeForm.Umschaltbild,0,ProbeForm.MapTileAtlas);\nProbeForm.InitializeOverviewHorizontalScroll(-4,123,7);\nProbeForm.LayoutOverviewControls;\nif ProbeForm.HitTestOverviewControl(0,0,1)<>0 then ProbeForm.PressedControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.MapScenarioSoundPathStorage,MAP.SharedButtonBitmaps[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.SharedBitmapStorage,MAP.SharedBitmapSlots.UpPressedBitmap,\nMAP.SharedBitmapSlots.DownPressedBitmap);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]

@@ -370,13 +370,13 @@ end;
 { ADDRESS: MAIN 0x00040787 }
 procedure RecenterMainMapViewport(MapX, MapY: Integer; Window: Pointer);
 begin
-  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
   MAP.ViewportOriginXSigned := MapX - 10;
   MAP.ViewportOriginYSigned := MapY;
   SetScrollCoordinatesFromViewportOrigin(PMainWindowStateView(Window)^);
   RefreshMainMapScrollbars(PMainWindowStateView(Window)^);
   DARSTELL.RenderFullMapView;
-  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
   TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
 end;
 
@@ -590,9 +590,9 @@ begin
   RestoreVerticalMapScrollbarBackground(@Window);
   Window.VerticalPosition := NewPosition;
   DrawVerticalMapScrollbarThumb(Window);
-  EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
   ScrollMainMapViewport(0, ScrollDelta, Window);
-  DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
   TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
 end;
 
@@ -780,9 +780,9 @@ begin
   RestoreHorizontalMapScrollbarBackground(@Window);
   Window.HorizontalPosition := NewPosition;
   DrawHorizontalMapScrollbarThumb(Window);
-  EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
   ScrollMainMapViewport(ScrollDelta, 0, Window);
-  DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
   TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
 end;
 
@@ -950,7 +950,7 @@ begin
     MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
     MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
     WinProcs.GetCursorPos(CursorPos);
-    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+    UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
 {$IFDEF HD}
     ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / (32 * MapScale)),
       Round((CursorPos.Y - MapPanAnchor.Y) / (16 * MapScale)), PMainWindowStateView(Self)^);
@@ -958,7 +958,7 @@ begin
     ScrollMainMapViewport((-MapPanAnchor.X + CursorPos.X) div 32,
       (-MapPanAnchor.Y + CursorPos.Y) div 18, PMainWindowStateView(Self)^);
 {$ENDIF}
-    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+    UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
     TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
     RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end
@@ -1211,19 +1211,6 @@ end;
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
-{$IFDEF HD_WIN32}
-  TTimerOverview = UEMAP2.TOverviewWindowView;
-{$ELSE}
-  TTimerOverview = packed record
-    FormFields: array[1..392] of Byte;
-    MenuImage: TImage;
-    Gap: array[0..129] of Byte;
-    LayoutControlBounds: UEMAP2.POverviewLayoutBounds;
-    HeadingDoubleClick: Byte;
-    LayoutIndex: ShortInt;
-  end;
-{$ENDIF}
-  PTimerOverview = ^TTimerOverview;
   TTimerHints = packed record
     case Byte of
       0: (Prefix26: array[0..37] of Byte; Overview: array[0..255] of Byte);
@@ -1288,29 +1275,27 @@ begin
             Break;
           end;
       end;
-    with PTimerOverview(MAP.OverviewMapFormPtr)^ do
-      if (TWinControl(@FormFields[1]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
-        TControl(@FormFields[1]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.HeadingDoubleClick = 0) then
+    with UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr) do
+      if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+        Enabled and (UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
 {$IFDEF HD}
-          if UEMAP2.HitTestOverviewControl(
-            (CursorPos.X - (TImage(MenuImage).Left + TControl(@FormFields[1]).Left)) div UIScale,
-            (CursorPos.Y - (TControl(@FormFields[1]).Top + TImage(MenuImage).Top)) div UIScale,
+          if HitTestOverviewControl((CursorPos.X - (Menubild.Left + Left)) div UIScale,
+            (CursorPos.Y - (Top + Menubild.Top)) div UIScale, OverviewItem) <> 0 then
 {$ELSE}
-          if UEMAP2.HitTestOverviewControl(CursorPos.X - (TImage(MenuImage).Left + TControl(@FormFields[1]).Left),
-            CursorPos.Y - (TControl(@FormFields[1]).Top + TImage(MenuImage).Top),
+          if HitTestOverviewControl(CursorPos.X - (Menubild.Left + Left),
+            CursorPos.Y - (Top + Menubild.Top), OverviewItem) <> 0 then
 {$ENDIF}
-            OverviewItem, UEMAP2.POverviewWindowView(@FormFields[1])^) <> 0 then
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF HD} * UIScale{$ENDIF} +
-                 TImage(MenuImage).Left + TControl(@FormFields[1]).Left,
+                 Menubild.Left + Left,
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} +
-                 TControl(@FormFields[1]).Top + TImage(MenuImage).Top,
+                 Top + Menubild.Top,
               Hints.Overview[OverviewItem]);
-            TWinControl(@FormFields[1]).SetFocus;
+            SetFocus;
             Found := True;
             Break;
           end;
@@ -1712,9 +1697,9 @@ var
   begin
     if HasPointerShiftState = 0 then
     begin
-      UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+      UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
       ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
-      UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+      UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
       TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
       RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
     end;
@@ -1850,9 +1835,9 @@ end;
 procedure THauptschirm.ScrollMap(DeltaX, DeltaY: Integer);
 begin
   if HasPointerShiftState <> 0 then Exit;
-  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
   ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
-  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
   TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
   RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
 end;

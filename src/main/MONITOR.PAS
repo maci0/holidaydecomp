@@ -1383,7 +1383,7 @@ begin
   WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReadStateHook(StateFile);
-  UEMAP2.ReadOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReadOverviewWindowState(StateFile);
   SOUND.ReadSabotageAndBuildingEventState(StateFile);
 {$IFDEF MULTIPLAYER}
     if ForLan then
@@ -1479,7 +1479,7 @@ begin
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.WriteStateHook(StateFile);
-  UEMAP2.WriteOverviewWindowState(StateFile, POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).WriteOverviewWindowState(StateFile);
   SOUND.WriteSabotageAndBuildingEventState(StateFile);
 {$IFDEF MULTIPLAYER}
     if ForLan then

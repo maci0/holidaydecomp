@@ -185,9 +185,9 @@ begin
   DARSTELL.RedrawMapRect(OriginX, OriginY,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
-  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
+  UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(OriginX, OriginY,
     Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + OriginX - 1,
-    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1, @PChar(OverviewMapFormPtr)^);
+    Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + OriginY - 1);
 end;
 {$F+}
 
@@ -240,8 +240,8 @@ begin
       if MAP.TileOwnerIdMap^[TileX, TileY] = OldOwner then
         MAP.TileOwnerIdMap^[TileX, TileY] := NewOwner;
   SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
-  UEMAP2.RefreshOverviewChangedArea(1, 1, MAP.LastInteriorTileIndex, MAP.LastInteriorTileIndex,
-    @PChar(MAP.OverviewMapFormPtr)^);
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
+    1, 1, MAP.LastInteriorTileIndex, MAP.LastInteriorTileIndex);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
@@ -261,9 +261,9 @@ begin
       DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1);
-      UEMAP2.RefreshOverviewChangedArea(Coord.X, Coord.Y,
+      UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
         Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width) + Coord.X - 1,
-        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1, @PChar(OverviewMapFormPtr)^);
+        Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height) + Coord.Y - 1);
     end
   else if StructureTileKindMap^[Coord.X, Coord.Y] <> EmptyStructureTileKind then
   begin
@@ -278,10 +278,10 @@ begin
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
-    UEMAP2.RefreshOverviewChangedArea(Coord.X, Coord.Y,
+    UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
       Word(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
-        Coord.Y - 1, @PChar(OverviewMapFormPtr)^);
+        Coord.Y - 1);
   end;
 end;
 

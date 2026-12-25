@@ -421,7 +421,7 @@ function TGameSide.Apply(const World: TLanWorld; const Open: array of TLanAction
 var
   PreviousOutcome: Byte;
   Info: INFOBOXU.TInfobox2;
-  Overview: UEMAP2.POverviewWindowView;
+  Overview: UEMAP2.TUebersichtsmap2;
   Changed: TRect; { tiles }
   BuildMenu: BAUMENU.TBaumenue;
   Main: THauptschirm;
@@ -460,16 +460,16 @@ begin
   if WorldRulesChanged or (WORLDOBJ.GetActorBalance(ActiveCompany) <> ShownBalance) then
     WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   Main := THauptschirm(MAP.MainScreenFormPtr);
-  Overview := MAP.OverviewMapFormPtr;
+  Overview := UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr);
   if WorldMapChanged then
   begin
     DARSTELL.DrawHeldMapColumns;
     RedrawMainMap(nil);
     { Opening it draws it too. }
-    if TForm(Overview).Height > 0 then
+    if Overview.Height > 0 then
     begin
-      UEMAP2.RedrawWholeOverview(Overview^);
-      TImage(Overview^.MapImage).Invalidate;
+      Overview.RedrawWholeOverview;
+      Overview.MapBild.Invalidate;
     end;
   end
   else if WorldTileCount > 0 then
@@ -487,8 +487,8 @@ begin
         else if not RatingOnly or (DATEN.MapOverlayFlags[1] <> 0) then DARSTELL.RedrawMapRect(X, Y, 1, 1);
       end;
     DARSTELL.DrawHeldMapColumns;
-    with Changed do UEMAP2.RedrawOverviewMapCellRect(AllOverviewLayers, Left, Top, Right, Bottom, 1, Overview);
-    TImage(Overview^.MapImage).Invalidate;
+    with Changed do Overview.RedrawOverviewMapCellRect(AllOverviewLayers, Left, Top, Right, Bottom, 1);
+    Overview.MapBild.Invalidate;
   end
   else
     DARSTELL.DrawHeldMapColumns;

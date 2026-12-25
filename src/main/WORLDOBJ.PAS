@@ -889,10 +889,9 @@ begin
   DARSTELL.RedrawMapRect(OriginX, OriginY,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-  UEMAP2.RefreshOverviewChangedArea(OriginX, OriginY,
+  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(OriginX, OriginY,
     GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + OriginX - 1,
-    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1,
-    @PByteValue(MAP.OverviewMapFormPtr)^);
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + OriginY - 1);
   RegisterPendingPlacement(Byte(OriginX), Byte(OriginY), Kind, CategoryIndex);
 end;
 {$F+}
@@ -968,9 +967,9 @@ begin
     AddTileToRegionStatistics(Byte(CellX), Byte(CellY), Kind);
     DARSTELL.RedrawMapRect(CellX, CellY, PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
       PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-    UEMAP2.RefreshOverviewLayers1To4Area(CellX, CellY,
+    UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewLayers1To4Area(CellX, CellY,
       PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
-      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height, @PByteValue(MAP.OverviewMapFormPtr)^);
+      PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
     UBERMENU.RefreshMenu;
   end;
 end;
@@ -1065,7 +1064,7 @@ begin
     begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
-      UEMAP2.RefreshOverviewRouteArea(StartX, StartY, LastX, LastY, @PByteValue(MAP.OverviewMapFormPtr)^);
+      UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewRouteArea(StartX, StartY, LastX, LastY);
       DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX) - 1), SmallInt(GFX.MinInt32(StartY, LastY) - 1),
         SmallInt(GFX.MaxInt32(StartX, LastX) + 1), SmallInt(GFX.MaxInt32(StartY, LastY) + 1));
       Cost := MAP.ConstructionCosts.LinePlacementPerTile * NewlyOwnedTileCount;
@@ -1227,10 +1226,9 @@ begin
             DARSTELL.RedrawMapRect(Origin.X, Origin.Y,
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
-            UEMAP2.RefreshOverviewPlacementArea(Origin.X, Origin.Y,
+            UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(Origin.X, Origin.Y,
               GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Origin.X - 1,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1,
-              @PByteValue(MAP.OverviewMapFormPtr)^);
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Origin.Y - 1);
             ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
           end;
         end;
@@ -1263,10 +1261,9 @@ begin
           DARSTELL.RedrawMapBetweenPoints(CellX, CellY,
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1);
-          UEMAP2.RefreshOverviewPlacementArea(CellX, CellY,
+          UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(CellX, CellY,
             GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
-            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1,
-            @PByteValue(MAP.OverviewMapFormPtr)^);
+            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1);
         end;
         SCHLUSS.RemovePlacementNode(Node);
       end;
@@ -1307,8 +1304,8 @@ begin
           MAP.RefreshTerrainTile(Byte(TargetPoint.X), Byte(TargetPoint.Y));
         UBERMENU.RefreshAdjacentConstructionTiles(TargetPoint.X, TargetPoint.Y);
         DARSTELL.RedrawMapBetweenPoints(TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1);
-        UEMAP2.RefreshOverviewRemovalArea(TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1,
-          @PByteValue(MAP.OverviewMapFormPtr)^);
+        UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewRemovalArea(
+          TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1);
         ANIM.ClearToolPreviewActorSlots(TargetPoint.Y, TargetPoint.X);
       end;
     end
@@ -1400,10 +1397,9 @@ begin
         DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
           SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
           SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1));
-        UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),
-          SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
-          SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1),
-          @PByteValue(MAP.OverviewMapFormPtr)^);
+        UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewRemovalArea(
+          SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1), SmallInt(GFX.MinInt32(FirstPoint.Y, ScanY) - 1),
+          SmallInt(GFX.MaxInt32(FirstPoint.X, ScanX) + 1), SmallInt(GFX.MaxInt32(FirstPoint.Y, ScanY) + 1));
       end;
     end
     else if Actor = ActiveCompany then

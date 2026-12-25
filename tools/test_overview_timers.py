@@ -18,28 +18,30 @@ class OverviewTimerTest(unittest.TestCase):
     def test_complete_timer_family(self):
         source = (ROOT / "src/main/UEMAP2.PAS").read_text()
         start = source.index("  TUebersichtsmap2 = class(TForm)")
-        form = source[start:source.index("\n  private", start)] + "\n  end;\n"
+        form = source[start:source.index("\n  private", start)]
         original = decompile.Image(ORIGINAL)
         cases = (
-            ("StartOverviewVerticalScroll", 0x21C7, 51, "1,nil"),
-            ("StopOverviewVerticalScroll", 0x21FA, 49, "nil"),
-            ("StartOverviewHorizontalScroll", 0x293E, 51, "1,nil"),
-            ("StopOverviewHorizontalScroll", 0x2971, 49, "nil"),
+            ("StartOverviewVerticalScroll", 0x21C7, 51, "(1)"),
+            ("StopOverviewVerticalScroll", 0x21FA, 49, ""),
+            ("StartOverviewHorizontalScroll", 0x293E, 51, "(1)"),
+            ("StopOverviewHorizontalScroll", 0x2971, 49, ""),
         )
         declarations, bodies = [], []
         for name, _, _, _ in cases:
-            start = source.index("procedure " + name + "(")
-            declarations.append(source[start:source.index("\n", start)])
-            start = source.index("procedure " + name, source.index("\nimplementation\n"))
+            decl = next(line.strip() for line in source.splitlines()
+                        if line.strip().startswith(("procedure " + name + "(", "procedure " + name + ";")))
+            declarations.append(decl)
+            start = source.index("procedure TUebersichtsmap2." + name, source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
         work = ROOT / ".scratch/overview-timer-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Forms;\ntype\n"
-            + form + "\nvar OverviewMapFormPtr:Pointer;ActorFrameEnabled:ShortInt;\n"
-            + "\n".join(declarations) + "\nimplementation\n" + "\n".join(bodies) + "\nend.\n")
+            + form + "\n  public\n    " + "\n    ".join(declarations) + "\n  end;\n"
+            + "var OverviewMapFormPtr:Pointer;ActorFrameEnabled:ShortInt;ProbeForm:TUebersichtsmap2;\n"
+            + "implementation\n" + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
-        calls = "\n".join(name + "(" + args + ");" for name, _, _, args in cases)
+        calls = "\n".join("ProbeForm." + name + args + ";" for name, _, _, args in cases)
         program.write_text("program PROBE; uses BMATCHU; begin\n" + calls + "\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
