@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.30.0
+
+- The state machine atlas graph shows the game's procedures and calls beside the machines. Machines have corrected source lines, checked on every build, and cover LAN pointers and sounds.
+- The C sources also hold the 16-bit HD and English-only code: 1300 HD and 1289 English routines compile to the same code as those editions. The HD game itself is still built from the Pascal.
+- Shorter documentation and tool docstrings.
+- Game and launcher unchanged from 0.28.0.
+
 ## 0.29.0
 
 - All 1267 routines build from C (up from 1260 in 0.26.0); both retail EXEs remain byte-identical.

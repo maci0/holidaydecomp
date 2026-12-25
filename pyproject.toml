@@ -1,6 +1,6 @@
 [project]
 name = "holidaydecomp"
-version = "0.29.0"
+version = "0.30.0"
 requires-python = ">=3.15"
 dependencies = [
     "rebrew==6.158.0",

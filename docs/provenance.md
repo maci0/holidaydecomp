@@ -5334,3 +5334,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: in a separate clone 1267 German, 1289 English and 1300 HD routines match, without name conflicts, and both editions build from C with matching hashes. All 1369 tests and 3121 subtests, the generator checks, `make docs-check`, the C lint and ruff pass.
 - Not verified: no HD executable is linked from the C, so none was run.
+
+## 2026-12-25: release 0.30.0
+
+- Change: release 0.30.0 with the code layer in the state machine atlas, the HD and English-only code in C and shorter documentation. The game and launcher sources equal those of 0.29.0, so the release has the same launcher and a Flatpak built again around it for the version number. One atlas test gets 30 seconds, because it can pass bun's limit of 5 on a busy machine.
+- Decided by: user request for a cleanup, merge and minor release.
+- Verified: both editions build from C with matching hashes, and 1267 German, 1289 English and 1300 HD routines match. All 1369 tests, the atlas check, the generator checks, the C lint and ruff pass. The Flatpak contains the released launcher.
+- Not verified: the new Flatpak was not started.
