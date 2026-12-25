@@ -155,6 +155,6 @@ It draws itself. Items are no windows; the only native control is the edit box o
 
 ## Artwork
 
-`banner.png` comes from `tools/fsm-atlas/src/site/banner.webp`, `icon.png`/`launcher.ico` are pixel art from `assets/logo.png`. `scene.jpg` is the poster behind the boarding pass, `wordmark.txt` the outline of the title.
+`banner.png` comes from `tools/fsm-atlas/src/site/banner.webp`, `icon.png`/`launcher.ico` are pixel art from `assets/logo.png`. `scene.jpg` is the poster behind the boarding pass, `mark.txt` and `wordmark.txt` the outlines of the mark and title.
 
 `POSTER.TTF` and `LABEL.TTF` are Barlow Condensed ExtraBold and SemiBold under the [Open Font License](BARLOW-LICENSE.txt). `SANS.TTF` and `SANSBOLD.TTF` are IBM Plex Sans Latin 400/700 without layout tables, renamed Holiday Sans under [Open Font License](SANS-LICENSE.txt) to respect IBM's reserved Plex name (embedded in `LAUNCHER.EXE`; Python launcher uses installed IBM Plex Sans).
