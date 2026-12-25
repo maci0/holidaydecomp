@@ -33,7 +33,7 @@ int ColumnOrigin(int (*Columns)[2][20], int (*Steps)[2], uint16_t Enclosing)
     return Result;
 }
 
-void HDColumnOrigin(int Column, int Parity, int *X, int *Y)
+void HDColumnOrigin(int Column, int Parity, int16_t *X, int16_t *Y)
 {
     (void)Column; /* both read by ColumnOrigin */
     (void)Parity;
@@ -985,8 +985,7 @@ void LoadRenderTablesFromFile(void)
     uint8_t ByteValue;
     int IntegerValue;
     uint8_t Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x270E)), Temp)); /* darstell.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("darstell.dat")), Temp));
     ResetText(DataFile);
     SKIP_LINE_OR_HALT(DataFile);
     for (Rotation = 0; Rotation <= 3; Rotation++) {

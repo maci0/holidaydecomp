@@ -25,12 +25,12 @@ extern uint8_t IsMapTileVisible(int TileX, int TileY);
 /* the renderer's working state, saved with a game (MAP) */
 extern uint16_t NEAR RenderSpanWidth,
     NEAR RenderHalfWidth; /* the sprite's part in the column; its gap to the tile's edge */
-extern int NEAR RenderObjectElevation;
+extern int16_t NEAR RenderObjectElevation;
 extern uint16_t NEAR RenderRowParity; /* 1: the row shows the right halves of its tiles in this column */
-extern int NEAR RenderColumnParity, NEAR RenderExtraRowIndex, NEAR RenderColumnIndex;
+extern int16_t NEAR RenderColumnParity, NEAR RenderExtraRowIndex, NEAR RenderColumnIndex;
 extern uint16_t NEAR RenderScreenX;
-extern int NEAR RenderScreenY, NEAR RenderDestinationY, NEAR RenderLimitY;
-extern int NEAR RenderWorldX, NEAR RenderWorldY;
+extern int16_t NEAR RenderScreenY, NEAR RenderDestinationY, NEAR RenderLimitY;
+extern int16_t NEAR RenderWorldX, NEAR RenderWorldY;
 extern uint8_t NEAR RenderGroundMaskPending, NEAR RenderTerrainElevation, NEAR RenderSlopeKind;
 extern uint8_t NEAR RenderGroundKind, NEAR RenderStructureKind, NEAR RenderTileVariant;
 extern void ReadRenderState(void *StateFile);
@@ -40,7 +40,7 @@ extern uint8_t RotateTileKindAndFrame(uint8_t *Kind, uint8_t Frame);
 
 #ifdef HD
 extern int NEAR HDMapWidth, NEAR HDMapHeight, NEAR HDColumnInset, NEAR HDRowInset, NEAR HDLastColumn;
-extern void HDColumnOrigin(int Column, int Parity, int *X, int *Y);
+extern void HDColumnOrigin(int Column, int Parity, int16_t *X, int16_t *Y);
 extern void RefreshMapAtlasHandles(void);
 #endif
 

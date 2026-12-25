@@ -20,7 +20,7 @@ void InitializeContextHintWindow(THelpform *HintForm)
     uint8_t Temp[252];
     HintForm->HintBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT); /* HintBitmap */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3CF9)); /* Help.bmp; offset copied from the original */
+    PStrCat(Temp, CODE_TEXT("Help.bmp"));
     TGraphic__LoadFromFile(Temp, HintForm->HintBitmap);
     With = HintForm->Bild;
     TControl__SetTop(0, With);

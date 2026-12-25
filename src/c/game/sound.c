@@ -1090,7 +1090,7 @@ void ShutdownWaveMixer(void)
 /* ADDRESS: MAIN 0x00142824 */
 #define EFFECT_PATH(Directory, FileName)                                                                               \
     PStrLoad(Temp, Directory);                                                                                         \
-    PStrCat(Temp, CODE_LITERAL(FileName));                                                                             \
+    PStrCat(Temp, FileName);                                                                                           \
     PStrStore(Temp, FilePath, 255)
 /* the wave file of a sound effect, 1..42 */
 /* STRING RESULT */
@@ -1099,130 +1099,130 @@ void NEAR GetSoundEffectFilePath(uint8_t *Result, uint8_t WaveIndex)
     uint8_t FilePath[256], Temp[256];
     switch (WaveIndex) {
         case 1: /* waal.wav */
-            EFFECT_PATH(SoundDirectory, 0x25E9);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("waal.wav"));
             break;
         case 2: /* chikli8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x25F2);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("chikli8b.wav"));
             break;
         case 3: /* hupe.wav */
-            EFFECT_PATH(SoundDirectory, 0x25FF);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("hupe.wav"));
             break;
         case 4: /* hupe3.wav */
-            EFFECT_PATH(SoundDirectory, 0x2608);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("hupe3.wav"));
             break;
         case 5: /* abris18b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2612);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("abris18b.wav"));
             break;
         case 6: /* elektriz.wav */
-            EFFECT_PATH(SoundDirectory, 0x261F);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("elektriz.wav"));
             break;
         case 7: /* loewe8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x262C);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("loewe8b.wav"));
             break;
         case 8: /* butthi8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2638);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("butthi8b.wav"));
             break;
         case 9: /* buttmi8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2645);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("buttmi8b.wav"));
             break;
         case 10: /* buttlo8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2652);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("buttlo8b.wav"));
             break;
         case 11: /* clicla8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x265F);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("clicla8b.wav"));
             break;
         case 12: /* duck8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x266C);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("duck8b.wav"));
             break;
         case 13: /* auf8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2677);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("auf8b.wav"));
             break;
         case 14: /* zu8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2681);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("zu8b.wav"));
             break;
         case 15: /* bike38b.wav */
-            EFFECT_PATH(SoundDirectory, 0x268A);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("bike38b.wav"));
             break;
         case 16: /* brandung.wav */
-            EFFECT_PATH(SoundDirectory, 0x2696);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("brandung.wav"));
             break;
         case 17: /* strasb8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x26A3);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("strasb8b.wav"));
             break;
         case 18: /* brems8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x26B0);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("brems8b.wav"));
             break;
         case 19: /* hammer.wav */
-            EFFECT_PATH(SoundDirectory, 0x26BC);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("hammer.wav"));
             break;
         case 20: /* aukha8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x26C7);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("aukha8b.wav"));
             break;
         case 21: /* crashku1.wav */
-            EFFECT_PATH(SoundDirectory, 0x26D3);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("crashku1.wav"));
             break;
         case 22: /* exploku1.wav */
-            EFFECT_PATH(SoundDirectory, 0x26E0);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("exploku1.wav"));
             break;
         case 23: /* exploku2.wav */
-            EFFECT_PATH(SoundDirectory, 0x26ED);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("exploku2.wav"));
             break;
         case 24: /* fliegst2.wav */
-            EFFECT_PATH(SoundDirectory, 0x26FA);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("fliegst2.wav"));
             break;
         case 25: /* elefant.wav */
-            EFFECT_PATH(SoundDirectory, 0x2707);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("elefant.wav"));
             break;
         case 26: /* zum1.wav */
-            EFFECT_PATH(SpeechDirectory, 0x2713);
+            EFFECT_PATH(SpeechDirectory, CODE_TEXT("zum1.wav"));
             break;
         case 27: /* zum2.wav */
-            EFFECT_PATH(SpeechDirectory, 0x271C);
+            EFFECT_PATH(SpeechDirectory, CODE_TEXT("zum2.wav"));
             break;
         case 28: /* zum3.wav */
-            EFFECT_PATH(SpeechDirectory, 0x2725);
+            EFFECT_PATH(SpeechDirectory, CODE_TEXT("zum3.wav"));
             break;
         case 29: /* hublop8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x272E);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("hublop8b.wav"));
             break;
         case 30: /* klaerku.wav */
-            EFFECT_PATH(SoundDirectory, 0x273B);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("klaerku.wav"));
             break;
         case 31: /* klonga8b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2747);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("klonga8b.wav"));
             break;
         case 32: /* kranku.wav */
-            EFFECT_PATH(SoundDirectory, 0x2754);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("kranku.wav"));
             break;
         case 33: /* kreisse.wav */
-            EFFECT_PATH(SoundDirectory, 0x275F);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("kreisse.wav"));
             break;
         case 34: /* moew2.wav */
-            EFFECT_PATH(SoundDirectory, 0x276B);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("moew2.wav"));
             break;
         case 35: /* nebel48b.wav */
-            EFFECT_PATH(SoundDirectory, 0x2775);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("nebel48b.wav"));
             break;
         case 36: /* newskurz.wav */
-            EFFECT_PATH(SoundDirectory, 0x2782);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("newskurz.wav"));
             break;
         case 37: /* payedit2.wav */
-            EFFECT_PATH(SoundDirectory, 0x278F);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("payedit2.wav"));
             break;
         case 38: /* pressl.wav */
-            EFFECT_PATH(SoundDirectory, 0x279C);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("pressl.wav"));
             break;
         case 39: /* saege.wav */
-            EFFECT_PATH(SoundDirectory, 0x27A7);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("saege.wav"));
             break;
         case 40: /* putt.wav */
-            EFFECT_PATH(SoundDirectory, 0x27B1);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("putt.wav"));
             break;
         case 41: /* hole-in.wav */
-            EFFECT_PATH(SoundDirectory, 0x27BA);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("hole-in.wav"));
             break;
         case 42: /* disco.wav */
-            EFFECT_PATH(SoundDirectory, 0x27C6);
+            EFFECT_PATH(SoundDirectory, CODE_TEXT("disco.wav"));
             break;
     }
     PStrStore(FilePath, Result, 255);

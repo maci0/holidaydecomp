@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cbuild.editions import TEXT_BASE, by_value, conflicting, in_order, places, spell_texts  # noqa: E402
+from cbuild.editions import TEXT_BASE, by_value, conflicting, in_order, place_texts, places, quoted, spell_texts, value_of  # noqa: E402
 
 
 def test_texts_become_offsets_past_the_segment():
@@ -49,3 +49,21 @@ def test_a_name_stands_for_one_address():
     assert conflicting([(0, 1, 4)], (0, 1, 0), 2, raw)
     assert not conflicting([(0, 2, 0)], (0, 1, 0), 3, {1: b"\x55\xc3\0", 2: b"\x55\xc3"})
     assert conflicting([(1, 1, 0)], (0, 1, 0), 2, raw)  # an import
+
+
+def test_texts_become_the_offsets_of_the_original():
+    code = """/* ADDRESS: MAIN 0x00010002 */
+F(CODE_TEXT("a"));
+/* ADDRESS: MAIN 0x0001000c */
+F(CODE_TEXT("bc"), CODE_TEXT(""), CODE_TEXT("a"), CODE_TEXT("a"), CODE_TEXT("d"));
+"""
+    #               a        code           bc         table  ''  a
+    segment = b"\x01a" + b"\xc3\0\xc3" + b"\x02bc" + b"\x09" + b"\0" + b"\x01a" + b"\xc3\x01d" + b"\0" * 9
+    placed = place_texts(code, segment)
+    assert "F(CODE_LITERAL(0x0));" in placed
+    assert 'F(CODE_LITERAL(0x5), CODE_LITERAL(0x9), CODE_LITERAL(0xa), CODE_LITERAL(0xa), CODE_TEXT("d"));' in placed  # d comes later
+
+
+@pytest.mark.parametrize("text", ["", "a b.bmp", 'say "x"', "2\\3", "f\xfcr 1\xfc2"])
+def test_a_quoted_text_has_its_value(text: str):
+    assert value_of(quoted(text)) == bytes([len(text)]) + text.encode("latin-1")

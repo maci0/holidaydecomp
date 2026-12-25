@@ -335,7 +335,7 @@ void BlitOverviewTiles(uint16_t Left, uint16_t Top, uint16_t Right, uint16_t Bot
     int PixelX, PixelY;
     int Unused[4];
     int CellY, CellX, PixelRemainderY, PixelRemainderX;
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     int Last, LastColumn;
     (void)Unused;
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(((TOverviewWindowView *)Window)->MapImage));
@@ -531,8 +531,8 @@ void CenterMainMapFromOverview(int X, int Y, TOverviewWindowView *Window)
 #ifdef HD
 void DrawOverviewViewportOutline(TOverviewWindowView *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     TRect Bounds;
     int PreviousMode;
     TRect Outline;
@@ -551,8 +551,8 @@ void DrawOverviewViewportOutline(TOverviewWindowView *Window)
 #else
 void DrawOverviewViewportOutline(TOverviewWindowView *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MapImage));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->ViewportOutlineBitmap));
     BitBlt(DestinationDC, OUTLINE_X(Window), OUTLINE_Y(Window), OutlineGeometry[MapFacing][0],
@@ -816,7 +816,7 @@ void RedrawWholeOverview(TOverviewWindowView *Window)
 /* ADDRESS: MAIN 0x00171a6e */
 void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
 {
-    uint16_t DestinationDC;
+    HDC DestinationDC;
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->MapImage));
     if (Window->MapScrollPixelX + DeltaX > Window->HorizontalScrollMaximum)
         DeltaX = Window->HorizontalScrollMaximum - Window->MapScrollPixelX;
@@ -852,7 +852,7 @@ void PanOverviewMap(int DeltaX, int DeltaY, TOverviewWindowView *Window)
 void TUebersichtsmap2__UmschaltDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                     TOverviewWindowView *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Button == 0) { /* mbLeft */
         if (Self->ReliefEnabled == 1)
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Self->PressedReliefToggleBitmap));
@@ -873,7 +873,7 @@ void TUebersichtsmap2__UmschaltDown(TObject Sender, uint8_t Button, uint8_t Shif
 void TUebersichtsmap2__UmschaltUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                   TOverviewWindowView *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Button == 0) { /* mbLeft */
         if (Self->PressedControl == 4 && PointWithinBounds(X, Y, 0, 0, 16, 16)) {
             if (Self->ReliefEnabled == 1)
@@ -963,8 +963,8 @@ int32_t OverviewVerticalThumbYToScrollValue(int32_t ThumbY, TOverviewWindowView 
 /* ADDRESS: MAIN 0x0017200e */
 void DrawOverviewVerticalThumb(TOverviewWindowView *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->VerticalScrollImage));
     BitBlt(DestinationDC, 0, GetOverviewVerticalThumbY(Window), 16, 19, SourceDC, 0, 16, SRCAND);
@@ -1057,7 +1057,7 @@ void StopOverviewVerticalScroll(void *UnusedWindow)
 void TUebersichtsmap2__NSScrollDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                     TOverviewWindowView *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Y < 16) {
         DRAW_PRESSED_ARROW(UpPressedBitmap, 0);
         Self->ScrollUpPressed = 1;
@@ -1195,8 +1195,8 @@ int32_t OverviewHorizontalThumbXToScrollValue(int32_t ThumbX, TOverviewWindowVie
 /* ADDRESS: MAIN 0x00172785 */
 void DrawOverviewHorizontalThumb(TOverviewWindowView *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->MenuImage));
     BitBlt(DestinationDC, GetOverviewHorizontalThumbX(Window), 0, 20, 16, SourceDC, 0, 0, SRCAND);
@@ -1291,7 +1291,7 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                          TOverviewWindowView *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Button != 0) /* mbLeft */
         return;
     if (CONTROL_HIT(12)) {
@@ -1413,7 +1413,7 @@ void TUebersichtsmap2__MenubildUp(TObject Sender, uint8_t Button, uint8_t Shift,
 #define SELECTED_BOUNDS Window->LayoutControlBounds[Window->LayoutIndex][Window->SelectedLayerControl]
 void SelectOverviewLayer(int8_t ControlIndex, TOverviewWindowView *Window)
 {
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     if (ControlIndex != 10) {
         if (Window->SelectedLayerControl == ControlIndex) {
             Window->SelectedLayerControl = 10;
@@ -1459,8 +1459,8 @@ void SelectOverviewLayer(int8_t ControlIndex, TOverviewWindowView *Window)
 /* ADDRESS: MAIN 0x001731f8 */
 void RestoreOverviewControlBitmap(void *Image, int8_t ControlIndex, void *Bitmap, TOverviewWindowView *Window)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(*(void **)Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*(void **)Bitmap));
     BitBlt(DestinationDC, CONTROL_BOUND(Window, ControlIndex).Left, CONTROL_BOUND(Window, ControlIndex).Top,
@@ -1492,8 +1492,8 @@ void SetOverviewImageBounds(void *Image, int8_t ControlIndex, TOverviewWindowVie
 void CopyOverviewImageBackground(TControlFields **Image, int8_t ControlIndex, void **Bitmap,
                                  TOverviewWindowView *Window)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(*Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Bitmap));
     BitBlt(DestinationDC, 0, 0,
@@ -1646,7 +1646,7 @@ void TUebersichtsmap2__MapBildMouseUp(TObject Sender, uint8_t Button, uint8_t Sh
 void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                    TOverviewWindowView *Self)
 {
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     if (OVERVIEW_BOUND(Self, 2).Right >= X) {
         if ((Shift & 8) != 0) { /* ssLeft */
             Self->PressedControl = 2;
@@ -1820,7 +1820,7 @@ void LoadOverviewCaptionsAndBounds(TOverviewWindowView *Window)
     int8_t Layout, ControlIndex, BoundIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x4193)), Temp)); /* Uebermap.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Uebermap.txt")), Temp));
     ResetText(DataFile);
     READ_LINE_OR_HALT(DataFile, DataLine);
     for (ControlIndex = 1; ControlIndex <= 1; ControlIndex++) { /* one pass, as in the original */
@@ -1828,8 +1828,7 @@ void LoadOverviewCaptionsAndBounds(TOverviewWindowView *Window)
         PStrStore(DataLine, Window->HeadingCaption[ControlIndex - 1], 255);
     }
     CloseText(DataFile);
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x41A0)), Temp)); /* Uebermap.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("Uebermap.dat")), Temp));
     ResetText(DataFile);
     READ_LINE_OR_HALT(DataFile, DataLine);
     for (ControlIndex = 16; ControlIndex <= 21; ControlIndex++) {
@@ -1873,21 +1872,21 @@ void InitializeOverviewWindow(TOverviewWindowView *Window)
     CREATE_BITMAP(Window->PressedMenuAtlas);
     CREATE_BITMAP(Window->LargeVerticalScrollBitmap);
     CREATE_BITMAP(Window->SmallVerticalScrollBitmap);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x4478), Window->MapTileAtlas);              /* Ueberma2.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x4485), Window->ViewportOutlineBitmap);     /* UeRecht.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x4491), Window->LargeHeadingBitmap);        /* uebigueb.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x449E), Window->SmallHeadingBitmap);        /* uesmaueb.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44AB), Window->LargePressedHeadingBitmap); /* uebigpre.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44B8), Window->SmallPressedHeadingBitmap); /* uesmapre.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44C5), Window->SlopeToggleBitmap);         /* uehoebut.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44D2), Window->ReliefToggleBitmap);        /* ueschbut.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44DF), Window->PressedSlopeToggleBitmap);  /* uehoepre.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44EC), Window->PressedReliefToggleBitmap); /* ueschpre.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x44F9), Window->LargeMenuBitmap);           /* uebigmen.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x4506), Window->SmallMenuBitmap);           /* uesmamen.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x4513), Window->PressedMenuAtlas);          /* uemenpre.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x4520), Window->LargeVerticalScrollBitmap); /* uebigns.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x452C), Window->SmallVerticalScrollBitmap); /* uesmans.BMP */
+    LOAD_BITMAP(Temp, CODE_TEXT("Ueberma2.BMP"), Window->MapTileAtlas);
+    LOAD_BITMAP(Temp, CODE_TEXT("UeRecht.BMP"), Window->ViewportOutlineBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uebigueb.BMP"), Window->LargeHeadingBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uesmaueb.BMP"), Window->SmallHeadingBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uebigpre.BMP"), Window->LargePressedHeadingBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uesmapre.BMP"), Window->SmallPressedHeadingBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uehoebut.BMP"), Window->SlopeToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("ueschbut.BMP"), Window->ReliefToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uehoepre.BMP"), Window->PressedSlopeToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("ueschpre.BMP"), Window->PressedReliefToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uebigmen.BMP"), Window->LargeMenuBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uesmamen.BMP"), Window->SmallMenuBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uemenpre.BMP"), Window->PressedMenuAtlas);
+    LOAD_BITMAP(Temp, CODE_TEXT("uebigns.BMP"), Window->LargeVerticalScrollBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("uesmans.BMP"), Window->SmallVerticalScrollBitmap);
     Window->PressedLayerAtlasBounds = GetMem(LAYER_ATLAS_BOUNDS_BYTES);
     Window->LayoutControlBounds = GetMem(2 * sizeof(*Window->LayoutControlBounds));
     Window->HeadingCaption = GetMem(256);

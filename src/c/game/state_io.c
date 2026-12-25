@@ -177,7 +177,8 @@ void ConfigureBilingualLaunch(void)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000017bc */
 #define PATH_BYTES 144 /* string[144] */
-#define MISSING_DISC_TEXT 0x175B
+#define MISSING_DISC_TEXT                                                                                              \
+    CODE_TEXT("Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.")
 /* The original looks at the dialog's result although both arms halt. */
 #define SHOW_MESSAGE_AND_HALT(Message)                                                                                 \
     TTimer__SetEnabled(0, BackgroundFormPtr->Timer1);                                                                  \
@@ -216,10 +217,10 @@ void LoadAndValidateInstallationPaths(void)
 #else
     uint8_t SetupLine[256], Paths[22][256];
 #endif
-    if (FileExists(CODE_LITERAL(0x15A6)) == 0) { /* setup.dat */
+    if (FileExists(CODE_TEXT("setup.dat")) == 0) {
 #ifdef ENGLISH
         TTimer__SetEnabled(0, BackgroundFormPtr->Timer1);
-        CHOOSE_TEXT(CODE_LITERAL(0x15B0), /* Bitte starten Sie zunaechst SETUP.EXE von der HOLIDAY ISLAND CD. */
+        CHOOSE_TEXT(CODE_TEXT("Bitte starten Sie zun\344chst SETUP.EXE von der HOLIDAY ISLAND CD."),
                     CODE_TEXT("D'abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s'il vous pla\356t."),
                     CODE_TEXT("Please start first SETUP.EXE on the HOLIDAY ISLAND CD."))
         if (MessageDlg(MessageText, MT_INFORMATION, MB_OK_SET, 0) == MR_OK) {
@@ -227,17 +228,16 @@ void LoadAndValidateInstallationPaths(void)
         } else
             Halt(0);
 #else
-        SHOW_MESSAGE_AND_HALT(
-            CODE_LITERAL(0x15B0)); /* Bitte starten Sie zunaechst SETUP.EXE von der HOLIDAY ISLAND CD. */
+        SHOW_MESSAGE_AND_HALT(CODE_TEXT("Bitte starten Sie zun\344chst SETUP.EXE von der HOLIDAY ISLAND CD."));
 #endif
     }
-    AssignText(SetupFile, CODE_LITERAL(0x15A6));
+    AssignText(SetupFile, CODE_TEXT("setup.dat"));
     ResetText(SetupFile);
     READ_LINE(SetupFile, SetupLine);
     PStrStore(SetupLine, InstallationDirectory, PATH_BYTES);
-    SET_INSTALLED_PATH(GameDataDirectory, CODE_LITERAL(0x15F0)); /* Data\ */
-    SET_INSTALLED_PATH(TextDirectory, CODE_LITERAL(0x15F6));     /* Texte\ */
-    SET_PATH(MapDirectory, CODE_LITERAL(0x15FD));                /* Maps\ */
+    SET_INSTALLED_PATH(GameDataDirectory, CODE_TEXT("Data\\"));
+    SET_INSTALLED_PATH(TextDirectory, CODE_TEXT("Texte\\"));
+    SET_PATH(MapDirectory, CODE_TEXT("Maps\\"));
 #ifdef ENGLISH
     SET_PATH(UpgradeDirectoryPath, CODE_TEXT("Upgrade\\"));
 #endif
@@ -247,25 +247,25 @@ void LoadAndValidateInstallationPaths(void)
         SET_PATH(UpgradeDirectoryPath, CODE_TEXT("Deutsch\\"));
     }
 #endif
-    SET_INSTALLED_PATH(ScenarioDirectory, CODE_LITERAL(0x1603)); /* Szenario\ */
-    SET_PATH(SoundDirectory, CODE_LITERAL(0x160D));              /* Sound\ */
-    SET_PATH(MusicDirectory, CODE_LITERAL(0x1614));              /* Musik\ */
+    SET_INSTALLED_PATH(ScenarioDirectory, CODE_TEXT("Szenario\\"));
+    SET_PATH(SoundDirectory, CODE_TEXT("Sound\\"));
+    SET_PATH(MusicDirectory, CODE_TEXT("Musik\\"));
     READ_LINE(SetupFile, SetupLine);
 #ifdef ENGLISH
     switch (GAME_LANGUAGE) {
         case 0:
-            if (SETUP_LINE_IS(CODE_LITERAL(0x161B))) {                   /* '0': the speech stays on the CD */
-                SET_PATH(SpeechDirectoryPaths[0], CODE_LITERAL(0x161D)); /* spradeu1\ */
-                SET_PATH(SpeechDirectoryPaths[1], CODE_LITERAL(0x1627)); /* spradeu2\ */
-                SET_PATH(SpeechDirectoryPaths[2], CODE_LITERAL(0x1631)); /* spradeu3\ */
+            if (SETUP_LINE_IS(CODE_TEXT("0"))) { /* the speech stays on the CD */
+                SET_PATH(SpeechDirectoryPaths[0], CODE_TEXT("spradeu1\\"));
+                SET_PATH(SpeechDirectoryPaths[1], CODE_TEXT("spradeu2\\"));
+                SET_PATH(SpeechDirectoryPaths[2], CODE_TEXT("spradeu3\\"));
             } else {
-                SET_INSTALLED_PATH(SpeechDirectoryPaths[0], CODE_LITERAL(0x161D));
-                SET_INSTALLED_PATH(SpeechDirectoryPaths[1], CODE_LITERAL(0x1627));
-                SET_INSTALLED_PATH(SpeechDirectoryPaths[2], CODE_LITERAL(0x1631));
+                SET_INSTALLED_PATH(SpeechDirectoryPaths[0], CODE_TEXT("spradeu1\\"));
+                SET_INSTALLED_PATH(SpeechDirectoryPaths[1], CODE_TEXT("spradeu2\\"));
+                SET_INSTALLED_PATH(SpeechDirectoryPaths[2], CODE_TEXT("spradeu3\\"));
             }
             break;
         default:
-            if (SETUP_LINE_IS(CODE_LITERAL(0x161B))) {
+            if (SETUP_LINE_IS(CODE_TEXT("0"))) {
                 SET_PATH(SpeechDirectoryPaths[0], CODE_TEXT("sprache1\\"));
                 SET_PATH(SpeechDirectoryPaths[1], CODE_TEXT("sprache2\\"));
                 SET_PATH(SpeechDirectoryPaths[2], CODE_TEXT("sprache3\\"));
@@ -277,34 +277,34 @@ void LoadAndValidateInstallationPaths(void)
             break;
     }
 #else
-    if (SETUP_LINE_IS(CODE_LITERAL(0x161B))) {                   /* '0': the speech stays on the CD */
-        SET_PATH(SpeechDirectoryPaths[0], CODE_LITERAL(0x161D)); /* spradeu1\ */
-        SET_PATH(SpeechDirectoryPaths[1], CODE_LITERAL(0x1627)); /* spradeu2\ */
-        SET_PATH(SpeechDirectoryPaths[2], CODE_LITERAL(0x1631)); /* spradeu3\ */
+    if (SETUP_LINE_IS(CODE_TEXT("0"))) { /* the speech stays on the CD */
+        SET_PATH(SpeechDirectoryPaths[0], CODE_TEXT("spradeu1\\"));
+        SET_PATH(SpeechDirectoryPaths[1], CODE_TEXT("spradeu2\\"));
+        SET_PATH(SpeechDirectoryPaths[2], CODE_TEXT("spradeu3\\"));
     } else {
-        SET_INSTALLED_PATH(SpeechDirectoryPaths[0], CODE_LITERAL(0x161D));
-        SET_INSTALLED_PATH(SpeechDirectoryPaths[1], CODE_LITERAL(0x1627));
-        SET_INSTALLED_PATH(SpeechDirectoryPaths[2], CODE_LITERAL(0x1631));
+        SET_INSTALLED_PATH(SpeechDirectoryPaths[0], CODE_TEXT("spradeu1\\"));
+        SET_INSTALLED_PATH(SpeechDirectoryPaths[1], CODE_TEXT("spradeu2\\"));
+        SET_INSTALLED_PATH(SpeechDirectoryPaths[2], CODE_TEXT("spradeu3\\"));
     }
 #endif
     READ_LINE(SetupFile, SetupLine);
-    if (SETUP_LINE_IS(CODE_LITERAL(0x161B))) {
-        SET_PATH(BitmapDirectory, CODE_LITERAL(0x163B)); /* Grafik\ */
+    if (SETUP_LINE_IS(CODE_TEXT("0"))) {
+        SET_PATH(BitmapDirectory, CODE_TEXT("Grafik\\"));
     } else {
-        SET_INSTALLED_PATH(BitmapDirectory, CODE_LITERAL(0x163B));
+        SET_INSTALLED_PATH(BitmapDirectory, CODE_TEXT("Grafik\\"));
     }
     READ_LINE(SetupFile, SetupLine);
-    if (SETUP_LINE_IS(CODE_LITERAL(0x1643))) {                    /* 'L': low resolution */
-        SET_INSTALLED_PATH(MovieDirectory, CODE_LITERAL(0x1645)); /* Filmlo\ */
+    if (SETUP_LINE_IS(CODE_TEXT("L"))) { /* low resolution */
+        SET_INSTALLED_PATH(MovieDirectory, CODE_TEXT("Filmlo\\"));
     } else {
-        SET_INSTALLED_PATH(MovieDirectory, CODE_LITERAL(0x164D)); /* Filmhi\ */
+        SET_INSTALLED_PATH(MovieDirectory, CODE_TEXT("Filmhi\\"));
     }
     READ_LINE(SetupFile, SetupLine);
-    GameFeatureFlags[2] = PStrDiffer(SetupLine, CODE_LITERAL(0x1655)) != 0; /* 'N': no sound */
+    GameFeatureFlags[2] = PStrDiffer(SetupLine, CODE_TEXT("N")) != 0; /* no sound */
     LowQualitySound = 0;
     if (GameFeatureFlags[2] != 0)
-        if (SETUP_LINE_IS(CODE_LITERAL(0x1643))) {
-            SET_PATH(SoundDirectory, CODE_LITERAL(0x1657)); /* SoundLo\ */
+        if (SETUP_LINE_IS(CODE_TEXT("L"))) {
+            SET_PATH(SoundDirectory, CODE_TEXT("SoundLo\\"));
             LowQualitySound = 1;
         }
     CloseText(SetupFile);
@@ -320,39 +320,34 @@ void LoadAndValidateInstallationPaths(void)
 #ifdef ENGLISH
             AdditionalEndingMoviesAvailable &&
 #endif
-            EXISTS(21, GameDataDirectory, CODE_LITERAL(0x1660)) /* Modatyp.dat */ &&
-            EXISTS(20, MovieDirectory, CODE_LITERAL(0x166C)) /* abende.avi */ &&
-            EXISTS(19, MovieDirectory, CODE_LITERAL(0x1677)) /* abgeld.avi */ &&
-            EXISTS(18, MovieDirectory, CODE_LITERAL(0x1682)) /* abking.avi */ &&
-            EXISTS(17, MovieDirectory, CODE_LITERAL(0x168D)) /* ableute.avi */ &&
-            EXISTS(16, MovieDirectory, CODE_LITERAL(0x1699)) /* abluxus.avi */ &&
-            EXISTS(15, MovieDirectory, CODE_LITERAL(0x16A5)) /* aboeko.avi */ &&
-            EXISTS(14, MovieDirectory, CODE_LITERAL(0x16B0)) /* abpleite.avi */ &&
-            EXISTS(13, MovieDirectory, CODE_LITERAL(0x16BD)) /* absurfer.avi */ &&
-            EXISTS(12, MovieDirectory, CODE_LITERAL(0x16CA)) /* haitauch.avi */ &&
-            EXISTS(11, MovieDirectory, CODE_LITERAL(0x16D7)) /* miss.avi */ &&
-            EXISTS(10, MovieDirectory, CODE_LITERAL(0x16E0)) /* oel.avi */ &&
-            EXISTS(9, MovieDirectory, CODE_LITERAL(0x16E8)) /* piranhas.avi */ &&
-            EXISTS(8, MovieDirectory, CODE_LITERAL(0x16F5)) /* pleite.avi */ &&
-            EXISTS(7, MovieDirectory, CODE_LITERAL(0x1700)) /* ratten.avi */ &&
-            EXISTS(6, MovieDirectory, CODE_LITERAL(0x170B)) /* saufbier.avi */ &&
-            EXISTS(5, MovieDirectory, CODE_LITERAL(0x1718)) /* spreng.avi */ &&
-            EXISTS(4, MovieDirectory, CODE_LITERAL(0x1723)) /* stink.avi */ &&
-            EXISTS(3, MovieDirectory, CODE_LITERAL(0x172D)) /* surfwm.avi */ &&
-            EXISTS(2, MovieDirectory, CODE_LITERAL(0x1738)) /* tennis.avi */ &&
-            EXISTS(1, MovieDirectory, CODE_LITERAL(0x1743)) /* tuschel.avi */ &&
-            EXISTS(0, MovieDirectory, CODE_LITERAL(0x174F)) /* abrente.avi */)) {
+            EXISTS(21, GameDataDirectory, CODE_TEXT("Modatyp.dat")) &&
+            EXISTS(20, MovieDirectory, CODE_TEXT("abende.avi")) &&
+            EXISTS(19, MovieDirectory, CODE_TEXT("abgeld.avi")) &&
+            EXISTS(18, MovieDirectory, CODE_TEXT("abking.avi")) &&
+            EXISTS(17, MovieDirectory, CODE_TEXT("ableute.avi")) &&
+            EXISTS(16, MovieDirectory, CODE_TEXT("abluxus.avi")) &&
+            EXISTS(15, MovieDirectory, CODE_TEXT("aboeko.avi")) &&
+            EXISTS(14, MovieDirectory, CODE_TEXT("abpleite.avi")) &&
+            EXISTS(13, MovieDirectory, CODE_TEXT("absurfer.avi")) &&
+            EXISTS(12, MovieDirectory, CODE_TEXT("haitauch.avi")) &&
+            EXISTS(11, MovieDirectory, CODE_TEXT("miss.avi")) && EXISTS(10, MovieDirectory, CODE_TEXT("oel.avi")) &&
+            EXISTS(9, MovieDirectory, CODE_TEXT("piranhas.avi")) &&
+            EXISTS(8, MovieDirectory, CODE_TEXT("pleite.avi")) && EXISTS(7, MovieDirectory, CODE_TEXT("ratten.avi")) &&
+            EXISTS(6, MovieDirectory, CODE_TEXT("saufbier.avi")) &&
+            EXISTS(5, MovieDirectory, CODE_TEXT("spreng.avi")) && EXISTS(4, MovieDirectory, CODE_TEXT("stink.avi")) &&
+            EXISTS(3, MovieDirectory, CODE_TEXT("surfwm.avi")) && EXISTS(2, MovieDirectory, CODE_TEXT("tennis.avi")) &&
+            EXISTS(1, MovieDirectory, CODE_TEXT("tuschel.avi")) &&
+            EXISTS(0, MovieDirectory, CODE_TEXT("abrente.avi")))) {
 #ifdef ENGLISH
         TTimer__SetEnabled(0, BackgroundFormPtr->Timer1);
         CHOOSE_TEXT(
-            CODE_LITERAL(MISSING_DISC_TEXT),
+            MISSING_DISC_TEXT,
             CODE_TEXT("Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s'il vous pla\356t."),
             CODE_TEXT("Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again."))
         MessageDlg(MessageText, MT_INFORMATION, MB_OK_SET, 0);
         Halt(0);
 #else
-        SHOW_MESSAGE_AND_HALT(
-            CODE_LITERAL(MISSING_DISC_TEXT)); /* Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk ... */
+        SHOW_MESSAGE_AND_HALT(MISSING_DISC_TEXT);
 #endif
     }
     SelectedConstructionKindWord = 0;

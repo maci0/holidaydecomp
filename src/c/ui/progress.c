@@ -14,8 +14,7 @@ void LoadProgressMessages(TWasNunForm *Window)
     int8_t MessageIndex;
     TText MessageFile;
     uint8_t MessageText[256], Path[256];
-    AssignText(MessageFile,
-               (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x34A4)), Path)); /* WasNun.txt */
+    AssignText(MessageFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_TEXT("WasNun.txt")), Path));
     ResetText(MessageFile);
     for (MessageIndex = 0; MessageIndex <= 3; MessageIndex++) {
         ReadLnEnd((ReadString(MessageFile, MessageText, 255), MessageFile));
@@ -41,9 +40,9 @@ void InitializeProgressWindow(TWasNunForm *Window)
     CREATE_BITMAP(Window->ProgressBackgroundBitmap);
     CREATE_BITMAP(Window->ProgressPercentBaseBitmap);
     CREATE_BITMAP(Window->ProgressPercentOverlayBitmap);
-    LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x353B), Window->ProgressBackgroundBitmap);     /* WasNun.bmp */
-    LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x3546), Window->ProgressPercentBaseBitmap);    /* Prozent.bmp */
-    LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x3552), Window->ProgressPercentOverlayBitmap); /* Prozentp.bmp */
+    LOAD_BITMAP(Shared.Temp, CODE_TEXT("WasNun.bmp"), Window->ProgressBackgroundBitmap);
+    LOAD_BITMAP(Shared.Temp, CODE_TEXT("Prozent.bmp"), Window->ProgressPercentBaseBitmap);
+    LOAD_BITMAP(Shared.Temp, CODE_TEXT("Prozentp.bmp"), Window->ProgressPercentOverlayBitmap);
     TBitmapPercentIndicator__Initialize(&Window->ProgressPercentBaseBitmap, &Window->ProgressPercentOverlayBitmap, 50,
                                         60, 100, 20, VMT_OFFSET(TProgressPercentIndicator_VMT),
                                         (TBitmapPercentIndicator *)&Window->ProgressIndicator);
@@ -131,7 +130,7 @@ void ShowProgressWindow(TWasNunForm *Window)
     TCanvas__Draw(0, 0, Window->ProgressBackgroundBitmap, IMAGE_CANVAS(Window->Bild));
     VMT_METHOD(TDrawMethod, Window->ProgressIndicator, VMT_ENABLE)(Window->Bild,
                                                                    &Window->ProgressIndicator); /* Enable */
-    DrawProgressWindow(CODE_LITERAL(0x38A0), 0, Window);                                        /* '' */
+    DrawProgressWindow(CODE_TEXT(""), 0, Window);
     TForm__Show(Window);
 }
 #endif

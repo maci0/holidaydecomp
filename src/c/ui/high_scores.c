@@ -123,7 +123,7 @@ void RedrawHighScoreRows(Thighscoreform *Window)
         if (RowIndex != 9) {
             DrawBitmapText(Window->Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, (IntToStr(Temp, RowIndex + 1), Temp));
         } else
-            DrawBitmapText(Window->Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, CODE_LITERAL(0x1D45)); /* '...' */
+            DrawBitmapText(Window->Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, CODE_TEXT("..."));
         DrawBitmapText(Window->Bild, 9, 128, RowIndex * 16 + 48, 128, 0, 1, HIGHSCORE_ENTRY(RowIndex).EntryLabelText);
         DrawBitmapText(Window->Bild, 9, 256, RowIndex * 16 + 48, 128, 0, 1, HIGHSCORE_ENTRY(RowIndex).RecordedDateText);
         DrawBitmapText(Window->Bild, 9, 384, RowIndex * 16 + 48, 128, 0, 1,
@@ -325,8 +325,7 @@ void ReadHighScoreFiles(void *UnusedWindow)
     int RowIndex;
 #endif
     uint8_t Path[256];
-    AssignFile(ScoreFile,
-               (PStrLoad(Path, SoundDirectory), PStrCat(Path, CODE_LITERAL(0x249B)), Path)); /* highscor.wav */
+    AssignFile(ScoreFile, (PStrLoad(Path, SoundDirectory), PStrCat(Path, CODE_TEXT("highscor.wav")), Path));
     ResetFile(ScoreFile, 1);
 #ifdef ENGLISH
     /* the original's seven categories, then the six added ones in the columns 1 to 6 of a file of the same size */
@@ -385,8 +384,7 @@ void WriteHighScoreFiles(void *UnusedWindow)
         KEEP_COLUMN(6, 6);
     }
 #endif
-    AssignFile(ScoreFile,
-               (PStrLoad(Path, SoundDirectory), PStrCat(Path, CODE_LITERAL(0x250A)), Path)); /* highscor.wav */
+    AssignFile(ScoreFile, (PStrLoad(Path, SoundDirectory), PStrCat(Path, CODE_TEXT("highscor.wav")), Path));
     RewriteFile(ScoreFile, 1);
 #ifdef ENGLISH
     BlockWrite(ScoreFile, LegacyHighScoreTablePtr, HIGH_SCORE_ROWS * sizeof(TLegacyHighScoreRow), 0);
@@ -474,8 +472,7 @@ void LoadHighScoreCaptions(void *UnusedWindow)
     uint8_t Line[256];
     int IoStatus;
     uint8_t Temp[256];
-    AssignText(CaptionFile,
-               (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x283F)), Temp)); /* highscor.txt */
+    AssignText(CaptionFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("highscor.txt")), Temp));
     ResetText(CaptionFile);
     READ_CAPTION(0);
     READ_CAPTION(1);
@@ -513,7 +510,7 @@ void LoadHighScoreCaptions(void *UnusedWindow)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00082bf0 */
-#define NO_CAPTION CODE_LITERAL(0x2BE1)
+#define NO_CAPTION CODE_TEXT("")
 #ifdef ENGLISH
 #define CATEGORY_WIDTH 126
 #define CATEGORY_HEIGHT 13
@@ -557,11 +554,11 @@ void InitializeHighScoreWindow(Thighscoreform *Window)
     LOAD_PICTURES();
     LOAD_PICTURES(); /* the original loads all five twice */
 #else
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BA4), Window->HighScoreBackgroundBitmap);    /* highscor.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BB1), Window->ActionButtonBitmap);           /* highbu.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BBC), Window->PressedActionButtonBitmap);    /* highbupr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BC9), Window->CategoryToggleBitmap);         /* strakn.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BD4), Window->SelectedCategoryToggleBitmap); /* straknpr.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("highscor.bmp"), Window->HighScoreBackgroundBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("highbu.bmp"), Window->ActionButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("highbupr.bmp"), Window->PressedActionButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("strakn.bmp"), Window->CategoryToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("straknpr.bmp"), Window->SelectedCategoryToggleBitmap);
 #endif
     INITIALIZE_ACTION_BUTTON(CloseButton, 1, 528, TNativeHighScoreCloseButton);
     TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,

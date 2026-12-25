@@ -88,8 +88,8 @@ uint8_t NEAR IsFileMenuRegionHit(int X, int Y, int8_t RegionIndex)
 /* ADDRESS: MAIN 0x00080327 */
 void RestoreFileMenuRegionBackground(int8_t RegionIndex, TDateimenue *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Dateimenuebild)); /* Window^.Image */
     BitBlt(DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
@@ -164,8 +164,8 @@ void RestoreFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 /* ADDRESS: MAIN 0x000805a4 */
 void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Dateimenuebild)); /* Window^.Image */
     switch (RegionIndex) {
         case 1:
@@ -388,7 +388,7 @@ void ActivateFileMenuSave(TDateimenue *Window)
         if (IsValidSaveFileBaseName(Window->FileNameInput.Text) != 0) {
             TScreen__SetCursor(CURSOR_HOURGLASS, Screen);
             SaveGameToFile((PStrLoad(FileName, MapDirectory), PStrCat(FileName, Window->FileNameInput.Text),
-                            PStrCat(FileName, CODE_LITERAL(0xDEB)), FileName)); /* .map */
+                            PStrCat(FileName, CODE_TEXT(".map")), FileName));
             FileMenuMapListCached = 0;
             VMT_METHOD(TRestoreMethod, Window->FileListState.Control, VMT_RESTORE_BACKGROUND)
             (Window->Dateimenuebild, &FileMenuBackgroundBitmapPtr, &Window->FileListState);
@@ -400,7 +400,7 @@ void ActivateFileMenuSave(TDateimenue *Window)
 #ifdef ENGLISH
             switch (LocaleMode) {
                 case 0:
-                    MessageDlg(CODE_LITERAL(0xDF0), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
+                    MessageDlg(CODE_TEXT("Dateiname ung\374ltig"), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
                     break;
                 case 3:
                     MessageDlg(CODE_TEXT("Non valable nom de fichier"), MT_ERROR, MB_OK_SET, 0);
@@ -411,7 +411,7 @@ void ActivateFileMenuSave(TDateimenue *Window)
                     break;
             }
 #else
-            MessageDlg(CODE_LITERAL(0xDF0), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
+            MessageDlg(CODE_TEXT("Dateiname ung\374ltig"), MT_ERROR, MB_OK_SET, 0); /* invalid file name */
 #endif
     } else {
         Window->FileNameInput.Focused = 1;
@@ -435,7 +435,7 @@ void LoadSelectedFileMenuGame(TDateimenue *Window)
         RestoreMainMapScrollbarBackgrounds();
         LoadSavedGame((PStrLoad(FileName, MapDirectory),
                        PStrCat(FileName, Window->FileListState.Items[Window->FileListState.SelectedIndex - 1]),
-                       PStrCat(FileName, CODE_LITERAL(0xF22)), FileName)); /* .map */
+                       PStrCat(FileName, CODE_TEXT(".map")), FileName));
         TScreen__SetCursor(CURSOR_DEFAULT, Screen);
         RefreshGameWindowState();
         TControl__BringToFront(Window);
@@ -494,7 +494,7 @@ void NEAR GetFileMenuMapNameAt(uint8_t *Result, int Index)
     if (Node != 0)
         PStrStore(Node->Text, Result, 255);
     else
-        PStrStore(CODE_LITERAL(0x1066), Result, 255); /* Fehler!! */
+        PStrStore(CODE_TEXT("Fehler!!"), Result, 255);
 }
 #endif
 
@@ -507,7 +507,7 @@ void NEAR ScanFileMenuMaps(void)
     uint8_t Mask[256];
     ClearFileMenuMapCache();
     FileCount = 0;
-    if (FindFirst((PStrLoad(Mask, MapDirectory), PStrCat(Mask, CODE_LITERAL(0x10DF)), Mask), ANY_FILE, &Search) == 0) {
+    if (FindFirst((PStrLoad(Mask, MapDirectory), PStrCat(Mask, CODE_TEXT("*.map")), Mask), ANY_FILE, &Search) == 0) {
         /* *.map */
         SysDelete(Search.Name, Search.Name[0] - 3, 4);
         PrependFileMenuMapName(Search.Name);
@@ -613,10 +613,10 @@ void DrawFileMenuCaptions(TDateimenue *Window)
 #define FILE_MENU_WIDTH (FileEndMenuBounds[0][2] + 1)
 #define FILE_MENU_HEIGHT (FileEndMenuBounds[0][3] + 1)
 #define ENABLE(Item) VMT_METHOD(TDrawMethod, Self->Item.Control, VMT_ENABLE)(Self->Dateimenuebild, &Self->Item)
-#define NO_CAPTION CODE_LITERAL(0x12BD)
+#define NO_CAPTION CODE_TEXT("")
 void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     uint8_t Path[256];
     PauseMainAnimationTimer();
     CollapseControlHeight(ContextHintFormPointer);
@@ -632,7 +632,7 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
 #ifdef ENGLISH
     PStrCat(Path, CODE_TEXT("datwin1d.BMP"));
 #else
-    PStrCat(Path, CODE_LITERAL(0x12B0)); /* datwin1c.BMP */
+    PStrCat(Path, CODE_TEXT("datwin1c.BMP"));
 #endif
     TGraphic__LoadFromFile(Path, FileMenuBackgroundBitmapPtr);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));

@@ -15,6 +15,7 @@ import zlib
 from dataclasses import dataclass, field
 
 from pascal import Header, Routine
+from cbuild.editions import quoted
 from sema import BOOLEAN, BUILTINS, INTEGER, LONGINT, STRING, WORD, Program, Symbol, Type, routine_scope
 
 LONG_RIGHT_FIRST = {"+": "LONG_SUM", "-": "LONG_DIFFERENCE", "*": "LONG_PRODUCT", "div": "LONG_QUOTIENT"}  # rtl.h
@@ -331,7 +332,7 @@ class Translator:
             offset = self.literal(constant) if self.literal is not None else 0
             if offset is None:
                 raise Unsupported("string literal not in the original")
-            return f"CODE_LITERAL({offset:#x})"
+            return f"CODE_TEXT({quoted(constant)})"
         parts = self.terms(e)
         if len(parts) > 1:
             temp = self.string_temp()

@@ -20,7 +20,7 @@ void InitializeDummyCloseImage(TDummyForm *FormStorage)
     uint8_t Temp[252];
     FormStorage->CloseBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT); /* CloseBitmap */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3BF7)); /* close.bmp; offset copied from the original */
+    PStrCat(Temp, CODE_TEXT("close.bmp"));
     TGraphic__LoadFromFile(Temp, FormStorage->CloseBitmap);
     With = FormStorage->Bild;
     TControl__SetHeight(16, With);

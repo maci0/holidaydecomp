@@ -123,7 +123,7 @@ void TStartScenarioModeButton__Activate(void *Self)
         TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("startsz1.bmp")), Temp),
                                With->BackgroundBitmap);
 #else
-        LOAD_BITMAP(Temp, CODE_LITERAL(0x2B7), With->BackgroundBitmap); /* startsze.bmp */
+        LOAD_BITMAP(Temp, CODE_TEXT("startsze.bmp"), With->BackgroundBitmap);
 #endif
         TCanvas__Draw(0, 0, With->BackgroundBitmap, IMAGE_CANVAS(With->Bild));
         ENABLE(ScenarioDescriptionLabel);
@@ -161,7 +161,7 @@ void TStartScenarioModeButton__Activate(void *Self)
 #endif
         TObject__Free(With->BackgroundBitmap);
         CREATE_BITMAP(With->BackgroundBitmap);
-        LOAD_BITMAP(Temp, CODE_LITERAL(0x2C4), With->BackgroundBitmap); /* start1.bmp */
+        LOAD_BITMAP(Temp, CODE_TEXT("start1.bmp"), With->BackgroundBitmap);
         TCanvas__Draw(0, 0, With->BackgroundBitmap, IMAGE_CANVAS(With->Bild));
         ENABLE(OpponentCountRowMiddleLabel);
         ENABLE(OpponentCountLabel);
@@ -756,7 +756,7 @@ void LoadStartWindowText(TStartform *Window)
 {
     TText CaptionFile;
     uint8_t Line[256], Temp[256];
-    AssignText(CaptionFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x1EB9)), Temp)); /* Start.txt */
+    AssignText(CaptionFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Start.txt")), Temp));
     ResetText(CaptionFile);
     READ_TEXT(Window->FullWidthLabel.Text);
     READ_TEXT(Window->CreditHeaderLabel.Text);
@@ -786,8 +786,7 @@ void LoadStartWindowText(TStartform *Window)
     READ_TEXT(Window->EconomyLevelCenterLabel.Text);
     READ_TEXT(Window->EconomyLevelRightLabel.Text);
     CloseText(CaptionFile);
-    AssignText(CaptionFile,
-               (PStrLoad(Temp, SCENARIO_DIRECTORY), PStrCat(Temp, CODE_LITERAL(0x1EC3)), Temp)); /* szenario.txt */
+    AssignText(CaptionFile, (PStrLoad(Temp, SCENARIO_DIRECTORY), PStrCat(Temp, CODE_TEXT("szenario.txt")), Temp));
     ResetText(CaptionFile);
     READ_SCENARIO(0);
     READ_SCENARIO(1);
@@ -810,7 +809,7 @@ void LoadStartWindowText(TStartform *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000b27e6 */
-#define NO_CAPTION CODE_LITERAL(0x27BA)
+#define NO_CAPTION CODE_TEXT("")
 #define SET_SLIDER(Field, Last, Position)                                                                              \
     With = &Window->Field;                                                                                             \
     With->Minimum = 0;                                                                                                 \
@@ -863,39 +862,39 @@ void InitializeStartWindow(TStartform *Window)
     CREATE_BITMAP(Window->ToggleSelectedBitmaps[5]);
     CREATE_BITMAP(Window->ToggleSelectedBitmaps[6]);
     CREATE_BITMAP(Window->ToggleSelectedBitmaps[7]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2680), Window->BackgroundBitmap);            /* start1.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x268B), Window->SliderDecreaseBitmap);        /* scrli.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2695), Window->SliderIncreaseBitmap);        /* scrre.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x269F), Window->SliderDecreasePressedBitmap); /* scrlipr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26AB), Window->SliderIncreasePressedBitmap); /* scrrepr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26B7), Window->SliderThumbBitmap);           /* scrolli.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26C3), Window->SliderTrackBitmap);           /* scrpanel.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26D0), Window->ButtonBitmap);                /* stkn.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26D9), Window->ButtonPressedBitmap);         /* stknpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26E4), Window->ModeToggleBitmap);            /* strakn.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26EF), Window->ModeToggleSelectedBitmap);    /* straknpr.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("start1.bmp"), Window->BackgroundBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("scrli.bmp"), Window->SliderDecreaseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("scrre.bmp"), Window->SliderIncreaseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("scrlipr.bmp"), Window->SliderDecreasePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("scrrepr.bmp"), Window->SliderIncreasePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("scrolli.bmp"), Window->SliderThumbBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("scrpanel.bmp"), Window->SliderTrackBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("stkn.bmp"), Window->ButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("stknpr.bmp"), Window->ButtonPressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("strakn.bmp"), Window->ModeToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("straknpr.bmp"), Window->ModeToggleSelectedBitmap);
 #ifdef ENGLISH
     TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("strakn2.bmp")), Temp),
                            Window->ScenarioToggleBitmap);
     TGraphic__LoadFromFile((PStrLoad(Temp, UpgradeDirectoryPath), PStrCat(Temp, CODE_TEXT("strakn2p.bmp")), Temp),
                            Window->ScenarioToggleSelectedBitmap);
 #endif
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x26FC), Window->ToggleBitmaps[0]);         /* stgelb.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2707), Window->ToggleBitmaps[1]);         /* storan.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2712), Window->ToggleBitmaps[2]);         /* strot.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x271C), Window->ToggleBitmaps[3]);         /* stlila.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2727), Window->ToggleBitmaps[4]);         /* strosa.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2732), Window->ToggleBitmaps[5]);         /* stcyan.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x273D), Window->ToggleBitmaps[6]);         /* stblau.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2748), Window->ToggleBitmaps[7]);         /* stgrue.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2753), Window->ToggleSelectedBitmaps[0]); /* stgelbpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2760), Window->ToggleSelectedBitmaps[1]); /* storanpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x276D), Window->ToggleSelectedBitmaps[2]); /* strotpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2779), Window->ToggleSelectedBitmaps[3]); /* stlilapr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2786), Window->ToggleSelectedBitmaps[4]); /* strosapr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2793), Window->ToggleSelectedBitmaps[5]); /* stcyanpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x27A0), Window->ToggleSelectedBitmaps[6]); /* stblaupr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x27AD), Window->ToggleSelectedBitmaps[7]); /* stgruepr.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("stgelb.bmp"), Window->ToggleBitmaps[0]);
+    LOAD_BITMAP(Temp, CODE_TEXT("storan.bmp"), Window->ToggleBitmaps[1]);
+    LOAD_BITMAP(Temp, CODE_TEXT("strot.bmp"), Window->ToggleBitmaps[2]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stlila.bmp"), Window->ToggleBitmaps[3]);
+    LOAD_BITMAP(Temp, CODE_TEXT("strosa.bmp"), Window->ToggleBitmaps[4]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stcyan.bmp"), Window->ToggleBitmaps[5]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stblau.bmp"), Window->ToggleBitmaps[6]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stgrue.bmp"), Window->ToggleBitmaps[7]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stgelbpr.bmp"), Window->ToggleSelectedBitmaps[0]);
+    LOAD_BITMAP(Temp, CODE_TEXT("storanpr.bmp"), Window->ToggleSelectedBitmaps[1]);
+    LOAD_BITMAP(Temp, CODE_TEXT("strotpr.bmp"), Window->ToggleSelectedBitmaps[2]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stlilapr.bmp"), Window->ToggleSelectedBitmaps[3]);
+    LOAD_BITMAP(Temp, CODE_TEXT("strosapr.bmp"), Window->ToggleSelectedBitmaps[4]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stcyanpr.bmp"), Window->ToggleSelectedBitmaps[5]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stblaupr.bmp"), Window->ToggleSelectedBitmaps[6]);
+    LOAD_BITMAP(Temp, CODE_TEXT("stgruepr.bmp"), Window->ToggleSelectedBitmaps[7]);
     TBitmapSlider__Initialize(&Window->SliderDecreaseBitmap, &Window->SliderIncreaseBitmap,
                               &Window->SliderDecreasePressedBitmap, &Window->SliderIncreasePressedBitmap,
                               &Window->SliderThumbBitmap, &Window->SliderTrackBitmap, 322, 194, 96, 16,
@@ -927,11 +926,11 @@ void InitializeStartWindow(TStartform *Window)
     TTextLabel__Initialize(NO_CAPTION, 1, 1, 0, 60, 500, 16, VMT_OFFSET(TNativeTextLabel_VMT), &Window->FullWidthLabel);
     TTextLabel__Initialize(NO_CAPTION, 0, 10, 18, 85, 140, 16, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->CreditHeaderLabel);
-    TTextLabel__Initialize(CODE_LITERAL(0x27BB), 0, 9, 172, 28, 140, 24, VMT_OFFSET(TNativeTextLabel_VMT),
+    TTextLabel__Initialize(CODE_TEXT("Moritz Baer"), 0, 9, 172, 28, 140, 24, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->FirstCreditNameLabel); /* Moritz Baer */
-    TTextLabel__Initialize(CODE_LITERAL(0x27C7), 0, 9, 172, 52, 140, 24, VMT_OFFSET(TNativeTextLabel_VMT),
+    TTextLabel__Initialize(CODE_TEXT("Niels Kokkelink"), 0, 9, 172, 52, 140, 24, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->SecondCreditNameLabel); /* Niels Kokkelink */
-    TTextLabel__Initialize(CODE_LITERAL(0x27D7), 0, 9, 172, 76, 140, 24, VMT_OFFSET(TNativeTextLabel_VMT),
+    TTextLabel__Initialize(CODE_TEXT("Rainer Michael"), 0, 9, 172, 76, 140, 24, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->ThirdCreditNameLabel); /* Rainer Michael */
     TTextLabel__Initialize(NO_CAPTION, 1, 9, 0, 104, 425, 15, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->SecondaryWideLabel);

@@ -956,7 +956,7 @@ uint8_t NEAR FindDifferentIslandForActor(uint8_t Actor)
 #define BUILD_STATE(Actor) AIBuildStateTablePtr[Actor - 2]
 #define TASK_STATE(Actor) AITaskStateTablePtr[Actor - 2]
 #define STEP_COUNTERS(Actor) AIBuildStepCounters[Actor - 2]
-#define SHOW_BUILD_STATE(Text) PStrStore(CODE_LITERAL(Text), AIBuildStateText, 255)
+#define SHOW_BUILD_STATE(Text) PStrStore(Text, AIBuildStateText, 255)
 /* a new island: choose again, build before coverage, start with a route */
 #define START_ON_ISLAND(Actor)                                                                                         \
     BUILD_STATE(Actor) = BUILD_CHOOSE_BUILDING;                                                                        \
@@ -971,16 +971,16 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
         return;
     switch ((int8_t)BUILD_STATE(Actor)) {
         case BUILD_IDLE:
-            SHOW_BUILD_STATE(0x234B);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBNichtstun"));
             break;
         case BUILD_FIND_STARTING_ISLAND:
-            SHOW_BUILD_STATE(0x2358);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBStartInselsuchen"));
             if (FindActorStartingIsland(Actor)) {
                 START_ON_ISLAND(Actor);
             }
             break;
         case BUILD_CHANGE_ISLAND:
-            SHOW_BUILD_STATE(0x236C);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBInselwechseln"));
             if (FindDifferentIslandForActor(Actor)) {
                 STEP_COUNTERS(Actor).IslandSearchFailures = 0;
                 START_ON_ISLAND(Actor);
@@ -993,12 +993,12 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
             }
             break;
         case BUILD_CHOOSE_CATEGORY:
-            SHOW_BUILD_STATE(0x237D);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBGebaeudeartauswaehlen"));
             ChooseActorBuildCategory(Actor);
             BUILD_STATE(Actor) = BUILD_CHOOSE_BUILDING;
             break;
         case BUILD_CHOOSE_BUILDING:
-            SHOW_BUILD_STATE(0x2396);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBGebaeudewaehlen"));
             if (SelectActorBuildingChoice(Actor)) {
                 BUILD_STATE(Actor) = BUILD_FIND_SEED;
                 STEP_COUNTERS(Actor).SeedAttempts = 0;
@@ -1008,7 +1008,7 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
             }
             break;
         case BUILD_FIND_SEED:
-            SHOW_BUILD_STATE(0x23A9);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBGebaeudeBauPunktsuchen"));
             STEP_COUNTERS(Actor).SeedAttempts++;
             if ((uint16_t)STEP_COUNTERS(Actor).SeedAttempts >
                 MinInt32(8, TileRenderDefinitionsPtr[AIChosenBuildingTablePtr[Actor - 2]].VariantSpan) * 4) {
@@ -1019,7 +1019,7 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
                 BUILD_STATE(Actor) = BUILD_FIND_SITE;
             break;
         case BUILD_FIND_SITE:
-            SHOW_BUILD_STATE(0x23C3);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBGebaeudeBauPunktsuchen2"));
             if (FindActorBuildingPlacement(Actor)) {
                 BUILD_STATE(Actor) = BUILD_CONSTRUCT;
                 STEP_COUNTERS(Actor).ConstructionAttempts = 0;
@@ -1027,7 +1027,7 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
                 BUILD_STATE(Actor) = BUILD_FIND_SEED;
             break;
         case BUILD_CONSTRUCT:
-            SHOW_BUILD_STATE(0x23DE);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBGebaeudebauen"));
             STEP_COUNTERS(Actor).ConstructionAttempts++;
             ConstructionResult = TryActorConstruction(Actor);
             if (ConstructionResult == 0) {
@@ -1056,17 +1056,17 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
             }
             break;
         case BUILD_LEVEL_SITE:
-            SHOW_BUILD_STATE(0x23EF);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBBauplatzebenmachen"));
             if (StepActorFootprintLeveling(Actor))
                 BUILD_STATE(Actor) = BUILD_CONSTRUCT;
             break;
         case BUILD_EQUALIZE_HEIGHT:
-            SHOW_BUILD_STATE(0x2405);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBBauplatzhoeheausgleichen"));
             if (StepActorFootprintLeveling(Actor))
                 BUILD_STATE(Actor) = BUILD_CONSTRUCT;
             break;
         case BUILD_ROAD:
-            SHOW_BUILD_STATE(0x2421);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBStrassebauen"));
             if (DragPreviewActiveFlag == 0) {
                 if (ExtendActorBuildRoute(Actor)) {
                     if (TASK_STATE(Actor) != 1) {
@@ -1084,7 +1084,7 @@ void NEAR AdvanceActorBuildingState(uint8_t Actor)
             }
             break;
         case BUILD_FIND_ROAD_START:
-            SHOW_BUILD_STATE(0x2431);
+            SHOW_BUILD_STATE(CODE_TEXT("WLBStrassenBauPunktsuchen"));
             STEP_COUNTERS(Actor).RoadPointSearchAttempts++;
             if (STEP_COUNTERS(Actor).RoadPointSearchAttempts <= 20) {
                 if (TryFindActorRoadBuildPoint(Actor))
@@ -1190,7 +1190,7 @@ void NEAR AdvanceActorTaskState(uint8_t Actor)
             AdvanceActorBuildingState(Actor);
             break;
         case TASK_PLAN:
-            SHOW_BUILD_STATE(0x2CFA);
+            SHOW_BUILD_STATE(CODE_TEXT("WLTNaechstenSchrittueberlegen"));
             BalanceActorLoans(Actor);
             if (ActorLoanRequestFlags[Actor - 1] != 0 && GetActorBalance(Actor) < 0) {
                 if (Random(100) < 1)
@@ -1203,7 +1203,7 @@ void NEAR AdvanceActorTaskState(uint8_t Actor)
                 TASK_STATE(Actor) = TASK_DEMOLISH;
             break;
         case TASK_DEMOLISH:
-            SHOW_BUILD_STATE(0x2D18);
+            SHOW_BUILD_STATE(CODE_TEXT("WLTGebaeudeabreissen"));
             AIRedevelopmentTicks[Actor - 1]++;
             if (AIRedevelopmentTicks[Actor - 1] > 1) {
                 AIRedevelopmentTicks[Actor - 1] = 0;
@@ -1228,7 +1228,7 @@ void NEAR AdvanceActorTaskState(uint8_t Actor)
             }
             break;
         case TASK_WAIT:
-            SHOW_BUILD_STATE(0x2D2D);
+            SHOW_BUILD_STATE(CODE_TEXT("WLTAbwarten"));
             AIWaitTicks[Actor - 1]++;
             if (AIWaitTicks[Actor - 1] > 10) {
                 AIWaitTicks[Actor - 1] = 0;
@@ -1236,7 +1236,7 @@ void NEAR AdvanceActorTaskState(uint8_t Actor)
             }
             break;
         case TASK_SELL:
-            SHOW_BUILD_STATE(0x2D39);
+            SHOW_BUILD_STATE(CODE_TEXT("WLTGebaeudeverkaufen"));
             break;
     }
 }
@@ -1249,7 +1249,7 @@ void NEAR AdvanceActorTaskState(uint8_t Actor)
 void StepNextActorTask(void)
 {
     uint16_t UnusedFrameWord;
-    PStrStore(CODE_LITERAL(0x3026), AIBuildStateText, 255);
+    PStrStore(CODE_TEXT("Gar nix"), AIBuildStateText, 255);
     *(uint8_t NEAR *)&UnusedFrameWord = 0;
     AITaskIteration++;
     if (ActorCountBytes[0] > 0)
@@ -1358,8 +1358,7 @@ void NEAR LoadActorBuildingRules(void)
     TText RulesFile;
     int RuleValue;
     uint8_t Path[256];
-    AssignText(RulesFile,
-               (PStrLoad(Path, GameDataDirectory), PStrCat(Path, CODE_LITERAL(0x37CE)), Path)); /* Compbau.dat */
+    AssignText(RulesFile, (PStrLoad(Path, GameDataDirectory), PStrCat(Path, CODE_TEXT("Compbau.dat")), Path));
     ResetText(RulesFile);
     for (CategoryIndex = 0; CategoryIndex <= 12; CategoryIndex++) {
         for (RuleEntryIndex = 0; RuleEntryIndex <= 6; RuleEntryIndex++) {

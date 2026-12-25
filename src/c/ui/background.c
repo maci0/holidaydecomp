@@ -130,15 +130,15 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             CREATE_BITMAP(SharedButtonBitmaps[6]);
             CREATE_BITMAP(SharedButtonBitmaps[7]);
             CREATE_BITMAP(SharedButtonBitmaps[8]);
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22BB), SharedButtonBitmaps[0]); /* close.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22C5), SharedButtonBitmaps[1]); /* closepre.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22D2), SharedButtonBitmaps[2]); /* datB1.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22DC), SharedButtonBitmaps[3]); /* datB1pr.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22E8), SharedButtonBitmaps[4]); /* datListe.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x22F5), SharedButtonBitmaps[5]); /* datDow.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x2300), SharedButtonBitmaps[6]); /* datDowPr.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x230D), SharedButtonBitmaps[7]); /* datUp.bmp */
-            LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x2317), SharedButtonBitmaps[8]); /* datUpPr.bmp */
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("close.bmp"), SharedButtonBitmaps[0]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("closepre.bmp"), SharedButtonBitmaps[1]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datB1.bmp"), SharedButtonBitmaps[2]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datB1pr.bmp"), SharedButtonBitmaps[3]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datListe.bmp"), SharedButtonBitmaps[4]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datDow.bmp"), SharedButtonBitmaps[5]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datDowPr.bmp"), SharedButtonBitmaps[6]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datUp.bmp"), SharedButtonBitmaps[7]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datUpPr.bmp"), SharedButtonBitmaps[8]);
 #ifndef ENGLISH
             DeactivateWaveMixer();
 #endif
@@ -223,7 +223,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             TControl__SetEnabled(1, Self->FilmPanel);
             TControl__Show(Self->FilmPanel);
             TControl__BringToFront(Self->FilmPanel);
-            PStrStore(PATH_IN(MovieDirectory, CODE_LITERAL(0x2323)), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
+            PStrStore(PATH_IN(MovieDirectory, CODE_TEXT("sunflow.avi")), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
                       255); /* sunflow.avi */
             if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
                 TMediaPlayer__Open(Self->FilmMediaPlayer);
@@ -253,7 +253,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             NEXT_STEP(STEP_AFTER_LOGO);
             break;
         case 422:
-            PStrStore(PATH_IN(MusicDirectory, CODE_LITERAL(0x232F)), MEDIA_FILE_NAME(Self->MusikMediaPlayer),
+            PStrStore(PATH_IN(MusicDirectory, CODE_TEXT("holiday.mid")), MEDIA_FILE_NAME(Self->MusikMediaPlayer),
                       255); /* holiday.mid */
             TMediaPlayer__Open(Self->MusikMediaPlayer);
             NEXT_TICK(1);
@@ -274,18 +274,18 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             break;
         case 430:
 #ifdef HD
-            SHOW_BACKGROUND(CODE_LITERAL(0x236F)); /* tit12x10.BMP */
+            SHOW_BACKGROUND(CODE_TEXT("tit12x10.BMP"));
 #else
             if (DISPLAY_IS(800, 600)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x233B)); /* tit80x60.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("tit80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2348)); /* tit64x48.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("tit64x48.BMP"));
             } else if (DISPLAY_IS(1024, 768)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2355)); /* tit10x76.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("tit10x76.BMP"));
             } else if (DISPLAY_IS(1152, 870)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2362)); /* tit11x87.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("tit11x87.BMP"));
             } else if (DISPLAY_IS(1280, 1024)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x236F)); /* tit12x10.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("tit12x10.BMP"));
             }
 #endif
             NEXT_TICK(1);
@@ -298,18 +298,18 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             break;
         case 450:
 #ifdef HD
-            SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+            SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
 #else
             if (DISPLAY_IS(800, 600)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2389)); /* bck64x48.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck64x48.BMP"));
             } else if (DISPLAY_IS(1024, 768)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2396)); /* bck10x76.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck10x76.BMP"));
             } else if (DISPLAY_IS(1152, 870)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x23A3)); /* bck11x87.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck11x87.BMP"));
             } else if (DISPLAY_IS(1280, 1024)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
             }
 #endif
             NEXT_TICK(1);
@@ -353,7 +353,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             TControl__SetEnabled(1, Self->backgroundimage);
             TControl__SetEnabled(1, Self->FilmPanel);
             TWinControl__SetFocus(DummyFormPtr);
-            PStrStore(PATH_IN(MovieDirectory, CODE_LITERAL(0x23BD)), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
+            PStrStore(PATH_IN(MovieDirectory, CODE_TEXT("titel.avi")), MEDIA_FILE_NAME(Self->FilmMediaPlayer),
                       255); /* titel.avi */
             TMediaPlayer__Open(Self->FilmMediaPlayer);
             if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
@@ -385,18 +385,18 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             break;
         case 1130:
 #ifdef HD
-            SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+            SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
 #else
             if (DISPLAY_IS(800, 600)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x237C)); /* bck80x60.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2389)); /* bck64x48.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck64x48.BMP"));
             } else if (DISPLAY_IS(1024, 768)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x2396)); /* bck10x76.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck10x76.BMP"));
             } else if (DISPLAY_IS(1152, 870)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x23A3)); /* bck11x87.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck11x87.BMP"));
             } else if (DISPLAY_IS(1280, 1024)) {
-                SHOW_BACKGROUND(CODE_LITERAL(0x23B0)); /* bck12x10.BMP */
+                SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
             }
 #endif
             NEXT_TICK(10);
@@ -450,22 +450,22 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 RestoreMainMapScrollbarBackgrounds();
                 switch (ScenarioStateFlags[0]) {
                     case 1:
-                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23C7))); /* Geld.his */
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Geld.his")));
                         break;
                     case 2:
-                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23D0))); /* Urlauber.his */
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Urlauber.his")));
                         break;
                     case 3:
-                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23DD))); /* Koenig.his */
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Koenig.his")));
                         break;
                     case 4:
-                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23E8))); /* Luxus.his */
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Luxus.his")));
                         break;
                     case 5:
-                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23F2))); /* Surfer.his */
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Surfer.his")));
                         break;
                     case 6:
-                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_LITERAL(0x23FD))); /* Oeko.his */
+                        LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Oeko.his")));
                         break;
 #ifdef ENGLISH
                     case 8:
@@ -517,29 +517,29 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 switch (ScenarioStateFlags[0]) {
                     case 1:
                         ActorCountBytes[0] = 1; /* ComputerOpponentCountIndex */
-                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2412))); /* ereign1.dat */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign1.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
                     case 2:
                         ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
-                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x241E))); /* ereign2.dat */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign2.dat")));
                         break;
                     case 3:
                         ActorCountBytes[0] = 7; /* ComputerOpponentCountIndex */
-                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x242A))); /* ereign3.dat */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign3.dat")));
                         break;
                     case 4:
                         ActorCountBytes[0] = 2; /* ComputerOpponentCountIndex */
-                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2436))); /* ereign4.dat */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign4.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
                     case 5:
                         ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
-                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x2442))); /* ereign5.dat */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign5.dat")));
                         break;
                     case 6:
                         ActorCountBytes[0] = 0; /* ComputerOpponentCountIndex */
-                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_LITERAL(0x244E))); /* ereign6.dat */
+                        LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign6.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
 #ifdef ENGLISH

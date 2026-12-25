@@ -97,7 +97,7 @@ void AdjustActorBalance(int32_t Amount, uint8_t Actor)
         } else
             BALANCE = BALANCE + Amount;
         if (Actor == PLAYER)
-            DrawSignedInfoText((FormatScaledInteger(Temp, ActorBalances[PLAYER]), PStrCat(Temp, CODE_LITERAL(0x01E5)),
+            DrawSignedInfoText((FormatScaledInteger(Temp, ActorBalances[PLAYER]), PStrCat(Temp, CODE_TEXT(" ")),
                                 PStrCat(Temp, CurrencyTextPtr), Temp));
         if (Actor > PLAYER && Amount < 0) {
             switch (EconomyDifficulty) {

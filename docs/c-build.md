@@ -66,8 +66,11 @@ addresses or for another routine. A name used once for the wrong variable is not
 
 HD code sits under `#ifdef HD`, always with `ENGLISH`. A routine only the English game has is
 under `#if defined(SPLICE) && defined(ENGLISH)` and marked `/* ADDRESS: ENGLISH ... */`; one
-only the HD game has carries no address. `CODE_TEXT("...")` is a string constant the German
-original lacks; others are `CODE_LITERAL(offset)`.
+only the HD game has carries no address.
+
+`CODE_TEXT("...")` is a Pascal string constant. Delphi puts those of a routine right before its
+code, each once, and the build finds them there; a macro with one therefore stands after the
+routine's `ADDRESS` comment.
 
 `HDVIEW`, `HDTEXT`, `PERFVIEW` and `HOLIDAY.DPR` have no C, nor do the empty state hooks of
 `MIDIPLAY`, `MAPTOOLS` and `WAVEFX`. Win32 and LAN code stays in the Pascal.

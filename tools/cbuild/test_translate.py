@@ -279,7 +279,7 @@ def texts(folder: Path) -> Program:
 def test_string_assignment_and_concatenation_use_the_runtime_calls(texts: Program) -> None:
     text, out, _ = translate(texts, "SetTitle")
     assert "PStrStore(Text, Title, 20);" in text
-    assert "PStrLoad(Temp1, Title); PStrCat(Temp1, CODE_LITERAL(0x0)); PStrStore(Temp1, Names[2 - 1], 255);" in text
+    assert 'PStrLoad(Temp1, Title); PStrCat(Temp1, CODE_TEXT("!")); PStrStore(Temp1, Names[2 - 1], 255);' in text
     assert out.externs["PStrCat"].startswith("/* STRING RESULT */")
 
 

@@ -25,8 +25,8 @@ uint8_t NEAR PointInEndMenuRegion(int X, int Y, int8_t RegionIndex)
 /* ADDRESS: MAIN 0x000434ca */
 void RestoreEndMenuButtonBackground(int8_t ButtonIndex, TEndeform *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->EndeImage));
     BitBlt(DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
@@ -74,8 +74,8 @@ void RestoreReleasedEndMenuButton(int8_t ButtonIndex, void *Window)
 /* ADDRESS: MAIN 0x000436ce */
 void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->EndeImage));
     /* callers pass 1, 4 or 6; other source handles are undefined */
     switch (ButtonIndex) {
@@ -174,7 +174,7 @@ void TEndeform__EndeImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, 
                 Self->QuitInProgress = 1;
                 TApplication__ProcessMessages(Application);
                 PStrLoad(Temp, MapDirectory);
-                PStrCat(Temp, CODE_LITERAL(0x3956)); /* Last.map; offset copied from the original */
+                PStrCat(Temp, CODE_TEXT("Last.map"));
                 SaveGameToFile(Temp);
                 ShowQuitMovie(EndingFormPtr);
                 Self->QuitInProgress = 0;
@@ -203,8 +203,8 @@ void DrawEndMenuCaptions(TEndeform *Window)
 /* ADDRESS: MAIN 0x00043b5f */
 void TEndeform__FormShow(TObject Sender, TEndeform *Self)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     uint8_t Temp[256];
     PauseMainAnimationTimer();
     SaveAndDisableOtherWindows(3);
@@ -220,11 +220,11 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     TControl__SetHeight(EndMenuBounds[0][3] + 1, Self->EndeImage);
     EndBackgroundBitmapPtr = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3B45)); /* Exitform.BMP; offset copied from the original */
+    PStrCat(Temp, CODE_TEXT("Exitform.BMP"));
     TGraphic__LoadFromFile(Temp, EndBackgroundBitmapPtr);
     EndPressedButtonsBitmapPtr = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3B52)); /* BilButPr.BMP */
+    PStrCat(Temp, CODE_TEXT("BilButPr.BMP"));
     TGraphic__LoadFromFile(Temp, EndPressedButtonsBitmapPtr);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->EndeImage));
@@ -264,7 +264,7 @@ void TEndeform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TEndef
             TForm__Hide(Self);
             Self->QuitInProgress = 1;
             TApplication__ProcessMessages(Application);
-            SaveGameToFile((PStrLoad(Temp, MapDirectory), PStrCat(Temp, CODE_LITERAL(0x3D27)), Temp)); /* Last.map */
+            SaveGameToFile((PStrLoad(Temp, MapDirectory), PStrCat(Temp, CODE_TEXT("Last.map")), Temp));
             ShowQuitMovie(EndingFormPtr);
             Self->QuitInProgress = 0;
             break;
@@ -290,8 +290,7 @@ void NEAR LoadCommonTextResources(void)
     int8_t HintIndex;
     uint8_t Path[256];
     (void)UnusedByte;
-    AssignText(CaptionFile,
-               (PStrLoad(Path, COMMON_TEXT_DIRECTORY), PStrCat(Path, CODE_LITERAL(0x3DB7)), Path)); /* Sonstige.txt */
+    AssignText(CaptionFile, (PStrLoad(Path, COMMON_TEXT_DIRECTORY), PStrCat(Path, CODE_TEXT("Sonstige.txt")), Path));
     ResetText(CaptionFile);
     ReadLnEnd(CaptionFile);
     CurrencyFactor = ReadInteger(CaptionFile);

@@ -546,8 +546,7 @@ void TOptionenform__LoadOptionsText(TOptionenform *Self)
 {
     TText OptionsFile;
     uint8_t CaptionText[256], Temp[256];
-    AssignText(OptionsFile,
-               (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0xEC3)), Temp)); /* Optionen.txt */
+    AssignText(OptionsFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Optionen.txt")), Temp));
     ResetText(OptionsFile);
     READ_CAPTION(HeaderLabel);
     READ_CAPTION(MusicEnabledToggle.Label);
@@ -594,7 +593,7 @@ void TOptionenform__LoadOptionsText(TOptionenform *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000c14f1 */
-#define NO_CAPTION CODE_LITERAL(0x14A0)
+#define NO_CAPTION CODE_TEXT("")
 void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
 {
     uint8_t Temp[256];
@@ -613,21 +612,21 @@ void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
     CREATE_BITMAP(Self->SliderIncreasePressedBitmap);
     CREATE_BITMAP(Self->SliderThumbBitmap);
     CREATE_BITMAP(Self->SliderTrackBitmap);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13F3), Self->BackgroundBitmap);            /* optionen.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1400), Self->ToggleBitmap);                /* optch.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x140A), Self->ToggleSelectedBitmap);        /* optchpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1416), Self->SelectionBitmap);             /* optra.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1420), Self->SelectedSelectionBitmap);     /* optrapr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x142C), Self->ButtonBitmap);                /* optkn.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1436), Self->ButtonPressedBitmap);         /* optknpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1442), Self->SmallButtonBitmap);           /* opttop.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x144D), Self->SmallButtonPressedBitmap);    /* opttoppr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x145A), Self->SliderDecreaseBitmap);        /* optli.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1464), Self->SliderDecreasePressedBitmap); /* optlipr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1470), Self->SliderIncreaseBitmap);        /* optre.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x147A), Self->SliderIncreasePressedBitmap); /* optrepr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1486), Self->SliderThumbBitmap);           /* optscrol.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1493), Self->SliderTrackBitmap);           /* optpanel.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("optionen.bmp"), Self->BackgroundBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optch.bmp"), Self->ToggleBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optchpr.bmp"), Self->ToggleSelectedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optra.bmp"), Self->SelectionBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optrapr.bmp"), Self->SelectedSelectionBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optkn.bmp"), Self->ButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optknpr.bmp"), Self->ButtonPressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("opttop.bmp"), Self->SmallButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("opttoppr.bmp"), Self->SmallButtonPressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optli.bmp"), Self->SliderDecreaseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optlipr.bmp"), Self->SliderDecreasePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optre.bmp"), Self->SliderIncreaseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optrepr.bmp"), Self->SliderIncreasePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optscrol.bmp"), Self->SliderThumbBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("optpanel.bmp"), Self->SliderTrackBitmap);
     TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TOptionsCloseButton_VMT), &Self->CloseButton);
     TBitmapButton__Initialize(&Self->ButtonBitmap, &Self->ButtonPressedBitmap, NO_CAPTION, 9, 179, 344, 150, 22,
@@ -638,26 +637,26 @@ void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
                               22, VMT_OFFSET(TOptionsCreditsButton_VMT), &Self->CreditsButton);
     TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, NO_CAPTION, 0, 9, 12, 24, 122, 16,
                               VMT_OFFSET(TOptionsMusicEnabledToggle_VMT), &Self->MusicEnabledToggle);
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14A1), 0, 9, 12, 44, 122,
-                              16, VMT_OFFSET(TOptionsTrack1EnabledToggle_VMT),
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Anotrian"), 0, 9, 12, 44,
+                              122, 16, VMT_OFFSET(TOptionsTrack1EnabledToggle_VMT),
                               &Self->Track1EnabledToggle); /* Anotrian */
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14AA), 0, 9, 12, 62, 122,
-                              16, VMT_OFFSET(TOptionsTrack2EnabledToggle_VMT),
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Dub'o'What?"), 0, 9, 12, 62,
+                              122, 16, VMT_OFFSET(TOptionsTrack2EnabledToggle_VMT),
                               &Self->Track2EnabledToggle); /* Dub'o'What? */
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14B6), 0, 9, 12, 80, 122,
-                              16, VMT_OFFSET(TOptionsTrack3EnabledToggle_VMT),
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Floatin'"), 0, 9, 12, 80,
+                              122, 16, VMT_OFFSET(TOptionsTrack3EnabledToggle_VMT),
                               &Self->Track3EnabledToggle); /* Floatin' */
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14BF), 0, 9, 12, 98, 122,
-                              16, VMT_OFFSET(TOptionsTrack4EnabledToggle_VMT),
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Samba do..."), 0, 9, 12, 98,
+                              122, 16, VMT_OFFSET(TOptionsTrack4EnabledToggle_VMT),
                               &Self->Track4EnabledToggle); /* Samba do... */
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14CB), 0, 9, 12, 116,
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Ukanchi"), 0, 9, 12, 116,
                               122, 16, VMT_OFFSET(TOptionsTrack5EnabledToggle_VMT),
                               &Self->Track5EnabledToggle); /* Ukanchi */
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14D3), 0, 9, 12, 134,
-                              122, 16, VMT_OFFSET(TOptionsTrack6EnabledToggle_VMT),
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Cuban Memories"), 0, 9, 12,
+                              134, 122, 16, VMT_OFFSET(TOptionsTrack6EnabledToggle_VMT),
                               &Self->Track6EnabledToggle); /* Cuban Memories */
-    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_LITERAL(0x14E2), 0, 9, 12, 152,
-                              122, 16, VMT_OFFSET(TOptionsTrack7EnabledToggle_VMT),
+    TBitmapToggle__Initialize(&Self->ToggleBitmap, &Self->ToggleSelectedBitmap, CODE_TEXT("Holiday Island"), 0, 9, 12,
+                              152, 122, 16, VMT_OFFSET(TOptionsTrack7EnabledToggle_VMT),
                               &Self->Track7EnabledToggle); /* Holiday Island */
     TBitmapToggle__Initialize(&Self->SelectionBitmap, &Self->SelectedSelectionBitmap, NO_CAPTION, 0, 9, 146, 44, 16, 16,
                               VMT_OFFSET(TOptionsTrack1Selection_VMT), &Self->Track1SelectionToggle);

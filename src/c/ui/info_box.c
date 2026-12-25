@@ -51,9 +51,8 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
                     case 0:
                     case 1:
                     case 2:
-                        SET_VALUE((PStrLoad(T.Row.Text, BuildingLongNames[Info->Kind]), APPEND(CODE_LITERAL(0x011E)),
-                                   APPEND_NUMBER((uint32_t)Info->Building[1]), APPEND(CODE_LITERAL(0x0122)),
-                                   T.Row.Text));
+                        SET_VALUE((PStrLoad(T.Row.Text, BuildingLongNames[Info->Kind]), APPEND(CODE_TEXT("   ")),
+                                   APPEND_NUMBER((uint32_t)Info->Building[1]), APPEND(CODE_TEXT("_*")), T.Row.Text));
                         break;
                     default:
                         SET_VALUE(BuildingLongNames[Info->Kind]);
@@ -112,11 +111,11 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
             FORMAT(FormatScaledInteger, BuildingPrices[Info->Kind].MaintenanceCost);
             break;
         case 6:
-            SET_VALUE((IntToStr(T.Row.Text, Info->CountOrPercent), APPEND(CODE_LITERAL(0x0125)),
-                       APPEND_NUMBER(CAPACITY), T.Row.Text));
+            SET_VALUE((IntToStr(T.Row.Text, Info->CountOrPercent), APPEND(CODE_TEXT("/")), APPEND_NUMBER(CAPACITY),
+                       T.Row.Text));
             break;
         case 7:
-            SET_VALUE((IntToStr(T.Row.Text, Info->CountOrPercent * CAPACITY / 100L), APPEND(CODE_LITERAL(0x0125)),
+            SET_VALUE((IntToStr(T.Row.Text, Info->CountOrPercent * CAPACITY / 100L), APPEND(CODE_TEXT("/")),
                        APPEND_NUMBER(CAPACITY), T.Row.Text));
             break;
         case 8:
@@ -135,8 +134,8 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
             FORMAT(IntToStr, Info->Condition * 100 / 127);
             break;
         case 11:
-            SET_VALUE((PStrLoad(T.Row.Text, CommonCaptionsPtr[19]), APPEND(CODE_LITERAL(0x0127)),
-                       APPEND_NUMBER(Info->Placement->TicksRemaining), APPEND(CODE_LITERAL(0x0127)),
+            SET_VALUE((PStrLoad(T.Row.Text, CommonCaptionsPtr[19]), APPEND(CODE_TEXT(" ")),
+                       APPEND_NUMBER(Info->Placement->TicksRemaining), APPEND(CODE_TEXT(" ")),
                        APPEND(CommonCaptionsPtr[20]), T.Row.Text));
             break;
         case 12:
@@ -168,8 +167,8 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
 /* ADDRESS: MAIN 0x0007098d */
 void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     TInfoBoxButton *With; /* with InfoBoxButtonTable^[ButtonIndex] */
     With = &InfoBoxButtonTable[ButtonIndex];
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
@@ -183,8 +182,8 @@ void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info)
 /* ADDRESS: MAIN 0x00070a44 */
 void DrawInfoBoxPressedButton(int8_t ButtonIndex, TInfoBoxState *Info)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     TInfoBoxButton *With; /* with InfoBoxButtonTable^[ButtonIndex] */
     With = &InfoBoxButtonTable[ButtonIndex];
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
@@ -230,9 +229,8 @@ void DrawInfoGroupHeader(int8_t Group, TInfoBoxState *Info)
 /* ADDRESS: MAIN 0x00070c00 */
 /* Value, a space and the caption for money per period, evaluated between the arguments */
 #define DRAW_FOOTER(Temp, Function, Value)                                                                             \
-    DrawBitmapText(                                                                                                    \
-        Info->Image, 9, Layout->FooterLeft, Info->LayoutHeight, Layout->FooterWidth, 0, 1,                             \
-        (Function(Temp, Value), PStrCat(Temp, CODE_LITERAL(0x0BFE)), PStrCat(Temp, CommonCaptionsPtr[5]), Temp))
+    DrawBitmapText(Info->Image, 9, Layout->FooterLeft, Info->LayoutHeight, Layout->FooterWidth, 0, 1,                  \
+                   (Function(Temp, Value), PStrCat(Temp, CODE_TEXT(" ")), PStrCat(Temp, CommonCaptionsPtr[5]), Temp))
 void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info)
 {
     TInfoGroupLayout *Layout; /* with GroupLayouts^[Group] */
@@ -307,8 +305,7 @@ void LoadInfoBoxData(TInfoBoxState *Info)
     } S;
     uint8_t SecondTemp[256];
     (void)UnusedWord;
-    AssignText(DataFile,
-               (PStrLoad(S.Temp, GameDataDirectory), PStrCat(S.Temp, CODE_LITERAL(0xDEF)), S.Temp)); /* Infobox.dat */
+    AssignText(DataFile, (PStrLoad(S.Temp, GameDataDirectory), PStrCat(S.Temp, CODE_TEXT("Infobox.dat")), S.Temp));
     ResetText(DataFile);
     ReadLnEnd(DataFile);
     for (ModeIndex = 0; ModeIndex <= 14; ModeIndex++) {
@@ -339,9 +336,9 @@ void LoadInfoBoxData(TInfoBoxState *Info)
     for (RowIndex = 0; RowIndex <= 16; RowIndex++) {
         READ_LINE_OR_HALT(DataFile, Line);
         for (AlignmentColumn = 0; AlignmentColumn <= 2; AlignmentColumn++) {
-            if (PStrDiffer(LINE_START(S.Temp, 5), CODE_LITERAL(0xDFB)) == 0) /* cente */
+            if (PStrDiffer(LINE_START(S.Temp, 5), CODE_TEXT("cente")) == 0)
                 ((int (*)[3])Info->TextAlignments)[RowIndex][AlignmentColumn] = 1;
-            else if (PStrDiffer(LINE_START(SecondTemp, 5), CODE_LITERAL(0xE01)) == 0) /*  left */
+            else if (PStrDiffer(LINE_START(SecondTemp, 5), CODE_TEXT(" left")) == 0)
                 ((int (*)[3])Info->TextAlignments)[RowIndex][AlignmentColumn] = 0;
             else /* right */
                 ((int (*)[3])Info->TextAlignments)[RowIndex][AlignmentColumn] = 2;
@@ -406,8 +403,7 @@ void LoadInfoBoxData(TInfoBoxState *Info)
         ReadLnEnd(DataFile);
     }
     CloseText(DataFile);
-    AssignText(DataFile,
-               (PStrLoad(S.Temp, TextDirectory), PStrCat(S.Temp, CODE_LITERAL(0xE07)), S.Temp)); /* Infobox.txt */
+    AssignText(DataFile, (PStrLoad(S.Temp, TextDirectory), PStrCat(S.Temp, CODE_TEXT("Infobox.txt")), S.Temp));
     ResetText(DataFile);
     READ_LINE_OR_HALT(DataFile, Line);
     for (RowIndex = 0; RowIndex <= 16; RowIndex++) {
@@ -568,8 +564,8 @@ void DrawVisibleInfoBoxSections(TInfoBoxState *Info)
 /* ADDRESS: MAIN 0x00071b92 */
 void RedrawInfoBox(TInfoBoxState *Info)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Info->Bitmaps[8])); /* Bitmaps[background] */
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Info->Image));
     BitBlt(DestinationDC, 0, 0, *Info->WidthRef, *Info->HeightRef, SourceDC, 0, 0, SRCCOPY);
@@ -678,15 +674,15 @@ void InitializeInfoBox(TInfoBoxState *Info)
     CREATE_BITMAP(Info->Bitmaps[5]);
     CREATE_BITMAP(Info->Bitmaps[6]);
     CREATE_BITMAP(Info->Bitmaps[7]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F13), Info->Bitmaps[8]); /* Infobox.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F1F), Info->Bitmaps[0]); /* IBButton.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F2C), Info->Bitmaps[1]); /* IBButpre.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F39), Info->Bitmaps[2]); /* IBBlnk.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F44), Info->Bitmaps[3]); /* IBBlnkpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F51), Info->Bitmaps[4]); /* IBBrts.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F5C), Info->Bitmaps[5]); /* IBBrtspr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F1F), Info->Bitmaps[6]); /* IBButton.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1F2C), Info->Bitmaps[7]); /* IBButpre.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("Infobox.bmp"), Info->Bitmaps[8]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBButton.bmp"), Info->Bitmaps[0]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBButpre.bmp"), Info->Bitmaps[1]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBBlnk.bmp"), Info->Bitmaps[2]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBBlnkpr.bmp"), Info->Bitmaps[3]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBBrts.bmp"), Info->Bitmaps[4]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBBrtspr.bmp"), Info->Bitmaps[5]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBButton.bmp"), Info->Bitmaps[6]);
+    LOAD_BITMAP(Temp, CODE_TEXT("IBButpre.bmp"), Info->Bitmaps[7]);
     *(void *NEAR *)&InfoBoxGroupLayouts = GetMem(0x208);
     *(void *NEAR *)&InfoBoxButtonTable = GetMem(0x183);
     *(void *NEAR *)&InfoBoxGroupButtonMasks = GetMem(0x48);

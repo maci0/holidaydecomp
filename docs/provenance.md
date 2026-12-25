@@ -5439,3 +5439,11 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Verified: the checks of the entry above on the released sources. 16-bit HD was built again and is the same file that the 1300 HD routines in C were compared with.
 - Verified: 1371 tests (6 skipped) and the other parts of `make check`. The Flatpak contains the released launcher, and a new installation of it starts to the launcher's first page.
 - Not verified: Windows and two real computers.
+
+## 2026-12-25: string constants and exact widths in the C
+
+- Reason: the 32-bit HD version is to be built from the C, which needs the text of each string and the size of each variable.
+- Change: 432 string constants are written as `CODE_TEXT("...")`, no longer as offsets into the original. `tools/cbuild/editions.py` finds each before its routine's code.
+- Change: globals the Pascal declares `SmallInt` or `Word` are `int16_t` instead of `int`, and device contexts are `HDC`. `HDColumnOrigin` takes `int16_t` pointers; `int` ones would write past its variables in a 32-bit build.
+- Decided by: user request.
+- Verified: on the sources of 0.31.0, in a separate clone, 1267 German, 1289 English and 1300 HD routines match, both editions build from C with matching hashes, and all tests, the generator checks, the C lint and ruff pass.

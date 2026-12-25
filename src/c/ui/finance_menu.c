@@ -30,8 +30,7 @@ void TFinanceValueToggle__Activate(TBitmapToggle *Self)
 {
     uint8_t Temp[256];
     EndingFinanceColorState[2] = Self->Selected;
-    PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()),
-               PStrCat(Temp, CODE_LITERAL(0x01FA)), /* _ */
+    PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()), PStrCat(Temp, CODE_TEXT("_")),
                PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
               FinanceMenuFormPtr->ValueCaption.Text, 255);
     VMT_METHOD(TRestoreMethod, FinanceMenuFormPtr->ValueCaption.Control, VMT_RESTORE_BACKGROUND)
@@ -108,8 +107,7 @@ void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t S
     ActorStatusPtr->AdvertisingLevels[0] = Level;                                                                      \
     DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Self);                        \
     DrawFinanceText(26, 4,                                                                                             \
-                    (FormatScaledInteger(Temp, ComputeActorCompanyCharge(PLAYER)),                                     \
-                     PStrCat(Temp, CODE_LITERAL(0x4D1)), /* a space */                                                 \
+                    (FormatScaledInteger(Temp, ComputeActorCompanyCharge(PLAYER)), PStrCat(Temp, CODE_TEXT(" ")),      \
                      PStrCat(Temp, CommonCaptionsPtr[5]), Temp),                                                       \
                     Self)
 void TGeldmenuform__BildimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
@@ -311,7 +309,7 @@ uint16_t GetFinanceItemBackgroundDC(uint8_t ItemIndex, TFinanceWindowState *Wind
 /* ADDRESS: MAIN 0x000e0cef */
 void RestoreFinanceItemBackground(int8_t ItemIndex, TFinanceWindowState *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     SourceDC = GetFinanceItemBackgroundDC(ItemIndex, Window);
     DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
     BitBlt(DestinationDC, Window->ItemBounds[ItemIndex].Left, Window->ItemBounds[ItemIndex].Top,
@@ -390,7 +388,7 @@ void RestoreFinanceReleasedItem(uint8_t ItemIndex, TFinanceWindowState *Window)
 /* ADDRESS: MAIN 0x000e1178 */
 void DrawFinancePressedItem(int8_t ItemIndex, TFinanceWindowState *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     DestinationDC = GetFinanceItemImageDC(ItemIndex, Window);
     switch (ItemIndex) {
         case 5:
@@ -482,7 +480,7 @@ void RefreshFinanceAccountTotals(TFinanceWindowState *Window)
 /* ADDRESS: MAIN 0x000e14b4 */
 void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceWindowState *Window)
 {
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[0])); /* Bitmaps[FinanceGraphColorsBitmap] */
     BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
@@ -541,8 +539,7 @@ void DrawFinanceGraphLine(uint8_t ColorIndex, int X1, int Y1, int X2, int Y2, TF
 #define GRAPH_Y(Sample) ROUND((With->Rows[(Sample) % 120] - 1)[Series] * Scale + Origin)
 #define DRAW_AMOUNT(Item, Amount)                                                                                      \
     DrawFinanceText(Item, 2,                                                                                           \
-                    (FormatScaledInteger(Shared.Text.First, Amount),                                                   \
-                     PStrCat(Shared.Text.First, CODE_LITERAL(0x16B5)), /* _ */                                         \
+                    (FormatScaledInteger(Shared.Text.First, Amount), PStrCat(Shared.Text.First, CODE_TEXT("_")),       \
                      PStrCat(Shared.Text.First, CommonCaptionsPtr[5]), Shared.Text.First),                             \
                     Window)
 #define DRAW_NUMBER(Item, Amount)                                                                                      \
@@ -590,15 +587,14 @@ void DrawFinanceHistoryGraphs(TFinanceWindowState *Window)
             DrawFinanceText(
                 116, 2,
                 (GetEarlierCalendarMonthName(Shared.Text.First, 120, GameCalendar),
-                 PStrCat(Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
+                 PStrCat(Shared.Text.First, CODE_TEXT(" ")),
                  PStrCat(Shared.Text.First,
                          (FormatEarlierCalendarYear(Shared.Text.Second, 10, GameCalendar), Shared.Text.Second)),
                  Shared.Text.First),
                 Window);
             DrawFinanceText(
                 117, 0,
-                (GetCalendarMonthName(Shared.Text.First, GameCalendar),
-                 PStrCat(Shared.Text.First, CODE_LITERAL(0x16B3)), /* a space */
+                (GetCalendarMonthName(Shared.Text.First, GameCalendar), PStrCat(Shared.Text.First, CODE_TEXT(" ")),
                  PStrCat(Shared.Text.First, (FormatCalendarYear(Shared.Text.Second, GameCalendar), Shared.Text.Second)),
                  Shared.Text.First),
                 Window);
@@ -669,8 +665,7 @@ void RefreshFinanceValueCaptions(TFinanceWindowState *Window)
             DRAW_CONTROL(ValueToggle.Label.Control);
             DRAW_CONTROL(PrimaryCaption.Control);
             DRAW_CONTROL(SecondaryCaption.Control);
-            PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()),
-                       PStrCat(Temp, CODE_LITERAL(0x1D1D)), /* _ */
+            PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()), PStrCat(Temp, CODE_TEXT("_")),
                        PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
                       Window->ValueCaption.Text, 255);
             DRAW_CONTROL(ValueCaption.Control);
@@ -706,7 +701,7 @@ void DrawFinanceHeading(TFinanceWindowState *Window)
 /* ADDRESS: MAIN 0x000e1f79 */
 void DrawFinanceMenuSelection(TFinanceWindowState *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     int8_t SelectedItemIndex;
     RestoreFinanceItemBackground(8, Window);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_MENU_BITMAP]));
@@ -858,8 +853,7 @@ void DrawFinanceAccountValues(TFinanceWindowState *Window)
         case 0:
             DrawFinanceText(25, 5, AdvertisingCaptionsPtr[ActorStatusPtr->AdvertisingLevels[0]], Window);
             DrawFinanceText(26, 4,
-                            (FormatScaledInteger(Temp, ComputeActorCompanyCharge(1)),
-                             PStrCat(Temp, CODE_LITERAL(0x270D)), /* a space */
+                            (FormatScaledInteger(Temp, ComputeActorCompanyCharge(1)), PStrCat(Temp, CODE_TEXT(" ")),
                              PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
                             Window);
             DrawFinanceText(27, 5, RenovationCaptionsPtr[RenovationPeriods[0]], Window);
@@ -975,8 +969,7 @@ void LoadFinanceWindowData(TFinanceWindowState *Finance)
     uint8_t InputFile[256];
     uint8_t LineText[256];
     uint8_t Temp[256];
-    AssignText(InputFile,
-               (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x2BE0)), Temp)); /* Geldmenu.txt */
+    AssignText(InputFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Geldmenu.txt")), Temp));
     ResetText(InputFile);
     READ_LINE_OR_HALT(InputFile, LineText);
     for (ItemIndex = FIRST_FINANCE_LABEL; ItemIndex <= LAST_FINANCE_LABEL; ItemIndex++) {
@@ -986,8 +979,7 @@ void LoadFinanceWindowData(TFinanceWindowState *Finance)
     READ_LINE(InputFile, LineText);
     PStrStore(LineText, Finance->CloseLabelBank, 255);
     CloseText(InputFile);
-    AssignText(InputFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2BED)), Temp)); /* Geldmenu.dat */
+    AssignText(InputFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("Geldmenu.dat")), Temp));
     ResetText(InputFile);
     for (ItemIndex = 0; ItemIndex <= 117; ItemIndex++) {
         if (Eof(InputFile) == 0)
@@ -1067,27 +1059,27 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
     CREATE_BITMAP(Window->Bitmaps[9]);
     CREATE_BITMAP(Window->Bitmaps[10]);
     CREATE_BITMAP(Window->Bitmaps[6]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DB0), Window->Bitmaps[0]);  /* spieler.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DBC), Window->Bitmaps[1]);  /* geldfin.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DC8), Window->Bitmaps[2]);  /* geldbil.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DD4), Window->Bitmaps[3]);  /* geldstat.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DE1), Window->Bitmaps[4]);  /* geldmenu.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DEE), Window->Bitmaps[5]);  /* geldueb.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2DFA), Window->Bitmaps[7]);  /* geldb1pr.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E07), Window->Bitmaps[8]);  /* geldb7pr.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E14), Window->Bitmaps[9]);  /* geldb3pr.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E21), Window->Bitmaps[10]); /* geldb2pr.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E2E), Window->Bitmaps[6]);  /* geldmepr.BMP */
+    LOAD_BITMAP(Temp, CODE_TEXT("spieler.bmp"), Window->Bitmaps[0]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldfin.bmp"), Window->Bitmaps[1]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldbil.bmp"), Window->Bitmaps[2]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldstat.bmp"), Window->Bitmaps[3]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldmenu.BMP"), Window->Bitmaps[4]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldueb.BMP"), Window->Bitmaps[5]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldb1pr.BMP"), Window->Bitmaps[7]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldb7pr.BMP"), Window->Bitmaps[8]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldb3pr.BMP"), Window->Bitmaps[9]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldb2pr.BMP"), Window->Bitmaps[10]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldmepr.BMP"), Window->Bitmaps[6]);
     CREATE_BITMAP(Window->Bitmaps[13]);
     CREATE_BITMAP(Window->Bitmaps[14]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E3B), Window->Bitmaps[13]); /* geldb5.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E46), Window->Bitmaps[14]); /* geldb5pr.BMP */
+    LOAD_BITMAP(Temp, CODE_TEXT("geldb5.BMP"), Window->Bitmaps[13]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldb5pr.BMP"), Window->Bitmaps[14]);
     TBitmapButton__Initialize(&Window->Bitmaps[13], &Window->Bitmaps[14], CommonCaptionsPtr[21], 9, 8, 5, 112, 32,
                               VMT_OFFSET(TNativeFinanceMenuButton_VMT), &Window->MenuButton);
     CREATE_BITMAP(Window->Bitmaps[11]);
     CREATE_BITMAP(Window->Bitmaps[12]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E53), Window->Bitmaps[11]); /* geldch.BMP */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2E5E), Window->Bitmaps[12]); /* geldchpr.BMP */
+    LOAD_BITMAP(Temp, CODE_TEXT("geldch.BMP"), Window->Bitmaps[11]);
+    LOAD_BITMAP(Temp, CODE_TEXT("geldchpr.BMP"), Window->Bitmaps[12]);
     TBitmapToggle__Initialize(&Window->Bitmaps[11], &Window->Bitmaps[12],
                               Window->WindowLabels[31 - FIRST_FINANCE_LABEL], 0, 9, 242, 124, 130, 18,
                               VMT_OFFSET(TNativeFinanceValueToggle_VMT), &Window->ValueToggle);
@@ -1095,7 +1087,7 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
                            &Window->PrimaryCaption);
     TTextLabel__Initialize(CommonCaptionsPtr[23], 0, 9, 20, 145, 190, 18, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->SecondaryCaption);
-    TTextLabel__Initialize(CODE_LITERAL(0x2E6B), 2, 9, 266, 145, 104, 18, VMT_OFFSET(TNativeTextLabel_VMT),
+    TTextLabel__Initialize(CODE_TEXT(""), 2, 9, 266, 145, 104, 18, VMT_OFFSET(TNativeTextLabel_VMT),
                            &Window->ValueCaption);
     TControl__SetWidth(Window->ItemBounds[0].Right + 1, Window);
     TControl__SetTop(0, Window);

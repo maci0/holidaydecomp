@@ -1070,7 +1070,7 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                      uint16_t UnusedSpriteWord, uint8_t SpriteSourceMode, uint8_t FirstOcclusionIndex)
 {
     int CoverIndex, Unused, CellX, CellY;
-    uint16_t SourceDC;
+    HDC SourceDC;
     uint8_t Frame;
     uint8_t Temp[256];
     (void)Unused;
@@ -1316,8 +1316,7 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
         }
     } else
         DrawBitmapText(MainScreenFormPtr->Hauptbild, 1, SpriteScratchScreenX, SpriteScratchScreenY, 100, 0, 0,
-                       (FormatScaledInteger(Temp, ACTOR.KindSpecificValue),
-                        PStrCat(Temp, CODE_LITERAL(0x3A17)), /* ' ' */
+                       (FormatScaledInteger(Temp, ACTOR.KindSpecificValue), PStrCat(Temp, CODE_TEXT(" ")),
                         PStrCat(Temp, CurrencyTextPtr), Temp));
 }
 #endif
@@ -2165,7 +2164,7 @@ void NEAR LoadAnimationDataTables(void)
             int LastFrame;
         } Frame;
     } S;
-    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_LITERAL(0x8066)),
+    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_TEXT("animdat1.dat")),
                                S.Row.Temp)); /* animdat1.dat */
     ResetText(AnimationFile);
     for (RowIndex = 0; RowIndex <= 682; RowIndex++) {
@@ -2183,7 +2182,7 @@ void NEAR LoadAnimationDataTables(void)
             }
         }
     }
-    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_LITERAL(0x8073)),
+    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_TEXT("animdat2.dat")),
                                S.Row.Temp)); /* animdat2.dat */
     ResetText(AnimationFile);
     for (RowIndex = 0; RowIndex <= 39; RowIndex++) {
@@ -2199,7 +2198,7 @@ void NEAR LoadAnimationDataTables(void)
         } while (ActorFrames[RowIndex][EntryIndex - 1].StepAction != 255);
     }
     CloseText(AnimationFile);
-    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_LITERAL(0x8080)),
+    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_TEXT("neintrag.dat")),
                                S.Row.Temp)); /* neintrag.dat */
     ResetText(AnimationFile);
     for (RowIndex = 0; RowIndex <= 100; RowIndex++) {
@@ -2210,7 +2209,7 @@ void NEAR LoadAnimationDataTables(void)
         }
     }
     CloseText(AnimationFile);
-    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_LITERAL(0x808D)),
+    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_TEXT("animdat3.dat")),
                                S.Row.Temp)); /* animdat3.dat */
     ResetText(AnimationFile);
     for (RowIndex = 0; RowIndex <= 15; RowIndex++) {
@@ -2226,7 +2225,7 @@ void NEAR LoadAnimationDataTables(void)
         }
     }
     CloseText(AnimationFile);
-    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_LITERAL(0x809A)),
+    AssignText(AnimationFile, (PStrLoad(S.Row.Temp, GameDataDirectory), PStrCat(S.Row.Temp, CODE_TEXT("animdat4.dat")),
                                S.Row.Temp)); /* animdat4.dat */
     ResetText(AnimationFile);
     for (RowIndex = 0; RowIndex <= 7; RowIndex++) {

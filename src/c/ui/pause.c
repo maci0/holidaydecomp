@@ -43,7 +43,7 @@ void TPauseform__FormClose(void *Sender, uint8_t *Action, uint8_t *Self)
 /* ADDRESS: MAIN 0x00083a45 */
 void ShowPauseWindow(TPauseform *PauseWindow)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     uint8_t Temp[256];
     PauseMainAnimationTimer();
     CollapseControlHeight(ContextHintFormPointer);
@@ -57,9 +57,8 @@ void ShowPauseWindow(TPauseform *PauseWindow)
     TControl__SetHeight(PAUSE_HEIGHT, PauseWindow->Pausebild);
     TControl__SetWidth(PAUSE_WIDTH, PauseWindow->Pausebild);
     PauseWindow->PauseBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    TGraphic__LoadFromFile(
-        (PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, CODE_LITERAL(0x3A3A)), Temp), /* Pause1.BMP */
-        PauseWindow->PauseBitmap);
+    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, CODE_TEXT("Pause1.BMP")), Temp),
+                           PauseWindow->PauseBitmap);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(PauseWindow->PauseBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(PauseWindow->Pausebild));
     BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(PauseWindow), TControl__GetClientHeight(PauseWindow), SourceDC,

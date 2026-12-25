@@ -65,8 +65,8 @@ void TSabowin__Malbuttonunpressed(int8_t ControlIndex, TSabowin *Self)
 /* ADDRESS: MAIN 0x00052c62 */
 void TSabowin__Malbuttonpressed(int8_t ControlIndex, TSabowin *Self)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage)); /* Saboimage */
     switch (ControlIndex) {
         case 2: /* SabotageCloseRegion */
@@ -191,7 +191,7 @@ void TSabowin__Textefestlegen(TSabowin *Self)
 {
     int8_t ItemIndex;
     int DisplayRow;
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     uint8_t Temp[256];
     TSabowin__Schreibaufunpressedbutton(4, SabotageCancelPtr, Self);
     TSabowin__Schreibaufunpressedbutton(6, SabotageApplyPtr, Self);
@@ -212,7 +212,7 @@ void TSabowin__Textefestlegen(TSabowin *Self)
     DRAW_IN_REGION(9, 14, REGION(14)[3] - 42, 1, SELECTED_ACTION.UsableOnText);
     DRAW_IN_REGION(9, 14, REGION(14)[3] - 28, 1, SabotageDetailTexts[1]);
     DRAW_IN_REGION(9, 14, REGION(14)[3] - 14, 1,
-                   (FormatScaledInteger(Temp, SELECTED_ACTION.Cost), PStrCat(Temp, CODE_LITERAL(0x3077)),
+                   (FormatScaledInteger(Temp, SELECTED_ACTION.Cost), PStrCat(Temp, CODE_TEXT(" ")),
                     PStrCat(Temp, CurrencyTextPtr), Temp));
     SaboPreviewBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
@@ -231,8 +231,8 @@ void TSabowin__Textefestlegen(TSabowin *Self)
 /* ADDRESS: MAIN 0x000533d0 */
 void TSabowin__ErneuerFenster(int8_t ControlIndex, TSabowin *Self)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage)); /* Saboimage */
     BitBlt(DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
@@ -246,8 +246,8 @@ void TSabowin__ErneuerFenster(int8_t ControlIndex, TSabowin *Self)
 /* ADDRESS: MAIN 0x000534a2 */
 void TSabowin__FormShow(TObject Sender, TSabowin *Self)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     uint8_t Temp[256];
     TControl__SetClientWidth(SabotageControlBounds[0][2], SaboForm->Saboimage); /* Saboimage, region 0 */
     TControl__SetClientHeight(SabotageControlBounds[0][3], SaboForm->Saboimage);
@@ -255,11 +255,11 @@ void TSabowin__FormShow(TObject Sender, TSabowin *Self)
     TForm__SetClientHeight(SabotageControlBounds[0][3], SaboForm);
     SaboBackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x348C)); /* samenu.bmp; offset copied from the original */
+    PStrCat(Temp, CODE_TEXT("samenu.bmp"));
     TGraphic__LoadFromFile(Temp, SaboBackgroundBitmap);
     SaboPressedButtonBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3497)); /* sabupr.BMP */
+    PStrCat(Temp, CODE_TEXT("sabupr.BMP"));
     TGraphic__LoadFromFile(Temp, SaboPressedButtonBitmap);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage));
@@ -304,7 +304,7 @@ void LoadSabotageData(void)
     SabotageApplyPtr = GetMem(256);
     SabotageActionTable = GetMem(9 * sizeof(TSabotageAction));
     SabotageDetailTexts = GetMem(2 * sizeof(TShortCaption));
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x3612)), Temp)); /* sabotage.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("sabotage.txt")), Temp));
     ResetText(DataFile);
     READ_TEXT(SabotageDetailTexts[0], 20);
     READ_TEXT(SabotageDetailTexts[1], 20);

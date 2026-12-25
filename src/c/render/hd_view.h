@@ -35,7 +35,7 @@ enum {
     FLIGHT_ATLAS
 };
 /* REF ARGS 2 */ extern void LoadMapAtlas(uint8_t Kind, TObject Original, uint8_t *FileName);
-extern void BindMapAtlasHandle(uint8_t Kind, uint16_t SourceDC);
+extern void BindMapAtlasHandle(uint8_t Kind, HDC SourceDC);
 extern void ReleaseMapAtlases(void);
 /* HDTEXT.PAS */
 typedef struct {
@@ -53,10 +53,10 @@ extern void EndTextRender(TTextRender *Render);
 extern long double Milliseconds(void);
 extern void CountFrame(long double DrawingTime);
 /* VALUE ARGS */ extern void RaiseGamePanel(TObject Panel, TObject Main);
-extern void MapSurfaceBlt(uint16_t DestDC, int X, int Y, int Width, int Height, uint16_t SourceDC, int SourceX,
-                          int SourceY, int32_t RasterOp);
-extern void MapSpriteBlt(uint16_t DestDC, int X, int Y, int Width, int Height, uint16_t SourceDC, int SourceX,
-                         int SourceY, int32_t RasterOp);
+extern void MapSurfaceBlt(HDC DestDC, int X, int Y, int Width, int Height, HDC SourceDC, int SourceX, int SourceY,
+                          int32_t RasterOp);
+extern void MapSpriteBlt(HDC DestDC, int X, int Y, int Width, int Height, HDC SourceDC, int SourceX, int SourceY,
+                         int32_t RasterOp);
 #define COLLAPSED_HEIGHT (16 * UIScale)    /* a panel rolled up to its title bar */
 #define UI_PIXELS(Size) ((Size) * UIScale) /* a window's size on the screen */
 #define UI_PIXELS_WORD(Size) ((int)((uint32_t)(uint16_t)(Size) * UIScale))

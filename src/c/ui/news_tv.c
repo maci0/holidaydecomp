@@ -102,7 +102,7 @@ void NEAR StopMonitorVideo(void)
 #define TEMPLATE_CHAR NEWS_TEMPLATES(TEMPLATE_CODE % 3)[TEMPLATE_CODE / 3][CharIndex]
 #define APPEND(Text) PStrStore((PStrLoad(Temp, Message), PStrCat(Temp, Text), Temp), Message, 255)
 #define APPEND_RESULT(Text) PStrStore((PStrLoad(Joined, Message), PStrCat(Joined, Text), Joined), Message, 255)
-#define SPACE CODE_LITERAL(0x03C3)
+#define SPACE CODE_TEXT(" ")
 /* STRING RESULT */
 void NEAR FormatNewsMessage(uint8_t *Result, uint16_t NewsIndex)
 {
@@ -238,7 +238,7 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00090a54 */
 #define NEWS_SLOTS 26
-#define NO_SPEECH CODE_LITERAL(0x0A45) /* 'kein' */
+#define NO_SPEECH CODE_TEXT("kein")
 #define SELECTED_NEWS NewsQueuePtr[SelectedNewsIndex]
 #define CENTER_MAP_ON_EVENT()                                                                                          \
     if (CenterOnEvent != 0) {                                                                                          \
@@ -548,8 +548,8 @@ void HandleMonitorTitleMouseUp(int X, int Y)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00091b3e */
 #define SELECTED_MEDIA NewsMediaNames[NewsQueuePtr[SelectedNewsIndex].Kind]
-#define NO_FILE CODE_LITERAL(0x1B39) /* 'kein' */
-#define SPEECH_DELAY 3000            /* milliseconds */
+#define NO_FILE CODE_TEXT("kein")
+#define SPEECH_DELAY 3000 /* milliseconds */
 #define SILENT_NEWS_TIME 6000
 #define PLAYBACK_ENDED(Player) (TMediaPlayer__GetLength(Player) == TMediaPlayer__GetPosition(Player))
 #define DRAW_MOUTH(SourceX) BitBlt(NewsBackDC, 242, 117, 40, 16, NewsSpriteDC, SourceX, 0, SRCCOPY)
@@ -647,7 +647,7 @@ void LoadNewsMonitorResources(void)
         NewsTemplateTablePtrs[EntryIndex] = GetMem(NEWS_TEMPLATE_BYTES);
     }
     NewsTitleTextPtr = GetMem(31);
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x1F91)), Temp)); /* nachrich.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("nachrich.txt")), Temp));
     ResetText(DataFile);
     READ_LINE(DataFile, Line);
     PStrStore(Line, NewsTitleTextPtr, 30);
@@ -660,9 +660,9 @@ void LoadNewsMonitorResources(void)
     CloseText(DataFile);
     NewsMediaNames = GetMem(NEWS_KINDS * sizeof(TNewsMediaName));
     NewsQueuePtr = GetMem(26 * sizeof(TNewsQueueEntry));
-    LOAD_MEDIA_NAMES(CODE_LITERAL(0x1F9E), Image); /* filename.dat */
-    LOAD_MEDIA_NAMES(CODE_LITERAL(0x1FAB), Video); /* filmname.dat */
-    LOAD_MEDIA_NAMES(CODE_LITERAL(0x1FB8), Sound); /* sounname.dat */
+    LOAD_MEDIA_NAMES(CODE_TEXT("filename.dat"), Image);
+    LOAD_MEDIA_NAMES(CODE_TEXT("filmname.dat"), Video);
+    LOAD_MEDIA_NAMES(CODE_TEXT("sounname.dat"), Sound);
     for (EntryIndex = 0; EntryIndex <= 25; EntryIndex++) {
         NewsQueuePtr[EntryIndex].Stamp = -1;
         NewsQueuePtr[EntryIndex].FirstNameIndex = 0;
@@ -671,7 +671,7 @@ void LoadNewsMonitorResources(void)
         NewsQueuePtr[EntryIndex].SecondAmount = 0;
         NewsQueuePtr[EntryIndex].TemplateCode = 0;
         NewsQueuePtr[EntryIndex].Kind = 0;
-        PStrStore(CODE_LITERAL(0x1FC5), NewsQueuePtr[EntryIndex].DateText, 255);
+        PStrStore(CODE_TEXT("kein Datum"), NewsQueuePtr[EntryIndex].DateText, 255);
     }
     NewsWindowTop = (DisplayHeight - 334) / 2;
     NewsWindowLeft = (DisplayWidth - 352) / 2;
@@ -680,10 +680,10 @@ void LoadNewsMonitorResources(void)
     NewsMonitorCloseRequested = 0;
     LatestNewsSlotIndex = 0;
     SelectedNewsIndex = 0;
-    LOAD_NEWS_BITMAP(NewsWindowBackgroundBitmap, CODE_LITERAL(0x1FD0)); /* tvbild.BMP */
-    LOAD_NEWS_BITMAP(NewsAnimationBitmap, CODE_LITERAL(0x1FDB));        /* tvanim.BMP */
-    LOAD_NEWS_BITMAP(NewsButtonStripBitmap, CODE_LITERAL(0x1FE6));      /* tvknopf.BMP */
-    LOAD_NEWS_BITMAP(NewsTitleBackgroundBitmap, CODE_LITERAL(0x1FF2));  /* tvleis.BMP */
+    LOAD_NEWS_BITMAP(NewsWindowBackgroundBitmap, CODE_TEXT("tvbild.BMP"));
+    LOAD_NEWS_BITMAP(NewsAnimationBitmap, CODE_TEXT("tvanim.BMP"));
+    LOAD_NEWS_BITMAP(NewsButtonStripBitmap, CODE_TEXT("tvknopf.BMP"));
+    LOAD_NEWS_BITMAP(NewsTitleBackgroundBitmap, CODE_TEXT("tvleis.BMP"));
 }
 #endif
 
@@ -1007,8 +1007,7 @@ void LoadBuildingPositions(void)
     int8_t FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2DF3)), Temp)); /* Hauspos.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("Hauspos.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 672; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1030,8 +1029,7 @@ void LoadBuildingNumbers(void)
     int8_t FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2ECD)), Temp)); /* HausNr.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("HausNr.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1055,8 +1053,7 @@ void LoadGroundPositions(void)
     int FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2FB0)), Temp)); /* grounpos.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("grounpos.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 140; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1078,8 +1075,7 @@ void LoadGroundNumbers(void)
     int8_t FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x308B)), Temp)); /* groundNr.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("groundNr.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 94; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1101,8 +1097,7 @@ void LoadGraphicPositions(void)
     int FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x3167)), Temp)); /* gfxpos.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("gfxpos.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 132; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1126,8 +1121,7 @@ void LoadRoadPositions(void)
     int FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x3249)), Temp)); /* straspos.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("straspos.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 44; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1151,8 +1145,7 @@ void LoadRiverPositions(void)
     int FieldIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x332C)), Temp)); /* Flusspos.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("Flusspos.dat")), Temp));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 39; RowIndex++) {
         if (Eof(DataFile) == 0)
@@ -1182,8 +1175,7 @@ void LoadBuildingPrices(void)
     TText DataFile;
     uint8_t Unused[256], Path[256];
     (void)Unused;
-    AssignText(DataFile,
-               (PStrLoad(Path, PRICE_DIRECTORY), PStrCat(Path, CODE_LITERAL(0x340F)), Path)); /* Hausprei.dat */
+    AssignText(DataFile, (PStrLoad(Path, PRICE_DIRECTORY), PStrCat(Path, CODE_TEXT("Hausprei.dat")), Path));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
         for (FieldIndex = 0; FieldIndex <= 2; FieldIndex++) {
@@ -1206,8 +1198,7 @@ void LoadBuildingData(void)
     TText DataFile;
     uint8_t Unused[256], Path[256];
     (void)Unused;
-    AssignText(DataFile,
-               (PStrLoad(Path, GameDataDirectory), PStrCat(Path, CODE_LITERAL(0x34E1)), Path)); /* Hausdata.dat */
+    AssignText(DataFile, (PStrLoad(Path, GameDataDirectory), PStrCat(Path, CODE_TEXT("Hausdata.dat")), Path));
     ResetText(DataFile);
     for (RowIndex = 0; RowIndex <= 126; RowIndex++) {
         for (FieldIndex = 0; FieldIndex <= 9; FieldIndex++) {
@@ -1228,7 +1219,7 @@ void LoadBuildingNames(void)
     int NameIndex;
     TText DataFile;
     uint8_t DataLine[256], Done, Path[256];
-    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x3582)), Path)); /* HausName.txt */
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_TEXT("HausName.txt")), Path));
     ResetText(DataFile);
     NameIndex = 0;
     Done = 0;
@@ -1263,7 +1254,7 @@ void LoadBuildingCategoryNames(void)
     int CategoryIndex;
     TText DataFile;
     uint8_t DataLine[256], Path[256];
-    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x36A6)), Path)); /* Auswahl.txt */
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_TEXT("Auswahl.txt")), Path));
     ResetText(DataFile);
     READ_LINE(DataFile, DataLine);
     for (CategoryIndex = 0; CategoryIndex <= 7; CategoryIndex++) {
@@ -1280,7 +1271,7 @@ void LoadSabotageText(void)
 {
     TText DataFile;
     uint8_t DataLine[256], Path[256];
-    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x3751)), Path)); /* Sabotext.txt */
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_TEXT("Sabotext.txt")), Path));
     ResetText(DataFile);
     READ_LINE(DataFile, DataLine);
     READ_LINE(DataFile, DataLine);
@@ -1302,7 +1293,7 @@ void LoadErrorMessages(void)
     int MessageIndex;
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x3871)), Temp)); /* Fehler.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Fehler.txt")), Temp));
     ResetText(DataFile);
     for (MessageIndex = 1; MessageIndex <= 31; MessageIndex++) {
         if (Eof(DataFile) == 0) {

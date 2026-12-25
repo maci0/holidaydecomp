@@ -102,7 +102,7 @@ void CloseAuctionWindow(void)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000505a3 */
 #define PRICE_TEXT(V)                                                                                                  \
-    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_LITERAL(0x5A1)), PStrCat(Temp, CurrencyTextPtr), Temp)
+    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_TEXT(" ")), PStrCat(Temp, CurrencyTextPtr), Temp)
 void NEAR DrawAuctionBidPanel(int Bidder)
 {
     uint8_t Temp[256];
@@ -123,7 +123,7 @@ void NEAR DrawAuctionBidPanel(int Bidder)
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 8, 128, 0, 1, AuctionTexts[3]);
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 20, 128, 0, 1, PRICE_TEXT(AuctionAmount0));
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 32, 128, 0, 1,
-                       (PStrLoad(Temp, AuctionTexts[4]), PStrCat(Temp, CODE_LITERAL(0x5A1)), /* a space */
+                       (PStrLoad(Temp, AuctionTexts[4]), PStrCat(Temp, CODE_TEXT(" ")),
                         PStrCat(Temp, TileOwnerDisplayNames[Bidder]), Temp));
         switch (AuctionPhase) {
             case 1:
@@ -266,7 +266,7 @@ void NEAR ResolveAuctionWithComputerBid(void)
     BitBlt(AuctionBackgroundCopyDC, Left, Top, Width, Height, AuctionWorkBitmapDC, 0, 0, SRCCOPY);                     \
     TObject__Free(AuctionWorkBitmap)
 #define PRICE_TEXT(Amount)                                                                                             \
-    (FormatScaledInteger(Shared.Temp, Amount), PStrCat(Shared.Temp, CODE_LITERAL(0xDCF)),                              \
+    (FormatScaledInteger(Shared.Temp, Amount), PStrCat(Shared.Temp, CODE_TEXT(" ")),                                   \
      PStrCat(Shared.Temp, CurrencyTextPtr), Shared.Temp)
 void NEAR BeginAuction(int32_t Selector, int32_t Amount)
 {
@@ -308,18 +308,18 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
                             Shared.Tail.With);
 #endif
         CREATE_BITMAP(AuctionWorkBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0D9B), AuctionWorkBitmap); /* auktbild.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktbild.BMP"), AuctionWorkBitmap);
         SHOW_WORK_BITMAP(TImage__GetCanvas(AuctionForm->AuktionsImage), 0, 0, 340, 235);
         CREATE_BITMAP(AuctionWorkBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0DA8), AuctionWorkBitmap); /* auktleis.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktleis.BMP"), AuctionWorkBitmap);
         SHOW_WORK_BITMAP(IMAGE_CANVAS(AuctionForm->leiste), 0, 0, 340, 16);
         DrawBitmapText(AuctionForm->leiste, 10, 0, 1, AuctionRegions[5][2] - AuctionRegions[5][0], 0, 1,
                        AuctionTexts[10]);
         CREATE_BITMAP(AuctionWorkBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0DB5), AuctionWorkBitmap); /* auktfens.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktfens.BMP"), AuctionWorkBitmap);
         SHOW_WORK_BITMAP(IMAGE_CANVAS(AuctionForm->knopfimage), 0, 0, 340, 65);
         CREATE_BITMAP(AuctionAnimationBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0DC2), AuctionAnimationBitmap); /* auktanim.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktanim.BMP"), AuctionAnimationBitmap);
         CREATE_BITMAP(AuctionWorkBitmap);
         LOAD_BITMAP(Shared.Temp, NewsMediaNames[Selector].Image, AuctionWorkBitmap);
         SHOW_WORK_BITMAP(TImage__GetCanvas(AuctionForm->AuktionsImage), 54, 42, 125, 125);
@@ -351,13 +351,13 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
         TControl__Refresh(AuctionForm->knopfimage);
         TControl__Refresh(AuctionForm->leiste);
         CREATE_BITMAP(AuctionBackgroundBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0D9B), AuctionBackgroundBitmap); /* auktbild.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktbild.BMP"), AuctionBackgroundBitmap);
         AuctionBackgroundCopyDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionBackgroundBitmap));
         CREATE_BITMAP(AuctionWorkBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0DD1), AuctionWorkBitmap); /* aukthand.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("aukthand.BMP"), AuctionWorkBitmap);
         AuctionWorkBitmapDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionWorkBitmap));
         CREATE_BITMAP(AuctionPanelBitmap);
-        LOAD_BITMAP(Shared.Temp, CODE_LITERAL(0x0DB5), AuctionPanelBitmap); /* auktfens.BMP */
+        LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktfens.BMP"), AuctionPanelBitmap);
         AuctionBidderSeat = 1;
         AuctionBidder = 0;
         AuctionPhase = 255;
@@ -475,8 +475,7 @@ void TAuktionsform__Timer3Timer(TObject Sender, void *Self)
                     BitBlt(AuctionTransferBlitDC, AuctionRegions[2][0], AuctionRegions[2][1], 340, 65,
                            AuctionPanelBitmapDC, 0, 0, SRCCOPY);
                     DrawBitmapText(AuctionForm->knopfimage, 10, 46, 10, 128, 1, 1,
-                                   (PStrLoad(Temp, TileOwnerDisplayNames[AuctionBidder]),
-                                    PStrCat(Temp, CODE_LITERAL(0x1971)), /* a space */
+                                   (PStrLoad(Temp, TileOwnerDisplayNames[AuctionBidder]), PStrCat(Temp, CODE_TEXT(" ")),
                                     PStrCat(Temp, AuctionTexts[9]), Temp));
                     TTimer__SetEnabled(1, AuctionForm->Timer1);
                 }
@@ -546,7 +545,7 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
         CloseAuctionWindow(); /* Timer1.Tag = 0 */
     AuctionTitleStripWorkBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x1CD3)); /* auktleis.BMP; offset copied from the original */
+    PStrCat(Temp, CODE_TEXT("auktleis.BMP"));
     TGraphic__LoadFromFile(Temp, AuctionTitleStripWorkBitmap);
     AuctionTransferBlitDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionTitleStripWorkBitmap));
     AuctionBackgroundCopyDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->leiste));
@@ -558,17 +557,13 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
 }
 #endif
 
-#define AMOUNT_TEXT(V)                                                                                                 \
-    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_LITERAL(0x2206)), PStrCat(Temp, CurrencyTextPtr),                \
-     Temp) /* V + ' ' + currency; offset copied from the original */
-
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00051e23 */
 #define DRAW_PRESSED_BUTTON(Region)                                                                                    \
     AuctionPressedRegion = Region;                                                                                     \
     AuctionButtonStripWorkBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);                                         \
     PStrLoad(Temp, BitmapDirectory);                                                                                   \
-    PStrCat(Temp, CODE_LITERAL(0x1E14)); /* auktknop.BMP */                                                            \
+    PStrCat(Temp, CODE_TEXT("auktknop.BMP"));                                                                          \
     TGraphic__LoadFromFile(Temp, AuctionButtonStripWorkBitmap);                                                        \
     AuctionBlitSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionButtonStripWorkBitmap));                        \
     AuctionTransferBlitDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->knopfimage));                                 \
@@ -576,7 +571,7 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
            0, 0, SRCCOPY);                                                                                             \
     TObject__Free(AuctionButtonStripWorkBitmap)
 #define BID_STEP_TEXT(V)                                                                                               \
-    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_LITERAL(0x1E21)), PStrCat(Temp, CurrencyTextPtr), Temp)
+    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_TEXT(" ")), PStrCat(Temp, CurrencyTextPtr), Temp)
 void TAuktionsform__knopfimageDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TAuktionsform *Self)
 {
     uint8_t Temp[256];
@@ -610,6 +605,8 @@ void TAuktionsform__knopfimageDown(TObject Sender, uint8_t Button, uint8_t Shift
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00052208 */
+#define AMOUNT_TEXT(V)                                                                                                 \
+    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_TEXT(" ")), PStrCat(Temp, CurrencyTextPtr), Temp)
 void TAuktionsform__knopfimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TAuktionsform *Self)
 {
     uint8_t Temp[256];
@@ -645,7 +642,7 @@ void LoadAuctionTextResources(void)
     TText DataFile;
     uint8_t Path[256];
     AuctionTexts = GetMem(12 * sizeof(TAuctionText));
-    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(0x243D)), Path)); /* auktion.txt */
+    AssignText(DataFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_TEXT("auktion.txt")), Path));
     ResetText(DataFile);
     for (CaptionIndex = 0; CaptionIndex <= 11; CaptionIndex++) {
         READ_LINE(DataFile, Line);
@@ -706,7 +703,7 @@ void WriteAuctionState(void *StateFile)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000526e4 */
 #define START_TEXT(V)                                                                                                  \
-    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_LITERAL(0x26E2)), PStrCat(Temp, CurrencyTextPtr), Temp)
+    (FormatScaledInteger(Temp, V), PStrCat(Temp, CODE_TEXT(" ")), PStrCat(Temp, CurrencyTextPtr), Temp)
 /* IF CHAIN */
 void TAuktionsform__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TAuktionsform *Self)
 {

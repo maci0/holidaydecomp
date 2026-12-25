@@ -330,7 +330,7 @@ int HDDragDelta(int Offset, int TrackLength, int Minimum, int Maximum, int Posit
 void FitVerticalTrack(void *Track, int Width, int Height)
 {
     void *SizedTrack;
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (TGraphic__GetHeight(Track) == Height && TGraphic__GetWidth(Track) == Width)
         return;
     CREATE_BITMAP(SizedTrack);
@@ -372,7 +372,7 @@ void FitVerticalTrack(void *Track, int Width, int Height)
 /* TYPECASTS */
 void InitializeVerticalMapScrollbar(int Left, int Top, int Width, int Height, THauptschirm *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     TControl__SetLeft(Left, MainScreenFormPtr->NSScrollbild);
     TControl__SetTop(Top, MainScreenFormPtr->NSScrollbild);
     TControl__SetWidth(Width, MainScreenFormPtr->NSScrollbild);
@@ -422,7 +422,7 @@ int32_t VerticalMapScrollbarThumbY(THauptschirm *Window)
 /* ADDRESS: MAIN 0x00040bf4 */
 void DrawVerticalMapScrollbarThumb(THauptschirm *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->NSScrollbild));
     BitBlt(DestinationDC, 0, VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 0, 16, SRCAND);
@@ -435,7 +435,7 @@ void DrawVerticalMapScrollbarThumb(THauptschirm *Window)
 /* ADDRESS: MAIN 0x00040c8b */
 void RestoreVerticalMapScrollbarBackground(THauptschirm *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(VerticalTrackBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->NSScrollbild));
     BitBlt(DestinationDC, 0, VerticalMapScrollbarThumbY(Window), 16, 20, SourceDC, 0,
@@ -482,7 +482,7 @@ void StepVerticalMapScrollbar(int Delta, THauptschirm *Window)
 #endif
 void THauptschirm__NSScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Shift == 8) { /* only ssLeft */
         if (Y FIRST_ARROW) {
             DRAW_PRESSED_ARROW(UpPressedBitmap, Self->NSScrollbild, 0, 0);
@@ -548,7 +548,7 @@ void THauptschirm__NSScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y,
 /* ADDRESS: MAIN 0x000410b6 */
 void THauptschirm__NSScrollBildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Self->DownArrowPressed != 0) {
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(VerticalTrackBitmap));
         DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->NSScrollbild));
@@ -575,7 +575,7 @@ void THauptschirm__NSScrollBildMouseUp(TObject Sender, uint8_t Button, uint8_t S
 /* TYPECASTS */
 void InitializeHorizontalMapScrollbar(int Left, int Top, int Width, int Height, THauptschirm *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     TControl__SetLeft(Left, MainScreenFormPtr->WOScrollbild);
     TControl__SetTop(Top, MainScreenFormPtr->WOScrollbild);
     TControl__SetWidth(Width, MainScreenFormPtr->WOScrollbild);
@@ -625,7 +625,7 @@ int32_t HorizontalMapScrollbarThumbX(THauptschirm *Window)
 /* ADDRESS: MAIN 0x0004137c */
 void DrawHorizontalMapScrollbarThumb(THauptschirm *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(ThumbBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->WOScrollbild));
     BitBlt(DestinationDC, HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC, 0, 0, SRCAND);
@@ -638,7 +638,7 @@ void DrawHorizontalMapScrollbarThumb(THauptschirm *Window)
 /* ADDRESS: MAIN 0x00041413 */
 void RestoreHorizontalMapScrollbarBackground(THauptschirm *Window)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(HorizontalTrackBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->WOScrollbild));
     BitBlt(DestinationDC, HorizontalMapScrollbarThumbX(Window), 0, 20, 16, SourceDC,
@@ -678,7 +678,7 @@ void StepHorizontalMapScrollbar(int Delta, THauptschirm *Window)
 #endif
 void THauptschirm__WOScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Shift == 8) { /* only ssLeft */
         if (X FIRST_ARROW) {
             DRAW_PRESSED_ARROW(LeftScrollPressedBitmap, Self->WOScrollbild, 0, 0);
@@ -748,7 +748,7 @@ void THauptschirm__WOScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y,
 /* ADDRESS: MAIN 0x0004181f */
 void THauptschirm__WOScrollBildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     if (Self->RightArrowPressed != 0) {
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(HorizontalTrackBitmap));
         DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->WOScrollbild));
@@ -1096,7 +1096,7 @@ void RestoreMainWindowImageStrips(THauptschirm *Window)
     RestoreStatusImageStrip(0, Window->Statusimage->Control.Width);
     PStrLoad(HEADING_FILE, BitmapDirectory);
     /* menulei3.bmp, a literal Delphi stores in the code segment; offset copied from the original */
-    PStrCat(HEADING_FILE, CODE_LITERAL(0x1DE6));
+    PStrCat(HEADING_FILE, CODE_TEXT("menulei3.bmp"));
     TPicture__LoadFromFile(HEADING_FILE, Window->Ueberschriftbild->Picture);
 #ifdef HD
     Shared.Tail.With = Window->Ueberschriftbild;
@@ -1178,7 +1178,7 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
     if ((int)StatusMessageTicks > 0) {
         StatusMessageTicks--;
         if (StatusMessageTicks == 0)
-            DrawStatusText(CODE_LITERAL(0x1E7D)); /* ' ' */
+            DrawStatusText(CODE_TEXT(" "));
     }
     if (GameFeatureFlags[0] != 0) {
         Found = 0;
@@ -1352,7 +1352,7 @@ void ResumeMainAnimationTimer(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00042501 */
-#define NO_CAPTION CODE_LITERAL(0x24E6)
+#define NO_CAPTION CODE_TEXT("")
 void InitializeMainWindowControls(THauptschirm *Window)
 {
     void *With;
@@ -1381,8 +1381,8 @@ void InitializeMainWindowControls(THauptschirm *Window)
     RedrawModeButtons();
     CREATE_BITMAP(Window->CompassBitmap);
     CREATE_BITMAP(Window->PressedCompassBitmap);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x24CE), Window->CompassBitmap);        /* kompkn.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x24D9), Window->PressedCompassBitmap); /* kompknpr.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("kompkn.bmp"), Window->CompassBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompknpr.bmp"), Window->PressedCompassBitmap);
     TBitmapToggle__Initialize(&Window->CompassBitmap, &Window->PressedCompassBitmap, NO_CAPTION, 0, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TMainCompassToggle_VMT), &Window->MainCompassToggle);
     VMT_METHOD(TDrawMethod, Window->MainCompassToggle.Label.Control, VMT_ENABLE)(Window->eckimage,
@@ -1403,8 +1403,8 @@ void InitializeMainWindowControls(THauptschirm *Window)
     TControl__SetTop(0, With);
     CREATE_BITMAP(Window->MinimizeBitmap);
     CREATE_BITMAP(Window->PressedMinimizeBitmap);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x24E7), Window->MinimizeBitmap);        /* minimize.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x24F4), Window->PressedMinimizeBitmap); /* minimizp.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("minimize.bmp"), Window->MinimizeBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("minimizp.bmp"), Window->PressedMinimizeBitmap);
     TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TMainCloseButton_VMT), &Window->MainCloseButton);
     VMT_METHOD(TDrawMethod, Window->MainCloseButton.Control, VMT_ENABLE)(Window->CloseBild, &Window->MainCloseButton);

@@ -133,7 +133,7 @@ void NEAR GetMapFileNameAt(uint8_t *Result, int FileIndex)
     if (Node != 0)
         PStrStore(Node->Text, Result, 255);
     else
-        PStrStore(CODE_LITERAL(0x3904), Result, 255); /* Fehler!! */
+        PStrStore(CODE_TEXT("Fehler!!"), Result, 255);
 }
 #endif
 
@@ -146,7 +146,7 @@ void NEAR ScanMapFiles(void)
     uint8_t Mask[256];
     ClearMapFileList();
     FileCount = 0;
-    if (FindFirst((PStrLoad(Mask, MapDirectory), PStrCat(Mask, CODE_LITERAL(0x397D)), Mask), ANY_FILE, &Search) == 0) {
+    if (FindFirst((PStrLoad(Mask, MapDirectory), PStrCat(Mask, CODE_TEXT("*.map")), Mask), ANY_FILE, &Search) == 0) {
         /* *.map */
         SysDelete(Search.Name, Search.Name[0] - 3, 4);
         PrependMapFileName(Search.Name);
@@ -189,8 +189,8 @@ void PopulateMapLoaderList(TLadenForm *Loader)
 void QueueSelectedMapLoad(TLadenForm *State)
 {
     uint8_t Temp[256];
-    PStrStore((PStrLoad(Temp, State->MapList.Items[State->MapList.SelectedIndex - 1]),
-               PStrCat(Temp, CODE_LITERAL(0x3A90)), Temp), /* .map */
+    PStrStore((PStrLoad(Temp, State->MapList.Items[State->MapList.SelectedIndex - 1]), PStrCat(Temp, CODE_TEXT(".map")),
+               Temp),
               SelectedMapFileName, 12);
     TForm__Hide(StartFormPtr);
     COMPONENT_TAG(BackgroundFormPtr->Timer1) = 1000;
@@ -205,14 +205,13 @@ void QueueSelectedMapLoad(TLadenForm *State)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00073b46 */
 #define ENABLE_CONTROL(Field) VMT_METHOD(TDrawMethod, Self->Field.Control, VMT_ENABLE)(Self->Bild, &Self->Field)
-#define NO_CAPTION CODE_LITERAL(0x3B45)
+#define NO_CAPTION CODE_TEXT("")
 void TLadenForm__InitializeMapLoader(TLadenForm *Self)
 {
     uint8_t Temp[256];
     Self->BackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    TGraphic__LoadFromFile(
-        (PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, CODE_LITERAL(0x3B38)), Temp), /* datwin2a.bmp */
-        Self->BackgroundBitmap);
+    TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, CODE_TEXT("datwin2a.bmp")), Temp),
+                           Self->BackgroundBitmap);
     TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TNativeLoaderCancelButton_VMT), &Self->CancelButton);
     TBitmapButton__Initialize(&SharedButtonBitmaps[2], &SharedButtonBitmaps[3], CommonCaptionsPtr[7], 9, 34, 186, 78,

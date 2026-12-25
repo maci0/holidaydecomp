@@ -89,7 +89,7 @@ void NEAR SkipEndingTextLines(void *Stream, uint16_t LineCount, uint16_t Enclosi
 #define ENDING_COUNT 8
 #endif
 #define SUMMARY_LABEL(Number) Window->SummaryLabels[(Number) - 1].Text /* from 1 */
-#define A_SPACE CODE_LITERAL(0x286)
+#define A_SPACE CODE_TEXT(" ")
 #define READ_TEXT(Text)                                                                                                \
     READ_LINE(CaptionFile, TextLine);                                                                                  \
     PStrStore(TextLine, Text, 255)
@@ -98,8 +98,7 @@ void LoadEndingText(TEndingWindowView *Window)
 {
     TText CaptionFile;
     uint8_t TextLine[256], Temp[256], NumberText[256];
-    AssignText(CaptionFile,
-               (PStrLoad(Temp, ENDING_TEXT_DIRECTORY), PStrCat(Temp, CODE_LITERAL(0x26A)), Temp)); /* Schluss.txt */
+    AssignText(CaptionFile, (PStrLoad(Temp, ENDING_TEXT_DIRECTORY), PStrCat(Temp, CODE_TEXT("Schluss.txt")), Temp));
     ResetText(CaptionFile);
     READ_TEXT(SUMMARY_LABEL(1));
     READ_TEXT(SUMMARY_LABEL(2));
@@ -263,7 +262,7 @@ void LoadEndingText(TEndingWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d09a5 */
-#define NO_CAPTION CODE_LITERAL(0x9A4)
+#define NO_CAPTION CODE_TEXT("")
 #define INITIALIZE_BUTTON(Index, Left, Type)                                                                           \
     TBitmapButton__Initialize(&Window->Bitmaps[2], &Window->Bitmaps[3], NO_CAPTION, 9, Left, 294, 90, 22,              \
                               VMT_OFFSET(Type##_VMT), &Window->SummaryButtons[Index])
@@ -279,9 +278,9 @@ void InitializeEndingWindow(TEndingWindowView *Window)
     CREATE_BITMAP(Window->Bitmaps[1]);
     CREATE_BITMAP(Window->Bitmaps[2]);
     CREATE_BITMAP(Window->Bitmaps[3]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x97F), Window->Bitmaps[1]); /* schlrahm.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x98C), Window->Bitmaps[2]); /* schlkn.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x997), Window->Bitmaps[3]); /* schlknpr.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("schlrahm.bmp"), Window->Bitmaps[1]);
+    LOAD_BITMAP(Temp, CODE_TEXT("schlkn.bmp"), Window->Bitmaps[2]);
+    LOAD_BITMAP(Temp, CODE_TEXT("schlknpr.bmp"), Window->Bitmaps[3]);
     INITIALIZE_BUTTON(0, 15, TNativeEndingResumeButton);
     INITIALIZE_BUTTON(1, 119, TNativeEndingScoresButton);
     INITIALIZE_BUTTON(2, 223, TNativeEndingQuitButton);
@@ -347,7 +346,7 @@ void PlayQuitMovie(TEndingWindowView *Window)
     TWinControl__SetFocus(DummyFormPtr);
     TControl__SetEnabled(1, DummyFormPtr);
     DeactivateWaveMixer();
-    PStrStore((PStrLoad(Temp, MovieDirectory), PStrCat(Temp, CODE_LITERAL(0x0E5D)), Temp), /* ABEnde.avi */
+    PStrStore((PStrLoad(Temp, MovieDirectory), PStrCat(Temp, CODE_TEXT("ABEnde.avi")), Temp),
               MEDIA_FILE_NAME(Window->Filmplayer), 255);
     TMediaPlayer__Open(Window->Filmplayer);
     TMediaPlayer__Play(Window->Filmplayer);
@@ -394,28 +393,28 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
     TWinControl__SetFocus(DummyFormPtr);
     TControl__SetEnabled(1, DummyFormPtr);
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0) {
-        PLAY_FILE(MusikPlayer, MusicDirectory, CODE_LITERAL(0xF93)); /* gewonn.mid */
+        PLAY_FILE(MusikPlayer, MusicDirectory, CODE_TEXT("gewonn.mid"));
         switch (ScenarioStateFlags[0]) {
             case 0:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xF9E)); /* ABrente.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABrente.avi"));
                 break;
             case 1:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFAA)); /* ABgeld.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABgeld.avi"));
                 break;
             case 3:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFB5)); /* ABking.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABking.avi"));
                 break;
             case 2:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFC0)); /* ABleute.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABleute.avi"));
                 break;
             case 6:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFCC)); /* ABoeko.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABoeko.avi"));
                 break;
             case 5:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFD7)); /* ABsurfer.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABsurfer.avi"));
                 break;
             case 4:
-                PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0xFE4)); /* ABluxus.avi */
+                PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABluxus.avi"));
                 break;
         }
 #ifdef ENGLISH
@@ -441,8 +440,8 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
         }
 #endif
     } else {
-        PLAY_FILE(MusikPlayer, MusicDirectory, CODE_LITERAL(0xFFE)); /* pleite.mid */
-        PLAY_FILE(Filmplayer, MovieDirectory, CODE_LITERAL(0x1009)); /* ABPleite.avi */
+        PLAY_FILE(MusikPlayer, MusicDirectory, CODE_TEXT("pleite.mid"));
+        PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABPleite.avi"));
     }
     DeactivateWaveMixer();
     TMediaPlayer__Open(Window->MusikPlayer);
@@ -479,7 +478,7 @@ void ShowEndingSummary(TEndingWindowView *Window)
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x1334)); /* schluss.bmp */
+    PStrCat(Temp, CODE_TEXT("schluss.bmp"));
     TGraphic__LoadFromFile(Temp, Window->Bitmaps[0]);
     TCanvas__Draw(0, 0, Window->Bitmaps[0], TImage__GetCanvas(Window->Bild));
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0)
@@ -577,7 +576,7 @@ void FinishEndingMovie(TEndingWindowView *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d187f */
-#define ENDING_LOOP(Temp) (PStrLoad(Temp, MusicDirectory), PStrCat(Temp, CODE_LITERAL(0x1872)), Temp) /* endeloop.mid */
+#define ENDING_LOOP(Temp) (PStrLoad(Temp, MusicDirectory), PStrCat(Temp, CODE_TEXT("endeloop.mid")), Temp)
 #ifdef HD
 #define FILM_FINISHED(Player) AVIPlaybackFinished(Player)
 #else

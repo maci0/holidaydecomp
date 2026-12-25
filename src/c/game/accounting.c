@@ -2113,8 +2113,7 @@ void LoadAccountingTablesFromFile(void)
     TText DataFile;
     int8_t BoundIndex;
     uint8_t Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x55E1)), Temp)); /* abrechne.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("abrechne.dat")), Temp));
     ResetText(DataFile);
     for (BoundIndex = 0; BoundIndex <= 37; BoundIndex++) {
         ReadLnEnd(DataFile); /* each value follows a line of comment */

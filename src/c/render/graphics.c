@@ -44,7 +44,7 @@ void *TCalendarState__Initialize(uint16_t Vmt, TCalendarTextView *Self)
     uint8_t MonthName[256], Path[256];
     if (ObjectInit(8)) {
         Self->MonthNames = GetMem(12 * 16);
-        AssignText(MonthFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_LITERAL(2)), Path)); /* Monate.txt */
+        AssignText(MonthFile, (PStrLoad(Path, TextDirectory), PStrCat(Path, CODE_TEXT("Monate.txt")), Path));
         ResetText(MonthFile);
         for (MonthIndex = 1; MonthIndex <= 12; MonthIndex++) {
             if (Eof(MonthFile) == 0) {
@@ -92,30 +92,30 @@ void FormatCalendarDate(uint8_t *Result, TCalendarTextView *Calendar)
                 case 1:
                 case 21:
                 case 31:
-                    PStrStore(CODE_LITERAL(0x138), Suffix, 3); /* st */
+                    PStrStore(CODE_TEXT("st"), Suffix, 3);
                     break;
                 case 2:
                 case 22:
-                    PStrStore(CODE_LITERAL(0x13B), Suffix, 3); /* nd */
+                    PStrStore(CODE_TEXT("nd"), Suffix, 3);
                     break;
                 case 3:
                 case 23:
-                    PStrStore(CODE_LITERAL(0x13E), Suffix, 3); /* rd */
+                    PStrStore(CODE_TEXT("rd"), Suffix, 3);
                     break;
                 default:
-                    PStrStore(CODE_LITERAL(0x141), Suffix, 3); /* th */
+                    PStrStore(CODE_TEXT("th"), Suffix, 3);
                     break;
             }
             break;
         case 0:
-            PStrStore(CODE_LITERAL(0x144), Suffix, 3);
+            PStrStore(CODE_TEXT("."), Suffix, 3);
             break;
         case 3:
             Suffix[0] = 0;
             break;
     }
-    PStrStore((IntToStr(Text, (uint32_t)Calendar->Day), PStrCat(Text, Suffix), PStrCat(Text, CODE_LITERAL(0x146)),
-               PStrCat(Text, Calendar->MonthNames + Calendar->Month * 16 - 16), PStrCat(Text, CODE_LITERAL(0x146)),
+    PStrStore((IntToStr(Text, (uint32_t)Calendar->Day), PStrCat(Text, Suffix), PStrCat(Text, CODE_TEXT(" ")),
+               PStrCat(Text, Calendar->MonthNames + Calendar->Month * 16 - 16), PStrCat(Text, CODE_TEXT(" ")),
                PStrCat(Text, (IntToStr(YearText, Calendar->Year), YearText)), Text),
               Result, 255);
 }
@@ -671,7 +671,7 @@ void NEAR FormatHundredthsString(uint8_t *Result, uint8_t *NumberArg)
     else
         SignLength = 0;
     while (Number[0] - SignLength < 3) {
-        SysInsert(CODE_LITERAL(0x1089), Number, 255, SignLength + 1); /* 0 */
+        SysInsert(CODE_TEXT("0"), Number, 255, SignLength + 1);
     }
     SeparatorIndex = Number[0] - 1;
     SysInsert((SysCharStr(Temp, DecimalSep), Temp), Number, 255, SeparatorIndex);
@@ -698,7 +698,7 @@ void FormatScaledInteger(uint8_t *Result, int32_t Value)
     uint8_t Sign[2];
     uint8_t Number[256], Temp2[256], Temp3[256], Joined4[256];
     if (Value < 0)
-        PStrStore(CODE_LITERAL(0x119C), Sign, 1); /* '-' */
+        PStrStore(CODE_TEXT("-"), Sign, 1);
     else
         Sign[0] = 0;
     Value = LONG_ABS(Value);
@@ -712,7 +712,7 @@ void FormatScaledInteger(uint8_t *Result, int32_t Value)
             APPEND_GROUPED(Temp3, Temp2, (IntToStr(Number, Cents), Number));
         } else if (Cents < 10) {
             APPEND_GROUPED(Joined4, Temp3,
-                           (IntToStr(Number, Value), PStrCat(Number, CODE_LITERAL(0x119E)), /* '0' */
+                           (IntToStr(Number, Value), PStrCat(Number, CODE_TEXT("0")),
                             PStrCat(Number, (IntToStr(Temp2, Cents), Temp2)), Number));
         } else {
             APPEND_GROUPED(Joined4, Temp3,
@@ -1034,7 +1034,7 @@ uint8_t GetMinCellHeight(int TileX, int TileY)
 /* ADDRESS: MAIN 0x0006213f */
 void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
 {
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(InfoStripBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(MainScreenFormPtr->InfoImage));
     BitBlt(DestinationDC, Left, 0, Width, INFO_STRIP_HEIGHT, SourceDC, Left, 0, SRCCOPY);
@@ -1045,7 +1045,7 @@ void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
 /* ADDRESS: MAIN 0x000621a8 */
 void RestoreStatusImageStrip(uint16_t Left, uint16_t Width)
 {
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(StatusStripBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(MainScreenFormPtr->Statusimage));
     BitBlt(DestinationDC, Left, 0, Width, STRIP_HEIGHT(MainScreenFormPtr->Statusimage), SourceDC, Left, 0, SRCCOPY);
@@ -1120,7 +1120,7 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
         if (Kind != 12) { /* a palm tree */
             StatusMessageTicks = 20;
             PStrLoad(Temp, BuildingShortNames[Kind]);
-            PStrCat(Temp, CODE_LITERAL(0x2358)); /* a space */
+            PStrCat(Temp, CODE_TEXT(" "));
             PStrCat(Temp, StatusMessagesPtr[30 - 1]);
             DrawStatusText(Temp);
             PlaySoundEffect(12);
@@ -1295,8 +1295,7 @@ void NEAR LoadFontMetrics(void)
     int LineIndex, GlyphInLine;
     TText MetricsFile;
     uint8_t MetricLine[256], Temp[256];
-    AssignText(MetricsFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2958)), Temp)); /* fontdat1.dat */
+    AssignText(MetricsFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("fontdat1.dat")), Temp));
     ResetText(MetricsFile);
     for (LineIndex = 0; LineIndex <= 31; LineIndex++) {
         if (Eof(MetricsFile) == 0)
@@ -1309,8 +1308,7 @@ void NEAR LoadFontMetrics(void)
         }
     }
     CloseText(MetricsFile);
-    AssignText(MetricsFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x2965)), Temp)); /* fontdat2.dat */
+    AssignText(MetricsFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("fontdat2.dat")), Temp));
     ResetText(MetricsFile);
     for (LineIndex = 0; LineIndex <= 31; LineIndex++) {
         if (Eof(MetricsFile) == 0)
@@ -1333,7 +1331,7 @@ void InitializeFontResources(void)
     uint8_t Temp[256];
     FontBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2B10)); /* font.BMP; offset copied from the original */
+    PStrCat(Temp, CODE_TEXT("font.BMP"));
     TGraphic__LoadFromFile(Temp, FontBitmap);
     *(void *NEAR *)&FontGlyphAdvances = GetMem(0x100); /* SizeOf(TGlyphByteTable) */
     *(void *NEAR *)&FontGlyphColumns = GetMem(0x100);
@@ -1526,90 +1524,90 @@ void NEAR LoadGameBitmaps(void)
     BuildingAtlas9Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     UpdateProgressPercent(9, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2F69)); /* second.bmp */
+    PStrCat(Temp, CODE_TEXT("second.bmp"));
     TGraphic__LoadFromFile(Temp, SceneBackgroundBitmap);
     UpdateProgressPercent(11, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2F74)); /* auto.bmp */
+    PStrCat(Temp, CODE_TEXT("auto.bmp"));
     TGraphic__LoadFromFile(Temp, AutoBitmap);
     UpdateProgressPercent(13, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2F7D)); /* statusle.bmp */
+    PStrCat(Temp, CODE_TEXT("statusle.bmp"));
     TGraphic__LoadFromFile(Temp, InfoStripBackgroundBitmap);
     UpdateProgressPercent(15, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2F8A)); /* infolei.bmp */
+    PStrCat(Temp, CODE_TEXT("infolei.bmp"));
     TGraphic__LoadFromFile(Temp, StatusStripBackgroundBitmap);
     UpdateProgressPercent(16, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2F96)); /* buttoff.bmp */
+    PStrCat(Temp, CODE_TEXT("buttoff.bmp"));
     TGraphic__LoadFromFile(Temp, DisabledButtonBitmap);
     UpdateProgressPercent(18, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FA2)); /* button.bmp */
+    PStrCat(Temp, CODE_TEXT("button.bmp"));
     TGraphic__LoadFromFile(Temp, ButtonBitmap);
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FAD)); /* scronosu.BMP */
+    PStrCat(Temp, CODE_TEXT("scronosu.BMP"));
     TGraphic__LoadFromFile(Temp, VerticalTrackBitmap);
     UpdateProgressPercent(20, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FBA)); /* scroweos.BMP */
+    PStrCat(Temp, CODE_TEXT("scroweos.BMP"));
     TGraphic__LoadFromFile(Temp, HorizontalTrackBitmap);
     UpdateProgressPercent(22, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FC7)); /* scroll1.BMP */
+    PStrCat(Temp, CODE_TEXT("scroll1.BMP"));
     TGraphic__LoadFromFile(Temp, ThumbBitmap);
     UpdateProgressPercent(24, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FD3)); /* scrbutno.BMP */
+    PStrCat(Temp, CODE_TEXT("scrbutno.BMP"));
     TGraphic__LoadFromFile(Temp, UpPressedBitmap);
     UpdateProgressPercent(25, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FE0)); /* scrbutsu.BMP */
+    PStrCat(Temp, CODE_TEXT("scrbutsu.BMP"));
     TGraphic__LoadFromFile(Temp, DownPressedBitmap);
     UpdateProgressPercent(26, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FED)); /* scrbutwe.BMP */
+    PStrCat(Temp, CODE_TEXT("scrbutwe.BMP"));
     TGraphic__LoadFromFile(Temp, LeftScrollPressedBitmap);
     UpdateProgressPercent(27, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x2FFA)); /* scrbutos.BMP */
+    PStrCat(Temp, CODE_TEXT("scrbutos.BMP"));
     TGraphic__LoadFromFile(Temp, RightScrollPressedBitmap);
     UpdateProgressPercent(28, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3007)); /* groundan.BMP */
+    PStrCat(Temp, CODE_TEXT("groundan.BMP"));
     TGraphic__LoadFromFile(Temp, GroundAnimationBitmap);
     UpdateProgressPercent(30, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3014)); /* granim2.BMP */
+    PStrCat(Temp, CODE_TEXT("granim2.BMP"));
     TGraphic__LoadFromFile(Temp, GroundAnimation2Bitmap);
     UpdateProgressPercent(33, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3020)); /* gfxPalm2.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxPalm2.BMP"));
     TGraphic__LoadFromFile(Temp, PalmAtlasBitmap);
     UpdateProgressPercent(35, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x302D)); /* gfxflug.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxflug.BMP"));
     TGraphic__LoadFromFile(Temp, AircraftAtlasBitmap);
     UpdateProgressPercent(37, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3039)); /* gfxgroun.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxgroun.BMP"));
     TGraphic__LoadFromFile(Temp, GroundAtlasBitmap);
     UpdateProgressPercent(40, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3046)); /* gfxhaus1.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxhaus1.BMP"));
     TGraphic__LoadFromFile(Temp, BuildingAtlas1Bitmap);
     UpdateProgressPercent(42, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3053)); /* gfxhaus6.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxhaus6.BMP"));
     TGraphic__LoadFromFile(Temp, BuildingAtlas6Bitmap);
     UpdateProgressPercent(45, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x3060)); /* gfxhaus5.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxhaus5.BMP"));
     TGraphic__LoadFromFile(Temp, BuildingAtlas5Bitmap);
     UpdateProgressPercent(47, MapWorkspacePointers[15]); /* TerrainProgressSlot */
     PStrLoad(Temp, BitmapDirectory);
-    PStrCat(Temp, CODE_LITERAL(0x306D)); /* gfxhaus9.BMP */
+    PStrCat(Temp, CODE_TEXT("gfxhaus9.BMP"));
     TGraphic__LoadFromFile(Temp, BuildingAtlas9Bitmap);
 }
 #endif

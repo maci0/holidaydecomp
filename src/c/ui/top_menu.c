@@ -231,12 +231,11 @@ void TMenuScrollBar__Activate(void *Self)
     BitBlt(MENU_CANVAS_DC, (Slot) * 25 + 8, 286, 25, 25, SourceDC, (Mode) * 25 + 264, 0, SRCCOPY)
 #define DRAW_HEADING(Text, Second)                                                                                     \
     DrawBitmapText(MENU_FORM->bild, 9, 180, 249, 103, 0, 1,                                                            \
-                   (Text, PStrCat(Temp, CODE_LITERAL(0xBF9)), /* '_' */                                                \
-                    PStrCat(Temp, Second), Temp))
+                   (Text, PStrCat(Temp, CODE_TEXT("_")), PStrCat(Temp, Second), Temp))
 void NEAR DrawMenuModeHeader(int SelectedMode)
 {
     int ButtonIndex;
-    uint16_t SourceDC;
+    HDC SourceDC;
     uint8_t Temp[256];
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(DisabledButtonBitmap));
     for (ButtonIndex = 0; ButtonIndex <= 10; ButtonIndex++) {
@@ -289,9 +288,9 @@ void HideMenu(void *Window)
 #define ENABLE(Button) VMT_METHOD(TDrawMethod, Menu->Button, VMT_ENABLE)(Menu->bild, &Menu->Button)
 #define DRAW_LABEL(FontIndex, Left, Top, Width, Alignment, Text)                                                       \
     DrawBitmapText(Menu->bild, FontIndex, Left, Top, Width, 0, Alignment, Text)
-#define JOIN(Text, Offset) (PStrLoad(Temp, Text), PStrCat(Temp, CODE_LITERAL(Offset)), Temp)
-#define PERCENT_HEADING(Text) JOIN(Text, 0xEA3)                                  /* '_%' */
-#define TWO_LINES(Text, Second) (JOIN(Text, 0xEA6), PStrCat(Temp, Second), Temp) /* '_' */
+#define JOIN(Text, Offset) (PStrLoad(Temp, Text), PStrCat(Temp, Offset), Temp)
+#define PERCENT_HEADING(Text) JOIN(Text, CODE_TEXT("_%"))
+#define TWO_LINES(Text, Second) (JOIN(Text, CODE_TEXT("_")), PStrCat(Temp, Second), Temp)
 void ShowMenu(Tumenuform *Menu)
 {
     uint8_t Temp[256];
@@ -327,7 +326,7 @@ void LoadMenuText(void *UnusedReceiver)
 {
     TText DataFile;
     uint8_t DataLine[256], Temp[256];
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x1137)), Temp)); /* umenu.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("umenu.txt")), Temp));
     ResetText(DataFile);
     READ_MENU_TEXT(0);
     READ_MENU_TEXT(1);
@@ -346,7 +345,7 @@ void LoadMenuText(void *UnusedReceiver)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0010145f */
-#define NO_CAPTION CODE_LITERAL(0x145E)
+#define NO_CAPTION CODE_TEXT("")
 void InitializeMenu(Tumenuform *Menu)
 {
     uint8_t Temp[256];
@@ -371,22 +370,22 @@ void InitializeMenu(Tumenuform *Menu)
     CREATE_BITMAP(Menu->ClosePressedBitmap);
     CREATE_BITMAP(Menu->PercentGaugeBitmap);
     CREATE_BITMAP(Menu->BackgroundBitmap);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x139B), Menu->BackgroundBitmap);        /* menu.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13A4), Menu->ScrollUpBitmap);          /* menuscu.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13B0), Menu->ScrollUpPressedBitmap);   /* menuscup.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13BD), Menu->ScrollDownBitmap);        /* menuscd.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13C9), Menu->ScrollDownPressedBitmap); /* menuscdp.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13D6), Menu->DecreaseBitmap);          /* ibblnk.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13E1), Menu->DecreasePressedBitmap);   /* ibblnkpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13EE), Menu->IncreaseBitmap);          /* ibbrts.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x13F9), Menu->IncreasePressedBitmap);   /* ibbrtspr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1406), Menu->ScrollThumbBitmap);       /* menuscli.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1413), Menu->ScrollTrackBitmap);       /* menuscrl.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1420), Menu->MenuButtonBitmap);        /* menubu.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x142B), Menu->MenuButtonPressedBitmap); /* menubupr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1438), Menu->CloseBitmap);             /* menuexit.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1445), Menu->ClosePressedBitmap);      /* menuexpr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x1452), Menu->PercentGaugeBitmap);      /* menuaus.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("menu.bmp"), Menu->BackgroundBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuscu.bmp"), Menu->ScrollUpBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuscup.bmp"), Menu->ScrollUpPressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuscd.bmp"), Menu->ScrollDownBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuscdp.bmp"), Menu->ScrollDownPressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("ibblnk.bmp"), Menu->DecreaseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("ibblnkpr.bmp"), Menu->DecreasePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("ibbrts.bmp"), Menu->IncreaseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("ibbrtspr.bmp"), Menu->IncreasePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuscli.bmp"), Menu->ScrollThumbBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuscrl.bmp"), Menu->ScrollTrackBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menubu.bmp"), Menu->MenuButtonBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menubupr.bmp"), Menu->MenuButtonPressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuexit.bmp"), Menu->CloseBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuexpr.bmp"), Menu->ClosePressedBitmap);
+    LOAD_BITMAP(Temp, CODE_TEXT("menuaus.bmp"), Menu->PercentGaugeBitmap);
     TBitmapSlider__Initialize(&Menu->ScrollUpBitmap, &Menu->ScrollDownBitmap, &Menu->ScrollUpPressedBitmap,
                               &Menu->ScrollDownPressedBitmap, &Menu->ScrollThumbBitmap, &Menu->ScrollTrackBitmap, 299,
                               49, 16, 197, VMT_OFFSET(TNativeMenuScrollBar_VMT), &Menu->ScrollBar);

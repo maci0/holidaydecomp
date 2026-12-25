@@ -12,6 +12,7 @@ Pipeline per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm` 
 """
 
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -27,7 +28,7 @@ from cbuild.arms import spell_arms
 from cbuild.based import spell_based
 from cbuild.cases import edition, spell_cases
 from cbuild.cells import spell_cells
-from cbuild.editions import EDITIONS, TEXT_BASE, compare, name_conflicts, spell_texts
+from cbuild.editions import EDITIONS, TEXT_BASE, CODE_TEXT, compare, name_conflicts, place_texts, spell_texts
 from cbuild.link import Routine, Segment, link_routine, read_symbols
 from cbuild.omf import LEADING, SEGMENT_TARGET, detached_tables, fixup_targets, read_omf, table_places
 from cbuild.locals import spell_locals
@@ -49,6 +50,7 @@ WATCOM_IMAGE = "fx9-v1196/watcom:2.0-win16"
 BORLAND_FLAGS = ["-ml", "-p", "-2", "-O-", "-r-", "-w-par"]
 SKIP = {".git", ".scratch", ".venv", "build", "output", "dist", "bin", ".rebrew", ".pytest_cache"}
 TARGETS = {"main": ("measurement", "HOLIDAY.EXE"), "english": ("english_measurement", "HOLIDAYE.EXE")}
+ALIAS_TYPE = re.compile(r"^typedef (u?int(?:8|16)_t) (\w+);", re.M)
 C_ADDRESS = re.compile(r"/\* ADDRESS: MAIN (0x[0-9a-fA-F]+) \*/")
 PAS_ADDRESS = re.compile(r"\{ ADDRESS: MAIN (0x[0-9a-fA-F]+) \}")
 TOP_ROUTINE = re.compile(r"\{ ADDRESS: MAIN (0x[0-9a-fA-F]+) \}\r?\n((?:procedure|function) )", re.I)
@@ -205,6 +207,39 @@ def flatten(source: Path, seen: set[str] | None = None) -> str:
     return INCLUDE.sub(inline, source.read_text(encoding="latin-1"))
 
 
+@functools.cache
+def german_segment(index: int) -> bytes:
+    from decompile import ORIGINAL, logical_segment_bytes
+    from rebrew.formats.ne_analysis import NeImage
+
+    return logical_segment_bytes(NeImage(ORIGINAL), index)
+
+
+def plain_types(text: str) -> str:
+    """text with each alias of an 8- or 16-bit type, `typedef uint16_t HDC;`, as that type, the only names the passes know."""
+    aliases = {m[2]: m[1] for m in ALIAS_TYPE.finditer(text)}
+    if not aliases:
+        return text
+    return re.sub(rf"\b(?:{'|'.join(aliases)})\b", lambda m: aliases[m[0]], ALIAS_TYPE.sub("", text))
+
+
+def with_texts(source: Path, defines: tuple[str, ...]) -> str:
+    """The C of source for defines in one file, its string constants by their offsets."""
+    text = plain_types(edition(flatten(source), defines))
+    if "ENGLISH" in defines or "SPLICE" not in defines:
+        return spell_texts(text)[0]
+    text = place_texts(text, unit_segment(source))
+    if lost := CODE_TEXT.search(text):
+        raise SystemExit(f"{source.name}: the original has no {lost[0]} before the routine")
+    return text
+
+
+def unit_segment(source: Path) -> bytes:
+    """The original's segment of the unit."""
+    first = C_ADDRESS.search(source.read_text(encoding="latin-1"))
+    return german_segment(int(first[1], 16) >> 16) if first else b""
+
+
 COMPILERS = 8  # compiler containers run at once; every file is named after its unit
 
 
@@ -215,7 +250,7 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
     tools = root / "tools" / "cbuild"
     stem = name + "".join(f"-{d[0].lower()}" for d in defines)
     # Borland compares 32 characters of a name, but all of one that straddles its input buffer
-    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", spell_cells(spell_operands(spell_stores(spell_cases(spell_out(spell_locals(spell_results(spell_arms(spell_sums(spell_based(spell_objects(spell_texts(edition(flatten(source), defines))[0]))))))))))))
+    text = re.sub(r"\b([A-Za-z_]\w{31})\w+", r"\1", spell_cells(spell_operands(spell_stores(spell_cases(spell_out(spell_locals(spell_results(spell_arms(spell_sums(spell_based(spell_objects(with_texts(source, defines)))))))))))))
     (work / f"{stem}.c").write_text(text, encoding="latin-1")
     def run(*argv: str) -> None:
         result = subprocess.run(argv, capture_output=True, text=True)
@@ -718,19 +753,13 @@ def check(root: Path, objects: dict[Path, Path], show: bool) -> bool:
 
 def check_edition(root: Path, name: str, sources: list[Path], work: Path, cache: Path) -> bool:
     """Compare the C routines of another edition with its code; True when all match."""
-    from decompile import ORIGINAL, logical_segment_bytes
-    from rebrew.formats.ne_analysis import NeImage
-
     exe, map_file, defines = EDITIONS[name]
     if missing := [p for p in (exe, map_file) if not (root / p).is_file()]:
         raise SystemExit(f"--edition {name} needs {', '.join(missing)}")
-    german = NeImage(ORIGINAL)
     def compiled(source: Path) -> tuple[Path, bytes]:
         """The unit's object and the constants its offsets name: the German segment's, then the texts of the C."""
         obj = compile_unit(root, source, unit_of(source).lower(), work, defines, cache)
-        first = C_ADDRESS.search(source.read_text(encoding="latin-1"))
-        segment = logical_segment_bytes(german, int(first[1], 16) >> 16) if first else b""
-        return obj, segment.ljust(TEXT_BASE, b"\0") + spell_texts(edition(flatten(source), defines))[1]
+        return obj, unit_segment(source).ljust(TEXT_BASE, b"\0") + spell_texts(edition(flatten(source), defines))[1]
     with ThreadPoolExecutor(COMPILERS) as pool:
         objects = dict(zip(map(unit_of, sources), pool.map(compiled, sources), strict=True))
     found = compare(root / exe, root / map_file, objects)
@@ -806,7 +835,7 @@ def main() -> int:
         # a filler would drop the routines nested in the Pascal body
         tops = {int(m.group(1), 16) for m in TOP_ROUTINE.finditer(text)
                 if len(PAS_ADDRESS.findall(text, m.start(), routine_span(text, m.start(2))[1])) == 1}
-        c_text = source.read_text(encoding="latin-1")
+        c_text = place_texts(edition(source.read_text(encoding="latin-1"), ("SPLICE",)), unit_segment(source))
         bodies = {a: BLOCK_END.split(body)[0] for a, body in zip(addresses, C_ADDRESS.split(c_text)[2::2])}
         literal = literal_macros(c_text)
         sizes = {a: len(code) for a, (_, (code, _, _)) in zip(addresses, everything)}

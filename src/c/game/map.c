@@ -1966,8 +1966,7 @@ void NEAR LoadMapDataGrids(void)
 {
     uint8_t MapFile[256];
     uint8_t Temp[256];
-    AssignText(MapFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x56C1)), Temp)); /* Maperste.dat */
+    AssignText(MapFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("Maperste.dat")), Temp));
     ResetText(MapFile);
     ReadLnEnd(MapFile);
     READ_GRID(0);

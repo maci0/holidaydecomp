@@ -92,8 +92,8 @@ void TBitmapControl__Draw(TObject C, TBitmapControl *Self)
 /* ADDRESS: MAIN 0x0018011d */
 void TBitmapControl__RestoreBackground(void *C, void **Back, TBitmapControl *Self)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(C));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Back));
     BitBlt(DestinationDC, Self->Left, Self->Top, Self->Width, Self->Height, SourceDC, Self->Left, Self->Top, SRCCOPY);
@@ -120,7 +120,7 @@ void *TBitmapPercentIndicator__Initialize(TOwnedBitmap *BaseBitmapRef, TOwnedBit
 /* ADDRESS: MAIN 0x001801dc */
 void TBitmapPercentIndicator__Draw(void *C, TBitmapPercentIndicator *Self)
 {
-    uint16_t DestinationDC, SourceDC;
+    HDC DestinationDC, SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(C));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->BaseBitmap));
     BitBlt(DestinationDC, Self->Control.Left, Self->Control.Top, Self->Control.Width, Self->Control.Height, SourceDC, 0,
@@ -241,8 +241,8 @@ uint8_t TBitmapList__HandlePointerEvent(uint16_t PointerX, uint16_t PointerY, ui
 /* ADDRESS: MAIN 0x001804ed */
 void TBitmapList__Draw(void *C, TBitmapList *Self)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(C));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->BackgroundBitmap)); /* BackgroundBitmap^ */
     BitBlt(DestinationDC, Self->Control.Left, Self->Control.Top, Self->Control.Width, Self->Control.Height, SourceDC, 0,
@@ -280,8 +280,8 @@ void *TBitmapToggle__Initialize(TOwnedBitmap *NormalBitmapRef, TOwnedBitmap *Sel
 /* ADDRESS: MAIN 0x001805d6 */
 void TBitmapToggle__Draw(void *C, TBitmapToggle *Self)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(C));
     if (Self->Selected != 0)
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->SelectedBitmap));
@@ -405,8 +405,8 @@ void *TBitmapButton__Initialize(TOwnedBitmap *NormalBitmapRef, TOwnedBitmap *Pre
 /* ADDRESS: MAIN 0x001808cb */
 void TBitmapButton__Draw(void *C, TBitmapButton *Self)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(C));
     if (Self->Pressed != 0)
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(*Self->PressedBitmap));
@@ -488,8 +488,8 @@ void *TBitmapSlider__Initialize(TOwnedBitmap *DecreaseBitmapRef, TOwnedBitmap *I
 #define SLIDER_IMAGE_DC(Slider, Image) TCanvas__GetHandle(TBitmap__GetCanvas(*(Slider)->Images[Image]))
 void TBitmapSlider__Draw(void *C, TBitmapSlider *Self)
 {
-    uint16_t DestinationDC;
-    uint16_t SourceDC;
+    HDC DestinationDC;
+    HDC SourceDC;
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(C));
     SourceDC = SLIDER_IMAGE_DC(Self, SLIDER_TRACK_IMAGE);
     if (Self->Horizontal != 0) {

@@ -63,8 +63,7 @@ void NEAR LoadEconomyModelData(void)
     int EntryIndex, ColumnIndex;
     int8_t DecayIndex;
     uint8_t Temp[256];
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x0002)), Temp)); /* MoDatyp.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("MoDatyp.dat")), Temp));
     ResetText(DataFile);
     ReadLnEnd(DataFile);
     LocaleLetter = ReadChar(DataFile);
@@ -143,7 +142,7 @@ void LoadEconomyLabelsAndPlayerNames(void)
     uint8_t Names[51][13], Line[256];
     int ActorIndex, Step;
     uint8_t Temp[256];
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x3FE)), Temp)); /* MoDatyp.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("MoDatyp.txt")), Temp));
     ResetText(DataFile);
     ReadLnEnd(DataFile);
     for (EntryIndex = 0; EntryIndex <= 7; EntryIndex++) {
@@ -154,7 +153,7 @@ void LoadEconomyLabelsAndPlayerNames(void)
         ReadLnEnd((ReadString(DataFile, RenovationCaptionsPtr[EntryIndex], 20), DataFile));
     }
     CloseText(DataFile);
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x40A)), Temp)); /* Namen.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Namen.txt")), Temp));
     ResetText(DataFile);
     READ_CAPTION(TileOwnerDisplayNames[0]);
     READ_CAPTION(TileOwnerDisplayNames[1]);
@@ -634,8 +633,8 @@ void TTextInputCallbacks__Draw(TObject C, TTextInput *Self)
     uint8_t DisplayText[256];
     TTextInput__Draw(C, Self);
     if (Self->Focused != 0) {
-        PStrStore(Self->Text, DisplayText, 0xFF);                             /* DisplayText := Text */
-        SysInsert(CODE_LITERAL(0x172D), DisplayText, 0xFF, Self->Cursor + 1); /* '|' at Cursor + 1 */
+        PStrStore(Self->Text, DisplayText, 0xFF); /* DisplayText := Text */
+        SysInsert(CODE_TEXT("|"), DisplayText, 0xFF, Self->Cursor + 1);
         DrawBitmapText(C, Self->ActiveFontIndex, Self->Control.Left,
                        (Self->Control.Height - 12) / 2 + Self->Control.Top, Self->Control.Width, 0, 1, DisplayText);
     } else
@@ -1082,7 +1081,7 @@ void ReturnToStartMenu(void)
     uint8_t RequiredMediaPresent, MessageText[256];
 #endif
     uint8_t Path[256];
-    SaveGameToFile((PStrLoad(Path, MapDirectory), PStrCat(Path, CODE_LITERAL(0x25C7)), Path)); /* Last.map */
+    SaveGameToFile((PStrLoad(Path, MapDirectory), PStrCat(Path, CODE_TEXT("Last.map")), Path));
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
         if (WindowIndex != 11 && WindowIndex != 10)
             TForm__Hide(SessionControls[WindowIndex]);
@@ -1117,7 +1116,7 @@ void ReturnToStartMenu(void)
     TControl__Show(BackgroundFormPtr);
 #endif
     InitializeGameResources();
-    PStrStore((PStrLoad(Path, MusicDirectory), PStrCat(Path, CODE_LITERAL(0x25D0)), Path), /* holiday.mid */
+    PStrStore((PStrLoad(Path, MusicDirectory), PStrCat(Path, CODE_TEXT("holiday.mid")), Path),
               MEDIA_FILE_NAME(BackgroundFormPtr->MusikMediaPlayer), 255);
     TMediaPlayer__Open(BackgroundFormPtr->MusikMediaPlayer);
     TMediaPlayer__Play(BackgroundFormPtr->MusikMediaPlayer);
@@ -1719,8 +1718,7 @@ void AllocateAndLoadTimedEvents(void)
     uint8_t Temp[256];
     EventClockStorage = 0;
     TimedEventTablePtr = GetMem((TIMED_EVENT_COUNT) * sizeof(TTimedEventRow));
-    AssignText(EventFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x3AA7)), Temp)); /* ereignis.dat */
+    AssignText(EventFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("ereignis.dat")), Temp));
     ResetText(EventFile);
     for (EventIndex = 0; EventIndex <= TIMED_EVENT_COUNT - 1; EventIndex++) {
         if (Eof(EventFile) == 0)

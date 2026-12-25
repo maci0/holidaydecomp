@@ -23,6 +23,7 @@ EDITIONS = {  # the reference, the MAP file of its Pascal build, the defines
 }
 TEXT_BASE = 0xD000  # the offsets CODE_TEXT literals get, past those of any segment
 CODE_TEXT = re.compile(r'\bCODE_TEXT\(((?:\s*"(?:[^"\\]|\\.)*")+)\s*\)')
+C_ADDRESS = re.compile(r"/\* ADDRESS: MAIN 0x([0-9a-fA-F]+) \*/")
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 MAP_UNIT = re.compile(r"^ ([0-9A-F]{4}):([0-9A-F]{4})\s+([0-9A-F]+)H\s+(\S+)\s+CODE", re.M)
 STRING_LOAD = re.compile(rb"\xbf(..)\x0e\x57", re.S)  # mov di,offset; push cs; push di
@@ -38,15 +39,50 @@ class Span(NamedTuple):
     end: int
 
 
+def value_of(spelled: str) -> bytes:
+    """The bytes of a Pascal string constant, from the C strings in CODE_TEXT(...)."""
+    text = re.sub(r"\\([0-7]{1,3}|.)", lambda e: chr(int(e[1], 8)) if e[1][0].isdigit() else e[1], "".join(STRING.findall(spelled)))
+    return bytes([len(text)]) + text.encode("latin-1")
+
+
+def quoted(text: str) -> str:
+    """text as a C string."""
+    return '"' + "".join("\\" + c if c in '"\\' else c if " " <= c <= "~" else f"\\{ord(c):03o}" for c in text) + '"'
+
+
+def place_texts(text: str, segment: bytes) -> str:
+    """text with each CODE_TEXT("...") of a German routine as the CODE_LITERAL of its offset in the original's segment. Delphi
+    puts the strings of a routine right before its code, each once. One that is not found stays."""
+    addresses = [(m.start(), int(m[1], 16) & 0xFFFF) for m in C_ADDRESS.finditer(text)]
+    starts = sorted(at for _, at in addresses)
+    used: dict[int, dict[bytes, int | None]] = {}
+    owners: dict[int, int] = {}  # place in text -> the routine
+    for m in CODE_TEXT.finditer(text):
+        if before := [at for place, at in addresses if place < m.start()]:
+            owners[m.start()] = before[-1]
+            used.setdefault(before[-1], {})[value_of(m[1])] = None
+    for start, texts in used.items():
+        low, end = max((s for s in starts if s < start), default=0), start
+        # the strings end where the code starts; other constants may stand between
+        while found := next((t for t, at in sorted(texts.items(), key=lambda kv: -len(kv[0])) if at is None and segment[low:end].endswith(t)), None):
+            end = texts[found] = end - len(found)
+        for t in texts:
+            if texts[t] is None and (at := segment.rfind(t, low, end)) >= 0:
+                texts[t] = at
+
+    def place(m: re.Match[str]) -> str:
+        at = used.get(owners.get(m.start(), -1), {}).get(value_of(m[1]))
+        return m[0] if at is None else f"CODE_LITERAL({at:#x})"
+    return CODE_TEXT.sub(place, text)
+
+
 def spell_texts(text: str) -> tuple[str, bytes]:
     """text with each CODE_TEXT("...") as the CODE_LITERAL of an offset from TEXT_BASE on, and the bytes there."""
     literals = bytearray(b"\0")
 
     def place(m: re.Match[str]) -> str:
-        value = re.sub(r"\\([0-7]{1,3}|.)", lambda e: chr(int(e[1], 8)) if e[1][0].isdigit() else e[1],
-                       "".join(STRING.findall(m[1]))).encode("latin-1")
         at = TEXT_BASE + len(literals)
-        literals.extend(bytes([len(value)]) + value)
+        literals.extend(value_of(m[1]))
         return f"CODE_LITERAL({at:#x})"
     return CODE_TEXT.sub(place, text), bytes(literals)
 

@@ -76,7 +76,7 @@ void TCompassCollapseButton__Activate(void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00072c04 */
-#define NO_CAPTION CODE_LITERAL(0x2C03)
+#define NO_CAPTION CODE_TEXT("")
 #define INITIALIZE_FACING(Index, Left, Top, Facing)                                                                    \
     TBitmapToggle__Initialize(&Self->Bitmaps[2 * (Index) + 1], &Self->Bitmaps[2 * (Index) + 2], NO_CAPTION, 0, 9,      \
                               Left, Top, 20, 20, VMT_OFFSET(TNativeCompass##Facing##Toggle_VMT),                       \
@@ -96,15 +96,15 @@ void TKompassform__InitializeCompass(TKompassform *Self)
     CREATE_BITMAP(Self->Bitmaps[6]);
     CREATE_BITMAP(Self->Bitmaps[7]);
     CREATE_BITMAP(Self->Bitmaps[8]);
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2B9A), Self->Bitmaps[0]); /* komp.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BA3), Self->Bitmaps[1]); /* kompsu.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BAE), Self->Bitmaps[2]); /* kompsupr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BBB), Self->Bitmaps[3]); /* kompos.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BC6), Self->Bitmaps[4]); /* kompospr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BD3), Self->Bitmaps[5]); /* kompno.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BDE), Self->Bitmaps[6]); /* kompnopr.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BEB), Self->Bitmaps[7]); /* kompwe.bmp */
-    LOAD_BITMAP(Temp, CODE_LITERAL(0x2BF6), Self->Bitmaps[8]); /* kompwepr.bmp */
+    LOAD_BITMAP(Temp, CODE_TEXT("komp.bmp"), Self->Bitmaps[0]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompsu.bmp"), Self->Bitmaps[1]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompsupr.bmp"), Self->Bitmaps[2]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompos.bmp"), Self->Bitmaps[3]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompospr.bmp"), Self->Bitmaps[4]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompno.bmp"), Self->Bitmaps[5]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompnopr.bmp"), Self->Bitmaps[6]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompwe.bmp"), Self->Bitmaps[7]);
+    LOAD_BITMAP(Temp, CODE_TEXT("kompwepr.bmp"), Self->Bitmaps[8]);
     TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TCompassCollapseButton_VMT), &Self->CollapseButton);
     INITIALIZE_FACING(0, 20, 53, South);

@@ -25,6 +25,10 @@ typedef struct {
 typedef struct {
     uint16_t X, Y;
 } TMapPoint;
+typedef struct {
+    int16_t X, Y;
+} TGridPoint;
+typedef uint16_t HDC; /* a Windows device context */
 /* GFX.TCoordinateQueuePointers: three 256-byte buffers, count first */
 typedef struct {
     uint8_t *Values, *XCoordinates, *YCoordinates;
@@ -145,9 +149,8 @@ typedef void (*TPlainMethod)(void *Self);
 #define MAKE_LONG(Lo, Hi) ((int32_t)((uint32_t)(uint16_t)(Hi) << 16 | (uint16_t)(Lo)))
 #endif
 
-#define CODE_LITERAL(Offset)                                                                                           \
-    ((uint8_t *)(((uint32_t)_CS << 16) | (Offset))) /* a string constant Delphi keeps in this code segment */
-/* the same by its text, for one the German original does not have; the build puts in its offset */
+#define CODE_LITERAL(Offset) ((uint8_t *)(((uint32_t)_CS << 16) | (Offset))) /* a constant in this code segment */
+/* a Pascal string constant; the build makes it the CODE_LITERAL of its place */
 #define CODE_TEXT(Text) ((uint8_t *)(Text))
 
 #endif

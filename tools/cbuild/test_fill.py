@@ -10,6 +10,7 @@ import pytest
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 sys.path.insert(0, str(ROOT / "tools"))
 from c_build import (  # noqa: E402
+    plain_types,
     BLOCK_END,
     PROPERTY_SETTERS,
     check_literals,
@@ -266,3 +267,9 @@ def test_a_typed_constant_with_a_name_too_long_for_basm_is_read_through_its_alia
     (unit_dir / "DEMO.PAS").write_text(UNIT.replace("  Beep;", f"  Beep; Count := {long_name}[0];"), encoding="latin-1")
     with pytest.raises(SystemExit, match="too long for BASM"):
         data_reads(unit_dir, {0x10020})
+
+
+def test_an_alias_of_a_16_bit_type_is_spelled_out():
+    text = plain_types("typedef uint16_t HDC; /* x */\nHDC SourceDC;\nint HDCount;\n")
+    assert text == " /* x */\nuint16_t SourceDC;\nint HDCount;\n"
+    assert plain_types("int A;\n") == "int A;\n"

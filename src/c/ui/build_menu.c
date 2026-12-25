@@ -189,7 +189,7 @@ void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
     int EntryIndex, VariantIndex;
     int8_t CaptionIndex, ControlIndex, FieldIndex;
     uint8_t DataFile[256], Line[256], Temp[256];
-    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_LITERAL(0x7F7)), Temp)); /* Baumenu.txt */
+    AssignText(DataFile, (PStrLoad(Temp, TextDirectory), PStrCat(Temp, CODE_TEXT("Baumenu.txt")), Temp));
     ResetText(DataFile);
     READ_LINE_OR_HALT(DataFile, Line);
     for (EntryIndex = 9; EntryIndex <= 20; EntryIndex++) {
@@ -202,8 +202,7 @@ void LoadBuildMenuCaptionsAndBounds(TBuildMenuState *Obj)
         PStrStore(Line, Obj->ControlCaptions[CaptionIndex], 255);
     }
     CloseText(DataFile);
-    AssignText(DataFile,
-               (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_LITERAL(0x803)), Temp)); /* Baumenu.dat */
+    AssignText(DataFile, (PStrLoad(Temp, GameDataDirectory), PStrCat(Temp, CODE_TEXT("Baumenu.dat")), Temp));
     ResetText(DataFile);
     for (Mode = 9; Mode <= 20; Mode++) {
         READ_LINE_OR_HALT(DataFile, Line);
@@ -296,7 +295,7 @@ void NEAR BlitBuildPreviewTile(uint16_t Tile, uint16_t Bank, int X, int Y, uint1
 #define KIND_FOOTPRINT Footprints[Kind]
 void DrawBuildingPreview(TBuildMenuState *Obj)
 {
-    uint16_t DestinationDC;
+    HDC DestinationDC;
     int CenterX, CenterY, ClipWidth, ClipHeight;
     uint16_t FirstTile, VariantSpan, Unused;
     int Column, Row;
@@ -373,7 +372,7 @@ void DrawBuildingPreview(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x000310a9 */
 void DrawBuildingPreviewBackground(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     /* the terrain placement rule also selects the preview background */
     if (PlacementRules[SelectedConstructionKind].TerrainPlacementRule == 0)
         SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.SandBackground));
@@ -390,7 +389,7 @@ void DrawBuildingPreviewBackground(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x000311ce */
 void RestoreBuildMenuControlBitmap(int8_t ControlIndex, TBuildMenuState *Obj)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     switch (Obj->LayoutIndex) {
         case 1:
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.FirstLayoutBackground));
@@ -411,8 +410,8 @@ void RestoreBuildMenuControlBitmap(int8_t ControlIndex, TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00031374 */
 void RestoreBuildRotationButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.RotationButton));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
@@ -425,8 +424,8 @@ void RestoreBuildRotationButton(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00031468 */
 void RestoreBuildMenuRect(int X0, int Y0, int X1, int Y1, TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     switch (Obj->LayoutIndex) {
         case 1:
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.FirstLayoutBackground));
@@ -628,7 +627,7 @@ void RestoreBuildMenuCancelButton(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00031d7d */
 void DrawPressedBuildMenuCloseButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC, DestinationDC;
+    HDC SourceDC, DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 1).Left, MENU_BOUND(Obj, 1).Top,
@@ -641,8 +640,8 @@ void DrawPressedBuildMenuCloseButton(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00031e6d */
 void DrawPressedBuildRotationButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedRotationButton));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 10).Left, MENU_BOUND(Obj, 10).Top,
@@ -655,8 +654,8 @@ void DrawPressedBuildRotationButton(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00031f61 */
 void DrawPressedBuildMenuKeepToolButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedButton));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 30).Left, MENU_BOUND(Obj, 30).Top,
@@ -670,8 +669,8 @@ void DrawPressedBuildMenuKeepToolButton(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00032069 */
 void DrawPressedBuildMenuCancelButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedButton));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 28).Left, MENU_BOUND(Obj, 28).Top,
@@ -685,8 +684,8 @@ void DrawPressedBuildMenuCancelButton(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00032171 */
 void DrawPressedBuildScrollUpButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedScrollUp));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 4).Left, MENU_BOUND(Obj, 4).Top,
@@ -707,8 +706,8 @@ void RestoreBuildScrollUpButton(void *Menu)
 /* ADDRESS: MAIN 0x00032278 */
 void DrawPressedBuildScrollDownButton(TBuildMenuState *Obj)
 {
-    uint16_t SourceDC;
-    uint16_t DestinationDC;
+    HDC SourceDC;
+    HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Obj->MenuBitmaps.PressedScrollDown));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Obj->MenuImage));
     BitBlt(DestinationDC, MENU_BOUND(Obj, 6).Left, MENU_BOUND(Obj, 6).Top,
@@ -919,15 +918,15 @@ void TBaumenue__FormCreate(TObject Sender, TBuildMenuState *Self)
     Self->MenuBitmaps.PressedRotationButton = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     Self->MenuBitmaps.PressedScrollUp = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     Self->MenuBitmaps.PressedScrollDown = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
-    LOAD_MENU_BITMAP(GrassBackground, CODE_LITERAL(0x2C9F));        /* backgras.BMP */
-    LOAD_MENU_BITMAP(SandBackground, CODE_LITERAL(0x2CAC));         /* backsand.BMP */
-    LOAD_MENU_BITMAP(FirstLayoutBackground, CODE_LITERAL(0x2CB9));  /* bauwin1.BMP */
-    LOAD_MENU_BITMAP(SecondLayoutBackground, CODE_LITERAL(0x2CC5)); /* bauwin2.BMP */
-    LOAD_MENU_BITMAP(PressedButton, CODE_LITERAL(0x2CD1));          /* bmbutpre.BMP */
-    LOAD_MENU_BITMAP(RotationButton, CODE_LITERAL(0x2CDE));         /* bmdrehbu.BMP */
-    LOAD_MENU_BITMAP(PressedRotationButton, CODE_LITERAL(0x2CEB));  /* bmdrbupr.BMP */
-    LOAD_MENU_BITMAP(PressedScrollUp, CODE_LITERAL(0x2CF8));        /* bmuppres.BMP */
-    LOAD_MENU_BITMAP(PressedScrollDown, CODE_LITERAL(0x2D05));      /* bmdownpr.BMP */
+    LOAD_MENU_BITMAP(GrassBackground, CODE_TEXT("backgras.BMP"));
+    LOAD_MENU_BITMAP(SandBackground, CODE_TEXT("backsand.BMP"));
+    LOAD_MENU_BITMAP(FirstLayoutBackground, CODE_TEXT("bauwin1.BMP"));
+    LOAD_MENU_BITMAP(SecondLayoutBackground, CODE_TEXT("bauwin2.BMP"));
+    LOAD_MENU_BITMAP(PressedButton, CODE_TEXT("bmbutpre.BMP"));
+    LOAD_MENU_BITMAP(RotationButton, CODE_TEXT("bmdrehbu.BMP"));
+    LOAD_MENU_BITMAP(PressedRotationButton, CODE_TEXT("bmdrbupr.BMP"));
+    LOAD_MENU_BITMAP(PressedScrollUp, CODE_TEXT("bmuppres.BMP"));
+    LOAD_MENU_BITMAP(PressedScrollDown, CODE_TEXT("bmdownpr.BMP"));
 }
 #endif
 
@@ -1297,7 +1296,8 @@ void UpdateHoveredMapTile(void)
 void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint)
 {
     int Column, YOffset, TileTop, PixelY, PixelX, NextParity, Parity, ClickY;
-    int WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels;
+    int16_t WorldX, WorldY;
+    int CornerHeight, SlopeVariant, HeightPixels;
     uint8_t Found;
     X = X - MainScreenControl->Left - MainScreenFormPtr->Hauptbild->Control.Left;
     X = MaxInt32(0L, X);
