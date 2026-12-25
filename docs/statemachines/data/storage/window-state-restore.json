@@ -101,7 +101,7 @@
   "transitions": [
     {
       "to": "slot",
-      "src": "DATEN.PAS:592",
+      "src": "DATEN.PAS:606",
       "doc": "After reading economy values and the enabled snapshot, enter the window table reader.",
       "from": "idle",
       "event": "restore",
@@ -115,14 +115,14 @@
     },
     {
       "to": "done",
-      "src": "DATEN.PAS:486",
+      "src": "DATEN.PAS:499",
       "doc": "Finish after visiting index sixteen.",
       "from": "slot",
       "guard": "windowIndex == 17"
     },
     {
       "to": "slot",
-      "src": "DATEN.PAS:487",
+      "src": "DATEN.PAS:500",
       "doc": "Skip slot two without consuming a file record.",
       "from": "slot",
       "event": "slot",
@@ -133,7 +133,7 @@
     },
     {
       "to": "visibility",
-      "src": "DATEN.PAS:490",
+      "src": "DATEN.PAS:503",
       "doc": "Consume four two-byte geometry fields and the visibility byte, with display bounds applied where enabled.",
       "from": "slot",
       "event": "slot",
@@ -147,7 +147,7 @@
     },
     {
       "to": "enabled",
-      "src": "DATEN.PAS:507",
+      "src": "DATEN.PAS:521",
       "doc": "Show an ordinary saved-visible window.",
       "from": "visibility",
       "guard": "windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && savedVisible",
@@ -157,7 +157,7 @@
     },
     {
       "to": "enabled",
-      "src": "DATEN.PAS:512",
+      "src": "DATEN.PAS:526",
       "doc": "Hide the already visible menu and release its resources for slot fifteen.",
       "from": "visibility",
       "guard": "windowIndex == 15 && currentlyVisible",
@@ -168,7 +168,7 @@
     },
     {
       "to": "enabled",
-      "src": "DATEN.PAS:517",
+      "src": "DATEN.PAS:531",
       "doc": "Close the already visible news monitor for slot nine.",
       "from": "visibility",
       "guard": "windowIndex == 9 && currentlyVisible",
@@ -178,14 +178,14 @@
     },
     {
       "to": "enabled",
-      "src": "DATEN.PAS:504",
+      "src": "DATEN.PAS:517",
       "doc": "Leave visibility handling unchanged for reserved slots, ordinary invisible records and closed special windows.",
       "from": "visibility",
       "guard": "windowIndex == 10 || windowIndex == 11 || ((windowIndex == 9 || windowIndex == 15) && !currentlyVisible) || (windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && !savedVisible)"
     },
     {
       "to": "slot",
-      "src": "DATEN.PAS:518",
+      "src": "DATEN.PAS:532",
       "doc": "Consume the enabled byte and apply it except for slots ten and eleven.",
       "from": "enabled",
       "actions": [

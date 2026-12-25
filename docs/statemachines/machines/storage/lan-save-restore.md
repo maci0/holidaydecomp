@@ -55,14 +55,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | open | `canOpen` | Opened read-only | Open the save and restore the caller’s original FileMode afterward. |  | `OpenSaveRead` | [`MONITOR.PAS:1331`](../../../../src/main/MONITOR.PAS#L1331) |
-| 1 | Ready | open | `!canOpen` | Open failed | Propagate the failed open after restoring FileMode. |  | `OpenSaveRead` | [`MONITOR.PAS:1229`](../../../../src/main/MONITOR.PAS#L1229) |
-| 2 | Opened read-only | validate | `acceptedTag` | Validated | Validate the LAN save and consume its LAN tag. |  | `LANSTATE.CheckLanSave` `BlockRead` | [`MONITOR.PAS:1333`](../../../../src/main/MONITOR.PAS#L1333) |
-| 3 | Opened read-only | validate | `!acceptedTag` | Read failed | Close the LAN save and re-raise a validation or tag-read exception. |  | `CloseFile` | [`MONITOR.PAS:1337`](../../../../src/main/MONITOR.PAS#L1337) |
-| 4 | Validated | read | `coreRead` | Snapshot restored | Read the game’s core and subsystem state before reading the LAN extension. |  | `STATEIO.ReadCoreGameState` `SCHLUSS.ReadRegionState` `SOUND.ReadSabotageAndBuildingEventState` | [`MONITOR.PAS:1362`](../../../../src/main/MONITOR.PAS#L1362) |
-| 5 | Validated | read | `!coreRead` | Read failed | Raise an I/O error for the snapshot and close through the LAN finally block. |  | `IOResult` `CloseFile` | [`MONITOR.PAS:1392`](../../../../src/main/MONITOR.PAS#L1392) |
-| 6 | Snapshot restored | turn | `turnRead` | Turn restored | Read the finance accounts and turn, select the active finance company and close. | `waitingForGuest = company == 2 && inProgress` | `GELDMENU.ReadLanFinanceAccounts` `BlockRead` `GELDMENU.SelectLanFinanceCompany` `CloseFile` | [`MONITOR.PAS:1393`](../../../../src/main/MONITOR.PAS#L1393) |
-| 7 | Snapshot restored | turn | `!turnRead` | Read failed | Close through the LAN finally block when trailer processing raises. |  | `CloseFile` | [`MONITOR.PAS:1408`](../../../../src/main/MONITOR.PAS#L1408) |
+| 0 | Ready | open | `canOpen` | Opened read-only | Open the save and restore the caller’s original FileMode afterward. |  | `OpenSaveRead` | [`MONITOR.PAS:1334`](../../../../src/main/MONITOR.PAS#L1334) |
+| 1 | Ready | open | `!canOpen` | Open failed | Propagate the failed open after restoring FileMode. |  | `OpenSaveRead` | [`MONITOR.PAS:1232`](../../../../src/main/MONITOR.PAS#L1232) |
+| 2 | Opened read-only | validate | `acceptedTag` | Validated | Validate the LAN save and consume its LAN tag. |  | `LANSTATE.CheckLanSave` `BlockRead` | [`MONITOR.PAS:1336`](../../../../src/main/MONITOR.PAS#L1336) |
+| 3 | Opened read-only | validate | `!acceptedTag` | Read failed | Close the LAN save and re-raise a validation or tag-read exception. |  | `CloseFile` | [`MONITOR.PAS:1340`](../../../../src/main/MONITOR.PAS#L1340) |
+| 4 | Validated | read | `coreRead` | Snapshot restored | Read the game’s core and subsystem state before reading the LAN extension. |  | `STATEIO.ReadCoreGameState` `SCHLUSS.ReadRegionState` `SOUND.ReadSabotageAndBuildingEventState` | [`MONITOR.PAS:1365`](../../../../src/main/MONITOR.PAS#L1365) |
+| 5 | Validated | read | `!coreRead` | Read failed | Raise an I/O error for the snapshot and close through the LAN finally block. |  | `IOResult` `CloseFile` | [`MONITOR.PAS:1395`](../../../../src/main/MONITOR.PAS#L1395) |
+| 6 | Snapshot restored | turn | `turnRead` | Turn restored | Read the finance accounts and turn, select the active finance company and close. | `waitingForGuest = company == 2 && inProgress` | `GELDMENU.ReadLanFinanceAccounts` `BlockRead` `GELDMENU.SelectLanFinanceCompany` `CloseFile` | [`MONITOR.PAS:1396`](../../../../src/main/MONITOR.PAS#L1396) |
+| 7 | Snapshot restored | turn | `!turnRead` | Read failed | Close through the LAN finally block when trailer processing raises. |  | `CloseFile` | [`MONITOR.PAS:1411`](../../../../src/main/MONITOR.PAS#L1411) |
 
 ## Events
 

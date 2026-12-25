@@ -198,35 +198,35 @@
   "transitions": [
     {
       "to": "file-menu",
-      "src": "DATMENU.PAS:1172",
+      "src": "DATMENU.PAS:1092",
       "doc": "Open the in-game File dialog.",
       "from": "idle",
       "event": "file-menu"
     },
     {
       "to": "startup-map-loader",
-      "src": "LADEN.PAS:272",
+      "src": "LADEN.PAS:280",
       "doc": "Open the picker from startup.",
       "from": "idle",
       "event": "startup-map-loader"
     },
     {
       "to": "retail-save-stream",
-      "src": "MONITOR.PAS:1443",
+      "src": "MONITOR.PAS:1446",
       "doc": "Inspect the retail full-game save and load record sequence.",
       "from": "idle",
       "event": "retail-save-stream"
     },
     {
       "to": "news-monitor-playback",
-      "src": "MONITOR.PAS:802",
+      "src": "MONITOR.PAS:805",
       "doc": "Inspect news history, speech timing and video playback.",
       "from": "idle",
       "event": "news-monitor-playback"
     },
     {
       "to": "terrain-export",
-      "src": "MONITOR.PAS:1583",
+      "src": "MONITOR.PAS:1586",
       "doc": "Inspect the terrain export record sequence.",
       "from": "idle",
       "event": "terrain-export"
@@ -240,14 +240,14 @@
     },
     {
       "to": "lan-save-replacement",
-      "src": "MONITOR.PAS:1523",
+      "src": "MONITOR.PAS:1526",
       "doc": "Inspect the multiplayer save replacement path.",
       "from": "idle",
       "event": "lan-save-replacement"
     },
     {
       "to": "lan-save-restore",
-      "src": "MONITOR.PAS:1331",
+      "src": "MONITOR.PAS:1334",
       "doc": "Inspect the multiplayer save restore path.",
       "from": "idle",
       "event": "lan-save-restore"
@@ -261,7 +261,7 @@
     },
     {
       "to": "window-state-restore",
-      "src": "DATEN.PAS:486",
+      "src": "DATEN.PAS:499",
       "doc": "Inspect the German window state table restore.",
       "from": "idle",
       "event": "window-state-restore"

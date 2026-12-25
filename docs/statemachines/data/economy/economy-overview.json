@@ -19,12 +19,22 @@
     },
     {
       "file": "src/main/GELDMENU.PAS",
-      "function": "OpenFinanceView",
+      "function": "TGeldmenuform.OpenFinanceView",
       "basis": "source"
     },
     {
       "file": "src/main/GELDMENU.PAS",
-      "function": "AddFinanceAccountValue",
+      "function": "TGeldmenuform.CloseFinanceWindow",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.AddFinanceAccountValue",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/GELDMENU.PAS",
+      "function": "TGeldmenuform.RollFinanceAccountValues",
       "basis": "source"
     }
   ],
@@ -94,56 +104,56 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1417"
+      "src": "SCHIRM.PAS:1319"
     },
     {
       "from": "accounting-tick",
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2173"
+      "src": "ABRECHNE.PAS:2092"
     },
     {
       "from": "idle",
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:278"
+      "src": "AUKTION.PAS:276"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:221"
+      "src": "AUKTION.PAS:219"
     },
     {
       "from": "idle",
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1730"
+      "src": "DATEN.PAS:1694"
     },
     {
       "from": "finance-window",
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1356"
+      "src": "GELDMENU.PAS:1278"
     },
     {
       "from": "idle",
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:2022"
+      "src": "ABRECHNE.PAS:1951"
     },
     {
       "from": "finance-ledger",
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1191"
+      "src": "GELDMENU.PAS:1130"
     }
   ],
   "notes": [

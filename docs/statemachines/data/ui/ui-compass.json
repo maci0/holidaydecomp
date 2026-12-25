@@ -10,7 +10,7 @@
   "sources": [
     {
       "file": "src/main/KOMPASS.PAS",
-      "function": "ExpandCompass",
+      "function": "TKompassform.ExpandCompass",
       "basis": "source"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "file": "src/main/KOMPASS.PAS",
-      "function": "RefreshCompassModeSelection",
+      "function": "TKompassform.RefreshCompassModeSelection",
       "basis": "source"
     },
     {
@@ -148,7 +148,7 @@
       "from": "expanded",
       "to": "collapsed",
       "doc": "The main compass toggle collapses the panel when cleared.",
-      "src": "SCHIRM.PAS:235",
+      "src": "SCHIRM.PAS:166",
       "event": "toggle-compass-off",
       "calls": [
         "CollapseCompass"
@@ -158,7 +158,7 @@
       "from": "expanded",
       "to": "collapsed",
       "doc": "Collapse the compass and clear the main window compass selection.",
-      "src": "KOMPASS.PAS:113",
+      "src": "KOMPASS.PAS:118",
       "event": "collapse-button",
       "calls": [
         "CollapseCompass",
@@ -183,7 +183,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map south and clear the other three selections.",
-      "src": "KOMPASS.PAS:65",
+      "src": "KOMPASS.PAS:70",
       "event": "face-south",
       "actions": [
         "selectedFacing = 0"
@@ -197,7 +197,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map east and clear the other three selections.",
-      "src": "KOMPASS.PAS:77",
+      "src": "KOMPASS.PAS:82",
       "event": "face-east",
       "actions": [
         "selectedFacing = 3"
@@ -211,7 +211,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map north and clear the other three selections.",
-      "src": "KOMPASS.PAS:89",
+      "src": "KOMPASS.PAS:94",
       "event": "face-north",
       "actions": [
         "selectedFacing = 2"
@@ -225,7 +225,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map west and clear the other three selections.",
-      "src": "KOMPASS.PAS:101",
+      "src": "KOMPASS.PAS:106",
       "event": "face-west",
       "actions": [
         "selectedFacing = 1"

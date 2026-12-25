@@ -39,10 +39,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | open |  | Choosing a map | Reset the cache flag, scan the map directory and show the picker. |  | `PopulateMapLoaderList` `ScanMapFiles` | [`LADEN.PAS:271`](../../../../src/main/LADEN.PAS#L271) |
-| 1 | Choosing a map | accept | `validSelection` | Load queued | Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer. | `timerTag = 1000`<br>`loadMap = 1`<br>`scenarioMode = 0` | `QueueSelectedMapLoad` `CloseMapLoader` | [`LADEN.PAS:238`](../../../../src/main/LADEN.PAS#L238) |
-| 2 | Choosing a map | accept | `!validSelection` | Choosing a map | Ignore load activation while the selection is invalid. |  |  | [`LADEN.PAS:128`](../../../../src/main/LADEN.PAS#L128) |
-| 3 | Choosing a map | cancel |  | Closed | Re-enable the start form and free the picker through its close callback. |  | `CloseMapLoader` `TLadenForm.FormClose` | [`LADEN.PAS:121`](../../../../src/main/LADEN.PAS#L121) |
+| 0 | Closed | open |  | Choosing a map | Reset the cache flag, scan the map directory and show the picker. |  | `PopulateMapLoaderList` `ScanMapFiles` | [`LADEN.PAS:279`](../../../../src/main/LADEN.PAS#L279) |
+| 1 | Choosing a map | accept | `validSelection` | Load queued | Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer. | `timerTag = 1000`<br>`loadMap = 1`<br>`scenarioMode = 0` | `QueueSelectedMapLoad` `CloseMapLoader` | [`LADEN.PAS:246`](../../../../src/main/LADEN.PAS#L246) |
+| 2 | Choosing a map | accept | `!validSelection` | Choosing a map | Ignore load activation while the selection is invalid. |  |  | [`LADEN.PAS:136`](../../../../src/main/LADEN.PAS#L136) |
+| 3 | Choosing a map | cancel |  | Closed | Re-enable the start form and free the picker through its close callback. |  | `CloseMapLoader` `TLadenForm.FormClose` | [`LADEN.PAS:129`](../../../../src/main/LADEN.PAS#L129) |
 
 ## Events
 
@@ -66,11 +66,11 @@ stateDiagram-v2
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
 | `TLadenForm.InitializeMapLoader` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
-| `PopulateMapLoaderList` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
+| `TLadenForm.PopulateMapLoaderList` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
 | `ScanMapFiles` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
 | `TLoaderMapList.Activate` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
 | `TLoaderLoadButton.Activate` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
 | `TLoaderCancelButton.Activate` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
-| `QueueSelectedMapLoad` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
-| `CloseMapLoader` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
+| `TLadenForm.QueueSelectedMapLoad` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
+| `TLadenForm.CloseMapLoader` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
 | `TLadenForm.FormClose` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |

@@ -41,13 +41,13 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Collapsed | expand-compass |  | Expanded | Draw the current facing selection and restore compass panel height. | `selectedFacing = facing` | `CollapseButton.Enable` `ModeButtons.Draw` | [`KOMPASS.PAS:210`](../../../../src/main/KOMPASS.PAS#L210) |
-| 1 | Expanded | toggle-compass-off |  | Collapsed | The main compass toggle collapses the panel when cleared. |  | `CollapseCompass` | [`SCHIRM.PAS:235`](../../../../src/main/SCHIRM.PAS#L235) |
-| 2 | Expanded | collapse-button |  | Collapsed | Collapse the compass and clear the main window compass selection. |  | `CollapseCompass` `ClearCompassSelection` | [`KOMPASS.PAS:113`](../../../../src/main/KOMPASS.PAS#L113) |
+| 1 | Expanded | toggle-compass-off |  | Collapsed | The main compass toggle collapses the panel when cleared. |  | `CollapseCompass` | [`SCHIRM.PAS:166`](../../../../src/main/SCHIRM.PAS#L166) |
+| 2 | Expanded | collapse-button |  | Collapsed | Collapse the compass and clear the main window compass selection. |  | `CollapseCompass` `ClearCompassSelection` | [`KOMPASS.PAS:118`](../../../../src/main/KOMPASS.PAS#L118) |
 | 3 | Expanded | refresh-facing |  | Expanded | Rebuild selection from the current DATEN.MapFacing and refresh the compass image. | `selectedFacing = facing` | `ModeButtons.Draw` `Bild.Refresh` | [`KOMPASS.PAS:229`](../../../../src/main/KOMPASS.PAS#L229) |
-| 4 | Expanded | face-south |  | Expanded | Orient the map south and clear the other three selections. | `selectedFacing = 0` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:65`](../../../../src/main/KOMPASS.PAS#L65) |
-| 5 | Expanded | face-east |  | Expanded | Orient the map east and clear the other three selections. | `selectedFacing = 3` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:77`](../../../../src/main/KOMPASS.PAS#L77) |
-| 6 | Expanded | face-north |  | Expanded | Orient the map north and clear the other three selections. | `selectedFacing = 2` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:89`](../../../../src/main/KOMPASS.PAS#L89) |
-| 7 | Expanded | face-west |  | Expanded | Orient the map west and clear the other three selections. | `selectedFacing = 1` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:101`](../../../../src/main/KOMPASS.PAS#L101) |
+| 4 | Expanded | face-south |  | Expanded | Orient the map south and clear the other three selections. | `selectedFacing = 0` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:70`](../../../../src/main/KOMPASS.PAS#L70) |
+| 5 | Expanded | face-east |  | Expanded | Orient the map east and clear the other three selections. | `selectedFacing = 3` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:82`](../../../../src/main/KOMPASS.PAS#L82) |
+| 6 | Expanded | face-north |  | Expanded | Orient the map north and clear the other three selections. | `selectedFacing = 2` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:94`](../../../../src/main/KOMPASS.PAS#L94) |
+| 7 | Expanded | face-west |  | Expanded | Orient the map west and clear the other three selections. | `selectedFacing = 1` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:106`](../../../../src/main/KOMPASS.PAS#L106) |
 
 ## Events
 
@@ -73,10 +73,10 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `ExpandCompass` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
+| `TKompassform.ExpandCompass` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
 | `TMainCompassToggle.Activate` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `TCompassCollapseButton.Activate` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
-| `RefreshCompassModeSelection` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
+| `TKompassform.RefreshCompassModeSelection` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
 | `TCompassSouthToggle.Activate` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
 | `TCompassEastToggle.Activate` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |
 | `TCompassNorthToggle.Activate` | Object Pascal source |  | [`KOMPASS.PAS`](../../../../src/main/KOMPASS.PAS) |

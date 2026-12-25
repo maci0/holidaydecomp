@@ -6,13 +6,9 @@ Game functions cited as the source of a machine.
 
 | Procedure | Machine | Evidence |
 | --- | --- | --- |
-| `ActivateFileMenuSave` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `ActivateModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
-| `ActivateOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
 | `ActivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ActivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `AddFinanceAccountValue` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
-| `AddFinanceAccountValue` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `AdjustActorBalance` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `AdjustActorLoanBalance` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `AdvanceActorBuildingState` | [Computer company building](machines/world/ai-building.md) | source |
@@ -20,7 +16,6 @@ Game functions cited as the source of a machine.
 | `AdvanceActorSlotState` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `AdvanceActorSlotState` | [Whale actor](machines/objects/whale-actor.md) | source |
 | `AdvanceActorTaskState` | [Computer company AI task planner](machines/world/ai-planning.md) | source |
-| `AdvanceCalendarDay` | [Game calendar rollover](machines/media/game-calendar-rollover.md) | source |
 | `AdvanceEventActors` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `AdvanceEventActors` | [Island objects and events](machines/objects/objects-overview.md) | source |
 | `AdvanceEventActors` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
@@ -61,15 +56,10 @@ Game functions cited as the source of a machine.
 | `CheckScenarioOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `CheckScenarioOutcome` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `CheckScenarioOutcome` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
-| `ClearFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `CloseAuctionWindow` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
-| `CloseFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
-| `CloseMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `CloseMidiPlayer` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `CloseMidiPlayer` | [German retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
 | `CloseNewsMonitor` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `CloseOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
-| `CollapseControlHeight` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `CompleteTimedPlacement` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ComputeActorPropertyValue` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `ComputeBuildingRepairCost` | [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) | source |
@@ -85,20 +75,15 @@ Game functions cited as the source of a machine.
 | `DecideCoopOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `DecideLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `DecideLanOutcome` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
-| `DeleteSelectedMapFile` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `DemolishAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `DemolishAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
 | `DispatchAccountingTick` | [Accounting tick](machines/economy/accounting-tick.md) | source |
 | `DispatchAccountingTick` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `DispatchAccountingTick` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
-| `DispatchInfoBoxAction` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
-| `DispatchInfoBoxAction` | [Map tile information box](machines/ui/ui-info-box.md) | source |
 | `DrawOtherCursor` | [Showing the other pointer](machines/network/lan-pointer-view.md) (Plus only) | source |
 | `DrawOutlineGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
-| `DrawOverviewPixelsForActiveLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `EndAction` | [Host action delivery](machines/network/lan-action.md) (Plus only) | source |
 | `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
-| `ExpandCompass` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `FinishLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (Plus only) | source |
 | `FinishOilSpill` | [Oil spill location and cleanup](machines/world/oil-spill-picking.md) | source |
 | `GenerateMapWithBusyCursor` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
@@ -124,8 +109,6 @@ Game functions cited as the source of a machine.
 | `InitializeGameSubsystems` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `InitializeGameSubsystems` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
 | `InitializeMapTerrain` | [Terrain generation](machines/world/terrain-generation.md) | source |
-| `InitializeOverviewWindow` | [Overview map layers](machines/world/overview-layers.md) | source |
-| `InitializeOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -148,7 +131,6 @@ Game functions cited as the source of a machine.
 | `LoadSavedGame` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `LoadSavedGame` | [LAN save envelope](machines/network/lan-save-check.md) (Plus only) | source |
 | `LoadSavedGame` | [Retail game save stream](machines/storage/retail-save-stream.md) | source |
-| `LoadSelectedFileMenuGame` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `LoadTimedEventsFromFile` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `LookAlike` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `LowerTerrainVertexWithCost` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
@@ -156,8 +138,6 @@ Game functions cited as the source of a machine.
 | `MapSpriteBlt` | [HD map sprite blit](machines/media/map-atlas-blit.md) (Plus only) | source |
 | `MatchesActorEventSite` | [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md) | source |
 | `MatchesActorStepTerrain` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
-| `OpenFinanceView` | [Finance window](machines/economy/finance-window.md) | source |
-| `OpenFinanceView` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `OpenSaveRead` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (Plus only) | source |
 | `OtherCursor` | [Showing the other pointer](machines/network/lan-pointer-view.md) (Plus only) | source |
 | `PauseMainAnimationTimer` | [Main animation timer tick](machines/ui/ui-main-animation-timer.md) | source |
@@ -171,7 +151,6 @@ Game functions cited as the source of a machine.
 | `PlaySoundEffect` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
-| `PopulateMapLoaderList` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `Publish` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `PublishSoon` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `QueueBuildingSpecialEvent` | [Venue event countdown](machines/media/building-special-event.md) | source |
@@ -179,19 +158,14 @@ Game functions cited as the source of a machine.
 | `QueueCommand` | [Host action delivery](machines/network/lan-action.md) (Plus only) | source |
 | `QueueMapTool` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
 | `QueueNewsMessage` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `QueueSelectedMapLoad` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
-| `QueueSelectedMapLoad` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `RaiseAuctionBid` | [Auction bidding and hammer](machines/economy/auction-hammer.md) | source |
 | `RaiseTerrainVertexWithCost` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
 | `RandomRollBelowThreshold` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `ReadCoreGameState` | [Core game records](machines/storage/core-state-stream.md) | source |
 | `ReadCoreGameState` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `ReadEconomyAndWindowStates` | [Saved window table restore](machines/storage/window-state-restore.md) | source |
-| `RecordFinanceHistorySample` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `RedrawMapColumnRange` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `RedrawMapRect` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
-| `RefreshCompassModeSelection` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
-| `RefreshFinanceTotalsIfVisible` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `ReleaseCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
 | `ReleaseGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseGameSession` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
@@ -215,8 +189,6 @@ Game functions cited as the source of a machine.
 | `RestoreWindowStates` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `RestoreWindowStates` | [Saved window table restore](machines/storage/window-state-restore.md) | source |
 | `ResumeMainAnimationTimer` | [Main animation timer tick](machines/ui/ui-main-animation-timer.md) | source |
-| `RollFinanceAccountValues` | [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) | source |
-| `RollFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `RunAccountingPhase` | [Monthly accounting phases](machines/economy/accounting-month-phases.md) | source |
 | `RunAccountingPhase` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `RunAccountingPhase` | [World and map](machines/world/world-overview.md) | source |
@@ -231,22 +203,16 @@ Game functions cited as the source of a machine.
 | `ScanMapFiles` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `ScheduleAuction` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `ScheduleAuction` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
-| `SelectOverviewLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `SendAction` | [Host action delivery](machines/network/lan-action.md) (Plus only) | source |
 | `SendCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (Plus only) | source |
 | `SendSound` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
-| `SetFinanceViewMode` | [Finance window](machines/economy/finance-window.md) | source |
 | `SettleWinningAuctionBid` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `SettleWinningAuctionBid` | [Auction settlement](machines/economy/auction-settlement.md) | source |
 | `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ShareCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (Plus only) | source |
-| `ShowBuildMenuForActiveTool` | [Build menu](machines/ui/ui-build-menu.md) | source |
-| `ShowBuildMenuForActiveTool` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
-| `ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `ShowLanOutcome` | [Company control](machines/network/lan-control.md) (Plus only) | source |
 | `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
-| `ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
 | `ShowNewsEntry` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `ShowTileCommandStatus` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -276,8 +242,11 @@ Game functions cited as the source of a machine.
 | `TBaumenue.BaumenuebildMouseDown` | [Build menu](machines/ui/ui-build-menu.md) | source |
 | `TBaumenue.BaumenuebildMouseUp` | [Build menu](machines/ui/ui-build-menu.md) | source |
 | `TBaumenue.FormKeyDown` | [Build menu](machines/ui/ui-build-menu.md) | source |
+| `TBaumenue.ShowBuildMenuForActiveTool` | [Build menu](machines/ui/ui-build-menu.md) | source |
+| `TBaumenue.ShowBuildMenuForActiveTool` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `TBitmapButton.HandleMouseDown` | [Bitmap button press and activation](machines/ui/ui-bitmap-button.md) | source |
 | `TBitmapButton.HandleMouseUp` | [Bitmap button press and activation](machines/ui/ui-bitmap-button.md) | source |
+| `TCalendarState.AdvanceDay` | [Game calendar rollover](machines/media/game-calendar-rollover.md) | source |
 | `TCalendarState.Initialize` | [Game calendar rollover](machines/media/game-calendar-rollover.md) | source |
 | `TCompassCollapseButton.Activate` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `TCompassEastToggle.Activate` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
@@ -289,9 +258,12 @@ Game functions cited as the source of a machine.
 | `TCreditform.CloseCredits` | [Options window and modal children](machines/ui/ui-options.md) | source |
 | `TCreditform.FormClose` | [Credits window lifetime](machines/ui/ui-credits.md) | source |
 | `TCreditform.ShowCredits` | [Credits window lifetime](machines/ui/ui-credits.md) | source |
+| `TDateimenue.ActivateFileMenuSave` | [In-game file menu](machines/storage/file-menu.md) | source |
+| `TDateimenue.DeleteSelectedMapFile` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `TDateimenue.FormHide` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `TDateimenue.FormShow` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `TDateimenue.FormShow` | [In-game file menu](machines/storage/file-menu.md) | source |
+| `TDateimenue.LoadSelectedFileMenuGame` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `TDummyForm.FormKeyDown` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |
 | `TDummyForm.InitializeDummyCloseImage` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |
 | `TEndeform.EndeImageMouseDown` | [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md) | source |
@@ -317,11 +289,25 @@ Game functions cited as the source of a machine.
 | `TGameSide.Capture` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `TGameSide.ShowChanges` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
 | `TGameSide.ShowFigures` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
+| `TGeldmenuform.AddFinanceAccountValue` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
+| `TGeldmenuform.AddFinanceAccountValue` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `TGeldmenuform.BildimageMouseDown` | [Finance actions tab](machines/economy/finance-actions.md) | source |
 | `TGeldmenuform.BildimageMouseUp` | [Finance actions tab](machines/economy/finance-actions.md) | source |
+| `TGeldmenuform.ClearFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
+| `TGeldmenuform.CloseFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
+| `TGeldmenuform.CloseFinanceWindow` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
 | `TGeldmenuform.FormKeyDown` | [Finance window](machines/economy/finance-window.md) | source |
 | `TGeldmenuform.MenuImageMouseDown` | [Finance window](machines/economy/finance-window.md) | source |
 | `TGeldmenuform.MenuImageMouseUp` | [Finance window](machines/economy/finance-window.md) | source |
+| `TGeldmenuform.OpenFinanceView` | [Finance window](machines/economy/finance-window.md) | source |
+| `TGeldmenuform.OpenFinanceView` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
+| `TGeldmenuform.RecordFinanceHistorySample` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
+| `TGeldmenuform.RefreshFinanceTotalsIfVisible` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
+| `TGeldmenuform.RollFinanceAccountValues` | [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) | source |
+| `TGeldmenuform.RollFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
+| `TGeldmenuform.RollFinanceAccountValues` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
+| `TGeldmenuform.SetFinanceViewMode` | [Finance window](machines/economy/finance-window.md) | source |
+| `TGeldmenuform.ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `TGeldmenuform.UeberschriftImageMouseDown` | [Finance window](machines/economy/finance-window.md) | source |
 | `TGeldmenuform.UeberschriftImageMouseUp` | [Finance window](machines/economy/finance-window.md) | source |
 | `THauptschirm.AnimationsTimerTimer` | [Accounting tick](machines/economy/accounting-tick.md) | source |
@@ -339,6 +325,7 @@ Game functions cited as the source of a machine.
 | `THauptschirm.NSScrollBildMouseDown` | [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md) | source |
 | `THauptschirm.NSScrollbildMouseMove` | [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md) | source |
 | `THauptschirm.NSScrollBildMouseUp` | [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md) | source |
+| `THelpform.CollapseControlHeight` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `THelpform.InitializeContextHintWindow` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `THelpform.ReleaseContextHintBitmap` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `THelpform.ShowContextHint` | [Context hint display](machines/ui/ui-context-hints.md) | source |
@@ -369,10 +356,18 @@ Game functions cited as the source of a machine.
 | `THintergrund.Timer1Timer` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `THintergrund.Timer1Timer` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `THintergrund.Timer1Timer` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
+| `TInfobox2.DispatchInfoBoxAction` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
+| `TInfobox2.DispatchInfoBoxAction` | [Map tile information box](machines/ui/ui-info-box.md) | source |
 | `TInfobox2.FormKeyDown` | [Map tile information box](machines/ui/ui-info-box.md) | source |
+| `TKompassform.ExpandCompass` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
+| `TKompassform.RefreshCompassModeSelection` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
+| `TLadenForm.CloseMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLadenForm.FormClose` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
+| `TLadenForm.PopulateMapLoaderList` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
+| `TLadenForm.QueueSelectedMapLoad` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
+| `TLadenForm.QueueSelectedMapLoad` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLanCoder.CodeFigures` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `TLanCoder.CodeReport` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
 | `TLanCoder.CodeReport` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
@@ -502,9 +497,16 @@ Game functions cited as the source of a machine.
 | `TStartMode0Toggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartMode1Toggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartScenarioModeButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
+| `TUebersichtsmap2.ActivateOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
+| `TUebersichtsmap2.CloseOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
+| `TUebersichtsmap2.DrawOverviewPixelsForActiveLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
+| `TUebersichtsmap2.InitializeOverviewWindow` | [Overview map layers](machines/world/overview-layers.md) | source |
+| `TUebersichtsmap2.InitializeOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
 | `TUebersichtsmap2.MenubildMouseUp` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `TUebersichtsmap2.MenubildMouseUp` | [Overview map window](machines/world/overview-window.md) | source |
+| `TUebersichtsmap2.SelectOverviewLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `TUebersichtsmap2.UmschaltbildMouseUp` | [Overview map layers](machines/world/overview-layers.md) | source |
+| `Tumenuform.ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
 | `TWasNunForm.DrawProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `TWasNunForm.HideProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `TWasNunForm.InitializeProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |

@@ -64,12 +64,12 @@ stateDiagram-v2
 | 5 | Scenario setup | start |  | Handed back to startup timer | Same as a free game, but ScenarioModeFlag is set so the scenario file is loaded later. | `load_map = 0` | `TStartGameButton.Activate` | [`START.PAS:371`](../../../../src/main/START.PAS#L371) |
 | 6 | Free-game setup | load |  | Load dialog open | Retail load path: the start form is disabled and the saved-island dialog opens. |  | `TLadenForm.InitializeMapLoader` | [`START.PAS:588`](../../../../src/main/START.PAS#L588) |
 | 7 | Scenario setup | load |  | Load dialog open | The load button works the same in scenario mode. |  | `TLadenForm.InitializeMapLoader` | [`START.PAS:588`](../../../../src/main/START.PAS#L588) |
-| 8 | Load dialog open | load-cancel | `scenario_mode == 0` | Free-game setup | Cancel in the load dialog re-enables the start form; it was opened from free-game setup, so that setup is shown again. |  | `TLoaderCancelButton.Activate` `CloseMapLoader` | [`LADEN.PAS:121`](../../../../src/main/LADEN.PAS#L121) |
-| 9 | Load dialog open | load-cancel | `scenario_mode != 0` | Scenario setup | Cancel leaves MAP.StartScenarioModeActive untouched, so a dialog opened from scenario setup returns to scenario setup. |  | `TLoaderCancelButton.Activate` `CloseMapLoader` | [`LADEN.PAS:121`](../../../../src/main/LADEN.PAS#L121) |
-| 10 | Load dialog open | start |  | Handed back to startup timer | The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag. | `load_map = 1` |  | [`LADEN.PAS:242`](../../../../src/main/LADEN.PAS#L242) |
+| 8 | Load dialog open | load-cancel | `scenario_mode == 0` | Free-game setup | Cancel in the load dialog re-enables the start form; it was opened from free-game setup, so that setup is shown again. |  | `TLoaderCancelButton.Activate` `CloseMapLoader` | [`LADEN.PAS:129`](../../../../src/main/LADEN.PAS#L129) |
+| 9 | Load dialog open | load-cancel | `scenario_mode != 0` | Scenario setup | Cancel leaves MAP.StartScenarioModeActive untouched, so a dialog opened from scenario setup returns to scenario setup. |  | `TLoaderCancelButton.Activate` `CloseMapLoader` | [`LADEN.PAS:129`](../../../../src/main/LADEN.PAS#L129) |
+| 10 | Load dialog open | start |  | Handed back to startup timer | The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag. | `load_map = 1` |  | [`LADEN.PAS:250`](../../../../src/main/LADEN.PAS#L250) |
 | 11 | Free-game setup | make-map |  | Handed back to startup timer | The map generator button hides the form and arms the timer with tag 700. |  | `TStartform.MaperstButtonClick` | [`START.PAS:1044`](../../../../src/main/START.PAS#L1044) |
 | 12 | Free-game setup | exit |  | Application terminated | Exit button: the player leaves Holiday Island from the setup screen. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:598`](../../../../src/main/START.PAS#L598) |
-| 13 | Scenario setup | exit |  | Application terminated | Alt+F4 on the start form also terminates, from either mode. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:1694`](../../../../src/main/START.PAS#L1694) |
+| 13 | Scenario setup | exit |  | Application terminated | Alt+F4 on the start form also terminates, from either mode. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:1663`](../../../../src/main/START.PAS#L1663) |
 
 ## Events
 
@@ -91,7 +91,7 @@ stateDiagram-v2
 | `scenario_mode` | internal | bool | 0 |  | MAP.StartScenarioModeActive: 1 while the start window lists scenarios instead of free-game terrain settings. |
 | `scenario_index` | output | int | 0 | 0..13 | DATEN.ScenarioIndex: 0 for a free game, 1 when scenario mode is switched on (the scenario toggles then pick 1 to 13). |
 | `terrain_mode` | output | int | 0 | 0 = mode 0, 1 = mode 1, 2 = mode 2 | DATEN.TerrainGeneratorMode chosen with the three radio toggles; each toggle clears the other two. |
-| `load_map` | output | bool | 0 |  | THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:242). |
+| `load_map` | output | bool | 0 |  | THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:250). |
 
 ## Sources
 
@@ -108,11 +108,11 @@ stateDiagram-v2
 | `TStartform.InitializeStartWindow` | Object Pascal source |  | [`START.PAS`](../../../../src/main/START.PAS) |
 | `TStartMode1Toggle.Activate` | Object Pascal source |  | [`START.PAS`](../../../../src/main/START.PAS) |
 | `TLoaderCancelButton.Activate` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
-| `QueueSelectedMapLoad` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
+| `TLadenForm.QueueSelectedMapLoad` | Object Pascal source |  | [`LADEN.PAS`](../../../../src/main/LADEN.PAS) |
 
 ## Notes
 
 - Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1572); German retail handles only toggles 1 to 6.
 - Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:559-583) and Start calls InitializeLanCompanies; those paths are not modelled.
 - TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:377, START.PAS:1050).
-- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:121, load at LADEN.PAS:242, which also clears ScenarioModeFlag (LADEN.PAS:243).
+- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:129, load at LADEN.PAS:250, which also clears ScenarioModeFlag (LADEN.PAS:251).

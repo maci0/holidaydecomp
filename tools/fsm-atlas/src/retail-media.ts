@@ -23,7 +23,7 @@ export function retail(m: Machine): Machine | null {
       break;
     case "map-rect-redraw":
       m.notes = [
-        "The visibility query summarizes the projected range, viewport bounds and terrain heights at DARSTELL.PAS:1110.",
+        "The visibility query summarizes the projected range, viewport bounds and terrain heights at DARSTELL.PAS:1121.",
       ];
       break;
     case "english-midi-playlist":

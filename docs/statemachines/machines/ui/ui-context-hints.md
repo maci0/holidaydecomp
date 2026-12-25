@@ -44,13 +44,13 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Uninitialized | initialize-hints |  | Collapsed | Load the hint bitmap, size the backing image and show a zero-height form. |  | `Graphics.TBitmap.Create` `HintBitmap.LoadFromFile` | [`HELP.PAS:58`](../../../../src/main/HELP.PAS#L58) |
-| 1 | Collapsed | request-hint |  | Visible | Draw the requested caption at the bounded anchor and expand the hint. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:85`](../../../../src/main/HELP.PAS#L85) |
-| 2 | Visible | request-hint | `kind != requested` | Visible | Redraw and reposition for a different caption kind. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:71`](../../../../src/main/HELP.PAS#L71) |
-| 3 | Visible | request-hint | `kind == requested` | Visible | Keep the displayed caption and position when its kind is unchanged. |  |  | [`HELP.PAS:88`](../../../../src/main/HELP.PAS#L88) |
-| 4 | Visible | collapse-hint |  | Collapsed | Set the hint control height to zero. |  |  | [`HELP.PAS:94`](../../../../src/main/HELP.PAS#L94) |
-| 5 | Collapsed | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:65`](../../../../src/main/HELP.PAS#L65) |
-| 6 | Visible | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:65`](../../../../src/main/HELP.PAS#L65) |
+| 0 | Uninitialized | initialize-hints |  | Collapsed | Load the hint bitmap, size the backing image and show a zero-height form. |  | `Graphics.TBitmap.Create` `HintBitmap.LoadFromFile` | [`HELP.PAS:57`](../../../../src/main/HELP.PAS#L57) |
+| 1 | Collapsed | request-hint |  | Visible | Draw the requested caption at the bounded anchor and expand the hint. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:84`](../../../../src/main/HELP.PAS#L84) |
+| 2 | Visible | request-hint | `kind != requested` | Visible | Redraw and reposition for a different caption kind. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:70`](../../../../src/main/HELP.PAS#L70) |
+| 3 | Visible | request-hint | `kind == requested` | Visible | Keep the displayed caption and position when its kind is unchanged. |  |  | [`HELP.PAS:87`](../../../../src/main/HELP.PAS#L87) |
+| 4 | Visible | collapse-hint |  | Collapsed | Set the hint control height to zero. |  |  | [`HELP.PAS:93`](../../../../src/main/HELP.PAS#L93) |
+| 5 | Collapsed | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:64`](../../../../src/main/HELP.PAS#L64) |
+| 6 | Visible | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:64`](../../../../src/main/HELP.PAS#L64) |
 
 ## Events
 
@@ -74,7 +74,7 @@ stateDiagram-v2
 | --- | --- | --- | --- |
 | `THelpform.InitializeContextHintWindow` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
 | `THelpform.ShowContextHint` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
-| `CollapseControlHeight` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
+| `THelpform.CollapseControlHeight` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
 | `THelpform.ReleaseContextHintBitmap` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
 
 ## Notes

@@ -35,9 +35,9 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | open |  | Open | Center and clamp the overview scroll position, synchronize the controls and reveal the window. |  | `InitializeOverviewVerticalScroll` `InitializeOverviewHorizontalScroll` `SelectOverviewLayer(10)` `SyncOverviewScrollThumbs` `DrawOverviewCloseCaption` `PlaySoundEffect(13)` | [`UEMAP2.PAS:2030`](../../../../src/main/UEMAP2.PAS#L2030) |
-| 1 | Open | close | `inside` | Closed | Accept the close control release, hide the window, and bring the main map forward. |  | `CloseOverviewWindow` | [`UEMAP2.PAS:1630`](../../../../src/main/UEMAP2.PAS#L1630) |
-| 2 | Open | close | `!inside` | Open | Leave the overview visible when the close button is released outside its bounds. |  |  | [`UEMAP2.PAS:1629`](../../../../src/main/UEMAP2.PAS#L1629) |
+| 0 | Closed | open |  | Open | Center and clamp the overview scroll position, synchronize the controls and reveal the window. |  | `InitializeOverviewVerticalScroll` `InitializeOverviewHorizontalScroll` `SelectOverviewLayer(10)` `SyncOverviewScrollThumbs` `DrawOverviewCloseCaption` `PlaySoundEffect(13)` | [`UEMAP2.PAS:1932`](../../../../src/main/UEMAP2.PAS#L1932) |
+| 1 | Open | close | `inside` | Closed | Accept the close control release, hide the window, and bring the main map forward. |  | `CloseOverviewWindow` | [`UEMAP2.PAS:1544`](../../../../src/main/UEMAP2.PAS#L1544) |
+| 2 | Open | close | `!inside` | Open | Leave the overview visible when the close button is released outside its bounds. |  |  | [`UEMAP2.PAS:1543`](../../../../src/main/UEMAP2.PAS#L1543) |
 
 ## Events
 
@@ -56,9 +56,9 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `InitializeOverviewWindow` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
-| `ActivateOverviewWindow` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
-| `CloseOverviewWindow` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
+| `TUebersichtsmap2.InitializeOverviewWindow` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
+| `TUebersichtsmap2.ActivateOverviewWindow` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
+| `TUebersichtsmap2.CloseOverviewWindow` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
 | `TUebersichtsmap2.MenubildMouseUp` | Object Pascal source |  | [`UEMAP2.PAS`](../../../../src/main/UEMAP2.PAS) |
 
 ## Sub-machines

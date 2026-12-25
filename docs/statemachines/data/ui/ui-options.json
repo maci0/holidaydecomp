@@ -158,7 +158,7 @@
       "from": "closed",
       "to": "options",
       "doc": "Save enabled-window states, hide the hint, pause animations and initialize the options controls.",
-      "src": "OPTIONEN.PAS:579",
+      "src": "OPTIONEN.PAS:577",
       "event": "open-options",
       "calls": [
         "DATEN.SaveAndDisableOtherWindows(10)",
@@ -171,7 +171,7 @@
       "from": "options",
       "to": "closed",
       "doc": "Restore window input, deactivate the options mode and resume animations.",
-      "src": "OPTIONEN.PAS:706",
+      "src": "OPTIONEN.PAS:704",
       "event": "done",
       "calls": [
         "DATEN.RestoreWindowEnabledStates",
@@ -216,7 +216,7 @@
       "from": "scores",
       "to": "options",
       "doc": "Re-enable Options when closing scores with ReturnToOptions set.",
-      "src": "HIGHSCOR.PAS:178",
+      "src": "HIGHSCOR.PAS:186",
       "event": "return-from-scores"
     },
     {

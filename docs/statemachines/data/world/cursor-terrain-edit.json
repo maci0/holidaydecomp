@@ -76,7 +76,7 @@
     {
       "from": "cursor",
       "to": "raise-vertex",
-      "src": "MAPTOOLS.PAS:55",
+      "src": "MAPTOOLS.PAS:54",
       "doc": "Read the cursor cell above the pointer before adjusting it for map facing.",
       "event": "raise",
       "calls": [
@@ -86,7 +86,7 @@
     {
       "from": "raise-vertex",
       "to": "raise-result",
-      "src": "MAPTOOLS.PAS:57",
+      "src": "MAPTOOLS.PAS:56",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 0",
@@ -102,7 +102,7 @@
     {
       "from": "raise-vertex",
       "to": "raise-result",
-      "src": "MAPTOOLS.PAS:58",
+      "src": "MAPTOOLS.PAS:57",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 1",
@@ -118,7 +118,7 @@
     {
       "from": "raise-vertex",
       "to": "raise-result",
-      "src": "MAPTOOLS.PAS:59",
+      "src": "MAPTOOLS.PAS:58",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 2",
@@ -134,7 +134,7 @@
     {
       "from": "raise-vertex",
       "to": "raise-result",
-      "src": "MAPTOOLS.PAS:60",
+      "src": "MAPTOOLS.PAS:59",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 3",
@@ -150,7 +150,7 @@
     {
       "from": "raise-result",
       "to": "charged",
-      "src": "MAPTOOLS.PAS:63",
+      "src": "MAPTOOLS.PAS:62",
       "doc": "Book the cost, refresh visible totals, and display and play the successful edit feedback.",
       "guard": "editStatus == 0",
       "actions": [
@@ -167,7 +167,7 @@
     {
       "from": "raise-result",
       "to": "blocked",
-      "src": "MAPTOOLS.PAS:72",
+      "src": "MAPTOOLS.PAS:70",
       "doc": "Use the obstructing building\u2019s map coordinates for the status message.",
       "guard": "editStatus == 1",
       "calls": [
@@ -177,7 +177,7 @@
     {
       "from": "raise-result",
       "to": "rejected",
-      "src": "MAPTOOLS.PAS:75",
+      "src": "MAPTOOLS.PAS:73",
       "doc": "Pass any other terrain edit status through to the generic message.",
       "guard": "editStatus != 0 && editStatus != 1",
       "calls": [
@@ -278,7 +278,7 @@
     {
       "from": "lower-result",
       "to": "blocked",
-      "src": "MAPTOOLS.PAS:43",
+      "src": "MAPTOOLS.PAS:42",
       "doc": "Use the obstructing building\u2019s map coordinates for the status message.",
       "guard": "editStatus == 1",
       "calls": [
@@ -288,7 +288,7 @@
     {
       "from": "lower-result",
       "to": "rejected",
-      "src": "MAPTOOLS.PAS:46",
+      "src": "MAPTOOLS.PAS:45",
       "doc": "Pass any other terrain edit status through to the generic message.",
       "guard": "editStatus != 0 && editStatus != 1",
       "calls": [

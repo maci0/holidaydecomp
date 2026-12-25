@@ -68,40 +68,40 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:962`](../../../../src/main/SCHIRM.PAS#L962) |
-| 1 | Hidden | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:972`](../../../../src/main/SCHIRM.PAS#L972) |
-| 2 | Momentary | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:962`](../../../../src/main/SCHIRM.PAS#L962) |
-| 3 | Momentary | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:972`](../../../../src/main/SCHIRM.PAS#L972) |
-| 4 | Latched | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:962`](../../../../src/main/SCHIRM.PAS#L962) |
-| 5 | Latched | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:972`](../../../../src/main/SCHIRM.PAS#L972) |
-| 6 | Momentary | map-release |  | Hidden | Hide the box because the information click was momentary. |  | `HideMainInfoBox` | [`SCHIRM.PAS:1039`](../../../../src/main/SCHIRM.PAS#L1039) |
-| 7 | Latched | map-release |  | Latched | Leave the latched box open after the mouse button is released. |  |  | [`SCHIRM.PAS:1039`](../../../../src/main/SCHIRM.PAS#L1039) |
-| 8 | Momentary | dismiss |  | Hidden | Close the box with Return or Escape when the monitor does not intercept the key. |  | `HideInfoBox` | [`INFOBOXU.PAS:1277`](../../../../src/main/INFOBOXU.PAS#L1277) |
-| 9 | Momentary | activate-button | `action == 0 && !lanMatch` | Momentary | Repair the classified building and redraw its details. |  | `DATEN.RepairBuilding` `RedrawInfoBox` | [`INFOBOXU.PAS:1187`](../../../../src/main/INFOBOXU.PAS#L1187) |
-| 10 | Momentary | activate-button | `action == 1 && !lanMatch` | Momentary | Decrease the fee or category price, then redraw details. |  | `DATEN.StepFeeDown or DATEN.StepPriceDown` `RedrawInfoBox` | [`INFOBOXU.PAS:1192`](../../../../src/main/INFOBOXU.PAS#L1192) |
-| 11 | Momentary | activate-button | `action == 2 && !lanMatch` | Momentary | Increase the fee or category price, then redraw details. |  | `DATEN.StepFeeUp or DATEN.StepPriceUp` `RedrawInfoBox` | [`INFOBOXU.PAS:1200`](../../../../src/main/INFOBOXU.PAS#L1200) |
-| 12 | Momentary | activate-button | `action == 3 && !lanMatch` | Momentary | Pay for faster construction and redraw the building details. |  | `DATEN.PayForConstructionSpeedup` `RedrawInfoBox` | [`INFOBOXU.PAS:1220`](../../../../src/main/INFOBOXU.PAS#L1220) |
-| 13 | Momentary | activate-button | `action == 4 && !lanMatch && retailAuctionIdle` | Momentary | Arm a building auction using the price or revenue basis, then redraw. |  | `ArmTimedEvent` `RedrawInfoBox` | [`INFOBOXU.PAS:1208`](../../../../src/main/INFOBOXU.PAS#L1208) |
-| 14 | Momentary | activate-button | `action == 7` | Momentary | Show the same tile using the stored screen position. |  | `TInfoBoxState.ShowAtStoredPosition` | [`INFOBOXU.PAS:1225`](../../../../src/main/INFOBOXU.PAS#L1225) |
-| 15 | Momentary | activate-button | `action == 8` | Hidden | Hide the information box and show the building overview menu. |  | `HideInfoBox` `UBERMENU.ShowMenu` | [`INFOBOXU.PAS:1229`](../../../../src/main/INFOBOXU.PAS#L1229) |
-| 16 | Momentary | activate-button | `action == 5 \|\| action == 6` | Hidden | Hide the information box for either dismiss action. |  | `HideInfoBox` | [`INFOBOXU.PAS:1223`](../../../../src/main/INFOBOXU.PAS#L1223) |
-| 17 | Momentary | activate-button | `lanMatch && lanGuest && action <= 3` | Momentary | The LAN guest queues the building action for the host. |  | `LANCMD.QueueBuildingAction` | [`INFOBOXU.PAS:1177`](../../../../src/main/INFOBOXU.PAS#L1177) |
-| 18 | Momentary | activate-button | `lanMatch && !lanGuest && action <= 3` | Momentary | The LAN host applies the building action and redraws details. |  | `ApplyLanBuildingAction` `RedrawInfoBox` | [`INFOBOXU.PAS:1179`](../../../../src/main/INFOBOXU.PAS#L1179) |
-| 19 | Momentary | activate-button | `lanMatch && action == 4` | Momentary | LAN play drops the building-auction request. |  |  | [`INFOBOXU.PAS:1174`](../../../../src/main/INFOBOXU.PAS#L1174) |
-| 20 | Momentary | activate-button | `!lanMatch && !retailAuctionIdle && action == 4` | Momentary | An already armed auction prevents a new one from starting. |  |  | [`INFOBOXU.PAS:1208`](../../../../src/main/INFOBOXU.PAS#L1208) |
-| 21 | Latched | dismiss |  | Hidden | Close the box with Return or Escape when the monitor does not intercept the key. |  | `HideInfoBox` | [`INFOBOXU.PAS:1277`](../../../../src/main/INFOBOXU.PAS#L1277) |
-| 22 | Latched | activate-button | `action == 0 && !lanMatch` | Latched | Repair the classified building and redraw its details. |  | `DATEN.RepairBuilding` `RedrawInfoBox` | [`INFOBOXU.PAS:1187`](../../../../src/main/INFOBOXU.PAS#L1187) |
-| 23 | Latched | activate-button | `action == 1 && !lanMatch` | Latched | Decrease the fee or category price, then redraw details. |  | `DATEN.StepFeeDown or DATEN.StepPriceDown` `RedrawInfoBox` | [`INFOBOXU.PAS:1192`](../../../../src/main/INFOBOXU.PAS#L1192) |
-| 24 | Latched | activate-button | `action == 2 && !lanMatch` | Latched | Increase the fee or category price, then redraw details. |  | `DATEN.StepFeeUp or DATEN.StepPriceUp` `RedrawInfoBox` | [`INFOBOXU.PAS:1200`](../../../../src/main/INFOBOXU.PAS#L1200) |
-| 25 | Latched | activate-button | `action == 3 && !lanMatch` | Latched | Pay for faster construction and redraw the building details. |  | `DATEN.PayForConstructionSpeedup` `RedrawInfoBox` | [`INFOBOXU.PAS:1220`](../../../../src/main/INFOBOXU.PAS#L1220) |
-| 26 | Latched | activate-button | `action == 4 && !lanMatch && retailAuctionIdle` | Latched | Arm a building auction using the price or revenue basis, then redraw. |  | `ArmTimedEvent` `RedrawInfoBox` | [`INFOBOXU.PAS:1208`](../../../../src/main/INFOBOXU.PAS#L1208) |
-| 27 | Latched | activate-button | `action == 7` | Latched | Show the same tile using the stored screen position. |  | `TInfoBoxState.ShowAtStoredPosition` | [`INFOBOXU.PAS:1225`](../../../../src/main/INFOBOXU.PAS#L1225) |
-| 28 | Latched | activate-button | `action == 8` | Hidden | Hide the information box and show the building overview menu. |  | `HideInfoBox` `UBERMENU.ShowMenu` | [`INFOBOXU.PAS:1229`](../../../../src/main/INFOBOXU.PAS#L1229) |
-| 29 | Latched | activate-button | `action == 5 \|\| action == 6` | Hidden | Hide the information box for either dismiss action. |  | `HideInfoBox` | [`INFOBOXU.PAS:1223`](../../../../src/main/INFOBOXU.PAS#L1223) |
-| 30 | Latched | activate-button | `lanMatch && lanGuest && action <= 3` | Latched | The LAN guest queues the building action for the host. |  | `LANCMD.QueueBuildingAction` | [`INFOBOXU.PAS:1177`](../../../../src/main/INFOBOXU.PAS#L1177) |
-| 31 | Latched | activate-button | `lanMatch && !lanGuest && action <= 3` | Latched | The LAN host applies the building action and redraws details. |  | `ApplyLanBuildingAction` `RedrawInfoBox` | [`INFOBOXU.PAS:1179`](../../../../src/main/INFOBOXU.PAS#L1179) |
-| 32 | Latched | activate-button | `lanMatch && action == 4` | Latched | LAN play drops the building-auction request. |  |  | [`INFOBOXU.PAS:1174`](../../../../src/main/INFOBOXU.PAS#L1174) |
-| 33 | Latched | activate-button | `!lanMatch && !retailAuctionIdle && action == 4` | Latched | An already armed auction prevents a new one from starting. |  |  | [`INFOBOXU.PAS:1208`](../../../../src/main/INFOBOXU.PAS#L1208) |
+| 0 | Hidden | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:891`](../../../../src/main/SCHIRM.PAS#L891) |
+| 1 | Hidden | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:901`](../../../../src/main/SCHIRM.PAS#L901) |
+| 2 | Momentary | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:891`](../../../../src/main/SCHIRM.PAS#L891) |
+| 3 | Momentary | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:901`](../../../../src/main/SCHIRM.PAS#L901) |
+| 4 | Latched | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:891`](../../../../src/main/SCHIRM.PAS#L891) |
+| 5 | Latched | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:901`](../../../../src/main/SCHIRM.PAS#L901) |
+| 6 | Momentary | map-release |  | Hidden | Hide the box because the information click was momentary. |  | `HideMainInfoBox` | [`SCHIRM.PAS:968`](../../../../src/main/SCHIRM.PAS#L968) |
+| 7 | Latched | map-release |  | Latched | Leave the latched box open after the mouse button is released. |  |  | [`SCHIRM.PAS:968`](../../../../src/main/SCHIRM.PAS#L968) |
+| 8 | Momentary | dismiss |  | Hidden | Close the box with Return or Escape when the monitor does not intercept the key. |  | `HideInfoBox` | [`INFOBOXU.PAS:1171`](../../../../src/main/INFOBOXU.PAS#L1171) |
+| 9 | Momentary | activate-button | `action == 0 && !lanMatch` | Momentary | Repair the classified building and redraw its details. |  | `DATEN.RepairBuilding` `RedrawInfoBox` | [`INFOBOXU.PAS:1081`](../../../../src/main/INFOBOXU.PAS#L1081) |
+| 10 | Momentary | activate-button | `action == 1 && !lanMatch` | Momentary | Decrease the fee or category price, then redraw details. |  | `DATEN.StepFeeDown or DATEN.StepPriceDown` `RedrawInfoBox` | [`INFOBOXU.PAS:1086`](../../../../src/main/INFOBOXU.PAS#L1086) |
+| 11 | Momentary | activate-button | `action == 2 && !lanMatch` | Momentary | Increase the fee or category price, then redraw details. |  | `DATEN.StepFeeUp or DATEN.StepPriceUp` `RedrawInfoBox` | [`INFOBOXU.PAS:1094`](../../../../src/main/INFOBOXU.PAS#L1094) |
+| 12 | Momentary | activate-button | `action == 3 && !lanMatch` | Momentary | Pay for faster construction and redraw the building details. |  | `DATEN.PayForConstructionSpeedup` `RedrawInfoBox` | [`INFOBOXU.PAS:1114`](../../../../src/main/INFOBOXU.PAS#L1114) |
+| 13 | Momentary | activate-button | `action == 4 && !lanMatch && retailAuctionIdle` | Momentary | Arm a building auction using the price or revenue basis, then redraw. |  | `ArmTimedEvent` `RedrawInfoBox` | [`INFOBOXU.PAS:1102`](../../../../src/main/INFOBOXU.PAS#L1102) |
+| 14 | Momentary | activate-button | `action == 7` | Momentary | Show the same tile using the stored screen position. |  | `TInfoBoxState.ShowAtStoredPosition` | [`INFOBOXU.PAS:1119`](../../../../src/main/INFOBOXU.PAS#L1119) |
+| 15 | Momentary | activate-button | `action == 8` | Hidden | Hide the information box and show the building overview menu. |  | `HideInfoBox` `UBERMENU.ShowMenu` | [`INFOBOXU.PAS:1123`](../../../../src/main/INFOBOXU.PAS#L1123) |
+| 16 | Momentary | activate-button | `action == 5 \|\| action == 6` | Hidden | Hide the information box for either dismiss action. |  | `HideInfoBox` | [`INFOBOXU.PAS:1117`](../../../../src/main/INFOBOXU.PAS#L1117) |
+| 17 | Momentary | activate-button | `lanMatch && lanGuest && action <= 3` | Momentary | The LAN guest queues the building action for the host. |  | `LANCMD.QueueBuildingAction` | [`INFOBOXU.PAS:1071`](../../../../src/main/INFOBOXU.PAS#L1071) |
+| 18 | Momentary | activate-button | `lanMatch && !lanGuest && action <= 3` | Momentary | The LAN host applies the building action and redraws details. |  | `ApplyLanBuildingAction` `RedrawInfoBox` | [`INFOBOXU.PAS:1073`](../../../../src/main/INFOBOXU.PAS#L1073) |
+| 19 | Momentary | activate-button | `lanMatch && action == 4` | Momentary | LAN play drops the building-auction request. |  |  | [`INFOBOXU.PAS:1068`](../../../../src/main/INFOBOXU.PAS#L1068) |
+| 20 | Momentary | activate-button | `!lanMatch && !retailAuctionIdle && action == 4` | Momentary | An already armed auction prevents a new one from starting. |  |  | [`INFOBOXU.PAS:1102`](../../../../src/main/INFOBOXU.PAS#L1102) |
+| 21 | Latched | dismiss |  | Hidden | Close the box with Return or Escape when the monitor does not intercept the key. |  | `HideInfoBox` | [`INFOBOXU.PAS:1171`](../../../../src/main/INFOBOXU.PAS#L1171) |
+| 22 | Latched | activate-button | `action == 0 && !lanMatch` | Latched | Repair the classified building and redraw its details. |  | `DATEN.RepairBuilding` `RedrawInfoBox` | [`INFOBOXU.PAS:1081`](../../../../src/main/INFOBOXU.PAS#L1081) |
+| 23 | Latched | activate-button | `action == 1 && !lanMatch` | Latched | Decrease the fee or category price, then redraw details. |  | `DATEN.StepFeeDown or DATEN.StepPriceDown` `RedrawInfoBox` | [`INFOBOXU.PAS:1086`](../../../../src/main/INFOBOXU.PAS#L1086) |
+| 24 | Latched | activate-button | `action == 2 && !lanMatch` | Latched | Increase the fee or category price, then redraw details. |  | `DATEN.StepFeeUp or DATEN.StepPriceUp` `RedrawInfoBox` | [`INFOBOXU.PAS:1094`](../../../../src/main/INFOBOXU.PAS#L1094) |
+| 25 | Latched | activate-button | `action == 3 && !lanMatch` | Latched | Pay for faster construction and redraw the building details. |  | `DATEN.PayForConstructionSpeedup` `RedrawInfoBox` | [`INFOBOXU.PAS:1114`](../../../../src/main/INFOBOXU.PAS#L1114) |
+| 26 | Latched | activate-button | `action == 4 && !lanMatch && retailAuctionIdle` | Latched | Arm a building auction using the price or revenue basis, then redraw. |  | `ArmTimedEvent` `RedrawInfoBox` | [`INFOBOXU.PAS:1102`](../../../../src/main/INFOBOXU.PAS#L1102) |
+| 27 | Latched | activate-button | `action == 7` | Latched | Show the same tile using the stored screen position. |  | `TInfoBoxState.ShowAtStoredPosition` | [`INFOBOXU.PAS:1119`](../../../../src/main/INFOBOXU.PAS#L1119) |
+| 28 | Latched | activate-button | `action == 8` | Hidden | Hide the information box and show the building overview menu. |  | `HideInfoBox` `UBERMENU.ShowMenu` | [`INFOBOXU.PAS:1123`](../../../../src/main/INFOBOXU.PAS#L1123) |
+| 29 | Latched | activate-button | `action == 5 \|\| action == 6` | Hidden | Hide the information box for either dismiss action. |  | `HideInfoBox` | [`INFOBOXU.PAS:1117`](../../../../src/main/INFOBOXU.PAS#L1117) |
+| 30 | Latched | activate-button | `lanMatch && lanGuest && action <= 3` | Latched | The LAN guest queues the building action for the host. |  | `LANCMD.QueueBuildingAction` | [`INFOBOXU.PAS:1071`](../../../../src/main/INFOBOXU.PAS#L1071) |
+| 31 | Latched | activate-button | `lanMatch && !lanGuest && action <= 3` | Latched | The LAN host applies the building action and redraws details. |  | `ApplyLanBuildingAction` `RedrawInfoBox` | [`INFOBOXU.PAS:1073`](../../../../src/main/INFOBOXU.PAS#L1073) |
+| 32 | Latched | activate-button | `lanMatch && action == 4` | Latched | LAN play drops the building-auction request. |  |  | [`INFOBOXU.PAS:1068`](../../../../src/main/INFOBOXU.PAS#L1068) |
+| 33 | Latched | activate-button | `!lanMatch && !retailAuctionIdle && action == 4` | Latched | An already armed auction prevents a new one from starting. |  |  | [`INFOBOXU.PAS:1102`](../../../../src/main/INFOBOXU.PAS#L1102) |
 
 ## Events
 
@@ -129,7 +129,7 @@ stateDiagram-v2
 | `THauptschirm.HauptbildMouseDown` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `THauptschirm.HauptbildMouseUp` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `TInfobox2.FormKeyDown` | Object Pascal source |  | [`INFOBOXU.PAS`](../../../../src/main/INFOBOXU.PAS) |
-| `DispatchInfoBoxAction` | Object Pascal source |  | [`INFOBOXU.PAS`](../../../../src/main/INFOBOXU.PAS) |
+| `TInfobox2.DispatchInfoBoxAction` | Object Pascal source |  | [`INFOBOXU.PAS`](../../../../src/main/INFOBOXU.PAS) |
 
 ## Notes
 

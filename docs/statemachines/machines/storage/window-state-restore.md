@@ -48,15 +48,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | restore |  | Window slot | After reading economy values and the enabled snapshot, enter the window table reader. | `windowIndex = 0`<br>`bytesRead = 0` | `RestoreWindowStates` | [`DATEN.PAS:592`](../../../../src/main/DATEN.PAS#L592) |
-| 1 | Window slot | automatic | `windowIndex == 17` | Table complete | Finish after visiting index sixteen. |  |  | [`DATEN.PAS:486`](../../../../src/main/DATEN.PAS#L486) |
-| 2 | Window slot | slot | `windowIndex == 2` | Window slot | Skip slot two without consuming a file record. | `windowIndex += 1` |  | [`DATEN.PAS:487`](../../../../src/main/DATEN.PAS#L487) |
-| 3 | Window slot | slot | `windowIndex < 17 && windowIndex != 2` | Visibility byte | Consume four two-byte geometry fields and the visibility byte, with display bounds applied where enabled. | `bytesRead += 9` | `BlockRead` | [`DATEN.PAS:490`](../../../../src/main/DATEN.PAS#L490) |
-| 4 | Visibility byte | automatic | `windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && savedVisible` | Enabled byte | Show an ordinary saved-visible window. |  | `Show` | [`DATEN.PAS:507`](../../../../src/main/DATEN.PAS#L507) |
-| 5 | Visibility byte | automatic | `windowIndex == 15 && currentlyVisible` | Enabled byte | Hide the already visible menu and release its resources for slot fifteen. |  | `UBERMENU.HideMenu` `UBERMENU.ReleaseMenuResources` | [`DATEN.PAS:512`](../../../../src/main/DATEN.PAS#L512) |
-| 6 | Visibility byte | automatic | `windowIndex == 9 && currentlyVisible` | Enabled byte | Close the already visible news monitor for slot nine. |  | `MONITOR.CloseNewsMonitor` | [`DATEN.PAS:517`](../../../../src/main/DATEN.PAS#L517) |
-| 7 | Visibility byte | automatic | `windowIndex == 10 \|\| windowIndex == 11 \|\| ((windowIndex == 9 \|\| windowIndex == 15) && !currentlyVisible) \|\| (windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && !savedVisible)` | Enabled byte | Leave visibility handling unchanged for reserved slots, ordinary invisible records and closed special windows. |  |  | [`DATEN.PAS:504`](../../../../src/main/DATEN.PAS#L504) |
-| 8 | Enabled byte | automatic |  | Window slot | Consume the enabled byte and apply it except for slots ten and eleven. | `bytesRead += 1`<br>`windowIndex += 1` | `BlockRead` | [`DATEN.PAS:518`](../../../../src/main/DATEN.PAS#L518) |
+| 0 | Ready | restore |  | Window slot | After reading economy values and the enabled snapshot, enter the window table reader. | `windowIndex = 0`<br>`bytesRead = 0` | `RestoreWindowStates` | [`DATEN.PAS:606`](../../../../src/main/DATEN.PAS#L606) |
+| 1 | Window slot | automatic | `windowIndex == 17` | Table complete | Finish after visiting index sixteen. |  |  | [`DATEN.PAS:499`](../../../../src/main/DATEN.PAS#L499) |
+| 2 | Window slot | slot | `windowIndex == 2` | Window slot | Skip slot two without consuming a file record. | `windowIndex += 1` |  | [`DATEN.PAS:500`](../../../../src/main/DATEN.PAS#L500) |
+| 3 | Window slot | slot | `windowIndex < 17 && windowIndex != 2` | Visibility byte | Consume four two-byte geometry fields and the visibility byte, with display bounds applied where enabled. | `bytesRead += 9` | `BlockRead` | [`DATEN.PAS:503`](../../../../src/main/DATEN.PAS#L503) |
+| 4 | Visibility byte | automatic | `windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && savedVisible` | Enabled byte | Show an ordinary saved-visible window. |  | `Show` | [`DATEN.PAS:521`](../../../../src/main/DATEN.PAS#L521) |
+| 5 | Visibility byte | automatic | `windowIndex == 15 && currentlyVisible` | Enabled byte | Hide the already visible menu and release its resources for slot fifteen. |  | `UBERMENU.HideMenu` `UBERMENU.ReleaseMenuResources` | [`DATEN.PAS:526`](../../../../src/main/DATEN.PAS#L526) |
+| 6 | Visibility byte | automatic | `windowIndex == 9 && currentlyVisible` | Enabled byte | Close the already visible news monitor for slot nine. |  | `MONITOR.CloseNewsMonitor` | [`DATEN.PAS:531`](../../../../src/main/DATEN.PAS#L531) |
+| 7 | Visibility byte | automatic | `windowIndex == 10 \|\| windowIndex == 11 \|\| ((windowIndex == 9 \|\| windowIndex == 15) && !currentlyVisible) \|\| (windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && !savedVisible)` | Enabled byte | Leave visibility handling unchanged for reserved slots, ordinary invisible records and closed special windows. |  |  | [`DATEN.PAS:517`](../../../../src/main/DATEN.PAS#L517) |
+| 8 | Enabled byte | automatic |  | Window slot | Consume the enabled byte and apply it except for slots ten and eleven. | `bytesRead += 1`<br>`windowIndex += 1` | `BlockRead` | [`DATEN.PAS:532`](../../../../src/main/DATEN.PAS#L532) |
 
 ## Events
 

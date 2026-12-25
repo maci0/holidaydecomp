@@ -10,7 +10,7 @@
   "sources": [
     {
       "file": "src/main/BAUMENU.PAS",
-      "function": "ShowBuildMenuForActiveTool",
+      "function": "TBaumenue.ShowBuildMenuForActiveTool",
       "basis": "source"
     },
     {
@@ -162,7 +162,7 @@
       "from": "collapsed",
       "to": "ready",
       "doc": "Select the tool layout, reset the pressed control, draw and expose the palette.",
-      "src": "BAUMENU.PAS:1202",
+      "src": "BAUMENU.PAS:1186",
       "event": "open-build-menu",
       "guard": "tool == 10 || tool == 18 || tool == 14",
       "actions": [
@@ -181,7 +181,7 @@
       "from": "collapsed",
       "to": "ready",
       "doc": "Select the tool layout, reset the pressed control, draw and expose the palette.",
-      "src": "BAUMENU.PAS:1204",
+      "src": "BAUMENU.PAS:1188",
       "event": "open-build-menu",
       "guard": "tool != 10 && tool != 18 && tool != 14",
       "actions": [
@@ -200,7 +200,7 @@
       "from": "ready",
       "to": "pressed",
       "doc": "Depress the close button and retain its control index.",
-      "src": "BAUMENU.PAS:182",
+      "src": "BAUMENU.PAS:173",
       "event": "press-palette-button",
       "guard": "hit == 1",
       "actions": [
@@ -215,7 +215,7 @@
       "from": "ready",
       "to": "pressed",
       "doc": "Depress the rotation button and retain its control index.",
-      "src": "BAUMENU.PAS:189",
+      "src": "BAUMENU.PAS:180",
       "event": "press-palette-button",
       "guard": "hit == 10 && canRotate",
       "actions": [
@@ -230,7 +230,7 @@
       "from": "ready",
       "to": "pressed",
       "doc": "Depress the keeptool button and retain its control index.",
-      "src": "BAUMENU.PAS:219",
+      "src": "BAUMENU.PAS:209",
       "event": "press-palette-button",
       "guard": "hit == 31",
       "actions": [
@@ -245,7 +245,7 @@
       "from": "ready",
       "to": "pressed",
       "doc": "Depress the cancel button and retain its control index.",
-      "src": "BAUMENU.PAS:226",
+      "src": "BAUMENU.PAS:216",
       "event": "press-palette-button",
       "guard": "hit == 29",
       "actions": [
@@ -260,7 +260,7 @@
       "from": "pressed",
       "to": "collapsed",
       "doc": "Release over Close or Cancel to restore the default tool and collapse the palette.",
-      "src": "BAUMENU.PAS:273",
+      "src": "BAUMENU.PAS:263",
       "event": "release-palette-button",
       "guard": "inside && (pressed == 1 || pressed == 29)",
       "actions": [
@@ -275,7 +275,7 @@
       "from": "pressed",
       "to": "collapsed",
       "doc": "Release over Keep Tool to collapse while preserving the current tool selection.",
-      "src": "BAUMENU.PAS:293",
+      "src": "BAUMENU.PAS:283",
       "event": "release-palette-button",
       "guard": "inside && pressed == 31",
       "actions": [
@@ -289,7 +289,7 @@
       "from": "pressed",
       "to": "ready",
       "doc": "Advance the quarter-turn preview and redraw the selected building.",
-      "src": "BAUMENU.PAS:302",
+      "src": "BAUMENU.PAS:292",
       "event": "release-palette-button",
       "guard": "inside && pressed == 10",
       "actions": [
@@ -305,7 +305,7 @@
       "from": "pressed",
       "to": "ready",
       "doc": "Release outside the original bounds and clear the pressed control.",
-      "src": "BAUMENU.PAS:342",
+      "src": "BAUMENU.PAS:329",
       "event": "release-palette-button",
       "guard": "!inside",
       "actions": [
@@ -319,7 +319,7 @@
       "from": "ready",
       "to": "collapsed",
       "doc": "Collapse the palette while keeping the selected tool.",
-      "src": "BAUMENU.PAS:1365",
+      "src": "BAUMENU.PAS:1349",
       "event": "enter",
       "calls": [
         "TBaumenue.CollapseBuildMenu"
@@ -329,7 +329,7 @@
       "from": "ready",
       "to": "collapsed",
       "doc": "Deactivate the active tool, select the default and collapse.",
-      "src": "BAUMENU.PAS:1362",
+      "src": "BAUMENU.PAS:1346",
       "event": "escape",
       "calls": [
         "DeactivateModeAndSelectDefault",
@@ -340,7 +340,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Select the row at the pointer position and play the selection sound.",
-      "src": "BAUMENU.PAS:210",
+      "src": "BAUMENU.PAS:201",
       "event": "click-list",
       "calls": [
         "SelectBuildChoiceAtListY",
@@ -351,7 +351,7 @@
       "from": "ready",
       "to": "collapsed",
       "doc": "Select the row and collapse the palette on a double click.",
-      "src": "BAUMENU.PAS:215",
+      "src": "BAUMENU.PAS:205",
       "event": "double-click-list",
       "calls": [
         "SelectBuildChoiceAtListY",

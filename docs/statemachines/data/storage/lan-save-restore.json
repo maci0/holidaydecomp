@@ -137,7 +137,7 @@
   "transitions": [
     {
       "to": "open",
-      "src": "MONITOR.PAS:1331",
+      "src": "MONITOR.PAS:1334",
       "doc": "Open the save and restore the caller’s original FileMode afterward.",
       "from": "idle",
       "event": "open",
@@ -148,7 +148,7 @@
     },
     {
       "to": "open-error",
-      "src": "MONITOR.PAS:1229",
+      "src": "MONITOR.PAS:1232",
       "doc": "Propagate the failed open after restoring FileMode.",
       "from": "idle",
       "event": "open",
@@ -159,7 +159,7 @@
     },
     {
       "to": "validated",
-      "src": "MONITOR.PAS:1333",
+      "src": "MONITOR.PAS:1336",
       "doc": "Validate the LAN save and consume its LAN tag.",
       "from": "open",
       "event": "validate",
@@ -171,7 +171,7 @@
     },
     {
       "to": "stream-error",
-      "src": "MONITOR.PAS:1337",
+      "src": "MONITOR.PAS:1340",
       "doc": "Close the LAN save and re-raise a validation or tag-read exception.",
       "from": "open",
       "event": "validate",
@@ -182,7 +182,7 @@
     },
     {
       "to": "snapshot",
-      "src": "MONITOR.PAS:1362",
+      "src": "MONITOR.PAS:1365",
       "doc": "Read the game’s core and subsystem state before reading the LAN extension.",
       "from": "validated",
       "event": "read",
@@ -195,7 +195,7 @@
     },
     {
       "to": "stream-error",
-      "src": "MONITOR.PAS:1392",
+      "src": "MONITOR.PAS:1395",
       "doc": "Raise an I/O error for the snapshot and close through the LAN finally block.",
       "from": "validated",
       "event": "read",
@@ -207,7 +207,7 @@
     },
     {
       "to": "restored",
-      "src": "MONITOR.PAS:1393",
+      "src": "MONITOR.PAS:1396",
       "doc": "Read the finance accounts and turn, select the active finance company and close.",
       "from": "snapshot",
       "event": "turn",
@@ -224,7 +224,7 @@
     },
     {
       "to": "stream-error",
-      "src": "MONITOR.PAS:1408",
+      "src": "MONITOR.PAS:1411",
       "doc": "Close through the LAN finally block when trailer processing raises.",
       "from": "snapshot",
       "event": "turn",

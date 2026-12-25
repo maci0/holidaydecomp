@@ -152,84 +152,84 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:125",
+      "src": "HOLIDAY.DPR:124",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:125",
+      "src": "HOLIDAY.DPR:124",
       "from": "app"
     },
     {
       "to": "ui",
       "event": "explore-ui",
       "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
-      "src": "HOLIDAY.DPR:108",
+      "src": "HOLIDAY.DPR:107",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:108",
+      "src": "HOLIDAY.DPR:107",
       "from": "ui"
     },
     {
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1409",
+      "src": "SCHIRM.PAS:1311",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1409",
+      "src": "SCHIRM.PAS:1311",
       "from": "world"
     },
     {
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:912",
+      "src": "WORLDOBJ.PAS:851",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:912",
+      "src": "WORLDOBJ.PAS:851",
       "from": "objects"
     },
     {
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2171",
+      "src": "ABRECHNE.PAS:2090",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2171",
+      "src": "ABRECHNE.PAS:2090",
       "from": "economy"
     },
     {
       "to": "media",
       "event": "explore-media",
       "doc": "Follow map redraws, animated objects and the rules for playing sound effects.",
-      "src": "WAVEFX.PAS:244",
+      "src": "WAVEFX.PAS:248",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WAVEFX.PAS:244",
+      "src": "WAVEFX.PAS:248",
       "from": "media"
     },
     {

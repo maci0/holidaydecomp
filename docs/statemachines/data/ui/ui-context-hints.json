@@ -20,7 +20,7 @@
     },
     {
       "file": "src/main/HELP.PAS",
-      "function": "CollapseControlHeight",
+      "function": "THelpform.CollapseControlHeight",
       "basis": "source"
     },
     {
@@ -95,7 +95,7 @@
       "from": "uninitialized",
       "to": "collapsed",
       "doc": "Load the hint bitmap, size the backing image and show a zero-height form.",
-      "src": "HELP.PAS:58",
+      "src": "HELP.PAS:57",
       "event": "initialize-hints",
       "calls": [
         "Graphics.TBitmap.Create",
@@ -106,7 +106,7 @@
       "from": "collapsed",
       "to": "visible",
       "doc": "Draw the requested caption at the bounded anchor and expand the hint.",
-      "src": "HELP.PAS:85",
+      "src": "HELP.PAS:84",
       "event": "request-hint",
       "actions": [
         "kind = requested"
@@ -120,7 +120,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Redraw and reposition for a different caption kind.",
-      "src": "HELP.PAS:71",
+      "src": "HELP.PAS:70",
       "event": "request-hint",
       "guard": "kind != requested",
       "actions": [
@@ -135,7 +135,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Keep the displayed caption and position when its kind is unchanged.",
-      "src": "HELP.PAS:88",
+      "src": "HELP.PAS:87",
       "event": "request-hint",
       "guard": "kind == requested"
     },
@@ -143,14 +143,14 @@
       "from": "visible",
       "to": "collapsed",
       "doc": "Set the hint control height to zero.",
-      "src": "HELP.PAS:94",
+      "src": "HELP.PAS:93",
       "event": "collapse-hint"
     },
     {
       "from": "collapsed",
       "to": "released",
       "doc": "Free the background bitmap on teardown.",
-      "src": "HELP.PAS:65",
+      "src": "HELP.PAS:64",
       "event": "release-bitmap",
       "calls": [
         "HintBitmap.Free"
@@ -160,7 +160,7 @@
       "from": "visible",
       "to": "released",
       "doc": "Free the background bitmap on teardown.",
-      "src": "HELP.PAS:65",
+      "src": "HELP.PAS:64",
       "event": "release-bitmap",
       "calls": [
         "HintBitmap.Free"

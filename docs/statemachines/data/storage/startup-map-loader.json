@@ -14,7 +14,7 @@
     },
     {
       "file": "src/main/LADEN.PAS",
-      "function": "PopulateMapLoaderList",
+      "function": "TLadenForm.PopulateMapLoaderList",
       "basis": "source"
     },
     {
@@ -39,12 +39,12 @@
     },
     {
       "file": "src/main/LADEN.PAS",
-      "function": "QueueSelectedMapLoad",
+      "function": "TLadenForm.QueueSelectedMapLoad",
       "basis": "source"
     },
     {
       "file": "src/main/LADEN.PAS",
-      "function": "CloseMapLoader",
+      "function": "TLadenForm.CloseMapLoader",
       "basis": "source"
     },
     {
@@ -124,7 +124,7 @@
   "transitions": [
     {
       "to": "choosing",
-      "src": "LADEN.PAS:271",
+      "src": "LADEN.PAS:279",
       "doc": "Reset the cache flag, scan the map directory and show the picker.",
       "from": "idle",
       "event": "open",
@@ -135,7 +135,7 @@
     },
     {
       "to": "queued",
-      "src": "LADEN.PAS:238",
+      "src": "LADEN.PAS:246",
       "doc": "Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer.",
       "from": "choosing",
       "event": "accept",
@@ -152,7 +152,7 @@
     },
     {
       "to": "choosing",
-      "src": "LADEN.PAS:128",
+      "src": "LADEN.PAS:136",
       "doc": "Ignore load activation while the selection is invalid.",
       "from": "choosing",
       "event": "accept",
@@ -160,7 +160,7 @@
     },
     {
       "to": "idle",
-      "src": "LADEN.PAS:121",
+      "src": "LADEN.PAS:129",
       "doc": "Re-enable the start form and free the picker through its close callback.",
       "from": "choosing",
       "event": "cancel",

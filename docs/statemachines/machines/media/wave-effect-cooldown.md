@@ -39,12 +39,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | play | `wave_feature && effects_feature && (requested == tracked \|\| (requested == 43 && tracked == 3) \|\| (requested == 44 && tracked == 2)) && replay_delay > 0` | Cooldown | Submit the effect on the least-recently-used channel and set the replay countdown. | `remaining = replay_delay` | `WaveMixPlay` | [`WAVEFX.PAS:245`](../../../../src/main/WAVEFX.PAS#L245) |
-| 1 | Ready | play | `wave_feature && effects_feature && (requested == tracked \|\| (requested == 43 && tracked == 3) \|\| (requested == 44 && tracked == 2)) && replay_delay == 0` | Ready | Submit the effect on the least-recently-used channel and set the replay countdown. | `remaining = replay_delay` | `WaveMixPlay` | [`WAVEFX.PAS:245`](../../../../src/main/WAVEFX.PAS#L245) |
-| 2 | Cooldown | play | `wave_feature && effects_feature && (requested == tracked \|\| (requested == 43 && tracked == 3) \|\| (requested == 44 && tracked == 2))` | Cooldown | Suppress repeated playback while the effect countdown is nonzero. |  |  | [`WAVEFX.PAS:235`](../../../../src/main/WAVEFX.PAS#L235) |
-| 3 | Cooldown | actor-tick | `remaining > 1` | Cooldown | Decrement a positive countdown with more than one tick left. | `remaining--` |  | [`EREIGN.PAS:1922`](../../../../src/main/EREIGN.PAS#L1922) |
-| 4 | Cooldown | actor-tick | `remaining == 1` | Ready | Reach zero on the last remaining countdown tick. | `remaining = 0` |  | [`EREIGN.PAS:1922`](../../../../src/main/EREIGN.PAS#L1922) |
-| 5 | any state | initialize | `wave_feature` | Ready | Reset the replay counter while opening each sample during mixer initialization. | `remaining = 0` |  | [`WAVEFX.PAS:209`](../../../../src/main/WAVEFX.PAS#L209) |
+| 0 | Ready | play | `wave_feature && effects_feature && (requested == tracked \|\| (requested == 43 && tracked == 3) \|\| (requested == 44 && tracked == 2)) && replay_delay > 0` | Cooldown | Submit the effect on the least-recently-used channel and set the replay countdown. | `remaining = replay_delay` | `WaveMixPlay` | [`WAVEFX.PAS:249`](../../../../src/main/WAVEFX.PAS#L249) |
+| 1 | Ready | play | `wave_feature && effects_feature && (requested == tracked \|\| (requested == 43 && tracked == 3) \|\| (requested == 44 && tracked == 2)) && replay_delay == 0` | Ready | Submit the effect on the least-recently-used channel and set the replay countdown. | `remaining = replay_delay` | `WaveMixPlay` | [`WAVEFX.PAS:249`](../../../../src/main/WAVEFX.PAS#L249) |
+| 2 | Cooldown | play | `wave_feature && effects_feature && (requested == tracked \|\| (requested == 43 && tracked == 3) \|\| (requested == 44 && tracked == 2))` | Cooldown | Suppress repeated playback while the effect countdown is nonzero. |  |  | [`WAVEFX.PAS:239`](../../../../src/main/WAVEFX.PAS#L239) |
+| 3 | Cooldown | actor-tick | `remaining > 1` | Cooldown | Decrement a positive countdown with more than one tick left. | `remaining--` |  | [`EREIGN.PAS:1917`](../../../../src/main/EREIGN.PAS#L1917) |
+| 4 | Cooldown | actor-tick | `remaining == 1` | Ready | Reach zero on the last remaining countdown tick. | `remaining = 0` |  | [`EREIGN.PAS:1917`](../../../../src/main/EREIGN.PAS#L1917) |
+| 5 | any state | initialize | `wave_feature` | Ready | Reset the replay counter while opening each sample during mixer initialization. | `remaining = 0` |  | [`WAVEFX.PAS:212`](../../../../src/main/WAVEFX.PAS#L212) |
 
 ## Events
 

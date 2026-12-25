@@ -69,14 +69,14 @@
     {
       "from": "ready",
       "to": "route",
-      "src": "MAPTOOLS.PAS:171",
+      "src": "MAPTOOLS.PAS:169",
       "doc": "Read the active map tool before choosing a handler.",
       "event": "apply"
     },
     {
       "from": "route",
       "to": "terrain",
-      "src": "MAPTOOLS.PAS:172",
+      "src": "MAPTOOLS.PAS:170",
       "doc": "Raise the selected terrain vertex.",
       "guard": "mode == 6",
       "calls": [
@@ -86,7 +86,7 @@
     {
       "from": "route",
       "to": "terrain",
-      "src": "MAPTOOLS.PAS:173",
+      "src": "MAPTOOLS.PAS:171",
       "doc": "Lower the selected terrain vertex.",
       "guard": "mode == 7",
       "calls": [
@@ -96,7 +96,7 @@
     {
       "from": "route",
       "to": "returned",
-      "src": "MAPTOOLS.PAS:174",
+      "src": "MAPTOOLS.PAS:172",
       "doc": "Use the cursor map cell to demolish a tile or building.",
       "guard": "mode == 8",
       "calls": [
@@ -106,7 +106,7 @@
     {
       "from": "route",
       "to": "returned",
-      "src": "MAPTOOLS.PAS:187",
+      "src": "MAPTOOLS.PAS:185",
       "doc": "Refresh the hovered tile and request the selected sabotage item.",
       "guard": "mode == 21",
       "calls": [
@@ -116,7 +116,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:175",
+      "src": "MAPTOOLS.PAS:173",
       "doc": "Construction tool 9 delegates to the common placement routine for the active company.",
       "guard": "mode == 9",
       "calls": [
@@ -126,7 +126,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:176",
+      "src": "MAPTOOLS.PAS:174",
       "doc": "Construction tool 10 delegates to the common placement routine for the active company.",
       "guard": "mode == 10",
       "calls": [
@@ -136,7 +136,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:177",
+      "src": "MAPTOOLS.PAS:175",
       "doc": "Construction tool 11 delegates to the common placement routine for the active company.",
       "guard": "mode == 11",
       "calls": [
@@ -146,7 +146,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:178",
+      "src": "MAPTOOLS.PAS:176",
       "doc": "Construction tool 12 delegates to the common placement routine for the active company.",
       "guard": "mode == 12",
       "calls": [
@@ -156,7 +156,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:179",
+      "src": "MAPTOOLS.PAS:177",
       "doc": "Construction tool 13 delegates to the common placement routine for the active company.",
       "guard": "mode == 13",
       "calls": [
@@ -166,7 +166,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:180",
+      "src": "MAPTOOLS.PAS:178",
       "doc": "Construction tool 14 delegates to the common placement routine for the active company.",
       "guard": "mode == 14",
       "calls": [
@@ -176,7 +176,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:181",
+      "src": "MAPTOOLS.PAS:179",
       "doc": "Construction tool 15 delegates to the common placement routine for the active company.",
       "guard": "mode == 15",
       "calls": [
@@ -186,7 +186,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:183",
+      "src": "MAPTOOLS.PAS:181",
       "doc": "Construction tool 17 delegates to the common placement routine for the active company.",
       "guard": "mode == 17",
       "calls": [
@@ -196,7 +196,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:184",
+      "src": "MAPTOOLS.PAS:182",
       "doc": "Construction tool 18 delegates to the common placement routine for the active company.",
       "guard": "mode == 18",
       "calls": [
@@ -206,7 +206,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:185",
+      "src": "MAPTOOLS.PAS:183",
       "doc": "Construction tool 19 delegates to the common placement routine for the active company.",
       "guard": "mode == 19",
       "calls": [
@@ -216,7 +216,7 @@
     {
       "from": "route",
       "to": "build",
-      "src": "MAPTOOLS.PAS:186",
+      "src": "MAPTOOLS.PAS:184",
       "doc": "Construction tool 20 delegates to the common placement routine for the active company.",
       "guard": "mode == 20",
       "calls": [
@@ -226,35 +226,35 @@
     {
       "from": "route",
       "to": "returned",
-      "src": "MAPTOOLS.PAS:182",
+      "src": "MAPTOOLS.PAS:180",
       "doc": "Tool 16 has an explicit empty handler.",
       "guard": "mode == 16"
     },
     {
       "from": "route",
       "to": "returned",
-      "src": "MAPTOOLS.PAS:188",
+      "src": "MAPTOOLS.PAS:186",
       "doc": "Return without calling a tool for selectors outside this dispatch range.",
       "guard": "mode < 6 || mode > 21"
     },
     {
       "from": "build",
       "to": "ready",
-      "src": "MAPTOOLS.PAS:107",
+      "src": "MAPTOOLS.PAS:105",
       "doc": "Allow another map action after the construction routine returns.",
       "event": "next"
     },
     {
       "from": "terrain",
       "to": "ready",
-      "src": "MAPTOOLS.PAS:76",
+      "src": "MAPTOOLS.PAS:74",
       "doc": "Allow another map action after the terrain routine returns.",
       "event": "next"
     },
     {
       "from": "returned",
       "to": "ready",
-      "src": "MAPTOOLS.PAS:189",
+      "src": "MAPTOOLS.PAS:187",
       "doc": "Allow another independent dispatch after the current action returns.",
       "event": "next"
     }
@@ -283,7 +283,7 @@
     }
   ],
   "notes": [
-    "SCHIRM.PAS:957 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations."
+    "SCHIRM.PAS:886 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations."
   ],
   "parent": "world-overview",
   "level": 2,

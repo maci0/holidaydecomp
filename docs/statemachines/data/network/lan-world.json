@@ -141,14 +141,14 @@
     {
       "to": "header",
       "doc": "Set the initial diagnostic and begin checking the header.",
-      "src": "LANWORLD.PAS:900",
+      "src": "LANWORLD.PAS:873",
       "from": "ready",
       "event": "snapshot"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the header validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:901",
+      "src": "LANWORLD.PAS:874",
       "from": "header",
       "guard": "!HeaderValid",
       "returns": "False"
@@ -156,14 +156,14 @@
     {
       "to": "status",
       "doc": "Continue to status after the header checks pass.",
-      "src": "LANWORLD.PAS:915",
+      "src": "LANWORLD.PAS:888",
       "from": "header",
       "guard": "HeaderValid"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the status validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:916",
+      "src": "LANWORLD.PAS:889",
       "from": "status",
       "guard": "!StatusValid",
       "returns": "False"
@@ -171,14 +171,14 @@
     {
       "to": "finance",
       "doc": "Continue to finance after the status checks pass.",
-      "src": "LANWORLD.PAS:932",
+      "src": "LANWORLD.PAS:905",
       "from": "status",
       "guard": "StatusValid"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the finance validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:936",
+      "src": "LANWORLD.PAS:909",
       "from": "finance",
       "guard": "!FinanceValid",
       "returns": "False"
@@ -186,14 +186,14 @@
     {
       "to": "grid",
       "doc": "Continue to grid after the finance checks pass.",
-      "src": "LANWORLD.PAS:948",
+      "src": "LANWORLD.PAS:921",
       "from": "finance",
       "guard": "FinanceValid"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the grid validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:966",
+      "src": "LANWORLD.PAS:939",
       "from": "grid",
       "guard": "!GridValid",
       "returns": "False"
@@ -201,14 +201,14 @@
     {
       "to": "lists",
       "doc": "Continue to lists after the grid checks pass.",
-      "src": "LANWORLD.PAS:985",
+      "src": "LANWORLD.PAS:958",
       "from": "grid",
       "guard": "GridValid"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the lists validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:995",
+      "src": "LANWORLD.PAS:968",
       "from": "lists",
       "guard": "!ListsValid",
       "returns": "False"
@@ -216,14 +216,14 @@
     {
       "to": "allocate",
       "doc": "Continue to allocate after the lists checks pass.",
-      "src": "LANWORLD.PAS:1052",
+      "src": "LANWORLD.PAS:1025",
       "from": "lists",
       "guard": "ListsValid"
     },
     {
       "to": "install",
       "doc": "Free the current lists and transfer ownership from the completed temporary lists.",
-      "src": "LANWORLD.PAS:1101",
+      "src": "LANWORLD.PAS:1074",
       "from": "allocate",
       "event": "lists-ready",
       "calls": [
@@ -236,7 +236,7 @@
     {
       "to": "applied",
       "doc": "Install the changed tiles, game fields and finance, then clear the rejection reason.",
-      "src": "LANWORLD.PAS:1143",
+      "src": "LANWORLD.PAS:1116",
       "from": "install",
       "event": "install-world",
       "calls": [

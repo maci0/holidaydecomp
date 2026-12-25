@@ -117,7 +117,7 @@
       "from": "idle",
       "to": "repeat",
       "doc": "Step by -1 and arm animation-based repeat for the pressed region.",
-      "src": "SCHIRM.PAS:641",
+      "src": "SCHIRM.PAS:571",
       "event": "left-press",
       "guard": "hit == 1",
       "actions": [
@@ -131,7 +131,7 @@
       "from": "idle",
       "to": "repeat",
       "doc": "Step by -16 and arm animation-based repeat for the pressed region.",
-      "src": "SCHIRM.PAS:656",
+      "src": "SCHIRM.PAS:586",
       "event": "left-press",
       "guard": "hit == 2",
       "actions": [
@@ -145,7 +145,7 @@
       "from": "idle",
       "to": "repeat",
       "doc": "Step by 16 and arm animation-based repeat for the pressed region.",
-      "src": "SCHIRM.PAS:662",
+      "src": "SCHIRM.PAS:592",
       "event": "left-press",
       "guard": "hit == 3",
       "actions": [
@@ -159,7 +159,7 @@
       "from": "idle",
       "to": "repeat",
       "doc": "Step by 1 and arm animation-based repeat for the pressed region.",
-      "src": "SCHIRM.PAS:651",
+      "src": "SCHIRM.PAS:581",
       "event": "left-press",
       "guard": "hit == 4",
       "actions": [
@@ -173,7 +173,7 @@
       "from": "idle",
       "to": "dragging",
       "doc": "Grab the thumb and retain the pointer offset within it.",
-      "src": "SCHIRM.PAS:667",
+      "src": "SCHIRM.PAS:597",
       "event": "left-press",
       "guard": "hit == 5"
     },
@@ -181,7 +181,7 @@
       "from": "dragging",
       "to": "dragging",
       "doc": "Apply the retail movement derived from the change in thumb offset.",
-      "src": "SCHIRM.PAS:689",
+      "src": "SCHIRM.PAS:619",
       "event": "pointer-move",
       "guard": "leftHeld && interior && !hd",
       "calls": [
@@ -192,7 +192,7 @@
       "from": "dragging",
       "to": "dragging",
       "doc": "Apply the HD drag calculation to the current pointer position.",
-      "src": "SCHIRM.PAS:679",
+      "src": "SCHIRM.PAS:609",
       "event": "pointer-move",
       "guard": "leftHeld && hd",
       "calls": [
@@ -204,7 +204,7 @@
       "from": "dragging",
       "to": "idle",
       "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat.",
-      "src": "SCHIRM.PAS:718",
+      "src": "SCHIRM.PAS:648",
       "event": "release",
       "actions": [
         "timerTag = 0"
@@ -214,7 +214,7 @@
       "from": "repeat",
       "to": "idle",
       "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat.",
-      "src": "SCHIRM.PAS:718",
+      "src": "SCHIRM.PAS:648",
       "event": "release",
       "actions": [
         "timerTag = 0"

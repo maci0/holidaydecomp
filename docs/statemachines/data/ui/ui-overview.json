@@ -10,7 +10,7 @@
   "sources": [
     {
       "file": "src/main/BAUMENU.PAS",
-      "function": "ShowBuildMenuForActiveTool",
+      "function": "TBaumenue.ShowBuildMenuForActiveTool",
       "basis": "source"
     },
     {
@@ -30,7 +30,7 @@
     },
     {
       "file": "src/main/INFOBOXU.PAS",
-      "function": "DispatchInfoBoxAction",
+      "function": "TInfobox2.DispatchInfoBoxAction",
       "basis": "source"
     },
     {
@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1198",
+      "src": "BAUMENU.PAS:1182",
       "event": "visit-build-menu"
     },
     {
@@ -269,21 +269,21 @@
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:963",
+      "src": "SCHIRM.PAS:892",
       "event": "visit-info-box"
     },
     {
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1229",
+      "src": "INFOBOXU.PAS:1123",
       "event": "visit-building-overview"
     },
     {
       "from": "main-map",
       "to": "options",
       "doc": "Open Options and acquire control of other windows.",
-      "src": "OPTIONEN.PAS:579",
+      "src": "OPTIONEN.PAS:577",
       "event": "visit-options"
     },
     {
@@ -304,42 +304,42 @@
       "from": "main-map",
       "to": "context-hints",
       "doc": "Request a caption from the context hint form.",
-      "src": "HELP.PAS:71",
+      "src": "HELP.PAS:70",
       "event": "visit-context-hints"
     },
     {
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:233",
+      "src": "SCHIRM.PAS:164",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:632",
+      "src": "SCHIRM.PAS:562",
       "event": "visit-vertical-scrollbar"
     },
     {
       "from": "main-map",
       "to": "common-text",
       "doc": "Load the shared caption and hint resources.",
-      "src": "COMMONTX.PAS:82",
+      "src": "COMMONTX.PAS:76",
       "event": "visit-common-text"
     },
     {
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1778",
+      "src": "SCHIRM.PAS:1665",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1301",
+      "src": "SCHIRM.PAS:1207",
       "event": "visit-main-animation-timer"
     }
   ],

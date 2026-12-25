@@ -65,7 +65,7 @@
     },
     {
       "file": "src/main/LADEN.PAS",
-      "function": "QueueSelectedMapLoad",
+      "function": "TLadenForm.QueueSelectedMapLoad",
       "basis": "source"
     }
   ],
@@ -105,7 +105,7 @@
       "role": "output",
       "type": "bool",
       "init": 0,
-      "doc": "THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:242)."
+      "doc": "THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:250)."
     }
   ],
   "events": [
@@ -289,7 +289,7 @@
         "CloseMapLoader"
       ],
       "doc": "Cancel in the load dialog re-enables the start form; it was opened from free-game setup, so that setup is shown again.",
-      "src": "LADEN.PAS:121"
+      "src": "LADEN.PAS:129"
     },
     {
       "from": "load-dialog",
@@ -301,7 +301,7 @@
         "CloseMapLoader"
       ],
       "doc": "Cancel leaves MAP.StartScenarioModeActive untouched, so a dialog opened from scenario setup returns to scenario setup.",
-      "src": "LADEN.PAS:121"
+      "src": "LADEN.PAS:129"
     },
     {
       "from": "load-dialog",
@@ -311,7 +311,7 @@
         "load_map = 1"
       ],
       "doc": "The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag.",
-      "src": "LADEN.PAS:242"
+      "src": "LADEN.PAS:250"
     },
     {
       "from": "free-game",
@@ -343,13 +343,13 @@
         "Application.Terminate"
       ],
       "doc": "Alt+F4 on the start form also terminates, from either mode.",
-      "src": "START.PAS:1694"
+      "src": "START.PAS:1663"
     }
   ],
   "notes": [
     "Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1572); German retail handles only toggles 1 to 6.",
     "Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:559-583) and Start calls InitializeLanCompanies; those paths are not modelled.",
     "TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:377, START.PAS:1050).",
-    "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:121, load at LADEN.PAS:242, which also clears ScenarioModeFlag (LADEN.PAS:243)."
+    "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:129, load at LADEN.PAS:250, which also clears ScenarioModeFlag (LADEN.PAS:251)."
   ]
 }

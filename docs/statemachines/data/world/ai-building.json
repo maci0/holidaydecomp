@@ -87,7 +87,7 @@
     {
       "from": "starting-island",
       "to": "building-choice",
-      "src": "BAUEN.PAS:1081",
+      "src": "BAUEN.PAS:1093",
       "doc": "An available starter island allows the first building choice.",
       "event": "advance",
       "guard": "!bankrupt && found",
@@ -103,7 +103,7 @@
     {
       "from": "starting-island",
       "to": "starting-island",
-      "src": "BAUEN.PAS:1081",
+      "src": "BAUEN.PAS:1093",
       "doc": "Keep looking on future steps when no starting island is available.",
       "event": "advance",
       "guard": "!bankrupt && !found",
@@ -114,7 +114,7 @@
     {
       "from": "category",
       "to": "building-choice",
-      "src": "BAUEN.PAS:1116",
+      "src": "BAUEN.PAS:1128",
       "doc": "Choose a category before selecting a concrete building kind.",
       "event": "advance",
       "guard": "!bankrupt",
@@ -125,7 +125,7 @@
     {
       "from": "building-choice",
       "to": "seed",
-      "src": "BAUEN.PAS:1122",
+      "src": "BAUEN.PAS:1134",
       "doc": "A selected building receives a fresh seed search budget.",
       "event": "advance",
       "guard": "!bankrupt && found",
@@ -139,7 +139,7 @@
     {
       "from": "building-choice",
       "to": "category",
-      "src": "BAUEN.PAS:1129",
+      "src": "BAUEN.PAS:1141",
       "doc": "Missing choices send the outer task to its wait state.",
       "event": "advance",
       "guard": "!bankrupt && !found",
@@ -153,7 +153,7 @@
     {
       "from": "seed",
       "to": "route-start",
-      "src": "BAUEN.PAS:1143",
+      "src": "BAUEN.PAS:1155",
       "doc": "An exhausted seed search switches to road-start work and normally returns control to the planner.",
       "event": "advance",
       "guard": "!bankrupt && seedAttempts >= budget && task != 1",
@@ -165,7 +165,7 @@
     {
       "from": "seed",
       "to": "route-start",
-      "src": "BAUEN.PAS:1141",
+      "src": "BAUEN.PAS:1153",
       "doc": "The special build task keeps its mode when the seed budget expires.",
       "event": "advance",
       "guard": "!bankrupt && seedAttempts >= budget && task == 1",
@@ -176,7 +176,7 @@
     {
       "from": "seed",
       "to": "site",
-      "src": "BAUEN.PAS:1145",
+      "src": "BAUEN.PAS:1157",
       "doc": "A prepared seed enables the local footprint search.",
       "event": "advance",
       "guard": "!bankrupt && seedAttempts < budget && found",
@@ -190,7 +190,7 @@
     {
       "from": "seed",
       "to": "seed",
-      "src": "BAUEN.PAS:1145",
+      "src": "BAUEN.PAS:1157",
       "doc": "A seed failure uses one attempt and retries later.",
       "event": "advance",
       "guard": "!bankrupt && seedAttempts < budget && !found",
@@ -204,7 +204,7 @@
     {
       "from": "site",
       "to": "construct",
-      "src": "BAUEN.PAS:1151",
+      "src": "BAUEN.PAS:1163",
       "doc": "A footprint found near the seed starts a fresh placement attempt.",
       "event": "advance",
       "guard": "!bankrupt && found",
@@ -218,7 +218,7 @@
     {
       "from": "site",
       "to": "seed",
-      "src": "BAUEN.PAS:1157",
+      "src": "BAUEN.PAS:1169",
       "doc": "A failed footprint search goes back to the seed search.",
       "event": "advance",
       "guard": "!bankrupt && !found",
@@ -229,7 +229,7 @@
     {
       "from": "construct",
       "to": "route-start",
-      "src": "BAUEN.PAS:1166",
+      "src": "BAUEN.PAS:1178",
       "doc": "The first build before road coverage sends the company to find a road start.",
       "event": "advance",
       "guard": "!bankrupt && result == 0 && beforeCoverage",
@@ -245,7 +245,7 @@
     {
       "from": "construct",
       "to": "category",
-      "src": "BAUEN.PAS:1174",
+      "src": "BAUEN.PAS:1186",
       "doc": "After a regular successful placement the company returns to planning.",
       "event": "advance",
       "guard": "!bankrupt && result == 0 && !beforeCoverage",
@@ -260,7 +260,7 @@
     {
       "from": "construct",
       "to": "level-site",
-      "src": "BAUEN.PAS:1182",
+      "src": "BAUEN.PAS:1194",
       "doc": "The initial level-ground rejection triggers footprint work.",
       "event": "advance",
       "guard": "!bankrupt && result == 20 && attempts == 0",
@@ -274,7 +274,7 @@
     {
       "from": "construct",
       "to": "equalize-height",
-      "src": "BAUEN.PAS:1183",
+      "src": "BAUEN.PAS:1195",
       "doc": "The initial uneven-terrain rejection triggers height equalization.",
       "event": "advance",
       "guard": "!bankrupt && result == 12 && attempts == 0",
@@ -288,7 +288,7 @@
     {
       "from": "construct",
       "to": "seed",
-      "src": "BAUEN.PAS:1178",
+      "src": "BAUEN.PAS:1190",
       "doc": "A repeated rejection or an unrelated failure sends the actor back to the seed search.",
       "event": "advance",
       "guard": "!bankrupt && result != 0 && (attempts >= 1 || (result != 20 && result != 12))",
@@ -302,7 +302,7 @@
     {
       "from": "level-site",
       "to": "construct",
-      "src": "BAUEN.PAS:1191",
+      "src": "BAUEN.PAS:1203",
       "doc": "Completion lets the actor retry construction on the adjusted site.",
       "event": "advance",
       "guard": "!bankrupt && found",
@@ -313,7 +313,7 @@
     {
       "from": "level-site",
       "to": "level-site",
-      "src": "BAUEN.PAS:1191",
+      "src": "BAUEN.PAS:1203",
       "doc": "Continue footprint leveling on subsequent building steps.",
       "event": "advance",
       "guard": "!bankrupt && !found",
@@ -324,7 +324,7 @@
     {
       "from": "equalize-height",
       "to": "construct",
-      "src": "BAUEN.PAS:1197",
+      "src": "BAUEN.PAS:1209",
       "doc": "Completion lets the actor retry construction on the adjusted site.",
       "event": "advance",
       "guard": "!bankrupt && found",
@@ -335,7 +335,7 @@
     {
       "from": "equalize-height",
       "to": "equalize-height",
-      "src": "BAUEN.PAS:1197",
+      "src": "BAUEN.PAS:1209",
       "doc": "Continue footprint leveling on subsequent building steps.",
       "event": "advance",
       "guard": "!bankrupt && !found",
@@ -346,7 +346,7 @@
     {
       "from": "route-start",
       "to": "route",
-      "src": "BAUEN.PAS:1229",
+      "src": "BAUEN.PAS:1241",
       "doc": "An eligible road point lets route extension run on the next step.",
       "event": "advance",
       "guard": "!bankrupt && roadAttempts < 20 && found",
@@ -360,7 +360,7 @@
     {
       "from": "route-start",
       "to": "route-start",
-      "src": "BAUEN.PAS:1229",
+      "src": "BAUEN.PAS:1241",
       "doc": "A failed road-point search consumes one of the twenty tries.",
       "event": "advance",
       "guard": "!bankrupt && roadAttempts < 20 && !found",
@@ -374,7 +374,7 @@
     {
       "from": "route-start",
       "to": "change-island",
-      "src": "BAUEN.PAS:1234",
+      "src": "BAUEN.PAS:1246",
       "doc": "After twenty searches the company starts looking for a different island.",
       "event": "advance",
       "guard": "!bankrupt && roadAttempts >= 20",
@@ -385,7 +385,7 @@
     {
       "from": "route",
       "to": "route",
-      "src": "BAUEN.PAS:1203",
+      "src": "BAUEN.PAS:1215",
       "doc": "A player drag preview suppresses route work for this step.",
       "event": "advance",
       "guard": "!bankrupt && drag"
@@ -393,7 +393,7 @@
     {
       "from": "route",
       "to": "route-start",
-      "src": "BAUEN.PAS:1221",
+      "src": "BAUEN.PAS:1233",
       "doc": "An unsuccessful route extension asks for a different starting point.",
       "event": "advance",
       "guard": "!bankrupt && !drag && !found",
@@ -404,7 +404,7 @@
     {
       "from": "route",
       "to": "seed",
-      "src": "BAUEN.PAS:1213",
+      "src": "BAUEN.PAS:1225",
       "doc": "The special building task resumes its seed search after extending the road.",
       "event": "advance",
       "guard": "!bankrupt && !drag && found && task == 1",
@@ -420,7 +420,7 @@
     {
       "from": "route",
       "to": "category",
-      "src": "BAUEN.PAS:1208",
+      "src": "BAUEN.PAS:1220",
       "doc": "Other road completions send the company back to its planner.",
       "event": "advance",
       "guard": "!bankrupt && !drag && found && task != 1",
@@ -436,7 +436,7 @@
     {
       "from": "change-island",
       "to": "building-choice",
-      "src": "BAUEN.PAS:1092",
+      "src": "BAUEN.PAS:1104",
       "doc": "A different island opens a new pre-coverage building cycle.",
       "event": "advance",
       "guard": "!bankrupt && found",
@@ -453,7 +453,7 @@
     {
       "from": "change-island",
       "to": "change-island",
-      "src": "BAUEN.PAS:1102",
+      "src": "BAUEN.PAS:1114",
       "doc": "An unsuccessful island search consumes a retry.",
       "event": "advance",
       "guard": "!bankrupt && !found && islandFailures < 99",
@@ -467,7 +467,7 @@
     {
       "from": "change-island",
       "to": "building-choice",
-      "src": "BAUEN.PAS:1103",
+      "src": "BAUEN.PAS:1115",
       "doc": "After one hundred failures the company starts a new building cycle anyway.",
       "event": "advance",
       "guard": "!bankrupt && !found && islandFailures >= 99",
@@ -484,7 +484,7 @@
     {
       "from": "*",
       "to": "*",
-      "src": "BAUEN.PAS:1075",
+      "src": "BAUEN.PAS:1087",
       "doc": "A bankruptcy event prevents further building work on this invocation.",
       "event": "advance",
       "guard": "bankrupt"

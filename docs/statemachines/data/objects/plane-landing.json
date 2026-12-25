@@ -169,7 +169,7 @@
         "approach_step = approach_step + 1"
       ],
       "doc": "Next waypoint of the approach.",
-      "src": "EREIGN.PAS:1315"
+      "src": "EREIGN.PAS:1310"
     },
     {
       "from": "approach",
@@ -180,7 +180,7 @@
         "approach_step = 26"
       ],
       "doc": "Final waypoint at a free gate: the gate is reserved and descent begins.",
-      "src": "EREIGN.PAS:1325"
+      "src": "EREIGN.PAS:1320"
     },
     {
       "from": "approach",
@@ -191,14 +191,14 @@
         "approach_step = 0"
       ],
       "doc": "Gate taken: the plane goes round and restarts the approach at selector 0.",
-      "src": "EREIGN.PAS:1335"
+      "src": "EREIGN.PAS:1330"
     },
     {
       "from": "approach",
       "to": "departing",
       "event": "frame",
       "doc": "Not over an airport gate: the plane gives up and leaves for the nearest corner.",
-      "src": "EREIGN.PAS:1349"
+      "src": "EREIGN.PAS:1344"
     },
     {
       "from": "descending",
@@ -209,7 +209,7 @@
         "elevation = max(0, elevation - 3)"
       ],
       "doc": "Still above the runway.",
-      "src": "EREIGN.PAS:1654"
+      "src": "EREIGN.PAS:1649"
     },
     {
       "from": "descending",
@@ -224,7 +224,7 @@
         "ANIM.RemoveActorSlot"
       ],
       "doc": "Ground reached outside an airport: explosion and removal.",
-      "src": "EREIGN.PAS:1736"
+      "src": "EREIGN.PAS:1731"
     },
     {
       "from": "descending",
@@ -238,7 +238,7 @@
         "SOUND.HasSabotageKindAtPosition"
       ],
       "doc": "Touchdown (sound 18) at the runway end of a soaped runway.",
-      "src": "EREIGN.PAS:1684"
+      "src": "EREIGN.PAS:1679"
     },
     {
       "from": "descending",
@@ -249,7 +249,7 @@
         "elevation = 0"
       ],
       "doc": "Normal touchdown at the runway end.",
-      "src": "EREIGN.PAS:1696"
+      "src": "EREIGN.PAS:1691"
     },
     {
       "from": "descending",
@@ -259,7 +259,7 @@
         "elevation = 0"
       ],
       "doc": "Touched down on airport ground but not on the runway end variant: elevation is snapped to ground and the plane keeps its selector.",
-      "src": "EREIGN.PAS:1665"
+      "src": "EREIGN.PAS:1660"
     },
     {
       "from": "rolling",
@@ -270,14 +270,14 @@
         "wait = 0"
       ],
       "doc": "Roll-out animation finished.",
-      "src": "EREIGN.PAS:1298"
+      "src": "EREIGN.PAS:1293"
     },
     {
       "from": "rolling",
       "to": "rolling",
       "event": "frame",
       "doc": "The plane taxis towards its stand.",
-      "src": "EREIGN.PAS:1744"
+      "src": "EREIGN.PAS:1739"
     },
     {
       "from": "parked",
@@ -288,7 +288,7 @@
         "OBJEKT.GetNearestMapCorner"
       ],
       "doc": "After more than 100 frames the plane heads for the nearest map corner.",
-      "src": "EREIGN.PAS:1815"
+      "src": "EREIGN.PAS:1810"
     },
     {
       "from": "parked",
@@ -298,7 +298,7 @@
         "wait = wait + 1"
       ],
       "doc": "Waiting on the stand.",
-      "src": "EREIGN.PAS:1269"
+      "src": "EREIGN.PAS:1264"
     },
     {
       "from": "climbing",
@@ -309,7 +309,7 @@
         "elevation = elevation + 3"
       ],
       "doc": "Lift-off on the ascent tile: the gate and tile are released, sound 24.",
-      "src": "EREIGN.PAS:1779"
+      "src": "EREIGN.PAS:1774"
     },
     {
       "from": "climbing",
@@ -317,7 +317,7 @@
       "event": "frame",
       "guard": "!above_ground",
       "doc": "On the ground but not yet at the ascent tile: the plane keeps rolling.",
-      "src": "EREIGN.PAS:1763"
+      "src": "EREIGN.PAS:1758"
     },
     {
       "from": "climbing",
@@ -328,7 +328,7 @@
         "elevation = 220"
       ],
       "doc": "Cruise height reached.",
-      "src": "EREIGN.PAS:1798"
+      "src": "EREIGN.PAS:1793"
     },
     {
       "from": "climbing",
@@ -338,14 +338,14 @@
         "elevation = elevation + 3"
       ],
       "doc": "Climbing 3 pixels per frame.",
-      "src": "EREIGN.PAS:1793"
+      "src": "EREIGN.PAS:1788"
     },
     {
       "from": "departing",
       "to": "departing",
       "event": "frame",
       "doc": "Flying towards the corner; the exit is handled by code not traced here.",
-      "src": "EREIGN.PAS:1269"
+      "src": "EREIGN.PAS:1264"
     },
     {
       "from": "skidding",
@@ -359,22 +359,22 @@
         "ANIM.RemoveActorSlot"
       ],
       "doc": "The skid ends: the soap countdown is shortened, the plane explodes one tile further on and that tile or building is demolished.",
-      "src": "EREIGN.PAS:1889"
+      "src": "EREIGN.PAS:1884"
     },
     {
       "from": "skidding",
       "to": "skidding",
       "event": "frame",
       "doc": "Sliding; selectors 61 and 62 have empty arms and wait for the motion range to end.",
-      "src": "EREIGN.PAS:1740"
+      "src": "EREIGN.PAS:1735"
     }
   ],
   "notes": [
     "Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).",
-    "The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1889).",
-    "EREIGN.PAS:1550 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.",
+    "The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1884).",
+    "EREIGN.PAS:1545 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.",
     "Removal after departing (selector 30) is not traced in this slice.",
-    "The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:867); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:861).",
-    "Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1250) holds for both."
+    "The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:871); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:865).",
+    "Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1244) holds for both."
   ]
 }

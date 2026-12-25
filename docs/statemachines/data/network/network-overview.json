@@ -297,7 +297,7 @@
     {
       "to": "lan-outcome",
       "doc": "Evaluate match outcome from calendar and company finances.",
-      "src": "ABRECHNE.PAS:402",
+      "src": "ABRECHNE.PAS:357",
       "from": "lan",
       "event": "lan-outcome",
       "calls": [
@@ -307,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1333",
+      "src": "MONITOR.PAS:1336",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -347,7 +347,7 @@
     {
       "to": "lan-sound",
       "doc": "The host passes the island's sounds on to the guest.",
-      "src": "WAVEFX.PAS:229",
+      "src": "WAVEFX.PAS:232",
       "from": "lan",
       "event": "lan-sound",
       "calls": [
