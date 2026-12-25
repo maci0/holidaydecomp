@@ -92,22 +92,20 @@ end;
 procedure ChangeFigures(var Figures: TLanFigures);
 var
   Old: TLanFigures;
-  Slot, I, Count: Integer;
+  Slot, I: Integer;
   Part: TLanFigurePart;
 begin
   Old := Figures;
-  Figures := nil;
-  SetLength(Figures, LastLanSlot + 1);
-  Count := 0;
+  Figures.Count := 0;
   I := 0;
   for Slot := 0 to LastLanSlot do
   begin
-    if (I < Length(Old)) and (Old[I].Slot = Slot) then
+    if (I < Old.Count) and (Old.Items[I].Slot = Slot) then
     begin
-      Figures[Count] := Old[I];
+      Figures.Items[Figures.Count] := Old.Items[I];
       Inc(I);
       if Random(100) = 0 then Continue;
-      with Figures[Count] do
+      with Figures.Items[Figures.Count] do
       begin
         Value := (Value + 1) mod 8;
         Inc(Parts[fpPixelX], Parts[fpSelector]);
@@ -116,40 +114,70 @@ begin
         if Random(30) = 0 then Value := Random(MaxInt) - Random(MaxInt);
         if Random(20) = 0 then Parts[TLanFigurePart(Random(9))] := SmallInt(Random(65536));
       end;
-      Inc(Count);
+      Inc(Figures.Count);
     end
     else if Random(1200) = 0 then
     begin
-      Figures[Count].Slot := Slot;
-      Figures[Count].Kind := Random(LastLanKind + 1);
-      for Part := Low(Part) to High(Part) do Figures[Count].Parts[Part] := Random(8);
-      Inc(Count);
+      FillChar(Figures.Items[Figures.Count], SizeOf(TLanFigure), 0);
+      Figures.Items[Figures.Count].Slot := Slot;
+      Figures.Items[Figures.Count].Kind := Random(LastLanKind + 1);
+      for Part := Low(Part) to High(Part) do Figures.Items[Figures.Count].Parts[Part] := Random(8);
+      Inc(Figures.Count);
     end;
   end;
-  SetLength(Figures, Count);
+end;
+
+const
+  LongestGroup = 5;
+
+type
+  TTickedFigures = record
+    Figures: TLanFigures;
+    Tick: TLanTick;
+  end;
+
+function SomeTick: TLanTick;
+var
+  I: Integer;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.NewDay := Random(6) = 0;
+  if Random(3) = 0 then Result.SoundCount := Random(MaxTickSounds + 1);
+  for I := 0 to Result.SoundCount - 1 do
+    with Result.Sounds[I] do
+    begin
+      Effect := Random(256);
+      TileX := Random(256);
+      TileY := Random(256);
+    end;
 end;
 
 { Damaged messages may decode to something, but must only fail with ELanData. }
-procedure CheckDamaged(Body: AnsiString; const Baseline: AnsiString);
+procedure CheckDamaged(Body: AnsiString);
 var
   Victim: TLanCoder;
-  World: AnsiString;
-  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report: TLanReport;
+  None: TLanWorld;
   I: Integer;
 begin
   for I := 0 to Random(4) do if Body <> '' then Body[1 + Random(Length(Body))] := Char(Random(256));
   if (Body <> '') and (Random(2) = 0) then SetLength(Body, Random(Length(Body)));
+  FillChar(None, SizeOf(None), 0);
   Victim := TLanCoder.Create;
   try
     try
       Victim.StartDecoding(Body);
-      Victim.CodeWorld(World, Baseline);
-      Require((Length(World) >= ListsAt) and (PChar(World)[Length(World)] = #0), 'No write past the world');
-      for I := 1 to 5 do
+      I := 0;
+      while (I < 100) and Victim.CodeTick(nil, Tick) do
       begin
-        Victim.CodeFigures(Figures, World, Odd(I));
-        Require(Length(Figures) <= 2 * (LastLanSlot + 1), 'Figures stay inside the limits');
+        Require((Victim.Figures^.Count >= 0) and (Victim.Figures^.Count <= LastLanSlot + 1), 'Figures stay inside the limits');
+        Require(Tick.SoundCount <= MaxTickSounds, 'Sounds stay inside the limits');
+        Inc(I);
       end;
+      Victim.CodeReport(Report, None, nil);
+      if Victim.HasWorld then
+        Require(Length(Victim.CopyWorld) = Victim.WorldBytes, 'A damaged world is a whole one');
       Victim.FinishDecoding;
     except
       on ELanData do;
@@ -159,64 +187,186 @@ begin
   end;
 end;
 
-{ One coder pair carries many messages, as a connection does. }
+procedure CheckChangedCells(const Old, New: AnsiString);
+var
+  Cells: ^TLanCells;
+  Listed, Cell, Grid, Count: Integer;
+  Changed: Boolean;
+begin
+  System.New(Cells);
+  try
+    Listed := ListChangedCells(WorldIn(Old).Grids, WorldIn(New).Grids, Cells^);
+    Count := 0;
+    for Cell := 0 to LanCells - 1 do
+    begin
+      Changed := False;
+      for Grid := 0 to 6 do
+        Changed := Changed or (Old[1 + MapAt + Grid * LanCells + Cell] <> New[1 + MapAt + Grid * LanCells + Cell]);
+      if not Changed then Continue;
+      Require((Count < Listed) and (Cells^[Count] = Cell), 'Changed cells are listed');
+      Inc(Count);
+    end;
+    Require(Count = Listed, 'Only changed cells are listed');
+  finally
+    Dispose(Cells);
+  end;
+end;
+
+{ One figure walks on in regular steps. }
+procedure CheckForesight;
+const
+  Near: TLanView = (TileX: 100; TileY: 100; Sum: 20; Difference: 20; Ratings: False; WholeMap: False; Everything: False);
+  Far: TLanView = (TileX: 200; TileY: 30; Sum: 20; Difference: 20; Ratings: False; WholeMap: False; Everything: False);
+var
+  Coder: TLanCoder;
+  Figures, Moved: PLanFigures;
+  Tick: TLanTick;
+  I: Integer;
+
+  procedure Walk;
+  begin
+    with Figures^.Items[0] do
+    begin
+      Value := (Value + 1) mod 8;
+      Inc(Parts[fpPixelX], 2);
+    end;
+  end;
+
+begin
+  Coder := TLanCoder.Create;
+  New(Figures);
+  New(Moved);
+  try
+    FillChar(Figures^, SizeOf(Figures^), 0);
+    FillChar(Tick, SizeOf(Tick), 0);
+    Figures^.Count := 1;
+    Figures^.Items[0].Kind := 1;
+    Figures^.Items[0].Parts[fpTileX] := 100;
+    Figures^.Items[0].Parts[fpTileY] := 100;
+    Coder.StartEncoding;
+    for I := 1 to 60 do
+    begin
+      Walk;
+      Coder.CodeTick(Figures, Tick);
+    end;
+    for I := 1 to 5 do
+    begin
+      Walk;
+      Coder.Foresee;
+      Require(LookAlike(Coder.Figures^, Figures^, Near), 'A regular walk is foreseen');
+    end;
+    Require((Coder.Foreseen = 5) and (Coder.ForeseenDays = 0), 'Foreseen ticks are counted');
+    Moved^ := Figures^;
+    Inc(Moved^.Items[0].Parts[fpPixelX]);
+    Require(not LookAlike(Moved^, Figures^, Near), 'A player sees another step');
+    Require(LookAlike(Moved^, Figures^, Far), 'A player far away does not');
+    Moved^.Count := 0;
+    Require(not LookAlike(Moved^, Figures^, Near) and not LookAlike(Figures^, Moved^, Near), 'A player sees a figure come and go');
+    Require(Sees(Near, 100, 100) and not Sees(Near, 200, 30), 'A view has its limits');
+    Coder.ForgetForeseen;
+    Require((Coder.Foreseen = 0) and not LookAlike(Coder.Figures^, Figures^, Near), 'Foreseen ticks are taken back');
+  finally
+    Dispose(Moved);
+    Dispose(Figures);
+    Coder.Free;
+  end;
+end;
+
+{ One coder pair carries many messages, as a connection does. The receiver foresees ticks between them, and a second one others. }
 procedure CheckCoder;
 var
-  Round, I, Steps, Count: Integer;
-  World, Baseline, GuestBaseline, Decoded, Body: AnsiString;
-  Sender, Receiver: TLanCoder;
-  Ticks: array[1..4] of TLanFigures;
-  Figures, Got: TLanFigures;
+  Round, I, Steps, Growths: Integer;
+  World, Before, Body: AnsiString;
+  Sender, Receiver, Mirror: TLanCoder;
+  Ticks: array[1..LongestGroup] of ^TTickedFigures;
+  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report, Got: TLanReport;
+  None: TLanWorld;
 begin
   Sender := TLanCoder.Create;
   Receiver := TLanCoder.Create;
+  Mirror := TLanCoder.Create;
+  FillChar(None, SizeOf(None), 0);
+  for I := 1 to LongestGroup do New(Ticks[I]);
   try
     World := FirstWorld;
+    Before := '';
+    Growths := 0;
+    Figures.Count := 0;
     for Round := 1 to 400 do
     begin
+      Steps := Random(LongestGroup + 1);
       Sender.StartEncoding;
-      Sender.Serial(Round * 5000000);
-      Sender.CodeWorld(World, Baseline);
-      Steps := Random(5);
       for I := 1 to Steps do
       begin
         ChangeFigures(Figures);
-        Ticks[I] := Copy(Figures);
-        Sender.CodeFigures(Ticks[I], World, Sender.Flag(LanFiguresTicked, I < 4));
+        Ticks[I]^.Figures := Figures;
+        Ticks[I]^.Tick := SomeTick;
+        Require(Sender.CodeTick(@Ticks[I]^.Figures, Ticks[I]^.Tick), 'A tick is coded');
       end;
+      Require(not Sender.CodeTick(nil, Tick), 'The last tick is coded');
+      Report.Turn := Random(3) * 5000000;
+      Report.Answered := Random(2) * Random(100);
+      Report.Ping := Random(2) * Random(100000);
+      if (Round = 1) or (Random(5) = 0) then Report.TickTime := Random(5000);
+      Report.OnTime := Random(2) = 0;
+      Report.HasWorld := (Round = 1) or (Random(4) <> 0);
+      Report.Moved := Random(3) = 0;
+      if Report.Moved then ChangeFigures(Figures);
+      Require((Round = 1) or (Sender.Differs(WorldIn(World)) = (Before <> World)), 'A changed world is noticed');
+      Sender.CodeReport(Report, WorldIn(World, Growths), @Figures);
       Body := Sender.FinishEncoding;
 
-      Receiver.StartDecoding(Body);
-      Require(Receiver.Serial(0) = Round * 5000000, 'The turn arrives');
-      Decoded := '';
-      Receiver.CodeWorld(Decoded, GuestBaseline);
-      Require(Decoded = World, 'The world arrives');
-      if Baseline <> '' then
+      if Round > 1 then
       begin
-        Count := 0;
-        for I := 0 to LanCells * 7 - 1 do
-          if World[1 + MapAt + I] <> Baseline[1 + MapAt + I] then
-            Inc(Count);
-        Require((Count = 0) = (Receiver.ChangedCellCount = 0), 'Changed cells are listed');
+        for I := 1 to Random(4) do Receiver.Foresee;
+        for I := 1 to Random(4) do Mirror.Foresee;
       end;
+      Mirror.StartDecoding(Body);
+      while Mirror.CodeTick(nil, Tick) do;
+      Mirror.CodeReport(Got, None, nil);
+      Mirror.FinishDecoding;
+
+      Receiver.StartDecoding(Body);
       for I := 1 to Steps do
       begin
-        Receiver.CodeFigures(Got, Decoded, Receiver.Flag(LanFiguresTicked, False));
-        Require(SameLanFigures(Got, Ticks[I]), 'The figures arrive');
+        Require(Receiver.CodeTick(nil, Tick), 'Every tick arrives');
+        Require(SameLanFigures(Receiver.Figures^, Ticks[I]^.Figures), 'The figures arrive');
+        Require((Tick.NewDay = Ticks[I]^.Tick.NewDay) and (Tick.SoundCount = Ticks[I]^.Tick.SoundCount) and
+          CompareMem(@Tick.Sounds, @Ticks[I]^.Tick.Sounds, Tick.SoundCount * SizeOf(TLanSound)), 'Days and sounds arrive');
       end;
+      Require(not Receiver.CodeTick(nil, Tick), 'No other tick arrives');
+      Receiver.CodeReport(Got, None, nil);
       Receiver.FinishDecoding;
-      CheckDamaged(Body, GuestBaseline);
-      Baseline := World;
-      GuestBaseline := Decoded;
+      Require((Got.Turn = Report.Turn) and (Got.Answered = Report.Answered) and (Got.Ping = Report.Ping) and
+        (Got.HasWorld = Report.HasWorld) and (Got.Moved = Report.Moved) and
+        (Got.TickTime = Report.TickTime) and (Got.OnTime = Report.OnTime), 'The report arrives');
+      Require(SameLanFigures(Receiver.Figures^, Figures), 'The last figures arrive');
+      Receiver.Foresee;
+      Mirror.Foresee;
+      Require(SameLanFigures(Receiver.Figures^, Mirror.Figures^) and (Receiver.ForeseenDays = Mirror.ForeseenDays),
+        'Both foresee the same');
+      if Report.HasWorld then
+      begin
+        Require((Receiver.CopyWorld = World) and (Receiver.World.Growths = Growths), 'The world arrives');
+        if Before <> '' then CheckChangedCells(Before, World);
+        Before := World;
+      end;
+      CheckDamaged(Body);
       if Round mod 4 <> 0 then ChangeWorld(World);
+      if Random(4) = 0 then Inc(Growths, Random(3));
     end;
 
     { Bytes after the end mean that the sides disagree. }
     Sender.StartEncoding;
-    Sender.Serial(1);
+    Sender.CodeTick(nil, Tick);
+    FillChar(Report, SizeOf(Report), 0);
+    Sender.CodeReport(Report, None, nil);
     Body := Sender.FinishEncoding + StringOfChar(#1, 8);
     Receiver.StartDecoding(Body);
-    Receiver.Serial(0);
+    Receiver.CodeTick(nil, Tick);
+    Receiver.CodeReport(Got, None, nil);
     try
       Receiver.FinishDecoding;
       Require(False, 'Extra bytes rejected');
@@ -224,6 +374,8 @@ begin
       on ELanData do;
     end;
   finally
+    for I := 1 to LongestGroup do Dispose(Ticks[I]);
+    Mirror.Free;
     Receiver.Free;
     Sender.Free;
   end;
@@ -245,9 +397,15 @@ begin
   Require(DecideLanOutcome(2056, 50, 1, 100, 0, 0) = 1, 'Player 1 deadline victory');
   Require(DecideLanOutcome(2056, 1, 50, 100, 0, 0) = 2, 'Player 2 deadline victory');
   Require(DecideLanOutcome(2056, 50, 50, 100, 0, 0) = LanDraw, 'Equal net worth at deadline');
+  Require(DecideCoopOutcome(2055, 50, 900, 100, -1) = LanInProgress, 'Together, a richer rival changes nothing before the end');
+  Require(DecideCoopOutcome(2055, -101, -500, 100, -1) = LanCoopLost, 'Together bankrupt');
+  Require(DecideCoopOutcome(2055, -101, -500, 100, 0) = LanInProgress, 'Together, bankruptcy requires annual loss');
+  Require(DecideCoopOutcome(2056, 50, 50, 100, 0) = LanCoopWon, 'Together as rich as the richest rival');
+  Require(DecideCoopOutcome(2056, 50, 51, 100, 0) = LanCoopLost, 'Together poorer than a rival');
 
   RandSeed := 1996;
   CheckCoder;
+  CheckForesight;
 
   if GetTempPath(Length(TempPath), TempPath) = 0 then RaiseLastOSError;
   if GetTempFileName(TempPath, 'HLC', 0, TempFile) = 0 then RaiseLastOSError;
@@ -256,7 +414,7 @@ begin
     Rewrite(Data, 1);
     try
       Marker := 5;
-      Turn.Company := 2;
+      Turn.Mode := SavedCoop;
       Turn.Outcome := LanDraw;
       BlockWrite(Data, LanSaveTag, SizeOf(LanSaveTag));
       BlockWrite(Data, Marker, SizeOf(Marker));

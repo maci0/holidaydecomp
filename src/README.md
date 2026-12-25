@@ -9,6 +9,7 @@ Both editions build `main/HOLIDAY.DPR` (`ENGLISH` selects English). DPR/unit dep
 | `forms/main/`, `forms/english/` | Generated German and English text snapshots |
 | `english/` | English native function inventory |
 | `data/` | Canonical owner-specific Pascal initializers and text icon model |
+| `art/` | HD wood and network keys, rendered by `tools/render_hd_art.py` in Blender |
 | `runtime/` | Runtime providers and provenance-reviewed SDK primitives |
 | `probes/graphics/` | Standalone Pascal units compiled by Graphics verification tests |
 | `main/library/` | Compiler compatibility declarations |

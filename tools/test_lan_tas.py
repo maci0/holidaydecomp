@@ -1,5 +1,6 @@
 """Check the LAN replay runner's protocol decoder and its scripts. The replays themselves need Docker."""
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -22,7 +23,7 @@ def packet(kind: int, body: bytes = b"") -> bytes:
 
 @pytest.mark.parametrize("step", [1, 5, 4096])
 def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
-    sent = [("hello", wire.HELLO), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("ping", b"")]
+    sent = [("hello", wire.HELLO), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("note", b"")]
     numbers = {name: number for number, name in wire.KINDS.items()}
     stream = b"".join(packet(numbers[kind], body) for kind, body in sent)
     decoder = wire.Decoder()
@@ -34,6 +35,17 @@ def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
 def test_first_message_is_the_one_of_the_game() -> None:
     source = (Path(__file__).resolve().parents[1] / "src/main/LANPLAY.PAS").read_text("latin-1")
     assert f"WireHello: array[0..{len(wire.HELLO) - 1}] of Char = '{wire.HELLO.decode()}';" in source
+
+
+def test_moments_are_told_apart_by_the_sizes_of_the_game() -> None:
+    source = (Path(__file__).resolve().parents[1] / "src/main/LANPLAY.PAS").read_text("latin-1")
+    source += (Path(__file__).resolve().parents[1] / "src/main/LANCODE.PAS").read_text("latin-1")
+    widths = {"Boolean": 1, "Byte": 1, "ShortInt": 1, "Word": 2, "LongInt": 4}
+    sizes = {0: "pointer"}
+    for name, record in (("pointer", "TLanCursor"), ("view", "TLanView"), ("sound", "TLanSound"), ("news", "TLanNews")):
+        fields = source.split(f"{record} = packed record")[1].split("end;")[0]
+        sizes[sum(len(names.split(",")) * widths[kind] for names, kind in re.findall(r"([\w, ]+): (\w+);", fields))] = name
+    assert sizes == wire.MOMENTS
 
 
 @pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO[:-1] + b"4"), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
@@ -53,7 +65,7 @@ while size := sys.stdin.buffer.read(4):
 """
 
 
-def world_bytes(version: int = 5) -> bytes:
+def world_bytes(version: int = 7) -> bytes:
     data = bytearray(wire.HEADER_BYTES + wire.WORLD_MAP_BYTES + 8)
     struct.pack_into("<HBB", data, 0, version, 2, 0)
     data[7], data[8] = 14, 2
@@ -62,19 +74,19 @@ def world_bytes(version: int = 5) -> bytes:
     return bytes(data)
 
 
-def test_state_reader_returns_the_world_and_turn(tmp_path: Path) -> None:
+def test_state_reader_returns_the_world_and_the_rest_of_the_message(tmp_path: Path) -> None:
     program = tmp_path / "echo.py"
     program.write_text(ECHO)
     reader = wire.StateReader([sys.executable, str(program)])
     try:
         reader.restart()
         world = world_bytes()
-        found, turn = reader.decode(wire.REPLY.pack(len(world), 7, 3) + world)
-        assert turn == 7
+        found, state = reader.decode(wire.REPLY.pack(len(world), 7, 3, 30, 2, 415) + world)
+        assert state == wire.State(turn=7, ticks=30, sounds=2, ping=41.5)
         values = found.values()
         assert (values["company"], values["date"], values["placements"], values["actors"]) == (2, 19960214, 1, 3)
-        old = world_bytes(version=4)
-        for damaged in (wire.REPLY.pack(-1, 0, 0), wire.REPLY.pack(len(old), 0, 0) + old):
+        old = world_bytes(version=6)
+        for damaged in (wire.REPLY.pack(-1, 0, 0, 0, 0, 0), wire.REPLY.pack(len(old), 0, 0, 0, 0, 0) + old):
             with pytest.raises(ValueError):
                 reader.decode(damaged)
     finally:

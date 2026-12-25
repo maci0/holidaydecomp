@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+- The guest of a LAN or internet game no longer waits for the host after a click: its game builds at once. On a slow line (50 to 90 ms each way) a click shows after 10 ms instead of 169.
+- What one player builds shows on the other's screen 3 to 4 ms after the line has carried it. Before, the host's took 79 ms and the guest's 14.
+- Visitors, cars, the date and income keep the same time on both screens. Before, the guest's were one to two seconds behind. Its game now works out each step itself, and the host sends only what comes out otherwise.
+- A running LAN game sends 81% fewer bytes in 84% fewer packets: 1.9 KB instead of 10 KB in 32 seconds of a busy island, with headers.
+- **Load LAN game** opens where LAN games were saved, with the newest filled in. All installed games now share this folder. Before, each saved in its own, so a game started with other data showed an empty one. Saves of installed games are copied there.
+- New co-op mode for LAN and internet games: with **One company** on the setup screen, both players share buildings, land, money, loans and accounts, against up to seven computer rivals. **Two companies** stays the default.
+- No window of one player stops a LAN game for the other any more: options, quit and save dialogs, finances and news leave the calendar running. LAN games have no pause.
+- The news appears for both players of a LAN game.
+- A bankrupt computer rival leaves a LAN game, and the match goes on.
+- 32-bit HD: finances, the island overview, the building menu and the sabotage window no longer open behind the game under KDE, and a click on the map no longer hides them. They open below the row of icons if there is room. Space closes them.
+- 32-bit HD: the mouse wheel scrolls the map, with Shift sideways.
+- 32-bit HD: the options, file and sabotage windows open in the middle of the screen.
+- Chat in the game: Enter opens it, Enter sends. The game also says when the other player joins, leaves or returns.
+- **J** goes to the other player's pointer.
+- The host lets the guest from the launcher's lobby in without asking, and so any guest who comes back after a lost connection.
+- Both players see how long a message takes there and back, and a warning if the other computer does not answer.
+- 32-bit HD saves the island by itself every five minutes, to **Autosave**. `AutoSave=N` in `HOLHD.INI` sets the minutes, 0 turns it off. An interrupted save no longer destroys the previous one.
+- 32-bit HD: **+** and **-** change the game speed, **K** lists all keys.
+- HD: polished wood fills the row beside the icons instead of a flat color, in the tone of the installed graphics, with double-size artwork for `/scale=2`.
+- HD: the network icon is a key like its neighbors, with two joined computers: a tick when connected, dots while waiting, a cross when the connection is gone.
+- HD no longer shows a white line below the information strip.
+- The LAN protocol changed: both players need this release. Saved LAN games still load.
+
 ## 0.30.0
 
 - The state machine atlas graph shows the game's procedures and calls beside the machines. Machines have corrected source lines, checked on every build, and cover LAN pointers and sounds.

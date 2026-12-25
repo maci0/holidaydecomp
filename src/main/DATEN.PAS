@@ -12,9 +12,15 @@ const
   LocalCompanyCount = 2;
 var
   LanMatch, LanGuest: Boolean;
+  LanCoop: Boolean; { both players run company 1; otherwise the guest has company 2 }
+  LanActsForGuest: Boolean; { the host carries out what the guest did }
+  LanDialogOpen: Boolean; { the other windows wait for a dialog while the game goes on }
+  LanNames: array[1..2] of string[16]; { of the host's and the guest's player }
   ActiveCompany, LanOutcome: Byte;
   LanResumeFile: AnsiString;
   LanPlayerName: string[16]; { from the command line, may be empty }
+{ The players' companies are the first ones. }
+function HumanCompanies: Byte;
 function IsHumanCompany(Actor: Byte): Boolean;
 function LanCompanyName(Actor: Byte): string;
 { Only what the game can show, at most as long as LanPlayerName. }
@@ -195,9 +201,14 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 {$ENDIF}
 
 {$IFDEF MULTIPLAYER}
+function HumanCompanies: Byte;
+begin
+  HumanCompanies := 1 + Ord(LanMatch and not LanCoop);
+end;
+
 function IsHumanCompany(Actor: Byte): Boolean;
 begin
-  IsHumanCompany := (Actor = 1) or (LanMatch and (Actor = 2));
+  IsHumanCompany := (Actor >= 1) and (Actor <= HumanCompanies);
 end;
 
 function LanCompanyName(Actor: Byte): string;
@@ -1496,6 +1507,9 @@ type
 var
   WindowIndex: ShortInt;
 begin
+{$IFDEF MULTIPLAYER}
+  LanDialogOpen := LanMatch and (KeepEnabledIndex <> 7); { a building's details are no dialog }
+{$ENDIF}
   for WindowIndex := 0 to 16 do
     if (WindowIndex <> 11) and (WindowIndex <> 10) then
     begin
@@ -1514,6 +1528,9 @@ type
 var
   WindowIndex: ShortInt;
 begin
+{$IFDEF MULTIPLAYER}
+  LanDialogOpen := False;
+{$ENDIF}
   for WindowIndex := 0 to 16 do
     if (WindowIndex <> 11) and (WindowIndex <> 10) then
       PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled :=
@@ -1528,6 +1545,9 @@ type
 var
   WindowIndex: ShortInt;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanDialogOpen then Exit;
+{$ENDIF}
   if (PSessionInfoBox(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
     for WindowIndex := 0 to 16 do
       if (WindowIndex <> 11) and (WindowIndex <> 10) then
@@ -1550,6 +1570,13 @@ begin
       if (WindowIndex <> 11) and (WindowIndex <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].BringToFront;
     PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+    { The two dialogs that the game's window would cover while it waits for them. }
+    for WindowIndex := Screen.FormCount - 1 downto 0 do
+      with Screen.Forms[WindowIndex] do
+        if Visible and ((Screen.Forms[WindowIndex] is TOptionenform) or (Screen.Forms[WindowIndex] is TPauseform)) then
+          BringToFront;
+{$ENDIF}{$ENDIF}
   end;
 end;
 

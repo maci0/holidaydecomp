@@ -80,9 +80,9 @@ stateDiagram-v2
 | 14 | Cancel held | mouse-up | `left_button` | Shown, nothing pressed | Released outside Cancel: the button pops up. |  |  | [`SABOTAGE.PAS:215`](../../../../src/main/SABOTAGE.PAS#L215) |
 | 15 | Dragging by title | mouse-up | `left_button` | Shown, nothing pressed | Releasing the title restores the full window height. |  |  | [`SABOTAGE.PAS:239`](../../../../src/main/SABOTAGE.PAS#L239) |
 | 16 | List clicked | mouse-up | `left_button` | Shown, nothing pressed | Mouse up after a list click has no handler branch. | `pressed = 0` |  | [`SABOTAGE.PAS:199`](../../../../src/main/SABOTAGE.PAS#L199) |
-| 17 | Shown, nothing pressed | key-move |  | Shown, nothing pressed | Up or Down moves the selection when not at the end of the keyboard order. |  | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:451`](../../../../src/main/SABOTAGE.PAS#L451) |
-| 18 | any state | key-return |  | Hidden | Return acts like Apply. | `menu_mode = 21`<br>`targeting = 1`<br>`shown = 0` |  | [`SABOTAGE.PAS:469`](../../../../src/main/SABOTAGE.PAS#L469) |
-| 19 | any state | key-close |  | Hidden | Escape, Space or Alt+F4 closes the window and restores the default tool. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` |  | [`SABOTAGE.PAS:448`](../../../../src/main/SABOTAGE.PAS#L448) |
+| 17 | Shown, nothing pressed | key-move |  | Shown, nothing pressed | Up or Down moves the selection when not at the end of the keyboard order. |  | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:453`](../../../../src/main/SABOTAGE.PAS#L453) |
+| 18 | any state | key-return |  | Hidden | Return acts like Apply. | `menu_mode = 21`<br>`targeting = 1`<br>`shown = 0` |  | [`SABOTAGE.PAS:471`](../../../../src/main/SABOTAGE.PAS#L471) |
+| 19 | any state | key-close |  | Hidden | Escape, Space or Alt+F4 closes the window and restores the default tool. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` |  | [`SABOTAGE.PAS:450`](../../../../src/main/SABOTAGE.PAS#L450) |
 
 ## Events
 
@@ -121,6 +121,6 @@ stateDiagram-v2
 
 ## Notes
 
-- German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:937 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.
+- German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:949 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.
 - SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:199).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.

@@ -26,7 +26,7 @@ After spawning a shark, the ambient spawner looks for sand two tiles away and ma
 
 Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.
 
-[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1814-1823`, `src/main/WORLDOBJ.PAS:160-187`, `src/main/STATEIO.PAS:172`, `src/main/STATEIO.PAS:295`, `src/main/ABRECHNE.PAS:367-384` · recovered Object Pascal source
+[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1851-1860`, `src/main/WORLDOBJ.PAS:160-187`, `src/main/STATEIO.PAS:172`, `src/main/STATEIO.PAS:295`, `src/main/ABRECHNE.PAS:400-417` · recovered Object Pascal source
 
 ### Win the auction and get Stonehenge on the build menu
 
@@ -44,7 +44,7 @@ For company 1, net worth below the negative loan limit only counts as a new bank
 
 When a node has exactly its target number of tourist tiles, the next adjustment can still add one, remove one, or change an existing tile's appearance. At a target of zero, the add roll can even put a tourist tile back.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/ABRECHNE.PAS:916-969` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/ABRECHNE.PAS:949-1002` · recovered Object Pascal source
 
 ### The saboteur can leave because the queue is full
 

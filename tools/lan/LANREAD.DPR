@@ -1,7 +1,6 @@
 program LANREAD;
 { Decodes a host's state messages for wire.py. Reads a size and that many bytes from standard input, or -1 before a new
-  connection. Answers each message with the size of the world, the guest's turn, the number of figures and the world.
-  A size of -1 means a damaged message. }
+  connection. Answers each message with a TReply and the world. A size of -1 means a damaged message. }
 
 {$APPTYPE CONSOLE}
 
@@ -9,12 +8,13 @@ uses Windows, SysUtils, LANCODE;
 
 type
   TReply = packed record
-    Bytes, Turn, Figures: LongInt;
+    Bytes, Turn, Figures: LongInt; { of the world, the guest's turn, and how many figures there are }
+    Ticks, Sounds: LongInt; { in this message }
+    Ping: LongInt; { in tenths of a millisecond, or 0 }
   end;
 
 var
   Coder: TLanCoder;
-  World: AnsiString;
   Reply: TReply;
 
 function ReadExactly(var Buffer; Bytes: DWORD): Boolean;
@@ -47,27 +47,27 @@ begin
   end;
 end;
 
-{ In the order of LANPLAY.DecodeState. }
 procedure Decode(const Body: AnsiString);
 var
-  NewWorld: AnsiString;
-  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report: TLanReport;
+  World: TLanWorld;
 begin
+  FillChar(Reply, SizeOf(Reply), 0);
+  FillChar(World, SizeOf(World), 0);
   Coder.StartDecoding(Body);
-  if Coder.Flag(LanHasTurn, False) then Reply.Turn := Coder.Serial(0);
-  if Coder.Flag(LanHasWorld, False) then
+  while Coder.CodeTick(nil, Tick) do
   begin
-    Coder.CodeWorld(NewWorld, World);
-    World := NewWorld;
+    Inc(Reply.Ticks);
+    Inc(Reply.Sounds, Tick.SoundCount);
   end;
-  if World = '' then raise ELanData.Create('No world');
-  while Coder.Flag(LanHasFigures, False) do
-  begin
-    Coder.CodeFigures(Figures, World, Coder.Flag(LanFiguresTicked, False));
-    Reply.Figures := Length(Figures);
-  end;
+  Coder.CodeReport(Report, World, nil);
   Coder.FinishDecoding;
-  Reply.Bytes := Length(World);
+  if not Coder.HasWorld then raise ELanData.Create('No world');
+  Reply.Bytes := Coder.WorldBytes;
+  Reply.Turn := Report.Turn;
+  Reply.Figures := Coder.Figures^.Count;
+  Reply.Ping := Report.Ping;
 end;
 
 var
@@ -80,8 +80,6 @@ begin
     begin
       Coder.Free;
       Coder := TLanCoder.Create;
-      World := '';
-      FillChar(Reply, SizeOf(Reply), 0);
     end
     else
     begin
@@ -93,6 +91,6 @@ begin
         on ELanData do Reply.Bytes := -1;
       end;
       WriteExactly(Reply, SizeOf(Reply));
-      if Reply.Bytes > 0 then WriteExactly(World[1], Reply.Bytes);
+      if Reply.Bytes > 0 then WriteExactly(PChar(Coder.CopyWorld)^, Reply.Bytes);
     end;
 end.

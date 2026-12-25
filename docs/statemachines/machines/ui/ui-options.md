@@ -46,16 +46,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | open-options |  | Options | Save enabled-window states, hide the hint, pause animations and initialize the options controls. |  | `DATEN.SaveAndDisableOtherWindows(10)` `HELP.CollapseControlHeight` `SCHIRM.PauseMainAnimationTimer` `InitializeOptionsWindow` | [`OPTIONEN.PAS:624`](../../../../src/main/OPTIONEN.PAS#L624) |
-| 1 | Options | done |  | Closed | Restore window input, deactivate the options mode and resume animations. |  | `DATEN.RestoreWindowEnabledStates` `DeactivateModeButton(2)` `ReleaseOptionsBitmaps` `SCHIRM.ResumeMainAnimationTimer` `Close` | [`OPTIONEN.PAS:735`](../../../../src/main/OPTIONEN.PAS#L735) |
+| 0 | Closed | open-options |  | Options | Save enabled-window states, hide the hint, pause animations and initialize the options controls. |  | `DATEN.SaveAndDisableOtherWindows(10)` `HELP.CollapseControlHeight` `SCHIRM.PauseMainAnimationTimer` `InitializeOptionsWindow` | [`OPTIONEN.PAS:627`](../../../../src/main/OPTIONEN.PAS#L627) |
+| 1 | Options | done |  | Closed | Restore window input, deactivate the options mode and resume animations. |  | `DATEN.RestoreWindowEnabledStates` `DeactivateModeButton(2)` `ReleaseOptionsBitmaps` `SCHIRM.ResumeMainAnimationTimer` `Close` | [`OPTIONEN.PAS:754`](../../../../src/main/OPTIONEN.PAS#L754) |
 | 2 | Options | close-options |  | Closed | Use the corner button to close Options and resume gameplay. |  | `TOptionenform.CloseOptionsWindow` | [`OPTIONEN.PAS:276`](../../../../src/main/OPTIONEN.PAS#L276) |
 | 3 | Options | open-scores |  | Scores | Show high scores, mark Options as the return window and disable it. |  | `HIGHSCOR.ShowHighScoreWindow` | [`OPTIONEN.PAS:291`](../../../../src/main/OPTIONEN.PAS#L291) |
 | 4 | Options | open-credits |  | Credits | Create and show credits, which disables the options form. |  | `TCreditform.Create` `CREDIT.ShowCredits` | [`OPTIONEN.PAS:302`](../../../../src/main/OPTIONEN.PAS#L302) |
 | 5 | Scores | return-from-scores |  | Options | Re-enable Options when closing scores with ReturnToOptions set. |  |  | [`HIGHSCOR.PAS:179`](../../../../src/main/HIGHSCOR.PAS#L179) |
-| 6 | Credits | return-from-credits |  | Options | Re-enable Options as the credits window closes. |  |  | [`CREDIT.PAS:107`](../../../../src/main/CREDIT.PAS#L107) |
-| 7 | Options | ownership-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 1`<br>`rating = 0` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:575`](../../../../src/main/OPTIONEN.PAS#L575) |
-| 8 | Options | rating-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 0`<br>`rating = 1` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:589`](../../../../src/main/OPTIONEN.PAS#L589) |
-| 9 | Options | no-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 0`<br>`rating = 0` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:603`](../../../../src/main/OPTIONEN.PAS#L603) |
+| 6 | Credits | return-from-credits |  | Options | Re-enable Options as the credits window closes. |  |  | [`CREDIT.PAS:110`](../../../../src/main/CREDIT.PAS#L110) |
+| 7 | Options | ownership-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 1`<br>`rating = 0` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:578`](../../../../src/main/OPTIONEN.PAS#L578) |
+| 8 | Options | rating-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 0`<br>`rating = 1` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:592`](../../../../src/main/OPTIONEN.PAS#L592) |
+| 9 | Options | no-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 0`<br>`rating = 0` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:606`](../../../../src/main/OPTIONEN.PAS#L606) |
 
 ## Events
 

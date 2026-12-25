@@ -5,18 +5,31 @@ interface
 procedure StartLanGame;
 procedure StopLanGame;
 procedure ShowLanOutcome;
+function LanGameRuns: Boolean;
+{ What the disk button does: the host saves. }
+procedure SaveOrExplain;
+procedure TellBothPlayers(const English, German: string);
+{ From the host's news monitor to the guest's. }
+procedure PassNewsOn(Kind, FirstName, SecondName: Word; FirstAmount, SecondAmount, Point: LongInt);
 function LanSimulationPaused: Boolean;
+{ The guest's game shows what the host's does in the same tick. }
+procedure PlayGuestTick;
+type
+  TAction = procedure;
+{ What the host's own player does goes to the guest before this computer takes the time to show and play it. }
+procedure ShareAction(Action: TAction);
 
 implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
-  BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCMD, LANCODE, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
+  BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCHAT, LANCMD, LANCODE, LANCURS, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
   MAP, MONITOR, SCHIRM, SESSION, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
   AllOverviewLayers = 63;
   NameAction = 'N'; { followed by the guest's name; the other actions are in LANCMD }
-  MaxOverviewTiles = 128; { changed tiles worth redrawing one by one in the overview }
+  WelcomeDelay = 4; { polls, in which the guest's name arrives }
+  GuestPollInterval = 15; { milliseconds; the guest's timer only looks whether a tick is due }
 
 type
   TLanGame = class(TComponent)
@@ -25,7 +38,8 @@ type
     ConnectionPanel: TPanel;
     ConnectionLabel: TLabel;
     OutcomeBanner: TImage;
-    Saving, WasConnected, OverviewOutdated: Boolean;
+    Saving, WasConnected, Welcomed: Boolean;
+    PollsUntilWelcome: Integer;
     PollTimer: TTimer;
     PreviousMessageHandler: TMessageEvent;
     LastWorldStatusSerial: LongWord;
@@ -33,27 +47,107 @@ type
     procedure ConnectGuest(Sender: TObject);
     procedure LeaveGuest(Sender: TObject);
     procedure UpdateStateButton;
+    procedure Welcome;
     procedure Poll(Sender: TObject);
     procedure StateButtonClick(Sender: TObject);
     procedure SaveButtonClick(Sender: TObject);
     procedure FilterHostInput(var Msg: TMsg; var Handled: Boolean);
   end;
 
-  TGameWindows = array[0..7] of TForm;
-  TNews = packed record
-    Outcome: Byte;
-    Status: LongWord;
-    FirstBalance, SecondBalance: LongInt;
+  { What the connection needs of this game. }
+  TGameSide = class(TLanSide)
+  public
+    procedure ShowText(const Text: AnsiString); override;
+    procedure Capture(var World: TLanWorld); override;
+    procedure CaptureFigures(var Figures: TLanFigures); override;
+    function GuestMayAct: Boolean; override;
+    function IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean; override;
+    function Act(const Action: TLanAction; var Done: Boolean): Boolean; override;
+    function Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean; override;
+    function ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean; override;
+    procedure ShowDate(DaysAhead: Integer); override;
+    function PlaySound(const Sound: TLanSound): Boolean; override;
+    function ShowNews(const News: TLanNews): Boolean; override;
+    procedure ShowChanges(Ticked: Boolean); override;
   end;
+
+  TGameWindows = array[0..7] of TForm;
 
 var
   Game: TLanGame;
-  LastNews: TNews; { as last sent }
+  Side: TGameSide;
 
 function LanSimulationPaused: Boolean;
 begin
-  Result := LanGuest or (LanMatch and ((LanOutcome <> LanInProgress) or
-    ((Game <> nil) and Game.Saving)));
+  Result := LanGuest or (LanMatch and (LanOutcome <> LanInProgress));
+end;
+
+function LanGameRuns: Boolean;
+begin
+  Result := Game <> nil;
+end;
+
+procedure SaveOrExplain;
+begin
+  if not LanGuest then
+  begin
+    if Game <> nil then Game.SaveButtonClick(nil);
+    Exit;
+  end;
+  if MAP.LocaleMode = 0 then GFX.DrawStatusText('Nur der Gastgeber kann speichern')
+  else GFX.DrawStatusText('Only the host can save');
+  DATEN.StatusMessageTicks := 30;
+end;
+
+procedure TellBothPlayers(const English, German: string);
+var
+  Text: string;
+begin
+  if MAP.LocaleMode = 0 then Text := German else Text := English;
+  LanActsForGuest := True;
+  GFX.DrawStatusText(Text);
+  LanActsForGuest := False;
+  GFX.DrawStatusText(Text);
+  DATEN.StatusMessageTicks := 50;
+end;
+
+procedure PassNewsOn(Kind, FirstName, SecondName: Word; FirstAmount, SecondAmount, Point: LongInt);
+var
+  News: TLanNews;
+begin
+  if LanGuest then Exit;
+  News.Kind := Kind;
+  News.FirstName := FirstName;
+  News.SecondName := SecondName;
+  News.FirstAmount := FirstAmount;
+  News.SecondAmount := SecondAmount;
+  News.Point := Point;
+  LANPLAY.SendNews(News);
+end;
+
+function TGameSide.ShowNews(const News: TLanNews): Boolean;
+begin
+  Result := (News.Kind <= High(TSharedMonitorMediaNames)) and (News.FirstName <= 8) and (News.SecondName <= 8) and
+    IsValidPackedMapPoint(News.Point);
+  if Result then
+    MONITOR.QueueNewsMessage(News.Kind, News.FirstName, News.SecondName, News.FirstAmount, News.SecondAmount, News.Point, False);
+end;
+
+function TGameSide.PlaySound(const Sound: TLanSound): Boolean;
+begin
+  Result := LANSOUND.PlayFromHost(Sound);
+end;
+
+procedure TGameSide.ShowText(const Text: AnsiString);
+begin
+  LANCHAT.ShowChatText(Text);
+end;
+
+function OtherPlayer: string;
+var
+  Color: TColor;
+begin
+  LANCURS.DescribePlayer(2 - Ord(LanGuest), Result, Color);
 end;
 
 procedure TLanGame.UpdateStateButton;
@@ -71,8 +165,11 @@ begin
   if ConnectedNow and not WasConnected then
   begin
     TForm(MAP.BackgroundFormPtr).Hide;
-    TForm(Owner).BringToFront;
+    if not LanDialogOpen then TForm(Owner).BringToFront;
+    PollsUntilWelcome := WelcomeDelay;
   end;
+  if not ConnectedNow and WasConnected and not LanGuest then
+    ShowNotice(OtherPlayer + ' is gone and can join again.', OtherPlayer + ' ist weg und kann wieder beitreten.');
   if LanGuest then
   begin
     if WorldError = '' then ConnectionLabel.Caption := LANPLAY.GuestStatus
@@ -88,13 +185,25 @@ begin
   else StateButton.Caption := Local('Waiting for player 2', 'Warte auf Spieler 2');
 end;
 
+procedure TLanGame.Welcome;
+begin
+  if PollsUntilWelcome = 0 then Exit;
+  Dec(PollsUntilWelcome);
+  if (PollsUntilWelcome > 0) or not LANPLAY.Connected then Exit;
+  if Welcomed then ShowNotice(OtherPlayer + ' is back.', OtherPlayer + ' ist wieder da.')
+  else ShowNotice(OtherPlayer + ' plays with you. Enter: chat, J: other pointer, K: keys',
+    OtherPlayer + ' spielt mit Ihnen. Eingabe: Chat, J: anderer Mauszeiger, K: Tasten');
+  Welcomed := True;
+end;
+
 procedure TLanGame.Poll(Sender: TObject);
 begin
   UpdateStateButton;
   RefreshNetworkStatus;
+  Welcome;
   { Until the host's world has it. }
-  if LANPLAY.GuestTurn and (LanPlayerName <> '') and (TileOwnerDisplayNames[2] <> LanPlayerName) then
-    LANPLAY.SendAction(NameAction + LanPlayerName);
+  if LANPLAY.GuestTurn and (LanPlayerName <> '') and (LanNames[2] <> LanPlayerName) then
+    LANPLAY.SendAction(NameAction + LanPlayerName, False);
 end;
 
 { A clicked button would keep the keyboard focus and with it every game shortcut. }
@@ -113,29 +222,29 @@ procedure TLanGame.SaveButtonClick(Sender: TObject);
 var
   Dialog: TSaveDialog;
 begin
-  if Saving then Exit;
+  if Saving or LanDialogOpen then Exit;
   Saving := True;
-  LANPLAY.InvalidateGuestTurn;
+  LanDialogOpen := True;
   Dialog := TSaveDialog.Create(nil);
   try
     Dialog.Title := SaveButton.Caption;
     Dialog.Filter := 'Holiday Island LAN (*.lan)|*.lan';
     Dialog.DefaultExt := 'lan';
-    Dialog.InitialDir := MAP.MapScenarioSoundPaths.MapDirectory;
+    Dialog.InitialDir := LanSaveFolder;
     Dialog.FileName := 'Holiday.lan';
     Dialog.Options := [ofOverwritePrompt, ofPathMustExist, ofNoChangeDir];
     if Dialog.Execute then
       try
         SaveLanGame(Dialog.FileName);
-        DATEN.StatusMessageTicks := 30;
-        if MAP.LocaleMode = 0 then GFX.DrawStatusText('LAN-Spiel gespeichert')
-        else GFX.DrawStatusText('LAN game saved');
+        ShowNotice('LAN game saved as ' + ExtractFileName(Dialog.FileName),
+          'LAN-Spiel gespeichert als ' + ExtractFileName(Dialog.FileName));
       except
         on E: Exception do MessageDlg(E.Message, mtError, [mbOK], 0);
       end;
   finally
     Dialog.Free;
     Saving := False;
+    LanDialogOpen := False;
     ReturnKeyboardFocus;
   end;
 end;
@@ -150,7 +259,12 @@ begin
   if (Game = nil) or (LanOutcome = LanInProgress) then Exit;
   if not LanGuest then LANPLAY.InvalidateGuestTurn;
   Main := THauptschirm(MAP.MainScreenFormPtr);
-  if MAP.LocaleMode = 0 then
+  if LanCoop then
+    if LanOutcome = LanCoopWon then
+      if MAP.LocaleMode = 0 then Text := 'Gemeinsam gewonnen' else Text := 'You win together'
+    else if MAP.LocaleMode = 0 then Text := 'Ihre Firma hat das LAN-Spiel verloren'
+    else Text := 'Your company has lost the LAN match'
+  else if MAP.LocaleMode = 0 then
     if LanOutcome = LanDraw then Text := 'LAN-Spiel beendet - unentschieden'
     else Text := TileOwnerDisplayNames[LanOutcome] + ' gewinnt das LAN-Spiel'
   else
@@ -188,13 +302,11 @@ begin
   GameForms[7] := TForm(GFX.PPointerSlot(@MAP.MenuWindowOffset)^);
 end;
 
-function ApplyGuestState(const State, Previous: AnsiString; Changes: TLanCoder): Boolean; forward;
-
 procedure TLanGame.ConnectGuest(Sender: TObject);
 begin
   LANPLAY.StopGuest;
   WorldError := '';
-  LANPLAY.StartGuest(LanJoinAddress, ApplyGuestState, LANWORLD.ShowFigures, LANSOUND.PlayFromHost, MAP.LocaleMode = 0);
+  LANPLAY.StartGuest(LanJoinAddress, Side, MAP.LocaleMode = 0);
   UpdateStateButton;
 end;
 
@@ -228,57 +340,110 @@ begin
       end
       else if (Msg.message = WM_KEYDOWN) and (Msg.wParam = VK_F8) and (GetKeyState(VK_CONTROL) < 0) then
         Exit { the performance display changes nothing in the game }
-      else if IsNetworkControlClick(Msg) then Exit
+      else if IsNetworkControlClick(Msg) or IsChatInput(Msg) then Exit
       else if LanOutcome <> LanInProgress then Handled := True;
+      { What the host's own player does need not wait for the next tick either. }
+      if (Msg.message = WM_LBUTTONDOWN) or (Msg.message = WM_LBUTTONUP) then LANPLAY.PublishSoon;
       Exit;
     end;
 end;
 
-procedure CaptureNews(var News: TNews);
+procedure TGameSide.Capture(var World: TLanWorld);
 begin
-  FillChar(News, SizeOf(News), 0);
-  News.Outcome := LanOutcome;
-  News.Status := GFX.LanCompanyStatusSerial;
-  News.FirstBalance := ActorLedgerAndWave.Balances[1];
-  News.SecondBalance := ActorLedgerAndWave.Balances[2];
+  LANWORLD.CaptureWorld(World);
 end;
 
-procedure CaptureGameState(var State: AnsiString; var GuestMayAct: Boolean);
+function TGameSide.GuestMayAct: Boolean;
 begin
-  LANWORLD.CaptureWorld(State);
-  GuestMayAct := LANPLAY.Connected and not LanSimulationPaused;
-  CaptureNews(LastNews);
+  Result := LANPLAY.Connected and not LanSimulationPaused;
 end;
 
-{ Money moved, the game ended or a message came up. The rest may wait for the next full message. }
-function NewsIsUrgent: Boolean;
+procedure TGameSide.CaptureFigures(var Figures: TLanFigures);
+begin
+  LANWORLD.CaptureFigures(Figures);
+end;
+
+function TGameSide.IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean;
+begin
+  Result := LANWORLD.IsOutdated(Known, View);
+end;
+
+procedure ReportRejection;
+begin
+  OutputDebugString(PChar(AnsiString('Holiday Island LAN: game state rejected (' + WorldError + ')')));
+end;
+
+function TGameSide.ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean;
+begin
+  Result := LANWORLD.ShowFigures(Figures, Foreseen);
+  if not Result then ReportRejection;
+end;
+
+procedure TGameSide.ShowDate(DaysAhead: Integer);
+begin
+  LANWORLD.ShowDate(DaysAhead);
+end;
+
+procedure TGameSide.ShowChanges(Ticked: Boolean);
 var
-  News: TNews;
+  Main: THauptschirm;
 begin
-  CaptureNews(News);
-  Result := not CompareMem(@News, @LastNews, SizeOf(News));
+  Main := THauptschirm(MAP.MainScreenFormPtr);
+  if (Game = nil) or FRAMES.IsBusy then Exit;
+  if Ticked and Main.AnimationsTimer.Enabled then Main.AnimationsTimerTimer(nil)
+  else if LanGuest then FRAMES.MoveFigures;
+  FRAMES.DrawSoon;
 end;
 
-function ApplyGuestState(const State, Previous: AnsiString; Changes: TLanCoder): Boolean;
+procedure PlayGuestTick;
+begin
+  LANSOUND.CountReplayDelays;
+  LANWORLD.AdvanceOwnFigures;
+  LANPLAY.PlayGuestTick;
+end;
+
+procedure ShareAction(Action: TAction);
+begin
+  DARSTELL.HoldMapColumns;
+  GFX.HoldInfoText;
+  LANSOUND.HoldSounds;
+  try
+    Action;
+    LANPLAY.Publish;
+  finally
+    DARSTELL.DrawHeldMapColumns;
+    GFX.DrawHeldInfoText;
+    LANSOUND.PlayHeldSounds;
+  end;
+end;
+
+function TGameSide.Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean;
 var
   PreviousOutcome: Byte;
   Info: ^INFOBOXU.TInfoBoxState;
   Overview: UEMAP2.POverviewWindowView;
+  Changed: TRect; { tiles }
   BuildMenu: BAUMENU.PBuildMenuState;
   Main: THauptschirm;
+  ShownBalance: LongInt;
   I: Integer;
 begin
   PreviousOutcome := LanOutcome;
-  Result := LANWORLD.ApplyWorld(State, Previous, Changes);
+  ShownBalance := WORLDOBJ.GetActorBalance(ActiveCompany);
+  Result := LANWORLD.ApplyWorld(World);
   if not Result then
   begin
-    OutputDebugString(PChar(AnsiString('Holiday Island LAN: game state rejected (' + WorldError + ')')));
+    ReportRejection;
     Exit;
   end;
+  DARSTELL.HoldMapColumns;
+  LANCMD.RepeatLanCommands(Open);
+  if LanCoop then LANWORLD.RemoveBuiltChoices;
   if WorldStatusSerial <> Game.LastWorldStatusSerial then
   begin
     Game.LastWorldStatusSerial := WorldStatusSerial;
-    if WorldStatusSerial <> 0 then
+    { Only what comes of an action has a code. }
+    if (WorldStatusSerial <> 0) and not (HasRead and (WorldStatusCode <> 0)) then
       case WorldStatusCode of
         0:
           if ((WorldStatusLocale = 0) = (MAP.LocaleMode = 0)) or (WorldStatus = '') then
@@ -291,39 +456,42 @@ begin
         GFX.ShowStatusMessage(WorldStatusCode);
       end;
   end;
-  if WorldBalanceChanged then WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
-  if WorldDateChanged then
-    GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
+  { Drawing the text takes longer than the rest. }
+  if WorldRulesChanged or (WORLDOBJ.GetActorBalance(ActiveCompany) <> ShownBalance) then
+    WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   Main := THauptschirm(MAP.MainScreenFormPtr);
   Overview := MAP.OverviewMapFormPtr;
-  Game.OverviewOutdated := Game.OverviewOutdated or WorldMapChanged or
-    ((WorldTileCount > 0) and not TForm(Overview).Visible);
-  if WorldMapChanged then RedrawMainMap(nil)
-  else
+  if WorldMapChanged then
   begin
-    if WorldTileCount > MaxOverviewTiles then Game.OverviewOutdated := True;
-    DARSTELL.HoldMapColumns;
+    DARSTELL.DrawHeldMapColumns;
+    RedrawMainMap(nil);
+    { Opening it draws it too. }
+    if TForm(Overview).Height > 0 then
+    begin
+      UEMAP2.RedrawWholeOverview(Overview^);
+      TImage(Overview^.MapImage).Invalidate;
+    end;
+  end
+  else if WorldTileCount > 0 then
+  begin
+    Changed := Rect(LanSide - 1, LanSide - 1, 0, 0);
     for I := 0 to WorldTileCount - 1 do
       with WorldTiles[I] do
       begin
-        if Terrain then
-        begin
-          DARSTELL.RedrawMapBetweenPoints(GFX.MaxInt32(X - 1, 0), GFX.MaxInt32(Y - 1, 0),
-            GFX.MinInt32(X + 1, LanSide - 1), GFX.MinInt32(Y + 1, LanSide - 1));
-          Game.OverviewOutdated := True;
-        end
+        Changed.Left := GFX.MinInt32(Changed.Left, GFX.MaxInt32(X - 1, 0));
+        Changed.Top := GFX.MinInt32(Changed.Top, GFX.MaxInt32(Y - 1, 0));
+        Changed.Right := GFX.MaxInt32(Changed.Right, GFX.MinInt32(X + 1, LanSide - 1));
+        Changed.Bottom := GFX.MaxInt32(Changed.Bottom, GFX.MinInt32(Y + 1, LanSide - 1));
+        if Height then
+          DARSTELL.RedrawMapBetweenPoints(X, Y, GFX.MinInt32(X + 1, LanSide - 1), GFX.MinInt32(Y + 1, LanSide - 1))
         else if not RatingOnly or (DATEN.MapOverlayFlags[1] <> 0) then DARSTELL.RedrawMapRect(X, Y, 1, 1);
-        if not Game.OverviewOutdated then
-          UEMAP2.RedrawOverviewMapCellRect(AllOverviewLayers, X, Y, X, Y, 1, Overview);
       end;
     DARSTELL.DrawHeldMapColumns;
-  end;
-  if TForm(Overview).Visible and (Game.OverviewOutdated or (WorldTileCount > 0)) then
-  begin
-    if Game.OverviewOutdated then UEMAP2.RedrawWholeOverview(Overview^);
-    Game.OverviewOutdated := False;
+    with Changed do UEMAP2.RedrawOverviewMapCellRect(AllOverviewLayers, Left, Top, Right, Bottom, 1, Overview);
     TImage(Overview^.MapImage).Invalidate;
-  end;
+  end
+  else
+    DARSTELL.DrawHeldMapColumns;
   { The next frame or tick draws the map with its figures. }
   if (WorldMapChanged or (WorldTileCount > 0)) and not (SmoothFrames and Main.AnimationsTimer.Enabled) then
     Main.Hauptbild.Invalidate;
@@ -345,34 +513,59 @@ begin
   end;
 end;
 
-{ Both players act at any time. The host acts as company 2 while it carries out what the guest did, and must not lose
-  what its own player is doing. }
-function ApplyGuestAction(const Action: AnsiString): Boolean;
+{ What the guest did shows in the host's windows. The building they show may be gone. }
+procedure RefreshHostWindows;
+var
+  Info: ^INFOBOXU.TInfoBoxState;
+begin
+  if LanCoop then
+  begin
+    WORLDOBJ.AdjustActorBalance(0, 1);
+    GELDMENU.SelectLanFinanceCompany;
+    UBERMENU.RefreshMenu;
+    LANWORLD.RemoveBuiltChoices;
+  end;
+  Info := MAP.InfoBoxFormPtr;
+  if Info^.InfoBoxActive <> 0 then INFOBOXU.RefreshLanInfoBox(Info^);
+end;
+
+{ Both players act at any time. The host acts as the guest's company while it carries out what the guest did, and must not
+  lose what its own player is doing. }
+function TGameSide.Act(const Action: TLanAction; var Done: Boolean): Boolean;
 var
   SavedInput: MAP.TPointerInputState;
   SavedDrag: Byte;
   Name: string;
+  Refused: Boolean;
 begin
   Result := True;
-  if (Action <> '') and (Action[1] = NameAction) then
+  Done := False;
+  if Action.Data[1] = NameAction then
   begin
-    Name := CleanPlayerName(Copy(Action, 2, 255));
+    Name := CleanPlayerName(Copy(Action.Data, 2, 255));
     if Name = '' then Exit;
-    TileOwnerDisplayNames[2] := Name;
-    PlayerNames[1] := Name;
+    LanNames[2] := Name;
+    if LanCoop then Name := Copy(LanNames[1] + ' & ' + Name, 1, SizeOf(TileOwnerDisplayNames[1]) - 1);
+    TileOwnerDisplayNames[HumanCompanies] := Name;
+    PlayerNames[HumanCompanies - 1] := Name;
     Exit;
   end;
   if (Game = nil) or not LANPLAY.Connected or LanSimulationPaused then Exit;
   SavedInput := MAP.PointerInput;
   SavedDrag := MAP.DragPreviewActiveFlag;
-  ActiveCompany := 2;
+  ActiveCompany := HumanCompanies;
+  LanActsForGuest := True;
+  LANSOUND.GuestHeardIt := Action.Tried;
   try
-    Result := LANCMD.ApplyLanCommand(Action);
+    Result := LANCMD.ApplyLanCommand(Action.Data, Action.Number, Refused);
   finally
+    LanActsForGuest := False;
     ActiveCompany := 1;
     MAP.PointerInput := SavedInput;
     MAP.DragPreviewActiveFlag := SavedDrag;
   end;
+  Done := not Refused;
+  RefreshHostWindows;
 end;
 
 procedure StartLanGame;
@@ -383,7 +576,10 @@ var
 begin
   if not LanMatch or (Game <> nil) then Exit;
   Main := THauptschirm(MAP.MainScreenFormPtr);
+  LanDialogOpen := False;
   Game := TLanGame.Create(Main);
+  Side := TGameSide.Create;
+  if LanGuest then Main.AnimationsTimer.Interval := GuestPollInterval;
   Game.StateButton := TButton.Create(Game);
   Game.StateButton.Parent := Main;
   Game.StateButton.SetBounds(24 * UIScale, 0, 216 * UIScale, 16 * UIScale);
@@ -446,6 +642,7 @@ begin
   Game.PollTimer.Interval := 250;
   Game.PollTimer.OnTimer := Game.Poll;
   CreateNetworkStatus(Game);
+  CreateChat(Game);
   if LanGuest then Game.ConnectGuest(nil)
   else
   begin
@@ -454,8 +651,7 @@ begin
     GFX.LanCompanyStatusSerial := 0;
     Game.PreviousMessageHandler := Application.OnMessage;
     Application.OnMessage := Game.FilterHostInput;
-    LANPLAY.StartHost(LanHostAddress, Main.Handle, CaptureGameState, LANWORLD.CaptureFigures, NewsIsUrgent, ApplyGuestAction,
-      MAP.LocaleMode = 0);
+    LANPLAY.StartHost(LanHostAddress, LanInvitedAddress, Main.Handle, Side, MAP.LocaleMode = 0);
   end;
   Game.UpdateStateButton;
   ShowLanOutcome;
@@ -467,6 +663,7 @@ begin
   LANPLAY.Stop;
   if not LanGuest then Application.OnMessage := Game.PreviousMessageHandler;
   FreeAndNil(Game);
+  FreeAndNil(Side);
 end;
 
 end.

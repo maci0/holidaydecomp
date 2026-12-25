@@ -541,6 +541,9 @@ end;
 { ADDRESS: MAIN 0x000c05cb }
 procedure TOptionsAnimationsEnabledToggle.Activate;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then Exit;
+{$ENDIF}
   DATEN.ActorProcessingOptions.AnimationsEnabled := Selected;
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     ANIM.ShowFilteredActorKinds
@@ -704,10 +707,23 @@ begin
   NewsCategory2EnabledToggle.Enable(bild);
   NewsCategory3EnabledToggle.Enable(bild);
   AutoFinanceDisplayToggle.Enable(bild);
+{$IFDEF MULTIPLAYER}
+  { A LAN game has no auctions or disasters, its guest shows the host's figures, and the host's game keeps the time. }
+  if not LanMatch then
+{$ENDIF}
   AuctionStartPromptToggle.Enable(bild);
   ContextHintsEnabledToggle.Enable(bild);
+{$IFDEF MULTIPLAYER}
+  if not LanMatch then
+{$ENDIF}
   AnimationsEnabledToggle.Enable(bild);
+{$IFDEF MULTIPLAYER}
+  if not LanGuest then
+{$ENDIF}
   GameSpeedSlider.Enable(bild);
+{$IFDEF MULTIPLAYER}
+  if not LanMatch then
+{$ENDIF}
   DisastersEnabledToggle.Enable(bild);
   OwnershipOverlayToggle.Enable(bild);
   RatingOverlayToggle.Enable(bild);
@@ -716,6 +732,9 @@ begin
   MusicVolumeLabel.Enable(bild);
   WaveVolumeLabel.Enable(bild);
   NewsVolumeLabel.Enable(bild);
+{$IFDEF MULTIPLAYER}
+  if not LanGuest then
+{$ENDIF}
   GameSpeedLabel.Enable(bild);
   NewsCategoryLabel.Enable(bild);
   OverlayLabel.Enable(bild);
@@ -943,11 +962,18 @@ begin
   bild.Width := 342;
   bild.Top := 0;
   bild.Left := 0;
+{$IFDEF HD}
+  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+{$ELSE}
   Top := 0;
+{$ENDIF}
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
 {$IFDEF HD}
   PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
+{$IFDEF HD_WIN32}
+  OwnPanel(Self);
+{$ENDIF}
 {$ENDIF}
   LoadOptionsText;
 end;

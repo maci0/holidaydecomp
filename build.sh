@@ -7,9 +7,10 @@ build_free_win16() {
     output=$2
     work=$3
     defines=$4
+    system=${5:-win16}
     mkdir -p "$work"
     stage=$(mktemp -d "$work/source.XXXXXX")
-    uv run --frozen python tools/prepare_feature_inputs.py win16 "$stage" "$target"
+    uv run --frozen python tools/prepare_feature_inputs.py "$system" "$stage" "$target"
     exec uv run --frozen rebrew build delphi "$stage/HOLIDAY.DPR" --target "$target" \
         "--dcc-args=$defines" --output "$output.EXE" --map "$output.MAP" --work-dir "$work"
 }
@@ -53,7 +54,7 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
         mv "$work"/HOLIDAY32*.EXE "$work"/HOLIDAY32*.MAP dist/
         exit 0
     fi
-    build_free_win16 english dist/HOLIDAYHD build/hd '-DENGLISH;FREE_DATA;BILINGUAL;HD'
+    build_free_win16 english dist/HOLIDAYHD build/hd '-DENGLISH;FREE_DATA;BILINGUAL;HD' win16-hd
 fi
 
 target=${1:-main}

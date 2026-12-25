@@ -172,14 +172,14 @@
       "to": "map-tool-dispatch",
       "event": "to-map-tool-dispatch",
       "doc": "Enter Map click tool dispatch (German build).",
-      "src": "SABOTAGE.PAS:654"
+      "src": "SABOTAGE.PAS:656"
     },
     {
       "from": "map-tool-dispatch",
       "to": "idle",
       "event": "done",
       "doc": "Map click tool dispatch (German build) finished its step.",
-      "src": "SABOTAGE.PAS:654"
+      "src": "SABOTAGE.PAS:656"
     },
     {
       "from": "idle",

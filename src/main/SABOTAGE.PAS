@@ -358,6 +358,8 @@ begin
 {$IFDEF HD}
   PrepareScaledBitmap(Saboimage);
   ScalePanel(Self, Saboimage);
+  Left := (Screen.Width - Width) div 2;
+  Top := (Screen.Height - Height) div 2;
 {$ENDIF}
   Textefestlegen;
   Saboimage.Refresh;

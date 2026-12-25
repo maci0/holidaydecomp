@@ -736,7 +736,11 @@ void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
     TControl__SetWidth(342, Self->Bild);
     TControl__SetTop(0, Self->Bild);
     TControl__SetLeft(0, Self->Bild);
+#ifdef HD
+    TControl__SetTop((DisplayHeight - Self->Form.Height) / 2, Self);
+#else
     TControl__SetTop(0, Self);
+#endif
     TControl__SetLeft((DisplayWidth - Self->Form.Width) / 2, Self);
     FIT_PANEL(Self, Self->Bild)
     TOptionenform__LoadOptionsText(Self);

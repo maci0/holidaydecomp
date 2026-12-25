@@ -23,7 +23,7 @@ procedure ReadStateHook(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}
   MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
@@ -483,12 +483,16 @@ begin
 {$IFDEF MULTIPLAYER}
   if LanMatch and (MAP.MainMenuItemIndex = 0) then
   begin
-    if MAP.LocaleMode = 0 then GFX.DrawStatusText('Kein Speichern im LAN-Spiel')
-    else GFX.DrawStatusText('Saving is unavailable in LAN play');
+    LANGAME.SaveOrExplain;
+    Exit;
+  end;
+  if LanMatch and (MAP.MainMenuItemIndex = 1) then
+  begin
+    if MAP.LocaleMode = 0 then GFX.DrawStatusText('LAN-Spiele haben keine Pause')
+    else GFX.DrawStatusText('LAN games have no pause');
     DATEN.StatusMessageTicks := 30;
     Exit;
   end;
-  if LanMatch and (ActiveCompany = 2) and (MAP.MainMenuItemIndex in [1..3]) then Exit;
 {$ENDIF}
   if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
   begin

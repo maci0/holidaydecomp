@@ -14,6 +14,8 @@ extern uint8_t NEAR SkipIntro, NEAR FixTerrainMasks;
 /* VALUE ARGS */ extern void FitStrip(TObject Strip, int Width, int LeftEnd,
                                       int RightEnd); /* the ends keep their width */
 /* VALUE ARGS */ extern int BitmapScale(TObject Image);
+/* VALUE ARGS */ extern void LayBoard(TObject Window, TObject Icons, int IconsLeft, int IconsTop,
+                                      int WindowWidth); /* wood beside the row of icons */
 /* VALUE ARGS */ extern void *LogicalCanvas(void *Image);
 /* VALUE ARGS */ extern void PrepareScaledBitmap(TObject Image);
 /* VALUE ARGS */ extern void ScaleImage(TObject Image);
@@ -63,6 +65,9 @@ extern void MapSpriteBlt(uint16_t DestDC, int X, int Y, int Width, int Height, u
 #define FIT_PANEL(Window, Image)                                                                                       \
     PrepareScaledBitmap(Image);                                                                                        \
     ScalePanel(Window, Image);
+#define CENTER_PANEL(Window)                                                                                           \
+    TControl__SetLeft((TScreen__GetWidth(Screen) - (Window)->Form.Width) / 2, Window);                                 \
+    TControl__SetTop((TScreen__GetHeight(Screen) - (Window)->Form.Height) / 2, Window);
 #define FIT_CHILD(Image)                                                                                               \
     PrepareScaledBitmap(Image);                                                                                        \
     ScaleChild(Image);
@@ -75,6 +80,7 @@ extern void MapSpriteBlt(uint16_t DestDC, int X, int Y, int Width, int Height, u
 #define UI_PIXELS(Size) (Size)
 #define UI_PIXELS_WORD(Size) (Size)
 #define FIT_PANEL(Window, Image)
+#define CENTER_PANEL(Window)
 #define FIT_CHILD(Image)
 #define IMAGE_CANVAS(Image) TImage__GetCanvas(Image)
 #define MAP_PIXELS(Size) (Size)

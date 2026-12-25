@@ -40,8 +40,13 @@ move host 330 200
 sleep 0.5
 shot guest rivals-pointer-moved
 
-expect sounds > 0 60                # hammering at the construction sites
-expect rivals > 0 60
+click host 382 46                   # hotels, with larger construction sites
+mark
+click host 330 160
+expect balance1 < mark
+move host 330 200
+expect sounds > 0 60                # hammering there, at random
+expect rivals > 0 150               # they look for a site at random
 sleep 2
 shot host rivals-host
 same 20 70 700 500 3

@@ -5,28 +5,53 @@ interface
 uses Windows, LANCODE;
 
 const
-  LanMaxStateBytes = 8 * 1024 * 1024;
-  LanMaxActionBytes = 1024;
+  LanMaxActionBytes = 64;
+  LanMaxTextLength = 160;
 
 type
-  TLanCapture = procedure(var State: AnsiString; var GuestMayAct: Boolean);
-  TLanCaptureFigures = procedure(var Figures: TLanFigures);
-  { True if the last captured state misses something the guest should not wait for. }
-  TLanUrgent = function: Boolean;
-  { Changes lists what differs from Previous. }
-  TLanApplyState = function(const State, Previous: AnsiString; Changes: TLanCoder): Boolean;
-  TLanShowFigures = function(const Figures: TLanFigures): Boolean;
-  TLanSound = packed record
-    Effect, TileX, TileY: Byte;
+  { The parameters of MONITOR.QueueNewsMessage. }
+  TLanNews = packed record
+    Kind, FirstName, SecondName: Byte;
+    FirstAmount, SecondAmount, Point: LongInt;
   end;
-  { False if there is no such sound. }
-  TLanPlaySound = function(const Sound: TLanSound): Boolean;
-  TLanAction = function(const Action: AnsiString): Boolean;
   { Where a player points: a tile, and the way from its middle in 64ths of a tile. }
   TLanCursor = packed record
     TileX, TileY: Byte;
     AcrossX, AcrossY: ShortInt;
   end;
+  { What the guest does shows at once in its own game. The host does the same as soon as it hears of it. Number counts these
+    actions since the players met, so that both draw the same random numbers. }
+  TLanAction = record
+    Number: Integer;
+    Tried: Boolean; { the guest's game does it too }
+    Refused: Boolean; { and gave the player a message instead, which only the guest's game knows }
+    Data: AnsiString;
+  end;
+
+  { The game at one end of the connection. A function returns False if what the other game sent makes no sense. }
+  TLanSide = class
+    { A line of chat, which may hold any bytes. }
+    procedure ShowText(const Text: AnsiString); virtual; abstract;
+    { For the host. }
+    procedure Capture(var World: TLanWorld); virtual; abstract;
+    procedure CaptureFigures(var Figures: TLanFigures); virtual; abstract;
+    function GuestMayAct: Boolean; virtual; abstract;
+    { True if a guest with this view sees at once that something is not as in Known. }
+    function IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean; virtual; abstract;
+    { Done unless the guest's player gets a message instead. }
+    function Act(const Action: TLanAction; var Done: Boolean): Boolean; virtual; abstract;
+    { For the guest. The host has not handled the actions in Open yet. HasRead if the player has read what the host answers
+      to another one. }
+    function Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean; virtual; abstract;
+    function ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean; virtual; abstract;
+    { So many days have begun since the last world. }
+    procedure ShowDate(DaysAhead: Integer); virtual; abstract;
+    function PlaySound(const Sound: TLanSound): Boolean; virtual; abstract;
+    function ShowNews(const News: TLanNews): Boolean; virtual; abstract;
+    { Shows what messages have changed. Ticked if the host's game has made a tick that this one has not. }
+    procedure ShowChanges(Ticked: Boolean); virtual; abstract;
+  end;
+
   TLanCount = record
     Packets, Bytes: Integer;
   end;
@@ -34,20 +59,20 @@ type
   TLanTraffic = record
     Sent, Received: TLanCount;
     WorldBytes, UpdateBytes: Integer; { the world's size and its last update as sent }
-    Answers, AnswerMicroseconds: Integer; { the guest's actions, and the last one's wait for a world }
-    Updates, UpdateMicroseconds: Integer; { worlds captured or received, and the time spent on them }
-    { Times between worlds sent or received, and how much each differed from the one before. }
-    Intervals, JitterMicroseconds: Integer;
+    Pings, PingMicroseconds: Integer; { measurements of the way there and back, and the last one }
+    { Ticks of the host's game, and the time this game spent on coding or decoding and installing them. }
+    Ticks, TickMicroseconds: Integer;
+    { For the guest how far ticks came from when they were due, for the host how much a ping differed from the one before. }
+    Deviations, JitterMicroseconds: Integer;
   end;
 
 var
   Traffic: TLanTraffic;
 
-{ Address is this computer's one to listen at, or empty for all. Game is the window that the host's questions stay in front of. }
-procedure StartHost(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
-  Urgent: TLanUrgent; Act: TLanAction; German: Boolean = False);
-procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound;
-  German: Boolean = False);
+{ Address is this computer's one to listen at, or empty for all. The host is not asked about a guest from the address
+  Invited, which may be empty. Window is the one that the host's questions stay in front of. }
+procedure StartHost(const Address, Invited: string; Window: HWND; Side: TLanSide; German: Boolean = False);
+procedure StartGuest(IP: string; Side: TLanSide; German: Boolean = False);
 procedure StopHost;
 procedure StopGuest;
 procedure Stop;
@@ -55,22 +80,42 @@ function Connected: Boolean;
 function IsGuest: Boolean;
 function GuestTurn: Boolean;
 function GuestStatus: string;
+{ Milliseconds that a message from the other game is overdue, or 0. }
+function Silence: Integer;
 procedure InvalidateGuestTurn;
-procedure SendAction(const Action: AnsiString);
-{ Call it often; it sends only changes, and not too many. }
+{ From the guest to the host. Returns the action's number, or 0 if it was not sent. Call EndAction if the guest's game could
+  not do it. }
+function SendAction(const Data: AnsiString; Tried: Boolean): Integer;
+procedure EndAction(Number: Integer; Tried, Refused: Boolean);
+{ Installs the host's world again. }
+procedure ReturnToHostWorld;
+{ Call both often; they send only what the other player's game has a use for. }
 procedure SendCursor(const Cursor: TLanCursor; OnMap: Boolean);
+procedure SendView(const View: TLanView);
 { False while the other player does not point at the map. }
 function OtherCursor(var Cursor: TLanCursor): Boolean;
-{ From the host to the guest. }
-procedure SendSound(const Sound: TLanSound);
-{ The host's figures have moved. }
-procedure EndHostTick;
-{ Moves the guest's figures as the host's moved in one tick. }
+{ From the host to the guest: at once, or with the tick in which the island makes it. }
+procedure SendSound(const Sound: TLanSound; InTick: Boolean);
+procedure SendNews(const News: TLanNews);
+{ Either way. False if it cannot be sent now. }
+function SendText(const Text: AnsiString): Boolean;
+{ The host's own player has done something, which the guest sees at once if it changed the island, or is about to. }
+procedure Publish;
+procedure PublishSoon;
+{ The host's figures have moved. Pace is the time in milliseconds that a tick should take. }
+procedure EndHostTick(NewDay: Boolean; Pace: Integer);
+{ The guest's game makes each tick at the moment when the host's does. It works out what the figures do and shows it. The
+  host tells what comes out otherwise. }
+function GuestTickDue: Boolean;
 procedure PlayGuestTick;
+{ Milliseconds until the guest's next tick is due. }
+function GuestTickLeft: Extended;
+{ So many ticks pass until the guest sees what the host makes of something the guest does now. }
+function GuestDelay: Integer;
 
 implementation
 
-uses Messages, WinSock, SysUtils, Classes, Controls, Forms, ExtCtrls, StdCtrls;
+uses Messages, WinSock, SysUtils, Math, Classes, Controls, Forms, ExtCtrls, StdCtrls, PERFVIEW;
 
 const
   Title = 'Holiday Island LAN';
@@ -79,10 +124,10 @@ const
   { The first message. The launcher finds this text in the program and lets only players with the same one start a game.
     Raise the number, always three digits, when the messages, the world data or the host's handling of a guest's actions
     change. }
-  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN006';
+  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN007';
   MaxHelloBytes = 64;
   { What passes at once and is not part of the world; its size tells which: a pointer, nothing if it leaves the map,
-    or a sound. }
+    a view, a sound or news. }
   MsgMoment = 0;
   MsgHello = 1;
   MsgApproved = 2;
@@ -90,23 +135,44 @@ const
   MsgBusy = 4;
   MsgState = 5;
   MsgAction = 6;
-  MsgPing = 7;
+  { Tells by its size too: nothing asks for an answer, one byte is that answer, more is a line of chat and a zero. }
+  MsgNote = 7;
   KindBits = 3;
   MaxHeaderBytes = 4;
   SocketMessage = WM_USER;
-  { The guest plays figures a message late, so waiting costs no smoothness. }
-  TicksPerState = 10;
-  UrgentTicks = 2;
-  LateTicks = 3; { waiting beyond a full message before the guest catches up }
-  StateInterval = 300; { while the game does not tick }
-  LongestInterval = 3000000; { microseconds; anything longer was a pause }
-  PingInterval = 5000;
-  CursorInterval = 50;
+  { The guest foresees most of what the host's game does. The host sends its ticks at once if the guest sees something else,
+    and otherwise in groups. }
+  GroupTicks = 30;
+  LongestOpen = 200; { ticks in a message that a slow line keeps from going out }
+  LongestForeseen = GroupTicks + 8; { then the host's game stands still or the line is down }
+  UsualTick = 100; { milliseconds }
+  ShortestTick = 9;
+  LongestTick = 260;
+  LateTicks = 3; { a message as late as this shows that the host's game stood still }
+  LateMessages = 4; { the guest's clock follows the least late of so many }
+  LongestLead = 200;
+  LeadShare = 4; { the lead follows longer pings by this part }
+  { The host measures how long its last ticks took, over so many. }
+  FewestMeasured = 32;
+  MostMeasured = 64;
+  TickTimeUnits = 16; { in a millisecond }
+  StateInterval = 3000; { while the game does not tick }
+  AskInterval = 10000;
+  FirstAsks = 5; { asked without waiting that long }
+  OverdueTime = 2000;
+  { Between two places of a pointer that the other player sees. }
+  CursorInterval = 15;
+  ViewInterval = 100;
+  WholeIsland: TLanView = (TileX: LanSide div 2; TileY: LanSide div 2; Sum: LanSide; Difference: LanSide;
+    Ratings: True; WholeMap: True; Everything: False);
   ConnectTimeout = 5000;
   ApprovalTimeout = 60000;
   PeerTimeout = 15000;
   ReconnectInterval = 3000;
   ActionQueueLimit = 64 * 1024;
+  TurnMask = 127; { of the byte before an action }
+  UntriedMark = 128;
+  MaxStateBytes = 1024 * 1024;
   IoBudget = 2 * 1024 * 1024;
 
 type
@@ -114,46 +180,60 @@ type
 
   THostWindow = class(TForm)
   private
-    FGame: HWND;
+    FOwner: HWND;
   protected
     procedure CreateParams(var Params: TCreateParams); override;
   end;
 
   TLanPeer = class
   private
+    FSide: TLanSide;
     FHosting, FGerman, FSocketReady, FInTick, FStopping: Boolean;
     FListener, FSocket: TSocket;
     FState: TPeerState;
     FTimer: TTimer;
     FWindow: HWND; { gets SocketMessage, so that packets need not wait for the timer }
     FCoder: TLanCoder;
-    FPublishNow, FCursorSent, FCursorSeen: Boolean;
-    FCursor, FOtherCursor: TLanCursor;
-    FCursorAt: DWORD;
-    FActionAt, FLastWorld: Int64;
-    FLastInterval: Integer; { microseconds between the last two worlds }
+    FMirror: TLanCoder; { the host's copy of the guest's }
+    FPublishNow, FWorldDue, FPlayerActed: Boolean;
+    FCursor, FSentCursor, FOtherCursor: TLanCursor;
+    FCursorOnMap, FCursorSent, FCursorSeen: Boolean;
+    FView, FSentView, FOtherView: TLanView;
+    FCursorAt, FViewAt: DWORD;
+    FAskedAt: Int64;
+    FLastAsk: DWORD;
+    FAsks: Integer;
+    FPing: Integer; { microseconds, not yet told to the guest }
     FHostWindow: THostWindow;
     FHostStatus: TLabel;
     FApprove, FDecline: TButton;
     FPeerIP, FInvite, FStatus: string;
+    FAllowedIP: string; { of the guest the host has let in, who may come back }
     FRemoteAddress: LongWord;
-    FCapture: TLanCapture;
-    FCaptureFigures: TLanCaptureFigures;
-    FUrgent: TLanUrgent;
-    FApply: TLanApplyState;
-    FShow: TLanShowFigures;
-    FPlaySound: TLanPlaySound;
-    FAct: TLanAction;
-    FSteps: array of TLanFigures; { the host's ticks not yet sent, or the guest's not yet shown }
-    FFigures: TLanFigures; { the last ones sent }
-    FBaseline, FSend, FInput, FBody: AnsiString;
-    FTurn, FPublishedTurn, FTurnSerial: Integer;
+    { The host's message opens after the last one was sent and gets every tick at once. }
+    FOpenTicks, FOpenDays, FWorldTicks: Integer; { the last counts from the last world }
+    FTick: TLanTick;
+    FAfterTick: Boolean;
+    FPace, FMeasuredTicks, FToldTickTime: Integer;
+    { In milliseconds: when the host's last tick was over, and how long its ticks take. For the guest when its next tick could
+      arrive from the host, and how long before it makes that tick. }
+    FTickedAt, FTickTime, FDue, FLead: Extended;
+    FLeastLate: Extended; { of the last FLateMessages }
+    FLateMessages: Integer;
+    FNewDays: Integer; { since the last world }
+    FTickWaits, FChanged: Boolean; { a tick of the host's is not shown yet, or something else }
+    FStateRead: Boolean; { what the guest sends now goes along with the acknowledgment }
+    FActionCount, FAnswered: Integer;
+    FOpenActions: array of TLanAction;
+    FSend, FInput, FBody: AnsiString;
+    FTurn, FTurnSerial: Integer;
     FKind, FBytes: Integer; { of the packet in FBody }
     FReadAt, FSent: Integer;
     FOpened, FLastRead, FLastWrite, FLastState, FActionWindow: DWORD;
     FActions: Integer;
     function Local(const English, German: string): string;
-    procedure CreateHostWindow(Game: HWND);
+    procedure CreateHostWindow(Window: HWND);
+    procedure LetGuestIn;
     procedure ApproveClick(Sender: TObject);
     procedure DeclineClick(Sender: TObject);
     procedure HandleMessage(var Message: TMessage);
@@ -172,32 +252,32 @@ type
     procedure ReadPackets;
     function PacketIsAllowed: Boolean;
     function DeliverPacket: Boolean;
-    procedure CountWorld;
-    procedure PublishState;
-    procedure AddStep(const Figures: TLanFigures);
-    procedure DropSteps(Count: Integer);
+    function HandleAction: Boolean;
+    function PublishState: Boolean;
+    procedure Mirror(const Body: AnsiString);
+    procedure MeasureTick(Pace: Integer);
+    procedure EndTick(NewDay: Boolean; Pace: Integer);
+    procedure CheckView;
+    function ShowTick: Boolean;
     procedure PlayTick;
-    procedure EndTick;
-    function DecodeState(var State: AnsiString; var Turn: Integer; var NewWorld: Boolean): Boolean;
+    function ApplyWorld(HasRead: Boolean): Boolean;
+    function SetClock(Before, Added: Integer; OnTime: Boolean): Integer;
     function ReceiveState: Boolean;
+    procedure ShareCursor(Along: Boolean);
+    procedure ShareView;
     procedure Tick(Sender: TObject);
   public
-    constructor Create(Hosting, German: Boolean);
+    constructor Create(Hosting, German: Boolean; Side: TLanSide);
     destructor Destroy; override;
-    procedure Listen(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
-      Urgent: TLanUrgent; Act: TLanAction);
-    procedure Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound);
+    procedure Listen(const Address, Invited: string; Window: HWND);
+    procedure Dial(IP: string);
     procedure Stop;
   end;
 
 var
   Peer: TLanPeer;
   GuestError: string;
-
-function MinInt(A, B: Integer): Integer;
-begin
-  if A < B then Result := A else Result := B;
-end;
+  Captured: TLanFigures;
 
 function ParseIPv4(const IP: string; var Address: LongWord): Boolean;
 var
@@ -281,11 +361,12 @@ begin
   if FGerman then Result := German else Result := English;
 end;
 
-constructor TLanPeer.Create(Hosting, German: Boolean);
+constructor TLanPeer.Create(Hosting, German: Boolean; Side: TLanSide);
 var
   Info: TWSAData;
 begin
   inherited Create;
+  FSide := Side;
   FListener := INVALID_SOCKET;
   FSocket := INVALID_SOCKET;
   FGerman := German;
@@ -305,6 +386,7 @@ destructor TLanPeer.Destroy;
 begin
   FTimer.Free;
   if FWindow <> 0 then Classes.DeallocateHWnd(FWindow);
+  FMirror.Free;
   FCoder.Free;
   if FListener <> INVALID_SOCKET then closesocket(FListener);
   if FSocket <> INVALID_SOCKET then closesocket(FSocket);
@@ -317,13 +399,13 @@ end;
 procedure THostWindow.CreateParams(var Params: TCreateParams);
 begin
   inherited CreateParams(Params);
-  Params.WndParent := FGame;
+  Params.WndParent := FOwner;
 end;
 
-procedure TLanPeer.CreateHostWindow(Game: HWND);
+procedure TLanPeer.CreateHostWindow(Window: HWND);
 begin
   FHostWindow := THostWindow.CreateNew(nil);
-  FHostWindow.FGame := Game;
+  FHostWindow.FOwner := Window;
   FHostWindow.Caption := Title + Local(' - Host', ' - Gastgeber');
   FHostWindow.Position := poScreenCenter;
   FHostWindow.BorderStyle := bsDialog;
@@ -355,8 +437,7 @@ begin
   FDecline.Visible := FState = psApproval;
 end;
 
-procedure TLanPeer.Listen(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
-  Urgent: TLanUrgent; Act: TLanAction);
+procedure TLanPeer.Listen(const Address, Invited: string; Window: HWND);
 var
   Addr: TSockAddrIn;
   Own: string;
@@ -375,17 +456,14 @@ begin
   if (bind(FListener, Addr, SizeOf(Addr)) <> 0) or (WinSock.listen(FListener, 1) <> 0) then
     raise Exception.Create(Local('Could not listen on TCP port ', 'TCP-Port nicht verf'#252'gbar: ') +
       IntToStr(LanPort) + '.');
-  FCapture := Capture;
-  FCaptureFigures := CaptureFigures;
-  FUrgent := Urgent;
-  FAct := Act;
+  FAllowedIP := Invited;
   if Address = '' then Own := Addresses else Own := Address;
   if Own = '' then Own := Local('your local IPv4 address', 'Ihrer lokalen IPv4-Adresse');
   { Guests come through the launcher's tunnel. }
   if Address = Loopback then FInvite := Local('Waiting for the other player.', 'Warte auf den anderen Spieler.')
   else FInvite := Local('Listening on TCP ', 'Warte auf TCP-Port ') + IntToStr(LanPort) +
     '.'#13#10 + Local('Guest joins ', 'Gast verbindet sich mit ') + Own + '.';
-  CreateHostWindow(Game);
+  CreateHostWindow(Window);
   SetStatus(FInvite);
   FHostWindow.Show;
   FTimer.Enabled := True;
@@ -408,22 +486,45 @@ begin
   WSAAsyncSelect(FSocket, FWindow, SocketMessage, FD_READ or FD_WRITE or FD_CONNECT or FD_CLOSE);
   FreeAndNil(FCoder);
   FCoder := TLanCoder.Create;
+  FreeAndNil(FMirror);
+  if FHosting then FMirror := TLanCoder.Create;
   FPublishNow := False;
+  FWorldDue := False;
+  FPlayerActed := False;
   FCursorSent := False;
   FCursorSeen := False;
-  FActionAt := 0;
-  FLastWorld := 0;
-  FLastInterval := 0;
+  FOtherView := WholeIsland;
+  FillChar(FSentView, SizeOf(FSentView), 0);
+  FAskedAt := 0;
+  FPing := 0;
+  FOpenTicks := 0;
+  FOpenDays := 0;
+  FWorldTicks := 0;
+  FTick.SoundCount := 0;
+  FTickTime := UsualTick;
+  FLead := 0;
+  FPace := 0;
+  FToldTickTime := 0;
+  FLateMessages := 0;
+  FAsks := 0;
+  FNewDays := 0;
+  FTickWaits := False;
+  FChanged := False;
+  FStateRead := False;
+  FActionCount := 0;
+  FAnswered := 0;
+  FOpenActions := nil;
   FState := State;
   FOpened := GetTickCount;
   FLastRead := FOpened;
   FLastWrite := FOpened;
   FLastState := FOpened;
+  FLastAsk := FOpened - AskInterval;
   FActionWindow := FOpened;
   FActions := 0;
 end;
 
-procedure TLanPeer.Dial(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound);
+procedure TLanPeer.Dial(IP: string);
 begin
   if not ParseIPv4(IP, FRemoteAddress) then
   begin
@@ -432,9 +533,6 @@ begin
     Exit;
   end;
   FPeerIP := IP;
-  FApply := Apply;
-  FShow := Show;
-  FPlaySound := PlaySound;
   TryDial;
   FTimer.Enabled := True;
 end;
@@ -532,14 +630,19 @@ begin
   OpenSocket(S, psHello);
 end;
 
-procedure TLanPeer.ApproveClick(Sender: TObject);
+procedure TLanPeer.LetGuestIn;
 begin
-  if FInTick or (FState <> psApproval) then Exit;
+  FAllowedIP := FPeerIP;
   FState := psActive;
   FLastRead := GetTickCount;
   QueueEmpty(MsgApproved);
   SetStatus(Local('Guest connected from ', 'Gast verbunden von ') + FPeerIP + '.');
   FHostWindow.Hide;
+end;
+
+procedure TLanPeer.ApproveClick(Sender: TObject);
+begin
+  if not FInTick and (FState = psApproval) then LetGuestIn;
 end;
 
 procedure TLanPeer.DeclineClick(Sender: TObject);
@@ -553,10 +656,7 @@ begin
 end;
 
 procedure TLanPeer.Drop(const Reason: string; Retry: Boolean);
-var
-  WasActive: Boolean;
 begin
-  WasActive := FState = psActive;
   if FSocket <> INVALID_SOCKET then closesocket(FSocket);
   FSocket := INVALID_SOCKET;
   FState := psIdle;
@@ -565,16 +665,10 @@ begin
   FInput := '';
   FBody := '';
   FSend := '';
-  FBaseline := '';
-  FFigures := nil;
-  FSteps := nil;
+  FTickWaits := False;
+  FOpenActions := nil;
   FTurn := 0;
-  FPublishedTurn := 0;
-  if FHosting then
-  begin
-    SetStatus(Reason + #13#10 + FInvite);
-    if WasActive then FHostWindow.Show;
-  end
+  if FHosting then SetStatus(Reason + #13#10 + FInvite)
   else if Retry then
   begin
     FState := psRetry;
@@ -589,21 +683,26 @@ begin
 end;
 
 { A packet starts with its kind and the size of its body in one number, seven bits to a byte, lowest first. }
-procedure TLanPeer.Queue(Kind: Integer; const Payload; Bytes: Integer);
+function PacketHeader(Kind, Bytes: Integer): AnsiString;
 var
-  Header: AnsiString;
-  Rest, OldLength: Integer;
+  Rest: Integer;
 begin
-  Header := '';
+  Result := '';
   Rest := Kind or (Bytes shl KindBits);
   while Rest > 127 do
   begin
-    Header := Header + Char(Rest and 127 or 128);
+    Result := Result + Char(Rest and 127 or 128);
     Rest := Rest shr 7;
   end;
-  Header := Header + Char(Rest);
+  Result := Result + Char(Rest);
+end;
+
+procedure TLanPeer.Queue(Kind: Integer; const Payload; Bytes: Integer);
+var
+  OldLength: Integer;
+begin
   if Length(FSend) = 0 then FLastWrite := GetTickCount;
-  FSend := FSend + Header;
+  FSend := FSend + PacketHeader(Kind, Bytes);
   OldLength := Length(FSend);
   SetLength(FSend, OldLength + Bytes);
   if Bytes <> 0 then Move(Payload, FSend[OldLength + 1], Bytes);
@@ -620,7 +719,7 @@ var
   Sent: Integer;
 begin
   if FSent = Length(FSend) then Exit;
-  Sent := send(FSocket, FSend[FSent + 1], MinInt(Length(FSend) - FSent, IoBudget), 0);
+  Sent := send(FSocket, FSend[FSent + 1], Min(Length(FSend) - FSent, IoBudget), 0);
   if Sent > 0 then
   begin
     FLastWrite := GetTickCount;
@@ -644,32 +743,72 @@ begin
       Result := not FHosting and (FState = psApproval) and (FBytes = 0);
     MsgMoment:
       Result := (FState = psActive) and ((FBytes = 0) or (FBytes = SizeOf(TLanCursor)) or
-        not FHosting and (FBytes = SizeOf(TLanSound)));
-    MsgPing: Result := (FState = psActive) and (FBytes = 0);
+        (FBytes = SizeOf(TLanView)) or not FHosting and ((FBytes = SizeOf(TLanSound)) or (FBytes = SizeOf(TLanNews))));
+    MsgNote: Result := (FState = psActive) and (FBytes <= LanMaxTextLength + 1);
     MsgState:
-      Result := not FHosting and (FState = psActive) and
-        (FBytes <= LanMaxStateBytes);
+      Result := not FHosting and (FState = psActive) and (FBytes <= MaxStateBytes);
     MsgAction:
       Result := FHosting and (FState = psActive) and (FBytes > 1) and
         (FBytes <= 1 + LanMaxActionBytes);
   end;
 end;
 
-procedure CountUpdate(Started: Int64);
+function MicrosecondsSince(Started: Int64): Integer;
 var
   Now, Frequency: Int64;
 begin
   QueryPerformanceCounter(Now);
   QueryPerformanceFrequency(Frequency);
-  Inc(Traffic.Updates);
-  Inc(Traffic.UpdateMicroseconds, (Now - Started) * 1000000 div Frequency);
+  Result := (Now - Started) * 1000000 div Frequency;
+end;
+
+procedure CountDeviation(Milliseconds: Extended);
+begin
+  Inc(Traffic.Deviations);
+  Inc(Traffic.JitterMicroseconds, Round(Abs(Milliseconds) * 1000));
+end;
+
+procedure CountTicks(Count: Integer; Started: Int64);
+begin
+  Inc(Traffic.Ticks, Count);
+  Inc(Traffic.TickMicroseconds, MicrosecondsSince(Started));
+end;
+
+{ Too late if the game was paused or saved meanwhile. The guest's game then takes back what it did. }
+function TLanPeer.HandleAction: Boolean;
+var
+  Action: TLanAction;
+  Now: DWORD;
+  Done: Boolean;
+begin
+  Now := GetTickCount;
+  if Now - FActionWindow >= 1000 then
+  begin
+    FActionWindow := Now;
+    FActions := 0;
+  end;
+  Inc(FActions);
+  Result := FActions <= 200;
+  if not Result then Exit;
+  Inc(FActionCount);
+  Inc(FAnswered);
+  Action.Number := FActionCount;
+  Action.Tried := Ord(FBody[1]) and UntriedMark = 0;
+  Action.Refused := False;
+  Action.Data := Copy(FBody, 2, LanMaxActionBytes);
+  Done := False;
+  if (FTurn <> 0) and (Ord(FBody[1]) and TurnMask = FTurn and TurnMask) then Result := FSide.Act(Action, Done);
+  FChanged := True;
+  { The next world brings the answer. It can wait if the guest's player saw already what comes of it. }
+  if Done and Action.Tried then Exit;
+  FPublishNow := True;
+  FWorldDue := True;
 end;
 
 function TLanPeer.DeliverPacket: Boolean;
 var
-  Started: Int64;
-  Now: DWORD;
   Sound: TLanSound;
+  News: TLanNews;
 begin
   Result := True;
   case FKind of
@@ -677,10 +816,21 @@ begin
       if FBytes = SizeOf(TLanSound) then
       begin
         Move(FBody[1], Sound, SizeOf(Sound));
-        Result := FPlaySound(Sound);
+        Result := FSide.PlaySound(Sound);
+      end
+      else if FBytes = SizeOf(TLanNews) then
+      begin
+        Move(FBody[1], News, SizeOf(News));
+        Result := FSide.ShowNews(News);
+      end
+      else if FBytes = SizeOf(TLanView) then
+      begin
+        Move(FBody[1], FOtherView, SizeOf(FOtherView));
+        if FHosting and FCoder.HasWorld then CheckView;
       end
       else
       begin
+        FChanged := True;
         FCursorSeen := FBytes <> 0;
         if not FCursorSeen then Exit;
         Move(FBody[1], FOtherCursor, SizeOf(FOtherCursor));
@@ -693,6 +843,11 @@ begin
           Drop(Local('The guest has another version of the game.', 'Der Gast hat eine andere Version des Spiels.'), False);
           Exit;
         end;
+        if FPeerIP = FAllowedIP then
+        begin
+          LetGuestIn;
+          Exit;
+        end;
         FState := psApproval;
         FOpened := GetTickCount;
         if FPeerIP = Loopback then SetStatus(Local('Allow the other player to join?', 'Den anderen Spieler zulassen?'))
@@ -700,6 +855,7 @@ begin
           FPeerIP + Local(' to join?', ' zulassen?') + #13#10 + FInvite);
         FHostWindow.Show;
         FHostWindow.BringToFront;
+        FlashWindow(FHostWindow.FOwner, True);
       end;
     MsgApproved:
       begin
@@ -710,26 +866,20 @@ begin
     MsgBusy: Drop(Local('The host already has a guest or approval request.', 'Gastgeber hat bereits einen Gast oder eine Anfrage.'), True);
     MsgState:
       begin
-        QueryPerformanceCounter(Started);
         Result := ReceiveState;
-        CountUpdate(Started);
+        FStateRead := True;
       end;
-    MsgAction:
+    MsgAction: Result := HandleAction;
+    MsgNote:
+      if FBytes = 0 then Queue(MsgNote, FKind, 1)
+      else if FBytes > 1 then FSide.ShowText(Copy(FBody, 1, FBytes - 1))
+      else if FAskedAt <> 0 then
       begin
-        Now := GetTickCount;
-        if Now - FActionWindow >= 1000 then
-        begin
-          FActionWindow := Now;
-          FActions := 0;
-        end;
-        Inc(FActions);
-        Result := FActions <= 200;
-        { Too late if the game was paused or saved meanwhile. }
-        if Result and (FTurn <> 0) and (Ord(FBody[1]) = Byte(FTurn)) then
-        begin
-          Result := FAct(Copy(FBody, 2, LanMaxActionBytes));
-          FPublishNow := True;
-        end;
+        Inc(Traffic.Pings);
+        FPing := MicrosecondsSince(FAskedAt);
+        if Traffic.PingMicroseconds > 0 then CountDeviation((FPing - Traffic.PingMicroseconds) / 1000);
+        Traffic.PingMicroseconds := FPing;
+        FAskedAt := 0;
       end;
   end;
 end;
@@ -804,193 +954,310 @@ begin
   until False;
 end;
 
-procedure TLanPeer.CountWorld;
+{ Keeps the host's copy of the guest's coder like that. }
+procedure TLanPeer.Mirror(const Body: AnsiString);
 var
-  Now, Frequency, Interval: Int64;
+  Report: TLanReport;
+  Tick: TLanTick;
+  None: TLanWorld;
 begin
-  QueryPerformanceCounter(Now);
-  QueryPerformanceFrequency(Frequency);
-  Interval := (Now - FLastWorld) * 1000000 div Frequency;
-  if (FLastWorld = 0) or (Interval > LongestInterval) then Interval := 0;
-  if (Interval > 0) and (FLastInterval > 0) then
+  FillChar(None, SizeOf(None), 0);
+  FMirror.StartDecoding(Body);
+  while FMirror.CodeTick(nil, Tick) do;
+  FMirror.CodeReport(Report, None, nil);
+  FMirror.FinishDecoding;
+end;
+
+{ Notes what the guest sees and should not. }
+procedure TLanPeer.CheckView;
+var
+  World: TLanWorld;
+begin
+  if FSide.IsOutdated(FCoder.World, FOtherView) then FWorldDue := True
+  else if FOtherView.Everything then
   begin
-    Inc(Traffic.Intervals);
-    Inc(Traffic.JitterMicroseconds, Abs(Interval - FLastInterval));
+    FSide.Capture(World);
+    if FCoder.Differs(World) then FWorldDue := True;
   end;
-  FLastWorld := Now;
-  FLastInterval := Interval;
+  if FWorldDue or not LookAlike(FMirror.Figures^, Captured, FOtherView) then FPublishNow := True;
 end;
 
-procedure TLanPeer.AddStep(const Figures: TLanFigures);
-begin
-  SetLength(FSteps, Length(FSteps) + 1);
-  FSteps[High(FSteps)] := Figures;
-end;
-
-procedure TLanPeer.DropSteps(Count: Integer);
+procedure TLanPeer.MeasureTick(Pace: Integer);
 var
-  I: Integer;
+  Now, Time: Extended;
 begin
-  for I := Count to High(FSteps) do FSteps[I - Count] := FSteps[I];
-  SetLength(FSteps, Length(FSteps) - Count);
-end;
-
-procedure TLanPeer.PublishState;
-var
-  CapturedTurn, NewWorld, Moved: Boolean;
-  Turn, I: Integer;
-  State, Body: AnsiString;
-  Figures: TLanFigures;
-begin
-  CapturedTurn := False;
-  FCapture(State, CapturedTurn);
-  if FStopping then Exit;
-  if (State = '') or (Length(State) > LanMaxStateBytes) then
+  Now := Milliseconds;
+  Time := Now - FTickedAt;
+  FTickedAt := Now;
+  if Pace <> FPace then
   begin
-    Drop(Local('The game state exceeds the LAN size limit.', 'Spielstand '#252'berschreitet die LAN-Gr'#246#223'engrenze.'), False);
+    FPace := Pace;
+    FTickTime := Pace;
+    FMeasuredTicks := FewestMeasured;
     Exit;
   end;
-  Turn := FTurn;
-  if not CapturedTurn then Turn := 0
-  else if FTurn = 0 then
-  begin
-    if FTurnSerial = High(Integer) then FTurnSerial := 0;
-    Inc(FTurnSerial);
-    Turn := FTurnSerial;
-  end;
-
-  NewWorld := State <> FBaseline;
-  { An action can add figures between ticks. After a long stall the figures jump. }
-  FCaptureFigures(Figures);
-  if Length(FSteps) > MaxLanSteps then FSteps := nil;
-  if Length(FSteps) > 0 then Moved := not SameLanFigures(Figures, FSteps[High(FSteps)])
-  else Moved := not SameLanFigures(Figures, FFigures);
-  if (Turn = FPublishedTurn) and not NewWorld and not Moved and (Length(FSteps) = 0) then Exit;
-  FCoder.StartEncoding;
-  if FCoder.Flag(LanHasTurn, Turn <> FPublishedTurn) then FCoder.Serial(Turn);
-  if FCoder.Flag(LanHasWorld, NewWorld) then FCoder.CodeWorld(State, FBaseline);
-  for I := 0 to High(FSteps) do
-  begin
-    FCoder.Flag(LanHasFigures, True);
-    FCoder.CodeFigures(FSteps[I], State, FCoder.Flag(LanFiguresTicked, True));
-  end;
-  if FCoder.Flag(LanHasFigures, Moved) then FCoder.CodeFigures(Figures, State, FCoder.Flag(LanFiguresTicked, False));
-  if Moved then FCoder.Flag(LanHasFigures, False);
-  Body := FCoder.FinishEncoding;
-  Traffic.UpdateBytes := -Length(FSend);
-  Queue(MsgState, Pointer(Body)^, Length(Body));
-  Inc(Traffic.UpdateBytes, Length(FSend));
-  Traffic.WorldBytes := Length(State);
-  CountWorld;
-  FBaseline := State;
-  FFigures := Figures;
-  FSteps := nil;
-  FTurn := Turn;
-  FPublishedTurn := Turn;
+  if FMeasuredTicks < MostMeasured then Inc(FMeasuredTicks);
+  { A single late tick must not count for much. }
+  FTickTime := FTickTime + Max(-FTickTime / 8, Min(FTickTime / 8, Time - FTickTime)) / FMeasuredTicks;
 end;
 
-{ The parts come in the order in which PublishState writes them. }
-function TLanPeer.DecodeState(var State: AnsiString; var Turn: Integer; var NewWorld: Boolean): Boolean;
+{ Every tick goes into the open message at once, which spreads the work. }
+procedure TLanPeer.EndTick(NewDay: Boolean; Pace: Integer);
 var
-  Figures: TLanFigures;
-  Added: Integer;
+  Started: Int64;
+begin
+  MeasureTick(Pace);
+  FLastState := GetTickCount;
+  if not FCoder.HasWorld then FPublishNow := True
+  else if FOpenTicks < LongestOpen then
+  begin
+    QueryPerformanceCounter(Started);
+    FSide.CaptureFigures(Captured);
+    if FOpenTicks = 0 then FCoder.StartEncoding;
+    FTick.NewDay := NewDay;
+    FCoder.CodeTick(@Captured, FTick);
+    FMirror.Foresee;
+    Inc(FOpenTicks);
+    Inc(FOpenDays, Ord(NewDay));
+    if (FOpenDays <> FMirror.ForeseenDays) or (FTick.SoundCount > 0) then FPublishNow := True;
+    CheckView;
+    CountTicks(1, Started);
+  end;
+  Inc(FWorldTicks);
+  FTick.SoundCount := 0;
+  FAfterTick := True;
+  try
+    Tick(nil);
+  finally
+    FAfterTick := False;
+  end;
+end;
+
+{ False if there is nothing to tell. }
+function TLanPeer.PublishState: Boolean;
+var
+  Report: TLanReport;
+  World: TLanWorld;
+  Started: Int64;
+  Body: AnsiString;
 begin
   Result := False;
-  try
-    FCoder.StartDecoding(FBody);
-    Turn := FTurn;
-    if FCoder.Flag(LanHasTurn, False) then Turn := FCoder.Serial(0);
-    NewWorld := FCoder.Flag(LanHasWorld, False);
-    if NewWorld then FCoder.CodeWorld(State, FBaseline) else State := FBaseline;
-    if (State = '') or (Length(State) > LanMaxStateBytes) or (Turn < 0) then Exit;
-    Added := 0;
-    while FCoder.Flag(LanHasFigures, False) do
-    begin
-      if Added > MaxLanSteps then Exit;
-      Inc(Added);
-      FCoder.CodeFigures(Figures, State, FCoder.Flag(LanFiguresTicked, False));
-      AddStep(Figures);
-    end;
-    FCoder.FinishDecoding;
-    Result := True;
-  except
-    on ELanData do;
+  QueryPerformanceCounter(Started);
+  if not FSide.GuestMayAct then FTurn := 0
+  else if FTurn = 0 then
+  begin
+    FTurnSerial := (FTurnSerial + 1) and TurnMask;
+    if FTurnSerial = 0 then Inc(FTurnSerial);
+    FTurn := FTurnSerial;
   end;
+  Report.Turn := FTurn;
+  Report.Ping := FPing div 100;
+  if Abs(FTickTime * TickTimeUnits - FToldTickTime) > 1 then FToldTickTime := Round(FTickTime * TickTimeUnits);
+  Report.TickTime := FToldTickTime;
+  Report.HasWorld := FWorldDue or not FCoder.HasWorld or (FWorldTicks >= GroupTicks) or (FOpenTicks = 0);
+  Report.Answered := 0;
+  if Report.HasWorld then
+  begin
+    FSide.Capture(World);
+    if FStopping then Exit;
+    Report.HasWorld := FCoder.Differs(World);
+    { The guest takes back what it did when a world comes, so an answer needs one that has it. }
+    Report.Answered := FAnswered;
+    FAnswered := 0;
+    FWorldDue := False;
+    FWorldTicks := 0;
+  end;
+  { An action can add figures between ticks. }
+  if not FAfterTick or (FOpenTicks = LongestOpen) then FSide.CaptureFigures(Captured);
+  Report.Moved := not SameLanFigures(Captured, FCoder.Figures^);
+  Report.OnTime := FAfterTick;
+  if (FOpenTicks = 0) and (FTurn = FCoder.Turn) and (Report.Answered = 0) and not Report.HasWorld and not Report.Moved then
+    Exit;
+  if FOpenTicks = 0 then FCoder.StartEncoding;
+  FCoder.CodeTick(nil, FTick);
+  FCoder.CodeReport(Report, World, @Captured);
+  Body := FCoder.FinishEncoding;
+  Queue(MsgState, Pointer(Body)^, Length(Body));
+  Flush;
+  Traffic.UpdateBytes := Length(Body) + Length(PacketHeader(MsgState, Length(Body)));
+  Traffic.WorldBytes := FCoder.WorldBytes;
+  FOpenTicks := 0;
+  FOpenDays := 0;
+  FPing := 0;
+  if FState = psActive then Mirror(Body);
+  Result := True;
+  CountTicks(0, Started);
+end;
+
+function TLanPeer.ApplyWorld(HasRead: Boolean): Boolean;
+begin
+  FChanged := True;
+  Result := FSide.Apply(FCoder.World, FOpenActions, HasRead);
+end;
+
+{ The coder's figures as they are now. }
+function TLanPeer.ShowTick: Boolean;
+begin
+  Result := FSide.ShowFigures(FCoder.Figures^, FCoder.Foreseen > 0);
+  FSide.ShowDate(FNewDays + FCoder.ForeseenDays);
+end;
+
+{ Sets the guest's clock by a message. It brought Added ticks when Before ticks were foreseen. The clock follows the messages
+  that take the shortest way, so that a late one changes nothing if it brings what was foreseen. Returns how many ticks the
+  guest stays ahead of the message. }
+function TLanPeer.SetClock(Before, Added: Integer; OnTime: Boolean): Integer;
+var
+  Now, Due, Late: Extended;
+begin
+  Result := Max(Before - Added, 0);
+  if Added = 0 then Exit;
+  Now := Milliseconds;
+  Due := FDue - (Before - Added + 1) * FTickTime; { when the last of these ticks could arrive }
+  Late := Now - Due;
+  if OnTime and (Abs(Late) <= LateTicks * FTickTime) then
+  begin
+    CountDeviation(Late);
+    if (FLateMessages = 0) or (Late < FLeastLate) then FLeastLate := Late;
+    Inc(FLateMessages);
+    if (Late < 0) or (FLateMessages = LateMessages) then
+    begin
+      Due := Due + FLeastLate;
+      FLateMessages := 0;
+    end;
+  end
+  else if OnTime or (Late < 0) then
+  begin
+    if Late > 0 then Result := 0;
+    Due := Now;
+    FLateMessages := 0;
+  end;
+  FDue := Due + (Result + 1) * FTickTime;
 end;
 
 function TLanPeer.ReceiveState: Boolean;
 var
-  Now, Frequency: Int64;
-  Turn: Integer;
-  NewWorld, First: Boolean;
-  State: AnsiString;
+  Report: TLanReport;
+  None: TLanWorld;
+  First, HasRead: Boolean;
+  Started: Int64;
+  Before, Added, Ahead, I: Integer;
+  Lead: Extended;
 begin
   Result := False;
-  First := FBaseline = '';
-  if not DecodeState(State, Turn, NewWorld) then Exit;
-  Traffic.WorldBytes := Length(State);
-  Traffic.UpdateBytes := Length(FBody) + 1 + Ord(FBytes > 15) + Ord(FBytes > 2047);
-  CountWorld;
-  if FActionAt <> 0 then
-  begin
-    QueryPerformanceCounter(Now);
-    QueryPerformanceFrequency(Frequency);
-    Inc(Traffic.Answers);
-    Traffic.AnswerMicroseconds := (Now - FActionAt) * 1000000 div Frequency;
-    FActionAt := 0;
+  QueryPerformanceCounter(Started);
+  First := not FCoder.HasWorld;
+  Before := FCoder.Foreseen;
+  Added := 0;
+  FillChar(None, SizeOf(None), 0);
+  try
+    FCoder.StartDecoding(FBody);
+    while FCoder.CodeTick(nil, FTick) do
+    begin
+      if Added = LongestOpen then Exit;
+      Inc(Added);
+      Inc(FNewDays, Ord(FTick.NewDay));
+      for I := 0 to FTick.SoundCount - 1 do
+        if not FSide.PlaySound(FTick.Sounds[I]) then Exit;
+    end;
+    FCoder.CodeReport(Report, None, nil);
+    FCoder.FinishDecoding;
+  except
+    on ELanData do Exit;
   end;
-  if NewWorld and not FApply(State, FBaseline, FCoder) then Exit;
-  if FStopping then
+  if not FCoder.HasWorld or (Report.Turn < 0) or (Report.Answered < 0) or (Report.Answered > Length(FOpenActions)) then Exit;
+  Traffic.WorldBytes := FCoder.WorldBytes;
+  Traffic.UpdateBytes := FBytes + Length(PacketHeader(FKind, FBytes));
+  if Report.Ping > 0 then
   begin
-    Result := True;
-    Exit;
+    Inc(Traffic.Pings);
+    Traffic.PingMicroseconds := Report.Ping * 100;
+    Lead := Min(Report.Ping / 20, LongestLead); { half of it }
+    if (FLead = 0) or (Lead < FLead) then FLead := Lead else FLead := FLead + (Lead - FLead) / LeadShare;
   end;
-  FBaseline := State;
-  FTurn := Turn;
-  { Nothing plays the steps while the game is behind a dialog. }
-  if First or (Length(FSteps) > 3 * TicksPerState) then
+  HasRead := False;
+  if Report.Answered > 0 then
   begin
-    if Length(FSteps) > 1 then DropSteps(Length(FSteps) - 1);
-    if (Length(FSteps) = 1) and not FShow(FSteps[0]) then Exit;
-    FSteps := nil;
+    for I := 0 to Report.Answered - 1 do HasRead := HasRead or FOpenActions[I].Refused;
+    for I := Report.Answered to High(FOpenActions) do FOpenActions[I - Report.Answered] := FOpenActions[I];
+    SetLength(FOpenActions, Length(FOpenActions) - Report.Answered);
   end;
-  if First then SetStatus(Local('Connected to ', 'Verbunden mit ') + FPeerIP + '.');
+  FTurn := Report.Turn;
+  FTickTime := Max(ShortestTick, Min(LongestTick, Report.TickTime / TickTimeUnits));
+  if First then FDue := Milliseconds + FTickTime
+  else
+  begin
+    Ahead := SetClock(Before, Added, Report.OnTime);
+    if Added > Before then FTickWaits := True;
+    for I := 1 to Ahead do FCoder.Foresee;
+  end;
+  if Report.HasWorld then FNewDays := 0;
+  if (Report.HasWorld or (Report.Answered > 0)) and not ApplyWorld(HasRead) then Exit;
+  { A new tick shows its figures itself. }
+  if not FTickWaits then
+  begin
+    if not ShowTick then Exit;
+    FChanged := True;
+  end;
+  CountTicks(Added, Started);
+  if First and not FStopping then SetStatus(Local('Connected to ', 'Verbunden mit ') + FPeerIP + '.');
   Result := True;
 end;
 
 procedure TLanPeer.PlayTick;
 var
-  Figures: TLanFigures;
+  Now: Extended;
 begin
-  if Length(FSteps) = 0 then Exit;
-  if Length(FSteps) > TicksPerState + LateTicks then DropSteps(1);
-  Figures := FSteps[0];
-  DropSteps(1);
-  if not FShow(Figures) then Drop(Local('Invalid LAN game data.', 'Ung'#252'ltige LAN-Spieldaten.'), False);
+  if not FTickWaits then
+  begin
+    { This game may have stood still. }
+    Now := Milliseconds + FLead;
+    if Now - FDue > LateTicks * FTickTime then FDue := Now;
+    FDue := FDue + FTickTime;
+  end;
+  if (FState <> psActive) or not FCoder.HasWorld then Exit;
+  if not FTickWaits then
+  begin
+    if FCoder.Foreseen >= LongestForeseen then Exit;
+    FCoder.Foresee;
+  end;
+  FTickWaits := False;
+  if not ShowTick then Drop(Local('Invalid LAN game data.', 'Ung'#252'ltige LAN-Spieldaten.'), False);
 end;
 
-procedure TLanPeer.EndTick;
+{ The other game gets the pointer at once if its player sees it there or saw it where it was, else Along with something
+  else. }
+procedure TLanPeer.ShareCursor(Along: Boolean);
 var
-  Figures: TLanFigures;
+  Seen: Boolean;
 begin
-  FLastState := GetTickCount;
-  Figures := nil;
-  if FBaseline <> '' then
-  begin
-    FCaptureFigures(Figures);
-    AddStep(Figures);
-    if (Length(FSteps) < TicksPerState) and ((Length(FSteps) < UrgentTicks) or not FUrgent) then Exit;
-  end;
-  FPublishNow := True;
-  Tick(nil);
+  if (FCursorOnMap = FCursorSent) and
+    (not FCursorOnMap or CompareMem(@FCursor, @FSentCursor, SizeOf(FCursor))) then Exit;
+  Seen := (FCursorOnMap and Sees(FOtherView, FCursor.TileX, FCursor.TileY) or
+    FCursorSent and Sees(FOtherView, FSentCursor.TileX, FSentCursor.TileY)) and (GetTickCount - FCursorAt >= CursorInterval);
+  if not Seen and not Along and ((Length(FSend) = 0) or (FSent > 0)) then Exit;
+  FCursorAt := GetTickCount;
+  FCursorSent := FCursorOnMap;
+  FSentCursor := FCursor;
+  if FCursorOnMap then Queue(MsgMoment, FCursor, SizeOf(FCursor)) else QueueEmpty(MsgMoment);
+end;
+
+procedure TLanPeer.ShareView;
+begin
+  if (GetTickCount - FViewAt < ViewInterval) or CompareMem(@FView, @FSentView, SizeOf(FView)) then Exit;
+  FViewAt := GetTickCount;
+  FSentView := FView;
+  Queue(MsgMoment, FView, SizeOf(FView));
 end;
 
 procedure TLanPeer.Tick(Sender: TObject);
 var
-  Started: Int64;
   Now: DWORD;
+  Side: TLanSide;
+  Changed, Ticked: Boolean;
+  Started: Extended;
 begin
   if FInTick then Exit;
+  Started := Milliseconds;
   FInTick := True;
   try
     if FHosting then AcceptGuest
@@ -1006,32 +1273,54 @@ begin
           if not FHosting and (FPeerIP = Loopback) then Drop(Unreachable, False)
           else Drop(Local('Guest approval timed out.', 'Zeitlimit f'#252'r Zulassung des Gastes erreicht.'), False);
       psActive:
-        if (Now - FLastRead >= PeerTimeout) or
+        if (FHosting and (FAskedAt <> 0) and (Now - FLastAsk >= PeerTimeout)) or
+           (not FHosting and (Now - FLastRead >= PeerTimeout)) or
            ((Length(FSend) <> 0) and (Now - FLastWrite >= PeerTimeout)) then
           Drop(Local('Connection timed out.', 'Zeitlimit f'#252'r die Verbindung erreicht.'), True);
     end;
     if FState in [psHello, psApproval, psActive] then ReadPackets;
     if not FStopping and (FState = psActive) then
     begin
-      if FHosting and (Length(FSend) = 0) and
-         (FPublishNow or (GetTickCount - FLastState >= StateInterval)) then
+      if FHosting and (Length(FSend) = 0) then
       begin
-        FPublishNow := False;
-        FLastState := GetTickCount;
-        QueryPerformanceCounter(Started);
-        PublishState;
-        CountUpdate(Started);
+        if FPlayerActed and FCoder.HasWorld and FSide.IsOutdated(FCoder.World, WholeIsland) then FWorldDue := True;
+        FPlayerActed := False;
+        if FPublishNow or FWorldDue or (FWorldTicks >= GroupTicks) or (GetTickCount - FLastState >= StateInterval) then
+        begin
+          FPublishNow := False;
+          FLastState := GetTickCount;
+          { A game that has ended has nothing else to send. }
+          if (not PublishState or (FAsks < FirstAsks) or (GetTickCount - FLastAsk >= AskInterval)) and (FState = psActive) and
+            (FAskedAt = 0) then
+          begin
+            Inc(FAsks);
+            FLastAsk := GetTickCount;
+            QueryPerformanceCounter(FAskedAt);
+            QueueEmpty(MsgNote);
+          end;
+        end;
       end;
-      if not FStopping and (FState = psActive) and (Length(FSend) = 0) and
-         (GetTickCount - FLastWrite >= PingInterval) then QueueEmpty(MsgPing);
+      if not FStopping and (FState = psActive) then
+      begin
+        ShareView;
+        ShareCursor(FStateRead);
+        FStateRead := False;
+      end;
     end;
     if not FStopping and (FSocket <> INVALID_SOCKET) then Flush;
     if (FState = psDeclining) and ((Length(FSend) = 0) or (Now - FOpened >= ConnectTimeout)) then
       Drop(Local('Guest declined.', 'Gast abgelehnt.'), False);
   finally
     FInTick := False;
+    Side := FSide;
+    Ticked := FTickWaits and not FStopping;
+    Changed := (FChanged or FTickWaits) and not FStopping;
+    FChanged := False;
     if FStopping then Free;
   end;
+  if not Changed then Exit;
+  Side.ShowChanges(Ticked);
+  PERFVIEW.CountChange(Started);
 end;
 
 procedure TLanPeer.Stop;
@@ -1041,13 +1330,12 @@ begin
   if not FInTick then Free;
 end;
 
-procedure StartHost(const Address: string; Game: HWND; Capture: TLanCapture; CaptureFigures: TLanCaptureFigures;
-  Urgent: TLanUrgent; Act: TLanAction; German: Boolean);
+procedure StartHost(const Address, Invited: string; Window: HWND; Side: TLanSide; German: Boolean);
 begin
   if Peer <> nil then Exit;
   try
-    Peer := TLanPeer.Create(True, German);
-    Peer.Listen(Address, Game, Capture, CaptureFigures, Urgent, Act);
+    Peer := TLanPeer.Create(True, German, Side);
+    Peer.Listen(Address, Invited, Window);
   except
     on E: Exception do
     begin
@@ -1057,14 +1345,13 @@ begin
   end;
 end;
 
-procedure StartGuest(IP: string; Apply: TLanApplyState; Show: TLanShowFigures; PlaySound: TLanPlaySound;
-  German: Boolean);
+procedure StartGuest(IP: string; Side: TLanSide; German: Boolean);
 begin
   if Peer <> nil then Exit;
   GuestError := '';
   try
-    Peer := TLanPeer.Create(False, German);
-    Peer.Dial(IP, Apply, Show, PlaySound);
+    Peer := TLanPeer.Create(False, German, Side);
+    Peer.Dial(IP);
   except
     on E: Exception do
     begin
@@ -1096,7 +1383,7 @@ end;
 function Connected: Boolean;
 begin
   Result := (Peer <> nil) and (Peer.FState = psActive) and
-    (Peer.FHosting or (Peer.FBaseline <> ''));
+    (Peer.FHosting or Peer.FCoder.HasWorld);
 end;
 
 function IsGuest: Boolean;
@@ -1115,6 +1402,16 @@ begin
   else Result := GuestError;
 end;
 
+{ The host is heard every three seconds at least, the guest when the host has asked. }
+function Silence: Integer;
+begin
+  Result := 0;
+  if not Connected then Exit;
+  if not Peer.FHosting then Result := Integer(GetTickCount - Peer.FLastRead) - StateInterval
+  else if Peer.FAskedAt <> 0 then Result := GetTickCount - Peer.FLastAsk;
+  if Result < OverdueTime then Result := 0;
+end;
+
 procedure InvalidateGuestTurn;
 begin
   if Peer <> nil then
@@ -1124,51 +1421,133 @@ begin
   end;
 end;
 
-procedure EndHostTick;
+procedure Publish;
 begin
-  if (Peer <> nil) and Peer.FHosting and (Peer.FState = psActive) then Peer.EndTick;
+  if (Peer = nil) or not Peer.FHosting or (Peer.FState <> psActive) then Exit;
+  Peer.FPlayerActed := True;
+  Peer.Tick(nil);
+end;
+
+procedure PublishSoon;
+begin
+  if (Peer = nil) or not Peer.FHosting or (Peer.FState <> psActive) then Exit;
+  Peer.FPlayerActed := True;
+  PostMessage(Peer.FWindow, SocketMessage, 0, 0);
+end;
+
+procedure EndHostTick(NewDay: Boolean; Pace: Integer);
+begin
+  if (Peer <> nil) and Peer.FHosting and (Peer.FState = psActive) then Peer.EndTick(NewDay, Pace);
+end;
+
+function GuestTickDue: Boolean;
+begin
+  Result := IsGuest and (Peer.FTickWaits or (Milliseconds + Peer.FLead >= Peer.FDue));
 end;
 
 procedure PlayGuestTick;
 begin
-  if (Peer <> nil) and not Peer.FHosting then Peer.PlayTick;
+  if IsGuest then Peer.PlayTick;
 end;
 
-procedure SendAction(const Action: AnsiString);
+function GuestTickLeft: Extended;
+begin
+  if Peer = nil then Result := UsualTick else Result := Max(1, Peer.FDue - Peer.FLead - Milliseconds);
+end;
+
+function GuestDelay: Integer;
+begin
+  if Peer = nil then Result := 0 else Result := 1 + Round(Traffic.PingMicroseconds / 1000 / Peer.FTickTime);
+end;
+
+function SendAction(const Data: AnsiString; Tried: Boolean): Integer;
 var
+  Action: TLanAction;
   Payload: AnsiString;
 begin
-  if not GuestTurn or Peer.FInTick or (Length(Action) = 0) or
-     (Length(Action) > LanMaxActionBytes) then Exit;
+  Result := 0;
+  if not GuestTurn or (Data = '') or (Length(Data) > LanMaxActionBytes) then Exit;
   if Length(Peer.FSend) > ActionQueueLimit then
   begin
     Peer.Drop(Peer.Local('Connection stalled while sending an action.',
       'Aktion konnte nicht gesendet werden.'), True);
     Exit;
   end;
-  Payload := Char(Byte(Peer.FTurn)) + Action;
-  if Peer.FActionAt = 0 then QueryPerformanceCounter(Peer.FActionAt);
+  Inc(Peer.FActionCount);
+  Action.Number := Peer.FActionCount;
+  Action.Tried := Tried;
+  Action.Refused := False;
+  Action.Data := Data;
+  SetLength(Peer.FOpenActions, Length(Peer.FOpenActions) + 1);
+  Peer.FOpenActions[High(Peer.FOpenActions)] := Action;
+  Payload := Char(Peer.FTurn and TurnMask + UntriedMark * Ord(not Tried)) + Data;
   Peer.Queue(MsgAction, Payload[1], Length(Payload));
-  Peer.Flush;
+  if not Peer.FInTick then Peer.Flush;
+  Result := Action.Number;
+end;
+
+procedure EndAction(Number: Integer; Tried, Refused: Boolean);
+var
+  I: Integer;
+begin
+  if Peer = nil then Exit;
+  for I := 0 to High(Peer.FOpenActions) do
+    if Peer.FOpenActions[I].Number = Number then
+    begin
+      Peer.FOpenActions[I].Tried := Tried;
+      Peer.FOpenActions[I].Refused := Refused;
+    end;
+end;
+
+procedure ReturnToHostWorld;
+begin
+  if IsGuest and Connected and not Peer.ApplyWorld(False) then
+    Peer.Drop(Peer.Local('Invalid LAN game data.', 'Ung'#252'ltige LAN-Spieldaten.'), False);
 end;
 
 procedure SendCursor(const Cursor: TLanCursor; OnMap: Boolean);
 begin
-  if not Connected or Peer.FInTick or (Length(Peer.FSend) <> 0) or
-    (GetTickCount - Peer.FCursorAt < CursorInterval) then Exit;
-  if OnMap = Peer.FCursorSent then
-    if not OnMap or CompareMem(@Cursor, @Peer.FCursor, SizeOf(Cursor)) then Exit;
-  Peer.FCursorAt := GetTickCount;
-  Peer.FCursorSent := OnMap;
+  if not Connected or Peer.FInTick then Exit;
   Peer.FCursor := Cursor;
-  if OnMap then Peer.Queue(MsgMoment, Cursor, SizeOf(Cursor)) else Peer.QueueEmpty(MsgMoment);
+  Peer.FCursorOnMap := OnMap;
+  if Length(Peer.FSend) = 0 then Peer.ShareCursor(False);
   Peer.Flush;
 end;
 
-procedure SendSound(const Sound: TLanSound);
+procedure SendView(const View: TLanView);
+begin
+  if not Connected or Peer.FInTick then Exit;
+  Peer.FView := View;
+  Peer.ShareView;
+  Peer.Flush;
+end;
+
+procedure SendSound(const Sound: TLanSound; InTick: Boolean);
 begin
   if (Peer = nil) or not Peer.FHosting or not Connected then Exit;
+  if InTick then
+  begin
+    if (Peer.FTick.SoundCount = MaxTickSounds) or not Sees(Peer.FOtherView, Sound.TileX, Sound.TileY) then Exit;
+    Peer.FTick.Sounds[Peer.FTick.SoundCount] := Sound;
+    Inc(Peer.FTick.SoundCount);
+    Exit;
+  end;
   Peer.Queue(MsgMoment, Sound, SizeOf(Sound));
+  if not Peer.FInTick then Peer.Flush;
+end;
+
+procedure SendNews(const News: TLanNews);
+begin
+  if (Peer = nil) or not Peer.FHosting or not Connected then Exit;
+  Peer.Queue(MsgMoment, News, SizeOf(News));
+  if not Peer.FInTick then Peer.Flush;
+end;
+
+function SendText(const Text: AnsiString): Boolean;
+begin
+  Result := Connected and (Text <> '') and (Length(Text) <= LanMaxTextLength) and (Length(Peer.FSend) <= ActionQueueLimit);
+  if not Result then Exit;
+  Peer.Queue(MsgNote, PChar(Text)^, Length(Text) + 1);
   if not Peer.FInTick then Peer.Flush;
 end;
 

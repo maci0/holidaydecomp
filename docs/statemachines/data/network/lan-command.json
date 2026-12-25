@@ -5,11 +5,26 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "dispatcher",
-  "summary": "The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.",
+  "summary": "A command of up to six bytes runs by the same rules in the guest's game and, for the guest's company, in the host's. The guest sends it first and then carries it out. It names an operation and up to two map points.",
   "sources": [
     {
       "file": "src/main/LANCMD.PAS",
       "function": "ApplyLanCommand",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "MakesSense",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "Carry",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "RepeatLanCommands",
       "basis": "source"
     },
     {
@@ -70,14 +85,14 @@
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether the build menu exposes this construction kind."
+      "doc": "Whether the build menu has this construction, or a company builds it only once. Such a building leaves the menu of the player who has it."
     },
     {
       "name": "Status",
       "role": "input",
       "type": "int",
       "init": 0,
-      "doc": "Placement or terrain edit validation code, where zero succeeds.",
+      "doc": "Placement or terrain edit validation code, where zero succeeds. In a shared company, a second building of a kind that it may have once is not possible.",
       "min": 0
     },
     {
@@ -101,7 +116,7 @@
     {
       "id": "ready",
       "label": "Ready",
-      "doc": "The host can receive a command from the guest action callback."
+      "doc": "A command that the guest has just sent, or that the host has received, can run."
     },
     {
       "id": "decode",
@@ -149,15 +164,15 @@
   "transitions": [
     {
       "to": "decode",
-      "doc": "Initialize the return value to false.",
-      "src": "LANCMD.PAS:139",
+      "doc": "Draw the same random numbers in both games: the number of the action is the seed.",
+      "src": "LANCMD.PAS:247",
       "from": "ready",
       "event": "command"
     },
     {
       "to": "invalid",
       "doc": "Reject a command that is empty or longer than six bytes.",
-      "src": "LANCMD.PAS:140",
+      "src": "LANCMD.PAS:190",
       "from": "decode",
       "guard": "Bytes < 1 || Bytes > 6",
       "returns": "False"
@@ -165,14 +180,14 @@
     {
       "to": "coordinates",
       "doc": "Decode operation, argument and both coordinate pairs. Final zero bytes are left out of the packet.",
-      "src": "LANCMD.PAS:142",
+      "src": "LANCMD.PAS:192",
       "from": "decode",
       "guard": "Bytes >= 1 && Bytes <= 6"
     },
     {
       "to": "invalid",
       "doc": "Reject invalid coordinates even for non-map operations.",
-      "src": "LANCMD.PAS:145",
+      "src": "LANCMD.PAS:195",
       "from": "coordinates",
       "guard": "!ValidPoints",
       "returns": "False"
@@ -180,7 +195,7 @@
     {
       "to": "dispatch",
       "doc": "Pack the first coordinate pair as a tile position.",
-      "src": "LANCMD.PAS:146",
+      "src": "LANCMD.PAS:196",
       "from": "coordinates",
       "guard": "ValidPoints",
       "calls": [
@@ -190,7 +205,7 @@
     {
       "to": "building",
       "doc": "Look up the menu selection for a build command.",
-      "src": "LANCMD.PAS:148",
+      "src": "LANCMD.PAS:199",
       "from": "dispatch",
       "guard": "Operation == 66",
       "calls": [
@@ -199,8 +214,8 @@
     },
     {
       "to": "invalid",
-      "doc": "Reject an unselectable building kind.",
-      "src": "LANCMD.PAS:150",
+      "doc": "Reject a building that no player can choose.",
+      "src": "LANCMD.PAS:63",
       "from": "building",
       "guard": "!SelectableBuilding",
       "returns": "False"
@@ -208,7 +223,7 @@
     {
       "to": "handled",
       "doc": "Play the confirmation sound and place the building when validation succeeds.",
-      "src": "LANCMD.PAS:152",
+      "src": "LANCMD.PAS:202",
       "from": "building",
       "guard": "SelectableBuilding && Status == 0",
       "calls": [
@@ -221,7 +236,7 @@
     {
       "to": "handled",
       "doc": "Report the tile placement status while treating the operation as handled.",
-      "src": "LANCMD.PAS:158",
+      "src": "LANCMD.PAS:208",
       "from": "building",
       "guard": "SelectableBuilding && Status != 0",
       "calls": [
@@ -233,7 +248,7 @@
     {
       "to": "handled",
       "doc": "Set the drag-start terrain kind and attempt to place a construction line.",
-      "src": "LANCMD.PAS:162",
+      "src": "LANCMD.PAS:212",
       "from": "dispatch",
       "guard": "Operation == 67",
       "calls": [
@@ -245,7 +260,7 @@
     {
       "to": "handled",
       "doc": "Demolish the selected tile or building for the active company.",
-      "src": "LANCMD.PAS:165",
+      "src": "LANCMD.PAS:215",
       "from": "dispatch",
       "guard": "Operation == 68",
       "calls": [
@@ -256,7 +271,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:168",
+      "src": "LANCMD.PAS:66",
       "from": "dispatch",
       "guard": "Operation == 70 && !((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
       "returns": "False"
@@ -264,7 +279,7 @@
     {
       "to": "handled",
       "doc": "Apply the selected finance-window action.",
-      "src": "LANCMD.PAS:169",
+      "src": "LANCMD.PAS:217",
       "from": "dispatch",
       "guard": "Operation == 70 && ((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
       "calls": [
@@ -275,7 +290,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:173",
+      "src": "LANCMD.PAS:67",
       "from": "dispatch",
       "guard": "Operation == 73 && !(Argument <= 3)",
       "returns": "False"
@@ -283,7 +298,7 @@
     {
       "to": "handled",
       "doc": "Apply the selected building information action.",
-      "src": "LANCMD.PAS:174",
+      "src": "LANCMD.PAS:218",
       "from": "dispatch",
       "guard": "Operation == 73 && (Argument <= 3)",
       "calls": [
@@ -294,7 +309,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:194",
+      "src": "LANCMD.PAS:68",
       "from": "dispatch",
       "guard": "Operation == 83 && !(Argument < SabotageCount)",
       "returns": "False"
@@ -302,7 +317,7 @@
     {
       "to": "handled",
       "doc": "Request the selected sabotage at the target tile.",
-      "src": "LANCMD.PAS:195",
+      "src": "LANCMD.PAS:234",
       "from": "dispatch",
       "guard": "Operation == 83 && (Argument < SabotageCount)",
       "calls": [
@@ -313,7 +328,7 @@
     {
       "to": "terrain",
       "doc": "Attempt to raise the selected terrain vertex.",
-      "src": "LANCMD.PAS:178",
+      "src": "LANCMD.PAS:220",
       "from": "dispatch",
       "guard": "Operation == 82",
       "calls": [
@@ -323,7 +338,7 @@
     {
       "to": "terrain",
       "doc": "Attempt to lower the selected terrain vertex.",
-      "src": "LANCMD.PAS:179",
+      "src": "LANCMD.PAS:221",
       "from": "dispatch",
       "guard": "Operation == 76",
       "calls": [
@@ -333,7 +348,7 @@
     {
       "to": "handled",
       "doc": "Book the cost, refresh the finance totals and post the edit feedback.",
-      "src": "LANCMD.PAS:182",
+      "src": "LANCMD.PAS:224",
       "from": "terrain",
       "guard": "Status == 0",
       "calls": [
@@ -348,7 +363,7 @@
     {
       "to": "handled",
       "doc": "Report the terrain validation failure and consume the command.",
-      "src": "LANCMD.PAS:190",
+      "src": "LANCMD.PAS:232",
       "from": "terrain",
       "guard": "Status != 0",
       "calls": [
@@ -359,7 +374,7 @@
     {
       "to": "invalid",
       "doc": "Reject any operation outside the supported command set.",
-      "src": "LANCMD.PAS:197",
+      "src": "LANCMD.PAS:70",
       "from": "dispatch",
       "guard": "Operation != 66 && Operation != 67 && Operation != 68 && Operation != 70 && Operation != 73 && Operation != 76 && Operation != 82 && Operation != 83",
       "returns": "False"
@@ -367,6 +382,7 @@
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "Map and finance mutations run in the called game routines. A handled action may return true after reporting a gameplay failure such as a blocked tile."
+    "Map and finance mutations run in the called game routines. A handled action may return true after reporting a gameplay failure such as a blocked tile.",
+    "RepeatLanCommands runs the open commands again on every world that arrives, without sounds, messages and dust."
   ]
 }

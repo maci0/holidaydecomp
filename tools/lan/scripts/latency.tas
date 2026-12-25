@@ -1,11 +1,15 @@
-# How long a guest's click takes to reach the wire, and the host to answer it with a changed world.
+# How long a click takes to show on the player's own screen, on a quick line and on a slow, uneven one, and how long each
+# game takes to answer a message.
 include new-game.inc
-key host ctrl+F8
-key guest ctrl+F8
-click guest 205 46                  # finance window
-window guest "Holiday Island LAN - Guest" 44?x385
+answers host
+answers guest
+click host 268 46                   # raise terrain
+click guest 268 46
 sleep 1
-latency loan2 285 219 285 245 30    # Borrow, Repay
-window guest "Holiday Island LAN - Guest" 44?x385
-shot host latency-host
-shot guest latency-guest
+felt host 60,100 130,120 200,140 270,110 340,130 100,170 170,190 240,180
+felt guest 60,230 130,220 90,300 300,220 380,190 420,120 450,160 330,175
+delay 50 40
+sleep 2
+felt guest 100,80 240,75 310,85 380,150 160,250 210,265 60,180 260,235
+alive host
+alive guest

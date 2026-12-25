@@ -4,7 +4,7 @@ Generated from [`data/network/lan-world.json`](../../data/network/lan-world.json
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
-The guest validates the changes of a world snapshot, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
+The guest validates what differs between a world snapshot and its own world, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
 
 **HD / network mod only.**
 
@@ -65,19 +65,19 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | snapshot |  | Header | Set the initial diagnostic and begin checking the header. |  |  | [`LANWORLD.PAS:660`](../../../../src/main/LANWORLD.PAS#L660) |
-| 1 | Header | automatic | `!HeaderValid` | Rejected | Return failure when the header validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:661`](../../../../src/main/LANWORLD.PAS#L661) |
-| 2 | Header | automatic | `HeaderValid` | Status | Continue to status after the header checks pass. |  |  | [`LANWORLD.PAS:672`](../../../../src/main/LANWORLD.PAS#L672) |
-| 3 | Status | automatic | `!StatusValid` | Rejected | Return failure when the status validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:673`](../../../../src/main/LANWORLD.PAS#L673) |
-| 4 | Status | automatic | `StatusValid` | Finance | Continue to finance after the status checks pass. |  |  | [`LANWORLD.PAS:689`](../../../../src/main/LANWORLD.PAS#L689) |
-| 5 | Finance | automatic | `!FinanceValid` | Rejected | Return failure when the finance validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:691`](../../../../src/main/LANWORLD.PAS#L691) |
-| 6 | Finance | automatic | `FinanceValid` | Grid | Continue to grid after the finance checks pass. |  |  | [`LANWORLD.PAS:703`](../../../../src/main/LANWORLD.PAS#L703) |
-| 7 | Grid | automatic | `!GridValid` | Rejected | Return failure when the grid validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:742`](../../../../src/main/LANWORLD.PAS#L742) |
-| 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:756`](../../../../src/main/LANWORLD.PAS#L756) |
-| 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:766`](../../../../src/main/LANWORLD.PAS#L766) |
-| 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:839`](../../../../src/main/LANWORLD.PAS#L839) |
-| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeFirstRegionChildList` `FreeSecondRegionChildList` `FreePlacementList` | [`LANWORLD.PAS:893`](../../../../src/main/LANWORLD.PAS#L893) |
-| 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:935`](../../../../src/main/LANWORLD.PAS#L935) |
+| 0 | Ready | snapshot |  | Header | Set the initial diagnostic and begin checking the header. |  |  | [`LANWORLD.PAS:900`](../../../../src/main/LANWORLD.PAS#L900) |
+| 1 | Header | automatic | `!HeaderValid` | Rejected | Return failure when the header validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:901`](../../../../src/main/LANWORLD.PAS#L901) |
+| 2 | Header | automatic | `HeaderValid` | Status | Continue to status after the header checks pass. |  |  | [`LANWORLD.PAS:915`](../../../../src/main/LANWORLD.PAS#L915) |
+| 3 | Status | automatic | `!StatusValid` | Rejected | Return failure when the status validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:916`](../../../../src/main/LANWORLD.PAS#L916) |
+| 4 | Status | automatic | `StatusValid` | Finance | Continue to finance after the status checks pass. |  |  | [`LANWORLD.PAS:932`](../../../../src/main/LANWORLD.PAS#L932) |
+| 5 | Finance | automatic | `!FinanceValid` | Rejected | Return failure when the finance validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:936`](../../../../src/main/LANWORLD.PAS#L936) |
+| 6 | Finance | automatic | `FinanceValid` | Grid | Continue to grid after the finance checks pass. |  |  | [`LANWORLD.PAS:948`](../../../../src/main/LANWORLD.PAS#L948) |
+| 7 | Grid | automatic | `!GridValid` | Rejected | Return failure when the grid validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:966`](../../../../src/main/LANWORLD.PAS#L966) |
+| 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:985`](../../../../src/main/LANWORLD.PAS#L985) |
+| 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:995`](../../../../src/main/LANWORLD.PAS#L995) |
+| 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:1052`](../../../../src/main/LANWORLD.PAS#L1052) |
+| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeFirstRegionChildList` `FreeSecondRegionChildList` `FreePlacementList` | [`LANWORLD.PAS:1101`](../../../../src/main/LANWORLD.PAS#L1101) |
+| 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:1143`](../../../../src/main/LANWORLD.PAS#L1143) |
 
 ## Events
 
@@ -103,10 +103,10 @@ stateDiagram-v2
 | --- | --- | --- | --- |
 | `ApplyWorld` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/main/LANWORLD.PAS) |
 | `CaptureWorld` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/main/LANWORLD.PAS) |
-| `ApplyGuestState` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
 
 ## Notes
 
 - Experimental atlas of the multiplayer source.
 - Validation flags summarize checks over snapshot records and grids. The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence.
-- ShowFigures checks and installs the figures of each tick on its own.
+- ShowFigures checks and installs the figures of each tick on its own. For buildings that the guest tore down, dust stays and their visitors stay hidden until the host's ticks have caught up.

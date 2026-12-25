@@ -6,6 +6,7 @@ Runs host and guest in separate Wine/Xvfb Docker containers on a private network
 
 Script commands, `#` comments, quotes group words:
     start host|guest [ARGUMENT...]    launch game (adds /host or /join)
+    setting PLAYER NAME VALUE         set in HOLHD.INI before that game starts
     stop PLAYER                       kill game
     window PLAYER TITLE WxH           wait for window and target input (WxH allows wildcards)
     click|right|move PLAYER X Y       window-relative pointer input
@@ -23,15 +24,22 @@ Script commands, `#` comments, quotes group words:
     named COMPANY NAME [SECONDS]      wait for company name
     asked                             guest join request reached host
     connected | disconnected [SECONDS]
-    file PLAYER PATH [SECONDS]        wait for non-empty file in player dir
+    file PLAYER PATH [SECONDS]        wait for non-empty file in player dir; its `Holiday Island` is the game's folder in
+                                      %APPDATA% and outlasts a restart
     alive PLAYER
     same X Y WIDTH HEIGHT PERCENT     compare both windows' region within PERCENT (skipped with --guest-game)
     second                            second guest must receive busy response
-    latency FIELD X Y X Y COUNT       alternate guest clicks COUNT times, print FIELD change latency
+    delay MS [MORE]                   line takes MS in each direction, up to MORE longer at random
+    shown PLAYER X,Y...               PLAYER raises the ground there; print time until the other player's window shows it,
+                                      and how much of that was not the line's
+    felt PLAYER X,Y...                same for the player's own window
+    answers PLAYER                    print how long that game takes to answer a protocol question, and its container a ping
     inject PLAYER HEX                 inject raw bytes to PLAYER
     include FILE                      include relative script
     bytes NAME                        log traffic since last `bytes`
-Names: World.values plus `turn` (nonzero when guest may act), `pointer1`, `pointer2`, `sounds`.
+Names: World.values plus `turn` (nonzero when guest may act), and since the start `pointer1`, `pointer2` (places pointed
+at), `chats1`, `chats2` (lines of chat) and `sounds` (sent to the guest). The host sends the values at least every three
+seconds, and at once what the guest would see otherwise.
 """
 
 from __future__ import annotations
@@ -43,6 +51,8 @@ import fnmatch
 import json
 import operator
 import os
+import queue
+import random
 import re
 import shlex
 import shutil
@@ -56,19 +66,23 @@ from typing import Any
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wire import PORT, Decoder, StateReader, World  # noqa: E402
+from wire import MOMENTS, PORT, Decoder, StateReader, World  # noqa: E402
+from x11 import Screen  # noqa: E402
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 IMAGE = "192.168.0.100:5000/rebrew/delphi:1.0-win16"  # Wine 8.0
 EXE = "HOLIDAY32HD.EXE"
 SEED = 1996
-SCREEN = "1280x1024x24"
+SCREEN = "1280x1024"
 WAIT = 60.0
 LATE_CONTAINER = 300.0
+HEADER_BYTES = 40  # of IPv4 and TCP without options
+SEGMENTS_AT = 136  # tcpi_segs_out and tcpi_segs_in in Linux's tcp_info
+QUESTION = b"\x07"  # a note without a body
 OPERATORS = {"<": operator.lt, ">": operator.gt, "==": operator.eq, "!=": operator.ne,
              "<=": operator.le, ">=": operator.ge}
 PLAYERS = ("host", "guest")
-MOMENTS = ("pointer1", "pointer2", "sounds")
+COUNTED = ("pointer1", "pointer2", "chats1", "chats2", "sounds")
 GERMAN = {"/en": "/de", "Holiday Island LAN - Host": "Holiday Island LAN - Gastgeber",
           "Holiday Island LAN - Guest": "Holiday Island LAN - Gast", "Save LAN game": "LAN-Spiel speichern",
           "Load LAN game": "LAN-Spiel laden"}
@@ -114,9 +128,12 @@ class Proxy:
         self.sockets: list[socket.socket] = []
         self.host, self.guest = Decoder(), Decoder()
         self.sent = {"host": 0, "guest": 0}
-        self.acted_at = self.world_at = 0.0  # when the last action and the last world passed
+        self.delay = self.uneven = 0.0  # seconds each way, and how much more at most
         self.worlds = self.connections = self.asked = 0  # asked: the last connection that sent a hello
-        self.moments: collections.Counter = collections.Counter()  # pointers of either player, and sounds
+        self.ticks = 0
+        self.passed: collections.deque[tuple[str, float, float]] = collections.deque(maxlen=99)  # sender, when it came and left
+        self.answered = dict.fromkeys(PLAYERS, 0.0)  # when the last answer to a question came
+        self.counted: collections.Counter = collections.Counter()
         self.error = ""
         self.world: World | None = None
         self.listener = socket.create_server((address, PORT))
@@ -132,6 +149,8 @@ class Proxy:
                     guest.close()
                     continue
                 host.settimeout(None)
+                for side in (host, guest):
+                    side.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)  # like the game's own
                 with self.lock:
                     packets = self.host.packets, self.host.traffic, self.guest.packets, self.guest.traffic
                     self.host, self.guest = Decoder(packets=packets[0], traffic=packets[1]), Decoder(packets=packets[2], traffic=packets[3])
@@ -142,11 +161,24 @@ class Proxy:
                 for name, source, sink in (("host", host, guest), ("guest", guest, host)):
                     threading.Thread(target=self.pump, args=(name, source, sink, self.connections), daemon=True).start()
 
+    def forward(self, name: str, chunks: queue.SimpleQueue, sink: socket.socket) -> None:
+        with contextlib.suppress(OSError):
+            while item := chunks.get():
+                came, due, chunk = item
+                time.sleep(max(0.0, due - time.monotonic()))
+                sink.sendall(chunk)
+                self.passed.append((name, came, time.monotonic()))
+
     def pump(self, name: str, source: socket.socket, sink: socket.socket, serial: int) -> None:
+        chunks: queue.SimpleQueue = queue.SimpleQueue()
+        forwarder = threading.Thread(target=self.forward, args=(name, chunks, sink), daemon=True)
+        forwarder.start()
+        due = 0.0
         with contextlib.suppress(OSError):
             while chunk := source.recv(65536):
                 now = time.monotonic()
-                sink.sendall(chunk)
+                due = max(due, now + self.delay + self.uneven * random.random())  # in order, as TCP delivers
+                chunks.put((now, due, chunk))
                 with self.lock:
                     if serial != self.connections:
                         break
@@ -156,17 +188,25 @@ class Proxy:
                         for kind, body in getattr(self, name).feed(chunk):
                             if kind == "hello":
                                 self.asked = serial
-                            if kind == "action":
-                                self.acted_at = now
-                            if kind == "moment":
-                                self.moments["sounds" if len(body) == 3 else f"pointer{PLAYERS.index(name) + 1}"] += 1
+                            if kind == "moment" and MOMENTS.get(len(body)) == "pointer":
+                                self.counted[f"pointer{PLAYERS.index(name) + 1}"] += 1
+                            if kind == "moment" and MOMENTS.get(len(body)) == "sound":
+                                self.counted["sounds"] += 1
+                            if kind == "note" and len(body) == 1:
+                                self.answered[name] = now
+                            if kind == "note" and len(body) > 1:
+                                self.counted[f"chats{PLAYERS.index(name) + 1}"] += 1
                             if kind == "state":
-                                self.world_at = now
-                                self.world, self.turn = self.reader.decode(body)
+                                self.world, state = self.reader.decode(body)
+                                self.turn = state.turn
                                 self.worlds += 1
+                                self.ticks += state.ticks
+                                self.counted["sounds"] += state.sounds
                     except (ValueError, OSError, struct.error) as error:
                         self.error = f"{name} sent {error}"
                         break
+        chunks.put(None)
+        forwarder.join()
         self.close(source, sink)
         with self.lock:
             if serial == self.connections:
@@ -188,7 +228,7 @@ class Proxy:
         with self.lock:
             if self.error:
                 raise Failure(self.error)
-            return self.world.values() | {"turn": self.turn} | {n: self.moments[n] for n in MOMENTS} if self.world else {}
+            return self.world.values() | {"turn": self.turn} | {n: self.counted[n] for n in COUNTED} if self.world else {}
 
     def connected(self) -> bool:
         with self.lock:
@@ -205,7 +245,7 @@ class Player:
         self.starting = False
         read, write = os.pipe()
         self.display = subprocess.Popen(
-            ["Xvfb", "-displayfd", str(write), "-screen", "0", SCREEN, "-ac", "-nolisten", "tcp", "-extension", "MIT-SHM"],
+            ["Xvfb", "-displayfd", str(write), "-screen", "0", session.screen + "x24", "-ac", "-nolisten", "tcp", "-extension", "MIT-SHM"],
             pass_fds=(write,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         session.cleanup.callback(self.close)
         os.close(write)
@@ -214,18 +254,25 @@ class Player:
         if not self.number:
             raise Failure("Xvfb did not start")
         self.env = {**os.environ, "DISPLAY": f":{self.number}"}
+        if session.screen != SCREEN:  # Xvfb would keep the pointer within 1280x1024
+            width, height = map(int, session.screen.split("x"))
+            timings = [100, *(width + i for i in (0, 8, 16, 24)), *(height + i for i in (0, 3, 6, 9))]
+            for arguments in ["--newmode", "large", *map(str, timings)], ["--addmode", "screen", "large"], ["--output", "screen", "--mode", "large"]:
+                run("xrandr", *arguments, env=self.env)
 
     def start(self, arguments: list[str]) -> None:
         display_socket = f"/tmp/.X11-unix/X{self.number}"
         arguments = [self.words.get(argument, argument) for argument in arguments]
-        setup = 'HOME=$(mktemp -d); export HOME WINEPREFIX="$HOME/wine"; exec wine "$@"'
+        setup = ('HOME=$(mktemp -d); export HOME WINEPREFIX="$HOME/wine"; '
+                 'data="$WINEPREFIX/drive_c/users/$USER/AppData/Roaming"; mkdir -p "$data" "Holiday Island"; '
+                 'ln -s "/game/Holiday Island" "$data/"; exec wine "$@"')
         self.starting = True
         run("docker", "run", "-d", "--name", self.container, "--pull=never", "--init",
             f"--network={self.session.network}", "--cap-drop=ALL", "--security-opt=no-new-privileges",
             "--security-opt=seccomp=unconfined", "--user", f"{os.getuid()}:{os.getgid()}",
             "--mount", f"type=bind,source={self.directory},target=/game",
             "--mount", f"type=bind,source={display_socket},target={display_socket},readonly",
-            "--workdir", "/game", "--env", f"DISPLAY=:{self.number}", "--env", "WINEARCH=win32",
+            "--workdir", "/game", "--env", f"DISPLAY=:{self.number}", "--env", "WINEARCH=win32", "--env", "USER=player",
             "--entrypoint", "/bin/sh", IMAGE, "-c", setup, "holiday", f"/game/{EXE}", *arguments)
         self.starting = False
 
@@ -290,7 +337,8 @@ class Player:
 
 
 class Session:
-    def __init__(self, games: dict[str, Path], exe: Path, symbols: Path, out: Path, seed: int) -> None:
+    def __init__(self, games: dict[str, Path], exe: Path, symbols: Path, out: Path, seed: int, screen: str = SCREEN) -> None:
+        self.screen = screen
         self.cleanup = contextlib.ExitStack()
         self.games, self.exe, self.symbols, self.out, self.seed = games, exe, symbols, out, seed
         self.work = out / "play"
@@ -299,7 +347,8 @@ class Session:
         self.proxy: Proxy | None = None
         self.marked: dict[str, int] = {}
         self.built = ""
-        self.reported = (0, 0, 0.0)
+        self.reported: collections.Counter = collections.Counter()
+        self.reported_at = 0.0
         self.traffic: dict[str, dict[str, float]] = {}
 
     def __enter__(self) -> Session:
@@ -356,35 +405,61 @@ class Session:
                 return True
         return OPERATORS[op](values[name], self.marked[name] if value == "mark" else int(value))
 
-    def latency(self, name: str, points: list[str], count: int) -> None:
-        """Click to action on the wire, and action to the host's answer. Uneven gaps avoid falling in step with a timer."""
-        proxy, guest = self.line(), self.players["guest"]
-        sending: list[float] = []
-        answering: list[float] = []
-        for i in range(count):
-            before, acted = proxy.values()[name], proxy.acted_at
-            guest.pointer(points[i % 2])
-            guest.xdo("mousedown", "1")
-            time.sleep(0.12)
-            clicked = time.monotonic()  # buttons act on release
-            guest.xdo("mouseup", "1")
-            self.until(5, lambda: proxy.acted_at != acted, lambda: "the guest sent nothing", 0.001)
-            worlds = -1
+    def totals(self) -> collections.Counter:
+        """Of this connection: `bytes` is what the games sent, `network` adds the headers and the acknowledgments."""
+        proxy = self.line()
+        with proxy.lock:
+            totals = collections.Counter(bytes=sum(proxy.sent.values()), worlds=proxy.worlds, ticks=proxy.ticks)
+            # Both sockets of the proxy carry what one line between the games would.
+            for side in proxy.sockets:
+                totals["packets"] += sum(struct.unpack_from("<2I", side.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 144), SEGMENTS_AT))
+        totals["packets"] //= 2
+        totals["network"] = totals["bytes"] + HEADER_BYTES * totals["packets"]
+        return totals
 
-            def answered() -> bool:
-                nonlocal worlds
-                if proxy.worlds == worlds:
-                    return False
-                worlds = proxy.worlds
-                return proxy.values()[name] != before
+    @staticmethod
+    def report(what: str, times: list[float]) -> None:
+        ordered = sorted(1000 * s for s in times)
+        print(f"  {what}: median {ordered[len(ordered) // 2]:.1f} ms, worst {ordered[-1]:.1f} ms", flush=True)
 
-            self.until(5, answered, lambda: f"{name} stayed {before}", 0.001)
-            sending.append(proxy.acted_at - clicked)
-            answering.append(proxy.world_at - proxy.acted_at)
-            time.sleep(0.2 + 0.037 * (i % 7))
-        for what, seconds in ("click to action", sending), ("action to world", answering):
-            ordered = sorted(1000 * s for s in seconds)
-            print(f"  {what}: median {ordered[count // 2]:.1f} ms, worst {ordered[-1]:.1f} ms", flush=True)
+    def shown(self, player: Player, viewer: Player, points: list[str]) -> None:
+        """The tool acts when the button goes down."""
+        times: list[float] = []
+        own: list[float] = []
+        with Screen(player.env["DISPLAY"]) as clicked, Screen(viewer.env["DISPLAY"]) as seen:
+            left, top = seen.place(int(viewer.window))
+            for i, point in enumerate(points):
+                x, y = map(int, point.split(","))
+                # left above the point: the player's pointer and name show to its right and below
+                area = left + x - 30, top + y - 18, 26, 16
+                player.pointer(point)
+                time.sleep(0.4)
+                before = seen.picture(*area)
+                clicked.button(True)
+                started = time.monotonic()
+                self.until(5, lambda: seen.picture(*area) != before, lambda: f"the {viewer.name} saw no change at {point}", 0.0002)
+                times.append(time.monotonic() - started)
+                clicked.button(False)
+                if player is not viewer:
+                    line = next(went - came for name, came, went in list(self.line().passed) if name == player.name and came > started)
+                    own.append(times[-1] - line)
+                time.sleep(0.1 + 0.037 * (i % 7))
+        self.report(f"{player.name}'s click until the {viewer.name} sees it", times)
+        if own:
+            self.report("  without the line's time", own)
+
+    def answers(self, player: Player) -> None:
+        proxy, name = self.line(), player.name
+        times: list[float] = []
+        for i in range(40):
+            asked = time.monotonic()
+            proxy.sockets[PLAYERS.index(name)].sendall(QUESTION)
+            self.until(5, lambda: proxy.answered[name] > asked, lambda: f"no answer from the {name}", 0.0002)
+            times.append(proxy.answered[name] - asked)
+            time.sleep(0.05 + 0.0137 * (i % 7))
+        echoes = re.findall(r"time=([\d.]+)", run("ping", "-c", "20", "-i", "0.2", player.address()))
+        self.report(f"the {name}'s game answers", times)
+        self.report("  its container answers a ping", [float(t) / 1000 for t in echoes])
 
     def step(self, words: list[str]) -> None:
         verb, *rest = words
@@ -398,6 +473,10 @@ class Session:
                     self.proxy = Proxy(self.gateway, player.address(), self.out / "wire.bin", self.reader)
             case "start", ["guest", *arguments]:
                 player.start([f"/join={self.gateway}", *arguments])
+            case "setting", [_, name, value]:
+                file = player.directory / "HOLHD.INI"
+                text = file.read_text(encoding="cp1252") if file.is_file() else "[Game]\n"
+                file.write_text(text.replace("[Game]\n", f"[Game]\n{name}={value}\n", 1), encoding="cp1252")
             case "stop", [_]:
                 player.stop()
             case "window", [_, title, size]:
@@ -411,7 +490,7 @@ class Session:
                 for point in points:
                     player.pointer(point, "down1", "up1")
                     try:
-                        self.until(3, lambda: self.line().values()["placements"] > before, lambda: point)
+                        self.until(4, lambda: self.line().values()["placements"] > before, lambda: point)
                     except Failure:
                         continue
                     self.built = point
@@ -444,12 +523,12 @@ class Session:
                 self.until(float(seconds[0]) if seconds else 5, lambda: self.compare(name, op, value),
                            lambda: f"{name} is {self.line().values().get(name)}, mark {self.marked.get(name)}")
             case "named", [company, wanted, *seconds]:
-                def name() -> str:
+                def company_name() -> str:
                     with self.line().lock:
                         world = self.line().world
                     return world.names[int(company) - 1] if world else ""
 
-                self.until(float(seconds[0]) if seconds else 5, lambda: name() == wanted, lambda: f"company {company} is {name()!r}")
+                self.until(float(seconds[0]) if seconds else 5, lambda: company_name() == wanted, lambda: f"company {company} is {company_name()!r}")
             case "hold", [name, op, value, seconds]:
                 end = time.monotonic() + float(seconds)
                 while time.monotonic() < end:
@@ -488,8 +567,14 @@ class Session:
                     reply = Decoder().feed(caller.recv(1))
                 if [kind for kind, _ in reply] != ["busy"]:
                     raise Failure(f"the host answered {reply}")
-            case "latency", [name, x1, y1, x2, y2, count]:
-                self.latency(name, [f"{x1},{y1}", f"{x2},{y2}"], int(count))
+            case "delay", [milliseconds, *more]:
+                self.line().delay, self.line().uneven = float(milliseconds) / 1000, float(more[0]) / 1000 if more else 0.0
+            case "shown", [_, *points]:
+                self.shown(player, next(p for p in self.players.values() if p is not player), points)
+            case "felt", [_, *points]:
+                self.shown(player, player, points)
+            case "answers", [_]:
+                self.answers(player)
             case "inject", [name, data]:
                 proxy = self.line()
                 with proxy.lock:
@@ -497,12 +582,10 @@ class Session:
                         raise Failure("no connection")
                     proxy.sockets[PLAYERS.index(name)].sendall(bytes.fromhex(data))
             case "bytes", [name]:
-                proxy, now = self.line(), time.monotonic()
-                with proxy.lock:
-                    total, worlds = proxy.sent["host"] + proxy.sent["guest"], proxy.worlds
-                seconds = now - self.reported[2] if self.reported[2] else 0
-                sample = {"bytes": total - self.reported[0], "worlds": worlds - self.reported[1], "seconds": round(seconds, 1)}
-                self.reported = (total, worlds, now)
+                now, totals = time.monotonic(), self.totals()
+                seconds = now - self.reported_at if self.reported_at else 0
+                sample = {**{key: totals[key] - self.reported[key] for key in totals}, "seconds": round(seconds, 1)}
+                self.reported, self.reported_at = totals, now
                 self.traffic[name] = sample
                 print(f"  {name}: {sample}", flush=True)
             case _:
@@ -553,6 +636,7 @@ def main() -> int:
     parser.add_argument("--exe", type=Path, default=ROOT / "dist" / EXE, help="its .MAP file and LANREAD.EXE must sit beside it")
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch" / "lan-tas")
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--screen", default=SCREEN, help="WIDTHxHEIGHT of both displays; the scripts here fit the default")
     args = parser.parse_args()
     for needed in (args.exe, args.exe.with_suffix(".MAP"), args.exe.with_name("LANREAD.EXE")):
         if not needed.is_file():
@@ -562,7 +646,7 @@ def main() -> int:
     for script in args.scripts:
         out = args.out.resolve() / script.stem
         out.mkdir(parents=True, exist_ok=True)
-        ok &= play(script, Session(games, args.exe.resolve(), args.exe.resolve().with_suffix(".MAP"), out, args.seed))
+        ok &= play(script, Session(games, args.exe.resolve(), args.exe.resolve().with_suffix(".MAP"), out, args.seed, args.screen))
     return 0 if ok else 1
 
 

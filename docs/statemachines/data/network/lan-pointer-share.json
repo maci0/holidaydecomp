@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "fsm",
-  "summary": "Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.",
+  "summary": "Each player sends the place on the island they point at when it changed: at once, at most every 15 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.",
   "sources": [
     {
       "file": "src/main/LANCURS.PAS",
@@ -16,6 +16,11 @@
       "file": "src/main/LANPLAY.PAS",
       "function": "SendCursor",
       "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ShareCursor",
+      "basis": "source"
     }
   ],
   "variables": [
@@ -24,13 +29,13 @@
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether the peer is connected, outside its own tick and has an empty send queue."
+      "doc": "Whether the peer is connected and outside its own tick."
     },
     {
       "name": "Elapsed",
       "role": "input",
       "type": "int",
-      "init": 50,
+      "init": 15,
       "doc": "Milliseconds since the last pointer message."
     },
     {
@@ -46,6 +51,20 @@
       "type": "bool",
       "init": 1,
       "doc": "Whether the place differs from the one sent last."
+    },
+    {
+      "name": "InTheirView",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the other player's view holds the new place or the one sent last."
+    },
+    {
+      "name": "Along",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether another message leaves now."
     }
   ],
   "events": [
@@ -74,10 +93,10 @@
     {
       "from": "hidden",
       "to": "shown",
-      "src": "LANPLAY.PAS:1164",
+      "src": "LANPLAY.PAS:1241",
       "doc": "Send the tile and the place within it.",
       "event": "frame",
-      "guard": "Ready && Elapsed >= 50 && OnMap",
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && OnMap",
       "actions": [
         "Elapsed = 0"
       ],
@@ -88,18 +107,18 @@
     {
       "from": "hidden",
       "to": "hidden",
-      "src": "LANPLAY.PAS:1160",
+      "src": "LANPLAY.PAS:1234",
       "doc": "Send nothing while the pointer stays off the map.",
       "event": "frame",
-      "guard": "Ready && Elapsed >= 50 && !OnMap"
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && !OnMap"
     },
     {
       "from": "shown",
       "to": "shown",
-      "src": "LANPLAY.PAS:1164",
+      "src": "LANPLAY.PAS:1241",
       "doc": "Send the new place.",
       "event": "frame",
-      "guard": "Ready && Elapsed >= 50 && OnMap && Moved",
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && OnMap && Moved",
       "actions": [
         "Elapsed = 0"
       ],
@@ -110,18 +129,18 @@
     {
       "from": "shown",
       "to": "shown",
-      "src": "LANPLAY.PAS:1160",
+      "src": "LANPLAY.PAS:1234",
       "doc": "Send nothing while the pointer rests.",
       "event": "frame",
-      "guard": "Ready && Elapsed >= 50 && OnMap && !Moved"
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && OnMap && !Moved"
     },
     {
       "from": "shown",
       "to": "hidden",
-      "src": "LANPLAY.PAS:1164",
+      "src": "LANPLAY.PAS:1241",
       "doc": "Send an empty message once the pointer leaves the map.",
       "event": "frame",
-      "guard": "Ready && Elapsed >= 50 && !OnMap",
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && !OnMap",
       "actions": [
         "Elapsed = 0"
       ],
@@ -132,10 +151,10 @@
     {
       "from": "*",
       "to": "*",
-      "src": "LANPLAY.PAS:1158",
-      "doc": "Wait for the next frame when the connection is busy or the last message is under 50 milliseconds old.",
+      "src": "LANPLAY.PAS:1237",
+      "doc": "Wait while the other player would not see it or the last message is under 15 milliseconds old.",
       "event": "frame",
-      "guard": "!Ready || Elapsed < 50"
+      "guard": "!(Ready && (Along || InTheirView && Elapsed >= 15))"
     }
   ],
   "notes": [

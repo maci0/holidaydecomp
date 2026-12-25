@@ -1023,10 +1023,8 @@ void ApplyMainWindowLayout(void *Window)
         MapPixelWidth / UIScale - MainControlLayoutRows[STATUS_STRIP_ROW].Width;
     MainControlLayoutRows[COMPASS_BUTTON_ROW].Left = MapPixelWidth;
     MainControlLayoutRows[COMPASS_BUTTON_ROW].Top = ScreenHeight - UI_PIXELS(16);
-    With = DisabledButtonBitmap;
-    TControl__SetColor(GetPixel(TCanvas__GetHandle(TBitmap__GetCanvas(With)), TGraphic__GetWidth(With) - 1,
-                                TGraphic__GetHeight(With) / 2),
-                       Window);
+    LayBoard(Window, DisabledButtonBitmap, MainControlLayoutRows[BUTTON_IMAGE_ROW].Left,
+             MainControlLayoutRows[BUTTON_IMAGE_ROW].Top, ScreenWidth);
 #endif
     TControl__SetWidth(MainControlLayoutRows[WINDOW_ROW].Width, Window);
     TControl__SetLeft(CENTERED(DisplayWidth, WINDOW_WIDTH), Window);

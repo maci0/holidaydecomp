@@ -1023,9 +1023,11 @@ uint8_t GetMinCellHeight(int TileX, int TileY)
 #endif
 
 #ifdef HD
+#define INFO_STRIP_HEIGHT 18
 #define STRIP_HEIGHT(Image) 16
 #else
 #define STRIP_HEIGHT(Image) (Image)->Control.Height
+#define INFO_STRIP_HEIGHT STRIP_HEIGHT(MainScreenFormPtr->InfoImage)
 #endif
 
 #ifdef SPLICE
@@ -1035,7 +1037,7 @@ void RestoreInfoImageStrip(uint16_t Left, uint16_t Width)
     uint16_t DestinationDC, SourceDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(InfoStripBackgroundBitmap));
     DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(MainScreenFormPtr->InfoImage));
-    BitBlt(DestinationDC, Left, 0, Width, STRIP_HEIGHT(MainScreenFormPtr->InfoImage), SourceDC, Left, 0, SRCCOPY);
+    BitBlt(DestinationDC, Left, 0, Width, INFO_STRIP_HEIGHT, SourceDC, Left, 0, SRCCOPY);
 }
 #endif
 

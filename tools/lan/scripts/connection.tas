@@ -1,4 +1,4 @@
-# Lost lines, refusals and hostile bytes. The host must stay up and take the guest back.
+# Lost lines, refusals and hostile bytes. The host must stay up and let the guest it knows back in without asking.
 start host /en /size=800x600
 window host "Holiday Island HD" 500x334
 click host 408 316
@@ -22,23 +22,18 @@ expect turn > 0
 # after a lost line the guest dials again by itself
 cut
 disconnected
-window host "Holiday Island LAN - Host" 430x120
-asked
-click host 245 92
+sleep 1
+shot host lost
 connected
-expect company == 1
+expect company == 2
 expect turn > 0
 
 # a pointer of a wrong size, then an oversized action: the host drops the line and goes on
 inject host 0800
 disconnected
-asked
-click host 245 92
 connected
 inject host 86a4e803
 disconnected
-asked
-click host 245 92
 connected
 
 # bad world updates for the guest: noise, a message cut short, a world that makes no sense.
@@ -48,30 +43,22 @@ disconnected
 sleep 0.5
 shot guest refused
 click guest 326 325                 # Reconnect
-asked
-click host 245 92
 connected
 inject guest 0d00
 disconnected
 sleep 0.5
 click guest 326 325
-asked
-click host 245 92
 connected
 inject guest c5025aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa5
 disconnected
 sleep 0.5
 click guest 326 325
-asked
-click host 245 92
 connected
 
 # the guest process dies and a new one joins
 stop guest
 disconnected
 start guest /en /size=1024x768
-asked
-click host 245 92
 connected
 mark
 expect date > mark 20

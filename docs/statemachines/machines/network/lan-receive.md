@@ -4,7 +4,7 @@ Generated from [`data/network/lan-receive.json`](../../data/network/lan-receive.
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
-An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.
+An active guest makes each tick at the moment when the host's game does, foreseeing what the figures do. A message replaces foreseen ticks by the host's and installs a changed world at once.
 
 **HD / network mod only.**
 
@@ -12,7 +12,7 @@ An active guest decodes the changes to its world, permission and figures and com
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| protocol | 2 (Feature) | 6 | 6 |  |
+| protocol | 2 (Feature) | 4 | 9 |  |
 
 ![Guest snapshot receipt](../../svg/network/lan-receive.svg)
 
@@ -22,59 +22,62 @@ stateDiagram-v2
     state "Decode" as s1
     state "Apply" as s2
     state "Rejected" as s3
-    state "Committed" as s4
-    state "Stopping" as s5
     [*] --> s0
     s0 --> s1: receive
-    s1 --> s3: [!(Decodes && Size ＞ 0 && Size ≤ 8388608 && Tur…]
-    s1 --> s2: [Decodes && Size ＞ 0 && Size ≤ 8388608 && Turn …]
-    s2 --> s3: [!Applied]
-    s2 --> s4: [Applied && !Stopping]
-    s2 --> s5: [Applied && Stopping]
+    s1 --> s3: [!Decodes]
+    s1 --> s2: [Decodes]
+    s2 --> s3: [(HasWorld || Answered ＞ 0) && !Applied]
+    s2 --> s0: [(HasWorld || Answered ＞ 0) && Applied]
+    s2 --> s0: [!(HasWorld || Answered ＞ 0)]
+    s0 --> s0: tick [FTickWaits == 1]
+    s0 --> s0: tick [FTickWaits == 0 && Foreseen ＜ 38]
+    s0 --> s0: tick [FTickWaits == 0 && Foreseen ≥ 38]
     s3 --> [*]
-    s4 --> [*]
-    s5 --> [*]
 ```
 
 ## States
 
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
-| Ready |  | initial | A framed state message is ready for delivery. |  |
-| Decode |  | choice | The coder has read the token, the world and the figures of each tick. |  |
-| Apply |  | choice | A complete snapshot is ready for the guest application callback. |  |
-| Rejected |  | final | ReceiveState returns false and the reader drops this connection. |  |
-| Committed |  | final | The guest has accepted this snapshot and updated its baseline. It shows the figures one tick at a time. |  |
-| Stopping |  | final | The callback succeeded while the peer was stopping. |  |
+| Ready |  | initial | The guest awaits a message and makes the ticks that are due. |  |
+| Decode |  | choice | The coder has read the ticks and the report. |  |
+| Apply |  | choice | Answered actions are forgotten, and the new token holds. |  |
+| Rejected |  | final | The reader drops the connection. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | receive |  | Decode | Decode the token, world and figures from the message. |  | `TLanPeer.ReceiveState` `TLanPeer.DecodeState` | [`LANPLAY.PAS:714`](../../../../src/main/LANPLAY.PAS#L714) |
-| 1 | Decode | automatic | `!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)` | Rejected | Reject a damaged message, an oversized world or a negative token. | returns `False` |  | [`LANPLAY.PAS:930`](../../../../src/main/LANPLAY.PAS#L930) |
-| 2 | Decode | automatic | `Decodes && Size > 0 && Size <= 8388608 && Turn >= 0` | Apply | Continue with the decoded world, a changed copy of the baseline. |  |  | [`LANPLAY.PAS:930`](../../../../src/main/LANPLAY.PAS#L930) |
-| 3 | Apply | automatic | `!Applied` | Rejected | Return failure when the world callback rejects the candidate. | returns `False` | `FApply` | [`LANPLAY.PAS:942`](../../../../src/main/LANPLAY.PAS#L942) |
-| 4 | Apply | automatic | `Applied && !Stopping` | Committed | Store the applied snapshot and token and update connection status. | `BaselineSize = Size`<br>`FTurn = Turn`<br>returns `True` | `FApply` `TLanPeer.SetStatus` | [`LANPLAY.PAS:948`](../../../../src/main/LANPLAY.PAS#L948) |
-| 5 | Apply | automatic | `Applied && Stopping` | Stopping | Return success while teardown prevents committing the snapshot. | returns `True` | `FApply` | [`LANPLAY.PAS:943`](../../../../src/main/LANPLAY.PAS#L943) |
+| 0 | Ready | receive |  | Decode | Decode the ticks, then token, answers, world and last figures. |  | `TLanPeer.ReceiveState` `TLanCoder.CodeTick` `TLanCoder.CodeReport` | [`LANPLAY.PAS:1153`](../../../../src/main/LANPLAY.PAS#L1153) |
+| 1 | Decode | automatic | `!Decodes` | Rejected | Reject a damaged message. | returns `False` |  | [`LANPLAY.PAS:1165`](../../../../src/main/LANPLAY.PAS#L1165) |
+| 2 | Decode | automatic | `Decodes` | Apply | Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead. | `FTurn = Turn`<br>`FTickWaits = Added > Foreseen ? 1 : FTickWaits`<br>`Foreseen = Foreseen > Added ? Foreseen - Added : 0` | `TLanCoder.ForgetForeseen` `TLanPeer.SetClock` `TLanCoder.Foresee` | [`LANPLAY.PAS:1184`](../../../../src/main/LANPLAY.PAS#L1184) |
+| 3 | Apply | automatic | `(HasWorld \|\| Answered > 0) && !Applied` | Rejected | Return failure when the world or its figures are rejected. | returns `False` | `TGameSide.Apply` | [`LANPLAY.PAS:1194`](../../../../src/main/LANPLAY.PAS#L1194) |
+| 4 | Apply | automatic | `(HasWorld \|\| Answered > 0) && Applied` | Ready | Install the changed world and repeat the open actions on it. | returns `True` | `TGameSide.Apply` `LANCMD.RepeatLanCommands` | [`LANPLAY.PAS:1194`](../../../../src/main/LANPLAY.PAS#L1194) |
+| 5 | Apply | automatic | `!(HasWorld \|\| Answered > 0)` | Ready | Keep the world as it is. | returns `True` |  | [`LANPLAY.PAS:1196`](../../../../src/main/LANPLAY.PAS#L1196) |
+| 6 | Ready | tick | `FTickWaits == 1` | Ready | Show the figures of the tick that has arrived. | `FTickWaits = 0` | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1223`](../../../../src/main/LANPLAY.PAS#L1223) |
+| 7 | Ready | tick | `FTickWaits == 0 && Foreseen < 38` | Ready | Foresee the tick and show it. | `Foreseen += 1` | `TLanPeer.PlayTick` `TLanCoder.Foresee` | [`LANPLAY.PAS:1221`](../../../../src/main/LANPLAY.PAS#L1221) |
+| 8 | Ready | tick | `FTickWaits == 0 && Foreseen >= 38` | Ready | Leave the figures where they are: the host's game stands still or the line is down. |  | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1220`](../../../../src/main/LANPLAY.PAS#L1220) |
 
 ## Events
 
 | Event | Label | Notes |
 | --- | --- | --- |
 | `receive` | Receive | ReadPackets delivers a complete state message. |
+| `tick` | Tick | A tick is due by the guest's clock, or one of the host's has arrived. |
 
 ## Variables
 
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
-| `Size` | input | int | 256 |  | Decoded world length. |
-| `Turn` | input | int | 0 |  | Decoded permission token. With zero the guest may not act. |
-| `BaselineSize` | internal | int | 0 |  | Length of the current guest world baseline. |
-| `FTurn` | internal | int | 0 |  | Current permission token. |
-| `Decodes` | input | bool | 1 |  | Whether the message ends where its changes end and every change stays inside the world and figure limits. |
-| `Applied` | input | bool | 1 |  | Whether the guest callbacks accepted the reconstructed world and figures. |
-| `Stopping` | input | bool | 0 |  | Whether the callback requested teardown before baseline commit. |
+| `Turn` | input | int | 1 | 0..127 | Decoded permission token. With zero the guest may not act. |
+| `FTurn` | internal | int | 0 | 0..127 | Current permission token. |
+| `Decodes` | input | bool | 1 |  | Whether the message ends where its changes end, every change stays inside the limits of world and figures, and it answers no more actions than are open. |
+| `HasWorld` | input | bool | 1 |  | Whether the message changes the world. |
+| `Answered` | input | int | 0 | 0.. | How many of the oldest open actions the host has carried out or refused. |
+| `Applied` | input | bool | 1 |  | Whether the world and figures passed their checks. |
+| `Added` | input | int | 1 | 0..200 | Ticks in the message. |
+| `Foreseen` | internal | int | 0 | 0..38 | Ticks that the guest made and the host has not told of. |
+| `FTickWaits` | internal | int | 0 | 0..1 | Whether a tick of the host's has arrived that the guest has not made. |
 
 ## Sources
 
@@ -83,14 +86,22 @@ stateDiagram-v2
 | `TLanPeer.PacketIsAllowed` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.ReceiveState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.DecodeState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanCoder.CodeWorld` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.CodeFigures` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.ApplyWorld` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.SetClock` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `GuestTickDue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.PlayTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.ShowTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanCoder.CodeTick` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `TLanCoder.CodeReport` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `TLanCoder.Foresee` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `TLanCoder.ForgetForeseen` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.ShowFigures` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.ShowChanges` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
 
 ## Notes
 
 - Experimental atlas of the multiplayer source.
-- Start after framing accepted a state packet. The simulator takes the verdict of TLanPeer.DecodeState as input. A false result is handled by ReadPackets.
-- The world callback runs only if the world changed. The guest keeps the figures of each tick and shows one per own tick, two when more than thirteen wait. It shows only the last of more than thirty, and of the first message.
+- Start after framing accepted a state message. The simulator takes the verdicts of the coder and of the game as input. ReadPackets handles a false result.
+- The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick half the shortest measured way there and back before that tick could arrive.

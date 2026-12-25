@@ -1,12 +1,22 @@
 {
   "id": "lan-publish",
-  "title": "Host snapshot publication",
+  "title": "Host state publication",
   "level": 2,
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.",
+  "summary": "The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.",
   "sources": [
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.EndTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.CheckView",
+      "basis": "source"
+    },
     {
       "file": "src/main/LANPLAY.PAS",
       "function": "TLanPeer.Tick",
@@ -15,6 +25,61 @@
     {
       "file": "src/main/LANPLAY.PAS",
       "function": "TLanPeer.PublishState",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Mirror",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.MeasureTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.HandleAction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.Queue",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "Publish",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "PublishSoon",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "InvalidateGuestTurn",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.Foresee",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "LookAlike",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeReport",
       "basis": "source"
     },
     {
@@ -28,36 +93,89 @@
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
-      "function": "TLanPeer.Queue",
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.Differs",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
-      "function": "InvalidateGuestTurn",
-      "basis": "source"
-    },
-    {
-      "file": "src/main/LANPLAY.PAS",
-      "function": "TLanPeer.EndTick",
+      "file": "src/main/LANWORLD.PAS",
+      "function": "IsOutdated",
       "basis": "source"
     }
   ],
   "variables": [
     {
-      "name": "CapturedBytes",
-      "role": "input",
+      "name": "FOpenTicks",
+      "role": "internal",
       "type": "int",
-      "init": 256,
-      "doc": "Size of the captured world in bytes.",
+      "init": 0,
+      "doc": "Ticks in the open message.",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "FWorldTicks",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Ticks since the host last compared the world.",
       "min": 0
     },
     {
-      "name": "BaselineBytes",
+      "name": "FPublishNow",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the guest has no world yet, foresees something else than the last tick brought, misses a sound or a new day of it, or waits for an answer that it needs at once."
+    },
+    {
+      "name": "FWorldDue",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the guest sees a part of the island that has changed, the host's player changed the island, or an answer needs the world."
+    },
+    {
+      "name": "Quiet",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether three seconds have passed without a game tick or a message."
+    },
+    {
+      "name": "CapturedTurn",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the host lets the guest act."
+    },
+    {
+      "name": "Stopping",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the capture left the peer marked for cleanup."
+    },
+    {
+      "name": "WorldDiffers",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the world differs from the last one sent."
+    },
+    {
+      "name": "Moved",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether figures have moved since the last tick in the message."
+    },
+    {
+      "name": "FAnswered",
       "role": "internal",
       "type": "int",
-      "init": 256,
-      "doc": "Size of the last queued world in bytes.",
+      "init": 0,
+      "doc": "Actions of the guest that no message has answered.",
       "min": 0
     },
     {
@@ -66,15 +184,17 @@
       "type": "int",
       "init": 0,
       "doc": "Current token for guest actions, or zero.",
-      "min": 0
+      "min": 0,
+      "max": 127
     },
     {
-      "name": "FPublishedTurn",
+      "name": "PublishedTurn",
       "role": "internal",
       "type": "int",
       "init": 0,
-      "doc": "Token in the last queued state message.",
-      "min": 0
+      "doc": "Token in the last queued message.",
+      "min": 0,
+      "max": 127
     },
     {
       "name": "FTurnSerial",
@@ -82,195 +202,213 @@
       "type": "int",
       "init": 0,
       "doc": "Last permission token issued.",
-      "min": 0
-    },
-    {
-      "name": "InfoTurn",
-      "role": "internal",
-      "type": "int",
-      "init": 0,
-      "doc": "Token selected for this state message.",
-      "min": 0
-    },
-    {
-      "name": "CapturedTurn",
-      "role": "input",
-      "type": "bool",
-      "init": 1,
-      "doc": "Whether the host capture lets the guest act."
-    },
-    {
-      "name": "Stopping",
-      "role": "input",
-      "type": "bool",
-      "init": 0,
-      "doc": "Whether capture left the peer marked for cleanup."
-    },
-    {
-      "name": "SameBytes",
-      "role": "input",
-      "type": "bool",
-      "init": 1,
-      "doc": "Whether the capture exactly matches the equal-size baseline."
-    },
-    {
-      "name": "FiguresChanged",
-      "role": "input",
-      "type": "bool",
-      "init": 0,
-      "doc": "Whether figures of finished ticks wait to be sent or have moved since the last message."
+      "min": 0,
+      "max": 127
     }
   ],
   "events": [
     {
-      "id": "capture",
-      "label": "Capture",
-      "doc": "The send queue is empty, and ten game ticks have passed (two if money, the result or a message changed), a guest action was applied, or 300 ms passed without a tick."
+      "id": "tick",
+      "label": "Tick",
+      "doc": "The host's game has finished a tick and its figures are captured."
+    },
+    {
+      "id": "action",
+      "label": "Action",
+      "doc": "The host has handled an action of the guest."
+    },
+    {
+      "id": "poll",
+      "label": "Poll",
+      "doc": "The end of a tick, the host's own action, a socket message or the peer's timer runs TLanPeer.Tick with an empty send queue."
     },
     {
       "id": "queue",
       "label": "Queue",
-      "doc": "The packet header and encoded update are appended to the socket buffer."
+      "doc": "The finished message is appended to the socket buffer and written."
     }
   ],
-  "initial": "ready",
+  "initial": "open",
   "states": [
     {
-      "id": "ready",
-      "label": "Ready",
-      "doc": "An active host can publish when its send queue empties."
+      "id": "open",
+      "label": "Open message",
+      "doc": "An active host collects ticks."
     },
     {
       "id": "check",
       "label": "Check",
-      "doc": "The callback has produced a capture result.",
+      "doc": "The host decides whether the message brings the world.",
       "kind": "choice"
     },
     {
-      "id": "select-encoding",
-      "label": "Select encoding",
-      "doc": "The outgoing token has been selected.",
+      "id": "turn",
+      "label": "Turn",
+      "doc": "The world is captured and compared if the message needs it.",
+      "kind": "choice"
+    },
+    {
+      "id": "compare",
+      "label": "Compare",
+      "doc": "The outgoing token is known.",
       "kind": "choice"
     },
     {
       "id": "queue-update",
       "label": "Queue update",
-      "doc": "The message carries what changed: the token, the world and the figures of each tick, compressed."
+      "doc": "The message carries the ticks, the token, the length of the host's ticks, how many actions are answered, the changes of the world and the figures that moved since the last tick, compressed."
     },
     {
       "id": "skipped",
       "label": "Skipped",
-      "doc": "The current publication ends without queueing data.",
+      "doc": "Nothing has changed, so nothing is sent.",
       "kind": "final"
     },
     {
-      "id": "dropped",
-      "label": "Dropped",
-      "doc": "The captured state is empty or exceeds the protocol size limit.",
-      "kind": "final"
-    },
-    {
-      "id": "sent-to-queue",
-      "label": "Sent to queue",
-      "doc": "The baseline and published token refer to the queued snapshot.",
+      "id": "sent",
+      "label": "Sent",
+      "doc": "The coder keeps the world, figures and token of the message for the next comparison. A second coder reads it like the guest's and foresees the next ticks as the guest does.",
       "kind": "final"
     }
   ],
   "transitions": [
     {
-      "to": "check",
-      "doc": "Call the capture callback for world bytes and permission.",
-      "src": "LANPLAY.PAS:846",
-      "from": "ready",
-      "event": "capture",
+      "to": "open",
+      "doc": "Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest.",
+      "src": "LANPLAY.PAS:1018",
+      "from": "open",
+      "event": "tick",
+      "actions": [
+        "FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200",
+        "FWorldTicks += 1"
+      ],
       "calls": [
-        "FCapture"
+        "TLanCoder.CodeTick",
+        "TLanCoder.Foresee",
+        "TLanPeer.CheckView"
       ]
+    },
+    {
+      "to": "open",
+      "doc": "Count the action. The next message with a world answers it.",
+      "src": "LANPLAY.PAS:794",
+      "from": "open",
+      "event": "action",
+      "actions": [
+        "FAnswered += 1"
+      ],
+      "calls": [
+        "TLanPeer.HandleAction"
+      ]
+    },
+    {
+      "to": "check",
+      "doc": "Start a message for the guest's view, after 30 ticks without a world, or after three quiet seconds.",
+      "src": "LANPLAY.PAS:1288",
+      "from": "open",
+      "guard": "FPublishNow || FWorldDue || FWorldTicks >= 30 || Quiet",
+      "event": "poll"
     },
     {
       "to": "skipped",
       "doc": "Stop publishing when the capture marks the peer for teardown.",
-      "src": "LANPLAY.PAS:847",
+      "src": "LANPLAY.PAS:1062",
       "from": "check",
-      "guard": "Stopping"
-    },
-    {
-      "to": "dropped",
-      "doc": "Close the connection when the snapshot is empty or exceeds eight MiB.",
-      "src": "LANPLAY.PAS:848",
-      "from": "check",
-      "guard": "!Stopping && (CapturedBytes == 0 || CapturedBytes > 8388608)",
+      "guard": "(FWorldDue || FWorldTicks >= 30 || FOpenTicks == 0) && Stopping",
       "calls": [
-        "TLanPeer.Drop"
+        "TGameSide.Capture"
       ]
     },
     {
-      "to": "select-encoding",
-      "doc": "Publish a zero token when the guest lacks permission.",
-      "src": "LANPLAY.PAS:854",
+      "to": "turn",
+      "doc": "Capture the world and compare it with the last one sent.",
+      "src": "LANPLAY.PAS:1063",
       "from": "check",
-      "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && !CapturedTurn",
+      "guard": "(FWorldDue || FWorldTicks >= 30 || FOpenTicks == 0) && !Stopping",
       "actions": [
-        "InfoTurn = 0"
+        "FWorldTicks = 0"
+      ],
+      "calls": [
+        "TGameSide.Capture",
+        "TLanCoder.Differs"
       ]
     },
     {
-      "to": "select-encoding",
+      "to": "turn",
+      "doc": "Send only the ticks.",
+      "src": "LANPLAY.PAS:1057",
+      "from": "check",
+      "guard": "!(FWorldDue || FWorldTicks >= 30 || FOpenTicks == 0)"
+    },
+    {
+      "to": "compare",
+      "doc": "Send a zero token when the guest may not act.",
+      "src": "LANPLAY.PAS:1046",
+      "from": "turn",
+      "guard": "!CapturedTurn",
+      "actions": [
+        "FTurn = 0"
+      ]
+    },
+    {
+      "to": "compare",
       "doc": "Keep the token while the guest may act.",
-      "src": "LANPLAY.PAS:853",
-      "from": "check",
-      "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn > 0",
-      "actions": [
-        "InfoTurn = FTurn"
-      ]
+      "src": "LANPLAY.PAS:1053",
+      "from": "turn",
+      "guard": "CapturedTurn && FTurn > 0"
     },
     {
-      "to": "select-encoding",
-      "doc": "Issue a new positive token and wrap the serial after the signed maximum.",
-      "src": "LANPLAY.PAS:855",
-      "from": "check",
-      "guard": "!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn == 0",
+      "to": "compare",
+      "doc": "Issue the next token from 1 to 127.",
+      "src": "LANPLAY.PAS:1051",
+      "from": "turn",
+      "guard": "CapturedTurn && FTurn == 0",
       "actions": [
-        "FTurnSerial = FTurnSerial == 2147483647 ? 1 : FTurnSerial + 1",
-        "InfoTurn = FTurnSerial"
+        "FTurnSerial = FTurnSerial % 127 + 1",
+        "FTurn = FTurnSerial"
       ]
     },
     {
       "to": "skipped",
-      "doc": "Suppress the message when world, figures and token are unchanged.",
-      "src": "LANPLAY.PAS:868",
-      "from": "select-encoding",
-      "guard": "CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn"
+      "doc": "Send nothing when ticks, world, figures, token and answers are all unchanged.",
+      "src": "LANPLAY.PAS:1075",
+      "from": "compare",
+      "guard": "FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn"
     },
     {
       "to": "queue-update",
-      "doc": "Encode the changes. The first world is encoded against an empty baseline.",
-      "src": "LANPLAY.PAS:869",
-      "from": "select-encoding",
-      "guard": "!(CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn)",
+      "doc": "Close the ticks and code the report. The first world is coded against an empty one.",
+      "src": "LANPLAY.PAS:1078",
+      "from": "compare",
+      "guard": "!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)",
       "calls": [
+        "TLanCoder.CodeReport",
         "TLanCoder.CodeWorld",
         "TLanCoder.CodeFigures"
       ]
     },
     {
-      "to": "sent-to-queue",
-      "doc": "Queue the message and commit the corresponding baseline and token.",
-      "src": "LANPLAY.PAS:881",
+      "to": "sent",
+      "doc": "Queue the message, write it to the socket and start an empty one.",
+      "src": "LANPLAY.PAS:1080",
       "from": "queue-update",
       "event": "queue",
       "actions": [
-        "BaselineBytes = CapturedBytes",
-        "FTurn = InfoTurn",
-        "FPublishedTurn = InfoTurn"
+        "FOpenTicks = 0",
+        "FAnswered = FWorldTicks == 0 ? 0 : FAnswered",
+        "PublishedTurn = FTurn"
       ],
       "calls": [
-        "TLanPeer.Queue"
+        "TLanPeer.Queue",
+        "TLanPeer.Flush",
+        "TLanPeer.Mirror"
       ]
     }
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "State bytes and the encoding loop are represented by measured input predicates. Run one publication attempt at a time."
+    "The coding is represented by its results. Run one publication attempt at a time.",
+    "A request for an answer, which measures the line, follows each of the first five messages, later at most every ten seconds.",
+    "News and the sounds of what the host's player does leave at once in messages of their own."
   ]
 }

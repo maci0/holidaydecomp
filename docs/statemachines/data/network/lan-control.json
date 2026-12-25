@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "fsm",
-  "summary": "Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.",
+  "summary": "Both players act at any time. The host carries out each guest action as company two, or as company one if the players share it. Only a match result stops the game.",
   "sources": [
     {
       "file": "src/main/LANGAME.PAS",
@@ -24,7 +24,7 @@
     },
     {
       "file": "src/main/LANGAME.PAS",
-      "function": "ApplyGuestAction",
+      "function": "TGameSide.Act",
       "basis": "source"
     },
     {
@@ -85,6 +85,13 @@
       "doc": "What LanSimulationPaused returns."
     },
     {
+      "name": "LanCoop",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether both players run one company."
+    },
+    {
       "name": "NameAction",
       "role": "input",
       "type": "bool",
@@ -129,7 +136,7 @@
     {
       "id": "guest-command",
       "label": "Guest command",
-      "doc": "The host acts as company two while it carries out one command."
+      "doc": "The host acts as the guest's company while it carries out one command."
     },
     {
       "id": "saving",
@@ -141,7 +148,7 @@
     {
       "to": "running",
       "doc": "Update the button and the connection sample.",
-      "src": "LANGAME.PAS:83",
+      "src": "LANGAME.PAS:180",
       "from": "running",
       "event": "poll",
       "actions": [
@@ -154,7 +161,7 @@
     {
       "to": "running",
       "doc": "Show the end form once the match has an outcome.",
-      "src": "LANGAME.PAS:108",
+      "src": "LANGAME.PAS:217",
       "from": "running",
       "event": "state-button",
       "guard": "LanOutcome != 0",
@@ -164,29 +171,29 @@
     },
     {
       "to": "running",
-      "doc": "Take the guest's name, also while the game is paused.",
-      "src": "LANGAME.PAS:361",
+      "doc": "Take the guest's name, also after the match has ended.",
+      "src": "LANGAME.PAS:547",
       "from": "running",
       "event": "guest-action",
       "guard": "NameAction"
     },
     {
       "to": "running",
-      "doc": "Ignore a command while the guest is gone or the game is paused.",
-      "src": "LANGAME.PAS:365",
+      "doc": "Ignore a command while the guest is gone or after the match has ended.",
+      "src": "LANGAME.PAS:553",
       "from": "running",
       "event": "guest-action",
       "guard": "!NameAction && (!Connected || Paused)"
     },
     {
       "to": "guest-command",
-      "doc": "Keep the host player's pointer and act as company two.",
-      "src": "LANGAME.PAS:368",
+      "doc": "Keep the host player's pointer and act as the guest's company.",
+      "src": "LANGAME.PAS:556",
       "from": "running",
       "event": "guest-action",
       "guard": "!NameAction && Connected && !Paused",
       "actions": [
-        "ActiveCompany = 2"
+        "ActiveCompany = LanCoop ? 1 : 2"
       ],
       "calls": [
         "LANCMD.ApplyLanCommand"
@@ -195,7 +202,7 @@
     {
       "to": "running",
       "doc": "Act as company one again, also after a failure.",
-      "src": "LANGAME.PAS:372",
+      "src": "LANGAME.PAS:563",
       "from": "guest-command",
       "actions": [
         "ActiveCompany = 1"
@@ -203,19 +210,18 @@
     },
     {
       "to": "saving",
-      "doc": "Pause the game and refuse guest actions while saving.",
-      "src": "LANGAME.PAS:118",
+      "doc": "Open the save dialog. The game and the guest go on.",
+      "src": "LANGAME.PAS:227",
       "from": "running",
       "event": "save",
       "calls": [
-        "InvalidateGuestTurn",
         "TSaveDialog.Create"
       ]
     },
     {
       "to": "running",
       "doc": "Free the dialog and clear the saving flag even after failure or cancellation.",
-      "src": "LANGAME.PAS:137",
+      "src": "LANGAME.PAS:245",
       "from": "saving",
       "event": "save-return",
       "calls": [

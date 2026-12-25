@@ -855,6 +855,7 @@ var
 {$IFDEF HD}
   Bounds: TRect;
 begin
+  if TControl(@Window).Height = 0 then Exit;
   Bounds := HDOverviewOutline(Window);
   with Bounds do
     if (Right > 0) and (Bottom > 0) and (Left < Window.MapImageWidth) and (Top < Window.MapImageHeight) then
@@ -940,12 +941,19 @@ begin
 {$IFDEF HD_WIN32}
   if (FirstCellX > LastCellX) or (FirstCellY > LastCellY) then Exit;
   Overview := POverviewWindowView(Window);
+{$IFDEF HD}
+  { Opening it draws all of it. }
+  if TControl(Window).Height = 0 then Exit;
+{$ENDIF}
   Expansion := 0;
   if ExpandLayerBounds <> 0 then
     case Overview^.LayerIndex of
       2: Expansion := CoarseMapEffectExtent;
       3: Expansion := Byte(StructureClassEffectExtent);
     end;
+{$IFDEF HD}
+  Inc(Expansion, 2); { a cell's size }
+{$ENDIF}
   LeftPixel := MaxInt32(0, SmallInt(ProjectOverviewPixelX(FirstCellX, FirstCellY, Window)) -
     (LastCellY - FirstCellY) * 2 - Expansion);
   TopPixel := MaxInt32(0, SmallInt(ProjectOverviewPixelY(FirstCellX, FirstCellY, Window)) - Expansion);
@@ -988,9 +996,27 @@ end;
 { ADDRESS: MAIN 0x00171765 }
 procedure RedrawOverviewPixelsWithOutline(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
   ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOverviewWindowView);
+{$IFDEF HD}{$IFDEF HD_WIN32}
+var
+  MapDC: HDC;
+  SavedState: Integer;
+{$ENDIF}{$ENDIF}
 begin
   if Window.LayerIndex in Layers then
   begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+    { The outline has not moved, so that nothing outside these pixels needs drawing. }
+    if EraseOldOutline <> 0 then
+    begin
+      MapDC := TImage(Window.MapImage).Canvas.Handle;
+      SavedState := WinProcs.SaveDC(MapDC);
+      WinProcs.IntersectClipRect(MapDC, LeftPixel, TopPixel, RightPixel, BottomPixel);
+      DrawOverviewPixelsForActiveLayer(Layers, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds, Window);
+      DrawOverviewViewportOutline(Window);
+      WinProcs.RestoreDC(MapDC, SavedState);
+      Exit;
+    end;
+{$ENDIF}{$ENDIF}
     if EraseOldOutline <> 0 then
       EraseOverviewViewportOutline(Window);
     DrawOverviewPixelsForActiveLayer(Layers, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds, Window);
@@ -2258,6 +2284,9 @@ procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TS
 {$F+}
 
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  if (Key <> VK_RETURN) and SCHIRM.THauptschirm(MAP.MainScreenFormPtr).HandleAddedKey(Key, Shift) then Exit;
+{$ENDIF}{$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       Ord('1'), VK_F1: SelectOverviewLayer(16, POverviewWindowView(Self)^);
@@ -2274,7 +2303,13 @@ begin
       VK_UP, VK_NUMPAD8: PanOverviewFromKeyboard(0, -20);
       VK_PRIOR, VK_NUMPAD9: PanOverviewFromKeyboard(20, -20);
       VK_RETURN, VK_ESCAPE: CloseOverviewWindow(POverviewWindowView(Self)^);
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      VK_SPACE: CloseOverviewWindow(POverviewWindowView(Self)^);
+{$ELSE}
       VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+{$ENDIF}{$ELSE}
+      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+{$ENDIF}
     else
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
     end

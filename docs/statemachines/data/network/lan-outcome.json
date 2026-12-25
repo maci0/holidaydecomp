@@ -9,6 +9,11 @@
   "sources": [
     {
       "file": "src/main/LANSTATE.PAS",
+      "function": "DecideCoopOutcome",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANSTATE.PAS",
       "function": "DecideLanOutcome",
       "basis": "source"
     },
@@ -149,21 +154,21 @@
     {
       "to": "rule",
       "doc": "Evaluate the calendar cutoff before the bankruptcy rules.",
-      "src": "LANSTATE.PAS:33",
+      "src": "LANSTATE.PAS:39",
       "from": "ready",
       "event": "evaluate"
     },
     {
       "to": "worth",
       "doc": "At year 2056 or later compare net worth.",
-      "src": "LANSTATE.PAS:33",
+      "src": "LANSTATE.PAS:39",
       "from": "rule",
       "guard": "Year >= 2056"
     },
     {
       "to": "bankruptcy",
       "doc": "Compute bankruptcy from worth below the loan threshold and a negative prior total.",
-      "src": "LANSTATE.PAS:39",
+      "src": "LANSTATE.PAS:45",
       "from": "rule",
       "guard": "Year < 2056",
       "actions": [
@@ -174,7 +179,7 @@
     {
       "to": "first-wins",
       "doc": "Award victory to the first company for greater net worth.",
-      "src": "LANSTATE.PAS:34",
+      "src": "LANSTATE.PAS:40",
       "from": "worth",
       "guard": "FirstWorth > SecondWorth",
       "actions": [
@@ -185,7 +190,7 @@
     {
       "to": "second-wins",
       "doc": "Award victory to the second company for greater net worth.",
-      "src": "LANSTATE.PAS:35",
+      "src": "LANSTATE.PAS:41",
       "from": "worth",
       "guard": "SecondWorth > FirstWorth",
       "actions": [
@@ -196,7 +201,7 @@
     {
       "to": "draw",
       "doc": "End the match in a draw when net worth is tied.",
-      "src": "LANSTATE.PAS:36",
+      "src": "LANSTATE.PAS:42",
       "from": "worth",
       "guard": "FirstWorth == SecondWorth",
       "actions": [
@@ -207,7 +212,7 @@
     {
       "to": "draw",
       "doc": "End the match in a draw when both companies are bankrupt.",
-      "src": "LANSTATE.PAS:41",
+      "src": "LANSTATE.PAS:47",
       "from": "bankruptcy",
       "guard": "FirstBankrupt && SecondBankrupt",
       "actions": [
@@ -218,7 +223,7 @@
     {
       "to": "second-wins",
       "doc": "Award victory to company two when only company one is bankrupt.",
-      "src": "LANSTATE.PAS:42",
+      "src": "LANSTATE.PAS:48",
       "from": "bankruptcy",
       "guard": "FirstBankrupt && !SecondBankrupt",
       "actions": [
@@ -229,7 +234,7 @@
     {
       "to": "first-wins",
       "doc": "Award victory to company one when only company two is bankrupt.",
-      "src": "LANSTATE.PAS:43",
+      "src": "LANSTATE.PAS:49",
       "from": "bankruptcy",
       "guard": "!FirstBankrupt && SecondBankrupt",
       "actions": [
@@ -240,7 +245,7 @@
     {
       "to": "in-progress",
       "doc": "Continue play when neither company is bankrupt.",
-      "src": "LANSTATE.PAS:44",
+      "src": "LANSTATE.PAS:50",
       "from": "bankruptcy",
       "guard": "!FirstBankrupt && !SecondBankrupt",
       "actions": [
@@ -251,6 +256,7 @@
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
+    "Players who share a company use DecideCoopOutcome instead: they lose when bankrupt, and in year 2056 they win if no rival is worth more. CloseBankruptRivals ends a bankrupt computer rival without ending the match.",
     "Net worth and the previous-period totals are inputs supplied by the caller. This model covers one evaluation."
   ]
 }

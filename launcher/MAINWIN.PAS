@@ -114,7 +114,7 @@ type
     procedure LanGameChosen(Index: Integer);
     function Target: string;
     function GameLanguage(const Folder: string; Build: TBuild; var German: Boolean): Boolean;
-    procedure Launch(const Folder: string; Build: TBuild; Mode: TMode; const Address: string);
+    procedure Launch(const Folder: string; Build: TBuild; Mode: TMode; const Address: string; const Guest: string = '');
     procedure GameOver;
     procedure Fail(const Text: string);
     procedure Note(const Text: string);
@@ -1070,7 +1070,7 @@ begin
   MessageBox(Handle, PChar(Text), 'Holiday Island', MB_OK or MB_ICONWARNING);
 end;
 
-procedure TMainForm.Launch(const Folder: string; Build: TBuild; Mode: TMode; const Address: string);
+procedure TMainForm.Launch(const Folder: string; Build: TBuild; Mode: TMode; const Address, Guest: string);
 const
   { 16-bit programs need a 32-bit Windows. }
   ERROR_EXE_MACHINE_TYPE_MISMATCH = 216;
@@ -1085,7 +1085,7 @@ begin
   PrepareFolder(Folder);
   Settings := FSettings;
   GameLanguage(Folder, Build, Settings.German);
-  Command := '"' + WithSlash(Folder) + Builds[Build].FileName + '" ' + Arguments(Settings, Build, Mode, Address);
+  Command := '"' + WithSlash(Folder) + Builds[Build].FileName + '" ' + Arguments(Settings, Build, Mode, Address, Guest);
   FillChar(Startup, SizeOf(Startup), 0);
   Startup.cb := SizeOf(Startup);
   if not CreateProcess(nil, PChar(Command), nil, nil, False, CREATE_DEFAULT_ERROR_MODE, nil, PChar(Folder), Startup, Process) then
@@ -1625,7 +1625,7 @@ begin
         'TCP-Port %d ist belegt. Schlie'#223'en Sie zuerst das andere Spiel.'), [GamePort]);
     Address := '';
     if FTunnel.State <> tsOff then Address := Loopback;
-    Launch(FLanFolder, gbHD32, gmHost, Address);
+    Launch(FLanFolder, gbHD32, gmHost, Address, FLobby.PeerAddress);
     FLobby.GameStarted;
   except
     on E: Exception do Fail(E.Message);

@@ -1106,6 +1106,8 @@ begin
 {$IFDEF HD}
   PrepareScaledBitmap(Dateimenuebild);
   ScalePanel(Self, Dateimenuebild);
+  Left := (Screen.Width - Width) div 2;
+  Top := (Screen.Height - Height) div 2;
 {$ENDIF}
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   PNativeFileList(@FileListState)^.Initialize(

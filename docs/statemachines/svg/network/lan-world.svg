@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 573 1512" width="573" height="1512" role="img" aria-labelledby="t d" data-machine="lan-world" data-body="0 74 573 1438">
-<title id="t">Guest world validation and install</title><desc id="d">The guest validates the changes of a world snapshot, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.</desc>
+<title id="t">Guest world validation and install</title><desc id="d">The guest validates what differs between a world snapshot and its own world, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.</desc>
 <style>
 .fa-bg{fill:#fff7e7}
 .fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}

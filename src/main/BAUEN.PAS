@@ -1426,7 +1426,7 @@ begin
   Inc(MAP.AIConstruction.TaskIteration);
   if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > 0 then
     AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2
-      {$IFDEF MULTIPLAYER} + Ord(DATEN.LanMatch){$ENDIF});
+      {$IFDEF MULTIPLAYER} + DATEN.HumanCompanies - 1{$ENDIF});
 end;
 
 var

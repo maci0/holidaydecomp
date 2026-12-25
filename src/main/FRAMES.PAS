@@ -10,13 +10,20 @@ function SmoothFrames: Boolean;
 function ShowsNextFrame: Boolean;
 procedure BeginTick;
 procedure EndTick;
+{ During a tick, or a frame between two. }
+function IsBusy: Boolean;
+{ The figures stand elsewhere than the last tick left them. }
+procedure MoveFigures;
+{ Something new need not wait for the next frame. }
+procedure DrawSoon;
 
 implementation
 uses Windows, Messages, Classes, ExtCtrls, Forms, Math, MMSystem, SysUtils,
-  ANIM, DARSTELL, DATEN, EREIGN, HDVIEW, LANCURS, MAP, PERFVIEW, SCHIRM;
+  ANIM, DARSTELL, DATEN, EREIGN, HDVIEW, LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM;
 
 const
   FrameMessage = WM_USER;
+  SoonMessage = WM_USER + 1;
   OriginalRate = 10;
   FallbackRefreshRate = 60;
   LongestGlide = 96; { pixels in one tick; anything further is a new place }
@@ -47,7 +54,7 @@ type
 
 var
   Thread: TFrameThread;
-  InTick, HaveTick: Boolean;
+  InTick, HaveTick, DrawsSoon: Boolean;
   GlideStart, GlideTime: Extended; { milliseconds }
   TickFacing: ShortInt;
   TickOriginX, TickOriginY, TickParity: Word;
@@ -152,6 +159,7 @@ begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
   if InTick or not ShowsNextFrame then Exit;
   if LanMatch then LANCURS.ShareCursor(Main.Hauptbild);
+  if LanGuest and LANPLAY.GuestTickDue then Main.AnimationsTimerTimer(nil);
   Started := Milliseconds;
   Remaining := GlideLeft;
   if not SameView then DARSTELL.MapRedrawn := True;
@@ -254,8 +262,26 @@ end;
 procedure EndTick;
 begin
   InTick := False;
-  if SmoothFrames then
-    TakePositions(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Interval);
+  if not SmoothFrames then Exit;
+  if LanGuest then TakePositions(LANPLAY.GuestTickLeft)
+  else TakePositions(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Interval);
+end;
+
+function IsBusy: Boolean;
+begin
+  Result := InTick;
+end;
+
+procedure MoveFigures;
+begin
+  if InTick or not ShowsNextFrame then Exit;
+  ANIM.CollectAndSortVisibleActors;
+  EndTick;
+end;
+
+procedure DrawSoon;
+begin
+  if (Thread <> nil) and not DrawsSoon then DrawsSoon := PostMessage(Thread.Window, SoonMessage, 0, 0);
 end;
 
 constructor TFrameThread.Create;
@@ -336,6 +362,11 @@ begin
     finally
       SetEvent(Drawn);
     end
+  else if Message.Msg = SoonMessage then
+  begin
+    DrawsSoon := False;
+    DrawFrame;
+  end
   else Message.Result := DefWindowProc(Window, Message.Msg, Message.WParam, Message.LParam);
 end;
 

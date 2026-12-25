@@ -6,14 +6,20 @@ const
   LanSaveTag: array[1..6] of Char = ('H', 'I', 'L', 'A', 'N', '1');
   LanInProgress = 0;
   LanDraw = 3;
+  LanCoopWon = 1;
+  LanCoopLost = 2;
+  SavedVersus = 1;
+  SavedCoop = 3; { games with turns had 2 for the guest's turn }
 
 type
   TLanSavedTurn = packed record
-    Company, Outcome: Byte;
+    Mode, Outcome: Byte;
   end;
 
 function DecideLanOutcome(Year: Word; FirstWorth, SecondWorth, LoanLimit,
   FirstPreviousTotal, SecondPreviousTotal: LongInt): Byte;
+{ Together the players win if no rival is richer at the end. }
+function DecideCoopOutcome(Year: Word; Worth, RichestRival, LoanLimit, PreviousTotal: LongInt): Byte;
 function CheckLanSave(var Data: file): Boolean;
 procedure FinishLanSave(var Data: file);
 
@@ -43,6 +49,14 @@ begin
     else if SecondBankrupt then Result := 1
     else Result := LanInProgress;
   end;
+end;
+
+function DecideCoopOutcome(Year: Word; Worth, RichestRival, LoanLimit, PreviousTotal: LongInt): Byte;
+begin
+  if (Worth < -LoanLimit) and (PreviousTotal < 0) then Result := LanCoopLost
+  else if Year < FirstVictoryYear then Result := LanInProgress
+  else if Worth >= RichestRival then Result := LanCoopWon
+  else Result := LanCoopLost;
 end;
 
 {$Q-}
@@ -79,7 +93,7 @@ begin
   Seek(Data, Size - SizeOf(Turn) - SizeOf(SavedChecksum));
   BlockRead(Data, Turn, SizeOf(Turn));
   BlockRead(Data, SavedChecksum, SizeOf(SavedChecksum));
-  if (Turn.Company < 1) or (Turn.Company > 2) or (Turn.Outcome > LanDraw) then Exit;
+  if (Turn.Mode < SavedVersus) or (Turn.Mode > SavedCoop) or (Turn.Outcome > LanDraw) then Exit;
   ActualChecksum := SaveChecksum(Data, Size - SizeOf(SavedChecksum));
   Seek(Data, 0);
   Result := ActualChecksum = SavedChecksum;

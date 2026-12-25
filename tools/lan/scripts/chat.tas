@@ -1,0 +1,81 @@
+# The launcher's way into a match, chat both ways, the keys of the HD game, and a guest who comes back.
+start host /en /size=800x600 /name=Anna /guest=172.16.0.0
+window host "Holiday Island HD" 500x334
+drag host 392 228 340 228           # no rivals
+click host 408 316                  # 2 players
+window host "Holiday Island LAN - Host" 430x120
+start guest /de /size=800x600 /name=Ben
+asked
+click host 245 92                   # another address than the invited one: the host is asked
+connected
+window host "Holiday Island HD" 800x600
+window guest "Holiday Island LAN - Gast" 800x600
+named 2 Ben
+sleep 1.5
+shot host chat-welcome-host
+shot guest chat-welcome-guest
+
+# keys go to the text, not to the game
+key host Return
+type host "Shall we build the harbour? 1 2 q"
+sleep 0.5
+shot host chat-typing
+key host Return
+sleep 0.5
+key guest Return
+type guest "Ja, gern"
+key guest Return
+sleep 0.5
+shot host chat-host
+shot guest chat-guest
+expect chats1 == 1
+expect chats2 == 1
+
+# Escape closes the line without sending, and the game has its keys back
+key guest Return
+type guest "Nein"
+key guest Escape
+sleep 0.3
+expect chats2 == 1
+key host plus
+key host plus
+sleep 0.5
+shot host chat-speed
+key guest minus
+sleep 0.5
+shot guest chat-speed-guest
+
+# the guest goes to where the host points
+move host 700 180
+sleep 0.5
+key guest j
+sleep 0.5
+shot guest chat-jump
+key host k
+window host Keys *
+shot host chat-keys
+key host Return
+window host "Holiday Island HD" 800x600
+
+# the added keys work in the panels too
+key guest 5
+window guest "Holiday Island LAN - Gast" 44?x385
+key guest t
+sleep 0.3
+type guest "Wer zahlt?"
+key guest Return
+sleep 0.5
+expect chats2 == 2
+window guest "Holiday Island LAN - Gast" 44?x385
+key guest j
+key guest ctrl+F8
+sleep 1
+shot guest chat-panel
+
+cut
+disconnected
+connected
+sleep 1.5
+shot host chat-back
+alive host
+alive guest

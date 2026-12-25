@@ -61,6 +61,7 @@ begin
   Check(Arguments(Settings, gbHD32, gmHost, '') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /skipintro /host', 'host');
   Check(Copy(Arguments(Settings, gbHD32, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
+  Check(Copy(Arguments(Settings, gbHD32, gmHost, '', '10.0.0.3'), 62, MaxInt) = '/skipintro /host /guest=10.0.0.3', 'host with a guest');
   Check(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
   Settings.PlayerName := 'Ben "B" M'#252'ller';

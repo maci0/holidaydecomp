@@ -4,7 +4,7 @@ Generated from [`data/network/network-overview.json`](../../data/network/network
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md)
 
-The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.
+The host owns the simulation and shares world snapshots. The guest sends commands at any time and carries them out at once in its own game, which also foresees the host's ticks. The host's world then confirms or corrects both.
 
 **HD / network mod only.**
 
@@ -65,11 +65,11 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | LAN |  | initial | Select a host, guest, or saved-game operation to inspect. |  |
 | LAN peer |  | final | A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup. | [LAN peer connection](lan-peer.md) (HD / network mod only) |
-| LAN publish |  | final | The host collects the figures of each tick, encodes them with the world against what it sent last, and queues the packet. | [Host snapshot publication](lan-publish.md) (HD / network mod only) |
-| LAN receive |  | final | An active guest reconstructs a snapshot or updates its permission and commits the baseline after the application callback succeeds. | [Guest snapshot receipt](lan-receive.md) (HD / network mod only) |
-| LAN action |  | final | Action receipt enforces the per-second window and guest's permission before dispatching a world command. | [Host action delivery](lan-action.md) (HD / network mod only) |
-| LAN command |  | final | The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company. | [Guest world commands](lan-command.md) (HD / network mod only) |
-| LAN control |  | final | Both players act at any time. Saving and a match result pause the game. | [Company control](lan-control.md) (HD / network mod only) |
+| LAN publish |  | final | The host codes the figures of each tick and queues a message at once if the guest would see something else than it foresees, otherwise after 30 ticks. | [Host state publication](lan-publish.md) (HD / network mod only) |
+| LAN receive |  | final | An active guest foresees the host's ticks, replaces them by those of a message and installs a changed world at once. | [Guest snapshot receipt](lan-receive.md) (HD / network mod only) |
+| LAN action |  | final | Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game has done already. | [Host action delivery](lan-action.md) (HD / network mod only) |
+| LAN command |  | final | A command of up to six bytes runs by the same rules in the guest's game and then in the host's. | [Guest world commands](lan-command.md) (HD / network mod only) |
+| LAN control |  | final | Both players act at any time. Only a match result stops the game. | [Company control](lan-control.md) (HD / network mod only) |
 | LAN outcome |  | final | At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy. | [LAN match outcome](lan-outcome.md) (HD / network mod only) |
 | LAN save check |  | final | CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body. | [LAN save envelope](lan-save-check.md) (HD / network mod only) |
 | LAN world |  | final | The guest validates a complete world snapshot, allocates replacement lists and installs the new world before refreshing its actors and views. | [Guest world validation and install](lan-world.md) (HD / network mod only) |
@@ -81,28 +81,28 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with capture and action callbacks. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:457`](../../../../src/main/LANGAME.PAS#L457) |
-| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1022`](../../../../src/main/LANPLAY.PAS#L1022) |
-| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:714`](../../../../src/main/LANPLAY.PAS#L714) |
-| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `FAct` | [`LANPLAY.PAS:730`](../../../../src/main/LANPLAY.PAS#L730) |
-| 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command on the host. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:370`](../../../../src/main/LANGAME.PAS#L370) |
-| 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:390`](../../../../src/main/LANGAME.PAS#L390) |
-| 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:360`](../../../../src/main/ABRECHNE.PAS#L360) |
-| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1255`](../../../../src/main/MONITOR.PAS#L1255) |
-| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:272`](../../../../src/main/LANGAME.PAS#L272) |
-| 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:127`](../../../../src/main/LANCURS.PAS#L127) |
-| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:176`](../../../../src/main/FRAMES.PAS#L176) |
+| 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with the game's side of the connection. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:654`](../../../../src/main/LANGAME.PAS#L654) |
+| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1307`](../../../../src/main/LANPLAY.PAS#L1307) |
+| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:869`](../../../../src/main/LANPLAY.PAS#L869) |
+| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:882`](../../../../src/main/LANPLAY.PAS#L882) |
+| 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/main/LANGAME.PAS#L560) |
+| 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:586`](../../../../src/main/LANGAME.PAS#L586) |
+| 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:393`](../../../../src/main/ABRECHNE.PAS#L393) |
+| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1333`](../../../../src/main/MONITOR.PAS#L1333) |
+| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:432`](../../../../src/main/LANGAME.PAS#L432) |
+| 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:177`](../../../../src/main/LANCURS.PAS#L177) |
+| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:184`](../../../../src/main/FRAMES.PAS#L184) |
 | 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:229`](../../../../src/main/WAVEFX.PAS#L229) |
 
 ## Events
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `lan-peer` | LAN peer | Start the LAN peer with capture and action callbacks. |
-| `lan-publish` | LAN publish | Publish the active host snapshot on its polling interval. |
+| `lan-peer` | LAN peer | Start the LAN peer with the game's side of the connection. |
+| `lan-publish` | LAN publish | Publish the state of the active host. |
 | `lan-receive` | LAN receive | Receive a state packet on the active guest. |
 | `lan-action` | LAN action | Deliver an action of the guest. |
-| `lan-command` | LAN command | Apply a guest gameplay command on the host. |
+| `lan-command` | LAN command | Apply a guest gameplay command. |
 | `lan-control` | LAN control | Wire the state button to its click handler. |
 | `lan-outcome` | LAN outcome | Evaluate match outcome from calendar and company finances. |
 | `lan-save-check` | LAN save check | Check the LAN save envelope before loading the world. |
@@ -117,9 +117,9 @@ stateDiagram-v2
 | --- | --- | --- | --- |
 | `StartLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
 | `StopLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `CaptureGameState` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `ApplyGuestState` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `ApplyGuestAction` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.Capture` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
 | `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
@@ -132,18 +132,18 @@ stateDiagram-v2
 
 ## Sub-machines
 
-- [Company control](lan-control.md) (HD / network mod only) · Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.
-- [Guest snapshot receipt](lan-receive.md) (HD / network mod only) · An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.
-- [Guest world commands](lan-command.md) (HD / network mod only) · The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.
-- [Guest world validation and install](lan-world.md) (HD / network mod only) · The guest validates the changes of a world snapshot, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
-- [Host action delivery](lan-action.md) (HD / network mod only) · Action receipt enforces the per-second window and the guest's permission before dispatching a world command.
-- [Host snapshot publication](lan-publish.md) (HD / network mod only) · The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.
+- [Company control](lan-control.md) (HD / network mod only) · Both players act at any time. The host carries out each guest action as company two, or as company one if the players share it. Only a match result stops the game.
+- [Guest snapshot receipt](lan-receive.md) (HD / network mod only) · An active guest makes each tick at the moment when the host's game does, foreseeing what the figures do. A message replaces foreseen ticks by the host's and installs a changed world at once.
+- [Guest world commands](lan-command.md) (HD / network mod only) · A command of up to six bytes runs by the same rules in the guest's game and, for the guest's company, in the host's. The guest sends it first and then carries it out. It names an operation and up to two map points.
+- [Guest world validation and install](lan-world.md) (HD / network mod only) · The guest validates what differs between a world snapshot and its own world, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
+- [Host action delivery](lan-action.md) (HD / network mod only) · Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game does already. The host answers at once if the guest does not see the result yet.
+- [Host state publication](lan-publish.md) (HD / network mod only) · The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.
 - [LAN match outcome](lan-outcome.md) (HD / network mod only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
 - [LAN peer connection](lan-peer.md) (HD / network mod only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
 - [LAN save envelope](lan-save-check.md) (HD / network mod only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
-- [Sharing the pointer](lan-pointer-share.md) (HD / network mod only) · Each player sends the place on the island they point at. It goes out at most every 50 milliseconds, only when it changed and only while nothing else waits to be sent.
-- [Showing the other pointer](lan-pointer-view.md) (HD / network mod only) · The other player's pointer glides to its newest place as an arrow in the company's color with the name below.
-- [Sounds of both players](lan-sound.md) (HD / network mod only) · Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.
+- [Sharing the pointer](lan-pointer-share.md) (HD / network mod only) · Each player sends the place on the island they point at when it changed: at once, at most every 15 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.
+- [Showing the other pointer](lan-pointer-view.md) (HD / network mod only) · The other player's pointer is an arrow in the company's color with the name below, at the place of the last message.
+- [Sounds of both players](lan-sound.md) (HD / network mod only) · Only the host's game knows when the island makes a sound. It plays what its own player sees and passes on what the guest's player sees, the same sound at most every 300 milliseconds.
 
 ## Notes
 

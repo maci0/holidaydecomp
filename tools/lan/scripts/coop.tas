@@ -1,0 +1,86 @@
+# Both players run one company with one account, against seven rivals.
+start host /en /size=800x600 /name=Anna
+window host "Holiday Island HD" 500x334
+click host 90 316                   # One company
+sleep 0.5
+shot host coop-menu
+drag host 392 228 420 228           # as many rivals as possible
+click host 408 316                  # 2 players
+window host "Holiday Island LAN - Host" 430x120
+start guest /en /size=800x600 /name=Ben
+asked
+click host 245 92                   # Allow Guest
+connected
+window host "Holiday Island HD" 800x600
+window guest "Holiday Island LAN - Guest" 800x600
+expect company == 1
+expect companies == 8
+expect turn > 0
+named 1 "Anna & Ben"
+
+# either one builds with the company's money
+mark
+click host 357 46
+build host 420,180 400,250 230,430 330,330 200,250 180,110 520,160
+expect balance1 < mark
+expect tiles1 > mark
+mark
+click guest 357 46
+build guest 300,150 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120
+expect balance1 < mark
+expect tiles1 > mark
+sleep 1
+shot host coop-host
+shot guest coop-guest
+
+# the host may demolish what the guest built
+mark
+click host 319 46
+click host built
+expect placements < mark
+click host 385 46
+
+# the guest changes the company's loan and advertising
+click host 205 46
+mark
+click guest 205 46
+window guest "Holiday Island LAN - Guest" 44?x385
+click guest 394 60
+expect advertising1 > mark
+click guest 285 245                 # Repay
+expect loan1 < mark
+sleep 1
+shot host coop-host-finance
+shot guest coop-guest-finance
+click guest 390 366                 # Close
+window guest "Holiday Island LAN - Guest" 800x600
+expect rivals > 0 150
+
+# a saved game stays one company
+key host ctrl+s
+sleep 1.5
+window host "Save LAN game" *
+key host Return
+file host "Holiday Island/Saves/Holiday.lan"
+sleep 1
+stop guest
+stop host
+sleep 1
+start host /en /size=800x600
+window host "Holiday Island HD" 500x334
+click host 250 316                  # Load LAN game
+window host "Load LAN game" *
+sleep 1.5                           # the newest save is filled in
+key host Return
+window host "Holiday Island LAN - Host" 430x120
+start guest /en /size=800x600 /name=Ben
+asked
+click host 245 92
+connected
+expect company == 1
+expect companies == 8
+expect rivals > 0
+mark
+expect rivals != mark 120
+alive host
+alive guest

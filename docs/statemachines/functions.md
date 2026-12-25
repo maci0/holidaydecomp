@@ -34,11 +34,6 @@ Game functions cited as the source of a machine.
 | `AllocateAndLoadTimedEvents` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
 | `ApplyCompletedPlacementTiles` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ApplyDetectedSabotagePenalty` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
-| `ApplyGuestAction` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
-| `ApplyGuestAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
-| `ApplyGuestAction` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
-| `ApplyGuestState` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
-| `ApplyGuestState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `ApplyLanCommand` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `ApplyLanCommand` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `ApplyLanFinanceAction` | [Finance actions tab](machines/economy/finance-actions.md) | source |
@@ -56,8 +51,8 @@ Game functions cited as the source of a machine.
 | `BeginTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `BindMapAtlasHandle` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
 | `CanSelectBuilding` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
-| `CaptureGameState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `CaptureWorld` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
+| `Carry` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `ChargeAndAttemptSabotage` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
 | `CheckAdjacent` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (HD / network mod only) | source |
 | `CheckLanSave` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
@@ -90,6 +85,7 @@ Game functions cited as the source of a machine.
 | `DeactivateModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `DeactivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
+| `DecideCoopOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only) | source |
 | `DecideLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (HD / network mod only) | source |
 | `DecideLanOutcome` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `DeleteSelectedMapFile` | [In-game file menu](machines/storage/file-menu.md) | source |
@@ -104,6 +100,7 @@ Game functions cited as the source of a machine.
 | `DrawOutlineGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `DrawOverviewPixelsForActiveLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `DrawProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `EndAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
 | `ExpandCompass` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `FinishEndingMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
@@ -116,6 +113,7 @@ Game functions cited as the source of a machine.
 | `GenerateSingleRiver` | [River generation](machines/world/river-generation.md) | source |
 | `GetActorBalance` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `GetNearestMapCorner` | [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md) | source |
+| `GuestTickDue` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `HandleModeButtonClick` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `HandleMonitorImageMouseUp` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `HasPlayerLostScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
@@ -143,11 +141,12 @@ Game functions cited as the source of a machine.
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `InvalidateGuestTurn` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `InvalidateGuestTurn` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `IsActorNewlyBankrupt` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `IsActorNewlyBankrupt` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `IsLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (HD / network mod only) | source |
 | `IsNextActorStepBlocked` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
+| `IsOutdated` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `IsProjectedMapRangeVisible` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `IsValidSaveFileBaseName` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `LanSimulationPaused` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
@@ -164,7 +163,9 @@ Game functions cited as the source of a machine.
 | `LoadSavedGame` | [Retail game save stream](machines/storage/retail-save-stream.md) | source |
 | `LoadSelectedFileMenuGame` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `LoadTimedEventsFromFile` | [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md) | source |
+| `LookAlike` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `LowerTerrainVertexWithCost` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
+| `MakesSense` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `MapSpriteBlt` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
 | `MatchesActorEventSite` | [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md) | source |
 | `MatchesActorStepTerrain` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
@@ -185,8 +186,11 @@ Game functions cited as the source of a machine.
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `PopulateMapLoaderList` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
+| `Publish` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `PublishSoon` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `QueueBuildingSpecialEvent` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `QueueCommand` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
+| `QueueCommand` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `QueueMapTool` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `QueueNewsMessage` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `QueueSelectedMapLoad` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
@@ -210,6 +214,7 @@ Game functions cited as the source of a machine.
 | `ReleaseMapAtlases` | [HD map sprite blit](machines/media/map-atlas-blit.md) (HD / network mod only) | source |
 | `RemoveActorSlot` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `RenderGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (HD / network mod only) | source |
+| `RepeatLanCommands` | [Guest world commands](machines/network/lan-command.md) (HD / network mod only) | source |
 | `ReplaceBuildingFootprintKind` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `RequestSabotageAtTile` | [Sabotage target selection](machines/world/sabotage-target-selection.md) | source |
 | `RequestSelectedSabotageAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
@@ -325,6 +330,15 @@ Game functions cited as the source of a machine.
 | `TEndingStartMenuButton.Activate` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `TEndingStartMenuButton.Activate` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `TFernseher.FormKeyDown` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
+| `TGameSide.Act` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
+| `TGameSide.Act` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
+| `TGameSide.Act` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `TGameSide.Apply` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TGameSide.Apply` | [Guest world validation and install](machines/network/lan-world.md) (HD / network mod only) | source |
+| `TGameSide.Apply` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `TGameSide.Capture` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
+| `TGameSide.ShowChanges` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TGameSide.ShowFigures` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TGeldmenuform.BildimageMouseDown` | [Finance actions tab](machines/economy/finance-actions.md) | source |
 | `TGeldmenuform.BildimageMouseUp` | [Finance actions tab](machines/economy/finance-actions.md) | source |
 | `TGeldmenuform.FormKeyDown` | [Finance window](machines/economy/finance-window.md) | source |
@@ -375,20 +389,27 @@ Game functions cited as the source of a machine.
 | `TLadenForm.FormClose` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `TLadenForm.InitializeMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
-| `TLanCoder.CodeFigures` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
-| `TLanCoder.CodeFigures` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
-| `TLanCoder.CodeWorld` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
-| `TLanCoder.CodeWorld` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.CodeFigures` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.CodeReport` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanCoder.CodeReport` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.CodeTick` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanCoder.CodeTick` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.CodeWorld` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.Differs` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.Foresee` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanCoder.Foresee` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanCoder.ForgetForeseen` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanGame.FilterHostInput` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `TLanGame.Poll` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `TLanGame.SaveButtonClick` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `TLanGame.StateButtonClick` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `TLanGame.UpdateStateButton` | [Company control](machines/network/lan-control.md) (HD / network mod only) | source |
 | `TLanPeer.AcceptGuest` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.ApplyWorld` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.ApproveClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.CheckConnect` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.CheckView` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.DeclineClick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
-| `TLanPeer.DecodeState` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `TLanPeer.DeliverPacket` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
@@ -397,20 +418,28 @@ Game functions cited as the source of a machine.
 | `TLanPeer.DeliverPacket` | [Sounds of both players](machines/network/lan-sound.md) (HD / network mod only) | source |
 | `TLanPeer.Dial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.Drop` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
-| `TLanPeer.EndTick` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.EndTick` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.HandleAction` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
+| `TLanPeer.HandleAction` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.LetGuestIn` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.Listen` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.MeasureTick` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.Mirror` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.PacketIsAllowed` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.PlayTick` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
-| `TLanPeer.PublishState` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.PublishState` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.PublishState` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
-| `TLanPeer.Queue` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.Queue` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.ReadPackets` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.ReadPackets` | [Host action delivery](machines/network/lan-action.md) (HD / network mod only) | source |
 | `TLanPeer.ReadPackets` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.ReceiveState` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.ReceiveState` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
+| `TLanPeer.SetClock` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
+| `TLanPeer.ShareCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (HD / network mod only) | source |
+| `TLanPeer.ShowTick` | [Guest snapshot receipt](machines/network/lan-receive.md) (HD / network mod only) | source |
 | `TLanPeer.Stop` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
-| `TLanPeer.Tick` | [Host snapshot publication](machines/network/lan-publish.md) (HD / network mod only) | source |
+| `TLanPeer.Tick` | [Host state publication](machines/network/lan-publish.md) (HD / network mod only) | source |
 | `TLanPeer.Tick` | [LAN multiplayer](machines/network/network-overview.md) (HD / network mod only) | source |
 | `TLanPeer.Tick` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |
 | `TLanPeer.TryDial` | [LAN peer connection](machines/network/lan-peer.md) (HD / network mod only) | source |

@@ -5,7 +5,7 @@
     "machine": "ui-main-shortcuts",
     "machines": ["scenario-outcome-check", "core-state-stream"],
     "text": "Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.",
-    "evidence": ["src/main/SCHIRM.PAS:1814-1823", "src/main/WORLDOBJ.PAS:160-187", "src/main/STATEIO.PAS:172", "src/main/STATEIO.PAS:295", "src/main/ABRECHNE.PAS:367-384"],
+    "evidence": ["src/main/SCHIRM.PAS:1851-1860", "src/main/WORLDOBJ.PAS:160-187", "src/main/STATEIO.PAS:172", "src/main/STATEIO.PAS:295", "src/main/ABRECHNE.PAS:400-417"],
     "basis": "source"
   },
   {
@@ -30,7 +30,7 @@
     "category": "odd",
     "machine": "ui-main-animation-timer",
     "text": "When a node has exactly its target number of tourist tiles, the next adjustment can still add one, remove one, or change an existing tile's appearance. At a target of zero, the add roll can even put a tourist tile back.",
-    "evidence": ["src/main/ABRECHNE.PAS:916-969"],
+    "evidence": ["src/main/ABRECHNE.PAS:949-1002"],
     "basis": "source"
   },
   {

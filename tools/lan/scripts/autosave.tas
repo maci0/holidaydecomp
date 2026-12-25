@@ -1,0 +1,25 @@
+# The host saves by itself after the first day that ends a minute or more after the start. The file loads like any other.
+setting host AutoSave 1
+include new-game.inc
+click host 357 46                   # holiday homes, first choice
+build host 420,280 400,250 330,330 420,180 330,200 300,150
+file host "Holiday Island/Saves/Autosave.lan" 80
+mark
+stop guest
+stop host
+sleep 1
+start host /en /size=800x600 /guest=172.16.0.0
+window host "Holiday Island HD" 500x334
+click host 250 316                  # Load LAN game
+window host "Load LAN game" *          # offers the newest save
+sleep 1.5
+key host Return
+window host "Holiday Island LAN - Host" 430x120
+start guest /en /size=800x600
+asked
+click host 245 92
+connected
+expect tiles1 == mark
+expect placements >= mark
+alive host
+alive guest

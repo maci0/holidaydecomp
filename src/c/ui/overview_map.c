@@ -572,6 +572,8 @@ void EraseOverviewViewportOutline(TOverviewWindowView *Window)
 {
     TRect Bounds;
     TRect Outline;
+    if (Window->Form.Height == 0)
+        return;
     RecordStore((HDOverviewOutline(&Outline, Window), &Outline), &Bounds, sizeof(TRect));
     if (Bounds.Right > 0 && Bounds.Bottom > 0 && Bounds.Left < Window->MapImageWidth &&
         Bounds.Top < Window->MapImageHeight)

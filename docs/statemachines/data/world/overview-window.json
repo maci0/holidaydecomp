@@ -42,7 +42,7 @@
     {
       "from": "closed",
       "to": "open",
-      "src": "UEMAP2.PAS:2066",
+      "src": "UEMAP2.PAS:2092",
       "doc": "Center and clamp the overview scroll position, synchronize the controls and reveal the window.",
       "event": "open",
       "calls": [
@@ -57,7 +57,7 @@
     {
       "from": "open",
       "to": "closed",
-      "src": "UEMAP2.PAS:1636",
+      "src": "UEMAP2.PAS:1662",
       "doc": "Accept the close control release, hide the window, and bring the main map forward.",
       "event": "close",
       "guard": "inside",
@@ -68,7 +68,7 @@
     {
       "from": "open",
       "to": "open",
-      "src": "UEMAP2.PAS:1635",
+      "src": "UEMAP2.PAS:1661",
       "doc": "Leave the overview visible when the close button is released outside its bounds.",
       "event": "close",
       "guard": "!inside"

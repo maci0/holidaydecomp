@@ -134,14 +134,14 @@
       "to": "done",
       "guard": "lanMatch != 0",
       "doc": "MULTIPLAYER (experimental): a LAN match skips the phase.",
-      "src": "ABRECHNE.PAS:1893"
+      "src": "ABRECHNE.PAS:1925"
     },
     {
       "from": "start",
       "to": "scan-rivals",
       "guard": "lanMatch == 0",
       "doc": "Retail path.",
-      "src": "ABRECHNE.PAS:1895"
+      "src": "ABRECHNE.PAS:1931"
     },
     {
       "from": "scan-rivals",
@@ -155,7 +155,7 @@
         "ArmTimedEvent"
       ],
       "doc": "A newly broke rival: a liquidation timed event is armed with price PropertyValue div 5 * 3 + 1000; it later opens auction selector 22.",
-      "src": "ABRECHNE.PAS:1898"
+      "src": "ABRECHNE.PAS:1934"
     },
     {
       "from": "scan-rivals",
@@ -163,20 +163,20 @@
       "event": "next-rival",
       "guard": "!(rivalBroke != 0 && issued == 0)",
       "doc": "Rival solvent or already handled.",
-      "src": "ABRECHNE.PAS:1896"
+      "src": "ABRECHNE.PAS:1932"
     },
     {
       "from": "scan-rivals",
       "to": "milestones",
       "doc": "All rivals visited.",
-      "src": "ABRECHNE.PAS:1902"
+      "src": "ABRECHNE.PAS:1938"
     },
     {
       "from": "milestones",
       "to": "done",
       "guard": "milestonesOn == 0",
       "doc": "Milestones off for this game.",
-      "src": "ABRECHNE.PAS:1902"
+      "src": "ABRECHNE.PAS:1938"
     },
     {
       "from": "milestones",
@@ -186,7 +186,7 @@
         "ArmTimedEvent"
       ],
       "doc": "Above 100000 with event 12 pending: arm it.",
-      "src": "ABRECHNE.PAS:1907"
+      "src": "ABRECHNE.PAS:1943"
     },
     {
       "from": "milestones",
@@ -196,7 +196,7 @@
         "ArmTimedEvent"
       ],
       "doc": "Event 12 done, above 1000000 with event 16 pending.",
-      "src": "ABRECHNE.PAS:1910"
+      "src": "ABRECHNE.PAS:1946"
     },
     {
       "from": "milestones",
@@ -206,14 +206,14 @@
         "ArmTimedEvent"
       ],
       "doc": "Events 12 and 16 done, above 10000000 with 18 pending.",
-      "src": "ABRECHNE.PAS:1914"
+      "src": "ABRECHNE.PAS:1950"
     },
     {
       "from": "milestones",
       "to": "done",
       "guard": "milestonesOn != 0 && !(netWorth > 100000 && ev12 != 0) && !(netWorth > 1000000 && ev12 == 0 && ev16 != 0) && !(netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0)",
       "doc": "No milestone applies.",
-      "src": "ABRECHNE.PAS:1905"
+      "src": "ABRECHNE.PAS:1941"
     }
   ],
   "notes": [

@@ -7,8 +7,9 @@ sleep 1.5
 shot host save-dialog
 window host "Save LAN game" *
 key host Return
-file host MAPS/Holiday.lan
+file host "Holiday Island/Saves/Holiday.lan"
 sleep 1
+shot host saved                 # names the file
 mark
 stop guest
 stop host
@@ -17,14 +18,15 @@ start host /en /size=800x600
 window host "Holiday Island HD" 500x334
 click host 250 316                  # Load LAN game
 window host "Load LAN game" *
-type host Holiday.lan
+sleep 1.5
+shot host load-dialog           # offers the newest save
 key host Return
 window host "Holiday Island LAN - Host" 430x120
 start guest /en /size=800x600
 asked
 click host 245 92
 connected
-expect company == 1
+expect company == 2
 expect turn > 0
 expect tiles2 == mark
 expect balance2 <= mark

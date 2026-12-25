@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "dispatcher",
-  "summary": "Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.",
+  "summary": "Only the host's game knows when the island makes a sound. It plays what its own player sees and passes on what the guest's player sees, the same sound at most every 300 milliseconds.",
   "sources": [
     {
       "file": "src/main/LANSOUND.PAS",
@@ -119,7 +119,7 @@
     {
       "from": "quiet",
       "to": "sender",
-      "src": "LANSOUND.PAS:32",
+      "src": "LANSOUND.PAS:42",
       "doc": "Remember the tile. The sound goes on even if only the guest may see it.",
       "event": "island-sound",
       "guard": "Hosting",
@@ -133,7 +133,7 @@
     {
       "from": "quiet",
       "to": "quiet",
-      "src": "LANSOUND.PAS:31",
+      "src": "LANSOUND.PAS:41",
       "doc": "Play it by what this player sees, as without a guest.",
       "event": "island-sound",
       "guard": "!Hosting",
@@ -144,7 +144,7 @@
     {
       "from": "quiet",
       "to": "sender",
-      "src": "LANSOUND.PAS:57",
+      "src": "LANSOUND.PAS:81",
       "doc": "A sound of the guest's own command goes to the guest without a tile.",
       "event": "other-sound",
       "guard": "GuestActs",
@@ -155,7 +155,7 @@
     {
       "from": "quiet",
       "to": "quiet",
-      "src": "LANSOUND.PAS:51",
+      "src": "LANSOUND.PAS:80",
       "doc": "Play a sound of this player's own windows and commands here only.",
       "event": "other-sound",
       "guard": "!GuestActs"
@@ -163,8 +163,8 @@
     {
       "from": "sender",
       "to": "guest",
-      "src": "LANSOUND.PAS:65",
-      "doc": "Send the sound with its tile.",
+      "src": "LANSOUND.PAS:73",
+      "doc": "An island sound joins the tick it belongs to, up to eight per tick and only if the guest's view holds its tile. Any other leaves at once.",
       "guard": "!Placed || Elapsed >= 300",
       "actions": [
         "Elapsed = 0"
@@ -176,14 +176,14 @@
     {
       "from": "sender",
       "to": "host",
-      "src": "LANSOUND.PAS:61",
+      "src": "LANSOUND.PAS:69",
       "doc": "Do not send the same island sound again within 300 milliseconds.",
       "guard": "Placed && Elapsed < 300"
     },
     {
       "from": "guest",
       "to": "host",
-      "src": "LANSOUND.PAS:75",
+      "src": "LANSOUND.PAS:108",
       "doc": "The guest plays the sound if it sees the tile, and always one without a tile.",
       "guard": "!Placed || GuestSees",
       "calls": [
@@ -193,14 +193,14 @@
     {
       "from": "guest",
       "to": "host",
-      "src": "LANSOUND.PAS:74",
+      "src": "LANSOUND.PAS:107",
       "doc": "The guest stays silent.",
       "guard": "Placed && !GuestSees"
     },
     {
       "from": "host",
       "to": "quiet",
-      "src": "LANSOUND.PAS:52",
+      "src": "LANSOUND.PAS:80",
       "doc": "The host plays the sound only for a tile its own player sees.",
       "guard": "Placed && HostSees",
       "actions": [
@@ -210,7 +210,7 @@
     {
       "from": "host",
       "to": "quiet",
-      "src": "LANSOUND.PAS:52",
+      "src": "LANSOUND.PAS:80",
       "doc": "The host stays silent.",
       "guard": "!(Placed && HostSees)",
       "actions": [

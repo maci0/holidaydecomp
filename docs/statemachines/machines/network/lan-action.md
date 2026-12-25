@@ -4,7 +4,7 @@ Generated from [`data/network/lan-action.json`](../../data/network/lan-action.js
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
-Action receipt enforces the per-second window and the guest's permission before dispatching a world command.
+Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game does already. The host answers at once if the guest does not see the result yet.
 
 **HD / network mod only.**
 
@@ -12,7 +12,7 @@ Action receipt enforces the per-second window and the guest's permission before 
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| dispatcher | 2 (Feature) | 9 | 11 |  |
+| dispatcher | 2 (Feature) | 10 | 12 |  |
 
 ![Host action delivery](../../svg/network/lan-action.svg)
 
@@ -26,24 +26,27 @@ stateDiagram-v2
     state "Apply command" as s4
     state "Named" as s5
     state "Ignored" as s6
-    state "Applied" as s7
-    state "Rejected" as s8
+    state "Agreed" as s7
+    state "Corrected" as s8
+    state "Rejected" as s9
     [*] --> s0
     s0 --> s1: action
     s1 --> s2: [Elapsed ≥ 1000]
     s1 --> s2: [Elapsed ＜ 1000]
-    s2 --> s8: [FActions ＞ 200]
+    s2 --> s9: [FActions ＞ 200]
     s2 --> s6: [FActions ≤ 200 && (FTurn == 0 || Turn != FTurn)]
     s2 --> s3: [FActions ≤ 200 && FTurn != 0 && Turn == FTurn]
     s3 --> s6: [!NameAction && !(GameExists && Connected && !Pa…]
     s3 --> s5: [NameAction]
     s3 --> s4: [!NameAction && GameExists && Connected && !Paus…]
-    s4 --> s7: [CommandAccepted]
-    s4 --> s8: [!CommandAccepted]
+    s4 --> s7: [CommandAccepted && SameResult]
+    s4 --> s8: [CommandAccepted && !SameResult]
+    s4 --> s9: [!CommandAccepted]
     s5 --> [*]
     s6 --> [*]
     s7 --> [*]
     s8 --> [*]
+    s9 --> [*]
 ```
 
 ## States
@@ -55,26 +58,28 @@ stateDiagram-v2
 | Token |  | choice | The action count and the token are checked. |  |
 | Dispatch |  | choice | The host decides whether game conditions permit the action. |  |
 | Apply command |  | choice | The world command handler decides whether the packet is valid. |  |
-| Named |  | final | The host shows the guest's name. |  |
-| Ignored |  | final | The action had no game effect and returned success. |  |
-| Applied |  | final | The command handler accepted the action. |  |
+| Named |  | final | The host shows the guest's name and sends it at once. |  |
+| Ignored |  | final | The action had no game effect and returned success. A message goes out at once, and the guest's game takes back what it did. |  |
+| Agreed |  | final | Both games did the same. The next world counts the action as answered. |  |
+| Corrected |  | final | The guest does not see the result yet. The host's world goes out at once. |  |
 | Rejected |  | final | DeliverPacket returns false and the reader drops the peer. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | action |  | Window | Read the token from the action payload. |  |  | [`LANPLAY.PAS:728`](../../../../src/main/LANPLAY.PAS#L728) |
-| 1 | Window | automatic | `Elapsed >= 1000` | Token | Reset the window and count this as its first action. | `FActions = 1` |  | [`LANPLAY.PAS:720`](../../../../src/main/LANPLAY.PAS#L720) |
-| 2 | Window | automatic | `Elapsed < 1000` | Token | Count the action against the current window. | `FActions += 1` |  | [`LANPLAY.PAS:725`](../../../../src/main/LANPLAY.PAS#L725) |
-| 3 | Token | automatic | `FActions > 200` | Rejected | Reject more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:726`](../../../../src/main/LANPLAY.PAS#L726) |
-| 4 | Token | automatic | `FActions <= 200 && (FTurn == 0 \|\| Turn != FTurn)` | Ignored | Ignore an old token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:728`](../../../../src/main/LANPLAY.PAS#L728) |
-| 5 | Token | automatic | `FActions <= 200 && FTurn != 0 && Turn == FTurn` | Dispatch | Pass the command to the host application callback. |  | `ApplyGuestAction` | [`LANPLAY.PAS:730`](../../../../src/main/LANPLAY.PAS#L730) |
-| 6 | Dispatch | automatic | `!NameAction && !(GameExists && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:365`](../../../../src/main/LANGAME.PAS#L365) |
-| 7 | Dispatch | automatic | `NameAction` | Named | Take the guest's name. | returns `True` |  | [`LANGAME.PAS:361`](../../../../src/main/LANGAME.PAS#L361) |
-| 8 | Dispatch | automatic | `!NameAction && GameExists && Connected && !Paused` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:370`](../../../../src/main/LANGAME.PAS#L370) |
-| 9 | Apply command | automatic | `CommandAccepted` | Applied | Return success from the command handler. | returns `True` |  | [`LANGAME.PAS:370`](../../../../src/main/LANGAME.PAS#L370) |
-| 10 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:370`](../../../../src/main/LANGAME.PAS#L370) |
+| 0 | Ready | action |  | Window | Read the token from the action payload. |  |  | [`LANPLAY.PAS:784`](../../../../src/main/LANPLAY.PAS#L784) |
+| 1 | Window | automatic | `Elapsed >= 1000` | Token | Reset the window and count this as its first action. | `FActions = 1` |  | [`LANPLAY.PAS:788`](../../../../src/main/LANPLAY.PAS#L788) |
+| 2 | Window | automatic | `Elapsed < 1000` | Token | Count the action against the current window. | `FActions += 1` |  | [`LANPLAY.PAS:790`](../../../../src/main/LANPLAY.PAS#L790) |
+| 3 | Token | automatic | `FActions > 200` | Rejected | Reject more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:791`](../../../../src/main/LANPLAY.PAS#L791) |
+| 4 | Token | automatic | `FActions <= 200 && (FTurn == 0 \|\| Turn != FTurn)` | Ignored | Ignore an old token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:800`](../../../../src/main/LANPLAY.PAS#L800) |
+| 5 | Token | automatic | `FActions <= 200 && FTurn != 0 && Turn == FTurn` | Dispatch | Pass the action to the host's game. |  | `TGameSide.Act` | [`LANPLAY.PAS:800`](../../../../src/main/LANPLAY.PAS#L800) |
+| 6 | Dispatch | automatic | `!NameAction && !(GameExists && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:553`](../../../../src/main/LANGAME.PAS#L553) |
+| 7 | Dispatch | automatic | `NameAction` | Named | Take the guest's name. | returns `True` |  | [`LANGAME.PAS:547`](../../../../src/main/LANGAME.PAS#L547) |
+| 8 | Dispatch | automatic | `!NameAction && GameExists && Connected && !Paused` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/main/LANGAME.PAS#L560) |
+| 9 | Apply command | automatic | `CommandAccepted && SameResult` | Agreed | Count the action as answered and let the next world say so. | returns `True` |  | [`LANPLAY.PAS:803`](../../../../src/main/LANPLAY.PAS#L803) |
+| 10 | Apply command | automatic | `CommandAccepted && !SameResult` | Corrected | Publish at once after sabotage or a refusal. | returns `True` |  | [`LANPLAY.PAS:804`](../../../../src/main/LANPLAY.PAS#L804) |
+| 11 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:560`](../../../../src/main/LANGAME.PAS#L560) |
 
 ## Events
 
@@ -88,12 +93,13 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `Elapsed` | input | int | 0 |  | Milliseconds since the current host action window started. |
 | `FActions` | internal | int | 0 |  | Number of received actions in the current host window. |
-| `Turn` | input | int | 1 |  | Permission token of the action. The packet carries its lowest byte. |
+| `Turn` | input | int | 1 |  | Permission token of the action, the low seven bits of its first byte. The eighth says that the guest's game does not carry it out. |
 | `FTurn` | input | int | 1 |  | Host token that currently grants the guest action permission. |
 | `GameExists` | input | bool | 1 |  | Whether the LAN game controller still exists. |
 | `Connected` | input | bool | 1 |  | Whether the active host reports a connected peer. |
-| `Paused` | input | bool | 0 |  | Whether saving or the match's end pauses the game. |
+| `Paused` | input | bool | 0 |  | Whether the match has ended. |
 | `CommandAccepted` | input | bool | 1 |  | Whether the application accepts the decoded action. |
+| `SameResult` | input | bool | 1 |  | Whether the guest's game carries the action out too and the host's did not refuse it. |
 | `NameAction` | input | bool | 0 |  | Whether the action carries the guest's name. |
 
 ## Sources
@@ -101,11 +107,14 @@ stateDiagram-v2
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
 | `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `SendAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `ApplyGuestAction` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `EndAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `QueueCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
 
 ## Notes
 
 - Experimental atlas of the multiplayer source.
-- Model one action after PacketIsAllowed accepts its frame. Set FActions and Elapsed to explore the existing rate window. Sender queue pressure and length checks live in SendAction.
+- Model one action after PacketIsAllowed accepts its frame. Set FActions and Elapsed to explore the existing rate window. The guest sends an action before its own game carries it out. Queue pressure and length checks live in SendAction. The host counts every action as answered, also an ignored one.

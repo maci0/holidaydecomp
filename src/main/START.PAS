@@ -657,7 +657,7 @@ type
   POwnerPaletteIndices = ^TOwnerPaletteIndices;
 {$IFDEF MULTIPLAYER}
 const
-  MaxLanOpponents = 8 - DATEN.LocalCompanyCount;
+  MaxCompanies = 8;
 
 procedure InitializeLanCompanies;
 {$ENDIF}
@@ -851,21 +851,44 @@ begin
 end;
 
 {$IFDEF MULTIPLAYER}
+procedure LimitLanOpponents;
+begin
+  if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxCompanies - DATEN.HumanCompanies then
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := MaxCompanies - DATEN.HumanCompanies;
+end;
+
+{ A LAN game has no scenarios, so their button chooses between rivals and one company. }
+procedure ShowLanMode;
+begin
+  with TStartform(MAP.StartFormPtr) do
+  begin
+    if DATEN.LanCoop then
+      if MAP.LocaleMode = 0 then ScenarioModeButton.Text := 'Eine Firma' else ScenarioModeButton.Text := 'One company'
+    else if MAP.LocaleMode = 0 then ScenarioModeButton.Text := 'Zwei Firmen'
+    else ScenarioModeButton.Text := 'Two companies';
+    OpponentCountSlider.Maximum := MaxCompanies - DATEN.HumanCompanies;
+    LimitLanOpponents;
+    OpponentCountSlider.Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
+  end;
+end;
+
 procedure InitializeLanCompanies;
 begin
   DATEN.LanResumeFile := '';
   DATEN.LanOutcome := 0;
-  if DATEN.LanGuest then DATEN.ActiveCompany := 2
+  { The guest did not see the start window; it learns its company and the number from the host. }
+  if DATEN.LanGuest then DATEN.ActiveCompany := DATEN.HumanCompanies
   else DATEN.ActiveCompany := 1;
-  { The guest did not see the start window; it learns the number from the host. }
-  if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxLanOpponents then
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := MaxLanOpponents;
+  LimitLanOpponents;
   DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + DATEN.LocalCompanyCount;
+    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + DATEN.HumanCompanies;
   DATEN.PlayerNames[0] := DATEN.CleanPlayerName(DATEN.TileOwnerDisplayNames[1]);
   if DATEN.PlayerNames[0] = '' then DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
-  DATEN.PlayerNames[1] := DATEN.LanCompanyName(2);
   DATEN.TileOwnerDisplayNames[1] := DATEN.PlayerNames[0];
+  DATEN.LanNames[1] := DATEN.PlayerNames[0];
+  DATEN.LanNames[2] := '';
+  if DATEN.LanCoop then Exit;
+  DATEN.PlayerNames[1] := DATEN.LanCompanyName(2);
   DATEN.TileOwnerDisplayNames[2] := DATEN.PlayerNames[1];
   DATEN.RenovationPeriods[1] := DATEN.RenovationPeriods[0];
 end;
@@ -898,6 +921,21 @@ procedure TStartScenarioModeButton.Activate;
 var
   UnusedFrameLong: LongInt;
 begin
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch then
+  begin
+    DATEN.LanCoop := not DATEN.LanCoop;
+    ShowLanMode;
+    with TStartform(MAP.StartFormPtr) do
+    begin
+      OpponentCountSlider.Activate;
+      OpponentCountSlider.Draw(Bild);
+      ScenarioModeButton.Draw(Bild);
+      Bild.Refresh;
+    end;
+    Exit;
+  end;
+{$ENDIF}
   with PStartModeControlsView(MAP.StartFormPtr)^ do
   begin
     if MAP.StartScenarioModeActive = 0 then
@@ -1065,8 +1103,9 @@ begin
       else Dialog.Title := 'Load LAN game';
       Dialog.Filter := 'Holiday Island LAN (*.lan)|*.lan';
       Dialog.DefaultExt := 'lan';
-      Dialog.InitialDir := MAP.MapScenarioSoundPaths.MapDirectory;
-      Dialog.Options := [ofFileMustExist, ofPathMustExist, ofNoChangeDir];
+      Dialog.InitialDir := LanSaveFolder;
+      Dialog.FileName := NewestLanSave;
+      Dialog.Options := [ofFileMustExist, ofPathMustExist, ofNoChangeDir, ofHideReadOnly];
       if Dialog.Execute then
         if IsLanSave(Dialog.FileName) then
         begin
@@ -1647,14 +1686,7 @@ begin
   Window.EconomyLevelCaptionLabel.Enable(Window.StartImage);
   Window.EconomyLevelCenterLabel.Enable(Window.StartImage);
   Window.EconomyLevelRightLabel.Enable(Window.StartImage);
-{$IFDEF MULTIPLAYER}
-  if not DATEN.LanMatch then
-  begin
-{$ENDIF}
-    Window.ScenarioModeButton.Enable(Window.StartImage);
-{$IFDEF MULTIPLAYER}
-  end;
-{$ENDIF}
+  Window.ScenarioModeButton.Enable(Window.StartImage);
   Window.LoadGameButton.Enable(Window.StartImage);
   Window.ExitButton.Enable(Window.StartImage);
   Window.FullWidthLabel.Enable(Window.StartImage);
@@ -1930,8 +1962,7 @@ begin
   DATEN.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, 104, 425, 15);
   DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, 170, 220, 180, 16);
 {$IFDEF MULTIPLAYER}
-  if DATEN.LanMatch and (DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxLanOpponents) then
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := MaxLanOpponents;
+  if DATEN.LanMatch then LimitLanOpponents;
 {$ENDIF}
   DATEN.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
     IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, 304, 220, 16, 16);
@@ -2098,7 +2129,7 @@ begin
   with TStartform(@Window).OpponentCountSlider do
   begin
     Minimum := 0;
-    Maximum := {$IFDEF MULTIPLAYER}Ord(DATEN.LanMatch) * (MaxLanOpponents - 7) + {$ENDIF}7;
+    Maximum := {$IFDEF MULTIPLAYER}MaxCompanies - DATEN.HumanCompanies{$ELSE}7{$ENDIF};
     Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DATEN.TerrainGeneratorMode of
@@ -2106,6 +2137,9 @@ begin
     1: TStartform(@Window).Mode1Toggle.Selected := 1;
     2: TStartform(@Window).Mode2Toggle.Selected := 1;
   end;
+{$IFDEF MULTIPLAYER}
+  if DATEN.LanMatch then ShowLanMode;
+{$ENDIF}
   TStartform(@Window).YellowToggle.Selected := 1;
   TStartform(@Window).Scenario1Toggle.Selected := 1;
   DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Text := MAP.StartScenarioDescriptions[0];

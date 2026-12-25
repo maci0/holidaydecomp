@@ -1178,6 +1178,9 @@ end;
 { ADDRESS: MAIN 0x00033290 }
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  if (Key <> VK_RETURN) and SCHIRM.THauptschirm(MAP.MainScreenFormPtr).HandleAddedKey(Key, Shift) then Exit;
+{$ENDIF}{$ENDIF}
   case Key of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     VK_F1..VK_F12, Ord('1')..Ord('9'), VK_PAUSE: SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
@@ -1205,7 +1208,13 @@ begin
         CollapseBuildMenu;
       end;
     VK_RETURN: CollapseBuildMenu;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+    VK_SPACE: CollapseBuildMenu;
+{$ELSE}
     VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+{$ENDIF}{$ELSE}
+    VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+{$ENDIF}
   end;
 end;
 

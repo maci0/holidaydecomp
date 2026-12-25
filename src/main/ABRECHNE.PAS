@@ -23,7 +23,7 @@ procedure FreeAccountingTables;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, LANSTATE, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, LANSTATE, SOUND, {$ENDIF}
   HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
   LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
@@ -349,6 +349,35 @@ begin
   HasPlayerLostScenario := ScenarioLost;
 end;
 
+{$IFDEF MULTIPLAYER}
+{ LAN games have no auctions, so nobody can buy a bankrupt rival. As in a solo auction without bids, its property goes. }
+procedure CloseBankruptRivals;
+var
+  Actor: Integer;
+  Info: ^INFOBOXU.TInfoBoxState absolute MAP.InfoBoxFormPtr;
+begin
+  for Actor := HumanCompanies + 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    if IsActorNewlyBankrupt(Actor) then
+    begin
+      ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] := 1;
+      if Info^.InfoBoxActive <> 0 then INFOBOXU.HideInfoBox(Info);
+      SOUND.ClearActorOwnedMapObjects(Actor);
+      LANGAME.TellBothPlayers(DATEN.TileOwnerDisplayNames[Actor] + ' is bankrupt',
+        DATEN.TileOwnerDisplayNames[Actor] + ' ist bankrott');
+    end;
+end;
+
+function RichestRivalWorth: LongInt;
+var
+  Actor: Integer;
+begin
+  Result := Low(LongInt);
+  for Actor := HumanCompanies + 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] = 0 then
+      Result := MaxInt32(Result, ComputeActorNetWorth(Actor));
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 var
@@ -357,6 +386,10 @@ begin
 {$IFDEF MULTIPLAYER}
   if LanMatch then
   begin
+    if LanCoop then
+      LanOutcome := DecideCoopOutcome(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^), ComputeActorNetWorth(1),
+        RichestRivalWorth, MAP.FinanceTerms.LoanLimit, GELDMENU.LanPreviousFinanceTotal(1))
+    else
     LanOutcome := DecideLanOutcome(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^),
       ComputeActorNetWorth(1), ComputeActorNetWorth(2), MAP.FinanceTerms.LoanLimit,
       GELDMENU.LanPreviousFinanceTotal(1), GELDMENU.LanPreviousFinanceTotal(2));
@@ -1041,8 +1074,7 @@ var
 {$ENDIF}
 begin
 {$IFDEF MULTIPLAYER}
-  if LanMatch then HumanCount := LocalCompanyCount
-  else HumanCount := 1;
+  HumanCount := HumanCompanies;
 {$ENDIF}
   case Phase of
     2:
@@ -1070,7 +1102,7 @@ begin
           Ledger.OwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
         Ledger.OwnerLedgerRows[9, 1] := Ledger.OwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
 {$IFDEF MULTIPLAYER}
-        if LanMatch then
+        if HumanCount = 2 then
         begin
           Ledger.OwnerLedgerRows[8, 2] := ComputeActorCompanyCharge(2);
           Ledger.OwnerLedgerRows[9, 2] := -MAP.EconomyModelState.Statistics.FixedCharge;
@@ -1890,7 +1922,11 @@ begin
     100:
       begin
 {$IFDEF MULTIPLAYER}
-        if LanMatch then Exit;
+        if LanMatch then
+        begin
+          CloseBankruptRivals;
+          Exit;
+        end;
 {$ENDIF}
         for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           if IsActorNewlyBankrupt(Byte(LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] = 0) then

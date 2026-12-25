@@ -1145,11 +1145,8 @@ begin
     if (Action >= 0) and (Action <= 3) then
     begin
       if LANPLAY.IsGuest then LANCMD.QueueBuildingAction(Action, State.PackedMapPoint)
-      else
-      begin
-        ApplyLanBuildingAction(Action, State.PackedMapPoint);
-        RedrawInfoBox(State);
-      end;
+      else ApplyLanBuildingAction(Action, State.PackedMapPoint);
+      RedrawInfoBox(State);
       Exit;
     end;
   end;

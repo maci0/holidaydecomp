@@ -58,8 +58,8 @@ stateDiagram-v2
 | 7 | Pressed | release-palette-button | `inside && pressed == 31` | Collapsed | Release over Keep Tool to collapse while preserving the current tool selection. | `pressed = 0` | `TBaumenue.CollapseBuildMenu` | [`BAUMENU.PAS:290`](../../../../src/main/BAUMENU.PAS#L290) |
 | 8 | Pressed | release-palette-button | `inside && pressed == 10` | Ready | Advance the quarter-turn preview and redraw the selected building. | `rotation = (rotation + 1) % 4`<br>`pressed = 0` | `ReleaseBuildRotationButton` `DrawSelectedBuildingDetails` | [`BAUMENU.PAS:299`](../../../../src/main/BAUMENU.PAS#L299) |
 | 9 | Pressed | release-palette-button | `!inside` | Ready | Release outside the original bounds and clear the pressed control. | `pressed = 0` | `PlaySoundEffect(10)` | [`BAUMENU.PAS:339`](../../../../src/main/BAUMENU.PAS#L339) |
-| 10 | Ready | enter |  | Collapsed | Collapse the palette while keeping the selected tool. |  | `TBaumenue.CollapseBuildMenu` | [`BAUMENU.PAS:1207`](../../../../src/main/BAUMENU.PAS#L1207) |
-| 11 | Ready | escape |  | Collapsed | Deactivate the active tool, select the default and collapse. |  | `DeactivateModeAndSelectDefault` `TBaumenue.CollapseBuildMenu` | [`BAUMENU.PAS:1204`](../../../../src/main/BAUMENU.PAS#L1204) |
+| 10 | Ready | enter |  | Collapsed | Collapse the palette while keeping the selected tool. |  | `TBaumenue.CollapseBuildMenu` | [`BAUMENU.PAS:1210`](../../../../src/main/BAUMENU.PAS#L1210) |
+| 11 | Ready | escape |  | Collapsed | Deactivate the active tool, select the default and collapse. |  | `DeactivateModeAndSelectDefault` `TBaumenue.CollapseBuildMenu` | [`BAUMENU.PAS:1207`](../../../../src/main/BAUMENU.PAS#L1207) |
 | 12 | Ready | click-list |  | Ready | Select the row at the pointer position and play the selection sound. |  | `SelectBuildChoiceAtListY` `PlaySoundEffect(8)` | [`BAUMENU.PAS:207`](../../../../src/main/BAUMENU.PAS#L207) |
 | 13 | Ready | double-click-list |  | Collapsed | Select the row and collapse the palette on a double click. |  | `SelectBuildChoiceAtListY` `TBaumenue.CollapseBuildMenu` | [`BAUMENU.PAS:212`](../../../../src/main/BAUMENU.PAS#L212) |
 

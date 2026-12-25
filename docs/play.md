@@ -21,7 +21,7 @@ flatpak install --user ./HolidayIsland.flatpak
 flatpak run io.github.maci0.HolidayIsland
 ```
 
-Adds **Holiday Island** to the application menu. First launch takes a few seconds for Wine setup. Games and saves live in `~/.var/app/io.github.maci0.HolidayIsland/data/game/play`. The Flatpak has read-only access to home and mounted CDs. Wine ignores the in-game music volume slider; adjust FluidSynth volume in desktop sound settings.
+Adds **Holiday Island** to the application menu. First launch takes a few seconds for Wine setup. Games and solo saves live in `~/.var/app/io.github.maci0.HolidayIsland/data/game/play`, LAN saves in [a folder of their own](build.md#lan-saves). The Flatpak has read-only access to home and mounted CDs. Wine ignores the in-game music volume slider; adjust FluidSynth volume in desktop sound settings.
 
 Update by rerunning `curl` and `flatpak install`. Remove game and saves:
 
@@ -72,19 +72,24 @@ Requires two computers on the same network with the launcher (ideally the same r
 
    ![Both players are ready in the lobby](play/lobby.png)
 
-6. **Host:** choose island and computer **Rivals**, then **2 players** (**One island** starts with land in view; **Load LAN game** resumes a save).
+6. **Host:** choose the island, the number of computer **Rivals**, and **Two companies** (you compete) or **One company** (you share buildings and money). Then select **2 players**. **One island** starts with land in view. **Load LAN game** resumes a save.
 
    ![The host chooses the island](play/new-island.jpg)
 
-7. **Host:** once the island opens, the guest's game auto-starts; select **Allow Guest**.
+7. Once the island opens, the guest's game auto-starts and joins. The host's game asks only about somebody who was not in the lobby: **Allow Guest** lets them in.
 
-   ![The host lets the guest in](play/allow-guest.jpg)
-
-Both players build simultaneously and see each other's pointer; bottom-left status shows **Connected**.
+Both players build simultaneously and see each other's pointer. Bottom-left status shows **Connected** and the time a message takes there and back in milliseconds. The key after the icons shows a tick when connected, dots while waiting, a cross when the connection is gone; click it for graphs (Ctrl+F8).
 
 ![The guest sees Anna's pointer](play/both-players.jpg)
 
-Only the host saves (**Save LAN game** or Ctrl+S). Richer company in January 2056 wins. See [LAN rules and limits](build.md#play-on-a-lan).
+| Key | What it does |
+| --- | --- |
+| **Enter** | Write to the other player; Enter again sends |
+| **J** | Go to the other player's pointer |
+| **+** and **-** | Game speed, only for the host |
+| **K** | List all keys |
+
+Only the host saves (**Save LAN game** or Ctrl+S); the game also saves by itself every five minutes as **Autosave**. **Load LAN game** opens with the newest save filled in, whichever installed game you play with. The saves are in [one folder](build.md#lan-saves). Richer company in January 2056 wins; players who share a company win if no rival is richer. See [LAN rules and limits](build.md#play-on-a-lan).
 
 ## Play over the internet
 

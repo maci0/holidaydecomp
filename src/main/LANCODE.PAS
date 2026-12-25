@@ -1,7 +1,8 @@
 unit LANCODE;
 { Codes the worlds and figures a LAN host sends. Both sides keep the last world, the last figures and the same statistics,
   so a message holds only what those do not predict. One routine codes and decodes each part: a decoder ignores the value
-  it is given and returns the one that was sent. Both sides must code the same messages in the same order. }
+  it is given and returns the one that was sent. Both sides must code the same messages in the same order.
+  The coder's world changes in place, so a message costs as much time as it has changes, and the search for them. }
 
 {$R-}{$Q-}
 
@@ -15,20 +16,23 @@ const
   LanCoarseSide = 126;
   LanCoarseBytes = LanCoarseSide * LanCoarseSide;
   LanRegionBytes = LanCoarseSide * LanSide * SizeOf(Word);
-  LanHeaderBytes = 21182; { ends with the lengths of the four lists }
+  LanHeaderBytes = 21216; { ends with the lengths of the four lists }
   LastLanSlot = 1600;
   LastLanKind = 80;
-  MaxLanSteps = 64;
-  { Yes-or-no parts of a state message. }
-  LanHasTurn = 0;
-  LanHasWorld = 1;
-  LanHasFigures = 2;
-  LanFiguresTicked = 3;
+  MaxTickSounds = 8;
 
 type
   TLanGrid = (lgHeight, lgGround, lgStructure, lgSlope, lgVariant, lgOwner, lgRating);
   TLanList = (llPlacements, llFirst, llSecond, llRegions);
   TLanCounts = array[TLanList] of Word;
+  TLanGrids = array[TLanGrid] of PChar;
+  { Where the parts of a world lie: in the game's own tables or in a coder. }
+  TLanWorld = record
+    Header, Coarse, Regions: PChar;
+    Grids: TLanGrids;
+    Lists: array[TLanList] of PChar;
+    Growths: Integer; { rounds of palm growth so far }
+  end;
 
   TLanFigurePart = (fpTileX, fpTileY, fpSelector, fpState, fpSprite, fpPixelX, fpPixelY, fpSecond, fpTail);
   TLanFigure = packed record
@@ -37,11 +41,47 @@ type
     Value: LongInt;
     Parts: array[TLanFigurePart] of SmallInt;
   end;
-  TLanFigures = array of TLanFigure; { by rising slot }
+  { By rising slot. }
+  TLanFigures = record
+    Count: Integer;
+    Items: array[0..LastLanSlot] of TLanFigure;
+  end;
+  PLanFigures = ^TLanFigures;
+
+  TLanSound = packed record
+    Effect, TileX, TileY: Byte;
+  end;
+  { What a player sees: the tile in the middle, and how far the sum and the difference of X and Y may be from its own. }
+  TLanView = packed record
+    TileX, TileY: Byte;
+    Sum, Difference: Word;
+    { The marks on buildings, the overview of the island, or a window with amounts. }
+    Ratings, WholeMap, Everything: Boolean;
+  end;
+  { What one tick of the host's game brings besides the new places of the figures. }
+  TLanTick = record
+    NewDay: Boolean;
+    SoundCount: Integer;
+    Sounds: array[0..MaxTickSounds - 1] of TLanSound;
+  end;
+  PLanTick = ^TLanTick;
+  { What follows the ticks of a state message. }
+  TLanReport = record
+    Turn: Integer; { the number for the guest's actions, 0 while it may not act }
+    Answered: Integer; { how many more of them the host has handled }
+    Ping: Integer; { of a new measurement, in tenths of a millisecond, or 0 }
+    TickTime: Integer; { how long the host's ticks take, in 16ths of a millisecond }
+    HasWorld: Boolean;
+    Moved: Boolean; { figures between two ticks }
+    OnTime: Boolean; { sent as soon as the last tick was over }
+  end;
 
 const
-  LanMapBytes = LanCells * (Ord(High(TLanGrid)) + 1) + LanCoarseBytes + LanRegionBytes;
+  LanGridBytes = LanCells * (Ord(High(TLanGrid)) + 1);
+  LanMapBytes = LanGridBytes + LanCoarseBytes + LanRegionBytes;
   LanRecordBytes: array[TLanList] of Integer = (8, 15, 15, 9);
+  PlaceCount = 8;
+  ViewMargin = 6; { tiles beyond a view that a tall building or figure may still show in }
 
 type
   ELanData = class(Exception);
@@ -51,58 +91,131 @@ type
     Parts: array[TLanFigurePart] of SmallInt;
   end;
 
+  TLanSteps = array[0..LastLanSlot] of TLanStep;
+  TLanStoredStep = packed record
+    Tag: Word;
+    Step: TLanStep;
+  end;
+
   TLanGuess = packed record
     Value, Hits: Byte;
   end;
+
+  TLanDoubt = record
+    Sure: Integer;
+    Key, Habit: LongWord;
+  end;
+
+  TLanFlag = (lfTick, lfSound, lfTurn, lfAnswered, lfPing, lfTickTime, lfWorld, lfMoved, lfOnTime);
+  TLanNumber = (lnTurn, lnAnswered, lnPing, lnTickTime, lnEffect, lnTileX, lnTileY);
+
+  TLanCells = array[0..LanCells - 1] of Word;
+  TLanCellClass = (ccDecoration, ccPalm, ccStructure, ccSand, ccLand, ccWater);
 
   TLanCoder = class
   private
     FModels: array of LongWord; { chance of a one in the upper 22 bits, times seen in the lower 10 }
     FGuesses: array[0..4095] of TLanGuess;
-    FSteps: array of packed record Tag: Word; Step: TLanStep; end;
-    FLastSteps: array[0..LastLanSlot] of TLanStep;
+    FSteps: array of TLanStoredStep;
+    FLastSteps: TLanSteps;
     FNewValues: array[0..LastLanKind] of TLanStep;
-    FFigures: TLanFigures;
+    FPlaces: array[0..LastLanKind, 0..PlaceCount - 1] of LongInt; { where figures of a kind last appeared }
+    FFigures, FNext: PLanFigures;
+    FDoubts: array[0..LastLanSlot] of TLanDoubt; { how the next figures were predicted }
     FAllHit: Boolean;
+    FTurn, FTickTime, FDayTicks: Integer;
+    { The state after the last message, while the ticks after it are foreseen. }
+    FForeseen, FForeseenDays: Integer;
+    FKnown: PLanFigures;
+    FKnownSteps: TLanSteps;
+    FKnownDayTicks: Integer;
+    FReplaced: array of record Index: Integer; Before: TLanStoredStep; end;
+    FReplacedCount: Integer;
     FData: AnsiString;
     FAt: Integer;
     FLow, FHigh, FCode: LongWord;
     FDecoding: Boolean;
-    FOrder, FPlace: array[0..LanCells - 1] of Word; { cells sorted by class, and where each is within its class }
-    FClass: array[0..LanCells - 1] of Byte;
-    FMarks: array[0..LanCells - 1] of Boolean;
+    FHasWorld: Boolean;
+    FHeader: array[0..LanHeaderBytes - 1] of Char;
+    FMap: array[0..LanMapBytes - 1] of Char;
+    FLists: array[TLanList] of AnsiString;
+    FGrowths: Integer;
+    FClass: array[0..LanCells - 1] of TLanCellClass;
+    FClassCounts: array[0..LanSide - 1, TLanCellClass] of Integer; { by columns of cells }
+    FClassTotals: array[TLanCellClass] of Integer;
+    FRated: array[0..LanCells - 1] of Boolean; { cells whose rating this message changed }
+    FCells: TLanCells;
     function NextByte: Byte;
     function Bit(Context: LongWord; Value: Boolean): Boolean;
     function ByteValue(Context: LongWord; Value: Byte): Byte;
-    function Number(Context, Value: LongWord): LongWord;
+    function Digits(Context, Value: LongWord): LongWord;
     function Signed(Context: LongWord; Value: Integer): Integer;
     function Guess(Kind: Integer; Context: LongWord; Value: Byte): Byte;
-    procedure CodeHeader(Old, New: PChar; First: Boolean);
-    procedure CodeFirstMap(New: PChar);
-    procedure CodeCells(Old, New: PChar);
+    procedure CodeHeader(New: PChar);
+    procedure CodeFirstMap(const New: TLanWorld);
+    procedure SetClass(Cell: Integer);
+    procedure SetClasses;
+    function CountMembers(Kind: TLanCellClass; var Cell: Integer; Target: Integer): Integer;
+    function SkipMembers(Kind: TLanCellClass; var Cell: Integer; Count: Integer): Integer;
+    procedure GrowPalms;
+    procedure CodeCells(const New: TLanGrids);
     procedure CodeRuns(Context: LongWord; Old, New: PChar; Size: Integer);
-    procedure CodeList(List: TLanList; Old, New: PChar; OldCount, NewCount: Integer);
-    function PredictStep(const Figure: TLanFigure; Ground: PChar; out Step: TLanStep): Integer;
-    procedure LearnStep(const Figure: TLanFigure; const Step: TLanStep; Ground: PChar);
+    procedure CodeList(List: TLanList; New: PChar; OldCount, NewCount: Integer);
+    procedure CodeWorld(const New: TLanWorld);
+    function Flag(Kind: TLanFlag; Value: Boolean): Boolean;
+    function Number(Kind: TLanNumber; Value: Integer): Integer;
+    procedure CodeFigures(New: PLanFigures; Ticked: Boolean);
+    function GroundAt(X, Y: Integer): Integer;
+    function GroundKey(Key: LongWord; const Figure: TLanFigure; const Step: TLanStep): LongWord;
+    procedure StoreStep(Key: LongWord; const Step: TLanStep);
+    procedure LearnStep(const Figure: TLanFigure; const Doubt: TLanDoubt; const Step: TLanStep);
+    procedure PredictFigures;
+    procedure LearnSteps;
+    procedure UsePredicted;
+    procedure CountDay(NewDay: Boolean);
+    procedure CodeOld(New: PLanFigures);
+    function CodePlace(Kind, Place: Integer): Integer;
+    procedure CodeNew(New: PLanFigures; Count: Integer);
   public
-    { What the last world changed. }
-    ChangedCells: array of Integer;
-    ChangedCellCount: Integer;
-    MapChanged, ListsChanged: Boolean;
     constructor Create;
+    destructor Destroy; override;
     procedure StartEncoding;
     procedure StartDecoding(const Body: AnsiString);
-    function Flag(Kind: Integer; Value: Boolean): Boolean;
-    function Serial(Value: Integer): Integer;
-    { World is the header, the grids, the coarse and region maps and the four lists. Baseline is the last one, or empty. }
-    procedure CodeWorld(var World: AnsiString; const Baseline: AnsiString);
-    { Ticked figures are predicted; without a tick they are expected to stay. World gives the ground. }
-    procedure CodeFigures(var Figures: TLanFigures; const World: AnsiString; Ticked: Boolean);
+    { New holds the figures after another tick, or is nil after the last one. False then. }
+    function CodeTick(New: PLanFigures; var Tick: TLanTick): Boolean;
+    { Moves the figures on by one tick that brings nothing the coder does not expect. The next message takes that back. }
+    procedure Foresee;
+    procedure ForgetForeseen;
+    property Foreseen: Integer read FForeseen;
+    property ForeseenDays: Integer read FForeseenDays;
+    { New becomes the coder's world, and Moved its figures. }
+    procedure CodeReport(var Report: TLanReport; const New: TLanWorld; Moved: PLanFigures);
+    function World: TLanWorld;
+    property HasWorld: Boolean read FHasWorld;
+    property Turn: Integer read FTurn;
+    function Differs(const New: TLanWorld): Boolean;
+    function WorldBytes: Integer;
+    { Its parts one after the other. }
+    function CopyWorld: AnsiString;
+    { The last ones coded. }
+    property Figures: PLanFigures read FFigures;
     function FinishEncoding: AnsiString;
     procedure FinishDecoding;
   end;
 
 function SameLanFigures(const A, B: TLanFigures): Boolean;
+{ True if a player with this view sees the place, or nearly. }
+function Sees(const View: TLanView; X, Y: Integer): Boolean;
+{ Whether a player with this view sees the same in both. }
+function LookAlike(const A, B: TLanFigures; const View: TLanView): Boolean;
+{ Bytes before the first difference, or Size. }
+function SameBytes(A, B: PChar; Size: Integer): Integer;
+{ Lists the cells in which the grids differ, by rising number. }
+function ListChangedCells(const Old, New: TLanGrids; var Cells: TLanCells): Integer;
+{ Data holds a world's parts one after the other. }
+function WorldIn(const Data: AnsiString; Growths: Integer = 0): TLanWorld;
+{ The random numbers for one round of palm growth. Both games draw them, so most palms grow without being sent. }
+function GrowthSeed(Round: Integer): Integer;
 
 implementation
 
@@ -113,37 +226,48 @@ const
   CodeBytes = SizeOf(LongWord);
   Multiplier: LongWord = $2F0B4C47;
   Spreader: LongWord = $9E3779B1;
+  KeyFactor = Integer($9E3779B1);
   CountsAt = LanHeaderBytes - SizeOf(TLanCounts);
-  MapAt = LanHeaderBytes;
-  CoarseAt = MapAt + LanCells * (Ord(High(TLanGrid)) + 1);
+  CoarseAt = LanGridBytes;
   RegionAt = CoarseAt + LanCoarseBytes;
-  ListsAt = MapAt + LanMapBytes;
+  CompanyBytes = 32; { an amount for each company, followed by those of the next month }
   Water = 2;
   WaterSlope = 16;
   Empty = 255;
   Palm = 12;
+  PalmFrames = 10; { a palm's variant is ten times that of the tile below, plus its age }
+  PalmGrounds = [0, 1, 4];
   Decoration = 36;
   Bridges = 55; { ground kinds from here on }
+  MaxGrowths = 10000;
+  LongestDay = 1000; { ticks }
   { Their place on the tile and picture follow the step count, their pace does not depend on their state. }
   Movers = [7..12, 17..22, 32..36, 46, 47];
+  { Their picture and place on the tile come from their state. }
+  Placed = [17..22, 32..36, 46];
   PlaneShadows = [10..12];
   { How sure a figure's next step is. }
   Unknown = 0;
-  Habit = 1;
+  Habitual = 1;
   Known = 2;
   KnownGround = 3;
   Resting = 4;
+  Missed = 8;
+  Gone = 16;
 
 type
-  TContext = (cxFlag, cxSerial, cxHeadMore, cxHeadGap, cxHeadValue, cxCounts, cxCount, cxOcean, cxHeight, cxCell,
+  TContext = (cxFlag, cxNumber, cxHeadMore, cxHeadGap, cxHeadValue, cxCounts, cxCount, cxOcean, cxHeight, cxCell,
     cxCoarse, cxRegion, cxMap, cxChanged, cxGap, cxMask, cxCellValue, cxList, cxWhere, cxRecord, cxColumn, cxColumnValue,
     cxGuess, cxAllHit, cxHit, cxGone, cxSkip, cxWrong, cxPart, cxNewCount, cxNewSlot, cxNewKind, cxNewSkip, cxNewSame,
-    cxNewPart);
-  TCellClass = (ccDecoration, ccPalm, ccStructure, ccSand, ccLand, ccWater);
+    cxNewPart, cxGrowth, cxPlace, cxDay);
   PLanCounts = ^TLanCounts;
+  PLanStep = ^TLanStep;
 
 var
   Rates: array[0..1023] of LongWord;
+  { Always False between calls. }
+  Marks: array[0..LanCells - 1] of Boolean;
+  MarkedColumns: array[0..LanSide - 1] of Boolean;
 
 function Mix(Hash: LongWord; Value: Integer): LongWord;
 begin
@@ -174,10 +298,141 @@ begin
   if A > B then Result := A else Result := B;
 end;
 
+function SameBytes(A, B: PChar; Size: Integer): Integer;
+type
+  PBlock = ^TBlock;
+  TBlock = array[0..7] of LongInt;
+var
+  First, Second: PBlock;
+begin
+  Result := 0;
+  while Result <= Size - SizeOf(TBlock) do
+  begin
+    First := PBlock(A + Result);
+    Second := PBlock(B + Result);
+    if (First^[0] xor Second^[0]) or (First^[1] xor Second^[1]) or (First^[2] xor Second^[2]) or
+      (First^[3] xor Second^[3]) or (First^[4] xor Second^[4]) or (First^[5] xor Second^[5]) or
+      (First^[6] xor Second^[6]) or (First^[7] xor Second^[7]) <> 0 then Break;
+    Inc(Result, SizeOf(TBlock));
+  end;
+  while (Result < Size) and (A[Result] = B[Result]) do Inc(Result);
+end;
+
 function SameLanFigures(const A, B: TLanFigures): Boolean;
 begin
-  Result := (Length(A) = Length(B)) and
-    ((Length(A) = 0) or CompareMem(@A[0], @B[0], Length(A) * SizeOf(TLanFigure)));
+  Result := (A.Count = B.Count) and
+    (SameBytes(@A.Items, @B.Items, A.Count * SizeOf(TLanFigure)) = A.Count * SizeOf(TLanFigure));
+end;
+
+function Sees(const View: TLanView; X, Y: Integer): Boolean;
+begin
+  Dec(X, View.TileX);
+  Dec(Y, View.TileY);
+  Result := (Abs(X + Y) <= View.Sum + ViewMargin) and (Abs(X - Y) <= View.Difference + ViewMargin);
+end;
+
+function LookAlike(const A, B: TLanFigures; const View: TLanView): Boolean;
+var
+  I, J: Integer;
+
+  function Seen(const Figure: TLanFigure): Boolean;
+  begin
+    Result := Sees(View, Figure.Parts[fpTileX], Figure.Parts[fpTileY]);
+  end;
+
+  function Alike(const A, B: TLanFigure): Boolean;
+  begin
+    Result := (A.Kind = B.Kind) and (PLongInt(@A.Parts)^ = PLongInt(@B.Parts)^) and
+      (A.Parts[fpSprite] = B.Parts[fpSprite]) and (A.Parts[fpPixelX] = B.Parts[fpPixelX]) and
+      (A.Parts[fpPixelY] = B.Parts[fpPixelY]) and (A.Parts[fpSecond] = B.Parts[fpSecond]) and
+      (A.Parts[fpTail] = B.Parts[fpTail]) and
+      (not (A.Kind in Placed) or (A.Value = B.Value) and (A.Parts[fpSelector] = B.Parts[fpSelector]) and
+        (A.Parts[fpState] = B.Parts[fpState]));
+  end;
+
+begin
+  Result := False;
+  I := 0;
+  J := 0;
+  while (I < A.Count) or (J < B.Count) do
+    if (J = B.Count) or (I < A.Count) and (A.Items[I].Slot < B.Items[J].Slot) then
+    begin
+      if Seen(A.Items[I]) then Exit;
+      Inc(I);
+    end
+    else if (I = A.Count) or (B.Items[J].Slot < A.Items[I].Slot) then
+    begin
+      if Seen(B.Items[J]) then Exit;
+      Inc(J);
+    end
+    else
+    begin
+      if not Alike(A.Items[I], B.Items[J]) and (Seen(A.Items[I]) or Seen(B.Items[J])) then Exit;
+      Inc(I);
+      Inc(J);
+    end;
+  Result := True;
+end;
+
+function ListChangedCells(const Old, New: TLanGrids; var Cells: TLanCells): Integer;
+var
+  Grid: TLanGrid;
+  X, Cell: Integer;
+begin
+  for Grid := Low(Grid) to High(Grid) do
+  begin
+    Cell := SameBytes(Old[Grid], New[Grid], LanCells);
+    while Cell < LanCells do
+    begin
+      Marks[Cell] := True;
+      MarkedColumns[Cell div LanSide] := True;
+      Inc(Cell);
+      Inc(Cell, SameBytes(Old[Grid] + Cell, New[Grid] + Cell, LanCells - Cell));
+    end;
+  end;
+  Result := 0;
+  for X := 0 to LanSide - 1 do
+    if MarkedColumns[X] then
+    begin
+      MarkedColumns[X] := False;
+      for Cell := X * LanSide to X * LanSide + LanSide - 1 do
+        if Marks[Cell] then
+        begin
+          Marks[Cell] := False;
+          Cells[Result] := Cell;
+          Inc(Result);
+        end;
+    end;
+end;
+
+function GridsIn(Map: PChar): TLanGrids;
+var
+  Grid: TLanGrid;
+begin
+  for Grid := Low(Grid) to High(Grid) do Result[Grid] := Map + Ord(Grid) * LanCells;
+end;
+
+function WorldIn(const Data: AnsiString; Growths: Integer): TLanWorld;
+var
+  List: TLanList;
+  At: PChar;
+begin
+  Result.Header := PChar(Data);
+  Result.Grids := GridsIn(Result.Header + LanHeaderBytes);
+  Result.Coarse := Result.Header + LanHeaderBytes + CoarseAt;
+  Result.Regions := Result.Header + LanHeaderBytes + RegionAt;
+  Result.Growths := Growths;
+  At := Result.Header + LanHeaderBytes + LanMapBytes;
+  for List := Low(List) to High(List) do
+  begin
+    Result.Lists[List] := At;
+    Inc(At, PLanCounts(Result.Header + CountsAt)^[List] * LanRecordBytes[List]);
+  end;
+end;
+
+function GrowthSeed(Round: Integer): Integer;
+begin
+  Result := Integer(LongWord(Round) * Spreader);
 end;
 
 constructor TLanCoder.Create;
@@ -188,7 +443,46 @@ begin
   SetLength(FModels, 1 shl ModelBits);
   for I := 0 to High(FModels) do FModels[I] := $80000000;
   SetLength(FSteps, 1 shl StepBits);
-  SetLength(ChangedCells, LanCells);
+  FFigures := AllocMem(SizeOf(TLanFigures));
+  FKnown := AllocMem(SizeOf(TLanFigures));
+  FNext := AllocMem(SizeOf(TLanFigures));
+end;
+
+destructor TLanCoder.Destroy;
+begin
+  FreeMem(FFigures);
+  FreeMem(FKnown);
+  FreeMem(FNext);
+  inherited Destroy;
+end;
+
+function TLanCoder.World: TLanWorld;
+var
+  List: TLanList;
+begin
+  Result.Header := FHeader;
+  Result.Grids := GridsIn(FMap);
+  Result.Coarse := @FMap[CoarseAt];
+  Result.Regions := @FMap[RegionAt];
+  for List := Low(List) to High(List) do Result.Lists[List] := PChar(FLists[List]);
+  Result.Growths := FGrowths;
+end;
+
+function TLanCoder.WorldBytes: Integer;
+var
+  List: TLanList;
+begin
+  Result := SizeOf(FHeader) + SizeOf(FMap);
+  for List := Low(List) to High(List) do Inc(Result, Length(FLists[List]));
+end;
+
+function TLanCoder.CopyWorld: AnsiString;
+var
+  List: TLanList;
+begin
+  SetString(Result, FHeader, SizeOf(FHeader) + SizeOf(FMap));
+  Move(FMap, Result[1 + SizeOf(FHeader)], SizeOf(FMap));
+  for List := Low(List) to High(List) do Result := Result + FLists[List];
 end;
 
 procedure TLanCoder.StartEncoding;
@@ -204,6 +498,7 @@ procedure TLanCoder.StartDecoding(const Body: AnsiString);
 var
   I: Integer;
 begin
+  ForgetForeseen;
   StartEncoding;
   FDecoding := True;
   FData := Body;
@@ -218,14 +513,19 @@ begin
   if FAt <= Length(FData) then Result := Ord(FData[FAt]) else Result := 0;
 end;
 
+{ Where the model of a context is. }
+function ModelOf(Context: LongWord): LongWord;
+begin
+  Result := LongWord((Context xor (Context shr 13)) * Spreader) shr (32 - ModelBits);
+end;
+
 { An arithmetic coder over 32 bits. Each context learns fast at first and slower with every bit it sees. }
 function TLanCoder.Bit(Context: LongWord; Value: Boolean): Boolean;
 var
   Model: ^LongWord;
   Middle, Chance, Seen: LongWord;
 begin
-  Context := LongWord((Context xor (Context shr 13)) * Spreader) shr (32 - ModelBits);
-  Model := @FModels[Context];
+  Model := @FModels[ModelOf(Context)];
   Chance := Model^ shr 16;
   if Chance < 16 then Chance := 16
   else if Chance > 65520 then Chance := 65520;
@@ -270,24 +570,24 @@ begin
 end;
 
 { The length of the number, then its digits. }
-function TLanCoder.Number(Context, Value: LongWord): LongWord;
+function TLanCoder.Digits(Context, Value: LongWord): LongWord;
 var
-  Digits, I: Integer;
+  Count, I: Integer;
   Digit: LongWord;
 begin
   Context := Mix(Context, 11) shl 12;
   Inc(Value);
-  Digits := 0;
-  while Bit(Context + LongWord(Digits), (Digits < 31) and (Value shr (Digits + 1) <> 0)) do
+  Count := 0;
+  while Bit(Context + LongWord(Count), (Count < 31) and (Value shr (Count + 1) <> 0)) do
   begin
-    Inc(Digits);
-    if Digits > 31 then Damaged;
+    Inc(Count);
+    if Count > 31 then Damaged;
   end;
   Result := 1;
-  for I := Digits - 1 downto 0 do
+  for I := Count - 1 downto 0 do
   begin
     if Result < 64 then Digit := Result else Digit := 64 + I;
-    Result := Result * 2 + LongWord(Ord(Bit(Context + LongWord((Digits + 1) shl 7) + Digit, Odd(Value shr I))));
+    Result := Result * 2 + LongWord(Ord(Bit(Context + LongWord((Count + 1) shl 7) + Digit, Odd(Value shr I))));
   end;
   Dec(Result);
 end;
@@ -297,7 +597,7 @@ var
   Folded: LongWord;
 begin
   if Value < 0 then Folded := LongWord(not Value) * 2 + 1 else Folded := LongWord(Value) * 2;
-  Folded := Number(Context, Folded);
+  Folded := Digits(Context, Folded);
   if Odd(Folded) then Result := not Integer(Folded shr 1) else Result := Folded shr 1;
 end;
 
@@ -319,36 +619,49 @@ begin
   Result := Entry^.Value;
 end;
 
-function TLanCoder.Flag(Kind: Integer; Value: Boolean): Boolean;
+function TLanCoder.Flag(Kind: TLanFlag; Value: Boolean): Boolean;
 begin
-  Result := Bit(Context(cxFlag, [Kind]), Value);
+  Result := Bit(Context(cxFlag, [Ord(Kind)]), Value);
 end;
 
-function TLanCoder.Serial(Value: Integer): Integer;
+function TLanCoder.Number(Kind: TLanNumber; Value: Integer): Integer;
 begin
-  Result := Number(Context(cxSerial, []), Value);
+  Result := Signed(Context(cxNumber, [Ord(Kind)]), Value);
 end;
 
 { The changed bytes, as differences, each after the number of unchanged ones before it. }
-procedure TLanCoder.CodeHeader(Old, New: PChar; First: Boolean);
+procedure TLanCoder.CodeHeader(New: PChar);
 var
-  At, Next, Last, Place: Integer;
+  At, Next, Last, Place, Delta: Integer;
+  Value: PLongInt;
 begin
   At := 0;
   Last := 0;
   repeat
     Next := At;
-    if not FDecoding then while (Next < CountsAt) and (Old[Next] = New[Next]) do Inc(Next);
+    if not FDecoding then Inc(Next, SameBytes(@FHeader[At], New + At, CountsAt - At));
     if not Bit(Context(cxHeadMore, [Last]), Next < CountsAt) then Break;
-    Next := At + Integer(Number(Context(cxHeadGap, [Last]), Next - At));
+    Next := At + Integer(Digits(Context(cxHeadGap, [Last]), Next - At));
     if (Next < At) or (Next >= CountsAt) then Damaged;
-    if not First then Place := Next
+    if FHasWorld then Place := Next
     else if Next = 0 then Place := -1
-    else Place := $10000 + Ord(New[Next - 1]);
-    New[Next] := Char(Ord(Old[Next]) +
-      ByteValue(Context(cxHeadValue, [Place]), (Ord(New[Next]) - Ord(Old[Next])) and 255));
-    At := Next + 1;
-    if not First then Last := At;
+    else Place := $10000 + Ord(FHeader[Next - 1]);
+    if not FHasWorld or (Next > CountsAt - SizeOf(LongInt)) then
+    begin
+      if FDecoding then At := 0 else At := Ord(New[Next]);
+      Inc(FHeader[Next], ByteValue(Context(cxHeadValue, [Place]), (At - Ord(FHeader[Next])) and 255));
+      At := Next + 1;
+    end
+    else
+    begin
+      Value := PLongInt(@FHeader[Next]);
+      if (Value^ = 0) and (Next >= CompanyBytes) then Value^ := PLongInt(@FHeader[Next - CompanyBytes])^;
+      Delta := 0;
+      if not FDecoding then Delta := PLongInt(New + Next)^ - Value^;
+      Inc(Value^, Signed(Context(cxHeadValue, [Place]), Delta));
+      At := Next + SizeOf(LongInt);
+    end;
+    if FHasWorld then Last := At;
   until False;
 end;
 
@@ -383,13 +696,12 @@ begin
     end;
 end;
 
-procedure TLanCoder.CodeFirstMap(New: PChar);
+procedure TLanCoder.CodeFirstMap(const New: TLanWorld);
 type
   TWords = array[0..LanCoarseSide * LanSide - 1] of Word;
 var
-  Grid: array[TLanGrid] of PChar;
+  Grid: TLanGrids;
   Kind: TLanGrid;
-  Derived: array[0..LanCoarseBytes - 1] of Char;
   Regions: ^TWords;
   X, Y, Cell, West, North, Lowest: Integer;
   HeightHere, HeightWest, HeightNorth, HeightNorthWest, HeightSouthWest: Integer;
@@ -413,7 +725,12 @@ var
   end;
 
 begin
-  for Kind := Low(Kind) to High(Kind) do Grid[Kind] := New + Ord(Kind) * LanCells;
+  Grid := GridsIn(FMap);
+  if not FDecoding then
+  begin
+    for Kind := Low(Kind) to High(Kind) do Move(New.Grids[Kind]^, Grid[Kind]^, LanCells);
+    Move(New.Regions^, FMap[RegionAt], LanRegionBytes);
+  end;
   for X := 0 to LanSide - 1 do
     for Y := 0 to LanSide - 1 do
     begin
@@ -470,10 +787,9 @@ begin
       Grid[lgRating][Cell] := Char(Guess(4, Context(cxCell, [8, At(lgRating, West), NorthValue,
         Ord(StructureHere = Empty)]), At(lgRating, Cell)));
     end;
-  DeriveCoarse(New, Derived);
-  if FDecoding then Move(Derived, New[CoarseAt - MapAt], LanCoarseBytes);
-  CodeRuns(Context(cxCoarse, [0]), Derived, New + CoarseAt - MapAt, LanCoarseBytes);
-  Regions := Pointer(New + RegionAt - MapAt);
+  DeriveCoarse(FMap, @FMap[CoarseAt]);
+  CodeRuns(Context(cxCoarse, [0]), @FMap[CoarseAt], New.Coarse, LanCoarseBytes);
+  Regions := @FMap[RegionAt];
   for X := 0 to LanCoarseSide - 1 do
     for Y := 0 to LanSide - 1 do
     begin
@@ -487,7 +803,7 @@ begin
         Ord(WestValue = NorthValue), Ord(WestValue = 0), Ord(NorthValue = 0)]);
       if Bit(Place, Regions^[Cell] = NorthValue) then Regions^[Cell] := NorthValue
       else if Bit(Mix(Place, 1), Regions^[Cell] = WestValue) then Regions^[Cell] := WestValue
-      else Regions^[Cell] := Number(Context(cxRegion, [1]), Regions^[Cell]);
+      else Regions^[Cell] := Digits(Context(cxRegion, [1]), Regions^[Cell]);
     end;
 end;
 
@@ -495,123 +811,213 @@ end;
 procedure TLanCoder.CodeRuns(Context: LongWord; Old, New: PChar; Size: Integer);
 var
   At, Next, Last: Integer;
+  Value: Byte;
 begin
-  if not Bit(Context, not FDecoding and not CompareMem(Old, New, Size)) then Exit;
-  MapChanged := True;
+  Next := 0;
+  if not FDecoding then Next := SameBytes(Old, New, Size);
+  if not Bit(Context, Next < Size) then Exit;
   At := 0;
   Last := 0;
+  Value := 0;
   repeat
     Next := At;
-    if not FDecoding then while (Next < Size) and (Old[Next] = New[Next]) do Inc(Next);
+    if not FDecoding then Inc(Next, SameBytes(Old + At, New + At, Size - At));
     if not Bit(Mix(Context, 1), Next < Size) then Break;
-    Next := At + Integer(Number(Mix(Context, 2 + Last), Next - At));
+    Next := At + Integer(Digits(Mix(Context, 2 + Last), Next - At));
     if (Next < At) or (Next >= Size) then Damaged;
-    New[Next] := Char(ByteValue(Mix(Context, 5 + Ord(Old[Next])), Ord(New[Next])));
+    if not FDecoding then Value := Ord(New[Next]);
+    Old[Next] := Char(ByteValue(Mix(Context, 5 + Ord(Old[Next])), Value));
     Last := 1 + Ord(Next = At);
     At := Next + 1;
   until False;
 end;
 
+procedure TLanCoder.SetClass(Cell: Integer);
+var
+  Kind: TLanCellClass;
+begin
+  case Ord(FMap[Ord(lgStructure) * LanCells + Cell]) of
+    Decoration: Kind := ccDecoration;
+    Palm: Kind := ccPalm;
+  else
+    if Ord(FMap[Ord(lgGround) * LanCells + Cell]) = Water then Kind := ccWater
+    else if Ord(FMap[Ord(lgStructure) * LanCells + Cell]) <> Empty then Kind := ccStructure
+    else if FMap[Ord(lgGround) * LanCells + Cell] = #0 then Kind := ccSand
+    else Kind := ccLand;
+  end;
+  if Kind = FClass[Cell] then Exit;
+  Dec(FClassTotals[FClass[Cell]]);
+  Dec(FClassCounts[Cell div LanSide, FClass[Cell]]);
+  FClass[Cell] := Kind;
+  Inc(FClassTotals[Kind]);
+  Inc(FClassCounts[Cell div LanSide, Kind]);
+end;
+
+procedure TLanCoder.SetClasses;
+var
+  X, Cell: Integer;
+begin
+  FillChar(FClass, SizeOf(FClass), Ord(ccWater));
+  FillChar(FClassCounts, SizeOf(FClassCounts), 0);
+  FillChar(FClassTotals, SizeOf(FClassTotals), 0);
+  FClassTotals[ccWater] := LanCells;
+  for X := 0 to LanSide - 1 do FClassCounts[X, ccWater] := LanSide;
+  for Cell := 0 to LanCells - 1 do SetClass(Cell);
+end;
+
+{ How many cells of the class lie from Cell on and before Target. Cell becomes Target. }
+function TLanCoder.CountMembers(Kind: TLanCellClass; var Cell: Integer; Target: Integer): Integer;
+var
+  Column, ColumnEnd: Integer;
+begin
+  Result := 0;
+  while Cell < Target do
+  begin
+    Column := Cell div LanSide;
+    ColumnEnd := (Column + 1) * LanSide;
+    if (Cell = ColumnEnd - LanSide) and (ColumnEnd <= Target) then
+    begin
+      Inc(Result, FClassCounts[Column, Kind]);
+      Cell := ColumnEnd;
+      Continue;
+    end;
+    if ColumnEnd > Target then ColumnEnd := Target;
+    while Cell < ColumnEnd do
+    begin
+      if FClass[Cell] = Kind then Inc(Result);
+      Inc(Cell);
+    end;
+  end;
+end;
+
+{ The cell of the class with Count others between it and Cell, which then follows it. }
+function TLanCoder.SkipMembers(Kind: TLanCellClass; var Cell: Integer; Count: Integer): Integer;
+var
+  Column, ColumnEnd: Integer;
+begin
+  while Cell < LanCells do
+  begin
+    Column := Cell div LanSide;
+    ColumnEnd := (Column + 1) * LanSide;
+    if (Cell = ColumnEnd - LanSide) and (FClassCounts[Column, Kind] <= Count) then
+    begin
+      Dec(Count, FClassCounts[Column, Kind]);
+      Cell := ColumnEnd;
+      Continue;
+    end;
+    while Cell < ColumnEnd do
+    begin
+      Inc(Cell);
+      if FClass[Cell - 1] <> Kind then Continue;
+      if Count = 0 then
+      begin
+        Result := Cell - 1;
+        Exit;
+      end;
+      Dec(Count);
+    end;
+  end;
+  Damaged;
+  Result := 0;
+end;
+
+{ What DATEN.UpdatePalmTreeGrowth does. }
+procedure TLanCoder.GrowPalms;
+var
+  Saved, Sample, Cell: Integer;
+  Structures, Variants, Grounds: PChar;
+begin
+  Inc(FGrowths);
+  Saved := RandSeed;
+  RandSeed := GrowthSeed(FGrowths);
+  Structures := @FMap[Ord(lgStructure) * LanCells];
+  Variants := @FMap[Ord(lgVariant) * LanCells];
+  Grounds := @FMap[Ord(lgGround) * LanCells];
+  for Sample := 1 to 30 do
+  begin
+    Cell := Random(LanSide - 1) * LanSide;
+    Inc(Cell, Random(LanSide - 1));
+    case Ord(Structures[Cell]) of
+      Palm:
+        case Ord(Variants[Cell]) mod PalmFrames of
+          8: Inc(Variants[Cell]);
+          9: Variants[Cell] := Char(Ord(Variants[Cell]) - 9 + Random(8));
+        else
+          if Random(100) < 60 then
+          begin
+            Variants[Cell] := Char(Ord(Variants[Cell]) div PalmFrames);
+            Structures[Cell] := Char(Empty);
+            SetClass(Cell);
+          end;
+        end;
+      Empty:
+        if (Ord(Grounds[Cell]) in PalmGrounds) and (Random(100) < 30) then
+        begin
+          Structures[Cell] := Char(Palm);
+          Variants[Cell] := Char(Ord(Variants[Cell]) * PalmFrames + 8);
+          SetClass(Cell);
+        end;
+    end;
+  end;
+  RandSeed := Saved;
+end;
+
 { The changed cells, by class: palms grow, decorations come and go and buildings wear at their own rates. }
-procedure TLanCoder.CodeCells(Old, New: PChar);
+procedure TLanCoder.CodeCells(const New: TLanGrids);
 const
   Order: array[0..6] of TLanGrid = (lgStructure, lgGround, lgHeight, lgSlope, lgVariant, lgOwner, lgRating);
 var
-  Starts: array[0..Ord(High(TCellClass)) + 1] of Integer;
-  Counts: array[TCellClass] of Integer;
-  Cells: array of Integer;
-  Kind: TCellClass;
+  Grids: TLanGrids;
+  Counts: array[TLanCellClass] of Integer;
+  Coded: TLanCells;
+  Kind: TLanCellClass;
   Grid: TLanGrid;
-  Cell, I, J, Count, Listed, At, Gap, Spread, Last, Mask, OldStructure, NewStructure, Start, Neighbor: Integer;
+  Cell, I, J, CodedCount, Listed, At, Members, Gap, Spread, Last, Mask, OldStructure, Neighbor: Integer;
   Place: LongWord;
   Changed: Boolean;
-  Structures, Grounds: PChar;
-  Before, After: PChar;
 
-  function Value(Map: PChar; Grid: TLanGrid; Cell: Integer): Integer;
+  { The new value while encoding. }
+  function Target(Grid: TLanGrid): Byte;
   begin
-    Result := Ord(Map[Ord(Grid) * LanCells + Cell]);
+    if FDecoding then Result := 0 else Result := Ord(New[Grid][Cell]);
   end;
 
   { A building's parts are rated alike. }
   function RatedNeighbor(Offset: Integer): Boolean;
   begin
     Neighbor := Cell - Offset;
-    Result := (Neighbor >= 0) and (TCellClass(FClass[Neighbor]) = ccStructure) and
-      (Value(Old, lgStructure, Neighbor) = OldStructure) and
-      (Value(Old, lgRating, Neighbor) <> Value(New, lgRating, Neighbor));
+    Result := (Neighbor >= 0) and FRated[Neighbor] and (FClass[Neighbor] = ccStructure) and
+      (Ord(Grids[lgStructure][Neighbor]) = OldStructure);
   end;
 
 begin
+  Grids := GridsIn(FMap);
   FillChar(Counts, SizeOf(Counts), 0);
-  Structures := Old + Ord(lgStructure) * LanCells;
-  Grounds := Old + Ord(lgGround) * LanCells;
-  for Cell := 0 to LanCells - 1 do
-  begin
-    case Ord(Structures[Cell]) of
-      Decoration: Kind := ccDecoration;
-      Palm: Kind := ccPalm;
-    else
-      if Ord(Grounds[Cell]) = Water then Kind := ccWater
-      else if Ord(Structures[Cell]) <> Empty then Kind := ccStructure
-      else if Grounds[Cell] = #0 then Kind := ccSand
-      else Kind := ccLand;
-    end;
-    FClass[Cell] := Ord(Kind);
-    FPlace[Cell] := Counts[Kind];
-    Inc(Counts[Kind]);
-  end;
-  Starts[0] := 0;
-  for I := 0 to Ord(High(TCellClass)) do Starts[I + 1] := Starts[I] + Counts[TCellClass(I)];
-  for Cell := 0 to LanCells - 1 do FOrder[Starts[FClass[Cell]] + FPlace[Cell]] := Cell;
   Listed := 0;
-  if not FDecoding then
-  begin
-    SetLength(Cells, LanCells);
-    { Mark the cells grid by grid: most grids are equal over long stretches. }
-    FillChar(FMarks, SizeOf(FMarks), 0);
-    for Grid := Low(Grid) to High(Grid) do
-    begin
-      Before := Old + Ord(Grid) * LanCells;
-      After := New + Ord(Grid) * LanCells;
-      if CompareMem(Before, After, LanCells) then Continue;
-      Cell := 0;
-      while Cell < LanCells do
-        if (Cell <= LanCells - SizeOf(Integer)) and (PInteger(Before + Cell)^ = PInteger(After + Cell)^) then
-          Inc(Cell, SizeOf(Integer))
-        else
-        begin
-          if Before[Cell] <> After[Cell] then FMarks[Cell] := True;
-          Inc(Cell);
-        end;
-    end;
-    for Cell := 0 to LanCells - 1 do
-      if FMarks[Cell] then
-      begin
-        Cells[Listed] := Cell;
-        Inc(Listed);
-      end;
-  end;
+  if not FDecoding then Listed := ListChangedCells(Grids, New, FCells);
+  if not Bit(Context(cxMap, []), Listed > 0) then Exit;
+  for I := 0 to Listed - 1 do Inc(Counts[FClass[FCells[I]]]);
+  CodedCount := 0;
   for Kind := Low(Kind) to High(Kind) do
   begin
-    Count := 0;
-    for I := 0 to Listed - 1 do if TCellClass(FClass[Cells[I]]) = Kind then Inc(Count);
-    Count := Number(Context(cxChanged, [Ord(Kind)]), Count);
-    if (Count < 0) or (Count > Counts[Kind]) then Damaged;
-    Start := Starts[Ord(Kind)];
+    Counts[Kind] := Digits(Context(cxChanged, [Ord(Kind)]), Counts[Kind]);
+    Members := FClassTotals[Kind];
+    if (Counts[Kind] < 0) or (Counts[Kind] > Members) then Damaged;
     At := 0;
     Last := 0;
     J := 0;
-    for I := Count downto 1 do
+    for I := Counts[Kind] downto 1 do
     begin
       Gap := 0;
       if not FDecoding then
       begin
-        while TCellClass(FClass[Cells[J]]) <> Kind do Inc(J);
-        Gap := FPlace[Cells[J]] - At;
+        while FClass[FCells[J]] <> Kind do Inc(J);
+        Cell := FCells[J];
         Inc(J);
+        Gap := CountMembers(Kind, At, Cell);
+        At := Cell + 1;
       end;
-      Spread := (Counts[Kind] - At) div I;
+      Spread := Members div I;
       Place := Context(cxGap, [0]);
       if Kind = ccStructure then Place := Context(cxGap, [1 + Last]);
       while Spread > 0 do
@@ -619,63 +1025,65 @@ begin
         Place := Mix(Place, 0);
         Spread := Spread shr 1;
       end;
-      Gap := Number(Place, Gap);
-      if (Gap < 0) or (Gap >= Counts[Kind] - At) then Damaged;
+      Gap := Digits(Place, Gap);
+      if (Gap < 0) or (Gap >= Members) then Damaged;
+      if FDecoding then Cell := SkipMembers(Kind, At, Gap);
       Last := 1 + Ord(Gap = 0);
-      Inc(At, Gap);
-      Cell := FOrder[Start + At];
-      Inc(At);
-      ChangedCells[ChangedCellCount] := Cell;
-      Inc(ChangedCellCount);
-      OldStructure := Value(Old, lgStructure, Cell);
-      NewStructure := 0;
+      Dec(Members, Gap + 1);
+      Coded[CodedCount] := Cell;
+      Inc(CodedCount);
+      OldStructure := Ord(Grids[lgStructure][Cell]);
       Mask := 1;
       for Gap := Low(Order) to High(Order) do
       begin
         Grid := Order[Gap];
         if (Kind = ccStructure) and (Grid = lgRating) and (RatedNeighbor(LanSide) or RatedNeighbor(1)) and
-          Bit(Context(cxMask, [-1]), Value(New, lgRating, Cell) = Value(New, lgRating, Neighbor)) then
+          Bit(Context(cxMask, [-1]), Target(lgRating) = Ord(Grids[lgRating][Neighbor])) then
         begin
-          New[Ord(lgRating) * LanCells + Cell] := New[Ord(lgRating) * LanCells + Neighbor];
+          Grids[lgRating][Cell] := Grids[lgRating][Neighbor];
+          FRated[Cell] := True;
           Continue;
         end;
-        Changed := Bit(Context(cxMask, [Ord(Grid), Mask, OldStructure, NewStructure]),
-          Value(Old, Grid, Cell) <> Value(New, Grid, Cell));
+        Spread := Ord(Grids[lgStructure][Cell]);
+        if Grid = lgStructure then Spread := 0;
+        Changed := Bit(Context(cxMask, [Ord(Grid), Mask, OldStructure, Spread]), Target(Grid) <> Ord(Grids[Grid][Cell]));
         Mask := Mask * 2 + Ord(Changed);
-        if Changed then
-        begin
-          case Grid of
-            lgStructure, lgGround: Place := Context(cxCellValue, [Ord(Grid), OldStructure]);
-            lgVariant: Place := Context(cxCellValue, [Ord(Grid), NewStructure, Value(Old, Grid, Cell)]);
-          else
-            Place := Context(cxCellValue, [Ord(Grid), NewStructure]);
-          end;
-          New[Ord(Grid) * LanCells + Cell] := Char(ByteValue(Place, Value(New, Grid, Cell)));
+        if not Changed then Continue;
+        case Grid of
+          lgStructure, lgGround: Place := Context(cxCellValue, [Ord(Grid), OldStructure]);
+          lgVariant: Place := Context(cxCellValue, [Ord(Grid), Spread, Ord(Grids[Grid][Cell])]);
+        else
+          Place := Context(cxCellValue, [Ord(Grid), Spread]);
         end;
-        if Grid = lgStructure then NewStructure := Value(New, lgStructure, Cell);
+        Grids[Grid][Cell] := Char(ByteValue(Place, Target(Grid)));
+        if Grid = lgRating then FRated[Cell] := True;
       end;
     end;
   end;
+  for I := 0 to CodedCount - 1 do
+  begin
+    FRated[Coded[I]] := False;
+    SetClass(Coded[I]);
+  end;
 end;
 
-procedure TLanCoder.CodeList(List: TLanList; Old, New: PChar; OldCount, NewCount: Integer);
+procedure TLanCoder.CodeList(List: TLanList; New: PChar; OldCount, NewCount: Integer);
 const
   KeyBytes: array[TLanList] of Integer = (4, 5, 5, 2); { what tells one record from another }
 var
   Size, Kept, Shorter, I, Column, Last, Pattern: Integer;
   Before: AnsiString;
-  From, Target: PChar;
+  Old, From: PChar;
   Changed, Fresh: Boolean;
 begin
   Size := LanRecordBytes[List];
+  Old := PChar(FLists[List]);
   if not Bit(Context(cxList, [Ord(List)]), not FDecoding and
-    ((OldCount <> NewCount) or not CompareMem(Old, New, NewCount * Size))) then
+    ((OldCount <> NewCount) or (SameBytes(Old, New, NewCount * Size) < NewCount * Size))) then
   begin
     if OldCount <> NewCount then Damaged;
-    if FDecoding then Move(Old^, New^, NewCount * Size);
     Exit;
   end;
-  ListsChanged := True;
   Kept := NewCount;
   if NewCount <> OldCount then
   begin { one block of records came or went }
@@ -683,340 +1091,544 @@ begin
     Kept := 0;
     if not FDecoding then
       while (Kept < Shorter) and CompareMem(Old + Kept * Size, New + Kept * Size, KeyBytes[List]) do Inc(Kept);
-    Kept := Shorter - Integer(Number(Context(cxWhere, [Ord(List)]), Shorter - Kept));
+    Kept := Shorter - Integer(Digits(Context(cxWhere, [Ord(List)]), Shorter - Kept));
     if (Kept < 0) or (Kept > Shorter) then Damaged;
   end;
   Before := StringOfChar(#0, NewCount * Size);
-  if Before = '' then Exit;
-  Move(Old^, Before[1], Kept * Size);
-  if NewCount > OldCount then
-    Move(Old[Kept * Size], Before[1 + (Kept + NewCount - OldCount) * Size], (OldCount - Kept) * Size)
-  else if NewCount < OldCount then
-    Move(Old[(Kept + OldCount - NewCount) * Size], Before[1 + Kept * Size], (NewCount - Kept) * Size);
+  if Before <> '' then
+  begin
+    Move(Old^, Before[1], Kept * Size);
+    if NewCount > OldCount then
+      Move(Old[Kept * Size], Before[1 + (Kept + NewCount - OldCount) * Size], (OldCount - Kept) * Size)
+    else if NewCount < OldCount then
+      Move(Old[(Kept + OldCount - NewCount) * Size], Before[1 + Kept * Size], (NewCount - Kept) * Size);
+  end;
   From := PChar(Before);
-  Target := New;
-  if FDecoding then Move(From^, Target^, NewCount * Size);
   Last := 0;
   for I := 0 to NewCount - 1 do
   begin
     Fresh := (NewCount > OldCount) and (I >= Kept) and (I < Kept + NewCount - OldCount);
-    Changed := Bit(Context(cxRecord, [Ord(List), Last, Ord(Fresh)]), not CompareMem(From, Target, Size));
+    Changed := Bit(Context(cxRecord, [Ord(List), Last, Ord(Fresh)]), not FDecoding and not CompareMem(From, New, Size));
     Last := (Last * 2 + Ord(Changed)) and 3;
     if Changed then
     begin
       Pattern := 1;
       for Column := 0 to Size - 1 do
       begin
-        Changed := Bit(Context(cxColumn, [Ord(List), Column, Pattern and 15, Ord(Fresh)]), From[Column] <> Target[Column]);
+        Changed := Bit(Context(cxColumn, [Ord(List), Column, Pattern and 15, Ord(Fresh)]),
+          not FDecoding and (From[Column] <> New[Column]));
         Pattern := Pattern * 2 + Ord(Changed);
-        if Changed then
-          Target[Column] := Char(Ord(From[Column]) + ByteValue(Context(cxColumnValue, [Ord(List), Column, Ord(Fresh)]),
-            (Ord(Target[Column]) - Ord(From[Column])) and 255));
+        if not Changed then Continue;
+        if FDecoding then Shorter := 0 else Shorter := Ord(New[Column]) - Ord(From[Column]);
+        Inc(From[Column], ByteValue(Context(cxColumnValue, [Ord(List), Column, Ord(Fresh)]), Shorter and 255));
       end;
     end;
     Inc(From, Size);
-    Inc(Target, Size);
+    Inc(New, Size);
   end;
+  FLists[List] := Before;
 end;
 
-procedure TLanCoder.CodeWorld(var World: AnsiString; const Baseline: AnsiString);
+procedure TLanCoder.CodeWorld(const New: TLanWorld);
 var
-  Header: array[0..LanHeaderBytes - 1] of Char;
-  OldWorld: AnsiString;
-  Old, New: PChar;
-  First: Boolean;
   Counts, OldCounts: TLanCounts;
   List: TLanList;
-  OldAt, NewAt, Size: Integer;
+  Rounds: Integer;
 begin
-  ChangedCellCount := 0;
-  First := Baseline = '';
-  MapChanged := First;
-  ListsChanged := First;
-  if First then OldWorld := StringOfChar(#0, ListsAt) else OldWorld := Baseline;
-  Old := PChar(OldWorld);
-  if not FDecoding then UniqueString(World);
-  if FDecoding then Move(Old^, Header, SizeOf(Header)) else Move(World[1], Header, SizeOf(Header));
-  CodeHeader(Old, Header, First);
-  OldCounts := PLanCounts(Old + CountsAt)^;
-  Counts := PLanCounts(@Header[CountsAt])^;
+  CodeHeader(New.Header);
+  OldCounts := PLanCounts(@FHeader[CountsAt])^;
+  if FDecoding then Counts := OldCounts else Counts := PLanCounts(New.Header + CountsAt)^;
   if Bit(Context(cxCounts, []), not CompareMem(@Counts, @OldCounts, SizeOf(Counts))) then
     for List := Low(List) to High(List) do
       Counts[List] := OldCounts[List] + Signed(Context(cxCount, [Ord(List)]), Integer(Counts[List]) - OldCounts[List]);
-  Size := ListsAt;
-  for List := Low(List) to High(List) do Inc(Size, Counts[List] * LanRecordBytes[List]);
-  if FDecoding then
+  PLanCounts(@FHeader[CountsAt])^ := Counts;
+  Rounds := New.Growths - FGrowths;
+  if not FHasWorld then
   begin
-    SetLength(World, Size);
-    PLanCounts(@Header[CountsAt])^ := Counts;
-    Move(Header, World[1], SizeOf(Header));
-    Move(Old[MapAt], World[1 + MapAt], LanMapBytes);
-  end;
-  New := PChar(World);
-  if First then CodeFirstMap(New + MapAt)
-  else if Bit(Context(cxMap, []), not FDecoding and not CompareMem(Old + MapAt, New + MapAt, LanMapBytes)) then
+    FGrowths := Signed(Context(cxGrowth, [0]), Rounds);
+    CodeFirstMap(New);
+    SetClasses;
+  end
+  else
   begin
-    CodeCells(Old + MapAt, New + MapAt);
-    CodeRuns(Context(cxCoarse, [1]), Old + CoarseAt, New + CoarseAt, LanCoarseBytes);
-    CodeRuns(Context(cxRegion, [2]), Old + RegionAt, New + RegionAt, LanRegionBytes);
+    Rounds := Digits(Context(cxGrowth, [1]), Rounds);
+    if (Rounds < 0) or (Rounds > MaxGrowths) then Damaged;
+    for Rounds := 1 to Rounds do GrowPalms;
+    CodeCells(New.Grids);
+    CodeRuns(Context(cxCoarse, [1]), @FMap[CoarseAt], New.Coarse, LanCoarseBytes);
+    CodeRuns(Context(cxRegion, [2]), @FMap[RegionAt], New.Regions, LanRegionBytes);
   end;
-  OldAt := ListsAt;
-  NewAt := ListsAt;
-  for List := Low(List) to High(List) do
-  begin
-    CodeList(List, Old + OldAt, New + NewAt, OldCounts[List], Counts[List]);
-    Inc(OldAt, OldCounts[List] * LanRecordBytes[List]);
-    Inc(NewAt, Counts[List] * LanRecordBytes[List]);
-  end;
+  for List := Low(List) to High(List) do CodeList(List, New.Lists[List], OldCounts[List], Counts[List]);
+  FHasWorld := True;
 end;
 
-function GroundAt(Ground: PChar; X, Y: Integer): Integer;
+function TLanCoder.Differs(const New: TLanWorld): Boolean;
+var
+  Grid: TLanGrid;
+  List: TLanList;
+  Grids: TLanGrids;
+begin
+  Result := not FHasWorld or (SameBytes(FHeader, New.Header, LanHeaderBytes) < LanHeaderBytes);
+  Grids := GridsIn(FMap);
+  for Grid := Low(Grid) to High(Grid) do
+    Result := Result or (SameBytes(Grids[Grid], New.Grids[Grid], LanCells) < LanCells);
+  Result := Result or (SameBytes(@FMap[CoarseAt], New.Coarse, LanCoarseBytes) < LanCoarseBytes) or
+    (SameBytes(@FMap[RegionAt], New.Regions, LanRegionBytes) < LanRegionBytes);
+  for List := Low(List) to High(List) do
+    Result := Result or (SameBytes(PChar(FLists[List]), New.Lists[List], Length(FLists[List])) < Length(FLists[List]));
+end;
+
+{ Into becomes From after the step. }
+procedure AddStep(const From: TLanFigure; const Step: TLanStep; var Into: TLanFigure);
+var
+  Part: TLanFigurePart;
+begin
+  Into.Slot := From.Slot;
+  Into.Kind := From.Kind;
+  Into.SkipOcclusion := From.SkipOcclusion;
+  Into.Value := From.Value + Step.Value;
+  for Part := Low(Part) to High(Part) do Into.Parts[Part] := From.Parts[Part] + Step.Parts[Part];
+end;
+
+procedure TakeStep(const From, Into: TLanFigure; var Step: TLanStep);
+var
+  Part: TLanFigurePart;
+begin
+  Step.Value := Into.Value - From.Value;
+  for Part := Low(Part) to High(Part) do Step.Parts[Part] := Into.Parts[Part] - From.Parts[Part];
+end;
+
+function SameFigure(const A, B: TLanFigure): Boolean;
+type
+  TWhole = packed record
+    Longs: array[0..5] of LongInt;
+    Rest: Word;
+  end;
+var
+  First: TWhole absolute A;
+  Second: TWhole absolute B;
+begin
+  Result := ((First.Longs[0] xor Second.Longs[0]) or (First.Longs[1] xor Second.Longs[1]) or
+    (First.Longs[2] xor Second.Longs[2]) or (First.Longs[3] xor Second.Longs[3]) or
+    (First.Longs[4] xor Second.Longs[4]) or (First.Longs[5] xor Second.Longs[5]) = 0) and (First.Rest = Second.Rest);
+end;
+
+function TLanCoder.GroundAt(X, Y: Integer): Integer;
 begin
   if (X < 0) or (Y < 0) or (X >= LanSide) or (Y >= LanSide) then Result := Water
-  else Result := Ord(Ground[X * LanSide + Y]);
+  else Result := Ord(FMap[Ord(lgGround) * LanCells + X * LanSide + Y]);
+end;
+
+{ The ground where the step leads. }
+function TLanCoder.GroundKey(Key: LongWord; const Figure: TLanFigure; const Step: TLanStep): LongWord;
+begin
+  Result := Mix(Key, GroundAt(Figure.Parts[fpTileX] + Step.Parts[fpTileX], Figure.Parts[fpTileY] + Step.Parts[fpTileY]));
 end;
 
 { What drives this figure's next step. }
 function StateKey(const Figure: TLanFigure): LongWord;
+var
+  Key: Integer;
 begin
   with Figure do
   begin
-    Result := Mix(Mix(Mix(Mix(0, Kind), Parts[fpSelector]), Parts[fpSprite]), Parts[fpState]);
-    if Kind in Movers then Result := Mix(Result, Value);
-    if Kind in PlaneShadows then Result := Mix(Mix(Result, Parts[fpPixelX]), Parts[fpPixelY]);
+    Key := ((Kind * KeyFactor + Parts[fpSelector]) * KeyFactor + Parts[fpSprite]) * KeyFactor + Parts[fpState];
+    if Kind in Movers then
+    begin
+      Key := Key * KeyFactor + Value;
+      if Kind in PlaneShadows then Key := (Key * KeyFactor + Parts[fpPixelX]) * KeyFactor + Parts[fpPixelY];
+    end;
   end;
+  Result := Mix(0, Key);
 end;
 
 { For a state not seen before: what followed the same picture and the same last step. }
 function HabitKey(const Figure: TLanFigure; const Last: TLanStep): LongWord;
 var
+  Key: Integer;
   Part: TLanFigurePart;
 begin
   with Figure do
   begin
-    Result := Mix(Mix(Mix(Mix(0, -1), Kind), Parts[fpSelector]), Parts[fpSprite]);
-    if Kind in Movers then Result := Mix(Result, Value);
+    Key := (Kind * KeyFactor + Parts[fpSelector]) * KeyFactor + Parts[fpSprite];
+    if Kind in Movers then Key := Key * KeyFactor + Value;
   end;
-  Result := Mix(Result, Last.Value);
-  for Part := Low(Part) to High(Part) do Result := Mix(Result, Last.Parts[Part]);
+  Key := Key * KeyFactor + Last.Value;
+  for Part := Low(Part) to High(Part) do Key := Key * KeyFactor + Last.Parts[Part];
+  Result := Mix(1, Key);
 end;
 
-{ Returns how sure the prediction is. A turn at a tile's edge also depends on the ground behind it. }
-function TLanCoder.PredictStep(const Figure: TLanFigure; Ground: PChar; out Step: TLanStep): Integer;
+procedure TLanCoder.StoreStep(Key: LongWord; const Step: TLanStep);
 var
+  Index: Integer;
+begin
+  Index := Key shr (32 - StepBits);
+  if FForeseen > 0 then
+  begin
+    if FReplacedCount = Length(FReplaced) then SetLength(FReplaced, 2 * FReplacedCount + 64);
+    FReplaced[FReplacedCount].Index := Index;
+    FReplaced[FReplacedCount].Before := FSteps[Index];
+    Inc(FReplacedCount);
+  end;
+  FSteps[Index].Tag := Word(Key) or 1;
+  FSteps[Index].Step := Step;
+end;
+
+procedure TLanCoder.LearnStep(const Figure: TLanFigure; const Doubt: TLanDoubt; const Step: TLanStep);
+begin
+  if Doubt.Sure < Known then StoreStep(Doubt.Habit, Step);
+  StoreStep(Doubt.Key, Step);
+  if PLongInt(@Step.Parts)^ <> 0 then StoreStep(GroundKey(Doubt.Key, Figure, Step), Step);
+end;
+
+{ A turn at a tile's edge also depends on the ground behind it. }
+procedure TLanCoder.PredictFigures;
+var
+  I: Integer;
+  Figure: ^TLanFigure;
+  Step: PLanStep;
+  Doubt: ^TLanDoubt;
   Key: LongWord;
-
-  function Find(Key: LongWord): Boolean;
-  begin
-    Result := FSteps[Key shr (32 - StepBits)].Tag = Word(Key) or 1;
-    if Result then Step := FSteps[Key shr (32 - StepBits)].Step;
-  end;
-
 begin
-  Step := FLastSteps[Figure.Slot];
-  Key := StateKey(Figure);
-  Result := Unknown;
-  if Find(Key) then Result := Known
-  else if Find(HabitKey(Figure, Step)) then Result := Habit;
-  if (Result = Known) and Find(Mix(Key, GroundAt(Ground, Figure.Parts[fpTileX] + Step.Parts[fpTileX],
-    Figure.Parts[fpTileY] + Step.Parts[fpTileY]))) then Result := KnownGround;
-end;
-
-procedure TLanCoder.LearnStep(const Figure: TLanFigure; const Step: TLanStep; Ground: PChar);
-var
-  Key: LongWord;
-
-  procedure Store(Key: LongWord);
+  for I := 0 to FFigures^.Count - 1 do
   begin
-    FSteps[Key shr (32 - StepBits)].Tag := Word(Key) or 1;
-    FSteps[Key shr (32 - StepBits)].Step := Step;
+    Key := StateKey(FFigures^.Items[I]);
+    FDoubts[I].Key := Key;
+    { The memory brings many of these at once. }
+    if FSteps[Key shr (32 - StepBits)].Tag = Word(Key) or 1 then FDoubts[I].Sure := Known
+    else FDoubts[I].Sure := Unknown;
   end;
-
-begin
-  Key := StateKey(Figure);
-  Store(HabitKey(Figure, FLastSteps[Figure.Slot]));
-  Store(Key);
-  Store(Mix(Key, GroundAt(Ground, Figure.Parts[fpTileX] + Step.Parts[fpTileX],
-    Figure.Parts[fpTileY] + Step.Parts[fpTileY])));
-end;
-
-procedure AddStep(var Figure: TLanFigure; const Step: TLanStep; Direction: Integer);
-var
-  Part: TLanFigurePart;
-begin
-  Inc(Figure.Value, Direction * Step.Value);
-  for Part := Low(Part) to High(Part) do Inc(Figure.Parts[Part], Direction * Step.Parts[Part]);
-end;
-
-procedure TLanCoder.CodeFigures(var Figures: TLanFigures; const World: AnsiString; Ticked: Boolean);
-var
-  Ground: PChar;
-  Predicted, Kept, Merged: TLanFigures;
-  Steps: array of TLanStep;
-  Sure: array of Integer;
-  Count, Fresh, I, J, Wrong, Slot, Delta, FromSlot, Added: Integer;
-  Same, Stays, Miss: Boolean;
-  Part: TLanFigurePart;
-  Step: TLanStep;
-  New: TLanFigure;
-
-  { The figure in this slot now, unless another kind took it. }
-  procedure FindStill(const Old: TLanFigure);
+  Figure := @FFigures^.Items;
+  Doubt := @FDoubts;
+  for I := 0 to FFigures^.Count - 1 do
   begin
-    while (J < Length(Figures)) and (Figures[J].Slot < Old.Slot) do Inc(J);
-    Stays := (J < Length(Figures)) and (Figures[J].Slot = Old.Slot) and (Figures[J].Kind = Old.Kind);
-    if Stays then New := Figures[J];
-  end;
-
-  procedure AddKept;
-  begin
-    Merged[Added] := Kept[J];
-    Inc(J);
-    Inc(Added);
-  end;
-
-begin
-  Ground := @World[1 + MapAt + Ord(lgGround) * LanCells];
-  if FDecoding then Figures := nil;
-  Count := Length(FFigures);
-  SetLength(Predicted, Count);
-  SetLength(Steps, Count);
-  SetLength(Sure, Count);
-  FillChar(Step, SizeOf(Step), 0);
-  for I := 0 to Count - 1 do
-  begin
-    Predicted[I] := FFigures[I];
-    if Ticked then Sure[I] := PredictStep(FFigures[I], Ground, Steps[I])
+    Key := Doubt^.Key;
+    if Doubt^.Sure = Known then
+    begin
+      Step := @FSteps[Key shr (32 - StepBits)].Step;
+      if PLongInt(@Step^.Parts)^ <> 0 then Key := GroundKey(Key, Figure^, Step^);
+    end
     else
     begin
-      Steps[I] := Step;
-      Sure[I] := Resting;
+      Step := @FLastSteps[Figure^.Slot];
+      Key := HabitKey(Figure^, Step^);
+      Doubt^.Habit := Key;
     end;
-    AddStep(Predicted[I], Steps[I], 1);
-  end;
-  Same := Bit(Context(cxAllHit, [Ord(Ticked), Ord(FAllHit)]), not FDecoding and SameLanFigures(Figures, Predicted));
-  FAllHit := Same;
-  if Same then
-  begin
-    if Ticked then
-      for I := 0 to Count - 1 do
-      begin
-        if Sure[I] < Known then LearnStep(FFigures[I], Steps[I], Ground);
-        FLastSteps[FFigures[I].Slot] := Steps[I];
-      end;
-    FFigures := Predicted;
-    Figures := Copy(Predicted);
-    Exit;
-  end;
-
-  { The figures there before. }
-  SetLength(Kept, Count);
-  Fresh := 0;
-  J := 0;
-  Stays := False;
-  for I := 0 to Count - 1 do
-  begin
-    New := FFigures[I];
-    if not FDecoding then FindStill(FFigures[I]);
-    if Bit(Context(cxHit, [New.Kind, Sure[I], Ord((Predicted[I].Value = 0) or (Predicted[I].Parts[fpState] = 0))]),
-      not FDecoding and Stays and CompareMem(@New, @Predicted[I], SizeOf(New))) then New := Predicted[I]
-    else
+    if (Key <> Doubt^.Key) and (FSteps[Key shr (32 - StepBits)].Tag = Word(Key) or 1) then
     begin
-      if Bit(Context(cxGone, [New.Kind, Ord(Ticked)]), not Stays) then
+      Inc(Doubt^.Sure);
+      Step := @FSteps[Key shr (32 - StepBits)].Step;
+    end;
+    AddStep(Figure^, Step^, FNext^.Items[I]);
+    Inc(Figure);
+    Inc(Doubt);
+  end;
+end;
+
+{ Turns the predictions for the figures there before into what became of them. }
+procedure TLanCoder.CodeOld(New: PLanFigures);
+var
+  I, J, Wrong, Delta, Expected, Ground: Integer;
+  Before, After, Now: ^TLanFigure;
+  Part: TLanFigurePart;
+  Miss: Boolean;
+begin
+  J := 0;
+  Now := nil;
+  for I := 0 to FFigures^.Count - 1 do
+  begin
+    Before := @FFigures^.Items[I];
+    After := @FNext^.Items[I];
+    if New <> nil then
+    begin
+      while (J < New^.Count) and (New^.Items[J].Slot < Before^.Slot) do Inc(J);
+      Now := @New^.Items[J];
+      if (J = New^.Count) or (Now^.Slot <> Before^.Slot) or (Now^.Kind <> Before^.Kind) then Now := nil;
+    end;
+    with Before^ do
+      if not Bit(Context(cxHit, [(Kind * 8 + FDoubts[I].Sure) * 2 + Ord((After^.Value = 0) or (After^.Parts[fpState] = 0))]),
+        (Now <> nil) and SameFigure(Now^, After^)) then
       begin
-        FillChar(FLastSteps[New.Slot], SizeOf(TLanStep), 0);
-        Continue;
-      end;
-      Miss := Bit(Context(cxSkip, [New.Kind]), New.SkipOcclusion <> FFigures[I].SkipOcclusion);
-      if FDecoding then New := Predicted[I];
-      New.SkipOcclusion := FFigures[I].SkipOcclusion xor Byte(Ord(Miss));
-      Wrong := 0;
-      Delta := New.Value - FFigures[I].Value;
-      if Bit(Context(cxWrong, [New.Kind, -1, 0, Sure[I]]), Delta <> Steps[I].Value) then
-      begin
-        Delta := Signed(Context(cxPart, [New.Kind, -1]), Delta);
-        New.Value := FFigures[I].Value + Delta;
-        Inc(Wrong);
-      end;
-      for Part := Low(Part) to High(Part) do
-      begin
-        Delta := SmallInt(New.Parts[Part] - FFigures[I].Parts[Part]);
-        Miss := Bit(Context(cxWrong, [New.Kind, Ord(Part), MinInt(Wrong, 3), Sure[I]]), Delta <> Steps[I].Parts[Part]);
-        if Miss then
+        if Bit(Context(cxGone, [Kind]), (New <> nil) and (Now = nil)) then
         begin
-          FromSlot := 0;
-          if Part in [fpSelector, fpState] then FromSlot := GroundAt(Ground, New.Parts[fpTileX], New.Parts[fpTileY]);
-          Delta := Signed(Context(cxPart, [New.Kind, Ord(Part), FromSlot]), Delta);
-          New.Parts[Part] := FFigures[I].Parts[Part] + Delta;
+          FillChar(FLastSteps[Slot], SizeOf(TLanStep), 0);
+          FDoubts[I].Sure := Gone;
+          Continue;
+        end;
+        if New = nil then Now := After;
+        Miss := Bit(Context(cxSkip, [Kind]), Now^.SkipOcclusion <> SkipOcclusion);
+        After^.SkipOcclusion := SkipOcclusion xor Byte(Ord(Miss));
+        Wrong := 0;
+        Expected := After^.Value - Value;
+        Delta := Now^.Value - Value;
+        if Bit(Context(cxWrong, [Kind, -1, 0, FDoubts[I].Sure]), Delta <> Expected) then
+        begin
+          After^.Value := Value + Signed(Context(cxPart, [Kind, -1]), Delta);
           Inc(Wrong);
         end;
+        for Part := Low(Part) to High(Part) do
+        begin
+          Expected := SmallInt(After^.Parts[Part] - Parts[Part]);
+          Delta := SmallInt(Now^.Parts[Part] - Parts[Part]);
+          if not Bit(Context(cxWrong, [Kind, Ord(Part), MinInt(Wrong, 3), FDoubts[I].Sure]), Delta <> Expected) then Continue;
+          Ground := 0;
+          if Part in [fpSelector, fpState] then Ground := GroundAt(After^.Parts[fpTileX], After^.Parts[fpTileY]);
+          After^.Parts[Part] := Parts[Part] + Signed(Context(cxPart, [Kind, Ord(Part), Ground]), Delta);
+          Inc(Wrong);
+        end;
+        FDoubts[I].Sure := FDoubts[I].Sure or Missed;
       end;
-    end;
-    if Ticked then
-    begin
-      Step.Value := New.Value - FFigures[I].Value;
-      for Part := Low(Part) to High(Part) do Step.Parts[Part] := New.Parts[Part] - FFigures[I].Parts[Part];
-      if (Sure[I] < Known) or not CompareMem(@Step, @Steps[I], SizeOf(Step)) then LearnStep(FFigures[I], Step, Ground);
-      FLastSteps[New.Slot] := Step;
-    end;
-    Kept[Fresh] := New;
-    Inc(Fresh);
   end;
-  SetLength(Kept, Fresh);
+end;
 
-  { The new ones, between them. }
-  Count := Number(Context(cxNewCount, [Ord(Ticked)]), Length(Figures) - Fresh);
-  if (Count < 0) or (Count > LastLanSlot) then Damaged;
-  SetLength(Merged, Fresh + Count);
-  Added := 0;
+{ Buildings send their guests out at the same place again. }
+function TLanCoder.CodePlace(Kind, Place: Integer): Integer;
+var
+  I, J: Integer;
+begin
+  Result := Place;
+  for I := 0 to PlaceCount - 1 do
+    if Bit(Context(cxPlace, [Kind, I]), Place = FPlaces[Kind, I]) then
+    begin
+      Result := FPlaces[Kind, I];
+      for J := I downto 1 do FPlaces[Kind, J] := FPlaces[Kind, J - 1];
+      FPlaces[Kind, 0] := Result;
+      Exit;
+    end;
+  I := FPlaces[Kind, 0];
+  Result := Word(I + Signed(Context(cxNewPart, [Kind, 0]), SmallInt(Place - I)));
+  Result := Result or (Word((I shr 16) + Signed(Context(cxNewPart, [Kind, 1]), SmallInt((Place shr 16) - (I shr 16)))) shl 16);
+  for J := PlaceCount - 1 downto 1 do FPlaces[Kind, J] := FPlaces[Kind, J - 1];
+  FPlaces[Kind, 0] := Result;
+end;
+
+{ The new figures, between those kept in FNext. They take the lowest free slots. FFigures gets both. }
+procedure TLanCoder.CodeNew(New: PLanFigures; Count: Integer);
+var
+  I, J, K, Slot, Free: Integer;
+  Figure: TLanFigure;
+  Last: PLanStep;
+  Part: TLanFigurePart;
+
+  procedure Add(const Figure: TLanFigure);
+  begin
+    FFigures^.Items[FFigures^.Count] := Figure;
+    Inc(FFigures^.Count);
+  end;
+
+begin
+  FFigures^.Count := 0;
   I := 0;
   J := 0;
-  FromSlot := 0;
-  Fresh := 0;
-  while Count > 0 do
+  K := 0;
+  Slot := 0;
+  Free := 0;
+  FillChar(Figure, SizeOf(Figure), 0);
+  for Count := Count downto 1 do
   begin
-    if not FDecoding then
+    if New <> nil then
     begin
-      while (Fresh < Length(Kept)) and (Figures[I].Slot = Kept[Fresh].Slot) do
-      begin
+      repeat
+        Figure := New^.Items[I];
         Inc(I);
-        Inc(Fresh);
-      end;
-      New := Figures[I];
-      Inc(I);
-    end
-    else FillChar(New, SizeOf(New), 0);
-    Slot := FromSlot + Integer(Number(Context(cxNewSlot, [Ord(FromSlot = 0)]), New.Slot - FromSlot));
-    if (Slot < FromSlot) or (Slot > LastLanSlot) then Damaged;
-    New.Slot := Slot;
-    New.Kind := ByteValue(Context(cxNewKind, []), New.Kind);
-    if New.Kind > LastLanKind then Damaged;
-    New.SkipOcclusion := Ord(Bit(Context(cxNewSkip, [New.Kind]), New.SkipOcclusion <> 0));
-    if not Bit(Context(cxNewSame, [New.Kind, -1]), New.Value = FNewValues[New.Kind].Value) then
-      New.Value := FNewValues[New.Kind].Value + Signed(Context(cxNewPart, [New.Kind, -1]),
-        New.Value - FNewValues[New.Kind].Value)
-    else New.Value := FNewValues[New.Kind].Value;
-    FNewValues[New.Kind].Value := New.Value;
-    for Part := Low(Part) to High(Part) do
-    begin
-      if Bit(Context(cxNewSame, [New.Kind, Ord(Part)]), New.Parts[Part] = FNewValues[New.Kind].Parts[Part]) then
-        New.Parts[Part] := FNewValues[New.Kind].Parts[Part]
-      else
-        New.Parts[Part] := FNewValues[New.Kind].Parts[Part] + Signed(Context(cxNewPart, [New.Kind, Ord(Part)]),
-          SmallInt(New.Parts[Part] - FNewValues[New.Kind].Parts[Part]));
-      FNewValues[New.Kind].Parts[Part] := New.Parts[Part];
+        while (K < FNext^.Count) and (FNext^.Items[K].Slot < Figure.Slot) do Inc(K);
+      until (K = FNext^.Count) or (FNext^.Items[K].Slot <> Figure.Slot);
+      Free := Figure.Slot - Slot - (K - J);
     end;
-    FillChar(FLastSteps[Slot], SizeOf(TLanStep), 0);
-    while (J < Length(Kept)) and (Kept[J].Slot < Slot) do AddKept;
-    if (J < Length(Kept)) and (Kept[J].Slot = Slot) then Damaged; { two figures in one slot }
-    Merged[Added] := New;
-    Inc(Added);
-    FromSlot := Slot + 1;
-    Dec(Count);
+    Figure.Kind := ByteValue(Context(cxNewKind, []), Figure.Kind);
+    if Figure.Kind > LastLanKind then Damaged;
+    Free := Digits(Context(cxNewSlot, [Figure.Kind]), Free);
+    if (Free < 0) or (Free > LastLanSlot) then Damaged;
+    while (Free > 0) or ((J < FNext^.Count) and (FNext^.Items[J].Slot = Slot)) do
+    begin
+      if (J < FNext^.Count) and (FNext^.Items[J].Slot = Slot) then
+      begin
+        Add(FNext^.Items[J]);
+        Inc(J);
+      end
+      else Dec(Free);
+      Inc(Slot);
+    end;
+    if Slot > LastLanSlot then Damaged;
+    Figure.Slot := Slot;
+    Inc(Slot);
+    Last := @FNewValues[Figure.Kind];
+    Figure.SkipOcclusion := Ord(Bit(Context(cxNewSkip, [Figure.Kind]), Figure.SkipOcclusion <> 0));
+    if Bit(Context(cxNewSame, [Figure.Kind, -1]), Figure.Value = Last^.Value) then Figure.Value := Last^.Value
+    else Figure.Value := Last^.Value + Signed(Context(cxNewPart, [Figure.Kind, -1]), Figure.Value - Last^.Value);
+    Last^.Value := Figure.Value;
+    PLongInt(@Figure.Parts)^ := CodePlace(Figure.Kind, PLongInt(@Figure.Parts)^);
+    for Part := fpSelector to High(Part) do
+    begin
+      if Bit(Context(cxNewSame, [Figure.Kind, Ord(Part)]), Figure.Parts[Part] = Last^.Parts[Part]) then
+        Figure.Parts[Part] := Last^.Parts[Part]
+      else
+        Figure.Parts[Part] := Last^.Parts[Part] + Signed(Context(cxNewPart, [Figure.Kind, Ord(Part)]),
+          SmallInt(Figure.Parts[Part] - Last^.Parts[Part]));
+      Last^.Parts[Part] := Figure.Parts[Part];
+    end;
+    FillChar(FLastSteps[Figure.Slot], SizeOf(TLanStep), 0);
+    Add(Figure);
   end;
-  while J < Length(Kept) do AddKept;
-  FFigures := Merged;
-  Figures := Copy(Merged);
+  for J := J to FNext^.Count - 1 do Add(FNext^.Items[J]);
+end;
+
+{ The figures that stay take their steps, and the coder remembers those it did not know. }
+procedure TLanCoder.LearnSteps;
+var
+  I: Integer;
+  Figure: ^TLanFigure;
+  Last: PLanStep;
+begin
+  Figure := @FNext^.Items;
+  for I := 0 to FNext^.Count - 1 do
+  begin
+    if FDoubts[I].Sure < Gone then
+    begin
+      Last := @FLastSteps[Figure^.Slot];
+      TakeStep(FFigures^.Items[I], Figure^, Last^);
+      if (FDoubts[I].Sure < Known) or (FDoubts[I].Sure >= Missed) then
+        LearnStep(FFigures^.Items[I], FDoubts[I], Last^);
+    end;
+    Inc(Figure);
+  end;
+end;
+
+procedure TLanCoder.UsePredicted;
+var
+  Predicted: PLanFigures;
+begin
+  Predicted := FNext;
+  FNext := FFigures;
+  FFigures := Predicted;
+end;
+
+procedure TLanCoder.CodeFigures(New: PLanFigures; Ticked: Boolean);
+var
+  I, Count: Integer;
+  Same: Boolean;
+begin
+  if FDecoding then New := nil;
+  FNext^.Count := FFigures^.Count;
+  if Ticked then PredictFigures
+  else
+  begin
+    Move(FFigures^.Items, FNext^.Items, FNext^.Count * SizeOf(TLanFigure));
+    for I := 0 to FNext^.Count - 1 do FDoubts[I].Sure := Resting;
+  end;
+  Same := Bit(Context(cxAllHit, [Ord(Ticked) * 2 + Ord(FAllHit)]), (New <> nil) and SameLanFigures(New^, FNext^));
+  FAllHit := Same;
+  if not Same then CodeOld(New);
+  if Ticked then LearnSteps;
+  if not Same then
+  begin
+    Count := 0;
+    for I := 0 to FNext^.Count - 1 do
+    begin
+      if FDoubts[I].Sure >= Gone then Continue;
+      if Count < I then FNext^.Items[Count] := FNext^.Items[I];
+      Inc(Count);
+    end;
+    FNext^.Count := Count;
+    if New <> nil then Count := New^.Count - Count;
+    Count := Digits(Context(cxNewCount, [Ord(Ticked)]), Count);
+    if (Count < 0) or (FNext^.Count + Count > LastLanSlot) then Damaged;
+    if Count > 0 then
+    begin
+      CodeNew(New, Count);
+      Exit;
+    end;
+  end;
+  UsePredicted;
+end;
+
+procedure TLanCoder.CountDay(NewDay: Boolean);
+begin
+  if NewDay then FDayTicks := 0 else FDayTicks := MinInt(FDayTicks + 1, LongestDay);
+end;
+
+procedure TLanCoder.Foresee;
+var
+  NewDay: Boolean;
+begin
+  if FForeseen = 0 then
+  begin
+    Move(FFigures^, FKnown^, SizeOf(FFigures^.Count) + FFigures^.Count * SizeOf(TLanFigure));
+    FKnownSteps := FLastSteps;
+    FKnownDayTicks := FDayTicks;
+  end;
+  Inc(FForeseen);
+  FNext^.Count := FFigures^.Count;
+  PredictFigures;
+  LearnSteps;
+  UsePredicted;
+  NewDay := FModels[ModelOf(Context(cxDay, [FDayTicks]))] > $80000000;
+  Inc(FForeseenDays, Ord(NewDay));
+  CountDay(NewDay);
+end;
+
+procedure TLanCoder.ForgetForeseen;
+var
+  I: Integer;
+begin
+  if FForeseen = 0 then Exit;
+  FForeseen := 0;
+  FForeseenDays := 0;
+  Move(FKnown^, FFigures^, SizeOf(FKnown^.Count) + FKnown^.Count * SizeOf(TLanFigure));
+  FLastSteps := FKnownSteps;
+  FDayTicks := FKnownDayTicks;
+  for I := FReplacedCount - 1 downto 0 do FSteps[FReplaced[I].Index] := FReplaced[I].Before;
+  FReplacedCount := 0;
+end;
+
+{ Days pass at regular ticks, so the number of ticks since the last one tells most of them. }
+function TLanCoder.CodeTick(New: PLanFigures; var Tick: TLanTick): Boolean;
+var
+  I: Integer;
+begin
+  Result := Flag(lfTick, New <> nil);
+  if not Result then Exit;
+  CodeFigures(New, True);
+  Tick.NewDay := Bit(Context(cxDay, [FDayTicks]), Tick.NewDay);
+  CountDay(Tick.NewDay);
+  if FDecoding then Tick.SoundCount := 0;
+  I := 0;
+  while Flag(lfSound, I < Tick.SoundCount) do
+  begin
+    if I = MaxTickSounds then Damaged;
+    with Tick.Sounds[I] do
+    begin
+      Effect := Number(lnEffect, Effect);
+      TileX := Number(lnTileX, TileX);
+      TileY := Number(lnTileY, TileY);
+    end;
+    Inc(I);
+    if FDecoding then Tick.SoundCount := I;
+  end;
+end;
+
+procedure TLanCoder.CodeReport(var Report: TLanReport; const New: TLanWorld; Moved: PLanFigures);
+begin
+  if Flag(lfTurn, Report.Turn <> FTurn) then FTurn := Number(lnTurn, Report.Turn);
+  if FDecoding then
+  begin
+    Report.Turn := FTurn;
+    Report.Answered := 0;
+    Report.Ping := 0;
+    Report.TickTime := FTickTime;
+  end;
+  if Flag(lfAnswered, Report.Answered <> 0) then Report.Answered := Number(lnAnswered, Report.Answered);
+  if Flag(lfPing, Report.Ping <> 0) then Report.Ping := Number(lnPing, Report.Ping);
+  if Flag(lfTickTime, Report.TickTime <> FTickTime) then
+  begin
+    FTickTime := Number(lnTickTime, Report.TickTime);
+    Report.TickTime := FTickTime;
+  end;
+  Report.HasWorld := Flag(lfWorld, Report.HasWorld);
+  if Report.HasWorld then CodeWorld(New);
+  Report.Moved := Flag(lfMoved, Report.Moved);
+  if Report.Moved then CodeFigures(Moved, False);
+  Report.OnTime := Flag(lfOnTime, Report.OnTime);
 end;
 
 { The shortest number in the final range, without its last zeros. }

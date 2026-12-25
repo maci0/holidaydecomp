@@ -5,7 +5,7 @@
   "parent": "holiday-island",
   "subsystem": "network",
   "kind": "dispatcher",
-  "summary": "The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.",
+  "summary": "The host owns the simulation and shares world snapshots. The guest sends commands at any time and carries them out at once in its own game, which also foresees the host's ticks. The host's world then confirms or corrects both.",
   "sources": [
     {
       "file": "src/main/LANGAME.PAS",
@@ -19,17 +19,17 @@
     },
     {
       "file": "src/main/LANGAME.PAS",
-      "function": "CaptureGameState",
+      "function": "TGameSide.Capture",
       "basis": "source"
     },
     {
       "file": "src/main/LANGAME.PAS",
-      "function": "ApplyGuestState",
+      "function": "TGameSide.Apply",
       "basis": "source"
     },
     {
       "file": "src/main/LANGAME.PAS",
-      "function": "ApplyGuestAction",
+      "function": "TGameSide.Act",
       "basis": "source"
     },
     {
@@ -83,12 +83,12 @@
     {
       "id": "lan-peer",
       "label": "LAN peer",
-      "doc": "Start the LAN peer with capture and action callbacks."
+      "doc": "Start the LAN peer with the game's side of the connection."
     },
     {
       "id": "lan-publish",
       "label": "LAN publish",
-      "doc": "Publish the active host snapshot on its polling interval."
+      "doc": "Publish the state of the active host."
     },
     {
       "id": "lan-receive",
@@ -103,7 +103,7 @@
     {
       "id": "lan-command",
       "label": "LAN command",
-      "doc": "Apply a guest gameplay command on the host."
+      "doc": "Apply a guest gameplay command."
     },
     {
       "id": "lan-control",
@@ -158,35 +158,35 @@
     {
       "id": "lan-publish",
       "label": "LAN publish",
-      "doc": "The host collects the figures of each tick, encodes them with the world against what it sent last, and queues the packet.",
+      "doc": "The host codes the figures of each tick and queues a message at once if the guest would see something else than it foresees, otherwise after 30 ticks.",
       "kind": "final",
       "machine": "lan-publish"
     },
     {
       "id": "lan-receive",
       "label": "LAN receive",
-      "doc": "An active guest reconstructs a snapshot or updates its permission and commits the baseline after the application callback succeeds.",
+      "doc": "An active guest foresees the host's ticks, replaces them by those of a message and installs a changed world at once.",
       "kind": "final",
       "machine": "lan-receive"
     },
     {
       "id": "lan-action",
       "label": "LAN action",
-      "doc": "Action receipt enforces the per-second window and guest's permission before dispatching a world command.",
+      "doc": "Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game has done already.",
       "kind": "final",
       "machine": "lan-action"
     },
     {
       "id": "lan-command",
       "label": "LAN command",
-      "doc": "The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.",
+      "doc": "A command of up to six bytes runs by the same rules in the guest's game and then in the host's.",
       "kind": "final",
       "machine": "lan-command"
     },
     {
       "id": "lan-control",
       "label": "LAN control",
-      "doc": "Both players act at any time. Saving and a match result pause the game.",
+      "doc": "Both players act at any time. Only a match result stops the game.",
       "kind": "final",
       "machine": "lan-control"
     },
@@ -236,8 +236,8 @@
   "transitions": [
     {
       "to": "lan-peer",
-      "doc": "Start the LAN peer with capture and action callbacks.",
-      "src": "LANGAME.PAS:457",
+      "doc": "Start the LAN peer with the game's side of the connection.",
+      "src": "LANGAME.PAS:654",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -247,7 +247,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:1022",
+      "src": "LANPLAY.PAS:1307",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -257,7 +257,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:714",
+      "src": "LANPLAY.PAS:869",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -267,17 +267,17 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action of the guest.",
-      "src": "LANPLAY.PAS:730",
+      "src": "LANPLAY.PAS:882",
       "from": "lan",
       "event": "lan-action",
       "calls": [
-        "FAct"
+        "TGameSide.Act"
       ]
     },
     {
       "to": "lan-command",
-      "doc": "Apply a guest gameplay command on the host.",
-      "src": "LANGAME.PAS:370",
+      "doc": "Apply a guest gameplay command.",
+      "src": "LANGAME.PAS:560",
       "from": "lan",
       "event": "lan-command",
       "calls": [
@@ -287,7 +287,7 @@
     {
       "to": "lan-control",
       "doc": "Wire the state button to its click handler.",
-      "src": "LANGAME.PAS:390",
+      "src": "LANGAME.PAS:586",
       "from": "lan",
       "event": "lan-control",
       "calls": [
@@ -297,7 +297,7 @@
     {
       "to": "lan-outcome",
       "doc": "Evaluate match outcome from calendar and company finances.",
-      "src": "ABRECHNE.PAS:360",
+      "src": "ABRECHNE.PAS:393",
       "from": "lan",
       "event": "lan-outcome",
       "calls": [
@@ -307,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1255",
+      "src": "MONITOR.PAS:1333",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -317,7 +317,7 @@
     {
       "to": "lan-world",
       "doc": "Validate the snapshot and copy its changes onto the guest world.",
-      "src": "LANGAME.PAS:272",
+      "src": "LANGAME.PAS:432",
       "from": "lan",
       "event": "lan-world",
       "calls": [
@@ -327,7 +327,7 @@
     {
       "to": "lan-pointer-share",
       "doc": "Each player sends where they point.",
-      "src": "LANCURS.PAS:127",
+      "src": "LANCURS.PAS:177",
       "from": "lan",
       "event": "lan-pointer-share",
       "calls": [
@@ -337,7 +337,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:176",
+      "src": "FRAMES.PAS:184",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [

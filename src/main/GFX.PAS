@@ -197,6 +197,9 @@ procedure RestoreStatusImageStrip(Left, Width: Word);
 {$IFDEF MULTIPLAYER}
 { This host is carrying out an action of its guest. }
 function ActsForGuest: Boolean;
+{ The balance waits until DrawHeldInfoText. }
+procedure HoldInfoText;
+procedure DrawHeldInfoText;
 {$ENDIF}
 procedure DrawSignedInfoText(S: string);
 procedure DrawRightInfoText(S: string);
@@ -223,6 +226,7 @@ var
   LanCompanyStatus: string[255];
   LanCompanyStatusSerial: LongWord;
   LanCompanyStatusCode, LanCompanyStatusTileX, LanCompanyStatusTileY: Word;
+  StatusTextCount: Integer; { tells whether an action brought its player a message }
 {$ENDIF}
 
 {$I GFX.INC}
@@ -1159,13 +1163,17 @@ end;
 
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
+{$IFDEF HD}
+const
+  InfoStripHeight = 18;
+{$ENDIF}
 var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage).Handle;
-  WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, InfoStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
   DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
@@ -1192,7 +1200,23 @@ end;
 {$IFDEF MULTIPLAYER}
 function ActsForGuest: Boolean;
 begin
-  Result := DATEN.LanMatch and (DATEN.ActiveCompany = 2) and not LANPLAY.IsGuest;
+  Result := DATEN.LanActsForGuest;
+end;
+
+var
+  HoldsInfoText: Boolean;
+  HeldInfoText: string;
+
+procedure HoldInfoText;
+begin
+  HoldsInfoText := True;
+  HeldInfoText := '';
+end;
+
+procedure DrawHeldInfoText;
+begin
+  HoldsInfoText := False;
+  if HeldInfoText <> '' then DrawSignedInfoText(HeldInfoText);
 end;
 {$ENDIF}
 
@@ -1201,6 +1225,11 @@ procedure DrawSignedInfoText(S: string);
 begin
 {$IFDEF MULTIPLAYER}
   if ActsForGuest then Exit;
+  if HoldsInfoText then
+  begin
+    HeldInfoText := S;
+    Exit;
+  end;
 {$ENDIF}
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
@@ -1232,6 +1261,7 @@ end;
 procedure DrawStatusText(S: string);
 begin
 {$IFDEF MULTIPLAYER}
+  Inc(StatusTextCount);
   if ActsForGuest then
   begin
     LanCompanyStatus := S;
@@ -1239,6 +1269,7 @@ begin
     LanCompanyStatusTileX := 0;
     LanCompanyStatusTileY := 0;
     Inc(LanCompanyStatusSerial);
+    Exit;
   end;
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
@@ -1248,6 +1279,9 @@ end;
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage(MessageIndex: Word);
 begin
+{$IFDEF MULTIPLAYER}
+  if not ActsForGuest then
+{$ENDIF}
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
 {$IFDEF MULTIPLAYER}
@@ -1268,6 +1302,9 @@ begin
   begin
     if Kind <> MAP.PalmTreeTileKind then
     begin
+{$IFDEF MULTIPLAYER}
+      if not ActsForGuest then
+{$ENDIF}
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
 {$IFDEF MULTIPLAYER}

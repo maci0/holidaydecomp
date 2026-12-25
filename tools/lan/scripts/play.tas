@@ -27,7 +27,7 @@ mark
 click guest 319 46                  # demolish
 click guest built
 expect placements < mark
-same 20 70 700 500 1
+same 20 70 700 440 1                # above the notices about the other player
 shot guest guest-built
 bytes guest
 
@@ -61,7 +61,7 @@ expect balance2 == mark
 mark
 expect first > mark 60
 expect date > mark
-same 20 70 700 500 1
+same 20 70 700 440 1                # above the notices about the other player
 shot host host-end
 shot guest guest-end
 bytes host

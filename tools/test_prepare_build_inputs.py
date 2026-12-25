@@ -22,6 +22,7 @@ class SourceBuildInputsTest(unittest.TestCase):
             (source / 'HOLIDAY.DPR').write_text('program HOLIDAY;')
             shutil.copytree(ROOT / 'src/data', root / 'src/data')
             shutil.copytree(ROOT / 'src/forms', root / 'src/forms')
+            shutil.copytree(ROOT / 'src/art', root / 'src/art')
             (root / 'src/runtime').mkdir()
             for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
                 shutil.copyfile(ROOT / 'src/runtime' / name, root / 'src/runtime' / name)
@@ -47,6 +48,12 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertEqual((win16 / 'HOLIDAY.DPR').read_bytes(), retail_inputs['HOLIDAY.DPR'])
                 for filename in ('GRAPHICS.PAS', 'SDKPRIM.INC', 'DATEN.INC'):
                     self.assertEqual((win16 / filename).read_bytes(), retail_inputs[filename])
+            prepare_feature_inputs.prepare('win16-hd', root / 'win16-hd', 'english', root)
+            free = (root / 'win16-english/HOLIDAYE.RES').read_bytes()
+            hd = (root / 'win16-hd/HOLIDAYE.RES').read_bytes()
+            self.assertTrue(hd.startswith(free))
+            for name in ('WOOD1', 'WOOD2'):
+                self.assertIn((root / f'src/art/{name}.BMP').read_bytes()[14:], hd[len(free):])
             original_icon, _ = icon_resources(json.loads((root / 'src/data/icon.json').read_text()))
             for system, target, script, icon in (('win32', 'main', 'HOLIDAY.rc', original_icon),
                                                  ('win32', 'english', 'HOLIDAYE.rc', original_icon),
@@ -60,7 +67,12 @@ class SourceBuildInputsTest(unittest.TestCase):
                 rc = (win32 / script).read_text().splitlines()
                 self.assertEqual(rc[:2], ['LANGUAGE 0, 0', 'MAINICON ICON "GAME.ico"'])
                 forms = load_forms(root / 'src/forms/layouts.json', target=target)
-                self.assertEqual(rc[2:], [f'{form.cls.upper()} RCDATA "{form.cls.upper()}.dfm"' for form in forms])
+                pictures = ['WOOD1', 'WOOD2', 'KEYS1', 'KEYS2'] if system == 'win32-hd' else []
+                self.assertEqual(rc[2:], [f'{form.cls.upper()} RCDATA "{form.cls.upper()}.dfm"' for form in forms]
+                                 + [f'{name} BITMAP "{name}.BMP"' for name in pictures])
+                self.assertEqual([path.stem for path in sorted(win32.glob('*.BMP'))], sorted(pictures))
+                for name in pictures:
+                    self.assertEqual((win32 / f'{name}.BMP').read_bytes(), (root / f'src/art/{name}.BMP').read_bytes())
                 for form in forms:
                     stream = (win32 / f'{form.cls.upper()}.dfm').read_bytes()
                     self.assertTrue(stream.startswith(b'TPF0'))

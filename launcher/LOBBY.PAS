@@ -44,7 +44,7 @@ type
     FState: TLobbyState;
     FListener, FPeer, FFinder: TSocket;
     FInput, FAddress, FName, FProtocol, FId: string;
-    FPeerName, FPeerProtocol: string;
+    FPeerName, FPeerProtocol, FPeerAddress: string;
     FReady, FHostStarted, FOpened, FHidden: Boolean;
     FHeard, FPinged, FAnnounced, FFinderTried, FPatience: DWORD;
     FError: Integer;
@@ -91,6 +91,7 @@ type
       opens the port. }
     property Searching: Boolean read FSearching write SetSearching;
     property PeerName: string read FPeerName;
+    property PeerAddress: string read FPeerAddress; { the guest's, for the host }
     property Address: string read FAddress; { the host's, for the guest }
     property Ready: Boolean read FReady;
     property HostStarted: Boolean read FHostStarted;
@@ -593,6 +594,7 @@ begin
     Exit;
   end;
   FPeer := Socket;
+  FPeerAddress := ToText(Addr.sin_addr.S_addr);
   FInput := '';
   FHeard := GetTickCount;
   Send(Greeting + FProtocol + ' ' + FName);

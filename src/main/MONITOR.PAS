@@ -68,8 +68,15 @@ procedure LoadSavedGame(FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$E
   {$IFDEF MULTIPLAYER}; ForLan: Boolean = False{$ENDIF});
 procedure SaveGameToFile(FileName: string);
 {$IFDEF MULTIPLAYER}
+{ With a backslash. The same for every installed game, so each finds the LAN saves of the others. }
+function LanSaveFolder: AnsiString;
+{ '' if there is none. }
+function NewestLanSave: AnsiString;
 function IsLanSave(const FileName: AnsiString): Boolean;
 procedure SaveLanGame(const FileName: AnsiString);
+{ Saves the game under a name of its own if the last time was long enough ago. Call it only between two ticks. }
+procedure AutoSave;
+procedure RestartAutoSave;
 {$ENDIF}
 procedure SaveTerrainMapToFile(FileName: string);
 procedure LoadBuildingPositions;
@@ -113,7 +120,7 @@ type
   end;
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANSTATE, {$ENDIF}
+uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANGAME, LANSTATE, {$ENDIF}
   WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
@@ -129,6 +136,9 @@ var
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   ButtonStripHandle: TNewsCanvasHandle absolute MAP.NewsButtonStripCanvasHandleStorage;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
+{$IFDEF MULTIPLAYER}
+  LastAutoSave: LongWord;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
@@ -348,6 +358,13 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   EventClock: LongInt absolute MAP.EventClockStorage;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanMatch then
+  begin
+    LANGAME.PassNewsOn(MessageKind, FirstNameIndex, SecondNameIndex, FirstAmount, SecondAmount, EventPoint);
+    CenterOnEvent := False; { the player may be building somewhere else }
+  end;
+{$ENDIF}
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to 25 do
     if (Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25) then
@@ -385,6 +402,9 @@ begin
   Queue^[MAP.SelectedNewsIndex].DateText := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
   Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
   Queue^[MAP.SelectedNewsIndex].EventPoint := EventPoint;
+{$IFDEF MULTIPLAYER}
+  if LanDialogOpen then Exit; { the news button shows it later }
+{$ENDIF}
   case KOMPASS.NewsCategoryByMessageKind[MessageKind] of
     0:
       if DATEN.NewsCategoryFlags01[0] <> 0 then
@@ -1215,6 +1235,64 @@ end;
 {$ENDIF}
 
 {$IFDEF MULTIPLAYER}
+{ Until 0.30.0 each game kept its LAN saves in its own Maps folder. The launcher installs games side by side. }
+procedure CopyOldLanSaves(const Folder: AnsiString);
+var
+  Game, Save: TSearchRec;
+  Maps: AnsiString;
+begin
+  if FindFirst('..\*', faDirectory, Game) <> 0 then Exit;
+  repeat
+    Maps := '..\' + Game.Name + '\Maps\';
+    if (Game.Name <> '.') and (Game.Name <> '..') and (FindFirst(Maps + '*.lan', faAnyFile, Save) = 0) then
+    begin
+      repeat
+        if not CopyFile(PChar(Maps + Save.Name), PChar(Folder + Save.Name), True) then
+          CopyFile(PChar(Maps + Save.Name),
+            PChar(Folder + ChangeFileExt(Save.Name, '') + ' (' + Game.Name + ').lan'), True);
+      until FindNext(Save) <> 0;
+      SysUtils.FindClose(Save);
+    end;
+  until FindNext(Game) <> 0;
+  SysUtils.FindClose(Game);
+end;
+
+function LanSaveFolder: AnsiString;
+begin
+  Result := SysUtils.GetEnvironmentVariable('APPDATA');
+  if Result <> '' then
+  begin
+    Result := Result + '\Holiday Island\Saves\';
+    if DirectoryExists(Result) then Exit;
+    if ForceDirectories(Result) then
+    begin
+      CopyOldLanSaves(Result);
+      Exit;
+    end;
+  end;
+  Result := ExpandFileName(MAP.MapScenarioSoundPaths.MapDirectory);
+end;
+
+function NewestLanSave: AnsiString;
+var
+  Search: TSearchRec;
+  Folder: AnsiString;
+  NewestTime: Integer;
+begin
+  Result := '';
+  NewestTime := 0;
+  Folder := LanSaveFolder;
+  if FindFirst(Folder + '*.lan', faAnyFile, Search) <> 0 then Exit;
+  repeat
+    if Search.Time > NewestTime then
+    begin
+      Result := Folder + Search.Name;
+      NewestTime := Search.Time;
+    end;
+  until FindNext(Search) <> 0;
+  SysUtils.FindClose(Search);
+end;
+
 function IsLanSave(const FileName: AnsiString): Boolean;
 var
   StateFile: file;
@@ -1315,6 +1393,7 @@ begin
       GELDMENU.ReadLanFinanceAccounts(StateFile);
       BlockRead(StateFile, Turn, SizeOf(Turn));
       ActiveCompany := 1;
+      LanCoop := Turn.Mode = SavedCoop;
       LanOutcome := Turn.Outcome;
       GELDMENU.SelectLanFinanceCompany;
     end;
@@ -1408,7 +1487,7 @@ begin
       {$I+}
       if IOResult <> 0 then raise EInOutError.Create('Could not write the LAN game state.');
       GELDMENU.WriteLanFinanceAccounts(StateFile);
-      Turn.Company := ActiveCompany;
+      if LanCoop then Turn.Mode := SavedCoop else Turn.Mode := SavedVersus;
       Turn.Outcome := LanOutcome;
       BlockWrite(StateFile, Turn, SizeOf(Turn));
       LANSTATE.FinishLanSave(StateFile);
@@ -1436,22 +1515,52 @@ begin
   if not LanMatch then WriteGameSave(FileName, False);
 end;
 
-procedure SaveLanGame(const FileName: AnsiString);
+{ The file changes only once the new one is complete. }
+procedure ReplaceSave(const FileName: AnsiString; ForLan: Boolean);
 var
   Destination, Directory: AnsiString;
   TempName: array[0..MAX_PATH - 1] of Char;
 begin
-  CheckSaveName(FileName);
   Destination := ExpandFileName(FileName);
   Directory := ExtractFilePath(Destination);
   if GetTempFileName(PChar(Directory), 'HLA', 0, TempName) = 0 then RaiseLastOSError;
   try
     if StrLen(TempName) > 255 then raise EInOutError.Create('The temporary save path is too long.');
-    WriteGameSave(AnsiString(TempName), True);
+    IOResult; { the solo save reports no errors }
+    WriteGameSave(AnsiString(TempName), ForLan);
+    if IOResult <> 0 then raise EInOutError.Create('Could not write the game.');
     if not MoveFileEx(TempName, PChar(Destination), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
       RaiseLastOSError;
   finally
     WinProcs.DeleteFile(TempName);
+  end;
+end;
+
+procedure SaveLanGame(const FileName: AnsiString);
+begin
+  CheckSaveName(FileName);
+  ReplaceSave(FileName, True);
+end;
+
+procedure RestartAutoSave;
+begin
+  LastAutoSave := GetTickCount;
+end;
+
+procedure AutoSave;
+begin
+  if (AutoSaveMinutes = 0) or (GetTickCount - LastAutoSave < LongWord(AutoSaveMinutes) * 60000) then Exit;
+  RestartAutoSave;
+  try
+    if LanMatch then ReplaceSave(LanSaveFolder + 'Autosave.lan', True)
+    else ReplaceSave(MAP.MapScenarioSoundPaths.MapDirectory + 'Autosave.map', False);
+  except
+    on Exception do
+    begin
+      if MAP.LocaleMode = 0 then GFX.DrawStatusText('Autosave misslungen')
+      else GFX.DrawStatusText('Autosave failed');
+      DATEN.StatusMessageTicks := 30;
+    end;
   end;
 end;
 {$ENDIF}

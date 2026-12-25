@@ -152,14 +152,14 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:120",
+      "src": "HOLIDAY.DPR:121",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:120",
+      "src": "HOLIDAY.DPR:121",
       "from": "app"
     },
     {
@@ -180,14 +180,14 @@
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1375",
+      "src": "SCHIRM.PAS:1398",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1375",
+      "src": "SCHIRM.PAS:1398",
       "from": "world"
     },
     {
@@ -208,14 +208,14 @@
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2127",
+      "src": "ABRECHNE.PAS:2163",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2127",
+      "src": "ABRECHNE.PAS:2163",
       "from": "economy"
     },
     {
@@ -250,14 +250,14 @@
       "to": "network",
       "event": "explore-network",
       "doc": "See how the experimental Win32 HD edition connects a LAN guest and coordinates turns.",
-      "src": "LANGAME.PAS:384",
+      "src": "LANGAME.PAS:577",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "LANGAME.PAS:384",
+      "src": "LANGAME.PAS:577",
       "from": "network"
     }
   ],

@@ -12,6 +12,11 @@
     "reason": "Coding and decoding of worlds and figures for the LAN connection."
   },
   {
+    "file": "src/main/LANCHAT.PAS",
+    "verdict": "stateless",
+    "reason": "The chat box, its last lines and notices about the other player. It changes no game state."
+  },
+  {
     "file": "src/main/LANCURS.PAS",
     "verdict": "machine",
     "reason": "Sharing and drawing of the players' pointers.",

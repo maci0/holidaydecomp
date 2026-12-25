@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "An active guest decodes the changes to its world, permission and figures and commits the baseline after the application callback succeeds.",
+  "summary": "An active guest makes each tick at the moment when the host's game does, foreseeing what the figures do. A message replaces foreseen ticks by the host's and installs a changed world at once.",
   "sources": [
     {
       "file": "src/main/LANPLAY.PAS",
@@ -24,17 +24,27 @@
     },
     {
       "file": "src/main/LANPLAY.PAS",
-      "function": "TLanPeer.DecodeState",
+      "function": "TLanPeer.ApplyWorld",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
-      "function": "TLanCoder.CodeWorld",
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.SetClock",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
-      "function": "TLanCoder.CodeFigures",
+      "file": "src/main/LANPLAY.PAS",
+      "function": "GuestTickDue",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.PlayTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.ShowTick",
       "basis": "source"
     },
     {
@@ -43,60 +53,115 @@
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
-      "function": "TLanPeer.PlayTick",
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeTick",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.CodeReport",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.Foresee",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCODE.PAS",
+      "function": "TLanCoder.ForgetForeseen",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TGameSide.Apply",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TGameSide.ShowFigures",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANGAME.PAS",
+      "function": "TGameSide.ShowChanges",
       "basis": "source"
     }
   ],
   "variables": [
     {
-      "name": "Size",
-      "role": "input",
-      "type": "int",
-      "init": 256,
-      "doc": "Decoded world length."
-    },
-    {
       "name": "Turn",
       "role": "input",
       "type": "int",
-      "init": 0,
-      "doc": "Decoded permission token. With zero the guest may not act."
-    },
-    {
-      "name": "BaselineSize",
-      "role": "internal",
-      "type": "int",
-      "init": 0,
-      "doc": "Length of the current guest world baseline."
+      "init": 1,
+      "doc": "Decoded permission token. With zero the guest may not act.",
+      "min": 0,
+      "max": 127
     },
     {
       "name": "FTurn",
       "role": "internal",
       "type": "int",
       "init": 0,
-      "doc": "Current permission token."
+      "doc": "Current permission token.",
+      "min": 0,
+      "max": 127
     },
     {
       "name": "Decodes",
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether the message ends where its changes end and every change stays inside the world and figure limits."
+      "doc": "Whether the message ends where its changes end, every change stays inside the limits of world and figures, and it answers no more actions than are open."
+    },
+    {
+      "name": "HasWorld",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the message changes the world."
+    },
+    {
+      "name": "Answered",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "doc": "How many of the oldest open actions the host has carried out or refused.",
+      "min": 0
     },
     {
       "name": "Applied",
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Whether the guest callbacks accepted the reconstructed world and figures."
+      "doc": "Whether the world and figures passed their checks."
     },
     {
-      "name": "Stopping",
+      "name": "Added",
       "role": "input",
-      "type": "bool",
+      "type": "int",
+      "init": 1,
+      "doc": "Ticks in the message.",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "Foreseen",
+      "role": "internal",
+      "type": "int",
       "init": 0,
-      "doc": "Whether the callback requested teardown before baseline commit."
+      "doc": "Ticks that the guest made and the host has not told of.",
+      "min": 0,
+      "max": 38
+    },
+    {
+      "name": "FTickWaits",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Whether a tick of the host's has arrived that the guest has not made.",
+      "min": 0,
+      "max": 1
     }
   ],
   "events": [
@@ -104,6 +169,11 @@
       "id": "receive",
       "label": "Receive",
       "doc": "ReadPackets delivers a complete state message."
+    },
+    {
+      "id": "tick",
+      "label": "Tick",
+      "doc": "A tick is due by the guest's clock, or one of the host's has arrived."
     }
   ],
   "initial": "ready",
@@ -111,108 +181,140 @@
     {
       "id": "ready",
       "label": "Ready",
-      "doc": "A framed state message is ready for delivery."
+      "doc": "The guest awaits a message and makes the ticks that are due."
     },
     {
       "id": "decode",
       "label": "Decode",
-      "doc": "The coder has read the token, the world and the figures of each tick.",
+      "doc": "The coder has read the ticks and the report.",
       "kind": "choice"
     },
     {
       "id": "apply",
       "label": "Apply",
-      "doc": "A complete snapshot is ready for the guest application callback.",
+      "doc": "Answered actions are forgotten, and the new token holds.",
       "kind": "choice"
     },
     {
       "id": "rejected",
       "label": "Rejected",
-      "doc": "ReceiveState returns false and the reader drops this connection.",
-      "kind": "final"
-    },
-    {
-      "id": "committed",
-      "label": "Committed",
-      "doc": "The guest has accepted this snapshot and updated its baseline. It shows the figures one tick at a time.",
-      "kind": "final"
-    },
-    {
-      "id": "stopping",
-      "label": "Stopping",
-      "doc": "The callback succeeded while the peer was stopping.",
+      "doc": "The reader drops the connection.",
       "kind": "final"
     }
   ],
   "transitions": [
     {
       "to": "decode",
-      "doc": "Decode the token, world and figures from the message.",
-      "src": "LANPLAY.PAS:714",
+      "doc": "Decode the ticks, then token, answers, world and last figures.",
+      "src": "LANPLAY.PAS:1153",
       "from": "ready",
       "event": "receive",
       "calls": [
         "TLanPeer.ReceiveState",
-        "TLanPeer.DecodeState"
+        "TLanCoder.CodeTick",
+        "TLanCoder.CodeReport"
       ]
     },
     {
       "to": "rejected",
-      "doc": "Reject a damaged message, an oversized world or a negative token.",
-      "src": "LANPLAY.PAS:930",
+      "doc": "Reject a damaged message.",
+      "src": "LANPLAY.PAS:1165",
       "from": "decode",
-      "guard": "!(Decodes && Size > 0 && Size <= 8388608 && Turn >= 0)",
+      "guard": "!Decodes",
       "returns": "False"
     },
     {
       "to": "apply",
-      "doc": "Continue with the decoded world, a changed copy of the baseline.",
-      "src": "LANPLAY.PAS:930",
+      "doc": "Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead.",
+      "src": "LANPLAY.PAS:1184",
       "from": "decode",
-      "guard": "Decodes && Size > 0 && Size <= 8388608 && Turn >= 0"
+      "guard": "Decodes",
+      "actions": [
+        "FTurn = Turn",
+        "FTickWaits = Added > Foreseen ? 1 : FTickWaits",
+        "Foreseen = Foreseen > Added ? Foreseen - Added : 0"
+      ],
+      "calls": [
+        "TLanCoder.ForgetForeseen",
+        "TLanPeer.SetClock",
+        "TLanCoder.Foresee"
+      ]
     },
     {
       "to": "rejected",
-      "doc": "Return failure when the world callback rejects the candidate.",
-      "src": "LANPLAY.PAS:942",
+      "doc": "Return failure when the world or its figures are rejected.",
+      "src": "LANPLAY.PAS:1194",
       "from": "apply",
-      "guard": "!Applied",
+      "guard": "(HasWorld || Answered > 0) && !Applied",
       "calls": [
-        "FApply"
+        "TGameSide.Apply"
       ],
       "returns": "False"
     },
     {
-      "to": "committed",
-      "doc": "Store the applied snapshot and token and update connection status.",
-      "src": "LANPLAY.PAS:948",
+      "to": "ready",
+      "doc": "Install the changed world and repeat the open actions on it.",
+      "src": "LANPLAY.PAS:1194",
       "from": "apply",
-      "guard": "Applied && !Stopping",
-      "actions": [
-        "BaselineSize = Size",
-        "FTurn = Turn"
-      ],
+      "guard": "(HasWorld || Answered > 0) && Applied",
       "calls": [
-        "FApply",
-        "TLanPeer.SetStatus"
+        "TGameSide.Apply",
+        "LANCMD.RepeatLanCommands"
       ],
       "returns": "True"
     },
     {
-      "to": "stopping",
-      "doc": "Return success while teardown prevents committing the snapshot.",
-      "src": "LANPLAY.PAS:943",
+      "to": "ready",
+      "doc": "Keep the world as it is.",
+      "src": "LANPLAY.PAS:1196",
       "from": "apply",
-      "guard": "Applied && Stopping",
-      "calls": [
-        "FApply"
-      ],
+      "guard": "!(HasWorld || Answered > 0)",
       "returns": "True"
+    },
+    {
+      "to": "ready",
+      "doc": "Show the figures of the tick that has arrived.",
+      "src": "LANPLAY.PAS:1223",
+      "from": "ready",
+      "guard": "FTickWaits == 1",
+      "event": "tick",
+      "actions": [
+        "FTickWaits = 0"
+      ],
+      "calls": [
+        "TLanPeer.PlayTick"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Foresee the tick and show it.",
+      "src": "LANPLAY.PAS:1221",
+      "from": "ready",
+      "guard": "FTickWaits == 0 && Foreseen < 38",
+      "event": "tick",
+      "actions": [
+        "Foreseen += 1"
+      ],
+      "calls": [
+        "TLanPeer.PlayTick",
+        "TLanCoder.Foresee"
+      ]
+    },
+    {
+      "to": "ready",
+      "doc": "Leave the figures where they are: the host's game stands still or the line is down.",
+      "src": "LANPLAY.PAS:1220",
+      "from": "ready",
+      "guard": "FTickWaits == 0 && Foreseen >= 38",
+      "event": "tick",
+      "calls": [
+        "TLanPeer.PlayTick"
+      ]
     }
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "Start after framing accepted a state packet. The simulator takes the verdict of TLanPeer.DecodeState as input. A false result is handled by ReadPackets.",
-    "The world callback runs only if the world changed. The guest keeps the figures of each tick and shows one per own tick, two when more than thirteen wait. It shows only the last of more than thirty, and of the first message."
+    "Start after framing accepted a state message. The simulator takes the verdicts of the coder and of the game as input. ReadPackets handles a false result.",
+    "The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick half the shortest measured way there and back before that tick could arrive."
   ]
 }

@@ -7,6 +7,8 @@ uses ExtCtrls;
 procedure TogglePerformanceView(MapImage: TImage);
 function Milliseconds: Extended;
 procedure CountFrame(DrawingTime: Extended);
+{ Something arrived then which the next frame shows. }
+procedure CountChange(ArrivedAt: Extended);
 
 implementation
 uses {$IFDEF HD_WIN32}Windows, {$ELSE}WinTypes, WinProcs, {$ENDIF}
@@ -17,6 +19,7 @@ const
   SampleCount = 120;
   UpdateInterval = 250;
   UpdatesPerSecond = 1000 div UpdateInterval;
+  RateSeconds = 6; { a LAN host may have nothing to tell for three seconds }
   GraphWidth = 2 * SampleCount;
   GraphHeight = 26;
   TextHeight = 14;
@@ -34,7 +37,8 @@ type
     FrameTimes, Jitter, Drawing: TSamples;
     LastFrame, LastFrameTime: Extended;
 {$IFDEF MULTIPLAYER}
-    SentRate, ReceivedRate, NetworkJitter, Processing, Response: TSamples;
+    SentRate, ReceivedRate, NetworkJitter, Processing, RoundTrip, OwnDelay: TSamples;
+    FirstChange: Extended; { that no frame shows yet, or 0 }
     LastTraffic: TLanTraffic;
     procedure SampleTraffic;
 {$ENDIF}
@@ -122,7 +126,9 @@ begin
   Clear(ReceivedRate);
   Clear(NetworkJitter);
   Clear(Processing);
-  Clear(Response);
+  Clear(RoundTrip);
+  Clear(OwnDelay);
+  FirstChange := 0;
   LastTraffic := LANPLAY.Traffic;
 {$ENDIF}
 end;
@@ -135,13 +141,12 @@ begin
   Traffic := LANPLAY.Traffic;
   Add(SentRate, (Traffic.Sent.Bytes - LastTraffic.Sent.Bytes) * UpdatesPerSecond);
   Add(ReceivedRate, (Traffic.Received.Bytes - LastTraffic.Received.Bytes) * UpdatesPerSecond);
-  if Traffic.Intervals <> LastTraffic.Intervals then
+  if Traffic.Deviations <> LastTraffic.Deviations then
     Add(NetworkJitter, (Traffic.JitterMicroseconds - LastTraffic.JitterMicroseconds) / 1000 /
-      (Traffic.Intervals - LastTraffic.Intervals));
-  if Traffic.Updates <> LastTraffic.Updates then
-    Add(Processing, (Traffic.UpdateMicroseconds - LastTraffic.UpdateMicroseconds) / 1000 /
-      (Traffic.Updates - LastTraffic.Updates));
-  if Traffic.Answers <> LastTraffic.Answers then Add(Response, Traffic.AnswerMicroseconds / 1000);
+      (Traffic.Deviations - LastTraffic.Deviations));
+  if Traffic.Ticks <> LastTraffic.Ticks then
+    Add(Processing, (Traffic.TickMicroseconds - LastTraffic.TickMicroseconds) / (Traffic.Ticks - LastTraffic.Ticks));
+  if Traffic.Pings <> LastTraffic.Pings then Add(RoundTrip, Traffic.PingMicroseconds / 1000);
   LastTraffic := Traffic;
 end;
 {$ENDIF}
@@ -191,7 +196,7 @@ var
 
   function Rate(const Samples: TSamples): string;
   begin
-    Measure(Samples, UpdatesPerSecond, Mean, Highest);
+    Measure(Samples, RateSeconds * UpdatesPerSecond, Mean, Highest);
     if Mean < 1024 then Rate := Format('%.0f B/s', [Mean]) else Rate := Format('%.1f KB/s', [Mean / 1024]);
   end;
 
@@ -226,14 +231,14 @@ begin
     Line(Format('%s %.1f ms, max %.1f', [Local('Network jitter', 'Netzschwankung'), Mean, Highest]));
     Graph(NetworkJitter, clYellow, 20);
     Measure(Processing, SampleCount, Mean, Highest);
-    Line(Format('%s %.2f ms, max %.2f', [Local('Update processing', 'Verarbeitung'), Mean, Highest]));
-    Graph(Processing, $000080FF, 2);
-    if LANPLAY.IsGuest then
-    begin
-      Measure(Response, SampleCount, Mean, Highest);
-      Line(Format('%s %.1f ms, max %.1f', [Local('Answer from host', 'Antwort vom Gastgeber'), Mean, Highest]));
-      Graph(Response, $00FF80FF, 10);
-    end;
+    Line(Format('%s %.0f '#181's, max %.0f', [Local('Work per tick', 'Arbeit je Tick'), Mean, Highest]));
+    Graph(Processing, $000080FF, 100);
+    Measure(RoundTrip, SampleCount, Mean, Highest);
+    Line(Format('%s %.1f ms, max %.1f', [Local('There and back', 'Hin und zur'#252'ck'), Mean, Highest]));
+    Graph(RoundTrip, $00FF80FF, 10);
+    Measure(OwnDelay, SampleCount, Mean, Highest);
+    Line(Format('%s %.1f ms, max %.1f', [Local('From line to picture', 'Von Leitung bis Bild'), Mean, Highest]));
+    Graph(OwnDelay, $00FF80FF, 10);
     if LANPLAY.Connected then
       Line(Format('%s %.1f KB, %s %d B', [Local('World', 'Spielstand'), LastTraffic.WorldBytes / 1024,
         Local('last update', 'zuletzt'), LastTraffic.UpdateBytes]))
@@ -278,6 +283,10 @@ begin
   if (View = nil) or not View.Visible then Exit;
   Now := Milliseconds;
   Add(View.Drawing, DrawingTime);
+{$IFDEF MULTIPLAYER}
+  if View.FirstChange > 0 then Add(View.OwnDelay, Now - View.FirstChange);
+  View.FirstChange := 0;
+{$ENDIF}
   if View.LastFrame > 0 then
   begin
     FrameTime := Now - View.LastFrame;
@@ -286,6 +295,13 @@ begin
     View.LastFrameTime := FrameTime;
   end;
   View.LastFrame := Now;
+end;
+
+procedure CountChange(ArrivedAt: Extended);
+begin
+{$IFDEF MULTIPLAYER}
+  if (View <> nil) and View.Visible and (View.FirstChange = 0) then View.FirstChange := ArrivedAt;
+{$ENDIF}
 end;
 
 end.

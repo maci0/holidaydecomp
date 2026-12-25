@@ -5,31 +5,43 @@ interface
 {$IFDEF MULTIPLAYER}
 uses Windows, LANCODE;
 
-procedure CaptureWorld(var Data: AnsiString);
+{ World points at the game's own map and at copies of the rest, which last until the next call. }
+procedure CaptureWorld(var World: TLanWorld);
 procedure CaptureFigures(var Figures: TLanFigures);
-{ Previous is the last world applied, or empty, and Changes what differs from it. Only that is checked and installed. }
-function ApplyWorld(const Data, Previous: AnsiString; Changes: TLanCoder): Boolean;
-{ False if they are damaged. }
-function ShowFigures(const Figures: TLanFigures): Boolean;
+{ True if a guest with this view sees at once that something is not as in Known. }
+function IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean;
+{ Checks and installs what differs from the game's own world. }
+function ApplyWorld(const World: TLanWorld): Boolean;
+{ Leaves out those with impossible values. The host never sends one, but Foreseen figures can be wrong. }
+function ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean;
 { Puts the figures last shown back, turned as the map is now. }
 procedure RefreshWorldActors;
+{ Rising amounts and dust: each game has its own. }
+procedure AdvanceOwnFigures;
+{ Keeps the dust of a building the guest tore down, and hides who was in it for that many ticks. }
+procedure KeepDust(Ticks: Integer);
+{ So many days after that of the last world. }
+procedure ShowDate(DaysAhead: Integer);
+{ In a game for one company, a building that it may have once leaves the menus of both players. }
+procedure RemoveBuiltChoices;
+{ The palms grow by random numbers that both games know. }
+procedure GrowPalms;
 
 type
   TWorldTile = record
     X, Y: Integer;
-    Terrain: Boolean; { height, ground or slope changed, which neighboring tiles show as well }
+    Height: Boolean; { changed, which the next tiles in both directions show as well }
     RatingOnly: Boolean;
   end;
 
 var
-  HostActiveCompany, WorldStatusLocale: Byte;
+  WorldStatusLocale: Byte;
   WorldStatus: string[255];
   WorldStatusSerial: LongWord;
   WorldStatusCode, WorldStatusTileX, WorldStatusTileY: Word;
   WorldError: string;
-  WorldBalanceChanged, WorldDateChanged: Boolean; { by the last world }
   { What else the last world changed. WorldMapChanged means the whole map, WorldTiles single tiles of it. }
-  WorldMapChanged, WorldFinanceChanged, WorldRulesChanged: Boolean;
+  WorldMapChanged, WorldRulesChanged: Boolean;
   WorldTileCount: Integer;
   WorldTiles: array of TWorldTile;
 {$ENDIF}
@@ -37,10 +49,10 @@ var
 implementation
 
 {$IFDEF MULTIPLAYER}
-uses SysUtils, ANIM, DARSTELL, DATEN, GELDMENU, GFX, MAP, SCHLUSS;
+uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, MAP, OBJEKT, SCHLUSS;
 
 const
-  WorldVersion = 5;
+  WorldVersion = 7;
   LastBuildingKind = 126;
   LastTimeUnit = 7;
   LargestCurrencyFactor = 1000;
@@ -48,6 +60,12 @@ const
   FirstWorldActor = ActorSlotHighWaterStart;
   MaxWorldActors = LastActorSlotIndex - FirstWorldActor + 1;
   MaxWorldNodes = (LastMapTileIndex + 1) * (LastMapTileIndex + 1);
+  { Of the figures that come and go everywhere. Planes and helicopters have the slots after these. }
+  LastCommonSlot = 1399;
+  FirstDustSlot = 1300; { where the guest keeps its own dust }
+  MaxHiddenTiles = 256;
+  RatingStep = 10; { a building's mark shows one of eleven }
+  ManyTiles = 2000; { changed ones worth drawing the whole map }
 
 type
   { The host's prices and building data. The players may have different game data: the German CD, the English CD, the free
@@ -66,7 +84,7 @@ type
 
   TWorldHeader = packed record
     Version: Word;
-    ActiveCompany, Outcome, CompanyCount, StormSurge: Byte;
+    GuestCompany, Outcome, CompanyCount, StormSurge: Byte;
     Locale, Day, Month: Byte;
     StatusText: string[255];
     StatusSerial: LongWord;
@@ -80,6 +98,7 @@ type
     Accounts1, Accounts2: TFinanceAccountValues;
     History: TFinanceHistoryTable;
     Rules: TWorldRules;
+    LanNames: array[1..2] of string[16];
     PlacementCount, FirstCount, SecondCount, RegionCount: Word;
   end;
 
@@ -108,6 +127,14 @@ type
     LandTileCount: Word;
     CompositePercent: Byte;
     BoardTotal: LongInt;
+  end;
+
+  TPlacements = array[0..MaxWorldNodes - 1] of TPlacement;
+  TBuildings = array[0..MaxWorldNodes - 1] of TBuilding;
+  TRegions = array[0..High(Word)] of TRegion;
+
+  THiddenTile = record
+    X, Y, Ticks: Integer;
   end;
 
   PRegionLink = ^PRegionState;
@@ -153,76 +180,80 @@ const
 
 var
   ShownFigures: TLanFigures;
+  Header: TWorldHeader; { of the last captured world }
+  Lists: array[TLanList] of AnsiString;
+  ChangedCells: TLanCells;
+  SavedSlots: TObjectSlotViews;
+  Growths: Integer;
+  HostDay, HostMonth: Byte;
+  HostYear: Word;
+  HiddenTiles: array[0..MaxHiddenTiles - 1] of THiddenTile; { no figures of the host are shown there for a while }
+  HiddenCount: Integer;
   PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
   FirstHead: PFirstBuilding absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: PSecondBuilding absolute MAP.SecondRegionChildHeadOffset;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
-
-function WorldBytes(const Header: TWorldHeader): Integer;
-begin
-  Result := SizeOf(Header) + SizeOf(TWorldMap) + Integer(Header.PlacementCount) * SizeOf(TPlacement) +
-    (Integer(Header.FirstCount) + Integer(Header.SecondCount)) * SizeOf(TBuilding) +
-    Integer(Header.RegionCount) * SizeOf(TRegion);
-end;
 
 { The visible figures as they stand on a map that faces north. Turning the map works out the place on the tile and the
   picture of some kinds, so those are left out. }
 procedure CaptureFigures(var Figures: TLanFigures);
 const
   PlacedKinds = [17..22, 32..36, HelicopterActorKind];
-var
-  SavedSlots: PObjectSlotViews;
-  SavedFacing: ShortInt;
-  Index, Count: Integer;
-begin
-  SetLength(Figures, MaxWorldActors);
-  SavedSlots := nil;
-  SavedFacing := MapFacing;
-  if SavedFacing <> 0 then
+
+  procedure Capture(First, Last: Integer);
+  var
+    Index: Integer;
   begin
-    New(SavedSlots);
-    SavedSlots^ := Slots^;
+    for Index := First to Last do
+      if (Slots^[Index].Visible = 1) and not (Slots^[Index].Kind in [0, DemolitionActorKind]) then
+      begin
+        with Figures.Items[Figures.Count], PActorStates(Slots)^[Index] do
+        begin
+          Slot := Index;
+          Figures.Items[Figures.Count].Kind := Slots^[Index].Kind;
+          SkipOcclusion := Byte(SkipOcclusionAndTileCleanup <> 0);
+          Value := KindSpecificValue;
+          Parts[fpTileX] := TileX;
+          Parts[fpTileY] := TileY;
+          Parts[fpSelector] := KindSpecificSelector;
+          Parts[fpState] := KindSpecificState;
+          Parts[fpSprite] := SpriteIndex;
+          Parts[fpPixelX] := PixelOffsetX;
+          Parts[fpPixelY] := PixelOffsetY;
+          Parts[fpSecond] := 0;
+          Parts[fpTail] := 0;
+          if Slots^[Index].Kind in PlacedKinds then
+          begin
+            Parts[fpSprite] := 0;
+            Parts[fpPixelX] := 0;
+            Parts[fpPixelY] := 0;
+          end;
+          case Slots^[Index].Kind of
+            53..56: Parts[fpSecond] := KindSpecificSecondWord;
+            HelicopterActorKind: Parts[fpTail] := KindSpecificTailWord;
+          end;
+        end;
+        Inc(Figures.Count);
+      end;
+  end;
+
+var
+  Facing: ShortInt;
+begin
+  Facing := MapFacing;
+  if Facing <> 0 then
+  begin
+    SavedSlots := Slots^;
     MapFacing := 0;
     ANIM.RefreshActorsForViewRotation;
   end;
-  Count := 0;
-  for Index := FirstWorldActor to LastActorSlotIndex do
-    if (Slots^[Index].Visible = 1) and (Slots^[Index].Kind <> 0) then
-    begin
-      with Figures[Count], PActorStates(Slots)^[Index] do
-      begin
-        Slot := Index;
-        Figures[Count].Kind := Slots^[Index].Kind;
-        SkipOcclusion := Byte(SkipOcclusionAndTileCleanup <> 0);
-        Value := KindSpecificValue;
-        Parts[fpTileX] := TileX;
-        Parts[fpTileY] := TileY;
-        Parts[fpSelector] := KindSpecificSelector;
-        Parts[fpState] := KindSpecificState;
-        Parts[fpSprite] := SpriteIndex;
-        Parts[fpPixelX] := PixelOffsetX;
-        Parts[fpPixelY] := PixelOffsetY;
-        Parts[fpSecond] := 0;
-        Parts[fpTail] := 0;
-        if Slots^[Index].Kind in PlacedKinds then
-        begin
-          Parts[fpSprite] := 0;
-          Parts[fpPixelX] := 0;
-          Parts[fpPixelY] := 0;
-        end;
-        case Slots^[Index].Kind of
-          53..56: Parts[fpSecond] := KindSpecificSecondWord;
-          HelicopterActorKind: Parts[fpTail] := KindSpecificTailWord;
-        end;
-      end;
-      Inc(Count);
-    end;
-  SetLength(Figures, Count);
-  if SavedSlots <> nil then
+  Figures.Count := 0;
+  Capture(FirstWorldActor, MinInt32(ActorSlotHighWater, LastCommonSlot));
+  Capture(LastCommonSlot + 1, LastActorSlotIndex);
+  if Facing <> 0 then
   begin
-    MapFacing := SavedFacing;
-    Slots^ := SavedSlots^;
-    Dispose(SavedSlots);
+    MapFacing := Facing;
+    Slots^ := SavedSlots;
   end;
 end;
 
@@ -288,31 +319,32 @@ begin
   StructureClassEffectExtent := Rules.StructureExtent;
 end;
 
-procedure CaptureWorld(var Data: AnsiString);
+function LiveGrids: TLanGrids;
+begin
+  Result[lgHeight] := PChar(TerrainHeightMap);
+  Result[lgGround] := PChar(TerrainBaseKindMap);
+  Result[lgStructure] := PChar(StructureTileKindMap);
+  Result[lgSlope] := PChar(TerrainSlopeKindMap);
+  Result[lgVariant] := PChar(TileVisualVariantMap);
+  Result[lgOwner] := PChar(TileOwnerIdMap);
+  Result[lgRating] := PChar(TileRatingMap);
+end;
+
+procedure CaptureWorld(var World: TLanWorld);
 var
-  Header: TWorldHeader;
-  Grids: PWorldMap;
   Calendar: PCalendarFieldsView;
   Finance: PFinanceWindowStateView;
   Placement: PPlacementNode;
   First: PFirstBuilding;
   Second: PSecondBuilding;
   Region: PRegionState;
-  PlacementData: TPlacement;
-  BuildingData: TBuilding;
-  RegionData: TRegion;
-  I, Cursor: Integer;
-
-  procedure Write(const Value; Bytes: Integer);
-  begin
-    Move(Value, Data[Cursor], Bytes);
-    Inc(Cursor, Bytes);
-  end;
-
+  List: TLanList;
+  Counts: TLanCounts;
+  I: Integer;
 begin
   FillChar(Header, SizeOf(Header), 0);
   Header.Version := WorldVersion;
-  Header.ActiveCompany := ActiveCompany;
+  Header.GuestCompany := HumanCompanies;
   Header.Outcome := LanOutcome;
   Header.CompanyCount := ActorCountBytes[LastConfiguredActorIndex];
   Header.StormSurge := Byte(StormSurgeActive <> 0);
@@ -342,87 +374,208 @@ begin
   Finance := PFinanceWindowStateView(FinanceMenuFormPtr);
   Header.History := Finance^.HistoryGraphs^;
   CaptureRules(Header.Rules);
+  for I := 1 to 2 do Header.LanNames[I] := DATEN.LanNames[I];
   Header.PlacementCount := PlacementNodeCount;
   Header.FirstCount := FirstRegionChildCount;
   Header.SecondCount := SecondRegionChildCount;
   Header.RegionCount := HighestRegionId;
-  SetLength(Data, WorldBytes(Header));
-  Cursor := 1;
-  Write(Header, SizeOf(Header));
-  Grids := PWorldMap(@Data[Cursor]);
-  Grids^.Height := TerrainHeightMap^;
-  Grids^.Ground := TerrainBaseKindMap^;
-  Grids^.Structure := StructureTileKindMap^;
-  Grids^.Slope := TerrainSlopeKindMap^;
-  Grids^.Variant := TileVisualVariantMap^;
-  Grids^.Owner := TileOwnerIdMap^;
-  Grids^.Rating := TileRatingMap^;
-  Grids^.Coarse := CoarseMapValues^;
-  Grids^.Region := TileRegionIdHalfMap^;
-  Inc(Cursor, SizeOf(TWorldMap));
-  Placement := PlacementHead;
-  for I := 1 to Header.PlacementCount do
+  Move(Header.PlacementCount, Counts, SizeOf(Counts));
+  World.Header := @Header;
+  World.Grids := LiveGrids;
+  World.Coarse := PChar(CoarseMapValues);
+  World.Regions := PChar(TileRegionIdHalfMap);
+  World.Growths := Growths;
+  for List := Low(List) to High(List) do
   begin
-    PlacementData.X := Placement^.CellX;
-    PlacementData.Y := Placement^.CellY;
-    PlacementData.Ticks := Placement^.TicksRemaining;
-    PlacementData.Kind := Placement^.Kind;
-    PlacementData.Category := Placement^.CategoryIndex;
-    Write(PlacementData, SizeOf(PlacementData));
+    if Length(Lists[List]) <= Counts[List] * LanRecordBytes[List] then
+      SetLength(Lists[List], 1 + 2 * Counts[List] * LanRecordBytes[List]);
+    World.Lists[List] := Pointer(Lists[List]);
+  end;
+  Placement := PlacementHead;
+  for I := 0 to Integer(Header.PlacementCount) - 1 do
+    with TPlacements(Pointer(World.Lists[llPlacements])^)[I] do
+    begin
+      X := Placement^.CellX;
+      Y := Placement^.CellY;
+      Ticks := Placement^.TicksRemaining;
+      Kind := Placement^.Kind;
+      Category := Placement^.CategoryIndex;
+      Placement := Placement^.Next;
+    end;
+  First := FirstHead;
+  for I := 0 to Integer(Header.FirstCount) - 1 do
+    with TBuildings(Pointer(World.Lists[llFirst])^)[I] do
+    begin
+      X := First^.X;
+      Y := First^.Y;
+      Kind := First^.Kind;
+      Age := First^.Age;
+      Distance := First^.Distance;
+      Condition := First^.Condition;
+      Count := First^.Count;
+      UnitValue := First^.UnitValue;
+      ValueScore := First^.Score;
+      First := First^.Next;
+    end;
+  Second := SecondHead;
+  for I := 0 to Integer(Header.SecondCount) - 1 do
+    with TBuildings(Pointer(World.Lists[llSecond])^)[I] do
+    begin
+      X := Second^.X;
+      Y := Second^.Y;
+      Kind := Second^.Kind;
+      Age := Second^.Age;
+      Distance := Second^.Distance;
+      Condition := Second^.Condition;
+      Count := Second^.Count;
+      UnitValue := Second^.UnitValue;
+      ValueScore := Second^.Score;
+      Second := Second^.Next;
+    end;
+  Region := RegionHead;
+  for I := 0 to Integer(Header.RegionCount) - 1 do
+    with TRegions(Pointer(World.Lists[llRegions])^)[I] do
+    begin
+      Id := Region^.RegionId;
+      LandTileCount := Region^.LandTileCount;
+      CompositePercent := Region^.CompositePercent;
+      BoardTotal := Region^.Board1.Total;
+      Region := Region^.Next;
+    end;
+end;
+
+procedure RemoveBuiltChoices;
+var
+  Placement: PPlacementNode;
+  First: PFirstBuilding;
+  Second: PSecondBuilding;
+  Menu: BAUMENU.PBuildMenuState;
+  Before: Integer;
+
+  function Choices: Integer;
+  var
+    Mode: Integer;
+  begin
+    Result := 0;
+    for Mode := Low(Menu^.ChoiceCounts^) to High(Menu^.ChoiceCounts^) do Inc(Result, Menu^.ChoiceCounts^[Mode]);
+  end;
+
+  procedure Check(Kind: Byte);
+  begin
+    if (Kind <= LastBuildingKind) and
+      (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) then
+      BAUMENU.RemoveBuildMenuChoice(Kind, Menu^);
+  end;
+
+begin
+  Menu := BuildMenuFormPtr;
+  Before := Choices;
+  Placement := PlacementHead;
+  while Placement <> nil do
+  begin
+    Check(Placement^.Kind);
     Placement := Placement^.Next;
   end;
   First := FirstHead;
-  for I := 1 to Header.FirstCount do
+  while First <> nil do
   begin
-    BuildingData.X := First^.X;
-    BuildingData.Y := First^.Y;
-    BuildingData.Kind := First^.Kind;
-    BuildingData.Age := First^.Age;
-    BuildingData.Distance := First^.Distance;
-    BuildingData.Condition := First^.Condition;
-    BuildingData.Count := First^.Count;
-    BuildingData.UnitValue := First^.UnitValue;
-    BuildingData.ValueScore := First^.Score;
-    Write(BuildingData, SizeOf(BuildingData));
+    Check(First^.Kind);
     First := First^.Next;
   end;
   Second := SecondHead;
-  for I := 1 to Header.SecondCount do
+  while Second <> nil do
   begin
-    BuildingData.X := Second^.X;
-    BuildingData.Y := Second^.Y;
-    BuildingData.Kind := Second^.Kind;
-    BuildingData.Age := Second^.Age;
-    BuildingData.Distance := Second^.Distance;
-    BuildingData.Condition := Second^.Condition;
-    BuildingData.Count := Second^.Count;
-    BuildingData.UnitValue := Second^.UnitValue;
-    BuildingData.ValueScore := Second^.Score;
-    Write(BuildingData, SizeOf(BuildingData));
+    Check(Second^.Kind);
     Second := Second^.Next;
   end;
-  Region := RegionHead;
-  for I := 1 to Header.RegionCount do
+  if (Choices <> Before) and (Menu^.ActiveToolLayoutShown <> 0) then BAUMENU.RefreshBuildMenuForActiveTool(Menu^);
+end;
+
+procedure GrowPalms;
+var
+  Saved: LongInt;
+begin
+  Inc(Growths);
+  Saved := RandSeed;
+  RandSeed := GrowthSeed(Growths);
+  DATEN.UpdatePalmTreeGrowth;
+  RandSeed := Saved;
+end;
+
+function IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean;
+var
+  Grids: TLanGrids;
+  Grid: TLanGrid;
+  X, FirstX, LastX, Reach, First, Count, Cell: Integer;
+begin
+  Result := True;
+  with TWorldHeader(Pointer(Known.Header)^) do
+    if (Ledger.Balances[HumanCompanies] <> ActorLedgerAndWave.Balances[HumanCompanies]) or
+      (StatusSerial <> LanCompanyStatusSerial) or (Outcome <> LanOutcome) or
+      (StormSurge <> Byte(StormSurgeActive <> 0)) then Exit;
+  { Neither X nor Y is farther from the middle than half of both distances. }
+  Reach := (View.Sum + View.Difference) div 2 + ViewMargin;
+  if View.WholeMap then Reach := LanSide;
+  FirstX := MaxInt32(View.TileX - Reach, 0);
+  LastX := MinInt32(View.TileX + Reach, LastMapTileIndex);
+  First := MaxInt32(View.TileY - Reach, 0);
+  Count := MinInt32(View.TileY + Reach, LastMapTileIndex) - First + 1;
+  Grids := LiveGrids;
+  for Grid := Low(Grid) to Pred(lgRating) do
+    for X := FirstX to LastX do
+      if SameBytes(Known.Grids[Grid] + X * LanSide + First, Grids[Grid] + X * LanSide + First, Count) < Count then Exit;
+  if View.Ratings then
+    for X := FirstX to LastX do
+    begin
+      Cell := X * LanSide + First;
+      while SameBytes(Known.Grids[lgRating] + Cell, Grids[lgRating] + Cell, X * LanSide + First + Count - Cell) <
+        X * LanSide + First + Count - Cell do
+      begin
+        Inc(Cell, SameBytes(Known.Grids[lgRating] + Cell, Grids[lgRating] + Cell, X * LanSide + First + Count - Cell));
+        if not (Ord(Grids[lgStructure][Cell]) in DATEN.TerrainDisplayStructureKinds) and
+          (Ord(Known.Grids[lgRating][Cell]) div RatingStep <> Ord(Grids[lgRating][Cell]) div RatingStep) then Exit;
+        Inc(Cell);
+      end;
+    end;
+  Result := False;
+end;
+
+function IsHidden(X, Y: Integer): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to HiddenCount - 1 do Result := Result or (HiddenTiles[I].X = X) and (HiddenTiles[I].Y = Y);
+end;
+
+procedure HideFiguresAt(AtX, AtY, ForTicks: Integer);
+begin
+  if (HiddenCount = MaxHiddenTiles) or (ForTicks <= 0) then Exit;
+  with HiddenTiles[HiddenCount] do
   begin
-    RegionData.Id := Region^.RegionId;
-    RegionData.LandTileCount := Region^.LandTileCount;
-    RegionData.CompositePercent := Region^.CompositePercent;
-    RegionData.BoardTotal := Region^.Board1.Total;
-    Write(RegionData, SizeOf(RegionData));
-    Region := Region^.Next;
+    X := AtX;
+    Y := AtY;
+    Ticks := ForTicks;
   end;
-  Assert(Cursor = Length(Data) + 1);
+  Inc(HiddenCount);
+end;
+
+procedure ClearSlots(First, Last: Integer);
+begin
+  FillChar(Slots^[First], (Last - First + 1) * SizeOf(TObjectSlotView), 0);
 end;
 
 procedure RefreshWorldActors;
 var
   I: Integer;
 begin
-  FillChar(Slots^[FirstWorldActor], MaxWorldActors * SizeOf(TObjectSlotView), 0);
-  for I := 0 to High(ShownFigures) do
-    with ShownFigures[I], PActorStates(Slots)^[Slot] do
+  ClearSlots(FirstWorldActor, FirstDustSlot - 1);
+  ClearSlots(LastCommonSlot + 1, LastActorSlotIndex);
+  for I := 0 to ShownFigures.Count - 1 do
+    with ShownFigures.Items[I], PActorStates(Slots)^[Slot] do
     begin
-      Slots^[Slot].Kind := ShownFigures[I].Kind;
+      if (HiddenCount > 0) and IsHidden(Parts[fpTileX], Parts[fpTileY]) then Continue;
+      Slots^[Slot].Kind := ShownFigures.Items[I].Kind;
       Visible := 1;
       SkipOcclusionAndTileCleanup := SkipOcclusion;
       KindSpecificValue := Value;
@@ -439,73 +592,55 @@ begin
   ANIM.RefreshActorsForViewRotation;
 end;
 
-procedure ListChangedTiles(const Before, After: TWorldMap; Changes: TLanCoder);
+procedure KeepDust(Ticks: Integer);
 var
-  I: Integer;
+  Slot, Kept: Integer;
 begin
-  WorldTileCount := Changes.ChangedCellCount;
-  if Length(WorldTiles) < WorldTileCount then SetLength(WorldTiles, WorldTileCount);
-  for I := 0 to WorldTileCount - 1 do
-    with WorldTiles[I] do
+  Kept := FirstDustSlot;
+  for Slot := FirstWorldActor to FirstDustSlot - 1 do
+    if Slots^[Slot].Kind = DemolitionActorKind then
     begin
-      X := Changes.ChangedCells[I] div LanSide;
-      Y := Changes.ChangedCells[I] mod LanSide;
-      Terrain := (Before.Height[X, Y] <> After.Height[X, Y]) or (Before.Ground[X, Y] <> After.Ground[X, Y]) or
-        (Before.Slope[X, Y] <> After.Slope[X, Y]);
-      RatingOnly := not Terrain and (Before.Structure[X, Y] = After.Structure[X, Y]) and
-        (Before.Variant[X, Y] = After.Variant[X, Y]) and (Before.Owner[X, Y] = After.Owner[X, Y]);
+      HideFiguresAt(Slots^[Slot].TileX, Slots^[Slot].TileY, Ticks);
+      while (Kept <= LastCommonSlot) and (Slots^[Kept].Kind <> 0) do Inc(Kept);
+      if Kept <= LastCommonSlot then Slots^[Kept] := Slots^[Slot];
+      Slots^[Slot].Kind := 0;
     end;
+  RefreshWorldActors;
 end;
 
-{ True if the lists hold the same buildings in the same places and no other building came or went on the map. }
-function SameBuildings(const Data, Previous: AnsiString; Changes: TLanCoder): Boolean;
+procedure AdvanceOwnFigures;
 var
-  Header, Before: ^TWorldHeader;
-  Grids, OldGrids: PWorldMap;
-  I, X, Y, Cursor: Integer;
-
-  function SameKeys(Count, RecordBytes, KeyBytes: Integer): Boolean;
-  var
-    I: Integer;
-  begin
-    Result := False;
-    for I := 1 to Count do
-    begin
-      if not CompareMem(@Data[Cursor], @Previous[Cursor], KeyBytes) then Exit;
-      Inc(Cursor, RecordBytes);
-    end;
-    Result := True;
-  end;
-
+  I, Slot, Left: Integer;
 begin
-  Result := False;
-  Header := @Data[1];
-  Before := @Previous[1];
-  if not CompareMem(@Header^.PlacementCount, @Before^.PlacementCount, SizeOf(TLanCounts)) then Exit;
-  Grids := @Data[1 + SizeOf(TWorldHeader)];
-  OldGrids := @Previous[1 + SizeOf(TWorldHeader)];
-  for I := 0 to Changes.ChangedCellCount - 1 do
+  for Slot := LastReservedActorSlot + 1 to FirstWorldActor - 1 do OBJEKT.AdvanceActorSlotState(Slot);
+  for Slot := FirstDustSlot to LastCommonSlot do
+    if Slots^[Slot].Kind = DemolitionActorKind then OBJEKT.AdvanceActorSlotState(Slot)
+    else Slots^[Slot].Kind := 0;
+  Left := 0;
+  for I := 0 to HiddenCount - 1 do
   begin
-    X := Changes.ChangedCells[I] div LanSide;
-    Y := Changes.ChangedCells[I] mod LanSide;
-    if (Grids^.Structure[X, Y] <> OldGrids^.Structure[X, Y]) and
-      not ((Grids^.Structure[X, Y] in DATEN.TerrainDisplayStructureKinds) and
-      (OldGrids^.Structure[X, Y] in DATEN.TerrainDisplayStructureKinds)) then Exit;
-    { The variant tells which part of the building a tile holds. }
-    if not (Grids^.Structure[X, Y] in DATEN.TerrainDisplayStructureKinds) and
-      (Grids^.Variant[X, Y] <> OldGrids^.Variant[X, Y]) then Exit;
+    HiddenTiles[Left] := HiddenTiles[I];
+    Dec(HiddenTiles[Left].Ticks);
+    if HiddenTiles[Left].Ticks > 0 then Inc(Left);
   end;
-  if Changes.ListsChanged then
-  begin
-    Cursor := 1 + SizeOf(TWorldHeader) + SizeOf(TWorldMap);
-    { Each record starts with its place. The kind follows it, in a placement after the ticks. }
-    for I := 0 to Integer(Header^.PlacementCount) - 1 do
-      if Data[Cursor + I * SizeOf(TPlacement) + 6] <> Previous[Cursor + I * SizeOf(TPlacement) + 6] then Exit;
-    if not SameKeys(Header^.PlacementCount, SizeOf(TPlacement), 4) or
-      not SameKeys(Integer(Header^.FirstCount) + Header^.SecondCount, SizeOf(TBuilding), 5) or
-      not SameKeys(Header^.RegionCount, SizeOf(TRegion), 2) then Exit;
-  end;
-  Result := True;
+  HiddenCount := Left;
+end;
+
+procedure ShowDate(DaysAhead: Integer);
+var
+  Calendar: PCalendarFieldsView;
+  Date: TCalendarFieldsView;
+  I: Integer;
+begin
+  Calendar := PCalendarFieldsView(GameCalendar);
+  Date := Calendar^;
+  Date.Day := HostDay;
+  Date.Month := HostMonth;
+  Date.Year := HostYear;
+  for I := 1 to DaysAhead do GFX.AdvanceCalendarDay(Date);
+  if (Calendar^.Day = Date.Day) and (Calendar^.Month = Date.Month) and (Calendar^.Year = Date.Year) then Exit;
+  Calendar^ := Date;
+  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(GameCalendar)^));
 end;
 
 { The values with which turning the map looks up a figure's place and picture. }
@@ -532,35 +667,130 @@ begin
   end;
 end;
 
-function ShowFigures(const Figures: TLanFigures): Boolean;
+function ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean;
 var
-  I: Integer;
-begin
-  Result := True;
-  for I := 0 to High(Figures) do Result := Result and ValidFigure(Figures[I]);
-  if Result then
+  I, Count: Integer;
+
+  procedure Take(const Figure: TLanFigure; Good: Boolean);
   begin
-    ShownFigures := Figures;
-    RefreshWorldActors;
-    for I := 0 to High(Figures) do
-      with Slots^[Figures[I].Slot] do
-        Result := Result and (SpriteIndex <= LastActorSprite) and
-          (SmallInt(TileX) >= -LastMapTileIndex) and (SmallInt(TileX) <= 2 * LastMapTileIndex) and
-          (SmallInt(TileY) >= -LastMapTileIndex) and (SmallInt(TileY) <= 2 * LastMapTileIndex);
+    if Good then
+    begin
+      ShownFigures.Items[Count] := Figure;
+      Inc(Count);
+    end
+    else Slots^[Figure.Slot].Kind := 0;
   end;
-  if Result then Exit;
-  WorldError := 'figure';
-  ShownFigures := nil;
+
+begin
+  Count := 0;
+  for I := 0 to Figures.Count - 1 do Take(Figures.Items[I], ValidFigure(Figures.Items[I]));
+  ShownFigures.Count := Count;
   RefreshWorldActors;
+  Count := 0;
+  for I := 0 to ShownFigures.Count - 1 do
+    with Slots^[ShownFigures.Items[I].Slot] do
+      Take(ShownFigures.Items[I], (SpriteIndex <= LastActorSprite) and
+        (SmallInt(TileX) >= -LastMapTileIndex) and (SmallInt(TileX) <= 2 * LastMapTileIndex) and
+        (SmallInt(TileY) >= -LastMapTileIndex) and (SmallInt(TileY) <= 2 * LastMapTileIndex));
+  ShownFigures.Count := Count;
+  Result := Foreseen or (Count = Figures.Count);
+  if not Result then WorldError := 'figure';
 end;
 
-function ApplyWorld(const Data, Previous: AnsiString; Changes: TLanCoder): Boolean;
+{ Lists the changed cells as WorldTiles. }
+procedure ListChangedTiles(const Old, New: TLanGrids; Count: Integer);
 var
-  Before: TWorldHeader;
-  SameKeys: Boolean;
-  Header: TWorldHeader;
+  I, Cell: Integer;
+begin
+  WorldTileCount := Count;
+  if Length(WorldTiles) < Count then SetLength(WorldTiles, Count);
+  for I := 0 to Count - 1 do
+    with WorldTiles[I] do
+    begin
+      Cell := ChangedCells[I];
+      X := Cell div LanSide;
+      Y := Cell mod LanSide;
+      Height := Old[lgHeight][Cell] <> New[lgHeight][Cell];
+      RatingOnly := not Height and (Old[lgGround][Cell] = New[lgGround][Cell]) and (Old[lgSlope][Cell] = New[lgSlope][Cell]) and
+        (Old[lgStructure][Cell] = New[lgStructure][Cell]) and (Old[lgVariant][Cell] = New[lgVariant][Cell]) and (Old[lgOwner][Cell] = New[lgOwner][Cell]);
+    end;
+end;
+
+{ True if the lists hold the same buildings in the same places and no other building came or went on the map. }
+function SameBuildings(const Old, New: TLanWorld; ChangedCount: Integer): Boolean;
+var
+  I, Cell: Integer;
+  Counts: TLanCounts;
+
+  function Terrain(const World: TLanWorld): Boolean;
+  begin
+    Result := Ord(World.Grids[lgStructure][Cell]) in DATEN.TerrainDisplayStructureKinds;
+  end;
+
+  function SameKeys(List: TLanList; Bytes: Integer): Boolean;
+  var
+    I: Integer;
+  begin
+    Result := False;
+    for I := 0 to Integer(Counts[List]) - 1 do
+      if SameBytes(Old.Lists[List] + I * LanRecordBytes[List], New.Lists[List] + I * LanRecordBytes[List], Bytes) < Bytes then
+        Exit;
+    Result := True;
+  end;
+
+begin
+  Result := False;
+  Move(TWorldHeader(Pointer(New.Header)^).PlacementCount, Counts, SizeOf(Counts));
+  if not CompareMem(@TWorldHeader(Pointer(Old.Header)^).PlacementCount, @Counts, SizeOf(Counts)) then Exit;
+  for I := 0 to ChangedCount - 1 do
+  begin
+    Cell := ChangedCells[I];
+    if Terrain(New) then
+    begin
+      if not Terrain(Old) then Exit;
+    end
+    { The variant tells which part of the building a tile holds. }
+    else if (Old.Grids[lgStructure][Cell] <> New.Grids[lgStructure][Cell]) or
+      (Old.Grids[lgVariant][Cell] <> New.Grids[lgVariant][Cell]) then Exit;
+  end;
+  { Each record starts with its place. The kind follows it, in a placement after the ticks. }
+  for I := 0 to Integer(Counts[llPlacements]) - 1 do
+    if TPlacements(Pointer(Old.Lists[llPlacements])^)[I].Kind <> TPlacements(Pointer(New.Lists[llPlacements])^)[I].Kind then
+      Exit;
+  Result := SameKeys(llPlacements, 4) and SameKeys(llFirst, 5) and SameKeys(llSecond, 5) and SameKeys(llRegions, 2);
+end;
+
+{ Before the new map is there: dust where a building goes. }
+procedure RemoveOldBuildings(const New: TLanGrids; ChangedCount: Integer);
+var
+  I, X, Y, Old: Integer;
+  Dust: Boolean;
+begin
+  Dust := False;
+  for I := 0 to ChangedCount - 1 do
+  begin
+    X := ChangedCells[I] div LanSide;
+    Y := ChangedCells[I] mod LanSide;
+    Old := StructureTileKindMap^[X, Y];
+    if (Old in DATEN.TerrainDisplayStructureKinds) or
+      not (Ord(New[lgStructure][ChangedCells[I]]) in DATEN.TerrainDisplayStructureKinds) then Continue;
+    { The dust of a building covers all of it. }
+    if (Old = ConstructionSiteTileKind) or (TileVisualVariantMap^[X, Y] mod
+      GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Old].VariantSpan = 0) then
+    begin
+      ANIM.ClearTileActorsAndSpawnDemolition(Y, X);
+      Dust := True;
+    end;
+  end;
+  if Dust then KeepDust(0);
+end;
+
+function ApplyWorld(const World: TLanWorld): Boolean;
+var
+  Live: TLanWorld;
+  Header, Before: ^TWorldHeader;
   Grids: PWorldMap;
-  Calendar: PCalendarFieldsView;
+  SameKeys, NewRegions: Boolean;
   Finance: PFinanceWindowStateView;
   Placement, Placements: PPlacementNode;
   First, FirstList: PFirstBuilding;
@@ -570,20 +800,14 @@ var
   PlacementLink: PPlacementLink;
   FirstLink: PFirstBuildingLink;
   SecondLink: PSecondBuildingLink;
-  PlacementData: TPlacement;
-  BuildingData: TBuilding;
-  RegionData: TRegion;
+  PlacementData: ^TPlacements;
+  FirstData, SecondData: ^TBuildings;
+  RegionData: ^TRegions;
   Coverage, RegionIds: PTileByteGrid;
-  I, X, Y, Cell, Cursor, NodeStart, Kind, ClassId, Width, Height, CellOffset, OriginX, OriginY: Integer;
-  Counts, Series, Sample: Integer;
+  I, X, Y, Kind, ClassId, Width, Height, CellOffset, OriginX, OriginY: Integer;
+  ChangedCount, Series, Sample: Integer;
 
-  procedure Read(var Value; Bytes: Integer);
-  begin
-    Move(Data[Cursor], Value, Bytes);
-    Inc(Cursor, Bytes);
-  end;
-
-  procedure FillFirst(var Node: TFirstBuilding);
+  procedure FillFirst(var Node: TFirstBuilding; const BuildingData: TBuilding);
   begin
     Node.X := BuildingData.X;
     Node.Y := BuildingData.Y;
@@ -596,7 +820,7 @@ var
     Node.Score := BuildingData.ValueScore;
   end;
 
-  procedure FillSecond(var Node: TSecondBuilding);
+  procedure FillSecond(var Node: TSecondBuilding; const BuildingData: TBuilding);
   begin
     Node.X := BuildingData.X;
     Node.Y := BuildingData.Y;
@@ -609,7 +833,7 @@ var
     Node.Score := BuildingData.ValueScore;
   end;
 
-  procedure FillRegion(var Node: TRegionState);
+  procedure FillRegion(var Node: TRegionState; const RegionData: TRegion);
   begin
     Node.RegionId := RegionData.Id;
     Node.LandTileCount := RegionData.LandTileCount;
@@ -657,86 +881,86 @@ var
     Result := True;
   end;
 
+  function ValidBuildingData(const Building: TBuilding; Second: Boolean): Boolean;
+  begin
+    Result := False;
+    with Building do
+    begin
+      if (X > LastMapTileIndex) or (Y > LastMapTileIndex) or not ValidBuilding(Kind) then Exit;
+      if (Grids^.Structure[X, Y] <> Kind) or (Coverage^[X, Y] <> 0) then Exit;
+      ClassId := GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID;
+      if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
+      ClassId := ClassCategories[ClassId];
+      if Second then Result := (ClassId in [1, 2]) and (Count >= 0) and (Count <= 255)
+      else Result := ClassId = 0;
+      Coverage^[X, Y] := 2;
+    end;
+  end;
+
 begin
   Result := False;
   WorldError := 'header';
-  if Length(Data) < SizeOf(Header) + SizeOf(TWorldMap) then Exit;
-  Cursor := 1;
-  Read(Header, SizeOf(Header));
-  if (Header.Version <> WorldVersion) or (Length(Data) <> WorldBytes(Header)) or
-    (Header.ActiveCompany < 1) or (Header.ActiveCompany > 2) or (Header.Outcome > 3) or
-    (Header.CompanyCount < 2) or (Header.CompanyCount > 8) or (Header.StormSurge > 1) or (Header.Locale > 3) or
-    (Header.Month < 1) or (Header.Month > 12) or (Header.Day < 1) or (Header.Day > 31) or
-    (Integer(Header.RegionCount) > High(SmallInt)) or
-    (Integer(Header.FirstCount) + Header.SecondCount + Header.PlacementCount > MaxWorldNodes) then Exit;
+  Header := Pointer(World.Header);
+  Grids := Pointer(World.Grids[lgHeight]); { the coder keeps the grids as TWorldMap has them }
+  PlacementData := Pointer(World.Lists[llPlacements]);
+  FirstData := Pointer(World.Lists[llFirst]);
+  SecondData := Pointer(World.Lists[llSecond]);
+  RegionData := Pointer(World.Lists[llRegions]);
+  if (Header^.Version <> WorldVersion) or
+    (Header^.GuestCompany < 1) or (Header^.GuestCompany > 2) or (Header^.Outcome > 3) or
+    (Header^.CompanyCount < Header^.GuestCompany) or (Header^.CompanyCount > 8) or (Header^.StormSurge > 1) or (Header^.Locale > 3) or
+    (Header^.Month < 1) or (Header^.Month > 12) or (Header^.Day < 1) or (Header^.Day > 31) or
+    (Integer(Header^.RegionCount) > High(SmallInt)) or
+    (Integer(Header^.FirstCount) + Header^.SecondCount + Header^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
-  if Header.StatusCode = $FFFF then
+  if Header^.StatusCode = $FFFF then
   begin
-    if (Header.StatusTileX > LastMapTileIndex) or (Header.StatusTileY > LastMapTileIndex) then Exit;
+    if (Header^.StatusTileX > LastMapTileIndex) or (Header^.StatusTileY > LastMapTileIndex) then Exit;
   end
-  else if Header.StatusCode > High(TStatusMessageTable) then Exit;
+  else if Header^.StatusCode > High(TStatusMessageTable) then Exit;
   for I := 1 to 8 do
   begin
-    if (Header.OwnerColors[I] < 1) or (Header.OwnerColors[I] > 8) then
+    if (Header^.OwnerColors[I] < 1) or (Header^.OwnerColors[I] > 8) then
     begin
-      WorldError := 'company color ' + IntToStr(I) + '=' + IntToStr(Header.OwnerColors[I]);
+      WorldError := 'company color ' + IntToStr(I) + '=' + IntToStr(Header^.OwnerColors[I]);
       Exit;
     end;
-    if (Ord(Header.PlayerNames[I][0]) > 32) or (Header.AdvertisingLevels[I] > 7) then
+    if (Ord(Header^.PlayerNames[I][0]) > 32) or (Header^.AdvertisingLevels[I] > 7) then
     begin
       WorldError := 'company details ' + IntToStr(I);
       Exit;
     end;
   end;
+  for I := 1 to 2 do
+    if Ord(Header^.LanNames[I][0]) >= SizeOf(Header^.LanNames[I]) then Exit;
   WorldError := 'renovation period';
   for I := 0 to 1 do
-    if Header.Renovation[I] > 5 then Exit;
+    if Header^.Renovation[I] > 5 then Exit;
   WorldError := 'finance history';
-  for I := Low(Header.History) to High(Header.History) do
-    with Header.History[I] do
+  for I := Low(Header^.History) to High(Header^.History) do
+    with Header^.History[I] do
     begin
       if (Count > 120) or (First >= 120) or (MaxValue < MinValue) then Exit;
-      for Series := 1 to Header.CompanyCount do
+      for Series := 1 to Header^.CompanyCount do
         for Sample := 0 to Integer(Count) - 1 do
           if (Rows[(First + Sample) mod 120, Series] < MinValue) or
             (Rows[(First + Sample) mod 120, Series] > MaxValue) then Exit;
     end;
-  WorldRulesChanged := True;
-  if Previous <> '' then
-  begin
-    Move(Previous[1], Before, SizeOf(Before));
-    WorldRulesChanged := not CompareMem(@Before.Rules, @Header.Rules, SizeOf(Header.Rules));
-  end;
+  { The host chose what the guest plays. }
+  ActiveCompany := Header^.GuestCompany;
+  LanCoop := ActiveCompany = 1;
+  CaptureWorld(Live);
+  Before := Pointer(Live.Header);
+  ActorSlotHighWater := LastCommonSlot; { dust finds a free slot behind the host's figures }
+  WorldRulesChanged := not CompareMem(@Before^.Rules, @Header^.Rules, SizeOf(Header^.Rules));
   WorldError := 'game data';
-  if WorldRulesChanged and not ValidRules(Header.Rules) then Exit;
+  if WorldRulesChanged and not ValidRules(Header^.Rules) then Exit;
 
-  Grids := PWorldMap(@Data[Cursor]);
-  Inc(Cursor, SizeOf(TWorldMap));
-  NodeStart := Cursor;
-  SameKeys := False;
-  WorldMapChanged := True;
-  WorldBalanceChanged := True;
-  WorldDateChanged := True;
-  WorldFinanceChanged := True;
-  WorldTileCount := 0;
-  if Previous <> '' then
+  ChangedCount := ListChangedCells(Live.Grids, World.Grids, ChangedCells);
+  for I := 0 to ChangedCount - 1 do
   begin
-    SameKeys := SameBuildings(Data, Previous, Changes);
-    WorldDateChanged := (Before.Day <> Header.Day) or (Before.Month <> Header.Month) or (Before.Year <> Header.Year);
-    WorldBalanceChanged := Before.Ledger.Balances[ActiveCompany] <> Header.Ledger.Balances[ActiveCompany];
-    WorldMapChanged := (Before.StormSurge <> Header.StormSurge) or
-      not CompareMem(@Before.OwnerColors, @Header.OwnerColors, SizeOf(Header.OwnerColors));
-    ListChangedTiles(PWorldMap(@Previous[SizeOf(Header) + 1])^, Grids^, Changes);
-    WorldFinanceChanged := WorldDateChanged or (Before.ActiveCompany <> Header.ActiveCompany) or
-      not CompareMem(@Before.Ledger, @Header.Ledger, Integer(@Header.PlacementCount) - Integer(@Header.Ledger));
-  end;
-  { The first world lists no changes. }
-  if Previous = '' then Counts := LanCells else Counts := Changes.ChangedCellCount;
-  for I := 0 to Counts - 1 do
-  begin
-    if Previous = '' then Cell := I else Cell := Changes.ChangedCells[I];
-    X := Cell div LanSide;
-    Y := Cell mod LanSide;
+    X := ChangedCells[I] div LanSide;
+    Y := ChangedCells[I] mod LanSide;
     if not ValidGridCell then
     begin
       WorldError := 'tile ' + IntToStr(X) + ',' + IntToStr(Y) + ' ground=' + IntToStr(Grids^.Ground[X, Y]) +
@@ -745,12 +969,17 @@ begin
       Exit;
     end;
   end;
-  if Changes.MapChanged or not SameKeys then
+  ListChangedTiles(Live.Grids, World.Grids, ChangedCount);
+  WorldMapChanged := (Before^.StormSurge <> Header^.StormSurge) or (ChangedCount > ManyTiles) or
+    not CompareMem(@Before^.OwnerColors, @Header^.OwnerColors, SizeOf(Header^.OwnerColors));
+  SameKeys := SameBuildings(Live, World, ChangedCount);
+  NewRegions := SameBytes(Live.Regions, World.Regions, LanRegionBytes) < LanRegionBytes;
+  if NewRegions or not SameKeys then
   begin
     WorldError := 'region grid';
     for X := 0 to LastHalfTileIndex do
       for Y := 0 to LastMapTileIndex do
-        if (Grids^.Region[X, Y] > Header.RegionCount) and (Grids^.Region[X, Y] <> $FFFF) then Exit;
+        if (Grids^.Region[X, Y] > Header^.RegionCount) and (Grids^.Region[X, Y] <> $FFFF) then Exit;
   end;
 
   if not SameKeys then
@@ -762,38 +991,22 @@ begin
       FillChar(Coverage^, SizeOf(TTileByteGrid), 0);
       FillChar(RegionIds^, SizeOf(TTileByteGrid), 0);
       WorldError := 'placement';
-      for I := 1 to Header.PlacementCount do
+      for I := 0 to Integer(Header^.PlacementCount) - 1 do
       begin
-        Read(PlacementData, SizeOf(PlacementData));
-        if not ValidBuilding(PlacementData.Kind) then Exit;
-        Width := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PlacementData.Kind].Width;
-        Height := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PlacementData.Kind].Height;
-        if (Integer(PlacementData.X) + Width - 1 > LastMapTileIndex) or
-          (Integer(PlacementData.Y) + Height - 1 > LastMapTileIndex) then Exit;
-        for X := PlacementData.X to Integer(PlacementData.X) + Width - 1 do
-          for Y := PlacementData.Y to Integer(PlacementData.Y) + Height - 1 do
+        if not ValidBuilding(PlacementData^[I].Kind) then Exit;
+        Width := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PlacementData^[I].Kind].Width;
+        Height := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PlacementData^[I].Kind].Height;
+        if (Integer(PlacementData^[I].X) + Width - 1 > LastMapTileIndex) or
+          (Integer(PlacementData^[I].Y) + Height - 1 > LastMapTileIndex) then Exit;
+        for X := PlacementData^[I].X to Integer(PlacementData^[I].X) + Width - 1 do
+          for Y := PlacementData^[I].Y to Integer(PlacementData^[I].Y) + Height - 1 do
             if Grids^.Structure[X, Y] = ConstructionSiteTileKind then Coverage^[X, Y] := 1;
       end;
       WorldError := 'building';
-      Counts := Integer(Header.FirstCount) + Header.SecondCount;
-      for I := 1 to Counts do
-      begin
-        Read(BuildingData, SizeOf(BuildingData));
-        with BuildingData do
-        begin
-          if (X > LastMapTileIndex) or (Y > LastMapTileIndex) or not ValidBuilding(Kind) then Exit;
-          if (Grids^.Structure[X, Y] <> Kind) or (Coverage^[X, Y] <> 0) then Exit;
-          ClassId := GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID;
-          if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
-          ClassId := ClassCategories[ClassId];
-          if I <= Header.FirstCount then
-          begin
-            if ClassId <> 0 then Exit;
-          end
-          else if (ClassId < 1) or (ClassId > 2) or (Count < 0) or (Count > 255) then Exit;
-          Coverage^[X, Y] := 2;
-        end;
-      end;
+      for I := 0 to Integer(Header^.FirstCount) - 1 do
+        if not ValidBuildingData(FirstData^[I], False) then Exit;
+      for I := 0 to Integer(Header^.SecondCount) - 1 do
+        if not ValidBuildingData(SecondData^[I], True) then Exit;
       WorldError := 'building coverage';
       for X := 0 to LastMapTileIndex do
         for Y := 0 to LastMapTileIndex do
@@ -821,12 +1034,11 @@ begin
           end;
         end;
       WorldError := 'region';
-      for I := 1 to Header.RegionCount do
+      for I := 0 to Integer(Header^.RegionCount) - 1 do
       begin
-        Read(RegionData, SizeOf(RegionData));
-        if (RegionData.Id = 0) or (RegionData.Id > Header.RegionCount) then Exit;
-        X := RegionData.Id div (LastMapTileIndex + 1);
-        Y := RegionData.Id mod (LastMapTileIndex + 1);
+        if (RegionData^[I].Id = 0) or (RegionData^[I].Id > Header^.RegionCount) then Exit;
+        X := RegionData^[I].Id div (LastMapTileIndex + 1);
+        Y := RegionData^[I].Id mod (LastMapTileIndex + 1);
         if RegionIds^[X, Y] <> 0 then Exit;
         RegionIds^[X, Y] := 1;
       end;
@@ -836,58 +1048,54 @@ begin
     end;
   end;
 
+  RemoveOldBuildings(World.Grids, ChangedCount);
   if not SameKeys then
   begin
     { Allocate replacement lists before changing the live world. }
-    Cursor := NodeStart;
     Placements := nil;
     FirstList := nil;
     SecondList := nil;
     Regions := nil;
     try
       PlacementLink := @Placements;
-      for I := 1 to Header.PlacementCount do
+      for I := 0 to Integer(Header^.PlacementCount) - 1 do
       begin
-        Read(PlacementData, SizeOf(PlacementData));
         New(Placement);
         FillChar(Placement^, SizeOf(TPlacementNode), 0);
         PlacementLink^ := Placement;
         PlacementLink := @Placement^.Next;
-        Placement^.CellX := PlacementData.X;
-        Placement^.CellY := PlacementData.Y;
-        Placement^.TicksRemaining := PlacementData.Ticks;
-        Placement^.Kind := PlacementData.Kind;
-        Placement^.CategoryIndex := PlacementData.Category;
+        Placement^.CellX := PlacementData^[I].X;
+        Placement^.CellY := PlacementData^[I].Y;
+        Placement^.TicksRemaining := PlacementData^[I].Ticks;
+        Placement^.Kind := PlacementData^[I].Kind;
+        Placement^.CategoryIndex := PlacementData^[I].Category;
       end;
       FirstLink := @FirstList;
-      for I := 1 to Header.FirstCount do
+      for I := 0 to Integer(Header^.FirstCount) - 1 do
       begin
-        Read(BuildingData, SizeOf(BuildingData));
         New(First);
         FillChar(First^, SizeOf(TFirstBuilding), 0);
         FirstLink^ := First;
         FirstLink := @First^.Next;
-        FillFirst(First^);
+        FillFirst(First^, FirstData^[I]);
       end;
       SecondLink := @SecondList;
-      for I := 1 to Header.SecondCount do
+      for I := 0 to Integer(Header^.SecondCount) - 1 do
       begin
-        Read(BuildingData, SizeOf(BuildingData));
         New(Second);
         FillChar(Second^, SizeOf(TSecondBuilding), 0);
         SecondLink^ := Second;
         SecondLink := @Second^.Next;
-        FillSecond(Second^);
+        FillSecond(Second^, SecondData^[I]);
       end;
       RegionLink := @Regions;
-      for I := 1 to Header.RegionCount do
+      for I := 0 to Integer(Header^.RegionCount) - 1 do
       begin
-        Read(RegionData, SizeOf(RegionData));
         New(Region);
         FillChar(Region^, SizeOf(TRegionState), 0);
         RegionLink^ := Region;
         RegionLink := @Region^.Next;
-        FillRegion(Region^);
+        FillRegion(Region^, RegionData^[I]);
       end;
 
       FreeRegionList;
@@ -902,10 +1110,10 @@ begin
       FirstList := nil;
       SecondList := nil;
       Placements := nil;
-      HighestRegionId := Header.RegionCount;
-      FirstRegionChildCount := Header.FirstCount;
-      SecondRegionChildCount := Header.SecondCount;
-      PlacementNodeCount := Header.PlacementCount;
+      HighestRegionId := Header^.RegionCount;
+      FirstRegionChildCount := Header^.FirstCount;
+      SecondRegionChildCount := Header^.SecondCount;
+      PlacementNodeCount := Header^.PlacementCount;
     finally
       while Placements <> nil do
       begin
@@ -934,106 +1142,89 @@ begin
     end;
   end;
 
-  if SameKeys and Changes.ListsChanged then
+  if SameKeys then
   begin
-    Cursor := NodeStart;
     Placement := PlacementHead;
-    for I := 1 to Header.PlacementCount do
+    for I := 0 to Integer(Header^.PlacementCount) - 1 do
     begin
-      Read(PlacementData, SizeOf(PlacementData));
-      Placement^.TicksRemaining := PlacementData.Ticks;
-      Placement^.CategoryIndex := PlacementData.Category;
+      Placement^.TicksRemaining := PlacementData^[I].Ticks;
+      Placement^.CategoryIndex := PlacementData^[I].Category;
       Placement := Placement^.Next;
     end;
     First := FirstHead;
-    for I := 1 to Header.FirstCount do
+    for I := 0 to Integer(Header^.FirstCount) - 1 do
     begin
-      Read(BuildingData, SizeOf(BuildingData));
-      FillFirst(First^);
+      FillFirst(First^, FirstData^[I]);
       First := First^.Next;
     end;
     Second := SecondHead;
-    for I := 1 to Header.SecondCount do
+    for I := 0 to Integer(Header^.SecondCount) - 1 do
     begin
-      Read(BuildingData, SizeOf(BuildingData));
-      FillSecond(Second^);
+      FillSecond(Second^, SecondData^[I]);
       Second := Second^.Next;
     end;
     Region := RegionHead;
-    for I := 1 to Header.RegionCount do
+    for I := 0 to Integer(Header^.RegionCount) - 1 do
     begin
-      Read(RegionData, SizeOf(RegionData));
-      FillRegion(Region^);
+      FillRegion(Region^, RegionData^[I]);
       Region := Region^.Next;
     end;
   end;
 
-  if Previous = '' then
+  for I := 0 to ChangedCount - 1 do
   begin
-    TerrainHeightMap^ := Grids^.Height;
-    TerrainBaseKindMap^ := Grids^.Ground;
-    StructureTileKindMap^ := Grids^.Structure;
-    TerrainSlopeKindMap^ := Grids^.Slope;
-    TileVisualVariantMap^ := Grids^.Variant;
-    TileOwnerIdMap^ := Grids^.Owner;
-    TileRatingMap^ := Grids^.Rating;
-  end
-  else
-    for I := 0 to Changes.ChangedCellCount - 1 do
-    begin
-      X := Changes.ChangedCells[I] div LanSide;
-      Y := Changes.ChangedCells[I] mod LanSide;
-      TerrainHeightMap^[X, Y] := Grids^.Height[X, Y];
-      TerrainBaseKindMap^[X, Y] := Grids^.Ground[X, Y];
-      StructureTileKindMap^[X, Y] := Grids^.Structure[X, Y];
-      TerrainSlopeKindMap^[X, Y] := Grids^.Slope[X, Y];
-      TileVisualVariantMap^[X, Y] := Grids^.Variant[X, Y];
-      TileOwnerIdMap^[X, Y] := Grids^.Owner[X, Y];
-      TileRatingMap^[X, Y] := Grids^.Rating[X, Y];
-    end;
-  if Changes.MapChanged then
+    X := ChangedCells[I] div LanSide;
+    Y := ChangedCells[I] mod LanSide;
+    TerrainHeightMap^[X, Y] := Grids^.Height[X, Y];
+    TerrainBaseKindMap^[X, Y] := Grids^.Ground[X, Y];
+    StructureTileKindMap^[X, Y] := Grids^.Structure[X, Y];
+    TerrainSlopeKindMap^[X, Y] := Grids^.Slope[X, Y];
+    TileVisualVariantMap^[X, Y] := Grids^.Variant[X, Y];
+    TileOwnerIdMap^[X, Y] := Grids^.Owner[X, Y];
+    TileRatingMap^[X, Y] := Grids^.Rating[X, Y];
+  end;
+  if SameBytes(Live.Coarse, World.Coarse, LanCoarseBytes) < LanCoarseBytes then CoarseMapValues^ := Grids^.Coarse;
+  if NewRegions then
   begin
-    CoarseMapValues^ := Grids^.Coarse;
     TileRegionIdHalfMap^ := Grids^.Region;
     for X := 0 to LastHalfTileIndex do
       for Y := 0 to LastMapTileIndex do
         if TileRegionIdHalfMap^[X, Y] = $FFFF then TileRegionIdHalfMap^[X, Y] := 0;
   end;
-  HostActiveCompany := Header.ActiveCompany;
-  WorldStatusLocale := Header.Locale;
-  WorldStatus := Header.StatusText;
-  WorldStatusSerial := Header.StatusSerial;
-  WorldStatusCode := Header.StatusCode;
-  WorldStatusTileX := Header.StatusTileX;
-  WorldStatusTileY := Header.StatusTileY;
-  LanOutcome := Header.Outcome;
-  ActorCountBytes[LastConfiguredActorIndex] := Header.CompanyCount;
-  ActorCountBytes[ComputerOpponentCountIndex] := Header.CompanyCount - 2;
-  StormSurgeActive := Header.StormSurge;
-  Calendar := PCalendarFieldsView(GameCalendar);
-  Calendar^.Day := Header.Day;
-  Calendar^.Month := Header.Month;
-  Calendar^.Year := Header.Year;
-  for I := 1 to 8 do OwnerColorState.PlayerColorOrder[I - 1] := Header.OwnerColors[I];
+  for I := 1 to 2 do DATEN.LanNames[I] := Header^.LanNames[I];
+  WorldStatusLocale := Header^.Locale;
+  WorldStatus := Header^.StatusText;
+  WorldStatusSerial := Header^.StatusSerial;
+  WorldStatusCode := Header^.StatusCode;
+  WorldStatusTileX := Header^.StatusTileX;
+  WorldStatusTileY := Header^.StatusTileY;
+  LanOutcome := Header^.Outcome;
+  ActorCountBytes[LastConfiguredActorIndex] := Header^.CompanyCount;
+  ActorCountBytes[ComputerOpponentCountIndex] := Header^.CompanyCount - HumanCompanies;
+  StormSurgeActive := Header^.StormSurge;
+  HostDay := Header^.Day;
+  HostMonth := Header^.Month;
+  HostYear := Header^.Year;
+  for I := 1 to 8 do OwnerColorState.PlayerColorOrder[I - 1] := Header^.OwnerColors[I];
   for I := 1 to 8 do
   begin
-    TileOwnerDisplayNames[I] := Header.PlayerNames[I];
+    TileOwnerDisplayNames[I] := Header^.PlayerNames[I];
     PlayerNames[I - 1] := TileOwnerDisplayNames[I];
   end;
-  ActorLedgerAndWave.Balances := Header.Ledger.Balances;
-  ActorLedgerAndWave.LoanBalances := Header.Ledger.LoanBalances;
-  ActorLedgerAndWave.LoanCharges := Header.Ledger.LoanCharges;
-  ActorLedgerAndWave.ClassZeroCounts := Header.Ledger.ClassZeroCounts;
-  for I := 1 to Header.CompanyCount do
+  ActorLedgerAndWave.Balances := Header^.Ledger.Balances;
+  ActorLedgerAndWave.LoanBalances := Header^.Ledger.LoanBalances;
+  ActorLedgerAndWave.LoanCharges := Header^.Ledger.LoanCharges;
+  ActorLedgerAndWave.ClassZeroCounts := Header^.Ledger.ClassZeroCounts;
+  for I := 1 to Header^.CompanyCount do
   begin
-    ActorStatusPtr^.AdvertisingLevels[I] := Header.AdvertisingLevels[I];
-    ActorStatusPtr^.Ratings[I] := Header.Ratings[I];
+    ActorStatusPtr^.AdvertisingLevels[I] := Header^.AdvertisingLevels[I];
+    ActorStatusPtr^.Ratings[I] := Header^.Ratings[I];
   end;
   Finance := PFinanceWindowStateView(FinanceMenuFormPtr);
-  Finance^.HistoryGraphs^ := Header.History;
-  for I := 0 to 1 do RenovationPeriods[I] := Header.Renovation[I];
-  if WorldRulesChanged then ApplyRules(Header.Rules);
-  if WorldFinanceChanged then ApplyLanFinanceAccounts(Header.Accounts1, Header.Accounts2);
+  Finance^.HistoryGraphs^ := Header^.History;
+  for I := 0 to 1 do RenovationPeriods[I] := Header^.Renovation[I];
+  if WorldRulesChanged then ApplyRules(Header^.Rules);
+  ApplyLanFinanceAccounts(Header^.Accounts1, Header^.Accounts2);
   WorldError := '';
   Result := True;
 end;

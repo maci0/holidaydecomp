@@ -361,7 +361,7 @@ begin
     end;
     AdvertisingLevels[1] := 0;
 {$IFDEF MULTIPLAYER}
-    if LanMatch then AdvertisingLevels[2] := AdvertisingLevels[1];
+    if IsHumanCompany(2) then AdvertisingLevels[2] := AdvertisingLevels[1];
 {$ENDIF}
   end;
 end;
@@ -920,7 +920,7 @@ begin
   end;
   { Exclusion code 1 also removes the choice after placement. }
   if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
-    (Actor = ActiveCompany) then
+    (Actor = ActiveCompany){$IFDEF MULTIPLAYER} and not GFX.ActsForGuest{$ENDIF} then
   begin
     BAUMENU.RemoveBuildMenuChoice(Kind, PByteValue(MAP.BuildMenuFormPtr)^);
     MAP.MainMenuItemIndex := 22;
@@ -1454,7 +1454,7 @@ begin
   Balances[1] := MAP.FinanceTerms.InitialFunds;
   SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
 {$IFDEF MULTIPLAYER}
-  if LanMatch then
+  if IsHumanCompany(2) then
   begin
     Balances[2] := Balances[1];
     SetActorLoanBalance(Loans.Balances[1], 2);

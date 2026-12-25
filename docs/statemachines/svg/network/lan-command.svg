@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2222 811" width="2222" height="811" role="img" aria-labelledby="t d" data-machine="lan-command" data-body="0 74 2222 737">
-<title id="t">Guest world commands</title><desc id="d">The application decodes a six-byte command, checks map points, and dispatches the operation for the host active company.</desc>
+<title id="t">Guest world commands</title><desc id="d">A command of up to six bytes runs by the same rules in the guest's game and, for the guest's company, in the host's. The guest sends it first and then carries it out. It names an operation and up to two map points.</desc>
 <style>
 .fa-bg{fill:#fff7e7}
 .fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}

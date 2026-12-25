@@ -5,11 +5,16 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "dispatcher",
-  "summary": "Action receipt enforces the per-second window and the guest's permission before dispatching a world command.",
+  "summary": "Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game does already. The host answers at once if the guest does not see the result yet.",
   "sources": [
     {
       "file": "src/main/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "TLanPeer.HandleAction",
       "basis": "source"
     },
     {
@@ -24,7 +29,17 @@
     },
     {
       "file": "src/main/LANGAME.PAS",
-      "function": "ApplyGuestAction",
+      "function": "TGameSide.Act",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANPLAY.PAS",
+      "function": "EndAction",
+      "basis": "source"
+    },
+    {
+      "file": "src/main/LANCMD.PAS",
+      "function": "QueueCommand",
       "basis": "source"
     }
   ],
@@ -48,7 +63,7 @@
       "role": "input",
       "type": "int",
       "init": 1,
-      "doc": "Permission token of the action. The packet carries its lowest byte."
+      "doc": "Permission token of the action, the low seven bits of its first byte. The eighth says that the guest's game does not carry it out."
     },
     {
       "name": "FTurn",
@@ -76,7 +91,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Whether saving or the match's end pauses the game."
+      "doc": "Whether the match has ended."
     },
     {
       "name": "CommandAccepted",
@@ -84,6 +99,13 @@
       "type": "bool",
       "init": 1,
       "doc": "Whether the application accepts the decoded action."
+    },
+    {
+      "name": "SameResult",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Whether the guest's game carries the action out too and the host's did not refuse it."
     },
     {
       "name": "NameAction",
@@ -134,19 +156,25 @@
     {
       "id": "named",
       "label": "Named",
-      "doc": "The host shows the guest's name.",
+      "doc": "The host shows the guest's name and sends it at once.",
       "kind": "final"
     },
     {
       "id": "ignored",
       "label": "Ignored",
-      "doc": "The action had no game effect and returned success.",
+      "doc": "The action had no game effect and returned success. A message goes out at once, and the guest's game takes back what it did.",
       "kind": "final"
     },
     {
-      "id": "applied",
-      "label": "Applied",
-      "doc": "The command handler accepted the action.",
+      "id": "agreed",
+      "label": "Agreed",
+      "doc": "Both games did the same. The next world counts the action as answered.",
+      "kind": "final"
+    },
+    {
+      "id": "corrected",
+      "label": "Corrected",
+      "doc": "The guest does not see the result yet. The host's world goes out at once.",
       "kind": "final"
     },
     {
@@ -160,14 +188,14 @@
     {
       "to": "window",
       "doc": "Read the token from the action payload.",
-      "src": "LANPLAY.PAS:728",
+      "src": "LANPLAY.PAS:784",
       "from": "ready",
       "event": "action"
     },
     {
       "to": "token",
       "doc": "Reset the window and count this as its first action.",
-      "src": "LANPLAY.PAS:720",
+      "src": "LANPLAY.PAS:788",
       "from": "window",
       "guard": "Elapsed >= 1000",
       "actions": [
@@ -177,7 +205,7 @@
     {
       "to": "token",
       "doc": "Count the action against the current window.",
-      "src": "LANPLAY.PAS:725",
+      "src": "LANPLAY.PAS:790",
       "from": "window",
       "guard": "Elapsed < 1000",
       "actions": [
@@ -187,7 +215,7 @@
     {
       "to": "rejected",
       "doc": "Reject more than 200 actions in the window.",
-      "src": "LANPLAY.PAS:726",
+      "src": "LANPLAY.PAS:791",
       "from": "token",
       "guard": "FActions > 200",
       "returns": "False"
@@ -195,25 +223,25 @@
     {
       "to": "ignored",
       "doc": "Ignore an old token while keeping the peer connected.",
-      "src": "LANPLAY.PAS:728",
+      "src": "LANPLAY.PAS:800",
       "from": "token",
       "guard": "FActions <= 200 && (FTurn == 0 || Turn != FTurn)",
       "returns": "True"
     },
     {
       "to": "dispatch",
-      "doc": "Pass the command to the host application callback.",
-      "src": "LANPLAY.PAS:730",
+      "doc": "Pass the action to the host's game.",
+      "src": "LANPLAY.PAS:800",
       "from": "token",
       "guard": "FActions <= 200 && FTurn != 0 && Turn == FTurn",
       "calls": [
-        "ApplyGuestAction"
+        "TGameSide.Act"
       ]
     },
     {
       "to": "ignored",
       "doc": "Ignore the action when the guest cannot play on the host.",
-      "src": "LANGAME.PAS:365",
+      "src": "LANGAME.PAS:553",
       "from": "dispatch",
       "guard": "!NameAction && !(GameExists && Connected && !Paused)",
       "returns": "True"
@@ -221,7 +249,7 @@
     {
       "to": "named",
       "doc": "Take the guest's name.",
-      "src": "LANGAME.PAS:361",
+      "src": "LANGAME.PAS:547",
       "from": "dispatch",
       "guard": "NameAction",
       "returns": "True"
@@ -229,7 +257,7 @@
     {
       "to": "apply-command",
       "doc": "Send other payloads to the world command dispatcher.",
-      "src": "LANGAME.PAS:370",
+      "src": "LANGAME.PAS:560",
       "from": "dispatch",
       "guard": "!NameAction && GameExists && Connected && !Paused",
       "calls": [
@@ -237,17 +265,25 @@
       ]
     },
     {
-      "to": "applied",
-      "doc": "Return success from the command handler.",
-      "src": "LANGAME.PAS:370",
+      "to": "agreed",
+      "doc": "Count the action as answered and let the next world say so.",
+      "src": "LANPLAY.PAS:803",
       "from": "apply-command",
-      "guard": "CommandAccepted",
+      "guard": "CommandAccepted && SameResult",
+      "returns": "True"
+    },
+    {
+      "to": "corrected",
+      "doc": "Publish at once after sabotage or a refusal.",
+      "src": "LANPLAY.PAS:804",
+      "from": "apply-command",
+      "guard": "CommandAccepted && !SameResult",
       "returns": "True"
     },
     {
       "to": "rejected",
       "doc": "Propagate the command validator failure.",
-      "src": "LANGAME.PAS:370",
+      "src": "LANGAME.PAS:560",
       "from": "apply-command",
       "guard": "!CommandAccepted",
       "returns": "False"
@@ -255,6 +291,6 @@
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "Model one action after PacketIsAllowed accepts its frame. Set FActions and Elapsed to explore the existing rate window. Sender queue pressure and length checks live in SendAction."
+    "Model one action after PacketIsAllowed accepts its frame. Set FActions and Elapsed to explore the existing rate window. The guest sends an action before its own game carries it out. Queue pressure and length checks live in SendAction. The host counts every action as answered, also an ignored one."
   ]
 }

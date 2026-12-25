@@ -1,16 +1,23 @@
 unit LANCMD;
 
+{ What a LAN guest's player does: it shows at once in the guest's game, and the host's does the same. }
 interface
+uses LANPLAY;
 
 procedure QueueMapTool;
 procedure QueueConstructionLine;
 procedure QueueFinanceAction(Button: Byte);
 procedure QueueBuildingAction(Action: Byte; Position: LongInt);
-function ApplyLanCommand(const Action: AnsiString): Boolean;
+{ False if it makes no sense. Refused if the player gets a message instead. Number makes both games draw the same random
+  numbers. }
+function ApplyLanCommand(const Data: AnsiString; Number: Integer; var Refused: Boolean): Boolean;
+{ Does once more what the host's world does not show yet, without sounds, messages and dust. }
+procedure RepeatLanCommands(const Actions: array of TLanAction);
 
 implementation
 
-uses SysUtils, ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANPLAY, MAP, SOUND, WAVEFX, WORLDOBJ;
+uses Windows, SysUtils, ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANCODE, LANWORLD, MAP, SOUND, WAVEFX,
+  WORLDOBJ;
 
 type
   TCommand = packed record
@@ -20,15 +27,60 @@ type
   end;
 
 const
+  SabotageOperation = 'S'; { the guest's game does not know what comes of it }
+  DustMargin = 5; { ticks }
   CommandSizeCheck = 1 div Ord(SizeOf(TCommand) = 6);
 
+{ Buildings that the menu offers. A company builds some kinds once: they leave its own player's menu then, and the host cannot
+  see the guest's. }
+function CanSelectBuilding(Kind: Byte): Boolean;
+var
+  Menu: PBuildMenuState;
+  Mode, Choice, Variant: Integer;
+begin
+  Result := False;
+  if Kind >= 127 then Exit;
+  Menu := PBuildMenuState(MAP.BuildMenuFormPtr);
+  for Mode := 9 to 20 do
+    if Mode <> 16 then
+      for Choice := 0 to Menu^.ChoiceCounts^[Mode] - 1 do
+        for Variant := 0 to 3 do
+          if Menu^.ChoiceVariants^[Mode, Choice, Variant] = Kind then
+          begin
+            Result := True;
+            Exit;
+          end;
+end;
+
+{ A guest's game sends nothing else. }
+function MakesSense(const Command: TCommand): Boolean;
+begin
+  with Command do
+  begin
+    Result := IsValidMapPoint(X, Y) and IsValidMapPoint(EndX, EndY);
+    if Result then
+      case Operation of
+        'B': Result := CanSelectBuilding(Argument) or (Argument < 127) and
+          (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
+        'C', 'D', 'L', 'R': ;
+        'F': Result := Argument in [18..21, 23, 24];
+        'I': Result := Argument <= 3;
+        SabotageOperation: Result := Argument < AUKTION.SabotageActionCount;
+      else
+        Result := False;
+      end;
+  end;
+end;
+
+{ The host's game gets it before this one takes the time to carry it out. }
 procedure QueueCommand(Operation: AnsiChar; Argument: Byte; X, Y, EndX, EndY: Integer);
 var
   Packet: TCommand;
-  Bytes: Integer;
+  Bytes, Number: Integer;
   Encoded: AnsiString;
+  Refused: Boolean;
+  Info: ^TInfoBoxState;
 begin
-  if not LANPLAY.GuestTurn then Exit;
   if not IsValidMapPoint(X, Y) or not IsValidMapPoint(EndX, EndY) then Exit;
   Packet.Operation := Operation;
   Packet.Argument := Argument;
@@ -36,11 +88,28 @@ begin
   Packet.Y := Y;
   Packet.EndX := EndX;
   Packet.EndY := EndY;
+  if not MakesSense(Packet) then Exit;
   Bytes := SizeOf(Packet);
   while PByteArray(@Packet)^[Bytes - 1] = 0 do Dec(Bytes); { an operation is never zero }
   SetLength(Encoded, Bytes);
   Move(Packet, Encoded[1], Bytes);
-  LANPLAY.SendAction(Encoded);
+  Number := LANPLAY.SendAction(Encoded, Operation <> SabotageOperation);
+  if (Number = 0) or (Operation = SabotageOperation) then Exit;
+  try
+    ApplyLanCommand(Encoded, Number, Refused);
+    if Refused then LANPLAY.EndAction(Number, True, True);
+    LANWORLD.KeepDust(LANPLAY.GuestDelay + DustMargin);
+    { The building it shows may be gone. }
+    Info := MAP.InfoBoxFormPtr;
+    if (Info^.InfoBoxActive <> 0) and (Operation = 'D') then INFOBOXU.RefreshLanInfoBox(Info^);
+  except
+    on E: Exception do
+    begin
+      OutputDebugString(PChar('Holiday Island LAN: ' + E.Message));
+      LANPLAY.EndAction(Number, False, False);
+      LANPLAY.ReturnToHostWorld;
+    end;
+  end;
 end;
 
 procedure QueueMapTool;
@@ -72,7 +141,7 @@ begin
       end;
     21:
       begin
-        Operation := 'S';
+        Operation := SabotageOperation;
         Argument := Selection.SelectedSabotageItem;
         BAUMENU.ReadCursorMapCell(Point);
       end;
@@ -102,25 +171,6 @@ begin
   QueueCommand('I', Action, Point.X, Point.Y, 0, 0);
 end;
 
-function CanSelectBuilding(Kind: Byte): Boolean;
-var
-  Menu: PBuildMenuState;
-  Mode, Choice, Variant: Integer;
-begin
-  Result := False;
-  if Kind >= 127 then Exit;
-  Menu := PBuildMenuState(MAP.BuildMenuFormPtr);
-  for Mode := 9 to 20 do
-    if Mode <> 16 then
-      for Choice := 0 to Menu^.ChoiceCounts^[Mode] - 1 do
-        for Variant := 0 to 3 do
-          if Menu^.ChoiceVariants^[Mode, Choice, Variant] = Kind then
-          begin
-            Result := True;
-            Exit;
-          end;
-end;
-
 procedure ShowTileCommandStatus(Status: Word);
 begin
   if Status = MAP.StatusBuildingInWay then
@@ -129,7 +179,7 @@ begin
     GFX.ShowStatusMessage(Status);
 end;
 
-function ApplyLanCommand(const Action: AnsiString): Boolean;
+function Carry(const Data: AnsiString): Boolean;
 var
   Packet: TCommand;
   Status: Word;
@@ -137,18 +187,18 @@ var
   LastPoint: TConstructionPoint;
 begin
   Result := False;
-  if (Action = '') or (Length(Action) > SizeOf(Packet)) then Exit;
+  if (Data = '') or (Length(Data) > SizeOf(Packet)) then Exit;
   FillChar(Packet, SizeOf(Packet), 0);
-  Move(Action[1], Packet, Length(Action));
+  Move(Data[1], Packet, Length(Data));
   with Packet do
   begin
-    if not IsValidMapPoint(X, Y) or not IsValidMapPoint(EndX, EndY) then Exit;
+    if not MakesSense(Packet) then Exit;
     Position := PackTile(X, Y);
     case Operation of
       'B':
         begin
-          if not CanSelectBuilding(Argument) then Exit;
-          Status := GFX.ValidateTilePlacement(X, Y, Argument, ActiveCompany, Cost);
+          if LanCoop and not (LanGuest and LanActsForGuest) and not CanSelectBuilding(Argument) then Status := MAP.StatusNotPossible
+          else Status := GFX.ValidateTilePlacement(X, Y, Argument, ActiveCompany, Cost);
           if Status = 0 then
           begin
             PlaySoundEffect(31);
@@ -163,16 +213,8 @@ begin
           WORLDOBJ.TryPlaceConstructionLine(Y, X, EndY, EndX, LastPoint, ActiveCompany);
         end;
       'D': WORLDOBJ.DemolishTileOrBuilding(Pointer(Position), ActiveCompany);
-      'F':
-        begin
-          if not (Argument in [18..21, 23, 24]) then Exit;
-          GELDMENU.ApplyLanFinanceAction(Argument);
-        end;
-      'I':
-        begin
-          if Argument > 3 then Exit;
-          INFOBOXU.ApplyLanBuildingAction(Argument, Position);
-        end;
+      'F': GELDMENU.ApplyLanFinanceAction(Argument);
+      'I': INFOBOXU.ApplyLanBuildingAction(Argument, Position);
       'L', 'R':
         begin
           if Operation = 'R' then Status := MAP.RaiseTerrainVertexWithCost(X, Y, ActiveCompany, Cost)
@@ -189,15 +231,60 @@ begin
           else
             ShowTileCommandStatus(Status);
         end;
-      'S':
-        begin
-          if Argument >= AUKTION.SabotageActionCount then Exit;
-          SOUND.RequestSabotageAtTile(ActiveCompany, Argument, Y, X);
-        end;
-      else Exit;
+      SabotageOperation: SOUND.RequestSabotageAtTile(ActiveCompany, Argument, Y, X);
     end;
   end;
   Result := True;
+end;
+
+function ApplyLanCommand(const Data: AnsiString; Number: Integer; var Refused: Boolean): Boolean;
+var
+  SavedSeed: LongInt;
+  Messages: Integer;
+begin
+  Messages := GFX.StatusTextCount;
+  SavedSeed := RandSeed;
+  RandSeed := LANCODE.GrowthSeed(-Number);
+  try
+    Result := Carry(Data);
+  finally
+    RandSeed := SavedSeed;
+  end;
+  Refused := GFX.StatusTextCount <> Messages;
+end;
+
+procedure RepeatLanCommands(const Actions: array of TLanAction);
+var
+  I: Integer;
+  Refused: Boolean;
+  SavedInput: MAP.TPointerInputState;
+  SavedDrag: Byte;
+  SavedSlots: MAP.TObjectSlotViews;
+  SavedPreview: array[1..SizeOf(MAP.ToolPreviewStorage)] of Byte;
+begin
+  if Length(Actions) = 0 then Exit;
+  SavedInput := MAP.PointerInput;
+  SavedDrag := MAP.DragPreviewActiveFlag;
+  SavedSlots := MAP.Slots^;
+  Move(MAP.ToolPreviewStorage, SavedPreview, SizeOf(SavedPreview));
+  LanActsForGuest := True;
+  try
+    for I := 0 to High(Actions) do
+      if Actions[I].Tried and not Actions[I].Refused then
+      try
+        ApplyLanCommand(Actions[I].Data, Actions[I].Number, Refused);
+      except
+        { The host's next world repairs what is left of it. }
+        on E: Exception do OutputDebugString(PChar('Holiday Island LAN: ' + E.Message));
+      end;
+  finally
+    LanActsForGuest := False;
+    MAP.PointerInput := SavedInput;
+    MAP.DragPreviewActiveFlag := SavedDrag;
+    MAP.Slots^ := SavedSlots;
+    Move(SavedPreview, MAP.ToolPreviewStorage, SizeOf(SavedPreview));
+  end;
+  GELDMENU.SelectLanFinanceCompany;
 end;
 
 end.

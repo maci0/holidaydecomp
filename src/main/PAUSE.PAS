@@ -61,6 +61,9 @@ begin
     SourceDC, 0, 0, SRCCOPY);
 {$IFDEF HD}
   ScalePanel(TForm(PauseWindow), TPauseform(PauseWindow).Pausebild);
+{$IFDEF HD_WIN32}
+  OwnPanel(TForm(PauseWindow));
+{$ENDIF}
 {$ENDIF}
   TForm(PauseWindow).Show;
 end;

@@ -61,20 +61,20 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1383`](../../../../src/main/SCHIRM.PAS#L1383) |
-| 1 | Day changed? | automatic | `day != dayMark` | Construction countdowns | A new day: countdowns advance and no phase runs on this call. |  | `AdvancePlacementCountdowns` | [`ABRECHNE.PAS:2112`](../../../../src/main/ABRECHNE.PAS#L2112) |
-| 2 | Construction countdowns | automatic |  | Waiting for timer | DayMark takes the current day. | `dayMark = day` |  | [`ABRECHNE.PAS:2116`](../../../../src/main/ABRECHNE.PAS#L2116) |
-| 3 | Day changed? | automatic | `day == dayMark` | Count tick | Same day: Tick is incremented. | `tick += 1` |  | [`ABRECHNE.PAS:2120`](../../../../src/main/ABRECHNE.PAS#L2120) |
-| 4 | Count tick | automatic | `tick > 12 && day == 1` | January? | After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0. | `tick = 0` |  | [`ABRECHNE.PAS:2123`](../../../../src/main/ABRECHNE.PAS#L2123) |
-| 5 | Count tick | automatic | `!(tick > 12 && day == 1)` | Scenario check due? | No reset on this call. |  |  | [`ABRECHNE.PAS:2121`](../../../../src/main/ABRECHNE.PAS#L2121) |
-| 6 | January? | automatic | `month == 1` | Annual rollover | January 1: the year closes. |  | `RunAnnualAccountingRollover` | [`ABRECHNE.PAS:2124`](../../../../src/main/ABRECHNE.PAS#L2124) |
-| 7 | January? | automatic | `month != 1` | Scenario check due? | Any other month: no rollover. |  |  | [`ABRECHNE.PAS:2124`](../../../../src/main/ABRECHNE.PAS#L2124) |
-| 8 | Annual rollover | automatic |  | Scenario check due? | Rollover finished. |  |  | [`ABRECHNE.PAS:2126`](../../../../src/main/ABRECHNE.PAS#L2126) |
-| 9 | Scenario check due? | automatic | `month == 1 && tick == 5` | Scenario check | January at Tick 5: the win and loss conditions are checked once a year. |  | `CheckScenarioOutcome` | [`ABRECHNE.PAS:2126`](../../../../src/main/ABRECHNE.PAS#L2126) |
-| 10 | Scenario check due? | automatic | `!(month == 1 && tick == 5)` | Run phase Tick | Not the yearly check tick. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
-| 11 | Scenario check | automatic |  | Run phase Tick | Phase 5 runs after the scenario check. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
-| 12 | Run phase Tick | automatic |  | Waiting for timer | RunAccountingPhase returns. |  |  | [`ABRECHNE.PAS:2128`](../../../../src/main/ABRECHNE.PAS#L2128) |
-| 13 | any state | day-changed |  | Construction countdowns | The calendar day moved on. |  |  | [`ABRECHNE.PAS:2112`](../../../../src/main/ABRECHNE.PAS#L2112) |
+| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1406`](../../../../src/main/SCHIRM.PAS#L1406) |
+| 1 | Day changed? | automatic | `day != dayMark` | Construction countdowns | A new day: countdowns advance and no phase runs on this call. |  | `AdvancePlacementCountdowns` | [`ABRECHNE.PAS:2148`](../../../../src/main/ABRECHNE.PAS#L2148) |
+| 2 | Construction countdowns | automatic |  | Waiting for timer | DayMark takes the current day. | `dayMark = day` |  | [`ABRECHNE.PAS:2152`](../../../../src/main/ABRECHNE.PAS#L2152) |
+| 3 | Day changed? | automatic | `day == dayMark` | Count tick | Same day: Tick is incremented. | `tick += 1` |  | [`ABRECHNE.PAS:2156`](../../../../src/main/ABRECHNE.PAS#L2156) |
+| 4 | Count tick | automatic | `tick > 12 && day == 1` | January? | After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0. | `tick = 0` |  | [`ABRECHNE.PAS:2159`](../../../../src/main/ABRECHNE.PAS#L2159) |
+| 5 | Count tick | automatic | `!(tick > 12 && day == 1)` | Scenario check due? | No reset on this call. |  |  | [`ABRECHNE.PAS:2157`](../../../../src/main/ABRECHNE.PAS#L2157) |
+| 6 | January? | automatic | `month == 1` | Annual rollover | January 1: the year closes. |  | `RunAnnualAccountingRollover` | [`ABRECHNE.PAS:2160`](../../../../src/main/ABRECHNE.PAS#L2160) |
+| 7 | January? | automatic | `month != 1` | Scenario check due? | Any other month: no rollover. |  |  | [`ABRECHNE.PAS:2160`](../../../../src/main/ABRECHNE.PAS#L2160) |
+| 8 | Annual rollover | automatic |  | Scenario check due? | Rollover finished. |  |  | [`ABRECHNE.PAS:2162`](../../../../src/main/ABRECHNE.PAS#L2162) |
+| 9 | Scenario check due? | automatic | `month == 1 && tick == 5` | Scenario check | January at Tick 5: the win and loss conditions are checked once a year. |  | `CheckScenarioOutcome` | [`ABRECHNE.PAS:2162`](../../../../src/main/ABRECHNE.PAS#L2162) |
+| 10 | Scenario check due? | automatic | `!(month == 1 && tick == 5)` | Run phase Tick | Not the yearly check tick. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2163`](../../../../src/main/ABRECHNE.PAS#L2163) |
+| 11 | Scenario check | automatic |  | Run phase Tick | Phase 5 runs after the scenario check. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2163`](../../../../src/main/ABRECHNE.PAS#L2163) |
+| 12 | Run phase Tick | automatic |  | Waiting for timer | RunAccountingPhase returns. |  |  | [`ABRECHNE.PAS:2164`](../../../../src/main/ABRECHNE.PAS#L2164) |
+| 13 | any state | day-changed |  | Construction countdowns | The calendar day moved on. |  |  | [`ABRECHNE.PAS:2148`](../../../../src/main/ABRECHNE.PAS#L2148) |
 
 ## Events
 
@@ -110,4 +110,4 @@ stateDiagram-v2
 
 - Tick counts calls, not days: the month's phase schedule runs as fast as GameSpeedPeriod lets the timer fire, and phases above the number of calls a month gets are skipped. How many calls a month gets at each speed is not established.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1287.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1365.

@@ -52,8 +52,8 @@ stateDiagram-v2
 | 5 | Shown | title-press |  | Collapsed while dragging | Title drag starts; the window shrinks to its title. |  |  | [`GELDMENU.PAS:520`](../../../../src/main/GELDMENU.PAS#L520) |
 | 6 | Collapsed while dragging | title-release | `doubleClick == 0` | Shown | Release after a single click restores the height. |  |  | [`GELDMENU.PAS:547`](../../../../src/main/GELDMENU.PAS#L547) |
 | 7 | Collapsed while dragging | title-release | `doubleClick != 0` | Collapsed while dragging | Release after a double click keeps it collapsed. |  |  | [`GELDMENU.PAS:547`](../../../../src/main/GELDMENU.PAS#L547) |
-| 8 | Collapsed while dragging | close |  | Hidden | Escape or another close while collapsed. |  | `CloseFinanceWindow` | [`GELDMENU.PAS:1527`](../../../../src/main/GELDMENU.PAS#L1527) |
-| 9 | Shown | space |  | Shown | Space brings the main screen forward; the window stays open behind it. |  |  | [`GELDMENU.PAS:1528`](../../../../src/main/GELDMENU.PAS#L1528) |
+| 8 | Collapsed while dragging | close |  | Hidden | Escape or another close while collapsed. |  | `CloseFinanceWindow` | [`GELDMENU.PAS:1530`](../../../../src/main/GELDMENU.PAS#L1530) |
+| 9 | Shown | space |  | Shown | Space brings the main screen forward; the window stays open behind it. |  |  | [`GELDMENU.PAS:1536`](../../../../src/main/GELDMENU.PAS#L1536) |
 
 ## Events
 
@@ -94,7 +94,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Opened from DATEN.PAS:1720 (MAIN) and SESSION.PAS:559 (ENGLISH) as mode button 4; closed from DATEN.PAS:1665 and SESSION.PAS:504 when another mode is chosen.
+- Opened from DATEN.PAS:1747 (MAIN) and SESSION.PAS:563 (ENGLISH) as mode button 4; closed from DATEN.PAS:1692 and SESSION.PAS:508 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1550).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1559).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.

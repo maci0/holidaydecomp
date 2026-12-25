@@ -63,22 +63,22 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:120`](../../../../src/main/HOLIDAY.DPR#L120) |
-| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:120`](../../../../src/main/HOLIDAY.DPR#L120) |
+| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:121`](../../../../src/main/HOLIDAY.DPR#L121) |
+| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:121`](../../../../src/main/HOLIDAY.DPR#L121) |
 | 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
 | 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
-| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1375`](../../../../src/main/SCHIRM.PAS#L1375) |
-| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1375`](../../../../src/main/SCHIRM.PAS#L1375) |
+| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1398`](../../../../src/main/SCHIRM.PAS#L1398) |
+| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1398`](../../../../src/main/SCHIRM.PAS#L1398) |
 | 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
-| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
-| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2127`](../../../../src/main/ABRECHNE.PAS#L2127) |
+| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2163`](../../../../src/main/ABRECHNE.PAS#L2163) |
+| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2163`](../../../../src/main/ABRECHNE.PAS#L2163) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
 
 ## Events
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 - [Holiday Island economy overview](../economy/economy-overview.md) · Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).
 - [Interface interaction surfaces](../ui/ui-overview.md) · Map controls, Options and startup expose independent interface panels. Each link opens the corresponding local protocol or lifecycle.
 - [Island objects and events](../objects/objects-overview.md) · Map of the things that live on the island map: animated actors, timed island events and disasters, buildings under construction, company loans, the map click tools and the sabotage window.
-- [LAN multiplayer](../network/network-overview.md) (HD / network mod only) · The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.
+- [LAN multiplayer](../network/network-overview.md) (HD / network mod only) · The host owns the simulation and shares world snapshots. The guest sends commands at any time and carries them out at once in its own game, which also foresees the host's ticks. The host's world then confirms or corrects both.
 - [World and map](../world/world-overview.md) · Follow the entry points for terrain generation, live map tool use, computer opponents, and the overview window.
 
 ## Notes

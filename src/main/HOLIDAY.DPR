@@ -114,6 +114,7 @@ begin
 {$ENDIF}
 {$IFDEF HD}
 {$IFDEF HD_WIN32}
+    HDVIEW.OwnPanels(TForm(MAP.MainScreenFormPtr), [MAP.BackgroundFormPtr, MAP.DummyFormPtr, MAP.EndingFormPtr]);
     HDVIEW.ListOneWindow;
 {$ENDIF}
 {$ENDIF}

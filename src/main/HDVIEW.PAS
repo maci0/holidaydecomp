@@ -9,12 +9,14 @@ var
   SkipIntro, FixTerrainMasks: Boolean;
 {$IFDEF HD_WIN32}
   VSync: Boolean;
+  AutoSaveMinutes: Integer; { between automatic saves; 0 for none }
   FrameLimit: Integer; { frames per second; 0 is the screen's rate with VSync and no limit without }
 {$ENDIF}
   MapScale: Integer;
 {$IFDEF MULTIPLAYER}
   LanJoinAddress: string[15];
   LanHostAddress: string[15]; { of this computer, the only one guests can reach; all if empty }
+  LanInvitedAddress: string[15]; { of the guest who may enter unasked, or empty }
 {$ENDIF}
 
 function ReadLaunchOptions: Byte;
@@ -23,7 +25,13 @@ procedure ScaleChild(Image: TImage);
 procedure RaiseGamePanel(Panel: TForm; Main: TControl);
 procedure ScaleImage(Image: TImage);
 procedure ScalePanel(Window: TForm; Image: TImage);
+{ Lays the program's own wood to both sides of the row of icons in a window of this width. Icons is the installed
+  picture of the row: the wood takes the color of the pieces between its groups. }
+procedure LayBoard(Window: TForm; Icons: Graphics.TBitmap; IconsLeft, IconsTop, WindowWidth: Integer);
 {$IFDEF HD_WIN32}
+{ Keeps the game's panels above its main window. FullScreen: the forms that cover it. }
+procedure OwnPanels(Game: TForm; const FullScreen: array of Pointer);
+procedure OwnPanel(Panel: TForm);
 { Under Wine, each window would be in the desktop's window switcher, also the closed panels, which are empty but visible.
   Lists only the largest one from now on. Windows does that itself. }
 procedure ListOneWindow;
@@ -53,6 +61,7 @@ const
   MaxWindowDimension = 8192;
 {$IFDEF HD_WIN32}
   MaxFrameLimit = 1000;
+  MaxAutoSaveMinutes = 24 * 60;
 {$ENDIF}
   MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
 var
@@ -69,7 +78,10 @@ var
 {$IFDEF HD_WIN32}
       ' [/fps=0 to /fps=1000] [/vsync | /novsync]' +
 {$ENDIF}
-      ' [/original | /fixes]'{$IFDEF MULTIPLAYER} + ' [/host | /host=IPv4 | /join=IPv4 | /solo] ["/name=player"]'{$ENDIF} +
+      ' [/original | /fixes]' +
+{$IFDEF MULTIPLAYER}
+      ' [/host | /host=IPv4 [/guest=IPv4] | /join=IPv4 | /solo] ["/name=player"]' +
+{$ENDIF}
       #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
       GameTitle, MB_OK);
     Halt(1);
@@ -96,6 +108,8 @@ begin
   VSync := GetPrivateProfileInt('Game', 'VSync', 1, Settings) <> 0;
   FrameLimit := GetPrivateProfileInt('Game', 'FPS', 0, Settings);
   if (FrameLimit < 0) or (FrameLimit > MaxFrameLimit) then FrameLimit := 0;
+  AutoSaveMinutes := GetPrivateProfileInt('Game', 'AutoSave', 5, Settings);
+  if (AutoSaveMinutes < 0) or (AutoSaveMinutes > MaxAutoSaveMinutes) then AutoSaveMinutes := 0;
 {$ENDIF}
   WindowWidth := Screen.Width;
   WindowHeight := Screen.Height;
@@ -107,6 +121,7 @@ begin
   LanMatch := False;
   LanJoinAddress := '';
   LanHostAddress := '';
+  LanInvitedAddress := '';
   ActiveCompany := 1;
 {$ENDIF}
   for I := 1 to ParamCount do
@@ -125,6 +140,11 @@ begin
       LanHostAddress := Copy(Option, 7, 15);
     end
     else if Copy(Option, 1, 6) = '/NAME=' then DATEN.LanPlayerName := DATEN.CleanPlayerName(Copy(ParamStr(I), 7, 255))
+    else if Copy(Option, 1, 7) = '/GUEST=' then
+    begin
+      if (Length(Option) < 14) or (Length(Option) > 22) then Usage;
+      LanInvitedAddress := Copy(Option, 8, 15);
+    end
     else if Option = '/SOLO' then LanMatch := False
     else if Copy(Option, 1, 6) = '/JOIN=' then
     begin
@@ -211,6 +231,113 @@ begin
   finally
     Fitted.Free;
   end;
+end;
+
+var
+  BoardSides: array[1..2] of TImage;
+
+procedure LayBoard(Window: TForm; Icons: Graphics.TBitmap; IconsLeft, IconsTop, WindowWidth: Integer);
+const
+  { Pictures of tools/render_hd_art.py at both interface scales. They repeat after BoardWidth logical pixels. }
+  Names: array[1..2] of PChar = ('WOOD1', 'WOOD2');
+  BoardWidth = 1600;
+  BoardHeight = 25;
+  MeanShade = 128;
+  { Wood above and below the ornament between the third and the fourth icon. }
+  WoodLeft = 76;
+  WoodRight = 86;
+  WoodRows: array[1..8] of Byte = (2, 3, 4, 5, 19, 20, 21, 22);
+type
+  TBoardInfo = record
+    Header: TBitmapInfoHeader;
+    Shades: array[0..255] of TRGBQuad;
+  end;
+  PBoard = ^TBoard;
+  TBoard = record
+    Info: TBoardInfo;
+    Pixels: Byte;
+  end;
+var
+  Board: PBoard;
+  Tinted: TBoardInfo;
+  Resource, Memory: THandle;
+  Color, Red, Green, Blue: LongInt;
+  Column, Row, Shade, Period, IconsRight: Integer;
+
+  function Tint(Shade: Byte; Mean: LongInt): Byte;
+  begin
+    Mean := Shade * Mean div MeanShade;
+    if Mean > 255 then Mean := 255;
+    Tint := Mean;
+  end;
+
+  procedure LaySide(Side, Left, Right, Start: Integer);
+  var
+    X, Width: Integer;
+    Bitmap: Graphics.TBitmap;
+  begin
+    if BoardSides[Side] = nil then
+    begin
+      BoardSides[Side] := TImage.Create(Window);
+      BoardSides[Side].Parent := Window;
+    end;
+    BoardSides[Side].SetBounds(Left, IconsTop, Right - Left, BoardHeight * UIScale);
+    if Right <= Left then Exit;
+    { The Win16 build's TPicture.Bitmap is an empty body of src/runtime/GRAPHICS.PAS. }
+    Bitmap := Graphics.TBitmap.Create;
+    Bitmap.Width := Right - Left;
+    Bitmap.Height := BoardHeight * UIScale;
+    Start := (Start mod Period + Period) mod Period;
+    X := 0;
+    while X < Right - Left do
+    begin
+      Width := Period - Start;
+      if Width > Right - Left - X then Width := Right - Left - X;
+      StretchDIBits(Bitmap.Canvas.Handle, X, 0, Width, Bitmap.Height, Start, 0, Width, Bitmap.Height,
+        @Board^.Pixels, PBitmapInfo(@Tinted)^, DIB_RGB_COLORS, SRCCOPY);
+      Inc(X, Width);
+      Start := 0;
+    end;
+    BoardSides[Side].Picture.Graphic := Bitmap;
+    Bitmap.Free;
+  end;
+
+begin
+  Red := 0;
+  Green := 0;
+  Blue := 0;
+  for Row := Low(WoodRows) to High(WoodRows) do
+    for Column := WoodLeft to WoodRight do
+    begin
+      Color := GetPixel(Icons.Canvas.Handle, Column, WoodRows[Row]);
+      Inc(Red, GetRValue(Color));
+      Inc(Green, GetGValue(Color));
+      Inc(Blue, GetBValue(Color));
+    end;
+  Red := Red div (High(WoodRows) * (WoodRight - WoodLeft + 1));
+  Green := Green div (High(WoodRows) * (WoodRight - WoodLeft + 1));
+  Blue := Blue div (High(WoodRows) * (WoodRight - WoodLeft + 1));
+  Window.Color := RGB(Red, Green, Blue);
+  Resource := FindResource(HInstance, Names[UIScale], RT_BITMAP);
+  if Resource = 0 then Exit;
+  Memory := LoadResource(HInstance, Resource);
+  Board := LockResource(Memory);
+  if Board = nil then Exit;
+  Tinted := Board^.Info;
+  for Shade := 0 to 255 do
+    with Tinted.Shades[Shade] do
+    begin
+      rgbRed := Tint(rgbRed, Red);
+      rgbGreen := Tint(rgbGreen, Green);
+      rgbBlue := Tint(rgbBlue, Blue);
+    end;
+  { One board, as if it went on where the icons cover it. }
+  Period := BoardWidth * UIScale;
+  IconsRight := IconsLeft + Icons.Width * UIScale;
+  LaySide(1, 0, IconsLeft, Period div 2 - IconsLeft);
+  LaySide(2, IconsRight, WindowWidth, Period div 2);
+  UnlockResource(Memory);
+  FreeResource(Memory);
 end;
 
 { Image-owned handlers leave form field offsets and bitmap coordinates unchanged. }
@@ -547,9 +674,11 @@ procedure RaiseGamePanel(Panel: TForm; Main: TControl);
 begin
   if Panel.Left + Panel.Width > Main.Left + WindowWidth then
     Panel.Left := Main.Left + WindowWidth - Panel.Width;
+  if Panel.Left < Main.Left then Panel.Left := Main.Left;
+  { Below the row of icons if there is room, so that they stay usable. }
+  if Panel.Top < Main.Top + 59 * UIScale then Panel.Top := Main.Top + 59 * UIScale;
   if Panel.Top + Panel.Height > Main.Top + WindowHeight then
     Panel.Top := Main.Top + WindowHeight - Panel.Height;
-  if Panel.Left < Main.Left then Panel.Left := Main.Left;
   if Panel.Top < Main.Top then Panel.Top := Main.Top;
   { Native panels start at zero height. Raise them after restoring their bounds. }
   if Panel.Visible then
@@ -577,7 +706,46 @@ end;
 type
   TWindowList = class
     procedure Update(Sender: TObject);
+    procedure HidePanels(Sender: TObject);
+    procedure ShowPanels(Sender: TObject);
   end;
+
+var
+  GameWindow: TForm; { the owner of the game's panels; nil until OwnPanels }
+
+{ A window stays above its owner, so a click on the map no longer hides an open panel. }
+procedure OwnPanel(Panel: TForm);
+begin
+  if GameWindow <> nil then SetWindowLong(Panel.Handle, GWL_HWNDPARENT, GameWindow.Handle);
+end;
+
+procedure OwnPanels(Game: TForm; const FullScreen: array of Pointer);
+var
+  I, J: Integer;
+  Panel: Boolean;
+begin
+  GameWindow := Game;
+  for I := 0 to Screen.FormCount - 1 do
+  begin
+    Panel := Screen.Forms[I] <> Game;
+    for J := Low(FullScreen) to High(FullScreen) do
+      if Pointer(Screen.Forms[I]) = FullScreen[J] then Panel := False;
+    if Panel then OwnPanel(Screen.Forms[I]);
+  end;
+end;
+
+{ Windows hides only what the application's own window owns. }
+procedure TWindowList.HidePanels(Sender: TObject);
+begin
+  if GameWindow <> nil then ShowOwnedPopups(GameWindow.Handle, False);
+  Update(Sender);
+end;
+
+procedure TWindowList.ShowPanels(Sender: TObject);
+begin
+  if GameWindow <> nil then ShowOwnedPopups(GameWindow.Handle, True);
+  Update(Sender);
+end;
 
 procedure SetListed(Window: HWND; Listed: Boolean);
 var
@@ -596,6 +764,7 @@ var
   I, Area: Integer;
   Largest, Form: TForm;
 begin
+  if GetProcAddress(GetModuleHandle('ntdll.dll'), 'wine_get_version') = nil then Exit;
   Largest := nil;
   Area := 0;
   for I := 0 to Screen.FormCount - 1 do
@@ -619,11 +788,10 @@ procedure ListOneWindow;
 var
   List: TWindowList;
 begin
-  if GetProcAddress(GetModuleHandle('ntdll.dll'), 'wine_get_version') = nil then Exit;
   List := TWindowList.Create; { until the game ends }
   Screen.OnActiveFormChange := List.Update;
-  Application.OnMinimize := List.Update;
-  Application.OnRestore := List.Update;
+  Application.OnMinimize := List.HidePanels;
+  Application.OnRestore := List.ShowPanels;
   List.Update(nil);
 end;
 {$ENDIF}

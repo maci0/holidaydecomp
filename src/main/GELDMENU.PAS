@@ -1169,7 +1169,7 @@ begin
 {$IFDEF MULTIPLAYER}
   if LanMatch then
   begin
-    for Company := 1 to LocalCompanyCount do
+    for Company := 1 to HumanCompanies do
     begin
       LanFinanceAccounts[Company][FinanceAccountPeriodTotal] := 0;
       for CurrentIndex := FinanceAccountPeriodFirst to FinanceAccountPeriodLast do
@@ -1522,10 +1522,19 @@ end;
 { ADDRESS: MAIN 0x000e39bf }
 procedure TGeldmenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  if (Key <> VK_RETURN) and SCHIRM.THauptschirm(MAP.MainScreenFormPtr).HandleAddedKey(Key, Shift) then Exit;
+{$ENDIF}{$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       VK_RETURN, VK_ESCAPE: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      VK_SPACE: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
+{$ELSE}
       VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+{$ENDIF}{$ELSE}
+      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+{$ENDIF}
       VK_LEFT: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)], PFinanceInteractionView(Self)^);
       VK_RIGHT: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)], PFinanceInteractionView(Self)^);
       Ord('1'):

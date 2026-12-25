@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "fsm",
-  "summary": "The other player's pointer glides to its newest place as an arrow in the company's color with the name below.",
+  "summary": "The other player's pointer is an arrow in the company's color with the name below, at the place of the last message.",
   "sources": [
     {
       "file": "src/main/LANCURS.PAS",
@@ -30,13 +30,6 @@
       "type": "bool",
       "init": 1,
       "doc": "Whether the other player points at the island, by the last message."
-    },
-    {
-      "name": "Distance",
-      "role": "input",
-      "type": "int",
-      "init": 2,
-      "doc": "Tiles between the shown and the newest place."
     },
     {
       "name": "InView",
@@ -64,7 +57,7 @@
     {
       "id": "place",
       "label": "Place",
-      "doc": "The shown place moves toward the newest one.",
+      "doc": "The place is turned into map pixels, at the height of its tile.",
       "kind": "choice"
     },
     {
@@ -84,7 +77,7 @@
     {
       "from": "*",
       "to": "absent",
-      "src": "LANCURS.PAS:213",
+      "src": "LANCURS.PAS:281",
       "doc": "Show nothing without a match, a connection or a pointer on the map.",
       "event": "frame",
       "guard": "!Seen"
@@ -92,47 +85,31 @@
     {
       "from": "absent",
       "to": "place",
-      "src": "LANCURS.PAS:221",
-      "doc": "Start at the newest place.",
+      "src": "LANCURS.PAS:282",
+      "doc": "Take the newest place.",
       "event": "frame",
       "guard": "Seen"
     },
     {
       "from": "drawn",
       "to": "place",
-      "src": "LANCURS.PAS:220",
-      "doc": "Glide: about two thirds of the way are done after 40 milliseconds.",
+      "src": "LANCURS.PAS:282",
+      "doc": "Take the newest place.",
       "event": "frame",
-      "guard": "Seen && Distance < 12"
-    },
-    {
-      "from": "drawn",
-      "to": "place",
-      "src": "LANCURS.PAS:218",
-      "doc": "Jump to a place twelve or more tiles away.",
-      "event": "frame",
-      "guard": "Seen && Distance >= 12"
+      "guard": "Seen"
     },
     {
       "from": "outside",
       "to": "place",
-      "src": "LANCURS.PAS:220",
-      "doc": "Glide on, also outside the view.",
+      "src": "LANCURS.PAS:282",
+      "doc": "Take the newest place.",
       "event": "frame",
-      "guard": "Seen && Distance < 12"
-    },
-    {
-      "from": "outside",
-      "to": "place",
-      "src": "LANCURS.PAS:218",
-      "doc": "Jump to a place twelve or more tiles away.",
-      "event": "frame",
-      "guard": "Seen && Distance >= 12"
+      "guard": "Seen"
     },
     {
       "from": "place",
       "to": "drawn",
-      "src": "LANCURS.PAS:239",
+      "src": "LANCURS.PAS:291",
       "doc": "Keep the map's pixels and draw the arrow and the name.",
       "guard": "InView",
       "calls": [
@@ -142,7 +119,7 @@
     {
       "from": "place",
       "to": "outside",
-      "src": "LANCURS.PAS:236",
+      "src": "LANCURS.PAS:289",
       "doc": "Leave the map as it is.",
       "guard": "!InView"
     }

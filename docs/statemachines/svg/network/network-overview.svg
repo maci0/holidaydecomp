@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 664 1196" width="664" height="1196" role="img" aria-labelledby="t d" data-machine="network-overview" data-body="0 74 664 1122">
-<title id="t">LAN multiplayer</title><desc id="d">The host owns simulation and shares world snapshots. The guest receives state and sends commands at any time.</desc>
+<title id="t">LAN multiplayer</title><desc id="d">The host owns the simulation and shares world snapshots. The guest sends commands at any time and carries them out at once in its own game, which also foresees the host's ticks. The host's world then confirms or corrects both.</desc>
 <style>
 .fa-bg{fill:#fff7e7}
 .fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}

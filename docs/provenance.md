@@ -5341,3 +5341,93 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request for a cleanup, merge and minor release.
 - Verified: both editions build from C with matching hashes, and 1267 German, 1289 English and 1300 HD routines match. All 1369 tests, the atlas check, the generator checks, the C lint and ruff pass. The Flatpak contains the released launcher.
 - Not verified: the new Flatpak was not started.
+
+## 2026-12-24: co-op, LAN games that never stop, and HD windows in front
+
+- Reason: the user asked to fix the multiplayer bugs and the usability bugs of the HD version, to keep computer rivals and real time in multiplayer, and for a co-op mode in which players share buildings and budget.
+- Change: on the LAN setup screen the scenario button switches between two companies and one (`LanCoop`). In a shared company the host carries out the guest's actions as company 1. `DecideCoopOutcome` judges it. The save footer's company byte is now `TLanSavedTurn.Mode`; older saves load as two companies.
+- Change: options, quit, save and news windows no longer stop the calendar of a LAN game. The pause button only explains that there is no pause, and the disk button of the guest that the host saves. Leaving through the quit dialog ends the connection first.
+- Change: the host sends its news to the guest (`TLanNews`). `CloseBankruptRivals` ends a bankrupt computer rival. The guest's status messages no longer appear on the host.
+- Change: the protocol is `HILAN007` and the world version 6.
+- Change: in Win32 HD the main window owns the other game windows (`HDVIEW.OwnPanels`). Space closes the panels that it hid. The mouse wheel scrolls the map (`THauptschirm.WndProc`). Panels open below the row of icons; options, file and sabotage windows open in the middle.
+- Evidence: with KWin's X11 window manager in a container, finances, the overview, the building menu and the sabotage window were mapped but behind the main window, both by key and by click. The VCL hands a wheel message to the image under the pointer, so a message handler of the form got it only outside its client area.
+- Evidence: the known issue with trails of whales no longer occurs. A test copy with up to 127 whales and sharks showed none in 12 pictures at 1280x1024.
+- Decided by: user request.
+- Verified: both retail executables match. All eleven LAN replays pass, among them the new `coop.tas`, `windows.tas` and `news.tas`. Under the same window manager, the windows were looked at in pictures at 1024x768 and at 1280x1024 with `/scale=2`, also after a click on the map, minimizing and restoring.
+- Not verified: a computer rival's bankruptcy and the end of a co-op match in a running game (`LANSTATECHECK` covers the rule), German texts on screen, Windows, and a real KDE Plasma desktop.
+
+## 2026-12-25: less lag in LAN games, chat, automatic saves and keys
+
+- Reason: the user reported a lot of lag in network play and asked for more conveniences in the HD version, especially for multiplayer.
+- Evidence: the host sent one message per ten game ticks unless money or a message changed, and the guest showed the figures a whole message late. People, vehicles, the calendar and building sites were therefore one to two seconds behind. The new `delay.tas` measures from a click to the changed picture on the other screen.
+
+  | Median (worst) in ms | Host's click seen by the guest | Guest's click seen by the host |
+  | --- | --- | --- |
+  | Before | 91.5 (121) | 28.5 |
+  | After | 27.4 (36) and 32.3 (41) | 24.0 and 31.1 (46) |
+  | Before, 50 to 90 ms each way added | 175 | 100 |
+  | After, 50 to 90 ms each way added | 97.6 and 95.7 (109) | 94.8 and 99.4 (112) |
+
+- Change: every game tick is sent at once, and the host's own clicks send too (`PublishSoon`). The guest shows ticks on arrival and keeps only the reserve that the line has needed (`TLanPeer.PlayTick`). Pointers are sent every 30 ms instead of 50. A running game sends about 45 bytes per second.
+- Change: `MsgNote` replaces `MsgPing`. It asks for an answer, answers, or carries a line of chat. Both sides show the time there and back, and "No answer for N s" after three seconds.
+- Change: the host lets in a guest from the address it accepted before, or from `/guest=IPv4`, which the launcher takes from its lobby. The host's window no longer opens when a guest is lost.
+- Change: new `LANCHAT.PAS` (chat and notices about the other player) and `HDKEYS.PAS` (game speed, key list, chat, jump to the other pointer).
+- Change: Win32 HD saves every five minutes (`MONITOR.AutoSave`, `AutoSave=N` in `HOLHD.INI`). Every save there goes to a temporary file that then replaces the old one (`ReplaceSave`).
+- Change: `tools/lan/tas.py` has the verbs `delay`, `shown` and `setting` and the option `--screen`. New scripts are `delay.tas`, `chat.tas` and `autosave.tas`. The computer rivals look for a site at random, so `rivals.tas` and `coop.tas` wait up to 150 seconds instead of 60 for their first building.
+- Decided by: user request.
+- Verified: both retail executables match. All 14 LAN replays, 1149 tests (6 skipped), the generator checks, the atlas check and the launcher's own checks pass. The sources of 32-bit Classic are the same words as in 0.28.0 after its conditionals are resolved. Chat, notices, keys and graphs were looked at in pictures in English and German.
+- Verified: an automatic save of a new island made one frame take 25 ms instead of 17 on this computer's SSD.
+- Not verified: Windows, two computers on a real network or through the tunnel, and an automatic save of a large island.
+
+## 2026-12-25: wood and a network key in the HD toolbar
+
+- Reason: the user reported that the row beside the HD icons was flat brown and that the network icon did not fit the others. They asked for a proper texture rendered with Blender.
+- Change: `tools/render_hd_art.py` renders a wooden plank and the network keys at both interface sizes: `src/art/{WOOD1,WOOD2,KEYS1,KEYS2}.BMP`. `HDVIEW.LayBoard` lays the wood in the tone of the installed graphics. `LANINFO.TNetworkKey` draws two joined computers with a tick, dots or a cross. The information strip is 18 rows high, which removes the white line below it.
+- Change: `build.sh` and `tools/prepare_feature_inputs.py` (system `win16-hd`) put the pictures into both HD programs.
+- Decided by: user request.
+- Verified: Win32 HD at widths of 1024, 1920, 2560 and 3840 with the free data on the host and the original data on the guest, and Win16 HD with the free data at both scales, looked at in pictures.
+- Not verified: Windows, an 8-bit display, minimizing and restoring, Win16 HD with the original data. The cross was seen only in a test build.
+- Known, older than this change: in Win16 HD at 2560x1440 with `/scale=2`, **Cast off** opens **Load**.
+
+## 2026-12-25: LAN games without waiting, and a fifth of the traffic
+
+- Reason: the user asked to remove all lag from network play, to process messages 99% faster and to send 90% fewer bytes, and called every millisecond above the line's own time there and back unacceptable.
+- Change: the guest's game makes each tick at the moment when the host's does. Both work out what the figures do next (`TLanCoder.Foresee`). The host keeps a copy of the guest's coder (`TLanPeer.Mirror`) and sends its tick at once if the guest's player would see something else (`TLanPeer.CheckView`), otherwise within 30 ticks. It measures how long its ticks take and tells the guest, whose clock follows the messages that take the shortest way (`TLanPeer.SetClock`). This replaces the message per tick of the entry above.
+- Change: the guest sends its player's command first and then carries it out at once (`LANCMD.QueueCommand`), with random numbers that both games draw alike. The host repeats it. If the host refuses it, its world leaves at once and the guest returns to it. Open actions are repeated on every world that arrives. Only sabotage waits for the host.
+- Change: what the host's player builds leaves before the host draws it and plays its sound (`LANGAME.ShareAction`).
+- Change: messages are handled when they arrive instead of every 20 ms, and the next frame shows them. A changed tile redraws only its own part of the map and the overview.
+- Change: palms grow in both games by the same random numbers. The guest makes its own rising amounts and dust. Sounds travel only if the guest's view shows their place, and pointers only at once if the other player sees them. Only the host asks for the time there and back, at most every ten seconds after the first five.
+- Change: `LANPLAY` calls an object of the game (`TLanSide`) instead of ten procedures. `LANCODE` codes ticks into an open message as they happen and compares worlds 32 bytes at a time.
+- Change: `tools/lan/tas.py` takes the pictures through the X shared memory (`x11.py`), tells the line's own time apart in `shown` and has the verb `answers`.
+- Evidence: medians in ms, 0.28.0 and this build at the same time on one computer, each game in a container. The slow line adds 50 to 90 ms each way.
+
+  | Click to picture | 0.28.0 | Now |
+  | --- | --- | --- |
+  | Host's click on the guest's screen | 79.2 | 3.7 |
+  | Guest's click on the host's screen | 13.8 | 3.8 |
+  | The same two on the slow line, without the line's own time | 65.7 and 10.1 | 3.1 and 2.9 |
+  | Host's own screen | 10.6 | 5.9 |
+  | Guest's own screen | 23.9 | 6.6 |
+  | Guest's own screen on the slow line | 168.7 | 10.3 |
+
+  Other runs, on a busier computer, gave 5 to 12 ms for the first two rows. The host's game answers a message after 0.4 ms and the guest's after 0.2; an ICMP ping to the same containers takes 0.1.
+- Evidence: on the slow line the guest showed each tick a median of 5 ms before the host did, between 16 before and 11 after (instrumented builds, one run).
+- Evidence: the same busy island for 32 seconds, with TCP and IP headers and acknowledgments: 10,055 bytes in 231 packets with 0.28.0, 1,861 in 36 now (81% less). The build of the entry above, with a message per tick, sent 37,405 bytes in 898 packets. 1,440 of the 1,861 bytes are headers.
+- Evidence: work for the connection per tick on that island, from the Ctrl+F8 display: host 74 µs, guest 25 to 47, against 500 and 180 in the build of the entry above.
+- Not reached: 90% fewer bytes than 0.28.0, and 99% less work. Fewer messages would mean that a dead line is noticed later or that the guest sees changes later.
+- Decided by: user request.
+- Verified: both retail executables match their originals. All 14 LAN replays (`play`, `rivals`, `coop`, `connection`, `save`, `autosave`, `windows`, `news`, `chat`, `pointer`, `traffic`, `performance`, `latency`, `delay`), `LANSTATECHECK`, 1354 tests (6 skipped, together with the C sources of 0.29.0), the generator checks and the atlas check pass. After each world, the guest's map and overview were compared with a complete redraw in 28 to 41 cases per view and were the same. The sources of 32-bit Classic are the same words as in 0.28.0 after its conditionals are resolved.
+- Not verified: Windows, two computers on a real network, the internet tunnel's own delay, and an island with crowds of visitors. There the guest foresees less, and the host sends up to one message per tick.
+
+## 2026-12-25: one folder for LAN saves
+
+- Reason: the user reported that with the Flatpak they had no idea where a LAN save had gone, and that **Load LAN game** opened another folder than the one with the saves.
+- Evidence: both file dialogs opened `Maps` of the running game. Each installed game has its own, and the launcher's Multiplayer page chooses the game apart from the Play page. A game hosted with other data than the saved one therefore showed an empty folder.
+- Change: LAN saves and the automatic LAN save go to `%APPDATA%\Holiday Island\Saves` (`MONITOR.LanSaveFolder`), the same for every installed game. When the game creates the folder, it copies in the `.lan` files of its own `Maps` and of the games beside it, and adds the game's name if two have the same (`CopyOldLanSaves`). The originals stay. Solo saves stay in `Maps`.
+- Change: **Load LAN game** opens with the newest save filled in (`NewestLanSave`). After saving, the game shows the name of the file.
+- Change: in `tools/lan/tas.py` the game's folder in `%APPDATA%` outlasts a restart. `save.tas` and `autosave.tas` load what the dialog offers.
+- Change: `src/c` follows the HD Pascal of the entries above in six routines: the wood of the toolbar, the height of the information strip, the middle of the screen for the file, options and sabotage windows, and no outline while the overview is closed.
+- Decided by: user request.
+- Verified: in the Flatpak's Wine 11 with two installed games, each with an old `Holiday.lan`, the second game listed both saves with the newer one filled in, and the originals stayed. `save.tas`, `autosave.tas` and `coop.tas` save, restart and resume from the new folder; the other 11 LAN replays pass.
+- Verified: this and the three entries above on the sources of 0.30.0. Both retail executables match their originals. 1267 German, 1289 English and 1300 HD routines match in C. 1371 tests (6 skipped), the generator checks, the atlas check, `make docs-check`, the C lint and ruff pass.
+- Not verified: Windows, and a new Flatpak built from this. The times of `latency.tas` and `delay.tas` were not compared again: other work kept the computer busy, and they came out higher (median 17 to 34 ms without the line's own time).

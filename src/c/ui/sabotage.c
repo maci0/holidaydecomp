@@ -267,6 +267,7 @@ void TSabowin__FormShow(TObject Sender, TSabowin *Self)
            SabotageControlBounds[0][2] - SabotageControlBounds[0][0],
            SabotageControlBounds[0][3] - SabotageControlBounds[0][1], SourceDC, 0, 0, SRCCOPY);
     FIT_PANEL(Self, Self->Saboimage)
+    CENTER_PANEL(Self)
     TSabowin__Textefestlegen(Self);
     TControl__Refresh(Self->Saboimage);
     PlaySoundEffect(13);

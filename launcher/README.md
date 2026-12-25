@@ -62,7 +62,7 @@ launcher/install.sh play/mixed german.iso ../holiday-free-data --rules=free --mu
 
 1. Host clicks **Open a lobby** on **Multiplayer**; guest selects it or enters host IPv4.
 2. Guest clicks **I am ready**, host clicks **Start the game**.
-3. Host picks **2 players** or **Load LAN game**; when the island opens, guest auto-connects and host clicks **Allow Guest**.
+3. Host picks **2 players** or **Load LAN game**; when the island opens, guest auto-connects. The launcher gives the guest's address to the host's game (`/guest`), which lets it in without asking.
 
 **Multiplayer** lists games with `HOLIDAY32HD.EXE` (last entry opens **Install**) and passes lobby player names to the game.
 
@@ -114,7 +114,7 @@ Each folder holds its own EXE (e.g. `play/hd32-rgb/HOLIDAY32HD.EXE`), settings, 
 Under **32-bit HD**, choose **Solo**, **Host LAN** or **Join LAN** (same install):
 1. Host selects **Host LAN** → **Host LAN game** → **2 players** or **Load LAN game** (`.lan`), and shares IPv4.
 2. Guest selects **Join LAN**, enters IPv4, clicks **Join LAN game** (TCP 17492).
-3. Host verifies address and clicks **Allow Guest** (**Pass turn** hands company 2 control in turn-based builds; host saves via Ctrl+S). Both sides need full installs on a trusted network; see [LAN rules](../docs/build.md#play-on-a-lan).
+3. Host verifies address and clicks **Allow Guest**. Only the host saves (Ctrl+S) and needs the save file. Both sides need full installs on a trusted network; see [LAN rules](../docs/build.md#play-on-a-lan).
 
 ### Wine 8 on Linux
 

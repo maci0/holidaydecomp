@@ -1,0 +1,16 @@
+# How long a click takes to show on the other player's screen, on a quick line and on a slow, uneven one.
+include new-game.inc
+click host 268 46                   # raise terrain
+click guest 268 46
+sleep 1
+shown host 60,100 130,120 200,140 270,110 340,130 100,170 170,190 240,180
+shown guest 60,230 130,220 90,300 300,220 380,190 420,120 450,160 330,175
+delay 50 40
+sleep 2
+shown host 65,140 140,160 215,220 290,160 400,90 470,110 500,140 180,90
+shown guest 100,80 240,75 310,85 380,150 160,250 210,265 60,180 260,235
+key guest ctrl+F8
+sleep 5
+shot guest delay-guest
+alive host
+alive guest

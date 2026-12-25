@@ -10,6 +10,6 @@ click host 245 92                   # Allow Guest
 connected
 window host "Holiday Island HD" 800x600
 window guest "Holiday Island LAN - Guest" 800x600
-expect company == 1
+expect company == 2
 expect companies == 2
 expect turn > 0

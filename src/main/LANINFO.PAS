@@ -1,6 +1,6 @@
 unit LANINFO;
-{ What the main window shows of a LAN game: a line in the game's message strip while that is empty, and a network icon
-  beside the tool buttons, where the window is wide enough. A click on either opens the Ctrl+F8 display. }
+{ What the main window shows of a LAN game: a line in the game's message strip while that is empty, and a key with two
+  joined computers after the tool buttons, where the window is wide enough. A click on either opens the Ctrl+F8 display. }
 interface
 
 {$IFDEF MULTIPLAYER}
@@ -18,8 +18,12 @@ implementation
 uses Controls, ExtCtrls, Graphics, Messages, SysUtils, DATEN, HDVIEW, LANPLAY, LANSTATE, MAP, PERFVIEW, SCHIRM;
 
 const
-  RateSamples = 8; { two seconds }
-  IconSize = 24;
+  RateSeconds = 6; { most messages of the host come three seconds apart }
+  RateSamples = 4 * RateSeconds;
+  KeySize = 25;
+  { A piece of wood between two groups of tool buttons in BUTTOFF.BMP. }
+  GapLeft = 75;
+  GapWidth = 13;
   LightSize = 8;
   Good = TColor($0030B030);
   Waiting = TColor($0020C0F0);
@@ -34,13 +38,19 @@ type
   protected
     procedure Paint; override;
   end;
-  TNetworkIcon = class(TNetworkControl)
+  { Wood as between the groups of tool buttons, then the key. }
+  TNetworkKey = class(TNetworkControl)
+  private
+    FStates: TBitmap; { of tools/render_hd_art.py: Good, Waiting and Lost from the top, for each style of buttons }
   protected
     procedure Paint; override;
+  public
+    constructor Create(Owner: TComponent); override;
+    destructor Destroy; override;
   end;
 
 var
-  StatusLine, Icon: TNetworkControl;
+  StatusLine, Key: TNetworkControl;
   LightColor: TColor;
   Totals: array[0..RateSamples - 1] of Integer; { bytes in both directions at the last refreshes }
   NextTotal: Integer;
@@ -63,31 +73,38 @@ begin
   Canvas.TextOut((8 + LightSize) * UIScale, (Height - Canvas.TextHeight(Caption)) div 2, Caption);
 end;
 
-{ Two joined screens. }
-procedure TNetworkIcon.Paint;
-
-  procedure Box(Left, Top, Right, Bottom: Integer; Color: TColor);
-  begin
-    Canvas.Brush.Color := Color;
-    Canvas.FillRect(Rect(Left * UIScale, Top * UIScale, Right * UIScale, Bottom * UIScale));
-  end;
-
-  procedure ComputerAt(X, Y: Integer);
-  begin
-    Box(X, Y, X + 11, Y + 8, clBlack);
-    Box(X + 1, Y + 1, X + 10, Y + 7, clWhite);
-    Box(X + 2, Y + 2, X + 9, Y + 6, LightColor);
-    Box(X + 4, Y + 8, X + 7, Y + 9, clBlack);
-    Box(X + 2, Y + 9, X + 9, Y + 10, clBlack);
-  end;
-
+constructor TNetworkKey.Create(Owner: TComponent);
+const
+  Names: array[1..2] of PChar = ('KEYS1', 'KEYS2');
 begin
-  Box(0, 0, IconSize, IconSize, clBlack);
-  Box(1, 1, IconSize - 1, IconSize - 1, TColor($00C8E0F0));
-  Box(7, 12, 8, 18, clBlack);
-  Box(7, 17, 12, 18, clBlack);
-  ComputerAt(2, 2);
-  ComputerAt(11, 12);
+  inherited Create(Owner);
+  ControlStyle := ControlStyle + [csOpaque];
+  FStates := TBitmap.Create;
+  FStates.LoadFromResourceName(HInstance, Names[UIScale]);
+end;
+
+destructor TNetworkKey.Destroy;
+begin
+  FStates.Free;
+  inherited Destroy;
+end;
+
+procedure TNetworkKey.Paint;
+var
+  Buttons: HDC;
+  Edge: TColorRef;
+  Side, Style, State: Integer;
+begin
+  Side := KeySize * UIScale;
+  Buttons := TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
+  StretchBlt(Canvas.Handle, 0, 0, GapWidth * UIScale, Side, Buttons, GapLeft, 0, GapWidth, KeySize, SRCCOPY);
+  { The original buttons are gray, those of the free graphics have a brass rim. }
+  Edge := GetPixel(Buttons, 0, KeySize div 2);
+  Style := Ord(GetRValue(Edge) = GetBValue(Edge));
+  if LightColor = Good then State := 0
+  else if LightColor = Waiting then State := 1
+  else State := 2;
+  BitBlt(Canvas.Handle, GapWidth * UIScale, 0, Side, Side, FStates.Canvas.Handle, Style * Side, State * Side, SRCCOPY);
 end;
 
 procedure RefreshNetworkStatus;
@@ -104,16 +121,20 @@ var
 begin
   if StatusLine = nil then Exit;
   Total := LANPLAY.Traffic.Sent.Bytes + LANPLAY.Traffic.Received.Bytes;
-  Rate := (Total - Totals[NextTotal]) div 2;
+  Rate := (Total - Totals[NextTotal]) div RateSeconds;
   Totals[NextTotal] := Total;
   NextTotal := (NextTotal + 1) mod RateSamples;
   if LANPLAY.Connected then
   begin
     Color := Good;
     if Rate < 1024 then Text := IntToStr(Rate) + ' B/s' else Text := Format('%.1f KB/s', [Rate / 1024]);
-    if LANPLAY.IsGuest and (LANPLAY.Traffic.Answers > 0) then
-      Text := Text + Format(', %.0f ms', [LANPLAY.Traffic.AnswerMicroseconds / 1000]);
+    if LANPLAY.Traffic.Pings > 0 then Text := Text + Format(', %.0f ms', [LANPLAY.Traffic.PingMicroseconds / 1000]);
     Text := Local('Connected, ', 'Verbunden, ') + Text;
+    if LANPLAY.Silence > 0 then
+    begin
+      Color := Waiting;
+      Text := Local('No answer for ', 'Keine Antwort seit ') + IntToStr(LANPLAY.Silence div 1000) + ' s';
+    end;
   end
   else if LANPLAY.IsGuest or (LanOutcome <> LanInProgress) then
   begin
@@ -127,7 +148,7 @@ begin
   end;
   StatusLine.Visible := DATEN.StatusMessageTicks = 0;
   if (Text = StatusLine.Caption) and (Color = LightColor) then Exit;
-  if (Icon <> nil) and (Color <> LightColor) then Icon.Invalidate;
+  if (Key <> nil) and (Color <> LightColor) then Key.Invalidate;
   LightColor := Color;
   StatusLine.Caption := Text;
   StatusLine.Invalidate;
@@ -145,14 +166,14 @@ begin
   StatusLine.Canvas.Font.Name := 'Arial';
   StatusLine.Canvas.Font.Height := -11 * UIScale;
   StatusLine.Cursor := crHandPoint;
-  Icon := nil;
-  Left := Main.ButtonImage.Left + Main.ButtonImage.Width + 4 * UIScale;
-  if Left + IconSize * UIScale <= Main.ClientWidth then
+  Key := nil;
+  Left := Main.ButtonImage.Left + Main.ButtonImage.Width;
+  if Left + (GapWidth + KeySize) * UIScale <= Main.ClientWidth then
   begin
-    Icon := TNetworkIcon.Create(Owner);
-    Icon.Parent := Main;
-    Icon.SetBounds(Left, Main.ButtonImage.Top, IconSize * UIScale, IconSize * UIScale);
-    Icon.Cursor := crHandPoint;
+    Key := TNetworkKey.Create(Owner);
+    Key.Parent := Main;
+    Key.SetBounds(Left, Main.ButtonImage.Top, (GapWidth + KeySize) * UIScale, KeySize * UIScale);
+    Key.Cursor := crHandPoint;
   end;
   RefreshNetworkStatus;
 end;
@@ -167,7 +188,7 @@ function IsNetworkControlClick(const Msg: TMsg): Boolean;
 
 begin
   Result := ((Msg.message = WM_LBUTTONDOWN) or (Msg.message = WM_LBUTTONUP)) and
-    (Msg.hwnd = THauptschirm(MainScreenFormPtr).Handle) and (Under(StatusLine) or Under(Icon));
+    (Msg.hwnd = THauptschirm(MainScreenFormPtr).Handle) and (Under(StatusLine) or Under(Key));
 end;
 {$ENDIF}
 

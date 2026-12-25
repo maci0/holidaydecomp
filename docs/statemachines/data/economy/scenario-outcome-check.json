@@ -137,27 +137,27 @@
         "LANGAME.ShowLanOutcome"
       ],
       "doc": "LAN match: the shared outcome logic decides instead.",
-      "src": "ABRECHNE.PAS:358"
+      "src": "ABRECHNE.PAS:387"
     },
     {
       "from": "lan-decide",
       "to": "no-change",
       "doc": "Exit after the LAN decision.",
-      "src": "ABRECHNE.PAS:364"
+      "src": "ABRECHNE.PAS:397"
     },
     {
       "from": "start",
       "to": "test-win",
       "guard": "lanMatch == 0 && decided == 0",
       "doc": "Retail path: the scenario was not won before.",
-      "src": "ABRECHNE.PAS:367"
+      "src": "ABRECHNE.PAS:400"
     },
     {
       "from": "start",
       "to": "no-change",
       "guard": "lanMatch == 0 && decided != 0",
       "doc": "Already won: nothing to check.",
-      "src": "ABRECHNE.PAS:367"
+      "src": "ABRECHNE.PAS:400"
     },
     {
       "from": "test-win",
@@ -173,7 +173,7 @@
         "HIGHSCOR.RecordCurrentHighScore"
       ],
       "doc": "Won and eligible for the high score list.",
-      "src": "ABRECHNE.PAS:371"
+      "src": "ABRECHNE.PAS:404"
     },
     {
       "from": "test-win",
@@ -184,7 +184,7 @@
         "highScoreRecorded = 0"
       ],
       "doc": "Won without high score eligibility.",
-      "src": "ABRECHNE.PAS:381"
+      "src": "ABRECHNE.PAS:414"
     },
     {
       "from": "record-score",
@@ -193,7 +193,7 @@
         "SCHLUSS.ShowGameOutcomeMovie"
       ],
       "doc": "Play the winning ending.",
-      "src": "ABRECHNE.PAS:384"
+      "src": "ABRECHNE.PAS:417"
     },
     {
       "from": "test-win",
@@ -208,20 +208,20 @@
         "SCHLUSS.ShowGameOutcomeMovie"
       ],
       "doc": "Lost: decided stays 0, no score.",
-      "src": "ABRECHNE.PAS:386"
+      "src": "ABRECHNE.PAS:419"
     },
     {
       "from": "test-win",
       "to": "no-change",
       "guard": "won == 0 && lost == 0",
       "doc": "Neither won nor lost this year.",
-      "src": "ABRECHNE.PAS:386"
+      "src": "ABRECHNE.PAS:419"
     },
     {
       "from": "ending-movie",
       "to": "ended",
       "doc": "The ending screen owns the game from here.",
-      "src": "ABRECHNE.PAS:391"
+      "src": "ABRECHNE.PAS:424"
     }
   ],
   "notes": [

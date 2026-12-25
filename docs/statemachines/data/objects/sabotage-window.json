@@ -405,7 +405,7 @@
         "TSabowin.Textefestlegen"
       ],
       "doc": "Up or Down moves the selection when not at the end of the keyboard order.",
-      "src": "SABOTAGE.PAS:451"
+      "src": "SABOTAGE.PAS:453"
     },
     {
       "from": "*",
@@ -417,7 +417,7 @@
         "shown = 0"
       ],
       "doc": "Return acts like Apply.",
-      "src": "SABOTAGE.PAS:469"
+      "src": "SABOTAGE.PAS:471"
     },
     {
       "from": "*",
@@ -429,11 +429,11 @@
         "pressed = 0"
       ],
       "doc": "Escape, Space or Alt+F4 closes the window and restores the default tool.",
-      "src": "SABOTAGE.PAS:448"
+      "src": "SABOTAGE.PAS:450"
     }
   ],
   "notes": [
-    "German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:937 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.",
+    "German retail only: the map tool handlers in SABOTAGE.PAS sit under {$IFNDEF ENGLISH}; SCHIRM.PAS:949 calls MAPTOOLS.ApplySelectedMapTool in the English build. Whether TSabowin itself exists in the English build is not checked here.",
     "SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:199).",
     "The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds."
   ]

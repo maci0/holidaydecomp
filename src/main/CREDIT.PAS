@@ -95,6 +95,9 @@ begin
   TCreditform(@Window).CreditCornerCloseButton.Enable(TCreditform(@Window).Bild);
 {$IFDEF HD}
   ScalePanel(TForm(@Window), TCreditform(@Window).Bild);
+{$IFDEF HD_WIN32}
+  OwnPanel(TForm(@Window));
+{$ENDIF}
 {$ENDIF}
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   TForm(@Window).Show;

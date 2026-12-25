@@ -1,0 +1,57 @@
+# No window that one player opens stops the game for the other.
+include new-game.inc
+
+# the host's options
+key host 3
+window host "Holiday Island HD" *
+sleep 1
+shot host windows-host-options
+mark
+expect date > mark 60
+mark
+click guest 357 46
+build guest 300,150 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120
+expect balance2 < mark
+key host Escape
+sleep 1
+shot host windows-host-options-closed
+
+# the quit dialog
+key host q
+sleep 1
+shot host windows-host-quit
+mark
+expect date > mark 60
+key host Escape
+
+# there is no pause
+key host p
+sleep 0.5
+shot host windows-host-pause
+mark
+expect date > mark 60
+
+# the guest has the same windows
+key guest 3
+sleep 1
+shot guest windows-guest-options
+key guest Escape
+sleep 0.5
+key guest p
+sleep 0.5
+shot guest windows-guest-pause
+key guest 1
+sleep 0.5
+shot guest windows-guest-disk
+
+# the dialog for saving
+key host 1
+window host "Save LAN game" *
+mark
+expect date > mark 60
+mark
+build guest 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120 300,150
+expect balance2 < mark
+key host Escape
+alive host
+alive guest

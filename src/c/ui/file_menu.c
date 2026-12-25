@@ -640,6 +640,7 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
     BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(FileMenuForm), TControl__GetClientHeight(FileMenuForm),
            SourceDC, 0, 0, SRCCOPY);
     FIT_PANEL(Self, Self->Dateimenuebild)
+    CENTER_PANEL(Self)
     DrawFileMenuCaptions(Self);
     TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108, VMT_OFFSET(TNativeFileList_VMT),
                             &Self->FileListState);

@@ -232,6 +232,7 @@ begin
         if LANPLAY.IsGuest then
         begin
           LANCMD.QueueBuildingAction(0, GFX.PackTile(TileX, TileY));
+          DrawMenuRows(MenuMode);
           Exit;
         end;
       end;
@@ -270,6 +271,7 @@ begin
         if LANPLAY.IsGuest then
         begin
           LANCMD.QueueBuildingAction(1, GFX.PackTile(TileX, TileY));
+          DrawMenuRows(MenuMode);
           Exit;
         end;
       end;
@@ -303,6 +305,7 @@ begin
         if LANPLAY.IsGuest then
         begin
           LANCMD.QueueBuildingAction(2, GFX.PackTile(TileX, TileY));
+          DrawMenuRows(MenuMode);
           Exit;
         end;
       end;

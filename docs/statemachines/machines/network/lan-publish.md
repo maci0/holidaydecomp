@@ -1,10 +1,10 @@
-# Host snapshot publication
+# Host state publication
 
 Generated from [`data/network/lan-publish.json`](../../data/network/lan-publish.json). Do not edit.
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
 
-The host collects figures every tick. It then captures a world, encodes both against what it sent last, and advances the baseline when it queues the packet.
+The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.
 
 **HD / network mod only.**
 
@@ -12,30 +12,32 @@ The host collects figures every tick. It then captures a world, encodes both aga
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| protocol | 2 (Feature) | 7 | 9 |  |
+| protocol | 2 (Feature) | 7 | 12 |  |
 
-![Host snapshot publication](../../svg/network/lan-publish.svg)
+![Host state publication](../../svg/network/lan-publish.svg)
 
 ```mermaid
 stateDiagram-v2
-    state "Ready" as s0
+    state "Open message" as s0
     state "Check" as s1
-    state "Select encoding" as s2
-    state "Queue update" as s3
-    state "Skipped" as s4
-    state "Dropped" as s5
-    state "Sent to queue" as s6
+    state "Turn" as s2
+    state "Compare" as s3
+    state "Queue update" as s4
+    state "Skipped" as s5
+    state "Sent" as s6
     [*] --> s0
-    s0 --> s1: capture
-    s1 --> s4: [Stopping]
-    s1 --> s5: [!Stopping && (CapturedBytes == 0 || CapturedByt…]
-    s1 --> s2: [!Stopping && CapturedBytes ＞ 0 && CapturedBytes…]
-    s1 --> s2: [!Stopping && CapturedBytes ＞ 0 && CapturedBytes…]
-    s1 --> s2: [!Stopping && CapturedBytes ＞ 0 && CapturedBytes…]
-    s2 --> s4: [CapturedBytes == BaselineBytes && SameBytes && …]
-    s2 --> s3: [!(CapturedBytes == BaselineBytes && SameBytes &…]
-    s3 --> s6: queue
-    s4 --> [*]
+    s0 --> s0: tick
+    s0 --> s0: action
+    s0 --> s1: poll [FPublishNow || FWorldDue || FWorldTicks ≥ 30 |…]
+    s1 --> s5: [(FWorldDue || FWorldTicks ≥ 30 || FOpenTicks =…]
+    s1 --> s2: [(FWorldDue || FWorldTicks ≥ 30 || FOpenTicks =…]
+    s1 --> s2: [!(FWorldDue || FWorldTicks ≥ 30 || FOpenTicks …]
+    s2 --> s3: [!CapturedTurn]
+    s2 --> s3: [CapturedTurn && FTurn ＞ 0]
+    s2 --> s3: [CapturedTurn && FTurn == 0]
+    s3 --> s5: [FOpenTicks == 0 && !WorldDiffers && !Moved && F…]
+    s3 --> s4: [!(FOpenTicks == 0 && !WorldDiffers && !Moved &&…]
+    s4 --> s6: queue
     s5 --> [*]
     s6 --> [*]
 ```
@@ -44,63 +46,85 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
-| Ready |  | initial | An active host can publish when its send queue empties. |  |
-| Check |  | choice | The callback has produced a capture result. |  |
-| Select encoding |  | choice | The outgoing token has been selected. |  |
-| Queue update |  | normal | The message carries what changed: the token, the world and the figures of each tick, compressed. |  |
-| Skipped |  | final | The current publication ends without queueing data. |  |
-| Dropped |  | final | The captured state is empty or exceeds the protocol size limit. |  |
-| Sent to queue |  | final | The baseline and published token refer to the queued snapshot. |  |
+| Open message |  | initial | An active host collects ticks. |  |
+| Check |  | choice | The host decides whether the message brings the world. |  |
+| Turn |  | choice | The world is captured and compared if the message needs it. |  |
+| Compare |  | choice | The outgoing token is known. |  |
+| Queue update |  | normal | The message carries the ticks, the token, the length of the host's ticks, how many actions are answered, the changes of the world and the figures that moved since the last tick, compressed. |  |
+| Skipped |  | final | Nothing has changed, so nothing is sent. |  |
+| Sent |  | final | The coder keeps the world, figures and token of the message for the next comparison. A second coder reads it like the guest's and foresees the next ticks as the guest does. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | capture |  | Check | Call the capture callback for world bytes and permission. |  | `FCapture` | [`LANPLAY.PAS:846`](../../../../src/main/LANPLAY.PAS#L846) |
-| 1 | Check | automatic | `Stopping` | Skipped | Stop publishing when the capture marks the peer for teardown. |  |  | [`LANPLAY.PAS:847`](../../../../src/main/LANPLAY.PAS#L847) |
-| 2 | Check | automatic | `!Stopping && (CapturedBytes == 0 \|\| CapturedBytes > 8388608)` | Dropped | Close the connection when the snapshot is empty or exceeds eight MiB. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:848`](../../../../src/main/LANPLAY.PAS#L848) |
-| 3 | Check | automatic | `!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && !CapturedTurn` | Select encoding | Publish a zero token when the guest lacks permission. | `InfoTurn = 0` |  | [`LANPLAY.PAS:854`](../../../../src/main/LANPLAY.PAS#L854) |
-| 4 | Check | automatic | `!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn > 0` | Select encoding | Keep the token while the guest may act. | `InfoTurn = FTurn` |  | [`LANPLAY.PAS:853`](../../../../src/main/LANPLAY.PAS#L853) |
-| 5 | Check | automatic | `!Stopping && CapturedBytes > 0 && CapturedBytes <= 8388608 && CapturedTurn && FTurn == 0` | Select encoding | Issue a new positive token and wrap the serial after the signed maximum. | `FTurnSerial = FTurnSerial == 2147483647 ? 1 : FTurnSerial + 1`<br>`InfoTurn = FTurnSerial` |  | [`LANPLAY.PAS:855`](../../../../src/main/LANPLAY.PAS#L855) |
-| 6 | Select encoding | automatic | `CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn` | Skipped | Suppress the message when world, figures and token are unchanged. |  |  | [`LANPLAY.PAS:868`](../../../../src/main/LANPLAY.PAS#L868) |
-| 7 | Select encoding | automatic | `!(CapturedBytes == BaselineBytes && SameBytes && !FiguresChanged && InfoTurn == FPublishedTurn)` | Queue update | Encode the changes. The first world is encoded against an empty baseline. |  | `TLanCoder.CodeWorld` `TLanCoder.CodeFigures` | [`LANPLAY.PAS:869`](../../../../src/main/LANPLAY.PAS#L869) |
-| 8 | Queue update | queue |  | Sent to queue | Queue the message and commit the corresponding baseline and token. | `BaselineBytes = CapturedBytes`<br>`FTurn = InfoTurn`<br>`FPublishedTurn = InfoTurn` | `TLanPeer.Queue` | [`LANPLAY.PAS:881`](../../../../src/main/LANPLAY.PAS#L881) |
+| 0 | Open message | tick |  | Open message | Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest. | `FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200`<br>`FWorldTicks += 1` | `TLanCoder.CodeTick` `TLanCoder.Foresee` `TLanPeer.CheckView` | [`LANPLAY.PAS:1018`](../../../../src/main/LANPLAY.PAS#L1018) |
+| 1 | Open message | action |  | Open message | Count the action. The next message with a world answers it. | `FAnswered += 1` | `TLanPeer.HandleAction` | [`LANPLAY.PAS:794`](../../../../src/main/LANPLAY.PAS#L794) |
+| 2 | Open message | poll | `FPublishNow \|\| FWorldDue \|\| FWorldTicks >= 30 \|\| Quiet` | Check | Start a message for the guest's view, after 30 ticks without a world, or after three quiet seconds. |  |  | [`LANPLAY.PAS:1288`](../../../../src/main/LANPLAY.PAS#L1288) |
+| 3 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && Stopping` | Skipped | Stop publishing when the capture marks the peer for teardown. |  | `TGameSide.Capture` | [`LANPLAY.PAS:1062`](../../../../src/main/LANPLAY.PAS#L1062) |
+| 4 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && !Stopping` | Turn | Capture the world and compare it with the last one sent. | `FWorldTicks = 0` | `TGameSide.Capture` `TLanCoder.Differs` | [`LANPLAY.PAS:1063`](../../../../src/main/LANPLAY.PAS#L1063) |
+| 5 | Check | automatic | `!(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0)` | Turn | Send only the ticks. |  |  | [`LANPLAY.PAS:1057`](../../../../src/main/LANPLAY.PAS#L1057) |
+| 6 | Turn | automatic | `!CapturedTurn` | Compare | Send a zero token when the guest may not act. | `FTurn = 0` |  | [`LANPLAY.PAS:1046`](../../../../src/main/LANPLAY.PAS#L1046) |
+| 7 | Turn | automatic | `CapturedTurn && FTurn > 0` | Compare | Keep the token while the guest may act. |  |  | [`LANPLAY.PAS:1053`](../../../../src/main/LANPLAY.PAS#L1053) |
+| 8 | Turn | automatic | `CapturedTurn && FTurn == 0` | Compare | Issue the next token from 1 to 127. | `FTurnSerial = FTurnSerial % 127 + 1`<br>`FTurn = FTurnSerial` |  | [`LANPLAY.PAS:1051`](../../../../src/main/LANPLAY.PAS#L1051) |
+| 9 | Compare | automatic | `FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn` | Skipped | Send nothing when ticks, world, figures, token and answers are all unchanged. |  |  | [`LANPLAY.PAS:1075`](../../../../src/main/LANPLAY.PAS#L1075) |
+| 10 | Compare | automatic | `!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)` | Queue update | Close the ticks and code the report. The first world is coded against an empty one. |  | `TLanCoder.CodeReport` `TLanCoder.CodeWorld` `TLanCoder.CodeFigures` | [`LANPLAY.PAS:1078`](../../../../src/main/LANPLAY.PAS#L1078) |
+| 11 | Queue update | queue |  | Sent | Queue the message, write it to the socket and start an empty one. | `FOpenTicks = 0`<br>`FAnswered = FWorldTicks == 0 ? 0 : FAnswered`<br>`PublishedTurn = FTurn` | `TLanPeer.Queue` `TLanPeer.Flush` `TLanPeer.Mirror` | [`LANPLAY.PAS:1080`](../../../../src/main/LANPLAY.PAS#L1080) |
 
 ## Events
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `capture` | Capture | The send queue is empty, and ten game ticks have passed (two if money, the result or a message changed), a guest action was applied, or 300 ms passed without a tick. |
-| `queue` | Queue | The packet header and encoded update are appended to the socket buffer. |
+| `tick` | Tick | The host's game has finished a tick and its figures are captured. |
+| `action` | Action | The host has handled an action of the guest. |
+| `poll` | Poll | The end of a tick, the host's own action, a socket message or the peer's timer runs TLanPeer.Tick with an empty send queue. |
+| `queue` | Queue | The finished message is appended to the socket buffer and written. |
 
 ## Variables
 
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
-| `CapturedBytes` | input | int | 256 | 0.. | Size of the captured world in bytes. |
-| `BaselineBytes` | internal | int | 256 | 0.. | Size of the last queued world in bytes. |
-| `FTurn` | internal | int | 0 | 0.. | Current token for guest actions, or zero. |
-| `FPublishedTurn` | internal | int | 0 | 0.. | Token in the last queued state message. |
-| `FTurnSerial` | internal | int | 0 | 0.. | Last permission token issued. |
-| `InfoTurn` | internal | int | 0 | 0.. | Token selected for this state message. |
-| `CapturedTurn` | input | bool | 1 |  | Whether the host capture lets the guest act. |
-| `Stopping` | input | bool | 0 |  | Whether capture left the peer marked for cleanup. |
-| `SameBytes` | input | bool | 1 |  | Whether the capture exactly matches the equal-size baseline. |
-| `FiguresChanged` | input | bool | 0 |  | Whether figures of finished ticks wait to be sent or have moved since the last message. |
+| `FOpenTicks` | internal | int | 0 | 0..200 | Ticks in the open message. |
+| `FWorldTicks` | internal | int | 0 | 0.. | Ticks since the host last compared the world. |
+| `FPublishNow` | input | bool | 0 |  | Whether the guest has no world yet, foresees something else than the last tick brought, misses a sound or a new day of it, or waits for an answer that it needs at once. |
+| `FWorldDue` | input | bool | 0 |  | Whether the guest sees a part of the island that has changed, the host's player changed the island, or an answer needs the world. |
+| `Quiet` | input | bool | 0 |  | Whether three seconds have passed without a game tick or a message. |
+| `CapturedTurn` | input | bool | 1 |  | Whether the host lets the guest act. |
+| `Stopping` | input | bool | 0 |  | Whether the capture left the peer marked for cleanup. |
+| `WorldDiffers` | input | bool | 0 |  | Whether the world differs from the last one sent. |
+| `Moved` | input | bool | 0 |  | Whether figures have moved since the last tick in the message. |
+| `FAnswered` | internal | int | 0 | 0.. | Actions of the guest that no message has answered. |
+| `FTurn` | internal | int | 0 | 0..127 | Current token for guest actions, or zero. |
+| `PublishedTurn` | internal | int | 0 | 0..127 | Token in the last queued message. |
+| `FTurnSerial` | internal | int | 0 | 0..127 | Last permission token issued. |
 
 ## Sources
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
+| `TLanPeer.EndTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.CheckView` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
 | `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.Mirror` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.MeasureTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanPeer.Queue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `Publish` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `PublishSoon` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `InvalidateGuestTurn` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanCoder.CodeTick` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `TLanCoder.Foresee` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `LookAlike` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `TLanCoder.CodeReport` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
 | `TLanCoder.CodeWorld` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
 | `TLanCoder.CodeFigures` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanPeer.Queue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `InvalidateGuestTurn` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.EndTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `TLanCoder.Differs` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
+| `IsOutdated` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/main/LANWORLD.PAS) |
 
 ## Notes
 
 - Experimental atlas of the multiplayer source.
-- State bytes and the encoding loop are represented by measured input predicates. Run one publication attempt at a time.
+- The coding is represented by its results. Run one publication attempt at a time.
+- A request for an answer, which measures the line, follows each of the first five messages, later at most every ten seconds.
+- News and the sounds of what the host's player does leave at once in messages of their own.

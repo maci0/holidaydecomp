@@ -63,6 +63,8 @@ Win32 builds require Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK (
 
 `HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-german-win32-hd-directory) (six scenarios) with `/de` and English media with `/en`.
 
+`blender -b --factory-startup --python-exit-code 1 --python tools/render_hd_art.py` renders the HD wood and network keys in `src/art` again; builds use the tracked files without Blender.
+
 `make launcher` builds and checks the single-file [launcher and installer](../launcher/README.md) (`DELPHI32`, `i686-w64-mingw32-windres`) and copies `WAVEMIX.DLL` into `dist/` from a sibling free-data checkout.
 
 To stage editions for the [Python launcher](../launcher/README.md#python-launcher) using a sibling [free data checkout](https://github.com/maci0/holiday-free-data) (each installer requires a new directory; classic Win16 free builds need no retail references; `--free-data` uses `src/data/free-data-icon.json`):
@@ -94,6 +96,8 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 - `/mapscale=2`: draws 64-pixel tiles at 128 pixels (default `/mapscale=1`). Current `rgb` installs read 2× 24-bit sheets from `GRAFIK2` (keep `GRAFIK`/`GRAFIK2` from the same pack version), falling back to enlarging `GRAFIK` if missing/mismatched. Large sprites + controls: `/size=3840x2160 /scale=2 /mapscale=2`.
 - UI text (both scales, Win16/Win32 HD) renders via Windows TrueType at display resolution using font-atlas metrics/breaks/alignment/colors; game symbols and unsupported glyphs use atlas masks; font/antialiasing depend on Windows/Wine; artwork text scales with artwork.
 - Ctrl+F8 toggles the HD performance overlay (frame interval, jitter, draw time; LAN adds network graphs).
+- Win32 HD keys: **K** lists them all, **+**/**-** change the game speed, the mouse wheel scrolls the map (with Shift sideways); in a LAN game **Enter** opens the chat and **J** goes to the other player's pointer.
+- Win32 HD saves every five minutes while the game runs: `MAPS\Autosave.map`, or in a LAN game, on the host only, `Autosave.lan` in the [LAN save folder](#lan-saves). `AutoSave=N` under `[Game]` in `HOLHD.INI` sets the minutes (up to 1440; 0 is off). A save goes to a temporary file first, so an interrupted one leaves the previous save intact.
 - Win32 HD interpolates figures between the 10 ticks/s simulation (simulation unchanged), defaulting to `/vsync` and `/fps=0` (refresh rate). `/fps=N` caps up to 1000 (`≤10` restores 10 fps motion); `/novsync` disables VSync (without `/fps`, draws uncapped at full CPU core). `HOLHD.INI` `[Game]` supports `VSync=0` or `1` and `FPS=N`; CLI overrides INI. Win16 HD stays at 10 fps.
 - `/skipintro`: skips intro movies and title splash.
 - `/fixes` (default): clears overlapping land/road/river pixels before painting. `/original` restores original mask conditions (can reintroduce seams) while keeping HD sizing and runtime compatibility.
@@ -101,6 +105,8 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 Win32 uses its own VCL controls/resources, replaces segmented pointers, widens window/bitmap handles, and preserves 16-bit saved-record fields. Gameplay and saves remain under test.
 
 Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one constant, `src/main/SPANDATA.PAS` assembles multi-chunk tables at startup, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks all three; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
+
+Win32 HD windows belong to the main window (`HDVIEW.OwnPanels`), so they stay above it, and open below the row of icons if there is room. Space closes finances, the island overview and the building menu, where the original puts the main window in front of them.
 
 Known issue: in Win32 HD at sea, a moving whale can leave sprite trails across tiles until redrawn.
 
@@ -125,24 +131,41 @@ LAN play is built into `HOLIDAY32HD.EXE` (formerly `HOLIDAY32MP.EXE` through 0.2
 Both computers need matching LAN protocol, full data pack and `WAVEMIX.DLL`. Graphics, resolution, map/interface scale, language and data source (German CD, English CD, free assets or mix) are independent per side.
 
 1. Host: `wine HOLIDAY32HD.EXE /host /en /skipintro` from install dir, pick **2 players**. Listens on TCP 17492 once map opens (`/host=192.168.1.10` binds one interface).
-2. Guest: `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de` (skips intro). Host clicks **Allow Guest**.
-3. Host plays Company 1, guest Company 2 simultaneously. `"/name=Anna"` sets up to 16-char name; host can also set name and up to six computer rivals on setup screen.
+2. Guest: `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de` (skips intro). Host clicks **Allow Guest**. A host started with `/guest=192.168.1.20` lets that address in without asking; the launcher passes the guest from its lobby.
+3. Both play simultaneously. `"/name=Anna"` sets up to 16-char name; host can also set its name on the setup screen.
+4. On the setup screen the host chooses **Two companies** (the players compete, up to six computer rivals) or **One company** (they share land, buildings, money, loans and accounts, up to seven rivals).
 
-Host simulates and sends the initial island on join, then compressed deltas every ten ticks (after two ticks on money/message change; immediately after guest actions). Guest buffers figures ~1 s for smooth tick-by-tick display. Each side renders and pans independently; host validates and applies guest commands as Company 2. Companies share calendar with separate land, buildings, balances, loans and accounts. Omit `/host` and `/join` for solo play.
+Host simulates and sends the island on join, then only compressed changes. Each side renders and pans independently.
 
-Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ.
+The guest's game makes each tick at the moment when the host's does and works out by itself where cars and visitors go next and when a day begins (`TLanCoder.Foresee`). The host works out the same, so it knows what the guest shows. If that differs from its own game where the guest's player looks, or the island or the guest's balance changes, it sends the difference at once; the rest follows within 30 ticks. The guest's clock follows the messages that take the shortest way and runs ahead of them by half the time there and back (`TLanPeer.SetClock`).
 
-Guest's `WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN006`). Hosts and the launcher lobby reject mismatched tags. Bump the tag (and sync `HELLO` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
+What the guest's player does leaves for the host first and then shows at once: the guest's game carries it out by the same rules and with the same random numbers (`LANCMD.PAS`). The host checks it against the game rules and carries it out as company 2, or company 1 if shared. If both agree, the next world only counts it as answered. If the host refuses, its world leaves at once and the guest takes back what it did. Until the answer, the guest repeats its open actions on each world that arrives. Only sabotage waits for the host. What the host's player builds leaves before the host's own screen shows it (`LANGAME.ShareAction`).
 
-Host saves via **Save LAN game** or Ctrl+S and resumes `.lan` saves (separate from solo `.map`) via **Load LAN game**. If the guest disconnects, the host continues and the guest can rejoin.
+Two companies share a calendar with separate land, buildings, balances, loans and accounts. A shared company is called after both players, such as "Anna & Ben". Omit `/host` and `/join` for solo play.
 
-Victory: in January 2056, higher net worth (property + cash − loans) wins (tie = draw). Earlier bankruptcy (net worth below negative loan limit plus prior-year accounting loss) awards the opponent victory (simultaneous bankruptcy = draw). Result freezes the match and can be saved.
+Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ, because it draws and places buildings itself.
 
-Limits: two human companies + up to six computer rivals on a generated island; no scenarios, auctions, scripted disasters or insurance. Traffic is unencrypted; use a trusted LAN.
+Guest's `WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN007`). Hosts and the launcher lobby reject mismatched tags. Bump the tag (and sync `HELLO` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
 
-Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps (`LANCURS.PAS`, ≤1 update / 50 ms). Host sends island sound events with position (3 bytes, `LANSOUND.PAS`) for guest playback.
+If the guest disconnects, the host continues and the guest can rejoin; the host lets in the address it accepted before without asking.
 
-The strip beside the lower scrollbar shows connection state and B/s (plus guest action RTT in ms); the right toolbar network icon indicates state by color. Clicking either toggles Ctrl+F8 (directional B/s, update jitter, update processing time).
+Victory: in January 2056, higher net worth (property + cash − loans) wins (tie = draw). Earlier bankruptcy (net worth below negative loan limit plus prior-year accounting loss) awards the opponent victory (simultaneous bankruptcy = draw). A bankrupt computer rival loses its property and stops; the match goes on. Players who share a company win in January 2056 if no rival is worth more, and lose if they go bankrupt. Result freezes the match and can be saved.
+
+No window stops the game for the other player. LAN games have no pause, only the host saves and sets the game speed, and the news appears for both. If their languages differ, the news is in each player's own; other reports, such as a rival's bankruptcy, are only in the host's language and shown only to a guest with the same.
+
+**Enter** or **T** opens the chat at the bottom left of the map. Enter sends up to 160 characters, Escape cancels. Messages stay for 15 seconds, and the taskbar button flashes if the game is not in front. The same place says when a player joins, leaves or returns, and under which name a game was saved. **J** goes to the other player's pointer. The host's **+** and **-** change the game speed for both.
+
+Limits: a generated island; no scenarios, auctions, scripted disasters or insurance. Traffic is unencrypted; use a trusted LAN.
+
+Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps. `LANCURS.PAS` sends it as a place on the island, at most every 15 ms and only while the other player's view shows it; otherwise it travels with the next message. Host sends island sounds in the guest's view with their place (3 bytes, `LANSOUND.PAS`) in the tick they belong to.
+
+The strip beside the lower scrollbar shows connection state, B/s and the time a message takes there and back in ms; it turns yellow if a message from the other computer is 2 seconds late. The network key at the right end of the tool buttons shows a tick when connected, dots while waiting and a cross when the connection is gone. Clicking either toggles Ctrl+F8: directional B/s, network jitter (guest: how far ticks arrive from when they were due; host: how much the time there and back varies), time there and back, work per game tick for the connection, and time from a message's arrival to the frame that shows it.
+
+### LAN saves
+
+Host saves via **Save LAN game** or Ctrl+S and resumes `.lan` saves (separate from solo `.map`) via **Load LAN game**, which offers the newest first. Both windows open `%APPDATA%\Holiday Island\Saves`, the same folder for every installed game, because a save carries the host's rules and loads with any data. In the Flatpak it is `~/.var/app/io.github.maci0.HolidayIsland/data/wine/drive_c/users/<name>/AppData/Roaming/Holiday Island/Saves`.
+
+Through 0.30.0 each game kept its LAN saves in its own `MAPS`. When the game creates the folder, it copies in the `.lan` files from its own `MAPS` and from those of the games beside it (`MONITOR.CopyOldLanSaves`). If two have the same name, one gets the name of its game added. If the folder cannot be created, saves stay in `MAPS`.
 
 ### LAN replays
 
@@ -158,13 +181,19 @@ uv run --frozen python tools/lan/tas.py --game play/hd32-rgb --exe dist/HOLIDAY3
 | `play.tas` | Building, terrain, demolition and finance for both companies |
 | `rivals.tas` | Names, computer rivals, simultaneous building, pointers and sounds |
 | `pointer.tas` | Remote pointer on all four map edges |
-| `connection.tas` | Disconnects, reconnects and malformed messages to either side |
-| `save.tas` | Mid-match save, load and resume |
-| `traffic.tas` | Bytes sent on join, idle, building and running |
+| `connection.tas` | Disconnects, reconnects without a second approval, and malformed messages to either side |
+| `coop.tas` | One company for both players: money, buildings, loans, seven rivals, saving and loading |
+| `windows.tas` | Options, quit and save dialogs of one player do not stop the other's game |
+| `news.tas` | Messages about pause and saving, sabotage against the guest and its news on both sides |
+| `chat.tas` | Chat both ways, joining notices, speed keys, key list, jump to the other pointer |
+| `save.tas` | Mid-match save, the newest save offered for loading, resume |
+| `autosave.tas` | The automatic save during a match, and loading it |
+| `traffic.tas` | Bytes and packets on join, idle, building and running; `network` includes TCP and IP headers and acknowledgments |
 | `performance.tas` | Ctrl+F8 overlay on both machines |
-| `latency.tas` | Guest click → message → world-update latency |
+| `latency.tas` | Click → changed picture on the player's own screen, on a fast and on a slow, uneven line; each game's time to answer a message beside an ICMP ping |
+| `delay.tas` | Click → changed picture on the other screen, on a fast and on a slow, uneven line, with and without the line's own time |
 
-Fixes the RNG seed in its EXE copy so identical host data yields the same island (real-clock timing varies across runs). `--guest-game DIR` tests mixed installations (e.g. German CD vs free assets). Verbs are documented at the top of `tas.py`; screenshots and traffic go to `--out`. `make win32` also runs `src/probes/lan/LANSTATECHECK.DPR` (update codec on random/corrupted worlds, `.lan` saves, victory rules).
+Fixes the RNG seed in its EXE copy so identical host data yields the same island (real-clock timing varies across runs). `--guest-game DIR` tests mixed installations (e.g. German CD vs free assets), `--screen WxH` sets the size of the test screens. Verbs are documented at the top of `tas.py`; screenshots and traffic go to `--out`. `make win32` also runs `src/probes/lan/LANSTATECHECK.DPR` (update codec on random/corrupted worlds, `.lan` saves, victory rules).
 
 ### Mission replays
 

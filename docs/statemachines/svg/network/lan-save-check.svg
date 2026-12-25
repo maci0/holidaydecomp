@@ -63,13 +63,13 @@
 <g class="fa-edge" data-i="5">
 <path class="fa-line" d="M405.0,584.0 C405.0,606.0 405.0,625.5 405.0,641.8 C405.0,658.0 405.0,671.0 405.0,692.2 C405.0,713.3 405.0,742.7 405.0,764.4 C405.0,786.2 405.0,800.3 405.0,818.0 C405.0,835.8 405.0,857.0 405.0,886.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M405.0,584.0 C405.0,606.0 405.0,625.5 405.0,641.8 C405.0,658.0 405.0,671.0 405.0,692.2 C405.0,713.3 405.0,742.7 405.0,764.4 C405.0,786.2 405.0,800.3 405.0,818.0 C405.0,835.8 405.0,857.0 405.0,886.0"/>
 <rect class="fa-lbg" x="282.0" y="711.0" width="245" height="34" rx="4"/>
-<text class="fa-gd" x="404.5" y="725.0" text-anchor="middle">[Company &lt; 1 || Company &gt; 2 || Out…]</text>
+<text class="fa-gd" x="404.5" y="725.0" text-anchor="middle">[Mode &lt; 1 || Mode &gt; 3 || Outcome &gt;…]</text>
 <text class="fa-ac" x="404.5" y="739.0" text-anchor="middle">/ return False</text>
 </g>
 <g class="fa-edge" data-i="6">
 <path class="fa-line" d="M439.0,584.0 C551.0,606.0 551.0,617.0 551.0,625.3 C551.0,633.7 551.0,639.3 551.0,645.0 C551.0,650.7 551.0,656.3 551.0,664.7 C551.0,673.0 551.0,684.0 613.0,706.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M439.0,584.0 C551.0,606.0 551.0,617.0 551.0,625.3 C551.0,633.7 551.0,639.3 551.0,645.0 C551.0,650.7 551.0,656.3 551.0,664.7 C551.0,673.0 551.0,684.0 613.0,706.0"/>
 <rect class="fa-lbg" x="428.0" y="635.0" width="245" height="20" rx="4"/>
-<text class="fa-gd" x="550.5" y="649.0" text-anchor="middle">[Company &gt;= 1 &amp;&amp; Company &lt;= 2 &amp;&amp; O…]</text>
+<text class="fa-gd" x="550.5" y="649.0" text-anchor="middle">[Mode &gt;= 1 &amp;&amp; Mode &lt;= 3 &amp;&amp; Outcome…]</text>
 </g>
 <g class="fa-edge" data-i="7">
 <path class="fa-line" d="M631.0,750.0 C634.0,772.0 634.0,783.0 634.0,793.7 C634.0,804.5 634.0,815.0 634.0,828.1 C634.0,841.2 634.0,857.0 634.0,886.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M631.0,750.0 C634.0,772.0 634.0,783.0 634.0,793.7 C634.0,804.5 634.0,815.0 634.0,828.1 C634.0,841.2 634.0,857.0 634.0,886.0"/>

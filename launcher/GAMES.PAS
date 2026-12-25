@@ -85,7 +85,9 @@ function DataDetails(const Data: TGameData): string;
 function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
-function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string): string;
+{ Address is the host's, or for a host its only one that guests can reach. The game lets a player from the address Guest in
+  without asking. }
+function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string; const Guest: string = ''): string;
 { Names the LAN messages the game program understands (WireHello in LANPLAY.PAS). Raises Exception. }
 function LanProtocol(const FileName: string): string;
 { When a Delphi program or library was linked, as a DOS date and time. File dates tell only when it was copied. 0 for
@@ -532,7 +534,7 @@ begin
   Result := Rest = '';
 end;
 
-function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string): string;
+function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address, Guest: string): string;
 begin
   Result := '';
   if Builds[Build].Retail then Exit;
@@ -555,6 +557,7 @@ begin
       begin
         Result := Result + ' /host';
         if Address <> '' then Result := Result + '=' + Address;
+        if Guest <> '' then Result := Result + ' /guest=' + Guest;
       end;
     gmJoin:
       begin

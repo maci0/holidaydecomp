@@ -6,7 +6,7 @@ unit Schirm;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
+uses {$IFDEF HD}{$IFDEF HD_WIN32}Messages, {$ENDIF}{$ENDIF}ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
   TMainCompassToggle = object(DATEN.TAlternateToggleCallbacks)
@@ -153,6 +153,13 @@ type
   public
     procedure ClearCompassSelection;
     procedure DrawCompassSelection;
+{$IFDEF HD}
+    procedure WndProc(var Message: TMessage); override;
+    procedure ScrollByWheel(Up, Sideways: Boolean);
+    procedure ScrollMap(DeltaX, DeltaY: Integer);
+    { True if it is a key that the HD game adds. The panels ask first, but keep Enter, which closes them. }
+    function HandleAddedKey(Key: Word; Shift: TShiftState): Boolean;
+{$ENDIF}
 {$ENDIF}
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
@@ -192,8 +199,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANPLAY, LANSOUND, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
-  {$IFDEF HD}{$IFDEF HD_WIN32}FRAMES, {$ENDIF}PERFVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+  {$IFDEF HD}{$IFDEF HD_WIN32}FRAMES, HDKEYS, LANCHAT, {$ENDIF}PERFVIEW, {$ENDIF}
   WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -923,6 +930,9 @@ procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton;
 var
   CursorPos: TPoint;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  LANCHAT.CloseChat;
+{$ENDIF}{$ENDIF}
   if Shift = [] then
     HasPointerShiftState := 0
   else
@@ -932,7 +942,9 @@ begin
   if Shift = [ssLeft] then
   begin
 {$IFDEF MULTIPLAYER}
-    if LANPLAY.IsGuest then LANCMD.QueueMapTool else
+    if LANPLAY.IsGuest then LANCMD.QueueMapTool
+    else if LanMatch then LANGAME.ShareAction(MAPTOOLS.ApplySelectedMapTool)
+    else
 {$ENDIF}
     {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
@@ -990,6 +1002,9 @@ begin
   MAP.PointerInput.MouseX := X{$IFDEF HD} div MapScale{$ENDIF};
   MAP.PointerInput.MouseY := Y{$IFDEF HD} div MapScale{$ENDIF};
   BAUMENU.ClearMouseHistoryHold;
+{$IFDEF MULTIPLAYER}
+  if LanMatch then LANCURS.ShareCursor(Hauptbild);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00041b31 }
@@ -1007,7 +1022,9 @@ begin
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then
 {$IFDEF MULTIPLAYER}
-          if LANPLAY.IsGuest then LANCMD.QueueConstructionLine else
+          if LANPLAY.IsGuest then LANCMD.QueueConstructionLine
+          else if LanMatch then LANGAME.ShareAction(PlaceSelectedConstructionLine)
+          else
 {$ENDIF}
           PlaceSelectedConstructionLine;
     22: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
@@ -1125,8 +1142,8 @@ begin
     MainControlLayoutRows[StatusStripRow].Width;
   MainControlLayoutRows[CompassButtonRow].Left := MapPixelWidth;
   MainControlLayoutRows[CompassButtonRow].Top := H - 16 * UIScale;
-  with Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap) do
-    TForm(Window).Color := WinProcs.GetPixel(Canvas.Handle, Width - 1, Height div 2);
+  LayBoard(TForm(Window), Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap),
+    MainControlLayoutRows[ButtonImageRow].Left, MainControlLayoutRows[ButtonImageRow].Top, W);
 {$ENDIF}
   TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
 {$IFDEF HD}
@@ -1257,9 +1274,14 @@ var
 {$IFDEF HD}
   TickStarted: Extended;
 {$ENDIF}
+{$IFDEF MULTIPLAYER}
+  GuestHasTick: Boolean;
+{$ENDIF}
 begin
 {$IFDEF MULTIPLAYER}
   if not LanGuest and LanSimulationPaused then Exit;
+  if LanGuest and not LANPLAY.GuestTickDue then Exit;
+  GuestHasTick := LanGuest;
 {$ENDIF}
 {$IFDEF HD}
   TickStarted := Milliseconds;
@@ -1359,14 +1381,15 @@ begin
     if not Found then
       HELP.CollapseControlHeight(TControl(@GFX.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
   end;
-  if {$IFDEF MULTIPLAYER}not LanGuest and {$ENDIF}(DATEN.NewsAudioAndPauseFlags[1] = 0) then
+  if {$IFDEF MULTIPLAYER}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[1] = 0)
+    {$IFDEF MULTIPLAYER}){$ENDIF} then
   begin
     Inc(AccountingTicks);
     Inc(CalendarTicks);
     case CalendarTicks of
       1: {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
-      3, 5: DATEN.UpdatePalmTreeGrowth;
+      3, 5: {$IFDEF MULTIPLAYER}if LanMatch then LANWORLD.GrowPalms else {$ENDIF}DATEN.UpdatePalmTreeGrowth;
       4: ABRECHNE.UpdateClassZeroNodeTouristTiles;
     end;
     if LongInt(CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
@@ -1413,10 +1436,15 @@ begin
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
-    {$IFDEF MULTIPLAYER}if LanGuest then LANSOUND.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
+    {$IFDEF MULTIPLAYER}if LanGuest then LANGAME.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
     if DATEN.ActorFrameEnabled = 1 then
     begin
       {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
+{$IFDEF MULTIPLAYER}
+      { Not after this computer has drawn. }
+      if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
+      GuestHasTick := True;
+{$ENDIF}
       ANIM.CollectAndSortVisibleActors;
       if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
         (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
@@ -1442,7 +1470,8 @@ begin
   EndTick;
   MIDIPLAY.KeepMusicPlaying;
 {$IFDEF MULTIPLAYER}
-  if not LanGuest then LANSOUND.EndHostTick;
+  if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
+  if not LanGuest and (CalendarTicks = 0) then AutoSave;
 {$ENDIF}
   if not SmoothFrames or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) then
 {$ENDIF}
@@ -1453,6 +1482,9 @@ end;
 { ADDRESS: MAIN 0x000424a0 }
 procedure PauseMainAnimationTimer;
 begin
+{$IFDEF MULTIPLAYER}
+  if LanGameRuns then Exit; { nothing one player opens stops the other }
+{$ENDIF}
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Enabled := False;
 end;
 
@@ -1586,6 +1618,7 @@ begin
     AnimationsTimer.Enabled := True;
   end;
 {$IFDEF MULTIPLAYER}
+  MONITOR.RestartAutoSave;
   if not LanGuest then StartLanGame;
 {$ENDIF}
 {$ELSE}
@@ -1740,11 +1773,15 @@ var
 
 begin
 {$IFDEF HD}
+{$IFDEF HD_WIN32}
+  if HandleAddedKey(Key, Shift) then Exit;
+{$ELSE}
   if (Shift = [ssCtrl]) and (Key = VK_F8) then
   begin
     TogglePerformanceView(Hauptbild);
     Exit;
   end;
+{$ENDIF}
 {$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -1827,6 +1864,54 @@ begin
 {$ENDIF}
     end;
 end;
+
+{$IFDEF HD}{$IFDEF HD_WIN32}
+{ Scrolls the map up and down, with Shift left and right. }
+procedure THauptschirm.ScrollByWheel(Up, Sideways: Boolean);
+var
+  Step: Integer;
+begin
+  if Up then Step := -4 else Step := 4;
+  if Sideways then ScrollMap(Step, 0) else ScrollMap(0, Step);
+end;
+
+procedure THauptschirm.ScrollMap(DeltaX, DeltaY: Integer);
+begin
+  if HasPointerShiftState <> 0 then Exit;
+  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
+  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
+  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+  RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
+end;
+
+function THauptschirm.HandleAddedKey(Key: Word; Shift: TShiftState): Boolean;
+var
+  DeltaX, DeltaY: Integer;
+begin
+  Result := (Shift = [ssCtrl]) and (Key = VK_F8);
+  if Result then
+  begin
+    TogglePerformanceView(Hauptbild);
+    Exit;
+  end;
+  Result := HandleHDKey(Key, Shift, DeltaX, DeltaY);
+  if (DeltaX <> 0) or (DeltaY <> 0) then ScrollMap(DeltaX, DeltaY);
+end;
+
+{ The VCL would give a wheel message to the image under the pointer. }
+procedure THauptschirm.WndProc(var Message: TMessage);
+const
+  WM_MOUSEWHEEL = $020A;
+begin
+  if Message.Msg = WM_MOUSEWHEEL then
+  begin
+    Message.Result := 0;
+    ScrollByWheel(SmallInt(Message.WParam shr 16) > 0, Message.WParam and MK_SHIFT <> 0);
+  end
+  else inherited WndProc(Message);
+end;
+{$ENDIF}{$ENDIF}
 
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

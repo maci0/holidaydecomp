@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1089 420" width="1089" height="420" role="img" aria-labelledby="t d" data-machine="lan-control" data-body="0 74 1089 346">
-<title id="t">Company control</title><desc id="d">Both players act at any time. The host carries out each guest action as company two. Saving and a match result pause the game.</desc>
+<title id="t">Company control</title><desc id="d">Both players act at any time. The host carries out each guest action as company two, or as company one if the players share it. Only a match result stops the game.</desc>
 <style>
 .fa-bg{fill:#fff7e7}
 .fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
@@ -62,7 +62,7 @@
 <rect class="fa-lbg" x="663.0" y="186.0" width="245" height="48" rx="4"/>
 <text class="fa-ev" x="785.5" y="200.0" text-anchor="middle">guest-action</text>
 <text class="fa-gd" x="785.5" y="214.0" text-anchor="middle">[!NameAction &amp;&amp; Connected &amp;&amp; !Paus…]</text>
-<text class="fa-ac" x="785.5" y="228.0" text-anchor="middle">/ ActiveCompany = 2</text>
+<text class="fa-ac" x="785.5" y="228.0" text-anchor="middle">/ ActiveCompany = LanCoop ? 1 : 2</text>
 </g>
 <g class="fa-edge" data-i="5">
 <path class="fa-line" d="M736.0,278.0 C581.0,256.0 581.0,245.0 581.0,235.5 C581.0,226.0 581.0,218.0 581.0,210.0 C581.0,202.0 581.0,194.0 581.0,182.8 C581.0,171.5 581.0,157.0 765.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M736.0,278.0 C581.0,256.0 581.0,245.0 581.0,235.5 C581.0,226.0 581.0,218.0 581.0,210.0 C581.0,202.0 581.0,194.0 581.0,182.8 C581.0,171.5 581.0,157.0 765.0,128.0"/>

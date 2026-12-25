@@ -2,37 +2,33 @@ unit LANCURS;
 { Shows each player of a LAN game where the other one points. The pointer travels as a place on the island, so the
   two may look at it from different sides and in different sizes. }
 interface
-uses Windows, Classes, ExtCtrls;
+uses Windows, Classes, ExtCtrls, Graphics;
 
+{ Tells the other game where this player points and which part of the island shows. }
 procedure ShareCursor(MapImage: TImage);
 { Draws into the map's bitmap. Area is what it covers there in map pixels, empty if nothing. }
 procedure DrawOtherCursor(MapImage: TImage; var Area: TRect);
 { Puts back the pixels below. }
 procedure EraseOtherCursor(MapImage: TImage);
+{ How far to scroll the map until the middle shows where the other player points. False if that is not on the island. }
+function FindOtherCursor(var DeltaX, DeltaY: Integer): Boolean;
+{ Player 1 is the host's. }
+procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
 
 implementation
-uses Controls, Forms, Graphics, Math, SysUtils,
-  BAUMENU, DARSTELL, DATEN, GFX, HDVIEW, LANCODE, LANPLAY, MAP, PERFVIEW;
+uses Controls, Forms, Math, SysUtils,
+  BAUMENU, DARSTELL, DATEN, GFX, HDVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
 
 const
   AcrossUnits = 64; { of TLanCursor in one tile }
-  GlideTime = 40; { milliseconds until about two thirds of the way are done }
-  LongestGlide = 12; { tiles; anything further is a new place }
   NameLeft = 11;
   NameTop = 15;
   { Indexed by the color of a company, as on the start window. }
   CompanyColors: array[1..8] of TColor =
     ($0000E8F8, $002090F8, $002020E0, $00B03090, $00C080F8, $00E8D020, $00E05020, $0030B030);
 
-type
-  TPlace = record
-    X, Y, Height: Extended; { tiles, and map pixels above the sea }
-  end;
-
 var
-  Shown: TPlace;
-  Showing, Drawn: Boolean;
-  ShownAt: Extended;
+  Drawn: Boolean;
   Picture, Mask, Below: TBitmap;
   PictureName: string;
   PictureColor: TColor;
@@ -80,6 +76,60 @@ begin
     TerrainHeightMap^[Left, Top]) * 9 / 4;
 end;
 
+{ The place in the middle of the map, and how far the view reaches from there at sea level. }
+procedure ShareView;
+var
+  Across, Down, Sum, Difference, X, Y, NearX, NearY, Beyond: Integer;
+  View: TLanView;
+  Info: ^INFOBOXU.TInfoBoxState;
+begin
+  Across := HDMapWidth div 64 - HDColumnInset;
+  Down := HDMapHeight div 32 - HDRowInset;
+  case Byte(MapFacing) of
+    0:
+      begin
+        Difference := Across - ViewportParityBias;
+        Sum := Down;
+      end;
+    1:
+      begin
+        Sum := Across;
+        Difference := 20 - ViewportParityBias - Down;
+      end;
+    2:
+      begin
+        Difference := 20 - ViewportParityBias - Across;
+        Sum := 26 - Down;
+      end;
+  else
+    Sum := 26 - Across;
+    Difference := Down - ViewportParityBias;
+  end;
+  X := ViewportOriginXSigned + (Sum + Difference) div 2;
+  Y := ViewportOriginYSigned + (Sum - Difference) div 2;
+  NearX := GFX.MaxInt32(0, GFX.MinInt32(X, LanSide - 1));
+  NearY := GFX.MaxInt32(0, GFX.MinInt32(Y, LanSide - 1));
+  Beyond := Abs(NearX - X) + Abs(NearY - Y);
+  View.TileX := NearX;
+  View.TileY := NearY;
+  if Byte(MapFacing) in [0, 2] then
+  begin
+    View.Sum := HDMapHeight div 32 + Beyond;
+    View.Difference := HDMapWidth div 64 + Beyond;
+  end
+  else
+  begin
+    View.Sum := HDMapWidth div 64 + Beyond;
+    View.Difference := HDMapHeight div 32 + Beyond;
+  end;
+  { A closed window has no height. }
+  View.WholeMap := TForm(OverviewMapFormPtr).Height > 0;
+  Info := InfoBoxFormPtr;
+  View.Everything := (TForm(FinanceMenuFormPtr).Height > 0) or (Info^.InfoBoxActive <> 0);
+  View.Ratings := (DATEN.MapOverlayFlags[1] <> 0) and (DATEN.OwnershipOverlayFlag = 0);
+  LANPLAY.SendView(View);
+end;
+
 procedure ShareCursor(MapImage: TImage);
 var
   Main: TForm;
@@ -125,6 +175,7 @@ begin
     Cursor.AcrossY := Across((Y * XStepX - X * XStepY) / Area);
   end;
   LANPLAY.SendCursor(Cursor, OnMap);
+  ShareView;
 end;
 
 { An arrow in the player's color with the name below. The mask is black where the picture covers the map. }
@@ -196,42 +247,44 @@ begin
   Below.Height := Picture.Height;
 end;
 
+procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
+var
+  Company: Integer;
+begin
+  if LanCoop then Company := 1 else Company := Player;
+  Name := LanNames[Player];
+  if Name = '' then Name := LanCompanyName(Player);
+  Color := CompanyColors[OwnerColorState.PlayerColorOrder[Company - 1]];
+end;
+
+function FindOtherCursor(var DeltaX, DeltaY: Integer): Boolean;
+var
+  Cursor: TLanCursor;
+  X, Y: Extended;
+begin
+  Result := LANPLAY.OtherCursor(Cursor);
+  if not Result then Exit;
+  ProjectFlat(Cursor.TileX, Cursor.TileY, X, Y);
+  DeltaX := Round((X - HDMapWidth div 2) / 32);
+  DeltaY := Round((Y - HeightAt(Cursor.TileX, Cursor.TileY) - HDMapHeight div 2) / 16);
+end;
+
 procedure DrawOtherCursor(MapImage: TImage; var Area: TRect);
 var
   Cursor: TLanCursor;
-  Target: TPlace;
-  Now, Part, X, Y: Extended;
-  Company: Integer;
+  X, Y: Extended;
+  Name: string;
   Color: TColor;
   Map: HDC;
 begin
   Area := Rect(0, 0, 0, 0);
-  if not LanMatch or not LANPLAY.OtherCursor(Cursor) then
-  begin
-    Showing := False;
-    Exit;
-  end;
-  Target.X := Cursor.TileX + Cursor.AcrossX / AcrossUnits;
-  Target.Y := Cursor.TileY + Cursor.AcrossY / AcrossUnits;
-  Target.Height := HeightAt(Cursor.TileX, Cursor.TileY);
-  Now := Milliseconds;
-  Part := 1;
-  if Showing and (Abs(Target.X - Shown.X) + Abs(Target.Y - Shown.Y) < LongestGlide) then
-    Part := 1 - Exp((ShownAt - Now) / GlideTime);
-  if not Showing then Shown := Target;
-  Shown.X := Shown.X + (Target.X - Shown.X) * Part;
-  Shown.Y := Shown.Y + (Target.Y - Shown.Y) * Part;
-  Shown.Height := Shown.Height + (Target.Height - Shown.Height) * Part;
-  ShownAt := Now;
-  Showing := True;
-
-  ProjectFlat(Shown.X, Shown.Y, X, Y);
+  if not LanMatch or not LANPLAY.OtherCursor(Cursor) then Exit;
+  ProjectFlat(Cursor.TileX + Cursor.AcrossX / AcrossUnits, Cursor.TileY + Cursor.AcrossY / AcrossUnits, X, Y);
   DrawnLeft := Round(X * MapScale);
-  DrawnTop := Round((Y - Shown.Height) * MapScale);
-  if LanGuest then Company := 1 else Company := 2;
-  Color := CompanyColors[OwnerColorState.PlayerColorOrder[Company - 1]];
-  if (Picture = nil) or (PictureName <> TileOwnerDisplayNames[Company]) or (PictureColor <> Color) then
-    PaintPicture(TileOwnerDisplayNames[Company], Color);
+  DrawnTop := Round((Y - HeightAt(Cursor.TileX, Cursor.TileY)) * MapScale);
+  DescribePlayer(2 - Ord(LanGuest), Name, Color);
+  if (Picture = nil) or (PictureName <> Name) or (PictureColor <> Color) then
+    PaintPicture(Name, Color);
   if (DrawnLeft + Picture.Width <= 0) or (DrawnTop + Picture.Height <= 0) or (DrawnLeft >= HDMapWidth * MapScale) or
     (DrawnTop >= HDMapHeight * MapScale) then Exit;
   Map := MapImage.Canvas.Handle;

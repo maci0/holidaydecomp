@@ -66,6 +66,11 @@
     "reason": "Shared caption and hint allocation, loading and release."
   },
   {
+    "file": "src/main/HDKEYS.PAS",
+    "verdict": "stateless",
+    "reason": "Win32 HD only. Keys for the game speed, the key list, the chat and the way to the other player's pointer."
+  },
+  {
     "file": "src/main/PERFVIEW.PAS",
     "verdict": "stateless",
     "reason": "HD only. Ctrl+F8 shows or hides graphs of frame times and LAN traffic. It changes no game state."

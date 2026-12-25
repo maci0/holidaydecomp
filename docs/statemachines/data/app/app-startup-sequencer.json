@@ -120,9 +120,9 @@
     { "from": "splash-load", "to": "splash-show", "event": "tick", "actions": ["tag = 440"], "doc": "Splash bitmap for the current resolution is loaded.", "src": "BACKGROU.PAS:423" },
     { "from": "splash-show", "to": "backdrop-load", "event": "tick", "actions": ["tag = 450"], "doc": "Splash is shown for three seconds.", "src": "BACKGROU.PAS:429" },
     { "from": "backdrop-load", "to": "start-window", "event": "tick", "actions": ["tag = 500"], "doc": "Start backdrop loaded; next tick opens the start window.", "src": "BACKGROU.PAS:448" },
-    { "from": "start-window", "to": "generate-map-only", "event": "make-map", "actions": ["tag = 700"], "doc": "The map generator button asks the timer to build and save a map, then return to the start window.", "src": "START.PAS:1620" },
+    { "from": "start-window", "to": "generate-map-only", "event": "make-map", "actions": ["tag = 700"], "doc": "The map generator button asks the timer to build and save a map, then return to the start window.", "src": "START.PAS:1659" },
     { "from": "generate-map-only", "to": "start-window", "event": "tick", "calls": ["GAMELOAD.GenerateMapWithBusyCursor", "SaveTerrainMapToFile", "START.ShowStartWindow"], "doc": "The generated map is written to disk and the start window reappears.", "src": "BACKGROU.PAS:478" },
-    { "from": "start-window", "to": "leave-start", "event": "start-game", "actions": ["tag = 1000"], "doc": "The player started a new game, a scenario or a loaded island; the start window hides.", "src": "START.PAS:883" },
+    { "from": "start-window", "to": "leave-start", "event": "start-game", "actions": ["tag = 1000"], "doc": "The player started a new game, a scenario or a loaded island; the start window hides.", "src": "START.PAS:906" },
     { "from": "leave-start", "to": "open-title", "event": "tick", "actions": ["tag = 1111"], "calls": ["START.ReleaseStartWindowBitmaps"], "doc": "Start window data is snapshotted and freed; the title movie comes next.", "src": "BACKGROU.PAS:500" },
     { "from": "open-title", "to": "title-playing", "event": "tick", "guard": "movie_ok", "actions": ["tag = 1113"], "calls": ["FilmMediaPlayer.Open", "FilmMediaPlayer.Play"], "doc": "titel.avi plays while the timer polls every 200 ms.", "src": "BACKGROU.PAS:508" },
     { "from": "open-title", "to": "title-closed", "event": "tick", "guard": "!movie_ok", "actions": ["tag = 1120"], "doc": "titel.avi could not be opened, so the title movie is skipped.", "src": "BACKGROU.PAS:520" },
@@ -141,7 +141,7 @@
   ],
   "notes": [
     "Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:231-771). The German retail case (BACKGROU.PAS:773-1182) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:796) and goes 420 -> 422 (BACKGROU.PAS:883) instead of 420 -> 100.",
-    "Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:118) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.",
+    "Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:133) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.",
     "Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.",
     "The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:242) on the same path. Load dialog internals are out of this slice."
   ]

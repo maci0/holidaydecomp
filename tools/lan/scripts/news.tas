@@ -1,0 +1,33 @@
+# Messages in the status line, and news that both players see.
+include new-game.inc
+click host 116 46                   # pause
+sleep 0.4
+shot host news-host-pause
+click guest 116 46
+sleep 0.4
+shot guest news-guest-pause
+click guest 91 46                   # disk
+sleep 0.4
+shot guest news-guest-disk
+
+# the host spreads rumors about the guest's campsite
+mark
+click guest 357 46
+build guest 300,150
+expect balance2 < mark
+sleep 9
+key host 0
+window host "Holiday Island HD" 411x217
+click host 35 149                   # Spread rumors
+click host 362 199                  # Proceed
+window host "Holiday Island HD" 800x600
+mark
+click host 293 145
+expect balance1 < mark 10
+sleep 1.5
+shot host news-host
+shot guest news-guest
+mark
+expect date > mark 60
+alive host
+alive guest
