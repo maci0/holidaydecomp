@@ -180,11 +180,53 @@ export function renderMachineView(ctx: MachineContext): () => void {
       h: (hh * r.height) / usable,
     };
   };
-  const stateBox = (sid: string): DOMRect | null => {
-    const rect = stateEls.get(sid)?.querySelector("rect");
-    if (!rect) return null;
+  const boxOf = (rect: SVGGraphicsElement): DOMRect => {
     const b = rect.getBBox();
     return new DOMRect(b.x + offset.x, b.y + offset.y, b.width, b.height);
+  };
+  const stateBox = (sid: string): DOMRect | null => {
+    const rect = stateEls.get(sid)?.querySelector("rect");
+    return rect ? boxOf(rect) : null;
+  };
+  // The current state with the plates of its open routes, then the states they lead to: the nearest first, as many
+  // as fit into the given room.
+  const stage = (w: number, hh: number): DOMRect | null => {
+    const state = stateBox(sim.state);
+    if (!state) return null;
+    const open = edgeEls.filter((g) => g.classList.contains("is-enabled"));
+    const far = (b: DOMRect): number =>
+      Math.hypot(
+        b.x + b.width / 2 - state.x - state.width / 2,
+        b.y + b.height / 2 - state.y - state.height / 2,
+      );
+    const near = (boxes: (DOMRect | null)[]): DOMRect[] =>
+      boxes.filter((b) => b !== null).sort((x, y) => far(x) - far(y));
+    const plates = open.map((g) => {
+      const rect = g.querySelector("rect");
+      return rect && boxOf(rect);
+    });
+    const next = open.map((g) =>
+      stateBox(m.transitions[Number(g.dataset.i)].to),
+    );
+    // The boat lies on top of the state.
+    let all = new DOMRect(
+      state.x,
+      state.y - 34,
+      state.width,
+      state.height + 34,
+    );
+    for (const b of [...near(plates), ...near(next)]) {
+      const x = Math.min(all.x, b.x);
+      const y = Math.min(all.y, b.y);
+      const grown = new DOMRect(
+        x,
+        y,
+        Math.max(all.right, b.right) - x,
+        Math.max(all.bottom, b.bottom) - y,
+      );
+      if (grown.width <= w && grown.height <= hh) all = grown;
+    }
+    return all;
   };
   // Where a view of the given size may start so that it does not leave the diagram.
   const keep = (
@@ -205,31 +247,36 @@ export function renderMachineView(ctx: MachineContext): () => void {
       h: hh,
     };
   };
-  // First view: the whole diagram if its text stays readable, else the current state at reading size.
+  // Free of the legend above, the buttons below and a margin, in pixels.
+  const room = (): { w: number; h: number } => {
+    const r = canvas.getBoundingClientRect();
+    return {
+      w: Math.max(r.width - 32, 1),
+      h: Math.max(r.height - HEAD - CHROME - 8, 1),
+    };
+  };
+  const show = (box: DOMRect, scale: number, ms?: number): void => {
+    const r = canvas.getBoundingClientRect();
+    moveView(
+      within(
+        box.x + box.width / 2,
+        box.y + box.height / 2 + ((CHROME - HEAD) / 2) * scale,
+        r.width * scale,
+        r.height * scale,
+      ),
+      ms,
+    );
+  };
+  // First view: the whole diagram if its text stays readable, else the current state and what can happen next.
   const initialView = (): void => {
     const whole = wholeView();
-    const r = canvas.getBoundingClientRect();
-    const s = stateBox(sim.state);
-    if (r.width / whole.w >= 0.62 || !s) {
+    const { w, h: hh } = room();
+    const box = stage(w / 0.6, hh / 0.6);
+    if (canvas.clientWidth / whole.w >= 0.62 || !box) {
       moveView(whole, 0);
       return;
     }
-    // Reading size, or as small as a wide state needs to be seen from end to end.
-    const scale = Math.max(1 / 0.85, s.width / Math.max(r.width - 48, 1));
-    const w = r.width * scale;
-    const hh = r.height * scale;
-    // Show what comes next: start with the state in the upper or left third.
-    const tall = home.h > home.w;
-    const ahead = Math.min(w * 0.2, (w - s.width) / 2 - 24 * scale);
-    moveView(
-      within(
-        s.x + s.width / 2 + (tall ? 0 : ahead),
-        s.y + s.height / 2 + (tall ? hh * 0.2 : 0),
-        w,
-        hh,
-      ),
-      0,
-    );
+    show(box, Math.max(1 / 0.85, box.width / w, box.height / hh), 0);
   };
   const zoom = (f: number, cx = 0.5, cy = 0.5): View => {
     const w = Math.min(Math.max(view.w * f, 120), Math.max(home.w, home.h) * 6);
@@ -258,6 +305,21 @@ export function renderMachineView(ctx: MachineContext): () => void {
     moveView(
       within(s.x + s.width / 2, s.y + s.height / 2, view.w * k, view.h * k),
     );
+  };
+
+  // After a step: move only if the state or an event that fits beside it is out of sight.
+  const follow = (): void => {
+    const scale = view.w / Math.max(canvas.clientWidth, 1);
+    const { w, h: hh } = room();
+    const box = stage(w * scale, hh * scale);
+    if (!box) return;
+    const seen =
+      box.x >= view.x &&
+      box.right <= view.x + view.w &&
+      box.y >= view.y + HEAD * scale * 0.5 &&
+      box.bottom <= view.y + view.h - CHROME * scale;
+    // A state wider than the view is shown from end to end.
+    if (!seen) show(box, Math.max(scale, box.width / w));
   };
 
   attachGestures(canvas, {
@@ -451,7 +513,7 @@ export function renderMachineView(ctx: MachineContext): () => void {
     selEdge = null;
     update();
     sail(res.steps);
-    centerOn(sim.state);
+    follow();
     return res.steps.length > 0;
   };
   // Go back to the moment before step k of the route so far.
@@ -469,7 +531,7 @@ export function renderMachineView(ctx: MachineContext): () => void {
     record(before);
     update();
     moor();
-    centerOn(sim.state);
+    follow();
   };
   const reset = (): void => {
     stop();
@@ -484,7 +546,7 @@ export function renderMachineView(ctx: MachineContext): () => void {
     selEdge = null;
     update();
     moor();
-    centerOn(sim.state);
+    follow();
   };
   const jump = (sid: string): void => {
     stop();
@@ -1493,9 +1555,9 @@ export function renderMachineView(ctx: MachineContext): () => void {
       live,
     ),
   );
-  initialView();
   update();
   moor();
+  initialView();
   let size = canvas.clientWidth;
   const observer = new ResizeObserver(() => {
     // Phones resize the page while the address bar slides away; only a new width is a new sheet.
