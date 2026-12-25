@@ -4,7 +4,7 @@ import { type Child, art, count, h, reducedMotion } from "./dom";
 import type { ChartData } from "./graph-layout";
 import { landmark, picture } from "./landmarks";
 import { displayName, groupInfo } from "./names";
-import { type Isle, type Scene, drawScene } from "./scene";
+import { type Isle, type Point, type Scene, course, drawScene } from "./scene";
 import type { Entry } from "./search";
 
 export type HomeContext = {
@@ -65,8 +65,6 @@ const FIRST: [string, string, string][] = [
     "Two ways to cancel, one to quit, and a farewell movie.",
   ],
 ];
-
-type Point = { x: number; y: number };
 
 export function renderHome(ctx: HomeContext): () => void {
   const { main, index, byId, chart, curiosities, isMod } = ctx;
@@ -132,11 +130,15 @@ export function renderHome(ctx: HomeContext): () => void {
       `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(${(flip ? -k : k).toFixed(3)},${k.toFixed(3)})`,
     );
   };
-  const berth = (i: Isle): Point & { k: number } => ({
-    x: i.x + i.w * 0.5,
-    y: i.y + i.h * 0.42,
-    k: 0.62 + i.k * 0.5,
-  });
+  // At the shore of the island, above its name.
+  const berth = (i: Isle): Point & { k: number } => {
+    const k = 0.62 + i.k * 0.5;
+    return {
+      x: Math.min(i.x + i.w * 0.5, hero.clientWidth - 24 * k),
+      y: Math.min(i.y + i.h * 0.42, i.label.y0 - 2),
+      k,
+    };
+  };
   const sail = (slice: string, ms: number): void => {
     const isle = scene?.isles.find((i) => i.slice === slice);
     if (!isle || !plot) return;
@@ -144,14 +146,8 @@ export function renderHome(ctx: HomeContext): () => void {
     const from = { ...at };
     const fromScale = scale;
     const to = berth(isle);
-    const mid = {
-      x: (from.x + to.x) / 2 + (to.y - from.y) * 0.25,
-      y: (from.y + to.y) / 2 + Math.abs(to.x - from.x) * 0.12,
-    };
-    plot.setAttribute(
-      "d",
-      `M${from.x},${from.y}Q${mid.x},${mid.y},${to.x},${to.y}`,
-    );
+    const { mid, d } = course(from, to, scene?.isles.map((i) => i.label) ?? []);
+    plot.setAttribute("d", d);
     if (reducedMotion()) {
       plot.setAttribute("d", "");
       put(to, to.k, false);
@@ -187,7 +183,7 @@ export function renderHome(ctx: HomeContext): () => void {
     if (!w || drawn === `${w}x${height}`) return;
     const first = !drawn;
     drawn = `${w}x${height}`;
-    const horizon = tall ? words.offsetHeight + 34 : Math.round(height * 0.31);
+    const horizon = tall ? words.offsetHeight + 34 : Math.round(height * 0.36);
     scene = drawScene(
       chart,
       w,
@@ -198,6 +194,12 @@ export function renderHome(ctx: HomeContext): () => void {
         : Math.round(
             Math.min(w * 0.42, words.offsetLeft + words.offsetWidth + 10),
           ),
+      (slice) => {
+        const name = isles.querySelector<HTMLElement>(
+          `[data-slice="${slice}"] span`,
+        );
+        return { w: name?.offsetWidth ?? 0, h: name?.offsetHeight ?? 0 };
+      },
     );
     const svg = art(scene.svg);
     chartPicture.replaceChildren(svg);
@@ -209,7 +211,7 @@ export function renderHome(ctx: HomeContext): () => void {
       );
       if (!link) continue;
       const above = 74 * i.k;
-      link.style.cssText = `left:${(i.x - i.w / 2).toFixed(1)}px;top:${(i.y - above).toFixed(1)}px;width:${i.w.toFixed(1)}px;height:${(i.h / 2 + above + 12 * i.k).toFixed(1)}px`;
+      link.style.cssText = `left:${(i.x - i.w / 2).toFixed(1)}px;top:${(i.y - above).toFixed(1)}px;width:${i.w.toFixed(1)}px;height:${(i.label.y0 + 2 - i.y + above).toFixed(1)}px`;
     }
     cancelAnimationFrame(frame);
     const harbor = scene.isles.find((i) => i.slice === "app") ?? scene.isles[0];
@@ -375,8 +377,8 @@ export function renderHome(ctx: HomeContext): () => void {
           "p",
           {},
           isMod
-            ? "You are looking at the edition with this project's HD graphics and network play."
-            : "You are looking at the original German and English game. The HD + network mod is this project's version of it, with its own chart.",
+            ? "You are looking at Plus, this project's 32-bit version of the game with HD graphics, LAN play and both languages."
+            : "You are looking at the original German and English game. Plus is this project's 32-bit version with HD graphics, LAN play and both languages.",
         ),
       ),
     ),

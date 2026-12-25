@@ -1753,9 +1753,11 @@ kbd {
 
 /* ---------- start page ---------- */
 
+/* Tall enough for the islands, short enough to show where the page goes on. */
 .hero {
+  --hero: clamp(520px, calc(100dvh - var(--bar) - 236px), 900px);
   position: relative;
-  min-height: clamp(600px, calc(100dvh - var(--bar) - 64px), 960px);
+  min-height: var(--hero);
   overflow: hidden;
   background: var(--sky);
 }
@@ -1778,23 +1780,29 @@ kbd {
   position: absolute;
   inset: 0;
 }
+/* The headline stands in the sky, the rest on the water beside the islands. */
 .words {
   position: absolute;
-  top: 50%;
+  top: 0;
+  bottom: 0;
   left: clamp(20px, 4.4vw, 88px);
   z-index: 2;
   display: grid;
-  gap: 22px;
-  width: min(39vw, 860px);
-  translate: 0 -52%;
+  grid-template-rows: calc(var(--hero) * 0.36) 1fr 1.25fr;
+  grid-template-columns: 100%;
+  row-gap: 22px;
+  align-items: start;
+  width: min(35vw, 620px);
 }
 .words h1 {
-  margin-bottom: 0.06em;
-  font-size: clamp(4rem, 8.2vw, 10rem);
+  align-self: center;
+  font-size: clamp(4rem, min(8.2vw, 17dvh), 10rem);
   line-height: 0.84;
   letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 .words p {
+  align-self: end;
   text-wrap: pretty;
   max-width: 40ch;
   font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
@@ -1833,18 +1841,25 @@ kbd {
 }
 .trips {
   position: relative;
-  padding-block: 56px 72px;
+  padding-block: 28px 72px;
   background: var(--sun);
 }
+.trips .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 40px;
+  align-items: end;
+}
 .trips h2 {
-  font-size: clamp(2.5rem, 1.7rem + 3vw, 4.5rem);
+  font-size: clamp(2.5rem, 1.7rem + 2vw, 3.75rem);
 }
 .trips .lede {
   max-width: 60ch;
-  margin: 12px 0 28px;
-  font-size: 1.125rem;
+  font-size: 1rem;
+  line-height: 1.45;
 }
 .trips ul {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 40px;
@@ -2383,15 +2398,16 @@ kbd {
   }
   .words {
     position: relative;
-    top: auto;
     left: auto;
+    grid-template-rows: none;
     gap: 14px;
     width: auto;
     padding: 22px 20px 0;
-    translate: none;
   }
   .words h1 {
+    margin-bottom: 0.06em;
     font-size: clamp(3.75rem, 19vw, 7.5rem);
+    white-space: normal;
   }
   .words p {
     max-width: 52ch;
@@ -2413,6 +2429,7 @@ kbd {
   .trips {
     padding-block: 36px 44px;
   }
+  .trips .wrap,
   .trips ul {
     grid-template-columns: 1fr;
   }

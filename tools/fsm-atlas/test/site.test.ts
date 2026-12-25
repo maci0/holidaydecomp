@@ -100,7 +100,10 @@ describe("opening picture", () => {
       [1440, 780, 240, 600],
       [390, 860, 380, 0],
     ]) {
-      const scene = drawScene(chart, w, h, horizon, left);
+      const scene = drawScene(chart, w, h, horizon, left, () => ({
+        w: 120,
+        h: 30,
+      }));
       expect(scene.svg).not.toContain("NaN");
       for (const i of scene.isles) {
         expect(i.x).toBeGreaterThan(left);
@@ -108,6 +111,18 @@ describe("opening picture", () => {
         expect(i.y).toBeGreaterThan(horizon);
         expect(i.y).toBeLessThan(h);
       }
+      // No dot of a route lies on a name.
+      const lanes = /class="lanes" d="([^"]*)"/.exec(scene.svg)?.[1] ?? "";
+      const dots = [...lanes.matchAll(/M([\d.-]+),([\d.-]+)/g)].map((d) => [
+        Number(d[1]),
+        Number(d[2]),
+      ]);
+      expect(dots.length).toBeGreaterThan(3);
+      for (const [x, y] of dots)
+        for (const { label } of scene.isles)
+          expect(
+            x > label.x0 && x < label.x1 && y > label.y0 && y < label.y1,
+          ).toBe(false);
     }
   });
 });
