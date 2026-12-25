@@ -21,7 +21,7 @@ class OverviewGeometryTest(unittest.TestCase):
     def test_map_drag_and_logical_geometry(self):
         source = flat_data_references((ROOT / "src/main/UEMAP2.PAS").read_text())
         records = []
-        for name in ("TMainViewportProjectionView", "TOverviewOutlineGeometry"):
+        for name in ("TOverviewOutlineGeometry",):
             start = source.index("  " + name + " = packed record")
             records.append(source[start:source.index("\n  end;", start) + 7])
         form_start = source.index("  TUebersichtsmap2 = class(TForm)")
@@ -50,7 +50,7 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\ntype\n"
             "POverviewLayerAtlasBounds=Pointer;\n" + grid + "\n" + "\n".join(records)
-            + "\nPMainViewportProjectionView=^TMainViewportProjectionView;\n" + form
+            + "\n" + form
             + "\n".join(declarations) + "\n    " + helper + "\n    " + "\n    ".join(other_helpers)
             + "\n    " + method_decl + "\n  end;\n"
             + "procedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\nvar\n" + outline + "\n"
@@ -66,17 +66,14 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst LastMapTileIndex=250;\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
-        datwin = (ROOT / 'src/main/SCHIRM.PAS').read_text()
-        state_types = []
-        for name in ("TMapPanAnchor", "TMainWindowStateView"):
-            start = datwin.index("  " + name + " = packed record")
-            state_types.append(datwin[start:datwin.index("\n  end;", start) + 7])
-            if name != "TMainWindowStateView":
-                state_types.append("P" + name[1:] + "=^" + name + ";")
-        (work / 'SCHIRM.PAS').write_text("unit SCHIRM;interface\ntype\n" + "\n".join(state_types)
-                                         + "\nprocedure RefreshMainMapScrollbars(var Window:TMainWindowStateView);"
-                                         "procedure RedrawMainMap(A0:Pointer);\nimplementation\n"
-                                         "procedure RefreshMainMapScrollbars;begin end;procedure RedrawMainMap;begin end;end.\n")
+        (work / 'SCHIRM.PAS').write_text(
+            "unit SCHIRM;{$F+}interface\nuses Forms;\ntype THauptschirm = class(TForm)\n"
+            "  private Pad: array[0..651] of Byte;\n"
+            "  public ScrollCoordinateX, ScrollCoordinateY: SmallInt;\n"
+            "  procedure RefreshMainMapScrollbars;procedure RedrawMainMap;\n"
+            "end;\nimplementation\n"
+            "procedure THauptschirm.RefreshMainMapScrollbars;begin end;\n"
+            "procedure THauptschirm.RedrawMainMap;begin end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP,Controls;begin\n"
                            "Inspect(DataVal.Data3C00,DataVal.MapFacing,MAP.MainScreenFormPtr,DataVal.Data3C00[$180],MAP.OverviewMapFormPtr);\n"

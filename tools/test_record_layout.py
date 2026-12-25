@@ -18,33 +18,23 @@ import decompile  # noqa: E402
 ORIGINAL = ROOT / "original" / "holiday.exe"
 
 # SizeOf values observed in the probe's main body.
-EXPECTED_SIZES = ("0x3e", "0x118", "0x51c")
+EXPECTED_SIZES = ("0x3e", "0x118", "0x524")
 # Field base offsets observed as [di+disp] displacements in the probe.
 EXPECTED_OFFSETS = {0x2C, 0x2E, 0x10F, 0x17C, 0x1C8, 0x1D2, 0x1D4, 0x408, 0x40A, 0x51B}
 
 
-def _extract(text: str, start: str) -> str:
-    """Verbatim record text from the exact record name to its first `end;`."""
-    i = text.find(start)
-    assert i >= 0, f"record declaration not found: {start}"
-    return text[i:text.find("end;", i) + len("end;")]
-
-
 def probe_source(root: Path) -> str:
-    """Use the real control and options types, plus the current main-state view."""
+    """Use the real control, options and main-form layouts."""
     datwin = (root / 'src/main/SCHIRM.PAS').read_text(encoding="utf-8")
-    inners = "".join(
-        _extract(datwin, name) + "\n"
-        for name in (
-            "TMapPanAnchor = packed record",
-        )
-    )
-    aliases = ""
-    state = _extract(datwin, "TMainWindowStateView = packed record")
+    form_start = datwin.index("  THauptschirm = class(TForm)")
+    form_end = datwin.index("    procedure RedrawMainMap;", form_start)
+    form_fields = datwin[form_start:form_end].replace(
+        "  THauptschirm = class(TForm)", "  TMainWindowLayoutProbe = class(TForm)"
+    ).replace("\n  private\n", "\n  public\n") + "  end;\n"
     return (
-        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN,DATMENU,MAP;\ntype\n'
-        + inners + aliases + state + "\n"
-        "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
+        'program ProbeFull;\n{$F+}\nuses Forms,ExtCtrls,Graphics,UIBASE,OPTIONEN,DATEN,DATMENU,MAP,SCHIRM;\ntype\n'
+        + form_fields
+        + "const PanAnchorSizeCheck=1 div Ord(SizeOf(SCHIRM.TMapPanAnchor)=4);\n"
         "  ActorOptionsSizeCheck=1 div Ord(SizeOf(DATEN.ActorProcessingOptions)=2);\n"
         "  GameSpeedSizeCheck=1 div Ord(SizeOf(DATEN.GameSpeedPeriod)=4);\n"
         "  ConstructionCostsSizeCheck=1 div Ord(SizeOf(MAP.ConstructionCosts)=8);\n"
@@ -52,7 +42,7 @@ def probe_source(root: Path) -> str:
         "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n"
         "  FileMenuInputSizeCheck=1 div Ord(Ofs(DATMENU.TDateimenue(nil).FileListDownButton)"
         "+SizeOf(DATMENU.TFileListDownButton)=$4E0);\n"
-        "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
+        "var Slider:TBitmapSlider;Toggle:TBitmapToggle;\n"
         "  EndingScore:DATEN.TEndingScoreStateView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
@@ -66,13 +56,14 @@ def probe_source(root: Path) -> str:
         "  Window.FileNameInput.Text[0]:=#$A4;Window.FileNameInput.MaxLength:=$A3;\n  Window.FileListUpButton.Pressed:=$B1;Window.FileListDownButton.Pressed:=$B2;\nend;\n"
         "procedure CheckForm(Form:TOptionenform);\nbegin\n"
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
-        "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
+        "procedure CheckState(View:TMainWindowLayoutProbe);\nbegin\n"
         "  View.MapPanAnchor.Bits:=$12345678;View.MapPanAnchor.X:=$1234;View.MapPanAnchor.Y:=$5678;\n"
-        "  View.ScrollCoordinateX:=$1234;View.ScrollCoordinateY:=$5678;\n  View.PreviousThumbOffset:=9;View.CompassToggleSelected:=$DD;\nend;\n"
+        "  View.ScrollCoordinateX:=$1234;View.ScrollCoordinateY:=$5678;\n"
+        "  View.PreviousThumbOffset:=9;View.MainCompassToggle.Selected:=$DD;\nend;\n"
         "begin\n"
         "  SliderSize:=SizeOf(TBitmapSlider);ToggleSize:=SizeOf(TBitmapToggle);\n"
-        "  StateSize:=SizeOf(TMainWindowStateView);\n"
-        "  CheckSlider(Slider);CheckToggle(Toggle);CheckForm(nil);CheckState(State);\n"
+        "  StateSize:=Ofs(TMainWindowLayoutProbe(nil).MainCompassToggle)+SizeOf(SCHIRM.TMainCompassToggle);\n"
+        "  CheckSlider(Slider);CheckToggle(Toggle);CheckForm(nil);CheckState(nil);\n"
         "  CheckEndingScore(EndingScore);\n"
         "  CheckFileMenuInput(nil);\n"
         "end.\n"

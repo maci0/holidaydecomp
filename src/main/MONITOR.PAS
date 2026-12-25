@@ -411,8 +411,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -434,8 +434,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -457,8 +457,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -480,8 +480,8 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-            @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -686,16 +686,16 @@ begin
     if MAP.NewsCenterOnEvent = 1 then
     begin
       MAP.NewsCenterOnEvent := 0;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
-        Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+        Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY);
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
       PlaySoundEffect(SoundButtonLow);
     end
     else
     begin
       MAP.NewsCenterOnEvent := 1;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-        @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+        Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
       PlaySoundEffect(SoundButtonLow);
     end;
@@ -1107,8 +1107,8 @@ begin
           begin
             MAP.NewsCenterOnEvent := 0;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX,
-              Queue^[MAP.SelectedNewsIndex].PreviousViewportY, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+              Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY);
             SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
             PlaySoundEffect(SoundButtonMid);
           end
@@ -1116,8 +1116,8 @@ begin
           begin
             MAP.NewsCenterOnEvent := 1;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-              @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+              Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
             SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
             PlaySoundEffect(SoundButtonMid);
           end;
@@ -1378,7 +1378,7 @@ begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ReadStateHook(StateFile);
   ReadNewsMonitorState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.ReadStateHook(StateFile);
-  SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ReadMainWindowState(StateFile);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ReadStateHook(StateFile);
   WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
@@ -1474,7 +1474,7 @@ begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile);
   WriteNewsMonitorState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.WriteStateHook(StateFile);
-  SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).WriteMainWindowState(StateFile);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile);
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);

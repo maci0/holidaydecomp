@@ -239,7 +239,7 @@ begin
     for TileY := 0 to MAP.LastMapTileIndex do
       if MAP.TileOwnerIdMap^[TileX, TileY] = OldOwner then
         MAP.TileOwnerIdMap^[TileX, TileY] := NewOwner;
-  SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
     1, 1, MAP.LastInteriorTileIndex, MAP.LastInteriorTileIndex);
 end;

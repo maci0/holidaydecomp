@@ -17,14 +17,6 @@ type
 
   TOverviewLayerMask = set of 0..7;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
-{$IFNDEF HD_WIN32}
-  TMainViewportProjectionView = packed record
-    FormAndControlsBeforeScroll: array[0..1031] of Byte;
-    ScrollCoordinateX: Integer;
-    ScrollCoordinateY: Integer;
-  end;
-  PMainViewportProjectionView = ^TMainViewportProjectionView;
-{$ENDIF}
   { Non-owning view of logical UBERMENU.Data3C00 through 3DCF. }
   TOverviewOutlineGeometry = packed record
     Prefix: array[0..383] of Byte;
@@ -216,7 +208,6 @@ uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP{$IFNDEF HD_WIN32}, UIBASE{$E
 {$IFDEF HD_WIN32}
 type
   TBitmap = Graphics.TBitmap;
-  PMainViewportProjectionView = SCHIRM.PMainWindowStateView;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x001702e9 }
@@ -688,9 +679,9 @@ begin
     end;
   with Result do
   begin
-    Left := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1 -
+    Left := THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1 -
       Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6] - HorizontalInset;
-    Top := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY -
+    Top := THauptschirm(MainScreenFormPtr).ScrollCoordinateY -
       Integer(MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7] - VerticalInset;
     Right := Left + OutlineGeometry.Rows[MapFacing, 0] + HorizontalGrowth;
     Bottom := Top + OutlineGeometry.Rows[MapFacing, 1] + VerticalGrowth;
@@ -701,7 +692,7 @@ procedure TUebersichtsmap2.CenterMainMapFromOverview(X, Y: Integer);
 var
   Bounds: TRect;
 begin
-  with PMainViewportProjectionView(MainScreenFormPtr)^ do
+  with THauptschirm(MainScreenFormPtr) do
     if MapScale > 1 then
     begin
       Bounds := HDOverviewOutline;
@@ -742,16 +733,16 @@ begin
   WinProcs.SetStretchBltMode(DestinationDC, PreviousMode);
 {$ELSE}
   WinProcs.BitBlt(DestinationDC,
-    (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
+    (THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1) -
       Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
-    PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(MapScrollPixelY) -
+    THauptschirm(MainScreenFormPtr).ScrollCoordinateY - Integer(MapScrollPixelY) -
       OutlineGeometry.Rows[MapFacing, 7],
     OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
     OutlineGeometry.Rows[MapFacing, 2], OutlineGeometry.Rows[MapFacing, 3], SRCAND);
   WinProcs.BitBlt(DestinationDC,
-    (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
+    (THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1) -
       Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
-    PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(MapScrollPixelY) -
+    THauptschirm(MainScreenFormPtr).ScrollCoordinateY - Integer(MapScrollPixelY) -
       OutlineGeometry.Rows[MapFacing, 7],
     OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
     OutlineGeometry.Rows[MapFacing, 4], OutlineGeometry.Rows[MapFacing, 5], SRCINVERT);
@@ -773,9 +764,9 @@ begin
 {$ELSE}
   OutlineX, OutlineY: Integer;
 begin
-  OutlineX := (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
+  OutlineX := (THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1) -
     Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6];
-  OutlineY := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY -
+  OutlineY := THauptschirm(MainScreenFormPtr).ScrollCoordinateY -
     Integer(MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7];
   DrawOverviewPixels(OutlineX - 1, OutlineY - 1,
     OutlineGeometry.Rows[MapFacing, 0] + OutlineX, OutlineGeometry.Rows[MapFacing, 1] + OutlineY);
@@ -1708,9 +1699,9 @@ begin
 {$ELSE}
     X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
     Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
-    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
+    THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateX :=
       (X + Integer(MapScrollPixelX)) div 2;
-    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY :=
+    THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateY :=
       Y + Integer(MapScrollPixelY);
     { kept: X and Y are not read again, but dropping this restore changes the generated code. }
     X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
@@ -1718,8 +1709,8 @@ begin
 {$ENDIF}
     DrawOverviewViewportOutline;
     MapBild.Refresh;
-    RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-    RedrawMainMap(@MAP.MainScreenFormPtr^);
+    THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
+    THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   end
   else if Shift = [ssRight] then
   begin
@@ -1756,9 +1747,9 @@ begin
 {$ELSE}
   X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
   Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
-  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX :=
+  THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateX :=
     (X + Integer(MapScrollPixelX)) div 2;
-  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY :=
+  THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateY :=
     Y + Integer(MapScrollPixelY);
   { kept: X and Y are not read again, but dropping this restore changes the generated code. }
   X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
@@ -1766,14 +1757,14 @@ begin
 {$ENDIF}
   DrawOverviewViewportOutline;
   MapBild.Refresh;
-  RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-  RedrawMainMap(@MAP.MainScreenFormPtr^);
+  THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
+  THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
 end;
 
 { ADDRESS: MAIN 0x00173aab }
 procedure TUebersichtsmap2.MapBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if Button = mbLeft then RedrawMainMap(@MAP.MainScreenFormPtr^);
+  if Button = mbLeft then THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
 end;
 
 { ADDRESS: MAIN 0x00173ac3 }
@@ -1933,10 +1924,10 @@ end;
 procedure TUebersichtsmap2.ActivateOverviewWindow;
 begin
   MapScrollPixelX :=
-    MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
+    MaxInt32(MinInt32((THauptschirm(MainScreenFormPtr).ScrollCoordinateX + 10) * 2 -
           MapImageWidth div 2, 1002 - MapImageWidth), 0);
   MapScrollPixelY :=
-    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - MapImageHeight div 2,
+    MaxInt32(MinInt32(THauptschirm(MainScreenFormPtr).ScrollCoordinateY + 13 - MapImageHeight div 2,
         502 - MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - MapImageHeight, MapScrollPixelY);
   InitializeOverviewHorizontalScroll(0, 1002 - MapImageWidth, MapScrollPixelX);
@@ -2083,10 +2074,10 @@ begin
   Top := 0;
   Left := 0;
   MapScrollPixelX :=
-    MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
+    MaxInt32(MinInt32((THauptschirm(MainScreenFormPtr).ScrollCoordinateX + 10) * 2 -
           MapImageWidth div 2, 1002 - MapImageWidth), 0);
   MapScrollPixelY :=
-    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - MapImageHeight div 2,
+    MaxInt32(MinInt32(THauptschirm(MainScreenFormPtr).ScrollCoordinateY + 13 - MapImageHeight div 2,
         502 - MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, 502 - MapImageHeight, MapScrollPixelY);
   InitializeOverviewHorizontalScroll(0, 1002 - MapImageWidth, MapScrollPixelX);

@@ -153,7 +153,7 @@ var
 begin
   if Selected <= Limit then
     with Entries^[Selected]^ do
-      RecenterMainMapViewport(TileX, TileY, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
+      THauptschirm(MainScreenFormPtr).RecenterMainMapViewport(TileX, TileY);
 end;
 
 { ADDRESS: MAIN 0x001001b2 }

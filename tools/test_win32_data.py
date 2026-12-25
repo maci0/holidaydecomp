@@ -70,8 +70,8 @@ class Win32DataTest(unittest.TestCase):
                 "SetBounds(Left, Top, MainControlLayoutRows[WindowRow].Width, MainControlLayoutRows[WindowRow].Height);",
                 screen,
             )
-            activation = screen.split("procedure ActivateMainWindowAfterStartup(Window: Pointer);")[-1]
-            self.assertLess(activation.index("    Show;"), activation.index("    AnimationsTimer.Enabled := True;"))
+            activation = screen.split("procedure THauptschirm.ActivateMainWindowAfterStartup;")[-1]
+            self.assertLess(activation.index("  Show;"), activation.index("  AnimationsTimer.Enabled := True;"))
 
     def test_only_win32_hd_looks_for_german_retail_media(self):
         for defines in EDITIONS:

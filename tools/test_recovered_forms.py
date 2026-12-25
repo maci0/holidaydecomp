@@ -93,11 +93,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("  Application.Minimize;", _method("THauptschirm", "MinimizeButtonClick"))
 
     def test_form_restore_enables_timer_before_restoring_height(self) -> None:
-        body = _free(4, "procedure ActivateMainWindowAfterStartup(Window: Pointer);")
+        body = _method("THauptschirm", "ActivateMainWindowAfterStartup")
         self.assertIn("DATEN.RestoreGameWindowsOnActivate := 1;", body)
-        self.assertIn("THauptschirm(Window).AnimationsTimer.Enabled := True;", body)
-        self.assertIn("TControl(Window).Height := MainControlLayoutRows[WindowRow].Height;", body)
-        self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
+        self.assertIn("AnimationsTimer.Enabled := True;", body)
+        self.assertIn("Height := MainControlLayoutRows[WindowRow].Height;", body)
+        self.assertLess(body.index(".Enabled := True"), body.index("Height :="))
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
         body = _method("THauptschirm", "FormShow")
@@ -262,7 +262,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("^[24]", main)
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
-        body = _free(4, "procedure ShowInfoBoxAtCursor(UnusedWindow: Pointer);")
+        body = _method("THauptschirm", "ShowInfoBoxAtCursor")
         self.assertIn("BAUMENU.ReadCursorMapCell(CellAndAnchor);", body)
         self.assertIn("CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
@@ -296,16 +296,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                       [header for header, _ in pascal_source.segment_routines(4)])
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
-        body = _free(4, "procedure DrawMainWindowHeading(UnusedWindow: Pointer);")
+        body = _method("THauptschirm", "DrawMainWindowHeading")
         self.assertIn("GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,", body)
         self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
-        body = _free(4, "procedure RestoreMainWindowImageStrips(Window: Pointer);")
-        self.assertIn("GFX.RestoreInfoImageStrip(0, THauptschirm(Window).InfoImage.Width);", body)
-        self.assertIn("GFX.RestoreStatusImageStrip(0, THauptschirm(Window).Statusimage.Width);", body)
-        self.assertIn(".Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
+        body = _method("THauptschirm", "RestoreMainWindowImageStrips")
+        self.assertIn("GFX.RestoreInfoImageStrip(0, InfoImage.Width);", body)
+        self.assertIn("GFX.RestoreStatusImageStrip(0, Statusimage.Width);", body)
+        self.assertIn("Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
         self.assertNotIn("Far15CD", body)
         self.assertNotIn("Far164C", body)
 
@@ -321,7 +321,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"
         body = _free(4, declaration)
         self.assertIn("if HasPointerShiftState = 0 then", body)
-        self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);", body)
+        self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
         self.assertIn(declaration, _method("THauptschirm", "FormKeyDown"))
@@ -372,8 +372,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_main_window_save_and_load_include_compass_selection(self) -> None:
         for operation in ("Write", "Read"):
-            body = _free(4, f"procedure {operation}MainWindowState(var Stream: file; var Window: TMainWindowStateView);")
-            self.assertIn(f"Block{operation}(Stream, THauptschirm(@Window).MainCompassToggle.Selected, 1);", body)
+            body = _method("THauptschirm", f"{operation}MainWindowState")
+            self.assertIn(f"Block{operation}(Stream, MainCompassToggle.Selected, 1);", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
         body = _method("THauptschirm", "CloseBildMouseUp")

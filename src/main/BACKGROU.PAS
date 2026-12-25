@@ -576,7 +576,7 @@ begin
     1225: ;
     1500:
       begin
-        SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+        SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InitializeMainWindowControls;
         Timer1.Enabled := False;
 {$IFDEF MULTIPLAYER}
         if LanMatch and (LanResumeFile <> '') then
@@ -742,7 +742,7 @@ begin
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).HideProgressWindow;
         TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
-        SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+        SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ActivateMainWindowAfterStartup;
       end;
   end;
 {$ELSE}
@@ -1040,7 +1040,7 @@ begin
     1225: ;
     1500:
       begin
-        SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+        SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InitializeMainWindowControls;
         Timer1.Enabled := False;
         if LoadMapFlag <> 0 then
         begin
@@ -1144,7 +1144,7 @@ begin
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).HideProgressWindow;
         TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
-        SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+        SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ActivateMainWindowAfterStartup;
       end;
   end;
 {$ENDIF}

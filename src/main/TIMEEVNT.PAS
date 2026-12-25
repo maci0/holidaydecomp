@@ -76,7 +76,7 @@ begin
                     begin
                       TerrainEventFlags.StormSurgeActive := 1;
                       SOUND.ApplyStormSurge;
-                      SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
+                      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
                     end;
                   MAP.NewsEarthquake:
                     begin
@@ -147,7 +147,7 @@ begin
                   begin
                     TerrainEventFlags.StormSurgeActive := 0;
                     SOUND.CreditStormSurgeCompensation;
-                    SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
+                    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
                   end;
                 MAP.NewsEarthquake:
                   begin

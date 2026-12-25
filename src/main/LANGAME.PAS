@@ -464,7 +464,7 @@ begin
   if WorldMapChanged then
   begin
     DARSTELL.DrawHeldMapColumns;
-    RedrawMainMap(nil);
+    Main.RedrawMainMap;
     { Opening it draws it too. }
     if Overview.Height > 0 then
     begin

@@ -124,7 +124,7 @@ begin
     SendMessage(Target, WM_KEYUP, First, 1);
   end
   else if Verb = 'random' then RandSeed := First
-  else if Verb = 'center' then SCHIRM.RecenterMainMapViewport(First, Second, Form)
+  else if Verb = 'center' then SCHIRM.THauptschirm(Form).RecenterMainMapViewport(First, Second)
   else if Verb = 'leave' then LeaveAuctions := First <> 0
   else Halt(3);
   ReadStepTick;
@@ -190,7 +190,7 @@ begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile); Mark;
   MONITOR.WriteNewsMonitorState(StateFile); Mark;
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.WriteStateHook(StateFile); Mark;
-  SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^); Mark;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).WriteMainWindowState(StateFile); Mark;
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile); Mark;
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile); Mark;
   UBERMENU.WriteConstructionDragState(StateFile); Mark;

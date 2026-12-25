@@ -79,8 +79,8 @@ GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (3, 14458): 'DATEN.ApplyAudioAndRefreshWindows',
  (4, 351): 'BAUMENU.TBaumenue.ResetBuildMode14Scroll',
  (4, 9934): 'BAUMENU.TBaumenue.RemoveBuildMenuChoice',
- (5, 9473): 'SCHIRM.InitializeMainWindowControls',
- (5, 10299): 'SCHIRM.ActivateMainWindowAfterStartup',
+ (5, 9473): 'SCHIRM.THauptschirm.InitializeMainWindowControls',
+ (5, 10299): 'SCHIRM.THauptschirm.ActivateMainWindowAfterStartup',
  (6, 1780): 'TIMEEVNT.LoadTimedEventsFromFile',
  (6, 14819): 'WASNUN.TWasNunForm.ShowProgressMessage',
  (6, 14857): 'WASNUN.TWasNunForm.UpdateProgressPercent',
@@ -309,6 +309,18 @@ end.
         line = bau_source[:begin].count("\n") + 1
         _, bseg, boff = min(point for point in bau_points if point[0] >= line)
         symbols["BAUMENU." + method] = {(bseg, boff)}
+    schirm_source = (ROOT / "src/main/SCHIRM.PAS").read_text()
+    schirm_section = re.split(r"Line numbers for SCHIRM\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    schirm_points = [(int(line), int(segment, 16), int(offset, 16))
+                     for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", schirm_section)]
+    schirm_impl = schirm_source.index("\nimplementation")
+    for method in ("THauptschirm.InitializeMainWindowControls", "THauptschirm.ActivateMainWindowAfterStartup"):
+        match = re.search(rf"^procedure {re.escape(method)}\b", schirm_source[schirm_impl:], re.M)
+        assert match is not None
+        begin = schirm_source.index("\nbegin\n", schirm_impl + match.start()) + 1
+        line = schirm_source[:begin].count("\n") + 1
+        _, sseg, soff = min(point for point in schirm_points if point[0] >= line)
+        symbols["SCHIRM." + method] = {(sseg, soff)}
     return image, symbols, scopes, names
 
 

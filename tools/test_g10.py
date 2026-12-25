@@ -2893,11 +2893,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(16, 'procedure TMenuLocateButton.Activate;')[1]
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-navigation-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure RecenterMainMapViewport(MapX,MapY:Integer;Window:Pointer);\nimplementation\n'
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Forms;\ntype THauptschirm = class(TForm)\n'
+                          '  public procedure RecenterMainMapViewport(MapX,MapY:Integer);\nend;\nprocedure Run;\n' + declaration +
+                          '\nimplementation\n'
                           'var MainScreenFormPtr:Pointer;Gap6536:array[0..$A87]of Byte;\n'
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor:Word;\n'
-                          'procedure RecenterMainMapViewport(MapX,MapY:Integer;Window:Pointer);begin end;\n' + body.replace('SCHIRM.TMainWindowStateView', 'Byte') +
+                          'procedure THauptschirm.RecenterMainMapViewport(MapX,MapY:Integer);begin end;\n' + body +
                           '\nprocedure Run;begin LocateSelectedMenuEntry(0,0);Anchor:=Ofs(MainScreenFormPtr);end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
         probes = byte_match.compile_probe(source, 'g10-menu-navigation-test', 'Run;', '-$S-')

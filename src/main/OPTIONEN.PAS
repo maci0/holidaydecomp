@@ -505,7 +505,7 @@ begin
     ANIM.RenderAnimationFrame
   else
   begin
-    SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
     SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
   end;
 end;
@@ -534,7 +534,7 @@ begin
     RatingOverlayToggle.ClearSelection(bild);
     NoOverlayToggle.ClearSelection(bild);
   end;
-  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
@@ -548,7 +548,7 @@ begin
     OwnershipOverlayToggle.ClearSelection(bild);
     NoOverlayToggle.ClearSelection(bild);
   end;
-  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
@@ -562,7 +562,7 @@ begin
     OwnershipOverlayToggle.ClearSelection(bild);
     RatingOverlayToggle.ClearSelection(bild);
   end;
-  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 

@@ -230,15 +230,6 @@ end;
 
 type
   PPointerSlot = ^Pointer;
-  TSessionMainState = SCHIRM.TMainWindowStateView;
-  PSessionMainState = ^TSessionMainState;
-{$IFNDEF HD_WIN32}
-  TSessionMainWindowView = packed record
-    FormAndLeadingImages: array[0..387] of Byte;
-    Image: TControl;
-  end;
-  PSessionMainWindowView = ^TSessionMainWindowView;
-{$ENDIF}
 
 {$IFNDEF ENGLISH}
 {$F-}
@@ -1270,17 +1261,14 @@ end;
 
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation(Orientation: Byte);
-type
-  TSessionMapState = SCHIRM.TMainWindowStateView;
-  PSessionMapState = ^TSessionMapState;
 begin
   ANIM.ClearToolPreviewActors;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
   MapFacing := ShortInt(Orientation);
-  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
   MapOrientationSetFlag := 1;
-  SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   ANIM.RenderAnimationFrame;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
@@ -1356,7 +1344,7 @@ end;
 { ADDRESS: MAIN 0x000226ea }
 procedure RestoreMainMapScrollbarBackgrounds;
 begin
-  SCHIRM.RestoreMapScrollbarBackgrounds(@MAP.MainScreenFormPtr^);
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RestoreMapScrollbarBackgrounds;
 end;
 
 { ADDRESS: MAIN 0x000226fa }
@@ -1380,10 +1368,9 @@ begin
     UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
       GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
-  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(
-    {$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMainWindowView(MAP.MainScreenFormPtr)^{$ENDIF});
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(ModeButtonNewsMonitor);
@@ -1420,10 +1407,9 @@ begin
     UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
       GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
-  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(
-    {$IFDEF HD_WIN32}MAP.MainScreenFormPtr{$ELSE}@PSessionMainWindowView(MAP.MainScreenFormPtr)^{$ENDIF});
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
   DeactivateModeButton(ModeButtonNewsMonitor);
@@ -1839,7 +1825,7 @@ begin
                     begin
                       TerrainEventFlags.StormSurgeActive := 1;
                       SOUND.ApplyStormSurge;
-                      SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
+                      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
                     end;
                   MAP.NewsEarthquake:
                     begin
@@ -1911,7 +1897,7 @@ begin
                   begin
                     TerrainEventFlags.StormSurgeActive := 0;
                     SOUND.CreditStormSurgeCompensation;
-                    SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
+                    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
                   end;
                 MAP.NewsEarthquake:
                   begin

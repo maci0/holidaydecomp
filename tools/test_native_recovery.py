@@ -486,7 +486,23 @@ def _linked_symbols():
                       'TEndeform.RestoreReleasedEndMenuButton', 'TEndeform.DrawPressedEndMenuButton',
                       'TEndeform.DrawEndMenuCaptions')),
             ('SCHIRM', ('TMainCompassToggle.Activate',
-                        'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
+                        'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate',
+                        'THauptschirm.RedrawMainMap', 'THauptschirm.ShowInfoBoxAtCursor',
+                        'THauptschirm.HideMainInfoBox', 'THauptschirm.IslandInfoButtonHook',
+                        'THauptschirm.GlobalInfoButtonHook', 'THauptschirm.RefreshMainMapScrollbars',
+                        'THauptschirm.RestoreMapScrollbarBackgrounds', 'THauptschirm.SetViewportOriginFromScrollCoordinates',
+                        'THauptschirm.SetRoundedViewportOriginFromScrollCoordinates',
+                        'THauptschirm.SetScrollCoordinatesFromViewportOrigin', 'THauptschirm.RecenterMainMapViewport',
+                        'THauptschirm.ScrollMainMapViewport', 'THauptschirm.InitializeVerticalMapScrollbar',
+                        'THauptschirm.SetVerticalMapScrollbarRange', 'THauptschirm.VerticalMapScrollbarThumbY',
+                        'THauptschirm.DrawVerticalMapScrollbarThumb', 'THauptschirm.RestoreVerticalMapScrollbarBackground',
+                        'THauptschirm.StepVerticalMapScrollbar', 'THauptschirm.InitializeHorizontalMapScrollbar',
+                        'THauptschirm.SetHorizontalMapScrollbarRange', 'THauptschirm.HorizontalMapScrollbarThumbX',
+                        'THauptschirm.DrawHorizontalMapScrollbarThumb', 'THauptschirm.RestoreHorizontalMapScrollbarBackground',
+                        'THauptschirm.StepHorizontalMapScrollbar', 'THauptschirm.ApplyMainWindowLayout',
+                        'THauptschirm.RestoreMainWindowImageStrips', 'THauptschirm.DrawMainWindowHeading',
+                        'THauptschirm.InitializeMainWindowControls', 'THauptschirm.ActivateMainWindowAfterStartup',
+                        'THauptschirm.WriteMainWindowState', 'THauptschirm.ReadMainWindowState')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('CREDIT', ('TCreditCloseButton.Activate', 'TCreditform.ShowCredits', 'TCreditform.CloseCredits')),
             ('PAUSE', ('TPauseform.ShowPauseWindow', 'TPauseform.ClosePauseWindow')),
@@ -2181,7 +2197,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
         self.assertEqual(len(calls), 2)
         targets = decompile.internal_call_address_targets(rebuilt)
-        for ins, symbol in zip(calls, ('RedrawMainMap', 'TUebersichtsmap2.RefreshOverviewChangedArea')):
+        for ins, symbol in zip(calls, ('THauptschirm.RedrawMainMap', 'TUebersichtsmap2.RefreshOverviewChangedArea')):
             self.assertEqual(targets[owner, start + ins.address], symbols[symbol])
             operands.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in operands),
@@ -4973,7 +4989,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['RefreshMainMapScrollbars']
+        owner, entry = symbols['THauptschirm.RefreshMainMapScrollbars']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 213)
         reference = native.segments[4].at(0x05A7, 213)
@@ -5014,8 +5030,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(actual[-4:], b'\xc9\xca\x02\x00')
         providers = {
             (17, 0x6C8B): 'ClearToolPreviewActors', (23, 0x1485): 'TUebersichtsmap2.EraseOverviewViewportOutline',
-            (4, 0x074D): 'SetScrollCoordinatesFromViewportOrigin', (4, 0x05A7): 'RefreshMainMapScrollbars',
-            (4, 0x04B0): 'RedrawMainMap', (17, 0x7FB1): 'RenderAnimationFrame',
+            (4, 0x074D): 'THauptschirm.SetScrollCoordinatesFromViewportOrigin', (4, 0x05A7): 'THauptschirm.RefreshMainMapScrollbars',
+            (4, 0x04B0): 'THauptschirm.RedrawMainMap', (17, 0x7FB1): 'RenderAnimationFrame',
             (23, 0x1349): 'TUebersichtsmap2.DrawOverviewViewportOutline', (3, 0x29F7): 'TBaumenue.RefreshSelectedBuildingPreview',
         }
         native_calls = decompile.internal_call_address_targets(native)
@@ -5156,7 +5172,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          native.data_segment().at(0x1572, 110))
         near_calls = []
         for offset, size, count, name in ((0x1C79, 112, 40, 'SCHIRM.ApplyMainControlLayoutRow'),
-                                          (0x1CE9, 253, 85, 'ApplyMainWindowLayout')):
+                                          (0x1CE9, 253, 85, 'THauptschirm.ApplyMainWindowLayout')):
             owner, entry = symbols[name]
             reference = native.segments[4].at(offset, size)
             actual = rebuilt.segments[owner].at(entry, size)
@@ -6989,8 +7005,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (23, 0x1624, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewChangedArea', []),
                  (23, 0x1654, 48, 19, 'UEMAP2.TUebersichtsmap2.RefreshOverviewLayers1To4Area', []),
                  (18, 0x155B, 731, 236, 'EREIGN.RenderMapToolPreview', []),
-                 (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
-                 (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
+                 (4, 0x050B, 18, 8, 'SCHIRM.THauptschirm.HideMainInfoBox', []),
+                 (4, 0x067C, 27, 12, 'SCHIRM.THauptschirm.RestoreMapScrollbarBackgrounds', []),
                  (8, 0x1B5C, 73, 27, 'HIGHSCOR.Thighscoreform.HideHighScoreWindow', []),
                  (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildReferences', []),
                  (13, 0X2E05, 183, 71, 'SCHLUSS.ReadFirstRegionChildren', []),
@@ -7008,7 +7024,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (7, 0x0D3A, 181, 67, 'INFOBOXU.TInfobox2.DrawInfoGroup', []),
                  (2, 0x2493, 186, 65, 'DATEN.GetTileStatisticsCategory', []),
                  (2, 0x3084, 1652, 557, 'DATEN.AdvanceTimedEvents', []),
-                 (4, 0x04B0, 12, 5, 'SCHIRM.RedrawMainMap', []),
+                 (4, 0x04B0, 12, 5, 'SCHIRM.THauptschirm.RedrawMainMap', []),
                  (10, 0x2700, 14, 8, 'DARSTELL.RenderFullMapView', []),
                  (2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
                  (2, 0x23D6, 189, 66, 'DATEN.ClearRegionStatistics', []),
@@ -7050,7 +7066,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (11, 0x1220, 215, 62, 'START.TStartCyanToggle.Activate', []),
                  (11, 0x12F7, 215, 62, 'START.TStartBlueToggle.Activate', []),
                  (11, 0x13CE, 215, 62, 'START.TStartGreenToggle.Activate', []),
-                 (4, 0x2501, 826, 308, 'SCHIRM.InitializeMainWindowControls',
+                 (4, 0x2501, 826, 308, 'SCHIRM.THauptschirm.InitializeMainWindowControls',
                   ['kompkn.bmp', 'kompknpr.bmp', '', 'minimize.bmp', 'minimizp.bmp', '', '']),
                  (4, 0x0456, 42, 16, 'SCHIRM.TMainCompassToggle.Activate', []),
                  (4, 0x0480, 30, 11, 'SCHIRM.TMainCloseButton.Activate', []),
@@ -7072,8 +7088,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
                  (23, 0x4079, 282, 107, 'UEMAP2.TUebersichtsmap2.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.TKompassform.ReleaseCompassWindowResources', []),
-                 (4, 0x2909, 532, 256, 'SCHIRM.WriteMainWindowState', []),
-                 (4, 0x2B1D, 532, 256, 'SCHIRM.ReadMainWindowState', []),
+                 (4, 0x2909, 532, 256, 'SCHIRM.THauptschirm.WriteMainWindowState', []),
+                 (4, 0x2B1D, 532, 256, 'SCHIRM.THauptschirm.ReadMainWindowState', []),
                  (23, 0x4E34, 682, 328, 'UEMAP2.TUebersichtsmap2.WriteOverviewWindowState', []),
                  (23, 0x50DE, 682, 328, 'UEMAP2.TUebersichtsmap2.ReadOverviewWindowState', []),
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
@@ -7242,7 +7258,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(name=name):
                 bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.Tumenuform.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.TCreditform.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
-                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'}
+                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.THauptschirm.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -7375,7 +7391,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 if name == 'INFOBOXU.TInfobox2.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
-                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'} and length == 0:
+                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.THauptschirm.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'} and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -7448,7 +7464,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertGreater(text_calls[0][1], caller_entry)
         self.assertEqual(native.segments[13].at(0x0E00 - 5, 5), bytes.fromhex('c47e060657'))
         self.assertEqual(rebuilt.segments[caller_owner].at(text_calls[0][1] - 5, 5), bytes.fromhex('c47e060657'))
-        initializer = symbols['SCHIRM.InitializeMainWindowControls']
+        initializer = symbols['SCHIRM.THauptschirm.InitializeMainWindowControls']
         native_sites = [site for site, target in native_calls.items() if target == (4, 0x2501)]
         actual_sites = [site for site, target in actual_calls.items() if target == initializer]
         self.assertEqual((len(native_sites), len(actual_sites)), (1, 1))
@@ -7631,7 +7647,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('SCHLUSS.WriteRegionState(StateFile);', body)
         self.assertIn('Close(StateFile);\n  Reset(StateFile, 1);\n  Seek(StateFile, FileSize(StateFile));', body)
         self.assertIn('\n  WriteNewsMonitorState(StateFile);', body)
-        self.assertIn('SCHIRM.WriteMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
+        self.assertIn('SCHIRM.THauptschirm(MAP.MainScreenFormPtr).WriteMainWindowState(StateFile);', body)
         self.assertEqual(body.count('Close(StateFile);'), 2)
         self.assertLess(body.index('Seek(StateFile, FileSize(StateFile));'), body.index('\n  WriteNewsMonitorState(StateFile);'))
         self.assertNotIn('BlockRead', body)
@@ -7643,9 +7659,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.ReadCoreGameState(StateFile);', body)
         self.assertIn('SCHLUSS.ReadRegionState(StateFile);', body)
         self.assertIn('\n  ReadNewsMonitorState(StateFile);', body)
-        self.assertIn('SCHIRM.ReadMainWindowState(StateFile, SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);', body)
+        self.assertIn('SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ReadMainWindowState(StateFile);', body)
         self.assertEqual(body.count('Close(StateFile);'), 1)
-        self.assertLess(body.index('\n  ReadNewsMonitorState(StateFile);'), body.index('SCHIRM.ReadMainWindowState'))
+        self.assertLess(body.index('\n  ReadNewsMonitorState(StateFile);'), body.index('ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
 
 
