@@ -105,6 +105,8 @@ function GameData(const Folder: string): TGameData;
 function DataTitle(const Data: TGameData): string;
 { For a mix: which types are original. }
 function DataDetails(const Data: TGameData): string;
+{ The first complete game with these original files, free ones for the rest, and at least these languages, or -1. }
+function SameGame(const Games: TGames; Original: TAssetTypes; English, German: Boolean): Integer;
 function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
@@ -645,6 +647,16 @@ begin
   else
     Result := Local('Rules and texts', 'Regeln und Texte');
   end;
+end;
+
+function SameGame(const Games: TGames; Original: TAssetTypes; English, German: Boolean): Integer;
+var
+  I: Integer;
+begin
+  Result := -1;
+  for I := High(Games) downto 0 do
+    if (Games[I].Data.Original = Original) and (Games[I].Data.Free = AllAssets - Original) and
+      (Games[I].Data.English or not English) and (Games[I].Data.German or not German) then Result := I;
 end;
 
 function DataDetails(const Data: TGameData): string;

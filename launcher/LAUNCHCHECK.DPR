@@ -239,6 +239,15 @@ begin
   Check(BestGame(Games, 'C:\games\gone', gbPlus) = 2, 'a game beside one that is gone');
   Check(BestGame(Games, 'E:\gone', gbPlus) = 1, 'a complete game');
   Check((BuildOf(Games[2], gbPlus) = gbGerman32) and (BuildOf(Games[1], gbGerman16) = gbPlus), 'a version it has');
+  Games[1].Data.Original := AllAssets;
+  Games[1].Data.German := True;
+  Games[2].Data.Free := AllAssets;
+  Games[2].Data.English := True;
+  Games[2].Data.German := True;
+  Check(SameGame(Games, [], True, True) = 2, 'the free game is installed');
+  Check(SameGame(Games, AllAssets, False, True) = 1, 'the German CD is installed');
+  Check(SameGame(Games, AllAssets, True, True) = -1, 'both CDs are not installed');
+  Check(SameGame(Games, [atMusic], True, True) = -1, 'this mix is not installed');
 end;
 
 procedure CheckPaint;

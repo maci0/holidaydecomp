@@ -898,10 +898,24 @@ begin
 end;
 
 procedure TMainForm.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  I: Integer;
+  Field: TField;
 begin
   inherited MouseDown(Button, Shift, X, Y);
-  { Closes a menu. }
-  if FMenu.Visible then MenuPick(nil);
+  if FMenu.Visible then
+  begin
+    MenuPick(nil);
+    Exit;
+  end;
+  { The frame of a field is part of the window. }
+  for I := 0 to ControlCount - 1 do
+    if Controls[I] is TField then
+    begin
+      Field := TField(Controls[I]);
+      if (X >= Px(Field.X)) and (X < Px(Field.X + Field.W)) and (Y >= Px(Field.Y)) and (Y < Px(Field.Y + FieldHigh)) and
+        Field.CanFocus then Field.SetFocus;
+    end;
 end;
 
 procedure TMainForm.Offer(Button: TFlat; Items: array of string; Selected: Integer; Handler: TChosen);
@@ -2180,7 +2194,7 @@ begin
     else PrintLine(Stage, tsSmall, ikCoralDeep, Inner + 252, 186, T('Such as 1600x900', 'Etwa 1600x900'));
     PrintField(Stage, Inner + 252, 206, 148, FieldHigh, ActiveControl = FSizeText);
   end;
-  PrintLine(Stage, tsSmall, ikSoft, Inner, 252, T('Menus and buttons', 'Men'#252's und Tasten'));
+  PrintLine(Stage, tsSmall, ikSoft, Inner, 252, T('Menus and buttons', 'Men'#252's und Kn'#246'pfe'));
   PrintLine(Stage, tsSmall, ikSoft, Inner + 209, 252, T('Map', 'Karte'));
   PrintLine(Stage, tsSmall, ikSoft, Inner, 318, T('Frame limit', 'Bildratengrenze'));
   Index := Current;
@@ -2400,8 +2414,9 @@ var
   Asset: TAssetType;
   Titles: array[TSourceKind] of string;
   Line: string;
+  I: Integer;
   Y: Double;
-  Working, Plain: Boolean;
+  Working, Plain, Rules: Boolean;
 begin
   Working := FWork <> nil;
   Titles[skGerman] := T('Original, German', 'Original, deutsch');
@@ -2450,7 +2465,15 @@ begin
       Line := T('New graphics, films, sound, speech and texts. ', 'Neue Grafik, Filme, T'#246'ne, Sprache und Texte. ') + Line
     else Line := T('The game as it was on the CD, with the Plus version. ',
       'Das Spiel wie auf der CD, dazu die Version Plus. ') + Line;
-    PrintBox(Stage, tsSmall, ikSoft, Column, Y, 248, Line, 5);
+    Y := Y + 8 + PrintBox(Stage, tsSmall, ikSoft, Column, Y, 248, Line, 5);
+    Rules := atRules in FOriginal;
+    I := SameGame(FGames, FOriginal, not Rules or (FInstaller.SourcePath(skEnglish) <> ''),
+      not Rules or (FInstaller.SourcePath(skGerman) <> ''));
+    if I >= 0 then
+    begin
+      PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 248);
+      PrintLine(Stage, tsSmall, ikInk, Column, Y + 18, ShortPath(FGames[I].Folder), 248, True);
+    end;
   end;
 end;
 
