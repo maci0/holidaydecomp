@@ -304,7 +304,7 @@
       "from": "ready",
       "to": "quit-requested",
       "doc": "Show the quit form on Escape or Q if a quit is not underway.",
-      "src": "SCHIRM.PAS:1694",
+      "src": "SCHIRM.PAS:1664",
       "event": "quit-key",
       "guard": "mods == 0 && !quitBusy"
     },
@@ -312,7 +312,7 @@
       "from": "ready",
       "to": "quit-requested",
       "doc": "Consume Alt+F4 as 255 and show the quit form when allowed.",
-      "src": "SCHIRM.PAS:1757",
+      "src": "SCHIRM.PAS:1727",
       "event": "f4",
       "guard": "mods == 2 && !quitBusy",
       "actions": [
@@ -323,7 +323,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Consume Alt+F4 even while the quit form is already busy.",
-      "src": "SCHIRM.PAS:1755",
+      "src": "SCHIRM.PAS:1725",
       "event": "f4",
       "guard": "mods == 2 && quitBusy",
       "actions": [
@@ -334,7 +334,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 0.",
-      "src": "SCHIRM.PAS:1695",
+      "src": "SCHIRM.PAS:1665",
       "event": "mode-0",
       "guard": "mods == 0",
       "actions": [
@@ -348,7 +348,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 1.",
-      "src": "SCHIRM.PAS:1697",
+      "src": "SCHIRM.PAS:1667",
       "event": "mode-1",
       "guard": "mods == 0",
       "actions": [
@@ -362,7 +362,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 2.",
-      "src": "SCHIRM.PAS:1698",
+      "src": "SCHIRM.PAS:1668",
       "event": "mode-2",
       "guard": "mods == 0",
       "actions": [
@@ -376,7 +376,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 3.",
-      "src": "SCHIRM.PAS:1699",
+      "src": "SCHIRM.PAS:1669",
       "event": "mode-3",
       "guard": "mods == 0",
       "actions": [
@@ -390,7 +390,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 4.",
-      "src": "SCHIRM.PAS:1700",
+      "src": "SCHIRM.PAS:1670",
       "event": "mode-4",
       "guard": "mods == 0",
       "actions": [
@@ -404,7 +404,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 5.",
-      "src": "SCHIRM.PAS:1701",
+      "src": "SCHIRM.PAS:1671",
       "event": "mode-5",
       "guard": "mods == 0",
       "actions": [
@@ -418,7 +418,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 6.",
-      "src": "SCHIRM.PAS:1702",
+      "src": "SCHIRM.PAS:1672",
       "event": "mode-6",
       "guard": "mods == 0",
       "actions": [
@@ -432,7 +432,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 7.",
-      "src": "SCHIRM.PAS:1703",
+      "src": "SCHIRM.PAS:1673",
       "event": "mode-7",
       "guard": "mods == 0",
       "actions": [
@@ -446,7 +446,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 8.",
-      "src": "SCHIRM.PAS:1704",
+      "src": "SCHIRM.PAS:1674",
       "event": "mode-8",
       "guard": "mods == 0",
       "actions": [
@@ -460,7 +460,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 21.",
-      "src": "SCHIRM.PAS:1705",
+      "src": "SCHIRM.PAS:1675",
       "event": "mode-21",
       "guard": "mods == 0",
       "actions": [
@@ -474,7 +474,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 22.",
-      "src": "SCHIRM.PAS:1707",
+      "src": "SCHIRM.PAS:1677",
       "event": "mode-22",
       "guard": "mods == 0",
       "actions": [
@@ -488,7 +488,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 9.",
-      "src": "SCHIRM.PAS:1708",
+      "src": "SCHIRM.PAS:1678",
       "event": "f1",
       "guard": "mods == 0",
       "actions": [
@@ -502,7 +502,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 10.",
-      "src": "SCHIRM.PAS:1713",
+      "src": "SCHIRM.PAS:1683",
       "event": "f2",
       "guard": "mods == 0 && (!english || scenario != 10)",
       "actions": [
@@ -516,7 +516,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 11.",
-      "src": "SCHIRM.PAS:1714",
+      "src": "SCHIRM.PAS:1684",
       "event": "f3",
       "guard": "mods == 0",
       "actions": [
@@ -530,7 +530,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 12.",
-      "src": "SCHIRM.PAS:1715",
+      "src": "SCHIRM.PAS:1685",
       "event": "f4",
       "guard": "mods == 0",
       "actions": [
@@ -544,7 +544,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 13.",
-      "src": "SCHIRM.PAS:1716",
+      "src": "SCHIRM.PAS:1686",
       "event": "f5",
       "guard": "mods == 0",
       "actions": [
@@ -558,7 +558,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 14.",
-      "src": "SCHIRM.PAS:1717",
+      "src": "SCHIRM.PAS:1687",
       "event": "f6",
       "guard": "mods == 0",
       "actions": [
@@ -572,7 +572,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 15.",
-      "src": "SCHIRM.PAS:1718",
+      "src": "SCHIRM.PAS:1688",
       "event": "f7",
       "guard": "mods == 0",
       "actions": [
@@ -586,7 +586,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 16.",
-      "src": "SCHIRM.PAS:1719",
+      "src": "SCHIRM.PAS:1689",
       "event": "f8",
       "guard": "mods == 0",
       "actions": [
@@ -600,7 +600,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 17.",
-      "src": "SCHIRM.PAS:1720",
+      "src": "SCHIRM.PAS:1690",
       "event": "f9",
       "guard": "mods == 0",
       "actions": [
@@ -614,7 +614,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 18.",
-      "src": "SCHIRM.PAS:1721",
+      "src": "SCHIRM.PAS:1691",
       "event": "f10",
       "guard": "mods == 0",
       "actions": [
@@ -628,7 +628,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 19.",
-      "src": "SCHIRM.PAS:1722",
+      "src": "SCHIRM.PAS:1692",
       "event": "f11",
       "guard": "mods == 0",
       "actions": [
@@ -642,7 +642,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Dispatch the mode bar toggle for item 20.",
-      "src": "SCHIRM.PAS:1723",
+      "src": "SCHIRM.PAS:1693",
       "event": "f12",
       "guard": "mods == 0",
       "actions": [
@@ -656,7 +656,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Skip menu item 10 in English scenario 10.",
-      "src": "SCHIRM.PAS:1711",
+      "src": "SCHIRM.PAS:1681",
       "event": "f2",
       "guard": "mods == 0 && english && scenario == 10"
     },
@@ -664,7 +664,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan southwest by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1724",
+      "src": "SCHIRM.PAS:1694",
       "event": "pan-southwest",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -675,7 +675,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan southwest by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1742",
+      "src": "SCHIRM.PAS:1712",
       "event": "pan-southwest",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -686,7 +686,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan south by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1725",
+      "src": "SCHIRM.PAS:1695",
       "event": "pan-south",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -697,7 +697,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan south by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1743",
+      "src": "SCHIRM.PAS:1713",
       "event": "pan-south",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -708,7 +708,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan southeast by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1726",
+      "src": "SCHIRM.PAS:1696",
       "event": "pan-southeast",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -719,7 +719,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan southeast by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1744",
+      "src": "SCHIRM.PAS:1714",
       "event": "pan-southeast",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -730,7 +730,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan west by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1727",
+      "src": "SCHIRM.PAS:1697",
       "event": "pan-west",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -741,7 +741,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan west by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1745",
+      "src": "SCHIRM.PAS:1715",
       "event": "pan-west",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -752,7 +752,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan east by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1728",
+      "src": "SCHIRM.PAS:1698",
       "event": "pan-east",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -763,7 +763,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan east by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1746",
+      "src": "SCHIRM.PAS:1716",
       "event": "pan-east",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -774,7 +774,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan northwest by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1729",
+      "src": "SCHIRM.PAS:1699",
       "event": "pan-northwest",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -785,7 +785,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan northwest by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1747",
+      "src": "SCHIRM.PAS:1717",
       "event": "pan-northwest",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -796,7 +796,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan north by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1730",
+      "src": "SCHIRM.PAS:1700",
       "event": "pan-north",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -807,7 +807,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan north by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1748",
+      "src": "SCHIRM.PAS:1718",
       "event": "pan-north",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -818,7 +818,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan northeast by 2 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1731",
+      "src": "SCHIRM.PAS:1701",
       "event": "pan-northeast",
       "guard": "mods == 0 && !pointerShift",
       "calls": [
@@ -829,7 +829,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Pan northeast by 6 units per active axis and redraw the viewport outline.",
-      "src": "SCHIRM.PAS:1749",
+      "src": "SCHIRM.PAS:1719",
       "event": "pan-northeast",
       "guard": "mods == 1 && !pointerShift",
       "calls": [
@@ -840,7 +840,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Apply the next map-facing table entry and refresh the compass.",
-      "src": "SCHIRM.PAS:1732",
+      "src": "SCHIRM.PAS:1702",
       "event": "rotate-next",
       "guard": "mods == 0",
       "calls": [
@@ -851,7 +851,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Apply the previous map-facing table entry and refresh the compass.",
-      "src": "SCHIRM.PAS:1733",
+      "src": "SCHIRM.PAS:1703",
       "event": "rotate-previous",
       "guard": "mods == 0",
       "calls": [
@@ -862,7 +862,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "Credit actor 1 by one billion and mark the scenario flag.",
-      "src": "SCHIRM.PAS:1767",
+      "src": "SCHIRM.PAS:1737",
       "event": "triple-modifier-g",
       "guard": "mods == 3 && !lanMatch",
       "actions": [
@@ -877,7 +877,7 @@
       "from": "ready",
       "to": "ready",
       "doc": "The experimental LAN-match branch exits before changing the balance.",
-      "src": "SCHIRM.PAS:1765",
+      "src": "SCHIRM.PAS:1735",
       "event": "triple-modifier-g",
       "guard": "mods == 3 && lanMatch"
     }

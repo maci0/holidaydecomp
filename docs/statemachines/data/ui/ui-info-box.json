@@ -116,7 +116,7 @@
       "from": "hidden",
       "to": "momentary",
       "doc": "Clear the latch and show details for the pointed map tile.",
-      "src": "SCHIRM.PAS:891",
+      "src": "SCHIRM.PAS:884",
       "event": "info-single-click",
       "calls": [
         "ShowInfoBoxAtCursor"
@@ -126,7 +126,7 @@
       "from": "hidden",
       "to": "latched",
       "doc": "Latch the box and show details while disabling other windows.",
-      "src": "SCHIRM.PAS:901",
+      "src": "SCHIRM.PAS:894",
       "event": "info-double-click",
       "calls": [
         "ShowInfoBoxAtCursor",
@@ -137,7 +137,7 @@
       "from": "momentary",
       "to": "momentary",
       "doc": "Clear the latch and show details for the pointed map tile.",
-      "src": "SCHIRM.PAS:891",
+      "src": "SCHIRM.PAS:884",
       "event": "info-single-click",
       "calls": [
         "ShowInfoBoxAtCursor"
@@ -147,7 +147,7 @@
       "from": "momentary",
       "to": "latched",
       "doc": "Latch the box and show details while disabling other windows.",
-      "src": "SCHIRM.PAS:901",
+      "src": "SCHIRM.PAS:894",
       "event": "info-double-click",
       "calls": [
         "ShowInfoBoxAtCursor",
@@ -158,7 +158,7 @@
       "from": "latched",
       "to": "momentary",
       "doc": "Clear the latch and show details for the pointed map tile.",
-      "src": "SCHIRM.PAS:891",
+      "src": "SCHIRM.PAS:884",
       "event": "info-single-click",
       "calls": [
         "ShowInfoBoxAtCursor"
@@ -168,7 +168,7 @@
       "from": "latched",
       "to": "latched",
       "doc": "Latch the box and show details while disabling other windows.",
-      "src": "SCHIRM.PAS:901",
+      "src": "SCHIRM.PAS:894",
       "event": "info-double-click",
       "calls": [
         "ShowInfoBoxAtCursor",
@@ -179,7 +179,7 @@
       "from": "momentary",
       "to": "hidden",
       "doc": "Hide the box because the information click was momentary.",
-      "src": "SCHIRM.PAS:968",
+      "src": "SCHIRM.PAS:961",
       "event": "map-release",
       "calls": [
         "HideMainInfoBox"
@@ -189,7 +189,7 @@
       "from": "latched",
       "to": "latched",
       "doc": "Leave the latched box open after the mouse button is released.",
-      "src": "SCHIRM.PAS:968",
+      "src": "SCHIRM.PAS:961",
       "event": "map-release"
     },
     {

@@ -49,9 +49,9 @@
     { "id": "ended", "label": "Program ended", "kind": "final", "doc": "Application.Terminate or Halt(0) ended the process." }
   ],
   "transitions": [
-    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:75" },
-    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:76" },
-    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:124" },
+    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:74" },
+    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:75" },
+    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:110" },
     { "from": "intro", "to": "start-window", "event": "intro-done", "actions": ["phase = 2"], "calls": ["START.ShowStartWindow"], "doc": "Tag 500 creates and shows the start window.", "src": "BACKGROU.PAS:461" },
     { "from": "start-window", "to": "building", "event": "start-game", "calls": ["TStartGameButton.Activate"], "doc": "The start window hides and the timer resumes at tag 1000.", "src": "START.PAS:373" },
     { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:602" },

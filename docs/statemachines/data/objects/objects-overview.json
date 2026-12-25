@@ -158,28 +158,28 @@
       "to": "sabotage-window",
       "event": "to-sabotage-window",
       "doc": "Enter Sabotage window (TSabowin).",
-      "src": "SABOTAGE.PAS:347"
+      "src": "SABOTAGE.PAS:349"
     },
     {
       "from": "sabotage-window",
       "to": "idle",
       "event": "done",
       "doc": "Sabotage window (TSabowin) finished its step.",
-      "src": "SABOTAGE.PAS:347"
+      "src": "SABOTAGE.PAS:349"
     },
     {
       "from": "idle",
       "to": "map-tool-dispatch",
       "event": "to-map-tool-dispatch",
       "doc": "Enter Map click tool dispatch (German build).",
-      "src": "SABOTAGE.PAS:666"
+      "src": "SABOTAGE.PAS:668"
     },
     {
       "from": "map-tool-dispatch",
       "to": "idle",
       "event": "done",
       "doc": "Map click tool dispatch (German build) finished its step.",
-      "src": "SABOTAGE.PAS:666"
+      "src": "SABOTAGE.PAS:668"
     },
     {
       "from": "idle",

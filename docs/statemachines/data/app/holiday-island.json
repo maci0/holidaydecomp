@@ -152,42 +152,42 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:124",
+      "src": "HOLIDAY.DPR:110",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:124",
+      "src": "HOLIDAY.DPR:110",
       "from": "app"
     },
     {
       "to": "ui",
       "event": "explore-ui",
       "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
-      "src": "HOLIDAY.DPR:107",
+      "src": "HOLIDAY.DPR:99",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:107",
+      "src": "HOLIDAY.DPR:99",
       "from": "ui"
     },
     {
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1311",
+      "src": "SCHIRM.PAS:1296",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1311",
+      "src": "SCHIRM.PAS:1296",
       "from": "world"
     },
     {

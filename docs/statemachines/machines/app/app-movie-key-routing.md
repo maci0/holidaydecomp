@@ -71,6 +71,6 @@ stateDiagram-v2
 
 ## Notes
 
-- TDummyForm is created hidden at HOLIDAY.DPR:97. InitializeDummyCloseImage (DUMMY.PAS:44) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
+- TDummyForm is created hidden at HOLIDAY.DPR:89. InitializeDummyCloseImage (DUMMY.PAS:44) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
 - Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:497) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.

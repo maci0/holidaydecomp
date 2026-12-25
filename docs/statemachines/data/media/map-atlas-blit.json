@@ -85,7 +85,7 @@
     {
       "to": "ready",
       "doc": "Copy the original sprite at its native size.",
-      "src": "HDVIEW.PAS:567",
+      "src": "HDVIEW.PAS:451",
       "from": "ready",
       "event": "blit",
       "guard": "scale == 1",
@@ -99,7 +99,7 @@
     {
       "to": "scaled",
       "doc": "Double the destination origin before looking up an atlas.",
-      "src": "HDVIEW.PAS:570",
+      "src": "HDVIEW.PAS:454",
       "from": "ready",
       "event": "blit",
       "guard": "scale == 2"
@@ -107,7 +107,7 @@
     {
       "to": "ready",
       "doc": "Copy the doubled source rectangle from the matching atlas.",
-      "src": "HDVIEW.PAS:576",
+      "src": "HDVIEW.PAS:460",
       "from": "scaled",
       "guard": "bound && copy_ok",
       "actions": [
@@ -120,7 +120,7 @@
     {
       "to": "ready",
       "doc": "Stretch the native bitmap when no scaled copy succeeds.",
-      "src": "HDVIEW.PAS:578",
+      "src": "HDVIEW.PAS:462",
       "from": "scaled",
       "guard": "!bound || !copy_ok",
       "actions": [

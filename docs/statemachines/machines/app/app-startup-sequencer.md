@@ -184,6 +184,6 @@ stateDiagram-v2
 ## Notes
 
 - Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:213-751). The German retail case (BACKGROU.PAS:752-762) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:752) and goes 420 -> 422 (BACKGROU.PAS:752) instead of 420 -> 100.
-- Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:141) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
+- Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:123) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
