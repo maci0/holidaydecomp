@@ -2,7 +2,7 @@
 
 ## Simulator
 
-Hosted simulator: [original game](https://maci0.github.io/holidaydecomp/) and [HD / network mod](https://maci0.github.io/holidaydecomp/?edition=mod). Tracked Markdown/SVGs cover both editions and link to each available simulator version.
+Hosted simulator: [original game](https://maci0.github.io/holidaydecomp/) and [Plus](https://maci0.github.io/holidaydecomp/?edition=mod). Tracked Markdown/SVGs cover both editions and link to each available simulator version.
 
 Local preview (requires Bun and Python 3): run `make atlas-serve` (override port with `ATLAS_PORT`) and open <http://127.0.0.1:8000/>. Browse slices, enter child machines, set inputs, fire events and inspect transition citations/calls.
 
