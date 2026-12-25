@@ -752,7 +752,7 @@ procedure TOptionenform.CloseOptionsWindow;
 begin
   Hide;
   DATEN.RestoreWindowEnabledStates;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(2);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonOptions);
   ReleaseOptionsBitmaps;
   SCHIRM.ResumeMainAnimationTimer;
   TForm(MAP.MainScreenFormPtr).SetFocus;

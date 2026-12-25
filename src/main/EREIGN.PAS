@@ -72,7 +72,7 @@ var
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
 begin
-  if (MAP.ActiveMapToolMode = 16) and (MAP.DragPreviewActiveFlag = 1) then
+  if (MAP.ActiveMapToolMode = MapToolConstructionLine) and (MAP.DragPreviewActiveFlag = 1) then
   begin
     Preview.ActorCount := 0;
     Endpoint.X := MAP.HoveredTileX;
@@ -295,7 +295,7 @@ begin
     if Origin.Y < 0 then Origin.Y := 0;
     if Origin.X > MAP.LastMapTileIndex then Origin.X := MAP.LastMapTileIndex;
     if Origin.Y > MAP.LastMapTileIndex then Origin.Y := MAP.LastMapTileIndex;
-    if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = 21) then
+    if (MAP.ActiveMapToolMode = MapToolDemolish) or (MAP.ActiveMapToolMode = MapToolSabotage) then
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < MAP.EmptyStructureTileKind) and
         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
@@ -304,7 +304,8 @@ begin
       end;
     Preview.ActorCount := 0;
     PreviewInvalid := False;
-    if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
+    if (MAP.ActiveMapToolMode <> MapToolDemolish) and (MAP.ActiveMapToolMode <> MapToolConstructionLine) and
+      (MAP.ActiveMapToolMode <> MapToolSabotage) then
     begin
       PreviewKind := MAP.SelectedConstructionKindWord;
       if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), ActiveCompany, ConstructionCost) = 0 then
@@ -312,7 +313,7 @@ begin
       else
         PreviewInvalid := True;
     end
-    else if MAP.ActiveMapToolMode = 16 then
+    else if MAP.ActiveMapToolMode = MapToolConstructionLine then
     begin
       PreviewKind := 0;
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
@@ -333,7 +334,7 @@ begin
       else
         PreviewInvalid := True;
     end
-    else if MAP.ActiveMapToolMode = 21 then
+    else if MAP.ActiveMapToolMode = MapToolSabotage then
     begin
       PreviewInvalid := True;
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
@@ -399,7 +400,7 @@ begin
         SlotIndex := ScanY + 1 +
           Integer(Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(ScanX));
         case MAP.ActiveMapToolMode of
-          8, 21:
+          MapToolDemolish, MapToolSabotage:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
             begin
               if not PreviewInvalid then
@@ -488,7 +489,7 @@ end;
 procedure UpdateMapToolPreview;
 begin
   case Integer(ActiveMapToolMode) of
-    6, 7:
+    MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
         ReadCursorMapCellAbovePointer(HoveredTileX);
         { kept: the mode 6 and 7 arms below set Kind again before any read; dropping this store changes the generated code. }
@@ -504,12 +505,12 @@ begin
         if ToolPreviewState.AnimationFrame > 7 then
           ToolPreviewState.AnimationFrame := 0;
         case ActiveMapToolMode of
-          6:
+          MapToolRaiseTerrain:
             begin
               Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
               Slots^[0].Kind := 14;
             end;
-          7:
+          MapToolLowerTerrain:
             begin
               Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
               Slots^[0].Kind := 15;
@@ -530,7 +531,7 @@ begin
         Slots^[0].Kind := 0;
         ToolPreviewState.ActorCount := 0;
         UpdateConstructionPreview;
-        if ActiveMapToolMode = 8 then
+        if ActiveMapToolMode = MapToolDemolish then
         begin
           Slots^[0].Kind := 13;
           ANIM.PSignedActorSlots(Slots)^[0].TileX := HoveredTileX;
@@ -552,7 +553,7 @@ begin
           Slots^[0].Visible := 1;
           SaveActorBackgroundForDrawing(0);
         end;
-        if ActiveMapToolMode = 21 then
+        if ActiveMapToolMode = MapToolSabotage then
         begin
           Slots^[0].Kind := 16;
           ANIM.PSignedActorSlots(Slots)^[0].TileX := HoveredTileX;
@@ -586,11 +587,11 @@ var
   ActorIndex: Integer;
 begin
   case Integer(ActiveMapToolMode) of
-    6, 7:
+    MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
         case ActiveMapToolMode of
-          6: ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 16;
-          7: ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 8;
+          MapToolRaiseTerrain: ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 16;
+          MapToolLowerTerrain: ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 8;
         end;
         ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (ANIM.PSignedActorSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
@@ -618,7 +619,7 @@ begin
           DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
         end;
       AfterLoop:
-        if ActiveMapToolMode = 8 then
+        if ActiveMapToolMode = MapToolDemolish then
         begin
           ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 60;
           ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
@@ -630,7 +631,7 @@ begin
           Slots^[0].Visible := 1;
           DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
         end;
-        if ActiveMapToolMode = 21 then
+        if ActiveMapToolMode = MapToolSabotage then
         begin
           ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 68;
           ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -

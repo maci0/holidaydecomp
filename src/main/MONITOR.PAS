@@ -289,7 +289,7 @@ begin
     TV.tvleiimage.Width := 0;
     TV.tvimage.Height := 0;
     TV.tvimage.Width := 0;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(3);
+    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonNewsMonitor);
     if MAP.NewsVideoPlaying <> 0 then
       StopMonitorVideo;
     if MAP.NewsSpeechOpen = 1 then
@@ -532,7 +532,7 @@ begin
     TV.Panel1.Hide;
     DATEN.NewsAudioAndPauseFlags[1] := 1;
     MAP.NewsAutoPlaybackActive := 0;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(3);
+    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(ModeButtonNewsMonitor);
     MAP.NewsSpeechStartStateBytes[0] := 0;
     Playback.Phase := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
@@ -587,7 +587,7 @@ begin
     MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
   end
   else
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(3);
+    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonNewsMonitor);
 end;
 
 {$F-}

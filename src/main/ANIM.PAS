@@ -2579,16 +2579,16 @@ begin
       end;
 {$ENDIF}{$ENDIF}
       CollectAndSortVisibleActors;
-      if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
-        (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
+      if ((SmallInt(ActiveMapToolMode) <= MapToolSabotage) and (SmallInt(ActiveMapToolMode) >= MapToolDemolish)) or
+        (ActiveMapToolMode = MapToolRaiseTerrain) or (ActiveMapToolMode = MapToolLowerTerrain) then
         UpdateMapToolPreview;
       RenderSortedVisibleActors;
-      if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
-        (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
+      if ((SmallInt(ActiveMapToolMode) <= MapToolSabotage) and (SmallInt(ActiveMapToolMode) >= MapToolDemolish)) or
+        (ActiveMapToolMode = MapToolRaiseTerrain) or (ActiveMapToolMode = MapToolLowerTerrain) then
         RenderMapToolPreview;
       TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
-      if ((SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8)) or
-        (ActiveMapToolMode = 6) or (ActiveMapToolMode = 7) then
+      if ((SmallInt(ActiveMapToolMode) <= MapToolSabotage) and (SmallInt(ActiveMapToolMode) >= MapToolDemolish)) or
+        (ActiveMapToolMode = MapToolRaiseTerrain) or (ActiveMapToolMode = MapToolLowerTerrain) then
         RestoreObjectBackgroundRects;
       RestoreSortedObjectBackgroundRects;
 {$IFDEF HD}{$IFDEF HD_WIN32}

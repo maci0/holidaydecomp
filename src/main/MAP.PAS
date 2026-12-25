@@ -69,6 +69,19 @@ const
   SoundEffect2Alias = 44;
   AccountingHeaderBytes = 108;
   AccountingBlockBytes = 384;
+  { Main-screen mode bar buttons (0..5 dialogs, 6..21 map tools, 22 default pointer). }
+  ModeButtonFileMenu = 0;
+  ModeButtonPause = 1;
+  ModeButtonOptions = 2;
+  ModeButtonNewsMonitor = 3;
+  ModeButtonFinances = 4;
+  ModeButtonOverviewMap = 5;
+  MapToolRaiseTerrain = 6;
+  MapToolLowerTerrain = 7;
+  MapToolDemolish = 8;
+  MapToolConstructionLine = 16;
+  MapToolSabotage = 21;
+  MapToolPointer = 22;
 
 type
 {$IFDEF HD_WIN32}

@@ -436,8 +436,8 @@ begin
   begin
     if BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^.ActiveToolLayoutShown <> 0 then
     begin
-      MAP.ActiveMapToolMode := 22;
-      ActivateModeButton(22);
+      MAP.ActiveMapToolMode := MapToolPointer;
+      ActivateModeButton(MapToolPointer);
       BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
     else
@@ -448,17 +448,17 @@ begin
   end
   else
   begin
-    MAP.ActiveMapToolMode := 22;
-    ActivateModeButton(22);
+    MAP.ActiveMapToolMode := MapToolPointer;
+    ActivateModeButton(MapToolPointer);
   end;
   MAP.DragPreviewActiveFlag := 0;
 end;
 
 procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
 begin
-  MAP.ActiveMapToolMode := 22;
+  MAP.ActiveMapToolMode := MapToolPointer;
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
-  ActivateModeButton(22);
+  ActivateModeButton(MapToolPointer);
 end;
 
 {$F-}
@@ -533,8 +533,8 @@ begin
           end;
         22:
           begin
-            ActivateModeButton(22);
-            MAP.ActiveMapToolMode := 22;
+            ActivateModeButton(MapToolPointer);
+            MAP.ActiveMapToolMode := MapToolPointer;
           end;
       end;
     end
@@ -562,9 +562,9 @@ begin
           end;
         4: GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
         5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-        6: MAP.ActiveMapToolMode := 6;
-        7: MAP.ActiveMapToolMode := 7;
-        8: MAP.ActiveMapToolMode := 8;
+        6: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
+        7: MAP.ActiveMapToolMode := MapToolLowerTerrain;
+        8: MAP.ActiveMapToolMode := MapToolDemolish;
         9:
           begin
             MAP.ActiveMapToolMode := 9;
@@ -602,7 +602,7 @@ begin
           end;
         16:
           begin
-            MAP.ActiveMapToolMode := 16;
+            MAP.ActiveMapToolMode := MapToolConstructionLine;
             MAP.DragPreviewStartX := MAP.HoveredTileX;
             MAP.DragPreviewStartY := MAP.HoveredTileY;
             MAP.DragPreviewEnd.X := MAP.HoveredTileX;
@@ -631,10 +631,10 @@ begin
           end;
         21:
           begin
-            MAP.ActiveMapToolMode := 21;
+            MAP.ActiveMapToolMode := MapToolSabotage;
             TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
           end;
-        22: MAP.ActiveMapToolMode := 22;
+        22: MAP.ActiveMapToolMode := MapToolPointer;
       end;
     end;
   end;
@@ -645,7 +645,7 @@ var
   ButtonIndex: ShortInt;
 begin
   for ButtonIndex := 0 to 23 do MAP.ModeButtonStates[ButtonIndex] := 0;
-  MAP.ModeButtonStates[22] := 1;
+  MAP.ModeButtonStates[MapToolPointer] := 1;
 end;
 
 procedure WriteModeButtonStates(var StateFile: file);

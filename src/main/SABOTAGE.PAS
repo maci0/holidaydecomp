@@ -207,9 +207,9 @@ begin
     if PointInSabotageControl(X, Y, SabotageCloseRegion) then
     begin
       TSabowin(SabotageWindowState.Form).Hide;
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
-      MAP.ActiveMapToolMode := 22;
+      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
+      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+      MAP.ActiveMapToolMode := MapToolPointer;
     end;
   end
   else if SabotageWindowState.PressedControlIndex = SabotageCancelRegion then
@@ -220,9 +220,9 @@ begin
     if PointInSabotageControl(X, Y, SabotageCancelRegion) then
     begin
       TSabowin(SabotageWindowState.Form).Hide;
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
-      MAP.ActiveMapToolMode := 22;
+      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
+      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+      MAP.ActiveMapToolMode := MapToolPointer;
     end;
   end
   else if SabotageWindowState.PressedControlIndex = SabotageApplyRegion then
@@ -230,7 +230,7 @@ begin
     Malbuttonunpressed(SabotageApplyRegion);
     Saboimage.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    MAP.ActiveMapToolMode := 21;
+    MAP.ActiveMapToolMode := MapToolSabotage;
     MAP.SabotageTargetSelectionFlag := 1;
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
   end
@@ -447,9 +447,9 @@ begin
       VK_ESCAPE, VK_SPACE:
         begin
           TSabowin(SabotageWindowState.Form).Hide;
-          {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
-          {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
-          MAP.ActiveMapToolMode := 22;
+          {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
+          {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+          MAP.ActiveMapToolMode := MapToolPointer;
         end;
       VK_UP:
         if Tables.SabotageKeyboardOrder[SelectionState.SelectedSabotageItem] > 0 then
@@ -470,7 +470,7 @@ begin
           Malbuttonunpressed(SabotageApplyRegion);
           Saboimage.Refresh;
           PlaySoundEffect(SoundButtonLow);
-          MAP.ActiveMapToolMode := 21;
+          MAP.ActiveMapToolMode := MapToolSabotage;
           MAP.SabotageTargetSelectionFlag := 1;
           TSabowin(SabotageWindowState.Form).Hide;
         end;
@@ -480,9 +480,9 @@ begin
   begin
     Key := 255;
     TSabowin(SabotageWindowState.Form).Hide;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(21);
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(22);
-    MAP.ActiveMapToolMode := 22;
+    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
+    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+    MAP.ActiveMapToolMode := MapToolPointer;
   end;
 end;
 
@@ -655,9 +655,9 @@ end;
 procedure ApplySelectedMapTool;
 begin
   case MAP.ActiveMapToolMode of
-    6: TryRaiseTerrainAtCursor(1);
-    7: TryLowerTerrainAtCursor(1);
-    8: DemolishAtCursor(1);
+    MapToolRaiseTerrain: TryRaiseTerrainAtCursor(1);
+    MapToolLowerTerrain: TryLowerTerrainAtCursor(1);
+    MapToolDemolish: DemolishAtCursor(1);
     9: TryConstructionForMapTool9;
     10: TryConstructionForMapTool10;
     11: TryConstructionForMapTool11;
@@ -665,12 +665,12 @@ begin
     13: TryConstructionForMapTool13;
     14: TryConstructionForMapTool14;
     15: TryConstructionForMapTool15;
-    16: ;
+    MapToolConstructionLine: ;
     17: TryConstructionForMapTool17;
     18: TryConstructionForMapTool18;
     19: TryConstructionForMapTool19;
     20: TryConstructionForMapTool20;
-    21: RequestSelectedSabotageAtCursor;
+    MapToolSabotage: RequestSelectedSabotageAtCursor;
   end;
 end;
 

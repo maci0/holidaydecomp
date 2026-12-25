@@ -2051,7 +2051,7 @@ procedure CloseOverviewWindow(var Window: TOverviewWindowView);
 begin
   PlaySoundEffect(SoundWindowClose);
   TUebersichtsmap2(@Window).Height := 0;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(5);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonOverviewMap);
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 

@@ -169,9 +169,9 @@ end;
 procedure ApplySelectedMapTool;
 begin
   case MAP.ActiveMapToolMode of
-    6: TryRaiseTerrainAtCursor(ActiveCompany);
-    7: TryLowerTerrainAtCursor(ActiveCompany);
-    8: DemolishAtCursor(ActiveCompany);
+    MapToolRaiseTerrain: TryRaiseTerrainAtCursor(ActiveCompany);
+    MapToolLowerTerrain: TryLowerTerrainAtCursor(ActiveCompany);
+    MapToolDemolish: DemolishAtCursor(ActiveCompany);
     9: TryConstructionForMapTool9;
     10: TryConstructionForMapTool10;
     11: TryConstructionForMapTool11;
@@ -179,12 +179,12 @@ begin
     13: TryConstructionForMapTool13;
     14: TryConstructionForMapTool14;
     15: TryConstructionForMapTool15;
-    16: ;
+    MapToolConstructionLine: ;
     17: TryConstructionForMapTool17;
     18: TryConstructionForMapTool18;
     19: TryConstructionForMapTool19;
     20: TryConstructionForMapTool20;
-    21: RequestSelectedSabotageAtCursor;
+    MapToolSabotage: RequestSelectedSabotageAtCursor;
   end;
 end;
 

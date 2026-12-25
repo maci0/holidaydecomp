@@ -1622,7 +1622,7 @@ begin
   if 3 in TPointerShiftBits(MAP.PointerInput.ShiftBits) then
     { kept: a one-label case; an if test changes the generated code. }
     case MAP.ActiveMapToolMode of
-      16: ;
+      MapToolConstructionLine: ;
     end;
 end;
 

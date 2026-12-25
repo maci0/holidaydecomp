@@ -138,7 +138,7 @@ class BaumenuHitTest(unittest.TestCase):
         self.assertIsNotNone(name_types)
         state += "\n" + name_types[0]
         sound_consts = "\n".join(line for line in map_source.splitlines()
-                                 if re.match(r"  Sound\w+ = \d+;", line))
+                                 if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+) = \d+;", line))
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype PByteValue=^Byte;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")

@@ -204,7 +204,7 @@ end;
 procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := crNoDrop;
-  MAP.ActiveMapToolMode := 22;
+  MAP.ActiveMapToolMode := MapToolPointer;
   {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.UpdateProgressPercent(55, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);

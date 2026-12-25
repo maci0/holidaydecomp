@@ -956,8 +956,8 @@ begin
 {$ENDIF}
     {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
-      16: BeginConstructionLineDrag;
-      22:
+      MapToolConstructionLine: BeginConstructionLineDrag;
+      MapToolPointer:
         begin
           MAP.WindowUiState.InfoBoxLatched := 0;
           ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
@@ -967,7 +967,7 @@ begin
   else if Shift = [ssLeft, ssDouble] then
     { kept: a one-label case; an if test changes the generated code. }
     case MAP.ActiveMapToolMode of
-      22:
+      MapToolPointer:
         begin
           MAP.WindowUiState.InfoBoxLatched := 1;
           ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
@@ -1024,11 +1024,12 @@ begin
     HasPointerShiftState := 1;
   Hauptbild.Cursor := crDefault;
 {$IFDEF HD}
-  if (MapScale > 1) and (MAP.ActiveMapToolMode = 16) and (Button = mbLeft) and (MAP.DragPreviewActiveFlag <> 0) then
+  if (MapScale > 1) and (MAP.ActiveMapToolMode = MapToolConstructionLine) and (Button = mbLeft) and
+    (MAP.DragPreviewActiveFlag <> 0) then
     BAUMENU.ReadCursorMapCell(MAP.DragPreviewEnd);
 {$ENDIF}
   case MAP.ActiveMapToolMode of
-    16: if Button = mbLeft then
+    MapToolConstructionLine: if Button = mbLeft then
 {$IFDEF MULTIPLAYER}
           if LANPLAY.IsGuest then LANCMD.QueueConstructionLine
           else if LanMatch then LANGAME.ShareAction(PlaceSelectedConstructionLine)
@@ -1454,19 +1455,19 @@ begin
       GuestHasTick := True;
 {$ENDIF}
       ANIM.CollectAndSortVisibleActors;
-      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
-        (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
+        (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.UpdateMapToolPreview;
       ANIM.RenderSortedVisibleActors;
-      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
-        (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
+        (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RenderMapToolPreview;
 {$IFDEF HD}{$IFDEF HD_WIN32}
       if not SmoothFrames then
 {$ENDIF}{$ENDIF}
       THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
-      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8)) or
-        (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then
+      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
+        (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RestoreObjectBackgroundRects;
       EREIGN.RestoreSortedObjectBackgroundRects;
     end;

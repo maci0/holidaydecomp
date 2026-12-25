@@ -1354,7 +1354,7 @@ end;
 procedure CloseFinanceWindow(Window: Pointer);
 begin
   PlaySoundEffect(SoundWindowClose);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(4);
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonFinances);
   TControl(Window).Height := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;

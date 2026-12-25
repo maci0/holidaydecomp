@@ -121,9 +121,9 @@ var
 begin
   Argument := 0;
   case MAP.ActiveMapToolMode of
-    6, 7:
+    MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
-        if MAP.ActiveMapToolMode = 6 then Operation := 'R' else Operation := 'L';
+        if MAP.ActiveMapToolMode = MapToolRaiseTerrain then Operation := 'R' else Operation := 'L';
         BAUMENU.ReadCursorMapCellAbovePointer(Point);
         if DATEN.MapFacing in [1, 2] then Dec(Point.X);
         if DATEN.MapFacing in [2, 3] then Dec(Point.Y);
@@ -139,7 +139,7 @@ begin
         Argument := MAP.SelectedConstructionKindByte;
         BAUMENU.ReadCursorMapCell(Point);
       end;
-    21:
+    MapToolSabotage:
       begin
         Operation := SabotageOperation;
         Argument := Selection.SelectedSabotageItem;

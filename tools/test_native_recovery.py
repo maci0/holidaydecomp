@@ -6661,7 +6661,7 @@ class NativeRecoveryTest(unittest.TestCase):
                       ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, 70);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
-        self.assertTrue(' '.join(body.split()).endswith('else DATEN.DeactivateModeButton(3); end;'))
+        self.assertTrue(' '.join(body.split()).endswith('else DATEN.DeactivateModeButton(ModeButtonNewsMonitor); end;'))
 
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseUp(')))
@@ -7610,7 +7610,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         body = _german(next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionenform.CloseOptionsWindow;')))
-        expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DATEN.DeactivateModeButton(2);',
+        expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DATEN.DeactivateModeButton(ModeButtonOptions);',
                     'ReleaseOptionsBitmaps;', 'SCHIRM.ResumeMainAnimationTimer;',
                     'TForm(MAP.MainScreenFormPtr).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
