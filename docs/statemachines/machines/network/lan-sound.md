@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-sound.json`](../../data/network/lan-sound.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 Only the host's game knows when the island makes a sound. It plays what its own player sees and passes the sound on, the same one at most every 300 milliseconds.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-sound)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-sound)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

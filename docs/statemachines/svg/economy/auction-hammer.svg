@@ -1,142 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1505 644" width="1505" height="644" role="img" aria-labelledby="t d" data-machine="auction-hammer" data-body="0 74 1505 570">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1452 1036" width="1452" height="1036" role="img" aria-labelledby="t d" data-machine="auction-hammer" data-body="0 78 1452 958">
 <title id="t">Auction bidding and hammer</title><desc id="d">Timer3 drives the bidding: rivals with a higher limit bid at random, each bid raises the price 5% and resets the hammer, and after a quiet spell Random(20) advances the going-once, going-twice, sold strokes with sounds 26 to 28.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="1505" height="644" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 3 · economy · 5 states · 12 transitions</text>
-<text class="fa-title" x="24" y="53">Auction bidding and hammer</text>
-<line class="fa-rule" x1="24" y1="66" x2="1481" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M386.0,228.0 C386.0,228.0 386.0,250.0 386.0,274.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M386.0,228.0 C386.0,228.0 386.0,250.0 386.0,274.7"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="1452" height="1036"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Auction bidding and hammer</text>
+<text class="fa-sub" x="24" y="57">State machine, level 3, economy: 5 states, 12 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="1428" y2="70"/></g>
+<g class="fa-body" transform="translate(0.0,78)">
+<g class="fa-shoal">
+<rect x="891.0" y="92.0" width="129" height="44" rx="22"/>
+<rect x="674.0" y="270.0" width="563" height="92" rx="22"/>
+<rect x="972.0" y="508.0" width="129" height="44" rx="22"/>
+<rect x="619.0" y="698.0" width="137" height="44" rx="22"/>
+<rect x="634.0" y="884.0" width="108" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M364.0,318.7 C176.0,349.0 176.0,363.5 176.0,374.8 C176.0,386.0 176.0,394.0 176.0,402.0 C176.0,410.0 176.0,418.0 176.0,431.0 C176.0,444.0 176.0,462.0 562.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M364.0,318.7 C176.0,349.0 176.0,363.5 176.0,374.8 C176.0,386.0 176.0,394.0 176.0,402.0 C176.0,410.0 176.0,418.0 176.0,431.0 C176.0,444.0 176.0,462.0 562.0,500.0"/>
-<rect class="fa-lbg" x="53.0" y="378.0" width="245" height="48" rx="4"/>
-<text class="fa-ev" x="175.5" y="392.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="175.5" y="406.0" text-anchor="middle">[rivalIsBidder == 0 &amp;&amp; roll30 != 0…]</text>
-<text class="fa-ac" x="175.5" y="420.0" text-anchor="middle">/ price = price / 20 + price …</text>
+<g class="fa-shallow">
+<rect x="891.0" y="92.0" width="129" height="44" rx="22"/>
+<rect x="674.0" y="270.0" width="563" height="92" rx="22"/>
+<rect x="972.0" y="508.0" width="129" height="44" rx="22"/>
+<rect x="619.0" y="698.0" width="137" height="44" rx="22"/>
+<rect x="634.0" y="884.0" width="108" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M407.0,318.7 C432.0,349.0 432.0,363.5 432.0,374.8 C432.0,386.0 432.0,394.0 432.0,402.0 C432.0,410.0 432.0,418.0 432.0,431.0 C432.0,444.0 432.0,462.0 580.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M407.0,318.7 C432.0,349.0 432.0,363.5 432.0,374.8 C432.0,386.0 432.0,394.0 432.0,402.0 C432.0,410.0 432.0,418.0 432.0,431.0 C432.0,444.0 432.0,462.0 580.0,500.0"/>
-<rect class="fa-lbg" x="312.0" y="378.0" width="239" height="48" rx="4"/>
-<text class="fa-ev" x="431.5" y="392.0" text-anchor="middle">player-bid</text>
-<text class="fa-gd" x="431.5" y="406.0" text-anchor="middle">[price / 20 + price &lt;= playerLimit]</text>
-<text class="fa-ac" x="431.5" y="420.0" text-anchor="middle">/ price = price / 20 + price …</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M956.0,46.0 C956.0,46.0 956.0,69.0 956.0,92.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0 1"><path class="fa-hit" d="M956.0,136.0 C956.0,159.0 956.0,181.0 956.0,203.0 C956.0,225.0 956.0,247.0 956.0,270.0"/><path class="fa-line" d="M956.0,136.0 C956.0,159.0 956.0,181.0 956.0,203.0 C956.0,225.0 956.0,247.0 956.0,270.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="5"><path class="fa-hit" d="M1096.0,362.0 C1328.0,386.0 1328.0,398.0 1328.0,408.2 C1328.0,418.3 1328.0,426.7 1328.0,435.0 C1328.0,443.3 1328.0,451.7 1328.0,461.8 C1328.0,472.0 1328.0,484.0 1058.0,508.0"/><path class="fa-line" d="M1096.0,362.0 C1328.0,386.0 1328.0,398.0 1328.0,408.2 C1328.0,418.3 1328.0,426.7 1328.0,435.0 C1328.0,443.3 1328.0,451.7 1328.0,461.8 C1328.0,472.0 1328.0,484.0 1058.0,508.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="6"><path class="fa-hit" d="M1037.0,552.0 C787.0,576.0 787.0,588.0 787.0,598.2 C787.0,608.3 787.0,616.7 787.0,625.0 C787.0,633.3 787.0,641.7 787.0,651.8 C787.0,662.0 787.0,674.0 710.0,698.0"/><path class="fa-line" d="M1037.0,552.0 C787.0,576.0 787.0,588.0 787.0,598.2 C787.0,608.3 787.0,616.7 787.0,625.0 C787.0,633.3 787.0,641.7 787.0,651.8 C787.0,662.0 787.0,674.0 710.0,698.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="7 8"><path class="fa-hit" d="M1015.0,508.0 C956.0,484.0 956.0,472.0 956.0,459.8 C956.0,447.7 956.0,435.3 956.0,419.9 C956.0,404.5 956.0,386.0 956.0,362.0"/><path class="fa-line" d="M1015.0,508.0 C956.0,484.0 956.0,472.0 956.0,459.8 C956.0,447.7 956.0,435.3 956.0,419.9 C956.0,404.5 956.0,386.0 956.0,362.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="9"><path class="fa-hit" d="M688.0,742.0 C688.0,765.0 688.0,789.0 688.0,813.0 C688.0,837.0 688.0,861.0 688.0,884.0"/><path class="fa-line" d="M688.0,742.0 C688.0,765.0 688.0,789.0 688.0,813.0 C688.0,837.0 688.0,861.0 688.0,884.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="10 11"><path class="fa-hit" d="M665.0,698.0 C665.0,674.0 665.0,649.5 665.0,629.1 C665.0,608.7 665.0,592.3 665.0,568.8 C665.0,545.3 665.0,514.7 665.0,493.2 C665.0,471.7 665.0,459.3 665.0,447.0 C665.0,434.7 665.0,422.3 665.0,410.2 C665.0,398.0 665.0,386.0 815.0,362.0"/><path class="fa-line" d="M665.0,698.0 C665.0,674.0 665.0,649.5 665.0,629.1 C665.0,608.7 665.0,592.3 665.0,568.8 C665.0,545.3 665.0,514.7 665.0,493.2 C665.0,471.7 665.0,459.3 665.0,447.0 C665.0,434.7 665.0,422.3 665.0,410.2 C665.0,398.0 665.0,386.0 815.0,362.0" marker-end="url(#fa-arrow)"/></g>
+<rect class="fa-plate" x="692.0" y="182.0" width="527" height="42" rx="4"/>
+<g class="fa-edge" data-i="0"><rect class="fa-row" x="694.0" y="185.0" width="523" height="18" rx="3"/><text x="700.0" y="198.0"><tspan class="fa-ev">Timer3 tick</tspan><tspan class="fa-gd" dx="7">[rivalIsBidder == 0 &amp;&amp; roll30 != 0…]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<g class="fa-edge" data-i="1"><rect class="fa-row" x="694.0" y="203.0" width="523" height="18" rx="3"/><text x="700.0" y="216.0"><tspan class="fa-ev">Player bids</tspan><tspan class="fa-gd" dx="7">[price / 20 + price &lt;= playerLimit]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<g class="fa-edge" data-i="5"><rect class="fa-plate" x="1233.0" y="410.0" width="189" height="50" rx="4"/>
+<text class="fa-ev" x="1327.5" y="424.5" text-anchor="middle">Timer3 tick</text>
+<text class="fa-gd" x="1327.5" y="438.5" text-anchor="middle">[quiet != 0 &amp;&amp; roll20 != 0]</text>
+<text class="fa-ac" x="1327.5" y="452.5" text-anchor="middle">/ phase = 1</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M272.0,36.0 C262.0,36.0 259.0,38.5 259.0,41.0 C259.0,43.5 262.0,46.0 272.0,46.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M272.0,36.0 C262.0,36.0 259.0,38.5 259.0,41.0 C259.0,43.5 262.0,46.0 272.0,46.0"/>
-<rect class="fa-lbg" x="24.0" y="24.0" width="232" height="34" rx="4"/>
-<text class="fa-ev" x="140.0" y="38.0" text-anchor="middle">player-bid</text>
-<text class="fa-gd" x="140.0" y="52.0" text-anchor="middle">[price / 20 + price &gt; playerLimit]</text>
+<g class="fa-edge" data-i="6"><rect class="fa-plate" x="692.0" y="600.0" width="189" height="50" rx="4"/>
+<text class="fa-ev" x="786.5" y="614.5" text-anchor="middle">Timer3 tick</text>
+<text class="fa-gd" x="786.5" y="628.5" text-anchor="middle">[quiet != 0 &amp;&amp; roll20 != 0]</text>
+<text class="fa-ac" x="786.5" y="642.5" text-anchor="middle">/ phase = 2</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M544.0,517.6 C534.0,517.6 531.0,519.8 531.0,522.0 C531.0,524.2 534.0,526.4 544.0,526.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M544.0,517.6 C534.0,517.6 531.0,519.8 531.0,522.0 C531.0,524.2 534.0,526.4 544.0,526.4"/>
-<rect class="fa-lbg" x="283.0" y="498.0" width="245" height="48" rx="4"/>
-<text class="fa-ev" x="405.5" y="512.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="405.5" y="526.0" text-anchor="middle">[rivalIsBidder == 0 &amp;&amp; roll30 != 0…]</text>
-<text class="fa-ac" x="405.5" y="540.0" text-anchor="middle">/ price = price / 20 + price …</text>
+<rect class="fa-plate" x="692.0" y="414.0" width="527" height="42" rx="4"/>
+<g class="fa-edge" data-i="7"><rect class="fa-row" x="694.0" y="417.0" width="523" height="18" rx="3"/><text x="700.0" y="430.0"><tspan class="fa-ev">Player bids</tspan><tspan class="fa-gd" dx="7">[price / 20 + price &lt;= playerLimit]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<g class="fa-edge" data-i="8"><rect class="fa-row" x="694.0" y="435.0" width="523" height="18" rx="3"/><text x="700.0" y="448.0"><tspan class="fa-ev">Timer3 tick</tspan><tspan class="fa-gd" dx="7">[!(quiet != 0 &amp;&amp; roll20 != 0) &amp;&amp; r…]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<g class="fa-edge" data-i="9"><rect class="fa-plate" x="593.0" y="788.0" width="189" height="50" rx="4"/>
+<text class="fa-ev" x="687.5" y="802.5" text-anchor="middle">Timer3 tick</text>
+<text class="fa-gd" x="687.5" y="816.5" text-anchor="middle">[quiet != 0 &amp;&amp; roll20 != 0]</text>
+<text class="fa-ac" x="687.5" y="830.5" text-anchor="middle">/ phase = 3</text>
 </g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M544.0,508.8 C269.0,508.8 266.0,515.4 266.0,522.0 C266.0,528.6 269.0,535.2 544.0,535.2" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M544.0,508.8 C269.0,508.8 266.0,515.4 266.0,522.0 C266.0,528.6 269.0,535.2 544.0,535.2"/>
-<rect class="fa-lbg" x="24.0" y="498.0" width="239" height="48" rx="4"/>
-<text class="fa-ev" x="143.5" y="512.0" text-anchor="middle">player-bid</text>
-<text class="fa-gd" x="143.5" y="526.0" text-anchor="middle">[price / 20 + price &lt;= playerLimit]</text>
-<text class="fa-ac" x="143.5" y="540.0" text-anchor="middle">/ price = price / 20 + price …</text>
+<rect class="fa-plate" x="401.0" y="509.0" width="527" height="42" rx="4"/>
+<g class="fa-edge" data-i="10"><rect class="fa-row" x="403.0" y="512.0" width="523" height="18" rx="3"/><text x="409.0" y="525.0"><tspan class="fa-ev">Player bids</tspan><tspan class="fa-gd" dx="7">[price / 20 + price &lt;= playerLimit]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<g class="fa-edge" data-i="11"><rect class="fa-row" x="403.0" y="530.0" width="523" height="18" rx="3"/><text x="409.0" y="543.0"><tspan class="fa-ev">Timer3 tick</tspan><tspan class="fa-gd" dx="7">[!(quiet != 0 &amp;&amp; roll20 != 0) &amp;&amp; r…]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<circle class="fa-dot" cx="956.0" cy="38.0" r="6.5"/>
+<g class="fa-any"><rect x="30.0" y="30.0" width="351" height="62" rx="16"/><text x="205.5" y="50.0" text-anchor="middle">any state</text>
+<line class="fa-list" x1="44.0" x2="367.0" y1="62.0" y2="62.0"/>
+<g class="fa-edge fa-stay" data-i="2"><rect class="fa-row" x="40.0" y="67.0" width="327" height="18" rx="3"/><path class="fa-loop" transform="translate(48.0,79.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="60.0" y="80.0"><tspan class="fa-ev">Player bids</tspan><tspan class="fa-gd" dx="7">[price / 20 + price &gt; playerLimit]</tspan></text></g>
 </g>
-<g class="fa-edge" data-i="5">
-<path class="fa-line" d="M597.0,500.0 C573.0,462.0 573.0,444.0 573.0,428.6 C573.0,413.2 573.0,400.3 573.0,387.5 C573.0,374.7 573.0,361.8 573.0,338.9 C573.0,316.0 573.0,283.0 573.0,260.7 C573.0,238.3 573.0,226.7 573.0,215.0 C573.0,203.3 573.0,191.7 573.0,178.6 C573.0,165.5 573.0,151.0 774.0,122.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M597.0,500.0 C573.0,462.0 573.0,444.0 573.0,428.6 C573.0,413.2 573.0,400.3 573.0,387.5 C573.0,374.7 573.0,361.8 573.0,338.9 C573.0,316.0 573.0,283.0 573.0,260.7 C573.0,238.3 573.0,226.7 573.0,215.0 C573.0,203.3 573.0,191.7 573.0,178.6 C573.0,165.5 573.0,151.0 774.0,122.0"/>
-<rect class="fa-lbg" x="479.0" y="272.0" width="187" height="48" rx="4"/>
-<text class="fa-ev" x="572.5" y="286.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="572.5" y="300.0" text-anchor="middle">[quiet != 0 &amp;&amp; roll20 != 0]</text>
-<text class="fa-ac" x="572.5" y="314.0" text-anchor="middle">/ phase = 1</text>
-</g>
-<g class="fa-edge" data-i="6">
-<path class="fa-line" d="M825.0,122.0 C1017.0,151.0 1017.0,165.5 1017.0,178.6 C1017.0,191.7 1017.0,203.3 1017.0,217.9 C1017.0,232.5 1017.0,250.0 1017.0,275.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M825.0,122.0 C1017.0,151.0 1017.0,165.5 1017.0,178.6 C1017.0,191.7 1017.0,203.3 1017.0,217.9 C1017.0,232.5 1017.0,250.0 1017.0,275.0"/>
-<rect class="fa-lbg" x="923.0" y="180.0" width="187" height="48" rx="4"/>
-<text class="fa-ev" x="1016.5" y="194.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="1016.5" y="208.0" text-anchor="middle">[quiet != 0 &amp;&amp; roll20 != 0]</text>
-<text class="fa-ac" x="1016.5" y="222.0" text-anchor="middle">/ phase = 2</text>
-</g>
-<g class="fa-edge" data-i="7">
-<path class="fa-line" d="M800.0,122.0 C800.0,151.0 800.0,175.8 800.0,196.4 C800.0,217.0 800.0,233.5 800.0,253.4 C800.0,273.3 800.0,296.7 800.0,312.0 C800.0,327.3 800.0,334.7 769.2,338.3 C738.3,342.0 676.7,342.0 645.8,348.0 C615.0,354.0 615.0,366.0 615.0,379.0 C615.0,392.0 615.0,406.0 615.0,423.5 C615.0,441.0 615.0,462.0 615.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M800.0,122.0 C800.0,151.0 800.0,175.8 800.0,196.4 C800.0,217.0 800.0,233.5 800.0,253.4 C800.0,273.3 800.0,296.7 800.0,312.0 C800.0,327.3 800.0,334.7 769.2,338.3 C738.3,342.0 676.7,342.0 645.8,348.0 C615.0,354.0 615.0,366.0 615.0,379.0 C615.0,392.0 615.0,406.0 615.0,423.5 C615.0,441.0 615.0,462.0 615.0,500.0"/>
-<rect class="fa-lbg" x="680.0" y="272.0" width="239" height="48" rx="4"/>
-<text class="fa-ev" x="799.5" y="286.0" text-anchor="middle">player-bid</text>
-<text class="fa-gd" x="799.5" y="300.0" text-anchor="middle">[price / 20 + price &lt;= playerLimit]</text>
-<text class="fa-ac" x="799.5" y="314.0" text-anchor="middle">/ price = price / 20 + price …</text>
-</g>
-<g class="fa-edge" data-i="8">
-<path class="fa-line" d="M851.0,122.0 C1359.0,151.0 1359.0,165.5 1359.0,178.6 C1359.0,191.7 1359.0,203.3 1359.0,215.0 C1359.0,226.7 1359.0,238.3 1359.0,260.7 C1359.0,283.0 1359.0,316.0 1359.0,338.9 C1359.0,361.8 1359.0,374.7 1359.0,387.5 C1359.0,400.3 1359.0,413.2 1359.0,428.6 C1359.0,444.0 1359.0,462.0 668.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M851.0,122.0 C1359.0,151.0 1359.0,165.5 1359.0,178.6 C1359.0,191.7 1359.0,203.3 1359.0,215.0 C1359.0,226.7 1359.0,238.3 1359.0,260.7 C1359.0,283.0 1359.0,316.0 1359.0,338.9 C1359.0,361.8 1359.0,374.7 1359.0,387.5 C1359.0,400.3 1359.0,413.2 1359.0,428.6 C1359.0,444.0 1359.0,462.0 668.0,500.0"/>
-<rect class="fa-lbg" x="1236.0" y="272.0" width="245" height="48" rx="4"/>
-<text class="fa-ev" x="1358.5" y="286.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="1358.5" y="300.0" text-anchor="middle">[!(quiet != 0 &amp;&amp; roll20 != 0) &amp;&amp; r…]</text>
-<text class="fa-ac" x="1358.5" y="314.0" text-anchor="middle">/ price = price / 20 + price …</text>
-</g>
-<g class="fa-edge" data-i="9">
-<path class="fa-line" d="M1050.0,319.0 C1244.0,349.0 1244.0,363.5 1244.0,377.8 C1244.0,392.0 1244.0,406.0 1244.0,423.5 C1244.0,441.0 1244.0,462.0 1244.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1050.0,319.0 C1244.0,349.0 1244.0,363.5 1244.0,377.8 C1244.0,392.0 1244.0,406.0 1244.0,423.5 C1244.0,441.0 1244.0,462.0 1244.0,500.0"/>
-<rect class="fa-lbg" x="1150.0" y="378.0" width="187" height="48" rx="4"/>
-<text class="fa-ev" x="1243.5" y="392.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="1243.5" y="406.0" text-anchor="middle">[quiet != 0 &amp;&amp; roll20 != 0]</text>
-<text class="fa-ac" x="1243.5" y="420.0" text-anchor="middle">/ phase = 3</text>
-</g>
-<g class="fa-edge" data-i="10">
-<path class="fa-line" d="M1017.0,319.0 C1017.0,349.0 1017.0,368.3 1017.0,384.3 C1017.0,400.3 1017.0,413.2 1017.0,428.6 C1017.0,444.0 1017.0,462.0 651.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1017.0,319.0 C1017.0,349.0 1017.0,368.3 1017.0,384.3 C1017.0,400.3 1017.0,413.2 1017.0,428.6 C1017.0,444.0 1017.0,462.0 651.0,500.0"/>
-<rect class="fa-lbg" x="897.0" y="378.0" width="239" height="48" rx="4"/>
-<text class="fa-ev" x="1016.5" y="392.0" text-anchor="middle">player-bid</text>
-<text class="fa-gd" x="1016.5" y="406.0" text-anchor="middle">[price / 20 + price &lt;= playerLimit]</text>
-<text class="fa-ac" x="1016.5" y="420.0" text-anchor="middle">/ price = price / 20 + price …</text>
-</g>
-<g class="fa-edge" data-i="11">
-<path class="fa-line" d="M983.0,319.0 C761.0,349.0 761.0,363.5 761.0,374.8 C761.0,386.0 761.0,394.0 761.0,402.0 C761.0,410.0 761.0,418.0 761.0,431.0 C761.0,444.0 761.0,462.0 633.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M983.0,319.0 C761.0,349.0 761.0,363.5 761.0,374.8 C761.0,386.0 761.0,394.0 761.0,402.0 C761.0,410.0 761.0,418.0 761.0,431.0 C761.0,444.0 761.0,462.0 633.0,500.0"/>
-<rect class="fa-lbg" x="638.0" y="378.0" width="245" height="48" rx="4"/>
-<text class="fa-ev" x="760.5" y="392.0" text-anchor="middle">timer3</text>
-<text class="fa-gd" x="760.5" y="406.0" text-anchor="middle">[!(quiet != 0 &amp;&amp; roll20 != 0) &amp;&amp; r…]</text>
-<text class="fa-ac" x="760.5" y="420.0" text-anchor="middle">/ price = price / 20 + price …</text>
-</g>
-<circle class="fa-dot" cx="386" cy="220" r="6"/>
-<g class="fa-any"><rect x="272" y="26" width="84" height="30" rx="15"/><text x="314" y="45" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-id="no-bid">
-<rect x="322" y="274.66666666666663" width="127" height="44" rx="22"/>
-<text x="385.5" y="301.66666666666663" text-anchor="middle">No bid yet</text>
+<rect x="891.0" y="92.0" width="129" height="44" rx="22"/>
+<text x="955.5" y="119.5" text-anchor="middle">No bid yet</text>
 </g>
 <g class="fa-state" data-id="bid-standing">
-<rect x="544" y="500" width="142" height="44" rx="22"/>
-<text x="615" y="527" text-anchor="middle">Bid standing</text>
+<rect x="674.0" y="270.0" width="563" height="92" rx="22"/>
+<text x="955.5" y="297.5" text-anchor="middle">Bid standing</text>
+<line class="fa-list" x1="688.0" x2="1223.0" y1="314.0" y2="314.0"/>
+<g class="fa-edge fa-stay" data-i="3"><rect class="fa-row" x="684.0" y="319.0" width="539" height="18" rx="3"/><path class="fa-loop" transform="translate(692.0,331.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="704.0" y="332.0"><tspan class="fa-ev">Timer3 tick</tspan><tspan class="fa-gd" dx="7">[rivalIsBidder == 0 &amp;&amp; roll30 != 0…]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="4"><rect class="fa-row" x="684.0" y="337.0" width="539" height="18" rx="3"/><path class="fa-loop" transform="translate(692.0,349.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="704.0" y="350.0"><tspan class="fa-ev">Player bids</tspan><tspan class="fa-gd" dx="7">[price / 20 + price &lt;= playerLimit]</tspan><tspan class="fa-ac" dx="7">/ price = price / 20 + price …</tspan></text></g>
 </g>
 <g class="fa-state" data-id="going-once">
-<rect x="749" y="78" width="127" height="44" rx="22"/>
-<text x="812.5" y="105" text-anchor="middle">Going once</text>
+<rect x="972.0" y="508.0" width="129" height="44" rx="22"/>
+<text x="1036.5" y="535.5" text-anchor="middle">Going once</text>
 </g>
 <g class="fa-state" data-id="going-twice">
-<rect x="949" y="275" width="135" height="44" rx="22"/>
-<text x="1016.5" y="302" text-anchor="middle">Going twice</text>
+<rect x="619.0" y="698.0" width="137" height="44" rx="22"/>
+<text x="687.5" y="725.5" text-anchor="middle">Going twice</text>
 </g>
 <g class="fa-state fa-final" data-id="sold">
-<rect x="1192" y="500" width="104" height="44" rx="22"/>
-<rect class="fa-inner" x="1195.5" y="503.5" width="97" height="37" rx="18.5"/>
-<text x="1244" y="527" text-anchor="middle">Sold</text>
+<rect x="634.0" y="884.0" width="108" height="44" rx="22"/>
+<rect class="fa-inner" x="638.0" y="888.0" width="100" height="36" rx="18"/>
+<text x="688.0" y="911.5" text-anchor="middle">Sold</text>
 </g>
 </g></svg>

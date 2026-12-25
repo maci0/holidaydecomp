@@ -9,7 +9,7 @@ const LEVELS = ["Process", "Slice overview", "Feature", "Component", "Micro"];
 const cell = (s: string | undefined): string => (s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const code = (s: string | undefined): string => (s ? `\`${s.replace(/`/g, "'").replace(/\|/g, "\\|")}\`` : "");
 const editionTag = (m: Machine, retailIds: ReadonlySet<string>): string =>
-  retailIds.has(m.id) ? "" : " (HD / network mod only)";
+  retailIds.has(m.id) ? "" : " (Plus only)";
 const link = (m: Machine, from: Machine | null, retailIds: ReadonlySet<string>): string =>
   `[${m.title}](${from && from.subsystem === m.subsystem ? "" : `${from ? "../" : "machines/"}${m.subsystem}/`}${m.id}.md)${editionTag(m, retailIds)}`;
 const transitionSource = (source: string | undefined): string => {
@@ -27,11 +27,11 @@ export function machineMarkdown(m: Machine, all: Machine[], retailIds: ReadonlyS
   L.push(`Generated from [\`data/${m.subsystem}/${m.id}.json\`](../../data/${m.subsystem}/${m.id}.json). Do not edit.`, "");
   L.push(`[Atlas](../../README.md) / [${m.subsystem}](README.md)${chain.map((c) => ` / ${link(c, m, retailIds)}`).join("")}`, "");
   L.push(m.summary, "");
-  const modLink = `[HD / network mod simulator](${SIMULATOR_URL}?edition=mod#/m/${m.id})`;
+  const modLink = `[Plus simulator](${SIMULATOR_URL}?edition=mod#/m/${m.id})`;
   if (retailIds.has(m.id)) {
     L.push(`[Original game simulator](${SIMULATOR_URL}#/m/${m.id}) · ${modLink}`, "");
   } else {
-    L.push("**HD / network mod only.**", "", modLink, "");
+    L.push("**Plus only.**", "", modLink, "");
   }
   L.push("| Kind | Level | States | Transitions | State variable |", "| --- | --- | ---: | ---: | --- |");
   L.push(`| ${m.kind} | ${m.level} (${LEVELS[m.level]}) | ${m.states.length} | ${m.transitions.length} | ${code(m.stateVar)} |`, "");
@@ -122,9 +122,9 @@ export function indexMarkdown(machines: Machine[], report: CoverageReport, retai
     "",
     "State machines, dispatchers and sequenced flows in the recovered Holiday Island source under `src/main/`.",
     "",
-    `**[Original game simulator](${SIMULATOR_URL})** · [HD / network mod simulator](${SIMULATOR_URL}?edition=mod) · **[Knowledge graph](${SIMULATOR_URL}#/graph)** · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
+    `**[Original game simulator](${SIMULATOR_URL})** · [Plus simulator](${SIMULATOR_URL}?edition=mod) · **[Knowledge graph](${SIMULATOR_URL}#/graph)** · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
     "",
-    "The simulator opens with the original game. Switch to the HD / network mod to explore the shared game and mod additions. The diagrams and coverage below include both editions.",
+    "The simulator opens with the original game. Switch to Plus, the 32-bit game with HD graphics, LAN play and both languages, to explore the shared game and its additions. The diagrams and coverage below include both editions.",
     "",
     "![Atlas](svg/atlas.svg)",
     "",

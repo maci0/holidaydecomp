@@ -6,7 +6,7 @@ Generated from [`data/economy/auction-settlement.json`](../../data/economy/aucti
 
 ResolveAuctionWithComputerBid tries up to 101 random rival offers when any rival limit beats the price; SettleWinningAuctionBid charges the winner, books the player's cost under investments and applies the lot by selector: a landmark or sponsorship, a resort changing owner, or a bankrupt rival bought out.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/auction-settlement) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/auction-settlement)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/auction-settlement) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/auction-settlement)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

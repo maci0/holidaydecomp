@@ -6,7 +6,7 @@ Generated from [`data/world/sabotage-attempt.json`](../../data/world/sabotage-at
 
 Charge the initiator, resolve failure or detection, or attempt to reserve a slot for the action.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/sabotage-attempt) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/sabotage-attempt)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/sabotage-attempt) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/sabotage-attempt)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

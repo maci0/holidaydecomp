@@ -6,7 +6,7 @@ Generated from [`data/world/map-tool-dispatch-en.json`](../../data/world/map-too
 
 Route one English-edition map action through the active tool selector.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-tool-dispatch-en) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-tool-dispatch-en)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-tool-dispatch-en) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-tool-dispatch-en)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

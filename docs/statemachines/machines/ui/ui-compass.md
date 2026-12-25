@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-compass.json`](../../data/ui/ui-compass.json). Do no
 
 The compass expands from the main window, marks the current map facing and offers four mutually exclusive orientation buttons.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-compass) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-compass)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-compass) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-compass)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

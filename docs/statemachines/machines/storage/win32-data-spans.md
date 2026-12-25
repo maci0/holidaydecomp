@@ -6,9 +6,9 @@ Generated from [`data/storage/win32-data-spans.json`](../../data/storage/win32-d
 
 The Win32 initialization rebuilds selected cross-chunk data tables and checks adjacency where the original layout is still used directly.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/win32-data-spans)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/win32-data-spans)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

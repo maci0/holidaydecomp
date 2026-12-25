@@ -19,6 +19,7 @@
   "devDependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@types/bun": "1.1.14"
   }
 }

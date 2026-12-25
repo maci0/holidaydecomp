@@ -6,7 +6,7 @@ Generated from [`data/world/overview-layers.json`](../../data/world/overview-lay
 
 Select, deselect and repaint the map overlays while toggling the separate terrain rendering style.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/overview-layers) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/overview-layers)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/overview-layers) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/overview-layers)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

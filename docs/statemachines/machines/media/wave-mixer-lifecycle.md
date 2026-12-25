@@ -6,7 +6,7 @@ Generated from [`data/media/wave-mixer-lifecycle.json`](../../data/media/wave-mi
 
 The mixer is gated by a game feature flag. Initialization builds sample handles and requests activation, while later calls can deactivate, reactivate or free the mixer.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/wave-mixer-lifecycle) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/wave-mixer-lifecycle)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/wave-mixer-lifecycle) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/wave-mixer-lifecycle)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

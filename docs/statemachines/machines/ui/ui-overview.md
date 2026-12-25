@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-overview.json`](../../data/ui/ui-overview.json). Do 
 
 Map controls, Options and startup expose independent interface panels. Each link opens the corresponding local protocol or lifecycle.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-overview) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
