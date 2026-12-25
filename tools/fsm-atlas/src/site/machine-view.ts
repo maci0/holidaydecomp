@@ -947,7 +947,7 @@ export function renderMachineView(ctx: MachineContext): () => void {
           "h3",
           {},
           "What can happen now",
-          h("span", {}, buttons.length ? "keys 1 to 9" : ""),
+          h("span", { class: "keyhint" }, buttons.length ? "keys 1 to 9" : ""),
         ),
         buttons.length
           ? h("div", { class: "events" }, ...buttons)

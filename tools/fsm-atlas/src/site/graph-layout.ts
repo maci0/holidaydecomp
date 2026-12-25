@@ -170,7 +170,9 @@ export function chartData(
       to: key.split(" ")[1],
       calls,
     }));
-  return { islands, lanes, links: edges.length };
+  // The graph opens without the "Shared code" layer, so the start page counts without it too.
+  const links = edges.filter((e) => e.k !== "shared").length;
+  return { islands, lanes, links };
 }
 
 export const unitOf = (file: string | undefined): string =>

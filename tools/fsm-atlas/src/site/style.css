@@ -2440,6 +2440,13 @@ kbd {
   }
 }
 
+/* No keyboard to press them on. */
+@media (hover: none) and (pointer: coarse) {
+  .keyhint {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --quick: 0ms;

@@ -376,7 +376,7 @@ export function renderHome(ctx: HomeContext): () => void {
           {},
           isMod
             ? "You are looking at the edition with this project's HD graphics and network play."
-            : "You are looking at the original German and English game. The switch at the top adds this project's HD graphics and network play.",
+            : "You are looking at the original German and English game. The HD + network mod is this project's version of it, with its own chart.",
         ),
       ),
     ),
