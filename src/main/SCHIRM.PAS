@@ -1228,10 +1228,10 @@ procedure DrawMainWindowHeading(UnusedWindow: Pointer);
 begin
 {$IFDEF HD}
   GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
-    MainControlLayoutRows[HeadingImageRow].Width, 1, 1, Application.Title);
+    MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter, Application.Title);
 {$ELSE}
   GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
-    MainControlLayoutRows[HeadingImageRow].Width, 1, 1,
+    MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
 {$ENDIF}
 end;

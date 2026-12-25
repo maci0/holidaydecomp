@@ -733,7 +733,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right -
-      Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, 0, 1, Caption);
+      Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, 0, TextAlignCenter, Caption);
 end;
 
 { ADDRESS: MAIN 0x000316c8 }
@@ -785,9 +785,9 @@ begin
   RestoreBuildMenuRect(Obj.ControlBounds^[Obj.LayoutIndex, 8].Left, RowTop + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 8].Right, RowTop + ChoiceRowHeight, Obj);
   if Selected <> 0 then
-    GFX.DrawBitmapText(Obj.MenuImage, 10, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text)
+    GFX.DrawBitmapText(Obj.MenuImage, 10, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, TextAlignLeft, Text)
   else
-    GFX.DrawBitmapText(Obj.MenuImage, 9, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, 0, Text);
+    GFX.DrawBitmapText(Obj.MenuImage, 9, Obj.ControlBounds^[Obj.LayoutIndex, 8].Left + 2, RowTop, 200, 0, TextAlignLeft, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }

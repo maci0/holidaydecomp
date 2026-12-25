@@ -243,16 +243,17 @@ begin
   for RowIndex := 0 to 9 do
   begin
     if RowIndex <> 9 then
-      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, IntToStr(RowIndex + 1))
+      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+        IntToStr(RowIndex + 1))
     else
-      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, 1, '...');
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 128, RowIndex * 16 + 48, 128, 0, 1,
+      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter, '...');
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 128, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 256, RowIndex * 16 + 48, 128, 0, 1,
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 256, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 384, RowIndex * 16 + 48, 128, 0, 1,
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 384, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       IntToStr(PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 512, RowIndex * 16 + 48, 128, 0, 1,
+    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 512, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
   end;
 end;
@@ -740,20 +741,20 @@ begin
   end;
 {$ENDIF}
 {$ENDIF}
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 1, 16, 0, 624, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 1, 16, 0, 624, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
   GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 9, 0,
     {$IFDEF ENGLISH}{$IFDEF HD_WIN32}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}214{$ENDIF}{$ELSE}220{$ENDIF},
-    640, 0, 1, PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 0, 32, 128, 0, 1,
+    640, 0, TextAlignCenter, PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 0, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 128, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 128, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 256, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 256, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 384, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 384, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 512, 32, 128, 0, 1,
+  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 512, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
   RedrawHighScoreRows(@Window);
   Thighscoreform(@Window).Bild.Refresh;

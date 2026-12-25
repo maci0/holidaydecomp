@@ -174,7 +174,7 @@ class BaumenuHitTest(unittest.TestCase):
         rule_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PPlacementTileRuleTable = \^TPlacementTileRuleTable;", gfx_source)
         self.assertIsNotNone(rule_types)
         (work / "GFX.PAS").write_text(
-            "unit GFX;\n{$F+}\ninterface\ntype\n" + rule_types[0] + "\n" + predicate.splitlines()[0] + "\n" + draw_decl
+            "unit GFX;\n{$F+}\ninterface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\ntype\n" + rule_types[0] + "\n" + predicate.splitlines()[0] + "\n" + draw_decl
             + "\n" + "\n".join(body.splitlines()[0] for body in math)
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")

@@ -75,7 +75,8 @@ begin
 {$ELSE}
     THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
 {$ENDIF}
-    GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, 1, DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
+    GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, TextAlignCenter,
+      DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
     TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) -
       {$IFDEF HD}THelpform(@HintForm).Bild.Height{$ELSE}16{$ENDIF})));
     TForm(@HintForm).Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth) - TForm(@HintForm).Width)));

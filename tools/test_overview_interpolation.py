@@ -79,7 +79,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         for name in ("MaxInt32", "MinInt32", "ClampNonNegative", "PointWithinBounds"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
-        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\ntype PPointerSlot=^Pointer;\n"
+        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\ntype PPointerSlot=^Pointer;\n"
                                       + "\n".join(body.splitlines()[0] for body in math)
                                       + "\n" + draw_decl + "\nimplementation\n" + "\n".join(math)
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")

@@ -409,7 +409,7 @@ begin
         0, 1:
           with Entries^[Index]^ do
           begin
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
+            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
               BuildingShortNamesPtr^[BuildingKind]);
 {$IFDEF HD}
             WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
@@ -420,7 +420,7 @@ begin
               (9 - (((LongInt(ClassZeroCount) * 100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
               SRCCOPY);
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
+            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
               IntToStr(LongInt(ClassZeroCount) * 100 div
                   GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
 {$IFDEF HD}
@@ -430,16 +430,16 @@ begin
 {$ENDIF}
               Menu.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
+            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
               IntToStr(LongInt(Condition) * 100 div 127));
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, 2,
+            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
               GFX.FormatScaledInteger(LongInt(ClassZeroCount) * UnitFee -
                   GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
           end;
       else
         with Entries^[Index]^ do
         begin
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, 0,
+          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
             BuildingShortNamesPtr^[BuildingKind]);
 {$IFDEF HD}
           WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
@@ -448,7 +448,7 @@ begin
 {$ENDIF}
             Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, 1,
+          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
             IntToStr(LongInt(AllocatedPercent)));
 {$IFDEF HD}
           WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
@@ -457,9 +457,9 @@ begin
 {$ENDIF}
             Menu.PercentGaugeBitmap.Canvas.Handle,
             (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, 1,
+          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
             IntToStr(LongInt(Condition) * 100 div 127));
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, 2,
+          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent) * CategoryPrice div 100 -
                 GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
@@ -469,10 +469,10 @@ begin
     case Mode of
       0, 1:
         with Entries^[Selected]^ do
-          DrawBitmapText(Menu.bild, 9, 200, 265, 67, 0, 1, GFX.FormatScaledInteger(UnitFee div 4));
+          DrawBitmapText(Menu.bild, 9, 200, 265, 67, 0, TextAlignCenter, GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
-        DrawBitmapText(Menu.bild, 9, 200, 265, 67, 0, 1,
+        DrawBitmapText(Menu.bild, 9, 200, 265, 67, 0, TextAlignCenter,
           GFX.FormatScaledHundredths(((CategoryPrice * 100) div 30) div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
@@ -517,9 +517,9 @@ begin
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ENDIF}
   case SelectedMode of
-    0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
+    0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   else
-    DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, 1,
+    DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, TextAlignCenter,
       GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
   end;
   if SelectedMode < 7 then
@@ -580,12 +580,13 @@ begin
   PMenuControlCalls(@Tumenuform(@State).IncreaseButton)^.Enable(State.Image);
   PMenuControlCalls(@Tumenuform(@State).CloseButton)^.Enable(State.Image);
   DrawMenuModeHeader(Mode);
-  DrawBitmapText(State.Image, 1, 16, 1, 320, 0, 1, Texts^[0]);
-  DrawBitmapText(State.Image, 9, 8, 32, 100, 0, 0, Texts^[1]);
-  DrawBitmapText(State.Image, 9, 80, 32, 70, 0, 0, Texts^[2] + '_%');
-  DrawBitmapText(State.Image, 9, 170, 32, 60, 0, 0, Texts^[3] + '_%');
-  DrawBitmapText(State.Image, 9, 205, 32, 100, 0, 2, Texts^[4] + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
-  DrawBitmapText(State.Image, 9, 180, 249, 103, 0, 1, Texts^[6] + '_' + Texts^[7]);
+  DrawBitmapText(State.Image, 1, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
+  DrawBitmapText(State.Image, 9, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
+  DrawBitmapText(State.Image, 9, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
+  DrawBitmapText(State.Image, 9, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
+  DrawBitmapText(State.Image, 9, 205, 32, 100, 0, TextAlignRight,
+    Texts^[4] + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
+  DrawBitmapText(State.Image, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   DrawMenuRows(Mode);
   TControl(State.Image).Refresh;
   TForm(Menu).Show;

@@ -7,6 +7,11 @@ interface
 
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
+const
+  TextAlignLeft = 0;
+  TextAlignCenter = 1;
+  TextAlignRight = 2;
+
 type
   PByteValue = ^Byte;
   PBytePointerSlot = ^PByteValue;
@@ -1238,10 +1243,10 @@ begin
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
     {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
-      11, 4, 1, 120, 1, 2, S)
+      11, 4, 1, 120, 1, TextAlignRight, S)
   else
     {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
-      10, 4, 1, 120, 1, 2, S);
+      10, 4, 1, 120, 1, TextAlignRight, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
@@ -1256,10 +1261,10 @@ begin
   Strip := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
-  DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, 2, S);
+  DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, TextAlignRight, S);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, TextAlignRight, S);
 {$ENDIF}
 end;
 
@@ -1280,7 +1285,7 @@ begin
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
   {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage,
-    11, 2, 0, 200, 1, 1, S);
+    11, 2, 0, 200, 1, TextAlignCenter, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1430,8 +1435,8 @@ WrapAtLastSpace:
   Inc(LineIndex);
   Lines[LineIndex].EndIndex := CharacterIndex;
   case TextAlignment of
-    1: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-    2: Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
+    TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+    TextAlignRight: Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
   else
     Lines[LineIndex].OffsetX := 0;
   end;
@@ -1443,10 +1448,10 @@ FinishLine:
   Lines[LineIndex].EndIndex := CharacterIndex;
   if NoWordBreak <> 0 then
     case TextAlignment of
-      1:
+      TextAlignCenter:
         Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
           PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
-      2:
+      TextAlignRight:
         Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
           PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
     else
@@ -1457,10 +1462,10 @@ FinishLine:
     if FitsFirstLine <> 0 then
     begin
       case TextAlignment of
-        1:
+        TextAlignCenter:
           Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
             PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
-        2:
+        TextAlignRight:
           Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
             PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
       else
@@ -1470,8 +1475,8 @@ FinishLine:
     end;
   AlignWrappedLine:
     case TextAlignment of
-      1: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-      2:
+      TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+      TextAlignRight:
         Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
           PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
     else

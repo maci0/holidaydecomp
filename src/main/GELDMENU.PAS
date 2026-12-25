@@ -671,22 +671,22 @@ begin
   case Style of
     2, 6:
       GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
-        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 0, Text);
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, TextAlignLeft, Text);
     1, 5, 9:
       GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
-        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 1, Text);
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
     3:
       GFX.DrawBitmapText(Image, 1, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
-        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 1, Text);
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
     0, 4:
       GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
-        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 2, Text);
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
     7:
       GFX.DrawBitmapText(Image, 11, Window.ItemBounds^[ItemIndex].Left, Window.ItemBounds^[ItemIndex].Top,
-        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 2, Text);
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
     8:
       GFX.DrawBitmapText(Image, 9, Window.ItemBounds^[ItemIndex].Left + 1, Window.ItemBounds^[ItemIndex].Top + 1,
-        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, 1, Text);
+        Window.ItemBounds^[ItemIndex].Right - Window.ItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
   end;
 end;
 
@@ -1255,7 +1255,7 @@ begin
     NetLabel := NetLabel + ':';
   GFX.DrawBitmapText(SelectFinanceItemImage(51, @Window), 9, Table^.ItemBounds^[51].Left,
     Table^.ItemBounds^[FinanceAccountNet].Top,
-    Table^.ItemBounds^[51].Right - Table^.ItemBounds^[51].Left + 1, 0, 0, NetLabel);
+    Table^.ItemBounds^[51].Right - Table^.ItemBounds^[51].Left + 1, 0, TextAlignLeft, NetLabel);
 end;
 {$ENDIF}
 

@@ -23,6 +23,9 @@ procedure EndTextRender(var Render: TTextRender);
 procedure DrawScaledText(Target, Atlas: HDC; Scale, Band, Left, Top, Width: Integer;
   TextAlignment: Word; SingleLine: Boolean; const Text: string;
   const Columns, Advances: TFontByteTable);
+const
+  TextAlignCenter = 1;
+  TextAlignRight = 2;
 function MeasureTextLogicalWidth(const Text: string; Scale: Integer;
   const Columns, Advances: TFontByteTable): Integer;
 
@@ -400,6 +403,9 @@ end;
 procedure DrawScaledText(Target, Atlas: HDC; Scale, Band, Left, Top, Width: Integer;
   TextAlignment: Word; SingleLine: Boolean; const Text: string;
   const Columns, Advances: TFontByteTable);
+const
+  TextAlignCenter = 1;
+  TextAlignRight = 2;
 type
   TSpan = record
     StartIdx, EndIdx: Integer;
@@ -498,9 +504,9 @@ begin
         if Render.HasOutline and (BoxWidthPx > 0) and (LineW > BoxWidthPx) then
         begin
           TargetW := BoxWidthPx;
-          if (TextAlignment = 1) and (BoxWidthPx >= 12 * Render.Scale) then
+          if (TextAlignment = TextAlignCenter) and (BoxWidthPx >= 12 * Render.Scale) then
             Dec(TargetW, 2 * Render.Scale)
-          else if (TextAlignment = 2) and (BoxWidthPx >= 8 * Render.Scale) then
+          else if (TextAlignment = TextAlignRight) and (BoxWidthPx >= 8 * Render.Scale) then
             Dec(TargetW, Render.Scale);
           if TargetW < Render.Scale then TargetW := Render.Scale;
           FontWidth := LongInt(Render.AverageWidth) * TargetW div LineW;
@@ -525,12 +531,12 @@ begin
           end;
         end;
         case TextAlignment of
-          1:
+          TextAlignCenter:
             begin
               CurX := BoxLeftPx + (BoxWidthPx - LineW) div 2;
               if UseClip and (CurX < BoxLeftPx) then CurX := BoxLeftPx;
             end;
-          2:
+          TextAlignRight:
             begin
               CurX := BoxLeftPx + BoxWidthPx - LineW;
               if Render.HasOutline and (BoxWidthPx >= LineW + Render.Scale) then

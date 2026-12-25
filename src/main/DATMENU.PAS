@@ -364,7 +364,7 @@ begin
   DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 3,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 2,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
-      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left{$IFDEF HD} - 3{$ENDIF}, 1, 1, Caption);
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left{$IFDEF HD} - 3{$ENDIF}, 1, TextAlignCenter, Caption);
 end;
 
 { ADDRESS: MAIN 0x00080460 }
@@ -373,7 +373,7 @@ begin
   DrawBitmapText(Window^.Image, 9, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left + 2,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Top + 1,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Right -
-      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left{$IFDEF HD} - 3{$ENDIF}, 1, 1, Caption);
+      PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[RegionIndex].Left{$IFDEF HD} - 3{$ENDIF}, 1, TextAlignCenter, Caption);
 end;
 
 {$IFDEF ENGLISH}{$IFDEF HD_WIN32}
@@ -458,7 +458,7 @@ begin
   DrawBitmapText(Window^.Image, 1, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Top + 1,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right - PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
-    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
+    1, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 end;
 
 procedure HandleGermanRetailFileMenuMouseDown(Window: TDateimenue; X, Y: Integer);
@@ -1247,7 +1247,7 @@ begin
   DrawBitmapText(Window^.Image, 1, PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Top + 1,
     PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Right - PFileMenuBoundsRows(@FileEndMenuBoundsBytes[0])^[2].Left,
-    1, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
+    1, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 end;
 
 { ADDRESS: MAIN 0x000812be }

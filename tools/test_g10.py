@@ -322,7 +322,7 @@ class LaneBodiesTest(unittest.TestCase):
         painter = routine(6, 'DrawBitmapText')[0]
         source = ROOT/'.scratch/g10-menu-presentation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
-                          MENU_STATE_VIEWS+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
+                          MENU_STATE_VIEWS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
                           'procedure InitializeMenu(var State:TMenuWindowState);\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'var DisplayWidth,DisplayHeight:Word;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
                           'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;SharedTextPointerStorage:array[0..19]of Byte;Anchor:Word;\n'+
@@ -1138,7 +1138,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         pool = native.data_segment().data[0x3200:0x3400]
         initializer = ',\n'.join(','.join(str(v) for v in pool[i:i+16]) for i in range(0, len(pool), 16))
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_STATE_VIEWS+'\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_STATE_VIEWS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
                           '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
         name_types = re.search(r'(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;', map_source).group()
@@ -1662,7 +1662,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         self.assertIsNotNone(bitmap_type)
         source = ROOT/'.scratch/g10-menu-repaint-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs,Classes,Controls,Forms;\n'+
-                          MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]+'\nprocedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
+                          MENU_STATE_VIEWS.split('  { Call view only:', 1)[0]+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'type '+bitmap_type[0]+'\nvar SharedBitmapStorage:array[0..$FCF]of Byte;\n'
                           'SharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\n'

@@ -344,8 +344,8 @@ begin
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[1].MinX, Bounds.Regions[1].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(TV.tvimage, 9, 192, 38, 135, 0, 1, Queue^[NewsIndex].DateText);
-  GFX.DrawBitmapText(TV.tvimage, 10, 24, 214, 305, 0, 1, FormatNewsMessage(NewsIndex));
+  GFX.DrawBitmapText(TV.tvimage, 9, 192, 38, 135, 0, TextAlignCenter, Queue^[NewsIndex].DateText);
+  GFX.DrawBitmapText(TV.tvimage, 10, 24, 214, 305, 0, TextAlignCenter, FormatNewsMessage(NewsIndex));
   TV.tvimage.Refresh;
 end;
 {$F+}
@@ -575,7 +575,7 @@ begin
 {$ENDIF}
     WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
-      0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
+      0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
@@ -783,7 +783,7 @@ begin
 {$ENDIF}
   WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
-    0, 1, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
+    0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);

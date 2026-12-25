@@ -707,10 +707,10 @@ begin
   inherited Draw(C);
   if Button.Pressed <> 0 then
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left + 1,
-      (Button.Height - 14) div 2 + Button.Top + 1, Button.Width, 0, 1, Button.Text)
+      (Button.Height - 14) div 2 + Button.Top + 1, Button.Width, 0, TextAlignCenter, Button.Text)
   else
     GFX.DrawBitmapText(C, Button.FontIndex, Button.Left,
-      (Button.Height - 14) div 2 + Button.Top, Button.Width, 0, 1, Button.Text);
+      (Button.Height - 14) div 2 + Button.Top, Button.Width, 0, TextAlignCenter, Button.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
@@ -847,11 +847,11 @@ begin
     DisplayText := InputView.Text;
     Insert('|', DisplayText, InputView.Cursor + 1);
     GFX.DrawBitmapText(C, InputView.ActiveFontIndex, InputView.Left,
-      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, 1, DisplayText);
+      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, TextAlignCenter, DisplayText);
   end
   else
     GFX.DrawBitmapText(C, InputView.InactiveFontIndex, InputView.Left,
-      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, 1, InputView.Text);
+      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, TextAlignCenter, InputView.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -911,11 +911,11 @@ begin
     if ItemIndex = ListState.SelectedIndex then
       DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
         VisibleRow * ListState.RowHeight + ListState.Top,
-        ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex])
+        ListState.Width, 0, TextAlignCenter, PStrVec(ListState.Items)^[ItemIndex])
     else
       DrawBitmapText(C, ListState.NormalFontIndex, ListState.Left,
         VisibleRow * ListState.RowHeight + ListState.Top,
-        ListState.Width, 0, 1, PStrVec(ListState.Items)^[ItemIndex]);
+        ListState.Width, 0, TextAlignCenter, PStrVec(ListState.Items)^[ItemIndex]);
     Inc(VisibleRow);
   end;
 end;

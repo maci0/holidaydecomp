@@ -1710,7 +1710,7 @@ begin
   end
   else
     GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
-      100, 0, 0, GFX.FormatScaledInteger(PActorStates(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
+      100, 0, TextAlignLeft, GFX.FormatScaledInteger(PActorStates(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
         ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
 end;
 

@@ -384,7 +384,8 @@ begin
 {$ENDIF}
     SourceDC := Info.Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left, Top + 2, Width, 0, 1, Text);
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left, Top + 2, Width, 0,
+      TextAlignCenter, Text);
   end;
 end;
 
@@ -402,7 +403,8 @@ begin
 {$ENDIF}
     SourceDC := Info.Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left + 1, Top + 3, Width, 0, 1, Text);
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left + 1, Top + 3, Width, 0,
+      TextAlignCenter, Text);
   end;
 end;
 
@@ -428,12 +430,12 @@ begin
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       with Info.Building^ do
         {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, HeaderLeft, Info.LayoutHeight,
-          HeaderWidth, 0, 0,
+          HeaderWidth, 0, TextAlignLeft,
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, HeaderLeft, Info.LayoutHeight,
-        HeaderWidth, 0, 0, Text);
+        HeaderWidth, 0, TextAlignLeft, Text);
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
@@ -446,13 +448,13 @@ begin
     case Group of
       1:
         {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, FooterLeft, Info.LayoutHeight,
-          FooterWidth, 0, 1,
+          FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
             DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
       2:
         with Info.Building^ do
           {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, FooterLeft, Info.LayoutHeight,
-            FooterWidth, 0, 1,
+            FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     end;
@@ -495,9 +497,6 @@ const
   LayoutFieldWidth = 5;
   AlignmentKeywordWidth = 5;
   AlignmentFieldStride = 6;
-  AlignLeft = 0;
-  AlignCenter = 1;
-  AlignRight = 2;
 var
   RowIndex, ModeIndex, Column, Pair, AlignmentColumn, LabelIndex, LayoutIndex, ButtonIndex, NameIndex: ShortInt;
   DataFile: TextFile;
@@ -580,11 +579,11 @@ begin
     for AlignmentColumn := 0 to 2 do
     begin
       if Copy(Line, 1, AlignmentKeywordWidth) = 'cente' then
-        Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignCenter
+        Info.TextAlignments^[RowIndex, AlignmentColumn] := TextAlignCenter
       else if Copy(Line, 1, AlignmentKeywordWidth) = ' left' then
-        Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignLeft
+        Info.TextAlignments^[RowIndex, AlignmentColumn] := TextAlignLeft
       else
-        Info.TextAlignments^[RowIndex, AlignmentColumn] := AlignRight;
+        Info.TextAlignments^[RowIndex, AlignmentColumn] := TextAlignRight;
       Delete(Line, 1, AlignmentFieldStride);
     end;
   end;

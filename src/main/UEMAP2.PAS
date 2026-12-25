@@ -1768,7 +1768,7 @@ begin
     CopyOverviewImageBackground(Window.ReliefToggleImage, 4, Window.SlopeToggleBitmap, Window);
   DrawOverviewCloseCaption(Window);
   GFX.DrawBitmapText(Window.HeadingImage, 9, 0, 2,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].Right), 1, 1, PString(Window.HeadingCaption)^);
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].Right), 1, TextAlignCenter, PString(Window.HeadingCaption)^);
 end;
 
 { ADDRESS: MAIN 0x001737f5 }
@@ -1981,7 +1981,7 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Top) + 8,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Right) -
       Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left),
-    0, 1, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13]);
+    0, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13]);
 end;
 
 { ADDRESS: MAIN 0x00173f7f }
