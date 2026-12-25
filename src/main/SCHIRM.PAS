@@ -143,8 +143,8 @@ procedure ResumeMainAnimationTimer;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, HDVIEW, {$ENDIF}
-  {$IFDEF PLUS}FRAMES, HDKEYS, LANCHAT, PERFVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, HDVIEW, FRAMES,
+  HDKEYS, LANCHAT, PERFVIEW, {$ENDIF}
   WINPROCS, {$IFDEF WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -156,6 +156,10 @@ uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
+
+var
+  MainScreenForm: THauptschirm absolute MAP.MainScreenFormPtr;
+  OverviewMapForm: TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -195,8 +199,8 @@ var
 begin
   WinProcs.GetCursorPos(CursorPos);
   BAUMENU.ReadCursorMapCell(CellAndAnchor);
-  CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;
-  CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;
+  CellAndAnchor[3] := CursorPos.X - MainScreenForm.Left;
+  CellAndAnchor[2] := CursorPos.Y - MainScreenForm.Top;
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);
 end;
 
@@ -329,14 +333,14 @@ end;
 { ADDRESS: MAIN 0x00040787 }
 procedure THauptschirm.RecenterMainMapViewport(MapX, MapY: Integer);
 begin
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+  OverviewMapForm.EraseOverviewViewportOutline;
   MAP.ViewportOriginXSigned := MapX - 10;
   MAP.ViewportOriginYSigned := MapY;
   SetScrollCoordinatesFromViewportOrigin;
   RefreshMainMapScrollbars;
   DARSTELL.RenderFullMapView;
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+  OverviewMapForm.DrawOverviewViewportOutline;
+  OverviewMapForm.MapBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000407dc }
@@ -457,10 +461,10 @@ procedure THauptschirm.InitializeVerticalMapScrollbar(Left, Top, Width, Height: 
 var
   SourceDC, DestinationDC: HDC;
 begin
-  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Left := Left;
-  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Top := Top;
-  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Width := Width;
-  THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Height := Height;
+  MainScreenForm.NSScrollbild.Left := Left;
+  MainScreenForm.NSScrollbild.Top := Top;
+  MainScreenForm.NSScrollbild.Width := Width;
+  MainScreenForm.NSScrollbild.Height := Height;
 {$IFDEF PLUS}
   FitVerticalTrack(Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap), Width, Height);
 {$ENDIF}
@@ -540,10 +544,10 @@ begin
   RestoreVerticalMapScrollbarBackground;
   VerticalPosition := NewPosition;
   DrawVerticalMapScrollbarThumb;
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+  OverviewMapForm.EraseOverviewViewportOutline;
   ScrollMainMapViewport(0, ScrollDelta);
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+  OverviewMapForm.DrawOverviewViewportOutline;
+  OverviewMapForm.MapBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00040d92 }
@@ -560,7 +564,7 @@ begin
       UpArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(-1);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 1;
+      MainScreenForm.AnimationsTimer.Tag := 1;
     end
     else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 <= Y then
     begin
@@ -571,18 +575,18 @@ begin
       DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 4;
+      MainScreenForm.AnimationsTimer.Tag := 4;
     end
     else if LongInt(Y) < VerticalMapScrollbarThumbY then
     begin
       StepVerticalMapScrollbar(-16);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 2;
+      MainScreenForm.AnimationsTimer.Tag := 2;
     end
     else if LongInt(Y) > VerticalMapScrollbarThumbY +
       {$IFDEF PLUS}HDThumb - 1{$ELSE}15{$ENDIF} then
     begin
       StepVerticalMapScrollbar(16);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 3;
+      MainScreenForm.AnimationsTimer.Tag := 3;
     end
     else
     begin
@@ -639,7 +643,7 @@ begin
     NSScrollbild.Refresh;
   end;
   VerticalThumbDragging := 0;
-  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
+  MainScreenForm.AnimationsTimer.Tag := 0;
 end;
 
 { ADDRESS: MAIN 0x000411dd }
@@ -647,10 +651,10 @@ procedure THauptschirm.InitializeHorizontalMapScrollbar(Left, Top, Width, Height
 var
   SourceDC, DestinationDC: HDC;
 begin
-  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Left := Left;
-  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Top := Top;
-  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Width := Width;
-  THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Height := Height;
+  MainScreenForm.WOScrollbild.Left := Left;
+  MainScreenForm.WOScrollbild.Top := Top;
+  MainScreenForm.WOScrollbild.Width := Width;
+  MainScreenForm.WOScrollbild.Height := Height;
 {$IFDEF PLUS}
   FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap), Width, HDArrow, HDArrow);
 {$ENDIF}
@@ -730,10 +734,10 @@ begin
   RestoreHorizontalMapScrollbarBackground;
   HorizontalPosition := NewPosition;
   DrawHorizontalMapScrollbarThumb;
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+  OverviewMapForm.EraseOverviewViewportOutline;
   ScrollMainMapViewport(ScrollDelta, 0);
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+  OverviewMapForm.DrawOverviewViewportOutline;
+  OverviewMapForm.MapBild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x0004151a }
@@ -750,7 +754,7 @@ begin
       LeftArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(-1);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 5;
+      MainScreenForm.AnimationsTimer.Tag := 5;
     end
     else if WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16 <= X then
     begin
@@ -760,18 +764,18 @@ begin
       RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 8;
+      MainScreenForm.AnimationsTimer.Tag := 8;
     end
     else if LongInt(X) < HorizontalMapScrollbarThumbX then
     begin
       StepHorizontalMapScrollbar(-18);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 6;
+      MainScreenForm.AnimationsTimer.Tag := 6;
     end
     else if LongInt(X) > HorizontalMapScrollbarThumbX +
       {$IFDEF PLUS}HDThumb - 1{$ELSE}15{$ENDIF} then
     begin
       StepHorizontalMapScrollbar(18);
-      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 7;
+      MainScreenForm.AnimationsTimer.Tag := 7;
     end
     else
     begin
@@ -830,7 +834,7 @@ begin
     WOScrollbild.Refresh;
   end;
   HorizontalThumbDragging := 0;
-  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
+  MainScreenForm.AnimationsTimer.Tag := 0;
 end;
 
 { ADDRESS: MAIN 0x00041946 }
@@ -897,10 +901,10 @@ begin
     end
   else if Shift = [ssRight] then
   begin
-    MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left + Hauptbild.Width div 2;
-    MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
+    MapPanAnchor.X := MainScreenForm.Left + Hauptbild.Left + Hauptbild.Width div 2;
+    MapPanAnchor.Y := MainScreenForm.Top + Hauptbild.Top + Hauptbild.Height div 2;
     WinProcs.GetCursorPos(CursorPos);
-    UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+    OverviewMapForm.EraseOverviewViewportOutline;
 {$IFDEF PLUS}
     ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / (32 * MapScale)),
       Round((CursorPos.Y - MapPanAnchor.Y) / (16 * MapScale)));
@@ -908,8 +912,8 @@ begin
     ScrollMainMapViewport((-MapPanAnchor.X + CursorPos.X) div 32,
       (-MapPanAnchor.Y + CursorPos.Y) div 18);
 {$ENDIF}
-    UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-    TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+    OverviewMapForm.DrawOverviewViewportOutline;
+    OverviewMapForm.MapBild.Refresh;
     RefreshMainMapScrollbars;
   end
   else
@@ -969,12 +973,12 @@ var
 begin
   TitleDoubleClick := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(DragOffset);
-  DragOffset.X := DragOffset.X - TControl(MAP.MainScreenFormPtr).Left;
-  DragOffset.Y := DragOffset.Y - TControl(MAP.MainScreenFormPtr).Top;
+  DragOffset.X := DragOffset.X - MainScreenForm.Left;
+  DragOffset.Y := DragOffset.Y - MainScreenForm.Top;
 {$IFDEF PLUS}
-  TForm(MAP.MainScreenFormPtr).ClientHeight := 16 * UIScale;
+  MainScreenForm.ClientHeight := 16 * UIScale;
 {$ELSE}
-  TForm(MAP.MainScreenFormPtr).ClientHeight := 16;
+  MainScreenForm.ClientHeight := 16;
 {$ENDIF}
 end;
 
@@ -987,11 +991,11 @@ begin
   if ssLeft in Shift then
   begin
     WinProcs.GetCursorPos(CursorPos);
-    TControl(MAP.MainScreenFormPtr).Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayWidth) - TControl(MAP.MainScreenFormPtr).Width),
+    MainScreenForm.Left := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.DisplayWidth) - MainScreenForm.Width),
       GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
-    TControl(MAP.MainScreenFormPtr).Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayHeight) - TControl(MAP.MainScreenFormPtr).Height),
+    MainScreenForm.Top := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.DisplayHeight) - MainScreenForm.Height),
       GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
   end;
 end;
@@ -1012,7 +1016,7 @@ const
 procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if TitleDoubleClick = 0 then
-    TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[WindowRow].Height;
+    MainScreenForm.ClientHeight := MainControlLayoutRows[WindowRow].Height;
 end;
 
 {$F-}
@@ -1089,10 +1093,10 @@ begin
   Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
   Top := Integer(MAP.DisplayHeight) div 2 - MainControlLayoutRows[WindowRow].Height div 2;
 {$ENDIF}
-  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, HeadingImageRow);
-  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).InfoImage, InfoStripRow);
-  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).ButtonImage, ButtonImageRow);
-  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Hauptbild, MainMapImageRow);
+  ApplyMainControlLayoutRow(MainScreenForm.Ueberschriftbild, HeadingImageRow);
+  ApplyMainControlLayoutRow(MainScreenForm.InfoImage, InfoStripRow);
+  ApplyMainControlLayoutRow(MainScreenForm.ButtonImage, ButtonImageRow);
+  ApplyMainControlLayoutRow(MainScreenForm.Hauptbild, MainMapImageRow);
 {$IFDEF PLUS}
   try
     BindMapImage(Hauptbild);
@@ -1122,12 +1126,12 @@ begin
     MainControlLayoutRows[VerticalScrollbarRow].Top,
     MainControlLayoutRows[VerticalScrollbarRow].Width,
     MainControlLayoutRows[VerticalScrollbarRow].Height);
-  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Statusimage, StatusStripRow);
+  ApplyMainControlLayoutRow(MainScreenForm.Statusimage, StatusStripRow);
   InitializeHorizontalMapScrollbar(MainControlLayoutRows[HorizontalScrollbarRow].Left,
     MainControlLayoutRows[HorizontalScrollbarRow].Top,
     MainControlLayoutRows[HorizontalScrollbarRow].Width,
     MainControlLayoutRows[HorizontalScrollbarRow].Height);
-  ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).eckimage, CompassButtonRow);
+  ApplyMainControlLayoutRow(MainScreenForm.eckimage, CompassButtonRow);
 end;
 
 { ADDRESS: MAIN 0x00041df3 }
@@ -1151,10 +1155,10 @@ end;
 procedure THauptschirm.DrawMainWindowHeading;
 begin
 {$IFDEF PLUS}
-  GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
+  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter, Application.Title);
 {$ELSE}
-  GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
+  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);
 {$ENDIF}
@@ -1221,9 +1225,9 @@ begin
             Break;
           end;
       end;
-    with UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr) do
+    with OverviewMapForm do
       if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
-        Enabled and (UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).HeadingDoubleClick = 0) then
+        Enabled and (OverviewMapForm.HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
@@ -1314,7 +1318,7 @@ begin
 {$IFDEF PLUS}
   end;
 {$ENDIF}
-  case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
+  case Word(MainScreenForm.AnimationsTimer.Tag) of
     0: ;
     1: StepVerticalMapScrollbar(-1);
     2: StepVerticalMapScrollbar(-16);
@@ -1327,8 +1331,8 @@ begin
   end;
   if {$IFDEF PLUS}not LanGuest and {$ENDIF}(DATEN.TerrainEventFlags.EarthquakeActive = 1) then
   begin
-    TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) + LongInt(Random(7)) - 3;
-    TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Random(7)) - 3;
+    MainScreenForm.Left := LongInt(MainScreenForm.Left) + LongInt(Random(7)) - 3;
+    MainScreenForm.Top := LongInt(MainScreenForm.Top) + LongInt(Random(7)) - 3;
     if AccountingTicks = 1 then SOUND.ApplyEarthquakeDamageBatch;
   end;
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
@@ -1354,7 +1358,7 @@ begin
 {$IFDEF PLUS}
       if not SmoothFrames then
 {$ENDIF}
-      THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
+      MainScreenForm.Hauptbild.Repaint;
       if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RestoreObjectBackgroundRects;
@@ -1362,7 +1366,7 @@ begin
     end;
   end
   else
-    THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
+    MainScreenForm.Hauptbild.Repaint;
 {$IFDEF PLUS}
   EndTick;
   MIDIPLAY.KeepMusicPlaying;
@@ -1379,13 +1383,13 @@ begin
 {$IFDEF PLUS}
   if LanGameRuns then Exit; { nothing one player opens stops the other }
 {$ENDIF}
-  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Enabled := False;
+  MainScreenForm.AnimationsTimer.Enabled := False;
 end;
 
 { ADDRESS: MAIN 0x000424b7 }
 procedure ResumeMainAnimationTimer;
 begin
-  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Enabled := True;
+  MainScreenForm.AnimationsTimer.Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x00042501 }
@@ -1624,10 +1628,10 @@ var
   begin
     if HasPointerShiftState = 0 then
     begin
-      UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+      OverviewMapForm.EraseOverviewViewportOutline;
       ScrollMainMapViewport(DeltaX, DeltaY);
-      UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-      TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+      OverviewMapForm.DrawOverviewViewportOutline;
+      OverviewMapForm.MapBild.Refresh;
       RefreshMainMapScrollbars;
     end;
   end;
@@ -1757,10 +1761,10 @@ end;
 procedure THauptschirm.ScrollMap(DeltaX, DeltaY: Integer);
 begin
   if HasPointerShiftState <> 0 then Exit;
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+  OverviewMapForm.EraseOverviewViewportOutline;
   ScrollMainMapViewport(DeltaX, DeltaY);
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-  TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
+  OverviewMapForm.DrawOverviewViewportOutline;
+  OverviewMapForm.MapBild.Refresh;
   RefreshMainMapScrollbars;
 end;
 

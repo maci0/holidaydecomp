@@ -207,6 +207,7 @@ const
 type
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
+  FinanceMenuForm: TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
 
 { ADDRESS: MAIN 0x000e01e8 }
@@ -221,14 +222,14 @@ const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271 + ControlExtraBytes);
 begin
   DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] := Selected;
-  TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueCaption.Text :=
+  FinanceMenuForm.FinanceValueCaption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
-  TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueCaption.RestoreBackground(
-    TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
-    TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceBitmaps[FinanceMode0Bitmap]);
-  TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueCaption.Draw(
-    TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage);
+  FinanceMenuForm.FinanceValueCaption.RestoreBackground(
+    FinanceMenuForm.BildImage,
+    FinanceMenuForm.FinanceBitmaps[FinanceMode0Bitmap]);
+  FinanceMenuForm.FinanceValueCaption.Draw(
+    FinanceMenuForm.BildImage);
 end;
 
 { ADDRESS: MAIN 0x000e0294 }
@@ -320,7 +321,7 @@ begin
     23: WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
     24: WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
   end;
-  TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
+  FinanceMenuForm.RefreshFinanceTotalsIfVisible;
 end;
 {$ENDIF}
 
@@ -482,7 +483,7 @@ begin
     UeberschriftImage.Refresh;
     PlaySoundEffect(SoundButtonLow);
     if HitTestFinanceItem(Word(X), Word(Y), 5) <> 0 then
-      TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
+      FinanceMenuForm.CloseFinanceWindow;
   end;
   if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
 {$IFDEF PLUS}
@@ -538,7 +539,7 @@ begin
       MenuImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
       if HitTestFinanceItem(Word(X), Word(Y), 15) <> 0 then
-        TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
+        FinanceMenuForm.CloseFinanceWindow;
     end;
     FinancePressedButton := 0;
   end;
@@ -715,7 +716,7 @@ end;
 
 procedure SelectLanFinanceCompany;
 begin
-  with TGeldmenuform(MAP.FinanceMenuFormPtr) do
+  with FinanceMenuForm do
   begin
     FinanceAccountValues := LanFinanceAccounts[ActiveCompany];
     RefreshFinanceTotalsIfVisible;

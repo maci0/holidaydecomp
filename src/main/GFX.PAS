@@ -241,6 +241,7 @@ var
   GlyphColumns: PGlyphByteTable absolute MAP.FontGlyphColumns;
   PlacementRules: PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
   Footprints: PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
+  MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
 
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
@@ -1166,11 +1167,11 @@ var
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage).Handle;
+  DestinationDC := LogicalCanvas(MainScreenForm.InfoImage).Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, InfoStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
-  DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
+  DestinationDC := MainScreenForm.InfoImage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.InfoImage.Height,
     SourceDC, Left, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -1182,11 +1183,11 @@ var
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage).Handle;
+  DestinationDC := LogicalCanvas(MainScreenForm.Statusimage).Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
-  DestinationDC := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
-  WinProcs.BitBlt(DestinationDC, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
+  DestinationDC := MainScreenForm.Statusimage.Canvas.Handle;
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.Statusimage.Height,
     SourceDC, Left, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -1227,10 +1228,10 @@ begin
 {$ENDIF}
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
-    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
+    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
       11, 4, 1, 120, 1, TextAlignRight, S)
   else
-    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
+    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
       10, 4, 1, 120, 1, TextAlignRight, S);
 end;
 
@@ -1243,13 +1244,13 @@ var
 {$ENDIF}
 begin
 {$IFDEF PLUS}
-  Strip := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage;
+  Strip := MainScreenForm.InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
   DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, TextAlignRight, S);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, TextAlignRight, S);
+  DrawBitmapText(MainScreenForm.InfoImage, 10, 450, 1, 182, 1, TextAlignRight, S);
 {$ENDIF}
 end;
 
@@ -1269,7 +1270,7 @@ begin
   end;
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
-  {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage,
+  {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.Statusimage,
     11, 2, 0, 200, 1, TextAlignCenter, S);
 end;
 

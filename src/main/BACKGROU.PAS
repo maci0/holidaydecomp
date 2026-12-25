@@ -70,6 +70,10 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 
+var
+  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
+  BuildMenuForm: TBaumenue absolute MAP.BuildMenuFormPtr;
+
 {$IFDEF WIN32}
 var
   MidiPlayerOpen: Boolean;
@@ -84,7 +88,7 @@ begin
   if not MidiPlayerOpen then Exit;
   MidiPlayerOpen := False;
   try
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+    BackgroundForm.MusikMediaPlayer.Close;
   except
     on EMCIDeviceError do ;
   end;
@@ -93,7 +97,7 @@ end;
 function TryOpenMidiPlayer: Boolean;
 begin
   CloseOpenMidiPlayer;
-  with THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer do
+  with BackgroundForm.MusikMediaPlayer do
     try
       Open;
       MidiPlayerOpen := Error = 0;
@@ -109,7 +113,7 @@ end;
 procedure PlayOpenMidiPlayer;
 begin
   if not MidiPlayerOpen then Exit;
-  with THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer do
+  with BackgroundForm.MusikMediaPlayer do
     try
       Play;
       if Error = 0 then Exit;
@@ -140,9 +144,9 @@ end;
 { ADDRESS: ENGLISH 0x000201d5 }
 procedure RemoveEventVenueBuildingChoices;
 begin
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(111);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(113);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(121);
+  BuildMenuForm.RemoveBuildMenuChoice(111);
+  BuildMenuForm.RemoveBuildMenuChoice(113);
+  BuildMenuForm.RemoveBuildMenuChoice(121);
 end;
 {$ENDIF}
 
@@ -150,18 +154,18 @@ end;
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
 begin
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(111);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(113);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(121);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(126);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(37);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(60);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(30);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(29);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(125);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(35);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(108);
-  TBaumenue(BuildMenuFormPtr).RemoveBuildMenuChoice(110);
+  BuildMenuForm.RemoveBuildMenuChoice(111);
+  BuildMenuForm.RemoveBuildMenuChoice(113);
+  BuildMenuForm.RemoveBuildMenuChoice(121);
+  BuildMenuForm.RemoveBuildMenuChoice(126);
+  BuildMenuForm.RemoveBuildMenuChoice(37);
+  BuildMenuForm.RemoveBuildMenuChoice(60);
+  BuildMenuForm.RemoveBuildMenuChoice(30);
+  BuildMenuForm.RemoveBuildMenuChoice(29);
+  BuildMenuForm.RemoveBuildMenuChoice(125);
+  BuildMenuForm.RemoveBuildMenuChoice(35);
+  BuildMenuForm.RemoveBuildMenuChoice(108);
+  BuildMenuForm.RemoveBuildMenuChoice(110);
 end;
 {$F+}
 
@@ -727,7 +731,7 @@ begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign11.dat');
                 RemoveScenarioBuildingChoices;
-                BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ResetBuildMode14Scroll;
+                BuildMenuForm.ResetBuildMode14Scroll;
               end;
             13:
               begin

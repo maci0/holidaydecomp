@@ -105,7 +105,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         start = callers.index("procedure RemoveScenarioBuildingChoices;")
         callers = callers[start:callers.index("\nend;", start) + 5]
         self.assertEqual(
-            re.findall(r"TBaumenue\(BuildMenuFormPtr\)\.RemoveBuildMenuChoice\((\d+)\);", callers),
+            re.findall(r"BuildMenuForm\.RemoveBuildMenuChoice\((\d+)\);", callers),
             ["111", "113", "121", "126", "37", "60", "30", "29", "125", "35", "108", "110"],
         )
         self.assertNotIn("RemoveBuildMenuChoice(", (ROOT / "src/main/DUMMY.PAS").read_text())

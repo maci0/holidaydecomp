@@ -248,6 +248,18 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
+type
+  TSessionControlTable = array[0..16] of TControl;
+  PSessionControlTable = ^TSessionControlTable;
+
+var
+  BuildMenuForm: BAUMENU.TBaumenue absolute MAP.BuildMenuFormPtr;
+  MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
+  FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
+  OverviewMapForm: UEMAP2.TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
+  BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;
+  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
+
 {$IFDEF PLUS}
 function HumanCompanies: Byte;
 begin
@@ -623,7 +635,7 @@ begin
   Score := GFX.MinInt32(100, GFX.MaxInt32(0,
     (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1]))) +
       GFX.MinInt32(100, GFX.MaxInt32(0,
-          GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).SumRecentFinanceHistory(1) div 1800)) +
+          FinanceMenuForm.SumRecentFinanceHistory(1) div 1800)) +
       GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000))) div 3));
   if PlayerRatingPenaltyFlag <> 0 then
     Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
@@ -647,7 +659,7 @@ begin
     MAP.TileVisualVariantMap^[TileX, TileY] *
     Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod) + 8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
+  OverviewMapForm.RefreshOverviewChangedArea(
     TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
@@ -658,7 +670,7 @@ begin
   MAP.TileVisualVariantMap^[TileX, TileY] :=
     Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
+  OverviewMapForm.RefreshOverviewChangedArea(
     TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
@@ -671,7 +683,7 @@ begin
   MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
   MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
   DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(
+  OverviewMapForm.RefreshOverviewPlacementArea(
     XY.X, XY.Y, {$IFDEF WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF});
 end;
 
@@ -934,7 +946,7 @@ begin
       WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);
       if Actor = ActiveCompany then
       begin
-        GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(
+        FinanceMenuForm.AddFinanceAccountValue(
           FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
         ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
       end;
@@ -956,12 +968,12 @@ begin
         GFX.MinInt32(LongInt(SignedTicksRemaining),
           GFX.MaxInt32(LongInt(SignedTicksRemaining - 10),
             GFX.ClampNonNegative(LongInt((SignedTicksRemaining -
-                  GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4) div 2)) +
-              LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown div 4)));
+                  PlacementRules^[Kind].InitialCountdown div 4) div 2)) +
+              LongInt(PlacementRules^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = ActiveCompany then
       begin
-        GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice);
+        FinanceMenuForm.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice);
         ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
       end;
     end
@@ -986,7 +998,7 @@ begin
     SteppedPrice := Price + 10240
   else
     SteppedPrice := GFX.MinInt32(1000000, Price + 40960);
-  case SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassID) of
+  case SmallInt(PlacementRules^[Kind].ClassID) of
     9, 10, 11: SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
   else
     if Kind in RevenueRateCappedBuildingKinds then
@@ -1259,13 +1271,13 @@ end;
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 begin
-  case ClassCategories[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID)] of
+  case ClassCategories[SmallInt(PlacementRules^[TileKind].ClassID)] of
     1..2:
-      if (SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID) >= 2) and
-        (SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID) <= 10) then
+      if (SmallInt(PlacementRules^[TileKind].ClassID) >= 2) and
+        (SmallInt(PlacementRules^[TileKind].ClassID) <= 10) then
         GetTileStatisticsCategory :=
-          GFX.ClassSlotIndices[SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID)]
-      else if SmallInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].ClassID) = 11 then
+          GFX.ClassSlotIndices[SmallInt(PlacementRules^[TileKind].ClassID)]
+      else if SmallInt(PlacementRules^[TileKind].ClassID) = 11 then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
           32: GetTileStatisticsCategory := 7;
@@ -1284,17 +1296,17 @@ end;
 procedure SetMapOrientation(Orientation: Byte);
 begin
   ANIM.ClearToolPreviewActors;
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
+  OverviewMapForm.EraseOverviewViewportOutline;
   MapFacing := ShortInt(Orientation);
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
+  MainScreenForm.SetScrollCoordinatesFromViewportOrigin;
   MapOrientationSetFlag := 1;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
+  MainScreenForm.RefreshMainMapScrollbars;
+  MainScreenForm.RedrawMainMap;
   ANIM.RenderAnimationFrame;
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).DrawOverviewViewportOutline;
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).MapBild.Refresh;
-  if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshSelectedBuildingPreview;
+  OverviewMapForm.DrawOverviewViewportOutline;
+  OverviewMapForm.MapBild.Refresh;
+  if BuildMenuForm.ActiveToolLayoutShown <> 0 then
+    BuildMenuForm.RefreshSelectedBuildingPreview;
 end;
 
 { ADDRESS: ENGLISH 0x00023582 }
@@ -1344,16 +1356,16 @@ begin
   TControl(MAP.BackgroundFormPtr).Show;
 {$ENDIF}
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+  BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
 {$IFDEF WIN32}
   if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
 {$ELSE}
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+  BackgroundForm.MusikMediaPlayer.Open;
+  BackgroundForm.MusikMediaPlayer.Play;
 {$ENDIF}
 {$IFDEF ENGLISH}
   TControl(MAP.BackgroundFormPtr).Enabled := False;
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled := False;
+  BackgroundForm.backgroundimage.Enabled := False;
 {$ELSE}
   TControl(MAP.BackgroundFormPtr).Enabled := True;
 {$ENDIF}
@@ -1366,7 +1378,7 @@ end;
 { ADDRESS: MAIN 0x000226ea }
 procedure RestoreMainMapScrollbarBackgrounds;
 begin
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RestoreMapScrollbarBackgrounds;
+  MainScreenForm.RestoreMapScrollbarBackgrounds;
 end;
 
 { ADDRESS: MAIN 0x000226fa }
@@ -1377,30 +1389,30 @@ begin
   else BACKGROU.TryOpenMidiPlayer;
 {$ELSE}
   if MusicOptionsView.Enabled = 0 then
-    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
+    BackgroundForm.MusikMediaPlayer.Close
   else
-    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+    BackgroundForm.MusikMediaPlayer.Open;
 {$ENDIF}
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ResetOverviewToLargeLayout;
-  if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
+  OverviewMapForm.ResetOverviewToLargeLayout;
+  if BuildMenuForm.ActiveToolLayoutShown <> 0 then
+    BuildMenuForm.RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
-  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <>
+  if FinanceMenuForm.FinanceValueToggle.Selected <>
     EndingFinanceColorState[FinanceAutoCompensationFlag] then
-    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Toggle(
-      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage);
-  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
+    FinanceMenuForm.FinanceValueToggle.Toggle(
+      FinanceMenuForm.BildImage);
+  FinanceMenuForm.RefreshFinanceSelection;
+  MainScreenForm.SetScrollCoordinatesFromViewportOrigin;
+  MainScreenForm.RefreshMainMapScrollbars;
+  MainScreenForm.RedrawMainMap;
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).MainCompassToggle.Draw(
-    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).eckimage);
+  MainScreenForm.Hauptbild.Refresh;
+  MainScreenForm.MainCompassToggle.Draw(
+    MainScreenForm.eckimage);
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1417,40 +1429,37 @@ begin
 {$IFNDEF WIN32}
   if MusicOptionsView.Enabled = 0 then
   begin
-    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
-    BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+    BackgroundForm.MusikMediaPlayer.Stop;
+    BackgroundForm.MusikMediaPlayer.Close;
   end;
 {$ENDIF}
-  UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ResetOverviewToLargeLayout;
-  if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
+  OverviewMapForm.ResetOverviewToLargeLayout;
+  if BuildMenuForm.ActiveToolLayoutShown <> 0 then
+    BuildMenuForm.RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
-  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <>
+  if FinanceMenuForm.FinanceValueToggle.Selected <>
     EndingFinanceColorState[FinanceAutoCompensationFlag] then
-    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Toggle(
-      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage);
-  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
+    FinanceMenuForm.FinanceValueToggle.Toggle(
+      FinanceMenuForm.BildImage);
+  FinanceMenuForm.RefreshFinanceSelection;
+  MainScreenForm.SetScrollCoordinatesFromViewportOrigin;
+  MainScreenForm.RefreshMainMapScrollbars;
+  MainScreenForm.RedrawMainMap;
   WORLDOBJ.AdjustActorBalance(0, 1);
   GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+  MainScreenForm.Hauptbild.Refresh;
   TControl(MAP.MainScreenFormPtr).Enabled := True;
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).MainCompassToggle.Draw(
-    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).eckimage);
+  MainScreenForm.MainCompassToggle.Draw(
+    MainScreenForm.eckimage);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   RestoreWindowEnabledStates;
 end;
 
 { ADDRESS: MAIN 0x00022970 }
 procedure SaveAndDisableOtherWindows(KeepEnabledIndex: Word);
-type
-  TSessionControlTable = array[0..16] of TControl;
-  PSessionControlTable = ^TSessionControlTable;
 var
   WindowIndex: ShortInt;
 begin
@@ -1469,9 +1478,6 @@ end;
 
 { ADDRESS: MAIN 0x000229cc }
 procedure RestoreWindowEnabledStates;
-type
-  TSessionControlTable = array[0..16] of TControl;
-  PSessionControlTable = ^TSessionControlTable;
 var
   WindowIndex: ShortInt;
 begin
@@ -1486,9 +1492,6 @@ end;
 
 { ADDRESS: MAIN 0x00022a0c }
 procedure EnableGameWindowsIfUnblocked;
-type
-  TSessionControlTable = array[0..16] of TControl;
-  PSessionControlTable = ^TSessionControlTable;
 var
   WindowIndex: ShortInt;
 begin
@@ -1503,9 +1506,6 @@ end;
 
 { ADDRESS: MAIN 0x00022a5a }
 procedure RestoreAndFocusGameWindows;
-type
-  TSessionControlTable = array[0..16] of TControl;
-  PSessionControlTable = ^TSessionControlTable;
 var
   WindowIndex: ShortInt;
 begin
@@ -1552,7 +1552,7 @@ begin
       DARSTELL.DrawActiveModeButton(ButtonIndex)
     else
       DARSTELL.DrawInactiveModeButtons(ButtonIndex);
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
+  MainScreenForm.ButtonImage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00022b3b }
@@ -1575,15 +1575,15 @@ procedure RestoreBuildOrDefaultMode;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-    if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
+    if BuildMenuForm.ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := MapToolPointer;
       ActivateModeButton(MapToolPointer);
-      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+      BuildMenuForm.CollapseBuildMenu;
     end
     else
     begin
-      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+      BuildMenuForm.ShowBuildMenuForActiveTool;
       ActivateMappedModeButton(MAP.ActiveMapToolMode);
     end;
   end
@@ -1611,7 +1611,7 @@ begin
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
     TForm(MAP.SabotageFormPtr).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+    BuildMenuForm.CollapseBuildMenu;
 end;
 {$F+}
 
@@ -1636,8 +1636,8 @@ begin
         1: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
         2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
-        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
-        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).CloseOverviewWindow;
+        4: FinanceMenuForm.CloseFinanceWindow;
+        5: OverviewMapForm.CloseOverviewWindow;
         6: RestoreBuildOrDefaultMode;
         7: RestoreBuildOrDefaultMode;
         8: RestoreBuildOrDefaultMode;
@@ -1691,45 +1691,45 @@ begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        ModeButtonFinances: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
-        ModeButtonOverviewMap: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
+        ModeButtonFinances: FinanceMenuForm.OpenFinanceView(0);
+        ModeButtonOverviewMap: OverviewMapForm.ActivateOverviewWindow;
         MapToolRaiseTerrain: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         MapToolLowerTerrain: MAP.ActiveMapToolMode := MapToolLowerTerrain;
         MapToolDemolish: MAP.ActiveMapToolMode := MapToolDemolish;
         9:
           begin
             MAP.ActiveMapToolMode := 9;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         10:
           begin
             MAP.ActiveMapToolMode := 10;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         11:
           begin
             MAP.ActiveMapToolMode := 11;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         12:
           begin
             MAP.ActiveMapToolMode := 12;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         13:
           begin
             MAP.ActiveMapToolMode := 13;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         14:
           begin
             MAP.ActiveMapToolMode := 14;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         15:
           begin
             MAP.ActiveMapToolMode := 15;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         MapToolConstructionLine:
           begin
@@ -1743,22 +1743,22 @@ begin
         17:
           begin
             MAP.ActiveMapToolMode := 17;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         18:
           begin
             MAP.ActiveMapToolMode := 18;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         19:
           begin
             MAP.ActiveMapToolMode := 19;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         20:
           begin
             MAP.ActiveMapToolMode := 20;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         MapToolSabotage:
           begin
@@ -1849,7 +1849,7 @@ begin
                     begin
                       TerrainEventFlags.StormSurgeActive := 1;
                       SOUND.ApplyStormSurge;
-                      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
+                      MainScreenForm.RedrawMainMap;
                     end;
                   MAP.NewsEarthquake:
                     begin
@@ -1921,7 +1921,7 @@ begin
                   begin
                     TerrainEventFlags.StormSurgeActive := 0;
                     SOUND.CreditStormSurgeCompensation;
-                    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
+                    MainScreenForm.RedrawMainMap;
                   end;
                 MAP.NewsEarthquake:
                   begin

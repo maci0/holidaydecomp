@@ -124,6 +124,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 {$ENDIF}
 
 var
+  HighscoreForm: Thighscoreform absolute MAP.HighscoreFormPtr;
   HighScores: PHighScoreTable absolute MAP.HighScoreTablePtr;
   ScoreCaptions: PScoreCaptionRows absolute MAP.HighScoreCaptionsPtr;
 {$IFDEF ENGLISH}
@@ -172,7 +173,7 @@ begin
             HighScores^[RowIndex + 1, CategoryIndex].RecordedDateText;
           HighScores^[RowIndex + 1, CategoryIndex].RecordedDateText := SwapText;
         end;
-  Thighscoreform(HighscoreFormPtr).WriteHighScoreFiles;
+  HighscoreForm.WriteHighScoreFiles;
 end;
 
 { ADDRESS: ENGLISH 0x000d0412 }
@@ -193,16 +194,16 @@ end;
 { ADDRESS: MAIN 0x00081ba5 }
 procedure THighScoreBackButton.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).HideHighScoreWindow;
-  Thighscoreform(HighscoreFormPtr).ReleaseHighScoreWindowBitmaps;
+  HighscoreForm.HideHighScoreWindow;
+  HighscoreForm.ReleaseHighScoreWindowBitmaps;
 end;
 
 { ADDRESS: ENGLISH 0x000d0478 }
 { ADDRESS: MAIN 0x00081bc2 }
 procedure THighScoreCloseButton.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).HideHighScoreWindow;
-  Thighscoreform(HighscoreFormPtr).ReleaseHighScoreWindowBitmaps;
+  HighscoreForm.HideHighScoreWindow;
+  HighscoreForm.ReleaseHighScoreWindowBitmaps;
 end;
 
 { ADDRESS: ENGLISH 0x000d0495 }
@@ -230,8 +231,8 @@ begin
     HighScores^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
     HighScores^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
   end;
-  Thighscoreform(HighscoreFormPtr).WriteHighScoreFiles;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.WriteHighScoreFiles;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d05ff }
@@ -269,289 +270,289 @@ end;
 { ADDRESS: MAIN 0x00081f38 }
 procedure THighScoreCategory1Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 1;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0961 }
 { ADDRESS: MAIN 0x00081ffd }
 procedure THighScoreCategory2Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 2;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0ad4 }
 { ADDRESS: MAIN 0x000820c2 }
 procedure THighScoreCategory3Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 3;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0c47 }
 { ADDRESS: MAIN 0x00082187 }
 procedure THighScoreCategory4Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 4;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0dba }
 { ADDRESS: MAIN 0x0008224c }
 procedure THighScoreCategory5Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 5;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0f2d }
 { ADDRESS: MAIN 0x00082311 }
 procedure THighScoreCategory6Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 6;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x000d10a0 }
 procedure THighScoreCategory8Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
   SelectedHighScoreCategory := 8;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d1213 }
 procedure THighScoreCategory9Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
   SelectedHighScoreCategory := 9;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d1386 }
 procedure THighScoreCategory10Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
   SelectedHighScoreCategory := 10;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d14f9 }
 procedure THighScoreCategory11Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
   SelectedHighScoreCategory := 11;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d166c }
 procedure THighScoreCategory12Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
   SelectedHighScoreCategory := 12;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d17df }
 procedure THighScoreCategory13Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
   SelectedHighScoreCategory := 13;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 {$ENDIF}
 
@@ -559,29 +560,29 @@ end;
 { ADDRESS: MAIN 0x000823d6 }
 procedure THighScoreCategory0Toggle.Activate;
 begin
-  Thighscoreform(HighscoreFormPtr).Category1Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category2Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category3Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category4Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category2Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category3Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category4Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category5Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category6Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF ENGLISH}
 {$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(HighscoreFormPtr).Category8Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category9Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category10Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-  Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
+  HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
+  HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 0;
-  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
+  HighscoreForm.RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d1adf }

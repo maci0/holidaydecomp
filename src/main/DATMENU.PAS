@@ -107,12 +107,13 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOU
 {$ENDIF}
 
 var
+  FileMenuForm: TDateimenue absolute MAP.FileMenuStorage;
   FileMenuBounds: TFileMenuBoundsRows absolute FileEndMenuBoundsBytes;
 
 { ADDRESS: MAIN 0x00080180 }
 procedure TFileList.Activate;
 begin
-  TDateimenue(MAP.FileMenuState.FormPtr).LoadSelectedFileMenuGame;
+  FileMenuForm.LoadSelectedFileMenuGame;
 end;
 
 { ADDRESS: MAIN 0x00080192 }
@@ -122,11 +123,11 @@ begin
   begin
     HandlePointerEvent := True;
     if (SelectedIndex <= ItemCount) and (SelectedIndex >= 1) then
-      TDateimenue(MAP.FileMenuState.FormPtr).FileNameInput.Text := PFileMenuNameRows(Items)^[SelectedIndex];
-    TDateimenue(MAP.FileMenuState.FormPtr).FileNameInput.RestoreBackground(
-      TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild,
+      FileMenuForm.FileNameInput.Text := PFileMenuNameRows(Items)^[SelectedIndex];
+    FileMenuForm.FileNameInput.RestoreBackground(
+      FileMenuForm.Dateimenuebild,
       UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
-    TDateimenue(MAP.FileMenuState.FormPtr).FileNameInput.Draw(TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild);
+    FileMenuForm.FileNameInput.Draw(FileMenuForm.Dateimenuebild);
   end
   else
     HandlePointerEvent := False;
@@ -135,29 +136,29 @@ end;
 { ADDRESS: MAIN 0x00080244 }
 procedure TFileListUpButton.Activate;
 begin
-  with TDateimenue(MAP.FileMenuState.FormPtr).FileList do
+  with FileMenuForm.FileList do
     if CanScrollBackward then
     begin
       Dec(FirstVisibleIndex);
-      Draw(TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild);
+      Draw(FileMenuForm.Dateimenuebild);
     end;
 end;
 
 { ADDRESS: MAIN 0x00080286 }
 procedure TFileListDownButton.Activate;
 begin
-  with TDateimenue(MAP.FileMenuState.FormPtr).FileList do
+  with FileMenuForm.FileList do
     if CanScrollForward then
     begin
       Inc(FirstVisibleIndex);
-      Draw(TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild);
+      Draw(FileMenuForm.Dateimenuebild);
     end;
 end;
 
 { ADDRESS: MAIN 0x000802c8 }
 procedure TFileNameInput.Activate;
 begin
-  TDateimenue(MAP.FileMenuState.FormPtr).ActivateFileMenuSave;
+  FileMenuForm.ActivateFileMenuSave;
 end;
 
 {$F-}
@@ -353,9 +354,9 @@ begin
   begin
     MAP.FileMenuState.PressedRegion := 2;
     WinProcs.GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - TForm(MAP.FileMenuState.FormPtr).Left;
-    DragOffset.Y := DragOffset.Y - TForm(MAP.FileMenuState.FormPtr).Top;
-    TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
+    DragOffset.X := DragOffset.X - FileMenuForm.Left;
+    DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
+    FileMenuForm.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
   end;
 end;
 
@@ -368,7 +369,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 1) then
     begin
-      TForm(MAP.FileMenuState.FormPtr).Hide;
+      FileMenuForm.Hide;
       SCHIRM.ResumeMainAnimationTimer;
     end;
   end
@@ -379,7 +380,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 20) then
     begin
-      TForm(MAP.FileMenuState.FormPtr).Hide;
+      FileMenuForm.Hide;
       SCHIRM.ResumeMainAnimationTimer;
     end;
   end
@@ -390,7 +391,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 22) then
     begin
-      TForm(MAP.FileMenuState.FormPtr).Hide;
+      FileMenuForm.Hide;
       SCHIRM.ResumeMainAnimationTimer;
     end;
   end
@@ -401,7 +402,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
     if IsFileMenuRegionHit(X, Y, 16) then
     begin
-      TForm(MAP.FileMenuState.FormPtr).Hide;
+      FileMenuForm.Hide;
       TForm(MAP.EndFormPtr).Show;
     end;
   end
@@ -429,7 +430,7 @@ begin
     if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
   end
   else if MAP.FileMenuState.PressedRegion = 2 then
-    TForm(MAP.FileMenuState.FormPtr).ClientHeight :=
+    FileMenuForm.ClientHeight :=
       (FileMenuBounds[0].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
   MAP.FileMenuState.PressedRegion := 0;
 end;
@@ -665,9 +666,9 @@ begin
     begin
       MAP.FileMenuState.PressedRegion := 2;
       WinProcs.GetCursorPos(DragOffset);
-      DragOffset.X := DragOffset.X - TForm(MAP.FileMenuState.FormPtr).Left;
-      DragOffset.Y := DragOffset.Y - TForm(MAP.FileMenuState.FormPtr).Top;
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
+      DragOffset.X := DragOffset.X - FileMenuForm.Left;
+      DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
+      FileMenuForm.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
   if FileList.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
     FileNameInput.HandlePointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr) or
@@ -715,7 +716,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 1) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
@@ -727,7 +728,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 20) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
@@ -738,7 +739,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 22) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
@@ -749,7 +750,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 18) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         TForm(MAP.EndFormPtr).Show;
       end;
     end
@@ -761,7 +762,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 18) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
@@ -772,7 +773,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 20) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
@@ -783,7 +784,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if IsFileMenuRegionHit(X, Y, 16) then
       begin
-        TForm(MAP.FileMenuState.FormPtr).Hide;
+        FileMenuForm.Hide;
         TForm(MAP.EndFormPtr).Show;
       end;
     end
@@ -825,7 +826,7 @@ begin
     end
 {$ENDIF}
     else if MAP.FileMenuState.PressedRegion = 2 then
-      TForm(MAP.FileMenuState.FormPtr).ClientHeight :=
+      FileMenuForm.ClientHeight :=
         (FileMenuBounds[0].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
     MAP.FileMenuState.PressedRegion := 0;
   end;
@@ -945,9 +946,9 @@ begin
       PopulateFileMenuMapList;
       FileList.Draw(Dateimenuebild);
       Screen.Cursor := crDefault;
-      TDateimenue(MAP.FileMenuState.FormPtr).FileNameInput.Text := '';
-      TDateimenue(MAP.FileMenuState.FormPtr).FileNameInput.RestoreBackground(
-        TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild,
+      FileMenuForm.FileNameInput.Text := '';
+      FileMenuForm.FileNameInput.RestoreBackground(
+        FileMenuForm.Dateimenuebild,
         UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       Dateimenuebild.Refresh;
     end;
@@ -1092,8 +1093,8 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexFileMenu);
-  TForm(MAP.FileMenuState.FormPtr).ClientWidth := FileMenuBounds[0].Right + 1;
-  TForm(MAP.FileMenuState.FormPtr).ClientHeight := FileMenuBounds[0].Bottom + 1;
+  FileMenuForm.ClientWidth := FileMenuBounds[0].Right + 1;
+  FileMenuForm.ClientHeight := FileMenuBounds[0].Bottom + 1;
   Dateimenuebild.Top := 0;
   Dateimenuebild.Left := 0;
   Dateimenuebild.Width := FileMenuBounds[0].Right + 1;
@@ -1121,8 +1122,8 @@ begin
 {$ELSE}
   DestinationDC := Dateimenuebild.Canvas.Handle;
 {$ENDIF}
-  WinProcs.BitBlt(DestinationDC, 0, 0, TForm(MAP.FileMenuState.FormPtr).ClientWidth,
-    TForm(MAP.FileMenuState.FormPtr).ClientHeight, SourceDC, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, 0, 0, FileMenuForm.ClientWidth,
+    FileMenuForm.ClientHeight, SourceDC, 0, 0, SRCCOPY);
 {$IFDEF PLUS}
   PrepareScaledBitmap(Dateimenuebild);
   ScalePanel(Self, Dateimenuebild);
@@ -1205,21 +1206,21 @@ begin
 {$ENDIF}
       Ord('N'): DATEN.ReturnToStartMenu;
       VK_UP:
-        with TDateimenue(MAP.FileMenuState.FormPtr).FileList do
+        with FileMenuForm.FileList do
           if SelectedIndex > 1 then
           begin
             Dec(SelectedIndex);
             if SelectedIndex < FirstVisibleIndex then Dec(FirstVisibleIndex);
-            Draw(TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild);
+            Draw(FileMenuForm.Dateimenuebild);
           end;
       VK_DOWN:
-        with TDateimenue(MAP.FileMenuState.FormPtr).FileList do
+        with FileMenuForm.FileList do
           if SelectedIndex < ItemCount then
           begin
             Inc(SelectedIndex);
             if FirstVisibleIndex + VisibleCapacity <= SelectedIndex then
               Inc(FirstVisibleIndex);
-            Draw(TDateimenue(MAP.FileMenuState.FormPtr).Dateimenuebild);
+            Draw(FileMenuForm.Dateimenuebild);
           end;
     end
   else if (Shift = [ssAlt]) and (Key = VK_F4) then

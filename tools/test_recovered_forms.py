@@ -111,15 +111,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TitleDoubleClick := Byte(ssDouble in Shift);", body)
         self.assertIn("WinProcs.GetCursorPos(DragOffset);", body)
         normalized = " ".join(body.split())
-        self.assertIn("DragOffset.X - TControl(MAP.MainScreenFormPtr).Left;", normalized)
-        self.assertIn("DragOffset.Y - TControl(MAP.MainScreenFormPtr).Top;", normalized)
-        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := 16;", body)
+        self.assertIn("DragOffset.X - MainScreenForm.Left;", normalized)
+        self.assertIn("DragOffset.Y - MainScreenForm.Top;", normalized)
+        self.assertIn("MainScreenForm.ClientHeight := 16;", body)
 
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
         body = _method("THauptschirm", "UeberschriftbildMouseMove")
         self.assertIn("if ssLeft in Shift then", body)
-        self.assertIn("LongInt(Integer(MAP.DisplayWidth) - TControl(MAP.MainScreenFormPtr).Width)", body)
-        self.assertIn("LongInt(Integer(MAP.DisplayHeight) - TControl(MAP.MainScreenFormPtr).Height)", body)
+        self.assertIn("LongInt(Integer(MAP.DisplayWidth) - MainScreenForm.Width)", body)
+        self.assertIn("LongInt(Integer(MAP.DisplayHeight) - MainScreenForm.Height)", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
         self.assertEqual(body.count("Integer(GFX.MinInt32("), 2)
 
@@ -272,8 +272,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = _method("THauptschirm", "ShowInfoBoxAtCursor")
         self.assertIn("BAUMENU.ReadCursorMapCell(CellAndAnchor);", body)
-        self.assertIn("CellAndAnchor[3] := CursorPos.X - TControl(MAP.MainScreenFormPtr).Left;", body)
-        self.assertIn("CellAndAnchor[2] := CursorPos.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
+        self.assertIn("CellAndAnchor[3] := CursorPos.X - MainScreenForm.Left;", body)
+        self.assertIn("CellAndAnchor[2] := CursorPos.Y - MainScreenForm.Top;", body)
         self.assertIn("PackedTile: LongInt absolute CellAndAnchor;", body)
         self.assertIn("INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);", body)
 
@@ -305,7 +305,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _method("THauptschirm", "DrawMainWindowHeading")
-        self.assertIn("GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,", body)
+        self.assertIn("GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, 1, 0, 1,", body)
         self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
@@ -407,7 +407,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         body = _method("THauptschirm", "UeberschriftbildMouseUp")
         self.assertIn("if TitleDoubleClick = 0 then", body)
-        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[WindowRow].Height;", body)
+        self.assertIn("MainScreenForm.ClientHeight := MainControlLayoutRows[WindowRow].Height;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = _free(17, "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")

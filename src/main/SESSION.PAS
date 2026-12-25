@@ -34,6 +34,13 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
   OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP,
   UEMAP2;
 {$ENDIF}
+var
+  BuildMenuForm: BAUMENU.TBaumenue absolute MAP.BuildMenuFormPtr;
+  MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
+  FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
+  OverviewMapForm: UEMAP2.TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
+  BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;
+
 {$F-}
 procedure LoadEconomyModelData;
 var
@@ -414,7 +421,7 @@ begin
       DARSTELL.DrawActiveModeButton(ButtonIndex)
     else
       DARSTELL.DrawInactiveModeButtons(ButtonIndex);
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
+  MainScreenForm.ButtonImage.Refresh;
 end;
 
 procedure RedrawModeButtons;
@@ -434,15 +441,15 @@ procedure RestoreBuildOrDefaultMode;
 begin
   if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
   begin
-    if BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ActiveToolLayoutShown <> 0 then
+    if BuildMenuForm.ActiveToolLayoutShown <> 0 then
     begin
       MAP.ActiveMapToolMode := MapToolPointer;
       ActivateModeButton(MapToolPointer);
-      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+      BuildMenuForm.CollapseBuildMenu;
     end
     else
     begin
-      BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+      BuildMenuForm.ShowBuildMenuForActiveTool;
       ActivateMappedModeButton(MAP.ActiveMapToolMode);
     end;
   end
@@ -468,7 +475,7 @@ begin
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
     TForm(MAP.SabotageFormPtr).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
+    BuildMenuForm.CollapseBuildMenu;
 end;
 {$F+}
 
@@ -505,8 +512,8 @@ begin
         1: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
         2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
-        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
-        5: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).CloseOverviewWindow;
+        4: FinanceMenuForm.CloseFinanceWindow;
+        5: OverviewMapForm.CloseOverviewWindow;
         6: RestoreBuildOrDefaultMode;
         7: RestoreBuildOrDefaultMode;
         8: RestoreBuildOrDefaultMode;
@@ -560,45 +567,45 @@ begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        ModeButtonFinances: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
-        ModeButtonOverviewMap: UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ActivateOverviewWindow;
+        ModeButtonFinances: FinanceMenuForm.OpenFinanceView(0);
+        ModeButtonOverviewMap: OverviewMapForm.ActivateOverviewWindow;
         MapToolRaiseTerrain: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         MapToolLowerTerrain: MAP.ActiveMapToolMode := MapToolLowerTerrain;
         MapToolDemolish: MAP.ActiveMapToolMode := MapToolDemolish;
         9:
           begin
             MAP.ActiveMapToolMode := 9;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         10:
           begin
             MAP.ActiveMapToolMode := 10;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         11:
           begin
             MAP.ActiveMapToolMode := 11;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         12:
           begin
             MAP.ActiveMapToolMode := 12;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         13:
           begin
             MAP.ActiveMapToolMode := 13;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         14:
           begin
             MAP.ActiveMapToolMode := 14;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         15:
           begin
             MAP.ActiveMapToolMode := 15;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         MapToolConstructionLine:
           begin
@@ -612,22 +619,22 @@ begin
         17:
           begin
             MAP.ActiveMapToolMode := 17;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         18:
           begin
             MAP.ActiveMapToolMode := 18;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         19:
           begin
             MAP.ActiveMapToolMode := 19;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         20:
           begin
             MAP.ActiveMapToolMode := 20;
-            BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ShowBuildMenuForActiveTool;
+            BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         MapToolSabotage:
           begin

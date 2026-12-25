@@ -86,6 +86,7 @@ type
       True: (WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
         TargetHeights, SampledTileOwners: array[1..8] of Byte);
   end;
+  TLoanRequestFlags = array[1..8] of Byte;
 
 var
   BuildStates: PActorByteTable absolute MAP.AIBuildStateTablePtr;
@@ -98,6 +99,7 @@ var
   BuildingChoiceRules: PBuildingChoiceRuleTable absolute MAP.AIBuildingRulesTablePtr;
   BuildFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
+  LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
   AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;
@@ -1241,10 +1243,6 @@ end;
 
 { ADDRESS: MAIN 0x00152a60 }
 procedure BalanceActorLoans(ActorIndex: Byte);
-type
-  TLoanRequestFlags = array[1..8] of Byte;
-var
-  LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
 begin
   while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
     TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActorIndex);
@@ -1305,8 +1303,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00152d5a }
 procedure AdvanceActorTaskState(Actor: Byte);
-type
-  TLoanRequestFlags = array[1..8] of Byte;
 const
   PlanNextStepText = 'WLTNaechstenSchrittueberlegen';
   DemolishBuildingText = 'WLTGebaeudeabreissen';
@@ -1315,7 +1311,6 @@ const
 var
   BuildingOrigin: TMapPoint;
   UnusedFrameLong: LongInt;
-  LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   DemolitionTarget: TBuildCoordinate;
   BuildingKind: Byte;
 begin
