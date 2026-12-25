@@ -59,7 +59,7 @@ type
     function Count: Integer;
     procedure Remove(Kind: TSourceKind);
     function SourcePath(Kind: TSourceKind): string;
-    { Original lists the types to take from the CDs. Programs has HOLIDAY32*.EXE and WAVEMIX.DLL. Target must not
+    { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL. Target must not
       exist; a failed or stopped installation leaves nothing behind. }
     procedure Install(const Programs, Target: string; Original: TAssetTypes; Progress: TInstallProgress);
     { '' if Install can start with these choices, else why not. }
@@ -670,10 +670,10 @@ begin
     else if not (Asset in Original) and (FSources[skFree] = nil) then
       Result := Local('Add the free assets for: ', 'F'#252'gen Sie die freien Daten hinzu f'#252'r: ') + AssetTitle(Asset) + '.';
   if Result <> '' then Exit;
-  if not HasBuild(Programs, gbHD32) or not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
+  if not HasBuild(Programs, gbPlus) or not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
   begin
-    Result := Local('HOLIDAY32HD.EXE and WAVEMIX.DLL are not in ',
-      'HOLIDAY32HD.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
+    Result := Local('HOLIDAYPLUS.EXE and WAVEMIX.DLL are not in ',
+      'HOLIDAYPLUS.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
     Exit;
   end;
   Plan(Original);
@@ -785,7 +785,7 @@ begin
       else Source.Copy(From, Into + '\' + Name);
       Done := Done + Source.Size(From);
     end;
-    for Build := gbHD32 to gbGerman32 do
+    for Build := gbPlus to gbGerman32 do
       if HasBuild(Programs, Build) and Fits(GameData(Into), Build) then
         CopyProgram(Builds[Build].FileName);
     CopyProgram('WAVEMIX.DLL');

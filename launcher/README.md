@@ -9,13 +9,13 @@ make win32 launcher    # DELPHI32 names the Delphi 6 SDK
 wine dist/LAUNCHER.EXE
 ```
 
-Single-file bundle embedding `HOLIDAY32HD.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32.EXE` and `WAVEMIX.DLL`. Unpacks beside itself and updates every listed game when its embedded build timestamp is newer (ignoring file mtimes), deleting legacy `HOLIDAY32MP.EXE`. Settings live in sibling `LAUNCHER.INI` (if read-only: `%APPDATA%\Holiday Island` for INI and `%LOCALAPPDATA%\Holiday Island` for binaries/games/downloads; beside a 16-bit game, uses subfolder `Launcher` to avoid overwriting its `WAVEMIX.DLL`).
+Single-file bundle embedding `HOLIDAYPLUS.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32.EXE` and `WAVEMIX.DLL`. Unpacks beside itself and updates every listed game when its embedded build timestamp is newer (ignoring file mtimes), replacing legacy `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`. Settings live in sibling `LAUNCHER.INI` (if read-only: `%APPDATA%\Holiday Island` for INI and `%LOCALAPPDATA%\Holiday Island` for binaries/games/downloads; beside a 16-bit game, uses subfolder `Launcher` to avoid overwriting its `WAVEMIX.DLL`).
 
 Scans its own folder, `play` inside/beside it, and user-added folders/subfolders. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
 
 ## Versions
 
-- **32-bit HD**: full additions + multiplayer; **Settings** controls window size, interface/map scale, frame limit, VSync, smooth terrain edges and intro.
+- **Plus**: full additions + multiplayer; **Settings** controls window size, interface/map scale, frame limit, VSync, smooth terrain edges and intro.
 - **32-bit Classic**: unmodified Win32 retail ports (`HOLIDAY32.EXE` German, `HOLIDAY32E.EXE` English); assigned automatically to matching original graphics + rules (none for free assets).
 
 ## Install
@@ -64,9 +64,9 @@ launcher/install.sh play/mixed german.iso ../holiday-free-data --rules=free --mu
 2. Guest clicks **I am ready**, host clicks **Start the game**.
 3. Host picks **2 players** or **Load LAN game**; when the island opens, guest auto-connects and host clicks **Allow Guest**.
 
-**Multiplayer** lists games with `HOLIDAY32HD.EXE` (last entry opens **Install**) and passes lobby player names to the game.
+**Multiplayer** lists games with `HOLIDAYPLUS.EXE` (last entry opens **Install**) and passes lobby player names to the game.
 
-Lobby compares the LAN protocol tag inside each player's `HOLIDAY32HD.EXE` (builds and data may differ; see [protocol rules](../docs/build.md#play-on-a-lan)). Host firewall must allow TCP 17492, TCP 17493 and UDP 17493 (guest needs none). Traffic is unencrypted; use a trusted network.
+Lobby compares the LAN protocol tag inside each player's `HOLIDAYPLUS.EXE` (builds and data may differ; see [protocol rules](../docs/build.md#play-on-a-lan)). Host firewall must allow TCP 17492, TCP 17493 and UDP 17493 (guest needs none). Traffic is unencrypted; use a trusted network.
 
 With **Multiplayer** open and **Play over the internet** off, launcher listens on UDP 17493 and probes every interface via broadcast plus unicast sweep on private `/24` subnets (`10.x`, `172.16.x`–`172.31.x`, `192.168.x`; ≤254 addresses, ~3 s per network, every 10 s; virtual/Docker networks rotate one per round; `/32` VPNs like Tailscale with mask `255.255.255.255` require manual IP entry).
 
@@ -93,24 +93,24 @@ Tunnel closes when the lobby/launcher exits (prompts before closing mid-game). I
 
 ![Python launcher with version, assets, language and display settings](launcher.png)
 
-`holiday.py` launches 16-bit and 32-bit builds (optionally 16-bit via Docker Wine 8 on Linux) from per-variant folders under `play/<version>-<pack>/`. Requires Python 3.10+ with Tk (`python launcher/holiday.py` from repo root); on Linux needs compatible `wine` on `PATH` (`WINEPREFIX` optional; 32-bit Wine 8.0 runs Win16); Windows runs EXEs directly (Win16 requires Win16 support). Prefers 32-bit HD + Free HD when installed; **Browse…** overrides until exit, **Reset** restores default.
+`holiday.py` launches 16-bit and 32-bit builds (optionally 16-bit via Docker Wine 8 on Linux) from per-variant folders under `play/<version>-<pack>/`. Requires Python 3.10+ with Tk (`python launcher/holiday.py` from repo root); on Linux needs compatible `wine` on `PATH` (`WINEPREFIX` optional; 32-bit Wine 8.0 runs Win16); Windows runs EXEs directly (Win16 requires Win16 support). Prefers Plus + Free HD when installed; **Browse…** overrides until exit, **Reset** restores default.
 
 | Game version | Folder prefix | Executable |
 | --- | --- | --- |
 | 16-bit Classic | `german` (DE) or `english` (EN) | `HOLIDAY.EXE` (DE) or `HOLIDAYE.EXE` (EN) |
 | 32-bit Classic | `german32` (DE) or `english32` (EN) | `HOLIDAY32.EXE` (DE) or `HOLIDAY32E.EXE` (EN) |
-| 32-bit HD | `hd32` | `HOLIDAY32HD.EXE` |
+| Plus | `plus` | `HOLIDAYPLUS.EXE` |
 
 - **Free · Classic** (`free`): indexed replacement assets (32-bit Classic requires **Original**).
-- **Free · HD** (`rgb`): 24-bit replacement assets for 32-bit HD; with **Map scale → 2×**, current RGB packs supply `GRAFIK2` 2× sheets (older packs/profiles upscale 1× graphics).
+- **Free · HD** (`rgb`): 24-bit replacement assets for Plus; with **Map scale → 2×**, current RGB packs supply `GRAFIK2` 2× sheets (older packs/profiles upscale 1× graphics).
 - **Original** (`original`): prepared retail media (matching language for Classic; 12-scenario English + `Deutsch` + runtime for bilingual; see [build guide](../docs/build.md) and [install guide](../docs/install.md)).
 - **Original text**: `play/<version>-<pack>-text/` combining free media with retail text via free-pack `install.sh` using `HOLIDAY_TEXT_DE` / `HOLIDAY_TEXT_EN` (both need `TEXTE`; English needs `UPGRADE`).
 
-Each folder holds its own EXE (e.g. `play/hd32-rgb/HOLIDAY32HD.EXE`), settings, scores and saves. 32-bit HD supports language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 1×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
+Each folder holds its own EXE (e.g. `play/plus-rgb/HOLIDAYPLUS.EXE`), settings, scores and saves. Plus supports language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 1×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
 
 ### LAN multiplayer
 
-Under **32-bit HD**, choose **Solo**, **Host LAN** or **Join LAN** (same install):
+Under **Plus**, choose **Solo**, **Host LAN** or **Join LAN** (same install):
 1. Host selects **Host LAN** → **Host LAN game** → **2 players** or **Load LAN game** (`.lan`), and shares IPv4.
 2. Guest selects **Join LAN**, enters IPv4, clicks **Join LAN game** (TCP 17492).
 3. Host verifies address and clicks **Allow Guest** (**Pass turn** hands company 2 control in turn-based builds; host saves via Ctrl+S). Both sides need full installs on a trusted network; see [LAN rules](../docs/build.md#play-on-a-lan).

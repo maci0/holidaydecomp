@@ -5347,3 +5347,11 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Kept: `./build.sh hd` and its Pascal code, because `c_build.py --check --edition hd` compares the C with that build.
 - Decided by: user request.
 - Verified: the launcher, build script and build input tests pass.
+
+## 2026-12-25: 32-bit HD renamed to Plus
+
+- Reason: the edition adds LAN play, both languages and terrain fixes, not only HD.
+- Change: `HOLIDAY32HD.EXE` is `HOLIDAYPLUS.EXE`, the window title is "Holiday Island Plus", and the installer and Python launcher call the edition `plus` (was `hd32`). The launcher replaces the old program in installed games. `HOLHD.INI` and the `HD` defines keep their names.
+- Decided by: user request.
+- Verified: `make win32` (retail builds byte-identical first) and `launcher/build.sh` with its checks; a free-data install reached the new-island screen under Wine.
+- Not verified: LAN play and the launcher's replacement of an old program in a running launcher. The launcher screenshots still show the old name.

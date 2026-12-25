@@ -46,21 +46,21 @@ Exports the Win16 retail decompilation (both editions, retaining `ENGLISH`, stri
 
 The exporter resolves `FEATURES` conditionals in [export_original.py](../tools/export_original.py) and fails if any feature symbol remains, so new feature code must use an existing or newly listed conditional. `INCLUDED` lists other exported files; README, Makefile and build script come from `tools/original`. Tests, C sources, launcher and state machine atlas are omitted.
 
-## Build Holiday Island HD
+## Build Holiday Island Plus
 
 With both references in `original/`, `make win32` builds the three experimental PE32 EXEs with maps in `dist/`. It first rebuilds the retail EXEs and aborts on any byte mismatch.
 
 | Program | Defines |
 | --- | --- |
-| `HOLIDAY32HD.EXE` | `ENGLISH`, `FREE_DATA`, `BILINGUAL`, `HD`, `HD_WIN32`, `MULTIPLAYER` |
+| `HOLIDAYPLUS.EXE` | `ENGLISH`, `FREE_DATA`, `BILINGUAL`, `HD`, `HD_WIN32`, `MULTIPLAYER` |
 | `HOLIDAY32.EXE` | `HD_WIN32` |
 | `HOLIDAY32E.EXE` | `ENGLISH`, `HD_WIN32` |
 
-`HOLIDAY32HD.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using its own source, forms and icon, with no options, free graphics or fixes; they fill the desktop, open windows at original size, and require matching-language CD files. [Mission replays](#mission-replays) compare them against retail.
+`HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using its own source, forms and icon, with no options, free graphics or fixes; they fill the desktop, open windows at original size, and require matching-language CD files. [Mission replays](#mission-replays) compare them against retail.
 
 Win32 builds require Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK (`BIN/DCC32.EXE`, `LIB/Obj`) at `DELPHI32`. Tracked forms compile as Win32 resources. `SPANDATA` (Win32-only) assembles multi-chunk retail tables into single arrays at startup. (An earlier Free Pascal 3.2.2 attempt stopped at Delphi 1 `Forms`.)
 
-`HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-german-win32-hd-directory) (six scenarios) with `/de` and English media with `/en`.
+`HOLIDAYPLUS.EXE` loads [original German media](install.md#assemble-a-german-plus-directory) (six scenarios) with `/de` and English media with `/en`.
 
 `make launcher` builds and checks the single-file [launcher and installer](../launcher/README.md) (`DELPHI32`, `i686-w64-mingw32-windres`) and copies `WAVEMIX.DLL` into `dist/` from a sibling free-data checkout.
 
@@ -73,15 +73,15 @@ mkdir -p play
 ../holiday-free-data/install.sh german dist/free-data/main/HOLIDAY.EXE play/german-free
 ../holiday-free-data/install.sh english dist/free-data/english/HOLIDAYE.EXE play/english-free
 make win32
-../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-rgb
-../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-free free
+../holiday-free-data/install.sh plus dist/HOLIDAYPLUS.EXE play/plus-rgb
+../holiday-free-data/install.sh plus dist/HOLIDAYPLUS.EXE play/plus-free free
 python3 launcher/holiday.py
 ```
 
 Bilingual installs stage German text/speech beside English data, sharing English's twelve scenario slots and save layout. HD installs 24-bit bitmaps where art exceeds 256 colors (`free` keeps indexed bitmaps). Run directly from the install directory:
 
 ```sh
-wine HOLIDAY32HD.EXE /en /size=1600x1000 /scale=2 /skipintro
+wine HOLIDAYPLUS.EXE /en /size=1600x1000 /scale=2 /skipintro
 ```
 
 - Language: prompted on first launch and saved to `HOLHD.INI` if writable; `/lang` re-prompts, `/de` or `/en` forces it.
@@ -98,14 +98,14 @@ Win32 uses its own VCL controls/resources, replaces segmented pointers, widens w
 
 Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one constant, `src/main/SPANDATA.PAS` assembles multi-chunk tables at startup, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks all three; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
 
-Known issue: in Win32 HD at sea, a moving whale can leave sprite trails across tiles until redrawn.
+Known issue: in Plus at sea, a moving whale can leave sprite trails across tiles until redrawn.
 
 Use the pack's `WAVEMIX` runtime for Win32: [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm) `WAVMIX32.DLL` uses different ordinals for all ten imports and a 24-byte playback record (Holiday expects 18 bytes), so renaming it calls wrong functions.
 
 ### Win32 MIDI regression check
 
-- On WinPE without an MCI MIDI driver: run `HOLIDAY32HD.EXE /host /en /skipintro /size=1024x768` from a full install, start an island, open **Options**; reaches setup and map without media error; enabling music leaves it disabled and play continues.
-- On the same system: run `HOLIDAY32HD.EXE /join=192.168.1.10 /de /skipintro /size=1024x768` against a reachable host; connection screen appears and map opens after approval.
+- On WinPE without an MCI MIDI driver: run `HOLIDAYPLUS.EXE /host /en /skipintro /size=1024x768` from a full install, start an island, open **Options**; reaches setup and map without media error; enabling music leaves it disabled and play continues.
+- On the same system: run `HOLIDAYPLUS.EXE /join=192.168.1.10 /de /skipintro /size=1024x768` against a reachable host; connection screen appears and map opens after approval.
 - On Windows with MCI MIDI: start solo, toggle music off/on in **Options**, switch to another enabled track; playback stops, resumes and switches.
 
 ### Win32 quit dialog regression check
@@ -116,12 +116,12 @@ Use the pack's `WAVEMIX` runtime for Win32: [WaveMix 1.80 toolkit](https://www.c
 
 ## Play on a LAN
 
-LAN play is built into `HOLIDAY32HD.EXE` (formerly `HOLIDAY32MP.EXE` through 0.26.0); internet play tunnels the same protocol ([launcher tunnel](../launcher/README.md#over-the-internet)).
+LAN play is built into `HOLIDAYPLUS.EXE` (`HOLIDAY32HD.EXE` through 0.30.0; LAN used `HOLIDAY32MP.EXE` through 0.26.0); internet play tunnels the same protocol ([launcher tunnel](../launcher/README.md#over-the-internet)).
 
 Both computers need matching LAN protocol, full data pack and `WAVEMIX.DLL`. Graphics, resolution, map/interface scale, language and data source (German CD, English CD, free assets or mix) are independent per side.
 
-1. Host: `wine HOLIDAY32HD.EXE /host /en /skipintro` from install dir, pick **2 players**. Listens on TCP 17492 once map opens (`/host=192.168.1.10` binds one interface).
-2. Guest: `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de` (skips intro). Host clicks **Allow Guest**.
+1. Host: `wine HOLIDAYPLUS.EXE /host /en /skipintro` from install dir, pick **2 players**. Listens on TCP 17492 once map opens (`/host=192.168.1.10` binds one interface).
+2. Guest: `wine HOLIDAYPLUS.EXE /join=192.168.1.10 /de` (skips intro). Host clicks **Allow Guest**.
 3. Host plays Company 1, guest Company 2 simultaneously. `"/name=Anna"` sets up to 16-char name; host can also set name and up to six computer rivals on setup screen.
 
 Host simulates and sends the initial island on join, then compressed deltas every ten ticks (after two ticks on money/message change; immediately after guest actions). Guest buffers figures ~1 s for smooth tick-by-tick display. Each side renders and pans independently; host validates and applies guest commands as Company 2. Companies share calendar with separate land, buildings, balances, loans and accounts. Omit `/host` and `/join` for solo play.
@@ -142,10 +142,10 @@ The strip beside the lower scrollbar shows connection state and B/s (plus guest 
 
 ### LAN replays
 
-`tools/lan/tas.py` runs scripted matches between two containerized Wine instances on a private Docker network, sending real input, decoding traffic via `dist/LANREAD.EXE` (built from `LANCODE.PAS` by `make win32`), and asserting shared world state per step. Requires Docker, Delphi image, Xvfb, xdotool, installed `hd32` dir and `.MAP` beside EXE:
+`tools/lan/tas.py` runs scripted matches between two containerized Wine instances on a private Docker network, sending real input, decoding traffic via `dist/LANREAD.EXE` (built from `LANCODE.PAS` by `make win32`), and asserting shared world state per step. Requires Docker, Delphi image, Xvfb, xdotool, installed `plus` dir and `.MAP` beside EXE:
 
 ```sh
-uv run --frozen python tools/lan/tas.py --game play/hd32-rgb --exe dist/HOLIDAY32HD.EXE \
+uv run --frozen python tools/lan/tas.py --game play/plus-rgb --exe dist/HOLIDAYPLUS.EXE \
   --out .scratch/lan-tas tools/lan/scripts/play.tas
 ```
 

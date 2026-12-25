@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Removed the 16-bit HD game (`HOLIDAYHD.EXE`, `make hd`) from the launcher and builds. The 16-bit retail and free-data builds remain.
+- Renamed the 32-bit HD game to **Plus** (`HOLIDAY32HD.EXE` is now `HOLIDAYPLUS.EXE`). The launcher replaces the old program in installed games; saves and `HOLHD.INI` stay.
 
 ## 0.30.0
 

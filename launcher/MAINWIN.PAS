@@ -261,7 +261,7 @@ begin
   end;
   { The 16-bit game in this folder needs its own WAVEMIX.DLL. }
   if (FHome = FBase) and DirectoryExists(FBase + 'DATA') and (HasBuild(FBase, gbEnglish16) or
-    HasBuild(FBase, gbGerman16)) and not HasBuild(FBase, gbHD32) then
+    HasBuild(FBase, gbGerman16)) and not HasBuild(FBase, gbPlus) and not HasOldProgram(FBase) then
   begin
     FHome := FBase + 'Launcher\';
     ForceDirectories(FHome);
@@ -834,11 +834,11 @@ end;
   32-bit Classic that its data fits. }
 procedure TMainForm.UnpackPrograms(const Folder: string);
 const
-  Names: array[0..3] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
-  Builds32: array[0..2] of TBuild = (gbHD32, gbEnglish32, gbGerman32);
+  Names: array[0..3] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
+  Builds32: array[0..2] of TBuild = (gbPlus, gbEnglish32, gbGerman32);
 var
-  I: Integer;
-  Name: string;
+  I, J: Integer;
+  Name, Old: string;
   Program_: TResourceStream;
   Current: TMemoryStream;
 begin
@@ -854,12 +854,14 @@ begin
         if FileExists(Name) then Current.LoadFromFile(Name);
         if ((Current.Size <> Program_.Size) or not CompareMem(Current.Memory, Program_.Memory, Current.Size)) and
           (BuildTime(Current) <= BuildTime(Program_)) then Program_.SaveToFile(Name);
-        { Part of HOLIDAY32HD.EXE since 0.27.0. }
-        if (I = 0) and HasOldLan(Folder) then
-        begin
-          Current.LoadFromFile(WithSlash(Folder) + OldLanProgram);
-          if BuildTime(Current) <= BuildTime(Program_) then SysUtils.DeleteFile(WithSlash(Folder) + OldLanProgram);
-        end;
+        if I = 0 then
+          for J := Low(OldPrograms) to High(OldPrograms) do
+          begin
+            Old := WithSlash(Folder) + OldPrograms[J];
+            if not FileExists(Old) then Continue;
+            Current.LoadFromFile(Old);
+            if BuildTime(Current) <= BuildTime(Program_) then SysUtils.DeleteFile(Old);
+          end;
       except
         { A protected folder or a running game: the pages say what is missing. }
         on EStreamError do;
@@ -877,7 +879,7 @@ var
   I: Integer;
 begin
   for I := 0 to FFolders.Count - 1 do
-    if HasBuild(FFolders[I], gbHD32) or HasOldLan(FFolders[I]) then UnpackPrograms(FFolders[I]);
+    if HasBuild(FFolders[I], gbPlus) or HasOldProgram(FFolders[I]) then UnpackPrograms(FFolders[I]);
 end;
 
 { The chosen language if Folder has it, else the other one. False if this build can use neither. }
@@ -914,7 +916,7 @@ begin
   if HasBuild(FSettings.Folder, Result) then Exit;
   for Result := Low(TBuild) to High(TBuild) do
     if HasBuild(FSettings.Folder, Result) then Exit;
-  Result := gbHD32;
+  Result := gbPlus;
 end;
 
 function TMainForm.LanFolder: string;
@@ -939,7 +941,7 @@ var
 begin
   Result := TStringList.Create;
   for I := 0 to FFolders.Count - 1 do
-    if (MissingPart(FFolders[I], gbHD32) = '') and GameLanguage(FFolders[I], gbHD32, German) then Result.Add(FFolders[I]);
+    if (MissingPart(FFolders[I], gbPlus) = '') and GameLanguage(FFolders[I], gbPlus, German) then Result.Add(FFolders[I]);
 end;
 
 procedure TMainForm.LanGameClick(Sender: TObject);
@@ -1021,17 +1023,17 @@ begin
       if (Length(Missing) > 2) and (Missing[2] = ':') then
         FPlayNote.Caption := T('This copy reads files from the CD. Insert it, or install the whole game on the Install page.',
           'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel unter Installieren.')
-      else if (Build in [gbEnglish32, gbGerman32]) and (MissingPart(FSettings.Folder, gbHD32) = '') then
-        FPlayNote.Caption := T('32-bit Classic is the original game and needs the CD of its language. Choose 32-bit HD.',
-          '32-bit Classic ist das Originalspiel und braucht die CD seiner Sprache. W'#228'hlen Sie 32-bit HD.')
+      else if (Build in [gbEnglish32, gbGerman32]) and (MissingPart(FSettings.Folder, gbPlus) = '') then
+        FPlayNote.Caption := T('32-bit Classic is the original game and needs the CD of its language. Choose Plus.',
+          '32-bit Classic ist das Originalspiel und braucht die CD seiner Sprache. W'#228'hlen Sie Plus.')
       else FPlayNote.Caption := T('This copy is incomplete. Install the game again on the Install page.',
         'Diese Kopie ist unvollst'#228'ndig. Installieren Sie das Spiel unter Installieren noch einmal.');
     end
     else
     begin
       FSummary.Caption := FSummary.Caption + #13#10 + T('Data: ', 'Daten: ') + DataTitle(Data);
-      if not Speaks then Languages := T('This version cannot use the German CD. Choose 32-bit HD.',
-        'Diese Version kann die deutsche CD nicht nutzen. W'#228'hlen Sie 32-bit HD.')
+      if not Speaks then Languages := T('This version cannot use the German CD. Choose Plus.',
+        'Diese Version kann die deutsche CD nicht nutzen. W'#228'hlen Sie Plus.')
       else if Builds[Build].Retail then
       begin
         if German then Languages := T('Language: German', 'Sprache: Deutsch')
@@ -1165,7 +1167,7 @@ begin
         Refresh_;
         RefreshLobby(nil);
       end
-      else if not Builds[Build].Win32 and not HasBuild(FSettings.Folder, gbHD32) and AddSource(FSettings.Folder) then
+      else if not Builds[Build].Win32 and not HasBuild(FSettings.Folder, gbPlus) and AddSource(FSettings.Folder) then
         ShowPage(pgInstall);
     end;
   end;
@@ -1448,7 +1450,7 @@ begin
       Address := Loopback; { only through the tunnel }
       FTunnel.Serve;
     end;
-    FLobby.Host(FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbHD32].FileName), Address);
+    FLobby.Host(FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbPlus].FileName), Address);
   except
     on E: Exception do
     begin
@@ -1462,7 +1464,7 @@ procedure TMainForm.JoinHost(const Address: string; Patience: DWORD);
 begin
   if not LobbyReady then Exit;
   try
-    FLobby.Join(Address, FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbHD32].FileName), Patience);
+    FLobby.Join(Address, FSettings.PlayerName, LanProtocol(WithSlash(FLanFolder) + Builds[gbPlus].FileName), Patience);
   except
     on E: Exception do
     begin
@@ -1625,7 +1627,7 @@ begin
         'TCP-Port %d ist belegt. Schlie'#223'en Sie zuerst das andere Spiel.'), [GamePort]);
     Address := '';
     if FTunnel.State <> tsOff then Address := Loopback;
-    Launch(FLanFolder, gbHD32, gmHost, Address);
+    Launch(FLanFolder, gbPlus, gmHost, Address);
     FLobby.GameStarted;
   except
     on E: Exception do Fail(E.Message);
@@ -1700,7 +1702,7 @@ procedure TMainForm.LobbyLaunch(Sender: TObject);
 begin
   if FGame <> 0 then Exit;
   try
-    Launch(FLanFolder, gbHD32, gmJoin, FLobby.Address);
+    Launch(FLanFolder, gbPlus, gmJoin, FLobby.Address);
   except
     on E: Exception do Fail(E.Message);
   end;

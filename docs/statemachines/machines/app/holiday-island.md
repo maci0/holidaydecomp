@@ -57,7 +57,7 @@ stateDiagram-v2
 | Money and accounting |  | normal | Company finances, accounting phases and scenario outcomes. | [Holiday Island economy overview](../economy/economy-overview.md) |
 | Graphics and sound |  | normal | Drawing the island, animation and sound playback. | [Graphics, sound and presentation](../media/media-overview.md) |
 | Save and load |  | normal | How game settings and island state are written and restored. | [Files, state and resources](../storage/storage-overview.md) |
-| Experimental LAN |  | normal | The host and guest paths in the experimental Win32 HD multiplayer edition. | [LAN multiplayer](../network/network-overview.md) (HD / network mod only) |
+| Experimental LAN |  | normal | The host and guest paths in the experimental Plus multiplayer edition. | [LAN multiplayer](../network/network-overview.md) (HD / network mod only) |
 
 ## Transitions
 
@@ -77,7 +77,7 @@ stateDiagram-v2
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
 | 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:384`](../../../../src/main/LANGAME.PAS#L384) |
 
 ## Events

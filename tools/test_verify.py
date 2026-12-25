@@ -95,7 +95,7 @@ esac
             subprocess.run([build, "win32"], env=env, check=True)
             self.assertTrue((root / "win32-prepared").exists())
             for name, defines in (("HOLIDAY32", "HD_WIN32"), ("HOLIDAY32E", "ENGLISH;HD_WIN32"),
-                                  ("HOLIDAY32HD", "ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER")):
+                                  ("HOLIDAYPLUS", "ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
                 self.assertEqual(options[-5:], ["-$H-", "-$J+", "-$A-", "-$Z1", "HOLIDAY.DPR"])

@@ -10,7 +10,7 @@ Object Pascal source reconstruction of **Holiday Island** (1996, Windows 3.1). B
 
 ![A beach resort with landmarks, roads and a river in the HD game](assets/hd-resort.webp)
 
-*`HOLIDAY32HD.EXE` at 1920×1080 with 2× map scale and the [free assets](https://github.com/maci0/holiday-free-data).*
+*`HOLIDAYPLUS.EXE` at 1920×1080 with 2× map scale and the [free assets](https://github.com/maci0/holiday-free-data).*
 
 ## Play
 
@@ -24,11 +24,11 @@ Download the Windows or Linux launcher from the [latest release](https://github.
 
 | Executable | What it is | Build |
 | --- | --- | --- |
-| `HOLIDAY32HD.EXE` | Enhanced 32-bit game with all launcher options | `make win32` |
+| `HOLIDAYPLUS.EXE` | Enhanced 32-bit game with all launcher options | `make win32` |
 | `HOLIDAY32.EXE` (German), `HOLIDAY32E.EXE` (English) | Retail editions compiled for Win32 without options or fixes; each requires its language's original CD | `make win32` |
 | `HOLIDAY.EXE` (German), `HOLIDAYE.EXE` (English) | Retail originals, byte-identical | `make build`, `./build.sh english` |
 
-`HOLIDAY32HD.EXE` adds:
+`HOLIDAYPLUS.EXE` adds:
 
 - window sizes up to 8K with separate interface and map scales
 - 24-bit or indexed graphics in German and English

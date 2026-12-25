@@ -49,7 +49,7 @@ uses SysUtils{$IFNDEF HD_WIN32}, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$EN
 
 function ReadLaunchOptions: Byte;
 const
-  GameTitle = 'Holiday Island HD';
+  GameTitle = 'Holiday Island Plus';
   MaxWindowDimension = 8192;
 {$IFDEF HD_WIN32}
   MaxFrameLimit = 1000;

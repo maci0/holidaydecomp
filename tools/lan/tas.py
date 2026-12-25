@@ -1,4 +1,4 @@
-"""Replay a two-player script against HOLIDAY32HD.EXE and check shared world state.
+"""Replay a two-player script against HOLIDAYPLUS.EXE and check shared world state.
 
     uv run --frozen python tools/lan/tas.py --game DIR [--guest-game DIR] [--exe EXE] [--out DIR] tools/lan/scripts/*.tas
 
@@ -60,7 +60,7 @@ from wire import PORT, Decoder, StateReader, World  # noqa: E402
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 IMAGE = "192.168.0.100:5000/rebrew/delphi:1.0-win16"  # Wine 8.0
-EXE = "HOLIDAY32HD.EXE"
+EXE = "HOLIDAYPLUS.EXE"
 SEED = 1996
 SCREEN = "1280x1024x24"
 WAIT = 60.0
@@ -548,7 +548,7 @@ def play(script: Path, session: Session) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("scripts", nargs="+", type=Path)
-    parser.add_argument("--game", type=Path, required=True, help="installed HOLIDAY32HD game (copied, not changed)")
+    parser.add_argument("--game", type=Path, required=True, help="installed HOLIDAYPLUS game (copied, not changed)")
     parser.add_argument("--guest-game", type=Path, help="the guest's, if it has other data")
     parser.add_argument("--exe", type=Path, default=ROOT / "dist" / EXE, help="its .MAP file and LANREAD.EXE must sit beside it")
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch" / "lan-tas")

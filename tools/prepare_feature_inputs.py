@@ -31,7 +31,7 @@ def win32_resources(directory: Path, name: str, icon: bytes, forms: list[dfm.Com
 
 def prepare(system: str, stage: Path, target: str = "english", root: Path = ROOT) -> None:
     if system == 'win32-hd' and target != 'english':
-        raise ValueError('Win32 HD requires the English form layout')
+        raise ValueError('Plus requires the English form layout')
     source = root / 'src/main'
     if stage.resolve() == source.resolve():
         raise ValueError('Feature builds require a staging directory outside src/main')

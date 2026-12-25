@@ -197,7 +197,7 @@ class Launcher:
 
     @property
     def mode(self) -> str:
-        return self.play_mode.get() if self.version.get() == "hd32" else launch.SOLO
+        return self.play_mode.get() if self.version.get() == "plus" else launch.SOLO
 
     @property
     def profile(self) -> str:
@@ -243,7 +243,7 @@ class Launcher:
         self.fixes_choice.configure(state="normal" if build.hd else "disabled")
         self.intro_choice.configure(state="normal" if build.options else "disabled")
         self.wine8_choice.configure(state="normal" if build.win16 else "disabled")
-        if version == "hd32":
+        if version == "plus":
             self.wine8_choice.pack_forget()
             self.mode_panel.pack(side="right")
         else:

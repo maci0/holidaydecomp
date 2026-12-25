@@ -28,9 +28,9 @@ BUILDS = {
     "english": Build("HOLIDAYE.EXE", "English"),
     "german32": Build("HOLIDAY32.EXE", "Deutsch", win16=False),
     "english32": Build("HOLIDAY32E.EXE", "English", win16=False),
-    "hd32": Build("HOLIDAY32HD.EXE", hd=True, win16=False),
+    "plus": Build("HOLIDAYPLUS.EXE", hd=True, win16=False),
 }
-VERSIONS = {"classic16": "16-bit Classic", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
+VERSIONS = {"classic16": "16-bit Classic", "classic32": "32-bit Classic", "plus": "Plus"}
 CLASSIC_VARIANTS = {"classic16": {"Deutsch": "german", "English": "english"},
                     "classic32": {"Deutsch": "german32", "English": "english32"}}
 ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
@@ -61,7 +61,7 @@ def find_executable(directory: Path, build: Build) -> Path | None:
 
 
 def default_profile(play_root: Path) -> tuple[str, str]:
-    for variant in ("hd32", "german", "english", "german32", "english32"):
+    for variant in ("plus", "german", "english", "german32", "english32"):
         build = BUILDS[variant]
         packs = ("rgb", "free", "original") if build.hd else ("original",) if not build.win16 else ("free", "original")
         for pack in packs:
@@ -70,7 +70,7 @@ def default_profile(play_root: Path) -> tuple[str, str]:
                     return variant, pack
             except OSError:
                 continue
-    return "hd32", "rgb"
+    return "plus", "rgb"
 
 
 def version_for(variant: str) -> str:
@@ -89,8 +89,8 @@ def installation_name(variant: str, pack: str, original_text: bool) -> str:
 def launch_arguments(build: Build, language: str, size: str, scale: str,
                      fixes: bool, skip_intro: bool, *, map_scale: str = "1×", mode: str = SOLO,
                      host_address: str = "") -> list[str]:
-    if mode != SOLO and build != BUILDS["hd32"]:
-        raise ValueError("LAN play requires the 32-bit HD build.")
+    if mode != SOLO and build != BUILDS["plus"]:
+        raise ValueError("LAN play requires the Plus build.")
     if not build.options:
         return []
 

@@ -12,7 +12,7 @@ work=$(mktemp -d build/launcher.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 wavemix=${FREE_DATA:-../holiday-free-data}/runtime/build32.sh
 if [ ! -f dist/WAVEMIX.DLL ] && [ -f "$wavemix" ]; then "$wavemix" dist; fi
-for program in HOLIDAY32HD.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
+for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     [ -f "dist/$program" ] || { echo "dist/$program is missing. Run make win32 first." >&2; exit 1; }
     cp "dist/$program" "$work/"
 done

@@ -18,8 +18,8 @@ Terms used in the game and its source.
 | Guard | A condition that must be true before a transition can be taken. |
 | Input | A value the model reads, such as a setting or the result of a routine it calls. |
 | Internal value | A value the model keeps between steps, such as a counter or the phase of a routine. |
-| LAN guest | The player connected to the host in the experimental Win32 HD build. |
-| LAN host | The machine that runs the multiplayer simulation in the experimental Win32 HD build. |
+| LAN guest | The player connected to the host in the experimental Plus build. |
+| LAN host | The machine that runs the multiplayer simulation in the experimental Plus build. |
 | Native evidence | A reference to the shipped program’s machine code or data. |
 | Output | A value the model writes for the surrounding code to use. |
 | Packed record | A Pascal record with fields laid out without alignment padding, used for fixed-format data and storage views. |

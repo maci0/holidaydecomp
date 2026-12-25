@@ -73,6 +73,6 @@
   {
     "file": "src/main/FRAMES.PAS",
     "verdict": "stateless",
-    "reason": "Win32 HD only. Draws figures between game ticks from copies of their slots. It changes no game state."
+    "reason": "Plus only. Draws figures between game ticks from copies of their slots. It changes no game state."
   }
 ]

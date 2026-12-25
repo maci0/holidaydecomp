@@ -37,7 +37,7 @@
   ],
   "notes": [
     "Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:70 and restores it at HOLIDAY.DPR:130.",
-    "Experimental: HD_WIN32 names the mutex 'Holiday Island', with ' HD' and ' Multiplayer' suffixes, or 'Holiday Island HD LAN Guest' for a LAN guest (HOLIDAY.DPR:56-59). BILINGUAL copies Application.Title into every form caption (HOLIDAY.DPR:112). MULTIPLAYER calls LANGAME.StopLanGame in the finally block.",
+    "Experimental: HD_WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:56-59). BILINGUAL copies Application.Title into every form caption (HOLIDAY.DPR:112). MULTIPLAYER calls LANGAME.StopLanGame in the finally block.",
     "The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window."
   ]
 }

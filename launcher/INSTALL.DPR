@@ -26,7 +26,7 @@ begin
   WriteLn;
   WriteLn('TARGET    a new folder for the game');
   WriteLn('/from     an original CD, its ISO image, an installed copy, or the free assets; repeat for several');
-  WriteLn('/programs the folder with HOLIDAY32HD.EXE, HOLIDAY32E.EXE, HOLIDAY32.EXE and WAVEMIX.DLL; default: this program''s');
+  WriteLn('/programs the folder with HOLIDAYPLUS.EXE, HOLIDAY32E.EXE, HOLIDAY32.EXE and WAVEMIX.DLL; default: this program''s');
   WriteLn('/TYPE     graphics, movies, sound, music, speech, rules or all; default: original if a /from has it');
   Halt(2);
 end;

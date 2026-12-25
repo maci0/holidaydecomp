@@ -1163,7 +1163,7 @@ begin
         SetBounds(Left, Top, MapPixelWidth, MapPixelHeight);
     end;
   except
-    MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island HD', MB_OK);
+    MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island Plus', MB_OK);
     Halt(1);
   end;
 {$ENDIF}

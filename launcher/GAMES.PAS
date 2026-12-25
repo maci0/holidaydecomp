@@ -11,7 +11,7 @@ const
   MaxFrameLimit = 1000;
 
 type
-  TBuild = (gbHD32, gbEnglish32, gbGerman32, gbEnglish16, gbGerman16);
+  TBuild = (gbPlus, gbEnglish32, gbGerman32, gbEnglish16, gbGerman16);
   TMode = (gmSolo, gmHost, gmJoin);
   TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
   TAssetTypes = set of TAssetType;
@@ -36,13 +36,13 @@ type
 
 const
   Builds: array[TBuild] of TBuildInfo = (
-    (FileName: 'HOLIDAY32HD.EXE'; Title: '32-bit HD'; Win32: True; Retail: False),
+    (FileName: 'HOLIDAYPLUS.EXE'; Title: 'Plus'; Win32: True; Retail: False),
     (FileName: 'HOLIDAY32E.EXE'; Title: '32-bit Classic, English'; Win32: True; Retail: True),
     (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic, German'; Win32: True; Retail: True),
     (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; Win32: False; Retail: True),
     (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; Win32: False; Retail: True));
-  { Until 0.26.0 LAN games had a program of their own. }
-  OldLanProgram = 'HOLIDAY32MP.EXE';
+  { Earlier names of the Plus program: for LAN games until 0.26.0, and until 0.30.0. }
+  OldPrograms: array[0..1] of string = ('HOLIDAY32MP.EXE', 'HOLIDAY32HD.EXE');
   AllAssets = [Low(TAssetType)..High(TAssetType)];
   { The free files of these types do not fit the original game. }
   ClassicOriginals = [atGraphics, atRules];
@@ -68,7 +68,7 @@ procedure FindFolders(const Base, Home: string; Added, Found: TStrings);
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
 { 32-bit Classic is the original game of one language and plays only the CD of that language. }
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
-function HasOldLan(const Folder: string): Boolean;
+function HasOldProgram(const Folder: string): Boolean;
 function BuildTitle(const Folder: string; Build: TBuild): string;
 function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
 { '' if the game can start, else what is missing. PrepareFolder supplies a missing setup.dat. }
@@ -118,7 +118,7 @@ function DefaultSettings: TSettings;
 begin
   Finalize(Result);
   FillChar(Result, SizeOf(Result), 0);
-  Result.Build := gbHD32;
+  Result.Build := gbPlus;
   Result.German := (GetUserDefaultLangID and $3FF) = LANG_GERMAN;
   Result.Fixes := True;
   Result.VSync := True;
@@ -134,7 +134,7 @@ end;
 function ReadBuild(Ini: TIniFile): TBuild;
 const
   { The numbers that 0.26.0 and earlier saved as Version. }
-  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD32, gbEnglish16, gbGerman16);
+  Old: array[0..5] of TBuild = (gbPlus, gbPlus, gbEnglish32, gbPlus, gbEnglish16, gbGerman16);
 var
   Name: string;
 begin
@@ -230,9 +230,13 @@ begin
     (ClassicOriginals <= Data.Original) and (Data.English = (Build = gbEnglish32));
 end;
 
-function HasOldLan(const Folder: string): Boolean;
+function HasOldProgram(const Folder: string): Boolean;
+var
+  I: Integer;
 begin
-  Result := (Folder <> '') and FileExists(WithSlash(Folder) + OldLanProgram);
+  Result := False;
+  for I := Low(OldPrograms) to High(OldPrograms) do
+    Result := Result or (Folder <> '') and FileExists(WithSlash(Folder) + OldPrograms[I]);
 end;
 
 function FileBytes(const FileName: string): Integer;
@@ -293,7 +297,7 @@ var
     HasGame: Boolean;
   begin
     if Found.IndexOf(Folder) >= 0 then Exit;
-    HasGame := HasOldLan(Folder);
+    HasGame := HasOldProgram(Folder);
     for Build := Low(TBuild) to High(TBuild) do HasGame := HasGame or HasBuild(Folder, Build);
     if HasGame and (DirectoryExists(WithSlash(Folder) + 'DATA') or FileExists(WithSlash(Folder) + 'setup.dat')) then
       Found.Add(Folder);

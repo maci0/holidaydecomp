@@ -57,22 +57,22 @@ begin
   Settings.German := True;
   Settings.Width := 1280;
   Settings.Height := 960;
-  Check(Arguments(Settings, gbHD32, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo');
-  Check(Arguments(Settings, gbHD32, gmHost, '') =
+  Check(Arguments(Settings, gbPlus, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo');
+  Check(Arguments(Settings, gbPlus, gmHost, '') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /skipintro /host', 'host');
-  Check(Copy(Arguments(Settings, gbHD32, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
-  Check(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2') =
+  Check(Copy(Arguments(Settings, gbPlus, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
+  Check(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
   Settings.PlayerName := 'Ben "B" M'#252'ller';
-  Check(Copy(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2'), 62, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
-  Check(Pos('name', Arguments(Settings, gbHD32, gmSolo, '')) = 0, 'no name in a solo game');
+  Check(Copy(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2'), 62, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
+  Check(Pos('name', Arguments(Settings, gbPlus, gmSolo, '')) = 0, 'no name in a solo game');
   Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
 end;
 
 procedure CheckSettings;
 const
-  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD32, gbEnglish16, gbGerman16);
+  Old: array[0..5] of TBuild = (gbPlus, gbPlus, gbEnglish32, gbPlus, gbEnglish16, gbGerman16);
 var
   Buffer: array[0..MAX_PATH] of Char;
   Name: string;
@@ -189,7 +189,7 @@ end;
 
 procedure CheckPrograms;
 const
-  Names: array[0..3] of string = ('HOLIDAY32HD.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
+  Names: array[0..3] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
   { 2020 as a DOS date. }
   Oldest = (2020 - 1980) shl 25;
 var
@@ -231,16 +231,16 @@ begin
     for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], MarkSizes[Asset]);
     MakeFile(Game + '\TEXTE\START.TXT', 5);
     for I := 0 to 1 do MakeFile(Game + '\' + Builds[TBuild(I)].FileName, 9);
-    Check(MissingPart(Game, gbHD32) = 'WAVEMIX.DLL', 'missing WAVEMIX.DLL');
+    Check(MissingPart(Game, gbPlus) = 'WAVEMIX.DLL', 'missing WAVEMIX.DLL');
     MakeFile(Game + '\WAVEMIX.DLL', 9);
-    Check(MissingPart(Game, gbHD32) = 'GRAFIK\FONT.BMP', 'a copy that stopped halfway');
+    Check(MissingPart(Game, gbPlus) = 'GRAFIK\FONT.BMP', 'a copy that stopped halfway');
     MakeFile(Game + '\GRAFIK\FONT.BMP', 9);
-    Check(MissingPart(Game, gbHD32) = '', 'game without setup.dat');
+    Check(MissingPart(Game, gbPlus) = '', 'game without setup.dat');
     PrepareFolder(Game);
-    Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbHD32) = ''), 'made setup.dat');
+    Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbPlus) = ''), 'made setup.dat');
     Check(DataTitle(GameData(Game)) = 'German CD', 'German data');
-    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbHD32, False), 'German CD on the LAN');
-    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbEnglish32, True), 'German CD and builds');
+    Check(HasLanguage(Game, gbPlus, True) and not HasLanguage(Game, gbPlus, False), 'German CD on the LAN');
+    Check(HasLanguage(Game, gbPlus, True) and not HasLanguage(Game, gbEnglish32, True), 'German CD and builds');
     Check(Fits(GameData(Game), gbGerman32) and not Fits(GameData(Game), gbEnglish32), 'classic of the German CD');
     Check(HasLanguage(Game, gbGerman32, True) and not HasLanguage(Game, gbGerman32, False), 'German classic language');
     MakeFile(Game + '\HOLIDAY32E.EXE', 9);
@@ -261,7 +261,7 @@ begin
     { The lower quality alone is enough. }
     RenameFile(Game + '\SOUND', Game + '\SOUNDLO');
     MakeFile(Game + '\SOUNDLO\BREMS8B.WAV', 18482);
-    Check((MissingPart(Game, gbHD32) = '') and (DataTitle(GameData(Game)) = 'German CD'), 'low quality sound');
+    Check((MissingPart(Game, gbPlus) = '') and (DataTitle(GameData(Game)) = 'German CD'), 'low quality sound');
     RenameFile(Game + '\SOUNDLO', Game + '\SOUND');
     MakeFile(Game + '\' + MarkNames[atSound], MarkSizes[atSound]);
     Installer.Offer(Game);
@@ -285,11 +285,11 @@ begin
     MakeFile(Game + '\UPGRADE\SZENARIO.TXT', 5);
     ForceDirectories(Game + '\SPRACHE1');
     Check(DataTitle(GameData(Game)) = 'English CD', 'English data');
-    Check(HasLanguage(Game, gbHD32, False) and not HasLanguage(Game, gbHD32, True), 'German speech without German texts');
+    Check(HasLanguage(Game, gbPlus, False) and not HasLanguage(Game, gbPlus, True), 'German speech without German texts');
     Check(SourceKind(Game) = Ord(skEnglish), 'English source');
     MakeFile(Game + '\DEUTSCH\START.TXT', 5);
     Check(DataTitle(GameData(Game)) = 'both CDs', 'data of both CDs');
-    Check(HasLanguage(Game, gbHD32, False) and HasLanguage(Game, gbHD32, True), 'two languages');
+    Check(HasLanguage(Game, gbPlus, False) and HasLanguage(Game, gbPlus, True), 'two languages');
     Check(Fits(GameData(Game), gbEnglish32) and not Fits(GameData(Game), gbGerman32), 'classic of the English CD');
     Check(HasLanguage(Game, gbEnglish32, False) and not HasLanguage(Game, gbEnglish32, True), 'English classic language');
     Check(SourceKind(Game) = Ord(skEnglish), 'source of both CDs');
@@ -302,11 +302,11 @@ begin
     Check(SourceKind(Game) = -1, 'a mix is no source');
     for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], 100);
     Check(DataTitle(GameData(Game)) = 'free assets', 'free data');
-    Check((MissingPart(Game, gbHD32) = '') and (MissingPart(Game, gbEnglish32) = 'files of the English CD'),
+    Check((MissingPart(Game, gbPlus) = '') and (MissingPart(Game, gbEnglish32) = 'files of the English CD'),
       'classic needs original data');
     Check(SourceKind(Game) = Ord(skFree), 'free source');
     SysUtils.DeleteFile(Game + '\' + MarkNames[atMusic]);
-    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbHD32) = MarkNames[atMusic]), 'incomplete data');
+    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbPlus) = MarkNames[atMusic]), 'incomplete data');
     { The original installer leaves files on the CD. }
     MakeFile(Base + '\two\setup.dat', 0);
     with TStringList.Create do
@@ -322,12 +322,15 @@ begin
     Check(BuildTitle(Base + '\two', gbGerman16) = '16-bit Classic, English', 'English retail program');
     Check(HasLanguage(Base + '\two', gbGerman16, False) and not HasLanguage(Base + '\two', gbGerman16, True),
       'English retail language');
-    { A LAN game of 0.26.0. }
-    MakeFile(Base + '\lan\' + OldLanProgram, 9);
+    { Games of 0.26.0 and 0.30.0 whose program had another name. }
+    MakeFile(Base + '\lan\' + OldPrograms[0], 9);
     MakeFile(Base + '\lan\setup.dat', 9);
+    MakeFile(Base + '\hd\' + OldPrograms[1], 9);
+    MakeFile(Base + '\hd\setup.dat', 9);
+    Check(HasOldProgram(Base + '\hd') and not HasOldProgram(Game), 'program with an old name');
     Added.Add(Base + '\one');
     FindFolders(Base, Base, Added, Found);
-    Check((Found.Count = 3) and (Found.IndexOf(Base + '\lan') >= 0) and (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
+    Check((Found.Count = 4) and (Found.IndexOf(Base + '\hd') >= 0) and (Found.IndexOf(Base + '\lan') >= 0) and (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
   finally
     Installer.Free;
     Found.Free;
@@ -390,7 +393,7 @@ procedure CheckProtocol;
 var
   Protocol: string;
 begin
-  Protocol := LanProtocol('HOLIDAY32HD.EXE');
+  Protocol := LanProtocol('HOLIDAYPLUS.EXE');
   Check((Length(Protocol) = 8) and (Copy(Protocol, 1, 5) = 'HILAN') and (StrToIntDef(Copy(Protocol, 6, 3), 0) > 0), 'LAN protocol');
   try
     LanProtocol('WAVEMIX.DLL');

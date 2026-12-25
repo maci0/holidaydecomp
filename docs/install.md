@@ -1,6 +1,6 @@
 # Assemble a German game directory
 
-For the 32-bit HD game (CD, ISO or free assets), see [Install and play](play.md). Steps below assemble the 16-bit retail German edition with unmodified media.
+For the Plus game (CD, ISO or free assets), see [Install and play](play.md). Steps below assemble the 16-bit retail German edition with unmodified media.
 
 On the [Linux build host](../README.md), build `dist/HOLIDAY.EXE` and supply German media plus verified `WAVEMIX.DLL` from a local install (`bsdtar` required for ISO input). Choose a new or empty destination whose parent exists:
 
@@ -25,9 +25,9 @@ H
 
 This resolves paths relative to the working directory with high-quality movies and wave audio. Run from the installed directory in a Win16-compatible environment; assembly neither launches the game nor alters the host. The German CD lacks English speech directories, extra ending movies and Upgrade resources (e.g. `DATWIN1D.BMP`); the installer flags this for an English EXE.
 
-## Assemble a German Win32 HD directory
+## Assemble a German Plus directory
 
-Build `dist/HOLIDAY32HD.EXE` via `make win32`. Copy it and a compatible [PE32 WaveMix runtime](build.md#build-holiday-island-hd) into a writable directory with unmodified German CD folders:
+Build `dist/HOLIDAYPLUS.EXE` via `make win32`. Copy it and a compatible [PE32 WaveMix runtime](build.md#build-holiday-island-plus) into a writable directory with unmodified German CD folders:
 
 ```text
 DATA FILMHI FILMLO GRAFIK MAPS MUSIK SOUND SOUNDLO
