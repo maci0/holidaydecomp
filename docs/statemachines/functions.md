@@ -113,14 +113,12 @@ Game functions cited as the source of a machine.
 | `HasPlayerLostScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `HasPlayerWonScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `HeardAt` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
-| `HideHighScoreWindow` | [Options window and modal children](machines/ui/ui-options.md) | source |
 | `HOLIDAY` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `HOLIDAY` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `HOLIDAY` | [HOLIDAY.DPR program block: single instance, form creation, Run](machines/app/app-program-entry.md) | source |
 | `InitializeCommonTextResources` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `InitializeCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
 | `InitializeConstructionFootprint` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
-| `InitializeContextHintWindow` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `InitializeGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `InitializeGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
 | `InitializeGameSubsystems` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
@@ -195,7 +193,6 @@ Game functions cited as the source of a machine.
 | `RefreshCompassModeSelection` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `RefreshFinanceTotalsIfVisible` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `ReleaseCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
-| `ReleaseContextHintBitmap` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `ReleaseGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseGameSession` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseGameSession` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
@@ -246,10 +243,7 @@ Game functions cited as the source of a machine.
 | `ShareCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (Plus only) | source |
 | `ShowBuildMenuForActiveTool` | [Build menu](machines/ui/ui-build-menu.md) | source |
 | `ShowBuildMenuForActiveTool` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
-| `ShowContextHint` | [Context hint display](machines/ui/ui-context-hints.md) | source |
-| `ShowContextHint` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
-| `ShowHighScoreWindow` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `ShowLanOutcome` | [Company control](machines/network/lan-control.md) (Plus only) | source |
 | `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
@@ -345,6 +339,10 @@ Game functions cited as the source of a machine.
 | `THauptschirm.NSScrollBildMouseDown` | [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md) | source |
 | `THauptschirm.NSScrollbildMouseMove` | [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md) | source |
 | `THauptschirm.NSScrollBildMouseUp` | [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md) | source |
+| `THelpform.InitializeContextHintWindow` | [Context hint display](machines/ui/ui-context-hints.md) | source |
+| `THelpform.ReleaseContextHintBitmap` | [Context hint display](machines/ui/ui-context-hints.md) | source |
+| `THelpform.ShowContextHint` | [Context hint display](machines/ui/ui-context-hints.md) | source |
+| `THelpform.ShowContextHint` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `THighScoreBackButton.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `THighScoreCategory0Toggle.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `THighScoreCategory10Toggle.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
@@ -361,6 +359,8 @@ Game functions cited as the source of a machine.
 | `THighScoreCategory9Toggle.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `THighScoreClearButton.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `THighScoreCloseButton.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
+| `Thighscoreform.HideHighScoreWindow` | [Options window and modal children](machines/ui/ui-options.md) | source |
+| `Thighscoreform.ShowHighScoreWindow` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `THintergrund.FilmPanelClick` | [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md) | source |
 | `THintergrund.FormKeyDown` | [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md) | source |
 | `THintergrund.FormKeyDown` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |

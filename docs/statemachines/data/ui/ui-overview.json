@@ -50,7 +50,7 @@
     },
     {
       "file": "src/main/HELP.PAS",
-      "function": "ShowContextHint",
+      "function": "THelpform.ShowContextHint",
       "basis": "source"
     },
     {
@@ -304,7 +304,7 @@
       "from": "main-map",
       "to": "context-hints",
       "doc": "Request a caption from the context hint form.",
-      "src": "HELP.PAS:70",
+      "src": "HELP.PAS:71",
       "event": "visit-context-hints"
     },
     {
@@ -332,7 +332,7 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1776",
+      "src": "SCHIRM.PAS:1778",
       "event": "visit-main-shortcuts"
     },
     {

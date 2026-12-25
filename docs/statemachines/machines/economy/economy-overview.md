@@ -47,7 +47,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1415`](../../../../src/main/SCHIRM.PAS#L1415) |
+| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1417`](../../../../src/main/SCHIRM.PAS#L1417) |
 | 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2173`](../../../../src/main/ABRECHNE.PAS#L2173) |
 | 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:278`](../../../../src/main/AUKTION.PAS#L278) |
 | 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:221`](../../../../src/main/AUKTION.PAS#L221) |

@@ -81,11 +81,11 @@ stateDiagram-v2
 | 5 | Main map | visit-options |  | Options | Open Options and acquire control of other windows. |  |  | [`OPTIONEN.PAS:579`](../../../../src/main/OPTIONEN.PAS#L579) |
 | 6 | Options | visit-high-scores |  | High scores | Open high scores from Options. |  |  | [`OPTIONEN.PAS:242`](../../../../src/main/OPTIONEN.PAS#L242) |
 | 7 | Options | visit-credits |  | Credits | Create the credits panel from Options. |  |  | [`OPTIONEN.PAS:254`](../../../../src/main/OPTIONEN.PAS#L254) |
-| 8 | Main map | visit-context-hints |  | Context hints | Request a caption from the context hint form. |  |  | [`HELP.PAS:70`](../../../../src/main/HELP.PAS#L70) |
+| 8 | Main map | visit-context-hints |  | Context hints | Request a caption from the context hint form. |  |  | [`HELP.PAS:71`](../../../../src/main/HELP.PAS#L71) |
 | 9 | Main map | visit-compass |  | Compass | Expand the compass using the selected main toggle. |  |  | [`SCHIRM.PAS:233`](../../../../src/main/SCHIRM.PAS#L233) |
 | 10 | Main map | visit-vertical-scrollbar |  | Vertical scrollbar | Dispatch a left press to the vertical map scrollbar. |  |  | [`SCHIRM.PAS:632`](../../../../src/main/SCHIRM.PAS#L632) |
 | 11 | Main map | visit-common-text |  | Common text | Load the shared caption and hint resources. |  |  | [`COMMONTX.PAS:82`](../../../../src/main/COMMONTX.PAS#L82) |
-| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1776`](../../../../src/main/SCHIRM.PAS#L1776) |
+| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1778`](../../../../src/main/SCHIRM.PAS#L1778) |
 | 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1301`](../../../../src/main/SCHIRM.PAS#L1301) |
 
 ## Events
@@ -119,7 +119,7 @@ stateDiagram-v2
 | `TOptionenform.ShowOptionsWindow` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
 | `TOptionsScoresButton.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
 | `TOptionsCreditsButton.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
-| `ShowContextHint` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
+| `THelpform.ShowContextHint` | Object Pascal source |  | [`HELP.PAS`](../../../../src/main/HELP.PAS) |
 | `TMainCompassToggle.Activate` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `THauptschirm.NSScrollBildMouseDown` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `InitializeCommonTextResources` | Object Pascal source |  | [`COMMONTX.PAS`](../../../../src/main/COMMONTX.PAS) |

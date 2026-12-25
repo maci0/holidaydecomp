@@ -94,7 +94,7 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1415"
+      "src": "SCHIRM.PAS:1417"
     },
     {
       "from": "accounting-tick",

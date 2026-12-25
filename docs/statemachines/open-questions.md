@@ -40,7 +40,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Retail German and English Win16 builds are the reference. Experimental HD, HD_WIN32, BILINGUAL and MULTIPLAYER builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.
 - Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.
-- The exit menu is shown from the file menu (DATMENU.PAS:874, DATMENU.PAS:908, DATMENU.PAS:1327) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
+- The exit menu is shown from the file menu (DATMENU.PAS:828, DATMENU.PAS:862, DATMENU.PAS:1281) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
 - The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer.
 
 ### [HOLIDAY.DPR program block: single instance, form creation, Run](machines/app/app-program-entry.md)
@@ -271,7 +271,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1514), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:666) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1559).
 - Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1056). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1929); see plane-landing and road-traffic-step.
-- The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:227). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1448).
+- The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:227). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1450).
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
@@ -290,7 +290,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:139). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1848) and DATEN.ArmTimedEvent (DATEN.PAS:1836) instead (SCHIRM.PAS:1399). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1848) and DATEN.ArmTimedEvent (DATEN.PAS:1836) instead (SCHIRM.PAS:1401). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -318,7 +318,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2232); the simulator folds them into the segment-end transition.
 - In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2136), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1059).
-- The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1448).
+- The experimental MULTIPLAYER build skips the whole step on LAN guests (SCHIRM.PAS:1450).
 
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
 
@@ -328,7 +328,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1848) and DATEN.ArmTimedEvent (DATEN.PAS:1836) instead (SCHIRM.PAS:1399). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1848) and DATEN.ArmTimedEvent (DATEN.PAS:1836) instead (SCHIRM.PAS:1401). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:188) reads the same row format from another path; the caller is outside this slice.

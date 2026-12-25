@@ -35,7 +35,7 @@
     },
     {
       "file": "src/main/HIGHSCOR.PAS",
-      "function": "HideHighScoreWindow",
+      "function": "Thighscoreform.HideHighScoreWindow",
       "basis": "source"
     },
     {
@@ -216,7 +216,7 @@
       "from": "scores",
       "to": "options",
       "doc": "Re-enable Options when closing scores with ReturnToOptions set.",
-      "src": "HIGHSCOR.PAS:179",
+      "src": "HIGHSCOR.PAS:178",
       "event": "return-from-scores"
     },
     {

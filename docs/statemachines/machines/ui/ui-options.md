@@ -51,7 +51,7 @@ stateDiagram-v2
 | 2 | Options | close-options |  | Closed | Use the corner button to close Options and resume gameplay. |  | `TOptionenform.CloseOptionsWindow` | [`OPTIONEN.PAS:228`](../../../../src/main/OPTIONEN.PAS#L228) |
 | 3 | Options | open-scores |  | Scores | Show high scores, mark Options as the return window and disable it. |  | `HIGHSCOR.ShowHighScoreWindow` | [`OPTIONEN.PAS:243`](../../../../src/main/OPTIONEN.PAS#L243) |
 | 4 | Options | open-credits |  | Credits | Create and show credits, which disables the options form. |  | `TCreditform.Create` `CREDIT.ShowCredits` | [`OPTIONEN.PAS:254`](../../../../src/main/OPTIONEN.PAS#L254) |
-| 5 | Scores | return-from-scores |  | Options | Re-enable Options when closing scores with ReturnToOptions set. |  |  | [`HIGHSCOR.PAS:179`](../../../../src/main/HIGHSCOR.PAS#L179) |
+| 5 | Scores | return-from-scores |  | Options | Re-enable Options when closing scores with ReturnToOptions set. |  |  | [`HIGHSCOR.PAS:178`](../../../../src/main/HIGHSCOR.PAS#L178) |
 | 6 | Credits | return-from-credits |  | Options | Re-enable Options as the credits window closes. |  |  | [`CREDIT.PAS:100`](../../../../src/main/CREDIT.PAS#L100) |
 | 7 | Options | ownership-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 1`<br>`rating = 0` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:530`](../../../../src/main/OPTIONEN.PAS#L530) |
 | 8 | Options | rating-overlay |  | Options | Set the chosen map overlay, clear the competing toggles and redraw the main map. | `ownership = 0`<br>`rating = 1` | `ClearSelection on the other toggles` `SCHIRM.RedrawMainMap` `Hauptbild.Refresh` | [`OPTIONEN.PAS:544`](../../../../src/main/OPTIONEN.PAS#L544) |
@@ -88,7 +88,7 @@ stateDiagram-v2
 | `TOptionsCloseButton.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
 | `TOptionsScoresButton.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
 | `TOptionsCreditsButton.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
-| `HideHighScoreWindow` | Object Pascal source |  | [`HIGHSCOR.PAS`](../../../../src/main/HIGHSCOR.PAS) |
+| `Thighscoreform.HideHighScoreWindow` | Object Pascal source |  | [`HIGHSCOR.PAS`](../../../../src/main/HIGHSCOR.PAS) |
 | `TCreditform.CloseCredits` | Object Pascal source |  | [`CREDIT.PAS`](../../../../src/main/CREDIT.PAS) |
 | `TOptionsOwnershipOverlayToggle.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
 | `TOptionsRatingOverlayToggle.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |

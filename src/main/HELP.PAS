@@ -13,9 +13,6 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
   UIBASE;
 {$ENDIF}
 
-procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
-procedure ReleaseContextHintBitmap(HintForm: PImageBitmapFormView);
-procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
 procedure CollapseControlHeight(const Control: TControl);
 
 type
@@ -24,6 +21,10 @@ type
   private
     HintBitmap: TBitmap;
     HintKind: ShortInt;
+  public
+    procedure InitializeContextHintWindow;
+    procedure ReleaseContextHintBitmap;
+    procedure ShowContextHint(X, Y: Integer; Kind: ShortInt);
   end;
 
 implementation
@@ -37,52 +38,52 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00083d02 }
-procedure InitializeContextHintWindow(HintForm: PImageBitmapFormView);
+procedure THelpform.InitializeContextHintWindow;
 begin
-  THelpform(HintForm).HintBitmap := Graphics.TBitmap.Create;
-  THelpform(HintForm).HintBitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
-  with THelpform(HintForm).Bild do
+  HintBitmap := Graphics.TBitmap.Create;
+  HintBitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
+  with Bild do
   begin
     Top := 0;
     Left := 0;
     Width := 150;
     Height := 16;
   end;
-  TForm(HintForm).Width := 150;
+  Width := 150;
 {$IFDEF HD}
-  PrepareScaledBitmap(THelpform(HintForm).Bild);
-  ScaleImage(THelpform(HintForm).Bild);
-  TForm(HintForm).Width := THelpform(HintForm).Bild.Width;
+  PrepareScaledBitmap(Bild);
+  ScaleImage(Bild);
+  Width := Bild.Width;
 {$ENDIF}
-  TForm(HintForm).Height := 0;
-  TForm(HintForm).Show;
+  Height := 0;
+  Show;
 end;
 
 { ADDRESS: MAIN 0x00083db1 }
-procedure ReleaseContextHintBitmap(HintForm: PImageBitmapFormView);
+procedure THelpform.ReleaseContextHintBitmap;
 begin
-  THelpform(HintForm).HintBitmap.Free;
+  HintBitmap.Free;
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
-procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var HintForm: TImageBitmapFormView);
+procedure THelpform.ShowContextHint(X, Y: Integer; Kind: ShortInt);
 begin
-  if (TForm(@HintForm).Height = 0) or (THelpform(@HintForm).HintKind <> Kind) then
+  if (Height = 0) or (HintKind <> Kind) then
   begin
-    THelpform(@HintForm).HintKind := Kind;
+    HintKind := Kind;
 {$IFDEF HD}
-    LogicalCanvas(THelpform(@HintForm).Bild).Draw(0, 0, THelpform(@HintForm).HintBitmap);
+    LogicalCanvas(Bild).Draw(0, 0, HintBitmap);
 {$ELSE}
-    THelpform(@HintForm).Bild.Canvas.Draw(0, 0, THelpform(@HintForm).HintBitmap);
+    Bild.Canvas.Draw(0, 0, HintBitmap);
 {$ENDIF}
-    GFX.DrawBitmapText(THelpform(@HintForm).Bild, 9, 0, 1, 150, 1, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, 9, 0, 1, 150, 1, TextAlignCenter,
       DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
-    TForm(@HintForm).Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) -
-      {$IFDEF HD}THelpform(@HintForm).Bild.Height{$ELSE}16{$ENDIF})));
-    TForm(@HintForm).Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth) - TForm(@HintForm).Width)));
-    TForm(@HintForm).Enabled := False;
-    TForm(@HintForm).Height := {$IFDEF HD}THelpform(@HintForm).Bild.Height{$ELSE}16{$ENDIF};
-    TControl(@HintForm).BringToFront;
+    Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) -
+      {$IFDEF HD}Bild.Height{$ELSE}16{$ENDIF})));
+    Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth) - Width)));
+    Enabled := False;
+    Height := {$IFDEF HD}Bild.Height{$ELSE}16{$ENDIF};
+    BringToFront;
   end;
   DATEN.UnusedHelpSetting := 10;
 end;

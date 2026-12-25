@@ -1322,11 +1322,11 @@ begin
 {$ENDIF}
             FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
-            HELP.ShowContextHint(ItemBounds^[FinanceItem].Left{$IFDEF HD} * UIScale{$ENDIF} +
+            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+              ItemBounds^[FinanceItem].Left{$IFDEF HD} * UIScale{$ENDIF} +
                  Menu.Left + TControl(@Prefix[0]).Left,
               ItemBounds^[FinanceItem].Bottom{$IFDEF HD} * UIScale{$ENDIF} +
-                 TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem],
-              DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+                 TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem]);
             TWinControl(@Prefix[0]).SetFocus;
             Found := True;
             Break;
@@ -1348,12 +1348,12 @@ begin
 {$ENDIF}
             OverviewItem, UEMAP2.POverviewWindowView(@FormFields[1])^) <> 0 then
           begin
-            HELP.ShowContextHint(
+            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF HD} * UIScale{$ENDIF} +
                  TImage(MenuImage).Left + TControl(@FormFields[1]).Left,
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} +
                  TControl(@FormFields[1]).Top + TImage(MenuImage).Top,
-              Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+              Hints.Overview[OverviewItem]);
             TWinControl(@FormFields[1]).SetFocus;
             Found := True;
             Break;
@@ -1376,12 +1376,14 @@ begin
         if MainMenuItem <> BAUMENU.NoMainMenuItem then
         begin
 {$IFDEF HD}
-          HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left * UIScale + Left + ButtonImage.Left,
+          HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+            DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left * UIScale + Left + ButtonImage.Left,
             Top + Hauptbild.Top,
 {$ELSE}
-          HELP.ShowContextHint(DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
+          HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+            DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
 {$ENDIF}
-            Hints.Main[MainMenuItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
+            Hints.Main[MainMenuItem]);
           SetFocus;
           Found := True;
         end;

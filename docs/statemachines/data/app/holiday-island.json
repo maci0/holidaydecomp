@@ -180,14 +180,14 @@
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1407",
+      "src": "SCHIRM.PAS:1409",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1407",
+      "src": "SCHIRM.PAS:1409",
       "from": "world"
     },
     {

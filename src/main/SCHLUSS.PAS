@@ -177,7 +177,7 @@ procedure TEndingScoresButton.Activate;
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
   EndingWindow.Enabled := False;
-  HIGHSCOR.ShowHighScoreWindow(DATMENU.PHighScoreFormView(MAP.HighscoreFormPtr)^);
+  HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;
 end;
 
 { ADDRESS: MAIN 0x000d01df }

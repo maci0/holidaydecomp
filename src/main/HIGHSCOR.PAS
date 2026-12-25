@@ -66,20 +66,6 @@ type
     procedure Activate; virtual;
   end;
 
-procedure SortAndSaveHighScoreTables(UnusedWindow: Pointer);
-procedure HideHighScoreWindow(var Window: THighScoreFormView);
-procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt; Window: Pointer);
-procedure RedrawHighScoreRows(Window: Pointer);
-procedure ReadHighScoreFiles(UnusedWindow: Pointer);
-procedure WriteHighScoreFiles(UnusedWindow: Pointer);
-procedure ShowHighScoreWindow(var Window: THighScoreFormView);
-procedure LoadHighScoreCaptions(UnusedWindow: Pointer);
-procedure InitializeHighScoreWindow(var Window: THighScoreFormView);
-procedure ReleaseHighScoreWindowBitmaps(Window: PHighScoreFormView);
-procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
-procedure InitializeHighScoreResources(Window: Pointer);
-
-type
   Thighscoreform = class(TForm)
     Bild: TImage;
   private
@@ -107,7 +93,20 @@ type
     Category13Toggle: THighScoreCategory13Toggle;
 {$ENDIF}
     HighScoreBackgroundBitmap: Graphics.TBitmap;
+  public
     ReturnToOptions: Byte;
+    procedure SortAndSaveHighScoreTables;
+    procedure HideHighScoreWindow;
+    procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt);
+    procedure RedrawHighScoreRows;
+    procedure ReadHighScoreFiles;
+    procedure WriteHighScoreFiles;
+    procedure ShowHighScoreWindow;
+    procedure LoadHighScoreCaptions;
+    procedure InitializeHighScoreWindow;
+    procedure ReleaseHighScoreWindowBitmaps;
+    procedure ReleaseHighScoreResources;
+    procedure InitializeHighScoreResources;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -126,7 +125,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MA
 
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
-procedure SortAndSaveHighScoreTables(UnusedWindow: Pointer);
+procedure Thighscoreform.SortAndSaveHighScoreTables;
 var
   SwapScore: LongInt;
   SwapText: string;
@@ -165,49 +164,49 @@ begin
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex + 1, CategoryIndex].RecordedDateText := SwapText;
         end;
-  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).WriteHighScoreFiles;
 end;
 
 { ADDRESS: ENGLISH 0x000d0412 }
 { ADDRESS: MAIN 0x00081b5c }
-procedure HideHighScoreWindow(var Window: THighScoreFormView);
+procedure Thighscoreform.HideHighScoreWindow;
 begin
   TControl(MAP.EndingFormPtr).Enabled := True;
-  if Thighscoreform(@Window).ReturnToOptions <> 0 then
+  if ReturnToOptions <> 0 then
   begin
-    Thighscoreform(@Window).ReturnToOptions := 0;
+    ReturnToOptions := 0;
     TControl(MAP.OptionsFormSlot.FormPtr).Enabled := True;
   end;
   TControl(HighscoreFormPtr).Enabled := False;
-  TForm(@Window).Hide;
+  Hide;
 end;
 
 { ADDRESS: ENGLISH 0x000d045b }
 { ADDRESS: MAIN 0x00081ba5 }
 procedure THighScoreBackButton.Activate;
 begin
-  HideHighScoreWindow(PHighScoreFormView(HighscoreFormPtr)^);
-  ReleaseHighScoreWindowBitmaps(PHighScoreFormView(@PByteValue(HighscoreFormPtr)^));
+  Thighscoreform(HighscoreFormPtr).HideHighScoreWindow;
+  Thighscoreform(HighscoreFormPtr).ReleaseHighScoreWindowBitmaps;
 end;
 
 { ADDRESS: ENGLISH 0x000d0478 }
 { ADDRESS: MAIN 0x00081bc2 }
 procedure THighScoreCloseButton.Activate;
 begin
-  HideHighScoreWindow(PHighScoreFormView(HighscoreFormPtr)^);
-  ReleaseHighScoreWindowBitmaps(PHighScoreFormView(@PByteValue(HighscoreFormPtr)^));
+  Thighscoreform(HighscoreFormPtr).HideHighScoreWindow;
+  Thighscoreform(HighscoreFormPtr).ReleaseHighScoreWindowBitmaps;
 end;
 
 { ADDRESS: ENGLISH 0x000d0495 }
 { ADDRESS: MAIN 0x00081bdf }
-procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt; Window: Pointer);
+procedure Thighscoreform.RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt);
 begin
   SelectedHighScoreCategory := DATEN.ScenarioStateFlags[0];
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
-  SortAndSaveHighScoreTables(@PByteValue(Window)^);
+  SortAndSaveHighScoreTables;
 end;
 
 { ADDRESS: ENGLISH 0x000d055d }
@@ -223,37 +222,37 @@ begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
   end;
-  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).WriteHighScoreFiles;
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d05ff }
 { ADDRESS: MAIN 0x00081d49 }
-procedure RedrawHighScoreRows(Window: Pointer);
+procedure Thighscoreform.RedrawHighScoreRows;
 var
   UnusedFrameWord: Word;
   RowIndex: Integer;
 begin
 {$IFDEF HD}
-  WinProcs.BitBlt(LogicalCanvas(Thighscoreform(Window).Bild).Handle, 0, 48, 640, 160,
+  WinProcs.BitBlt(LogicalCanvas(Bild).Handle, 0, 48, 640, 160,
 {$ELSE}
-  WinProcs.BitBlt(Thighscoreform(Window).Bild.Canvas.Handle, 0, 48, 640, 160,
+  WinProcs.BitBlt(Bild.Canvas.Handle, 0, 48, 640, 160,
 {$ENDIF}
-    Thighscoreform(Window).HighScoreBackgroundBitmap.Canvas.Handle, 0, 48, SRCCOPY);
+    HighScoreBackgroundBitmap.Canvas.Handle, 0, 48, SRCCOPY);
   for RowIndex := 0 to 9 do
   begin
     if RowIndex <> 9 then
-      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+      GFX.DrawBitmapText(Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
         IntToStr(RowIndex + 1))
     else
-      GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter, '...');
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 128, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+      GFX.DrawBitmapText(Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter, '...');
+    GFX.DrawBitmapText(Bild, 9, 128, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 256, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, 9, 256, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 384, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, 9, 384, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       IntToStr(PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-    GFX.DrawBitmapText(Thighscoreform(Window).Bild, 9, 512, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, 9, 512, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
   end;
 end;
@@ -284,7 +283,7 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0961 }
@@ -313,7 +312,7 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0ad4 }
@@ -342,7 +341,7 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0c47 }
@@ -371,7 +370,7 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0dba }
@@ -400,7 +399,7 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d0f2d }
@@ -429,7 +428,7 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 {$IFDEF ENGLISH}
@@ -449,7 +448,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 8;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d1213 }
@@ -468,7 +467,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 9;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d1386 }
@@ -487,7 +486,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 10;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d14f9 }
@@ -506,7 +505,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 11;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d166c }
@@ -525,7 +524,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 12;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d17df }
@@ -544,7 +543,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   SelectedHighScoreCategory := 13;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 {$ENDIF}
 
@@ -574,12 +573,12 @@ begin
 {$ENDIF}
 {$ENDIF}
   SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
+  Thighscoreform(HighscoreFormPtr).RedrawHighScoreRows;
 end;
 
 { ADDRESS: ENGLISH 0x000d1adf }
 { ADDRESS: MAIN 0x000824a8 }
-procedure ReadHighScoreFiles(UnusedWindow: Pointer);
+procedure Thighscoreform.ReadHighScoreFiles;
 var
   ScoreFile: file;
   IoStatus: Integer;
@@ -596,7 +595,7 @@ begin
   FileMode := fmOpenRead or fmShareDenyWrite;
   try
 {$ENDIF}
-  Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
+  System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Reset(ScoreFile, 1);
 {$IFDEF ENGLISH}
   BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
@@ -604,7 +603,7 @@ begin
   BlockRead(ScoreFile, PByteValue(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
-  Close(ScoreFile);
+  System.Close(ScoreFile);
 {$IFDEF ENGLISH}
   for RowIndex := 0 to 9 do
   begin
@@ -620,11 +619,11 @@ begin
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
+  System.Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
   Reset(ScoreFile, 1);
   BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
-  Close(ScoreFile);
+  System.Close(ScoreFile);
   for RowIndex := 0 to 9 do
   begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 8] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 1];
@@ -648,7 +647,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d1e08 }
 { ADDRESS: MAIN 0x00082517 }
-procedure WriteHighScoreFiles(UnusedWindow: Pointer);
+procedure Thighscoreform.WriteHighScoreFiles;
 var
   ScoreFile: file;
   IoStatus: Integer;
@@ -669,7 +668,7 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 6];
   end;
 {$ENDIF}
-  Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
+  System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Rewrite(ScoreFile, 1);
 {$IFDEF ENGLISH}
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
@@ -677,7 +676,7 @@ begin
   BlockWrite(ScoreFile, PByteValue(MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
-  Close(ScoreFile);
+  System.Close(ScoreFile);
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
   if not MAP.GermanRetailMedia then
@@ -692,11 +691,11 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 5] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 12];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex, 6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex, 13];
   end;
-  Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
+  System.Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
   Rewrite(ScoreFile, 1);
   BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
-  Close(ScoreFile);
+  System.Close(ScoreFile);
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
@@ -706,73 +705,73 @@ end;
 
 { ADDRESS: ENGLISH 0x000d2117 }
 { ADDRESS: MAIN 0x00082579 }
-procedure ShowHighScoreWindow(var Window: THighScoreFormView);
+procedure Thighscoreform.ShowHighScoreWindow;
 begin
-  InitializeHighScoreWindow(Window);
-  TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
-  TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
+  InitializeHighScoreWindow;
+  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
 {$IFDEF HD}
-  LogicalCanvas(Thighscoreform(@Window).Bild).Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
+  LogicalCanvas(Bild).Draw(0, 0, HighScoreBackgroundBitmap);
 {$ELSE}
-  Thighscoreform(@Window).Bild.Canvas.Draw(0, 0, Thighscoreform(@Window).HighScoreBackgroundBitmap);
+  Bild.Canvas.Draw(0, 0, HighScoreBackgroundBitmap);
 {$ENDIF}
-  Thighscoreform(@Window).CloseButton.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).BackButton.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).ClearButton.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category1Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category2Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category3Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category4Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category5Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category6Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category0Toggle.Enable(Thighscoreform(@Window).Bild);
+  CloseButton.Enable(Bild);
+  BackButton.Enable(Bild);
+  ClearButton.Enable(Bild);
+  Category1Toggle.Enable(Bild);
+  Category2Toggle.Enable(Bild);
+  Category3Toggle.Enable(Bild);
+  Category4Toggle.Enable(Bild);
+  Category5Toggle.Enable(Bild);
+  Category6Toggle.Enable(Bild);
+  Category0Toggle.Enable(Bild);
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Thighscoreform(@Window).Category8Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category9Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category10Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category11Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category12Toggle.Enable(Thighscoreform(@Window).Bild);
-  Thighscoreform(@Window).Category13Toggle.Enable(Thighscoreform(@Window).Bild);
+  Category8Toggle.Enable(Bild);
+  Category9Toggle.Enable(Bild);
+  Category10Toggle.Enable(Bild);
+  Category11Toggle.Enable(Bild);
+  Category12Toggle.Enable(Bild);
+  Category13Toggle.Enable(Bild);
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 1, 16, 0, 624, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 1, 16, 0, 624, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 9, 0,
+  GFX.DrawBitmapText(Bild, 9, 0,
     {$IFDEF ENGLISH}{$IFDEF HD_WIN32}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}214{$ENDIF}{$ELSE}220{$ENDIF},
     640, 0, TextAlignCenter, PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 0, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 11, 0, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 128, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 11, 128, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[12]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 256, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 11, 256, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[13]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 384, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 11, 384, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[14]);
-  GFX.DrawBitmapText(Thighscoreform(@Window).Bild, 11, 512, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 11, 512, 32, 128, 0, TextAlignCenter,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15]);
-  RedrawHighScoreRows(@Window);
-  Thighscoreform(@Window).Bild.Refresh;
+  RedrawHighScoreRows;
+  Bild.Refresh;
   TForm(MAP.HighscoreFormPtr).Show;
-  TForm(@Window).Enabled := True;
-  Thighscoreform(@Window).ReturnToOptions := 0;
+  Enabled := True;
+  ReturnToOptions := 0;
 end;
 
 { ADDRESS: ENGLISH 0x000d2493 }
 { ADDRESS: MAIN 0x0008284c }
-procedure LoadHighScoreCaptions(UnusedWindow: Pointer);
+procedure Thighscoreform.LoadHighScoreCaptions;
 var
-  CaptionFile: Text;
+  CaptionFile: System.Text;
   Line: string;
   IoStatus: Integer;
 begin
   {$I-}
-  Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
+  System.Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
@@ -807,13 +806,13 @@ begin
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
   IoStatus := IOResult;
-  Close(CaptionFile);
+  System.Close(CaptionFile);
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'highsco2.txt');
+  System.Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'highsco2.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0] := Line;
@@ -828,7 +827,7 @@ begin
   ReadLn(CaptionFile, Line);
   PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5] := Line;
   IoStatus := IOResult;
-  Close(CaptionFile);
+  System.Close(CaptionFile);
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
@@ -838,229 +837,229 @@ end;
 
 { ADDRESS: ENGLISH 0x000d29ac }
 { ADDRESS: MAIN 0x00082bf0 }
-procedure InitializeHighScoreWindow(var Window: THighScoreFormView);
+procedure Thighscoreform.InitializeHighScoreWindow;
 var
   UnusedFrameWords: array[0..2] of Word;
 begin
-  SortAndSaveHighScoreTables(@Window);
-  Thighscoreform(@Window).HighScoreBackgroundBitmap := Graphics.TBitmap.Create;
-  Thighscoreform(@Window).ActionButtonBitmap := Graphics.TBitmap.Create;
-  Thighscoreform(@Window).PressedActionButtonBitmap := Graphics.TBitmap.Create;
-  Thighscoreform(@Window).CategoryToggleBitmap := Graphics.TBitmap.Create;
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap := Graphics.TBitmap.Create;
+  SortAndSaveHighScoreTables;
+  HighScoreBackgroundBitmap := Graphics.TBitmap.Create;
+  ActionButtonBitmap := Graphics.TBitmap.Create;
+  PressedActionButtonBitmap := Graphics.TBitmap.Create;
+  CategoryToggleBitmap := Graphics.TBitmap.Create;
+  SelectedCategoryToggleBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
   if MAP.GermanRetailMedia then
   begin
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
-  Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
-  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
+  HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
+  ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
+  PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
+  CategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
+  SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
   end
   else
   begin
 {$ENDIF}
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
-  Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
-  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
-  Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
-  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
+  HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
+  ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
+  PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
+  CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
+  SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
+  HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
+  ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
+  PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
+  CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
+  SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
 {$ELSE}
-  Thighscoreform(@Window).HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
-  Thighscoreform(@Window).ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
-  Thighscoreform(@Window).PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
-  Thighscoreform(@Window).CategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
-  Thighscoreform(@Window).SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
+  HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
+  ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
+  PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
+  CategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
+  SelectedCategoryToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
 {$ENDIF}
-  PNativeHighScoreCloseButton(@Thighscoreform(@Window).CloseButton)^.Initialize(
-    @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
+  PNativeHighScoreCloseButton(@CloseButton)^.Initialize(
+    @ActionButtonBitmap, @PressedActionButtonBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1], 9, 528, 265, 100, 20);
-  PNativeHighScoreBackButton(@Thighscoreform(@Window).BackButton)^.Initialize(
+  PNativeHighScoreBackButton(@BackButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
-  PNativeHighScoreClearButton(@Thighscoreform(@Window).ClearButton)^.Initialize(
-    @Thighscoreform(@Window).ActionButtonBitmap, @Thighscoreform(@Window).PressedActionButtonBitmap,
+  PNativeHighScoreClearButton(@ClearButton)^.Initialize(
+    @ActionButtonBitmap, @PressedActionButtonBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2], 9, 421, 265, 100, 20);
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
   if MAP.GermanRetailMedia then
   begin
-  PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 8, 237, 160, 16);
-  PNativeHighScoreCategory2Toggle(@Thighscoreform(@Window).Category2Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5], 0, 9, 10, 8, 257, 160, 16);
-  PNativeHighScoreCategory3Toggle(@Thighscoreform(@Window).Category3Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6], 0, 9, 10, 8, 277, 160, 16);
-  PNativeHighScoreCategory4Toggle(@Thighscoreform(@Window).Category4Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7], 0, 9, 10, 192, 237, 160, 16);
-  PNativeHighScoreCategory5Toggle(@Thighscoreform(@Window).Category5Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8], 0, 9, 10, 192, 257, 160, 16);
-  PNativeHighScoreCategory6Toggle(@Thighscoreform(@Window).Category6Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9], 0, 9, 10, 192, 277, 160, 16);
-  PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0, 9, 10, 392, 237, 160, 16);
   end
   else
   begin
 {$ENDIF}
-  PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 3, 230, 126, 13);
-  PNativeHighScoreCategory2Toggle(@Thighscoreform(@Window).Category2Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5], 0, 9, 10, 3, 247, 126, 13);
-  PNativeHighScoreCategory3Toggle(@Thighscoreform(@Window).Category3Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6], 0, 9, 10, 3, 264, 126, 13);
-  PNativeHighScoreCategory4Toggle(@Thighscoreform(@Window).Category4Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7], 0, 9, 10, 3, 281, 126, 13);
-  PNativeHighScoreCategory5Toggle(@Thighscoreform(@Window).Category5Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8], 0, 9, 10, 129, 230, 126, 13);
-  PNativeHighScoreCategory6Toggle(@Thighscoreform(@Window).Category6Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9], 0, 9, 10, 129, 247, 126, 13);
-  PNativeHighScoreCategory8Toggle(@Thighscoreform(@Window).Category8Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory8Toggle(@Category8Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0], 0, 9, 10, 129, 264, 126, 13);
-  PNativeHighScoreCategory9Toggle(@Thighscoreform(@Window).Category9Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory9Toggle(@Category9Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[1], 0, 9, 10, 129, 281, 126, 13);
-  PNativeHighScoreCategory10Toggle(@Thighscoreform(@Window).Category10Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory10Toggle(@Category10Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[2], 0, 9, 10, 265, 230, 126, 13);
-  PNativeHighScoreCategory11Toggle(@Thighscoreform(@Window).Category11Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory11Toggle(@Category11Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[3], 0, 9, 10, 265, 247, 126, 13);
-  PNativeHighScoreCategory12Toggle(@Thighscoreform(@Window).Category12Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory12Toggle(@Category12Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[4], 0, 9, 10, 265, 264, 126, 13);
-  PNativeHighScoreCategory13Toggle(@Thighscoreform(@Window).Category13Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory13Toggle(@Category13Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5], 0, 9, 10, 265, 281, 126, 13);
-  PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0, 9, 10, 421, 230, 126, 13);
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
 {$ELSE}
-  PNativeHighScoreCategory1Toggle(@Thighscoreform(@Window).Category1Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4], 0, 9, 10, 8, 237, 160, 16);
-  PNativeHighScoreCategory2Toggle(@Thighscoreform(@Window).Category2Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5], 0, 9, 10, 8, 257, 160, 16);
-  PNativeHighScoreCategory3Toggle(@Thighscoreform(@Window).Category3Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6], 0, 9, 10, 8, 277, 160, 16);
-  PNativeHighScoreCategory4Toggle(@Thighscoreform(@Window).Category4Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7], 0, 9, 10, 192, 237, 160, 16);
-  PNativeHighScoreCategory5Toggle(@Thighscoreform(@Window).Category5Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8], 0, 9, 10, 192, 257, 160, 16);
-  PNativeHighScoreCategory6Toggle(@Thighscoreform(@Window).Category6Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9], 0, 9, 10, 192, 277, 160, 16);
-  PNativeHighScoreCategory0Toggle(@Thighscoreform(@Window).Category0Toggle)^.Initialize(
-    @Thighscoreform(@Window).CategoryToggleBitmap, @Thighscoreform(@Window).SelectedCategoryToggleBitmap,
+  PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
+    @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10], 0, 9, 10, 392, 237, 160, 16);
 {$ENDIF}
-  TForm(@Window).Height := 300;
-  TForm(@Window).Width := 640;
-  Thighscoreform(@Window).Bild.Height := 300;
-  Thighscoreform(@Window).Bild.Width := 640;
-  Thighscoreform(@Window).Bild.Top := 0;
-  Thighscoreform(@Window).Bild.Left := 0;
+  Height := 300;
+  Width := 640;
+  Bild.Height := 300;
+  Bild.Width := 640;
+  Bild.Top := 0;
+  Bild.Left := 0;
 {$IFDEF HD}
-  PrepareScaledBitmap(Thighscoreform(@Window).Bild);
-  ScalePanel(TForm(@Window), Thighscoreform(@Window).Bild);
+  PrepareScaledBitmap(Bild);
+  ScalePanel(Self, Bild);
 {$ENDIF}
-  TForm(@Window).Top := (Integer(MAP.DisplayHeight) - TForm(@Window).Height) div 2;
-  TForm(@Window).Left := (Integer(MAP.DisplayWidth) - TForm(@Window).Width) div 2;
+  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   case DATEN.ScenarioIndex of
     0:
       begin
-        Thighscoreform(@Window).Category0Toggle.Selected := 1;
-        Thighscoreform(@Window).Category0Toggle.Activate;
+        Category0Toggle.Selected := 1;
+        Category0Toggle.Activate;
       end;
     1:
       begin
-        Thighscoreform(@Window).Category1Toggle.Selected := 1;
-        Thighscoreform(@Window).Category1Toggle.Activate;
+        Category1Toggle.Selected := 1;
+        Category1Toggle.Activate;
       end;
     2:
       begin
-        Thighscoreform(@Window).Category2Toggle.Selected := 1;
-        Thighscoreform(@Window).Category2Toggle.Activate;
+        Category2Toggle.Selected := 1;
+        Category2Toggle.Activate;
       end;
     3:
       begin
-        Thighscoreform(@Window).Category3Toggle.Selected := 1;
-        Thighscoreform(@Window).Category3Toggle.Activate;
+        Category3Toggle.Selected := 1;
+        Category3Toggle.Activate;
       end;
     4:
       begin
-        Thighscoreform(@Window).Category4Toggle.Selected := 1;
-        Thighscoreform(@Window).Category4Toggle.Activate;
+        Category4Toggle.Selected := 1;
+        Category4Toggle.Activate;
       end;
     5:
       begin
-        Thighscoreform(@Window).Category5Toggle.Selected := 1;
-        Thighscoreform(@Window).Category5Toggle.Activate;
+        Category5Toggle.Selected := 1;
+        Category5Toggle.Activate;
       end;
     6:
       begin
-        Thighscoreform(@Window).Category6Toggle.Selected := 1;
-        Thighscoreform(@Window).Category6Toggle.Activate;
+        Category6Toggle.Selected := 1;
+        Category6Toggle.Activate;
       end;
 {$IFDEF ENGLISH}
     8:
       begin
-        Thighscoreform(@Window).Category8Toggle.Selected := 1;
-        Thighscoreform(@Window).Category8Toggle.Activate;
+        Category8Toggle.Selected := 1;
+        Category8Toggle.Activate;
       end;
     9:
       begin
-        Thighscoreform(@Window).Category9Toggle.Selected := 1;
-        Thighscoreform(@Window).Category9Toggle.Activate;
+        Category9Toggle.Selected := 1;
+        Category9Toggle.Activate;
       end;
     10:
       begin
-        Thighscoreform(@Window).Category10Toggle.Selected := 1;
-        Thighscoreform(@Window).Category10Toggle.Activate;
+        Category10Toggle.Selected := 1;
+        Category10Toggle.Activate;
       end;
     11:
       begin
-        Thighscoreform(@Window).Category11Toggle.Selected := 1;
-        Thighscoreform(@Window).Category11Toggle.Activate;
+        Category11Toggle.Selected := 1;
+        Category11Toggle.Activate;
       end;
     12:
       begin
-        Thighscoreform(@Window).Category12Toggle.Selected := 1;
-        Thighscoreform(@Window).Category12Toggle.Activate;
+        Category12Toggle.Selected := 1;
+        Category12Toggle.Activate;
       end;
     13:
       begin
-        Thighscoreform(@Window).Category13Toggle.Selected := 1;
-        Thighscoreform(@Window).Category13Toggle.Activate;
+        Category13Toggle.Selected := 1;
+        Category13Toggle.Activate;
       end;
 {$ENDIF}
   end;
@@ -1068,18 +1067,18 @@ end;
 
 { ADDRESS: ENGLISH 0x000d319b }
 { ADDRESS: MAIN 0x0008310a }
-procedure ReleaseHighScoreWindowBitmaps(Window: PHighScoreFormView);
+procedure Thighscoreform.ReleaseHighScoreWindowBitmaps;
 begin
-  Thighscoreform(Window).HighScoreBackgroundBitmap.Free;
-  Thighscoreform(Window).ActionButtonBitmap.Free;
-  Thighscoreform(Window).PressedActionButtonBitmap.Free;
-  Thighscoreform(Window).CategoryToggleBitmap.Free;
-  Thighscoreform(Window).SelectedCategoryToggleBitmap.Free;
+  HighScoreBackgroundBitmap.Free;
+  ActionButtonBitmap.Free;
+  PressedActionButtonBitmap.Free;
+  CategoryToggleBitmap.Free;
+  SelectedCategoryToggleBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x000d31ed }
 { ADDRESS: MAIN 0x0008315c }
-procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
+procedure Thighscoreform.ReleaseHighScoreResources;
 begin
   FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
@@ -1091,7 +1090,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000d3234 }
 { ADDRESS: MAIN 0x00083183 }
-procedure InitializeHighScoreResources(Window: Pointer);
+procedure Thighscoreform.InitializeHighScoreResources;
 begin
   GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
@@ -1099,8 +1098,8 @@ begin
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ENDIF}
-  LoadHighScoreCaptions(@PByteValue(Window)^);
-  ReadHighScoreFiles(@PByteValue(Window)^);
+  LoadHighScoreCaptions;
+  ReadHighScoreFiles;
 end;
 
 { ADDRESS: ENGLISH 0x000d328b }

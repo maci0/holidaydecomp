@@ -75,7 +75,7 @@ stateDiagram-v2
 | `spawn-indicator` | SpawnFloatingValueIndicator | A cost or income is shown as a number rising from a map position. |
 | `spawn-effect` | SpawnActorAtPosition (timed effect kind) | An explosion, demolition dust, tennis players or similar timed effect appears. |
 | `spawn-whale` | SpawnActorAtPosition (whale) | A whale surfaces in open water. |
-| `frame` | AdvanceEventActors | One animation frame; each slot past LastReservedActorSlot is advanced (SCHIRM.PAS:1448). |
+| `frame` | AdvanceEventActors | One animation frame; each slot past LastReservedActorSlot is advanced (SCHIRM.PAS:1450). |
 | `whale-gone` | Whale removed | The whale child machine removed its slot. |
 | `spawn-plane` | SpawnActorAtPosition (kinds 7..9) | An aircraft and its shadow slot at index + 100 appear on the approach to an airport. |
 | `spawn-vehicle` | SpawnActorAtPosition (kinds 17..22) | A road vehicle appears on an island road, linked to its origin tile. |
@@ -115,4 +115,4 @@ stateDiagram-v2
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1514), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:666) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1559).
 - Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1056). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1929); see plane-landing and road-traffic-step.
-- The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:227). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1448).
+- The experimental HD_WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:227). The experimental MULTIPLAYER build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1450).

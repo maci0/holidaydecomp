@@ -413,9 +413,9 @@ begin
       if (DATEN.ScenarioStateFlags[1] = 0) and (DATEN.EndingFinanceColorState[0] = 0) then
       begin
         Score.RatingScore := DATEN.ComputePlayerRatingScore(1);
-        HIGHSCOR.RecordCurrentHighScore(DATEN.TileOwnerDisplayNames[1], DateToStr(Date),
-          GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
-          Score.RatingScore, @MAP.HighscoreFormPtr^);
+        HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).RecordCurrentHighScore(
+          DATEN.TileOwnerDisplayNames[1], DateToStr(Date),
+          GFX.FormatScaledInteger(ComputeActorNetWorth(1)), Score.RatingScore);
         Score.HasRecordedHighScore := 1;
       end
       else
