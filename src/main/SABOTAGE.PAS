@@ -60,6 +60,7 @@ const
 var
   Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
   SabotageWindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+  SaboForm: TSabowin absolute MAP.SabotageWindowStorage;
   SelectionState: TAuctionStateView absolute MAP.AuctionStateStorage;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
   SabotageActions: PSabotageListEntries absolute MAP.SabotageActionsPtr;
@@ -162,9 +163,9 @@ begin
   begin
     SabotageWindowState.PressedControlIndex := SabotageTitleRegion;
     GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - TSabowin(SabotageWindowState.Form).Left;
-    DragOffset.Y := DragOffset.Y - TSabowin(SabotageWindowState.Form).Top;
-    TSabowin(SabotageWindowState.Form).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
+    DragOffset.X := DragOffset.X - SaboForm.Left;
+    DragOffset.Y := DragOffset.Y - SaboForm.Top;
+    SaboForm.ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
   end
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
   begin
@@ -206,7 +207,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
     if PointInSabotageControl(X, Y, SabotageCloseRegion) then
     begin
-      TSabowin(SabotageWindowState.Form).Hide;
+      SaboForm.Hide;
       {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
       {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
       MAP.ActiveMapToolMode := MapToolPointer;
@@ -219,7 +220,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
     if PointInSabotageControl(X, Y, SabotageCancelRegion) then
     begin
-      TSabowin(SabotageWindowState.Form).Hide;
+      SaboForm.Hide;
       {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
       {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
       MAP.ActiveMapToolMode := MapToolPointer;
@@ -232,13 +233,13 @@ begin
     PlaySoundEffect(SoundButtonLow);
     MAP.ActiveMapToolMode := MapToolSabotage;
     MAP.SabotageTargetSelectionFlag := 1;
-    if PointInSabotageControl(X, Y, SabotageApplyRegion) then TSabowin(SabotageWindowState.Form).Hide;
+    if PointInSabotageControl(X, Y, SabotageApplyRegion) then SaboForm.Hide;
   end
   else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
 {$IFDEF HD}
-    TSabowin(SabotageWindowState.Form).ClientHeight := (Tables.SabotageControlBounds[SabotageWindowRegion].Bottom) * UIScale;
+    SaboForm.ClientHeight := (Tables.SabotageControlBounds[SabotageWindowRegion].Bottom) * UIScale;
 {$ELSE}
-    TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
+    SaboForm.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
 {$ENDIF}
 end;
 
@@ -321,7 +322,7 @@ begin
     Tables.SabotageControlBounds[SabotagePreviewRegion].Bottom - Tables.SabotageControlBounds[SabotagePreviewRegion].Top,
     SourceDC, 0, 0, SRCCOPY);
   SabotageWindowState.PreviewBitmap.Free;
-  TSabowin(SabotageWindowState.Form).Saboimage.Refresh;
+  SaboForm.Saboimage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000533d0 }
@@ -347,10 +348,10 @@ procedure TSabowin.FormShow(Sender: TObject);
 var
   SourceDC, DestinationDC: HDC;
 begin
-  TSabowin(SabotageWindowState.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
-  TSabowin(SabotageWindowState.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
-  TSabowin(SabotageWindowState.Form).ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
-  TSabowin(SabotageWindowState.Form).ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
+  SaboForm.Saboimage.ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
+  SaboForm.Saboimage.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
+  SaboForm.ClientWidth := Tables.SabotageControlBounds[SabotageWindowRegion].Right;
+  SaboForm.ClientHeight := Tables.SabotageControlBounds[SabotageWindowRegion].Bottom;
   SabotageWindowState.BackgroundBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
   SabotageWindowState.PressedButtonBitmap := Graphics.TBitmap.Create;
@@ -455,7 +456,7 @@ begin
     case Key of
       VK_ESCAPE, VK_SPACE:
         begin
-          TSabowin(SabotageWindowState.Form).Hide;
+          SaboForm.Hide;
           {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
           {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
           MAP.ActiveMapToolMode := MapToolPointer;
@@ -481,14 +482,14 @@ begin
           PlaySoundEffect(SoundButtonLow);
           MAP.ActiveMapToolMode := MapToolSabotage;
           MAP.SabotageTargetSelectionFlag := 1;
-          TSabowin(SabotageWindowState.Form).Hide;
+          SaboForm.Hide;
         end;
     end;
   end
   else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
     Key := 255;
-    TSabowin(SabotageWindowState.Form).Hide;
+    SaboForm.Hide;
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
     MAP.ActiveMapToolMode := MapToolPointer;

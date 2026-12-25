@@ -278,6 +278,7 @@ uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
 
 var
   BackgroundWindow: PBackgroundFormView absolute MAP.BackgroundFormPtr;
+  StartForm: TStartform absolute MAP.StartFormPtr;
 
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainPresetRowSlider.Activate;
@@ -296,11 +297,11 @@ procedure TStartOpponentCountSlider.Activate;
 begin
   DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
   DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
-  TStartform(MAP.StartFormPtr).OpponentCountLabel.RestoreBackground(
-    TStartform(MAP.StartFormPtr).Bild,
-    TStartform(MAP.StartFormPtr).BackgroundBitmap);
-  TStartform(MAP.StartFormPtr).OpponentCountLabel.Text := IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
-  TStartform(MAP.StartFormPtr).OpponentCountLabel.Draw(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.OpponentCountLabel.RestoreBackground(
+    StartForm.Bild,
+    StartForm.BackgroundBitmap);
+  StartForm.OpponentCountLabel.Text := IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
+  StartForm.OpponentCountLabel.Draw(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -325,7 +326,7 @@ end;
 { A LAN game has no scenarios, so their button chooses between rivals and one company. }
 procedure ShowLanMode;
 begin
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     if DATEN.LanCoop then
       if MAP.LocaleMode = MAP.LocaleGerman then ScenarioModeButton.Text := 'Eine Firma'
@@ -363,8 +364,8 @@ end;
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
-  DATEN.PlayerNames[0] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
-  DATEN.TileOwnerDisplayNames[1] := TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
+  DATEN.PlayerNames[0] := StartForm.PlayerNameInput.Text;
+  DATEN.TileOwnerDisplayNames[1] := StartForm.PlayerNameInput.Text;
 {$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
@@ -392,7 +393,7 @@ begin
   begin
     DATEN.LanCoop := not DATEN.LanCoop;
     ShowLanMode;
-    with TStartform(MAP.StartFormPtr) do
+    with StartForm do
     begin
       OpponentCountSlider.Activate;
       OpponentCountSlider.Draw(Bild);
@@ -402,7 +403,7 @@ begin
     Exit;
   end;
 {$ENDIF}
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     if MAP.StartScenarioModeActive = 0 then
     begin
@@ -575,7 +576,7 @@ begin
       if Dialog.Execute then
         if IsLanSave(Dialog.FileName) then
         begin
-          TStartform(MAP.StartFormPtr).StartGameButton.Activate;
+          StartForm.StartGameButton.Activate;
           DATEN.LanResumeFile := Dialog.FileName;
         end
         else if MAP.LocaleMode = MAP.LocaleGerman then
@@ -605,24 +606,24 @@ end;
 procedure TStartMode0Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 0;
-  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.Mode1Toggle.ClearSelection(StartForm.Bild);
+  StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 1;
-  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).Mode2Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.Mode0Toggle.ClearSelection(StartForm.Bild);
+  StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := 2;
-  TStartform(MAP.StartFormPtr).Mode1Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).Mode0Toggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.Mode1Toggle.ClearSelection(StartForm.Bild);
+  StartForm.Mode0Toggle.ClearSelection(StartForm.Bild);
 end;
 
 {$F-}
@@ -644,104 +645,104 @@ end;
 procedure TStartYellowToggle.Activate;
 begin
   SelectStartColor(1);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure TStartOrangeToggle.Activate;
 begin
   SelectStartColor(2);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b0f9b }
 procedure TStartRedToggle.Activate;
 begin
   SelectStartColor(3);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b1072 }
 procedure TStartPurpleToggle.Activate;
 begin
   SelectStartColor(4);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b1149 }
 procedure TStartPinkToggle.Activate;
 begin
   SelectStartColor(5);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b1220 }
 procedure TStartCyanToggle.Activate;
 begin
   SelectStartColor(6);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b12f7 }
 procedure TStartBlueToggle.Activate;
 begin
   SelectStartColor(7);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).GreenToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: MAIN 0x000b13ce }
 procedure TStartGreenToggle.Activate;
 begin
   SelectStartColor(8);
-  TStartform(MAP.StartFormPtr).YellowToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).OrangeToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).RedToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PurpleToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).PinkToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).CyanToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
-  TStartform(MAP.StartFormPtr).BlueToggle.ClearSelection(TStartform(MAP.StartFormPtr).Bild);
+  StartForm.YellowToggle.ClearSelection(StartForm.Bild);
+  StartForm.OrangeToggle.ClearSelection(StartForm.Bild);
+  StartForm.RedToggle.ClearSelection(StartForm.Bild);
+  StartForm.PurpleToggle.ClearSelection(StartForm.Bild);
+  StartForm.PinkToggle.ClearSelection(StartForm.Bild);
+  StartForm.CyanToggle.ClearSelection(StartForm.Bild);
+  StartForm.BlueToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: ENGLISH 0x000b1613 }
@@ -749,7 +750,7 @@ end;
 procedure TStartScenario1Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 1;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario2Toggle.ClearSelection(Bild);
     Scenario3Toggle.ClearSelection(Bild);
@@ -775,7 +776,7 @@ end;
 procedure TStartScenario2Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 2;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario3Toggle.ClearSelection(Bild);
@@ -801,7 +802,7 @@ end;
 procedure TStartScenario3Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 3;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -827,7 +828,7 @@ end;
 procedure TStartScenario4Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 4;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -853,7 +854,7 @@ end;
 procedure TStartScenario5Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 5;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -879,7 +880,7 @@ end;
 procedure TStartScenario6Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 6;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -905,7 +906,7 @@ end;
 procedure TStartScenario8Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 8;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -928,7 +929,7 @@ end;
 procedure TStartScenario9Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 9;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -951,7 +952,7 @@ end;
 procedure TStartScenario10Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 10;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -974,7 +975,7 @@ end;
 procedure TStartScenario11Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 11;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -997,7 +998,7 @@ end;
 procedure TStartScenario12Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 12;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);
@@ -1020,7 +1021,7 @@ end;
 procedure TStartScenario13Toggle.Activate;
 begin
   DATEN.ScenarioIndex := 13;
-  with TStartform(MAP.StartFormPtr) do
+  with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
     Scenario2Toggle.ClearSelection(Bild);

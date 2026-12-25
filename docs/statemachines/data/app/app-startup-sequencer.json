@@ -59,7 +59,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "THintergrund.LoadMapFlag: 1 when the load dialog (LADEN.PAS:250) chose a saved island, 0 for a new game from the start window."
+      "doc": "THintergrund.LoadMapFlag: 1 when the load dialog (LADEN.PAS:253) chose a saved island, 0 for a new game from the start window."
     },
     {
       "name": "scenario",
@@ -120,9 +120,9 @@
     { "from": "splash-load", "to": "splash-show", "event": "tick", "actions": ["tag = 440"], "doc": "Splash bitmap for the current resolution is loaded.", "src": "BACKGROU.PAS:414" },
     { "from": "splash-show", "to": "backdrop-load", "event": "tick", "actions": ["tag = 450"], "doc": "Splash is shown for three seconds.", "src": "BACKGROU.PAS:420" },
     { "from": "backdrop-load", "to": "start-window", "event": "tick", "actions": ["tag = 500"], "doc": "Start backdrop loaded; next tick opens the start window.", "src": "BACKGROU.PAS:439" },
-    { "from": "start-window", "to": "generate-map-only", "event": "make-map", "actions": ["tag = 700"], "doc": "The map generator button asks the timer to build and save a map, then return to the start window.", "src": "START.PAS:1047" },
+    { "from": "start-window", "to": "generate-map-only", "event": "make-map", "actions": ["tag = 700"], "doc": "The map generator button asks the timer to build and save a map, then return to the start window.", "src": "START.PAS:1048" },
     { "from": "generate-map-only", "to": "start-window", "event": "tick", "calls": ["GAMELOAD.GenerateMapWithBusyCursor", "SaveTerrainMapToFile", "START.ShowStartWindow"], "doc": "The generated map is written to disk and the start window reappears.", "src": "BACKGROU.PAS:469" },
-    { "from": "start-window", "to": "leave-start", "event": "start-game", "actions": ["tag = 1000"], "doc": "The player started a new game, a scenario or a loaded island; the start window hides.", "src": "START.PAS:372" },
+    { "from": "start-window", "to": "leave-start", "event": "start-game", "actions": ["tag = 1000"], "doc": "The player started a new game, a scenario or a loaded island; the start window hides.", "src": "START.PAS:373" },
     { "from": "leave-start", "to": "open-title", "event": "tick", "actions": ["tag = 1111"], "calls": ["START.ReleaseStartWindowBitmaps"], "doc": "Start window data is snapshotted and freed; the title movie comes next.", "src": "BACKGROU.PAS:483" },
     { "from": "open-title", "to": "title-playing", "event": "tick", "guard": "movie_ok", "actions": ["tag = 1113"], "calls": ["FilmMediaPlayer.Open", "FilmMediaPlayer.Play"], "doc": "titel.avi plays while the timer polls every 200 ms.", "src": "BACKGROU.PAS:491" },
     { "from": "open-title", "to": "title-closed", "event": "tick", "guard": "!movie_ok", "actions": ["tag = 1120"], "doc": "titel.avi could not be opened, so the title movie is skipped.", "src": "BACKGROU.PAS:503" },
@@ -135,7 +135,7 @@
     { "from": "enter-game", "to": "load-saved", "guard": "load_map", "calls": ["SCHIRM.InitializeMainWindowControls", "LoadSavedGame"], "doc": "A saved island was chosen in the load dialog and is read over the generated map.", "src": "BACKGROU.PAS:606" },
     { "from": "enter-game", "to": "load-scenario", "guard": "!load_map && scenario", "calls": ["SCHIRM.InitializeMainWindowControls", "LoadSavedGame"], "doc": "A scenario was chosen; its .his file and settings are applied.", "src": "BACKGROU.PAS:615" },
     { "from": "enter-game", "to": "in-game", "guard": "!load_map && !scenario", "calls": ["SCHIRM.InitializeMainWindowControls", "WASNUN.HideProgressWindow", "SCHIRM.ActivateMainWindowAfterStartup"], "doc": "A free game starts on the freshly generated island.", "src": "BACKGROU.PAS:751" },
-    { "from": "load-saved", "to": "load-scenario", "guard": "scenario", "doc": "Both flags are tested independently, so the code allows both blocks; the retail load dialog clears ScenarioModeFlag (LADEN.PAS:251), so this edge is not reached from it.", "src": "BACKGROU.PAS:615" },
+    { "from": "load-saved", "to": "load-scenario", "guard": "scenario", "doc": "Both flags are tested independently, so the code allows both blocks; the retail load dialog clears ScenarioModeFlag (LADEN.PAS:254), so this edge is not reached from it.", "src": "BACKGROU.PAS:615" },
     { "from": "load-saved", "to": "in-game", "guard": "!scenario", "calls": ["WASNUN.HideProgressWindow", "SCHIRM.ActivateMainWindowAfterStartup"], "doc": "Saved island loaded; the main screen takes over.", "src": "BACKGROU.PAS:751" },
     { "from": "load-scenario", "to": "in-game", "calls": ["BAUEN.InitializeActorBuildSeeds", "WASNUN.HideProgressWindow", "SCHIRM.ActivateMainWindowAfterStartup"], "doc": "Scenario applied; the main screen takes over.", "src": "BACKGROU.PAS:751" }
   ],
@@ -143,6 +143,6 @@
     "Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:213-751). The German retail case (BACKGROU.PAS:752-762) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:752) and goes 420 -> 422 (BACKGROU.PAS:752) instead of 420 -> 100.",
     "Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:141) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.",
     "Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.",
-    "The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:250) on the same path. Load dialog internals are out of this slice."
+    "The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice."
   ]
 }

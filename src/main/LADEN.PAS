@@ -73,11 +73,14 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ
   MAP;
 {$ENDIF}
 
+var
+  LoadForm: TLadenForm absolute MAP.LoadGameFormPtr;
+
 { ADDRESS: MAIN 0x00073682 }
 procedure TLoaderMapList.Activate;
 begin
   if HasValidSelection then
-    TLadenForm(LoadGameFormPtr).QueueSelectedMapLoad;
+    LoadForm.QueueSelectedMapLoad;
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
@@ -92,34 +95,34 @@ end;
 { ADDRESS: MAIN 0x000736d5 }
 procedure TLoaderUpButton.Activate;
 begin
-  with TLadenForm(LoadGameFormPtr).MapList do
+  with LoadForm.MapList do
   begin
     if CanScrollBackward then
     begin
       Dec(FirstVisibleIndex);
-      Draw(TLadenForm(LoadGameFormPtr).Bild);
+      Draw(LoadForm.Bild);
     end;
     if not CanScrollBackward then
-      Self.Disable(TLadenForm(LoadGameFormPtr).Bild, TLadenForm(LoadGameFormPtr).BackgroundBitmap);
+      Self.Disable(LoadForm.Bild, LoadForm.BackgroundBitmap);
     if CanScrollForward then
-      TLadenForm(LoadGameFormPtr).DownButton.Enable(TLadenForm(LoadGameFormPtr).Bild);
+      LoadForm.DownButton.Enable(LoadForm.Bild);
   end;
 end;
 
 { ADDRESS: MAIN 0x00073776 }
 procedure TLoaderDownButton.Activate;
 begin
-  with TLadenForm(LoadGameFormPtr).MapList do
+  with LoadForm.MapList do
   begin
     if CanScrollForward then
     begin
       Inc(FirstVisibleIndex);
-      Draw(TLadenForm(LoadGameFormPtr).Bild);
+      Draw(LoadForm.Bild);
     end;
     if not CanScrollForward then
-      Self.Disable(TLadenForm(LoadGameFormPtr).Bild, TLadenForm(LoadGameFormPtr).BackgroundBitmap);
+      Self.Disable(LoadForm.Bild, LoadForm.BackgroundBitmap);
     if CanScrollBackward then
-      TLadenForm(LoadGameFormPtr).UpButton.Enable(TLadenForm(LoadGameFormPtr).Bild);
+      LoadForm.UpButton.Enable(LoadForm.Bild);
   end;
 end;
 
@@ -127,14 +130,14 @@ end;
 procedure TLoaderCancelButton.Activate;
 begin
   TControl(MAP.StartFormPtr).Enabled := True;
-  TLadenForm(LoadGameFormPtr).CloseMapLoader;
+  LoadForm.CloseMapLoader;
 end;
 
 { ADDRESS: MAIN 0x00073836 }
 procedure TLoaderLoadButton.Activate;
 begin
-  if TLadenForm(LoadGameFormPtr).MapList.HasValidSelection then
-    TLadenForm(LoadGameFormPtr).QueueSelectedMapLoad;
+  if LoadForm.MapList.HasValidSelection then
+    LoadForm.QueueSelectedMapLoad;
 end;
 
 var

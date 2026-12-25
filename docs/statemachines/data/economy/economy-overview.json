@@ -118,14 +118,14 @@
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:276"
+      "src": "AUKTION.PAS:275"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:219"
+      "src": "AUKTION.PAS:218"
     },
     {
       "from": "idle",

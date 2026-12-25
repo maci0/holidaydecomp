@@ -130,7 +130,7 @@
         "MAP.RaiseTerrainVertexWithCost"
       ],
       "doc": "The raise tool lifts the vertex under the cursor.",
-      "src": "SABOTAGE.PAS:665"
+      "src": "SABOTAGE.PAS:666"
     },
     {
       "from": "idle",
@@ -142,7 +142,7 @@
         "MAP.LowerTerrainVertexWithCost"
       ],
       "doc": "The lower tool sinks the vertex under the cursor.",
-      "src": "SABOTAGE.PAS:666"
+      "src": "SABOTAGE.PAS:667"
     },
     {
       "from": "idle",
@@ -154,7 +154,7 @@
         "WORLDOBJ.DemolishTileOrBuilding"
       ],
       "doc": "Demolish whatever is at the cursor cell for company 1.",
-      "src": "SABOTAGE.PAS:667"
+      "src": "SABOTAGE.PAS:668"
     },
     {
       "from": "idle",
@@ -166,7 +166,7 @@
         "GFX.ValidateTilePlacement"
       ],
       "doc": "Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind.",
-      "src": "SABOTAGE.PAS:668"
+      "src": "SABOTAGE.PAS:669"
     },
     {
       "from": "idle",
@@ -178,20 +178,20 @@
         "SOUND.RequestSabotageAtTile"
       ],
       "doc": "Sabotage tool: ask the sabotage logic to act on the hovered tile.",
-      "src": "SABOTAGE.PAS:680"
+      "src": "SABOTAGE.PAS:681"
     },
     {
       "from": "idle",
       "to": "idle",
       "event": "click",
       "doc": "Mode 16 has an empty case arm; other modes have none.",
-      "src": "SABOTAGE.PAS:675"
+      "src": "SABOTAGE.PAS:676"
     },
     {
       "from": "terrain",
       "to": "outcome",
       "doc": "The edit result is evaluated.",
-      "src": "SABOTAGE.PAS:515"
+      "src": "SABOTAGE.PAS:516"
     },
     {
       "from": "build",
@@ -201,7 +201,7 @@
         "WORLDOBJ.PlaceConstruction"
       ],
       "doc": "Placement accepted: sound 31 and the construction is placed in category 11.",
-      "src": "SABOTAGE.PAS:579"
+      "src": "SABOTAGE.PAS:580"
     },
     {
       "from": "build",
@@ -211,7 +211,7 @@
         "GFX.ShowTileStatusMessage"
       ],
       "doc": "A building is in the way: its tile is reported.",
-      "src": "SABOTAGE.PAS:582"
+      "src": "SABOTAGE.PAS:583"
     },
     {
       "from": "build",
@@ -220,7 +220,7 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Other rejection: a status text is shown.",
-      "src": "SABOTAGE.PAS:584"
+      "src": "SABOTAGE.PAS:585"
     },
     {
       "from": "outcome",
@@ -235,7 +235,7 @@
         "ANIM.SpawnFloatingValueIndicator"
       ],
       "doc": "Terrain changed: cost charged, booked and shown, sound 31.",
-      "src": "SABOTAGE.PAS:517"
+      "src": "SABOTAGE.PAS:518"
     },
     {
       "from": "outcome",
@@ -245,7 +245,7 @@
         "GFX.ShowTileStatusMessage"
       ],
       "doc": "A building blocks the vertex.",
-      "src": "SABOTAGE.PAS:524"
+      "src": "SABOTAGE.PAS:525"
     },
     {
       "from": "outcome",
@@ -254,11 +254,11 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Other failure, shown as a status message.",
-      "src": "SABOTAGE.PAS:526"
+      "src": "SABOTAGE.PAS:527"
     }
   ],
   "notes": [
-    "German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:498). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:886), outside this slice.",
+    "German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:499). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:886), outside this slice.",
     "The actor is always 1, the human company, in every handler.",
     "The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.",
     "result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used."

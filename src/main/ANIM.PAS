@@ -1191,13 +1191,13 @@ begin
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
+    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
   MAP.SpriteBackgroundScratch.ClipWidth :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
+    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
   MAP.SpriteBackgroundScratch.ClipSourceX :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceX;
+    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceX;
   MAP.SpriteBackgroundScratch.ClipSourceY :=
-    PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
+    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
   case MAP.Slots^[ActorIndex].Kind of
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
       68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
