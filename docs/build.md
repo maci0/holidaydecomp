@@ -52,9 +52,9 @@ With both references in `original/`, `make win32` builds the three experimental 
 
 | Program | Defines |
 | --- | --- |
-| `HOLIDAYPLUS.EXE` | `ENGLISH`, `FREE_DATA`, `BILINGUAL`, `HD`, `HD_WIN32`, `MULTIPLAYER` |
-| `HOLIDAY32.EXE` | `HD_WIN32` |
-| `HOLIDAY32E.EXE` | `ENGLISH`, `HD_WIN32` |
+| `HOLIDAYPLUS.EXE` | `ENGLISH`, `WIN32`, `FREE_DATA`, `PLUS` |
+| `HOLIDAY32.EXE` | `WIN32` |
+| `HOLIDAY32E.EXE` | `ENGLISH`, `WIN32` |
 
 `HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using its own source, forms and icon, with no options, free graphics or fixes; they fill the desktop, open windows at original size, and require matching-language CD files. [Mission replays](#mission-replays) compare them against retail.
 

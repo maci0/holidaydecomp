@@ -3,18 +3,15 @@ unit LANINFO;
   joined computers after the tool buttons, where the window is wide enough. A click on either opens the Ctrl+F8 display. }
 interface
 
-{$IFDEF MULTIPLAYER}
 uses Windows, Classes;
 
 procedure CreateNetworkStatus(Owner: TComponent);
 procedure RefreshNetworkStatus;
 { The two controls stay usable after the end of the game. }
 function IsNetworkControlClick(const Msg: TMsg): Boolean;
-{$ENDIF}
 
 implementation
 
-{$IFDEF MULTIPLAYER}
 uses Controls, ExtCtrls, Graphics, Messages, SysUtils, DATEN, HDVIEW, LANPLAY, LANSTATE, MAP, PERFVIEW, SCHIRM;
 
 const
@@ -190,6 +187,5 @@ begin
   Result := ((Msg.message = WM_LBUTTONDOWN) or (Msg.message = WM_LBUTTONUP)) and
     (Msg.hwnd = THauptschirm(MainScreenFormPtr).Handle) and (Under(StatusLine) or Under(Key));
 end;
-{$ENDIF}
 
 end.

@@ -97,8 +97,8 @@ class Program:
         self.classes: list = []  # (class type, unit, scope): laid out after all units are declared
         self.laid: set[int] = set()  # ids of the classes laid out; self.classes keeps them alive
         self.laid_classes = 0  # leading entries of self.classes laid out
-        # Only the units HOLIDAY.DPR reaches under these defines: src/main also holds units of other builds
-        # (the LAN units of MULTIPLAYER) written in later Delphi syntax.
+        # Only the units HOLIDAY.DPR reaches under these defines: src/main also holds Plus units
+        # written in later Delphi syntax.
         files = {path.stem.lower(): path for path in directory.glob("*.PAS")}
         dpr = directory / "HOLIDAY.DPR"
         if dpr.is_file():

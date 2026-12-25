@@ -5,7 +5,7 @@ unit Schluss;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 {$DEFINE FILM_END_CHECK}
 {$ENDIF}
 {$IFDEF FREE_DATA}
@@ -196,7 +196,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, LANGAME, {$ENDIF}
   HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
   MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF FILM_END_CHECK}, BACKGROU{$ENDIF};
 {$ELSE}
@@ -299,7 +299,7 @@ begin
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[4].Text := TextLine;
-    {$IFDEF HD_WIN32}
+    {$IFDEF WIN32}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 16)
     else SkipEndingTextLines(@CaptionFile, 28);
 {$ELSE}
@@ -310,14 +310,14 @@ begin
   begin
     ReadLn(CaptionFile);
     if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] = 0 then
-      {$IFDEF HD_WIN32}
+      {$IFDEF WIN32}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
 {$ELSE}
     SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
 {$ENDIF}
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
@@ -478,7 +478,7 @@ begin
           SummaryLabels[4].Text := TextLine;
         end;
     end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}
@@ -540,7 +540,7 @@ begin
     end;
 {$ENDIF}
     if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0 then
-      {$IFDEF HD_WIN32}
+      {$IFDEF WIN32}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
 {$ELSE}
@@ -650,7 +650,7 @@ begin
   Bitmaps[1].Free;
 end;
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 procedure FinishQuit(WindowView: TSchlussform);
 begin
   WindowView.Panel1.Hide;
@@ -662,7 +662,7 @@ end;
 
 { ADDRESS: MAIN 0x000d0e68 }
 procedure TSchlussform.PlayQuitMovie;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 var
   MovieOpen: Boolean;
 {$ENDIF}
@@ -677,7 +677,7 @@ begin
   TControl(MAP.DummyFormPtr).Enabled := True;
   DeactivateWaveMixer;
   Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   MovieOpen := False;
   with Filmplayer do
     try
@@ -710,7 +710,7 @@ end;
 { ADDRESS: MAIN 0x000d0f52 }
 procedure TSchlussform.ShowQuitMovie;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   LANGAME.StopLanGame;
 {$ENDIF}
   SCHIRM.PauseMainAnimationTimer;
@@ -801,7 +801,7 @@ begin
   Image1.Hide;
   Height := 320;
   Width := 432;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Bild.Width := 432;
   Bild.Height := 320;
   PrepareScaledBitmap(Bild);
@@ -810,7 +810,7 @@ begin
   Top := (Integer(MAP.DisplayHeight) - Height) div 2;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, Bitmaps[SummaryBitmapSlot]);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, Bitmaps[SummaryBitmapSlot]);
@@ -893,7 +893,7 @@ begin
         end;
       1:
         begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
           Filmplayer.Close;
           FinishQuit(Self);
           Exit;
@@ -1004,7 +1004,7 @@ begin
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     UnsignedClassZeroCount := 0;
     RequestedQuantity := 0;
-    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
@@ -1029,7 +1029,7 @@ begin
     Kind := StructureKind;
     TileX := CellX;
     TileY := CellY;
-    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];

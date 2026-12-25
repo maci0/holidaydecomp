@@ -2,7 +2,6 @@ unit LANWORLD;
 
 interface
 
-{$IFDEF MULTIPLAYER}
 uses Windows, LANCODE;
 
 { World points at the game's own map and at copies of the rest, which last until the next call. }
@@ -44,11 +43,9 @@ var
   WorldMapChanged, WorldRulesChanged: Boolean;
   WorldTileCount: Integer;
   WorldTiles: array of TWorldTile;
-{$ENDIF}
 
 implementation
 
-{$IFDEF MULTIPLAYER}
 uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, MAP, OBJEKT, SCHLUSS;
 
 const
@@ -1203,6 +1200,5 @@ begin
   WorldError := '';
   Result := True;
 end;
-{$ENDIF}
 
 end.

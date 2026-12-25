@@ -173,12 +173,12 @@ begin
     TargetY := Integer(Slots^[ActorIndex].TileY) + Random(Word(SearchWidth)) - (SearchWidth - 1) div 2;
     if IsActorNavigationTileClear(TargetY, TargetX, ActorIndex) then
     begin
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
       AttemptIndex := LastAttempt;
 {$ENDIF}
       Slots^[ActorIndex].KindSpecificFirstWord := TargetX;
       Slots^[ActorIndex].KindSpecificSecondWord := TargetY;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Break;
 {$ENDIF}
     end
@@ -647,7 +647,7 @@ type
     Prefix: array[0..99] of Byte;
     LimitsByDirection: array[0..7] of SmallInt;
   end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 const
   ActorStrideCheck = 1 div Ord(SizeOf(TActorStateDispatchSlot) = SizeOf(MAP.TActorRuntimeStateView));
 {$ENDIF}

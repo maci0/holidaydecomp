@@ -9,7 +9,7 @@ procedure ReleaseGameSession;
 
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}
+uses {$IFDEF PLUS}LANGAME, {$ENDIF}
   EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, WINTYPES, STATEIO, SESSION,
   DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -298,7 +298,7 @@ end;
   LoadGameBitmaps creates both; they stay allocated until the program exits. }
 procedure ReleaseGameSession;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   StopLanGame;
 {$ENDIF}
   DATEN.ActorFrameEnabled := 0;
@@ -343,7 +343,7 @@ begin
   TObject(MAP.SharedBitmapSlots.ThumbBitmap).Free;
   TObject(MAP.AdditionalBitmapSlots.AutoBitmap).Free;
   TObject(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Free;
-{$IFDEF HD}
+{$IFDEF PLUS}
   TObject(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Free;
   TObject(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap).Free;
 {$ENDIF}

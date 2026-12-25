@@ -7,7 +7,7 @@ unit Wasnun;
 interface
 
 {$IFDEF ENGLISH}
-uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
+uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   UIBASE;
@@ -22,7 +22,7 @@ type
     ProgressMessageBuffer: Pointer;
     ProgressBackgroundBitmap, ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     ProgressIndicator: UIBASE.TBitmapPercentIndicator;
 {$ELSE}
     ProgressIndicator: array[0..22] of Byte;
@@ -44,9 +44,9 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP
-  {$IFNDEF HD_WIN32}, UIBASE{$ENDIF};
+  {$IFNDEF WIN32}, UIBASE{$ENDIF};
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}
@@ -92,7 +92,7 @@ begin
     Top := 0;
     Left := 0;
   end;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Caption := Application.Title;
   PrepareScaledBitmap(Bild);
   ScaleImage(Bild);
@@ -132,14 +132,14 @@ procedure TWasNunForm.DrawProgressWindow(MessageText: string; Percent: Word);
 begin
   ProgressPercent := Percent;
   ProgressMessageText := MessageText;
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, ProgressBackgroundBitmap);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, ProgressBackgroundBitmap);
 {$ENDIF}
   UIBASE.PBitmapPercentIndicator(@ProgressIndicator)^.Percent := Integer(ProgressPercent);
   UIBASE.PBitmapPercentIndicator(@ProgressIndicator)^.Draw(Bild);
-{$IFDEF HD}
+{$IFDEF PLUS}
   DrawBitmapText(Bild, 9, 0, 21, ProgressBackgroundBitmap.Width,
     1, TextAlignCenter, ProgressMessageText);
 {$ELSE}
@@ -152,7 +152,7 @@ end;
 procedure TWasNunForm.ShowProgressWindow;
 begin
   InitializeProgressWindow;
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, ProgressBackgroundBitmap);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, ProgressBackgroundBitmap);

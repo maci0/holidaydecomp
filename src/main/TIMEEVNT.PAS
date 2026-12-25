@@ -30,7 +30,7 @@ begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition :=
-    {$IFDEF HD_WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
+    {$IFDEF WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
 procedure AdvanceTimedEvents;
@@ -38,7 +38,7 @@ var
   Index: ShortInt;
   Position: MAP.TTimedEventWordPair;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then Exit;
 {$ENDIF}
   Inc(MAP.EventClockStorage);

@@ -146,7 +146,7 @@ type
   { Indexed by owner id: element N is DATEN.OwnerColorState.PlayerColorOrder[N - 1]. }
   TOwnerPaletteIndices = array[0..8] of Byte;
   POwnerPaletteIndices = ^TOwnerPaletteIndices;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 const
   MaxCompanies = 8;
 
@@ -269,8 +269,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
-  {$IFDEF MULTIPLAYER}Dialogs, MONITOR, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
+  {$IFDEF PLUS}Dialogs, MONITOR, {$ENDIF}
   GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
@@ -316,7 +316,7 @@ begin
   DATEN.EconomyDifficulty := Word(Value);
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure LimitLanOpponents;
 begin
   if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxCompanies - DATEN.HumanCompanies then
@@ -366,7 +366,7 @@ procedure TStartGameButton.Activate;
 begin
   DATEN.PlayerNames[0] := StartForm.PlayerNameInput.Text;
   DATEN.TileOwnerDisplayNames[1] := StartForm.PlayerNameInput.Text;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
   TForm(MAP.StartFormPtr).Hide;
@@ -388,7 +388,7 @@ procedure TStartScenarioModeButton.Activate;
 var
   UnusedFrameLong: LongInt;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch then
   begin
     DATEN.LanCoop := not DATEN.LanCoop;
@@ -432,7 +432,7 @@ begin
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
       BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
@@ -441,13 +441,13 @@ begin
   begin
 {$ENDIF}
       BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'startsz1.bmp');
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}
       BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
 {$ENDIF}
-{$IFDEF HD}
+{$IFDEF PLUS}
       LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
       Bild.Canvas.Draw(0, 0, BackgroundBitmap);
@@ -460,7 +460,7 @@ begin
       Scenario5Toggle.Enable(Bild);
       Scenario6Toggle.Enable(Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       if not MAP.GermanRetailMedia then
       begin
 {$ENDIF}
@@ -470,7 +470,7 @@ begin
       Scenario11Toggle.Enable(Bild);
       Scenario12Toggle.Enable(Bild);
       Scenario13Toggle.Enable(Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       end;
 {$ENDIF}
 {$ENDIF}
@@ -487,7 +487,7 @@ begin
       Scenario5Toggle.Disable(Bild, BackgroundBitmap);
       Scenario6Toggle.Disable(Bild, BackgroundBitmap);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       if not MAP.GermanRetailMedia then
       begin
 {$ENDIF}
@@ -497,14 +497,14 @@ begin
       Scenario11Toggle.Disable(Bild, BackgroundBitmap);
       Scenario12Toggle.Disable(Bild, BackgroundBitmap);
       Scenario13Toggle.Disable(Bild, BackgroundBitmap);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       end;
 {$ENDIF}
 {$ENDIF}
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
       BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'start1.bmp');
-{$IFDEF HD}
+{$IFDEF PLUS}
       LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
       Bild.Canvas.Draw(0, 0, BackgroundBitmap);
@@ -556,12 +556,12 @@ end;
 
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 var
   Dialog: TOpenDialog;
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch then
   begin
     Dialog := TOpenDialog.Create(nil);
@@ -1061,7 +1061,7 @@ procedure TStartform.ShowStartWindow;
 begin
   Top := (Integer(MAP.DisplayHeight) - Height) div 2;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
@@ -1206,7 +1206,7 @@ begin
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioModeCaption := Line;
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -1234,7 +1234,7 @@ begin
   Scenario13Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[11] := Line;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -1289,13 +1289,13 @@ begin
   ModeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
   ModeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
   ScenarioToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
   ScenarioToggleSelectedBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -1350,7 +1350,7 @@ begin
   DATEN.PNativeTextLabel(@ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, 172, 76, 140, 24);
   DATEN.PNativeTextLabel(@SecondaryWideLabel)^.Initialize('', 1, 9, 0, 104, 425, 15);
   DATEN.PNativeTextLabel(@OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, 170, 220, 180, 16);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch then LimitLanOpponents;
 {$ENDIF}
   DATEN.PNativeTextLabel(@OpponentCountLabel)^.Initialize(
@@ -1376,7 +1376,7 @@ begin
     @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 280, 118, 16);
   PNativeStartMode1Toggle(@Mode1Toggle)^.Initialize(
     @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 260, 118, 16);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch and (DATEN.LanPlayerName <> '') then DATEN.TileOwnerDisplayNames[1] := DATEN.LanPlayerName;
 {$ENDIF}
   DATEN.PNativeStartTextInput(@PlayerNameInput)^.Initialize(
@@ -1398,7 +1398,7 @@ begin
   PNativeStartGreenToggle(@GreenToggle)^.Initialize(
     @GreenToggleBitmap, @GreenToggleSelectedBitmap, '', 0, 9, 214, 194, 16, 16);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
   DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
@@ -1443,7 +1443,7 @@ begin
     @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 236, 120, 13);
   PNativeStartScenario13Toggle(@Scenario13Toggle)^.Initialize(
     @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 253, 120, 13);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}
@@ -1469,7 +1469,7 @@ begin
   Bild.Width := 500;
   Bild.Top := 0;
   Bild.Left := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
 {$ENDIF}
@@ -1477,7 +1477,7 @@ begin
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch then
     if MAP.LocaleMode = MAP.LocaleGerman then
     begin
@@ -1518,7 +1518,7 @@ begin
   with OpponentCountSlider do
   begin
     Minimum := 0;
-    Maximum := {$IFDEF MULTIPLAYER}MaxCompanies - DATEN.HumanCompanies{$ELSE}7{$ENDIF};
+    Maximum := {$IFDEF PLUS}MaxCompanies - DATEN.HumanCompanies{$ELSE}7{$ENDIF};
     Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DATEN.TerrainGeneratorMode of
@@ -1526,7 +1526,7 @@ begin
     1: Mode1Toggle.Selected := 1;
     2: Mode2Toggle.Selected := 1;
   end;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if DATEN.LanMatch then ShowLanMode;
 {$ENDIF}
   YellowToggle.Selected := 1;
@@ -1604,7 +1604,7 @@ begin
       Scenario5Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario6Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       ((not MAP.GermanRetailMedia) and
        (Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
 {$ELSE}
@@ -1614,7 +1614,7 @@ begin
       Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario11Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario12Toggle.SelectAtPoint(X, Y, Bild) or
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Scenario13Toggle.SelectAtPoint(X, Y, Bild))) or
 {$ELSE}
       Scenario13Toggle.SelectAtPoint(X, Y, Bild) or

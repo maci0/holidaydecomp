@@ -162,7 +162,7 @@ function FormatScaledInteger(Value: LongInt): string;
 function FormatScaledHundredths(Value: LongInt): string;
 procedure CacheBitmapCanvasHandles;
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 function PackTile(X, Y: Integer): LongInt;
 {$ENDIF}
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
@@ -180,7 +180,7 @@ function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 procedure RestoreInfoImageStrip(Left, Width: Word);
 procedure RestoreStatusImageStrip(Left, Width: Word);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 { This host is carrying out an action of its guest. }
 function ActsForGuest: Boolean;
 { The balance waits until DrawHeldInfoText. }
@@ -194,7 +194,7 @@ procedure ShowStatusMessage(MessageIndex: Word);
 procedure ShowTileStatusMessage(TileY, TileX: Word);
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
   TextAlignment: Word; Text: string);
-{$IFDEF HD}
+{$IFDEF PLUS}
 procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
   TextAlignment: Word; Text: string);
 {$ENDIF}
@@ -212,7 +212,7 @@ procedure ReleaseGameSession;
 
 var
   MonateText6: string;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   LanCompanyStatus: string[255];
   LanCompanyStatusSerial: LongWord;
   LanCompanyStatusCode, LanCompanyStatusTileX, LanCompanyStatusTileY: Word;
@@ -224,13 +224,13 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+uses {$IFDEF PLUS}LANPLAY, HDVIEW, HDTEXT, {$ENDIF}
   WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN,
   MAP, UEMAP2;
 {$ELSE}
-uses {$IFDEF MULTIPLAYER}LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+uses {$IFDEF PLUS}LANPLAY, HDVIEW, HDTEXT, {$ENDIF}
   WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
   WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
@@ -422,7 +422,7 @@ begin
         while (Footprints^[BuildingKind].Width + OriginX - 1 >= ScanX) and
           (ResultCode = 0) do
         begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
           if LanMatch and (MAP.TileOwnerIdMap^[ScanX, ScanY] <> 0) and
             (MAP.TileOwnerIdMap^[ScanX, ScanY] <> Actor) then
             ResultCode := MAP.StatusNotYourProperty
@@ -650,11 +650,11 @@ end;
 function AppendCoordinateQueueEntry(var Queue: TCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
-  if {$IFDEF HD_WIN32}IsValidMapPoint(TileX, TileY){$ELSE}IsValidPackedMapPoint(PackedTile){$ENDIF} then
+  if {$IFDEF WIN32}IsValidMapPoint(TileX, TileY){$ELSE}IsValidPackedMapPoint(PackedTile){$ENDIF} then
   begin
     Index := AppendByteBufferEntry(Queue.Values, Value);
     if (Index <> 255) and (AppendByteBufferEntry(Queue.XCoordinates, Byte(TileX)) = Index) and
@@ -886,7 +886,7 @@ begin
   MAP.BitmapCanvases.Building5Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap).Canvas.Handle;
   MAP.BitmapCanvases.AutoCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.AutoBitmap).Canvas.Handle;
   MAP.GroundAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.GroundAtlasBitmap).Canvas.Handle;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   MAP.BitmapCanvases.HouseCanvas := MAP.HouseAtlasDC;
   MAP.BitmapCanvases.GroundCanvas := MAP.GroundAtlasDC;
 {$ENDIF}
@@ -905,7 +905,7 @@ begin
     PointWithinBounds := False;
 end;
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 function PackTile(X, Y: Integer): LongInt;
 begin
   PackTile := Word(X) or (LongInt(Word(Y)) shl 16);
@@ -1157,7 +1157,7 @@ end;
 
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
-{$IFDEF HD}
+{$IFDEF PLUS}
 const
   InfoStripHeight = 18;
 {$ENDIF}
@@ -1165,7 +1165,7 @@ var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage).Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, InfoStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
@@ -1181,7 +1181,7 @@ var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage).Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
@@ -1191,7 +1191,7 @@ begin
 {$ENDIF}
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 function ActsForGuest: Boolean;
 begin
   Result := DATEN.LanActsForGuest;
@@ -1217,7 +1217,7 @@ end;
 { ADDRESS: MAIN 0x00062211 }
 procedure DrawSignedInfoText(S: string);
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if ActsForGuest then Exit;
   if HoldsInfoText then
   begin
@@ -1227,22 +1227,22 @@ begin
 {$ENDIF}
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
+    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
       11, 4, 1, 120, 1, TextAlignRight, S)
   else
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
+    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
       10, 4, 1, 120, 1, TextAlignRight, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText(S: string);
-{$IFDEF HD}
+{$IFDEF PLUS}
 var
   Strip: TImage;
   StripWidth: Integer;
 {$ENDIF}
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   Strip := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
@@ -1256,7 +1256,7 @@ end;
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText(S: string);
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   Inc(StatusTextCount);
   if ActsForGuest then
   begin
@@ -1269,19 +1269,19 @@ begin
   end;
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
-  {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage,
+  {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage,
     11, 2, 0, 200, 1, TextAlignCenter, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage(MessageIndex: Word);
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not ActsForGuest then
 {$ENDIF}
   DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if ActsForGuest then LanCompanyStatusCode := MessageIndex;
 {$ENDIF}
   PlaySoundEffect(SoundDuck);
@@ -1299,12 +1299,12 @@ begin
   begin
     if Kind <> MAP.PalmTreeTileKind then
     begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
       if not ActsForGuest then
 {$ENDIF}
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
       if ActsForGuest then
       begin
         LanCompanyStatusCode := $FFFF;
@@ -1322,7 +1322,7 @@ end;
 { ADDRESS: MAIN 0x000623d3 }
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
-{$IFDEF HD}
+{$IFDEF PLUS}
 begin
   if Length(Text) <= 0 then Exit;
   MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
@@ -1542,7 +1542,7 @@ begin
   GetMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
   GetMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
   LoadFontMetrics;
-{$IFDEF HD}
+{$IFDEF PLUS}
   LoadOutlineInks(Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle,
     GlyphColumns^[Ord('H')]);
 {$ENDIF}
@@ -1551,7 +1551,7 @@ end;
 { ADDRESS: MAIN 0x00062b7e }
 procedure ReleaseFontResources;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   ReleaseOutlineFonts;
 {$ENDIF}
   TObject(MAP.FontBitmap).Free;

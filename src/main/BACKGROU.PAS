@@ -4,7 +4,7 @@ unit Backgrou;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 {$DEFINE FILM_END_CHECK}
 {$ENDIF}
 {$IFDEF FREE_DATA}
@@ -14,7 +14,7 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 function IsMidiPlayerOpen: Boolean;
 function TryOpenMidiPlayer: Boolean;
 procedure PlayOpenMidiPlayer;
@@ -60,7 +60,7 @@ const
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
@@ -70,7 +70,7 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 var
   MidiPlayerOpen: Boolean;
 
@@ -101,7 +101,7 @@ begin
       on EMCIDeviceError do MidiPlayerOpen := False;
     end;
   Result := MidiPlayerOpen;
-{$IFNDEF HD} { KeepMusicPlaying tries another track }
+{$IFNDEF PLUS} { KeepMusicPlaying tries another track }
   if not Result then DATEN.MusicOptionsView.Enabled := 0;
 {$ENDIF}
 end;
@@ -117,7 +117,7 @@ begin
       on EMCIDeviceError do ;
     end;
   CloseOpenMidiPlayer;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
   DATEN.MusicOptionsView.Enabled := 0;
 {$ENDIF}
 end;
@@ -165,7 +165,7 @@ begin
 end;
 {$F+}
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 { A window manager may raise the clicked picture over an open dialog. }
 procedure RaiseDialogsOverPicture;
 var
@@ -183,7 +183,7 @@ end;
 procedure THintergrund.AppOnActivate(Sender: TObject);
 begin
   if DATEN.RestoreGameWindowsOnActivate <> 0 then
-    DATEN.RestoreAndFocusGameWindows{$IFDEF HD_WIN32}
+    DATEN.RestoreAndFocusGameWindows{$IFDEF WIN32}
   else RaiseDialogsOverPicture{$ENDIF};
 end;
 
@@ -243,7 +243,7 @@ begin
 {$IFDEF ENGLISH}
         DeactivateWaveMixer;
 {$ENDIF}
-{$IFDEF HD}
+{$IFDEF PLUS}
         WindowState := wsNormal;
         MAP.DisplayWidth := Screen.Width;
         MAP.DisplayHeight := Screen.Height;
@@ -255,7 +255,7 @@ begin
         FilmPanel.Width := 432;
         FilmPanel.Top := (Height - FilmPanel.Height) div 2;
         FilmPanel.Left := (Width - FilmPanel.Width) div 2;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
           MAP.DisplayWidth := 800;
@@ -287,7 +287,7 @@ begin
           MAP.DisplayHeight := Height;
         end;
 {$ENDIF}
-{$IFDEF HD}
+{$IFDEF PLUS}
         if LongInt(Width) * 4 > LongInt(Height) * 5 then
         begin
           backgroundimage.Height := Height;
@@ -306,7 +306,7 @@ begin
         backgroundimage.Top := 0;
         backgroundimage.Left := 0;
 {$ENDIF}
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
         if SkipIntro then
         begin
           FilmPanel.Hide;
@@ -368,7 +368,7 @@ begin
     422:
       begin
         MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
         TryOpenMidiPlayer;
 {$ELSE}
         MusikMediaPlayer.Open;
@@ -378,14 +378,14 @@ begin
       end;
     424:
       begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
         PlayOpenMidiPlayer;
 {$ELSE}
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
 {$ENDIF}
         Timer1.Interval := 1000;
         Timer1.Tag := 430;
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
         if SkipIntro then
         begin
           Timer1.Tag := 450;
@@ -396,7 +396,7 @@ begin
       end;
     430:
       begin
-{$IFDEF HD}
+{$IFDEF PLUS}
         backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
 {$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
@@ -421,7 +421,7 @@ begin
       end;
     450:
       begin
-{$IFDEF HD}
+{$IFDEF PLUS}
         backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
 {$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
@@ -442,7 +442,7 @@ begin
       begin
         Timer1.Enabled := False;
         Enabled := False;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         if LanGuest then
         begin
           START.InitializeLanCompanies;
@@ -481,7 +481,7 @@ begin
         end;
         TObject(MAP.StartFormPtr).Free;
         Timer1.Tag := 1111;
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
         if SkipIntro then Timer1.Tag := 1200;
 {$ENDIF}
         Timer1.Interval := 1;
@@ -530,7 +530,7 @@ begin
       end;
     1130:
       begin
-{$IFDEF HD}
+{$IFDEF PLUS}
         backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
 {$ELSE}
         if (MAP.DisplayWidth = 800) and (MAP.DisplayHeight = 600) then
@@ -585,7 +585,7 @@ begin
       begin
         SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InitializeMainWindowControls;
         Timer1.Enabled := False;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         if LanMatch and (LanResumeFile <> '') then
         begin
           try

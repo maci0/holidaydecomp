@@ -5,7 +5,7 @@ interface
 procedure WriteTerrainSnapshot(var StateFile: file);
 procedure WriteCoreGameState(var StateFile: file);
 procedure ReadCoreGameState(var StateFile: file);
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
 procedure ConfigureBilingualLaunch;
 {$ENDIF}
 procedure LoadAndValidateInstallationPaths;
@@ -17,10 +17,10 @@ uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, D
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, SOUND, BAUEN, MAP, UEMAP2
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
   , HDVIEW
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   , UIBASE
 {$ENDIF}
   ;
@@ -28,7 +28,7 @@ uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, D
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
-  SOUND, BAUEN, MAP, UEMAP2{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
+  SOUND, BAUEN, MAP, UEMAP2{$IFDEF WIN32}, UIBASE{$ENDIF};
 {$ENDIF}
 const
   TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
@@ -118,7 +118,7 @@ begin
   BlockWrite(StateFile, SavedOnlyWord6, 2);
   BlockWrite(StateFile, SavedOnlyWord7, 2);
   BlockWrite(StateFile, MainMenuItemWord, 1);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   WriteSavedPoint(StateFile, WindowDragCursor);
   WriteSavedPoint(StateFile, WindowDragOffset);
 {$ELSE}
@@ -241,7 +241,7 @@ begin
   BlockRead(StateFile, MAP.SavedOnlyWord6, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord7, 2);
   BlockRead(StateFile, MAP.MainMenuItemWord, 1);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ReadSavedPoint(StateFile, MAP.WindowDragCursor);
   ReadSavedPoint(StateFile, MAP.WindowDragOffset);
 {$ELSE}
@@ -298,7 +298,7 @@ begin
   {$I+}
 end;
 
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
 procedure ConfigureBilingualLaunch;
 begin
   MAP.LocaleMode := ReadLaunchOptions;
@@ -326,7 +326,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+    case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
       MAP.LocaleGerman: MessageText := MissingSetupMessage;
       MAP.LocaleFrench: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       MAP.LocaleAmerican, MAP.LocaleBritish: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
@@ -354,17 +354,15 @@ begin
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
   if MAP.LocaleMode = MAP.LocaleGerman then
   begin
-{$IFDEF HD_WIN32}
     MAP.GermanRetailMedia :=
       FileExists(MAP.InstallationDirectory + 'Texte\Start.txt') and
       not FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt');
     if MAP.GermanRetailMedia then
       MAP.UpgradeDirectoryPath := MAP.InstallationDirectory + 'Texte\'
     else
-{$ENDIF}
     begin
       MAP.TextDirectory := MAP.InstallationDirectory + 'Deutsch\';
       MAP.UpgradeDirectoryPath := 'Deutsch\';
@@ -377,7 +375,7 @@ begin
   MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF ENGLISH}
-  case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+  case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
     MAP.LocaleGerman:
       if SetupLine = '0' then
       begin
@@ -444,7 +442,7 @@ begin
   { The repeated store is kept: dropping it changes the generated code. }
   AdditionalEndingMoviesAvailable := True;
   AdditionalEndingMoviesAvailable :=
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     MAP.GermanRetailMedia or
 {$ENDIF}
     (FileExists(MAP.MovieDirectoryView.Directory + 'ABFries.avi') and
@@ -482,7 +480,7 @@ begin
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF ENGLISH}
-    case {$IFDEF BILINGUAL}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+    case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
       MAP.LocaleGerman: MessageText := MissingMediaMessage;
       MAP.LocaleFrench:
         MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
@@ -564,7 +562,7 @@ begin
   DATEN.TerrainSlopeHeights.LeadWord := 1;
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   DATEN.MapImageWidthWord := 624;
   DATEN.MapImageHeightWord := 405;
 {$ELSE}

@@ -23,7 +23,7 @@ procedure ReadStateHook(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANGAME, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, LANGAME, {$ENDIF}
   MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
@@ -47,7 +47,7 @@ begin
   Reset(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile, LocaleLetter);
-{$IFNDEF BILINGUAL}
+{$IFNDEF PLUS}
   case LocaleLetter of
     'E': MAP.LocaleMode := MAP.LocaleBritish;
     'A': MAP.LocaleMode := MAP.LocaleAmerican;
@@ -192,7 +192,7 @@ begin
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
 end;
 
-{$IFDEF HD}
+{$IFDEF PLUS}
 const
   ScaledWindows = [WindowIndexAuction, WindowIndexBuildMenu, WindowIndexEndMenu..WindowIndexMonitor,
     WindowIndexSabotage, WindowIndexMenu, WindowIndexOverviewMap];
@@ -201,7 +201,7 @@ const
 {$F-}
 procedure WriteWindowStates(var StateFile: file);
 type
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   TWindowStateTable = array[0..16] of TForm;
 {$ELSE}
   TWindowStateView = packed record
@@ -222,7 +222,7 @@ begin
   {$I-}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if WindowIndex <> WindowIndexFileMenu then
-      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF HD_WIN32}^{$ENDIF} do
+      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF WIN32}^{$ENDIF} do
       begin
         GeometryValue := 0;
         SavedFlag := 0;
@@ -231,13 +231,13 @@ begin
         if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Left;
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Width;
-{$IFDEF HD}
+{$IFDEF PLUS}
         if WindowIndex = WindowIndexMainScreen then GeometryValue := 640;
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
         if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Height;
-{$IFDEF HD}
+{$IFDEF PLUS}
         if WindowIndex = WindowIndexMainScreen then GeometryValue := 479;
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
@@ -257,9 +257,9 @@ type
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
-  GeometryValue: {$IFDEF HD_WIN32}SmallInt{$ELSE}Integer{$ENDIF};
+  GeometryValue: {$IFDEF WIN32}SmallInt{$ELSE}Integer{$ENDIF};
   UnusedFramePointer: Pointer;
-{$IFDEF HD}
+{$IFDEF PLUS}
   RestoreGeometry: Boolean;
 {$ENDIF}
 begin
@@ -268,27 +268,27 @@ begin
     if WindowIndex <> WindowIndexFileMenu then
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
-{$IFDEF HD}
+{$IFDEF PLUS}
         RestoreGeometry := (WindowIndex <> WindowIndexMainScreen) and
           not (WindowIndex in WindowGeometryRestoreExclusions);
 {$ENDIF}
         BlockRead(StateFile, GeometryValue, 2);
-        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+        if {$IFDEF PLUS}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Top := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+        if {$IFDEF PLUS}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Left := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-{$IFDEF HD}
+{$IFDEF PLUS}
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue * UIScale;
 {$ENDIF}
-        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+        if {$IFDEF PLUS}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Width := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
-{$IFDEF HD}
+{$IFDEF PLUS}
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue * UIScale;
 {$ENDIF}
-        if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
+        if {$IFDEF PLUS}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Height := GeometryValue;
         if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         begin
@@ -480,7 +480,7 @@ end;
 
 procedure ToggleSelectedModeButton;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch and (MAP.MainMenuItemIndex = 0) then
   begin
     LANGAME.SaveOrExplain;

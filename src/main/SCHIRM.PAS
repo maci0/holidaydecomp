@@ -6,7 +6,7 @@ unit Schirm;
 {$F+}
 interface
 
-uses {$IFDEF HD}{$IFDEF HD_WIN32}Messages, {$ENDIF}{$ENDIF}ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
+uses {$IFDEF PLUS}Messages, {$ENDIF}ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
   TMainCompassToggle = object(DATEN.TAlternateToggleCallbacks)
@@ -95,7 +95,7 @@ type
     procedure ActivateMainWindowAfterStartup;
     procedure WriteMainWindowState(var Stream: file);
     procedure ReadMainWindowState(var Stream: file);
-{$IFDEF HD_WIN32}{$IFDEF HD}
+{$IFDEF WIN32}{$IFDEF PLUS}
     procedure WndProc(var Message: TMessage); override;
     procedure ScrollByWheel(Up, Sideways: Boolean);
     procedure ScrollMap(DeltaX, DeltaY: Integer);
@@ -143,15 +143,15 @@ procedure ResumeMainAnimationTimer;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
-  {$IFDEF HD}{$IFDEF HD_WIN32}FRAMES, HDKEYS, LANCHAT, {$ENDIF}PERFVIEW, {$ENDIF}
-  WINPROCS, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
+uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, HDVIEW, {$ENDIF}
+  {$IFDEF PLUS}FRAMES, HDKEYS, LANCHAT, PERFVIEW, {$ENDIF}
+  WINPROCS, {$IFDEF WIN32}BACKGROU, {$ELSE}WINTYPES, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
-  WinProcs, {$IFDEF HD_WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
+  WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
   ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
@@ -341,12 +341,12 @@ end;
 
 { ADDRESS: MAIN 0x000407dc }
 procedure THauptschirm.ScrollMainMapViewport(DeltaX, DeltaY: Integer);
-{$IFDEF HD}
+{$IFDEF PLUS}
 var
   OldX, OldY: Integer;
 {$ENDIF}
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   OldX := ScrollCoordinateX;
   OldY := ScrollCoordinateY;
 {$ENDIF}
@@ -361,7 +361,7 @@ begin
         ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(ScrollCoordinateY, VerticalMinimum),
           VerticalMaximum));
         SetViewportOriginFromScrollCoordinates;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
         DARSTELL.ScrollMapView(DeltaX, DeltaY);
 {$ENDIF}
       end;
@@ -374,7 +374,7 @@ begin
         ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(ScrollCoordinateY, HorizontalMinimum),
           HorizontalMaximum));
         SetViewportOriginFromScrollCoordinates;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
         DARSTELL.ScrollMapView(-DeltaY, DeltaX);
 {$ENDIF}
       end;
@@ -387,7 +387,7 @@ begin
         ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(ScrollCoordinateY, VerticalMinimum),
           VerticalMaximum));
         SetViewportOriginFromScrollCoordinates;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
         DARSTELL.ScrollMapView(-DeltaX, -DeltaY);
 {$ENDIF}
       end;
@@ -400,18 +400,18 @@ begin
         ScrollCoordinateY := Integer(GFX.MinInt32(GFX.MaxInt32(ScrollCoordinateY, HorizontalMinimum),
           HorizontalMaximum));
         SetViewportOriginFromScrollCoordinates;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
         DARSTELL.ScrollMapView(DeltaY, -DeltaX);
 {$ENDIF}
       end;
   end;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DARSTELL.ScrollMapView(ScrollCoordinateX - OldX, ScrollCoordinateY - OldY);
 {$ENDIF}
   ANIM.RenderAnimationFrame;
 end;
 
-{$IFDEF HD}
+{$IFDEF PLUS}
 const
   HDArrow = 16;
   HDThumb = 20;
@@ -434,26 +434,18 @@ begin
   if (Track.Height = Height) and (Track.Width = Width) then Exit;
   SizedTrack := Graphics.TBitmap.Create;
   try
-{$IFDEF HD_WIN32}
     if Track.PixelFormat = pf24bit then SizedTrack.PixelFormat := pf24bit;
-{$ENDIF}
     SizedTrack.Width := Width;
     SizedTrack.Height := Height;
     SourceDC := Track.Canvas.Handle;
     DestinationDC := SizedTrack.Canvas.Handle;
-{$IFDEF HD_WIN32}
     SetStretchBltMode(DestinationDC, HALFTONE);
     SetBrushOrgEx(DestinationDC, 0, 0, nil);
-{$ENDIF}
     BitBlt(DestinationDC, 0, 0, Width, HDArrow, SourceDC, 0, 0, SRCCOPY);
     StretchBlt(DestinationDC, 0, HDArrow, Width, Height - 2 * HDArrow,
       SourceDC, 0, HDArrow, Track.Width, Track.Height - 2 * HDArrow, SRCCOPY);
     BitBlt(DestinationDC, 0, Height - HDArrow, Width, HDArrow, SourceDC, 0, Track.Height - HDArrow, SRCCOPY);
-{$IFDEF HD_WIN32}
     Track.Handle := SizedTrack.ReleaseHandle;
-{$ELSE}
-    Track.Assign(SizedTrack);
-{$ENDIF}
   finally
     SizedTrack.Free;
   end;
@@ -469,7 +461,7 @@ begin
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Top := Top;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Width := Width;
   THauptschirm(MAP.MainScreenFormPtr).NSScrollbild.Height := Height;
-{$IFDEF HD}
+{$IFDEF PLUS}
   FitVerticalTrack(Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap), Width, Height);
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
@@ -498,7 +490,7 @@ begin
   Maximum := VerticalMaximum;
   Position := VerticalPosition;
   ArrowSize := ScrollArrowPixels;
-{$IFDEF HD}
+{$IFDEF PLUS}
   TravelExtent := NSScrollbild.Picture.Height - HDInset + ArrowSize;
 {$ELSE}
   TravelExtent := NSScrollbild.Height - ScrollArrowPixels - ThumbTravelInset;
@@ -542,7 +534,7 @@ begin
   else if NewPosition > VerticalMaximum then
     NewPosition := VerticalMaximum;
   ScrollDelta := NewPosition - VerticalPosition;
-{$IFDEF HD}
+{$IFDEF PLUS}
   if ScrollDelta = 0 then Exit;
 {$ENDIF}
   RestoreVerticalMapScrollbarBackground;
@@ -560,7 +552,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   if Shift = [ssLeft] then
-    if Y {$IFDEF HD}<{$ELSE}<={$ENDIF} 16 then
+    if Y {$IFDEF PLUS}<{$ELSE}<={$ENDIF} 16 then
     begin
       SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       DestinationDC := NSScrollbild.Canvas.Handle;
@@ -570,11 +562,12 @@ begin
       StepVerticalMapScrollbar(-1);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 1;
     end
-    else if NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16 <= Y then
+    else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 <= Y then
     begin
       SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       DestinationDC := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16,
+        SourceDC, 0, 0, SRCCOPY);
       DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1);
@@ -586,7 +579,7 @@ begin
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 2;
     end
     else if LongInt(Y) > VerticalMapScrollbarThumbY +
-      {$IFDEF HD}HDThumb - 1{$ELSE}15{$ENDIF} then
+      {$IFDEF PLUS}HDThumb - 1{$ELSE}15{$ENDIF} then
     begin
       StepVerticalMapScrollbar(16);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 3;
@@ -604,7 +597,7 @@ procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState
 var
   ThumbOffset: LongInt;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   if (ssLeft in Shift) and (VerticalThumbDragging <> 0) then
     StepVerticalMapScrollbar(HDDragDelta(Y - VerticalThumbGrabOffset, NSScrollbild.Picture.Height,
       VerticalMinimum, VerticalMaximum, VerticalPosition));
@@ -632,8 +625,8 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, 16, 16,
-      SourceDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16,
+      SourceDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, SRCCOPY);
     DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -658,7 +651,7 @@ begin
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Top := Top;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Width := Width;
   THauptschirm(MAP.MainScreenFormPtr).WOScrollbild.Height := Height;
-{$IFDEF HD}
+{$IFDEF PLUS}
   FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap), Width, HDArrow, HDArrow);
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
@@ -687,7 +680,7 @@ begin
   Maximum := HorizontalMaximum;
   Position := HorizontalPosition;
   ArrowSize := ScrollArrowPixels;
-{$IFDEF HD}
+{$IFDEF PLUS}
   TravelExtent := WOScrollbild.Picture.Width - HDInset + ArrowSize;
 {$ELSE}
   TravelExtent := WOScrollbild.Width - ScrollArrowPixels - ThumbTravelInset;
@@ -731,7 +724,7 @@ begin
   else if NewPosition > HorizontalMaximum then
     NewPosition := HorizontalMaximum;
   ScrollDelta := NewPosition - HorizontalPosition;
-{$IFDEF HD}
+{$IFDEF PLUS}
   if ScrollDelta = 0 then Exit;
 {$ENDIF}
   RestoreHorizontalMapScrollbarBackground;
@@ -749,7 +742,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   if Shift = [ssLeft] then
-    if X {$IFDEF HD}<{$ELSE}<={$ENDIF} 16 then
+    if X {$IFDEF PLUS}<{$ELSE}<={$ENDIF} 16 then
     begin
       SourceDC := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
@@ -759,11 +752,11 @@ begin
       StepHorizontalMapScrollbar(-1);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 5;
     end
-    else if WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16 <= X then
+    else if WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16 <= X then
     begin
       SourceDC := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1);
@@ -775,7 +768,7 @@ begin
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 6;
     end
     else if LongInt(X) > HorizontalMapScrollbarThumbX +
-      {$IFDEF HD}HDThumb - 1{$ELSE}15{$ENDIF} then
+      {$IFDEF PLUS}HDThumb - 1{$ELSE}15{$ENDIF} then
     begin
       StepHorizontalMapScrollbar(18);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 7;
@@ -794,7 +787,7 @@ var
   ThumbOffset: Integer;
   UnusedFrameWord: Word;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   if (ssLeft in Shift) and (HorizontalThumbDragging <> 0) then
     StepHorizontalMapScrollbar(HDDragDelta(X - HorizontalThumbGrabOffset, WOScrollbild.Picture.Width,
       HorizontalMinimum, HorizontalMaximum, HorizontalPosition));
@@ -823,8 +816,8 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     DestinationDC := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16, 0, 16, 16,
-      SourceDC, WOScrollbild.{$IFDEF HD}Picture.{$ENDIF}Width - 16, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0, 16, 16,
+      SourceDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0, SRCCOPY);
     RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -867,18 +860,18 @@ procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton;
 var
   CursorPos: TPoint;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   LANCHAT.CloseChat;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   if Shift = [] then
     HasPointerShiftState := 0
   else
     HasPointerShiftState := 1;
-  MAP.PointerInput.MouseX := X{$IFDEF HD} div MapScale{$ENDIF};
-  MAP.PointerInput.MouseY := Y{$IFDEF HD} div MapScale{$ENDIF};
+  MAP.PointerInput.MouseX := X{$IFDEF PLUS} div MapScale{$ENDIF};
+  MAP.PointerInput.MouseY := Y{$IFDEF PLUS} div MapScale{$ENDIF};
   if Shift = [ssLeft] then
   begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if LANPLAY.IsGuest then LANCMD.QueueMapTool
     else if LanMatch then LANGAME.ShareAction(MAPTOOLS.ApplySelectedMapTool)
     else
@@ -908,7 +901,7 @@ begin
     MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top + Hauptbild.Height div 2;
     WinProcs.GetCursorPos(CursorPos);
     UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).EraseOverviewViewportOutline;
-{$IFDEF HD}
+{$IFDEF PLUS}
     ScrollMainMapViewport(Round((CursorPos.X - MapPanAnchor.X) / (32 * MapScale)),
       Round((CursorPos.Y - MapPanAnchor.Y) / (16 * MapScale)));
 {$ELSE}
@@ -936,10 +929,10 @@ begin
     MAP.PointerInput.PreviousMouseX := MAP.PointerInput.MouseX;
     MAP.PointerInput.PreviousMouseY := MAP.PointerInput.MouseY;
   end;
-  MAP.PointerInput.MouseX := X{$IFDEF HD} div MapScale{$ENDIF};
-  MAP.PointerInput.MouseY := Y{$IFDEF HD} div MapScale{$ENDIF};
+  MAP.PointerInput.MouseX := X{$IFDEF PLUS} div MapScale{$ENDIF};
+  MAP.PointerInput.MouseY := Y{$IFDEF PLUS} div MapScale{$ENDIF};
   BAUMENU.ClearMouseHistoryHold;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then LANCURS.ShareCursor(Hauptbild);
 {$ENDIF}
 end;
@@ -952,14 +945,14 @@ begin
   else
     HasPointerShiftState := 1;
   Hauptbild.Cursor := crDefault;
-{$IFDEF HD}
+{$IFDEF PLUS}
   if (MapScale > 1) and (MAP.ActiveMapToolMode = MapToolConstructionLine) and (Button = mbLeft) and
     (MAP.DragPreviewActiveFlag <> 0) then
     BAUMENU.ReadCursorMapCell(MAP.DragPreviewEnd);
 {$ENDIF}
   case MAP.ActiveMapToolMode of
     MapToolConstructionLine: if Button = mbLeft then
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
           if LANPLAY.IsGuest then LANCMD.QueueConstructionLine
           else if LanMatch then LANGAME.ShareAction(PlaceSelectedConstructionLine)
           else
@@ -978,7 +971,7 @@ begin
   WinProcs.GetCursorPos(DragOffset);
   DragOffset.X := DragOffset.X - TControl(MAP.MainScreenFormPtr).Left;
   DragOffset.Y := DragOffset.Y - TControl(MAP.MainScreenFormPtr).Top;
-{$IFDEF HD}
+{$IFDEF PLUS}
   TForm(MAP.MainScreenFormPtr).ClientHeight := 16 * UIScale;
 {$ELSE}
   TForm(MAP.MainScreenFormPtr).ClientHeight := 16;
@@ -1037,7 +1030,7 @@ begin
 end;
 {$F+}
 
-{$IFDEF HD}
+{$IFDEF PLUS}
 function ViewportInset(Delta, PairSize: Integer): Integer;
 begin
   if Delta < 0 then
@@ -1049,12 +1042,12 @@ end;
 
 { ADDRESS: MAIN 0x00041ce9 }
 procedure THauptschirm.ApplyMainWindowLayout;
-{$IFDEF HD}
+{$IFDEF PLUS}
 var
   W, H, MapPixelWidth, MapPixelHeight: Integer;
 {$ENDIF}
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   W := HDVIEW.WindowWidth;
   H := HDVIEW.WindowHeight;
   MapPixelWidth := W - 16 * UIScale;
@@ -1089,7 +1082,7 @@ begin
     MainControlLayoutRows[ButtonImageRow].Left, MainControlLayoutRows[ButtonImageRow].Top, W);
 {$ENDIF}
   Width := MainControlLayoutRows[WindowRow].Width;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Left := (Integer(MAP.DisplayWidth) - W) div 2;
   Top := (Integer(MAP.DisplayHeight) - H) div 2;
 {$ELSE}
@@ -1100,15 +1093,13 @@ begin
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).InfoImage, InfoStripRow);
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).ButtonImage, ButtonImageRow);
   ApplyMainControlLayoutRow(THauptschirm(MAP.MainScreenFormPtr).Hauptbild, MainMapImageRow);
-{$IFDEF HD}
+{$IFDEF PLUS}
   try
     BindMapImage(Hauptbild);
     with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
     begin
-{$IFDEF HD_WIN32}
       { It holds map pixels, which the palette of an indexed second.bmp may lack. }
       PixelFormat := pf24bit;
-{$ENDIF}
       Width := HDMapWidth * MapScale;
       Height := HDMapHeight * MapScale;
       MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;
@@ -1142,16 +1133,16 @@ end;
 { ADDRESS: MAIN 0x00041df3 }
 procedure THauptschirm.RestoreMainWindowImageStrips;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap), InfoImage.Width, 128, 128);
 {$ENDIF}
   GFX.RestoreInfoImageStrip(0, InfoImage.Width);
   GFX.RestoreStatusImageStrip(0, Statusimage.Width);
   Ueberschriftbild.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   Ueberschriftbild.Picture.Bitmap.PixelFormat := pf24bit;
 {$ENDIF}
-{$IFDEF HD}
+{$IFDEF PLUS}
   with Ueberschriftbild do FitStrip(Graphics.TBitmap(Picture.Graphic), Width, 84, 84);
 {$ENDIF}
 end;
@@ -1159,7 +1150,7 @@ end;
 { ADDRESS: MAIN 0x00041e4f }
 procedure THauptschirm.DrawMainWindowHeading;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter, Application.Title);
 {$ELSE}
@@ -1186,23 +1177,17 @@ var
   Hints: TTimerHints absolute Data1600;
   StatusTicks: SmallInt absolute DATEN.StatusMessageTicksBytes;
   FramePhase: SmallInt absolute DATEN.ScheduledEventPhaseBytes;
-{$IFDEF HD}
+{$IFDEF PLUS}
   TickStarted: Extended;
-{$ENDIF}
-{$IFDEF MULTIPLAYER}
   GuestHasTick: Boolean;
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LanGuest and LanSimulationPaused then Exit;
   if LanGuest and not LANPLAY.GuestTickDue then Exit;
   GuestHasTick := LanGuest;
-{$ENDIF}
-{$IFDEF HD}
   TickStarted := Milliseconds;
-{$IFDEF HD_WIN32}
   BeginTick;
-{$ENDIF}
 {$ENDIF}
   DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
@@ -1219,7 +1204,7 @@ begin
       begin
         WinProcs.GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
-{$IFDEF HD}
+{$IFDEF PLUS}
           if HitTestFinanceItem((CursorPos.X - (MenuImage.Left + Left)) div UIScale,
             (CursorPos.Y - (Top + MenuImage.Top)) div UIScale, FinanceItem) <> 0 then
 {$ELSE}
@@ -1228,8 +1213,8 @@ begin
 {$ENDIF}
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF HD} * UIScale{$ENDIF} + MenuImage.Left + Left,
-              Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} + Top + MenuImage.Top,
+              Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} + MenuImage.Left + Left,
+              Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} + Top + MenuImage.Top,
               Hints.Money[FinanceItem]);
             SetFocus;
             Found := True;
@@ -1242,7 +1227,7 @@ begin
       begin
         WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
-{$IFDEF HD}
+{$IFDEF PLUS}
           if HitTestOverviewControl((CursorPos.X - (Menubild.Left + Left)) div UIScale,
             (CursorPos.Y - (Top + Menubild.Top)) div UIScale, OverviewItem) <> 0 then
 {$ELSE}
@@ -1251,9 +1236,9 @@ begin
 {$ENDIF}
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF HD} * UIScale{$ENDIF} +
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} +
                  Menubild.Left + Left,
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} +
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} +
                  Top + Menubild.Top,
               Hints.Overview[OverviewItem]);
             SetFocus;
@@ -1266,7 +1251,7 @@ begin
     begin
       WinProcs.GetCursorPos(CursorPos);
       { 34 and 59: top and bottom of the ButtonImageRow strip in MainControlLayoutRows. }
-{$IFDEF HD}
+{$IFDEF PLUS}
       if (CursorPos.Y >= Top + ButtonImage.Top) and (CursorPos.Y < Top + Hauptbild.Top) and
         (CursorPos.X >= Left + ButtonImage.Left) and (CursorPos.X < Left + ButtonImage.Left + ButtonImage.Width) then
 {$ELSE}
@@ -1277,7 +1262,7 @@ begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> BAUMENU.NoMainMenuItem then
         begin
-{$IFDEF HD}
+{$IFDEF PLUS}
           HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
             DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left * UIScale + Left + ButtonImage.Left,
             Top + Hauptbild.Top,
@@ -1294,15 +1279,15 @@ begin
     if not Found then
       HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   end;
-  if {$IFDEF MULTIPLAYER}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)
-    {$IFDEF MULTIPLAYER}){$ENDIF} then
+  if {$IFDEF PLUS}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)
+    {$IFDEF PLUS}){$ENDIF} then
   begin
     Inc(AccountingTicks);
     Inc(CalendarTicks);
     case CalendarTicks of
       1: {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
-      3, 5: {$IFDEF MULTIPLAYER}if LanMatch then LANWORLD.GrowPalms else {$ENDIF}DATEN.UpdatePalmTreeGrowth;
+      3, 5: {$IFDEF PLUS}if LanMatch then LANWORLD.GrowPalms else {$ENDIF}DATEN.UpdatePalmTreeGrowth;
       4: ABRECHNE.UpdateClassZeroNodeTouristTiles;
     end;
     if LongInt(CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
@@ -1319,14 +1304,14 @@ begin
       ABRECHNE.DispatchAccountingTick;
     end;
   end;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LanGuest then
   begin
 {$ENDIF}
   Inc(FramePhase);
   FramePhase := FramePhase mod 30;
   WORLDOBJ.TriggerPhaseScheduledNodeEvents(FramePhase);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   end;
 {$ENDIF}
   case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
@@ -1340,7 +1325,7 @@ begin
     7: StepHorizontalMapScrollbar(18);
     8: StepHorizontalMapScrollbar(1);
   end;
-  if {$IFDEF MULTIPLAYER}not LanGuest and {$ENDIF}(DATEN.TerrainEventFlags.EarthquakeActive = 1) then
+  if {$IFDEF PLUS}not LanGuest and {$ENDIF}(DATEN.TerrainEventFlags.EarthquakeActive = 1) then
   begin
     TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) + LongInt(Random(7)) - 3;
     TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Random(7)) - 3;
@@ -1349,11 +1334,11 @@ begin
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
-    {$IFDEF MULTIPLAYER}if LanGuest then LANGAME.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
+    {$IFDEF PLUS}if LanGuest then LANGAME.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
     if DATEN.ActorFrameEnabled = 1 then
     begin
-      {$IFDEF MULTIPLAYER}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
-{$IFDEF MULTIPLAYER}
+      {$IFDEF PLUS}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
+{$IFDEF PLUS}
       { Not after this computer has drawn. }
       if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
       GuestHasTick := True;
@@ -1366,9 +1351,9 @@ begin
       if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RenderMapToolPreview;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
       if not SmoothFrames then
-{$ENDIF}{$ENDIF}
+{$ENDIF}
       THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
       if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
@@ -1378,16 +1363,12 @@ begin
   end
   else
     THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
-{$IFDEF HD}
-{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   EndTick;
   MIDIPLAY.KeepMusicPlaying;
-{$IFDEF MULTIPLAYER}
   if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
   if not LanGuest and (CalendarTicks = 0) then AutoSave;
-{$ENDIF}
   if not SmoothFrames or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) then
-{$ENDIF}
   CountFrame(Milliseconds - TickStarted);
 {$ENDIF}
 end;
@@ -1395,7 +1376,7 @@ end;
 { ADDRESS: MAIN 0x000424a0 }
 procedure PauseMainAnimationTimer;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanGameRuns then Exit; { nothing one player opens stops the other }
 {$ENDIF}
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Enabled := False;
@@ -1423,7 +1404,7 @@ begin
   Height := 0;
   ApplyMainWindowLayout;
   RestoreMainWindowImageStrips;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Ueberschriftbild);
   PrepareScaledBitmap(InfoImage);
   PrepareScaledBitmap(Statusimage);
@@ -1452,7 +1433,7 @@ begin
   begin
     Height := 16;
     Width := 16;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Left := MainControlLayoutRows[CompassButtonRow].Left;
 {$ELSE}
     Left := 624;
@@ -1467,7 +1448,7 @@ begin
   MainCloseButton.Enable(CloseBild);
   MainMinimizeButton.Initialize(@MinimizeBitmap, @PressedMinimizeBitmap, '', 9, 0, 0, 16, 16);
   MainMinimizeButton.Enable(Kleinbild);
-{$IFDEF HD}
+{$IFDEF PLUS}
   ScaleImage(Ueberschriftbild);
   ScaleImage(InfoImage);
   ScaleImage(ButtonImage);
@@ -1478,7 +1459,7 @@ begin
   ScaleImage(CloseBild);
   ScaleImage(Kleinbild);
 {$ENDIF}
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   Show;
   Repaint;
   Hauptbild.Repaint;
@@ -1488,7 +1469,7 @@ end;
 { ADDRESS: MAIN 0x0004283b }
 procedure THauptschirm.ActivateMainWindowAfterStartup;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   TControl(MAP.BackgroundFormPtr).Hide;
   SetBounds(Left, Top, MainControlLayoutRows[WindowRow].Width, MainControlLayoutRows[WindowRow].Height);
   TControl(MAP.CompassFormPtr).Left := Left + Width - TControl(MAP.CompassFormPtr).Width;
@@ -1497,36 +1478,33 @@ begin
   TControl(MAP.BuildMenuFormPtr).Top := Top + Hauptbild.Top;
 {$ENDIF}
   DATEN.RestoreGameWindowsOnActivate := 1;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   AnimationsTimer.Enabled := False;
 {$ELSE}
   AnimationsTimer.Enabled := True;
 {$ENDIF}
-{$IFNDEF HD}
+{$IFNDEF PLUS}
   Height := MainControlLayoutRows[WindowRow].Height;
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanGuest then StartLanGame;
 {$ENDIF}
   Show;
   SetWindowPos(Handle, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
   SetForegroundWindow(Handle);
   AnimationsTimer.Enabled := True;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   RestartAutoSave;
   if not LanGuest then StartLanGame;
 {$ENDIF}
 {$ELSE}
-{$IFDEF HD}
-  BringToFront;
-{$ENDIF}
 {$ENDIF}
 end;
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 procedure ProcessStartupMessages;
 var
   Timer: TTimer;
@@ -1545,13 +1523,13 @@ end;
 
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow(Sender: TObject);
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
 var
   SavedTag: Pointer;
   BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
 {$ENDIF}
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ProcessStartupMessages;
 {$ELSE}
   SavedTag := PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag;
@@ -1656,14 +1634,14 @@ var
 
   { ADDRESS: MAIN 0x00042daa }
   procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   var
     SavedTag: Pointer;
     BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
 {$ENDIF}
   begin
     MAP.MainMenuItemIndex := ModeIndex;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     ProcessStartupMessages;
 {$ELSE}
     SavedTag := PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag;
@@ -1676,16 +1654,8 @@ var
 {$F+}
 
 begin
-{$IFDEF HD}
-{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   if HandleAddedKey(Key, Shift) then Exit;
-{$ELSE}
-  if (Shift = [ssCtrl]) and (Key = VK_F8) then
-  begin
-    TogglePerformanceView(Hauptbild);
-    Exit;
-  end;
-{$ENDIF}
 {$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -1731,11 +1701,11 @@ begin
       VK_PRIOR, VK_NUMPAD9: ScrollMapFromKeyboard(2, -2);
       VK_INSERT, VK_NUMPAD0: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
       VK_DELETE, VK_DECIMAL: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
       Ord('R'):
         if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
           BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RotateSelectedBuildingChoice;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
     end
   else if Shift = [ssCtrl] then
     case Key of
@@ -1761,7 +1731,7 @@ begin
     case Key of
       Ord('G'):
         begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
           if LanMatch then Exit;
 {$ENDIF}
           WORLDOBJ.AdjustActorBalance(1000000000, 1);
@@ -1774,7 +1744,7 @@ begin
     end;
 end;
 
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
 { Scrolls the map up and down, with Shift left and right. }
 procedure THauptschirm.ScrollByWheel(Up, Sideways: Boolean);
 var
@@ -1820,7 +1790,7 @@ begin
   end
   else inherited WndProc(Message);
 end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

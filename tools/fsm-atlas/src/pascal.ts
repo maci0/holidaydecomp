@@ -18,9 +18,9 @@ export type ProcedureGraph = { nodes: ProcedureNode[]; edges: [number, number][]
 
 // Symbols of the German and English retail builds.
 export const RETAIL_BUILDS: readonly string[][] = [[], ["ENGLISH"]];
-// The HD + network build (build.sh), and the same without ENGLISH for the German routines the full atlas covers.
-const MOD = ["HD", "HD_WIN32", "MULTIPLAYER", "FREE_DATA"];
-export const MOD_BUILDS: readonly string[][] = [[...MOD, "ENGLISH", "BILINGUAL"], MOD];
+// The Plus build (build.sh), and the same without ENGLISH for the German routines the full atlas covers.
+const MOD = ["PLUS", "WIN32", "FREE_DATA"];
+export const MOD_BUILDS: readonly string[][] = [[...MOD, "ENGLISH"], MOD];
 
 const SKIPPED = /'(?:''|[^'\r\n])*'|\{[^}]*\}|\(\*[\s\S]*?\*\)|\/\/[^\r\n]*/g;
 const DIRECTIVE = /^\{\$(IFDEF|IFNDEF|ELSE|ENDIF|DEFINE|UNDEF)\b\s*(\w*)/i;

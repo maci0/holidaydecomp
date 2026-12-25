@@ -9,12 +9,12 @@ uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, 
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
   GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE
-  {$IFDEF HD_WIN32}, SPANDATA{$ENDIF}{$IFDEF HD}, HDVIEW{$ENDIF}{$IFDEF MULTIPLAYER}, LANGAME{$ENDIF};
+  {$IFDEF WIN32}, SPANDATA{$ENDIF}{$IFDEF PLUS}, HDVIEW, LANGAME{$ENDIF};
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
   SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, CREDIT, WASNUN, PAUSE, HELP, ANIM, EREIGN, OBJEKT, SOUND,
-  BAUEN, MAP, UEMAP2, UIBASE{$IFDEF HD_WIN32}, SPANDATA{$ENDIF};
+  BAUEN, MAP, UEMAP2, UIBASE{$IFDEF WIN32}, SPANDATA{$ENDIF};
 {$ENDIF}
 {$IFDEF ENGLISH}
 {$R HOLIDAYE.RES}
@@ -26,11 +26,13 @@ const
   { SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX }
   ErrorModeNoCriticalOrOpenFileBox = $8001;
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 var
   InstanceLock: THandle;
   SavedErrorMode: UINT;
+{$IFDEF PLUS}
   FormIndex: Integer;
+{$ENDIF}
 {$ELSE}
 type
   TModuleState = packed record
@@ -41,9 +43,6 @@ type
 var
   ModuleState: TModuleState absolute MAP.ModuleHandleWord;
   SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
-{$IFDEF BILINGUAL}
-  FormIndex: Integer;
-{$ENDIF}
 {$ELSE}
 var
   ModuleState: TModuleState absolute MAP.ProgramAndAccountingStorage;
@@ -51,15 +50,15 @@ var
 
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   STATEIO.ConfigureBilingualLaunch;
 {$ENDIF}
-{$IFDEF HD_WIN32}
-{$IFDEF MULTIPLAYER}
+{$IFDEF WIN32}
+{$IFDEF PLUS}
   if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island Plus LAN Guest')
   else
 {$ENDIF}
-  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' Plus'{$ENDIF});
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF PLUS} + ' Plus'{$ENDIF});
   if InstanceLock = 0 then Halt;
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
@@ -76,18 +75,11 @@ begin
   if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
   begin
 {$ENDIF}
-{$IFDEF HD}
+{$IFDEF PLUS}
     Application.Title := 'Holiday Island Plus';
-{$IFDEF MULTIPLAYER}
     if LanGuest then Application.Title := 'Holiday Island LAN - Guest';
-{$ENDIF}
 {$ELSE}
     Application.Title := 'Holiday Island';
-{$ENDIF}
-{$IFDEF BILINGUAL}
-{$IFNDEF MULTIPLAYER}
-    STATEIO.ConfigureBilingualLaunch;
-{$ENDIF}
 {$ENDIF}
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
@@ -108,23 +100,17 @@ begin
     Application.CreateForm(TSchlussform, MAP.EndingFormPtr);
     Application.CreateForm(Tumenuform, MAP.MenuFormPtr);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
-{$IFDEF BILINGUAL}
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if LanGuest and (MAP.LocaleMode = 0) then Application.Title := 'Holiday Island LAN - Gast';
-{$ENDIF}
     for FormIndex := 0 to Screen.FormCount - 1 do
       Screen.Forms[FormIndex].Caption := Application.Title;
-{$ENDIF}
-{$IFDEF HD}
-{$IFDEF HD_WIN32}
     HDVIEW.OwnPanels(TForm(MAP.MainScreenFormPtr), [MAP.BackgroundFormPtr, MAP.DummyFormPtr, MAP.EndingFormPtr]);
     HDVIEW.ListOneWindow;
 {$ENDIF}
-{$ENDIF}
     Application.Run;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   finally
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     LANGAME.StopLanGame;
 {$ENDIF}
     SetErrorMode(SavedErrorMode);

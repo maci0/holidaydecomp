@@ -117,7 +117,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
@@ -139,11 +139,11 @@ var
   SwapText: string;
   Pass, RowIndex: Integer;
   CategoryIndex: ShortInt;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   LastCategory: ShortInt;
 {$ENDIF}
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then LastCategory := 6
   else LastCategory := 13;
   for CategoryIndex := 0 to LastCategory do
@@ -241,7 +241,7 @@ var
   UnusedFrameWord: Word;
   RowIndex: Integer;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(Bild).Handle, 0, 48, 640, 160,
 {$ELSE}
   WinProcs.BitBlt(Bild.Canvas.Handle, 0, 48, 640, 160,
@@ -276,7 +276,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -286,7 +286,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -305,7 +305,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -315,7 +315,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -334,7 +334,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -344,7 +344,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -363,7 +363,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -373,7 +373,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -392,7 +392,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -402,7 +402,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -421,7 +421,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category0Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -431,7 +431,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -566,7 +566,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category5Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category6Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -576,7 +576,7 @@ begin
   Thighscoreform(HighscoreFormPtr).Category11Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category12Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
   Thighscoreform(HighscoreFormPtr).Category13Toggle.ClearSelection(Thighscoreform(HighscoreFormPtr).Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -593,12 +593,12 @@ var
 {$IFDEF ENGLISH}
   RowIndex: Integer;
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   SavedFileMode: Byte;
 {$ENDIF}
 begin
   {$I-}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   SavedFileMode := FileMode;
   FileMode := fmOpenRead or fmShareDenyWrite;
   try
@@ -623,7 +623,7 @@ begin
     HighScores^[RowIndex, 5] := LegacyHighScores^[RowIndex, 5];
     HighScores^[RowIndex, 6] := LegacyHighScores^[RowIndex, 6];
   end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -641,11 +641,11 @@ begin
     HighScores^[RowIndex, 12] := LegacyHighScores^[RowIndex, 5];
     HighScores^[RowIndex, 13] := LegacyHighScores^[RowIndex, 6];
   end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   finally
     FileMode := SavedFileMode;
   end;
@@ -686,7 +686,7 @@ begin
   IoStatus := IOResult;
   System.Close(ScoreFile);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -704,7 +704,7 @@ begin
   BlockWrite(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   System.Close(ScoreFile);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -718,7 +718,7 @@ begin
   InitializeHighScoreWindow;
   Top := (Integer(MAP.DisplayHeight) - Height) div 2;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, HighScoreBackgroundBitmap);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, HighScoreBackgroundBitmap);
@@ -734,7 +734,7 @@ begin
   Category6Toggle.Enable(Bild);
   Category0Toggle.Enable(Bild);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -744,14 +744,14 @@ begin
   Category11Toggle.Enable(Bild);
   Category12Toggle.Enable(Bild);
   Category13Toggle.Enable(Bild);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
   GFX.DrawBitmapText(Bild, 1, 16, 0, 624, 0, TextAlignCenter,
     ScoreCaptions^[0]);
   GFX.DrawBitmapText(Bild, 9, 0,
-    {$IFDEF ENGLISH}{$IFDEF HD_WIN32}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}214{$ENDIF}{$ELSE}220{$ENDIF},
+    {$IFDEF ENGLISH}{$IFDEF WIN32}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}214{$ENDIF}{$ELSE}220{$ENDIF},
     640, 0, TextAlignCenter, ScoreCaptions^[3]);
   GFX.DrawBitmapText(Bild, 11, 0, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[11]);
@@ -816,7 +816,7 @@ begin
   IoStatus := IOResult;
   System.Close(CaptionFile);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
@@ -836,7 +836,7 @@ begin
   AdditionalScoreCaptions^[5] := Line;
   IoStatus := IOResult;
   System.Close(CaptionFile);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ENDIF}
@@ -856,7 +856,7 @@ begin
   CategoryToggleBitmap := Graphics.TBitmap.Create;
   SelectedCategoryToggleBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
   HighScoreBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'highscor.bmp');
@@ -878,7 +878,7 @@ begin
   PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
   CategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
   SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}
@@ -897,7 +897,7 @@ begin
     @ActionButtonBitmap, @PressedActionButtonBitmap,
     ScoreCaptions^[2], 9, 421, 265, 100, 20);
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
@@ -964,7 +964,7 @@ begin
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
     ScoreCaptions^[10], 0, 9, 10, 421, 230, 126, 13);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}
@@ -996,7 +996,7 @@ begin
   Bild.Width := 640;
   Bild.Top := 0;
   Bild.Left := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
 {$ENDIF}
@@ -1125,7 +1125,7 @@ begin
       Category5Toggle.SelectAtPoint(X, Y, Bild) or
       Category6Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       ((not MAP.GermanRetailMedia) and
        (Category8Toggle.SelectAtPoint(X, Y, Bild) or
 {$ELSE}
@@ -1135,7 +1135,7 @@ begin
       Category10Toggle.SelectAtPoint(X, Y, Bild) or
       Category11Toggle.SelectAtPoint(X, Y, Bild) or
       Category12Toggle.SelectAtPoint(X, Y, Bild) or
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Category13Toggle.SelectAtPoint(X, Y, Bild))) or
 {$ELSE}
       Category13Toggle.SelectAtPoint(X, Y, Bild) or

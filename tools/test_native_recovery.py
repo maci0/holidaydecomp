@@ -8148,7 +8148,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(counts, [2, 1, 2, 0x1cd8, 4, 1, 1, 1, 1])
             self.assertEqual([ins.op_str.split(', ')[-1] for ins in instructions if ins.mnemonic == 'lcall'], [target] * 9)
             self.assertIn('(var StateFile: file);', decl)
-            before, _, conditional = body.partition('{$IFDEF HD_WIN32}')
+            before, _, conditional = body.partition('{$IFDEF WIN32}')
             win32, _, conditional = conditional.partition('{$ELSE}')
             win16, _, after = conditional.partition('{$ENDIF}')
             self.assertEqual(win32.split(), f'{operation}(StateFile, MAP.NewsWindowLeft, 2); '

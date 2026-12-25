@@ -40,11 +40,11 @@ procedure AdvanceEventActors;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANSOUND, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANSOUND, HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
   OBJEKT, SOUND, MAP;
 {$ENDIF}
 
@@ -440,7 +440,7 @@ begin
             end
             else
             begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
               Exit;
 {$ELSE}
               ScanX := Word(Footprints^[PreviewKind].Width) - 1;
@@ -645,7 +645,7 @@ begin
   end;
 end;
 
-{$IFDEF HD}
+{$IFDEF PLUS}
 procedure RestoreMapActorBackground(SlotIndex: Word);
 var
   X, Y: SmallInt;
@@ -667,11 +667,11 @@ var
   SlotIndex: Integer;
   PreviewActorCount: Word absolute MAP.ToolPreviewStorage;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ANIM.RefreshMapCanvasHandles;
 {$ENDIF}
   if Slots^[0].Kind <> 0 then
-{$IFDEF HD}
+{$IFDEF PLUS}
     RestoreMapActorBackground(0);
 {$ELSE}
     WinProcs.BitBlt(DestinationDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
@@ -681,7 +681,7 @@ begin
   if PreviewActorCount <> 0 then
     { The "+ 1 - 1" is kept: dropping it changes the generated code. }
     for SlotIndex := 1 to PreviewActorCount + 1 - 1 do
-{$IFDEF HD}
+{$IFDEF PLUS}
       RestoreMapActorBackground(SlotIndex);
 {$ELSE}
       WinProcs.BitBlt(DestinationDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
@@ -695,12 +695,12 @@ procedure RestoreSortedObjectBackgroundRects;
 var
   SortedIndex: Integer;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ANIM.RefreshMapCanvasHandles;
 {$ENDIF}
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do
-{$IFDEF HD}
+{$IFDEF PLUS}
       RestoreMapActorBackground(VisibleActorsPtr^[SortedIndex].ActorIndex);
 {$ELSE}
       WinProcs.BitBlt(DestinationDC, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
@@ -959,7 +959,7 @@ const
   SpawnOffsetQuadViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
 var
   GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   PackedTile: LongInt absolute X;
 {$ENDIF}
   PairOffsets: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
@@ -973,7 +973,7 @@ begin
       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedSharkCount) < 10) and
       not ANIM.HasActorSpawnConflict(Y, X, MAP.SharkActorKind, 0) then
     begin
-      ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, MAP.SharkActorKind);
+      ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, MAP.SharkActorKind);
       Inc(MAP.SpawnedSharkCount);
       { kept: X is drawn again below before any read, but dropping this test and store changes the generated code. }
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = SandTerrainKind) or
@@ -988,7 +988,7 @@ begin
       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = WaterTerrainKind) and (Integer(MAP.SpawnedWhaleCount) < 10) and
       not ANIM.HasActorSpawnConflict(Y, X, MAP.WhaleActorKind, 0) then
     begin
-      ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, MAP.WhaleActorKind);
+      ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, MAP.WhaleActorKind);
       Inc(MAP.SpawnedWhaleCount);
     end;
     for GridRow := 0 to 60 do
@@ -1004,13 +1004,13 @@ begin
                 OffsetTileX := SpawnOffsets[DATEN.MapFacing].X2 + X;
                 OffsetTileY := SpawnOffsets[DATEN.MapFacing].Y2 + Y;
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 77, 0) then
-                  ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 77);
+                  ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 77);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 78, 0) then
-                  ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 78);
+                  ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 78);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 79, 0) then
-                  ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 79);
+                  ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 79);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 80, 0) then
-                  ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 80);
+                  ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 80);
               end;
             { kept: this label order is the native compare order; sorting the labels changes the generated code. }
             124, 123:
@@ -1020,12 +1020,12 @@ begin
                 OffsetTileX := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
                 OffsetTileY := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
-                  ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 65);
+                  ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 65);
               end;
             MAP.ConstructionSiteTileKind:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
                 if not ANIM.HasActorSpawnConflict(Y, X, MAP.ConstructionSiteActorKind, 0) then
-                  ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF},
+                  ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF},
                     MAP.ConstructionSiteActorKind);
             40..51:
               if Random(100) = 1 then
@@ -1035,14 +1035,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 58);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 58);
                     end;
                   41:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 57);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 57);
                     end;
                   42:
                     if Random(2) = 1 then
@@ -1051,14 +1051,14 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 58);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 58);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 11 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 58);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 58);
                     end;
                   43:
                     if Random(2) = 1 then
@@ -1067,28 +1067,28 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 57);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 57);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 11 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 57);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 57);
                     end;
                   44:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 56);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 56);
                     end;
                   45:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 55);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 55);
                     end;
                   46:
                     if Random(2) = 1 then
@@ -1097,14 +1097,14 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 56);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 56);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 17 then
                     begin
                       MAP.InitialEffectTileTravelCount := 6;
                       if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 56);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 56);
                     end;
                   47:
                     if Random(2) = 1 then
@@ -1113,28 +1113,28 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 55);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 55);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 17 then
                     begin
                       MAP.InitialEffectTileTravelCount := 6;
                       if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 55);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 55);
                     end;
                   48:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 54);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 54);
                     end;
                   49:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 53);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 53);
                     end;
                   50:
                     if Random(2) = 1 then
@@ -1143,14 +1143,14 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 54);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 54);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 34 then
                     begin
                       MAP.InitialEffectTileTravelCount := 7;
                       if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 54);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 54);
                     end;
                   51:
                     if Random(2) = 1 then
@@ -1159,20 +1159,20 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 53);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 53);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 34 then
                     begin
                       MAP.InitialEffectTileTravelCount := 7;
                       if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                        ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 53);
+                        ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 53);
                     end;
                 end;
             MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
               begin
                 if (Random(500) = 1) and
-                  {$IFDEF MULTIPLAYER}LANSOUND.HeardAt{$ELSE}DARSTELL.IsMapTileVisible{$ENDIF}(X, Y) then
+                  {$IFDEF PLUS}LANSOUND.HeardAt{$ELSE}DARSTELL.IsMapTileVisible{$ENDIF}(X, Y) then
                   case Random(2) of
                     0: PlaySoundEffect(SoundSeagull);
                     1: PlaySoundEffect(SoundSurf);
@@ -1185,7 +1185,7 @@ begin
                       OffsetTileY := QuadOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                       if Random(10) = 1 then
                         if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 51, 0) then
-                          ANIM.SpawnActorAtPosition({$IFDEF HD_WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 51);
+                          ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 51);
                     end;
                 end;
               end;

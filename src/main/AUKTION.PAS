@@ -26,7 +26,7 @@ type
       0: (X, Y: SmallInt);
       1: (Value: Pointer);
   end;
-  TAuctionCanvasHandle = {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+  TAuctionCanvasHandle = {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
   TAuctionSpritePosition = packed record X, Y: SmallInt; end;
   TAuctionStateView = packed record
     Prefix: array[0..5] of Byte;
@@ -116,7 +116,7 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
   LADEN, WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
@@ -225,7 +225,7 @@ procedure DrawAuctionBidPanel(Bidder: Integer);
 begin
   if Auction.Form.Timer1.Enabled then Exit;
   Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
   Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -266,7 +266,7 @@ procedure ScheduleAuction(Selector, Amount: LongInt);
 var
   UnusedFrameWord: Word;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then Exit;
 {$ENDIF}
   Auction.Amounts[0] := Amount;
@@ -399,13 +399,13 @@ begin
       Bidder := Random(7) + 2;
       if Auction.Amounts[Integer(Bidder)] > Offer then
       begin
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
         Attempt := 100;
 {$ENDIF}
         Auction.Bidder := Integer(Bidder);
         Auction.Amounts[0] := Offer;
         SettleWinningAuctionBid;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
         Break;
 {$ENDIF}
       end;
@@ -441,7 +441,7 @@ begin
     Auction.Form.knopfimage.Height := 65;
     Auction.Form.leiste.Width := 340;
     Auction.Form.leiste.Height := 16;
-{$IFDEF HD}
+{$IFDEF PLUS}
     with Auction.Form do
     begin
       ScaleChild(AuktionsImage);
@@ -461,7 +461,7 @@ begin
     Auction.WorkBitmap := Graphics.TBitmap.Create;
     Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Auction.BackgroundCopyDC := LogicalCanvas(Auction.Form.leiste).Handle;
 {$ELSE}
     Auction.BackgroundCopyDC := Auction.Form.leiste.Canvas.Handle;
@@ -473,7 +473,7 @@ begin
     Auction.WorkBitmap := Graphics.TBitmap.Create;
     Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktfens.BMP');
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Auction.BackgroundCopyDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
     Auction.BackgroundCopyDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -644,7 +644,7 @@ begin
           if Auction.Phase = 3 then
           begin
             Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
             Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
             Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -679,7 +679,7 @@ begin
   begin
     Auction.PressedRegion := 6;
     Auction.BlitSourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Auction.TransferBlitDC := LogicalCanvas(Auction.Form.leiste).Handle;
 {$ELSE}
     Auction.TransferBlitDC := Auction.Form.leiste.Canvas.Handle;
@@ -694,7 +694,7 @@ begin
     GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - Auction.Form.Left;
     DragOffset.Y := DragOffset.Y - Auction.Form.Top;
-    Auction.Form.ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
+    Auction.Form.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     Auction.TitleCollapsed := Byte(ssDouble in Shift);
   end;
 end;
@@ -720,12 +720,12 @@ end;
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (Auction.PressedRegion = 5) and (Auction.TitleCollapsed = 0) then
-    Auction.Form.ClientHeight := 316{$IFDEF HD} * UIScale{$ENDIF};
+    Auction.Form.ClientHeight := 316{$IFDEF PLUS} * UIScale{$ENDIF};
   if PointInAuctionRegion(X, Y, 6) and (Auction.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
   Auction.TitleStripWorkBitmap := Graphics.TBitmap.Create;
   Auction.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
   Auction.TransferBlitDC := Auction.TitleStripWorkBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Auction.BackgroundCopyDC := LogicalCanvas(Auction.Form.leiste).Handle;
 {$ELSE}
   Auction.BackgroundCopyDC := Auction.Form.leiste.Canvas.Handle;
@@ -750,7 +750,7 @@ begin
       Auction.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
       Auction.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
       Auction.BlitSourceDC := Auction.ButtonStripWorkBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
       Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
       Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -770,7 +770,7 @@ begin
       Auction.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
       Auction.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
       Auction.BlitSourceDC := Auction.ButtonStripWorkBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
       Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
       Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -792,7 +792,7 @@ begin
     Auction.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
     Auction.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
     Auction.BlitSourceDC := Auction.ButtonStripWorkBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
     Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -816,7 +816,7 @@ begin
     begin
       Auction.Active := True;
       Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
       Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
       Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
@@ -925,7 +925,7 @@ begin
         begin
           Auction.Active := True;
           Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
           Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
 {$ELSE}
           Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;

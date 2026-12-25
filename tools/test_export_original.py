@@ -9,24 +9,24 @@ from export_original import ROOT, export, strip_features, used_units
 
 def test_strip_features_keeps_the_original_branch():
     source = """uses A
-{$IFDEF HD}
+{$IFDEF PLUS}
   , HDVIEW
 {$ENDIF}
   ;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 var Peer: Integer;
 
 {$ENDIF}
 {$IFDEF ENGLISH}
-{$IFDEF BILINGUAL}
+{$IFDEF PLUS}
   Pick;
 {$ENDIF}
 {$ELSE}
-  Size := {$IFDEF HD_WIN32}400{$ELSE}383{$ENDIF};
+  Size := {$IFDEF WIN32}400{$ELSE}383{$ENDIF};
 {$ENDIF}
 {$IFNDEF FREE_DATA}
-  Call(1{$IFDEF HD}, 2{$ENDIF});
+  Call(1{$IFDEF PLUS}, 2{$ENDIF});
 {$ENDIF}
 """
     assert strip_features(source) == """uses A;
@@ -38,7 +38,7 @@ var Peer: Integer;
 """
 
 
-@pytest.mark.parametrize("source", ["{$ENDIF}", "{$IFDEF HD}"])
+@pytest.mark.parametrize("source", ["{$ENDIF}", "{$IFDEF PLUS}"])
 def test_strip_features_rejects_unbalanced_conditionals(source):
     with pytest.raises(ValueError):
         strip_features(source)

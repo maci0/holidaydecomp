@@ -1,6 +1,6 @@
-"""Stage sources and resources for the HD, free data and Win32 builds outside src/main.
+"""Stage sources and resources for the free-data, Win32 Classic and Plus builds outside src/main.
 
-win32 is the original game with its own icon, the others have the free data icon. win16-hd and win32-hd also get their
+win32 is the original game with its own icon, win16 and plus have the free data icon. plus also gets its
 pictures from src/art."""
 import argparse
 import json
@@ -8,16 +8,13 @@ from pathlib import Path
 import shutil
 
 from rebrew.formats import dfm
-from rebrew.formats.win16_res import encode_resource
 
 from prepare_build_inputs import ROOT, RESOURCES, forms_with_icon, icon_resources, stage_data, stage_runtime, write_resources
 
 ICON = 'free-data-icon.json'
 ORIGINAL_ICON = 'icon.json'
 # The wood beside the row of icons and, for LAN games, the network keys, at interface scale 1 and 2.
-PICTURES = {'win16-hd': ('WOOD1', 'WOOD2'), 'win32-hd': ('WOOD1', 'WOOD2', 'KEYS1', 'KEYS2')}
-BITMAP_RESOURCE = 2
-FILE_HEADER_BYTES = 14
+PICTURES = {'plus': ('WOOD1', 'WOOD2', 'KEYS1', 'KEYS2')}
 
 
 def win32_resources(directory: Path, name: str, icon: bytes, forms: list[dfm.Component]) -> None:
@@ -36,7 +33,7 @@ def win32_resources(directory: Path, name: str, icon: bytes, forms: list[dfm.Com
 
 
 def prepare(system: str, stage: Path, target: str = "english", root: Path = ROOT) -> None:
-    if system == 'win32-hd' and target != 'english':
+    if system == 'plus' and target != 'english':
         raise ValueError('Plus requires the English form layout')
     source = root / 'src/main'
     if stage.resolve() == source.resolve():
@@ -46,15 +43,11 @@ def prepare(system: str, stage: Path, target: str = "english", root: Path = ROOT
         if unit.name != 'GRAPHICS.PAS':
             shutil.copyfile(unit, stage / unit.name)
     stage_data(root, stage)
-    if system in ('win16', 'win16-hd'):
+    if system == 'win16':
         stage_runtime(root, stage)
         write_resources(root, stage, target, ICON)
-        with (stage / RESOURCES[target]).open('ab') as resources:
-            for name in PICTURES.get(system, ()):
-                bitmap = (root / f'src/art/{name}.BMP').read_bytes()[FILE_HEADER_BYTES:]
-                resources.write(encode_resource(name, bitmap, BITMAP_RESOURCE))
         return
-    model = ICON if system == 'win32-hd' else ORIGINAL_ICON
+    model = ICON if system == 'plus' else ORIGINAL_ICON
     icon, _ = icon_resources(json.loads((root / 'src/data' / model).read_text()))
     script = Path(RESOURCES[target]).with_suffix('.rc').name
     win32_resources(stage, script, icon, forms_with_icon(root, target, icon))
@@ -67,7 +60,7 @@ def prepare(system: str, stage: Path, target: str = "english", root: Path = ROOT
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("system", choices=("win16", "win16-hd", "win32", "win32-hd"))
+    parser.add_argument("system", choices=("win16", "win32", "plus"))
     parser.add_argument("stage", type=Path)
     parser.add_argument("target", nargs="?", choices=tuple(RESOURCES), default="english")
     args = parser.parse_args()

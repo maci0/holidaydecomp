@@ -30,7 +30,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, DATEN, SCHIRM, ENDE, SABOTAGE, GFX, DATMENU,
   MONITOR, SOUND, MAP, UIBASE;
 {$ELSE}
@@ -59,11 +59,9 @@ begin
   DestinationDC := Pausebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, ClientWidth, ClientHeight,
     SourceDC, 0, 0, SRCCOPY);
-{$IFDEF HD}
+{$IFDEF PLUS}
   ScalePanel(Self, Pausebild);
-{$IFDEF HD_WIN32}
   OwnPanel(Self);
-{$ENDIF}
 {$ENDIF}
   Show;
 end;

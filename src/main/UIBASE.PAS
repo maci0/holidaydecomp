@@ -8,7 +8,7 @@ interface
 uses WinTypes, ExtCtrls, Graphics;
 
 const
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   VclFormBytes = 752;
   { Four wider coordinates and a four-byte virtual method table pointer. }
   ControlExtraBytes = 10;
@@ -132,7 +132,7 @@ type
 
 {$I UIBASE.INC}
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
 procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
 {$ENDIF}
@@ -140,12 +140,12 @@ procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}WINPROCS{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}WINPROCS{$IFDEF WIN32}, Forms, SysUtils{$ENDIF};
 {$ELSE}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs{$IFDEF HD_WIN32}, Forms, SysUtils{$ENDIF};
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}WinProcs{$IFDEF WIN32}, Forms, SysUtils{$ENDIF};
 {$ENDIF}
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 { Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
 {$I-}
 procedure WriteSavedPoint(var Stream: file; const Point: TPoint);
@@ -164,7 +164,7 @@ end;
 {$I+}
 {$ENDIF}
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 type
   TBitmap = Graphics.TBitmap;
 {$ENDIF}
@@ -260,7 +260,7 @@ procedure TBitmapControl.RestoreBackground(C: Pointer; var Back: TBitmap);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(TImage(C)).Handle;
 {$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
@@ -286,7 +286,7 @@ procedure TBitmapPercentIndicator.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(TImage(C)).Handle;
 {$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
@@ -395,7 +395,7 @@ procedure TBitmapList.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(TImage(C)).Handle;
 {$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
@@ -427,7 +427,7 @@ procedure TBitmapToggle.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(TImage(C)).Handle;
 {$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
@@ -539,7 +539,7 @@ procedure TBitmapButton.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(TImage(C)).Handle;
 {$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
@@ -615,7 +615,7 @@ procedure TBitmapSlider.Draw(C: Pointer);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(TImage(C)).Handle;
 {$ELSE}
   DestinationDC := TImage(C).Canvas.Handle;
@@ -991,7 +991,7 @@ begin
     Insert(Char(CharacterCode), Text, Cursor);
   end;
 end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 initialization
   if TForm.InstanceSize <> VclFormBytes then
     raise Exception.Create('Unsupported Win32 VCL form layout');

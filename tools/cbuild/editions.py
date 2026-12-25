@@ -1,10 +1,10 @@
-"""The C routines of the English or the HD game against that edition's Pascal build.
+"""The C routines of the English edition against that edition's Pascal build.
 
-`/* ADDRESS: */` comments give places in the German original only. In another edition a routine is found by its bytes: those
-of a unit in the order of the C file, inside the unit's part of the MAP file, or else anywhere in the units (the HD source
-moved some to new units). Relocated bytes and far call targets are left out on both sides, as in `c_build.py --check`. A
-string or `Single` in the code segment, whose offset differs per edition, is compared by its value. `name_conflicts` then
-requires that each name the C calls or reads stands for one address there, and a routine's name for its own code.
+`/* ADDRESS: */` comments give places in the German original only. In the English edition a routine is found by its bytes:
+those of a unit in the order of the C file, inside the unit's part of the MAP file, or else anywhere in the units.
+Relocated bytes and far call targets are left out on both sides, as in `c_build.py --check`. A string or `Single` in the
+code segment, whose offset differs per edition, is compared by its value. `name_conflicts` then requires that each name
+the C calls or reads stands for one address there, and a routine's name for its own code.
 """
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ from cbuild.omf import SEGMENT_TARGET, fixup_targets, mask, mask_far_calls, read
 
 EDITIONS = {  # the reference, the MAP file of its Pascal build, the defines
     "english": ("original/holiday_en.exe", "bin/english/HOLIDAY.MAP", ("ENGLISH", "SPLICE")),
-    "hd": ("dist/HOLIDAYHD.EXE", "dist/HOLIDAYHD.MAP", ("ENGLISH", "HD", "SPLICE")),
 }
 TEXT_BASE = 0xD000  # the offsets CODE_TEXT literals get, past those of any segment
 CODE_TEXT = re.compile(r'\bCODE_TEXT\(((?:\s*"(?:[^"\\]|\\.)*")+)\s*\)')

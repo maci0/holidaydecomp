@@ -58,7 +58,7 @@ var
   BytesMainCloseButtonVMT: array[0..35] of Byte absolute MainCloseButtonVMTAnchor;
   MainMinimizeButtonVMT: UIBASE.TControlVMT7 absolute MainMinimizeButtonVMTAnchor;
   BytesMainMinimizeButtonVMT: array[0..35] of Byte absolute MainMinimizeButtonVMTAnchor;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   Data1600: array[0..393] of Byte; { assembled by SPANDATA }
 {$ELSE}
   PadData1600_0000: array[0..529] of Byte absolute PadData1600_0000_L0000;

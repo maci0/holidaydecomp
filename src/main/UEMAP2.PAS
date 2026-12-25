@@ -6,7 +6,7 @@ unit Uemap2;
 {$F+}
 interface
 
-uses {$IFDEF HD_WIN32}UIBASE, {$ENDIF}WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
+uses {$IFDEF WIN32}UIBASE, {$ENDIF}WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
 
 type
   TOverviewControlBounds = packed record Left, Top, Right, Bottom: Word; end;
@@ -93,7 +93,7 @@ type
     procedure DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
     procedure DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
     procedure DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
-{$IFDEF HD}
+{$IFDEF PLUS}
     function HDOverviewOutline: TRect;
     procedure CenterMainMapFromOverview(X, Y: Integer);
 {$ENDIF}
@@ -195,17 +195,17 @@ function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
-  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP{$IFNDEF HD_WIN32}, UIBASE{$ENDIF}
-{$IFDEF HD}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
+  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP{$IFNDEF WIN32}, UIBASE{$ENDIF}
+{$IFDEF PLUS}
   , DARSTELL
 {$ENDIF}
   ;
 {$ELSE}
-uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP{$IFNDEF HD_WIN32}, UIBASE{$ENDIF};
+uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP{$IFNDEF WIN32}, UIBASE{$ENDIF};
 {$ENDIF}
 
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 type
   TBitmap = Graphics.TBitmap;
 {$ENDIF}
@@ -556,7 +556,7 @@ begin
     while PixelX <= Integer(RightPixel) + 1 do
     begin
       OverviewPixelsToMapCell(PixelX, PixelY, CellX, CellY, PixelRemainderX, PixelRemainderY);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       if GFX.IsValidMapPoint(CellX, CellY) then
 {$ELSE}
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@CellX)^) then
@@ -636,7 +636,7 @@ end;
 var
   OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 
-{$IFDEF HD}
+{$IFDEF PLUS}
 function TUebersichtsmap2.HDOverviewOutline: TRect;
 var
   HorizontalGrowth, VerticalGrowth, HorizontalInset, VerticalInset: Integer;
@@ -711,14 +711,14 @@ end;
 procedure TUebersichtsmap2.DrawOverviewViewportOutline;
 var
   SourceDC, DestinationDC: HDC;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Bounds: TRect;
   PreviousMode: Integer;
 {$ENDIF}
 begin
   DestinationDC := MapBild.Canvas.Handle;
   SourceDC := ViewportOutlineBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Bounds := HDOverviewOutline;
   PreviousMode := WinProcs.SetStretchBltMode(DestinationDC, COLORONCOLOR);
   with Bounds do
@@ -752,7 +752,7 @@ end;
 { ADDRESS: MAIN 0x00171485 }
 procedure TUebersichtsmap2.EraseOverviewViewportOutline;
 var
-{$IFDEF HD}
+{$IFDEF PLUS}
   Bounds: TRect;
 begin
   if Height = 0 then Exit;
@@ -832,14 +832,14 @@ end;
 { ADDRESS: MAIN 0x00171684 }
 procedure TUebersichtsmap2.RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
   ExpandLayerBounds: Byte);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 var
   LeftPixel, TopPixel, RightPixel, BottomPixel, Expansion: Integer;
 {$ENDIF}
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if (FirstCellX > LastCellX) or (FirstCellY > LastCellY) then Exit;
-{$IFDEF HD}
+{$IFDEF PLUS}
   { Opening it draws all of it. }
   if Height = 0 then Exit;
 {$ENDIF}
@@ -849,7 +849,7 @@ begin
       2: Expansion := CoarseMapEffectExtent;
       3: Expansion := Byte(StructureClassEffectExtent);
     end;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Inc(Expansion, 2); { a cell's size }
 {$ENDIF}
   LeftPixel := MaxInt32(0, SmallInt(ProjectOverviewPixelX(FirstCellX, FirstCellY)) -
@@ -894,15 +894,15 @@ end;
 { ADDRESS: MAIN 0x00171765 }
 procedure TUebersichtsmap2.RedrawOverviewPixelsWithOutline(Layers: TOverviewLayerMask;
   LeftPixel, TopPixel, RightPixel, BottomPixel: Word; ExpandLayerBounds, EraseOldOutline: Byte);
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
 var
   MapDC: HDC;
   SavedState: Integer;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
 begin
   if LayerIndex in Layers then
   begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
     { The outline has not moved, so that nothing outside these pixels needs drawing. }
     if EraseOldOutline <> 0 then
     begin
@@ -914,7 +914,7 @@ begin
       WinProcs.RestoreDC(MapDC, SavedState);
       Exit;
     end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
     if EraseOldOutline <> 0 then
       EraseOverviewViewportOutline;
     DrawOverviewPixelsForActiveLayer(Layers, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds);
@@ -1088,7 +1088,7 @@ begin
   MaximumScrollValue := VerticalScrollMaximum;
   ScrollValue := VerticalScrollValue;
   TrackStartY := 16;
-  TrackEndY := NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16 - 19;
+  TrackEndY := NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 - 19;
   ThumbY := ((ScrollValue - MinimumScrollValue) * (TrackEndY - TrackStartY) +
       (MaximumScrollValue - MinimumScrollValue) * TrackStartY) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewVerticalThumbY := ThumbY;
@@ -1103,7 +1103,7 @@ begin
   MaximumScrollValue := VerticalScrollMaximum;
   ThumbPixelY := ThumbY;
   TrackStartY := 16;
-  TrackEndY := NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16 - 19;
+  TrackEndY := NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 - 19;
   ScrollValue := ((ThumbPixelY - TrackStartY) * (MaximumScrollValue - MinimumScrollValue) +
       (TrackEndY - TrackStartY) * MinimumScrollValue) div (TrackEndY - TrackStartY);
   OverviewVerticalThumbYToScrollValue := ScrollValue;
@@ -1190,11 +1190,11 @@ begin
     StepOverviewVerticalScroll(-5);
     StartOverviewVerticalScroll(1);
   end
-  else if NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16 <= Y then
+  else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 <= Y then
   begin
     SourceDC := TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
     ScrollDownPressed := 1;
     NSScrollbild.Refresh;
     PlaySoundEffect(SoundButtonMid);
@@ -1232,8 +1232,8 @@ begin
       ThumbPixelY := Y - Integer(VerticalThumbGrabY);
       if ThumbPixelY < 0 then
         ThumbPixelY := 0
-      else if NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 14 < ThumbPixelY then
-        ThumbPixelY := NSScrollbild.{$IFDEF HD}Picture.{$ENDIF}Height - 14;
+      else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 14 < ThumbPixelY then
+        ThumbPixelY := NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 14;
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY) - Integer(MapScrollPixelY)));
     end;
 end;
@@ -1320,7 +1320,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
   DestinationDC := Menubild.Canvas.Handle;
@@ -1392,7 +1392,7 @@ begin
   if HitTestOverviewControl(X, Y, 12) <> 0 then
   begin
     SourceDC := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
     DestinationDC := Menubild.Canvas.Handle;
@@ -1407,7 +1407,7 @@ begin
   else if HitTestOverviewControl(X, Y, 14) <> 0 then
   begin
     SourceDC := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
     DestinationDC := Menubild.Canvas.Handle;
@@ -1468,7 +1468,7 @@ begin
   else if HitTestOverviewControl(X, Y, 21) <> 0 then
   begin
     SourceDC := PressedMenuAtlas.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
     DestinationDC := Menubild.Canvas.Handle;
@@ -1577,7 +1577,7 @@ begin
   if SelectedLayerControl <> 10 then
   begin
     SourceDC := PressedMenuAtlas.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
     DestinationDC := Menubild.Canvas.Handle;
@@ -1597,7 +1597,7 @@ procedure TUebersichtsmap2.RestoreOverviewControlBitmap(var Image: TImage; Contr
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
   DestinationDC := Image.Canvas.Handle;
@@ -1622,7 +1622,7 @@ begin
     Integer(LayoutControlBounds^[LayoutIndex, ControlIndex].Top) + 1;
   Image.Left := Integer(LayoutControlBounds^[LayoutIndex, ControlIndex].Left);
   Image.Top := Integer(LayoutControlBounds^[LayoutIndex, ControlIndex].Top);
-{$IFDEF HD}
+{$IFDEF PLUS}
   if (Image = Ueberschriftbild) or (Image = Menubild) then
     PrepareScaledBitmap(Image);
   ScaleChild(Image);
@@ -1634,7 +1634,7 @@ procedure TUebersichtsmap2.CopyOverviewImageBackground(var Image: TImage; Contro
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
   DestinationDC := Image.Canvas.Handle;
@@ -1689,14 +1689,14 @@ end;
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   UnusedFrameLong: LongInt;
-{$IFNDEF HD}
+{$IFNDEF PLUS}
   CursorPos: TPoint;
 {$ENDIF}
 begin
   if Shift = [ssLeft] then
   begin
     EraseOverviewViewportOutline;
-{$IFDEF HD}
+{$IFDEF PLUS}
     CenterMainMapFromOverview(X, Y);
 {$ELSE}
     X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
@@ -1716,7 +1716,7 @@ begin
   end
   else if Shift = [ssRight] then
   begin
-{$IFDEF HD}
+{$IFDEF PLUS}
     PanOverviewMap(X - MapImageWidth div 2, Y - MapImageHeight div 2);
 {$ELSE}
     PanAnchorX := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left + MapBild.Left +
@@ -1739,12 +1739,12 @@ var
   UnusedFrameLongA, UnusedFrameLongB: LongInt;
 begin
   if X < 0 then Exit;
-  if X > {$IFDEF HD}MapImageWidth{$ELSE}MapBild.Width{$ENDIF} then Exit;
+  if X > {$IFDEF PLUS}MapImageWidth{$ELSE}MapBild.Width{$ENDIF} then Exit;
   if Y < 0 then Exit;
-  if Y > {$IFDEF HD}MapImageHeight{$ELSE}MapBild.Height{$ENDIF} then Exit;
+  if Y > {$IFDEF PLUS}MapImageHeight{$ELSE}MapBild.Height{$ENDIF} then Exit;
   if Shift <> [ssLeft] then Exit;
   EraseOverviewViewportOutline;
-{$IFDEF HD}
+{$IFDEF PLUS}
   CenterMainMapFromOverview(X, Y);
 {$ELSE}
   X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
@@ -1780,7 +1780,7 @@ begin
     begin
       PressedControl := 2;
       SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
       DestinationDC := LogicalCanvas(Ueberschriftbild).Handle;
 {$ELSE}
       DestinationDC := Ueberschriftbild.Canvas.Handle;
@@ -1799,7 +1799,7 @@ begin
         SourceDC := SmallPressedHeadingBitmap.Canvas.Handle
       else
         SourceDC := LargePressedHeadingBitmap.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
       DestinationDC := LogicalCanvas(Ueberschriftbild).Handle;
 {$ELSE}
       DestinationDC := Ueberschriftbild.Canvas.Handle;
@@ -1816,7 +1816,7 @@ begin
     WinProcs.GetCursorPos(HeadingDragOffset);
     HeadingDragOffset.X := HeadingDragOffset.X - TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
     HeadingDragOffset.Y := HeadingDragOffset.Y - TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
-    TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
+    TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
@@ -1865,7 +1865,7 @@ begin
   end
   else if PressedControl = 1 then
     if HeadingDoubleClick = 0 then
-      Height := (Integer(LayoutControlBounds^[LayoutIndex, 0].Bottom) + 1){$IFDEF HD} * UIScale{$ENDIF};
+      Height := (Integer(LayoutControlBounds^[LayoutIndex, 0].Bottom) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
   PressedControl := 0;
 end;
 
@@ -1873,11 +1873,11 @@ end;
 procedure TUebersichtsmap2.ResizeOverviewForLayout;
 begin
   Height := 0;
-  Width := (Integer(LayoutControlBounds^[LayoutIndex, 0].Right) + 1){$IFDEF HD} * UIScale{$ENDIF};
+  Width := (Integer(LayoutControlBounds^[LayoutIndex, 0].Right) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
   LayoutOverviewControls;
   SelectOverviewLayer(10);
   SyncOverviewScrollThumbs;
-  Height := (Integer(LayoutControlBounds^[LayoutIndex, 0].Bottom) + 1){$IFDEF HD} * UIScale{$ENDIF};
+  Height := (Integer(LayoutControlBounds^[LayoutIndex, 0].Bottom) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00173eee }
@@ -1907,15 +1907,15 @@ begin
   if Height > 0 then
   begin
     Height := 0;
-    Width := (Integer(LayoutControlBounds^[LayoutIndex, 0].Right) + 1){$IFDEF HD} * UIScale{$ENDIF};
+    Width := (Integer(LayoutControlBounds^[LayoutIndex, 0].Right) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
     LayoutOverviewControls;
     SelectOverviewLayer(10);
     SyncOverviewScrollThumbs;
-    Height := (Integer(LayoutControlBounds^[LayoutIndex, 0].Bottom) + 1){$IFDEF HD} * UIScale{$ENDIF};
+    Height := (Integer(LayoutControlBounds^[LayoutIndex, 0].Bottom) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
   end
   else
   begin
-    Width := (Integer(LayoutControlBounds^[LayoutIndex, 0].Right) + 1){$IFDEF HD} * UIScale{$ENDIF};
+    Width := (Integer(LayoutControlBounds^[LayoutIndex, 0].Right) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
     LayoutOverviewControls;
     SelectOverviewLayer(10);
     SyncOverviewScrollThumbs;
@@ -1937,8 +1937,8 @@ begin
   BringToFront;
   SyncOverviewScrollThumbs;
   DrawOverviewCloseCaption;
-  Height := (LayoutControlBounds^[LayoutIndex, 0].Bottom + 1){$IFDEF HD} * UIScale{$ENDIF};
-{$IFDEF HD}
+  Height := (LayoutControlBounds^[LayoutIndex, 0].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
+{$IFDEF PLUS}
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ENDIF}
   PlaySoundEffect(SoundWindowOpen);
@@ -2072,7 +2072,7 @@ begin
   LayerIndex := 5;
   LayoutOverviewControls;
   Height := 0;
-  Width := (LayoutControlBounds^[LayoutIndex, 0].Right + 1){$IFDEF HD} * UIScale{$ENDIF};
+  Width := (LayoutControlBounds^[LayoutIndex, 0].Right + 1){$IFDEF PLUS} * UIScale{$ENDIF};
   Top := 0;
   Left := 0;
   MapScrollPixelX :=
@@ -2124,9 +2124,9 @@ procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TS
 {$F+}
 
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   if (Key <> VK_RETURN) and SCHIRM.THauptschirm(MAP.MainScreenFormPtr).HandleAddedKey(Key, Shift) then Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       Ord('1'), VK_F1: SelectOverviewLayer(16);
@@ -2143,11 +2143,9 @@ begin
       VK_UP, VK_NUMPAD8: PanOverviewFromKeyboard(0, -20);
       VK_PRIOR, VK_NUMPAD9: PanOverviewFromKeyboard(20, -20);
       VK_RETURN, VK_ESCAPE: CloseOverviewWindow;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
       VK_SPACE: CloseOverviewWindow;
 {$ELSE}
-      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
-{$ENDIF}{$ELSE}
       VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
 {$ENDIF}
     else
@@ -2179,7 +2177,7 @@ begin
   BlockWrite(Stream, ScrollUpPressed, 1);
   BlockWrite(Stream, ScrollDownPressed, 1);
   BlockWrite(Stream, MapScrollPixelX, 4);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   WriteSavedPoint(Stream, HeadingDragOffset);
   WriteSavedPoint(Stream, HeadingDragCursor);
 {$ELSE}
@@ -2218,7 +2216,7 @@ begin
   BlockRead(Stream, ScrollUpPressed, 1);
   BlockRead(Stream, ScrollDownPressed, 1);
   BlockRead(Stream, MapScrollPixelX, 4);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ReadSavedPoint(Stream, HeadingDragOffset);
   ReadSavedPoint(Stream, HeadingDragCursor);
 {$ELSE}

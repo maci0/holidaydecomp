@@ -27,7 +27,7 @@ var
   CaptionIndex: ShortInt;
   UnusedFrameByte: Byte;
   HintIndex: ShortInt;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   CaptionCount: Integer;
 {$ENDIF}
 begin
@@ -40,7 +40,7 @@ begin
   Reset(CaptionFile);
   ReadLn(CaptionFile);
   ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   CaptionCount := DATEN.CommonMenuCaptionCount;
   if MAP.GermanRetailMedia then
   begin

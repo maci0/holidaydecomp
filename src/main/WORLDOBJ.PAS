@@ -160,7 +160,7 @@ begin
     if Actor = ActiveCompany then
       GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balances[ActiveCompany]) + ' ' +
         MAP.SharedTextPointers.CurrencyTextPtr^);
-    if ({$IFDEF MULTIPLAYER}not IsHumanCompany(Actor){$ELSE}Actor > 1{$ENDIF}) and (Amount < 0) then
+    if ({$IFDEF PLUS}not IsHumanCompany(Actor){$ELSE}Actor > 1{$ENDIF}) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
         DATEN.EconomyDifficultyNormal: Balances[Actor] := Balances[Actor] - Amount div 6;
         DATEN.EconomyDifficultyHard: Balances[Actor] := Balances[Actor] - Amount div 3;
@@ -332,7 +332,7 @@ begin
       BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
     AdvertisingLevels[1] := 0;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if IsHumanCompany(2) then AdvertisingLevels[2] := AdvertisingLevels[1];
 {$ENDIF}
   end;
@@ -606,7 +606,7 @@ var
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
-  if (Owner >= 2) {$IFDEF MULTIPLAYER}and not IsHumanCompany(Owner){$ENDIF} and
+  if (Owner >= 2) {$IFDEF PLUS}and not IsHumanCompany(Owner){$ENDIF} and
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
     MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] :=
       MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] +
@@ -628,16 +628,16 @@ var
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   { The native miss has an undefined result. }
-{$IFDEF HD}
+{$IFDEF PLUS}
   FindClassifiedNodeAtPoint := nil;
 {$ENDIF}
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -675,14 +675,14 @@ var
   SecondChild: SCHLUSS.PSecondRegionChildNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
   FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   CountOrPercent := 0;
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
@@ -767,12 +767,12 @@ var
   SecondChild: SCHLUSS.PSecondRegionChildNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   Found := False;
-  GFX.NormalizeMapPoint({$IFDEF HD_WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
+  GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
@@ -859,7 +859,7 @@ begin
   end;
   { Exclusion code 1 also removes the choice after placement. }
   if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
-    (Actor = ActiveCompany){$IFDEF MULTIPLAYER} and not GFX.ActsForGuest{$ENDIF} then
+    (Actor = ActiveCompany){$IFDEF PLUS} and not GFX.ActsForGuest{$ENDIF} then
   begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
     MAP.MainMenuItemIndex := 22;
@@ -926,7 +926,7 @@ begin
   with PPlacementView(PlacementPtr)^ do
   begin
     Owner := MAP.TileOwnerIdMap^[CellX, CellY];
-    if (Owner >= 2) {$IFDEF MULTIPLAYER}and not IsHumanCompany(Owner){$ENDIF} and
+    if (Owner >= 2) {$IFDEF PLUS}and not IsHumanCompany(Owner){$ENDIF} and
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
@@ -938,7 +938,7 @@ begin
       MAP.ActorStatusPtr^.Ratings[Owner] := Byte(GFX.MinInt32(100, LongInt(MAP.ActorStatusPtr^.Ratings[Owner] + 30)));
   end;
   SCHLUSS.RemovePlacementNode(PlacementPtr);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then DARSTELL.RenderFullMapView;
 {$ENDIF}
 end;
@@ -962,7 +962,7 @@ begin
       SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartY, EndY) + 5 - 1), 0)) do
       if (MAP.StructureTileKindMap^[TileX, TileY] < 127) and (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
-          MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF HD_WIN32}SmallInt{$ENDIF}
+          MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
             (GFX.FindEligibleRegionTileDistance(TileX, TileY,
               PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
               PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
@@ -976,7 +976,7 @@ function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var Last
 var
   LastX, LastY: Byte;
   Cost, NewlyOwnedTileCount: LongInt;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   PackedStart, PackedEnd: LongInt;
 {$ELSE}
   { The Win16 stack packs each X and Y pair. }
@@ -985,7 +985,7 @@ var
 {$ENDIF}
 begin
   TryPlaceConstructionLine := False;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   PackedStart := GFX.PackTile(StartX, StartY);
   PackedEnd := GFX.PackTile(EndX, EndY);
 {$ENDIF}
@@ -1094,7 +1094,7 @@ var
   BridgeDemolitionCost: LongInt;
   TargetPoint: TPoint absolute PackedPoint;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   ScanPoint: TPoint absolute ScanX;
 {$ENDIF}
 
@@ -1254,7 +1254,7 @@ begin
       begin
         { kept: BridgeDemolitionCost sums DemolitionPerTile for every bridge tile but is never charged. }
         BridgeDemolitionCost := 0;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
         ScanX := TargetPoint.X;
         ScanY := TargetPoint.Y;
 {$ELSE}
@@ -1269,7 +1269,7 @@ begin
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
               begin
                 ClearDemolitionSegmentTile(ScanY, ScanX);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
                 FirstPoint.X := ScanX;
                 FirstPoint.Y := ScanY;
 {$ELSE}
@@ -1285,7 +1285,7 @@ begin
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastBridgeSpanTerrainKind) do
               begin
                 ClearDemolitionSegmentTile(ScanY, ScanX);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
                 FirstPoint.X := ScanX;
                 FirstPoint.Y := ScanY;
 {$ELSE}
@@ -1295,7 +1295,7 @@ begin
               end;
             end;
         end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
         ScanX := TargetPoint.X;
         ScanY := TargetPoint.Y;
 {$ELSE}
@@ -1381,7 +1381,7 @@ begin
   end;
   Balances[1] := MAP.FinanceTerms.InitialFunds;
   SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if IsHumanCompany(2) then
   begin
     Balances[2] := Balances[1];

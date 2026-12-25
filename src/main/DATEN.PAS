@@ -7,7 +7,7 @@ interface
 
 uses MPlayer, Controls, Forms, SysUtils, UIBASE;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 const
   LocalCompanyCount = 2;
 var
@@ -248,7 +248,7 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 function HumanCompanies: Byte;
 begin
   HumanCompanies := 1 + Ord(LanMatch and not LanCoop);
@@ -443,7 +443,7 @@ end;
 { ADDRESS: MAIN 0x00020799 }
 procedure WriteWindowStates(var StateFile: file);
 type
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   TWindowStateTable = array[0..16] of TForm;
 {$ELSE}
   TWindowStateView = packed record
@@ -464,7 +464,7 @@ begin
   {$I-}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if WindowIndex <> WindowIndexFileMenu then
-      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF HD_WIN32}^{$ENDIF} do
+      with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF WIN32}^{$ENDIF} do
       begin
         GeometryValue := 0;
         SavedFlag := 0;
@@ -492,7 +492,7 @@ type
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
-  GeometryValue: {$IFDEF HD_WIN32}SmallInt{$ELSE}Integer{$ENDIF};
+  GeometryValue: {$IFDEF WIN32}SmallInt{$ELSE}Integer{$ENDIF};
   UnusedFramePointer: Pointer;
 begin
   {$I-}
@@ -648,7 +648,7 @@ begin
     Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod) + 8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
-    TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
+    TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -659,7 +659,7 @@ begin
     Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(
-    TileX, TileY, {$IFDEF HD_WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
+    TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -672,7 +672,7 @@ begin
   MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
   DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(
-    XY.X, XY.Y, {$IFDEF HD_WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF});
+    XY.X, XY.Y, {$IFDEF WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x0002129e }
@@ -873,7 +873,7 @@ type
     add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   TListItemsView = packed record
     Top, Left, Width: Word;
     HeightThroughBackgroundBitmap: array[0..8] of Byte;
@@ -885,7 +885,7 @@ type
   end;
 {$ENDIF}
 var
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ListState: UIBASE.TBitmapList absolute Self;
 {$ELSE}
   ListState: TListItemsView absolute Self;
@@ -1311,7 +1311,7 @@ var
 {$ENDIF}
 begin
   MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanGuest then
   begin
     Application.Terminate;
@@ -1340,12 +1340,12 @@ begin
   until RequiredMediaPresent;
 {$ENDIF}
   MONITOR.InitializeSessionOptions;
-{$IFDEF HD}
+{$IFDEF PLUS}
   TControl(MAP.BackgroundFormPtr).Show;
 {$ENDIF}
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
 {$ELSE}
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
@@ -1372,7 +1372,7 @@ end;
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
   else BACKGROU.TryOpenMidiPlayer;
 {$ELSE}
@@ -1407,14 +1407,14 @@ end;
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MusicOptionsView.Enabled = 0 then BACKGROU.CloseOpenMidiPlayer
   else if not BACKGROU.IsMidiPlayerOpen then
     if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
 {$ENDIF}
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   if MusicOptionsView.Enabled = 0 then
   begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
@@ -1454,7 +1454,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   LanDialogOpen := LanMatch and (KeepEnabledIndex <> WindowIndexInfoBox); { a building's details are no dialog }
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
@@ -1475,7 +1475,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   LanDialogOpen := False;
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
@@ -1492,7 +1492,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanDialogOpen then Exit;
 {$ENDIF}
   if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
@@ -1517,13 +1517,13 @@ begin
       if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].BringToFront;
     PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndexMainScreen].BringToFront;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
     { The two dialogs that the game's window would cover while it waits for them. }
     for WindowIndex := Screen.FormCount - 1 downto 0 do
       with Screen.Forms[WindowIndex] do
         if Visible and ((Screen.Forms[WindowIndex] is TOptionenform) or (Screen.Forms[WindowIndex] is TPauseform)) then
           BringToFront;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   end;
 end;
 
@@ -1805,7 +1805,7 @@ begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].FirstNamePair := FirstNamePair;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].PackedPosition :=
-    {$IFDEF HD_WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
+    {$IFDEF WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00023084 }

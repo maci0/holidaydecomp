@@ -82,7 +82,7 @@ type
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
 {$ENDIF}
 
@@ -123,7 +123,7 @@ type
     procedure UpdateInfoBoxDescriptor;
     procedure DrawVisibleInfoBoxSections;
     procedure RedrawInfoBox;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     procedure RefreshLanInfoBox;
 {$ENDIF}
     procedure PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt);
@@ -142,17 +142,17 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, HDVIEW, HDTEXT, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
   WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, HDTEXT, {$ENDIF}
   WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
   MAP;
 {$ENDIF}
 
 const
-{$IFDEF HD}
+{$IFDEF PLUS}
   UntrackedBuildingInfoMode = -1;
 {$ENDIF}
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
@@ -204,7 +204,7 @@ begin
   ValueText := '';
   case RowIndex of
     0:
-{$IFDEF HD}
+{$IFDEF PLUS}
       if Building = nil then
         ValueText := BuildingLongNamesPtr^[Kind]
       else
@@ -267,17 +267,17 @@ begin
     16: ValueText := IntToStr(Region^.LandTileCount);
   end;
   if TextRows^[RowIndex].LeadingTextRight <> 0 then
-    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+    {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
       TextRows^[RowIndex].LeadingTextLeft, LayoutHeight,
       TextRows^[RowIndex].LeadingTextRight - TextRows^[RowIndex].LeadingTextLeft, 0,
       TextAlignments^[RowIndex, LeadingTextAlignmentColumn], TextPairs^[RowIndex, 0]);
   if TextRows^[RowIndex].ValueTextRight <> 0 then
-    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+    {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
       TextRows^[RowIndex].ValueTextLeft, LayoutHeight,
       TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft, 0,
       TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
   if TextRows^[RowIndex].TrailingTextRight <> 0 then
-    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+    {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
       TextRows^[RowIndex].TrailingTextLeft, LayoutHeight,
       TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft, 0,
       TextAlignments^[RowIndex, TrailingTextAlignmentColumn], TextPairs^[RowIndex, 1]);
@@ -292,14 +292,14 @@ var
 begin
   with InfoTables.Buttons^[ButtonIndex] do
   begin
-{$IFDEF HD}
+{$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
     DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
     SourceDC := Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left, Top + 2, Width, 0,
+    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left, Top + 2, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
@@ -311,14 +311,14 @@ var
 begin
   with InfoTables.Buttons^[ButtonIndex] do
   begin
-{$IFDEF HD}
+{$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
     DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
     SourceDC := Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left + 1, Top + 3, Width, 0,
+    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left + 1, Top + 3, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
@@ -341,12 +341,12 @@ begin
   if Group = 2 then
     with InfoTables.GroupLayouts^[Group] do
       with Building^ do
-        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
+        {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
           HeaderWidth, 0, TextAlignLeft,
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with InfoTables.GroupLayouts^[Group] do
-      {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
+      {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
         HeaderWidth, 0, TextAlignLeft, Text);
 end;
 
@@ -356,13 +356,13 @@ begin
   with InfoTables.GroupLayouts^[Group] do
     case Group of
       1:
-        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
+        {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Building^.Fee div 4) + ' ' +
             MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
       2:
         with Building^ do
-          {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
+          {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div BytePlacementRules^[Kind].Capacity) + ' ' +
               MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
@@ -376,7 +376,7 @@ var
 begin
   for ButtonIndex := 0 to 8 do
     if (InfoTables.GroupButtonMasks^[Group, ButtonIndex] <> 0)
-      {$IFDEF MULTIPLAYER}and (not LanMatch or (ButtonIndex <> 4)){$ENDIF} then
+      {$IFDEF PLUS}and (not LanMatch or (ButtonIndex <> 4)){$ENDIF} then
       PlaceInfoBoxButton(ButtonIndex);
   with InfoTables.GroupLayouts^[Group] do
   begin
@@ -603,7 +603,7 @@ begin
     ReadLn(DataFile, InfoTables.CategoryNames^[NameIndex]);
   CloseFile(DataFile);
   {$I+}
-{$IFDEF HD}
+{$IFDEF PLUS}
   { Widen the trailing unit column uniformly when retail unit strings (e.g. DM/M, müNN)
     exceed free-data INFOBOX.DAT's 27px trailing slot, keeping value columns aligned. }
   FlagValue := 0;
@@ -727,7 +727,7 @@ begin
           PlacementRules^[Kind].ClassID];
         if Kind <> ConstructionSiteTileKind then
         begin
-{$IFDEF HD}
+{$IFDEF PLUS}
           Building := PInfoBoxBuildingView(FindClassifiedNodeAtPoint(SelectedPoint.TileY,
             SelectedPoint.TileX));
           if Building = nil then
@@ -738,7 +738,7 @@ begin
 {$ENDIF}
           QueryClassifiedNodeValues(SelectedPoint.TileY, SelectedPoint.TileX, Condition,
             Money, UnitValue, CountOrPercent, DistanceLookupValue, ValueRatioScore);
-{$IFNDEF HD}
+{$IFNDEF PLUS}
           Building := PInfoBoxBuildingView(FindClassifiedNodeAtPoint(SelectedPoint.TileY,
             SelectedPoint.TileX));
 {$ENDIF}
@@ -764,7 +764,7 @@ var
 begin
   for ButtonIndex := 0 to 8 do
     InfoTables.Buttons^[ButtonIndex].Visible := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   if DisplayMode = UntrackedBuildingInfoMode then
   begin
     DrawInfoBoxTextRow(0);
@@ -779,7 +779,7 @@ begin
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
     if IsValidPackedMapPoint(SelectedPoint.PackedValue) then
     begin
-      if {$IFDEF MULTIPLAYER}
+      if {$IFDEF PLUS}
         ((TileOwnerIdMap^[SelectedPoint.TileX, SelectedPoint.TileY] = 0) or
           (TileOwnerIdMap^[SelectedPoint.TileX, SelectedPoint.TileY] = ActiveCompany)) and
 {$ELSE}
@@ -804,7 +804,7 @@ var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
   DestinationDC := Infoimage.Canvas.Handle;
@@ -815,13 +815,13 @@ begin
   LayoutHeight := 3;
   DrawVisibleInfoBoxSections;
   LayoutHeight := LayoutHeight + 2;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Infoimage).Handle;
 {$ELSE}
   DestinationDC := Infoimage.Canvas.Handle;
 {$ENDIF}
   SourceDC := Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   { Free-data INFOBOX.BMP places its 2px right border (white + dark) at x=285..286;
     retail INFOBOX.BMP places its 3px bevel at x=283..285 (x=285 is black). }
   if (GetPixel(SourceDC, 285, 30) = $FFFFFF) and (GetPixel(SourceDC, 286, 30) <> $FFFFFF) then
@@ -838,13 +838,13 @@ begin
   WinProcs.BitBlt(DestinationDC, LayoutWidth - 3, 0, 4, LayoutHeight, SourceDC, 283, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
 {$ENDIF}
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanGuest then Infoimage.Invalidate else
 {$ENDIF}
     Infoimage.Refresh;
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure TInfobox2.RefreshLanInfoBox;
 begin
   { Snapshot replacement invalidates node pointers. Retain the popup's selection and position. }
@@ -874,7 +874,7 @@ begin
   Infoimage.Left := 0;
   Infoimage.Width := WidthRef^;
   Infoimage.Height := HeightRef^;
-{$IFDEF HD}
+{$IFDEF PLUS}
   if UIScale > 1 then Infoimage.Picture.Graphic := nil;
   PrepareScaledBitmap(Infoimage);
 {$ENDIF}
@@ -882,7 +882,7 @@ begin
   Width := LayoutWidth;
   Infoimage.Width := LayoutWidth;
   Infoimage.Height := LayoutHeight;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Infoimage);
   ScaleImage(Infoimage);
   Width := Infoimage.Width;
@@ -894,21 +894,21 @@ begin
   end
   else
   begin
-    if AnchorX + InfoBoxCursorClearance + LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} <
+    if AnchorX + InfoBoxCursorClearance + LayoutWidth{$IFDEF PLUS} * UIScale{$ENDIF} <
         TForm(MainScreenFormPtr).ClientWidth then
       Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
     else
-      Left := AnchorX - InfoBoxCursorGap - LayoutWidth{$IFDEF HD} * UIScale{$ENDIF} +
+      Left := AnchorX - InfoBoxCursorGap - LayoutWidth{$IFDEF PLUS} * UIScale{$ENDIF} +
         TForm(MainScreenFormPtr).Left;
-    if AnchorY + InfoBoxCursorClearance + LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} <
+    if AnchorY + InfoBoxCursorClearance + LayoutHeight{$IFDEF PLUS} * UIScale{$ENDIF} <
         TForm(MainScreenFormPtr).ClientHeight then
       Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
     else
-      Top := AnchorY - InfoBoxCursorGap - LayoutHeight{$IFDEF HD} * UIScale{$ENDIF} +
+      Top := AnchorY - InfoBoxCursorGap - LayoutHeight{$IFDEF PLUS} * UIScale{$ENDIF} +
         TForm(MainScreenFormPtr).Top;
   end;
   BringToFront;
-  Height := LayoutHeight{$IFDEF HD} * UIScale{$ENDIF};
+  Height := LayoutHeight{$IFDEF PLUS} * UIScale{$ENDIF};
 end;
 
 { ADDRESS: MAIN 0x00071e83 }
@@ -1016,7 +1016,7 @@ begin
 end;
 {$F+}
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
 var
   Point: GFX.TMapPoint absolute Position;
@@ -1055,7 +1055,7 @@ procedure TInfobox2.DispatchInfoBoxAction(Action: ShortInt);
 var
   UnusedFrameBytes: array[0..7] of Byte;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then
   begin
     if Action = 4 then Exit;

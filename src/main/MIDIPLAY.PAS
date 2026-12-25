@@ -5,9 +5,9 @@ interface
 {$IFDEF ENGLISH}
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 procedure UpdateMidiPlayback;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
 procedure KeepMusicPlaying;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
 procedure ResetMidiPlaylist;
 procedure CloseMidiPlayer;
 procedure StartMusicPlayback;
@@ -17,7 +17,7 @@ procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}{$IFDEF HD_WIN32}WINDOWS, {$ENDIF}{$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
+uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 {$ELSE}
 uses MMSystem, MPlayer, BACKGROU, MAP, DATEN, SCHLUSS;
 {$ENDIF}
@@ -39,7 +39,7 @@ begin
     MAP.ScaledMidiVolume);
 end;
 
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
 const
   MusicCheckInterval = 2000;
   LastTrack = 6;
@@ -82,7 +82,7 @@ begin
     DATEN.MusicOptionsView.Enabled := Ord(TracksFailed <= LastTrack);
   end;
 end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
 
 { ADDRESS: ENGLISH 0x00023baf }
 procedure UpdateMidiPlayback;
@@ -91,8 +91,8 @@ var
   BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
-{$IFDEF HD_WIN32}
-{$IFDEF HD}
+{$IFDEF WIN32}
+{$IFDEF PLUS}
   Exit;
 {$ENDIF}
   if not IsMidiPlayerOpen then Exit;
@@ -109,7 +109,7 @@ begin
         Inc(MAP.SelectedMusicTrack);
         if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
       end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       CloseOpenMidiPlayer;
       BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
         Playlist.TrackFileNames[MAP.SelectedMusicTrack];
@@ -148,12 +148,12 @@ end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
 procedure CloseMidiPlayer;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
 var
   BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
 {$ENDIF}
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   CloseOpenMidiPlayer;
 {$ELSE}
   if DATEN.MusicOptionsView.Enabled <> 0 then
@@ -176,7 +176,7 @@ begin
     MAP.SavedMusicPosition := 12345;
     BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[MAP.SelectedMusicTrack];
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     if not TryOpenMidiPlayer then Exit;
     PlayOpenMidiPlayer;
     DATEN.MusicOptionsView.Enabled := Ord(IsMidiPlayerOpen);
@@ -190,12 +190,12 @@ end;
 
 { ADDRESS: ENGLISH 0x00023df6 }
 procedure StopMusicPlayback;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
 var
   BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
 {$ENDIF}
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   CloseOpenMidiPlayer;
   DATEN.MusicOptionsView.Enabled := 0;
 {$ELSE}

@@ -6,7 +6,7 @@ unit Baumenu;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF HD_WIN32}, UIBASE{$ENDIF};
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
 
 const
   { Main-menu items are the mode-bar cells 0..22; this value means none. }
@@ -95,9 +95,9 @@ type
     procedure AddBuildMenuChoice(BuildingKind: Byte);
     procedure RemoveBuildMenuChoice(BuildingKind: Byte);
     procedure RefreshSelectedBuildingPreview;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
     procedure RotateSelectedBuildingChoice;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
     procedure RefreshBuildMenuForActiveTool;
     procedure ShowBuildMenuForActiveTool;
     { Called by menu handlers and other units when the build menu must collapse. }
@@ -137,7 +137,7 @@ procedure ReadCursorState(var StateFile: file);
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
 {$ELSE}
@@ -225,7 +225,7 @@ begin
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
     DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     TitleDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
@@ -321,7 +321,7 @@ begin
   end;
   if (PressedControl = 2) and (TitleDoubleClick = 0) then
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight :=
-{$IFDEF HD}
+{$IFDEF PLUS}
       Baumenuebild.Height;
 {$ELSE}
       ControlBounds^[LayoutIndex, 0].Bottom + 1;
@@ -443,7 +443,7 @@ var
       BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 - (Y * PreviewScale) div 100;
       X := PreviewLeft + (X * PreviewScale) div 100;
       Y := PreviewTop + (Y * PreviewScale) div 100;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight,
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
@@ -451,13 +451,6 @@ var
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
 {$ELSE}
-      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
-        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
-        Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
-      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
-        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
-        Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
-{$ENDIF}{$ELSE}
       WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
@@ -478,7 +471,7 @@ var
     Y := ControlBounds^[LayoutIndex, 9].Top + Y + TopClip;
     BlitWidth := BlitWidth - LeftClip - RightClip;
     BlitHeight := BlitHeight - TopClip - BottomClip;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
     if (BlitWidth > 0) and (BlitHeight > 0) then
     begin
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
@@ -487,7 +480,7 @@ var
         Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, BlitWidth, BlitHeight, SRCINVERT);
     end;
     Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
     if BlitWidth = 62 then
     begin
       WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
@@ -511,7 +504,7 @@ var
 
 begin
   GFX.CacheBitmapCanvasHandles;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -573,7 +566,7 @@ var
   SelectedKind: SmallInt absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
     BlitScaledUI(Baumenuebild,
       ControlBounds^[LayoutIndex, 9].Left, ControlBounds^[LayoutIndex, 9].Top,
@@ -587,13 +580,13 @@ begin
       ControlBounds^[LayoutIndex, 9].Bottom - ControlBounds^[LayoutIndex, 9].Top + 1,
       MenuBitmaps.GrassBackground, 0, 0);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   { The terrain placement rule also selects the preview background. }
   if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
     SourceDC := MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := MenuBitmaps.GrassBackground.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -611,7 +604,7 @@ procedure TBaumenue.RestoreBuildMenuControlBitmap(ControlIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   case LayoutIndex of
     1: BlitScaledUI(Baumenuebild,
          ControlBounds^[LayoutIndex, ControlIndex].Left,
@@ -631,12 +624,12 @@ begin
          ControlBounds^[LayoutIndex, ControlIndex].Top);
   end;
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   case LayoutIndex of
     1: SourceDC := MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -655,7 +648,7 @@ procedure TBaumenue.RestoreBuildRotationButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   DrawBuildRotateGlyph(Baumenuebild,
     ControlBounds^[LayoutIndex, 10].Left,
     ControlBounds^[LayoutIndex, 10].Top,
@@ -663,9 +656,9 @@ begin
     ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
     MenuBitmaps.RotationButton, False);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := MenuBitmaps.RotationButton.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -683,18 +676,18 @@ procedure TBaumenue.RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer);
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   case LayoutIndex of
     1: BlitScaledUI(Baumenuebild, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, MenuBitmaps.FirstLayoutBackground, X0, Y0);
     2: BlitScaledUI(Baumenuebild, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, MenuBitmaps.SecondLayoutBackground, X0, Y0);
   end;
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   case LayoutIndex of
     1: SourceDC := MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -852,7 +845,7 @@ procedure TBaumenue.DrawPressedBuildMenuCloseButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
     ControlBounds^[LayoutIndex, 1].Left,
     ControlBounds^[LayoutIndex, 1].Top,
@@ -860,9 +853,9 @@ begin
     ControlBounds^[LayoutIndex, 1].Bottom - ControlBounds^[LayoutIndex, 1].Top + 1,
     Graphics.TBitmap(MAP.SharedButtonBitmaps[1]), 0, 0);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -880,7 +873,7 @@ procedure TBaumenue.DrawPressedBuildRotationButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   DrawBuildRotateGlyph(Baumenuebild,
     ControlBounds^[LayoutIndex, 10].Left,
     ControlBounds^[LayoutIndex, 10].Top,
@@ -888,9 +881,9 @@ begin
     ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
     MenuBitmaps.PressedRotationButton, True);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := MenuBitmaps.PressedRotationButton.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -908,7 +901,7 @@ procedure TBaumenue.DrawPressedBuildMenuKeepToolButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
     ControlBounds^[LayoutIndex, 30].Left,
     ControlBounds^[LayoutIndex, 30].Top,
@@ -917,9 +910,9 @@ begin
     MenuBitmaps.PressedButton, 0, 0);
   DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -938,7 +931,7 @@ procedure TBaumenue.DrawPressedBuildMenuCancelButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
     ControlBounds^[LayoutIndex, 28].Left,
     ControlBounds^[LayoutIndex, 28].Top,
@@ -947,9 +940,9 @@ begin
     MenuBitmaps.PressedButton, 0, 0);
   DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -968,7 +961,7 @@ procedure TBaumenue.DrawPressedBuildScrollUpButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
     ControlBounds^[LayoutIndex, 4].Left,
     ControlBounds^[LayoutIndex, 4].Top,
@@ -976,9 +969,9 @@ begin
     ControlBounds^[LayoutIndex, 4].Bottom - ControlBounds^[LayoutIndex, 4].Top + 1,
     MenuBitmaps.PressedScrollUp, 0, 0);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := MenuBitmaps.PressedScrollUp.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -1002,7 +995,7 @@ procedure TBaumenue.DrawPressedBuildScrollDownButton;
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
     ControlBounds^[LayoutIndex, 6].Left,
     ControlBounds^[LayoutIndex, 6].Top,
@@ -1010,9 +1003,9 @@ begin
     ControlBounds^[LayoutIndex, 6].Bottom - ControlBounds^[LayoutIndex, 6].Top + 1,
     MenuBitmaps.PressedScrollDown, 0, 0);
   Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   SourceDC := MenuBitmaps.PressedScrollDown.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -1099,7 +1092,7 @@ begin
       (BuildingKind = ChoiceVariants^[Mode, ChoiceIndex, 3]) then
     begin
       FoundIndex := ChoiceIndex;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Break;
 {$ELSE}
       ChoiceIndex := Integer(ChoiceCounts^[Mode]) - 1;
@@ -1131,7 +1124,7 @@ begin
   Baumenuebild.Refresh;
 end;
 
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
 procedure TBaumenue.RotateSelectedBuildingChoice;
 begin
   if CanRotateChoice <> 0 then
@@ -1142,7 +1135,7 @@ begin
     PlaySoundEffect(SoundButtonLow);
   end;
 end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00032a17 }
 procedure TBaumenue.RefreshBuildMenuForActiveTool;
@@ -1160,7 +1153,7 @@ begin
   Baumenuebild.Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
   Baumenuebild.Left := 0;
   Baumenuebild.Top := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Baumenuebild);
   ScaleImage(Baumenuebild);
   Width := Baumenuebild.Width;
@@ -1193,7 +1186,7 @@ begin
   Baumenuebild.Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
   Baumenuebild.Left := 0;
   Baumenuebild.Top := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Baumenuebild);
   ScaleImage(Baumenuebild);
   Width := Baumenuebild.Width;
@@ -1204,7 +1197,7 @@ begin
   Baumenuebild.Refresh;
   BringToFront;
   ActiveToolLayoutShown := 1;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Height := Baumenuebild.Height;
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ELSE}
@@ -1273,14 +1266,14 @@ begin
   Baumenuebild.Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
   Baumenuebild.Left := 0;
   Baumenuebild.Top := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Baumenuebild);
   ScaleImage(Baumenuebild);
   Width := Baumenuebild.Width;
 {$ENDIF}
   RestoreBuildMenuControlBitmap(0);
   ActiveToolLayoutShown := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Top := TControl(MAP.MainScreenFormPtr).Top + 59 * UIScale;
 {$ELSE}
   Top := (Integer(MAP.DisplayHeight) - 480) div 2 + 59;
@@ -1317,9 +1310,9 @@ end;
 { ADDRESS: MAIN 0x00033290 }
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   if (Key <> VK_RETURN) and SCHIRM.THauptschirm(MAP.MainScreenFormPtr).HandleAddedKey(Key, Shift) then Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   case Key of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     VK_F1..VK_F12, Ord('1')..Ord('9'), VK_PAUSE: SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
@@ -1347,12 +1340,10 @@ begin
         CollapseBuildMenu;
       end;
     VK_RETURN: CollapseBuildMenu;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
     Ord('R'): RotateSelectedBuildingChoice;
     VK_SPACE: CollapseBuildMenu;
 {$ELSE}
-    VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
-{$ENDIF}{$ELSE}
     VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
 {$ENDIF}
   end;
@@ -1420,7 +1411,7 @@ var
   PreviousTrackIndex: Integer;
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not IsMidiPlayerOpen then Exit;
 {$ENDIF}
   if DATEN.MusicOptionsView.Enabled <> 0 then
@@ -1435,7 +1426,7 @@ begin
         Inc(MAP.SelectedMusicTrack);
         if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
       end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       CloseOpenMidiPlayer;
       THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
         Playlist.TrackFileNames[MAP.SelectedMusicTrack];
@@ -1475,7 +1466,7 @@ end;
 { ADDRESS: MAIN 0x00033814 }
 procedure CloseMidiPlayer;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   CloseOpenMidiPlayer;
 {$ELSE}
   if DATEN.MusicOptionsView.Enabled <> 0 then
@@ -1497,7 +1488,7 @@ begin
     MAP.SavedMusicPosition := 12345;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[MAP.SelectedMusicTrack];
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     if not TryOpenMidiPlayer then Exit;
     PlayOpenMidiPlayer;
     DATEN.MusicOptionsView.Enabled := Ord(IsMidiPlayerOpen);
@@ -1512,7 +1503,7 @@ end;
 { ADDRESS: MAIN 0x000338c5 }
 procedure StopMusicPlayback;
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   CloseOpenMidiPlayer;
   DATEN.MusicOptionsView.Enabled := 0;
 {$ELSE}
@@ -1552,7 +1543,7 @@ begin
       (DATEN.ModeBarGeometry.Bounds[ItemIndex].Right >= MAP.PointerInput.MouseX) then
     begin
       MAP.MainMenuItemIndex := ItemIndex;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Break;
 {$ELSE}
       ItemIndex := 22;
@@ -1583,7 +1574,7 @@ begin
 {$ELSE}
       GetMainMenuItemUnderCursor := ItemIndex;
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Break;
 {$ELSE}
       ItemIndex := 22;
@@ -1636,11 +1627,11 @@ var
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Left;
   X := GFX.MaxInt32(0, X);
-  X := GFX.MinInt32(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Width{$IFDEF HD} - 1{$ENDIF}, X);
+  X := GFX.MinInt32(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Width{$IFDEF PLUS} - 1{$ENDIF}, X);
   Y := Y - TControl(MAP.MainScreenFormPtr).Top - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Top;
   Y := GFX.MaxInt32(0, Y);
-  Y := GFX.MinInt32(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Height{$IFDEF HD} - 1{$ENDIF}, Y);
-{$IFDEF HD}
+  Y := GFX.MinInt32(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Height{$IFDEF PLUS} - 1{$ENDIF}, Y);
+{$IFDEF PLUS}
   X := X div MapScale;
   Y := Y div MapScale;
 {$ENDIF}
@@ -1650,7 +1641,7 @@ begin
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DARSTELL.HDColumnOrigin(Column, Parity, WorldX, WorldY);
 {$ELSE}
   WorldX := PBuildMenuColumnOffsets(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
@@ -1733,7 +1724,7 @@ var
   CursorPos: TPoint;
 begin
   WinProcs.GetCursorPos(CursorPos);
-  CursorPos.Y := CursorPos.Y - 16{$IFDEF HD} * MapScale{$ENDIF};
+  CursorPos.Y := CursorPos.Y - 16{$IFDEF PLUS} * MapScale{$ENDIF};
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 

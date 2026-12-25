@@ -101,7 +101,7 @@ type
 const
   FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = 74);
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure SelectLanFinanceCompany;
 procedure CopyLanFinanceAccounts(var First, Second: TFinanceAccountValues);
 procedure ApplyLanFinanceAccounts(const First, Second: TFinanceAccountValues);
@@ -146,7 +146,7 @@ type
     function SumRecentFinanceHistory(SeriesIndex: Byte): LongInt;
     function GetFinanceAccountValue(AccountIndex: ShortInt): LongInt;
     procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt
-      {$IFDEF MULTIPLAYER}; Actor: Byte = 0{$ENDIF});
+      {$IFDEF PLUS}; Actor: Byte = 0{$ENDIF});
     procedure RefreshFinanceAccountTotals;
     procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word);
     procedure DrawFinanceGraphLine(ColorIndex: Byte; X1, Y1, X2, Y2: Integer);
@@ -163,7 +163,7 @@ type
     procedure ClearFinanceAccountValues;
     procedure RollFinanceAccountValues;
     procedure DrawFinanceAccountValues;
-{$IFDEF HD}
+{$IFDEF PLUS}
     procedure DrawFinanceNetLabel;
 {$ENDIF}
     procedure DrawFinanceViewLabels;
@@ -193,11 +193,11 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, HDVIEW, {$ENDIF}
   WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
   WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, WORLDOBJ,
   UBERMENU, SOUND, MAP;
 {$ENDIF}
@@ -242,7 +242,7 @@ end;
 procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
-    if {$IFDEF MULTIPLAYER}(not LanMatch) and{$ENDIF}
+    if {$IFDEF PLUS}(not LanMatch) and{$ENDIF}
       (FinanceValueToggle.ToggleAtPoint(Word(X), Word(Y), BildImage) <> 0) then
       BildImage.Refresh
     else
@@ -305,7 +305,7 @@ const
 var
   CaptionBanks: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure ApplyLanFinanceAction(Button: Byte);
 var
   Cycles: TRenovationCycles absolute SCHLUSS.Data3200;
@@ -330,11 +330,11 @@ const
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
 var
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   ReleasedButton: Byte;
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch and (Button = mbLeft) and (FinanceViewMode = 0) and
     (FinancePressedButton in [18..21, 23, 24]) then
   begin
@@ -457,7 +457,7 @@ begin
     WinProcs.GetCursorPos(FinanceDragOffset);
     FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
     FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
-    TControl(MAP.FinanceMenuFormPtr).Height := 16{$IFDEF HD} * UIScale{$ENDIF};
+    TControl(MAP.FinanceMenuFormPtr).Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     FinanceTitleDoubleClick := Ord(ssDouble in Shift);
   end;
 end;
@@ -485,7 +485,7 @@ begin
       TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
   end;
   if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
-{$IFDEF HD}
+{$IFDEF PLUS}
     TControl(MAP.FinanceMenuFormPtr).Height := (FinanceItemBounds^[0].Bottom + 1) * UIScale;
 {$ELSE}
     TControl(MAP.FinanceMenuFormPtr).Height := FinanceItemBounds^[0].Bottom + 1;
@@ -577,7 +577,7 @@ end;
 { ADDRESS: MAIN 0x000e0c8b }
 function TGeldmenuform.GetFinanceItemImageDC(ItemIndex: Byte): HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   GetFinanceItemImageDC := LogicalCanvas(TImage(SelectFinanceItemImage(ItemIndex))).Handle;
 {$ELSE}
   GetFinanceItemImageDC := TImage(SelectFinanceItemImage(ItemIndex)).Canvas.Handle;
@@ -694,7 +694,7 @@ begin
   GetFinanceAccountValue := FinanceAccountValues[AccountIndex];
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 var
   LanFinanceAccounts: array[1..LocalCompanyCount] of TFinanceAccountValues;
 
@@ -738,9 +738,9 @@ end;
 
 { ADDRESS: MAIN 0x000e1419 }
 procedure TGeldmenuform.AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt
-  {$IFDEF MULTIPLAYER}; Actor: Byte{$ENDIF});
+  {$IFDEF PLUS}; Actor: Byte{$ENDIF});
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then
   begin
     if Actor = 0 then Actor := ActiveCompany;
@@ -771,7 +771,7 @@ procedure TGeldmenuform.DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word);
 var
   DestinationDC, SourceDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(BildImage).Handle;
 {$ELSE}
   DestinationDC := BildImage.Canvas.Handle;
@@ -966,7 +966,7 @@ var
 begin
   RestoreFinanceItemBackground(8);
   SourceDC := FinanceBitmaps[FinancePressedMenuBitmap].Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(MenuImage).Handle;
 {$ELSE}
   DestinationDC := MenuImage.Canvas.Handle;
@@ -1054,7 +1054,7 @@ procedure TGeldmenuform.RefreshFinanceTotalsIfVisible;
 var
   UnusedFrameWord: Word;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if GFX.ActsForGuest then Exit;
 {$ENDIF}
   if Height > 0 then
@@ -1076,7 +1076,7 @@ procedure TGeldmenuform.ClearFinanceAccountValues;
 var
   PreviousIndex, CurrentIndex: ShortInt;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   FillChar(LanFinanceAccounts, SizeOf(LanFinanceAccounts), 0);
 {$ENDIF}
   PreviousIndex := FinanceAccountArrayLow;
@@ -1094,11 +1094,11 @@ end;
 procedure TGeldmenuform.RollFinanceAccountValues;
 var
   PreviousIndex, CurrentIndex: ShortInt;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   Company: Byte;
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then
   begin
     for Company := 1 to HumanCompanies do
@@ -1134,7 +1134,7 @@ end;
 procedure TGeldmenuform.DrawFinanceAccountValues;
 const
   FinanceCaptionBanksSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionBanks) = 96);
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   RenovationStorageSizeCheck = 1 div Ord(SizeOf(DATEN.PadData1200_00CA) = 128);
 {$ENDIF}
   AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = 168);
@@ -1164,22 +1164,14 @@ begin
   end;
 end;
 
-{$IFDEF HD}
+{$IFDEF PLUS}
 { Label the bottom-left net-balance row (Balance - Loan) aligned with rows 51 and 52. }
 procedure TGeldmenuform.DrawFinanceNetLabel;
 var
   BalanceLabel, NetLabel: string;
 begin
   BalanceLabel := FinanceWindowLabels^[51];
-{$IFDEF BILINGUAL}
   if MAP.LocaleMode = MAP.LocaleGerman then NetLabel := 'Gesamt' else NetLabel := 'Total';
-{$ELSE}
-{$IFDEF ENGLISH}
-  NetLabel := 'Total';
-{$ELSE}
-  NetLabel := 'Gesamt';
-{$ENDIF}
-{$ENDIF}
   if (Length(BalanceLabel) > 0) and (BalanceLabel[Length(BalanceLabel)] = ':') then
     NetLabel := NetLabel + ':';
   GFX.DrawBitmapText(SelectFinanceItemImage(51), 9, FinanceItemBounds^[51].Left,
@@ -1208,7 +1200,7 @@ begin
           DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
         for ItemIndex := 51 to FinanceLastLabelIndex do
           DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
-{$IFDEF HD}
+{$IFDEF PLUS}
         DrawFinanceNetLabel;
 {$ENDIF}
         for ItemIndex := 79 to 81 do
@@ -1220,7 +1212,7 @@ begin
       begin
         for ItemIndex := 34 to FinanceLastLabelIndex do
           DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
-{$IFDEF HD}
+{$IFDEF PLUS}
         DrawFinanceNetLabel;
 {$ENDIF}
         for ItemIndex := 53 to 81 do
@@ -1257,7 +1249,7 @@ begin
   FinancePressedButton := 17;
   RefreshFinanceAccountTotals;
   BringToFront;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Height := (FinanceItemBounds^[0].Bottom + 1) * UIScale;
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ELSE}
@@ -1425,7 +1417,7 @@ begin
   MenuImage.Height := FinanceItemBounds^[8].Bottom + 1;
   MenuImage.Left := FinanceItemBounds^[3].Left;
   MenuImage.Top := FinanceItemBounds^[3].Top;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(UeberschriftImage);
   ScaleChild(UeberschriftImage);
   PrepareScaledBitmap(BildImage);
@@ -1468,17 +1460,15 @@ end;
 { ADDRESS: MAIN 0x000e39bf }
 procedure TGeldmenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
   if (Key <> VK_RETURN) and SCHIRM.THauptschirm(MAP.MainScreenFormPtr).HandleAddedKey(Key, Shift) then Exit;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       VK_RETURN, VK_ESCAPE: CloseFinanceWindow;
-{$IFDEF HD}{$IFDEF HD_WIN32}
+{$IFDEF PLUS}
       VK_SPACE: CloseFinanceWindow;
 {$ELSE}
-      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
-{$ENDIF}{$ELSE}
       VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
 {$ENDIF}
       VK_LEFT: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)]);
@@ -1519,7 +1509,7 @@ begin
   BlockWrite(Stream, FinanceViewMode, 1);
   BlockWrite(Stream, FinanceAccountValues, SizeOf(TFinanceAccountValues));
   BlockWrite(Stream, FinancePressedButton, 1);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   WriteSavedPoint(Stream, FinanceDragOffset);
   WriteSavedPoint(Stream, FinanceDragPosition);
 {$ELSE}
@@ -1539,7 +1529,7 @@ begin
   BlockRead(Stream, FinanceViewMode, 1);
   BlockRead(Stream, FinanceAccountValues, SizeOf(TFinanceAccountValues));
   BlockRead(Stream, FinancePressedButton, 1);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   ReadSavedPoint(Stream, FinanceDragOffset);
   ReadSavedPoint(Stream, FinanceDragPosition);
 {$ELSE}

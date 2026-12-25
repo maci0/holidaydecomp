@@ -97,11 +97,11 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, HDVIEW, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
 {$ELSE}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
   WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
@@ -126,7 +126,7 @@ var
 begin
   if Selected <= Limit then
   begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if LanMatch then
       with Entries^[Selected]^ do
       begin
@@ -139,7 +139,7 @@ begin
         end;
       end;
 {$ENDIF}
-    RepairBuilding(Entries^[Selected], {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
+    RepairBuilding(Entries^[Selected], {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF});
     DrawMenuRows(MenuMode);
   end;
 end;
@@ -165,7 +165,7 @@ var
 begin
   if Selected <= Limit then
   begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if LanMatch then
       with Entries^[Selected]^ do
       begin
@@ -199,7 +199,7 @@ var
 begin
   if Selected <= Limit then
   begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if LanMatch then
       with Entries^[Selected]^ do
       begin
@@ -254,12 +254,12 @@ var
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   UnusedFrameWord := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
 {$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
 {$ENDIF}
-{$IFDEF HD}
+{$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
 {$ELSE}
   WinProcs.BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
@@ -273,7 +273,7 @@ begin
         begin
           with FirstChild^ do
             if (Count <= 500) and
-              (TileOwnerIdMap^[TileX, TileY] = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and
+              (TileOwnerIdMap^[TileX, TileY] = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and
               (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
             begin
               Entries^[Count] := FirstChild;
@@ -289,7 +289,7 @@ begin
     begin
       with SecondChild^ do
         if (Count <= 500) and
-          (TileOwnerIdMap^[TileX, TileY] = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and
+          (TileOwnerIdMap^[TileX, TileY] = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
         begin
           Entries^[Count] := SecondChild;
@@ -311,7 +311,7 @@ begin
           begin
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
               BuildingShortNamesPtr^[BuildingKind]);
-{$IFDEF HD}
+{$IFDEF PLUS}
             WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
 {$ELSE}
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
@@ -323,7 +323,7 @@ begin
             DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
               IntToStr(LongInt(ClassZeroCount) * 100 div
                   GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
-{$IFDEF HD}
+{$IFDEF PLUS}
             WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
 {$ELSE}
             WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
@@ -341,7 +341,7 @@ begin
         begin
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
             BuildingShortNamesPtr^[BuildingKind]);
-{$IFDEF HD}
+{$IFDEF PLUS}
           WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
 {$ELSE}
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
@@ -350,7 +350,7 @@ begin
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
             IntToStr(LongInt(AllocatedPercent)));
-{$IFDEF HD}
+{$IFDEF PLUS}
           WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
 {$ELSE}
           WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
@@ -396,21 +396,21 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
-{$IFDEF HD}
+{$IFDEF PLUS}
       WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
    ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
 {$ELSE}
       WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
 {$ENDIF}
     else
-{$IFDEF HD}
+{$IFDEF PLUS}
       WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, ButtonIndex * 25 + 8, 286, 25, 25,
 {$ELSE}
       WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
 {$ENDIF}
         SourceDC, (ButtonIndex + 1) * 25 + 264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
    184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ELSE}
@@ -424,7 +424,7 @@ begin
   end;
   if SelectedMode < 7 then
   begin
-{$IFDEF HD}
+{$IFDEF PLUS}
     WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, SelectedMode * 25 + 8, 286, 25, 25,
 {$ELSE}
     WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode * 25 + 8, 286, 25, 25,
@@ -435,7 +435,7 @@ begin
   end
   else
   begin
-{$IFDEF HD}
+{$IFDEF PLUS}
     WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
 {$ELSE}
     WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
@@ -468,7 +468,7 @@ begin
   InitializeMenu;
   Top := (Integer(DisplayHeight) - Height) div 2;
   Left := (Integer(DisplayWidth) - Width) div 2;
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
@@ -536,7 +536,7 @@ const
   MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ButtonBytes) and
       (SizeOf(TMenuLocateButton) = ButtonBytes) and (SizeOf(TMenuDecreaseButton) = ButtonBytes) and
       (SizeOf(TMenuIncreaseButton) = ButtonBytes) and (SizeOf(TMenuCloseButton) = ButtonBytes));
-  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF HD_WIN32}76{$ELSE}62{$ENDIF});
+  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF WIN32}76{$ELSE}62{$ENDIF});
 var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
@@ -602,7 +602,7 @@ begin
   bild.Width := 320;
   bild.Top := 0;
   bild.Left := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
 {$ENDIF}
@@ -684,7 +684,7 @@ begin
       if TitleCollapsed = 0 then
       begin
         TitleExpandedHeight := Height;
-        Height := 16{$IFDEF HD} * UIScale{$ENDIF};
+        Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
       end;
       TitleCollapsed := Byte(ssDouble in Shift);
     end;
@@ -1212,7 +1212,7 @@ var
 begin
   if DragPreviewActiveFlag <> 0 then
     TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X,
-      LastPoint, {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF});
+      LastPoint, {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x00103216 }
@@ -1413,7 +1413,7 @@ begin
         end;
       end;
   end;
-  if (Owner = {$IFDEF MULTIPLAYER}ActiveCompany{$ELSE}1{$ENDIF}) and Changed then
+  if (Owner = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and Changed then
     PlaySoundEffect(SoundRoadBuild);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;

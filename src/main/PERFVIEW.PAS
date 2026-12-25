@@ -10,9 +10,9 @@ procedure CountFrame(DrawingTime: Extended);
 procedure CountChange(ArrivedAt: Extended);
 
 implementation
-uses {$IFDEF HD_WIN32}Windows, {$ELSE}WinTypes, WinProcs, {$ENDIF}
+uses Windows,
   Classes, Controls, Graphics, Messages, SysUtils,
-  {$IFDEF MULTIPLAYER}DATEN, LANPLAY, {$ENDIF}HDVIEW, MAP;
+  DATEN, LANPLAY, HDVIEW, MAP;
 
 const
   SampleCount = 260;
@@ -43,14 +43,12 @@ const
   JitterFillColor = $00184452;
   DrawLineColor = $0088E048;
   DrawFillColor = $002C481C;
-{$IFDEF MULTIPLAYER}
   NetLineColor = $00F0D840;
   NetFillColor = $004A441A;
   ProcLineColor = $003890FF;
   ProcFillColor = $00183052;
   DelayLineColor = $00F088E8;
   DelayFillColor = $004A2848;
-{$ENDIF}
 
 type
   TSamples = record
@@ -70,13 +68,11 @@ type
     SmoothFrameTime, SmoothJitter, SmoothDrawing: Extended;
     HaveFrameText, FDirty: Boolean;
     FrameText, FpsText, JitterText, DrawingText: string;
-{$IFDEF MULTIPLAYER}
     SentRate, ReceivedRate, NetworkJitter, Processing, RoundTrip, OwnDelay: TSamples;
     FirstChange: Extended; { that no frame shows yet, or 0 }
     LastTraffic: TLanTraffic;
     SentText, RecvText, NetJitterText, ProcText, RttText, DelayText, WorldText: string;
     procedure SampleTraffic;
-{$ENDIF}
     procedure Restart;
     procedure EnsureResources;
     procedure UpdateReadout(Now: Extended; Force: Boolean);
@@ -92,12 +88,9 @@ type
 
 var
   View: TPerformanceView;
-{$IFDEF HD_WIN32}
   ClockFrequency: Int64;
-{$ENDIF}
 
 function Milliseconds: Extended;
-{$IFDEF HD_WIN32}
 var
   Now: Int64;
 begin
@@ -106,11 +99,6 @@ begin
   if ClockFrequency > 0 then Milliseconds := (Now * 1000.0) / ClockFrequency
   else Milliseconds := GetTickCount;
 end;
-{$ELSE}
-begin
-  Milliseconds := GetTickCount;
-end;
-{$ENDIF}
 
 function Local(const English, German: string): string;
 begin
@@ -123,13 +111,11 @@ var
 begin
   Graphs := 3;
   ExtraLines := 0;
-{$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
   begin
     Graphs := 9;
     ExtraLines := 1;
   end;
-{$ENDIF}
   OverlayHeight := (2 * Margin + Graphs * (TextHeight + GraphHeight + GraphGap) + ExtraLines * TextHeight) * UIScale;
 end;
 
@@ -255,7 +241,6 @@ begin
   SmoothDrawing := -1;
   HaveFrameText := False;
   FDirty := True;
-{$IFDEF MULTIPLAYER}
   Clear(SentRate);
   Clear(ReceivedRate);
   Clear(NetworkJitter);
@@ -264,7 +249,6 @@ begin
   Clear(OwnDelay);
   FirstChange := 0;
   LastTraffic := LANPLAY.Traffic;
-{$ENDIF}
   UpdateReadout(0, True);
 end;
 
@@ -285,7 +269,6 @@ begin
       PreferTrueType, CLIP_DEFAULT_PRECIS, AntialiasedQuality, DEFAULT_PITCH, 'Arial');
 end;
 
-{$IFDEF MULTIPLAYER}
 procedure TPerformanceView.SampleTraffic;
 var
   Traffic: TLanTraffic;
@@ -301,18 +284,15 @@ begin
   if Traffic.Pings <> LastTraffic.Pings then Add(RoundTrip, Traffic.PingMicroseconds / 1000);
   LastTraffic := Traffic;
 end;
-{$ENDIF}
 
 procedure TPerformanceView.UpdateReadout(Now: Extended; Force: Boolean);
 var
   Mean, Highest, ShownMean: Extended;
-{$IFDEF MULTIPLAYER}
   function Rate(const Samples: TSamples): string;
   begin
     Measure(Samples, RateSeconds * TrafficRate, Mean, Highest);
     if Mean < 1024 then Rate := Format('%.0f B/s', [Mean]) else Rate := Format('%.1f KB/s', [Mean / 1024]);
   end;
-{$ENDIF}
 begin
   if not Force and (LastTextUpdate > 0) and (Now - LastTextUpdate < TextUpdateInterval) then Exit;
   LastTextUpdate := Now;
@@ -334,7 +314,6 @@ begin
   Measure(Drawing, SampleCount, Mean, Highest);
   if SmoothDrawing >= 0 then ShownMean := SmoothDrawing else ShownMean := Mean;
   DrawingText := Format('%s %.2f ms, max %.2f', [Local('Drawing', 'Zeichnen'), ShownMean, Highest]);
-{$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
   begin
     SentText := Format('%s %s, %d %s, %.1f KB', [Local('Sent', 'Gesendet'), Rate(SentRate), LastTraffic.Sent.Packets,
@@ -354,7 +333,6 @@ begin
         Local('last update', 'zuletzt'), LastTraffic.UpdateBytes])
     else WorldText := Local('Not connected', 'Nicht verbunden');
   end;
-{$ENDIF}
 end;
 
 procedure TPerformanceView.RenderBuffer(Now: Extended);
@@ -498,7 +476,6 @@ begin
     Graph(Jitter, JitterLineColor, JitterFillColor, 5, 0);
     DrawTextLine(DrawingText, '');
     Graph(Drawing, DrawLineColor, DrawFillColor, 5, 0);
-{$IFDEF MULTIPLAYER}
     if DATEN.LanMatch then
     begin
       DrawTextLine(SentText, '');
@@ -515,7 +492,6 @@ begin
       Graph(OwnDelay, DelayLineColor, DelayFillColor, 10, 0);
       DrawTextLine(WorldText, '');
     end;
-{$ENDIF}
   finally
     if SavedDC <> 0 then RestoreDC(DC, SavedDC);
   end;
@@ -527,14 +503,12 @@ var
   Now: Extended;
 begin
   Now := Milliseconds;
-{$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
   begin
     SampleTraffic;
     UpdateReadout(Now, True);
     FDirty := True;
   end;
-{$ENDIF}
   if HandleAllocated and ((LastPaint = 0) or (Now - LastPaint >= TrafficInterval - 20)) then
   begin
     FDirty := True;
@@ -581,10 +555,8 @@ begin
   Now := Milliseconds;
   if DrawingTime < 0 then DrawingTime := 0;
   Add(View.Drawing, DrawingTime);
-{$IFDEF MULTIPLAYER}
   if DATEN.LanMatch and (View.FirstChange > 0) then Add(View.OwnDelay, Now - View.FirstChange);
   View.FirstChange := 0;
-{$ENDIF}
   if (View.LastFrame > 0) and (Now >= View.LastFrame) then
   begin
     FrameTime := Now - View.LastFrame;
@@ -608,11 +580,7 @@ begin
     SmoothInto(View.SmoothDrawing, DrawingTime, 16.67);
   View.LastFrame := Now;
   View.FDirty := True;
-{$IFDEF HD_WIN32}
   MinInterval := MinPaintInterval;
-{$ELSE}
-  MinInterval := 0;
-{$ENDIF}
   if View.HandleAllocated and ((View.LastPaint = 0) or (Now - View.LastPaint >= MinInterval)) then
   begin
     InvalidateRect(View.Handle, nil, False);
@@ -622,10 +590,8 @@ end;
 
 procedure CountChange(ArrivedAt: Extended);
 begin
-{$IFDEF MULTIPLAYER}
   if (View <> nil) and View.Visible and DATEN.LanMatch and (View.FirstChange = 0) then
     View.FirstChange := ArrivedAt;
-{$ENDIF}
 end;
 
 end.

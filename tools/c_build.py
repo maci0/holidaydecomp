@@ -8,7 +8,7 @@ Pipeline per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm` 
 
 `--check` compares compiled C routines directly against original/holiday.exe (relocations masked, up to C length since references may end in alignment padding); `--show` prints side-by-side diffs.
 
-`--check --edition english|hd` compares that edition's C routines with its code (`cbuild/editions.py`): original/holiday_en.exe, or the Pascal build dist/HOLIDAYHD.EXE from `./build.sh hd`.
+`--check --edition english` compares the English C routines with original/holiday_en.exe (`cbuild/editions.py`).
 """
 
 import argparse

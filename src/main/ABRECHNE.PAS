@@ -23,7 +23,7 @@ procedure FreeAccountingTables;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANGAME, LANSTATE, SOUND, {$ENDIF}
+uses {$IFDEF PLUS}LANGAME, LANSTATE, SOUND, {$ENDIF}
   HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
   LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
@@ -49,7 +49,7 @@ type
     CategoryLowerTargets, CategoryUpperTargets: array[0..10] of LongInt;
   end;
   TAccountingSaveBlock = array[0..383] of Byte;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   TAccountingSaveStorage = packed record
     Header: TAccountingStateHeaderView;
     Block: TAccountingSaveBlock;
@@ -313,7 +313,7 @@ begin
   HasPlayerLostScenario := ScenarioLost;
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 { LAN games have no auctions, so nobody can buy a bankrupt rival. As in a solo auction without bids, its property goes. }
 procedure CloseBankruptRivals;
 var
@@ -347,7 +347,7 @@ procedure CheckScenarioOutcome;
 var
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then
   begin
     if LanCoop then
@@ -973,7 +973,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase: Word);
-{$IFNDEF MULTIPLAYER}
+{$IFNDEF PLUS}
 const
   LedgerOwner = 1;
 {$ENDIF}
@@ -996,7 +996,7 @@ var
   FirstChildHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
   SecondChildHead: SCHLUSS.PSecondRegionChildNode absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot: DATEN.TGlobalStatisticsSlot absolute GlobalStatisticsSlotStorage;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
   CategoryIndex: ShortInt;
 {$ELSE}
@@ -1005,11 +1005,11 @@ var
   FootprintY: Integer absolute MAP.AccountingFootprintY;
   CategoryIndex: ShortInt absolute MAP.AccountingCategoryIndex;
 {$ENDIF}
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   LedgerOwner, HumanCount: Byte;
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   HumanCount := HumanCompanies;
 {$ENDIF}
   case Phase of
@@ -1037,7 +1037,7 @@ begin
         for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           Ledger.OwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
         Ledger.OwnerLedgerRows[9, 1] := Ledger.OwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         if HumanCount = 2 then
         begin
           Ledger.OwnerLedgerRows[8, 2] := ComputeActorCompanyCharge(2);
@@ -1053,17 +1053,17 @@ begin
           Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
-          -Ledger.OwnerLedgerRows[8, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          -Ledger.OwnerLedgerRows[8, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
-          -Ledger.OwnerLedgerRows[10, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          -Ledger.OwnerLedgerRows[10, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-          Ledger.OwnerLedgerRows[9, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-{$IFDEF MULTIPLAYER}
+          Ledger.OwnerLedgerRows[9, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
+{$IFDEF PLUS}
         end;
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
@@ -1310,19 +1310,19 @@ begin
           Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
-          Ledger.OwnerLedgerRows[0, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          Ledger.OwnerLedgerRows[0, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
-          -Ledger.OwnerLedgerRows[4, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          -Ledger.OwnerLedgerRows[4, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
-          Ledger.OwnerLedgerRows[1, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          Ledger.OwnerLedgerRows[1, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
-          -Ledger.OwnerLedgerRows[5, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-{$IFDEF MULTIPLAYER}
+          -Ledger.OwnerLedgerRows[5, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
+{$IFDEF PLUS}
         end;
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
@@ -1757,19 +1757,19 @@ begin
           Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
-          Ledger.OwnerLedgerRows[2, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          Ledger.OwnerLedgerRows[2, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
-          -Ledger.OwnerLedgerRows[6, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          -Ledger.OwnerLedgerRows[6, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
-          Ledger.OwnerLedgerRows[3, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+          Ledger.OwnerLedgerRows[3, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
-          -Ledger.OwnerLedgerRows[7, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-{$IFDEF MULTIPLAYER}
+          -Ledger.OwnerLedgerRows[7, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
+{$IFDEF PLUS}
         end;
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
@@ -1857,7 +1857,7 @@ begin
         end;
     100:
       begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
         if LanMatch then
         begin
           CloseBankruptRivals;
@@ -1962,7 +1962,7 @@ procedure RunAnnualAccountingRollover;
 type
   TRenovationPeriodOwnerView = packed record
     { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     ByOwnerId: array[1..8] of Byte;
 {$ELSE}
     PrecedingDataBytes: array[0..104] of Byte;
@@ -1972,7 +1972,7 @@ type
 var
   UnusedFrameWord: Word;
   RenovationPeriodView: TRenovationPeriodOwnerView absolute
-    DATEN.{$IFDEF HD_WIN32}RenovationPeriods{$ELSE}PadData1200_00CA{$ENDIF};
+    DATEN.{$IFDEF WIN32}RenovationPeriods{$ELSE}PadData1200_00CA{$ENDIF};
   FirstChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute FirstChildAccountingCursor;
   SecondChildCursor: SCHLUSS.PRegionChildCoordinatesView absolute SecondChildAccountingCursor;
   FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
@@ -1992,13 +1992,13 @@ begin
         (Integer(Calendar^.GetYear) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
-        if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
+        if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
             -ComputeBuildingRepairCost(StructureKind, Condition)
-            {$IFDEF MULTIPLAYER}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
+            {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
         Condition := 127;
       end;
@@ -2012,13 +2012,13 @@ begin
         (Integer(Calendar^.GetYear) mod
           RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
-        if {$IFDEF MULTIPLAYER}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
+        if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
             -ComputeBuildingRepairCost(StructureKind, Condition)
-            {$IFDEF MULTIPLAYER}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
+            {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
         Condition := 127;
       end;
@@ -2095,7 +2095,7 @@ end;
 procedure ReadAccountingStateFromFile(var StateFile: file);
 var
   StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   SavedState: TAccountingSaveStorage absolute ProgramAndAccountingStorage;
 {$ELSE}
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
@@ -2111,7 +2111,7 @@ begin
   BlockRead(StateFile, StateHeader.BaseTargetRange, 4);
   BlockRead(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockRead(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
-  BlockRead(StateFile, {$IFDEF HD_WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
+  BlockRead(StateFile, {$IFDEF WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
   BlockRead(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -2123,7 +2123,7 @@ end;
 procedure WriteAccountingStateToFile(var StateFile: file);
 var
   StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   SavedState: TAccountingSaveStorage absolute ProgramAndAccountingStorage;
 {$ELSE}
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
@@ -2139,7 +2139,7 @@ begin
   BlockWrite(StateFile, StateHeader.BaseTargetRange, 4);
   BlockWrite(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockWrite(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
-  BlockWrite(StateFile, {$IFDEF HD_WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
+  BlockWrite(StateFile, {$IFDEF WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
   BlockWrite(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -2152,7 +2152,7 @@ procedure LoadAccountingTablesFromFile;
 var
   DataFile: Text;
   BoundIndex: ShortInt;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   AccountingCategoryIndex: ShortInt;
 {$ENDIF}
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;

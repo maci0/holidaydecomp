@@ -9,9 +9,6 @@ type
   TTextRender = record
     Target, Atlas: HDC;
     Scale, Band, SavedDC, AverageWidth: Integer;
-{$IFNDEF HD_WIN32}
-    FirstChar, LastChar: Byte;
-{$ENDIF}
     HasOutline: Boolean;
   end;
 
@@ -50,9 +47,7 @@ var
   Fonts: array[1..2, 0..MaxFontWidth] of HFONT;
   GlyphCacheReady: array[1..2] of Boolean;
   OutlineValid: array[1..2, 0..255] of Boolean;
-{$IFDEF HD_WIN32}
   WideChars: array[0..255] of WideChar;
-{$ENDIF}
 
 function ClampScale(Scale: Integer): Integer;
 begin
@@ -116,11 +111,9 @@ end;
 procedure EnsureGlyphCache(var Render: TTextRender);
 var
   Code: Integer;
-{$IFDEF HD_WIN32}
   Ch: Char;
   WideCh: WideChar;
   GlyphIndex: Word;
-{$ENDIF}
 begin
   if GlyphCacheReady[Render.Scale] then Exit;
   for Code := 0 to 255 do
@@ -128,7 +121,6 @@ begin
     OutlineValid[Render.Scale, Code] := False;
     if IsOutlineCandidate(Chr(Code)) then
     begin
-{$IFDEF HD_WIN32}
       Ch := Chr(Code);
       if MultiByteToWideChar(1252, 0, @Ch, 1, @WideCh, 1) = 1 then
         if (GetGlyphIndicesW(Render.Target, @WideCh, 1, @GlyphIndex, 1) <> InvalidPixel) and
@@ -137,15 +129,9 @@ begin
           WideChars[Code] := WideCh;
           OutlineValid[Render.Scale, Code] := True;
         end;
-{$ELSE}
-      if (Code >= Render.FirstChar) and (Code <= Render.LastChar) then
-        OutlineValid[Render.Scale, Code] := True;
-{$ENDIF}
     end;
   end;
-{$IFDEF HD_WIN32}
   WideChars[Ord(' ')] := ' ';
-{$ENDIF}
   GlyphCacheReady[Render.Scale] := True;
 end;
 
@@ -185,10 +171,6 @@ begin
   if not GetTextMetrics(Target, Metrics) then Exit;
   if Metrics.tmPitchAndFamily and TrueTypePitchFlag = 0 then Exit;
   Render.AverageWidth := Metrics.tmAveCharWidth;
-{$IFNDEF HD_WIN32}
-  Render.FirstChar := Metrics.tmFirstChar;
-  Render.LastChar := Metrics.tmLastChar;
-{$ENDIF}
   EnsureGlyphCache(Render);
   SetBkMode(Target, TRANSPARENT);
   SetTextAlign(Target, TA_LEFT or TA_BASELINE or TA_NOUPDATECP);
@@ -202,26 +184,18 @@ var
   Abc: TABC;
   Fit, Left, FontWidth, NarrowWidth: Integer;
   Font: HFONT;
-{$IFDEF HD_WIN32}
   Glyph: WideChar;
-{$ENDIF}
 begin
   DrawOutlineGlyph := False;
   if not OutlineValid[Render.Scale, Ord(Character)] then Exit;
   if Width < Render.Scale + 1 then Exit;
-{$IFDEF HD_WIN32}
   Glyph := WideChars[Ord(Character)];
-{$ENDIF}
   FontWidth := 0;
   repeat
     Font := OutlineFont(Render.Scale, FontWidth);
     if Font = 0 then Exit;
     if SelectObject(Render.Target, Font) = 0 then Exit;
-{$IFDEF HD_WIN32}
     if not GetCharABCWidthsW(Render.Target, Ord(Glyph), Ord(Glyph), Abc) then Exit;
-{$ELSE}
-    if not GetCharABCWidths(Render.Target, Ord(Character), Ord(Character), Abc) then Exit;
-{$ENDIF}
     Fit := Abc.abcB;
     if (Fit > 0) and (Fit <= Width) then
     begin
@@ -230,13 +204,8 @@ begin
       Bounds.Right := X + Width;
       Bounds.Bottom := Y + CellHeight * Render.Scale;
       Left := X + (Width - Fit) div 2 - Abc.abcA;
-{$IFDEF HD_WIN32}
       DrawOutlineGlyph := ExtTextOutW(Render.Target, Left, Y + Baseline * Render.Scale, ETO_CLIPPED,
         @Bounds, @Glyph, 1, nil);
-{$ELSE}
-      DrawOutlineGlyph := ExtTextOut(Render.Target, Left, Y + Baseline * Render.Scale, ETO_CLIPPED,
-        @Bounds, @Character, 1, nil);
-{$ENDIF}
       Exit;
     end;
     if Fit = 0 then Exit;
@@ -271,11 +240,7 @@ function MeasureOutlineRunPx(var Render: TTextRender; const Text: string; RunSta
 var
   I, RunLen: Integer;
   Ext: TSize;
-{$IFDEF HD_WIN32}
   WideBuf: array[0..255] of WideChar;
-{$ELSE}
-  AnsiBuf: array[0..255] of Char;
-{$ENDIF}
 begin
   RunLen := RunEnd - RunStart + 1;
   if RunLen <= 0 then
@@ -283,21 +248,12 @@ begin
     MeasureOutlineRunPx := 0;
     Exit;
   end;
-{$IFDEF HD_WIN32}
   for I := 0 to RunLen - 1 do
     WideBuf[I] := WideChars[Ord(Text[RunStart + I])];
   if GetTextExtentPoint32W(Render.Target, @WideBuf[0], RunLen, Ext) then
     MeasureOutlineRunPx := Ext.cx
   else
     MeasureOutlineRunPx := 0;
-{$ELSE}
-  for I := 0 to RunLen - 1 do
-    AnsiBuf[I] := Text[RunStart + I];
-  if GetTextExtentPoint(Render.Target, @AnsiBuf[0], RunLen, Ext) then
-    MeasureOutlineRunPx := Ext.cx
-  else
-    MeasureOutlineRunPx := 0;
-{$ENDIF}
 end;
 
 function MeasureSpanPx(var Render: TTextRender; const Text: string; StartIdx, EndIdx, FontWidth: Integer;
@@ -343,11 +299,7 @@ var
   Glyph: Byte;
   Font: HFONT;
   Ext: TSize;
-{$IFDEF HD_WIN32}
   WideBuf: array[0..255] of WideChar;
-{$ELSE}
-  AnsiBuf: array[0..255] of Char;
-{$ENDIF}
 begin
   if StartIdx > EndIdx then Exit;
   if Render.HasOutline then
@@ -364,7 +316,6 @@ begin
       while (I <= EndIdx) and IsOutlineRunChar(Render, Text[I], Columns[Ord(Text[I])]) do
         Inc(I);
       RunLen := I - RunStart;
-{$IFDEF HD_WIN32}
       for K := 0 to RunLen - 1 do
         WideBuf[K] := WideChars[Ord(Text[RunStart + K])];
       if UseClip then
@@ -373,16 +324,6 @@ begin
         ExtTextOutW(Render.Target, X, Y + Baseline * Render.Scale, 0, nil, @WideBuf[0], RunLen, nil);
       if GetTextExtentPoint32W(Render.Target, @WideBuf[0], RunLen, Ext) then
         Inc(X, Ext.cx);
-{$ELSE}
-      for K := 0 to RunLen - 1 do
-        AnsiBuf[K] := Text[RunStart + K];
-      if UseClip then
-        ExtTextOut(Render.Target, X, Y + Baseline * Render.Scale, ETO_CLIPPED, @Clip, @AnsiBuf[0], RunLen, nil)
-      else
-        ExtTextOut(Render.Target, X, Y + Baseline * Render.Scale, 0, nil, @AnsiBuf[0], RunLen, nil);
-      if GetTextExtentPoint(Render.Target, @AnsiBuf[0], RunLen, Ext) then
-        Inc(X, Ext.cx);
-{$ENDIF}
     end
     else
     begin
@@ -583,10 +524,6 @@ begin
       (Metrics.tmPitchAndFamily and TrueTypePitchFlag <> 0) then
     begin
       Render.AverageWidth := Metrics.tmAveCharWidth;
-{$IFNDEF HD_WIN32}
-      Render.FirstChar := Metrics.tmFirstChar;
-      Render.LastChar := Metrics.tmLastChar;
-{$ENDIF}
       EnsureGlyphCache(Render);
       Render.HasOutline := True;
     end;

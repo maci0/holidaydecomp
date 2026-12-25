@@ -48,16 +48,10 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertEqual((win16 / 'HOLIDAY.DPR').read_bytes(), retail_inputs['HOLIDAY.DPR'])
                 for filename in ('GRAPHICS.PAS', 'SDKPRIM.INC', 'DATEN.INC'):
                     self.assertEqual((win16 / filename).read_bytes(), retail_inputs[filename])
-            prepare_feature_inputs.prepare('win16-hd', root / 'win16-hd', 'english', root)
-            free = (root / 'win16-english/HOLIDAYE.RES').read_bytes()
-            hd = (root / 'win16-hd/HOLIDAYE.RES').read_bytes()
-            self.assertTrue(hd.startswith(free))
-            for name in ('WOOD1', 'WOOD2'):
-                self.assertIn((root / f'src/art/{name}.BMP').read_bytes()[14:], hd[len(free):])
             original_icon, _ = icon_resources(json.loads((root / 'src/data/icon.json').read_text()))
             for system, target, script, icon in (('win32', 'main', 'HOLIDAY.rc', original_icon),
                                                  ('win32', 'english', 'HOLIDAYE.rc', original_icon),
-                                                 ('win32-hd', 'english', 'HOLIDAYE.rc', replacement_icon)):
+                                                 ('plus', 'english', 'HOLIDAYE.rc', replacement_icon)):
                 win32 = root / f'{system}-{target}'
                 prepare_feature_inputs.prepare(system, win32, target, root)
                 for filename in ('HOLIDAY.DPR', 'DATEN.PAS', 'DATEN.INC'):
@@ -67,7 +61,7 @@ class SourceBuildInputsTest(unittest.TestCase):
                 rc = (win32 / script).read_text().splitlines()
                 self.assertEqual(rc[:2], ['LANGUAGE 0, 0', 'MAINICON ICON "GAME.ico"'])
                 forms = load_forms(root / 'src/forms/layouts.json', target=target)
-                pictures = ['WOOD1', 'WOOD2', 'KEYS1', 'KEYS2'] if system == 'win32-hd' else []
+                pictures = ['WOOD1', 'WOOD2', 'KEYS1', 'KEYS2'] if system == 'plus' else []
                 self.assertEqual(rc[2:], [f'{form.cls.upper()} RCDATA "{form.cls.upper()}.dfm"' for form in forms]
                                  + [f'{name} BITMAP "{name}.BMP"' for name in pictures])
                 self.assertEqual([path.stem for path in sorted(win32.glob('*.BMP'))], sorted(pictures))
@@ -86,9 +80,9 @@ class SourceBuildInputsTest(unittest.TestCase):
                 self.assertEqual((source / name).read_bytes(), (root / 'src/runtime' / name).read_bytes())
             self.assertFalse(list(root.rglob('*.EXE')))
 
-    def test_win32_hd_requires_the_english_layout(self):
+    def test_plus_requires_the_english_layout(self):
         with self.assertRaisesRegex(ValueError, 'English'):
-            prepare_feature_inputs.prepare('win32-hd', Path('unused'), 'main', Path('unused'))
+            prepare_feature_inputs.prepare('plus', Path('unused'), 'main', Path('unused'))
 
     def test_feature_builds_require_a_separate_staging_directory(self):
         with self.assertRaisesRegex(ValueError, 'staging directory'):

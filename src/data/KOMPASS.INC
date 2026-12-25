@@ -63,7 +63,7 @@ var
   CompassCollapseButtonVMT: UIBASE.TControlVMT7 absolute CompassCollapseButtonVMTAnchor;
   BytesCompassCollapseButtonVMT: array[0..35] of Byte absolute CompassCollapseButtonVMTAnchor;
   NewsCategoryWords15And16: array[0..1] of Word absolute NewsCategoryWords15And16Bytes;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   NewsCategoryByMessageKind: array[0..89] of Word; { assembled by SPANDATA }
 {$ELSE}
   NewsCategoryByMessageKind: array[0..89] of Word absolute NewsCategoryTableStartBytes;

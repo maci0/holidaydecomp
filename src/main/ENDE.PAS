@@ -38,7 +38,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU,
   WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
@@ -59,7 +59,7 @@ type
   end;
 
 var
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   { Win32 links the native prefixes and continuation separately. }
   FileEndMenuBoundsBytes: array[0..DATEN.EndMenuBoundsOffset + SizeOf(TEndMenuBoundsRows) - 1] of Byte;
 {$ENDIF}
@@ -83,7 +83,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
   DestinationDC := EndeImage.Canvas.Handle;
@@ -103,22 +103,22 @@ end;
 { ADDRESS: MAIN 0x00043588 }
 procedure TEndeform.DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
+  {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
     EndMenuBounds.Rows[ButtonIndex].Left + 3,
     EndMenuBounds.Rows[ButtonIndex].Top + 2,
     EndMenuBounds.Rows[ButtonIndex].Right -
-      EndMenuBounds.Rows[ButtonIndex].Left{$IFDEF HD} - 4{$ENDIF},
+      EndMenuBounds.Rows[ButtonIndex].Left{$IFDEF PLUS} - 4{$ENDIF},
     1, TextAlignCenter, Caption);
 end;
 
 { ADDRESS: MAIN 0x00043603 }
 procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
+  {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
     EndMenuBounds.Rows[ButtonIndex].Left + 2,
     EndMenuBounds.Rows[ButtonIndex].Top + 1,
     EndMenuBounds.Rows[ButtonIndex].Right -
-      EndMenuBounds.Rows[ButtonIndex].Left{$IFDEF HD} - 4{$ENDIF},
+      EndMenuBounds.Rows[ButtonIndex].Left{$IFDEF PLUS} - 4{$ENDIF},
     1, TextAlignCenter, Caption);
 end;
 
@@ -141,7 +141,7 @@ procedure TEndeform.DrawPressedEndMenuButton(ButtonIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
   DestinationDC := EndeImage.Canvas.Handle;
@@ -205,7 +205,7 @@ begin
       WinProcs.GetCursorPos(DragOffset);
       DragOffset.X := DragOffset.X - Left;
       DragOffset.Y := DragOffset.Y - Top;
-      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
+      Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
 end;
 
@@ -268,7 +268,7 @@ begin
       end;
     end
     else if MAP.EndMenuResources.PressedControlId = 2 then
-{$IFDEF HD}
+{$IFDEF PLUS}
       Height := (EndMenuBounds.Rows[0].Bottom + 1) * UIScale;
 {$ELSE}
       Height := EndMenuBounds.Rows[0].Bottom + 1;
@@ -282,7 +282,7 @@ procedure TEndeform.DrawEndMenuCaptions;
 begin
   DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
   DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-  {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
+  {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
     EndMenuBounds.Rows[2].Left,
     EndMenuBounds.Rows[2].Top + 1,
     EndMenuBounds.Rows[2].Right -
@@ -307,7 +307,7 @@ begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEndMenu);
   Enabled := True;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   Move(DATMENU.FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset], FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset],
     SizeOf(TEndMenuBoundsRows) - SizeOf(EndMenuBoundsContinuationBytes));
   Move(EndMenuBoundsContinuationBytes, FileEndMenuBoundsBytes[SizeOf(DATMENU.FileEndMenuBoundsBytes)],
@@ -328,13 +328,13 @@ begin
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
   DestinationDC := EndeImage.Canvas.Handle;
 {$ENDIF}
   WinProcs.BitBlt(DestinationDC, 0, 0, Width, Height, SourceDC, 0, 0, SRCCOPY);
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(EndeImage);
   ScalePanel(Self, EndeImage);
 {$ENDIF}

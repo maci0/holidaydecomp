@@ -32,7 +32,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
@@ -51,7 +51,7 @@ begin
   CreditButtonBitmap := Graphics.TBitmap.Create;
   CreditPressedButtonBitmap := Graphics.TBitmap.Create;
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
   CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
@@ -60,7 +60,7 @@ begin
   begin
 {$ENDIF}
   CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}
@@ -83,11 +83,9 @@ begin
   Top := (Integer(MAP.DisplayHeight) - 480) div 2;
   Left := (Integer(MAP.DisplayWidth) - 640) div 2;
   CreditCornerCloseButton.Enable(Bild);
-{$IFDEF HD}
+{$IFDEF PLUS}
   ScalePanel(Self, Bild);
-{$IFDEF HD_WIN32}
   OwnPanel(Self);
-{$ENDIF}
 {$ENDIF}
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   Show;

@@ -58,7 +58,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
@@ -167,7 +167,7 @@ begin
   Bild.Left := 0;
   Top := 0;
   Left := Integer(MAP.DisplayWidth) - Width;
-{$IFDEF HD}
+{$IFDEF PLUS}
   ScalePanel(Self, Bild);
 {$ENDIF}
   Height := 0;
@@ -208,7 +208,7 @@ begin
   ModeButtons[2].Draw(Bild);
   ModeButtons[3].Draw(Bild);
   Height := Bild.Height;
-{$IFDEF HD}
+{$IFDEF PLUS}
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ENDIF}
 end;
@@ -258,7 +258,7 @@ begin
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
-      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
+      Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;

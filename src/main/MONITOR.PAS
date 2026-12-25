@@ -6,7 +6,7 @@ unit Monitor;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
 {$DEFINE FILM_END_CHECK}
 {$ENDIF}
 {$IFDEF FREE_DATA}
@@ -36,7 +36,7 @@ type
       False: (EventPoint, PreviousViewportOrigin: LongInt);
       True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
   end;
-  TNewsCanvasHandle = {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};
+  TNewsCanvasHandle = {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
   TSharedNewsPlayback = packed record SpriteCanvasHandle: TNewsCanvasHandle; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: TNewsCanvasHandle; end;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
@@ -62,10 +62,10 @@ procedure FreeNewsMonitorResources;
 procedure WriteNewsMonitorState(var StateFile: file);
 procedure ReadNewsMonitorState(var StateFile: file);
 procedure InitializeSessionOptions;
-procedure LoadSavedGame(FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$ENDIF}
-  {$IFDEF MULTIPLAYER}; ForLan: Boolean = False{$ENDIF});
+procedure LoadSavedGame(FileName: {$IFDEF PLUS}AnsiString{$ELSE}string{$ENDIF}
+  {$IFDEF PLUS}; ForLan: Boolean = False{$ENDIF});
 procedure SaveGameToFile(FileName: string);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 { With a backslash. The same for every installed game, so each finds the LAN saves of the others. }
 function LanSaveFolder: AnsiString;
 { '' if there is none. }
@@ -118,7 +118,7 @@ type
   end;
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF MULTIPLAYER}LANGAME, LANSTATE, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, LANGAME, LANSTATE, {$ENDIF}
   WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
@@ -134,7 +134,7 @@ var
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   ButtonStripHandle: TNewsCanvasHandle absolute MAP.NewsButtonStripCanvasHandleStorage;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   LastAutoSave: LongWord;
 {$ENDIF}
 
@@ -143,7 +143,7 @@ var
 procedure PlayMonitorVideo(FileName: string);
 var
   SavedTimerEnabled, SavedMainEnabled: Boolean;
-{$IFDEF HD}
+{$IFDEF PLUS}
   VideoDestination: TRect;
 {$ENDIF}
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -163,19 +163,19 @@ begin
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
     InfoBox.SetFocus;
-    TV.Panel1.Left := 9{$IFDEF HD} * UIScale{$ENDIF};
-    TV.Panel1.Top := 25{$IFDEF HD} * UIScale{$ENDIF};
-    TV.Panel1.Width := 332{$IFDEF HD} * UIScale{$ENDIF};
+    TV.Panel1.Left := 9{$IFDEF PLUS} * UIScale{$ENDIF};
+    TV.Panel1.Top := 25{$IFDEF PLUS} * UIScale{$ENDIF};
+    TV.Panel1.Width := 332{$IFDEF PLUS} * UIScale{$ENDIF};
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := MAP.MovieDirectoryView.Directory + FileName;
     TV.MediaPlayer1.Open;
-{$IFDEF HD}
+{$IFDEF PLUS}
     SetRect(VideoDestination, 0, 0, TV.Panel1.Width, 256 * UIScale);
     TV.MediaPlayer1.DisplayRect := VideoDestination;
 {$ENDIF}
     TV.MediaPlayer1.Play;
     Application.ProcessMessages;
-    TV.Panel1.Height := 256{$IFDEF HD} * UIScale{$ENDIF};
+    TV.Panel1.Height := 256{$IFDEF PLUS} * UIScale{$ENDIF};
     Main.AnimationsTimer.Enabled := SavedTimerEnabled;
   end;
 end;
@@ -321,7 +321,7 @@ var
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := WindowBackground.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Handles.Dest := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
@@ -330,7 +330,7 @@ begin
   Photo := Graphics.TBitmap.Create;
   Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Handles.Dest := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
@@ -356,7 +356,7 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   EventClock: LongInt absolute MAP.EventClockStorage;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then
   begin
     LANGAME.PassNewsOn(MessageKind, FirstNameIndex, SecondNameIndex, FirstAmount, SecondAmount, EventPoint);
@@ -383,7 +383,7 @@ begin
           Queue^[ShiftIndex].EventPoint := Queue^[ShiftIndex + 1].EventPoint;
           Queue^[ShiftIndex].PreviousViewportOrigin := Queue^[ShiftIndex + 1].PreviousViewportOrigin;
         end;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       Break;
 {$ELSE}
       SlotIndex := 25;
@@ -400,7 +400,7 @@ begin
   Queue^[MAP.SelectedNewsIndex].DateText := GFX.PCalendarState(MAP.GameCalendar)^.FormatDate;
   Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
   Queue^[MAP.SelectedNewsIndex].EventPoint := EventPoint;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanDialogOpen then Exit; { the news button shows it later }
 {$ENDIF}
   case KOMPASS.NewsCategoryByMessageKind[MessageKind] of
@@ -553,8 +553,8 @@ begin
         end;
       TV.Left := 0;
     end;
-    TV.ClientWidth := 352{$IFDEF HD} * UIScale{$ENDIF};
-    TV.ClientHeight := 335{$IFDEF HD} * UIScale{$ENDIF};
+    TV.ClientWidth := 352{$IFDEF PLUS} * UIScale{$ENDIF};
+    TV.ClientHeight := 335{$IFDEF PLUS} * UIScale{$ENDIF};
     TV.tvimage.Top := 16;
     TV.tvimage.Left := 0;
     TV.tvleiimage.Width := 352;
@@ -563,7 +563,7 @@ begin
     TV.tvleiimage.Left := 0;
     TV.tvimage.Width := 352;
     TV.tvimage.Height := 319;
-{$IFDEF HD}
+{$IFDEF PLUS}
     PrepareScaledBitmap(TV.tvleiimage);
     ScaleChild(TV.tvleiimage);
     PrepareScaledBitmap(TV.tvimage);
@@ -571,7 +571,7 @@ begin
 {$ENDIF}
     DrawNewsEntry(NewsIndex);
     Handles.Source := TitleBackground.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
@@ -583,7 +583,7 @@ begin
     INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
     TV.Enabled := True;
     TV.Show;
-{$IFDEF HD}
+{$IFDEF PLUS}
     RaiseGamePanel(TV, TControl(MAP.MainScreenFormPtr));
 {$ENDIF}
     PlaySoundEffect(SoundWindowOpen);
@@ -623,7 +623,7 @@ begin
     MAP.NewsSpeechOpen := 0;
   end;
   ButtonStripHandle := ButtonStrip.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Handles.Dest := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
@@ -736,7 +736,7 @@ begin
   begin
     PressedRegion := 5;
     Handles.Source := ButtonBitmaps[1].Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
@@ -750,7 +750,7 @@ begin
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TV.Left;
     DragOffset.Y := DragOffset.Y - TV.Top;
-{$IFDEF HD}
+{$IFDEF PLUS}
     TV.ClientHeight := 16 * UIScale;
 {$ELSE}
     TV.ClientHeight := 16;
@@ -769,7 +769,7 @@ var
 begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 5) then
     MAP.NewsMonitorCloseRequested := 1;
-{$IFDEF HD}
+{$IFDEF PLUS}
   if PressedRegion = 6 then
     TV.ClientHeight := 335 * UIScale;
 {$ELSE}
@@ -779,7 +779,7 @@ begin
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
   Handles.Source := TitleBackground.Canvas.Handle;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
@@ -816,7 +816,7 @@ begin
         MAP.NewsSpeechStartStateBytes[0] := 1;
         MAP.NewsSpeechStartStateBytes[1] := 0;
       end;
-{$IFDEF HD}
+{$IFDEF PLUS}
     Handles.Back := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
     Handles.Back := TV.tvimage.Canvas.Handle;
@@ -934,7 +934,7 @@ begin
   for EntryIndex := 0 to 89 do
   begin
     ReadLn(DataFile, Line);
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     { DOS ignored the blanks before some extensions; Win32 looks for them. }
     while Pos(' .', Line) > 0 do Delete(Line, Pos(' .', Line), 1);
 {$ENDIF}
@@ -1011,7 +1011,7 @@ begin
   BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
   BlockWrite(StateFile, Queue^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   BlockWrite(StateFile, MAP.NewsWindowLeft, 2);
   BlockWrite(StateFile, MAP.NewsWindowTop, 2);
 {$ELSE}
@@ -1033,7 +1033,7 @@ begin
   BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
   BlockRead(StateFile, Queue^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   BlockRead(StateFile, MAP.NewsWindowLeft, 2);
   BlockRead(StateFile, MAP.NewsWindowTop, 2);
 {$ELSE}
@@ -1160,7 +1160,7 @@ begin
     if TitleCollapsed = 0 then
     begin
       TitleExpandedHeight := Height;
-      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
+      Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
     TitleCollapsed := Byte(ssDouble in Shift);
   end
@@ -1210,7 +1210,7 @@ begin
   ANIM.ClearMissHolidayActorSpawned;
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure CheckSaveName(const FileName: AnsiString);
 begin
   if (CompareText(ExtractFileExt(FileName), '.lan') <> 0) or (Length(ExpandFileName(FileName)) > 255) then
@@ -1219,8 +1219,8 @@ end;
 
 {$ENDIF}
 
-{$IFDEF HD_WIN32}
-procedure OpenSaveRead(var StateFile: file; const FileName: {$IFDEF MULTIPLAYER}AnsiString{$ELSE}string{$ENDIF});
+{$IFDEF WIN32}
+procedure OpenSaveRead(var StateFile: file; const FileName: {$IFDEF PLUS}AnsiString{$ELSE}string{$ENDIF});
 var
   SavedMode: Byte;
 begin
@@ -1237,7 +1237,7 @@ end;
 
 {$ENDIF}
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 { Until 0.30.0 each game kept its LAN saves in its own Maps folder. The launcher installs games side by side. }
 procedure CopyOldLanSaves(const Folder: AnsiString);
 var
@@ -1315,7 +1315,7 @@ begin
 end;
 {$ENDIF}
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure LoadSavedGame(FileName: AnsiString; ForLan: Boolean);
 {$ELSE}
 { ADDRESS: MAIN 0x00092a19 }
@@ -1324,11 +1324,11 @@ procedure LoadSavedGame(FileName: string);
 var
   StateFile: file;
   Header: array[0..255] of Byte;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   Turn: TLanSavedTurn;
 {$ENDIF}
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if ForLan then
   begin
     OpenSaveRead(StateFile, FileName);
@@ -1344,7 +1344,7 @@ begin
   else
   begin
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   OpenSaveRead(StateFile, FileName);
   try
     BlockRead(StateFile, Header, 6);
@@ -1358,7 +1358,7 @@ begin
   Reset(StateFile, 1);
   BlockRead(StateFile, Header, 6);
 {$ENDIF}
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   end;
   try
 {$ENDIF}
@@ -1388,7 +1388,7 @@ begin
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReadStateHook(StateFile);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReadOverviewWindowState(StateFile);
   SOUND.ReadSabotageAndBuildingEventState(StateFile);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if ForLan then
     begin
       {$I+}
@@ -1417,7 +1417,7 @@ begin
   {$I+}
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure WriteGameSave(FileName: AnsiString; ForLan: Boolean);
 {$ELSE}
 { ADDRESS: MAIN 0x00092bae }
@@ -1425,13 +1425,13 @@ procedure SaveGameToFile(FileName: string);
 {$ENDIF}
 var
   StateFile: file;
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   Turn: TLanSavedTurn;
 {$ENDIF}
 begin
   {$I-}
   Assign(StateFile, FileName);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if ForLan then
   begin
     {$I+}
@@ -1445,7 +1445,7 @@ begin
 {$ENDIF}
   Rewrite(StateFile, 1);
   BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     end;
 {$ENDIF}
   STATEIO.WriteCoreGameState(StateFile);
@@ -1460,14 +1460,14 @@ begin
   BAUEN.WriteBuildState(StateFile);
   DARSTELL.WriteRenderState(StateFile);
   DATMENU.WriteStateHook(StateFile);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not ForLan then
   begin
 {$ENDIF}
   Close(StateFile);
   Reset(StateFile, 1);
   Seek(StateFile, FileSize(StateFile));
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   end;
 {$ENDIF}
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile);
@@ -1484,7 +1484,7 @@ begin
   {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.WriteStateHook(StateFile);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).WriteOverviewWindowState(StateFile);
   SOUND.WriteSabotageAndBuildingEventState(StateFile);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
     if ForLan then
     begin
       {$I+}
@@ -1512,7 +1512,7 @@ begin
   {$I+}
 end;
 
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
 procedure SaveGameToFile(FileName: string);
 begin
   if not LanMatch then WriteGameSave(FileName, False);
@@ -1796,7 +1796,7 @@ var
 begin
   {$I-}
 {$IFDEF ENGLISH}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
   begin
   Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat');
@@ -1805,7 +1805,7 @@ begin
   begin
 {$ENDIF}
   Assign(DataFile, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   end;
 {$ENDIF}
 {$ELSE}

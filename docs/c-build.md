@@ -48,26 +48,21 @@ Because Delphi places `{$L}` code at segment end, each C file covers a suffix of
 
 `#ifdef SPLICE` routines bypass DCC linking: in German builds, Pascal becomes an exact-size filler (BASM calls, C-only typed-constant reads, or Pascal bodies for code literals/class refs so smart linking retains them), and `tools/cbuild/link.py` writes C code and threads NE fixups, allowing System helpers and arbitrary placement (English keeps Pascal).
 
-## The English and HD editions
+## The English edition
 
-The full build does not link C into the English spliced routines or the HD game. This
-compares them with that edition's code instead:
+The full build does not link C into the English spliced routines. This compares them with
+`original/holiday_en.exe` instead (needs `bin/english/HOLIDAY.MAP`):
 
 ```sh
 ./build.sh english && uv run --frozen python tools/c_build.py --check --edition english
-./build.sh hd && uv run --frozen python tools/c_build.py --check --edition hd
 ```
 
-The first compares with `original/holiday_en.exe` and needs `bin/english/HOLIDAY.MAP`; the
-second with the 16-bit HD game built from the Pascal, `dist/HOLIDAYHD.EXE`, which is kept
-only for this comparison. Currently all
-1289 and 1300 routines match. `tools/cbuild/editions.py` finds a routine by its bytes in its
-unit, or elsewhere where the HD source moved it, and fails if a name in the C stands for two
-addresses or for another routine. A name used once for the wrong variable is not noticed.
+Currently all 1289 routines match. `tools/cbuild/editions.py` finds a routine by its bytes in its
+unit and fails if a name in the C stands for two addresses or for another routine. A name used
+once for the wrong variable is not noticed.
 
-HD code sits under `#ifdef HD`, always with `ENGLISH`. A routine only the English game has is
-under `#if defined(SPLICE) && defined(ENGLISH)` and marked `/* ADDRESS: ENGLISH ... */`; one
-only the HD game has carries no address.
+A routine only the English game has is under `#if defined(SPLICE) && defined(ENGLISH)` and marked
+`/* ADDRESS: ENGLISH ... */`.
 
 `CODE_TEXT("...")` is a Pascal string constant. Delphi puts those of a routine right before its
 code, each once, and the build finds them there; a macro with one therefore stands after the

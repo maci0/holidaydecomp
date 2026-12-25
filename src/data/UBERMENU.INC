@@ -198,10 +198,10 @@ var
   BytesMenuIncreaseButtonVMT: array[0..35] of Byte absolute MenuIncreaseButtonVMTAnchor;
   MenuCloseButtonVMT: UIBASE.TControlVMT7 absolute MenuCloseButtonVMTAnchor;
   BytesMenuCloseButtonVMT: array[0..35] of Byte absolute MenuCloseButtonVMTAnchor;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   Data3400: array[0..511] of Byte absolute Data3400_L0000;
 {$ENDIF}
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   Data3600: array[0..2083] of Byte;
   Data3C00: array[0..547] of Byte; { assembled by SPANDATA }
 {$ELSE}

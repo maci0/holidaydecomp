@@ -115,7 +115,7 @@ procedure InitializeActorBuildSeeds;
 var
   Actor: Byte;
   TileY, TileX: Integer;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   procedure FindFirstOwnedTile(Owner: Byte; var Seed: TBuildCoordinate);
   var
     X, Y: Integer;
@@ -138,7 +138,7 @@ begin
     InitialRouteFlags^[Actor] := 0;
     BuildStates^[Actor] := 0;
     BuildBeforeCoverageFlags^[Actor] := 0;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
     FindFirstOwnedTile(Actor, AIConstructionPtrs.CandidatePoints^[Actor]);
 {$ELSE}
     for TileX := 1 to MAP.LastMapTileIndex do
@@ -316,11 +316,11 @@ end;
 function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
   TileClass: Byte;
-{$IFNDEF HD_WIN32}
+{$IFNDEF WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   if not IsValidMapPoint(TileX, TileY) then
 {$ELSE}
   if not IsValidPackedMapPoint(PackedTile) then
@@ -1400,7 +1400,7 @@ begin
   Inc(MAP.AIConstruction.TaskIteration);
   if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > 0 then
     AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2
-      {$IFDEF MULTIPLAYER} + DATEN.HumanCompanies - 1{$ENDIF});
+      {$IFDEF PLUS} + DATEN.HumanCompanies - 1{$ENDIF});
 end;
 
 var

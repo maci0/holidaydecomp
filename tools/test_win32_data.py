@@ -8,9 +8,9 @@ import decompile
 import pascal_source
 
 ROOT = Path(__file__).resolve().parent.parent
-EDITIONS = [frozenset({"HD_WIN32", *extra}) for extra in (
-    (), ("ENGLISH",), ("ENGLISH", "FREE_DATA", "BILINGUAL", "HD", "MULTIPLAYER"))]
-HD_EDITION = EDITIONS[-1]
+EDITIONS = [frozenset({"WIN32", *extra}) for extra in (
+    (), ("ENGLISH",), ("ENGLISH", "FREE_DATA", "PLUS"))]
+PLUS_EDITION = EDITIONS[-1]
 SIZES = {"byte": 1, "shortint": 1, "char": 1, "boolean": 1, "word": 2, "smallint": 2,
          "integer": 4, "longint": 4, "pointer": 4, "uibase.tbyteset": 32}
 NUMBER = r"-?(?:\$[0-9A-Fa-f]+|\d+)"
@@ -58,9 +58,9 @@ def constants(text: str) -> dict[str, tuple[int, str]]:
 
 
 class Win32DataTest(unittest.TestCase):
-    def test_hd_scenario_load_retains_configured_main_window_dimensions(self):
+    def test_plus_scenario_load_retains_configured_main_window_dimensions(self):
         source = ROOT / "src/main"
-        for defines in (HD_EDITION,):
+        for defines in (PLUS_EDITION,):
             session = compiled(source / "SESSION.PAS", defines)
             self.assertIn("RestoreGeometry := (WindowIndex <> WindowIndexMainScreen)", session)
             for dimension in ("Width", "Height"):
@@ -73,11 +73,11 @@ class Win32DataTest(unittest.TestCase):
             activation = screen.split("procedure THauptschirm.ActivateMainWindowAfterStartup;")[-1]
             self.assertLess(activation.index("  Show;"), activation.index("  AnimationsTimer.Enabled := True;"))
 
-    def test_only_win32_hd_looks_for_german_retail_media(self):
+    def test_only_plus_looks_for_german_retail_media(self):
         for defines in EDITIONS:
             text = compiled(ROOT / "src/main/STATEIO.PAS", defines)
             with self.subTest(defines=defines):
-                self.assertEqual(text.count("MAP.GermanRetailMedia :="), int(defines == HD_EDITION))
+                self.assertEqual(text.count("MAP.GermanRetailMedia :="), int(defines == PLUS_EDITION))
                 self.assertIn("FileExists(MAP.GameDataDirectory + 'Modatyp.dat')", text)
 
     def test_win32_scenario_saves_open_read_only(self):

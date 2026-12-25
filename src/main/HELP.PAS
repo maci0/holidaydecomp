@@ -29,7 +29,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, MONITOR, ANIM,
   SOUND, MAP, UIBASE;
 {$ELSE}
@@ -49,7 +49,7 @@ begin
     Height := 16;
   end;
   Width := 150;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Bild);
   ScaleImage(Bild);
   Width := Bild.Width;
@@ -70,7 +70,7 @@ begin
   if (Height = 0) or (HintKind <> Kind) then
   begin
     HintKind := Kind;
-{$IFDEF HD}
+{$IFDEF PLUS}
     LogicalCanvas(Bild).Draw(0, 0, HintBitmap);
 {$ELSE}
     Bild.Canvas.Draw(0, 0, HintBitmap);
@@ -78,10 +78,10 @@ begin
     GFX.DrawBitmapText(Bild, 9, 0, 1, 150, 1, TextAlignCenter,
       DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
     Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(Integer(MAP.DisplayHeight) -
-      {$IFDEF HD}Bild.Height{$ELSE}16{$ENDIF})));
+      {$IFDEF PLUS}Bild.Height{$ELSE}16{$ENDIF})));
     Left := Integer(GFX.MinInt32(LongInt(X), LongInt(Integer(MAP.DisplayWidth) - Width)));
     Enabled := False;
-    Height := {$IFDEF HD}Bild.Height{$ELSE}16{$ENDIF};
+    Height := {$IFDEF PLUS}Bild.Height{$ELSE}16{$ENDIF};
     BringToFront;
   end;
   DATEN.UnusedHelpSetting := 10;

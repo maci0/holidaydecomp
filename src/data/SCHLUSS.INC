@@ -228,7 +228,7 @@ var
   BytesEndingStartMenuButtonVMT: array[0..35] of Byte absolute EndingStartMenuButtonVMTAnchor;
   EndingCloseButtonVMT: UIBASE.TControlVMT7 absolute EndingCloseButtonVMTAnchor;
   BytesEndingCloseButtonVMT: array[0..35] of Byte absolute EndingCloseButtonVMTAnchor;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   Data3200: array[0..3107] of Byte; { assembled by SPANDATA }
 {$ELSE}
   Data3200: array[0..511] of Byte absolute Data3200_L0000;

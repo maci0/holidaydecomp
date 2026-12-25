@@ -4,7 +4,7 @@ BUN ?= bun
 ATLAS_DIR := tools/fsm-atlas
 ATLAS_PORT ?= 8000
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build hd win32 launcher original holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build win32 launcher original holiuvbe compare coverage clean
 .PHONY: atlas atlas-check atlas-serve
 
 check:

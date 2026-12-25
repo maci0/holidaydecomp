@@ -13,7 +13,7 @@ procedure ReadStateHook(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANSOUND, {$ENDIF}
+uses {$IFDEF PLUS}LANSOUND, {$ENDIF}
   SYSUTILS, MMSYSTEM, WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX,
   MONITOR, DARSTELL, OPTIONEN, SCHLUSS, GELDMENU, WORLDOBJ, CREDIT, ANIM, SOUND, BAUEN, MAP,
   UEMAP2;
@@ -228,7 +228,7 @@ const
 var
   Playback: TWaveMixPlayParams;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LANSOUND.PlaysHere(EffectIndex) then Exit;
 {$ENDIF}
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and

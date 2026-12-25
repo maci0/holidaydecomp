@@ -65,7 +65,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
   SOUND, MAP;
 {$ELSE}
@@ -141,7 +141,7 @@ begin
 end;
 
 var
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   { The wider cache would overlap the options form pointer. }
   MapFileCache: TMapFileNameCache;
 {$ELSE}
@@ -287,18 +287,16 @@ begin
   Bild.Width := Width;
   Bild.Top := 0;
   Bild.Left := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Top := (Integer(MAP.DisplayHeight) - Height) div 2;
 {$ELSE}
   Top := Integer(MAP.DisplayHeight) - Height;
 {$ENDIF}
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
-{$IFDEF HD_WIN32}
   OwnPanel(Self);
-{$ENDIF}
   LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);

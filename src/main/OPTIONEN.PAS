@@ -213,11 +213,11 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF HD}HDVIEW, {$ENDIF}{$IFDEF HD_WIN32}BACKGROU, {$ENDIF}
+uses {$IFDEF PLUS}HDVIEW, {$ENDIF}{$IFDEF WIN32}BACKGROU, {$ENDIF}
   WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
   DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF HD_WIN32}BACKGROU, {$ENDIF}
+uses {$IFDEF WIN32}BACKGROU, {$ENDIF}
   WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
   PAUSE, HELP, ANIM, SOUND, MAP;
 {$ENDIF}
@@ -261,7 +261,7 @@ begin
     StartMusicPlayback
   else
     StopMusicPlayback;
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
   Selected := DATEN.MusicOptionsView.Enabled;
 {$ENDIF}
 end;
@@ -350,7 +350,7 @@ begin
     end;
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       BACKGROU.CloseOpenMidiPlayer;
 {$ELSE}
       Music^.Player.Stop;
@@ -362,7 +362,7 @@ begin
     Music^.Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
-{$IFDEF HD_WIN32}
+{$IFDEF WIN32}
       if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
       TOptionenform(MAP.OptionsFormSlot.FormPtr).MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;
 {$ELSE}
@@ -493,7 +493,7 @@ end;
 { ADDRESS: MAIN 0x000c05cb }
 procedure TOptionsAnimationsEnabledToggle.Activate;
 begin
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if LanMatch then Exit;
 {$ENDIF}
   DATEN.ActorProcessingOptions.AnimationsEnabled := Selected;
@@ -623,7 +623,7 @@ begin
   RatingOverlayToggle.Selected := DATEN.MapOverlayFlags[MapOverlayRating];
   NoOverlayToggle.Selected :=
     Ord((DATEN.MapOverlayFlags[MapOverlayOwnership] = 0) and (DATEN.MapOverlayFlags[MapOverlayRating] = 0));
-{$IFDEF HD}
+{$IFDEF PLUS}
   LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
@@ -657,21 +657,21 @@ begin
   NewsCategory2EnabledToggle.Enable(bild);
   NewsCategory3EnabledToggle.Enable(bild);
   AutoFinanceDisplayToggle.Enable(bild);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   { A LAN game has no auctions or disasters, its guest shows the host's figures, and the host's game keeps the time. }
   if not LanMatch then
 {$ENDIF}
   AuctionStartPromptToggle.Enable(bild);
   ContextHintsEnabledToggle.Enable(bild);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LanMatch then
 {$ENDIF}
   AnimationsEnabledToggle.Enable(bild);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LanGuest then
 {$ENDIF}
   GameSpeedSlider.Enable(bild);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LanMatch then
 {$ENDIF}
   DisastersEnabledToggle.Enable(bild);
@@ -682,7 +682,7 @@ begin
   MusicVolumeLabel.Enable(bild);
   WaveVolumeLabel.Enable(bild);
   NewsVolumeLabel.Enable(bild);
-{$IFDEF MULTIPLAYER}
+{$IFDEF PLUS}
   if not LanGuest then
 {$ENDIF}
   GameSpeedLabel.Enable(bild);
@@ -937,18 +937,16 @@ begin
   bild.Width := 342;
   bild.Top := 0;
   bild.Left := 0;
-{$IFDEF HD}
+{$IFDEF PLUS}
   Top := (Integer(MAP.DisplayHeight) - Height) div 2;
 {$ELSE}
   Top := 0;
 {$ENDIF}
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
-{$IFDEF HD}
+{$IFDEF PLUS}
   PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
-{$IFDEF HD_WIN32}
   OwnPanel(Self);
-{$ENDIF}
 {$ENDIF}
   LoadOptionsText;
 end;
@@ -1022,7 +1020,7 @@ begin
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
-      Height := 16{$IFDEF HD} * UIScale{$ENDIF};
+      Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;
