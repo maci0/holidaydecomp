@@ -101,7 +101,7 @@ class InstallationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             play = Path(directory)
             self.assertEqual(launch.default_profile(play), ("plus", "rgb"))
-            for variant, pack in (("english32", "original"), ("english", "original"), ("plus", "rgb")):
+            for variant, pack in (("english32", "original"), ("english32", "free"), ("english", "original"), ("plus", "rgb")):
                 with self.subTest(variant=variant, pack=pack):
                     folder = play / f"{variant}-{pack}"
                     folder.mkdir()

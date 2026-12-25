@@ -52,8 +52,8 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
             mv HOLIDAY.map "../$1.MAP"
         )
     }
-    build_win32 HOLIDAY32 win32 main HOLIDAY 'WIN32'
-    build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;WIN32'
+    build_win32 HOLIDAY32 win32 main HOLIDAY 'WIN32;FREE_DATA'
+    build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;WIN32;FREE_DATA'
     build_win32 HOLIDAYPLUS plus english HOLIDAYE 'ENGLISH;WIN32;FREE_DATA;PLUS'
     cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR "$work/HOLIDAYPLUS/"
     (

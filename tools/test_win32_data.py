@@ -8,8 +8,8 @@ import decompile
 import pascal_source
 
 ROOT = Path(__file__).resolve().parent.parent
-EDITIONS = [frozenset({"WIN32", *extra}) for extra in (
-    (), ("ENGLISH",), ("ENGLISH", "FREE_DATA", "PLUS"))]
+EDITIONS = [frozenset({"WIN32", "FREE_DATA", *extra}) for extra in (
+    (), ("ENGLISH",), ("ENGLISH", "PLUS"))]
 PLUS_EDITION = EDITIONS[-1]
 SIZES = {"byte": 1, "shortint": 1, "char": 1, "boolean": 1, "word": 2, "smallint": 2,
          "integer": 4, "longint": 4, "pointer": 4, "uibase.tbyteset": 32}

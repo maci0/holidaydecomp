@@ -469,7 +469,7 @@ begin
     Check(Fits(GameData(Game), gbGerman32) and not Fits(GameData(Game), gbEnglish32), 'classic of the German CD');
     Check(HasLanguage(Game, gbGerman32, True) and not HasLanguage(Game, gbGerman32, False), 'German classic language');
     MakeFile(Game + '\HOLIDAY32E.EXE', 9);
-    Check(MissingPart(Game, gbEnglish32) = 'files of the English CD', 'English classic and the German CD');
+    Check(MissingPart(Game, gbEnglish32) = 'English game files', 'English classic and the German CD');
     Check(SourceKind(Game) = Ord(skGerman), 'German source');
     Check(SourceKind(Game + '\TEXTE') = Ord(skGerman), 'source from a subfolder');
     { Another edition of the CD. }
@@ -527,8 +527,8 @@ begin
     Check(SourceKind(Game) = -1, 'a mix is no source');
     for Asset := Low(TAssetType) to High(TAssetType) do MakeFile(Game + '\' + MarkNames[Asset], 100);
     Check(DataTitle(GameData(Game)) = 'free assets', 'free data');
-    Check((MissingPart(Game, gbPlus) = '') and (MissingPart(Game, gbEnglish32) = 'files of the English CD'),
-      'classic needs original data');
+    Check((MissingPart(Game, gbPlus) = '') and (MissingPart(Game, gbEnglish32) = '') and
+      not Fits(GameData(Game), gbGerman32), 'classic with free assets');
     Check(SourceKind(Game) = Ord(skFree), 'free source');
     SysUtils.DeleteFile(Game + '\' + MarkNames[atMusic]);
     Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbPlus) = MarkNames[atMusic]), 'incomplete data');
@@ -561,7 +561,7 @@ begin
     { Once read, the window asks no more. }
     MakeFile(Game + '\' + MarkNames[atMusic], 100);
     Info := Survey(Game);
-    Check((Info.Builds = [gbPlus, gbEnglish32]) and (Info.Missing[gbPlus] = '') and (Info.Missing[gbEnglish32] <> '') and
+    Check((Info.Builds = [gbPlus, gbEnglish32]) and (Info.Missing[gbPlus] = '') and (Info.Missing[gbEnglish32] = '') and
       (Info.Missing[gbGerman16] <> '') and (gbPlus in Info.English) and (gbPlus in Info.German) and (Info.Data.Original = []) and
       (Info.Titles[gbPlus] = 'Plus') and (Info.Protocol = ''), 'survey');
     { An installation without programs, from a source that was opened elsewhere. }
@@ -697,6 +697,7 @@ begin
     Include(Games[0].Builds, gbGerman32);
     Include(Games[0].German, gbGerman32);
     Games[0].Data.Original := AllAssets;
+    Games[1].Data.English := True;
     Games[1].Data.Original := Mixed;
     Games[1].Data.Free := AllAssets - Mixed;
     { What is installed needs no source. }

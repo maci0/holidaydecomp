@@ -20,7 +20,7 @@ Scans its own folder, `play` inside/beside it, the listed games and user-added f
 ## Versions
 
 - **Plus**: full additions + multiplayer; **Settings** controls window size, interface/map scale, frame limit, VSync, smooth terrain edges and intro.
-- **32-bit Classic**: unmodified Win32 retail ports (`HOLIDAY32.EXE` German, `HOLIDAY32E.EXE` English); assigned automatically to matching original graphics + rules (none for free assets).
+- **32-bit Classic**: Win32 retail ports (`HOLIDAY32.EXE` German, `HOLIDAY32E.EXE` English); assigned automatically to matching-language original or free assets.
 
 ## Install
 
@@ -114,7 +114,7 @@ Tunnel closes when the lobby/launcher exits (prompts before closing mid-game). I
 | 32-bit Classic | `german32` (DE) or `english32` (EN) | `HOLIDAY32.EXE` (DE) or `HOLIDAY32E.EXE` (EN) |
 | Plus | `plus` | `HOLIDAYPLUS.EXE` |
 
-- **Free · Classic** (`free`): indexed replacement assets (32-bit Classic requires **Original**).
+- **Free · Classic** (`free`): indexed replacement assets for 16-bit Classic, 32-bit Classic and Plus.
 - **Free · HD** (`rgb`): 24-bit replacement assets for Plus; with **Map scale → 2×**, current RGB packs supply `GRAFIK2` 2× sheets (older packs/profiles upscale 1× graphics).
 - **Original** (`original`): prepared retail media (matching language for Classic; 12-scenario English + `Deutsch` + runtime for bilingual; see [build guide](../docs/build.md) and [install guide](../docs/install.md)).
 - **Original text**: `play/<version>-<pack>-text/` combining free media with retail text via free-pack `install.sh` using `HOLIDAY_TEXT_DE` / `HOLIDAY_TEXT_EN` (both need `TEXTE`; English needs `UPGRADE`).

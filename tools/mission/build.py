@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 SEED = 1996
 EDITIONS = {"main": ("HOLIDAY", ""), "english": ("HOLIDAYE", "ENGLISH")}
-SYSTEMS = {"win16": "", "win32": "WIN32"}
+SYSTEMS = {"win16": "", "win32": "WIN32;FREE_DATA"}
 
 
 def patch(path: Path, old: str, new: str, count: int = 1) -> None:

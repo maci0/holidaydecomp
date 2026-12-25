@@ -1355,8 +1355,8 @@ begin
         Line := Line + T('This copy reads files from the CD. Insert it, or install the whole game.',
           'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel.')
       else if (Build in [gbEnglish32, gbGerman32]) and (Game.Missing[gbPlus] = '') then
-        Line := T('32-bit Classic is the original game and needs the CD of its language. Choose Plus.',
-          '32-bit Classic ist das Originalspiel und braucht die CD seiner Sprache. W'#228'hlen Sie Plus.')
+        Line := T('32-bit Classic needs game files of its language. Choose Plus.',
+          '32-bit Classic braucht Spieldateien seiner Sprache. W'#228'hlen Sie Plus.')
       else Line := Line + T('This copy is incomplete. Install the game again.',
         'Diese Kopie ist unvollst'#228'ndig. Installieren Sie das Spiel noch einmal.');
     end

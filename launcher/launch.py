@@ -65,7 +65,7 @@ def find_executable(directory: Path, build: Build) -> Path | None:
 def default_profile(play_root: Path) -> tuple[str, str]:
     for variant in ("plus", "german", "english", "german32", "english32"):
         build = BUILDS[variant]
-        packs = ("rgb", "free", "original") if build.hd else ("original",) if not build.win16 else ("free", "original")
+        packs = ("rgb", "free", "original") if build.hd else ("free", "original")
         for pack in packs:
             try:
                 if find_executable(play_root / f"{variant}-{pack}", build):

@@ -281,9 +281,6 @@ class Launcher:
         if self.assets.get() == "rgb" and classic:
             self.assets.set("free")
             return
-        if version == "classic32" and self.assets.get() != "original":  # the original game reads no free graphics
-            self.assets.set("original")
-            return
         language = self.language_preference
         if classic and language not in classic:
             language = self.installed_classic_language(classic)
@@ -293,7 +290,7 @@ class Launcher:
         self.language_choice.configure(values=tuple(classic or launch.LANGUAGES))
         build = launch.BUILDS[self.variant]
         self.asset_choices["rgb"].configure(state="normal" if build.hd else "disabled")
-        self.asset_choices["free"].configure(state="disabled" if version == "classic32" else "normal")
+        self.asset_choices["free"].configure(state="normal")
         self.original_text_choice.configure(state="disabled" if self.assets.get() == "original" else "normal")
         self.size_choice.configure(state="normal" if build.hd else "disabled")
         self.scale_choice.configure(state="readonly" if build.hd else "disabled")

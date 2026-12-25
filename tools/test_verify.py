@@ -92,7 +92,7 @@ esac
 
             subprocess.run([build, "win32"], env=env, check=True)
             self.assertTrue((root / "win32-prepared").exists())
-            for name, defines in (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "ENGLISH;WIN32"),
+            for name, defines in (("HOLIDAY32", "WIN32;FREE_DATA"), ("HOLIDAY32E", "ENGLISH;WIN32;FREE_DATA"),
                                   ("HOLIDAYPLUS", "ENGLISH;WIN32;FREE_DATA;PLUS")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
@@ -114,7 +114,7 @@ esac
             docker.chmod(0o755)
             docker_env = {k: v for k, v in env.items() if k != "DELPHI32"}
             subprocess.run([build, "win32"], env=docker_env, check=True)
-            for name, defines in (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "ENGLISH;WIN32"),
+            for name, defines in (("HOLIDAY32", "WIN32;FREE_DATA"), ("HOLIDAY32E", "ENGLISH;WIN32;FREE_DATA"),
                                   ("HOLIDAYPLUS", "ENGLISH;WIN32;FREE_DATA;PLUS")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)

@@ -56,8 +56,6 @@ const
   AllAssets = [Low(TAssetType)..High(TAssetType)];
   { The end of a folder's name while a game is installed into it. }
   Unfinished = '.part';
-  { The free files of these types do not fit the original game. }
-  ClassicOriginals = [atGraphics, atRules];
   { One file of each type. Both CDs have it in this size, the free assets in another. }
   MarkNames: array[TAssetType] of string = ('DATA\HAUSPOS.DAT', 'DATA\FILMNAME.DAT', 'SOUND\BREMS8B.WAV',
     'MUSIK\HOLIDAY.MID', 'DATA\SOUNNAME.DAT', 'DATA\MODATYP.DAT');
@@ -92,7 +90,7 @@ function BuildOf(const Game: TGame; Build: TBuild): TBuild;
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
 { A program and data, or the setup.dat that tells where the data is. }
 function IsGame(const Folder: string): Boolean;
-{ 32-bit Classic is the original game of one language and plays only the CD of that language. }
+{ 32-bit Classic is the original game of one language and plays matching-language data. }
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
 function HasOldProgram(const Folder: string): Boolean;
 function BuildTitle(const Folder: string; Build: TBuild): string;
@@ -351,8 +349,7 @@ end;
 
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
 begin
-  Result := not (Build in [gbEnglish32, gbGerman32]) or
-    (ClassicOriginals <= Data.Original) and (Data.English = (Build = gbEnglish32));
+  Result := not (Build in [gbEnglish32, gbGerman32]) or (Data.English = (Build = gbEnglish32));
 end;
 
 function HasOldProgram(const Folder: string): Boolean;
@@ -583,8 +580,8 @@ begin
       Need(MarkRoot(Folder, Layout, Asset), MarkNames[Asset]);
   Need(Layout.Graphics, 'GRAFIK\FONT.BMP');
   if (Result = '') and not Fits(GameData(Folder), Build) then
-    if Build = gbGerman32 then Result := Local('files of the German CD', 'Dateien der deutschen CD')
-    else Result := Local('files of the English CD', 'Dateien der englischen CD');
+    if Build = gbGerman32 then Result := Local('German game files', 'deutsche Spieldateien')
+    else Result := Local('English game files', 'englische Spieldateien');
 end;
 
 procedure PrepareFolder(const Folder: string);
