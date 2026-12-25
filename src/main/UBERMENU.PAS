@@ -48,7 +48,7 @@ type
     BitmapButtonFields: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
-    Pad: array[0..1] of Byte;
+    OpaqueHead: array[0..1] of Byte;
   end;
   PMenuImageView = ^TMenuImageView;
   TMenuScrollState = packed record
@@ -62,11 +62,11 @@ type
 {$IFDEF HD_WIN32}
     FormFields: array[1..VclFormBytes] of Byte;
 {$ELSE}
-    Pad0: array[0..33] of Byte;
+    FormFieldsBeforeWidth: array[0..33] of Byte;
     Width, Height: Integer;
-    Pad26: array[0..2] of Byte;
+    FieldsBeforeVisible: array[0..2] of Byte;
     Visible: Byte;
-    PadBeforeImage: array[0..337] of Byte;
+    FormFieldsAfterVisible: array[0..337] of Byte;
 {$ENDIF}
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;

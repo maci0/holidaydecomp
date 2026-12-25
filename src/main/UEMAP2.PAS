@@ -10,18 +10,18 @@ uses {$IFDEF HD_WIN32}UIBASE, {$ENDIF}WinTypes, ExtCtrls, Graphics, Controls, Fo
 
 type
   TOverviewScrollTimerTag = packed record
-    Pad: array[0..11] of Byte;
+    LeadingComponentFields: array[0..11] of Byte;
     Direction: Word;
     TagHighWord: Word;
   end;
   POverviewScrollTimerTag = ^TOverviewScrollTimerTag;
   TOverviewVerticalTimerView = packed record
-    Pad: array[0..399] of Byte;
+    FormAndLeadingImages: array[0..399] of Byte;
     Timer: POverviewScrollTimerTag;
   end;
   POverviewVerticalTimerView = ^TOverviewVerticalTimerView;
   TOverviewHorizontalTimerView = packed record
-    Pad: array[0..403] of Byte;
+    FormThroughVerticalTimer: array[0..403] of Byte;
     Timer: POverviewScrollTimerTag;
   end;
   POverviewHorizontalTimerView = ^TOverviewHorizontalTimerView;
@@ -32,7 +32,7 @@ type
   POverviewLayerAtlasBounds = ^TOverviewLayerAtlasBounds;
 
   TOverviewMapImageBounds = packed record
-    Pad: array[0..33] of Byte;
+    LeadingControlFields: array[0..33] of Byte;
     Width: Integer;
     Height: Integer;
   end;
@@ -92,7 +92,7 @@ type
 {$IFDEF HD_WIN32}
     FormFields: array[1..VclFormBytes] of Byte;
 {$ELSE}
-    Pad000: array[0..35] of Byte;
+    FormFieldsBeforeHeight: array[0..35] of Byte;
     WindowHeight: SmallInt;
     FormFieldsAfterHeight: array[0..341] of Byte;
 {$ENDIF}
@@ -155,7 +155,7 @@ type
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
 {$IFNDEF HD_WIN32}
   TMainViewportProjectionView = packed record
-    Pad: array[0..1031] of Byte;
+    FormAndControlsBeforeScroll: array[0..1031] of Byte;
     ScrollCoordinateX: Integer;
     ScrollCoordinateY: Integer;
   end;

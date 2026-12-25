@@ -134,91 +134,9 @@ type
   TStartGreenToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
-{$IFNDEF HD_WIN32}
-  TStartWindowTextView = packed record
-{$IFDEF ENGLISH}
-    PadBeforeStartGameButtonText: array[0..763] of Byte;
-{$ELSE}
-    PadBeforeStartGameButtonText: array[0..755] of Byte;
-{$ENDIF}
-    StartGameButtonText: string;
-    PadBeforeLoadGameButtonText: array[0..299] of Byte;
-    LoadGameButtonText: string;
-    PadBeforeFullWidthText: array[0..290] of Byte;
-    FullWidthText: string;
-    PadBeforeCreditHeaderText: array[0..14] of Byte;
-    CreditHeaderText: string;
-    PadBeforeOpponentCountRowMiddleText: array[0..1098] of Byte;
-    OpponentCountRowMiddleText: string;
-    PadBeforeTerrainPresetRowLeftText: array[0..285] of Byte;
-    TerrainPresetRowLeftText: string;
-    PadBeforeTerrainPresetRowCenterText: array[0..14] of Byte;
-    TerrainPresetRowCenterText: string;
-    PadBeforeTerrainPresetRowRightText: array[0..14] of Byte;
-    TerrainPresetRowRightText: string;
-    PadBeforeTerrainPresetColumnLeftText: array[0..14] of Byte;
-    TerrainPresetColumnLeftText: string;
-    PadBeforeTerrainPresetColumnCenterText: array[0..14] of Byte;
-    TerrainPresetColumnCenterText: string;
-    PadBeforeTerrainPresetColumnRightText: array[0..14] of Byte;
-    TerrainPresetColumnRightText: string;
-    PadBeforeRiverCountLeftText: array[0..14] of Byte;
-    RiverCountLeftText: string;
-    PadBeforeRiverCountCenterText: array[0..14] of Byte;
-    RiverCountCenterText: string;
-    PadBeforeRiverCountRightText: array[0..14] of Byte;
-    RiverCountRightText: string;
-    PadBeforeTerrainGeneratorModeText: array[0..14] of Byte;
-    TerrainGeneratorModeText: string;
-    PadBeforeColorRowLeftText: array[0..14] of Byte;
-    ColorRowLeftText: string;
-    PadBeforePlayerNameText: array[0..14] of Byte;
-    PlayerNameText: string;
-    PadBeforeEconomyLevelCaptionText: array[0..14] of Byte;
-    EconomyLevelCaptionText: string;
-    PadBeforeEconomyLevelCenterText: array[0..14] of Byte;
-    EconomyLevelCenterText: string;
-    PadBeforeEconomyLevelRightText: array[0..14] of Byte;
-    EconomyLevelRightText: string;
-    PadBeforeMode0ToggleText: array[0..14] of Byte;
-    Mode0ToggleText: string;
-    PadBeforeMode2ToggleText: array[0..25] of Byte;
-    Mode2ToggleText: string;
-    PadBeforeMode1ToggleText: array[0..25] of Byte;
-    Mode1ToggleText: string;
-    PadBeforeScenario1ToggleText: array[0..2536] of Byte;
-    Scenario1ToggleText: string;
-    PadBeforeScenario2ToggleText: array[0..25] of Byte;
-    Scenario2ToggleText: string;
-    PadBeforeScenario3ToggleText: array[0..25] of Byte;
-    Scenario3ToggleText: string;
-    PadBeforeScenario4ToggleText: array[0..25] of Byte;
-    Scenario4ToggleText: string;
-    PadBeforeScenario5ToggleText: array[0..25] of Byte;
-    Scenario5ToggleText: string;
-    PadBeforeScenario6ToggleText: array[0..25] of Byte;
-    Scenario6ToggleText: string;
-{$IFDEF ENGLISH}
-    PadBeforeScenario8ToggleText: array[0..25] of Byte;
-    Scenario8ToggleText: string;
-    PadBeforeScenario9ToggleText: array[0..25] of Byte;
-    Scenario9ToggleText: string;
-    PadBeforeScenario10ToggleText: array[0..25] of Byte;
-    Scenario10ToggleText: string;
-    PadBeforeScenario11ToggleText: array[0..25] of Byte;
-    Scenario11ToggleText: string;
-    PadBeforeScenario12ToggleText: array[0..25] of Byte;
-    Scenario12ToggleText: string;
-    PadBeforeScenario13ToggleText: array[0..25] of Byte;
-    Scenario13ToggleText: string;
-{$ENDIF}
-    PadBeforeAuxiliaryButtonText: array[0..34] of Byte;
-    AuxiliaryButtonText: string;
-  end;
-{$ENDIF}
   PShortString = ^string;
   TStartImageView = packed record
-    Pad: array[0..0] of Byte;
+    OpaqueHead: array[0..0] of Byte;
   end;
   PStartImageView = ^TStartImageView;
   TStartControlAnchor = packed record
@@ -240,7 +158,7 @@ type
   { What MAP.BackgroundFormPtr points at: +0x184 holds the startup TTimer. Types only, no allocation. }
   PBackgroundFormView = ^TBackgroundFormView;
   TBackgroundFormView = packed record
-    PadBeforeStartupTimer: array[1..VclFormBytes + 8] of Byte;
+    FormAndLeadingControls: array[1..VclFormBytes + 8] of Byte;
     StartupTimer: Pointer;                        { 0x184 }
     MusicPlayerAndFilmPanel: array[0..7] of Byte;
     LoadMapFlag: Byte;
@@ -379,13 +297,12 @@ type
     EconomyLevelSlider: TStartEconomyLevelSlider;
   end;
   TStartModeControlsView = TStartWindowStateView;
-  TStartWindowTextView = TStartWindowStateView;
 {$ELSE}
   TStartWindowStateView = packed record
     FormFieldsBeforeWindowWords: array[0..33] of Byte;
     UnusedFirstWindowWord: Word;
     UnusedSecondWindowWord: Word;
-    PadBeforeStartImage: array[0..341] of Byte;
+    FormFieldsAfterWindowWords: array[0..341] of Byte;
     StartImage: Pointer;
     SliderDecreaseBitmap: TBitmap;
     SliderIncreaseBitmap: TBitmap;
@@ -649,7 +566,6 @@ type
   end;
 {$ENDIF}
   PStartModeControlsView = ^TStartModeControlsView;
-  PStartWindowTextView = ^TStartWindowTextView;
   PStartFormSlot = ^Pointer;
   PStartWindowStateView = ^TStartWindowStateView;
   { Indexed by owner id: element N is DATEN.OwnerColorState.PlayerColorOrder[N - 1]. }
@@ -662,7 +578,6 @@ const
 procedure InitializeLanCompanies;
 {$ENDIF}
 procedure ShowStartWindow(var Window: TStartModeControlsView);
-procedure LoadStartWindowText(Window: PStartWindowTextView);
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
 procedure ReleaseStartWindowBitmaps(Window: PStartWindowStateView);
 
@@ -771,6 +686,8 @@ type
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
+
+procedure LoadStartWindowText(Window: TStartform);
 
 {$I START.INC}
 
@@ -1723,7 +1640,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000b2c38 }
 { ADDRESS: MAIN 0x000b1ed0 }
-procedure LoadStartWindowText(Window: PStartWindowTextView);
+procedure LoadStartWindowText(Window: TStartform);
 var
   CaptionFile: Text;
   Line: string;
@@ -1732,57 +1649,57 @@ begin
   Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'Start.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}FullWidthLabel.Text{$ELSE}FullWidthText{$ENDIF} := Line;
+  Window.FullWidthLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}CreditHeaderLabel.Text{$ELSE}CreditHeaderText{$ENDIF} := Line;
+  Window.CreditHeaderLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}StartGameButton.Text{$ELSE}StartGameButtonText{$ENDIF} := Line;
+  Window.StartGameButton.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}ColorRowLeftLabel.Text{$ELSE}ColorRowLeftText{$ENDIF} := Line;
+  Window.ColorRowLeftLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}OpponentCountRowMiddleLabel.Text{$ELSE}OpponentCountRowMiddleText{$ENDIF} := Line;
+  Window.OpponentCountRowMiddleLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainGeneratorModeLabel.Text{$ELSE}TerrainGeneratorModeText{$ENDIF} := Line;
+  Window.TerrainGeneratorModeLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Mode0Toggle.Text{$ELSE}Mode0ToggleText{$ENDIF} := Line;
+  Window.Mode0Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Mode1Toggle.Text{$ELSE}Mode1ToggleText{$ENDIF} := Line;
+  Window.Mode1Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Mode2Toggle.Text{$ELSE}Mode2ToggleText{$ENDIF} := Line;
+  Window.Mode2Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainPresetRowLeftLabel.Text{$ELSE}TerrainPresetRowLeftText{$ENDIF} := Line;
+  Window.TerrainPresetRowLeftLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainPresetRowCenterLabel.Text{$ELSE}TerrainPresetRowCenterText{$ENDIF} := Line;
+  Window.TerrainPresetRowCenterLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainPresetRowRightLabel.Text{$ELSE}TerrainPresetRowRightText{$ENDIF} := Line;
+  Window.TerrainPresetRowRightLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainPresetColumnLeftLabel.Text{$ELSE}TerrainPresetColumnLeftText{$ENDIF} := Line;
+  Window.TerrainPresetColumnLeftLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainPresetColumnCenterLabel.Text{$ELSE}TerrainPresetColumnCenterText{$ENDIF} := Line;
+  Window.TerrainPresetColumnCenterLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}TerrainPresetColumnRightLabel.Text{$ELSE}TerrainPresetColumnRightText{$ENDIF} := Line;
+  Window.TerrainPresetColumnRightLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}RiverCountLeftLabel.Text{$ELSE}RiverCountLeftText{$ENDIF} := Line;
+  Window.RiverCountLeftLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}RiverCountCenterLabel.Text{$ELSE}RiverCountCenterText{$ENDIF} := Line;
+  Window.RiverCountCenterLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}RiverCountRightLabel.Text{$ELSE}RiverCountRightText{$ENDIF} := Line;
+  Window.RiverCountRightLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}PlayerNameLabel.Text{$ELSE}PlayerNameText{$ENDIF} := Line;
+  Window.PlayerNameLabel.Text := Line;
   ReadLn(CaptionFile, Line);
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}AuxiliaryButton.Text{$ELSE}AuxiliaryButtonText{$ENDIF} := Line;
+  Window.AuxiliaryButton.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}LoadGameButton.Text{$ELSE}LoadGameButtonText{$ENDIF} := Line;
+  Window.LoadGameButton.Text := Line;
   ReadLn(CaptionFile, Line);
   ReadLn(CaptionFile, Line);
   MAP.StartNormalModeCaption := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}EconomyLevelCaptionLabel.Text{$ELSE}EconomyLevelCaptionText{$ENDIF} := Line;
+  Window.EconomyLevelCaptionLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}EconomyLevelCenterLabel.Text{$ELSE}EconomyLevelCenterText{$ENDIF} := Line;
+  Window.EconomyLevelCenterLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}EconomyLevelRightLabel.Text{$ELSE}EconomyLevelRightText{$ENDIF} := Line;
+  Window.EconomyLevelRightLabel.Text := Line;
   Close(CaptionFile);
 {$IFDEF ENGLISH}
   Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
@@ -1791,27 +1708,27 @@ begin
 {$ENDIF}
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario1Toggle.Text{$ELSE}Scenario1ToggleText{$ENDIF} := Line;
+  Window.Scenario1Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[0] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario2Toggle.Text{$ELSE}Scenario2ToggleText{$ENDIF} := Line;
+  Window.Scenario2Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[1] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario3Toggle.Text{$ELSE}Scenario3ToggleText{$ENDIF} := Line;
+  Window.Scenario3Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[2] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario4Toggle.Text{$ELSE}Scenario4ToggleText{$ENDIF} := Line;
+  Window.Scenario4Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[3] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario5Toggle.Text{$ELSE}Scenario5ToggleText{$ENDIF} := Line;
+  Window.Scenario5Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[4] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario6Toggle.Text{$ELSE}Scenario6ToggleText{$ENDIF} := Line;
+  Window.Scenario6Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[5] := Line;
   ReadLn(CaptionFile, Line);
@@ -1822,27 +1739,27 @@ begin
   begin
 {$ENDIF}
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario8Toggle.Text{$ELSE}Scenario8ToggleText{$ENDIF} := Line;
+  Window.Scenario8Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[6] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario9Toggle.Text{$ELSE}Scenario9ToggleText{$ENDIF} := Line;
+  Window.Scenario9Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[7] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario10Toggle.Text{$ELSE}Scenario10ToggleText{$ENDIF} := Line;
+  Window.Scenario10Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[8] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario11Toggle.Text{$ELSE}Scenario11ToggleText{$ENDIF} := Line;
+  Window.Scenario11Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[9] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario12Toggle.Text{$ELSE}Scenario12ToggleText{$ENDIF} := Line;
+  Window.Scenario12Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[10] := Line;
   ReadLn(CaptionFile, Line);
-  Window^.{$IFDEF HD_WIN32}Scenario13Toggle.Text{$ELSE}Scenario13ToggleText{$ENDIF} := Line;
+  Window.Scenario13Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[11] := Line;
 {$IFDEF HD_WIN32}
@@ -2087,7 +2004,7 @@ begin
   TControl(@Window).Top := (Integer(MAP.DisplayHeight) - TControl(@Window).Height) div 2;
   TControl(@Window).Left := (Integer(MAP.DisplayWidth) - TControl(@Window).Width) div 2;
   MAP.StartScenarioModeActive := 0;
-  LoadStartWindowText(PStartWindowTextView(@Window));
+  LoadStartWindowText(TStartform(@Window));
 {$IFDEF MULTIPLAYER}
   if DATEN.LanMatch then
     if MAP.LocaleMode = 0 then

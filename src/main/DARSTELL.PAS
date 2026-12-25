@@ -600,7 +600,7 @@ type
   TRenderRatingRects = array[1..3, 0..10] of TRenderRects;
   PRenderRatingRects = ^TRenderRatingRects;
   TGraphicPositionView = packed record
-    Pad0: array[0..649] of Byte;
+    LeadingGraphicPositions: array[0..649] of Byte;
     SourceX, SourceY: SmallInt;
   end;
   PGraphicPositionView = ^TGraphicPositionView;
@@ -615,17 +615,17 @@ type
   end;
   TRenderBackground = packed record
 {$IFNDEF HD_WIN32}
-    Pad0: array[0..1] of Byte;
+    LeadingDataBytes: array[0..1] of Byte;
 {$ENDIF}
     SlopeTableOffsets: array[0..9] of Byte;
     RoofHeight, Reserved, SourceX, SourceY, MaskX, MaskY, Top: SmallInt;
   end;
   TRenderHalfWidths = packed record
-    Pad0: array[0..137] of Byte;
+    LeadingTableBytes: array[0..137] of Byte;
     Values: array[0..1] of SmallInt;
   end;
   TPlayerColorView = packed record
-    Pad0: array[0..2] of Byte;
+    LeadingColorStateBytes: array[0..2] of Byte;
     Values: array[0..8] of Byte;
   end;
   TRenderDCs = array[0..16] of HDC;

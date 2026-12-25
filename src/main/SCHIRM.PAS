@@ -33,9 +33,9 @@ type
     visible here. FormKeyDown, TMainCloseButton.Activate and CloseButtonDblClick read it; nothing here is allocated. }
   TEndMenuQuitStateView = packed record
 {$IFDEF HD_WIN32}
-    Pad: array[1..VclFormBytes + 4] of Byte;
+    FormAndEndeImageFields: array[1..VclFormBytes + 4] of Byte;
 {$ELSE}
-    Pad: array[0..383] of Byte; { 0x000 .. 0x17f }
+    FormAndEndeImageFields: array[0..383] of Byte; { 0x000 .. 0x17f }
 {$ENDIF}
     QuitInProgress: Byte;       { 0x180 }
   end;

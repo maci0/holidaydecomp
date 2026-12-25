@@ -33,10 +33,8 @@ def _fixture():
     expressions = ["Ofs(MAP.TextFilesDirectory)", "Ofs(MAP.StartNormalModeCaption)",
                    "Ofs(MAP.StartScenarioModeCaption)"]
     expressions += [f"Ofs(MAP.StartScenarioDescriptions[{index}])" for index in range(12)]
-    expressions += ["SizeOf(START.TStartWindowTextView)", "SizeOf(MAP.StartNormalModeCaption)",
+    expressions += ["SizeOf(MAP.StartNormalModeCaption)",
                     "SizeOf(MAP.StartScenarioModeCaption)", "SizeOf(MAP.StartScenarioDescriptions)"]
-    expressions += ["Ofs(Receiver)"]
-    expressions += [f"Ofs(Receiver.{field})" for field in RECEIVER_FIELDS]
     expressions += ["Ofs(MAP.UpgradeDirectoryPath)"]
     control_expressions = [f"Ofs(START.StartScenario{index}ToggleVMT)" for index in (1,2,3,4,5,6,8,9,10,11,12,13)]
     control_expressions += ["Ofs(DATEN.ScenarioIndex)", "Ofs(MAP.StartFormPtr)", "Ofs(MAP.StartScenarioDescriptions)",
@@ -69,7 +67,6 @@ def _fixture():
                            " ControlCaptured:array[0..21]of Word; InitCaptured:array[0..9]of Word;\n"
                            f" VmtCaptured:array[0..{len(ALL_START_VMTS)-1}]of Word; WordValue:Word;\n"
                            " WindowBytes:array[0..$3C58]of Byte;\n"
-                           " Receiver:TStartWindowTextView absolute WindowBytes;\n"
                            " StartState:TStartWindowStateView absolute WindowBytes;\n"
                            " ModeState:TStartModeControlsView absolute WindowBytes;\n"
                            " F:Text; S,Other:string; Toggle:UIBASE.TBitmapToggle absolute WindowBytes;\n"
@@ -126,7 +123,7 @@ begin Application.Terminate; end;
 begin
  Application.CreateForm(TStartform,MAP.StartFormPtr);
  CaptureBindings; CaptureControlBindings; CaptureInitBindings; CaptureAllStartVMTs;
- LoadStartWindowText(@Receiver);
+ LoadStartWindowText(TStartform(@WindowBytes));
  InitializeStartWindow(StartState); ShowStartWindow(ModeState); ReleaseStartWindowBitmaps(@StartState);
  ProbeTextRead; ProbeStringCopy; ProbeClearSelection; ProbeStartUIRuntime; ProbeStartIntToStr;
  ProbeApplicationTerminate; ProbeControlParents; ProbeCallbackParents; ProbeStartConstructors;
@@ -175,15 +172,14 @@ class EnglishStartLoaderTest(unittest.TestCase):
         segment, _, capture = procedure("CaptureBindings")
         captured = [item.operands[-1].imm for item in decompile.procedure_body(image.segments[segment - 1], capture)
                     if item.mnemonic == "mov" and len(item.operands) == 2 and item.operands[-1].type == X86_OP_IMM]
-        self.assertEqual(len(captured), 21 + len(RECEIVER_FIELDS))
+        self.assertEqual(len(captured), 19)
         directory, normal, mode = captured[:3]
         directory_bindings = {0x5006: directory, 0x5404: captured[-1]}
         self.assertNotEqual(*directory_bindings.values())
         descriptions = captured[3:15]
-        self.assertEqual(captured[15:19], [0x3B02, 256, 256, 3072])
+        self.assertEqual(captured[15:18], [256, 256, 3072])
         self.assertEqual(descriptions, [descriptions[0] + index * 256 for index in range(12)])
         self.assertEqual((normal + 256, mode + 256), (mode, descriptions[0]))
-        self.assertEqual(dict(zip(RECEIVER_FIELDS, (address - captured[19] for address in captured[20:-1]), strict=True)), RECEIVER_FIELDS)
         data_names = {0x68F2: "StartNormalModeCaption", 0x69F2: "StartScenarioModeCaption"}
         data_names.update({0x6AF2 + 256 * index: f"StartScenarioDescriptions[{index}]" for index in range(12)})
         data_bindings = dict(zip(data_names, [normal, mode, *descriptions], strict=True))

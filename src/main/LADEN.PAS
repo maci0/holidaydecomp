@@ -230,7 +230,7 @@ end;
 procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 type
   TMapLoaderLoadTimer = packed record
-    Pad0: array[1..VclFormBytes + 8] of Byte;
+    FormAndLeadingControls: array[1..VclFormBytes + 8] of Byte;
     Timer: TTimer;
   end;
   PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;

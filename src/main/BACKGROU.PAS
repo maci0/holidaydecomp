@@ -210,16 +210,16 @@ type
   PPlayerColorOrderCopy = ^TPlayerColorOrderCopy;
 {$IFDEF ENGLISH}
   TStartFormPlayerSetupView = packed record
-    Pad: array[0..$3B18] of Byte;
+    FormAndControlsBeforeNameInput: array[0..$3B18] of Byte;
     PlayerDisplayName: string[255];
-    Gap: array[0..45] of Byte;
+    InputTailAndLeadingSliderFields: array[0..45] of Byte;
     EconomyLevelSliderValue: UIBASE.TOptionWords;
   end;
 {$ELSE}
   TStartFormPlayerSetupView = packed record
-    Pad: array[0..$3474] of Byte;
+    FormAndControlsBeforeNameInput: array[0..$3474] of Byte;
     PlayerDisplayName: string[255];
-    Gap: array[0..45] of Byte;
+    InputTailAndLeadingSliderFields: array[0..45] of Byte;
     EconomyLevelSliderValue: UIBASE.TOptionWords;
   end;
 {$ENDIF}
