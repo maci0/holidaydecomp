@@ -1,47 +1,21 @@
 #!/usr/bin/env python3
-"""emit_chains.py — write the original's far-call operand form into a rebuild.
+"""emit_chains.py: write the original's resolved far-call operand form into a rebuild.
 
-The original stores internal far calls in *resolved* form: the callee's offset
-sits in the instruction, the segment word carries a link to the next call site's
-own segment-word field, and one atype-2 record per chain patches the head.
-`.scratch/chain_split.py` and `.scratch/split_pairs.py` split that grouping: the
-reference breaks one `(source, target)` pair into several chains (1973 chains
-against at most one per pair), so this tool follows the reference's own chain
-boundaries for the pairs where the target is provable: a covered chain whose
-record names `T` together with an uncovered sibling whose nodes' entry-candidate
-sets intersect in exactly `{T}`. With complete call-head fixup walks, this
-strict predicate selects **20 pairs and 23 sibling chains**. A node of such
-a pair with no reference counterpart gets no link at
-all, and every other pair keeps the one address-ordered chain it had. The
-caveats live with the corpus in `.scratch/decode-far-segment-words.md`.
+Original internal far calls store callee offset in-place and chain segment words to the next call site's segment field, with one atype-2 record at the chain head. Reference splits 1973 chains across `(source, target)` pairs; for provable splits (covered chain for `T` + uncovered sibling whose per-node entry-candidate sets intersect in `{T}`: 20 pairs, 23 sibling chains after complete call-head walks; see `.scratch/chain_split.py`, `.scratch/split_pairs.py`, `.scratch/decode-far-segment-words.md`), follow reference boundaries (unmatched nodes get no link); other pairs keep one address-ordered chain.
 
-This tool writes that **operand form** into a rebuilt image:
+Writes operand form only (does not rewrite relocations; run `tools/prune_chain_records.py` then `tools/convert_atype2.py` afterward):
+    offset word  <- record addend (rule 4)
+    segment word <- next node's segment-word field, `next_offset + 2` / `next_site + 3` (rule 3)
+    terminal     <- unchanged (`0000`/`FFFF` placeholder)
 
-    offset word  <- the record's addend  (the callee's own offset, rule 4)
-    segment word <- next node's segment-word field, `next_offset + 2` in
-                    segment coordinates, which is `next_site + 3` (rule 3)
-    terminal     <- left as it is, so it keeps the `0000`/`FFFF` placeholder
-
-It does **not** rewrite the relocation records (rule 2); that happens in two
-later steps, both after this one: `tools/prune_chain_records.py` thins them to
-one per chain, and `tools/convert_atype2.py` rewrites the survivors' form.
-Pruning has to wait for this tool's addends and conversion has to wait for
-both.
-
-Standing caveat: the link words are *our* addresses, so they equal the
-original's only where layout has converged, and the callee's offset is right
-only where the linked function set matches. Sites whose chain carries no record
-in the current inventory (1,004 of 1,973 chains) remain unresolved.
+Caveat: link words use rebuilt addresses (matching original only where layout converged); 1,004 of 1,973 chains lack records and stay unresolved.
 
 Usage:
     python3 tools/emit_chains.py bin/main/HOLIDAY.EXE build/chained.exe
     uv run --frozen python tools/emit_chains.py bin/main/HOLIDAY.EXE build/chained.exe --score
     uv run --frozen python tools/emit_chains.py bin/main/HOLIDAY.EXE build/chained.exe --score --window 32
 
-`--score` prints three numbers against the original: `raw` as built, `folded`
-with only the offsets resolved (`tools/fold_far.py`), and `chained` with the
-segment links as well, so the chain words are worth the difference between the
-last two. The folded number is produced in a scratch file and removed.
+`--score` compares `raw`, `folded` (`tools/fold_far.py`, temp scratch file), and `chained` against original.
 """
 
 from __future__ import annotations
@@ -74,22 +48,11 @@ def segment_starts(image: D.Image, out: bytearray) -> list[int]:
 
 def reference_chains(image: D.Image) -> tuple[dict[tuple[int, int], tuple[int, int]],
                                               set[tuple[int, int]], dict[str, int]]:
-    """Chain membership in the reference for the pairs where splitting is proven.
+    """Chain membership in the reference for provable split pairs (20 pairs, 23 sibling chains).
 
-    Mirrors `.scratch/chain_split.py`: a chain starts at a far call nothing
-    links into and follows each node's segment word to the next same-segment
-    site's field until a terminal. A record never breaks the walk; that file
-    documents why (zero call-site records sit at non-head nodes, so stopping
-    there truncates a covered chain to its head). The split pairs are its
-    strict set: a covered chain's `(source, T)` pair also holds an uncovered
-    sibling where **the intersection over the sibling's nodes of the per-node
-    entry-candidate sets equals exactly `{T}`**, resolved through
-    `entry_point_at`. The predicate never looks at the sibling's terminal
-    value. The strict predicate selects **20 pairs and 23 sibling chains**
-    after walking complete call-head fixup chains.
-
-    Only those pairs come back with membership, so the caller splits exactly
-    where `target` is provable and leaves every other pair alone.
+    Mirrors `.scratch/chain_split.py`: walks from each unlinked far-call head via segment words to terminal
+    (records never break walks). Selects `(source, T)` pairs with a covered chain plus an uncovered sibling
+    whose per-node `entry_point_at` candidate sets intersect in `{T}` (ignoring sibling terminal values).
     """
     # Head records, including chains whose head segment word is not a
     # far call itself (see decompile.chained_head_call_site): without

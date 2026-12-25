@@ -1,25 +1,10 @@
 #!/usr/bin/env python3
-"""gen_reach_calls.py — call candidates for DCU members, with argument shapes.
+"""gen_reach_calls.py: emit argument-taking call probes for `.DCU` members (`tools/dcu_symbols.py`; complements 0-arg `tools/gen_reach_candidates.py`, which kept 5/90 in round 516, for methods like `TList.Add`, `TStream.Read`, `TControl.Invalidate`).
 
-`tools/gen_reach_candidates.py` emits four forms per member (read as an integer, read as a
-string, assign a number, call with no arguments). Round 516 swept the CLASSES classes with it
-and kept 5 of 90, because the library routines this project still lacks are **methods that take
-arguments** — `TList.Add`, `TStream.Read`, `TControl.Invalidate` — and no form in that generator
-calls a member with one.
-
-This emits the missing forms. The shapes come from the measured call sites of the routines the
-rebuild lacks (`tools/library_calls.py --missing`, whose argument shapes are in
-`docs/call-graph.md`):
-
-* **`push es` / `push di`** — a far pointer — is the most common shape of all: 17 of the 30
-  missing routines are called that way, one of them from 134 sites. In Pascal that is a `var`
-  parameter or a pointer argument, so the shapes are `(gPoint)`, `(gRect)` and `(gControl)`.
-* **`push dx` / `push ax`** — two integers — is the second: `(0, 0)` and `(1, 1)`.
-* A member may also take a string (`(gStr)`) or a single integer (`(0)`).
-
-Wrong guesses cost the sweep one compile each and are dropped, so the generator can be generous.
-Members are read from the Delphi 1 `.DCU` symbol tables (`tools/dcu_symbols.py`), which carry
-names but no signatures — that is why the shapes are enumerated rather than derived.
+Argument shapes from `tools/library_calls.py --missing` / `docs/call-graph.md`:
+* `push es` / `push di` (17/30 missing, up to 134 sites): `(gPoint)`, `(gRect)`, `(gControl)`
+* `push dx` / `push ax`: `(0, 0)`, `(1, 1)`
+* string / single int: `(gStr)`, `(0)`
 
     python3 tools/gen_reach_calls.py --units Classes,Controls,StdCtrls --out /tmp/calls.txt
 """

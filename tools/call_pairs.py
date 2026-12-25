@@ -1,24 +1,10 @@
 #!/usr/bin/env python3
-"""call_pairs.py — which of the game's units asks the library for what.
+"""call_pairs.py: per-unit outbound calls into library segments (complements `tools/library_calls.py`).
 
-`tools/library_calls.py` answers *which* library routines the program calls. The
-caller's side needs no inference at all: a far call sits inside a procedure, a
-procedure sits inside one segment, and every segment's unit is named. So the pair
-(caller unit, callee segment) is as firm as either half, and it is the per-unit
-form of the reach problem — how much of each unit's call surface is VCL rather
-than game.
+Uses `decompile.call_targets` (NE fixups first, then unique credible library-segment entry point; ambiguous offsets go to `unresolved` rather than `resolved_targets`'s caller rule).
 
-    python3 tools/call_pairs.py            # the per-unit table
-    python3 tools/call_pairs.py --json     # structured, with the per-segment split
-
-The resolver is deliberately the conservative one: an offset counts only when
-**exactly one** library segment carries a credible entry point there, so an offset
-two library units could claim is attributed to neither and shows up in the
-`unresolved` line instead of being guessed: a call the fixups do not cover and
-whose offset no single segment can claim. The fixups come first, because they name
-the callee outright where they exist (`decompile.call_targets`). `tools/library_calls.py` uses
-`resolved_targets`, which adds the caller rule on top; the two agree on the total
-call sites reaching the library to within that difference.
+    python3 tools/call_pairs.py            # per-unit table
+    python3 tools/call_pairs.py --json     # structured per-segment split
 """
 
 from __future__ import annotations

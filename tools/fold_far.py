@@ -1,44 +1,13 @@
 #!/usr/bin/env python3
-"""fold_far.py — resolve the far addresses this toolchain leaves for the loader.
+"""fold_far.py: write internal atype-3 (`rtype=0`) addends into `FFFF 0000` far-call patch sites for byte-comparable segment diffs (leaving records intact and skipping `rtype=1` imports).
 
-Delphi 1.0 as vendored here writes every internal far pointer as `FFFF 0000`
-and puts the callee in the relocation block instead:
-
-    atype=3 rtype=0 offset=<patch site> target=<segment> addend=<callee offset>
-
-The linker that produced `holiday.exe` — and the sibling English release, see
-`docs/link-form.md` — instead writes the callee's offset into the instruction
-and emits an atype-2 (segment word) record.  The information is the same; only
-its location differs.
-
-This tool moves it back: for every atype-3 record with an internal target, it
-writes the record's addend into the word at the patch site.  Nothing else
-changes, and the records stay in place, so the image keeps loading — the loader
-overwrites the same word with the same value.
-
-What it buys is comparable segment bytes: relocation blocks live *after* a
-segment's data, so `ne_compare --score` and `--gap` never saw this difference as
-relocation — they saw it as code that does not match.
+Delphi 1.0 writes `FFFF 0000` + `atype=3 rtype=0 offset=<patch site> target=<segment> addend=<callee offset>`, whereas retail `holiday.exe` (`docs/link-form.md`) stores the offset in-place with atype-2. Layout-dependent: with 82/92 `GRAPHICS` functions, folding shifted 829 -> 801 differing bytes and score 124117 -> 124112 (`ne_compare --score` / `--gap`).
 
 Usage:
     uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --output build/HOLIDAY.EXE
     python3 tools/fold_far.py build/HOLIDAY.EXE build/HOLIDAY.folded.exe
     uv run --frozen python tools/fold_far.py bin/main/HOLIDAY.EXE build/HOLIDAY.folded.exe --score
     uv run --frozen python tools/ne_gap.py original/holiday.exe build/HOLIDAY.folded.exe
-
-`--score` prints the two numbers a freeze records: the raw score of the image
-as built, and the folded score of the same image with the operands resolved.
-The second one isolates "body shape is right, layout shifted" from "body is
-wrong", and it climbs as the linked function set converges on the original's.
-
-The folded value is this image's offset, not the original's, so the folded score
-is layout-dependent: with our `GRAPHICS` holding 82 of the original's 92
-functions, folding moved 829 differing bytes over those pairs to 801 and the
-score by five bytes (124117 to 124112, measured in `docs/link-form.md`). Past a
-missing function the folded operand is wrong by exactly that function's size.
-
-Import relocations (rtype=1) are left alone: their addend is an ordinal, not an
-offset.
 """
 
 from __future__ import annotations

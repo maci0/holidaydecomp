@@ -1,20 +1,9 @@
 #!/usr/bin/env python3
-"""Compile a candidate reconstruction and compare it with an original procedure.
+"""Compile a candidate Pascal procedure via `rebrew build delphi` (DCC 1.0) and compare against original.
 
-The owned toolchain is DCC 1.0 through `rebrew build delphi`. This tool wraps it for one
-procedure at a time: write a probe program that contains the candidate source, compile
-it, find the emitted procedure, and report how its bytes and instructions compare with
-the original's.
-
-Two numbers matter, and they are different questions:
-
-* **shape** — do the instructions match, with absolute data addresses wildcarded? A
-  procedure compiled in isolation cannot place its globals where the original's data
-  segment had them, so `les di, ptr [0x5504]` becomes `les di, ptr [0x2A1C]` and the two
-  displacement bytes differ. A shape match says the *code* is right and only the data
-  layout is not.
-* **bytes** — do the raw bytes match? In isolation this can only be true if every
-  absolute operand happens to agree, which needs the data layout too.
+Metrics:
+* **shape**: instructions match with absolute data addresses wildcarded (`les di, ptr [0x5504]` vs `les di, ptr [0x2A1C]`).
+* **bytes**: raw bytes match (requires matching data layout).
 
         python3 tools/byte_match.py --target 22:0x4786 --source build/cand-4786.pas
 """
@@ -105,17 +94,7 @@ def prologue(image: decompile.Image, segment: int, offset: int) -> bytes:
 
 
 def compile_probe(source: Path, tag: str, call: str, dcc_args: str = "") -> list[Path]:
-        """Compile the candidate unit into every program that works, minimal first.
-
-        The call matters: DCC 1.0 smart-links, so a procedure nothing references is not
-        emitted at all and the probe would carry none of the candidate's code.
-
-        **Both programs are built, and both are searched.** Round 569 measured that the same
-        unit compiles to different code depending on the program's `uses` clause: `9:0x392D`'s
-        body appears in the `Forms` build and not in the minimal one, while round 566 measured a
-        frame offset that was right minimally and wrong with `Forms`. Neither program is
-        therefore "the honest one", and a probe that matches under either is a match.
-        """
+        """Compile the candidate unit in both minimal and `Forms` probes (DCC 1.0 smart-links unreferenced procs, and `uses` alters codegen: round 569 `9:0x392D` only emitted under `Forms`; round 566 frame offset matched only minimally)."""
         work = WORK / tag
         work.mkdir(parents=True, exist_ok=True)
         unit_text = source.read_text(encoding="utf-8")
@@ -157,12 +136,7 @@ def compile_probe(source: Path, tag: str, call: str, dcc_args: str = "") -> list
 
 
 def _call_targets(data: bytes) -> set[int]:
-        """Offsets the image's direct near and far calls target.
-
-        Near `call rel16` is `e8 lo hi` at 16-bit offsets; far calls in a Delphi 1 image go through
-        `lcall ptr16:16`, whose segment and offset both appear as operands. Only the near form is
-        decoded here, because the matcher's probes always call the candidate with a near call.
-        """
+        """Targets of direct near calls (`e8 lo hi`; probes always call candidates near; `lcall ptr16:16` omitted)."""
         targets = set()
         for position in range(len(data) - 3):
                 if data[position] != 0xE8:
@@ -186,12 +160,7 @@ def _call_site_counts(data: bytes) -> dict[int, int]:
 
 
 def _code_ranges(image) -> list[tuple[int, int]]:
-        """The probe's code segments as (file offset, length) pairs.
-
-        `image.data` is the whole file: headers, resources and imports included. Searching it
-        finds 4-byte coincidences in data (round 355: `0x00E3E0` is not a code address at all),
-        so the candidate search is confined to real code.
-        """
+        """Probe code-segment `(file_offset, length)` pairs (confines search to real code, avoiding data coincidences in `image.data` like round 355 `0x00E3E0`)."""
         ranges = []
         for segment in image.segments:
                 if segment.data:

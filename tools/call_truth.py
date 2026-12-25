@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""call_truth.py — how accurate is the far-call resolver, and is the call graph a DAG?
+"""call_truth.py: benchmark far-call resolver accuracy and check cross-segment call-graph cycles.
 
-The project names a far call's callee by asking which segment has a credible entry
-point at the call's offset half. That inference backs `tools/call_pairs.py`,
-`tools/unit_exports.py` and the API census in `docs/call-graph.md`, and until now
-its accuracy had never been measured against anything exact.
-
-Two checks, both from the image alone:
-
-* **Ground truth.** The original's far calls are the *resolved* form: the file
-  holds the callee's offset and an atype-2 fixup patches the segment word, so the
-  fixup names the callee segment exactly. Every call site a fixup covers is a test
-  case; this compares the record's segment with the resolver's answer.
-* **Acyclicity.** Delphi 1 forbids circular unit references, so the original's
-  `uses` graph is acyclic. The measured cross-segment *call* graph is not, and this
-  reports where the cycles are and whether dropping the weaker direction of each
-  mutual pair removes them. The graph is built from `decompile.call_targets`, which
-  prefers the fixups, so a call the prologue rule gets wrong does not invent an
-  edge; the accuracy check above is what measures the prologue rule itself.
+Backs `tools/call_pairs.py`, `tools/unit_exports.py` and `docs/call-graph.md`:
+* **Ground truth**: compares prologue-rule segments against atype-2 NE fixup targets on covered sites.
+* **Acyclicity**: checks cycles in `decompile.call_targets` (fixups first) and whether dropping the weaker direction of mutual pairs yields a Delphi 1 DAG (`uses` is acyclic).
 
     python3 tools/call_truth.py            # both checks, loose resolver
     python3 tools/call_truth.py --strict   # require one candidate among all segments

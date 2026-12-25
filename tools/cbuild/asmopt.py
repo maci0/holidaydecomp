@@ -2,166 +2,24 @@
 
     asmopt.py IN.ASM OUT.ASM SOURCE.C [--splice]
 
-`--splice` keeps near calls into the same file as fixups (`SPLICE_<name>`),
-for code that c_build.py writes over the Pascal-built EXE.
+`--splice` keeps intra-file near calls as `SPLICE_<name>` fixups for c_build.py EXE patching.
 
-A routine keeps the frame Borland gives it. A `/* FRAME n */` comment directly
-before a C definition sets its `enter` size to n: Delphi reserves unused locals
-that a C compiler drops, and keeps some `with` pointers out of the frame.
+C-comment directives (before definition or `extern`):
+- `/* FRAME n */`: set `enter` size to n (unused locals / unspilled `with` pointers).
+- `/* STRING RESULT */`: Delphi `string` function; first param is hidden result pointer pushed/popped by caller (def pops 4 fewer bytes; post-call pointer stays on stack for next arg).
+- `/* ADD NEGATIVE n */`: keep `add r,-n` (`X + (-n)` vs `sub r,n`).
+- `/* REF ARGS */` / `/* REF ARGS 1 3 */`: mark all or positional far-pointer params as `var`/`string` refs (`les di, P; push es; push di` instead of two word pushes); `/* VALUE ARGS */` marks all as plain pointers.
+- `/* ARM CALLS */`: `uncross` cuts cross-jumped tails after each arm's call.
+- `/* IF CHAIN */`: disable `case_register`. `/* TYPECASTS */`: keep every far-pointer load (`reload_pass`).
+- `/* NEGATED COMPARE */`: LongInt `>=` keeps `<` branch order (`not (X < Y)`, `long_compare_order`).
+- `/* WITH CALL */`: keep `with F()^` pointer from DX:AX in ES:DI (`with P^.F`/`with G^[Index]` need no tag, `with_field_pointer`).
+- `Byte S[256]; StrParam(S, Arg);`: inline value-`string` param copy. `Type__Method` -> `TYPE@METHOD`.
 
-A `/* STRING RESULT */` comment before a definition or an `extern` marks a
-Delphi `string` function: its first parameter is the hidden result pointer,
-which the caller pushes first and pops itself, so the definition returns 4
-bytes fewer and, after a call, the result pointer still on the stack serves
-as the next argument (Borland's re-push of that local is dropped).
-A `/* ADD NEGATIVE n */` comment before a definition keeps `add r,-n`: the Pascal adds a negative constant
-(`X + (-n)`), where Delphi compiles `X - n` as `sub r,n`.
-A `/* REF ARGS */` comment before an `extern` marks a routine whose far pointer
-parameters are `var` or `string` references: a far pointer local passed to it
-is Delphi's address of `P^`, pushed as `les di, P; push es; push di`, while a
-plain Pointer value still goes as two word pushes. `/* REF ARGS 1 3 */` names
-the reference parameters by position when others are plain pointers;
-`/* VALUE ARGS */` says all are plain pointers.
-`Byte S[256]; StrParam(S, Arg);` is Delphi's copy of a value `string`
-parameter, expanded inline.
-
-A C name `Type__Method` becomes `TYPE@METHOD`, the Turbo Pascal object-file
-name of a method, so C can define and call Delphi methods.
-
-SOURCE.C supplies each function's return type, which decides the AX/DX byte
-halves still live at `ret` (none for `void`, AL for a byte, AX for a word,
-all of AX and DX otherwise). Liveness tracks byte halves.
-
-Runs before the assembler (Open Watcom `wasm`, which reproduces Borland's own
-objects byte for byte), so a rewrite may change code length: the assembler
-lays out jumps and relocations again. Each rule keeps behaviour and checks
-the registers it touches:
-
-- reload: drop `les r, P` / `mov r, P` when r (and ES) already hold P and
-  nothing on the straight-line path since wrote r, ES or memory that may
-  alias P (see `_may_alias`); a label or call forgets everything, except a `case` arm label reached only by a `je` after a compare of AL/AX, which keeps the `les` pointers known at that `je`. `push es; les si, P; <op es:[si…]>; pop es` with
-  P already in ES:BX becomes the op through BX, and an unused `push si` /
-  `pop si` pair goes.
-- long order: two adjacent `mov`s touching words d+2 then d of the same
-  operand are swapped (Delphi handles the low word first). A copy through
-  AX/DX also swaps the registers, only if AX and DX are dead afterwards.
-- arm duplication: `L: jmp L2` followed by an unreachable `jmp L3` gets the
-  body of block L2 (which must fall through to L3) in place of the first jump;
-  a `jmp L3` right before `L:` is retargeted to the kept `jmp L3`, since
-  Delphi does not thread jumps.
-- index: `shl ax, n; mov bx, ax` -> `mov bx, ax; shl bx, n` when AX is dead.
-- store order: `mov bx, A; mov al, B; mov [..bx..], al` loads B first.
-- division: `mov cx, imm; cwd` -> `cwd; mov cx, imm`; `idiv; mov m, dl` ->
-  `idiv; xchg dx, ax; mov m, al` when AX and DX are dead after.
-- BX -> DI throughout a procedure that never uses DI, BL, BH, XLAT or a
-  BX+index address (Delphi indexes through DI; see delphify.py for the
-  `-r-` requirement); a BX write that only feeds a call stays BX (System's LongInt divide takes BX:CX).
-- far arguments: forward a far pointer through ES:DI, push a global's
-  address as `mov di, offset; push ds; push di` and nil as `xor ax, ax;
-  push ax; push ax` (see `far_args`).
-- idioms: fold `mov ax, m; [mov r, n;] imul ax, ax, k` into `[mov r, n;] imul ax, m, k` (the fold for any word register); `mov ah, 0`
-  -> `xor ah, ah` where `flags_dead` (which follows jumps) holds; `jg a; jl b` -> `jl b; jg a`;
-  `push ss; lea ax, m; push ax` -> `lea di, m; push ss; push di` when AX is dead;
-  `imul ax, ax, k; mov bx, ax` (or `di`) -> `imul bx, ax, k` when AX is dead;
-  `or al, al` -> `cmp al, 0` before a compare chain on AL; a one-label `switch` on a byte (`mov ah, 0; or ax, ax`) -> `cmp al, 0`; Borland's LongInt
-  negate (high word in AX) -> `not dx; neg ax; sbb dx, -1` (low word in AX).
-- far pointer fields passed as arguments (`far_field_args`), typed by the
-  callee's prototype in SOURCE.C.
-- Delphi never threads jumps, so c_build.py compiles with `-O-`: Borland then keeps each `jmp` to the construct's own end.
-- Pascal `for` loops: C writes `for (;;) { S; if (I == E) break; I++; }`; `rotate_loops`
-  moves the increment before the body, with Delphi's entry jump and bottom `jne`.
-- a `case` written as `if (V == a) ... else if (V == b)`: `case_register` loads V into AL/AX once, as Delphi does.
-- a `for` entry `I = K; if (I > E) goto out;`: `for_entry` tests K in AX and stores I after the jump.
-- LongInt compares: `long_compare_order` uses Delphi's branch order.
-- `F += K` on a word field through ES: `field_add` loads, adds and stores through AX, as Delphi does.
-- `X = 0` on a word: `zero_word_store` emits Delphi's `xor ax, ax; mov X, ax` where AX is dead.
-- cross-jumps: Borland merges identical arm tails; `uncross` copies the tail
-  back into each forward `jmp` (see `uncross`). `_shared_store` handles tails merged even under `-O-`: a store of the
-  AL just loaded, or of an ES:BX address half formed.
-- code-segment string literals: C writes `((unsigned long)_CS << 16) | K` (K copied from the
-  original); `code_literal` turns Borland's `xor ax, ax; or ax, K; push cs; push ax` into
-  `mov di, K; push cs; push di`.
-- class references: a constructor's far VMT pointer, `mov di, offset X; mov ax, seg X; push ax;
-  push di`, becomes Delphi's `mov ax, offset X; mov dx, seg X; push dx; push ax` (see `class_reference`; the VMT symbol must end `_VMT`).
-- far pointer locals: `local_pointer_slots` reads `far *` fields of a function's
-  `struct { ... } L;`; `frame_pointer_args` fills them through `les di` and pushes them as ES:DI;
-  `virtual_self` loads a field object once for a virtual call.
-- `/* ARM CALLS */` before a definition: `uncross` treats each if/else arm as ending with its own call, so a
-  cross-jumped tail is cut after the arm's call (before the next test, or before the next shared call).
-- `_CX = 0x7000 + n;` at the end of an arm (arms.py, results.py) keeps Borland from merging its tail with another arm's.
-  `arm_ends` drops it; alone before a `goto`, it keeps Delphi's jump over a jump.
-- `G^ + AX` (a far global plus an index) is formed in ES:DI, pushed or stored to a pointer local (`far_global_index`).
-- a `with G^[k]` pointer local is formed in ES:DI with an imm16 add and not stored when never read (`unread_with`).
-- `T^[i, j]` through a far global pointer is formed in ES:DI with Delphi's register roles (`far_table_2d`).
-- a string function's result passed on as the last argument keeps Delphi's single far push (`nested_string_result`), also through `T := T + S` concatenations on the same temp and calls that compute its argument.
-- `/* IF CHAIN */` before a definition turns `case_register` off in it.
-- `/* TYPECASTS */` before a definition keeps every far pointer load in it (`reload_pass`).
-- `/* NEGATED COMPARE */` before a definition: its LongInt `>=` is Pascal's `not (X < Y)`, whose jumps keep the order of `<`
-  (`long_compare_order`).
-- `/* WITH CALL */` before a definition: its `with F()^` pointer goes from DX:AX to ES:DI and stays there; `with P^.F`
-  and `with G^[Index]` pointers are formed in ES:DI without a tag (`with_field_pointer`).
-- arrays: `T[X mod N]` scales the remainder in AX (`remainder_row`), an array in the frame is indexed as `[bp+di-n]`
-  (`frame_array_index`), and an element passed by address is formed in ES:DI (`indexed_field_arg`).
-  `A[P^.I] := A[P^.I] + X` with a Byte index holds the sum in BX:CX (`byte_indexed_sum`).
-- `INT_REMAINDER(Right, Left)` and `INT_QUOTIENT` (rtl.h): Left is a call's result, Right waits on the stack (`word_right_first`).
-- `REFERENCE(Object)` (types.h) passes a TObject parameter as an address (`pointer_slots`); `F() > G()` on bytes compares AL with
-  the popped DL (`popped_compare`), and `B < 0` on a Byte tests memory (`byte_below_zero`).
-- `P^[I, J] := V` for a computed LongInt V, J's offset pinned to CX: V waits in BX:CX (`long_value_first`).
-- a value C keeps in `_SI` is Delphi's BX, `[bx+si+k]` becoming `add di,bx; [di+k]` (`value_in_si`).
-- embedded objects: `embedded_self_call` forms the Self of a virtual call on an object embedded
-  in a far global's target in ES:DI, as Delphi does.
-- `LONG_SUM(Right, Left)` and its kin: LongInt operators whose right operand Delphi evaluates first (`long_right_first`);
-  `LONG_GREATER` (Left > Right), `LONG_AT_LEAST`, `LONG_LESS`, `LONG_AT_MOST` and `LONG_EQUAL` are conditions, compared
-  high word first; `LONG_PRODUCT` keeps a computed factor in DX:AX and loads the one in memory into BX:CX;
-  on arrays in the frame, `frame_array_sum` indexes them through `[bp+di-n]`.
-- `P^.Table^[I]` loads I before it follows the pointers (`field_index_first`).
-- `T[X mod n]^[Y div m][K]`, a character of a string in a table of pointers, is indexed by K last (`pointer_table_character`).
-- a LongInt `for` loop: `I = K; if (I <= E) { for (;; I++) { ...; if (I == E) break; } }` (`long_loops`).
-- a `with` pointer beyond `/* FRAME n */` stays in ES:DI alone (`unstored_with`).
-- `P^.Table^[P^.Index]` by reference scales the index first (`spilled_element`); a frame string passed before a field
-  of a parameter's object takes the index register (`local_reference`).
-- LongInts: `V := V + A[I]` loads V before the index (`long_add_element`); a compare (`long_compare_pair`) holds the
-  low word in AX; a value kept on the stack is pushed
-  high word first (`stacked_long_store`); a computed Word is widened in DX before the store (`widened_store`).
-- `With = P;`, a `with P^` temporary named `With...` in the C source, is copied through ES (`with_copy`) and stays in
-  ES:DI over a `LONG_SUM` or `LONG_DIFFERENCE`.
-- a frame pointer two or more levels out stays in DI until a call or a join (`enclosing_frame_kept`).
-- nested routines (last parameter `Enclosing`): the frame pointer is handed on through DI (`enclosing_frame_passed`) and
-  loaded after a left operand in the frame (`enclosing_operand_last`, `enclosing_compare_order`); a LongInt behind an
-  enclosing pointer is added to through one load (`enclosing_long_add`). `With = ENCLOSING_VALUE(...);` is a `with` pointer.
-- an index times six is shifted through SI (`scale_by_six`), and a call's result dereferenced at once goes to ES:DI in
-  Delphi's encoding (`result_pointer`).
-- `WORD_DIFFERENCE(Right, Left)`, `WORD_SUM` and `WORD_EQUAL` (conditions only): the right side waits on the stack while the left, a call's result, is
-  computed (`word_right_first`).
-- `LONG_ABS(Value)` is Delphi's inline `Abs` of a LongInt (`long_abs`), `LONG_NEGATED(Value)` its minus on a Word
-  (`long_negated`), `LONG_LOW_WORD(Value)` its `and $FFFF`
-  (`long_low_word`), and a one-byte set's mask is rotated (`set_mask`).
-- Doubles: an argument is stored through BX = SP (`pushed_double`), integer operands pass through a temporary at the
-  bottom of FRAME (`double_temporary`), and `/` by an integer calls System's division (`double_division`);
-  System's Real and Double routines take registers (`system_reals`).
-- `METHOD_STORE(Dest, Code, Self)` is Pascal's `Event := Method` (`method_store`).
-- `LONG_STORE(Value, Dest)`: a LongInt computed before its destination's address waits on the stack (`long_store`), or
-  in BX:CX when it is read from memory (`stacked_field_value`).
-- reloads: Delphi loads a far global or `with` pointer again after a compare or at a label where Borland still
-  holds it (`global_les_reload`).
-- a function whose result Borland loads on two paths loads it once at the end (`single_exit`).
-- LongInt `mod` comes back from System's divide in BX:CX (`long_div_args`, `LONG_REMAINDER`).
-- `RecordParam(Copy, Arg, Size)`: Delphi's prologue copy of value record parameters (`record_param`).
-- a virtual call on an object embedded in a parameter's target keeps its Self in ES:DI (`embedded_param_call`).
-- LongInt read-modify-write: `mov dx, lo; mov ax, hi; add; adc; push dx;
-  push ax; ... pop ax; mov hi, ax; pop ax; mov lo, ax` becomes Delphi's
-  AX = low, DX = high, held in CX:BX, when BX and CX are unused in between
-  and AX/DX are dead after.
-- a `static` routine is a part of the routine that calls it, for one too long for Borland to compile whole. Its body
-  replaces each call, on the caller's frame; arguments are words of that frame or constants (`inline_parts`). A value it
-  keeps in `_SI` becomes BX (`part_value`).
-  A part with locals is rewritten as a procedure of its own, PARTn_NAME, and put in place of its call afterwards
-  (`splice_parts`): its locals are the caller's stack slots at the same offsets.
-- `for (P = Head; P != 0; P = P->Next)` and C's `while` get the test at the top, as Delphi's `while` (`pretested_loops`).
-- `P^.Rows[I].Items[J]` and `Table[I][J]` form J first (`record_elements`, `table_elements`).
-- LongInts changed only in memory operations go in DX:AX (`swapped_long`); a product of fields behind two pointers
-  (`far_factors`), `G div P^.F` (`left_before_pointer`) and `G >= P^.F` (`global_compared_first`) load the left operand
-  first; the divisor of `INT_QUOTIENT` waits in CX (`held_divisor`).
+SOURCE.C return types drive byte-half liveness at `ret` (`void`: none; byte: AL; word: AX; else AX+DX). Runs before Open Watcom `wasm` (byte-identical to Borland objects), so length-changing rewrites re-lay jumps/fixups. Each pass checks register/alias/liveness safety:
+- Reload/pointers: `reload_pass` (drop redundant `les`/`mov` reloads, fold `push es; les si; ...; pop es` via ES:BX, drop unused `push/pop si`, preserve `les` across AL/AX `case` `je`, `_may_alias`), `global_les_reload`, `far_args` (`mov di, offset; push ds; push di`; nil as `xor ax, ax; push ax; push ax`), `far_field_args`, `local_pointer_slots`, `frame_pointer_args`, `virtual_self`, `embedded_self_call`, `embedded_param_call`, `code_literal` (`((unsigned long)_CS << 16) | K` -> `mov di, K; push cs; push di`), `class_reference` (`_VMT` -> `mov ax, offset X; mov dx, seg X; push dx; push ax`), `far_global_index`, `unread_with`, `unstored_with`, `with_copy`, `far_table_2d`, `result_pointer`, `REFERENCE(Object)` (`pointer_slots`).
+- LongInt/Word/Double arithmetic & stores: long word order (low before high), `long_compare_order`, `long_compare_pair`, `long_right_first` (`LONG_SUM`/`LONG_GREATER`/`LONG_AT_LEAST`/`LONG_LESS`/`LONG_AT_MOST`/`LONG_EQUAL`/`LONG_PRODUCT`), `long_store` (`LONG_STORE(Value, Dest)`), `stacked_field_value`, `stacked_long_store`, `long_value_first`, `long_add_element`, `long_div_args`/`LONG_REMAINDER`, `LONG_ABS`/`long_abs`, `LONG_NEGATED`/`long_negated`, `LONG_LOW_WORD`/`long_low_word`, `swapped_long`, `far_factors`, `left_before_pointer`, `global_compared_first`, `held_divisor`, LongInt RMW via CX:BX, `word_right_first` (`WORD_DIFFERENCE`/`WORD_SUM`/`WORD_EQUAL`/`INT_REMAINDER`/`INT_QUOTIENT`), `widened_store`, `zero_word_store`, `field_add`, `byte_indexed_sum`, `popped_compare`, `byte_below_zero`, `set_mask`, `pushed_double`, `double_temporary`, `double_division`, `system_reals`, `method_store` (`METHOD_STORE(Dest, Code, Self)`), `record_param` (`RecordParam(Copy, Arg, Size)`).
+- Control flow & loops (built with `-O-` since Delphi never threads jumps): arm duplication (`L: jmp L2; jmp L3`), `uncross` + `_shared_store`, `arm_ends` (`_CX = 0x7000 + n;` from arms.py/results.py), `rotate_loops`, `for_entry`, `long_loops`, `pretested_loops`, `case_register`, `single_exit`, `nested_string_result`, `inline_parts`/`part_value`/`splice_parts` (`static` parts, `PARTn_NAME`).
+- Indexing, enclosing frames & idioms: BX -> DI (requires `-r-`, see delphify.py; keeps BX feeding calls like System LongInt div), `shl`/`mov` index, store order, `cwd`/`idiv`/`xchg dx, ax`, `imul` folds, `mov ah, 0` -> `xor ah, ah` (`flags_dead`), `jg`/`jl` swap, `lea di, m; push ss; push di`, `or al, al` -> `cmp al, 0`, LongInt negate (`not dx; neg ax; sbb dx, -1`), `remainder_row`, `frame_array_index`, `frame_array_sum`, `indexed_field_arg`, `value_in_si`, `field_index_first`, `pointer_table_character`, `spilled_element`, `local_reference`, `record_elements`, `table_elements`, `scale_by_six`, `enclosing_frame_kept`, `enclosing_frame_passed`, `enclosing_operand_last`, `enclosing_compare_order`, `enclosing_long_add` (`ENCLOSING_VALUE`).
 """
 
 import itertools

@@ -1,47 +1,37 @@
-"""Replay a two-player input script against HOLIDAY32HD.EXE and check the shared world.
+"""Replay a two-player script against HOLIDAY32HD.EXE and check shared world state.
 
     uv run --frozen python tools/lan/tas.py --game DIR [--guest-game DIR] [--exe EXE] [--out DIR] tools/lan/scripts/*.tas
 
-Host and guest each run under Wine in their own container on a private Docker network, with their own
-Xvfb display on this machine. The guest joins a proxy here, which forwards to the host, decodes the
-protocol (wire.py), records it and can cut the line. The test copy of the EXE gets a constant random
-seed, so a script plays the same island whenever the host has the same data. The game clock follows real time.
-The players may have different data. A game without English texts (the German CD) runs with /de instead of /en,
-and the runner waits for the German titles of its windows.
+Runs host and guest in separate Wine/Xvfb Docker containers on a private network through a local proxy (decodes/records `wire.py` traffic, can cut TCP). Fixes RNG seed in the test EXE copy (real-clock timing still varies). German-only data runs `/de` and waits for German window titles.
 
-Script lines, `#` starts a comment, quotes group words:
-    start host|guest [ARGUMENT...]    run the game (/host or /join is added)
-    stop PLAYER                       kill that game
-    window PLAYER TITLE WxH           wait for a visible window and send later input to it; the size may have
-                                      wildcards, as some windows are as wide as their picture
-    click|right|move PLAYER X Y       pointer input relative to that window
-    build PLAYER X,Y...               click the points in turn until the selected building stands; the island's slopes
-                                      depend on the host's data
-    click PLAYER built                click where the last `build` succeeded
+Script commands, `#` comments, quotes group words:
+    start host|guest [ARGUMENT...]    launch game (adds /host or /join)
+    stop PLAYER                       kill game
+    window PLAYER TITLE WxH           wait for window and target input (WxH allows wildcards)
+    click|right|move PLAYER X Y       window-relative pointer input
+    build PLAYER X,Y...               try points until building places (slopes depend on host data)
+    click PLAYER built                click last successful `build` point
     drag PLAYER X Y X2 Y2             press, move, release
-    key PLAYER KEYS                   as xdotool, e.g. ctrl+s
+    key PLAYER KEYS                   xdotool syntax (e.g. ctrl+s)
     type PLAYER TEXT
-    shot PLAYER NAME                  screenshot into the output directory
+    shot PLAYER NAME                  save screenshot in --out
     sleep SECONDS
-    cut                               drop the TCP connection
-    mark                              remember the world's values
-    expect NAME OP VALUE [SECONDS]    wait until it holds; VALUE is a number or `mark`. Balances are not compared with
-                                      a mark from another month or a first: during the first both companies pay
-    hold NAME OP VALUE SECONDS        it holds the whole time
-    named COMPANY NAME [SECONDS]      wait until the company has that name
-    asked                             the guest's request to join has reached the host
+    cut                               drop TCP connection
+    mark                              snapshot world values
+    expect NAME OP VALUE [SECONDS]    wait until condition holds (VALUE: number or `mark`; balances skip cross-month / day-1 marks)
+    hold NAME OP VALUE SECONDS        assert condition for full duration
+    named COMPANY NAME [SECONDS]      wait for company name
+    asked                             guest join request reached host
     connected | disconnected [SECONDS]
-    file PLAYER PATH [SECONDS]        a non-empty file exists in that player's game directory
+    file PLAYER PATH [SECONDS]        wait for non-empty file in player dir
     alive PLAYER
-    same X Y WIDTH HEIGHT PERCENT     both selected windows show the same area, up to PERCENT of its pixels; skipped
-                                      with --guest-game
-    second                            another guest calls the host and must be told it is busy
-    latency FIELD X Y X Y COUNT       guest clicks the two points in turn, COUNT times; prints how long FIELD took to change
-    inject PLAYER HEX                 send raw bytes to that player, as if from the other
-    include FILE                      relative to this script
-    bytes NAME                        print and store the traffic since the last `bytes`
-Names: see World.values, plus `turn` (nonzero while the guest may act), and since the start `pointer1` and `pointer2`
-(places where that player pointed) and `sounds` (sent to the guest).
+    same X Y WIDTH HEIGHT PERCENT     compare both windows' region within PERCENT (skipped with --guest-game)
+    second                            second guest must receive busy response
+    latency FIELD X Y X Y COUNT       alternate guest clicks COUNT times, print FIELD change latency
+    inject PLAYER HEX                 inject raw bytes to PLAYER
+    include FILE                      include relative script
+    bytes NAME                        log traffic since last `bytes`
+Names: World.values plus `turn` (nonzero when guest may act), `pointer1`, `pointer2`, `sounds`.
 """
 
 from __future__ import annotations

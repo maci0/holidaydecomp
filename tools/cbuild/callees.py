@@ -1,12 +1,6 @@
-"""Check every call and data reference in the C objects names what the original EXE uses there.
+"""Verify every C object call, data reference and `case` jump table targets the original EXE's exact destination (catches mismatches `--check` masks in spliced routines).
 
-Spliced routines keep the Pascal build's relocated bytes, so `--check` never compares call targets.
-This reads each `src/c` routine's far-call fixups (external name per call site) from the SPLICE
-objects of the last `c_build.py` run and the original EXE's relocation targets for the same sites,
-then requires one target per name and, for names that a C routine defines, its ADDRESS. Far calls
-resolve through the EXE's relocations (Windows imports included), near calls through their displacement,
-and 2-byte data offsets through the reference word less the C displacement. A `case` jump table's words must reach
-the same places in the original.
+Compares `src/c` SPLICE objects (`c_build.py --check` -> `build/c/*-s.obj`) against original NE relocations (imports included), near displacements, 2-byte DS offsets (minus C displacement), and defined C routine ADDRESSes, requiring one target per name.
 
     uv run --frozen python tools/c_build.py --check     # writes build/c/*-s.obj
     uv run --frozen python tools/cbuild/callees.py

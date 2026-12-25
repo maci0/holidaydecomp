@@ -1,32 +1,12 @@
-"""Build both executables with the routines in src/c compiled from C.
+"""Build both executables with src/c routines compiled from C.
 
     uv run --frozen python tools/c_build.py [--target main|english]
 
-Each `src/c/<area>/<name>.c` names a Pascal unit on its first line (`/* ANIM.PAS: ... */`, see
-`cbuild/sources.py`) and holds C for the last routines of `src/main/<UNIT>.PAS`,
-each preceded by `/* ADDRESS: MAIN 0x........ */` in ascending address order.
-Delphi 1 appends `{$L}` object code after the unit's own code, so the C must
-be a suffix of the unit: exactly the routines with the highest MAIN addresses
-(nested routines included), linked in address order. Anything else moves code
-and is refused before building.
+Each `src/c/<area>/<name>.c` names its Pascal unit on line 1 (`/* ANIM.PAS: ... */`, `cbuild/sources.py`) and covers a suffix of `src/main/<UNIT>.PAS` in ascending `/* ADDRESS: MAIN 0x........ */` order (including nested routines), since Delphi appends `{$L}` code at segment end; non-suffixes fail before building.
 
-Per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm`
-(again while `cbuild/reach.py` lengthens jumps), `cbuild/delphify.py`. The project is staged in .scratch/c-build; there each
-C routine's Pascal body becomes `external` and the unit links the object.
-Each file is compiled twice, the second time with `-DENGLISH` for the English
-build; routines the Pascal keeps under `{$IFNDEF ENGLISH}` sit under
-`#ifndef ENGLISH` in the C. Routines under `#ifdef SPLICE` are not linked: they
-call System helpers, which `{$L}` objects cannot name. Their Pascal is built
-as usual and the C code bytes are written over it in the main EXE, relocated
-positions excepted (see `splice`); they are exempt from the suffix rule.
-Each target is built with ./build.sh and its SHA-256 compared with
-status.json. Exit 1 on any mismatch or refusal.
+Pipeline per unit: Borland C++ 3.1 `-S`, `cbuild/asmopt.py`, Open Watcom `wasm` (iterated with `cbuild/reach.py`), `cbuild/delphify.py`. Stages in .scratch/c-build, swaps Pascal bodies to `external` + `{$L}`, compiles twice (`-DENGLISH` second; German-only under `#ifndef ENGLISH`). `#ifdef SPLICE` routines (System helpers `{$L}` cannot name; exempt from suffix rule) patch built German EXE bytes outside relocations (`splice`). Rebuilds via ./build.sh and checks status.json SHA-256 (exit 1 on mismatch/refusal).
 
-`--check` only compiles and compares each C routine with the reference bytes
-of original/holiday.exe (relocated bytes masked), in seconds instead of a
-full build; `--show` adds side-by-side listings for the mismatches. A
-routine's reference may end in alignment padding the C does not emit, so
-only the C object's length is compared.
+`--check` compares compiled C routines directly against original/holiday.exe (relocations masked, up to C length since references may end in alignment padding); `--show` prints side-by-side diffs.
 """
 
 import argparse
@@ -158,13 +138,9 @@ def is_statement(entry: str) -> bool:
 
 def fill_unit(text: str, fills: dict[int, int], calls: dict[int, list[tuple[str, int]]],
               literals: dict[int, list[str]]) -> str:
-    """Give each top-level routine at an address in fills an `assembler` body of that many bytes in total,
-    German build only, so DCC keeps the layout and emits none of its Pascal (link.py writes the C there).
-    The body first holds each (BASM instruction or Pascal statement, code size) of calls[address], in the
-    C's order, so smart linking keeps those routines and types and DCC creates their relocation records as the
-    Pascal did; link.py drops these sites.
-    A routine with such a statement or with code-segment string literals (literals[address], Pascal spellings)
-    gets a Pascal body instead: dead `KeepLiteral` calls make DCC emit the literals before the entry."""
+    """Give each top-level routine in fills a German-only `assembler` filler of fills[address] bytes (link.py overwrites with C).
+    Prepends calls[address] (BASM/Pascal, code size) in C order so smart linking keeps referenced routines/types/relocs (dropped by link.py).
+    Routines with Pascal statements or code-segment string literals (`literals[address]`) use a Pascal body with dead `KeepLiteral` calls."""
     newline = "\r\n" if "\r\n" in text else "\n"
     out, cursor, done = [], 0, set()
     for m in TOP_ROUTINE.finditer(text):
@@ -290,12 +266,10 @@ def compile_unit(root: Path, source: Path, name: str, work: Path, defines: tuple
 
 
 def splice(exe: Path, routines: list[tuple[int, bytes, set[int]]]) -> None:
-    """Write each routine's code over its MAIN address in exe, keeping the built bytes at relocated positions.
+    """Overwrite each routine's MAIN address in exe, preserving relocated bytes.
 
-    For routines Delphi cannot link from an object (they call System helpers, which have no EXTRN
-    name): the Pascal build lays them out and owns their relocation records; the C owns every other
-    code byte. Fixup targets are not compared: a wrong callee shows only as a hash mismatch elsewhere
-    or not at all, so a spliced routine is only as trustworthy as its `--check` and its C callee names.
+    Used for routines calling unnamed System helpers (Pascal owns layout/relocs, C owns other code bytes).
+    Fixup targets are unchecked here; correctness relies on `--check` and C callee checks.
     """
     from rebrew.formats.ne_analysis import NeImage
 

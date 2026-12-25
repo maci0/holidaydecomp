@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""Check the numbers in prose against the tools that measure them.
+"""Check prose counts against measuring tools (prevents subset-count drift seen in rounds 162, 172, 174, 179, 181).
 
-Five rounds in a row (162, 172, 174, 179, 181) a document stated a count that was
-true of a subset — a prefix of a table, a couple of units, the busiest readers —
-and each time the fix was to derive the number from a tool instead of reading it.
-This is the same fix applied to the prose that already exists: every sentence of
-the form "<segment N> ... P procedures in B bytes" is extracted from
-`docs/segment-map.md` and checked against `decompile.segment_analysis()`.
+Checks "<segment N> ... P procedures in B bytes" in `docs/segment-map.md` against `decompile.segment_analysis()`.
 
     python3 tools/audit_docs.py
 """
@@ -85,12 +80,7 @@ def section_claims() -> list[tuple[str, int, list[int], str, int]]:
 
 
 def idiom_claims() -> list[tuple[str, int]]:
-    """(idiom key, count) for every row of the codegen idiom tables.
-
-    Only inside those sections: a `| `0x14` | 81 |` row in another table is not a
-    stride, and an earlier version of this scan read one of them as a claim of 81
-    for stride `0x14` (round 220).
-    """
+    """`(idiom_key, count)` from idiom/stride sections only (prevents matching unrelated tables like `| `0x14` | 81 |`, round 220)."""
     claims: list[tuple[str, int]] = []
     inside = False
     for line in CODEGEN.read_text(encoding="utf-8").splitlines():
@@ -153,12 +143,7 @@ CURRENT_FIGURES = (
 
 
 def current_figures() -> list[tuple[str, int, float]]:
-    """Numbers the tools can derive today, in the documents that quote them.
-
-    Round 329 found `docs/data-segment.md` still quoting the data segment's budget
-    from before the pools and the trailer were matched. This checks the two places
-    that make a *current* claim.
-    """
+    """Live tool-derived figures quoted in `docs/roadmap.md` and `docs/data-segment.md` (caught stale budget in round 329)."""
     found = []
     for name, pattern in CURRENT_FIGURES:
         text = (ROOT / name).read_text(encoding="utf-8")
@@ -195,12 +180,7 @@ ANOTHER_ADDRESS = re.compile(r"\d{1,2}:0x[0-9a-f]{1,4}", re.I)
 
 
 def size_claims() -> list[tuple[str, int, str, int, int]]:
-    """(file, line, address, stated, inventory) for every procedure size in prose.
-
-    Round 615 found 30 of these stale: the documents quote a procedure's size, the
-    inventory is that size, and nothing checked the two against each other, because
-    a size in a sentence is neither a generated table nor a citation.
-    """
+    """`(file, line, address, stated, inventory)` for prose procedure sizes (round 615 found 30 stale)."""
     import csv
     import io
 
@@ -238,14 +218,7 @@ def size_claims() -> list[tuple[str, int, str, int, int]]:
 
 
 def instruction_claims() -> list[tuple[str, int, str, int, int]]:
-    """(file, line, address, stated, live) for every prose instruction count.
-
-    Sizes in prose were checked since round 615 and instruction counts only where they sat
-    beside a size, which round 42 corrected by hand. The rest were unchecked: round 44 found
-    **20 wrong**, eighteen of them the same one-instruction staleness the sizes had (the
-    epilogue that an earlier extent rule left out) and two that measured a span to the next
-    function instead of to the routine's own `ret`.
-    """
+    """`(file, line, address, stated, live)` for prose instruction counts (rounds 615/42/44: caught 20 stale counts; 18 missing epilogue, 2 spanning to next function)."""
     image = decompile.Image(decompile.ORIGINAL)
     classes = decompile.form_classes_by_segment(image)
     cache: dict[tuple[int, int], int | None] = {}
@@ -291,13 +264,7 @@ MISREADING = re.compile(r"\bmisread\b|\bwas read as\b|\bearlier reading\b", re.I
 
 
 def epilogue_claims() -> list[tuple[str, int, str, str, str]]:
-    """(file, line, address, stated, live) for every prose claim about a routine's epilogue.
-
-    `ret N` and `retf N` are the arity evidence a body carries, and the documents state them in
-    the same sentences that state sizes. Round 640 found two wrong and one quoted misreading: the
-    comparison is numeric, because the decoder prints small operands in decimal (`ret 38`) and
-    large ones in hex (`retf 0x10`), so comparing text flags claims that agree.
-    """
+    """`(file, line, address, stated, live)` for prose `ret N`/`retf N` epilogue claims (round 640; numeric comparison so `ret 38` and `retf 0x10` match)."""
     image = decompile.Image(decompile.ORIGINAL)
     classes = decompile.form_classes_by_segment(image)
     cache: dict[tuple[int, int], tuple[str, int] | None] = {}
@@ -369,14 +336,7 @@ NUMBER_CELL = re.compile(r"\*{0,2}(\d[\d\s]*)\*{0,2}")
 
 
 def table_size_claims() -> list[tuple[str, int, str, int, int]]:
-    """Sizes in markdown table cells, where the *header* says the column is bytes.
-
-    The prose sweep above cannot see these, and 132 of the rows it could not check were
-    wrong, in the same 1-or-2-byte way. The header is the authority on what a column
-    means: `| procedure | bytes |` is a size claim, `| procedure | self-calls |` is not,
-    and treating the second column as bytes unconditionally would read a self-call count
-    as a size.
-    """
+    """Table-cell sizes where the column header is `bytes`/`size` (`| procedure | bytes |`, not `| procedure | self-calls |`; caught 132 stale rows)."""
     import csv
     import io
 
@@ -441,17 +401,7 @@ def ledger_totals() -> tuple[int, int]:
 
 
 def ledger_claims() -> list[tuple[str, int, int, int]]:
-    """(file, line, stated procedures, stated bytes) for every ledger figure in prose.
-
-    The ledger grows whenever a body lands, and six documents quote its totals: measured
-    2026-10-14, every one of them still said 101 procedures and 7 794 bytes after two more
-    bodies landed. The tool that writes the ledger is the authority, so the numbers are
-    checked rather than remembered.
-
-    This covers the **prose** form ("101 byte-exact reconstructions"). The measured table in
-    `docs/session-state.md` states the same totals in its cells, and that table is checked by
-    its own test, which reads the ledger directly.
-    """
+    """`(file, line, stated_procedures, stated_bytes)` for prose ledger totals (2026-10-14: caught 6 stale quotes of 101 procedures / 7 794 bytes; `docs/session-state.md`'s table has its own test)."""
     procedures, bytes_ = ledger_totals()
     found = []
     for path in sorted((ROOT / "docs").glob("*.md")):
@@ -525,16 +475,7 @@ def described_totals() -> tuple[int, int, int]:
 
 
 def described_claims() -> list[tuple[str, int, int, int, int]]:
-    """(file, line, described, tabulated, tabulated bytes) for every coverage figure.
-
-    Four documents quote these counts and two of them are generated, so the two hand-written
-    ones were synced by hand every round. Measured 2026-10-14, one of them had been stale for
-    sixteen rounds: `docs/session-state.md`'s summary table still said **831** described while
-    the documents said 860, and its provenance cell named rounds 583 and 585, which is why the
-    round-scoped rules elsewhere never looked at it, and the other hand-written site sits under
-    a heading whose text names round 583. A count in a "state of the reconstruction"
-    table is current, not history, so this sweep reads every line including table rows.
-    """
+    """`(file, line, described, tabulated, tabulated_bytes)` for live coverage counts (2026-10-14: caught `docs/session-state.md` stuck at 831 vs 860 under round 583/585 labels; scans all lines including tables)."""
     described, tabulated, bytes_ = described_totals()
     found = []
     for path in sorted((ROOT / "docs").glob("*.md")):
@@ -596,13 +537,7 @@ def score_claims() -> list[tuple[str, int, int, int]]:
 
 
 def gap_kinds(image) -> dict[str, int]:
-    """The bytes between declared ranges, by what they are.
-
-    The first version of this called 7 480 of the 10 130 bytes unclassified because it
-    tested for ASCII text: the strings are German, so 0xE4 failed and each run was
-    rejected whole. With Latin-1 allowed they split into string runs (some with a
-    tail), 16-bit tables that land in the segment's own code, and padding.
-    """
+    """Classify inter-procedure gap bytes (10 130 total; Latin-1 fixes 7 480 German `0xE4` strings formerly unclassified) into strings, 16-bit tables and padding."""
     classes = decompile.form_classes_by_segment(image)
     totals: dict[str, int] = {}
     for segment in image.program_segments():
@@ -635,12 +570,7 @@ def gap_kinds(image) -> dict[str, int]:
 
 
 def gaps_that_are_procedures(image) -> list[str]:
-    """Gaps that decode as a whole procedure, entry to return at the exact end.
-
-    This is the test that decides whether the 10 130 bytes hide a procedure the
-    inventory missed. An `enter` or `push bp` at the start is not enough, and a
-    terminal `retf` at the end is not enough: the region has to do both. None does.
-    """
+    """Gaps decoding as a full procedure (`enter`/`push bp` start through exact-end `ret`/`retf`; none in the 10 130 gap bytes)."""
     classes = decompile.form_classes_by_segment(image)
     found = []
     for segment in image.program_segments():
@@ -665,13 +595,7 @@ def gaps_that_are_procedures(image) -> list[str]:
 
 
 def unattributed_gaps(image) -> int:
-    """Bytes inside the program segments that belong to no declared range.
-
-    The inventory's ranges are a partition of the code, not of the segments: round 615
-    measured 10 130 bytes sitting between one range's end and the next range's start.
-    The gaps are not all data, and the ones sampled are length-prefixed string
-    literals, which is what `21:0x234B` holds.
-    """
+    """Total bytes between declared procedure ranges in program segments (round 615: 10 130 bytes, e.g. length-prefixed strings like `21:0x234B`)."""
     classes = decompile.form_classes_by_segment(image)
     total = 0
     for segment in image.program_segments():

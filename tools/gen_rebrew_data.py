@@ -1,27 +1,8 @@
 #!/usr/bin/env python3
-"""gen_rebrew_data.py — write the documented data globals into `rebrew-data.toml`.
+"""gen_rebrew_data.py: populate `rebrew-data.toml` via locked `rebrew data set` from `gen_globals.NAMES` (`docs/globals.md`, `src/rebrew-functions.toml`).
 
-The project had **no data store at all**: `src/rebrew-functions.toml` holds two rows
-and `docs/globals.md` holds a hundred and fifty named addresses, so every data
-identity this project argues for lived only in prose.  Rebrew's managed store is the
-durable, tool-readable form of those identities, and it is written exclusively through
-`rebrew data set` (locked + atomic) — this script is the reproducible way to run it.
-
-Two kinds of row come out of the documentation:
-
-* **Objects.** Every address in `gen_globals.NAMES` is a data-segment offset this
-  project has a document for.  Each becomes one `object` in `.data`, named
-  `<doc tag>_<offset>` so the name says which document argues for it and is stable
-  when the prose changes.
-* **Aliases.** Round 461's word-pair census found **102** adjacent word pairs whose
-  reader and writer sets are identical — 32-bit values.  The low half is the
-  allocation (`object`, 4 bytes); the high half is an **interior address**, which the
-  project's rules say is a *view* of the same storage and not a second allocation.  So
-  the high half is written as `alias` with `--backing` naming its low half.
-
-Nothing here invents a size it cannot measure: only the pair halves get an explicit
-`--size 4`; the rest are named and placed, and their sizes stay unset rather than
-guessed.
+* **Objects**: `.data` `object` rows named `<doc tag>_<offset>` (sizes left unset unless measured).
+* **Aliases**: round 461's 102 identical-reader/writer word pairs; low half is `object` (`--size 4`), high half is `alias` with `--backing` pointing to the low half.
 """
 
 from __future__ import annotations

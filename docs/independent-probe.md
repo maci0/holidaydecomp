@@ -1,49 +1,24 @@
 # Independent Delphi probe evidence
 
-Independent Pascal receipts from [the source probe](https://github.com/maci0/openholiday/tree/f723a1e/delphi).
-Generated [src/main](../src/main) units own project source. Isolated matches
-verify neither those units nor the linked game.
+Independent Pascal receipts from [the source probe](https://github.com/maci0/openholiday/tree/f723a1e/delphi). [src/main](../src/main) owns project source; isolated matches verify neither those units nor the linked game.
 
 ## Accepted source constraints
 
-The probe used stock Delphi Compiler 8.0 with `-B -GD` and the same Win16
-compiler image. Its checks compared complete routine bodies, then resolved
-changed call, literal and data operands to their intended targets. Negative
-controls changed targets, globals or constants and had to fail. Library target
-prefix checks establish only the compared prefixes, not complete library identity.
+Built with stock Delphi Compiler 8.0 (`-B -GD`, same Win16 image), comparing complete bodies, resolving changed call/literal/data operands to targets, and requiring negative controls (altered targets/globals/constants) to fail. Library prefix checks establish only those prefixes, not full library identity.
 
-These findings apply to the canonical reconstruction:
+Applicable constraints:
 
-- Calendar fields are bytes at object offsets +4/+5 and a word at +6. The
-  constructor loads twelve `string[15]` month names. Stream methods transfer
-  the date in three writes/reads of 1, 1 and 2 bytes.
-- Serialized grid planes are full-sized. Region rows stride 502 bytes; the
-  smaller terrain plane is 126 by 126 bytes. Coordinate cache DS:5536 holds
-  11 by 61 pairs of signed words, initialized with the original loop order.
-- The initialized DGROUP must be expanded before interpreting addresses.
-  DS:1572 starts five-word screen-layout records; the first is
-  `(0, 0, 0, 640, 479)`. Bitmap filename order does not determine handle order:
-  toolbar on/off are DS:6006/600A, information/status DS:600E/6012, scrollbar
-  thumb DS:6016, tracks DS:601A/601E and arrow sheets DS:6022..602E.
-- Placement footprints have 127 allocated 16-byte records (`$7F0` bytes).
-  A field used as a signed divisor must retain its width and signedness even
-  when its name is unresolved.
-- Overview `FormKeyDown` contains a nested scroll helper at one-based
-  seg24:4C59. Its static-link argument is part of the ABI; it is not a separate
-  public method. Complete return instructions, including both `retf` operand
-  bytes, belong to each native extent.
+- Calendar fields: bytes at +4/+5, word at +6; constructor loads twelve `string[15]` month names; stream methods transfer 1, 1 and 2 bytes.
+- Serialized grid planes are full-sized: region rows stride 502 bytes; smaller terrain plane is 126×126 bytes; coordinate cache DS:5536 holds 11×61 signed-word pairs initialized in original loop order.
+- Expand initialized DGROUP before interpreting addresses. DS:1572 begins five-word screen-layout records (first: `(0, 0, 0, 640, 479)`). Bitmap filename order ≠ handle order: toolbar on/off DS:6006/600A, info/status DS:600E/6012, scrollbar thumb DS:6016, tracks DS:601A/601E, arrow sheets DS:6022..602E.
+- Placement footprints: 127 allocated 16-byte records (`$7F0` bytes). Signed-divisor fields must retain width and signedness even when unnamed.
+- Overview `FormKeyDown` has a nested scroll helper at one-based seg24:4C59; its static-link argument is part of the ABI (not a public method). Complete return instructions (including both `retf` operand bytes) belong to each native extent.
 
-The earlier probe also placed the recovered utility prefix at its original
-segment offsets. It did not reproduce the game's complete unit order, globals,
-startup or executable hash. Use [measurement](measurement.md) for this project's
-current evidence; no probe result is promoted into managed EXACT/RELOC status.
+This probe placed the utility prefix at original offsets without reproducing unit order, globals, startup or EXE hash. See [measurement](measurement.md); probe results are not promoted to EXACT/RELOC.
 
 ## Win16 file-I/O diagnostic
 
-A Wine 11.23 virtual-desktop run constructed a heap calendar and checked its
-getters before and after writing. The recovered stream wrapper and direct
-heap-field writes both produced four zero bytes. A global record filled from
-the same getters wrote the expected `0f01cc07` (15 January 1996).
+Under Wine 11.23 virtual desktop, heap-calendar writes via both the recovered stream wrapper and direct fields wrote `00000000`, while a global record filled from the same getters wrote `0f01cc07` (15 January 1996):
 
 | Buffer | Write path | Captured bytes |
 | --- | --- | --- |
@@ -51,13 +26,4 @@ the same getters wrote the expected `0f01cc07` (15 January 1996).
 | Heap calendar fields | Three direct transfers | `00000000` |
 | Global record | One four-byte transfer | `0f01cc07` |
 
-The constructor, getters, Self/stream stack slots, field offsets and RTL write
-callee were checked. The complete shared BlockRead/BlockWrite body matched
-outside verified `InOutRes` addresses. No source-level mismatch was found.
-The game showed the cause: under Wine 11.23 (new WoW64) a DOS transfer into a
-heap buffer reaches the `int 21h` handler with DS set to the program's DGROUP
-selector instead of the buffer's, so the RTL reads from or writes to DGROUP at
-the buffer offset ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)).
-A traced heap read overwrote DGROUP; the zero bytes from the heap writes above
-are consistent with the same substitution, but the write path was not traced. 32-bit Wine 8.0 runs the game correctly; this probe was not
-repeated there. Keep the recovered Pascal unchanged.
+Constructor, getters, Self/stream slots, field offsets, RTL write callee and shared BlockRead/BlockWrite (outside `InOutRes`) all matched with no source mismatch. Under Wine 11.23 (new WoW64), DOS transfers into heap buffers reach `int 21h` with DS set to DGROUP instead of the buffer selector ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)): a traced heap read overwrote DGROUP; the zero heap writes are consistent with the same substitution (write path untraced). 32-bit Wine 8.0 runs the game correctly (probe not repeated there). Keep the recovered Pascal unchanged.

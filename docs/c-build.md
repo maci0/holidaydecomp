@@ -1,157 +1,39 @@
 # Build from C
 
-`tools/pas2c.py SRC_DIR OUT_DIR` translates every `.PAS`, `.INC` and `.DPR` in
-`SRC_DIR` into C syntax (`begin`/`end` as braces, `if( ... )`, `switch`, `==`,
-`!=`, C strings and hex, `/* */` comments), keeping all whitespace. The
-translation is lossless: `pas2c.to_pas` restores the Pascal exactly. Only
-Delphi 1 reproduces the shipped bytes and no C compiler accepts the output
-(declarations, sets and ranges stay Pascal), so building the C means lowering
-it back and compiling that:
+`tools/pas2c.py SRC_DIR OUT_DIR` losslessly translates every `.PAS`, `.INC` and `.DPR` in `SRC_DIR` into C-like syntax (`begin`/`end` → braces, `if( ... )`, `switch`, `==`, `!=`, C strings/hex, `/* */` comments, preserving whitespace); `pas2c.to_pas` restores Pascal identically (`tools/test_pas2c.py` verifies every unit). Because declarations, sets and ranges remain Pascal and only Delphi 1 reproduces shipped bytes, `build_from_c.py` lowers back to Pascal and compiles:
 
 ```sh
 uv run --frozen python tools/build_from_c.py
 ```
 
-It stages a project copy in `.scratch/c-build`, replaces `src/main` with Pascal
-regenerated from the C, builds both targets and prints `MATCH` when each
-`dist` EXE has the reference SHA-256 from `status.json` (exit 1 otherwise).
-`tools/test_pas2c.py` checks the round trip of every unit.
+Stages a copy in `.scratch/c-build`, regenerates `src/main` from C, builds both targets, and prints `MATCH` if both `dist` EXEs match `status.json` SHA-256 hashes (else exit 1).
 
 ## Routines compiled by a C compiler
 
-`src/c/<area>/<name>.c` holds routines written in real C, grouped as `game/`
-(simulation and data: `accounting.c`, `construction.c`, `map.c`, ...), `render/`
-(`graphics.c`, `map_render.c`, `bitmap_controls.c`) and `ui/` (one file per window:
-`build_menu.c`, `finance_menu.c`, ...). Each file names its Pascal unit on its first
-line (`/* BAUMENU.PAS: ... */`, read by `tools/cbuild/sources.py`) and has its
-header beside it; `src/c/include` holds the shared `rtl.h`, `vcl.h`, `win16.h`,
-`data.h` (the data segment by offset), `types.h` and `platform.h`.
+`src/c/<area>/<name>.c` contains real C routines grouped into `game/` (`accounting.c`, `construction.c`, `map.c`, ...), `render/` (`graphics.c`, `map_render.c`, `bitmap_controls.c`) and `ui/` (per-window: `build_menu.c`, `finance_menu.c`, ...). Line 1 names the Pascal unit (`/* BAUMENU.PAS: ... */`, read by `tools/cbuild/sources.py`); each file has a sibling header, and `src/c/include` holds `rtl.h`, `vcl.h`, `win16.h`, `data.h` (DGROUP by offset), `types.h` and `platform.h`.
 
-The build
-compiles with `-ml -p`, so a plain function is far pascal and a plain pointer far;
-`platform.h` gives the fixed-width types (Borland C++ 3.1 has no `<stdint.h>`) and
-the `NEAR`, `FAR` and `CDECL` exceptions, empty for other compilers, where Borland's
-register pseudo-variables (`_AX`, `_DL`, ...) become ordinary variables. `types.h`
-macros such as `FAR_CELL` and `MAKE_LONG` keep the register-pinned spelling the byte match
-needs under `__BORLANDC__` and give other compilers the plain expression.
+Compiled with `-ml -p` (functions default to far pascal, pointers to far). `platform.h` defines fixed-width types (Borland C++ 3.1 lacks `<stdint.h>`), `NEAR`/`FAR`/`CDECL` (empty on other compilers), and non-Borland variables for Borland pseudo-registers (`_AX`, `_DL`, ...). `types.h` macros (`FAR_CELL`, `MAKE_LONG`, ...) expand to register-pinned spellings under `__BORLANDC__` and plain expressions elsewhere.
 
-Every form
-the C reads is a struct named after its Pascal class (in the unit's header, starting with
-`TFormFields` from `vcl.h`), and the UIBASE controls (`TBitmapControl` and the objects
-built on it) nest their parent struct first, so a method passes `&Self->Control` where
-Pascal calls the inherited one. Virtual calls go through `VMT_METHOD` (controls) or
-`TGraphic__LoadFromFile`/`TWinControl__SetFocus` (VCL objects); forms with English-only
-fields declare them under `#ifdef ENGLISH`, as the Pascal does.
+Forms are structs named after their Pascal classes (unit header, starting with `TFormFields` from `vcl.h`). UIBASE controls (`TBitmapControl` and descendants) nest their parent struct first so inherited calls pass `&Self->Control`. Virtual calls use `VMT_METHOD` (controls) or `TGraphic__LoadFromFile`/`TWinControl__SetFocus` (VCL). English-only form fields sit under `#ifdef ENGLISH`.
 
-Loops are ordinary C. A `while`, or a `for` along a list, is tested at the top as in
-Delphi: `asmopt.py`'s `pretested_loops` moves Borland's test up from the bottom.
-`for (I = A; I <= E; I++)` (or `>=` with `I--`) is Pascal's counted loop.
-`tools/cbuild/loops.py` spells it out before Borland reads it, as a loop that ends
-after the pass with `I = E`, and `rotate_loops` lays that out as Delphi does (entry
-jump, increment first, bottom `jne`). `I` therefore keeps the value `E` after the
-loop, where plain C leaves `E + 1`; code must not read it there. The loop needs
-braces. A constant bound uses numbers or macros in capitals; Delphi tests any other
-range once before the loop. Few `for (;;)` remain, where Borland would merge
-repeated statements or the exit is not a test at the top.
+### Lowering passes (`tools/cbuild/`)
 
-A `switch` is Pascal's `case`. Delphi loads the selector into `AL` or `AX` and
-compares it with the labels in turn, so `tools/cbuild/cases.py` spells it out that
-way, in source order: label order is part of the match. Borland compiles these itself:
+Lines under `#ifdef ENGLISH` are selected before expansions. Except `case` ranges, source is C89 (`lint-c.sh` enforces `-Wdeclaration-after-statement`; `tools/cbuild/translate.py` emits matching spelling).
 
-- at least five labels that fill half their range, a jump table in both compilers;
-- arms that fall through or `break` from their middle, or a `default` that is not last;
-- a lone label that is 0 or has an empty arm.
+- **Loops (`tools/cbuild/loops.py`, `asmopt.py`)**: `while` and list `for` are top-tested (`pretested_loops` hoists Borland's bottom test). Counted `for (I = A; I <= E; I++)` (or `>=`/`I--`, braces required) is lowered by `loops.py` to terminate after `I = E`, then `rotate_loops` lays out Delphi's entry jump, top increment and bottom `jne` (`I` ends at `E`, not `E + 1`; do not read `I` afterward). Constant bounds use literals or uppercase macros; non-constant bounds get a pre-entry check. Few `for (;;)` remain (to prevent statement merging or non-top exits).
+- **Switches (`tools/cbuild/cases.py`)**: `switch` lowers to Delphi's `AL`/`AX` comparison chain in source label order (order affects bytes). Borland compiles natively: ≥5 labels covering half their range (jump table in both), fallthrough/mid-arm `break`/non-final `default`, or a lone `0`/empty arm. Range labels `case 'A' ... 'Z':` (gcc extension, spaces required) never become tables. Selector type picks register and signedness (e.g. `switch ((int)Mode)` for signed comparison of `uint16_t`); build demands a cast if ambiguous.
+- **Returns (`tools/cbuild/results.py`)**: `return X;` lowers to Delphi's result local loaded at a single exit. Explicit `Result` stays where a path leaves it unset, a macro writes it, or code rereads it.
+- **Arms (`tools/cbuild/arms.py`, `asmopt.py`)**: `-O-` plus per-arm `_CX = N` (dropped by `asmopt.py`) prevent Borland from tail-merging `if`/`switch` arms (`arms.py` omits braces on some arms, so only `lint-c.sh` catches multi-statement unbraced macros). `AdvanceActorEventState` omits `_CX` on `case` arms due to Borland table limits.
+- **Locals and frames (`tools/cbuild/locals.py`)**: Delphi allocates top-down in declaration order (even-aligning >1-byte vars). `locals.py` reverses them into struct `L` (declaration order affects bytes). `Unused` vars (`(void)Unused;`) hold dead slots; routines with inner-block declarations stay unrewritten; `##`-built names are unseen. `with` pointers (`With...`) copy via `ES:DI`; union `Shared` aliases a string with another local. `/* FRAME n */` overrides frame size for unused original slots.
+- **Table stores (`tools/cbuild/stores.py`)**: plain `Map[X][Y] = F(X);` computes the RHS into the first free register (`DX` for 1 varying subscript, `CX` for 2, `SI` for 3; `DL`/`CL` for byte; `DX` for 2 in DGROUP; stack via `rtl.h` `LONG_STORE` for 32-bit; sums form in `AX` even for bytes). Skips constants, `DI`-only cells (DGROUP/frame array by word var), 32-bit cells in a calling row, and lone params of inlined `static` routines. If a macro stores its param with some constant callers, registers wrap other args. Explicit registers remain where the cell macro names one or type is unclear.
+- **Operands (`tools/cbuild/operands.py`)**: non-memory/non-constant RHS evaluates first into `DX`, `CX`, or `SI` via `types.h` `RIGHT_FIRST(Register, Left, Op, Right)` (skipping lone macro/inline params, register operands and byte-byte comparisons). 32-bit RHS uses stack helpers (`LONG_SUM`, `LONG_GREATER`, ... in `rtl.h`) unless Borland matches; 16-bit RHS uses stack (`WORD_SUM`, `INT_REMAINDER`, ...) if LHS calls or exhausts registers. Source retains 10 `RIGHT_FIRST` (in macros) and one each of `LONG_AT_LEAST`, `INT_QUOTIENT`, `WORD_SUM`.
+- **Sums and based tables (`tools/cbuild/sums.py`, `tools/cbuild/based.py`)**: `sums.py` wraps sums in `types.h` `UNFOLDED(Sum)` (`AX`) to block Borland constant folding, index folding, 8-bit byte-cast sums and zero-flag reuse (kept in source for macro params and a few loads). `based.py` rewrites non-zero-based Pascal tables like `Ratings[Actor - 1]` to `(Ratings - 1)[Actor]`.
+- **Objects and field compares (`tools/cbuild/objects.py`)**: `TObject` args (including `FreeMem` pointers), e.g. `Refresh(Form->Image)`, become `*(TObject *)&Form->Image` to push in place; 16-bit var comparisons with pointer fields (`X < Self->Width`) preload `AX`.
+- **Subscripts (`tools/cbuild/cells.py`)**: `Map[X][Y]` and `Steps[Plane][Row][Column]` compute the last index first into `DX`/`CX`/`SI` via `MAP_CELL`, `FAR_CELL`, `FAR_CELL3` (`types.h`) and `NEAR_CELL` (DGROUP). Skips constant indexes, `&cell`, calling rows, dividing byte rows, and near tables with word-var rows or stores. Macros called with both constant and variable indexes count as constant (`MENU_BOUND` vs `CONTROL_BOUND`). Enclosing-frame tables (`ENCLOSING_VALUE`) scale the index in `AX`. One `MAP_CELL` remains in source (dead comparison Borland would drop).
 
-A label may be a range, `case 'A' ... 'Z':` (gcc's extension, spaces required); such a
-`switch` never becomes a table. The selector's declared type gives the register and
-whether a range is compared as signed: `switch ((int)Mode)` where Delphi compares a
-`uint16_t` as signed. The build asks for a cast where it cannot tell.
+### Build and linking pipeline
 
-A function returns its value directly, `return X;`. Delphi keeps the result in a
-variable and loads it at the one exit; `tools/cbuild/results.py` adds that variable and
-the jumps. `Result` stays in the source where a path leaves it unset, a macro stores it
-or the code reads it again.
-
-Delphi compiles every arm of an `if` or `switch` to its own end; Borland merges tails that
-are alike. The flag `-O-` stops most of that, and `tools/cbuild/arms.py` ends each arm with
-an instruction of its own, `_CX = N`, which `asmopt.py` drops. It puts an arm without braces
-in some, so only `lint-c.sh` notices a macro of several statements that lacks them.
-`AdvanceActorEventState` has too many arms for a table of Borland's: its `case` arms go
-without.
-
-Delphi gives variables their places in the frame from the top down, in the order of their
-declarations; one larger than a byte starts at an even offset. Borland orders them its own
-way, so `tools/cbuild/locals.py` puts them in a struct, `L`, first declared last. The order
-of declarations is part of the match. `Unused` variables, marked `(void)Unused;`, hold
-places the original never uses. A routine stays as it is where an inner block
-declares a variable. Names a macro builds with `##` are not found. A `with` pointer
-is named `With...`: Delphi copies it through `ES:DI`. A union named `Shared` holds a
-string and another variable that reuses its bytes.
-
-A routine has the frame its variables need. `/* FRAME n */` before a definition gives the
-size where the original differs, for variables it never uses.
-
-A store to a table cell is an ordinary assignment, `Map[X][Y] = F(X);`. Delphi
-computes the value first and holds it in the first register the address leaves free:
-`DX` with one subscript that varies, `CX` with two, `SI` with three (`DL`, `CL` for a
-byte; `DX` for two in a table of the data segment), a 32-bit value on the stack. A sum is
-formed in `AX` even for a byte. `tools/cbuild/stores.py` adds that step, with the
-pseudo-routine `LONG_STORE` of `rtl.h` for 32 bits. It leaves alone constants, cells that
-`DI` alone reaches (an array in the data segment or the frame, by a word variable), a
-32-bit cell in a row that calls a routine, and a lone parameter of an inlined `static` routine. Where a macro stores its parameter and
-some uses pass a constant, the register goes around the other arguments. The registers remain in
-the source where the cell's own macro names one or its type is unclear.
-
-Arithmetic uses plain operators. Delphi needs the right operand in memory or as a
-constant, so one it must compute comes first and waits in a register the left operand
-leaves free: `DX`, then `CX`, then `SI`. `tools/cbuild/operands.py` writes that order
-with the macro `RIGHT_FIRST(Register, Left, Op, Right)` of `types.h`. The 16-bit rule
-leaves alone a lone parameter of a macro or an inlined routine, operands that name a
-register, and comparisons of two bytes. A 32-bit right operand waits on the stack,
-written with `LONG_SUM`, `LONG_GREATER` and the like of `rtl.h`; forms that Borland
-orders as Delphi does stay. A 16-bit one waits there too, with `WORD_SUM`,
-`INT_REMAINDER` and the like, where the left operand calls a routine or leaves no
-register. Ten uses of `RIGHT_FIRST` remain in the source, in macros where the rule cannot
-tell, and one each of `LONG_AT_LEAST`, `INT_QUOTIENT` and `WORD_SUM`, where the rule gives
-other code.
-
-Delphi adds term by term; Borland gathers the constants of a sum, puts one of an index
-into the address, computes a sum cast to a byte in 8 bits and uses the flags of one compared
-with 0. `tools/cbuild/sums.py` holds such a sum in `AX` with the macro `UNFOLDED(Sum)` of
-`types.h`. It remains in the source for a macro's parameter and a few loads. A Pascal table
-that starts at another index than 0 is indexed as `Ratings[Actor - 1]`; there Delphi, too, puts
-the difference into the address, and `tools/cbuild/based.py`, which lists these tables,
-passes it on as `(Ratings - 1)[Actor]`.
-
-A `TObject` is any object, or memory for `FreeMem`: a pointer in the C, 32 bits to Borland.
-Where a variable is passed as one, `Refresh(Form->Image)`, `tools/cbuild/objects.py` reads it as
-`*(TObject *)&Form->Image`, which Borland pushes from its place as Delphi does.
-
-A 16-bit variable compared with a field behind a pointer, `X < Self->Width`, is loaded
-into `AX` first, by the same module.
-
-Tables are indexed as `Map[X][Y]` and `Steps[Plane][Row][Column]`.
-Delphi computes the last index first and holds its offset in a register that the rest of
-the address and a 32-bit value to store leave free: `DX`, then `CX`, then `SI`.
-`tools/cbuild/cells.py` writes that with the macros `MAP_CELL`, `FAR_CELL` and
-`FAR_CELL3` of `types.h`, and `NEAR_CELL` for a table in the data segment. Constant
-indexes, addresses of cells, rows that call a routine, rows of bytes that divide, and
-near tables whose row is a word variable or that are stored to stay. A macro used with both
-constant and variable indexes counts as constant, hence `MENU_BOUND` beside
-`CONTROL_BOUND`. In a table whose address is in the frame of an enclosing routine
-(`ENCLOSING_VALUE`), Delphi scales the one index first, in `AX`. One `MAP_CELL` remains in the source,
-in a comparison that is never true and that Borland would drop.
-
-Lines under `#ifdef ENGLISH` are chosen before these expansions.
-
-Apart from `case` ranges the C is C89 (Borland C++ 3.1), so declarations open their block;
-`lint-c.sh` checks that with `-Wdeclaration-after-statement`. `tools/cbuild/translate.py` emits the same spelling.
-
-`tools/c_build.py` inlines the headers and compiles each file with Borland C++ 3.1
-(`-S -ml -p -2 -O- -r- -w-par`), rewrites the assembly with
-`tools/cbuild/asmopt.py`, assembles it with Open Watcom `wasm`, lengthens the forward
-jumps Delphi would (`tools/cbuild/reach.py`), patches it with `tools/cbuild/delphify.py`, and links the object into the Delphi build through
-`external` declarations and `{$L}`:
+`tools/c_build.py` inlines headers, compiles with Borland C++ 3.1 (`-S -ml -p -2 -O- -r- -w-par`), rewrites assembly (`tools/cbuild/asmopt.py`), assembles with Open Watcom `wasm`, lengthens Delphi forward jumps (`tools/cbuild/reach.py`), patches objects (`tools/cbuild/delphify.py`), and links via `external` + `{$L}`:
 
 ```sh
 uv run --frozen python tools/c_build.py            # build both EXEs, compare hashes
@@ -160,42 +42,14 @@ uv run --frozen python tools/cbuild/callees.py         # after --check: every ca
 tools/cbuild/lint-c.sh                                 # clang-format, cppcheck, and gcc in all three configurations
 ```
 
-`src/c/cppcheck.supp` lists, with reasons, the cppcheck findings the byte match
-requires (unused variables, word views of longs, a kept uninitialized read). gcc
-only type-checks the C (`-fsyntax-only`); the code runs only as the 16-bit
-build.
+`src/c/cppcheck.supp` documents byte-match-required suppressions (unused vars, word views of longs, kept uninitialized read). gcc only checks syntax (`-fsyntax-only`); code runs only as 16-bit.
 
-Delphi places linked code at the end of the unit's code segment, so each file
-must cover a suffix of its unit: routines in ascending `/* ADDRESS: MAIN ... */`
-order, ending at the unit's last routine. The object is staged as
-`C<UNIT[:7]>.INC` because rebrew's delphi16 stage copies no `.obj` siblings.
-A C name `Type__Method` is the object-file name `TYPE@METHOD`, so C can call
-and define Delphi methods (`Self` is the last parameter).
+Because Delphi places `{$L}` code at segment end, each C file covers a suffix of its unit in ascending `/* ADDRESS: MAIN ... */` order through the last routine, staged as `C<UNIT[:7]>.INC` (rebrew's delphi16 stage skips `.obj` siblings). `Type__Method` maps to object symbol `TYPE@METHOD` (`Self` is last param). Files compile twice (`-DENGLISH` second; German-only code sits under `#ifndef ENGLISH`).
 
-Each file is
-compiled twice, the second time with `-DENGLISH`; routines that are German-only
-in the Pascal sit under `#ifndef ENGLISH`.
+`#ifdef SPLICE` routines bypass DCC linking: in German builds, Pascal becomes an exact-size filler (BASM calls, C-only typed-constant reads, or Pascal bodies for code literals/class refs so smart linking retains them), and `tools/cbuild/link.py` writes C code and threads NE fixups; allowing System helpers and arbitrary placement (English keeps Pascal).
 
-Routines under `#ifdef SPLICE`
-skip the DCC link: in the German build their Pascal becomes a filler of the
-C code's exact size (BASM calls, reads of typed constants only C uses, a Pascal
-body for code-segment literals or game class references, so smart linking keeps what the Pascal kept), and
-`tools/cbuild/link.py` writes the C code into it and threads its fixups into
-the NE relocation chains, so they may call System helpers and sit anywhere in a
-unit (the English EXE keeps their Pascal).
+Full builds run `tools/cbuild/callees.py` first, failing unless every C call/data name matches the original target and relocated sites/jump tables match. Currently all 1267 routines across 36 units build from C with both EXEs matching (1187 linked, 80 spliced).
 
-First the full build runs
-`tools/cbuild/callees.py`, which fails unless every call and data name in the C
-resolves to the original's target and every routine's relocated sites and jump
-tables equal the original's. Currently all 1267 routines, in 36 units, build from
-C with both EXEs matching: 1187 are linked and 80 spliced into the built EXE.
+Limits: DCC rejects System standard routines as `EXTRN` (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`, `Random`: "Error 52: Invalid EXTRN definition"), string/file/LongInt helpers are unnamed, and constructors like `TBitmap.Create` fail identically (System methods like `TObject.Free` and cross-unit routines link); string-result functions use a different ABI.
 
-Known limits: DCC rejects every System
-standard routine as an EXTRN (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`,
-`Random`: "Error 52: Invalid EXTRN definition"), and string, file and LongInt
-helpers have no name at all, so a unit's C suffix stops at the first routine
-that uses one (constructors such as `TBitmap.Create` fail the same way; System methods such as `TObject.Free` and other units' routines
-link);
-string-result functions use a different calling convention.
-
-An earlier attempt at a mechanical Pascal-to-C transpile, in [experiments/p2c](../experiments/p2c), compiles no unit.
+An earlier mechanical transpile in [experiments/p2c](../experiments/p2c) compiles no unit.

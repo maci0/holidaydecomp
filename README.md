@@ -4,9 +4,7 @@
 
 # holidaydecomp
 
-The source code of **Holiday Island**, the 1996 resort-building game for Windows 3.1,
-reconstructed in Object Pascal. It builds the German and English originals byte for byte,
-and a version for modern screens with a two-player game on a LAN or over the internet.
+Object Pascal source reconstruction of **Holiday Island** (1996, Windows 3.1). Builds the German and English retail executables byte for byte, plus a modern-screen version with LAN and internet two-player play.
 
 [Play](docs/play.md) · [Build](#build) · [Documentation](docs/README.md) · [State machine atlas](https://maci0.github.io/holidaydecomp/) · [Changelog](CHANGELOG.md)
 
@@ -16,10 +14,7 @@ and a version for modern screens with a two-player game on a LAN or over the int
 
 ## Play
 
-Get the launcher for Windows or Linux from the
-[latest release](https://github.com/maci0/holidaydecomp/releases/latest). It installs the
-game from your original CD or its ISO image, or downloads the free assets if you have neither.
-[Install and play](docs/play.md) explains each step, including two-player games.
+Download the Windows or Linux launcher from the [latest release](https://github.com/maci0/holidaydecomp/releases/latest) to install from your original CD/ISO or download the free assets. See [Install and play](docs/play.md) for setup and two-player play.
 
 ![The launcher's Play page](launcher/native.png)
 
@@ -29,26 +24,24 @@ game from your original CD or its ISO image, or downloads the free assets if you
 
 | Executable | What it is | Build |
 | --- | --- | --- |
-| `HOLIDAY32HD.EXE` | The enhanced 32-bit game, with all options in the launcher | `make win32` |
-| `HOLIDAY32.EXE` (German), `HOLIDAY32E.EXE` (English) | The originals compiled for Win32, with no options or fixes. Each needs the original CD of its language. | `make win32` |
-| `HOLIDAYHD.EXE` | The 16-bit HD game, without LAN | `make hd` |
-| `HOLIDAY.EXE` (German), `HOLIDAYE.EXE` (English) | The originals, byte-identical to retail | `make build`, `./build.sh english` |
+| `HOLIDAY32HD.EXE` | Enhanced 32-bit game with all launcher options | `make win32` |
+| `HOLIDAY32.EXE` (German), `HOLIDAY32E.EXE` (English) | Retail editions compiled for Win32 without options or fixes; each requires its language's original CD | `make win32` |
+| `HOLIDAYHD.EXE` | 16-bit HD game without LAN | `make hd` |
+| `HOLIDAY.EXE` (German), `HOLIDAYE.EXE` (English) | Retail originals, byte-identical | `make build`, `./build.sh english` |
 
 `HOLIDAY32HD.EXE` adds:
 
-- any window size up to 8K, with separate interface and map scales
-- 24-bit or indexed graphics, in German and English
-- games for two players, on a LAN or over the internet
-- VSync, a frame limit and optional terrain fixes
+- window sizes up to 8K with separate interface and map scales
+- 24-bit or indexed graphics in German and English
+- two-player games over LAN or internet
+- VSync, frame limit and optional terrain fixes
 
-The 32-bit versions are experimental: gameplay and saves are not fully tested.
-All versions come from [one Pascal source tree](src/main).
+Win32 builds are experimental: gameplay and saves are not fully tested.
+All versions build from [one Pascal source tree](src/main).
 
 ## Status
 
-Both retail executables match completely. The graphs show how much of the code is verified
-function by function; [measurement](docs/measurement.md#status-graphs) explains them and
-[STATUS.md](STATUS.md) has the numbers. Naming and annotations are still improving.
+Both retail executables match completely. The graphs show function-by-function verification ([measurement](docs/measurement.md#status-graphs), [STATUS.md](STATUS.md)). Naming and annotations remain in progress.
 
 ![Code accounting, function verdicts and packaged-file equality for the German and English targets](assets/reconstruction-status.svg)
 
@@ -56,8 +49,7 @@ function by function; [measurement](docs/measurement.md#status-graphs) explains 
 
 ## Build
 
-You need Linux x86-64, Git, GNU Make, uv 0.14.0 and Docker. No original game file is
-needed to build the originals:
+Requires Linux x86-64, Git, GNU Make, uv 0.14.0 and Docker. No original game file is needed to build the retail editions:
 
 ```sh
 git clone https://github.com/maci0/holidaydecomp.git
@@ -69,23 +61,18 @@ make build                  # dist/HOLIDAY.EXE
 ./build.sh english          # dist/HOLIDAYE.EXE
 ```
 
-The [build guide](docs/build.md) has the expected hashes and the HD, Win32 and launcher
-builds, which need more tools. The game's code also [builds from C](docs/c-build.md) to the
-same bytes. To run a 16-bit original, [extract the assets](docs/assets.md) from your CD and
-[assemble a game directory](docs/install.md).
+See [build guide](docs/build.md) for expected hashes and HD, Win32 and launcher builds (which require additional tools). The game code also [builds from C](docs/c-build.md) to identical bytes. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
 
 ## Contribute
 
-Edit the Pascal in [src/main](src/main), then rebuild both originals and compare them.
-[src/data](src/data) holds the initial data, [src/forms](src/forms/README.md) the forms,
-[src/runtime](src/runtime) the runtime library, [src/c](src/c) the C sources and
-[tools](tools) the build and analysis scripts.
+Edit Pascal in [src/main](src/main), then rebuild and compare both retail editions.
+[src/data](src/data) holds initial data, [src/forms](src/forms/README.md) forms,
+[src/runtime](src/runtime) the runtime library, [src/c](src/c) C sources and
+[tools](tools) build/analysis scripts.
 
 ```sh
 make check
 make docs-check
 ```
 
-Start with [current work](docs/TODO.md), the [source layout](docs/source-layout.md) and the
-[project rules](AGENTS.md). Original game files, graphics and compilers do not belong in
-this repository.
+Start with [current work](docs/TODO.md), [source layout](docs/source-layout.md) and [project rules](AGENTS.md). Do not commit original game files, graphics or compilers.

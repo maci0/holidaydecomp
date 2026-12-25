@@ -1,19 +1,8 @@
 #!/usr/bin/env python3
-"""The reversal worklist: every discovered procedure with what is known.
-
-Writes `docs/worklist.csv`, one row per procedure: where it is, how big, which
-frame form it opens with, whether a method table names it, how many calls it
-makes and receives, and whether any document already discusses it.  The last
-column is what makes the file useful: it is how much of the program is still
-unread (13 of 1306 when this was written).
-
-Sizes and the row set come from the reviewed inventory
-(`src/main/function_structure.json`): a reviewed extent merge folds a tail
-into its head there, so this file follows the reviewed boundary rather than
-the raw prologue table, and the other columns stay discovery's.
+"""Write `docs/worklist.csv`: one row per procedure (location, reviewed size from `src/main/function_structure.json`, frame form, method-table name, call counts, doc coverage; 13 of 1306 unread initially).
 
     python3 tools/worklist.py            # write
-    python3 tools/worklist.py --check    # fail if the file is stale
+    python3 tools/worklist.py --check    # fail if stale
 """
 
 from __future__ import annotations
@@ -63,31 +52,9 @@ def documented_offsets() -> str:
 
 
 def described_pairs() -> set[tuple[int, int]]:
-    """Every `<segment>:0x<offset>` a document mentions **outside a table row**.
+    """Every `<segment>:0x<offset>` cited outside Markdown table rows (stricter than `documented`, which counts 475 table-only procs; 380 in `docs/segment-map.md`; `docs/roadmap.md` publishes both).
 
-    The worklist's `documented` column means "the address appears somewhere", and a
-    per-segment size dump counts. That is the right test for "has anyone written this
-    address down", and the wrong one for "is its behaviour described": 475 of the 1306
-    procedures appear only inside tables, 380 of them only in `docs/segment-map.md`'s
-    dumps, which give size, frame and call counts. This is the stricter set, and
-    `docs/roadmap.md` publishes both so the difference is visible.
-
-    **The count is wrong in both directions, and each has a measured cause.**
-
-    * It over-counts, because **citing a procedure marks it described**: a section that names
-      the callers and callees of the procedure it is about counts all of them, so writing up
-      `14:0x16B7` and `16:0x145F` moved this set by 7 rather than 2.
-    * It under-counts, because a routine can be read and written about **without its address
-      ever appearing in prose**. Measured 2026-10-17: **12 of the ledger's 114 byte-exact
-      entries** have their address only in table rows, so they read as table-only although
-      their bodies are recovered source in a probe. `0:0x3E0D`, the map cell accessor, is the
-      shape of the other side: `docs/map-layer.md` describes it in prose *and* names it in a
-      list of readers, so it is credited, while a routine described the same way without a
-      list would not be.
-
-    The number is therefore neither a floor nor a ceiling for "has anyone read this". It is a
-    measure of *how many procedure addresses appear in a sentence*, which is what
-    `docs/worklist.csv` can check mechanically.
+    Mechanical proxy only: over-counts cited callers/callees (e.g. `14:0x16B7`/`16:0x145F` moved count by 7, not 2) and under-counts prose-described routines whose addresses sit only in tables (2026-10-17: 12 of 114 byte-exact entries; cf. `0:0x3E0D` in `docs/map-layer.md`).
     """
     pairs: set[tuple[int, int]] = set()
     for path in (ROOT / "docs").glob("*.md"):
@@ -107,14 +74,7 @@ def described_pairs() -> set[tuple[int, int]]:
 
 
 def documented_pairs() -> set[tuple[int, int]]:
-    """Every `<segment>:0x<offset>` a document mentions, as (segment, offset).
-
-    Comparing numbers rather than spellings matters: `{offset:#06x}` drops leading
-    zeros, so the blob this used to search held `21:0x2` and a document that wrote
-    `21:0x0002` — the natural spelling — never matched, and a procedure the reversal
-    had already read stayed on the worklist. Round 455 found it on `21:0x0002`,
-    which `docs/segment-map.md` describes as a hand-lifted procedure.
-    """
+    """Numeric `(segment, offset)` pairs cited in docs (avoids `{offset:#06x}` zero-padding mismatches like `21:0x2` vs `21:0x0002` in `docs/segment-map.md`, round 455)."""
     pairs: set[tuple[int, int]] = set()
     for match in re.finditer(r"\b(\d{1,2}):0x([0-9a-f]{1,4})\b", documented_offsets()):
         pairs.add((int(match.group(1)), int(match.group(2), 16)))

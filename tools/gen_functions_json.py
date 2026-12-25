@@ -1,39 +1,12 @@
 #!/usr/bin/env python3
-"""gen_functions_json.py — write the function inventory rebrew expects.
+"""gen_functions_json.py: translate `tools/decompile.py`'s 1306-procedure inventory (`docs/worklist.csv`) into `src/<target>/function_structure.json` for `rebrew recommend`/`rebrew intake`.
 
-`rebrew recommend` refuses to advise this project: *"No function inventory (needed
-here) — run `rebrew intake` first"*.  Intake would run a discoverer over the binary and
-write `src/<target>/function_structure.json`, but a Delphi 1 NE image is not what those
-discoverers are built for — this project already has its own inventory, the 1306
-procedures `tools/decompile.py` finds from the image's prologue table, and it is the
-one `docs/worklist.csv` is derived from.
+* VA: `segment * 0x10000 + offset` (e.g. seg 7, `0x3AC` -> `MAIN.0x000703ac` in `src/rebrew-functions.toml`).
+* Names: `func_<va:08x>` (e.g. `func_000703ac`; no invented names).
+* Size: prologue-table span to next procedure.
+* Scope: program segments 0-24 only (excludes VCL 25-33 and data 34).
 
-So the inventory is translated rather than rediscovered:
-
-* **VA model.** Rebrew linearises a 16-bit segment and offset as `segment * 0x10000 +
-  offset`.  The two rows already in `src/rebrew-functions.toml` confirm it: segment 7,
-  offset `0x3AC` is stored as `MAIN.0x000703ac`.
-* **Names.** `func_<va:08x>` — the same shape the existing rows use
-  (`func_000703ac`), because the original's identifiers are not in the image and a
-  name invented per procedure would read as recovered source.
-* **Size.** The prologue table's span to the next procedure, the same number
-  `docs/worklist.csv` reports.
-
-Only the program segments (0-24) are inventoried: segments 25-33 are the linked VCL
-library and segment 34 is data, so a "function" there is not this project's reversing
-target.
-
-**Reviewed merges.** `rebrew binary repair-extents --merge <head>=<tail>` folds a
-false boundary into its neighbour and writes `extent_history` into the head row;
-the next regeneration would discard that edit because every size above comes from
-the prologue table. The applied extent repairs live in
-`src/main/function_merges.toml` instead: each run rebuilds the same rows (head
-size, folded tail removed, one history event carrying this image's sha256), so
-regeneration cannot silently undo a reviewed extent. Two block kinds: `[[merge]]`
-for a fold (head, tail, old and new sizes) and `[[span]]` for a pure
-end-correction (va, old and new size, the `repair-extents 0xVA=SIZE` form).
-After applying either, append its block there with the recording time and a
-reason naming the command and its receipt.
+Reviewed extent repairs (`rebrew binary repair-extents --merge <head>=<tail>` or `repair-extents 0xVA=SIZE`) live in `src/main/function_merges.toml` as `[[merge]]` (head, tail, old/new sizes) and `[[span]]` (va, old/new size) blocks with timestamp, command and receipt so regeneration replays `extent_history` + sha256 deterministically.
 """
 
 from __future__ import annotations

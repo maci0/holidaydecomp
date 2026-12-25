@@ -1,23 +1,8 @@
 #!/usr/bin/env python3
-"""rtl_helper_probe.py — which System helper a Pascal construct compiles to.
+"""rtl_helper_probe.py: compile minimal Pascal probes in `tools/probes/rtl_helpers/` (one dir per probe for 8.3 staging) and match original segment 33 System helpers (`docs/system-helpers.md`) by body bytes.
 
-`docs/system-helpers.md` named the game's System helpers by reading segment 33: a
-body that loads a length byte, stores it and `rep movsb`s the characters is a
-string copy, and a variant that clamps the length first is a bounded copy. Reading
-tells you what a routine *does*; it cannot tell you which source construct the
-compiler emits it for, and that is the half that names it.
-
-This compiles a minimal probe for each construct and reports which System routine
-the compiler calls, identified by matching the original's routine bodies inside the
-probe. The DCU compiled both images, so a body that matches byte for byte is the
-same routine — and the call site's position in the probe's source is the construct.
-
-    python3 tools/rtl_helper_probe.py             # build the probes and report
+    python3 tools/rtl_helper_probe.py             # build probes and report
     python3 tools/rtl_helper_probe.py --json
-
-The probes live in `tools/probes/rtl_helpers/`, each in its own directory: a build
-stages every sibling of the source, so a shared directory makes the build refuse
-when one sibling's basename is not 8.3-safe.
 """
 
 from __future__ import annotations
@@ -69,15 +54,7 @@ def extent(data: bytes, offset: int) -> bytes:
 
 
 def matches(a: bytes, b: bytes) -> tuple[bool, list[int]]:
-    """Do two routine bodies agree, allowing one patched **word** to differ?
-
-    The arithmetic helpers test the CPU-detection byte at a DGROUP address, which is
-    `14 4a` in the original and `70 00` in a probe: two adjacent bytes. An exact
-    signature therefore misses every routine that reads a global. Allowing *any* two
-    differing bytes is too loose — a 25-byte body then matches a dozen unrelated
-    helpers that share a prologue — so the difference has to be exactly one adjacent
-    pair, which is what a patched operand looks like.
-    """
+    """Compare two bodies allowing at most one adjacent differing word (e.g. DGROUP CPU-flag `14 4a` vs `70 00`; non-adjacent 2-byte diffs rejected to avoid false matches across 25-byte helpers)."""
     differing = [index for index, (x, y) in enumerate(zip(a, b)) if x != y]
     if not differing:
         return True, []

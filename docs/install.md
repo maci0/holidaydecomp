@@ -1,15 +1,8 @@
 # Assemble a German game directory
 
-To play the 32-bit HD game from a CD, ISO image or free assets, follow
-[Install and play](play.md). The steps below assemble the 16-bit
-retail edition and unmodified media folders.
+For the 32-bit HD game (CD, ISO or free assets), see [Install and play](play.md). Steps below assemble the 16-bit retail German edition with unmodified media.
 
-On the [Linux build host](../README.md), build the German edition for packaged
-`dist/HOLIDAY.EXE`. Supply German game media and verified `WAVEMIX.DLL` from a
-local installed copy. ISO extraction requires `bsdtar`.
-
-From the repository root, replace the CD image and vendor runtime paths with
-your own. Choose a new or empty installation directory whose parent exists.
+On the [Linux build host](../README.md), build `dist/HOLIDAY.EXE` and supply German media plus verified `WAVEMIX.DLL` from a local install (`bsdtar` required for ISO input). Choose a new or empty destination whose parent exists:
 
 ```sh
 uv run --frozen --no-sync python tools/extract_assets.py /path/to/german-cd.iso \
@@ -18,21 +11,9 @@ uv run --frozen --no-sync python tools/install_game.py output/holiday \
   --manifest output/german-assets/manifest.json
 ```
 
-The extractor also accepts a directory containing the German CD files. For an
-asset-only manifest, pass `--wavemix /path/to/WAVEMIX.DLL` to the installer.
-Provide the original vendor DLL with SHA-256
-`bccd6ea5572138fc267899449f9dd6373a4d7768fe5f45ba075092ec24cc46c6`.
-It is the game's only non-Windows DLL dependency. A different EXE location can
-be selected with `--exe`.
+The extractor also accepts a German CD directory. For an asset-only manifest, pass `--wavemix /path/to/WAVEMIX.DLL` (required vendor SHA-256 `bccd6ea5572138fc267899449f9dd6373a4d7768fe5f45ba075092ec24cc46c6`, the only non-Windows DLL dependency); `--exe` selects a custom EXE path.
 
-The installer validates the packaged executable, runtime and copied asset
-hashes, checks required startup media, and preserves each native filename.
-The finished directory contains `HOLIDAY.EXE`, `WAVEMIX.DLL`, native assets and
-`setup.dat`. Decoder companions and extraction reports stay in the asset
-bundle. The installer rejects nonempty destinations, overlapping input paths,
-symlinks and unsafe manifest paths.
-
-`setup.dat` uses DOS line endings and the following choices.
+The installer verifies EXE, runtime and asset hashes, checks required startup media, preserves native filenames, and rejects nonempty destinations, overlapping paths, symlinks and unsafe manifest paths. Output contains `HOLIDAY.EXE`, `WAVEMIX.DLL`, native assets and CRLF `setup.dat` (companions and reports stay in the asset bundle):
 
 ```text
 .\
@@ -42,32 +23,17 @@ H
 H
 ```
 
-These choices resolve the directories relative to the working directory,
-including high-quality movies and wave audio. Use the installed directory as
-the working directory in a compatible Win16 environment. Assembly does not
-launch the game or change the host system.
-
-The available German CD cannot supply the English build's speech directories,
-additional ending movies or Upgrade resources such as `DATWIN1D.BMP`. The
-installer reports this limitation when given the English EXE.
+This resolves paths relative to the working directory with high-quality movies and wave audio. Run from the installed directory in a Win16-compatible environment; assembly neither launches the game nor alters the host. The German CD lacks English speech directories, extra ending movies and Upgrade resources (e.g. `DATWIN1D.BMP`); the installer flags this for an English EXE.
 
 ## Assemble a German Win32 HD directory
 
-Build `dist/HOLIDAY32HD.EXE` with `make win32`. Copy it and a compatible
-[PE32 WaveMix runtime](build.md#build-holiday-island-hd) into a writable
-directory with these unmodified German CD directories.
+Build `dist/HOLIDAY32HD.EXE` via `make win32`. Copy it and a compatible [PE32 WaveMix runtime](build.md#build-holiday-island-hd) into a writable directory with unmodified German CD folders:
 
 ```text
 DATA FILMHI FILMLO GRAFIK MAPS MUSIK SOUND SOUNDLO
 SPRADEU1 SPRADEU2 SPRADEU3 SZENARIO TEXTE
 ```
 
-Keep the retail `TEXTE` name and use the CRLF `setup.dat` above. Start from
-this directory with `/de`. The same EXE accepts `/en` in an English install.
-An existing bilingual installation with `Deutsch/START.TXT` keeps its
-twelve-scenario layout.
+Keep `TEXTE` and the CRLF `setup.dat` above; launch from this directory with `/de` (`/en` for an English install). Bilingual installs with `Deutsch/START.TXT` keep the twelve-scenario layout.
 
-For roughly 720p, use `/de /size=1280x720 /scale=1 /mapscale=1`. The separate
-scenario chooser is 500×334 at scale 1. If the reported desktop leaves too
-little space, try `/size=1152x648`. The in-game **Musik** checkbox controls
-MIDI playback. AVI audio can play with music disabled.
+For ~720p, pass `/de /size=1280x720 /scale=1 /mapscale=1` (scenario chooser is 500×334 at scale 1; try `/size=1152x648` if desktop space is tight). The in-game **Musik** checkbox controls MIDI; AVI audio can still play with music off.

@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""resolve_placeholder.py — resolve `lcall 0xFFFF:0` sites through the NE relocation table.
+"""resolve_placeholder.py: resolve decoded `lcall 0xFFFF:0` (`9A FF FF 00 00`) sites via NE relocation `target`/`addend`.
 
-Before relocation a far call inside the image is written `9A FF FF 00 00` — the offset half is
-`0xFFFF` and the segment half zero. The linker replaces both halves from a relocation record, so
-the record's `target` (a segment number) and `addend` (an offset) are the call's real destination.
+Original: 347 decoded `lcall` sites with `FFFF` offset (matching `decompile.relocation_form`), 180 resolved, 167 unresolved (open). Decoded instructions only (raw byte scans hit operands without records at `offset + 1`).
 
-    Measured on the original: **347 decoded `lcall` sites** carry an `FFFF` offset half — the same
-    347 that `decompile.relocation_form` reports — of which **180 resolve** to a target and offset
-    and **167 do not**. The residual 167 is an open item, not a solved one. Sites come from decoded
-    instructions rather than a byte scan; a scan also finds the pattern inside operands, where it has
-    no record at `offset + 1`.
-
-    python3 tools/resolve_placeholder.py            # every site, with its destination
+    python3 tools/resolve_placeholder.py            # every site with destination
     python3 tools/resolve_placeholder.py --count     # totals only
 """
 
@@ -36,14 +28,7 @@ PLACEHOLDER = b"\x9a\xff\xff"
 
 
 def sites(image=None) -> list[tuple[int, int, tuple[int, int, int, int, int, int] | None]]:
-    """Every unresolved far-call site as `(segment, offset, record or None)`.
-
-    The sites are **decoded `lcall` instructions**, not a byte scan. A scan finds the same pattern
-    wherever it occurs — including inside another instruction's operand — and a pattern that is not
-    an instruction start has no relocation record at `offset + 1`, which is how a byte scan came to
-    report 194 resolutions where `decompile.relocation_form` accounts for 347. Enumerating the
-    decoded calls is what the two instruments can agree on.
-    """
+    """Decoded unresolved `lcall` sites as `(segment, offset, record or None)` (decoded only: raw byte scans misreport 194 vs `decompile.relocation_form`'s 347 due to mid-operand matches lacking records at `offset + 1`)."""
     image = image or decompile.Image(ORIGINAL)
     by_site = {(record[0], record[3], record[1]): record
                for record in decompile.relocation_records(image)}

@@ -1,28 +1,19 @@
-"""Play the same mission in two builds of the game and compare the simulation state after every tick.
+"""Replay a scripted mission in one or two builds and compare per-tick saved state (one EXE records only).
 
     uv run --frozen python tools/mission/replay.py --game DIR --out DIR SCRIPT A/HOLIDAY.EXE [B/HOLIDAY.EXE]
 
-One EXE alone is recorded without a comparison, which is enough while writing a script.
+Build test EXEs with build.py first; DIR is a matching-language install (copied unmodified). Runs each build under offline Wine 8.0 in Docker on 640x480 Xvfb. REPLAY.PAS drives animation/auction timers from one tick counter, injects window messages, answers cursor queries, and dumps save sections + RandSeed per tick (deterministic across host speeds). A sibling WAVEMIX.DLL overrides the install's (required for Win32).
 
-Build the test copies with build.py first. DIR is an installed game of the same language (copied, not changed). Each build
-runs under Wine 8.0 in its own container without a network, on its own 640x480 Xvfb display. REPLAY.PAS in the
-test copy drives the animation and auction timers from one tick count, so auctions take ticks too. It sends the
-script's input as window messages at the given ticks, answers the game's questions for the pointer position, and
-writes the sections of a saved game plus RandSeed after each tick. So the speed of the machine changes how long a
-run takes, not what it does. A WAVEMIX.DLL beside an EXE replaces the game's own (the Win32 build needs a 32-bit
-one).
-
-Script lines, `#` starts a comment:
-    menu X Y                          before the mission: click at this screen position in the start window
-    TICK click CLASS X Y              press at TICK, release at TICK + 1, in client coordinates of that form
+Script commands (`#` comments; CLASS = Pascal form class e.g. THauptschirm; ticks non-decreasing):
+    menu X Y                          start-window screen click before mission
+    TICK click CLASS X Y              press at TICK, release at TICK + 1 (form client coords)
     TICK down|drag|move|up CLASS X Y
-    TICK center X Y                   put this map tile into the middle of the main window
-    TICK place X Y HEIGHT             use the selected map tool on this map tile, which has this ground height
+    TICK center X Y                   center map tile in main window
+    TICK place X Y HEIGHT             apply selected map tool at tile/height
     TICK key CLASS CODE               Windows virtual key code
-    TICK shot NAME                    screenshot, up to 60 ticks later
-    TICK auctions leave|attend        close every auction one tick after it opens (attend is the default)
-    TICK end [won|lost]               last tick; the ending window must then show this outcome
-CLASS is the form's Pascal class, e.g. THauptschirm. Ticks must not decrease.
+    TICK shot NAME                    screenshot (up to 60 ticks later)
+    TICK auctions leave|attend        auto-close auctions 1 tick after open (default: attend)
+    TICK end [won|lost]               final tick; assert ending outcome
 """
 
 from __future__ import annotations

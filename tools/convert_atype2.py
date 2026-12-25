@@ -1,33 +1,13 @@
 #!/usr/bin/env python3
-"""convert_atype2.py — rewrite internal far fixups into the original's record form.
+"""convert_atype2.py: convert internal `(3, 0)` far fixups to reference `(2, 0)` form (`.scratch/decode-far-segment-words.md` section 5: `rtype = 0`, 1-based `target`, `addend = 0`).
 
-Rule 2 of the emission (`.scratch/decode-far-segment-words.md` section 5): one
-atype-2 record per chain, `rtype = 0`, `target =` the callee segment 1-based,
-`addend = 0`. Our toolchain writes the same information as an atype-3 record
-with the callee's offset in the addend, because the operand carries
-`FFFF 0000` instead of the offset.
+NE fixup records are fixed 8-byte `<BBHHH>` entries (`ne_analysis.fixups` `count * 8`; `.scratch/verify_record_layout.py` confirms `9A` alignment: 734/928 vs 80 in rebuild, 22/36 vs 2 in reference), so converting in place changes no sizes or counts. Leaves imports (`rtype = 1`) and other atypes untouched; writes a copy.
 
-What the conversion changes, measured rather than assumed: NE fixup records here
-are a **fixed eight bytes** (`<BBHHH>`, the stride `ne_analysis.fixups` reads and
-bounds with `count * 8`), and a two-byte addend field sits in every record. So an
-internal `(3, 0)` record becomes `(2, 0)` by rewriting its atype byte and zeroing
-the addend: **nothing shifts, no count changes, no record moves**, and the block
-keeps its length. `.scratch/verify_record_layout.py` discriminates the fixed
-stride from a spec-shaped variable one by asking which reading puts record
-operands on `9A` far calls: 734 of 928 against 80 in this rebuild, 22 of 36
-against 2 in the reference.
-
-Run it last: `tools/emit_chains.py` reads every addend, and
-`tools/prune_chain_records.py` looks each site up at the operand position this
-tool then moves:
-
+Run last (after `tools/emit_chains.py` reads addends and `tools/prune_chain_records.py` matches pre-shift offsets):
     python3 tools/emit_chains.py bin/main/HOLIDAY.EXE build/chained.exe
     python3 tools/prune_chain_records.py build/chained.exe build/pruned.exe
     python3 tools/convert_atype2.py build/pruned.exe build/final.exe
     uv run --frozen python tools/convert_atype2.py build/pruned.exe build/final.exe --score
-
-Import records (`rtype = 1`) keep atype 3 in the reference as well, and every
-other atype is left alone. The tool writes a copy; it never edits its input.
 """
 
 from __future__ import annotations
@@ -51,16 +31,7 @@ RECORD_SIZE = 8
 
 
 def convert(image: NeImage) -> tuple[bytearray, dict]:
-    """Return the image with internal atype-3 records converted, and what changed.
-
-    An atype-3 record patches the four-byte far pointer starting at its source
-    offset, so ours sit at the operand (`site + 1`) and carry the callee's
-    offset in the addend. The reference's atype-2 records on far calls sit at
-    the **segment word** (`site + 3`; `.scratch/verify_record_layout.py` checks
-    `offset - 3` against the `9A`), so a converted record moves its source
-    offset by two as well: without that the loader would write the selector
-    over the callee's offset instead of over the segment word.
-    """
+    """Convert internal atype-3 records (`site + 1`, with addend) to atype-2 (`site + 3`, zero addend; `.scratch/verify_record_layout.py` checks `offset - 3` against `9A`) so the loader patches the segment word rather than the callee offset."""
     out = bytearray(image.data)
     converted = imports_kept = records = 0
     segments = 0

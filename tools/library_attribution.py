@@ -1,34 +1,15 @@
 #!/usr/bin/env python3
-"""library_attribution.py — how much of the library-call claim is measured.
+"""library_attribution.py: audit `tools/library_calls.py` (81 funcs: 52 present, 29 missing; 30-missing transitive reach).
 
-`tools/library_calls.py` reports 81 distinct library functions (52 present, 29
-missing). That attribution rests on `decompile.resolved_targets()`, whose rule
-is *a callee offset with exactly one credible entry point in the whole image*.
-This tool separates what the rule measures from what it assumes:
-
-    python3 tools/library_attribution.py            # the census
+    python3 tools/library_attribution.py            # census
     python3 tools/library_attribution.py --json     # structured
 
-For every callee offset that resolves to a **library** segment (25-33) it
-records the body behind the offset (its length and a digest), whether that
-body's bytes appear in the rebuild at all, and — the part the presence test
-cannot see — whether the body carries far calls of its own. A library routine
-whose body calls further routines is one the *rebuild* cannot supply by
-linking more of the same DCUs: the game reaches it, it reaches the rest, and
-the reachability is transitive. That is the lever the 30-missing list has been
-missing, and it is measured here rather than argued.
+For every callee offset uniquely resolved by `decompile.resolved_targets()` to library segments 25-33, records body length/digest, rebuild presence, and outbound far calls (transitive library pull-in).
 
-Both numbers are bounds, and the tool says which way each errs:
-
-* only offsets with **one** candidate are attributed, so an offset that two
-  library segments both look like is counted nowhere (under-count);
-* "present" is a 16-byte window test, so a body shorter than 16 bytes is
-  counted separately rather than guessed (under-count);
-* a body is read to its first return, so a routine with several returns is
-  measured short (its call count is a floor);
-* 64 bytes is the cap: it is past the prologue of every attributed routine, and
-  a longer cap only reaches into the routine that follows, which would credit
-  this one with calls it does not make.
+Bounds:
+* unique-candidate offsets only (under-counts ambiguous offsets);
+* 16-byte window test (bodies < 16 bytes counted separately);
+* read to first return, 64-byte cap (call counts are floors; prevents bleeding into next routine).
 """
 
 from __future__ import annotations

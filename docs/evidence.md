@@ -1,30 +1,30 @@
 # Evidence rules
 
-Record claim, inputs, scope and receipt. Confidence labels aid reading. See [comparison terms](measurement.md) and [managed verification state](workflow.md).
+Record claim, inputs, scope and receipt. See [comparison terms](measurement.md) and [managed verification state](workflow.md).
 
 ## Confidence vocabulary
 
 | Label | Meaning |
 | --- | --- |
 | Observation | Directly read from a named artifact or source revision. |
-| Inference | A proposed meaning or ownership consistent with observations. |
-| Candidate | Source exists; complete semantics or native byte agreement is not established. |
-| Reproduced | The named check was rerun with recorded inputs and produced the stated result. |
-| Rejected | A bounded hypothesis failed its stated check; this is not a proof that every spelling fails. |
-| Unresolved | Required evidence or a unique interpretation is still missing. |
+| Inference | Proposed meaning or ownership consistent with observations. |
+| Candidate | Source exists; complete semantics or native byte agreement unestablished. |
+| Reproduced | Named check rerun with recorded inputs produced the stated result. |
+| Rejected | Bounded hypothesis failed its stated check; does not prove every spelling fails. |
+| Unresolved | Required evidence or unique interpretation still missing. |
 
-Native offsets, field widths and form wiring can be observations while names and original source ownership remain inferred. Never collapse those into one claim.
+Native offsets, field widths and form wiring may be observations while names and original ownership remain inferred; never collapse them into one claim.
 
-Source existence or candidate coverage is not actual emitted linkage. Report a body's linkage as unverified until checked, and state window overlap separately from percent decompiled.
+Source existence or candidate coverage is not emitted linkage. Report linkage as unverified until checked, and keep window overlap separate from percent decompiled.
 
 ## A useful receipt
 
-Record target/reference hash, native identity and extent, source revision/fingerprint, toolchain and switches, exact command, result and remaining differences. For a masked comparison, identify every excluded operand and the evidence for its binding. For a semantic claim, state the modeled inputs, bounds and unmodeled calls.
+Record target/reference hash, native identity/extent, source revision/fingerprint, toolchain/switches, exact command, result and remaining differences. For masked comparisons, list every excluded operand and its binding evidence. For semantic claims, state modeled inputs, bounds and unmodeled calls.
 
-The [comment-syntax receipt](evidence/comment-syntax.json) is a small example with a failing syntax control and a successful compatible control. The [status receipt](../status.json) records current build fingerprints and overlap; the [native tests](../tools/test_native_recovery.py) encode selected independently checked contracts.
+Examples: [comment-syntax receipt](evidence/comment-syntax.json) (failing and passing controls), [status receipt](../status.json) (build fingerprints and overlap), and [native tests](../tools/test_native_recovery.py) (independently checked contracts).
 
 ## Historical evidence
 
-An old notebook entry is a claim made at that revision. A private probe receipt that is no longer available cannot be described as freshly reproduced. Preserve corrections as new entries in [provenance](provenance.md) and retain the original wording in the private history if needed.
+Old notebook entries apply only to their revision; unavailable private probe receipts cannot be called freshly reproduced. Record corrections as new [provenance](provenance.md) entries.
 
-Do not transplant archived overlap totals or EXACT labels into today's [function store](../rebrew-functions.toml). Current verified state comes from the corresponding Rebrew matching/verification workflow.
+Never transplant archived overlap totals or EXACT labels into [rebrew-functions.toml](../rebrew-functions.toml); current verified state comes from the Rebrew matching/verification workflow.

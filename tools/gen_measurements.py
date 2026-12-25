@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the measurement caches from the original bytes, deterministically.
-
-The caches under `build/` are what the documents and the tests quote, and six of them
-were written by ad-hoc scripts in earlier rounds: changing the extraction changes their
-values and there was no way to rebuild them, which is why the `retf imm16` range fix
-(round 405) could not land. This tool is that way back. One cache at a time, each
-function computing its cache from the image rather than from the previous file, and each
-cache labelled with the epilogue mode it was measured in.
+"""Deterministically regenerate `build/<name>.json` measurement caches from original bytes (replacing six ad-hoc scripts so extraction fixes like round 405 `retf imm16` can rebuild them), labelled with epilogue mode.
 
     python3 tools/gen_measurements.py small-families            # writes build/<name>.json
     python3 tools/gen_measurements.py small-families --mode whole --check
@@ -35,12 +28,7 @@ def image_key(image: decompile.Image) -> str:
 
 
 def small_families(image: decompile.Image) -> dict:
-    """Size groups below the 50-byte floor, and how the family count moves with it.
-
-    `by_floor` is `len(family_diff.families(image, floor, 3))` — the number of
-    near-identical groups at each floor. `small` is the same call at the 12-byte floor
-    restricted to sizes below 50: 36 groups, exactly as round 378 measured them.
-    """
+    """Size groups below 50 bytes: `by_floor` = `len(family_diff.families(image, floor, 3))`; `small` = 12-byte floor restricted to < 50 (36 groups, round 378)."""
     floors = (50, 30, 20, 12)
     by_floor = {str(floor): len(family_diff.families(image, floor, 3)) for floor in floors}
     small = {
@@ -52,17 +40,7 @@ def small_families(image: decompile.Image) -> dict:
 
 
 def family_signature(image: decompile.Image) -> dict:
-    """How many same-size families share one profile signature. The answer is none.
-
-    A "family" is a set of procedures of one size (at least 50 bytes) with three to
-    twelve members; a signature is the sorted call targets, strides, fields and globals
-    of a profile. The point of the measurement is negative: the constant that varies
-    between template instantiations appears as an *operand*, not as a callee, so no
-    family groups by signature.
-
-    This scan profiles every member of every such family and takes minutes, which is why
-    its answer is cached at all.
-    """
+    """Count same-size families (>= 50 bytes, 3–12 members) sharing one sorted `(calls, strides, fields, globals)` signature (answer: none; template differences sit in operands, not callees; cached because full profiling takes minutes)."""
     import collections
 
     import profile_proc
@@ -97,12 +75,7 @@ def family_signature(image: decompile.Image) -> dict:
 
 
 def coordinator_census(image: decompile.Image) -> dict:
-    """How many distinct program units each procedure reaches, as a histogram.
-
-    A procedure's reach is the number of distinct *other* program units its calls
-    resolve to — the measure round 351 got wrong (it reported a 19-unit hub that was a
-    tail artefact) and round 380 corrected to 8.
-    """
+    """Histogram of distinct *other* program units each procedure reaches (round 351 reported 19 due to a tail artefact; round 380 corrected max to 8)."""
     import collections
 
     import profile_proc
@@ -137,12 +110,7 @@ def coordinator_census(image: decompile.Image) -> dict:
 
 
 def fan_density(image: decompile.Image) -> dict:
-    """How much of each procedure is calls, for the ones that call out of their unit.
-
-    Density is `cross-unit call sites / instructions`. A call counts as cross-unit when
-    the unit its target resolves to is not the caller's own segment; procedures with no
-    such call are not in the census at all (564 of 1306).
-    """
+    """`cross-unit call sites / instructions` for procedures calling outside their own segment (excludes procedures with none; 564 of 1306)."""
     import statistics
 
     import profile_proc
@@ -181,16 +149,7 @@ def fan_density(image: decompile.Image) -> dict:
 
 def same_size_pairs(image: decompile.Image, mask_relocations: bool = False,
                     min_size: int = 50, max_differing: int = 24) -> list:
-    """Every same-size pair of procedures whose bytes differ by at most 24 bytes.
-
-    The 50-byte floor and the 24-byte threshold are the pair census's own rule (rounds
-    331–332): relaxing the three-member family rule to two members at that floor is what
-    gives the 150 pairs, in 48 distinct sizes, that the documents quote.
-
-    With `mask_relocations` the bytes a relocation record patches are ignored, so a pair
-    that differs only in a fixup field still counts. Returns `[size, segA, offA, segB,
-    offB, differing bytes]`.
-    """
+    """Same-size procedure pairs (>= 50 bytes, <= 24 differing bytes; rounds 331–332: 150 pairs across 48 sizes). With `mask_relocations`, ignores relocation-patched bytes. Returns `[size, segA, offA, segB, offB, differing bytes]`."""
     import collections
     import itertools
 
@@ -283,11 +242,7 @@ def pair_kinds(image: decompile.Image) -> dict:
 
 
 def masked_pairs(image: decompile.Image) -> dict:
-    """Same-size pairs with relocation bytes ignored, and the ones that cross a unit.
-
-    Masking the bytes a relocation record patches does not hide or reveal a pair: the
-    count stays 150. Twenty-eight of those pairs have their members in different units.
-    """
+    """Same-size pairs with relocation bytes masked (count stays 150; 28 cross units)."""
     import collections
 
     import unit_names
@@ -320,14 +275,7 @@ def masked_pairs(image: decompile.Image) -> dict:
 
 
 def leaf_census(image: decompile.Image) -> dict:
-    """Procedures that make no call, classified by what their operands touch.
-
-    "Leaf" means `calls == []`: the procedure cannot reach anything, so its meaning is
-    in its own operands. Four kinds, by what those operands are — pure arithmetic (no
-    global, no stride, no field), a record reader (fields, no stride), a map walker
-    (the 251 stride *and* a board global), and mixed when it has both a stride and a
-    field or global. "Unread" means no document in `docs/worklist.csv` mentions it.
-    """
+    """Call-free procedures (`calls == []`) by operand kind: pure arithmetic, record reader (fields, no stride), map walker (251 stride + global), or mixed. Unread = absent from `docs/worklist.csv`."""
     import csv
     import io
 
@@ -386,13 +334,7 @@ def leaf_census(image: decompile.Image) -> dict:
 
 
 def low_globals(image: decompile.Image) -> dict:
-    """Absolute operands below 0x1000, split by who reaches them.
-
-    The data segment starts at DGROUP 0, so the addresses below 0x1000 are its
-    initialised low part. Program code reaches 61 of them; the library segments reach a
-    different handful. The two sets are disjoint, which is what says the block is the
-    program's own state rather than the runtime's.
-    """
+    """Absolute DGROUP operands < 0x1000 split by game (61) vs library segments (disjoint sets confirm program-owned state)."""
     import re
 
     pattern = re.compile(r"\[(0x[0-9a-f]{1,3})\]")
@@ -422,13 +364,7 @@ def low_globals(image: decompile.Image) -> dict:
 
 
 def initialiser(image: decompile.Image) -> dict:
-    """`0:0x1EA0`: the routine that writes the low DGROUP block to its starting values.
-
-    The documentation called this a 301-byte arithmetic leaf because it makes no calls.
-    It makes none because its whole body is **57 absolute stores of constants** — the
-    reset that gives the game state its initial values, including the screen-mode byte
-    `0x7C`. This tool lists the stores in the order the code makes them.
-    """
+    """`0:0x1EA0` (301 bytes, 57 constant stores including screen-mode `0x7C`): ordered low-DGROUP initialiser writes."""
     import re
 
     classes = decompile.form_classes_by_segment(image)
@@ -463,13 +399,7 @@ def initialiser(image: decompile.Image) -> dict:
 
 
 def written_out_rows(image: decompile.Image) -> dict:
-    """Procedures whose callee counts are all equal: a row written out.
-
-    A procedure that calls three or more *different* routines, each the same number
-    of times, is a table written into the source rather than looped — the second
-    form of the repetition `docs/codegen-patterns.md` counts as 177 written out
-    against 60 looped (round 354), which counted one callee repeated instead.
-    """
+    """Procedures calling >= 3 distinct callees the same number of times (written-out tables; cf. `docs/codegen-patterns.md` 177 written out vs 60 looped, round 354)."""
     import profile_proc
 
     classes = decompile.form_classes_by_segment(image)
@@ -501,13 +431,7 @@ def written_out_rows(image: decompile.Image) -> dict:
 
 
 def fill_batches(image: decompile.Image) -> dict:
-    """How often each procedure calls the `(segment, offset, length)` routine.
-
-    `0x19C` takes a segment, an offset and a length and clears or copies that block
-    (`docs/data-segment.md`). The call count per procedure is the size of a batch of
-    block operations the source wrote out, so the distribution says whether the
-    program's bulk clearing is spread thin or concentrated.
-    """
+    """Per-procedure call counts to `(segment, offset, length)` block helper `0x19C` (`docs/data-segment.md`)."""
     classes = decompile.form_classes_by_segment(image)
     rows = []
     for index in range(25):
@@ -534,13 +458,7 @@ def fill_batches(image: decompile.Image) -> dict:
 
 
 def word_pairs(image: decompile.Image) -> dict:
-    """Adjacent word globals whose reader and writer sets are identical.
-
-    Two words at `a` and `a+2` that are read and written by exactly the same
-    procedures are one 32-bit value (`LongInt`) or one far pointer, not two
-    independent words: every writer writes both halves, every reader reads both.
-    The census is what turns the pair's symmetry into evidence rather than a guess.
-    """
+    """Adjacent word globals (`a`, `a+2`) with identical reader/writer sets (evidence for one `LongInt` or far pointer)."""
     census, _dropped = decompile.datamap(image)
     pairs = []
     for address, entry in census.items():

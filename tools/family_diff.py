@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Which same-size procedures are copies of one another, and where they differ.
-
-Round 310 showed that a profile cannot group families: a template instantiation
-differs from its siblings in an **operand**, and operands are what a profile
-summarises away. This is the instrument that can — byte-diff the members of each
-exact-size family and report where they differ.
+"""Byte-diff same-size procedure families (round 310 showed profiles drop operand differences).
 
     python3 tools/family_diff.py [--min-size 50] [--min-members 3]
 """
@@ -41,13 +36,7 @@ def families(image, min_size: int, min_members: int) -> dict:
 
 
 def diff(image, members: list, size: int) -> dict:
-    """Where each member differs from the family's modal member.
-
-    The base is a member from the segment that holds most of the family, not
-    simply the first discovered: a same-size procedure from another unit can
-    land in the list and differ from all the real copies in nearly every byte
-    (round 311 learned that the hard way).
-    """
+    """Byte diffs from a member in the modal segment (avoids picking an unrelated outlier from another unit as base, round 311)."""
     modal_segment = collections.Counter(segment for segment, _o in members).most_common(1)[0][0]
     base_segment, base_offset = next(m for m in members if m[0] == modal_segment)
     ordered = [(base_segment, base_offset)] + [m for m in members if m != (base_segment, base_offset)]
@@ -75,12 +64,7 @@ def shape_key(body: list) -> str:
 
 
 def visible(instruction) -> str:
-    """The same instruction with **small** immediates kept.
-
-    A number at or above 0x100 is an address or a displacement and moves with the
-    layout; a `push 1` against a `push 2` is the whole difference between two family
-    members and has to stay visible, or every clone family reads as identical.
-    """
+    """Instruction text masking values >= 0x100 while preserving small immediates (`push 1` vs `push 2`)."""
     if instruction.mnemonic in ("lcall", "ljmp"):
         return f"{instruction.mnemonic} <far>"
     def replace(match: "re.Match[str]") -> str:

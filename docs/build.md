@@ -4,7 +4,7 @@ See [validation scope](TODO.md) and [measurement definitions](measurement.md).
 
 ## Prerequisites
 
-Use Git, Make, Docker and the exact Python/uv/Rebrew versions in [.python-version](../.python-version), [pyproject.toml](../pyproject.toml) and [uv.lock](../uv.lock). The compiler is the `delphi-1.0` profile from [rebrew-project.toml](../rebrew-project.toml), running the stock Delphi 1 compiler in Docker.
+Requires Git, Make, Docker and the pinned Python/uv/Rebrew versions in [.python-version](../.python-version), [pyproject.toml](../pyproject.toml) and [uv.lock](../uv.lock). Uses the `delphi-1.0` profile in [rebrew-project.toml](../rebrew-project.toml) (stock Delphi 1 in Docker):
 
 ```sh
 uv sync --frozen
@@ -13,36 +13,23 @@ uv run --frozen rebrew toolchain pull delphi-1.0
 uv run --frozen rebrew doctor --json
 ```
 
-Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings, and its warning about the absent PE layout package (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)), do not mean those tools are required for the Delphi build.
+Skip the pull if `uv run --frozen rebrew toolchain status delphi-1.0` shows the image present. `rebrew doctor` warnings about optional analysis tools or missing PE layout (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)) do not affect the Delphi build.
 
 ## Build either edition from source
 
-Follow the [fresh-checkout commands](../README.md#build). They are tested on Linux x86-64.
-The first build needs network access for the Python packages, compiler image and
-optimizer; later builds reuse those caches.
-`make build` needs no original game executable. It stages the canonical
-[initial-data source](../src/data/README.md), encodes the form model and text icon,
-compiles the committed `HOLIDAY.DPR` with `-$S-`, and runs stock W8LOSS.
-Raw output remains in `bin/main/HOLIDAY.EXE`; the final file is `dist/HOLIDAY.EXE`.
+Follow [fresh-checkout commands](../README.md#build) (tested on Linux x86-64). The first build needs network access for Python packages, compiler image and optimizer; later builds use local caches.
+`make build` requires no original EXE: it stages [initial-data source](../src/data/README.md), encodes the form model and text icon, compiles `HOLIDAY.DPR` with `-$S-`, and runs stock W8LOSS. Raw output stays in `bin/main/HOLIDAY.EXE`; packaged output is `dist/HOLIDAY.EXE`.
 
 | Packaged file | Bytes | SHA-256 |
 | --- | --- | --- |
 | `dist/HOLIDAY.EXE` | 672,992 | `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07` |
 | `dist/HOLIDAYE.EXE` | 689,392 | `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9` |
 
-If a hash differs, do not update the pinned versions to troubleshoot it.
-The [pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the
-reconstruction before the HD changes. [Build from C](c-build.md) covers the C sources.
+If a hash differs, do not change pinned versions to troubleshoot. The [pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the pre-HD reconstruction. See [Build from C](c-build.md) for C sources.
 
-Run `./build.sh english` to build the same Pascal program using the English
-target's `-DENGLISH` switch. It stages the English form model with the same
-textual icon. English raw output remains in `bin/english/HOLIDAY.EXE` and the
-packaged output is `dist/HOLIDAYE.EXE`. Each build writes a map beside its
-raw executable. Both packaged builds are byte-identical to their references.
+`./build.sh english` compiles the same Pascal source with `-DENGLISH` and the English form model/icon into raw `bin/english/HOLIDAY.EXE` and packaged `dist/HOLIDAYE.EXE`. Each build writes a `.MAP` beside its raw EXE. Both packaged builds are byte-identical to retail.
 
-To compare against local references, place the German EXE at
-`original/holiday.exe` and the English EXE at `original/holiday_en.exe`.
-Use the command for the edition you built.
+To compare against local references (`original/holiday.exe`, `original/holiday_en.exe`):
 
 ```sh
 make compare
@@ -55,27 +42,13 @@ uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --wi
 make original OUT=../holiday-original
 ```
 
-writes the Win16 decompilation of both retail editions, without the HD, Win32,
-LAN, free-data and combined German/English code, to a new or empty directory.
-The `ENGLISH` conditional stays: it selects the retail edition. It takes tracked
-files with their uncommitted edits, builds both editions in a copy and compares
-them with the original hashes; the originals are not needed.
-`uv run --frozen python tools/export_original.py --no-build DIRECTORY` skips the
-build.
+Exports the Win16 retail decompilation (both editions, retaining `ENGLISH`, stripping HD/Win32/LAN/free-data/bilingual code and feature-only units) to a new or empty directory using tracked files plus uncommitted edits, then builds both editions in a copy and verifies original hashes (originals not required). `uv run --frozen python tools/export_original.py --no-build DIRECTORY` skips building.
 
-The export resolves the feature conditionals (`FEATURES` in
-[export_original.py](../tools/export_original.py)) in the Pascal source and drops units that only those
-features use. It fails if a feature name is left, so new feature code needs
-one of these conditionals, or a new one listed there. `INCLUDED` lists the other exported
-files; the README, Makefile and build script come from `tools/original`.
-Tests, the C sources, the launcher and the state machine atlas are left out.
+The exporter resolves `FEATURES` conditionals in [export_original.py](../tools/export_original.py) and fails if any feature symbol remains, so new feature code must use an existing or newly listed conditional. `INCLUDED` lists other exported files; README, Makefile and build script come from `tools/original`. Tests, C sources, launcher and state machine atlas are omitted.
 
 ## Build Holiday Island HD
 
-With both references in `original/`, run `make hd` for Win16 NE or `make win32`
-for the three experimental PE32 programs. Each command first rebuilds both retail
-executables and stops on any byte difference. Win16 HD produces
-`dist/HOLIDAYHD.EXE` and `dist/HOLIDAYHD.MAP`.
+With both references in `original/`, `make hd` builds Win16 NE (`dist/HOLIDAYHD.EXE`, `dist/HOLIDAYHD.MAP`) and `make win32` builds the three experimental PE32 EXEs with maps in `dist/`. Both first rebuild retail EXEs and abort on any byte mismatch.
 
 | Program | Defines |
 | --- | --- |
@@ -84,35 +57,15 @@ executables and stops on any byte difference. Win16 HD produces
 | `HOLIDAY32.EXE` | `HD_WIN32` |
 | `HOLIDAY32E.EXE` | `ENGLISH`, `HD_WIN32` |
 
-`HOLIDAY32HD.EXE` has every addition: HD, LAN games, both languages and the
-terrain fixes, each set on its command line or in the launcher.
-`HOLIDAY32.EXE` and `HOLIDAY32E.EXE` are the German and the English original
-compiled for Win32, each from its edition's own source, forms and icon. They take no options and
-no free graphics or rules, fill the desktop, and open their windows at the original size. Each needs
-the CD files of its language.
-[Mission replays](#mission-replays) compare them with the retail programs.
+`HOLIDAY32HD.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using its own source, forms and icon, with no options, free graphics or fixes; they fill the desktop, open windows at original size, and require matching-language CD files. [Mission replays](#mission-replays) compare them against retail.
 
-For Win32, install Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK
-with `BIN/DCC32.EXE` and `LIB/Obj`. Set `DELPHI32` to the SDK root. The build
-compiles the tracked forms as Win32 resources and writes the three
-programs with their maps in `dist/`. SPANDATA, linked only into Win32
-builds, copies the retail data chunks of tables that span several chunks into
-one array at startup. The earlier Free Pascal 3.2.2
-attempt stopped at the Delphi 1 `Forms` dependency.
+Win32 builds require Wine, `i686-w64-mingw32-windres` and a local Delphi 6 SDK (`BIN/DCC32.EXE`, `LIB/Obj`) at `DELPHI32`. Tracked forms compile as Win32 resources. `SPANDATA` (Win32-only) assembles multi-chunk retail tables into single arrays at startup. (An earlier Free Pascal 3.2.2 attempt stopped at Delphi 1 `Forms`.)
 
-The same `HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-german-win32-hd-directory)
-with `/de` and English media with `/en`. The original German layout uses six
-scenarios.
+`HOLIDAY32HD.EXE` loads [original German media](install.md#assemble-a-german-win32-hd-directory) (six scenarios) with `/de` and English media with `/en`.
 
-`make launcher` builds the one-file [launcher and installer](../launcher/README.md) with the
-Delphi 6 SDK in `DELPHI32` and `i686-w64-mingw32-windres`, checks them, and adds
-`WAVEMIX.DLL` to `dist/` from a sibling free data checkout.
+`make launcher` builds and checks the single-file [launcher and installer](../launcher/README.md) (`DELPHI32`, `i686-w64-mingw32-windres`) and copies `WAVEMIX.DLL` into `dist/` from a sibling free-data checkout.
 
-To prepare the [Python launcher](../launcher/README.md#python-launcher) with a sibling
-[free data checkout](https://github.com/maci0/holiday-free-data), choose the
-commands for the editions you want. Each installer needs a new directory. The
-two classic Win16 free builds work without retail references. `--free-data`
-uses the icon in `src/data/free-data-icon.json`.
+To stage editions for the [Python launcher](../launcher/README.md#python-launcher) using a sibling [free data checkout](https://github.com/maci0/holiday-free-data) (each installer requires a new directory; classic Win16 free builds need no retail references; `--free-data` uses `src/data/free-data-icon.json`):
 
 ```sh
 mkdir -p play
@@ -129,172 +82,71 @@ make win32
 python3 launcher/holiday.py
 ```
 
-The bilingual installers stage German text and speech alongside the English
-data. Both languages share the English edition's twelve scenario slots and
-save layout. HD installs 24-bit bitmaps where the artwork exceeds 256 colors.
-Use `free` to keep indexed bitmaps. For a direct launch, run the executable
-from its installed game directory. Win16 HD has been tested with 32-bit Wine 8.0.
+Bilingual installs stage German text/speech beside English data, sharing English's twelve scenario slots and save layout. HD installs 24-bit bitmaps where art exceeds 256 colors (`free` keeps indexed bitmaps). Run directly from the install directory (Win16 HD tested on 32-bit Wine 8.0):
 
 ```sh
 wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 ```
 
-- Choose Deutsch or English at first launch. A writable game directory keeps the
-  choice in `HOLHD.INI`. Use `/lang` to choose again or `/de` or `/en` to set it.
-- HD uses the desktop size by default. `/size=WIDTHxHEIGHT` requests a
-  centered window capped to the desktop. Enter any size from 640×480 with
-  at most 8192 pixels per axis and 35,389,440 pixels in total. Larger desktops
-  are fitted within these limits.
-- For native 4K use `/size=3840x2160 /scale=2`. On a 3840×2160 desktop
-  `/size=1920x1080` keeps the game in a centered 1920×1080 window.
-- `/scale=2` doubles bitmap controls independently of the map.
-  It needs at least 1280×960 and rounds odd dimensions down to even pixels.
-  Smaller windows use the default `/scale=1`.
-- `/mapscale=2` draws each 64-pixel tile at 128 pixels. The default
-  `/mapscale=1` shows more of the island. With a current `rgb` install,
-  the game reads double-size 24-bit map sheets from `GRAFIK2`. If a sheet
-  is missing or has the wrong format or dimensions, the game enlarges its
-  `GRAFIK` counterpart. Keep both directories from the same pack version.
-  For large sprites and controls use `/size=3840x2160 /scale=2 /mapscale=2`.
-- At both scales, Win16 and Win32 HD draw interface text with a Windows
-  TrueType font at the control's display resolution. Line breaks, alignment,
-  character advances and ink colors come from the installed font atlas and
-  metrics. Game symbols and unsupported glyphs use the atlas masks. The
-  selected font and antialiasing depend on the Windows or Wine installation.
-  Text painted into artwork scales with the artwork.
-- Ctrl+F8 shows or hides the performance display in every HD build: graphs of
-  the time between frames, how much it varies, and the time spent drawing one.
-  A LAN game adds network graphs.
-- Win32 HD draws figures between the game's ten ticks per second so that they
-  glide. The simulation is unchanged. By default it follows the screen's refresh
-  rate. `/fps=N` sets a limit up to 1000; 10 or less restores the original
-  motion. `/novsync` stops waiting for the screen, and without `/fps` then draws
-  as often as it can, using a full processor core. `/vsync` and `/fps=0` are the
-  defaults. `HOLHD.INI` takes the same settings as `VSync=0` or `1` and `FPS=N`
-  under `[Game]`; the command line wins. Win16 HD stays at ten frames.
-- `/skipintro` skips the introductory movies and title splash.
-- HD defaults to `/fixes`, clearing overlapping land, road and river pixels
-  before painting. `/original` restores the original mask conditions and can
-  bring back visible seams. It leaves HD sizing and runtime compatibility
-  changes in place.
+- Language: prompted on first launch and saved to `HOLHD.INI` if writable; `/lang` re-prompts, `/de` or `/en` forces it.
+- `/size=WIDTHxHEIGHT`: centered window capped to desktop (default: desktop size); bounds 640×480 to 8192 px/axis and 35,389,440 px total. Example: native 4K `/size=3840x2160 /scale=2`; centered 1080p on 4K `/size=1920x1080`.
+- `/scale=2`: doubles bitmap controls independently of map; requires ≥1280×960 and rounds odd dimensions down to even (default `/scale=1`).
+- `/mapscale=2`: draws 64-pixel tiles at 128 pixels (default `/mapscale=1`). Current `rgb` installs read 2× 24-bit sheets from `GRAFIK2` (keep `GRAFIK`/`GRAFIK2` from the same pack version), falling back to enlarging `GRAFIK` if missing/mismatched. Large sprites + controls: `/size=3840x2160 /scale=2 /mapscale=2`.
+- UI text (both scales, Win16/Win32 HD) renders via Windows TrueType at display resolution using font-atlas metrics/breaks/alignment/colors; game symbols and unsupported glyphs use atlas masks; font/antialiasing depend on Windows/Wine; artwork text scales with artwork.
+- Ctrl+F8 toggles the HD performance overlay (frame interval, jitter, draw time; LAN adds network graphs).
+- Win32 HD interpolates figures between the 10 ticks/s simulation (simulation unchanged), defaulting to `/vsync` and `/fps=0` (refresh rate). `/fps=N` caps up to 1000 (`≤10` restores 10 fps motion); `/novsync` disables VSync (without `/fps`, draws uncapped at full CPU core). `HOLHD.INI` `[Game]` supports `VSync=0` or `1` and `FPS=N`; CLI overrides INI. Win16 HD stays at 10 fps.
+- `/skipintro`: skips intro movies and title splash.
+- `/fixes` (default): clears overlapping land/road/river pixels before painting. `/original` restores original mask conditions (can reintroduce seams) while keeping HD sizing and runtime compatibility.
 
-Win32 uses its own VCL controls and resources. The port replaces segmented
-pointers, widens window and bitmap handles and retains 16-bit fields in saved
-records. Gameplay and save compatibility still need testing.
+Win32 uses its own VCL controls/resources, replaces segmented pointers, widens window/bitmap handles, and preserves 16-bit saved-record fields. Gameplay and saves remain under test.
 
-The Win32 linker pads each typed constant to four bytes, drops unreferenced
-ones and reorders units, and `Integer` is 32 bits wide. Win32 builds therefore
-declare each data table as one constant, and `src/main/SPANDATA.PAS` assembles
-the tables that span several retail data chunks at startup. Packed map points
-are built with `GFX.PackTile` instead of a `LongInt` laid over two stack words.
-`tools/test_win32_data.py` checks all three rules. Before this, Win32 games
-raised access violations and repeated `Division by zero.` dialogs from January.
+Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one constant, `src/main/SPANDATA.PAS` assembles multi-chunk tables at startup, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks all three; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
 
-Known issue: in Win32 HD at sea, a moving whale can leave copies of its sprite
-on each tile it passes until the view is redrawn.
+Known issue: in Win32 HD at sea, a moving whale can leave sprite trails across tiles until redrawn.
 
-Use the pack's `WAVEMIX` runtime for Win32. The [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm)
-ships `WAVMIX32.DLL` with different ordinals for all ten imports and a 24-byte
-playback record. Holiday expects 18 bytes. Renaming that DLL would call the
-wrong functions.
+Use the pack's `WAVEMIX` runtime for Win32: [WaveMix 1.80 toolkit](https://www.compuphase.com/wavemix.htm) `WAVMIX32.DLL` uses different ordinals for all ten imports and a 24-byte playback record (Holiday expects 18 bytes), so renaming it calls wrong functions.
 
 ### Win32 MIDI regression check
 
-- In WinPE without an MCI MIDI driver, run `HOLIDAY32HD.EXE /host /en /skipintro /size=1024x768`
-  from a complete installation. Start an island and open **Options**. The game reaches setup and
-  the map without a media error. Switching music on leaves it disabled and gameplay continues.
-- On the same system, run `HOLIDAY32HD.EXE /join=192.168.1.10 /de /skipintro /size=1024x768`
-  using a reachable host's address. The connection screen appears and the map opens after approval.
-- On a Windows system with working MCI MIDI, start a solo game. In **Options**, switch music off and
-  on, then select another enabled track. Confirm playback stops, resumes and switches tracks.
+- On WinPE without an MCI MIDI driver: run `HOLIDAY32HD.EXE /host /en /skipintro /size=1024x768` from a full install, start an island, open **Options**; reaches setup and map without media error; enabling music leaves it disabled and play continues.
+- On the same system: run `HOLIDAY32HD.EXE /join=192.168.1.10 /de /skipintro /size=1024x768` against a reachable host; connection screen appears and map opens after approval.
+- On Windows with MCI MIDI: start solo, toggle music off/on in **Options**, switch to another enabled track; playback stops, resumes and switches.
 
 ### Win32 quit dialog regression check
 
-- Open a map and click the main window's top-left **X**. At 1024×768 the quit
-  dialog opens centered at 185×85. Drag its title strip, release it and
-  cancel. Open it again and confirm the quit button works.
-- Repeat at `/scale=2` on a desktop of at least 1280×960. The dialog opens at
-  370×170 and restores that height after dragging.
-- Confirm the game exits with code 0 after the movie. Repeat on WinPE without an AVI driver. The game should skip the movie and exit cleanly.
+- Open a map, click main window's top-left **X**: at 1024×768 dialog opens centered at 185×85; drag title strip, release, cancel; reopen and confirm quit works.
+- Repeat at `/scale=2` on desktop ≥1280×960: opens at 370×170 and restores height after dragging.
+- Confirm exit code 0 after movie; on WinPE without AVI driver, skips movie and exits cleanly.
 
 ## Play on a LAN
 
-LAN games are part of `HOLIDAY32HD.EXE`. Up to 0.26.0 they had their own `HOLIDAY32MP.EXE`.
-Over the internet, the launcher carries the same connection [through a tunnel](../launcher/README.md#over-the-internet).
+LAN play is built into `HOLIDAY32HD.EXE` (formerly `HOLIDAY32MP.EXE` through 0.26.0); internet play tunnels the same protocol ([launcher tunnel](../launcher/README.md#over-the-internet)).
 
-Install a build with the same LAN protocol on both computers, with the full data
-pack and `WAVEMIX.DLL` runtime. Each computer uses its own graphics, resolution,
-map scale, interface scale and language. The data may come from the German CD,
-the English CD, the free assets or a mix, different on each side.
+Both computers need matching LAN protocol, full data pack and `WAVEMIX.DLL`. Graphics, resolution, map/interface scale, language and data source (German CD, English CD, free assets or mix) are independent per side.
 
-1. From the installed directory, run `wine HOLIDAY32HD.EXE /host /en /skipintro`.
-   Choose **2 players** to generate an island. The host listens on TCP 17492
-   once the map opens, with `/host=192.168.1.10` only at that address of the computer.
-2. On the guest computer, run `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de`
-   with the host's LAN IPv4 address. Joining skips the intro. Select **Allow Guest** on the host.
-3. The host controls Player 1 and the guest controls Player 2, both at the same
-   time. `"/name=Anna"` sets a player's name of up to 16 characters; the host can
-   also type one on the setup screen and choose up to six computer rivals there.
+1. Host: `wine HOLIDAY32HD.EXE /host /en /skipintro` from install dir, pick **2 players**. Listens on TCP 17492 once map opens (`/host=192.168.1.10` binds one interface).
+2. Guest: `wine HOLIDAY32HD.EXE /join=192.168.1.10 /de` (skips intro). Host clicks **Allow Guest**.
+3. Host plays Company 1, guest Company 2 simultaneously. `"/name=Anna"` sets up to 16-char name; host can also set name and up to six computer rivals on setup screen.
 
-The host runs the simulation and sends the island when the guest joins.
-Later updates carry only what changed, compressed, once per ten game ticks. They
-leave after two ticks if money or a message changed, and at once after
-a guest's action. The guest shows figures about a second late, tick by tick, so
-they move evenly. Each computer renders its own view and controls its camera.
-The host checks the guest's commands against the game rules and carries them out as
-company 2.
-The companies share a calendar and keep separate land, buildings, balances,
-loans and accounts. Omit `/host` and `/join` for solo play.
+Host simulates and sends the initial island on join, then compressed deltas every ten ticks (after two ticks on money/message change; immediately after guest actions). Guest buffers figures ~1 s for smooth tick-by-tick display. Each side renders and pans independently; host validates and applies guest commands as Company 2. Companies share calendar with separate land, buildings, balances, loans and accounts. Omit `/host` and `/join` for solo play.
 
-The host also sends its prices, building data and economic rules (4842 bytes,
-`TWorldRules` in `LANWORLD.PAS`). The guest uses them instead of its own, so both
-see the same amounts even if their data differs. It refuses a host whose
-buildings have other classes or placement rules than its own data, because it
-draws and places them itself.
+Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ.
 
-The guest's first message, `WireHello` in `LANPLAY.PAS`, ends with the protocol's
-name of 8 characters, such as `HILAN006`. A host refuses a guest with another
-name, and the launcher's lobby compares the names found in both programs. Raise
-the number when the messages, the world data or the host's handling of a guest's
-actions change, and copy the text to `HELLO` in `tools/lan/wire.py`. Other changes
-keep it, so that different releases can play together.
+Guest's `WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN006`). Hosts and the launcher lobby reject mismatched tags. Bump the tag (and sync `HELLO` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
 
-Use **Save LAN game** or Ctrl+S on the host. Choose
-**Load LAN game** from the host setup screen to resume a `.lan` save. LAN files
-are separate from the solo `.map` files. If the guest leaves, the host plays on and
-the guest can join again.
+Host saves via **Save LAN game** or Ctrl+S and resumes `.lan` saves (separate from solo `.map`) via **Load LAN game**. If the guest disconnects, the host continues and the guest can rejoin.
 
-At the January 2056 accounting check, the company with higher net worth wins.
-Net worth is property value plus cash minus loans. Equal totals give a draw.
-Before then, one company wins if the other goes bankrupt.
-Bankruptcy requires net worth below the negative loan limit and a loss in the
-previous year's accounts. Both companies going bankrupt at the same check is a
-draw. The result freezes the match and can be saved.
+Victory: in January 2056, higher net worth (property + cash − loans) wins (tie = draw). Earlier bankruptcy (net worth below negative loan limit plus prior-year accounting loss) awards the opponent victory (simultaneous bankruptcy = draw). Result freezes the match and can be saved.
 
-LAN play supports two human companies and up to six computer rivals on a generated
-island. Scenarios, auctions, scripted disasters and insurance are unavailable. Use a
-trusted LAN. The connection sends game state and commands without encryption.
+Limits: two human companies + up to six computer rivals on a generated island; no scenarios, auctions, scripted disasters or insurance. Traffic is unencrypted; use a trusted LAN.
 
-Each player sees the other's pointer on the island, with the name beside it, unless
-`/fps` limits the game to 1 to 10 frames per second. `LANCURS.PAS` sends it as a place on the island, at
-most every 50 ms. Only the host's game knows what makes a sound on the island, so
-it sends each one with its place (3 bytes, `LANSOUND.PAS`), and the guest plays those in its own view.
+Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps (`LANCURS.PAS`, ≤1 update / 50 ms). Host sends island sound events with position (3 bytes, `LANSOUND.PAS`) for guest playback.
 
-The strip beside the lower scroll bar shows the connection state and the bytes
-per second. The network icon at the right end of the tool buttons shows the state
-by color. A click on either works like Ctrl+F8, which on either computer graphs bytes per second in each direction, network
-jitter (how much the time between updates varies) and the time spent processing
-an update. The guest also sees how long the host takes to answer an action, in
-milliseconds beside the bytes per second.
+The strip beside the lower scrollbar shows connection state and B/s (plus guest action RTT in ms); the right toolbar network icon indicates state by color. Clicking either toggles Ctrl+F8 (directional B/s, update jitter, update processing time).
 
 ### LAN replays
 
-`tools/lan/tas.py` plays scripted matches between two copies of the game. Each
-copy runs under Wine in its own container on a private Docker network. The
-runner sends real mouse and keyboard input, decodes the traffic between them and
-checks the shared world after each step. `dist/LANREAD.EXE`, which
-`make win32` builds from the game's own `LANCODE.PAS`, does the decoding. It needs Docker, the Delphi image,
-Xvfb, xdotool, an installed `hd32` game directory and the `.MAP` beside the EXE.
+`tools/lan/tas.py` runs scripted matches between two containerized Wine instances on a private Docker network, sending real input, decoding traffic via `dist/LANREAD.EXE` (built from `LANCODE.PAS` by `make win32`), and asserting shared world state per step. Requires Docker, Delphi image, Xvfb, xdotool, installed `hd32` dir and `.MAP` beside EXE:
 
 ```sh
 uv run --frozen python tools/lan/tas.py --game play/hd32-rgb --exe dist/HOLIDAY32HD.EXE \
@@ -304,34 +156,19 @@ uv run --frozen python tools/lan/tas.py --game play/hd32-rgb --exe dist/HOLIDAY3
 | Script | Checks |
 | --- | --- |
 | `play.tas` | Building, terrain, demolition and finance for both companies |
-| `rivals.tas` | Names, computer rivals, both players building at once, pointers and sounds |
-| `pointer.tas` | The other player's pointer on all four sides of the map |
-| `connection.tas` | Lost connections, reconnecting, and malformed messages to either side |
-| `save.tas` | Saving during a match, loading it and resuming |
-| `traffic.tas` | Bytes sent when joining, idle, building and running |
-| `performance.tas` | The Ctrl+F8 display on both computers |
-| `latency.tas` | Time from a guest's click to the message, and from there to the changed world |
+| `rivals.tas` | Names, computer rivals, simultaneous building, pointers and sounds |
+| `pointer.tas` | Remote pointer on all four map edges |
+| `connection.tas` | Disconnects, reconnects and malformed messages to either side |
+| `save.tas` | Mid-match save, load and resume |
+| `traffic.tas` | Bytes sent on join, idle, building and running |
+| `performance.tas` | Ctrl+F8 overlay on both machines |
+| `latency.tas` | Guest click → message → world-update latency |
 
-The runner fixes the random seed in its copy of the EXE, so every run with the same host data starts on
-the same island. Timing follows the real clock, so worlds differ between runs.
-`--guest-game DIR` gives the guest another installation, such as the German CD
-against the free assets. The verbs are listed at the top of `tas.py`. Screenshots and recorded traffic go
-to the `--out` directory. `make win32` also runs
-`src/probes/lan/LANSTATECHECK.DPR`, which checks the update encoding on random
-worlds and damaged updates, LAN save files and the victory rules.
+Fixes the RNG seed in its EXE copy so identical host data yields the same island (real-clock timing varies across runs). `--guest-game DIR` tests mixed installations (e.g. German CD vs free assets). Verbs are documented at the top of `tas.py`; screenshots and traffic go to `--out`. `make win32` also runs `src/probes/lan/LANSTATECHECK.DPR` (update codec on random/corrupted worlds, `.lan` saves, victory rules).
 
 ### Mission replays
 
-`tools/mission/replay.py` plays the same scripted mission in two builds and
-compares all saved-game state after every tick. `money-maker.tas` plays Money
-Maker from the start window until it is won, in 18,300 ticks. With one EXE the
-run is only recorded, which is enough while writing a script. `tools/mission/build.py`
-makes the test copies. They need Docker, the Delphi image and a full install of
-the game with its films, in the language of the test copies (`--game`, copied and not changed); a Win32 copy
-also needs `DELPHI32` and the pack's `WAVEMIX.DLL` beside its EXE. The script lines are listed at the top of
-`replay.py`. Some stripped installs have empty speech files and placeholder
-films; copy `FILMHI`, `FILMLO`, `MUSIK`, `SOUND`, `SOUNDLO` and `SPRACHE1` to
-`SPRACHE3` (German: `SPRADEU1` to `SPRADEU3`) from the disc first, or Win16 stops at the first spoken report.
+`tools/mission/replay.py` runs a scripted mission in two builds and compares all saved-game state every tick (`money-maker.tas` completes Money Maker in 18,300 ticks; one EXE records only). `tools/mission/build.py` builds test copies (`build.py --german` for German). Requires Docker, Delphi image, full language-matching install with films (`--game`, copied unmodified), plus `DELPHI32` and the pack's `WAVEMIX.DLL` for Win32. Stripped installs with empty speech/placeholder films halt Win16 at the first spoken report; copy `FILMHI`, `FILMLO`, `MUSIK`, `SOUND`, `SOUNDLO` and `SPRACHE1`..`SPRACHE3` (German: `SPRADEU1`..`SPRADEU3`) from disc first. Script syntax is at the top of `replay.py`.
 
 ```sh
 uv run --frozen python tools/mission/build.py .scratch/mission/win16 win16
@@ -340,14 +177,9 @@ uv run --frozen python tools/mission/replay.py --game HOLIDAY_EN --out .scratch/
   tools/mission/scripts/money-maker.tas .scratch/mission/win16/HOLIDAY.EXE .scratch/mission/win32/HOLIDAY.EXE
 ```
 
-`build.py --german` makes the copies of the German edition.
-
 ## Optional reference-based research
 
-To compare against a local game copy or derive the analysis-only data units,
-place your German reference at `original/holiday.exe` (and the English one at
-`original/holiday_en.exe`). This is separate from building the committed source.
-Original executables and generated compatibility units remain local.
+Place local references at `original/holiday.exe` and `original/holiday_en.exe` to compare or generate analysis-only local data units (both stay untracked):
 
 ```sh
 make generate
@@ -358,63 +190,24 @@ make status-measure
 make check
 ```
 
-Keep initializer changes in the canonical `src/data` files. A differing image
-is a comparison result, not proof that the files match. `make compare` exits 1
-for inequality.
+Keep initializer edits in `src/data`. `make compare` exits 1 on mismatch.
 
-`make check` includes compile-only SDK probes that require the local pinned
-Delphi image. Hosted source-only checks skip those probes when the image is
-absent. Game comparisons also require the local reference and rebuilt images.
-Skipped checks establish no binary or runtime result.
+`make check` includes compile-only SDK probes (need local Delphi image) and reference comparisons (need local originals/rebuilds); source-only CI skips them without proving binary/runtime results.
 
-The Python suite runs under pytest with pytest-xdist (`-n auto`, set in
-`pyproject.toml`); `uv run --frozen pytest -k KEYWORD` runs a keyword subset.
-`make coverage` runs the same suite under slipcover and prints line coverage
-of `tools/`. Tests run in parallel workers, so a test's scratch path must be
-unique to that test.
+Python tests use pytest-xdist (`-n auto` in `pyproject.toml`; `uv run --frozen pytest -k KEYWORD` filters). `make coverage` measures `tools/` line coverage via slipcover. Because tests run in parallel, each test must use a unique scratch path.
 
 ## Stock executable optimizer
 
-The original W8LOSS 1.0 tool is preserved with the complete CD in
-[archaic-toolchains/delphi10-cd](https://github.com/archaic-toolchains/delphi10-cd).
-Its CD compiler equals the pinned DCC executable byte for byte. An isolated
-DOSBox run reproduces the reference's alignment, iterated data representation
-and trimmed segment tails. The build runs the same stock optimizer through
-Rebrew's existing hardened container runner and DOSBox wrapper. It downloads
-only the immutable CD tool, verifies its SHA-256 before caching or running it
-and keeps the cache in ignored `toolchain/W8LOSS.EXE`. A mismatched cache is
-rejected without replacement. There is no host execution fallback.
+W8LOSS 1.0 is preserved with the complete CD in [archaic-toolchains/delphi10-cd](https://github.com/archaic-toolchains/delphi10-cd) (whose DCC matches the pinned compiler byte for byte). Isolated DOSBox runs reproduce reference alignment, iterated data and trimmed segment tails. The build runs W8LOSS through Rebrew's hardened container/DOSBox runner (no host fallback), downloads only the immutable CD tool, checks its SHA-256 before caching in ignored `toolchain/W8LOSS.EXE`, and rejects mismatched caches without replacing them.
 
-Each run keeps a fresh raw-input copy, optimizer copy, output and logs under
-`build/<target>/w8loss-*`. Only a successful run with a parseable NE output replaces
-the edition’s packaged executable; failures preserve the previous package. The raw DCC image
-is never replaced by the optimizer. Status measurements name the packaged
-artifact and retain both input and output hashes. This packaging step assigns
-no per-function byte verdicts.
+Each run writes isolated raw copy, optimizer copy, output and logs under `build/<target>/w8loss-*`, replacing the packaged EXE only on valid NE output (preserving prior package on failure) and never overwriting the raw DCC image. Status receipts record packaged output and raw input hashes; packaging assigns no per-function verdicts.
 
-[The optimizer finding](findings.md#2026-12-02-stock-w8loss-and-complete-cd-preservation)
-and [preservation receipt](evidence/w8loss-preservation.json) record the inputs,
-comparison and limits of the initial isolated experiment. The build integration
-has its own [finding](findings.md#2026-12-02-reproducible-stock-optimizer-stage).
-
-The [German SDK and bitmap-stream finding](findings.md#german-sdk-and-bitmap-stream-residual-2026-12-02)
-records the remaining Graphics source change and the rejected import-order probe.
-Those experiments preserve the compiler pins and do not replace stock libraries.
+See [optimizer finding](findings.md#2026-12-02-stock-w8loss-and-complete-cd-preservation), [preservation receipt](evidence/w8loss-preservation.json), [build-stage finding](findings.md#2026-12-02-reproducible-stock-optimizer-stage), and [German SDK and bitmap-stream finding](findings.md#german-sdk-and-bitmap-stream-residual-2026-12-02) (preserves compiler pins and stock libraries).
 
 ## Runtime scope
 
-Both packaged executables reproduce their references byte for byte. Under 32-bit Wine 8.0 both run a game; Wine 11 (new WoW64) corrupts DGROUP at
-startup ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)). The program excludes synthetic retention
-initializers and does not link REACH, POOLS or TABLES. `LoadData` belongs to a
-compiler calibration probe. Keep retention probes in private compile-only
-artifacts. The [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01)
-records the main block's instruction and operand checks.
-[Remaining work](TODO.md) owns live UI and gameplay validation.
-
-The [independent probe evidence](independent-probe.md) records additional native
-source constraints and an unresolved Wine heap-buffer file-I/O diagnostic. It is
-not evidence that this application build has run successfully.
+Both packaged EXEs match retail byte for byte and run under 32-bit Wine 8.0; Wine 11 (new WoW64) corrupts DGROUP at startup ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)). Synthetic retention initializers and `REACH`/`POOLS`/`TABLES` stay unlinked (`LoadData` is a calibration probe; keep retention probes in private compile-only artifacts). See [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01), [remaining work](TODO.md), and [independent probe evidence](independent-probe.md) (additional source constraints and Wine heap-buffer file-I/O diagnostic; not proof of application execution).
 
 ## Cleanup
 
-`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and the staged `src/main/GRAPHICS.PAS`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes `DATAVAL.PAS`, `build/` and `.scratch/`.
+`make clean` removes `build`, `bin`, `output`, `dist`, `.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`, `.scratch/`, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and staged `src/main/GRAPHICS.PAS`, preserving tracked Pascal, form layouts, metadata, docs and `status.json` (checked by [test_project.py](../tools/test_project.py) for Pascal, form sources, `rebrew-functions.toml`, `STATUS.md` vs `DATAVAL.PAS`, `build/`, `.scratch/`).

@@ -1,43 +1,17 @@
 #!/usr/bin/env python3
 """prune_chain_records.py — keep one far-call fixup per chain head.
 
-Rule 2 of the emission (`.scratch/decode-far-segment-words.md` section 5): **one
-atype-2 record per chain, at the chain head**, `rtype = 0`, `target =` the
-callee segment 1-based, `addend = 0`. Our toolchain emits one record for every
-internal far call, so the corpus never matched: 12461 call records against the
-reference's 296. This tool deletes the ones that are not their group's head.
+Rule 2 (`.scratch/decode-far-segment-words.md` section 5): one atype-2 record per chain head (`rtype = 0`, 1-based `target`, `addend = 0`), pruning our 12461 call records toward the reference's 296.
 
-Grouping is `emit_chains.node_groups`'s, so the heads are the same chains the
-segment-word links already follow: walk order for a proven split pair's chain,
-address order inside a `(source, target)` group otherwise. What stays:
+Uses `emit_chains.node_groups` (walk order for split pairs, address order otherwise). Keeps:
+* each group's head;
+* ungrouped records (split-pair nodes without reference counterparts);
+* imports (`rtype = 1`), other atypes, and non-call atype-2 records (data-segment refs).
 
-* the head of every group;
-* every record with no group, which today means a proven split pair's nodes
-  with no reference counterpart. Nothing else patches those sites, so their
-  record is all they have;
-* import records (`rtype = 1`), the other atypes, and the atype-2 records that
-  do not sit on a far call (the reference's data-segment references).
+Compacts records in place (zeroing freed tail, keeping file size and NE segment offsets unchanged). Byte-level step only (loader chain-walking in Windows 3.1 `Nefixup` stays section 6's open question).
 
-Records shrink in place: the block's count drops, later records slide eight
-bytes left, the tail the count no longer covers is zeroed, and no segment
-after the block moves, because each segment's file offset lives in the NE
-header, not in the previous block's length. The file keeps its size.
-
-Section 5's reading is that a head record resolves every node of its chain;
-*how* the loader reaches those nodes (following the pointer in the patched
-word?) is section 6's open question, with the Windows 3.1 `Nefixup` source and
-a load trace named as the settlement. The rebuild is compared byte for byte and
-never run, so pruning is a byte-level step on that open question.
-
-Run order, because each step reads what the next one changes:
-
-    emit_chains      writes offsets from every record's addend
-    prune_chain_records   deletes non-head records (this tool)
-    convert_atype2   rewrites the survivors' atype, addend and source offset
-
-`node_groups` looks a record's site up as `source offset - 1`, which holds only
-before `convert_atype2` moves it to `site + 3`, so pruning after conversion
-would silently regroup every record and prune the wrong set.
+Required order (`node_groups` matches `source offset - 1`, valid only before `convert_atype2` shifts to `site + 3`):
+    emit_chains -> prune_chain_records -> convert_atype2
 
 Usage:
     uv run --frozen python tools/emit_chains.py bin/main/HOLIDAY.EXE build/ch.exe
@@ -45,8 +19,7 @@ Usage:
     uv run --frozen python tools/prune_chain_records.py build/ch.exe build/pruned.exe --score
     uv run --frozen python tools/convert_atype2.py build/pruned.exe build/final.exe
 
-`--score` prints the input and the pruned content score against the original,
-so the count-converging step's own byte effect is visible beside the form's.
+`--score` prints input and pruned content scores against the original.
 """
 
 from __future__ import annotations

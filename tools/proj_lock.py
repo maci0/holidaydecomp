@@ -1,20 +1,10 @@
 #!/usr/bin/env python3
-"""Project root discovery and the lock every pipeline command takes first.
-
-`project_root()` walks up to `rebrew-project.toml`, so a script works from any
-directory of the checkout. `locked()` holds `.scratch/proj.lock` across a run
-that builds or reads build output, so `./build.sh` and `rebrew binary
-ne-compare` runs in one checkout do not interleave: the lock is the same file
-the shared locked commands take with `flock`, so a shell `flock` run and a
-Python `locked()` run exclude each other.
+"""Project root discovery (`project_root()` -> `rebrew-project.toml`) and `.scratch/proj.lock` (`locked()`, shared with shell `flock` so `./build.sh` and `rebrew binary ne-compare` serialize).
 
     from proj_lock import locked
 
     with locked():
         ...  # build, compare
-
-The split of which commands lock, and therefore which must never be wrapped in
-an outer `flock`, is on `locked()` itself.
 """
 
 from __future__ import annotations
@@ -40,13 +30,7 @@ def project_root(start: Path | None = None) -> Path:
 
 
 def inherits_lock(path: Path) -> bool:
-    """True when this process already has `path` open, as `flock -c` leaves it.
-
-    The descriptor arrives by inheritance, so it is visible in this process's
-    own table: an outer holder is already serialising the run, and locking again
-    would wait for it. Without `/proc` there is nothing to read, and the caller
-    blocks as it would on any other holder.
-    """
+    """True if this process inherited an open fd to `path` via `flock -c` (inspected via `/proc`; returns False if `/proc` unavailable)."""
     try:
         names = os.listdir("/proc/self/fd")
     except OSError:
@@ -64,19 +48,9 @@ def inherits_lock(path: Path) -> bool:
 
 @contextlib.contextmanager
 def locked(root: Path | None = None, *, quiet: bool = False) -> Iterator[Path]:
-    """Hold `.scratch/proj.lock` for the duration of the block.
+    """Hold `.scratch/proj.lock` across the block (re-entrant under an outer `flock FILE cmd`, prints one line when waiting).
 
-    The tests that build probe programs lock internally. An outer `flock FILE
-    cmd` passes its descriptor to `cmd`, and an inner `locked()` detects it and
-    runs under that holder instead of waiting for its own parent.
-
-    **Take an outer `flock` yourself, because none of these lock:** plain
-    `./build.sh`, plain `rebrew binary ne-compare`, and the `dfm`/`gen_*`
-    `--check` scripts.
-
-    A wait prints one line first, so a run that blocks on another teammate's
-    build says why it is not moving instead of looking hung. An outer holder is
-    not waited for: it already covers this run, so the block runs under it.
+    Wrap externally with `flock`: plain `./build.sh`, plain `rebrew binary ne-compare`, and `dfm`/`gen_*` `--check` scripts (probe-building tests lock internally).
     """
     base = root or project_root()
     path = base / LOCK_NAME

@@ -1,24 +1,10 @@
 #!/usr/bin/env python3
-"""unit_exports.py — what each unit publishes, and how much of it is recovered.
+"""unit_exports.py: inbound cross-unit call surface (`interface` exports) per unit, cross-referenced with `build/matched-procedures.json` (`byte-exact`).
 
-`tools/call_pairs.py` measures a unit's *outbound* surface: the far calls it makes
-into the library. This is the other half — the **inbound** one. A procedure that
-some other unit calls is that unit's interface: it has to exist in the unit's
-`interface` section for the callers to link, so the set of them is the shape of
-the original source tree rather than a guess about it.
+Complements outbound `tools/call_pairs.py` using the same conservative rule: unique credible entry-point segment only; same-segment calls excluded.
 
-    python3 tools/unit_exports.py            # the per-unit table
-    python3 tools/unit_exports.py --json     # structured, with the entry offsets
-
-The rule is the same conservative one `tools/call_pairs.py` uses: an offset counts
-only when **exactly one** segment carries a credible entry point there, so an
-offset several units could claim is attributed to none of them. A call from a
-segment to an offset inside that same segment is not an export and is not counted.
-
-The `byte-exact` column cross-references `build/matched-procedures.json`, so the
-table doubles as a worklist: the units with the largest published byte counts and
-the smallest recovered share are where a reconstruction has the most to win, and
-the `--json` form carries every entry offset for one to start from.
+    python3 tools/unit_exports.py            # per-unit table
+    python3 tools/unit_exports.py --json     # structured with entry offsets
 """
 
 from __future__ import annotations

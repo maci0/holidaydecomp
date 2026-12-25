@@ -1,29 +1,15 @@
 #!/usr/bin/env python3
-"""reachable.py — which procedures can be byte-exact from an isolated probe.
+"""reachable.py: list procedures eligible for isolated byte-exact probes (largest first).
 
-The reconstruction campaign knows several ways in which this compiler's output differs from the
-original's, and each one excludes bodies:
+Excludes bodies with:
+* **calls**: `lcall` selectors and near `call` displacements depend on probe layout (why whole-unit builds are needed).
+* **globals** / **indexed** (`[0x....]`, `[di + 0x6F8C]`): probe DGROUP layout differs.
+* **loops**: counted `for` emits `mov [bp-1], 1` + `jle` vs original 0 + `jne` (round 525).
+* **reloads**: repeated reads of one far-pointer param slot reload (`with` spills base instead; rounds 524, 528, 531).
 
-* **calls** — a probe's `lcall` goes to a different selector and a near `call`'s displacement
-  depends on the probe's own layout, so a body with any call cannot match in isolation. This is
-  the largest exclusion by far, and it is why whole-unit reconstruction, not single bodies, is
-  the route to the program segments.
-* **globals** — a bare `[0x....]` operand is a data-segment address; the probe's data segment is
-  laid out differently.
-* **indexed** — the same, with an index register (`[di + 0x6F8C]`).
-* **loops** — a counted `for` loop emits `mov [bp-1], 1` with `jle` where the original's has 0 and
-  `jne` (round 525), and no measured source form or setting changes it.
-* **reloads** — a far-pointer parameter read from two separate statements is re-loaded here and
-  was not in the original; `with` cures the reload but spills the base into the frame instead
-  (rounds 524, 528, 531). A body whose *same* parameter slot is loaded more than once is written
-  off here, which is the conservative reading of that difference.
-
-Anything that survives all five is a candidate for an isolated reconstruction. The output is the
-campaign's worklist, largest first.
-
-    python3 tools/reachable.py               # the census and the list
-    python3 tools/reachable.py --count       # the totals only
-    python3 tools/reachable.py --within-unit # bodies whose calls all resolve inside their unit
+    python3 tools/reachable.py               # census and list
+    python3 tools/reachable.py --count       # totals only
+    python3 tools/reachable.py --within-unit # bodies whose calls stay inside their unit
 """
 
 from __future__ import annotations

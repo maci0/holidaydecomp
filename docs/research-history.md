@@ -1,6 +1,6 @@
 # Research history
 
-The former research repository and notebooks were archived privately before this repository split. Their hypotheses are historical. Current results live in [STATUS.md](../STATUS.md), managed metadata and source-hashed receipts.
+Pre-split notebooks are privately archived and historical; current results live in [STATUS.md](../STATUS.md), managed metadata and source-hashed receipts.
 
 ## Historical notebook owners
 
@@ -14,12 +14,10 @@ The former research repository and notebooks were archived privately before this
 | `docs/data-files.md`, `docs/media.md`, `docs/map-layer.md` | [Game model](game-model.md) and current source-unit readers |
 | `docs/session-state.md`, `docs/roadmap.md`, `docs/provenance.md` | [Current work](TODO.md), [measurement](measurement.md), [decision ledger](provenance.md) |
 
-Other per-pattern notebooks remain in that history. Address references inside generator evidence comments may name those historical paths. A path in a comment does not mean an up-to-date public notebook exists there.
+Legacy comments may reference these archived paths; they do not imply current public files exist there.
 
 ## Private archive lookup
 
-The retained archive is named `holidaydecomp-private-research-2026-11-05.tar.gz` outside the repository. Its consolidated Git bundle ends at commit `eed417509d7795821a9f605c6da53d37831f546a`; it also preserves deduplicated worker patches and research objects. This is a private recovery artifact, not a dependency of the public checkout.
+External archive `holidaydecomp-private-research-2026-11-05.tar.gz` holds a consolidated Git bundle ending at `eed417509d7795821a9f605c6da53d37831f546a`, deduplicated worker patches and research objects (not a public checkout dependency).
 
-If you have that archive, recover the Git bundle into a separate research directory, clone it without checking out files, and use `git show` to inspect a notebook at its recorded revision. Never merge that old history into the current repository merely to retrieve notes: it also contains unrelated extracted inputs and old binaries.
-
-A historical claim should be promoted into a focused current note only after its reference, complete extent, compiler inputs and receipt are identified; [evidence rules](evidence.md#historical-evidence) cover corrections.
+To inspect a notebook, extract the bundle into a separate directory, clone without checkout, and use `git show`; never merge it into this repo (it contains unrelated extracted inputs and old binaries). Promote historical claims into current notes only with verified reference, complete extent, compiler inputs and receipt ([historical evidence](evidence.md#historical-evidence)).

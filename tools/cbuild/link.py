@@ -1,14 +1,9 @@
-"""Link C routines into an NE EXE whose Pascal left a same-size `assembler` filler at each routine.
-
-The C object supplies every code byte. Each fixup is resolved by name through the symbol table that
-`callees.py` writes (build/c/symbols.txt), or through this object's own publics for a far call within it:
-- a 2-byte data offset gets the DS offset plus the displacement the C keeps in the code;
-- a near call gets the displacement to its target;
-- an internal far call gets the target offset, and its selector word joins the target segment's chain;
-- an import far call joins its import record's chain (the offset word holds the link, the selector is 0).
-Chains are rebuilt in address order: the filler's own sites (its calls, see c_build.fill_unit) leave
-them, and a C site goes between the existing chain sites that bracket it.
-The relocation records themselves stay as DCC wrote them; a site whose record DCC did not emit is an error.
+"""Splice C object routines into an NE EXE's same-size `assembler` fillers, resolving fixups via `callees.py`'s `build/c/symbols.txt` or local publics:
+- 2-byte data offset -> DS offset + code displacement;
+- near call -> target displacement;
+- internal far call -> target offset, selector word threaded into target segment's chain;
+- import far call -> offset word threaded into import record's chain, selector 0.
+Rebuilds chains in address order (dropping filler sites from `c_build.fill_unit`); missing DCC relocation records fail.
 """
 
 from __future__ import annotations

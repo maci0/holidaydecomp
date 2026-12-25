@@ -5318,3 +5318,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: `make atlas-check`, `make check` with 1354 tests and `make docs-check` pass. The site was viewed at 1600x950 and 390x844 without console errors or overflow.
 - Not verified: the graph's frame rate in a foreground window. The launcher's state machines are not covered; the atlas reads `src/main` only.
+
+## 2026-12-25: condensed documentation and tool docstrings
+
+- Reason: the user asked for shorter Markdown and code comments.
+- Change: 36 hand-written Markdown files and the docstrings of 29 Python tools lose about 27,000 words. `AGENTS.md` keeps its rules in fewer words.
+- Decided by: user request.
+- Verified: the Python code is equal without its docstrings. `tools/token_check.py` was reviewed, and its remaining entries are repetitions, rewordings or examples in tool docstrings.

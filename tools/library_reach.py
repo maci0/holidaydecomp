@@ -1,42 +1,15 @@
 #!/usr/bin/env python3
-"""library_reach.py — would linking more of the same DCUs supply what is missing?
+"""library_reach.py: test whether missing library routines are reachable from already-linked code.
 
-The library lever has had three readings and each was measured rather than
-argued. `library_gap` counts what the original's library segments hold that the
-rebuild does not (454 functions, 63 910 bytes) — a census of presence.
-`library_calls` counts what the game *calls* (81 distinct functions, 52 present,
-29 missing) — a census of reachability from the source. This tool asks the
-question the third reading needs an answer to:
+Beside `library_gap` (454 missing funcs, 63 910 bytes) and `library_calls` (81 called: 52 present, 29 missing; 30 called-but-absent), checks whether any absent routine is called by code already linked (source/API lever) or only by unreconstructed bodies (missing-source lever).
 
-    Of the 30 called-but-absent library routines, is any of them a routine the
-    rebuild simply did not link yet — reachable from the code it already has?
-
-The answer decides what the lever is. If an absent routine were reached by a
-call from code the rebuild already links, then touching more of the API in a
-reconstructed unit would pull it in, and the lever is *source*. If every absent
-routine is reached only from the game's own unreconstructed bodies, then the
-rebuild's link is already as complete as its sources allow, and the lever is the
-missing source and nothing else.
-
-    python3 tools/library_reach.py            # the verdict, with the numbers
+    python3 tools/library_reach.py            # verdict with numbers
     python3 tools/library_reach.py --json     # structured
 
-Method, and its bounds:
-
-* "the rebuild already has it" is the same 16-byte window test `library_calls`
-  uses: the routine's first 16 bytes appear somewhere in the built image.
-* A caller is "reachable" when the same test finds *its* first 16 bytes in the
-  rebuild. A caller whose own body is not in the image is not a route by which
-  the linker could pull anything in.
-* Bodies are read to their first return with a 64-byte cap, so a call count is
-  a floor; the *set* of callee offsets is what the verdict uses, and it is
-  complete for the bytes read.
-* Each caller also carries whether the project has **reconstructed it byte-exactly**
-  (`build/matched-procedures.json`). That is a stronger signal than the window test:
-  reconstructed code is source the project could link at will, so a missing routine
-  with a byte-exact caller is one a build change would pull in. Measured 2026-10-14:
-  none of the missing routines has one, and the caller list per routine is what a
-  future round would have to reconstruct to reopen the lever.
+Bounds:
+* Presence/reachability uses `library_calls`'s 16-byte leading-window test in the rebuild.
+* Bodies read to first return (64-byte cap): call counts are floors; verdict uses callee offset sets.
+* Flags byte-exact callers from `build/matched-procedures.json` (measured 2026-10-14: none for missing routines).
 """
 
 from __future__ import annotations
@@ -73,13 +46,7 @@ NUMBER = re.compile(r"-?0x[0-9a-f]+|\b\d+\b")
 
 
 def _masked(text: str) -> str:
-    """Mask address-like operands, keep code. A small immediate is code.
-
-    A near call's displacement, a far call's offset and a DGROUP address all move with
-    the packing; a `mov ah, 0x4a` is a DOS function number and a `cmp al, 5` is a
-    comparison. Masking every number would call any two routines with the same skeleton
-    identical, so only values at or above 0x100 are masked.
-    """
+    """Mask address-like values (>= 0x100); keep small code immediates (e.g. `mov ah, 0x4a`, `cmp al, 5`)."""
     def replace(match: re.Match) -> str:
         value = match.group(0).lstrip("-")
         number = int(value, 16) if value.startswith("0x") else int(value)
@@ -98,14 +65,9 @@ def _shape(instruction) -> tuple[str, str]:
 
 
 def code_identity(original: Path = ORIGINAL, rebuilt: Path = REBUILT) -> dict:
-    """Are the library routines the rebuild *does* link the same code as the original's?
+    """Verify linked library routines match original code instruction-for-instruction (layout operands masked, small immediates exact).
 
-    This is the other half of the reach question. The rebuild links the same DCUs, so a
-    present routine should be the same code; if it is, the library's unmatched share is
-    *which* functions get linked and not how they compile, and no source change can move
-    it. Measured 2026-10-14: 50 present routines, 21 byte-identical in the file, and all
-    50 identical instruction for instruction once layout operands are masked, with small
-    immediates compared exactly.
+    Measured 2026-10-14: 50 present routines, 21 byte-identical, all 50 instruction-identical.
     """
     image = decompile.Image(original)
     built = ne_analysis.NeImage(rebuilt).data

@@ -1,28 +1,14 @@
-"""Rewrite a Borland C++ 3.1 object toward Delphi 1 register and encoding choices.
+"""Length-preserving Borland C++ 3.1 OMF object rewriter toward Delphi 1 encodings (LEDATA bytes + checksums only; jumps/FIXUPPs stay valid).
 
     delphify.py IN.OBJ OUT.OBJ
 
-Every edit keeps instruction length, so code offsets, jumps and FIXUPP
-records stay valid; only LEDATA bytes and their checksums change.
-
-- BX -> DI in a function that never touches DI, BL or BH and uses BX only
-  through a ModRM byte as a word register or as the sole memory base `[bx+d]`.
-  Delphi treats DI as scratch; Borland's ABI preserves it. The renamed code is
-  sound only when no caller keeps a value in DI across a call, so compile
-  every unit with `-r-` (no register variables).
-- `mov bp, sp` 8B EC -> 89 E5, the other encoding of the same instruction.
-- `pop bp` before a return -> `leave` in a `push bp; mov bp, sp` frame with
-  no locals, where SP already equals BP.
-- `or al, al` and the other same-register or/and/sub/xor forms -> the
-  opposite direction bit, the same operation.
-- `mov bx, ax` 8B D8 -> 89 C3, as in Delphi's `case` dispatch; other
-  register moves keep 8B, which Delphi also emits.
-- `add`/`and`/`sub`/`cmp ax, imm8` (83 /0 /4 /5 /7) -> the accumulator form with a
-  sign-extended imm16 (05/25/2D/3D), the same length.
-- A function dispatching through `jmp word ptr cs:[bx+table]` keeps BX:
-  Delphi's `case` indexes its jump table through BX.
-- `mov ah, 0` -> `xor ah, ah` where the flags are dead: the next flag access
-  on every straight-line path rewrites them all, before any jump or label.
+Rewrites:
+- BX -> DI if DI/BL/BH unused, BX is ModRM reg or sole base `[bx+d]`, and no `jmp word ptr cs:[bx+table]` (`case` table keeps BX). Requires `-r-` globally (Delphi treats DI as scratch; Borland preserves it).
+- `mov bp, sp` 8B EC -> 89 E5; `pop bp` before return -> `leave` (local-free `push bp; mov bp, sp` frame).
+- Same-register `or`/`and`/`sub`/`xor` (`or al, al`) -> opposite direction bit.
+- `mov bx, ax` 8B D8 -> 89 C3 (Delphi `case` dispatch; other reg moves keep 8B).
+- `add`/`and`/`sub`/`cmp ax, imm8` (83 /0 /4 /5 /7) -> accumulator imm16 (05/25/2D/3D).
+- `mov ah, 0` -> `xor ah, ah` when flags are overwritten before any read, jump or label.
 """
 
 import struct

@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""decompile.py — disassemble the program's code and name it from the image.
+"""decompile.py: disassemble code and recover procedures/idioms (`patterns()`) from three ground-truth sources:
 
-The reconstruction so far recovered *what* the units are (names, `uses`,
-published methods, form streams, constants).  This tool attacks the other half:
-the code itself.  Three sources of ground truth are combined, none of them
-guessed:
-
-* **Entry scan** — Delphi 1 emits `push bp; mov bp,sp` (55 89 E5) at the
-  start of every frame-based procedure, and most of the program's procedures
-  are frame-based.
-* **Method tables**: published names carry far pointers. Original resolved
-  offsets are read directly; native internal NE relocations provide unresolved
-  targets. Only complete same-segment tables are returned by the offset API.
-* **Call/jump targets** — a fixpoint pass adds any address named by a `call`
-  or `jmp` immediate, so procedures the entry scan misses still appear.
-
-Everything the disassembler shows is also harvested as a *codegen pattern* (see
-`patterns()`), because Delphi 1's idiom vocabulary is what a decompilation of
-this target has to speak.
+* **Entry scan**: `push bp; mov bp,sp` (55 89 E5) and `enter` frames.
+* **Method tables**: published names with far pointers (resolved offsets or internal NE relocations; complete same-segment tables only).
+* **Call/jump targets**: fixpoint over `call`/`jmp` immediates.
 """
 
 from __future__ import annotations
@@ -190,24 +176,9 @@ class Image:
 
 
 def far_calls(image: Image | None = None) -> tuple[dict[int, dict], int]:
-    """Rank every far call in the program by the callee's entry offset.
+    """Rank far calls by callee offset: `(offset -> {sites, callers, candidates, context}, indirect_sites)`.
 
-    The offset half of an `lcall` is final — intra-segment offsets do not move
-    — but the segment half is a placeholder that differs at every call site
-    (measured: 480 distinct values over 486 sites calling one offset), so the
-    target segment has to be inferred.  A segment is a candidate when a frame
-    prologue sits at that offset; `callers` records which segments make the
-    call, because a callee usually belongs to one of them.
-
-    Returns `(offset -> {sites, callers, candidates, context}, indirect sites)`.
-    An indirect site is `lcall es:[di+0x30]` — a virtual method call, whose
-    callee is in memory rather than in the instruction, so it has no offset to
-    rank and is only counted.
-
-    Instances are walked per discovered procedure, not by a linear sweep: 16 of
-    the 25 segments begin with a table or a string, and a sweep from offset 0
-    derails there (capstone stops at the first byte it cannot decode, after 19
-    instructions in segment 3).
+    `lcall` offsets are final while segment words are per-site placeholders (480 distinct values over 486 sites for one offset); candidate segments have a prologue at that offset. Indirect sites (`lcall es:[di+0x30]`) are counted only. Walked per discovered procedure because 16/25 segments start with tables/strings that derail linear decode (e.g. 19 insns in seg 3).
     """
     image = image or Image(ORIGINAL)
     classes = form_classes_by_segment(image)
@@ -252,16 +223,9 @@ def _prologue_at(segment: Segment, offset: int) -> bool:
 
 
 def fixup_offset_targets(image: Image) -> dict[int, int]:
-    """Offset -> callee segment, where the fixups agree on one for that offset.
+    """`offset -> callee_segment` where all fixup-covered sites agree (`fixup_call_targets`).
 
-    A fixup names the callee segment for the call site it covers, and one offset
-    can be called from several sites, so an offset is reported only when every
-    covered site agrees. See `fixup_call_targets` for what the fixups are.
-    The offset comes from the shared `internal_call_address_targets` map — for
-    type-3 records that is the record addend, not the stored `FFFF` word — so
-    a bare instruction-operand read (which would see `FFFF`) is never used
-    for a fixup-covered site. Uncovered sites still fall back to the
-    instruction operand only when the map has no entry for them.
+    Uses `internal_call_address_targets` addends for type-3 records (never raw `FFFF` operands); falls back to instruction operands only for uncovered sites.
     """
     classes = form_classes_by_segment(image)
     offset_of: dict[tuple[int, int], int] = {}
@@ -281,17 +245,7 @@ def fixup_offset_targets(image: Image) -> dict[int, int]:
 
 
 def resolved_targets(image: Image | None = None, census: dict | None = None) -> dict[int, int]:
-    """The far-call offsets that name exactly one segment.
-
-    One credible entry point in the whole image is the whole answer. More than one
-    used to be decided by a caller test — "a candidate counts when the calling
-    segments include it, or when it is a library segment" — and that test is
-    **measurably wrong**: on the 23 multi-candidate offsets the NE fixups cover it
-    commits on 9 and is right once and wrong eight times, each time preferring a
-    library segment where the callee is a program segment (`tools/call_truth.py`,
-    2026-10-14). An ambiguous offset is decided by the complete loader fixup
-    chains where they settle it and left unresolved otherwise.
-    """
+    """Far-call offsets naming one segment (unique entry point, or settled by loader fixups; old caller/library heuristic was wrong 8/9 times on 23 multi-candidate offsets, `tools/call_truth.py`, 2026-10-14)."""
     if census is None:
         census, _ = far_calls(image)
     settled = fixup_offset_targets(image) if hasattr(image, "segments") else {}
@@ -322,42 +276,15 @@ def internal_call_address_targets(
 
 
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
-    """(caller segment, call site) -> callee segment, from the NE fixups.
+    """`(caller_segment, call_site) -> callee_segment` from NE fixups (prefer over prologue rule, which misses 5/257 frameless `System` calls like `33:0x1899` at `5:0x2af`, `8a e8...`; `tools/call_truth.py`).
 
-    The original's far calls are the resolved form: the file holds the callee's
-    offset and an **atype-2 fixup patches the segment word**, so for the calls the
-    linker recorded a fixup for the answer is written down rather than inferred.
-    `tools/call_truth.py` measures the prologue rule against these and finds it
-    right on 252 of 257 comparable sites, with all five errors being calls into
-    frame-less `System` routines the prologue test cannot see — so a caller that
-    needs the callee segment should prefer this map where it applies.
-
-    A chain head whose own byte is not 9A still heads a call chain:
-    `chained_head_call_sites` walks its typed segment words and every
-    far call on that loader chain inherits the record's target, not
-    just the first landing. The walk stops on the documented 0xFFFF
-    terminal, on out-of-bounds, and on a repeated word. A direct 9A
-    head is a record in its own right and keeps its own target: a
-    chained walk never overwrites an entry a direct record claimed.
-    The callee at 33:0x1899 (target of 5:0x2af) is frameless (no
-    prologue at its entry bytes 8a e8...), so no prologue test is
-    applied here either. Type-3 records are projected to their segment only
-    via the shared `internal_call_address_targets` map, so their addend
-    offset is kept for offset consumers and never becomes `seg:FFFF`.
+    Walks full atype-2 selector chains (`chained_head_call_sites`, stopping on `0xFFFF`/OOB/cycle; direct 9A heads win over walks) and projects type-3 records via `internal_call_address_targets` (preserving addends instead of `seg:FFFF`).
     """
     return {site: seg for site, (seg, _off) in internal_call_address_targets(image).items()}
 
 
 def call_targets(image: Image) -> dict[tuple[int, int], int]:
-    """Where every far call in the program segments goes, fixups first.
-
-    The fixup map is exact for the calls it covers; the rest are named by the
-    prologue rule, and only when exactly one segment has a credible entry point at
-    the call's offset. A call whose offset several segments could claim is left
-    out rather than guessed. For a fixup-covered type-3 site the prologue
-    fallback must use the shared map's addend offset, not the stored `FFFF`
-    operand — that read would project a bogus `seg:FFFF` edge.
-    """
+    """Resolve program-segment far calls: NE fixups first (using addend offsets for type-3 sites, never raw `FFFF` -> `seg:FFFF`), then unique-candidate prologue rule; ambiguous offsets stay omitted."""
     address_map = internal_call_address_targets(image)
     out = {site: seg for site, (seg, _off) in address_map.items()}
     classes = form_classes_by_segment(image)
@@ -492,19 +419,7 @@ def entry_point_at(segment: Segment, offset: int) -> bool:
 
 
 def plausible_entry(segment: Segment, offset: int, published: bool = False) -> bool:
-    """Is *offset* an entry point, or a `0xC8` byte inside another instruction?
-
-    The push/mov prologue is three bytes, so finding it is strong evidence.  A
-    lone `0xC8` is not: it is also the low byte of very common immediates and
-    displacements, and a scan for it lands in the middle of instructions all
-    over the program — `C8 8B DA` is the tail of one instruction followed by
-    `mov bx, dx`.  In this image 701 of the 2024 entry-scan candidates were of
-    that kind, and 658 of them were not referenced by any call.
-
-    An `enter` frame is therefore accepted only when its nesting level and
-    frame size are ones the compiler emits, or when a published method table
-    vouches for the offset.
-    """
+    """Check whether *offset* is a plausible entry or a mid-instruction `0xC8` (e.g. `C8 8B DA` / `mov bx, dx`; 701/2024 raw hits, 658 uncalled). Accepts `enter` only with valid nesting/frame or published method-table backing."""
     if published:
         return offset < len(segment.data)
     return entry_point_at(segment, offset)
@@ -536,15 +451,7 @@ def active_epilogue():
 
 
 def procedure_body(segment, function) -> list:
-    """A procedure's instructions, truncated at its last return, memoised per procedure.
-
-    A discovered procedure's range is bounded by the next entry, not by its own code,
-    so a linear scan can run past its final `ret` into whatever follows — a string, a
-    table, padding. Those bytes decode as instructions and inflate any per-procedure
-    count taken from them. Round 376 found the defect on a parameter list and round
-    377 measured it: one procedure's *call* list and eight parameter lists were
-    affected. Every consumer that counts operands should read the body through here.
-    """
+    """Memoised instructions truncated at the last `ret`/`retf` (prevents decoding trailing strings/tables/padding; rounds 376–377 found 1 call list and 8 param lists inflated)."""
     # Copy the cached list before callers mutate it (round 603: `jump_tables` reported
     # segment 19 at 0x1001 instead of 0x2406).
     return list(_memo(
@@ -555,17 +462,7 @@ def procedure_body(segment, function) -> list:
 
 
 def _procedure_body_uncached(segment: Segment, function: Function) -> list[capstone.CsInsn]:
-    """The uncached decode behind `procedure_body` (round 598).
-
-    Round 578 described this as a reachability walk. It is not: it is a **linear** decode of the
-    procedure's range, truncated at the last return in the result. The `ret` that round could not
-    find in `19:0x109F` was swallowed because the linear decode desynchronises on data bytes inside
-    the range and reads the `c3` as part of another instruction.
-
-    It is memoised because it re-decodes on every call and round 598 measured 159 call sites across
-    71 test classes, each asking for the same procedures: seconds per class, and the reason the full
-    module takes 38 minutes.
-    """
+    """Linear decode truncated at last return (not reachability; data bytes can swallow `c3` as in `19:0x109F`, round 578; memoised in round 598 across 159 sites / 71 classes vs 38 min)."""
     code = segment.data[function.offset : function.end]
     if function.end == len(segment.data) and segment.alloc > len(segment.data):
         tail = min(segment.alloc - len(segment.data), X86_MAX_INSTRUCTION_BYTES)
@@ -751,16 +648,9 @@ MEM = 3  # capstone x86 operand type for a memory reference
 
 
 def absolute_operands(ins) -> list[tuple[int, int, int]]:
-    """(address, byte width, access) for every `[0xNNNN]` operand of one instruction.
+    """`(address, byte_width, access)` for absolute `[0xNNNN]` operands (no base/index).
 
-    Frame slots and register-indirect accesses are excluded: only an absolute
-    displacement addresses a unit's global, and the operand's size says how wide
-    that global is. `access` is capstone's `CS_AC_READ`/`CS_AC_WRITE` mask for
-    the operand, which is the only way to tell a store from a load for the
-    mnemonics where the operand order does not: `pop word ptr [0x49E4]` *writes*
-    the global, but `pop` is not in any list of storing mnemonics, and a
-    mnemonic-keyed test counts it as a reader (measured 2026-10-13 on
-    `0x49E4`). The operand's own access bits are right for every form.
+    Uses capstone's `CS_AC_READ`/`CS_AC_WRITE` rather than mnemonic lists (e.g. `pop word ptr [0x49E4]` writes, measured 2026-10-13).
     """
     out = []
     for operand in ins.operands:
@@ -784,15 +674,7 @@ def immediate_refs(image):
 
 
 def _immediate_refs_uncached(image) -> dict[int, int]:
-    """DS addresses the code passes as immediates, which `absolute_refs` misses.
-
-    The 16-bit compiler loads the address of a string or a record into a
-    register and pushes it as a segment:offset pair — `mov di, 0x51E0 ;
-    push ds ; push di` — so the operand is an immediate, not a `[0xNNNN]`
-    memory reference, and a bracket-only census never sees it. This walks the
-    same functions and counts an immediate when a segment-register push follows
-    it, which is the idiom for "the address of a data-segment object".
-    """
+    """DS addresses passed as immediates (`mov di, 0x51E0 ; push ds ; push di`), missed by `absolute_refs`."""
     found: dict[int, int] = {}
     classes = form_classes_by_segment(image)
     for segment in image.program_segments():
@@ -899,14 +781,7 @@ def far_pointers(image):
 
 
 def _far_pointers_uncached(image) -> dict[int, dict]:
-    """Every global loaded with `les reg, ptr [0xNNNN]`, with its field usage.
-
-    A far pointer's target is a structure whose field offsets say what kind of
-    object it is: a VCL control shows its rectangle at `+0x17C` onward, an
-    application or form object a form pointer at `+0x184`. Collecting the offsets
-    each pointer is indexed with is what lets two of them be told apart without
-    knowing the VCL layout.
-    """
+    """Globals loaded via `les reg, ptr [0xNNNN]` with nearby field offsets (e.g. VCL rect `+0x17C`, form pointer `+0x184`)."""
     found: dict[int, dict] = {}
     classes = form_classes_by_segment(image)
     pattern = re.compile(r"(?:di|si|bx), ptr \[(0x[0-9a-f]{1,4})\]$")
@@ -963,32 +838,9 @@ def globals_census(functions: list[Function], segment: Segment) -> dict[int, dic
 
 
 def _read_only_uncached(image) -> dict[int, tuple[int, int]]:
-    """(reads, stores) per displacement reached with a register base.
+    """`(reads, stores)` per register-based displacement (`<= 0x7786`, excluding `bp`).
 
-    **Known defect, measured 2026-10-13 and deliberately not fixed yet.** The
-    classification is by *operand position*: the first operand being memory makes
-    an instruction a store, everything else a read. Two shapes break that, and
-    capstone's per-operand access mask gets both right:
-
-    * `push word ptr [g]` mentions memory first but **reads** it, so every global
-      passed by value that way counts as a store. `push es:[di+0x17e]` alone is
-      **668 sites**.
-    * a read-modify-write (`adc word ptr [0x653C], 0`) reads as well as writes and
-      is counted once, on the store side.
-
-    Switching to the access mask is *not* a fix on its own, which is why it is not
-    landed: this census keeps every displacement reached with a base register, and
-    in this codebase `es:[di+disp]` means both "a field of the object `di` points
-    at" and "a DGROUP address reached through a base" — Delphi 1 uses the same
-    override for both, so no segment test separates them (measured: restricting to
-    DS loses known globals `0x0748`, `0x0976` and `0x3460`, and the set then starts
-    at offsets `0x1`, `0x8`, `0xC`, which are object fields). The mask alone moves
-    **915 of 1603** addresses and grows the read-only-to-the-program set from 37 to
-    70, of which **10 are below `0x1000`** and are `es:[di+off]` object fields, not
-    globals. Landing it needs the two address classes told apart first — an
-    instrument change, not a classifier change. `globals_census` (absolute
-    operands, no base register, so no ambiguity) had the same direction bug and
-    *was* fixed: see `docs/codegen-patterns.md`.
+    Known defect (2026-10-13, intentionally unfixed): classifies by operand position (first operand = store), so `push word ptr [g]` (`push es:[di+0x17e]`, 668 sites) counts as a store and RMW (`adc word ptr [0x653C], 0`) counts once. Switching to capstone access masks alone moves 915 of 1603 addresses and grows read-only from 37 to 70 (10 below `0x1000` are `es:[di+off]` object fields, indistinguishable by segment from DS globals `0x0748`, `0x0976`, `0x3460` vs fields `0x1`, `0x8`, `0xC`). `globals_census` (absolute only) is fixed (`docs/codegen-patterns.md`).
     """
     found: dict[int, list[int]] = {}
     classes = form_classes_by_segment(image)
@@ -1204,19 +1056,7 @@ def instruction_census(image, strides: int = 6) -> dict:
 
 
 def memory_displacement(ins, position: int = 0) -> int | None:
-    """The displacement of a memory operand, whatever syntax capstone printed.
-
-    Capstone prints displacements below `0x10` in **decimal** (`es:[di + 8]`) and
-    the rest in hex (`es:[di + 0x17]`), which has made several scans in this project
-    find nothing and conclude that a field is unused (rounds 188 and earlier). Any
-    scan over memory operands should go through this function or through
-    `capstone`'s operand fields rather than through a regular expression.
-
-    The value is **signed**, as capstone gives it: `[bp - 9]` is -9, not 65527.
-    Masking it to 16 bits is what turned a stack local into the address `0xFBFE`
-    in round 144, so the mask is not applied here — a caller that wants an address
-    applies `& 0xFFFF` itself.
-    """
+    """Signed displacement of memory operand `position` (avoids capstone decimal `< 0x10` like `es:[di + 8]` vs hex `es:[di + 0x17]`, round 188, and preserves `[bp - 9]` = -9 vs 65527 / `0xFBFE` in round 144; callers apply `& 0xFFFF`)."""
     memory = [
         operand for operand in ins.operands if operand.type == capstone.x86.X86_OP_MEM
     ]
@@ -1237,20 +1077,7 @@ def disasm_first(body: list) -> str:
 
 
 def frame_base(image, segment: int, offset: int) -> int | None:
-    """The displacement of a function's **first argument**, or None if unknown.
-
-    A near procedure's return address is two bytes, so its first argument is at
-    `[bp+4]`; a far procedure's is four, so its first argument is `[bp+6]`. This
-    project got that wrong twice in one direction and once in the other — rounds
-    214 and 215 — because the offset was read off a disassembly without asking how
-    the function is called.
-
-    The evidence, in order: a `ret N` in the function's own bytes (N is the size of
-    the arguments, so N > 0 means the frame is whatever the call form implies), then
-    a `retf`/`ret` epilogue, then how its callers reach it (`call` -> 4,
-    `lcall` -> 6). A function whose epilogue is shared (a `jmp` to a common exit) has
-    no `ret` of its own, so the callers decide.
-    """
+    """First-argument BP displacement (`[bp+4]` near, `[bp+6]` far, or None; rounds 214–215): checks `ret N`/`retf`/`ret`, then callers (`call` -> 4, `lcall` -> 6, handling shared `jmp` exits)."""
     if not hasattr(image, "segments"):
         image = Image(Path(image))
     if not 0 <= segment < len(image.segments):
@@ -1292,23 +1119,7 @@ def argument_slot(index: int, base: int) -> int:
 
 
 def call_pushes(body: list, position: int) -> list[str]:
-    """The `push` operands of the block that ends at `body[position]`, argument 1 first.
-
-    A call's arguments are computed in the block in front of it, so counting
-    backwards from the call until a control-flow boundary is the only reliable way
-    to see them: an earlier attempt stopped at the first instruction that was not a
-    `push`, which cut the list short whenever a value was loaded between two
-    pushes, and reported three different argument counts for three sites of the
-    same routine (rounds 214-216).
-
-    The boundary is the previous **call** or return: arguments are set up fresh
-    after one, and a branch in between does not move a value. Stopping at a branch
-    instead was the first version and it cut the sequence short at some sites — the
-    constructor `17:0x0025` came out with three different argument counts from its
-    39 calls (19, 17 and 13) — while stopping only at a call to a *different*
-    target merged consecutive calls into one (counts of 38, 57 and 55, which are two
-    and three times 19).
-    """
+    """`push` operands preceding `body[position]` back to the prior `call`/`lcall`/`ret`/`retf`, arg 1 first (rounds 214–216; stopping on non-push or branches split `17:0x0025`'s 39 calls into 19/17/13, while skipping same-target calls merged them into 38/57/55)."""
     boundaries = {"call", "lcall", "ret", "retf"}
     pushed: list[str] = []
     cursor = position - 1
@@ -1324,22 +1135,7 @@ def call_pushes(body: list, position: int) -> list[str]:
 
 
 def address_taken_globals(image: Image | None = None) -> dict[int, list[str]]:
-    """Data-segment addresses the code passes **by address**, and where.
-
-    Delphi 1 passes a `var` parameter as the address of the variable: the source
-    `Foo(x)` with `var x` compiles to
-
-        mov di, 0x6F04      ; the address of x
-        push ds
-        push di
-        ...                 ; and the object's far pointer as the second argument
-        lcall ...
-
-    so the variable is written by the *callee*, through the pointer, and no
-    displacement-based store scan can see it. This is why round 143's list of
-    addresses "no program unit stores to" was an artefact for many of its entries
-    (round 237): 477 data-segment addresses are taken this way.
-    """
+    """DGROUP addresses passed by address (`var` params: `mov di, 0x6F04; push ds; push di; ...; lcall`, written by callee; round 237 found 477 such addresses absent from round 143's store scan)."""
     import re as _re
 
     image = image or Image(ORIGINAL)
@@ -1393,20 +1189,7 @@ def datamap(image=None):
 
 
 def _datamap_uncached(image: Image | None = None) -> tuple[dict[int, dict], int]:
-    """DGROUP as the whole program sees it: every address any segment reaches.
-
-    DGROUP is one segment that allocates more than the file stores (see
-    `Segment.bss`), so an address is either **initialized** — its bytes are in
-    the image and have to be reproduced for a byte-identical rebuild — or
-    **BSS**: allocated at load, zero-filled, and therefore invisible to the
-    file.  `segments` is the set of program segments touching the address,
-    which is the only ownership a shared data segment preserves.
-
-    Returns `(address -> entry, dropped)`.  A reference above the segment's
-    allocation cannot be a DGROUP address, so it is dropped and counted: in
-    this image they are `call word ptr [0x9a57]`-shaped, eleven of them, which
-    is a misdecode rather than a global.
-    """
+    """DGROUP census across program segments: `(address -> entry, dropped)` with `bss` flag (`Segment.bss`) and `segments` set. Drops references >= `alloc` (11 misdecodes like `call word ptr [0x9a57]`)."""
     image = image or Image(ORIGINAL)
     data_segment = image.data_segment()
     alloc = data_segment.alloc
@@ -1500,20 +1283,7 @@ def relocation_records(image: Image) -> list[tuple[int, int, int, int, int, int]
 
 
 def relocation_form(image: Image | None = None) -> dict:
-    """How an image encodes a far pointer, and what that costs it.
-
-    Two forms exist for a direct far call `9A off16 seg16`:
-
-    * **resolved** — the file holds the callee's offset and the segment word is
-      left to an atype-2 (segment word) fixup.  This is the original's form.
-    * **unresolved** — the file holds `FFFF 0000` and the linker emits an
-      atype-3 (far address) fixup instead.  Every image this project's
-      toolchain produces has this form, from the 221696-byte rebuild down to a
-      15-line test program, and no compiler switch changes it.
-
-    Returns the counts that tell them apart; `docs/link-form.md` explains what
-    the difference costs a byte-identical rebuild.
-    """
+    """Count resolved (`9A off16 seg16` + atype-2) vs unresolved (`FFFF 0000` + atype-3, emitted by our toolchain from the 221696-byte rebuild to 15-line probes; see `docs/link-form.md`) direct far calls."""
     image = image or Image(ORIGINAL)
     records = relocation_records(image)
     kinds = Counter((atype, rtype) for _seg, atype, rtype, _o, _t, _a in records)
