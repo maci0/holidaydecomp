@@ -73,13 +73,10 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ
   MAP;
 {$ENDIF}
 
-type
-  PMapListSelectionView = ^TListSelectionView;
-
 { ADDRESS: MAIN 0x00073682 }
 procedure TLoaderMapList.Activate;
 begin
-  if HasValidListSelection(PMapListSelectionView(@Self)^) then
+  if HasValidSelection then
     TLadenForm(LoadGameFormPtr).QueueSelectedMapLoad;
 end;
 
@@ -136,7 +133,7 @@ end;
 { ADDRESS: MAIN 0x00073836 }
 procedure TLoaderLoadButton.Activate;
 begin
-  if HasValidListSelection(PMapListSelectionView(@TLadenForm(LoadGameFormPtr).MapList)^) then
+  if TLadenForm(LoadGameFormPtr).MapList.HasValidSelection then
     TLadenForm(LoadGameFormPtr).QueueSelectedMapLoad;
 end;
 

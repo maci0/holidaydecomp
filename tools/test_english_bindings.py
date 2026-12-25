@@ -121,6 +121,19 @@ def _english_datmenu_fixture():
         line = datmenu_src[:begin].count("\n") + 1
         _, seg, off = min(point for point in points if point[0] >= line)
         symbols.setdefault(method, set()).add((seg, off))
+    uibase_src = (ROOT / "src/main/UIBASE.PAS").read_text()
+    uibase_impl = uibase_src.index("\nimplementation")
+    uibase_sections = re.findall(r"Line numbers for UIBASE\(UIBASE\.PAS\) segment UIBASE\s*\n"
+                                 r"(.*?)(?=\nLine numbers for |\Z)", mapping, re.S | re.I)
+    uibase_points = [(int(ln), int(s, 16), int(o, 16)) for section in uibase_sections
+                     for ln, s, o in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
+    for method in ("TTextInput.HandlePointer", "TTextInput.HandleKeyDown"):
+        m = re.search(r"function " + re.escape(method) + r"\b", uibase_src[uibase_impl:])
+        assert m is not None, method
+        begin = uibase_src.index("\nbegin\n", uibase_impl + m.start()) + 1
+        line = uibase_src[:begin].count("\n") + 1
+        _, seg, off = min(point for point in uibase_points if point[0] >= line)
+        symbols.setdefault(method, set()).add((seg, off))
     return image, symbols, scopes
 
 
@@ -474,8 +487,8 @@ class EnglishBindingTest(unittest.TestCase):
                       (9, 0x460): "TDateimenue.DrawFileMenuButtonCaption",
                       (9, 0x4D9): "TDateimenue.RestoreFileMenuButton",
                       (9, 0x5C3): "TDateimenue.DrawPressedFileMenuButton", (9, 0x3D8B): "PlaySoundEffect",
-                      (7, 0x353B): "DrawBitmapText", (26, 0x1C1B): "HandleTextInputPointer",
-                      (26, 0x19D7): "HandleTextInputKeyDown", (5, 0x24B7): "ResumeMainAnimationTimer",
+                      (7, 0x353B): "DrawBitmapText", (26, 0x1C1B): "TTextInput.HandlePointer",
+                      (26, 0x19D7): "TTextInput.HandleKeyDown", (5, 0x24B7): "ResumeMainAnimationTimer",
                       (3, 0x3582): "ReturnToStartMenu", (9, 0xEEF): "TDateimenue.ActivateFileMenuSave",
                       (9, 0x104E): "TDateimenue.LoadSelectedFileMenuGame", (9, 0x110C): "TDateimenue.DeleteSelectedMapFile"}
         game_targets = {target: unique(name) for target, name in game_names.items()}

@@ -1814,7 +1814,7 @@ end;
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if ToggleSelectionAtPoint(X, Y, eckimage, MainCompassToggle) <> 0 then
+  if MainCompassToggle.ToggleAtPoint(X, Y, eckimage) <> 0 then
     eckimage.Refresh;
 end;
 

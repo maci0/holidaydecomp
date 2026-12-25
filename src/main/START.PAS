@@ -1571,84 +1571,53 @@ end;
 { ADDRESS: MAIN 0x000b3cfd }
 procedure TStartform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-{$IFDEF ENGLISH}
   if ssLeft in Shift then
-    if UIBASE.HandleSliderMouseDown(X, Y, Bild, TerrainPresetColumnSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, TerrainPresetRowSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, OpponentCountSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, EconomyLevelSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, RiverCountSlider) or
+    if TerrainPresetColumnSlider.HandleMouseDown(X, Y, Bild) or
+      TerrainPresetRowSlider.HandleMouseDown(X, Y, Bild) or
+      OpponentCountSlider.HandleMouseDown(X, Y, Bild) or
+      EconomyLevelSlider.HandleMouseDown(X, Y, Bild) or
+      RiverCountSlider.HandleMouseDown(X, Y, Bild) or
       StartGameButton.HandleMouseDown(X, Y, Bild) or
       AuxiliaryButton.HandleMouseDown(X, Y, Bild) or
       ScenarioModeButton.HandleMouseDown(X, Y, Bild) or
       LoadGameButton.HandleMouseDown(X, Y, Bild) or
       ExitButton.HandleMouseDown(X, Y, Bild) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Mode2Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Mode0Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Mode1Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, YellowToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, OrangeToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, RedToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, PurpleToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, PinkToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, CyanToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, BlueToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, GreenToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario1Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario2Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario3Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario4Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario5Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario6Toggle) or
+      Mode2Toggle.SelectAtPoint(X, Y, Bild) or
+      Mode0Toggle.SelectAtPoint(X, Y, Bild) or
+      Mode1Toggle.SelectAtPoint(X, Y, Bild) or
+      YellowToggle.SelectAtPoint(X, Y, Bild) or
+      OrangeToggle.SelectAtPoint(X, Y, Bild) or
+      RedToggle.SelectAtPoint(X, Y, Bild) or
+      PurpleToggle.SelectAtPoint(X, Y, Bild) or
+      PinkToggle.SelectAtPoint(X, Y, Bild) or
+      CyanToggle.SelectAtPoint(X, Y, Bild) or
+      BlueToggle.SelectAtPoint(X, Y, Bild) or
+      GreenToggle.SelectAtPoint(X, Y, Bild) or
+      Scenario1Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario2Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario3Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario4Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario5Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario6Toggle.SelectAtPoint(X, Y, Bild) or
+{$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
       ((not MAP.GermanRetailMedia) and
-       (UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario8Toggle) or
+       (Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
 {$ELSE}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario8Toggle) or
+      Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
 {$ENDIF}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario9Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario10Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario11Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario12Toggle) or
+      Scenario9Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario11Toggle.SelectAtPoint(X, Y, Bild) or
+      Scenario12Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF HD_WIN32}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario13Toggle))) or
+      Scenario13Toggle.SelectAtPoint(X, Y, Bild))) or
 {$ELSE}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario13Toggle) or
+      Scenario13Toggle.SelectAtPoint(X, Y, Bild) or
 {$ENDIF}
-      UIBASE.HandleTextInputPointer(X, Y, Bild, BackgroundBitmap, PlayerNameInput) then
-      Bild.Refresh;
-{$ELSE}
-  if ssLeft in Shift then
-    if UIBASE.HandleSliderMouseDown(X, Y, Bild, TerrainPresetColumnSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, TerrainPresetRowSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, OpponentCountSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, EconomyLevelSlider) or
-      UIBASE.HandleSliderMouseDown(X, Y, Bild, RiverCountSlider) or
-      StartGameButton.HandleMouseDown(X, Y, Bild) or
-      AuxiliaryButton.HandleMouseDown(X, Y, Bild) or
-      ScenarioModeButton.HandleMouseDown(X, Y, Bild) or
-      LoadGameButton.HandleMouseDown(X, Y, Bild) or
-      ExitButton.HandleMouseDown(X, Y, Bild) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Mode2Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Mode0Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Mode1Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, YellowToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, OrangeToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, RedToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, PurpleToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, PinkToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, CyanToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, BlueToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, GreenToggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario1Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario2Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario3Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario4Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario5Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Scenario6Toggle) or
-      UIBASE.HandleTextInputPointer(X, Y, Bild, BackgroundBitmap, PlayerNameInput) then
-      Bild.Refresh;
 {$ENDIF}
+      PlayerNameInput.HandlePointer(X, Y, Bild, BackgroundBitmap) then
+      Bild.Refresh;
 end;
 
 { ADDRESS: ENGLISH 0x000b53b3 }
@@ -1656,11 +1625,11 @@ end;
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [ssLeft] then
-    if UIBASE.HandleSliderMouseMove(X, Y, Bild, TerrainPresetColumnSlider) or
-      UIBASE.HandleSliderMouseMove(X, Y, Bild, TerrainPresetRowSlider) or
-      UIBASE.HandleSliderMouseMove(X, Y, Bild, OpponentCountSlider) or
-      UIBASE.HandleSliderMouseMove(X, Y, Bild, RiverCountSlider) or
-      UIBASE.HandleSliderMouseMove(X, Y, Bild, EconomyLevelSlider) then
+    if TerrainPresetColumnSlider.HandleMouseMove(X, Y, Bild) or
+      TerrainPresetRowSlider.HandleMouseMove(X, Y, Bild) or
+      OpponentCountSlider.HandleMouseMove(X, Y, Bild) or
+      RiverCountSlider.HandleMouseMove(X, Y, Bild) or
+      EconomyLevelSlider.HandleMouseMove(X, Y, Bild) then
       Bild.Refresh;
 end;
 
@@ -1668,11 +1637,11 @@ end;
 { ADDRESS: MAIN 0x000b41fb }
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseUp(X, Y, Bild, TerrainPresetColumnSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Bild, TerrainPresetRowSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Bild, OpponentCountSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Bild, EconomyLevelSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, Bild, RiverCountSlider) or
+  if TerrainPresetColumnSlider.HandleMouseUp(X, Y, Bild) or
+    TerrainPresetRowSlider.HandleMouseUp(X, Y, Bild) or
+    OpponentCountSlider.HandleMouseUp(X, Y, Bild) or
+    EconomyLevelSlider.HandleMouseUp(X, Y, Bild) or
+    RiverCountSlider.HandleMouseUp(X, Y, Bild) or
     StartGameButton.HandleMouseUp(X, Y, Bild) or
     AuxiliaryButton.HandleMouseUp(X, Y, Bild) or
     ScenarioModeButton.HandleMouseUp(X, Y, Bild) or
@@ -1693,7 +1662,7 @@ begin
     {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
     Application.Terminate;
   end
-  else if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Bild, BackgroundBitmap, PlayerNameInput) then
+  else if PlayerNameInput.HandleKeyDown(Key, Byte(Shift), Bild, BackgroundBitmap) then
     Bild.Refresh;
 end;
 end.

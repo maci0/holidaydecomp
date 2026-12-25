@@ -243,10 +243,10 @@ end;
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   Drag.Active := 0;
-  if UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[0]) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[1]) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[2]) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, ModeButtons[3]) or
+  if ModeButtons[0].SelectAtPoint(X, Y, Bild) or
+    ModeButtons[1].SelectAtPoint(X, Y, Bild) or
+    ModeButtons[2].SelectAtPoint(X, Y, Bild) or
+    ModeButtons[3].SelectAtPoint(X, Y, Bild) or
     CollapseButton.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then

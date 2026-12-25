@@ -983,39 +983,39 @@ begin
   Drag.Active := 0;
   if CloseButton.HandleMouseDown(X, Y, bild) or DoneButton.HandleMouseDown(X, Y, bild) or
     ScoresButton.HandleMouseDown(X, Y, bild) or CreditsButton.HandleMouseDown(X, Y, bild) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, MusicEnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track1EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track2EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track3EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track4EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track5EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track6EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, Track7EnabledToggle)) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track1SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track2SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track3SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track4SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track5SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track6SelectionToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, Track7SelectionToggle) or
-    UIBASE.HandleSliderMouseDown(X, Y, bild, MidiVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, SoundEffectsEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, bild, WaveVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsAudioEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, bild, NewsVolumeSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory0EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory1EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory2EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, NewsCategory3EnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, AutoFinanceDisplayToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, AuctionStartPromptToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, ContextHintsEnabledToggle)) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, AnimationsEnabledToggle)) or
-    UIBASE.HandleSliderMouseDown(X, Y, bild, GameSpeedSlider) or
-    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, bild, DisastersEnabledToggle)) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, OwnershipOverlayToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, RatingOverlayToggle) or
-    UIBASE.SelectBitmapToggleAtPoint(X, Y, bild, NoOverlayToggle) then
+    Boolean(MusicEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track1EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track2EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track3EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track4EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track5EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track6EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(Track7EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Track1SelectionToggle.SelectAtPoint(X, Y, bild) or
+    Track2SelectionToggle.SelectAtPoint(X, Y, bild) or
+    Track3SelectionToggle.SelectAtPoint(X, Y, bild) or
+    Track4SelectionToggle.SelectAtPoint(X, Y, bild) or
+    Track5SelectionToggle.SelectAtPoint(X, Y, bild) or
+    Track6SelectionToggle.SelectAtPoint(X, Y, bild) or
+    Track7SelectionToggle.SelectAtPoint(X, Y, bild) or
+    MidiVolumeSlider.HandleMouseDown(X, Y, bild) or
+    Boolean(SoundEffectsEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    WaveVolumeSlider.HandleMouseDown(X, Y, bild) or
+    Boolean(NewsAudioEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    NewsVolumeSlider.HandleMouseDown(X, Y, bild) or
+    Boolean(NewsCategory0EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(NewsCategory1EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(NewsCategory2EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(NewsCategory3EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(AutoFinanceDisplayToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(AuctionStartPromptToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(ContextHintsEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    Boolean(AnimationsEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    GameSpeedSlider.HandleMouseDown(X, Y, bild) or
+    Boolean(DisastersEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    OwnershipOverlayToggle.SelectAtPoint(X, Y, bild) or
+    RatingOverlayToggle.SelectAtPoint(X, Y, bild) or
+    NoOverlayToggle.SelectAtPoint(X, Y, bild) then
     bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
@@ -1035,10 +1035,10 @@ end;
 { ADDRESS: MAIN 0x000c29f0 }
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseMove(X, Y, bild, MidiVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, bild, WaveVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, bild, NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseMove(X, Y, bild, GameSpeedSlider) then
+  if MidiVolumeSlider.HandleMouseMove(X, Y, bild) or
+    WaveVolumeSlider.HandleMouseMove(X, Y, bild) or
+    NewsVolumeSlider.HandleMouseMove(X, Y, bild) or
+    GameSpeedSlider.HandleMouseMove(X, Y, bild) then
     bild.Refresh
   else if Drag.Active <> 0 then
     if ssLeft in Shift then
@@ -1054,10 +1054,10 @@ procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift
 begin
   if CloseButton.HandleMouseUp(X, Y, bild) or DoneButton.HandleMouseUp(X, Y, bild) or
     ScoresButton.HandleMouseUp(X, Y, bild) or CreditsButton.HandleMouseUp(X, Y, bild) or
-    UIBASE.HandleSliderMouseUp(X, Y, bild, MidiVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, bild, WaveVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, bild, NewsVolumeSlider) or
-    UIBASE.HandleSliderMouseUp(X, Y, bild, GameSpeedSlider) then
+    MidiVolumeSlider.HandleMouseUp(X, Y, bild) or
+    WaveVolumeSlider.HandleMouseUp(X, Y, bild) or
+    NewsVolumeSlider.HandleMouseUp(X, Y, bild) or
+    GameSpeedSlider.HandleMouseUp(X, Y, bild) then
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;
@@ -1072,21 +1072,21 @@ begin
       VK_ESCAPE, VK_RETURN: CloseButton.Activate;
       VK_SPACE: CreditsButton.Activate;
       Ord('T'): ScoresButton.Activate;
-      Ord('M'): UIBASE.ToggleBitmapSelection(bild, MusicEnabledToggle);
-      Ord('1'): UIBASE.ToggleBitmapSelection(bild, Track1EnabledToggle);
-      Ord('2'): UIBASE.ToggleBitmapSelection(bild, Track2EnabledToggle);
-      Ord('3'): UIBASE.ToggleBitmapSelection(bild, Track3EnabledToggle);
-      Ord('4'): UIBASE.ToggleBitmapSelection(bild, Track4EnabledToggle);
-      Ord('5'): UIBASE.ToggleBitmapSelection(bild, Track5EnabledToggle);
-      Ord('6'): UIBASE.ToggleBitmapSelection(bild, Track6EnabledToggle);
-      Ord('7'): UIBASE.ToggleBitmapSelection(bild, Track7EnabledToggle);
-      VK_NUMPAD1: UIBASE.SelectBitmapToggle(bild, Track1SelectionToggle);
-      VK_NUMPAD2: UIBASE.SelectBitmapToggle(bild, Track2SelectionToggle);
-      VK_NUMPAD3: UIBASE.SelectBitmapToggle(bild, Track3SelectionToggle);
-      VK_NUMPAD4: UIBASE.SelectBitmapToggle(bild, Track4SelectionToggle);
-      VK_NUMPAD5: UIBASE.SelectBitmapToggle(bild, Track5SelectionToggle);
-      VK_NUMPAD6: UIBASE.SelectBitmapToggle(bild, Track6SelectionToggle);
-      VK_NUMPAD7: UIBASE.SelectBitmapToggle(bild, Track7SelectionToggle);
+      Ord('M'): MusicEnabledToggle.Toggle(bild);
+      Ord('1'): Track1EnabledToggle.Toggle(bild);
+      Ord('2'): Track2EnabledToggle.Toggle(bild);
+      Ord('3'): Track3EnabledToggle.Toggle(bild);
+      Ord('4'): Track4EnabledToggle.Toggle(bild);
+      Ord('5'): Track5EnabledToggle.Toggle(bild);
+      Ord('6'): Track6EnabledToggle.Toggle(bild);
+      Ord('7'): Track7EnabledToggle.Toggle(bild);
+      VK_NUMPAD1: Track1SelectionToggle.Select(bild);
+      VK_NUMPAD2: Track2SelectionToggle.Select(bild);
+      VK_NUMPAD3: Track3SelectionToggle.Select(bild);
+      VK_NUMPAD4: Track4SelectionToggle.Select(bild);
+      VK_NUMPAD5: Track5SelectionToggle.Select(bild);
+      VK_NUMPAD6: Track6SelectionToggle.Select(bild);
+      VK_NUMPAD7: Track7SelectionToggle.Select(bild);
       VK_LEFT:
         begin
           MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
@@ -1099,19 +1099,19 @@ begin
           MidiVolumeSlider.Activate;
           MidiVolumeSlider.Draw(bild);
         end;
-      Ord('G'): UIBASE.ToggleBitmapSelection(bild, SoundEffectsEnabledToggle);
-      Ord('S'): UIBASE.ToggleBitmapSelection(bild, NewsAudioEnabledToggle);
-      VK_F1: UIBASE.ToggleBitmapSelection(bild, NewsCategory0EnabledToggle);
-      VK_F2: UIBASE.ToggleBitmapSelection(bild, NewsCategory1EnabledToggle);
-      VK_F3: UIBASE.ToggleBitmapSelection(bild, NewsCategory2EnabledToggle);
-      VK_F4: UIBASE.ToggleBitmapSelection(bild, NewsCategory3EnabledToggle);
-      VK_F5: UIBASE.SelectBitmapToggle(bild, OwnershipOverlayToggle);
-      VK_F6: UIBASE.SelectBitmapToggle(bild, RatingOverlayToggle);
-      VK_F7: UIBASE.SelectBitmapToggle(bild, NoOverlayToggle);
-      VK_F9: UIBASE.ToggleBitmapSelection(bild, AutoFinanceDisplayToggle);
-      VK_F10: UIBASE.ToggleBitmapSelection(bild, AuctionStartPromptToggle);
-      VK_F11: UIBASE.ToggleBitmapSelection(bild, ContextHintsEnabledToggle);
-      VK_F12: UIBASE.ToggleBitmapSelection(bild, AnimationsEnabledToggle);
+      Ord('G'): SoundEffectsEnabledToggle.Toggle(bild);
+      Ord('S'): NewsAudioEnabledToggle.Toggle(bild);
+      VK_F1: NewsCategory0EnabledToggle.Toggle(bild);
+      VK_F2: NewsCategory1EnabledToggle.Toggle(bild);
+      VK_F3: NewsCategory2EnabledToggle.Toggle(bild);
+      VK_F4: NewsCategory3EnabledToggle.Toggle(bild);
+      VK_F5: OwnershipOverlayToggle.Select(bild);
+      VK_F6: RatingOverlayToggle.Select(bild);
+      VK_F7: NoOverlayToggle.Select(bild);
+      VK_F9: AutoFinanceDisplayToggle.Toggle(bild);
+      VK_F10: AuctionStartPromptToggle.Toggle(bild);
+      VK_F11: ContextHintsEnabledToggle.Toggle(bild);
+      VK_F12: AnimationsEnabledToggle.Toggle(bild);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       189, VK_SUBTRACT: { 189 is the main-keyboard minus key }
         begin
@@ -1126,7 +1126,7 @@ begin
           GameSpeedSlider.Activate;
           GameSpeedSlider.Draw(bild);
         end;
-      Ord('K'): UIBASE.ToggleBitmapSelection(bild, DisastersEnabledToggle);
+      Ord('K'): DisastersEnabledToggle.Toggle(bild);
     end
   else if Shift = [ssCtrl] then
     case Key of

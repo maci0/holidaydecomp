@@ -709,6 +709,14 @@ def _linked_symbols():
                ('procedure', 'TBitmapSlider.OnArrowPress'), ('procedure', 'TBitmapSlider.OnRelease'),
                ('procedure', 'TBitmapSlider.OnPageStep'), ('procedure', 'TBitmapControl.Draw'),
                ('procedure', 'TBitmapToggle.Draw'), ('procedure', 'TBitmapToggle.OnStateChange'),
+               ('procedure', 'TBitmapControl.MarkEnabled'), ('procedure', 'TBitmapControl.MarkDisabled'),
+               ('function', 'TBitmapControl.ContainsPoint'), ('function', 'TBitmapList.HasValidSelection'),
+               ('function', 'TBitmapToggle.SelectAtPoint'), ('procedure', 'TBitmapToggle.Select'),
+               ('function', 'TBitmapToggle.ToggleAtPoint'), ('procedure', 'TBitmapToggle.Toggle'),
+               ('procedure', 'TBitmapSlider.BeginInteraction'), ('procedure', 'TBitmapSlider.FinishInteraction'),
+               ('function', 'TBitmapSlider.HandleMouseDown'), ('function', 'TBitmapSlider.HandleMouseMove'),
+               ('function', 'TBitmapSlider.HandleMouseUp'), ('function', 'TTextInput.HandleKeyDown'),
+               ('function', 'TTextInput.HandlePointer'), ('procedure', 'TTextInput.InsertCharacter'),
                ('procedure', 'TBitmapToggle.ClearSelection'),
                ('procedure', 'TTextInput.Draw'), ('procedure', 'TBitmapList.Draw'),
                ('procedure', 'TBitmapList.OnSelectionChange')]
@@ -719,6 +727,7 @@ def _linked_symbols():
         line = source[:declaration].count('\n') + 1
         _, segment, offset = min(point for point in points if point[0] >= line)
         symbols[f'UIBASE.{name}'] = {(segment, offset)}
+        symbols.setdefault(name, set()).add((segment, offset))
     # Repeated unqualified names in different units are not unique providers.
     unique = {name: next(iter(addresses)) for name, addresses in symbols.items() if len(addresses) == 1}
     return unique, header.autodata_segment - 1
@@ -4455,13 +4464,13 @@ class NativeRecoveryTest(unittest.TestCase):
                         continue
                     identity = native_calls[8, offset + ins.address]
                     seen.append(identity)
-                    target = symbols['SelectBitmapToggleAtPoint'] if identity[0] == 24 else (controls, 0x22C6)
+                    target = symbols['UIBASE.TBitmapToggle.SelectAtPoint'] if identity[0] == 24 else (controls, 0x22C6)
                     self.assertEqual(calls[segment.index, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(seen, expected)
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        owner, entry = symbols['SelectBitmapToggleAtPoint']
+        owner, entry = symbols['UIBASE.TBitmapToggle.SelectAtPoint']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 97)
         reference, actual = native.segments[24].at(0x0666, 97), rebuilt.segments[owner].at(entry, 97)
@@ -4471,11 +4480,11 @@ class NativeRecoveryTest(unittest.TestCase):
         direct = [ins for ins in instructions if ins.mnemonic == 'lcall' and len(ins.operands) == 2]
         self.assertEqual(len(direct), 1)
         self.assertEqual(native_calls[24, 0x0666 + direct[0].address], (24, 0x006B))
-        self.assertEqual(calls[owner, entry + direct[0].address], symbols['ControlContainsPoint'])
+        self.assertEqual(calls[owner, entry + direct[0].address], symbols['UIBASE.TBitmapControl.ContainsPoint'])
         fields = set(range(direct[0].address + 1, direct[0].address + 5))
         self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                          bytes(v for at, v in enumerate(reference) if at not in fields))
-        owner, entry = symbols['ControlContainsPoint']
+        owner, entry = symbols['UIBASE.TBitmapControl.ContainsPoint']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 72)
         self.assertEqual(rebuilt.segments[owner].at(entry, 72), native.segments[24].at(0x006B, 72))
@@ -6302,7 +6311,7 @@ class NativeRecoveryTest(unittest.TestCase):
             targets = decompile.internal_call_address_targets(rebuilt)
             if form == 'TKompassform' and method == 'BildMouseDown':
                 button_targets = {targets[section.index, start + call.address] for call in direct[:4]}
-                self.assertEqual(button_targets, {_linked_symbols()[0]['UIBASE.SelectBitmapToggleAtPoint']})
+                self.assertEqual(button_targets, {_linked_symbols()[0]['UIBASE.TBitmapToggle.SelectAtPoint']})
             for call, (offset, size) in zip(direct, providers):
                 if offset is None:
                     continue

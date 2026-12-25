@@ -243,7 +243,7 @@ procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton
 begin
   if Button = mbLeft then
     if {$IFDEF MULTIPLAYER}(not LanMatch) and{$ENDIF}
-      (UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), BildImage, FinanceValueToggle) <> 0) then
+      (FinanceValueToggle.ToggleAtPoint(Word(X), Word(Y), BildImage) <> 0) then
       BildImage.Refresh
     else
       { kept: a one-label case; an if test changes the generated code. }

@@ -567,7 +567,7 @@ begin
   begin
     if Button = mbLeft then HandleGermanRetailFileMenuMouseDown(Self, X, Y);
     if FileList.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
-      UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput) or
+      FileNameInput.HandlePointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr) or
       FileListDownButton.HandleMouseDown(X, Y, Dateimenuebild) or
       FileListUpButton.HandleMouseDown(X, Y, Dateimenuebild) then
       Dateimenuebild.Refresh;
@@ -666,7 +666,7 @@ begin
       TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
   if FileList.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
-    UIBASE.HandleTextInputPointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput) or
+    FileNameInput.HandlePointer(X, Y, Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr) or
     FileListDownButton.HandleMouseDown(X, Y, Dateimenuebild) or
     FileListUpButton.HandleMouseDown(X, Y, Dateimenuebild) then
     Dateimenuebild.Refresh;
@@ -1174,7 +1174,7 @@ end;
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr, FileNameInput) then
+  if FileNameInput.HandleKeyDown(Key, Byte(Shift), Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr) then
     Dateimenuebild.Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of

@@ -685,16 +685,12 @@ end;
 
 { ADDRESS: MAIN 0x00021432 }
 procedure TButtonCallbacks.Draw(C: Pointer);
-var
-  Button: UIBASE.TBitmapButton absolute Self;
 begin
   inherited Draw(C);
-  if Button.Pressed <> 0 then
-    GFX.DrawBitmapText(C, Button.FontIndex, Button.Left + 1,
-      (Button.Height - 14) div 2 + Button.Top + 1, Button.Width, 0, TextAlignCenter, Button.Text)
+  if Pressed <> 0 then
+    GFX.DrawBitmapText(C, FontIndex, Left + 1, (Height - 14) div 2 + Top + 1, Width, 0, TextAlignCenter, Text)
   else
-    GFX.DrawBitmapText(C, Button.FontIndex, Button.Left,
-      (Button.Height - 14) div 2 + Button.Top, Button.Width, 0, TextAlignCenter, Button.Text);
+    GFX.DrawBitmapText(C, FontIndex, Left, (Height - 14) div 2 + Top, Width, 0, TextAlignCenter, Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
@@ -723,23 +719,17 @@ end;
 
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw(C: Pointer);
-var
-  LabelView: UIBASE.TTextLabel absolute Self;
 begin
   inherited Draw(C);
-  GFX.DrawBitmapText(C, LabelView.FontIndex, LabelView.Left, LabelView.Top + 2,
-    LabelView.Width, 0, LabelView.TextAlignment, LabelView.Text);
+  GFX.DrawBitmapText(C, FontIndex, Left, Top + 2, Width, 0, TextAlignment, Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw(C: Pointer);
-var
-  Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
   inherited Draw(C);
-  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 16,
-    (Toggle.Height - 12) div 2 + Toggle.Top,
-    Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
+  GFX.DrawBitmapText(C, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+    Width - Height - 3, 0, TextAlignment, Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
@@ -752,18 +742,14 @@ end;
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
 procedure TExtendedToggleCallbacks.Draw(C: Pointer);
-var
-  Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
   inherited Draw(C);
-  if Toggle.Selected <> 0 then
-    GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left + Toggle.Height + 16,
-      (Toggle.Height - 12) div 2 + Toggle.Top,
-      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text)
+  if Selected <> 0 then
+    GFX.DrawBitmapText(C, SelectedFontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+      Width - Height - 3, 0, TextAlignment, Text)
   else
-    GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 16,
-      (Toggle.Height - 12) div 2 + Toggle.Top,
-      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
+    GFX.DrawBitmapText(C, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+      Width - Height - 3, 0, TextAlignment, Text);
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
@@ -777,18 +763,14 @@ end;
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00022511 }
 procedure TScenarioToggleCallbacks.Draw(C: Pointer);
-var
-  Toggle: UIBASE.TExtendedBitmapToggle absolute Self;
 begin
   inherited Draw(C);
-  if Toggle.Selected <> 0 then
-    GFX.DrawBitmapText(C, Toggle.SelectedFontIndex, Toggle.Left + Toggle.Height + 5,
-      (Toggle.Height - 12) div 2 + Toggle.Top,
-      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text)
+  if Selected <> 0 then
+    GFX.DrawBitmapText(C, SelectedFontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
+      Width - Height - 3, 0, TextAlignment, Text)
   else
-    GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 5,
-      (Toggle.Height - 12) div 2 + Toggle.Top,
-      Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
+    GFX.DrawBitmapText(C, FontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
+      Width - Height - 3, 0, TextAlignment, Text);
 end;
 {$ENDIF}
 
@@ -803,13 +785,10 @@ end;
 
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw(C: Pointer);
-var
-  Toggle: UIBASE.TBitmapToggle absolute Self;
 begin
   inherited Draw(C);
-  GFX.DrawBitmapText(C, Toggle.FontIndex, Toggle.Left + Toggle.Height + 16,
-    (Toggle.Height - 12) div 2 + Toggle.Top,
-    Toggle.Width - Toggle.Height - 3, 0, Toggle.TextAlignment, Toggle.Text);
+  GFX.DrawBitmapText(C, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+    Width - Height - 3, 0, TextAlignment, Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
@@ -822,20 +801,17 @@ end;
 { ADDRESS: MAIN 0x0002172f }
 procedure TTextInputCallbacks.Draw(C: Pointer);
 var
-  InputView: UIBASE.TTextInputCallView absolute Self;
   DisplayText: string;
 begin
   inherited Draw(C);
-  if InputView.Focused <> 0 then
+  if Focused <> 0 then
   begin
-    DisplayText := InputView.Text;
-    Insert('|', DisplayText, InputView.Cursor + 1);
-    GFX.DrawBitmapText(C, InputView.ActiveFontIndex, InputView.Left,
-      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, TextAlignCenter, DisplayText);
+    DisplayText := Text;
+    Insert('|', DisplayText, Cursor + 1);
+    GFX.DrawBitmapText(C, ActiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, DisplayText);
   end
   else
-    GFX.DrawBitmapText(C, InputView.InactiveFontIndex, InputView.Left,
-      (InputView.Height - 12) div 2 + InputView.Top, InputView.Width, 0, TextAlignCenter, InputView.Text);
+    GFX.DrawBitmapText(C, InactiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -1381,8 +1357,8 @@ begin
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <>
     EndingFinanceColorState[FinanceAutoCompensationFlag] then
-    UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
-      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Toggle(
+      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;
@@ -1421,8 +1397,8 @@ begin
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <>
     EndingFinanceColorState[FinanceAutoCompensationFlag] then
-    UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
-      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Toggle(
+      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).SetScrollCoordinatesFromViewportOrigin;
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RefreshMainMapScrollbars;

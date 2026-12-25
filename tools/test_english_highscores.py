@@ -138,6 +138,17 @@ end.
         line = hs_source[:begin].count("\n") + 1
         _, segment, offset = min(point for point in hs_points if point[0] >= line)
         symbols[full] = {(segment, offset)}
+    uibase_src = (ROOT / "src/main/UIBASE.PAS").read_text()
+    uibase_impl = uibase_src.index("\nimplementation")
+    uibase_sec = re.split(r"Line numbers for uibase\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    uibase_pts = [(int(line), int(segment, 16), int(offset, 16))
+                  for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", uibase_sec)]
+    match = re.search(r"^function TBitmapToggle\.SelectAtPoint\b", uibase_src[uibase_impl:], re.M)
+    assert match is not None
+    begin = uibase_src.index("\nbegin\n", uibase_impl + match.start()) + 1
+    line = uibase_src[:begin].count("\n") + 1
+    _, segment, offset = min(point for point in uibase_pts if point[0] >= line)
+    symbols["TBitmapToggle.SelectAtPoint"] = {(segment, offset)}
     return image, symbols
 
 
@@ -251,7 +262,7 @@ class EnglishHighScoreTest(unittest.TestCase):
                  (14, 0x319B): unique("Thighscoreform.ReleaseHighScoreWindowBitmaps"),
                  (14, 0x5FF): unique("Thighscoreform.RedrawHighScoreRows"),
                  (7, 0x353B): unique("DrawBitmapText"),
-                 (26, 0x666): unique("SelectBitmapToggleAtPoint")}
+                 (26, 0x666): unique("TBitmapToggle.SelectAtPoint")}
         # Private runtime edges are identified by independent source operations.
         # This does not compare SDK provider bodies or earn a linked verdict.
         cases = (("Thighscoreform.ReadHighScoreFiles", 0x1ADF, 783, 271, 388),

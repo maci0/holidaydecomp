@@ -61,14 +61,17 @@ def _fixture():
         assert copied_names == ALL_START_VMTS, "START VMT declarations changed after test import"
         program = work / "STARTIO.DPR"
         program.write_text("program StartIO; {$F+}\nuses Forms,START,MAP,DATEN,UIBASE,Graphics,ExtCtrls,SysUtils;\n"
-                           "type TStartCallbackParentProbe=object(DATEN.TScenarioToggleCallbacks)\n"
+                           "type TStartControlParentProbe=object(UIBASE.TBitmapControl)\n"
+                           " procedure CallBaseEnable(C:Pointer); procedure CallBaseDisable(C:Pointer;var Back:TBitmap);\n"
+                           " procedure CallBaseRestoreBackground(C:Pointer;var Back:TBitmap); end;\n"
+                           " TStartCallbackParentProbe=object(DATEN.TScenarioToggleCallbacks)\n"
                            " procedure CallAncestorDraw; procedure CallAncestorStateChange; end;\n"
                            f"var Captured:array[0..{len(expressions)-1}]of Word;\n"
                            " ControlCaptured:array[0..21]of Word; InitCaptured:array[0..9]of Word;\n"
                            f" VmtCaptured:array[0..{len(ALL_START_VMTS)-1}]of Word; WordValue:Word;\n"
                            " WindowBytes:array[0..$3C58]of Byte;\n"
                            " F:Text; S,Other:string; Toggle:UIBASE.TBitmapToggle absolute WindowBytes;\n"
-                           " Parent:UIBASE.TBitmapControlBaseMethods absolute WindowBytes;\n"
+                           " Parent:TStartControlParentProbe absolute WindowBytes;\n"
                            " CallbackParent:TStartCallbackParentProbe absolute WindowBytes;\n"
                            " LabelControl:UIBASE.TTextLabel absolute WindowBytes;\n"
                            " Extended:UIBASE.TExtendedBitmapToggle absolute WindowBytes;\n"
@@ -80,6 +83,12 @@ def _fixture():
                            "procedure CaptureControlBindings;\nbegin\n" + control_captures + "\nend;\n"
                            "procedure CaptureInitBindings;\nbegin\n" + init_captures + "\nend;\n"
                            "procedure CaptureAllStartVMTs;\nbegin\n" + vmt_captures + "\nend;\n" + """
+procedure TStartControlParentProbe.CallBaseEnable(C:Pointer);
+begin inherited Enable(C); end;
+procedure TStartControlParentProbe.CallBaseDisable(C:Pointer;var Back:TBitmap);
+begin inherited Disable(C,Back); end;
+procedure TStartControlParentProbe.CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);
+begin inherited RestoreBackground(C,Back); end;
 procedure TStartCallbackParentProbe.CallAncestorDraw;
 begin inherited Draw(nil); end;
 procedure TStartCallbackParentProbe.CallAncestorStateChange;
@@ -155,6 +164,20 @@ end.
         _, segment, offset = min(point for point in points if point[0] >= line)
         symbols[method] = {(segment, offset)}
         symbols["START." + method] = {(segment, offset)}
+    uibase_source = (ROOT / "src/main/UIBASE.PAS").read_text(encoding="latin1")
+    uibase_impl = uibase_source.index("\nimplementation")
+    uibase_sec = re.split(r"Line numbers for UIBASE\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    uibase_pts = [(int(line), int(segment, 16), int(offset, 16))
+                  for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", uibase_sec)]
+    for method in ("TBitmapSlider.HandleMouseDown", "TBitmapSlider.HandleMouseMove",
+                   "TBitmapSlider.HandleMouseUp", "TBitmapToggle.SelectAtPoint",
+                   "TTextInput.HandlePointer", "TTextInput.HandleKeyDown"):
+        declaration = uibase_source.index("function " + method, uibase_impl)
+        begin = uibase_source.index("\nbegin\n", declaration) + 1
+        line = uibase_source[:begin].count("\n") + 1
+        _, segment, offset = min(point for point in uibase_pts if point[0] >= line)
+        symbols[method] = {(segment, offset)}
+        symbols["UIBASE." + method] = {(segment, offset)}
     return image, symbols, scopes
 
 

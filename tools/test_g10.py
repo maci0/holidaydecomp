@@ -1672,10 +1672,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         methods = dict(decompile.published_methods(built.segments[owner], 'Tumenuform'))
         calls = decompile.internal_call_address_targets(built)
         cases = (('BildMouseDown',537,173,16,[(241,28),(280,28),(316,28),(352,28),(388,28)],
-                  200,'UIBASE.HandleSliderMouseDown'),
-                 ('BildMouseMove',196,75,14,[],34,'UIBASE.HandleSliderMouseMove'),
+                  200,'UIBASE.TBitmapSlider.HandleMouseDown'),
+                 ('BildMouseMove',196,75,14,[],34,'UIBASE.TBitmapSlider.HandleMouseMove'),
                  ('BildMouseUp',275,92,16,[(69,32),(108,32),(144,32),(180,32),(216,32)],
-                  28,'UIBASE.HandleSliderMouseUp'))
+                  28,'UIBASE.TBitmapSlider.HandleMouseUp'))
         for name,size,count,cleanup,slots,slider_site,slider in cases:
             with self.subTest(method=name):
                 entry = methods[name]

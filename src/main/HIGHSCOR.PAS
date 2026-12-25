@@ -1110,30 +1110,30 @@ begin
     (CloseButton.HandleMouseDown(X, Y, Bild) or
       BackButton.HandleMouseDown(X, Y, Bild) or
       ClearButton.HandleMouseDown(X, Y, Bild) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category1Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category2Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category3Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category4Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category5Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category6Toggle) or
+      Category1Toggle.SelectAtPoint(X, Y, Bild) or
+      Category2Toggle.SelectAtPoint(X, Y, Bild) or
+      Category3Toggle.SelectAtPoint(X, Y, Bild) or
+      Category4Toggle.SelectAtPoint(X, Y, Bild) or
+      Category5Toggle.SelectAtPoint(X, Y, Bild) or
+      Category6Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF ENGLISH}
 {$IFDEF HD_WIN32}
       ((not MAP.GermanRetailMedia) and
-       (UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category8Toggle) or
+       (Category8Toggle.SelectAtPoint(X, Y, Bild) or
 {$ELSE}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category8Toggle) or
+      Category8Toggle.SelectAtPoint(X, Y, Bild) or
 {$ENDIF}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category9Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category10Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category11Toggle) or
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category12Toggle) or
+      Category9Toggle.SelectAtPoint(X, Y, Bild) or
+      Category10Toggle.SelectAtPoint(X, Y, Bild) or
+      Category11Toggle.SelectAtPoint(X, Y, Bild) or
+      Category12Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF HD_WIN32}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category13Toggle))) or
+      Category13Toggle.SelectAtPoint(X, Y, Bild))) or
 {$ELSE}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category13Toggle) or
+      Category13Toggle.SelectAtPoint(X, Y, Bild) or
 {$ENDIF}
 {$ENDIF}
-      UIBASE.SelectBitmapToggleAtPoint(X, Y, Bild, Category0Toggle)) then
+      Category0Toggle.SelectAtPoint(X, Y, Bild)) then
     Bild.Refresh;
 end;
 

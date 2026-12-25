@@ -668,7 +668,7 @@ begin
       DrawMenuRows(Mode);
       bild.Refresh;
     end;
-    if UIBASE.HandleSliderMouseDown(X, Y, bild, ScrollBar) or
+    if ScrollBar.HandleMouseDown(X, Y, bild) or
       RepairButton.HandleMouseDown(X, Y, bild) or
       LocateButton.HandleMouseDown(X, Y, bild) or
       DecreaseButton.HandleMouseDown(X, Y, bild) or
@@ -695,7 +695,7 @@ end;
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X, Y, bild, ScrollBar) then
+  if (Shift = [ssLeft]) and ScrollBar.HandleMouseMove(X, Y, bild) then
     bild.Refresh;
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
@@ -709,7 +709,7 @@ end;
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if UIBASE.HandleSliderMouseUp(X, Y, bild, ScrollBar) or
+  if ScrollBar.HandleMouseUp(X, Y, bild) or
     RepairButton.HandleMouseUp(X, Y, bild) or
     LocateButton.HandleMouseUp(X, Y, bild) or
     DecreaseButton.HandleMouseUp(X, Y, bild) or

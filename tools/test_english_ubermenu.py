@@ -137,9 +137,23 @@ class EnglishUbermenuTest(unittest.TestCase):
             self.assertEqual([unit for owner, start, size, unit in scopes
                               if seg == owner and start <= entry < start + size], ["CONTROLS"])
         providers = {(18, 0x2D9): "UBERMENU.DrawMenuRows", (18, 0xE92): "UBERMENU.Tumenuform.HideMenu",
-                     (26, 0xFE3): "UIBASE.HandleSliderMouseDown", (26, 0x13B0): "UIBASE.HandleSliderMouseMove",
-                     (26, 0x15F7): "UIBASE.HandleSliderMouseUp", (7, 0x2081): "GFX.MaxInt32",
+                     (26, 0xFE3): "UIBASE.TBitmapSlider.HandleMouseDown",
+                     (26, 0x13B0): "UIBASE.TBitmapSlider.HandleMouseMove",
+                     (26, 0x15F7): "UIBASE.TBitmapSlider.HandleMouseUp", (7, 0x2081): "GFX.MaxInt32",
                      (7, 0x20BB): "GFX.MinInt32", (1, 0x3BD6): "DUMMY.ReadBoundedTerrainBaseKind"}
+        uibase_src = (ROOT / "src/main/UIBASE.PAS").read_text()
+        uibase_impl = uibase_src.index("\nimplementation")
+        uibase_secs = re.findall(r"Line numbers for uibase\(UIBASE\.PAS\) segment uibase\s*\n"
+                                 r"(.*?)(?=\nLine numbers for |\Z)", mapping, re.S | re.I)
+        uibase_pts = [(int(ln), int(seg, 16), int(at, 16)) for sec in uibase_secs
+                      for ln, seg, at in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", sec)]
+        for method in ("TBitmapSlider.HandleMouseDown", "TBitmapSlider.HandleMouseMove", "TBitmapSlider.HandleMouseUp"):
+            m = re.search(r"function " + re.escape(method) + r"\b", uibase_src[uibase_impl:])
+            self.assertIsNotNone(m, method)
+            begin = uibase_src.index("\nbegin\n", uibase_impl + m.start()) + 1
+            line = uibase_src[:begin].count("\n") + 1
+            _, seg, entry = min(p for p in uibase_pts if p[0] >= line)
+            symbols.setdefault("UIBASE." + method, set()).add((seg, entry))
         for method in ("Tumenuform.HideMenu",):
             seg, entry, _ = source_method(method)
             symbols.setdefault("UBERMENU." + method, set()).add((seg, entry))
