@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-pointer-share.json`](../../data/network/lan-pointer-share.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 Each player sends the place on the island they point at when it changed: at once, at most every 15 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-pointer-share)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-pointer-share)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

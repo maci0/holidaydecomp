@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-receive.json`](../../data/network/lan-receive.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 An active guest makes each tick at the moment when the host's game does, foreseeing what the figures do. A message replaces foreseen ticks by the host's and installs a changed world at once.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-receive)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-receive)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

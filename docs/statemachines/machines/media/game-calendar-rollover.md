@@ -6,7 +6,7 @@ Generated from [`data/media/game-calendar-rollover.json`](../../data/media/game-
 
 Advance the date by a day using the native month-length table, wrapping the month and year when needed.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/game-calendar-rollover) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/game-calendar-rollover)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/game-calendar-rollover) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/game-calendar-rollover)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

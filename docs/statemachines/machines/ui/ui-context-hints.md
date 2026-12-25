@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-context-hints.json`](../../data/ui/ui-context-hints.
 
 The hint is a height-collapsed form that redraws and repositions when the type changes or the hint is re-expanded.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-context-hints) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-context-hints)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-context-hints) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-context-hints)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

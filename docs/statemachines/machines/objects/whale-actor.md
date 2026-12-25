@@ -6,7 +6,7 @@ Generated from [`data/objects/whale-actor.json`](../../data/objects/whale-actor.
 
 A whale in the sea off the island. It animates through a 28 frame cycle; at the start of each cycle it tries to move one tile in the direction set by the map facing, and it disappears when its lifetime runs out or the next tile is not free deep water inside the map.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/whale-actor) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/whale-actor)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/whale-actor) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/whale-actor)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

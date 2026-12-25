@@ -6,7 +6,7 @@ Generated from [`data/storage/window-state-restore.json`](../../data/storage/win
 
 The German economy-state reader restores window records in table order with reserved slots and special visibility handlers.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/window-state-restore) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/window-state-restore)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/window-state-restore) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/window-state-restore)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

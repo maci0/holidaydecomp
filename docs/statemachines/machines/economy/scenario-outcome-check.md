@@ -6,7 +6,7 @@ Generated from [`data/economy/scenario-outcome-check.json`](../../data/economy/s
 
 Once a year (January, Tick 5) CheckScenarioOutcome tests the scenario's win condition, then its loss condition. A win may record a high score; either outcome plays the ending movie.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/scenario-outcome-check) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/scenario-outcome-check)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/scenario-outcome-check) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/scenario-outcome-check)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

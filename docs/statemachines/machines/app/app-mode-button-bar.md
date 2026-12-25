@@ -6,7 +6,7 @@ Generated from [`data/app/app-mode-button-bar.json`](../../data/app/app-mode-but
 
 The 23 buttons along the main screen (file menu, pause, options, news monitor, finance, overview map, the build and terrain tools 6 to 20, sabotage 21 and the default pointer 22) keep a pressed flag in MAP.ModeButtonStates. ToggleSelectedModeButton opens the window or tool behind a released button and closes it for a pressed one. Tool buttons share MAP.ActiveMapToolMode; leaving a tool falls back to the build menu tool or to pointer mode 22.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-mode-button-bar) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-mode-button-bar)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-mode-button-bar) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-mode-button-bar)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

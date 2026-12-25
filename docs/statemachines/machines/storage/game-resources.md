@@ -6,7 +6,7 @@ Generated from [`data/storage/game-resources.json`](../../data/storage/game-reso
 
 The English resource unit allocates shared storage, loads content and initialization tables, then releases the session and shared resources in order.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/game-resources) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/game-resources)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/game-resources) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/game-resources)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

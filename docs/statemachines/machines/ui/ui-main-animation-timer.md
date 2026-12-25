@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-main-animation-timer.json`](../../data/ui/ui-main-an
 
 The timer services UI status, simulation counters, scheduled node events, scrolling and actor rendering in source order.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-main-animation-timer) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-main-animation-timer)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-main-animation-timer) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-main-animation-timer)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

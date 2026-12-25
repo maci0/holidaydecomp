@@ -6,7 +6,7 @@ Generated from [`data/objects/construction-placement.json`](../../data/objects/c
 
 A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2141) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/construction-placement) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/construction-placement)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/construction-placement) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/construction-placement)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,9 +6,9 @@ Generated from [`data/storage/lan-save-replacement.json`](../../data/storage/lan
 
 The multiplayer saver validates the destination, writes a temporary file in the same directory and replaces the destination after the write.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-save-replacement)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-save-replacement)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/world/river-generation.json`](../../data/world/river-gener
 
 Place one river source and extend the channel until it reaches zero height or fails.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/river-generation) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/river-generation)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/river-generation) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/river-generation)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

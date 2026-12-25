@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-action.json`](../../data/network/lan-action.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game does already. The host answers at once if the guest does not see the result yet.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-action)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-action)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

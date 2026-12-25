@@ -6,7 +6,7 @@ Generated from [`data/world/sabotage-target-selection.json`](../../data/world/sa
 
 Check the requested tile and action requirements, then pass an eligible request to the paid attempt procedure.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/sabotage-target-selection) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/sabotage-target-selection)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/sabotage-target-selection) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/sabotage-target-selection)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

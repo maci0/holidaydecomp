@@ -6,7 +6,7 @@ Generated from [`data/economy/economy-overview.json`](../../data/economy/economy
 
 Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/economy-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/economy-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/economy-overview) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/economy-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

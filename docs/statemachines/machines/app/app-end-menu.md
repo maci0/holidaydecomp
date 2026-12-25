@@ -6,7 +6,7 @@ Generated from [`data/app/app-end-menu.json`](../../data/app/app-end-menu.json).
 
 The exit menu pauses the island and offers two cancel buttons (regions 1 and 5), a quit button (region 7) and a title bar (region 2) for dragging. MAP.EndMenuResources.PressedControlId remembers which region the left button went down on; the action fires only if the button is released over the same region. Quitting saves Last.map and plays the quit movie; QuitInProgress blocks Space and Escape meanwhile.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-end-menu) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-end-menu)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-end-menu) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-end-menu)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

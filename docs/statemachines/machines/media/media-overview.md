@@ -6,7 +6,7 @@ Generated from [`data/media/media-overview.json`](../../data/media/media-overvie
 
 The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/media-overview) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/media-overview)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/media-overview) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/media-overview)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
@@ -37,7 +37,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Unallocated |  | initial | Application resources have yet to be initialized. |  |
 | Base resources |  | normal | Core grids, fonts and wave output have been initialized. | [Wave mixer lifecycle](wave-mixer-lifecycle.md) |
-| Session bitmaps |  | normal | Game bitmaps have been loaded during session startup. | [HD map sprite blit](map-atlas-blit.md) (HD / network mod only) |
+| Session bitmaps |  | normal | Game bitmaps have been loaded during session startup. | [HD map sprite blit](map-atlas-blit.md) (Plus only) |
 | Session renderer |  | normal | Render tables are loaded and the session can draw map rectangles. | [Projected map rectangle redraw](map-rect-redraw.md) |
 | Session ready |  | normal | Session resources and animation subsystems have been initialized. |  |
 | Released |  | final | ReleaseGameSession has finished freeing session and application resources. |  |
@@ -73,8 +73,8 @@ stateDiagram-v2
 
 - [English MIDI playlist](english-midi-playlist.md) · The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.
 - [Game calendar rollover](game-calendar-rollover.md) · Advance the date by a day using the native month-length table, wrapping the month and year when needed.
-- [HD map sprite blit](map-atlas-blit.md) (HD / network mod only) · Experimental HD map blits choose a native copy at scale 1, or try a bound 2× atlas before stretching the native bitmap.
-- [HD outline text and bitmap fallback](hd-outline-text.md) (HD / network mod only) · Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered.
+- [HD map sprite blit](map-atlas-blit.md) (Plus only) · Experimental HD map blits choose a native copy at scale 1, or try a bound 2× atlas before stretching the native bitmap.
+- [HD outline text and bitmap fallback](hd-outline-text.md) (Plus only) · Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered.
 - [Projected map rectangle redraw](map-rect-redraw.md) · Project a changed tile rectangle in the current facing and redraw its column span if the projected bounds intersect the viewport.
 - [Venue event countdown](building-special-event.md) · A building special-event slot picks a venue-specific delay, then runs scheduled appearance, map, ratings, actor and news changes before the slot becomes free.
 - [Wave effect replay gate](wave-effect-cooldown.md) · Each sound effect has a replay countdown. The playback routine resolves aliases before checking readiness, and actor updates decrement positive countdowns.

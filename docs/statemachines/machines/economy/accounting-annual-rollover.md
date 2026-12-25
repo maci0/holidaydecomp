@@ -6,7 +6,7 @@ Generated from [`data/economy/accounting-annual-rollover.json`](../../data/econo
 
 On January 1 RunAnnualAccountingRollover moves this year's finance rows to last year, optionally opens the finance window on tab 1, charges renovation for buildings whose owner's renovation period divides the year, and raises the loan limit by difficulty.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/accounting-annual-rollover) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/accounting-annual-rollover)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/accounting-annual-rollover) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/accounting-annual-rollover)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

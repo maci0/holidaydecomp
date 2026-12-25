@@ -6,7 +6,7 @@ Generated from [`data/objects/island-disaster.json`](../../data/objects/island-d
 
 The TerrainEventFlags raised when a kind 2 timed event starts and cleared when it completes. Storm surge redraws the map, the earthquake saves and later restores the main and news window positions (the screen shakes in between), and the oil spill starts and finishes its sound.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/island-disaster) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/island-disaster)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/island-disaster) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/island-disaster)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/world/cursor-construction.json`](../../data/world/cursor-c
 
 Validate a selected construction at the map cursor, then place it or report the precise kind of rejection.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/cursor-construction) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/cursor-construction)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/cursor-construction) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/cursor-construction)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

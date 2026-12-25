@@ -6,7 +6,7 @@ Generated from [`data/economy/finance-window.json`](../../data/economy/finance-w
 
 The Geldmenu window is hidden by height 0 and shown by OpenFinanceView. Six tabs (FinanceViewMode 0..5) switch by menu items 9..14, keys 1..6 and the arrow keys; dragging the title collapses the window to 16 pixels; the close item, Return, Escape or Alt+F4 close it.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/finance-window) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/finance-window)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/finance-window) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/finance-window)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

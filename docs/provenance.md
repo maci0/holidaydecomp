@@ -5454,3 +5454,11 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: the session has the 640x480 screen. `tools/test_mission_replay.py` checks that it has everything a player reads at its start.
 - Decided by: user request to build the 32-bit version from the C, which the replays test.
 - Verified: the new test fails without the change. A replay of the 32-bit English game starts and records its ticks.
+
+## 2026-12-25: redesigned state machine atlas
+
+- Reason: the user asked for a new design of the public pages.
+- Change: the atlas site has a new home page, navigation, graph and machine pages, also for phones. The 32-bit HD edition is called Plus there, its coming name; the address parameter stays `?edition=mod`. The Markdown and SVG files are regenerated from the sources of 0.31.0.
+- Decided by: user request.
+- Verified: `make atlas-check` (44 tests), `make docs-check` and `biome lint --error-on-warnings` on the site's source.
+- Not verified: Firefox, Safari and real phones.

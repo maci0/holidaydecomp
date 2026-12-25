@@ -1,173 +1,191 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 664 1196" width="664" height="1196" role="img" aria-labelledby="t d" data-machine="network-overview" data-body="0 74 664 1122">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 754 1342" width="754" height="1342" role="img" aria-labelledby="t d" data-machine="network-overview" data-body="0 78 754 1264">
 <title id="t">LAN multiplayer</title><desc id="d">The host owns the simulation and shares world snapshots. The guest sends commands at any time and carries them out at once in its own game, which also foresees the host's ticks. The host's world then confirms or corrects both.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="664" height="1196" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 1 · network · 13 states · 12 transitions</text>
-<text class="fa-title" x="24" y="53">LAN multiplayer</text>
-<line class="fa-rule" x1="24" y1="66" x2="640" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M40.0,517.0 L84.0,517.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,517.0 L84.0,517.0"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="754" height="1342"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">LAN multiplayer</text>
+<text class="fa-sub" x="24" y="57">Dispatcher, level 1, network: 13 states, 12 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="730" y2="70"/></g>
+<g class="fa-body" transform="translate(0.0,78)">
+<g class="fa-shoal">
+<rect x="92.0" y="560.0" width="108" height="44" rx="22"/>
+<rect x="553.0" y="1070.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="1174.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="30.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="446.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="862.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="966.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="758.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="238.0" width="162" height="60" rx="22"/>
+<rect x="553.0" y="550.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="342.0" width="171" height="60" rx="22"/>
+<rect x="553.0" y="134.0" width="154" height="60" rx="22"/>
+<rect x="553.0" y="654.0" width="152" height="60" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M188.0,532.0 L206.0,532.0 Q224.0,532.0 224.0,550.0 L224.0,949.0 Q224.0,975.0 250.0,975.0 L474.0,975.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,532.0 L206.0,532.0 Q224.0,532.0 224.0,550.0 L224.0,949.0 Q224.0,975.0 250.0,975.0 L474.0,975.0"/>
-<rect class="fa-lbg" x="332.0" y="964.0" width="68" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="978.0" text-anchor="middle">lan-peer</text>
+<g class="fa-shallow">
+<rect x="92.0" y="560.0" width="108" height="44" rx="22"/>
+<rect x="553.0" y="1070.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="1174.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="30.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="446.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="862.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="966.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="758.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="238.0" width="162" height="60" rx="22"/>
+<rect x="553.0" y="550.0" width="152" height="60" rx="22"/>
+<rect x="553.0" y="342.0" width="171" height="60" rx="22"/>
+<rect x="553.0" y="134.0" width="154" height="60" rx="22"/>
+<rect x="553.0" y="654.0" width="152" height="60" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M188.0,536.0 L199.0,536.0 Q210.0,536.0 210.0,547.0 L210.0,1041.0 Q210.0,1067.0 236.0,1067.0 L474.0,1067.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,536.0 L199.0,536.0 Q210.0,536.0 210.0,547.0 L210.0,1041.0 Q210.0,1067.0 236.0,1067.0 L474.0,1067.0"/>
-<rect class="fa-lbg" x="322.0" y="1056.0" width="88" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="1070.0" text-anchor="middle">lan-publish</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M46.0,582.0 C46.0,582.0 69.0,582.0 92.0,582.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0"><path class="fa-hit" d="M200.0,597.0 C259.0,765.0 288.5,765.0 313.0,765.0 C337.5,765.0 357.0,765.0 376.5,765.0 C396.0,765.0 415.5,765.0 440.0,765.0 C464.5,765.0 494.0,765.0 553.0,1100.0"/><path class="fa-line" d="M200.0,597.0 C259.0,765.0 288.5,765.0 313.0,765.0 C337.5,765.0 357.0,765.0 376.5,765.0 C396.0,765.0 415.5,765.0 440.0,765.0 C464.5,765.0 494.0,765.0 553.0,1100.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="1"><path class="fa-hit" d="M200.0,601.0 C259.0,802.0 288.5,802.0 313.0,802.0 C337.5,802.0 357.0,802.0 376.5,802.0 C396.0,802.0 415.5,802.0 440.0,802.0 C464.5,802.0 494.0,802.0 553.0,1204.0"/><path class="fa-line" d="M200.0,601.0 C259.0,802.0 288.5,802.0 313.0,802.0 C337.5,802.0 357.0,802.0 376.5,802.0 C396.0,802.0 415.5,802.0 440.0,802.0 C464.5,802.0 494.0,802.0 553.0,1204.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="2"><path class="fa-hit" d="M200.0,563.0 C259.0,127.0 288.5,127.0 313.0,127.0 C337.5,127.0 357.0,127.0 376.5,127.0 C396.0,127.0 415.5,127.0 440.0,127.0 C464.5,127.0 494.0,127.0 553.0,60.0"/><path class="fa-line" d="M200.0,563.0 C259.0,127.0 288.5,127.0 313.0,127.0 C337.5,127.0 357.0,127.0 376.5,127.0 C396.0,127.0 415.5,127.0 440.0,127.0 C464.5,127.0 494.0,127.0 553.0,60.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="3"><path class="fa-hit" d="M200.0,577.0 C259.0,476.0 288.5,476.0 317.9,476.0 C347.3,476.0 376.7,476.0 413.3,476.0 C450.0,476.0 494.0,476.0 553.0,476.0"/><path class="fa-line" d="M200.0,577.0 C259.0,476.0 288.5,476.0 317.9,476.0 C347.3,476.0 376.7,476.0 413.3,476.0 C450.0,476.0 494.0,476.0 553.0,476.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="4"><path class="fa-hit" d="M200.0,590.0 C259.0,691.0 288.5,691.0 313.0,691.0 C337.5,691.0 357.0,691.0 376.5,691.0 C396.0,691.0 415.5,691.0 440.0,691.0 C464.5,691.0 494.0,691.0 553.0,892.0"/><path class="fa-line" d="M200.0,590.0 C259.0,691.0 288.5,691.0 313.0,691.0 C337.5,691.0 357.0,691.0 376.5,691.0 C396.0,691.0 415.5,691.0 440.0,691.0 C464.5,691.0 494.0,691.0 553.0,892.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="5"><path class="fa-hit" d="M200.0,594.0 C259.0,728.0 288.5,728.0 313.0,728.0 C337.5,728.0 357.0,728.0 376.5,728.0 C396.0,728.0 415.5,728.0 440.0,728.0 C464.5,728.0 494.0,728.0 553.0,996.0"/><path class="fa-line" d="M200.0,594.0 C259.0,728.0 288.5,728.0 313.0,728.0 C337.5,728.0 357.0,728.0 376.5,728.0 C396.0,728.0 415.5,728.0 440.0,728.0 C464.5,728.0 494.0,728.0 553.0,996.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="6"><path class="fa-hit" d="M200.0,587.0 C259.0,654.0 288.5,654.0 313.0,654.0 C337.5,654.0 357.0,654.0 376.5,654.0 C396.0,654.0 415.5,654.0 440.0,654.0 C464.5,654.0 494.0,654.0 553.0,788.0"/><path class="fa-line" d="M200.0,587.0 C259.0,654.0 288.5,654.0 313.0,654.0 C337.5,654.0 357.0,654.0 376.5,654.0 C396.0,654.0 415.5,654.0 440.0,654.0 C464.5,654.0 494.0,654.0 553.0,788.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="7"><path class="fa-hit" d="M200.0,570.0 C259.0,268.0 288.5,268.0 317.9,268.0 C347.3,268.0 376.7,268.0 413.3,268.0 C450.0,268.0 494.0,268.0 553.0,268.0"/><path class="fa-line" d="M200.0,570.0 C259.0,268.0 288.5,268.0 317.9,268.0 C347.3,268.0 376.7,268.0 413.3,268.0 C450.0,268.0 494.0,268.0 553.0,268.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="8"><path class="fa-hit" d="M200.0,580.0 C259.0,580.0 317.8,580.0 376.5,580.0 C435.3,580.0 494.0,580.0 553.0,580.0"/><path class="fa-line" d="M200.0,580.0 C259.0,580.0 317.8,580.0 376.5,580.0 C435.3,580.0 494.0,580.0 553.0,580.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="9"><path class="fa-hit" d="M200.0,574.0 C259.0,372.0 288.5,372.0 317.9,372.0 C347.3,372.0 376.7,372.0 413.3,372.0 C450.0,372.0 494.0,372.0 553.0,372.0"/><path class="fa-line" d="M200.0,574.0 C259.0,372.0 288.5,372.0 317.9,372.0 C347.3,372.0 376.7,372.0 413.3,372.0 C450.0,372.0 494.0,372.0 553.0,372.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="10"><path class="fa-hit" d="M200.0,567.0 C259.0,164.0 288.5,164.0 317.9,164.0 C347.3,164.0 376.7,164.0 413.3,164.0 C450.0,164.0 494.0,164.0 553.0,164.0"/><path class="fa-line" d="M200.0,567.0 C259.0,164.0 288.5,164.0 317.9,164.0 C347.3,164.0 376.7,164.0 413.3,164.0 C450.0,164.0 494.0,164.0 553.0,164.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="11"><path class="fa-hit" d="M200.0,584.0 C259.0,617.0 288.5,617.0 313.0,617.0 C337.5,617.0 357.0,617.0 376.5,617.0 C396.0,617.0 415.5,617.0 440.0,617.0 C464.5,617.0 494.0,617.0 553.0,684.0"/><path class="fa-line" d="M200.0,584.0 C259.0,617.0 288.5,617.0 313.0,617.0 C337.5,617.0 357.0,617.0 376.5,617.0 C396.0,617.0 415.5,617.0 440.0,617.0 C464.5,617.0 494.0,617.0 553.0,684.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-edge" data-i="0"><rect class="fa-plate" x="341.5" y="753.0" width="70" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="767.5" text-anchor="middle">LAN peer</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M188.0,498.0 L199.0,498.0 Q210.0,498.0 210.0,487.0 L210.0,81.0 Q210.0,55.0 236.0,55.0 L474.0,55.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,498.0 L199.0,498.0 Q210.0,498.0 210.0,487.0 L210.0,81.0 Q210.0,55.0 236.0,55.0 L474.0,55.0"/>
-<rect class="fa-lbg" x="322.0" y="44.0" width="88" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="58.0" text-anchor="middle">lan-receive</text>
+<g class="fa-edge" data-i="1"><rect class="fa-plate" x="331.5" y="790.0" width="90" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="804.5" text-anchor="middle">LAN publish</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M188.0,512.0 L240.0,512.0 Q266.0,512.0 266.0,486.0 L266.0,449.0 Q266.0,423.0 292.0,423.0 L474.0,423.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,512.0 L240.0,512.0 Q266.0,512.0 266.0,486.0 L266.0,449.0 Q266.0,423.0 292.0,423.0 L474.0,423.0"/>
-<rect class="fa-lbg" x="325.5" y="412.0" width="81" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="426.0" text-anchor="middle">lan-action</text>
+<g class="fa-edge" data-i="2"><rect class="fa-plate" x="331.5" y="115.0" width="90" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="129.5" text-anchor="middle">LAN receive</text>
 </g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M188.0,525.0 L226.0,525.0 Q252.0,525.0 252.0,551.0 L252.0,765.0 Q252.0,791.0 278.0,791.0 L474.0,791.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,525.0 L226.0,525.0 Q252.0,525.0 252.0,551.0 L252.0,765.0 Q252.0,791.0 278.0,791.0 L474.0,791.0"/>
-<rect class="fa-lbg" x="322.0" y="780.0" width="88" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="794.0" text-anchor="middle">lan-command</text>
+<g class="fa-edge" data-i="3"><rect class="fa-plate" x="335.0" y="464.0" width="83" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="478.5" text-anchor="middle">LAN action</text>
 </g>
-<g class="fa-edge" data-i="5">
-<path class="fa-line" d="M188.0,529.0 L213.0,529.0 Q238.0,529.0 238.0,554.0 L238.0,857.0 Q238.0,883.0 264.0,883.0 L474.0,883.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,529.0 L213.0,529.0 Q238.0,529.0 238.0,554.0 L238.0,857.0 Q238.0,883.0 264.0,883.0 L474.0,883.0"/>
-<rect class="fa-lbg" x="322.0" y="872.0" width="88" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="886.0" text-anchor="middle">lan-control</text>
+<g class="fa-edge" data-i="4"><rect class="fa-plate" x="331.5" y="679.0" width="90" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="693.5" text-anchor="middle">LAN command</text>
 </g>
-<g class="fa-edge" data-i="6">
-<path class="fa-line" d="M188.0,522.0 L240.0,522.0 Q266.0,522.0 266.0,548.0 L266.0,673.0 Q266.0,699.0 292.0,699.0 L474.0,699.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,522.0 L240.0,522.0 Q266.0,522.0 266.0,548.0 L266.0,673.0 Q266.0,699.0 292.0,699.0 L474.0,699.0"/>
-<rect class="fa-lbg" x="322.0" y="688.0" width="88" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="702.0" text-anchor="middle">lan-outcome</text>
+<g class="fa-edge" data-i="5"><rect class="fa-plate" x="331.5" y="716.0" width="90" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="730.5" text-anchor="middle">LAN control</text>
 </g>
-<g class="fa-edge" data-i="7">
-<path class="fa-line" d="M188.0,505.0 L213.0,505.0 Q238.0,505.0 238.0,480.0 L238.0,265.0 Q238.0,239.0 264.0,239.0 L474.0,239.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,505.0 L213.0,505.0 Q238.0,505.0 238.0,480.0 L238.0,265.0 Q238.0,239.0 264.0,239.0 L474.0,239.0"/>
-<rect class="fa-lbg" x="312.0" y="228.0" width="108" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="242.0" text-anchor="middle">lan-save-check</text>
+<g class="fa-edge" data-i="6"><rect class="fa-plate" x="331.5" y="642.0" width="90" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="656.5" text-anchor="middle">LAN outcome</text>
 </g>
-<g class="fa-edge" data-i="8">
-<path class="fa-line" d="M188.0,515.0 L474.0,515.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,515.0 L474.0,515.0"/>
-<rect class="fa-lbg" x="328.5" y="504.0" width="75" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="518.0" text-anchor="middle">lan-world</text>
+<g class="fa-edge" data-i="7"><rect class="fa-plate" x="321.5" y="256.0" width="110" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="270.5" text-anchor="middle">LAN save check</text>
 </g>
-<g class="fa-edge" data-i="9">
-<path class="fa-line" d="M188.0,509.0 L226.0,509.0 Q252.0,509.0 252.0,483.0 L252.0,357.0 Q252.0,331.0 278.0,331.0 L474.0,331.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,509.0 L226.0,509.0 Q252.0,509.0 252.0,483.0 L252.0,357.0 Q252.0,331.0 278.0,331.0 L474.0,331.0"/>
-<rect class="fa-lbg" x="302.0" y="320.0" width="128" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="334.0" text-anchor="middle">lan-pointer-share</text>
+<g class="fa-edge" data-i="8"><rect class="fa-plate" x="338.0" y="568.0" width="77" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="582.5" text-anchor="middle">LAN world</text>
 </g>
-<g class="fa-edge" data-i="10">
-<path class="fa-line" d="M188.0,502.0 L206.0,502.0 Q224.0,502.0 224.0,484.0 L224.0,173.0 Q224.0,147.0 250.0,147.0 L474.0,147.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,502.0 L206.0,502.0 Q224.0,502.0 224.0,484.0 L224.0,173.0 Q224.0,147.0 250.0,147.0 L474.0,147.0"/>
-<rect class="fa-lbg" x="305.5" y="136.0" width="121" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="150.0" text-anchor="middle">lan-pointer-view</text>
+<g class="fa-edge" data-i="9"><rect class="fa-plate" x="318.0" y="360.0" width="117" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="374.5" text-anchor="middle">Pointer sharing</text>
 </g>
-<g class="fa-edge" data-i="11">
-<path class="fa-line" d="M188.0,519.0 L254.0,519.0 Q280.0,519.0 280.0,545.0 L280.0,581.0 Q280.0,607.0 306.0,607.0 L474.0,607.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,519.0 L254.0,519.0 Q280.0,519.0 280.0,545.0 L280.0,581.0 Q280.0,607.0 306.0,607.0 L474.0,607.0"/>
-<rect class="fa-lbg" x="328.5" y="596.0" width="75" height="20" rx="4"/>
-<text class="fa-ev" x="366.0" y="610.0" text-anchor="middle">lan-sound</text>
+<g class="fa-edge" data-i="10"><rect class="fa-plate" x="325.0" y="152.0" width="103" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="166.5" text-anchor="middle">Other pointer</text>
 </g>
-<circle class="fa-dot" cx="32" cy="517" r="6"/>
+<g class="fa-edge" data-i="11"><rect class="fa-plate" x="348.0" y="605.0" width="57" height="22" rx="4"/>
+<text class="fa-ev" x="376.5" y="619.5" text-anchor="middle">Sounds</text>
+</g>
+<circle class="fa-dot" cx="38.0" cy="582.0" r="6.5"/>
 <g class="fa-state fa-initial" data-id="lan">
-<rect x="84" y="495" width="104" height="44" rx="22"/>
-<text x="136" y="522" text-anchor="middle">LAN</text>
+<rect x="92.0" y="560.0" width="108" height="44" rx="22"/>
+<text x="146.0" y="587.5" text-anchor="middle">LAN</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-peer" data-child="lan-peer">
-<rect x="474" y="944" width="111" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="947.5" width="104" height="55" rx="27.5"/>
-<text x="529.5" y="971" text-anchor="middle">LAN peer</text>
-<text class="fa-child" x="529.5" y="989" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="1070.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="1074.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="1095.0" text-anchor="middle">LAN peer</text>
+<text class="fa-child" x="629.0" y="1113.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-publish" data-child="lan-publish">
-<rect x="474" y="1036" width="135" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="1039.5" width="128" height="55" rx="27.5"/>
-<text x="541.5" y="1063" text-anchor="middle">LAN publish</text>
-<text class="fa-child" x="541.5" y="1081" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="1174.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="1178.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="1199.0" text-anchor="middle">LAN publish</text>
+<text class="fa-child" x="629.0" y="1217.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-receive" data-child="lan-receive">
-<rect x="474" y="24" width="135" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="27.5" width="128" height="55" rx="27.5"/>
-<text x="541.5" y="51" text-anchor="middle">LAN receive</text>
-<text class="fa-child" x="541.5" y="69" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="30.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="34.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="55.0" text-anchor="middle">LAN receive</text>
+<text class="fa-child" x="629.0" y="73.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-action" data-child="lan-action">
-<rect x="474" y="392" width="127" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="395.5" width="120" height="55" rx="27.5"/>
-<text x="537.5" y="419" text-anchor="middle">LAN action</text>
-<text class="fa-child" x="537.5" y="437" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="446.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="450.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="471.0" text-anchor="middle">LAN action</text>
+<text class="fa-child" x="629.0" y="489.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-command" data-child="lan-command">
-<rect x="474" y="760" width="135" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="763.5" width="128" height="55" rx="27.5"/>
-<text x="541.5" y="787" text-anchor="middle">LAN command</text>
-<text class="fa-child" x="541.5" y="805" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="862.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="866.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="887.0" text-anchor="middle">LAN command</text>
+<text class="fa-child" x="629.0" y="905.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-control" data-child="lan-control">
-<rect x="474" y="852" width="135" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="855.5" width="128" height="55" rx="27.5"/>
-<text x="541.5" y="879" text-anchor="middle">LAN control</text>
-<text class="fa-child" x="541.5" y="897" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="966.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="970.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="991.0" text-anchor="middle">LAN control</text>
+<text class="fa-child" x="629.0" y="1009.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-outcome" data-child="lan-outcome">
-<rect x="474" y="668" width="135" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="671.5" width="128" height="55" rx="27.5"/>
-<text x="541.5" y="695" text-anchor="middle">LAN outcome</text>
-<text class="fa-child" x="541.5" y="713" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="758.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="762.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="783.0" text-anchor="middle">LAN outcome</text>
+<text class="fa-child" x="629.0" y="801.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-save-check" data-child="lan-save-check">
-<rect x="474" y="208" width="158" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="211.5" width="151" height="55" rx="27.5"/>
-<text x="553" y="235" text-anchor="middle">LAN save check</text>
-<text class="fa-child" x="553" y="253" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="238.0" width="162" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="242.0" width="154" height="52" rx="18"/>
+<text x="634.0" y="263.0" text-anchor="middle">LAN save check</text>
+<text class="fa-child" x="634.0" y="281.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-world" data-child="lan-world">
-<rect x="474" y="484" width="119" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="487.5" width="112" height="55" rx="27.5"/>
-<text x="533.5" y="511" text-anchor="middle">LAN world</text>
-<text class="fa-child" x="533.5" y="529" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="550.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="554.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="575.0" text-anchor="middle">LAN world</text>
+<text class="fa-child" x="629.0" y="593.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-pointer-share" data-child="lan-pointer-share">
-<rect x="474" y="300" width="166" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="303.5" width="159" height="55" rx="27.5"/>
-<text x="557" y="327" text-anchor="middle">Pointer sharing</text>
-<text class="fa-child" x="557" y="345" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="342.0" width="171" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="346.0" width="163" height="52" rx="18"/>
+<text x="638.5" y="367.0" text-anchor="middle">Pointer sharing</text>
+<text class="fa-child" x="638.5" y="385.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-pointer-view" data-child="lan-pointer-view">
-<rect x="474" y="116" width="150" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="119.5" width="143" height="55" rx="27.5"/>
-<text x="549" y="143" text-anchor="middle">Other pointer</text>
-<text class="fa-child" x="549" y="161" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="134.0" width="154" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="138.0" width="146" height="52" rx="18"/>
+<text x="630.0" y="159.0" text-anchor="middle">Other pointer</text>
+<text class="fa-child" x="630.0" y="177.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 <g class="fa-state fa-final fa-sub" data-id="lan-sound" data-child="lan-sound">
-<rect x="474" y="576" width="104" height="62" rx="31"/>
-<rect class="fa-inner" x="477.5" y="579.5" width="97" height="55" rx="27.5"/>
-<text x="526" y="603" text-anchor="middle">Sounds</text>
-<text class="fa-child" x="526" y="621" text-anchor="middle">▸ sub-machine</text>
+<rect x="553.0" y="654.0" width="152" height="60" rx="22"/>
+<rect class="fa-inner" x="557.0" y="658.0" width="144" height="52" rx="18"/>
+<text x="629.0" y="679.0" text-anchor="middle">Sounds</text>
+<text class="fa-child" x="629.0" y="697.0" text-anchor="middle">opens a sub-machine</text>
 </g>
 </g></svg>

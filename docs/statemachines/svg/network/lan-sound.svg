@@ -1,112 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1315 367" width="1315" height="367" role="img" aria-labelledby="t d" data-machine="lan-sound" data-body="0 74 1315 293">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 818" width="520" height="818" role="img" aria-labelledby="t d" data-machine="lan-sound" data-body="0 78 520 740">
 <title id="t">Sounds of both players</title><desc id="d">Only the host's game knows when the island makes a sound. It plays what its own player sees and passes on what the guest's player sees, the same sound at most every 300 milliseconds.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="1315" height="367" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 2 · network · 4 states · 10 transitions</text>
-<text class="fa-title" x="24" y="53">Sounds of both players</text>
-<line class="fa-rule" x1="24" y1="66" x2="1291" y2="66"/></g>
-<g class="fa-body" transform="translate(0.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M743.0,258.0 C743.0,258.0 772.0,258.0 829.4,258.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,258.0 C743.0,258.0 772.0,258.0 829.4,258.0"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="818"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Sounds of both players</text>
+<text class="fa-sub" x="24" y="57">Dispatcher, level 2, network: 4 states, 10 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="496" y2="70"/></g>
+<g class="fa-body" transform="translate(1.0,78)">
+<g class="fa-shoal">
+<rect x="71.0" y="92.0" width="250" height="92" rx="22"/>
+<rect x="322.0" y="322.0" width="108" height="44" rx="22"/>
+<rect x="126.0" y="484.0" width="129" height="44" rx="22"/>
+<rect x="254.0" y="666.0" width="108" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M933.4,240.0 C1005.0,129.0 1019.5,129.0 1034.7,129.0 C1049.8,129.0 1065.7,129.0 1081.5,129.0 C1097.3,129.0 1113.2,129.0 1128.3,129.0 C1143.5,129.0 1158.0,129.0 1187.0,89.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M933.4,240.0 C1005.0,129.0 1019.5,129.0 1034.7,129.0 C1049.8,129.0 1065.7,129.0 1081.5,129.0 C1097.3,129.0 1113.2,129.0 1128.3,129.0 C1143.5,129.0 1158.0,129.0 1187.0,89.0"/>
-<rect class="fa-lbg" x="1034.0" y="104.0" width="95" height="48" rx="4"/>
-<text class="fa-ev" x="1081.5" y="118.0" text-anchor="middle">island-sound</text>
-<text class="fa-gd" x="1081.5" y="132.0" text-anchor="middle">[Hosting]</text>
-<text class="fa-ac" x="1081.5" y="146.0" text-anchor="middle">/ Placed = 1</text>
+<g class="fa-shallow">
+<rect x="71.0" y="92.0" width="250" height="92" rx="22"/>
+<rect x="322.0" y="322.0" width="108" height="44" rx="22"/>
+<rect x="126.0" y="484.0" width="129" height="44" rx="22"/>
+<rect x="254.0" y="666.0" width="108" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M871.0,225.0 C871.0,215.0 876.2,212.0 881.4,212.0 C886.6,212.0 891.8,215.0 891.8,225.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M871.0,225.0 C871.0,215.0 876.2,212.0 881.4,212.0 C886.6,212.0 891.8,215.0 891.8,225.0"/>
-<rect class="fa-lbg" x="833.9" y="175.0" width="95" height="34" rx="4"/>
-<text class="fa-ev" x="881.4" y="189.0" text-anchor="middle">island-sound</text>
-<text class="fa-gd" x="881.4" y="203.0" text-anchor="middle">[!Hosting]</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M196.0,46.0 C196.0,46.0 196.0,69.0 196.0,92.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0 2"><path class="fa-hit" d="M238.0,184.0 C327.0,208.0 327.0,220.0 327.0,229.5 C327.0,239.0 327.0,246.0 327.0,253.0 C327.0,260.0 327.0,267.0 327.0,276.5 C327.0,286.0 327.0,298.0 376.0,322.0"/><path class="fa-line" d="M238.0,184.0 C327.0,208.0 327.0,220.0 327.0,229.5 C327.0,239.0 327.0,246.0 327.0,253.0 C327.0,260.0 327.0,267.0 327.0,276.5 C327.0,286.0 327.0,298.0 376.0,322.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="4"><path class="fa-hit" d="M394.0,366.0 C394.0,390.0 394.0,407.5 394.0,422.1 C394.0,436.7 394.0,448.3 394.0,469.5 C394.0,490.7 394.0,521.3 394.0,542.2 C394.0,563.0 394.0,574.0 394.0,585.0 C394.0,596.0 394.0,607.0 394.0,618.5 C394.0,630.0 394.0,642.0 326.0,666.0"/><path class="fa-line" d="M394.0,366.0 C394.0,390.0 394.0,407.5 394.0,422.1 C394.0,436.7 394.0,448.3 394.0,469.5 C394.0,490.7 394.0,521.3 394.0,542.2 C394.0,563.0 394.0,574.0 394.0,585.0 C394.0,596.0 394.0,607.0 394.0,618.5 C394.0,630.0 394.0,642.0 326.0,666.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="5"><path class="fa-hit" d="M358.0,366.0 C280.0,390.0 280.0,402.0 280.0,409.8 C280.0,417.7 280.0,421.3 280.0,425.0 C280.0,428.7 280.0,432.3 280.0,440.2 C280.0,448.0 280.0,460.0 212.0,484.0"/><path class="fa-line" d="M358.0,366.0 C280.0,390.0 280.0,402.0 280.0,409.8 C280.0,417.7 280.0,421.3 280.0,425.0 C280.0,428.7 280.0,432.3 280.0,440.2 C280.0,448.0 280.0,460.0 212.0,484.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="6 7"><path class="fa-hit" d="M290.0,666.0 C290.0,642.0 290.0,625.5 290.0,611.7 C290.0,598.0 290.0,587.0 290.0,575.5 C290.0,564.0 290.0,552.0 191.0,528.0"/><path class="fa-line" d="M290.0,666.0 C290.0,642.0 290.0,625.5 290.0,611.7 C290.0,598.0 290.0,587.0 290.0,575.5 C290.0,564.0 290.0,552.0 191.0,528.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="8 9"><path class="fa-hit" d="M169.0,484.0 C154.0,460.0 154.0,448.0 154.0,438.2 C154.0,428.3 154.0,420.7 154.0,413.0 C154.0,405.3 154.0,397.7 154.0,378.5 C154.0,359.3 154.0,328.7 154.0,305.8 C154.0,283.0 154.0,268.0 154.0,249.3 C154.0,230.5 154.0,208.0 154.0,184.0"/><path class="fa-line" d="M169.0,484.0 C154.0,460.0 154.0,448.0 154.0,438.2 C154.0,428.3 154.0,420.7 154.0,413.0 C154.0,405.3 154.0,397.7 154.0,378.5 C154.0,359.3 154.0,328.7 154.0,305.8 C154.0,283.0 154.0,268.0 154.0,249.3 C154.0,230.5 154.0,208.0 154.0,184.0" marker-end="url(#fa-arrow)"/></g>
+<rect class="fa-plate" x="181.0" y="232.0" width="292" height="42" rx="4"/>
+<g class="fa-edge" data-i="0"><rect class="fa-row" x="183.0" y="235.0" width="288" height="18" rx="3"/><text x="189.0" y="248.0"><tspan class="fa-ev">Sound on the island</tspan><tspan class="fa-gd" dx="7">[Hosting]</tspan><tspan class="fa-ac" dx="7">/ Placed = 1</tspan></text></g>
+<g class="fa-edge" data-i="2"><rect class="fa-row" x="183.0" y="253.0" width="288" height="18" rx="3"/><text x="189.0" y="266.0"><tspan class="fa-ev">Other sound</tspan><tspan class="fa-gd" dx="7">[GuestActs]</tspan><tspan class="fa-ac" dx="7">/ Placed = 0</tspan></text></g>
+<g class="fa-edge" data-i="4"><rect class="fa-plate" x="299.0" y="488.0" width="189" height="36" rx="4"/>
+<text class="fa-gd" x="393.5" y="502.5" text-anchor="middle">[!Placed || Elapsed &gt;= 300]</text>
+<text class="fa-ac" x="393.5" y="516.5" text-anchor="middle">/ Elapsed = 0</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M933.4,254.0 C1005.0,192.0 1019.5,192.0 1034.7,192.0 C1049.8,192.0 1065.7,192.0 1081.5,192.0 C1097.3,192.0 1113.2,192.0 1128.3,192.0 C1143.5,192.0 1158.0,192.0 1187.0,98.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M933.4,254.0 C1005.0,192.0 1019.5,192.0 1034.7,192.0 C1049.8,192.0 1065.7,192.0 1081.5,192.0 C1097.3,192.0 1113.2,192.0 1128.3,192.0 C1143.5,192.0 1158.0,192.0 1187.0,98.0"/>
-<rect class="fa-lbg" x="1036.0" y="167.0" width="91" height="48" rx="4"/>
-<text class="fa-ev" x="1081.5" y="181.0" text-anchor="middle">other-sound</text>
-<text class="fa-gd" x="1081.5" y="195.0" text-anchor="middle">[GuestActs]</text>
-<text class="fa-ac" x="1081.5" y="209.0" text-anchor="middle">/ Placed = 0</text>
+<g class="fa-edge" data-i="5"><rect class="fa-plate" x="191.0" y="414.0" width="177" height="22" rx="4"/>
+<text class="fa-gd" x="279.5" y="428.5" text-anchor="middle">[Placed &amp;&amp; Elapsed &lt; 300]</text>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M850.2,225.0 C850.2,161.0 865.8,158.0 881.4,158.0 C897.0,158.0 912.6,161.0 912.6,225.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M850.2,225.0 C850.2,161.0 865.8,158.0 881.4,158.0 C897.0,158.0 912.6,161.0 912.6,225.0"/>
-<rect class="fa-lbg" x="835.9" y="121.0" width="91" height="34" rx="4"/>
-<text class="fa-ev" x="881.4" y="135.0" text-anchor="middle">other-sound</text>
-<text class="fa-gd" x="881.4" y="149.0" text-anchor="middle">[!GuestActs]</text>
-</g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M1187.0,72.0 C1158.0,42.0 1143.5,42.0 1125.9,42.0 C1108.3,42.0 1087.7,42.0 1067.0,42.0 C1046.3,42.0 1025.7,42.0 976.5,42.0 C927.3,42.0 849.7,42.0 790.4,42.0 C731.2,42.0 690.3,42.0 649.5,42.0 C608.7,42.0 567.8,42.0 517.8,42.0 C467.7,42.0 408.3,42.0 363.9,42.0 C319.5,42.0 290.0,42.0 260.5,42.0 C231.0,42.0 201.5,42.0 181.3,42.0 C161.0,42.0 150.0,42.0 128.0,65.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1187.0,72.0 C1158.0,42.0 1143.5,42.0 1125.9,42.0 C1108.3,42.0 1087.7,42.0 1067.0,42.0 C1046.3,42.0 1025.7,42.0 976.5,42.0 C927.3,42.0 849.7,42.0 790.4,42.0 C731.2,42.0 690.3,42.0 649.5,42.0 C608.7,42.0 567.8,42.0 517.8,42.0 C467.7,42.0 408.3,42.0 363.9,42.0 C319.5,42.0 290.0,42.0 260.5,42.0 C231.0,42.0 201.5,42.0 181.3,42.0 C161.0,42.0 150.0,42.0 128.0,65.0"/>
-<rect class="fa-lbg" x="556.0" y="24.0" width="187" height="34" rx="4"/>
-<text class="fa-gd" x="649.5" y="38.0" text-anchor="middle">[!Placed || Elapsed &gt;= 300]</text>
-<text class="fa-ac" x="649.5" y="52.0" text-anchor="middle">/ Elapsed = 0</text>
-</g>
-<g class="fa-edge" data-i="5">
-<path class="fa-line" d="M1187.0,81.0 C1158.0,81.0 1119.8,81.0 1087.9,81.0 C1056.0,81.0 1030.5,81.0 978.9,81.0 C927.3,81.0 849.7,81.0 792.8,81.0 C736.0,81.0 700.0,81.0 664.0,81.0 C628.0,81.0 592.0,81.0 566.8,81.0 C541.5,81.0 527.0,81.0 498.0,93.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1187.0,81.0 C1158.0,81.0 1119.8,81.0 1087.9,81.0 C1056.0,81.0 1030.5,81.0 978.9,81.0 C927.3,81.0 849.7,81.0 792.8,81.0 C736.0,81.0 700.0,81.0 664.0,81.0 C628.0,81.0 592.0,81.0 566.8,81.0 C541.5,81.0 527.0,81.0 498.0,93.0"/>
-<rect class="fa-lbg" x="801.0" y="70.0" width="175" height="20" rx="4"/>
-<text class="fa-gd" x="888.5" y="84.0" text-anchor="middle">[Placed &amp;&amp; Elapsed &lt; 300]</text>
-</g>
-<g class="fa-edge" data-i="6">
-<path class="fa-line" d="M128.0,76.0 C150.0,76.0 194.3,76.0 231.1,76.0 C268.0,76.0 297.5,76.0 317.7,76.0 C338.0,76.0 349.0,76.0 371.0,97.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M128.0,76.0 C150.0,76.0 194.3,76.0 231.1,76.0 C268.0,76.0 297.5,76.0 317.7,76.0 C338.0,76.0 349.0,76.0 371.0,97.0"/>
-<rect class="fa-lbg" x="172.0" y="65.0" width="155" height="20" rx="4"/>
-<text class="fa-gd" x="249.5" y="79.0" text-anchor="middle">[!Placed || GuestSees]</text>
-</g>
-<g class="fa-edge" data-i="7">
-<path class="fa-line" d="M128.0,87.0 C150.0,111.0 161.0,111.0 181.3,111.0 C201.5,111.0 231.0,111.0 267.9,111.0 C304.8,111.0 349.0,111.0 371.0,111.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M128.0,87.0 C150.0,111.0 161.0,111.0 181.3,111.0 C201.5,111.0 231.0,111.0 267.9,111.0 C304.8,111.0 349.0,111.0 371.0,111.0"/>
-<rect class="fa-lbg" x="172.0" y="100.0" width="155" height="20" rx="4"/>
-<text class="fa-gd" x="249.5" y="114.0" text-anchor="middle">[Placed &amp;&amp; !GuestSees]</text>
-</g>
-<g class="fa-edge" data-i="8">
-<path class="fa-line" d="M498.0,104.0 C527.0,154.0 541.5,154.0 564.3,154.0 C587.2,154.0 618.3,154.0 649.5,154.0 C680.7,154.0 711.8,154.0 734.7,154.0 C757.5,154.0 772.0,154.0 829.4,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M498.0,104.0 C527.0,154.0 541.5,154.0 564.3,154.0 C587.2,154.0 618.3,154.0 649.5,154.0 C680.7,154.0 711.8,154.0 734.7,154.0 C757.5,154.0 772.0,154.0 829.4,236.0"/>
-<rect class="fa-lbg" x="578.0" y="136.0" width="143" height="34" rx="4"/>
-<text class="fa-gd" x="649.5" y="150.0" text-anchor="middle">[Placed &amp;&amp; HostSees]</text>
-<text class="fa-ac" x="649.5" y="164.0" text-anchor="middle">/ Placed = 0</text>
-</g>
-<g class="fa-edge" data-i="9">
-<path class="fa-line" d="M498.0,115.0 C527.0,203.0 541.5,203.0 564.3,203.0 C587.2,203.0 618.3,203.0 649.5,203.0 C680.7,203.0 711.8,203.0 734.7,203.0 C757.5,203.0 772.0,203.0 829.4,247.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M498.0,115.0 C527.0,203.0 541.5,203.0 564.3,203.0 C587.2,203.0 618.3,203.0 649.5,203.0 C680.7,203.0 711.8,203.0 734.7,203.0 C757.5,203.0 772.0,203.0 829.4,247.0"/>
-<rect class="fa-lbg" x="568.5" y="185.0" width="162" height="34" rx="4"/>
-<text class="fa-gd" x="649.5" y="199.0" text-anchor="middle">[!(Placed &amp;&amp; HostSees)]</text>
-<text class="fa-ac" x="649.5" y="213.0" text-anchor="middle">/ Placed = 0</text>
-</g>
-<circle class="fa-dot" cx="735" cy="258" r="6"/>
+<rect class="fa-plate" x="211.0" y="576.0" width="157" height="42" rx="4"/>
+<g class="fa-edge" data-i="6"><rect class="fa-row" x="213.0" y="579.0" width="153" height="18" rx="3"/><text x="219.0" y="592.0"><tspan class="fa-gd">[!Placed || GuestSees]</tspan></text></g>
+<g class="fa-edge" data-i="7"><rect class="fa-row" x="213.0" y="597.0" width="153" height="18" rx="3"/><text x="219.0" y="610.0"><tspan class="fa-gd">[Placed &amp;&amp; !GuestSees]</tspan></text></g>
+<rect class="fa-plate" x="30.0" y="323.0" width="248" height="42" rx="4"/>
+<g class="fa-edge" data-i="8"><rect class="fa-row" x="32.0" y="326.0" width="244" height="18" rx="3"/><text x="38.0" y="339.0"><tspan class="fa-gd">[Placed &amp;&amp; HostSees]</tspan><tspan class="fa-ac" dx="7">/ Placed = 0</tspan></text></g>
+<g class="fa-edge" data-i="9"><rect class="fa-row" x="32.0" y="344.0" width="244" height="18" rx="3"/><text x="38.0" y="357.0"><tspan class="fa-gd">[!(Placed &amp;&amp; HostSees)]</tspan><tspan class="fa-ac" dx="7">/ Placed = 0</tspan></text></g>
+<circle class="fa-dot" cx="196.0" cy="38.0" r="6.5"/>
 <g class="fa-state fa-initial" data-id="quiet">
-<rect x="829.4" y="225" width="104" height="44" rx="22"/>
-<text x="881.4" y="252" text-anchor="middle">Quiet</text>
+<rect x="71.0" y="92.0" width="250" height="92" rx="22"/>
+<text x="196.0" y="119.5" text-anchor="middle">Quiet</text>
+<line class="fa-list" x1="85.0" x2="307.0" y1="136.0" y2="136.0"/>
+<g class="fa-edge fa-stay" data-i="1"><rect class="fa-row" x="81.0" y="141.0" width="226" height="18" rx="3"/><path class="fa-loop" transform="translate(89.0,153.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="101.0" y="154.0"><tspan class="fa-ev">Sound on the island</tspan><tspan class="fa-gd" dx="7">[!Hosting]</tspan></text></g>
+<g class="fa-edge fa-stay" data-i="3"><rect class="fa-row" x="81.0" y="159.0" width="226" height="18" rx="3"/><path class="fa-loop" transform="translate(89.0,171.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="101.0" y="172.0"><tspan class="fa-ev">Other sound</tspan><tspan class="fa-gd" dx="7">[!GuestActs]</tspan></text></g>
 </g>
 <g class="fa-state fa-choice" data-id="sender">
-<rect x="1187" y="63" width="104" height="44" rx="22"/>
-<text x="1239" y="90" text-anchor="middle">Send?</text>
+<rect x="322.0" y="322.0" width="108" height="44" rx="22"/>
+<text x="376.0" y="349.5" text-anchor="middle">Send?</text>
 </g>
 <g class="fa-state fa-choice" data-id="host">
-<rect x="371" y="82" width="127" height="44" rx="22"/>
-<text x="434.5" y="109" text-anchor="middle">Play here?</text>
+<rect x="126.0" y="484.0" width="129" height="44" rx="22"/>
+<text x="190.5" y="511.5" text-anchor="middle">Play here?</text>
 </g>
 <g class="fa-state fa-choice" data-id="guest">
-<rect x="24" y="54" width="104" height="44" rx="22"/>
-<text x="76" y="81" text-anchor="middle">Guest</text>
+<rect x="254.0" y="666.0" width="108" height="44" rx="22"/>
+<text x="308.0" y="693.5" text-anchor="middle">Guest</text>
 </g>
 </g></svg>

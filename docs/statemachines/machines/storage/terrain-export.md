@@ -6,7 +6,7 @@ Generated from [`data/storage/terrain-export.json`](../../data/storage/terrain-e
 
 Terrain export writes a distinct map envelope around the terrain snapshot.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/terrain-export) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/terrain-export)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/terrain-export) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/terrain-export)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

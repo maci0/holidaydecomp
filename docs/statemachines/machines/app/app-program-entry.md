@@ -6,7 +6,7 @@ Generated from [`data/app/app-program-entry.json`](../../data/app/app-program-en
 
 The program block refuses a second running copy, sets the application title, creates the eighteen auto-created forms (background form first, then installation path validation, then the game windows) and enters Application.Run. Retail Win16 builds detect a second copy through GetModuleUsage; the experimental Win32 build uses a named mutex and restores the error mode in a finally block.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-program-entry) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-program-entry)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/app-program-entry) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/app-program-entry)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

@@ -6,7 +6,7 @@ Generated from [`data/media/map-rect-redraw.json`](../../data/media/map-rect-red
 
 Project a changed tile rectangle in the current facing and redraw its column span if the projected bounds intersect the viewport.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-rect-redraw) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-rect-redraw)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-rect-redraw) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-rect-redraw)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

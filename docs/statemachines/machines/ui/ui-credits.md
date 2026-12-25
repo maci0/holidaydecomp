@@ -6,7 +6,7 @@ Generated from [`data/ui/ui-credits.json`](../../data/ui/ui-credits.json). Do no
 
 Credits is allocated on demand, disables Options while open and frees its bitmaps and form on normal closure.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-credits) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-credits)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ui-credits) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ui-credits)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

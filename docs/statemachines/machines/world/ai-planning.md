@@ -6,7 +6,7 @@ Generated from [`data/world/ai-planning.json`](../../data/world/ai-planning.json
 
 Run one persistent company task step, with a loan check, randomized redevelopment, and counted waits.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ai-planning) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ai-planning)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/ai-planning) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/ai-planning)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

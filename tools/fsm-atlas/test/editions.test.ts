@@ -13,7 +13,7 @@ const original = retailMachines(full);
 const fullById = new Map(full.map((machine) => [machine.id, machine]));
 const originalById = new Map(original.map((machine) => [machine.id, machine]));
 
-test("original models and their overview links exclude the HD and network mod", () => {
+test("original models and their overview links exclude Plus", () => {
   expect(validateRetailMachines(original)).toEqual([]);
   for (const id of ["network-overview", "lan-control", "hd-outline-text", "win32-data-spans"]) {
     expect(fullById.has(id)).toBe(true);

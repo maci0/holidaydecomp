@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-pointer-view.json`](../../data/network/lan-pointer-view.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 The other player's pointer is an arrow in the company's color with the name below, at the place of the last message.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-pointer-view)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-pointer-view)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

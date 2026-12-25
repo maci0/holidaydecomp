@@ -6,7 +6,7 @@ Generated from [`data/economy/finance-actions.json`](../../data/economy/finance-
 
 On tab 0 a button is pressed on mouse-down and acts on mouse-up only if the pointer is still over it: take or repay a loan step, step the renovation period forward or back, or move advertising between 0 and 7. In a LAN match (experimental) the action goes through ApplyLanFinanceAction or the guest command queue.
 
-[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/finance-actions) · [HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/finance-actions)
+[Original game simulator](https://maci0.github.io/holidaydecomp/#/m/finance-actions) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/finance-actions)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

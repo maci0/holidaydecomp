@@ -2,13 +2,13 @@
 
 Generated from [`data/network/lan-peer.json`](../../data/network/lan-peer.json). Do not edit.
 
-[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (HD / network mod only)
+[Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
 A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
 
-**HD / network mod only.**
+**Plus only.**
 
-[HD / network mod simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-peer)
+[Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/lan-peer)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |

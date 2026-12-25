@@ -1,80 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 530" width="520" height="530" role="img" aria-labelledby="t d" data-machine="ui-bitmap-button" data-body="0 74 520 456">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 569 464" width="569" height="464" role="img" aria-labelledby="t d" data-machine="ui-bitmap-button" data-body="0 78 569 386">
 <title id="t">Bitmap button press and activation</title><desc id="d">A bitmap button latches on an enabled hit; the next mouse-up redraws it released and activates only if the release hits its bounds.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
-.fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
-.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-bg{fill:#12b5b0}
+.fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-header .fa-sub{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-rule{stroke:#05202b;stroke-width:2}
+.fa-shoal rect{fill:none;stroke:#45cbc3;stroke-width:44;stroke-linejoin:round}
+.fa-shallow rect{fill:#8fe2d9;stroke:#8fe2d9;stroke-width:20;stroke-linejoin:round}
+.fa-state>rect{fill:#fff1d2;stroke:#05202b;stroke-width:1.6}
+.fa-state>text{font:600 14.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-state>.fa-child{font:500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#0b3a4c}
+.fa-state>.fa-inner{fill:none;stroke-width:1.2}
+.fa-state.fa-choice>rect{stroke-dasharray:6 4}
+.fa-state.fa-sub>rect{fill:#ffffff}
+.fa-list{stroke:#05202b;stroke-width:1;opacity:.35}
+.fa-any>rect{fill:#12b5b0;stroke:#05202b;stroke-width:1.4;stroke-dasharray:3 4}
+.fa-any>text{font:600 12.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-dot{fill:#05202b}
+.fa-line{fill:none;stroke:#0b3a4c;stroke-width:1.6}
+.fa-hit{fill:none;stroke:transparent;stroke-width:14}
+.fa-plate{fill:#ffffff}
+.fa-row{fill:transparent}
+.fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#05202b}
+.fa-gd,.fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#0b3a4c}
+.fa-loop{fill:none;stroke:#0b3a4c;stroke-width:1.3}
+.fa-head{fill:#0b3a4c}
 </style>
-<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="fa-bg" width="520" height="530" rx="10"/>
-<g class="fa-header"><text class="fa-sub" x="24" y="27">Protocol · level 2 · ui · 2 states · 5 transitions</text>
-<text class="fa-title" x="24" y="53">Bitmap button press and activation</text>
-<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
-<g class="fa-body" transform="translate(60.0,74)">
-<g class="fa-edge" data-init="1">
-<path class="fa-line" d="M368.0,344.0 C368.0,344.0 362.0,366.0 308.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M368.0,344.0 C368.0,344.0 362.0,366.0 308.0,388.0"/>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
+<rect class="fa-bg" width="569" height="464"/>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Bitmap button press and activation</text>
+<text class="fa-sub" x="24" y="57">Protocol, level 2, ui: 2 states, 5 transitions</text>
+<line class="fa-rule" x1="24" y1="70" x2="545" y2="70"/></g>
+<g class="fa-body" transform="translate(0.0,78)">
+<g class="fa-shoal">
+<rect x="31.0" y="92.0" width="203" height="74" rx="22"/>
+<rect x="97.0" y="312.0" width="108" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="0">
-<path class="fa-line" d="M186.0,63.0 C186.0,94.0 186.0,117.0 186.0,140.0 C186.0,163.0 186.0,186.0 186.0,208.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M186.0,63.0 C186.0,94.0 186.0,117.0 186.0,140.0 C186.0,163.0 186.0,186.0 186.0,208.0"/>
-<rect class="fa-lbg" x="137.0" y="116.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="186.0" y="130.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="186.0" y="144.0" text-anchor="middle">[hit]</text>
-<text class="fa-ac" x="186.0" y="158.0" text-anchor="middle">/ return True</text>
+<g class="fa-shallow">
+<rect x="31.0" y="92.0" width="203" height="74" rx="22"/>
+<rect x="97.0" y="312.0" width="108" height="44" rx="22"/>
 </g>
-<g class="fa-edge" data-i="1">
-<path class="fa-line" d="M144.0,43.0 C134.0,43.0 131.0,45.5 131.0,48.0 C131.0,50.5 134.0,53.0 144.0,53.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M144.0,43.0 C134.0,43.0 131.0,45.5 131.0,48.0 C131.0,50.5 134.0,53.0 144.0,53.0"/>
-<rect class="fa-lbg" x="24.0" y="24.0" width="104" height="48" rx="4"/>
-<text class="fa-ev" x="76.0" y="38.0" text-anchor="middle">mouse-down</text>
-<text class="fa-gd" x="76.0" y="52.0" text-anchor="middle">[!hit]</text>
-<text class="fa-ac" x="76.0" y="66.0" text-anchor="middle">/ return False</text>
+<g class="fa-route" data-init="1"><path class="fa-line" d="M133.0,46.0 C133.0,46.0 133.0,69.0 133.0,92.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="0"><path class="fa-hit" d="M409.0,166.0 C300.0,190.0 300.0,202.0 300.0,212.2 C300.0,222.3 300.0,230.7 300.0,239.0 C300.0,247.3 300.0,255.7 300.0,265.8 C300.0,276.0 300.0,288.0 169.0,312.0"/><path class="fa-line" d="M409.0,166.0 C300.0,190.0 300.0,202.0 300.0,212.2 C300.0,222.3 300.0,230.7 300.0,239.0 C300.0,247.3 300.0,255.7 300.0,265.8 C300.0,276.0 300.0,288.0 169.0,312.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-route" data-r="2 3"><path class="fa-hit" d="M133.0,312.0 C133.0,288.0 133.0,263.5 133.0,239.0 C133.0,214.5 133.0,190.0 133.0,166.0"/><path class="fa-line" d="M133.0,312.0 C133.0,288.0 133.0,263.5 133.0,239.0 C133.0,214.5 133.0,190.0 133.0,166.0" marker-end="url(#fa-arrow)"/></g>
+<g class="fa-edge" data-i="0"><rect class="fa-plate" x="250.0" y="214.0" width="100" height="50" rx="4"/>
+<text class="fa-ev" x="300.0" y="228.5" text-anchor="middle">Mouse down</text>
+<text class="fa-gd" x="300.0" y="242.5" text-anchor="middle">[hit]</text>
+<text class="fa-ac" x="300.0" y="256.5" text-anchor="middle">/ return True</text>
 </g>
-<g class="fa-edge" data-i="2">
-<path class="fa-line" d="M203.0,252.0 C281.0,274.0 281.0,285.0 281.0,296.3 C281.0,307.7 281.0,319.3 281.0,333.9 C281.0,348.5 281.0,366.0 281.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M203.0,252.0 C281.0,274.0 281.0,285.0 281.0,296.3 C281.0,307.7 281.0,319.3 281.0,333.9 C281.0,348.5 281.0,366.0 281.0,388.0"/>
-<rect class="fa-lbg" x="232.0" y="296.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="281.0" y="310.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="281.0" y="324.0" text-anchor="middle">[hit]</text>
-<text class="fa-ac" x="281.0" y="338.0" text-anchor="middle">/ return True</text>
+<rect class="fa-plate" x="30.0" y="218.0" width="206" height="42" rx="4"/>
+<g class="fa-edge" data-i="2"><rect class="fa-row" x="32.0" y="221.0" width="202" height="18" rx="3"/><text x="38.0" y="234.0"><tspan class="fa-ev">Mouse up</tspan><tspan class="fa-gd" dx="7">[hit]</tspan><tspan class="fa-ac" dx="7">/ return True</tspan></text></g>
+<g class="fa-edge" data-i="3"><rect class="fa-row" x="32.0" y="239.0" width="202" height="18" rx="3"/><text x="38.0" y="252.0"><tspan class="fa-ev">Mouse up</tspan><tspan class="fa-gd" dx="7">[!hit]</tspan><tspan class="fa-ac" dx="7">/ return True</tspan></text></g>
+<circle class="fa-dot" cx="133.0" cy="38.0" r="6.5"/>
+<g class="fa-any"><rect x="278.0" y="104.0" width="261" height="62" rx="16"/><text x="408.5" y="124.0" text-anchor="middle">any state</text>
+<line class="fa-list" x1="292.0" x2="525.0" y1="136.0" y2="136.0"/>
+<g class="fa-edge fa-stay" data-i="1"><rect class="fa-row" x="288.0" y="141.0" width="237" height="18" rx="3"/><path class="fa-loop" transform="translate(296.0,153.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="308.0" y="154.0"><tspan class="fa-ev">Mouse down</tspan><tspan class="fa-gd" dx="7">[!hit]</tspan><tspan class="fa-ac" dx="7">/ return False</tspan></text></g>
 </g>
-<g class="fa-edge" data-i="3">
-<path class="fa-line" d="M169.0,252.0 C169.0,274.0 169.0,291.5 169.0,306.1 C169.0,320.7 169.0,332.3 169.0,343.7 C169.0,355.0 169.0,366.0 253.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M169.0,252.0 C169.0,274.0 169.0,291.5 169.0,306.1 C169.0,320.7 169.0,332.3 169.0,343.7 C169.0,355.0 169.0,366.0 253.0,388.0"/>
-<rect class="fa-lbg" x="120.0" y="296.0" width="98" height="48" rx="4"/>
-<text class="fa-ev" x="169.0" y="310.0" text-anchor="middle">mouse-up</text>
-<text class="fa-gd" x="169.0" y="324.0" text-anchor="middle">[!hit]</text>
-<text class="fa-ac" x="169.0" y="338.0" text-anchor="middle">/ return True</text>
-</g>
-<g class="fa-edge" data-i="4">
-<path class="fa-line" d="M225.0,402.7 C215.0,402.7 212.0,406.3 212.0,410.0 C212.0,413.7 215.0,417.3 225.0,417.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M225.0,402.7 C215.0,402.7 212.0,406.3 212.0,410.0 C212.0,413.7 215.0,417.3 225.0,417.3"/>
-<rect class="fa-lbg" x="105.0" y="393.0" width="104" height="34" rx="4"/>
-<text class="fa-ev" x="157.0" y="407.0" text-anchor="middle">mouse-up</text>
-<text class="fa-ac" x="157.0" y="421.0" text-anchor="middle">/ return False</text>
-</g>
-<circle class="fa-dot" cx="368" cy="336" r="6"/>
-<g class="fa-any"><rect x="144" y="33" width="84" height="30" rx="15"/><text x="186" y="52" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-id="released">
-<rect x="225" y="388" width="111" height="44" rx="22"/>
-<text x="280.5" y="415" text-anchor="middle">Released</text>
+<rect x="31.0" y="92.0" width="203" height="74" rx="22"/>
+<text x="132.5" y="119.5" text-anchor="middle">Released</text>
+<line class="fa-list" x1="45.0" x2="220.0" y1="136.0" y2="136.0"/>
+<g class="fa-edge fa-stay" data-i="4"><rect class="fa-row" x="41.0" y="141.0" width="179" height="18" rx="3"/><path class="fa-loop" transform="translate(49.0,153.0)" d="M2.4,-6.6 a4,4 0 1 1 -2.4,3.6 M2.4,-6.6 l-.4,3.2 M2.4,-6.6 l-3.2,-.4"/><text x="61.0" y="154.0"><tspan class="fa-ev">Mouse up</tspan><tspan class="fa-ac" dx="7">/ return False</tspan></text></g>
 </g>
 <g class="fa-state" data-id="pressed">
-<rect x="134" y="208" width="104" height="44" rx="22"/>
-<text x="186" y="235" text-anchor="middle">Pressed</text>
+<rect x="97.0" y="312.0" width="108" height="44" rx="22"/>
+<text x="151.0" y="339.5" text-anchor="middle">Pressed</text>
 </g>
 </g></svg>
