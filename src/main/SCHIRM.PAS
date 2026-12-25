@@ -502,10 +502,17 @@ begin
   if (Track.Height = Height) and (Track.Width = Width) then Exit;
   SizedTrack := Graphics.TBitmap.Create;
   try
+{$IFDEF HD_WIN32}
+    if Track.PixelFormat = pf24bit then SizedTrack.PixelFormat := pf24bit;
+{$ENDIF}
     SizedTrack.Width := Width;
     SizedTrack.Height := Height;
     SourceDC := Track.Canvas.Handle;
     DestinationDC := SizedTrack.Canvas.Handle;
+{$IFDEF HD_WIN32}
+    SetStretchBltMode(DestinationDC, HALFTONE);
+    SetBrushOrgEx(DestinationDC, 0, 0, nil);
+{$ENDIF}
     BitBlt(DestinationDC, 0, 0, Width, HDArrow, SourceDC, 0, 0, SRCCOPY);
     StretchBlt(DestinationDC, 0, HDArrow, Width, Height - 2 * HDArrow,
       SourceDC, 0, HDArrow, Track.Width, Track.Height - 2 * HDArrow, SRCCOPY);
@@ -1827,6 +1834,11 @@ begin
       VK_PRIOR, VK_NUMPAD9: ScrollMapFromKeyboard(2, -2);
       VK_INSERT, VK_NUMPAD0: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
       VK_DELETE, VK_DECIMAL: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      Ord('R'):
+        if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
+          BAUMENU.RotateSelectedBuildingChoice(BAUMENU.PBuildMenuState(MAP.BuildMenuFormPtr)^);
+{$ENDIF}{$ENDIF}
     end
   else if Shift = [ssCtrl] then
     case Key of

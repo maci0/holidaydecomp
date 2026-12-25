@@ -51,6 +51,12 @@ procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX,
   RasterOp: LongInt);
 procedure MapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
   RasterOp: LongInt);
+{$IFDEF HD_WIN32}
+procedure BlitScaledUI(Image: TImage; DestX, DestY, W, H: Integer; Source: Graphics.TBitmap; SrcX, SrcY: Integer);
+procedure MapPreviewTileBlt(Image: TImage; DestX, DestY, DestW, DestH: Integer; SourceDC: HDC;
+  SrcX, SrcY, SrcW, SrcH: Integer; RasterOp: LongInt);
+procedure DrawBuildRotateGlyph(Image: TImage; DestX, DestY, W, H: Integer; Source: Graphics.TBitmap; Pressed: Boolean);
+{$ENDIF}
 
 implementation
 uses SysUtils{$IFNDEF HD_WIN32}, WinProcs{$ENDIF}{$IFDEF MULTIPLAYER}, DATEN{$ENDIF};
@@ -67,6 +73,7 @@ const
 var
   I, Language: Integer;
   Split: Integer;
+  MapScaleSet: Boolean;
   FitScale: Extended;
   Option: string;
   Settings: array[0..255] of Char;
@@ -102,7 +109,8 @@ var
 begin
   StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
   Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
-  MapScale := 1;
+  MapScale := 2;
+  MapScaleSet := False;
   FixTerrainMasks := True;
 {$IFDEF HD_WIN32}
   VSync := GetPrivateProfileInt('Game', 'VSync', 1, Settings) <> 0;
@@ -115,7 +123,7 @@ begin
   WindowHeight := Screen.Height;
   if WindowWidth > MaxWindowDimension then WindowWidth := MaxWindowDimension;
   if WindowHeight > MaxWindowDimension then WindowHeight := MaxWindowDimension;
-  UIScale := 1;
+  UIScale := 2;
   SkipIntro := False;
 {$IFDEF MULTIPLAYER}
   LanMatch := False;
@@ -162,7 +170,10 @@ begin
     else if Copy(Option, 1, 7) = '/SCALE=' then
       UIScale := Dimension(Copy(Option, 8, 255), 1, 2)
     else if Copy(Option, 1, 10) = '/MAPSCALE=' then
-      MapScale := Dimension(Copy(Option, 11, 255), 1, 2)
+    begin
+      MapScale := Dimension(Copy(Option, 11, 255), 1, 2);
+      MapScaleSet := True;
+    end
     else if Copy(Option, 1, 6) = '/SIZE=' then
     begin
       Split := Pos('X', Option);
@@ -192,6 +203,7 @@ begin
   end;
   if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
   if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
+  if not MapScaleSet and ((WindowWidth < 1280) or (WindowHeight < 720)) then MapScale := 1;
   WindowWidth := WindowWidth div UIScale * UIScale;
   WindowHeight := WindowHeight div UIScale * UIScale;
   if (Language <> 0) and (Language <> 1) then
@@ -215,10 +227,17 @@ begin
   if W = Strip.Width then Exit;
   Fitted := Graphics.TBitmap.Create;
   try
+{$IFDEF HD_WIN32}
+    if Strip.PixelFormat = pf24bit then Fitted.PixelFormat := pf24bit;
+{$ENDIF}
     Fitted.Width := W;
     Fitted.Height := Strip.Height;
     SourceDC := Strip.Canvas.Handle;
     DestDC := Fitted.Canvas.Handle;
+{$IFDEF HD_WIN32}
+    SetStretchBltMode(DestDC, HALFTONE);
+    SetBrushOrgEx(DestDC, 0, 0, nil);
+{$ENDIF}
     BitBlt(DestDC, 0, 0, L, Strip.Height, SourceDC, 0, 0, SRCCOPY);
     StretchBlt(DestDC, L, 0, W-L-R, Strip.Height, SourceDC, L, 0, Strip.Width-L-R, Strip.Height, SRCCOPY);
     BitBlt(DestDC, W-R, 0, R, Strip.Height, SourceDC, Strip.Width-R, 0, SRCCOPY);
@@ -346,6 +365,19 @@ type
   protected
     procedure Draw(DestCanvas: TCanvas; const Bounds: TRect); override;
   end;
+{$IFDEF HD_WIN32}
+  TUpscaledBitmap = class(Graphics.TBitmap)
+  private
+    FCached: Graphics.TBitmap;
+    FCachedHash: LongWord;
+    FCachedW, FCachedH: Integer;
+    function ComputeHash: LongWord;
+  protected
+    procedure Draw(DestCanvas: TCanvas; const Bounds: TRect); override;
+  public
+    destructor Destroy; override;
+  end;
+{$ENDIF}
   TScaledInput = class(TComponent)
   public
     Down, Up: TMouseEvent;
@@ -554,6 +586,345 @@ begin
     SourceDC, SourceX * MapScale, SourceY * MapScale, RasterOp);
 end;
 
+{$IFDEF HD_WIN32}
+type
+  PByteArray = ^TByteArray;
+  TByteArray = array[0..$3FFFFFFF] of Byte;
+
+function ClampByte256(Value: Integer): Byte;
+begin
+  if Value <= 0 then Result := 0
+  else if Value >= 65280 then Result := 255
+  else Result := Value shr 8;
+end;
+
+{ Separable centered Lanczos-2 2x upscaler (weights [-5, 60, 222, -21] / 256 at +/-0.25). }
+procedure Upscale2xLanczos(Source, Dest: Graphics.TBitmap; SrcX, SrcY, W, H, DestX, DestY: Integer);
+var
+  Src24: Graphics.TBitmap;
+  OwnsSrc24: Boolean;
+  Tmp: PByteArray;
+  TmpStride, BaseX, BaseY: Integer;
+  X, Y, C, Xm2, Xm1, Xp1, Xp2, Ym2, Ym1, Yp1, Yp2: Integer;
+  SrcRow, TmpRow, RowM2, RowM1, Row0, RowP1, RowP2, DstRow0, DstRow1: PByteArray;
+  V0, V1: Integer;
+begin
+  if (W <= 0) or (H <= 0) or (Source = nil) or (Dest = nil) then Exit;
+  if SrcX < 0 then begin Dec(DestX, SrcX * 2); Inc(W, SrcX); SrcX := 0; end;
+  if SrcY < 0 then begin Dec(DestY, SrcY * 2); Inc(H, SrcY); SrcY := 0; end;
+  if SrcX + W > Source.Width then W := Source.Width - SrcX;
+  if SrcY + H > Source.Height then H := Source.Height - SrcY;
+  if DestX < 0 then begin Inc(SrcX, (-DestX + 1) div 2); Dec(W, (-DestX + 1) div 2); DestX := 0; end;
+  if DestY < 0 then begin Inc(SrcY, (-DestY + 1) div 2); Dec(H, (-DestY + 1) div 2); DestY := 0; end;
+  if DestX + W * 2 > Dest.Width then W := (Dest.Width - DestX) div 2;
+  if DestY + H * 2 > Dest.Height then H := (Dest.Height - DestY) div 2;
+  if (W <= 0) or (H <= 0) then Exit;
+
+  GdiFlush;
+  OwnsSrc24 := (Source.PixelFormat <> pf24bit) or (Source.HandleType <> bmDIB);
+  if OwnsSrc24 then
+  begin
+    Src24 := Graphics.TBitmap.Create;
+    Src24.PixelFormat := pf24bit;
+    Src24.Width := W;
+    Src24.Height := H;
+    BitBlt(Src24.Canvas.Handle, 0, 0, W, H, Source.Canvas.Handle, SrcX, SrcY, SRCCOPY);
+    GdiFlush;
+    BaseX := 0;
+    BaseY := 0;
+  end
+  else
+  begin
+    Src24 := Source;
+    BaseX := SrcX;
+    BaseY := SrcY;
+  end;
+
+  TmpStride := W * 2 * 3;
+  GetMem(Tmp, H * TmpStride);
+  try
+    { Horizontal pass: W -> 2*W }
+    for Y := 0 to H - 1 do
+    begin
+      SrcRow := Src24.ScanLine[BaseY + Y];
+      TmpRow := @Tmp^[Y * TmpStride];
+      for X := 0 to W - 1 do
+      begin
+        Xm2 := X - 2; if Xm2 < 0 then Xm2 := 0;
+        Xm1 := X - 1; if Xm1 < 0 then Xm1 := 0;
+        Xp1 := X + 1; if Xp1 >= W then Xp1 := W - 1;
+        Xp2 := X + 2; if Xp2 >= W then Xp2 := W - 1;
+        Xm2 := (BaseX + Xm2) * 3;
+        Xm1 := (BaseX + Xm1) * 3;
+        Xp1 := (BaseX + Xp1) * 3;
+        Xp2 := (BaseX + Xp2) * 3;
+        for C := 0 to 2 do
+        begin
+          V0 := -5 * SrcRow^[Xm2 + C] + 60 * SrcRow^[Xm1 + C] +
+                222 * SrcRow^[(BaseX + X) * 3 + C] - 21 * SrcRow^[Xp1 + C] + 128;
+          V1 := -21 * SrcRow^[Xm1 + C] + 222 * SrcRow^[(BaseX + X) * 3 + C] +
+                60 * SrcRow^[Xp1 + C] - 5 * SrcRow^[Xp2 + C] + 128;
+          TmpRow^[X * 6 + C] := ClampByte256(V0);
+          TmpRow^[X * 6 + 3 + C] := ClampByte256(V1);
+        end;
+      end;
+    end;
+
+    { Vertical pass: H -> 2*H }
+    for Y := 0 to H - 1 do
+    begin
+      Ym2 := Y - 2; if Ym2 < 0 then Ym2 := 0;
+      Ym1 := Y - 1; if Ym1 < 0 then Ym1 := 0;
+      Yp1 := Y + 1; if Yp1 >= H then Yp1 := H - 1;
+      Yp2 := Y + 2; if Yp2 >= H then Yp2 := H - 1;
+      RowM2 := @Tmp^[Ym2 * TmpStride];
+      RowM1 := @Tmp^[Ym1 * TmpStride];
+      Row0 := @Tmp^[Y * TmpStride];
+      RowP1 := @Tmp^[Yp1 * TmpStride];
+      RowP2 := @Tmp^[Yp2 * TmpStride];
+      DstRow0 := Dest.ScanLine[DestY + Y * 2];
+      DstRow1 := Dest.ScanLine[DestY + Y * 2 + 1];
+      for X := 0 to TmpStride - 1 do
+      begin
+        V0 := -5 * RowM2^[X] + 60 * RowM1^[X] + 222 * Row0^[X] - 21 * RowP1^[X] + 128;
+        V1 := -21 * RowM1^[X] + 222 * Row0^[X] + 60 * RowP1^[X] - 5 * RowP2^[X] + 128;
+        DstRow0^[DestX * 3 + X] := ClampByte256(V0);
+        DstRow1^[DestX * 3 + X] := ClampByte256(V1);
+      end;
+    end;
+  finally
+    FreeMem(Tmp, H * TmpStride);
+    if OwnsSrc24 then Src24.Free;
+  end;
+end;
+
+procedure BlitScaledUI(Image: TImage; DestX, DestY, W, H: Integer; Source: Graphics.TBitmap; SrcX, SrcY: Integer);
+var
+  Dest: Graphics.TBitmap;
+begin
+  if (UIScale = 2) and (Image.Picture.Graphic is TScaledBitmap) then
+  begin
+    Dest := Graphics.TBitmap(Image.Picture.Graphic);
+    if Dest.PixelFormat <> pf24bit then Dest.PixelFormat := pf24bit;
+    Upscale2xLanczos(Source, Dest, SrcX, SrcY, W, H, DestX * 2, DestY * 2);
+  end
+  else
+    BitBlt(LogicalCanvas(Image).Handle, DestX, DestY, W, H, Source.Canvas.Handle, SrcX, SrcY, SRCCOPY);
+end;
+
+procedure MapPreviewTileBlt(Image: TImage; DestX, DestY, DestW, DestH: Integer; SourceDC: HDC;
+  SrcX, SrcY, SrcW, SrcH: Integer; RasterOp: LongInt);
+var
+  DestDC: HDC;
+  SavedDC: Integer;
+  Kind: TMapAtlasKind;
+  AtlasDC: HDC;
+begin
+  if (UIScale = 2) and (Image.Picture.Graphic is TScaledBitmap) then
+  begin
+    DestDC := Image.Canvas.Handle;
+    SavedDC := SaveDC(DestDC);
+    if SavedDC <> 0 then SetMapMode(DestDC, MM_TEXT);
+    try
+      AtlasDC := 0;
+      if HasMapAtlases then
+        for Kind := Low(Kind) to High(Kind) do
+          with MapAtlases[Kind] do
+            if (NativeDC = SourceDC) and (ScaledDC <> 0) then
+            begin
+              AtlasDC := ScaledDC;
+              Break;
+            end;
+      SetStretchBltMode(DestDC, COLORONCOLOR);
+      if AtlasDC <> 0 then
+      begin
+        if (DestW = SrcW) and (DestH = SrcH) then
+          BitBlt(DestDC, DestX * 2, DestY * 2, SrcW * 2, SrcH * 2, AtlasDC, SrcX * 2, SrcY * 2, RasterOp)
+        else
+          StretchBlt(DestDC, DestX * 2, DestY * 2, DestW * 2, DestH * 2,
+            AtlasDC, SrcX * 2, SrcY * 2, SrcW * 2, SrcH * 2, RasterOp);
+      end
+      else
+        StretchBlt(DestDC, DestX * 2, DestY * 2, DestW * 2, DestH * 2,
+          SourceDC, SrcX, SrcY, SrcW, SrcH, RasterOp);
+    finally
+      if SavedDC <> 0 then RestoreDC(DestDC, SavedDC);
+    end;
+  end
+  else if (DestW = SrcW) and (DestH = SrcH) then
+    BitBlt(LogicalCanvas(Image).Handle, DestX, DestY, SrcW, SrcH, SourceDC, SrcX, SrcY, RasterOp)
+  else
+    StretchBlt(LogicalCanvas(Image).Handle, DestX, DestY, DestW, DestH, SourceDC, SrcX, SrcY, SrcW, SrcH, RasterOp);
+end;
+
+{ Draws a crisp supersampled circular rotate arrow on the build-menu rotation button while keeping
+  the installed button's exact bevel frame and foreground/background palette (free-data or retail). }
+procedure DrawBuildRotateGlyph(Image: TImage; DestX, DestY, W, H: Integer; Source: Graphics.TBitmap; Pressed: Boolean);
+var
+  Dest: Graphics.TBitmap;
+  S, PW, PH, PX, PY, SX, SY, Alpha, InvA, FaceR, FaceG, FaceB, InkR, InkG, InkB: Integer;
+  CenterColor, InkColor, C: COLORREF;
+  Row: PByteArray;
+  CX, CY, FX, FY, DX, DY, Dist, Shift: Single;
+  InnerR, OuterR, TipX, TipY, B1X, B1Y, B2X, B2Y, E1, E2, E3: Single;
+  Hit, Samples: Integer;
+  BestDist, LumDiff: Integer;
+  IX, IY, DR, DG, DB, Diff: Integer;
+begin
+  BlitScaledUI(Image, DestX, DestY, W, H, Source, 0, 0);
+  if (W < 14) or (H < 14) then Exit;
+  if (UIScale = 2) and (Image.Picture.Graphic is TScaledBitmap) then
+  begin
+    S := 2;
+    Dest := Graphics.TBitmap(Image.Picture.Graphic);
+  end
+  else
+  begin
+    S := 1;
+    if not (Image.Picture.Graphic is Graphics.TBitmap) then Exit;
+    Dest := Graphics.TBitmap(Image.Picture.Graphic);
+  end;
+  if Dest.PixelFormat <> pf24bit then Dest.PixelFormat := pf24bit;
+  GdiFlush;
+  PW := W * S;
+  PH := H * S;
+  if (DestX * S + PW > Dest.Width) or (DestY * S + PH > Dest.Height) then Exit;
+
+  { Sample face color from center of source button and highest-contrast glyph color inside the face. }
+  CenterColor := GetPixel(Source.Canvas.Handle, W div 2, H div 2);
+  FaceR := GetRValue(CenterColor);
+  FaceG := GetGValue(CenterColor);
+  FaceB := GetBValue(CenterColor);
+  InkColor := CenterColor;
+  BestDist := -1;
+  for IY := 3 to H - 4 do
+    for IX := 3 to W - 4 do
+    begin
+      C := GetPixel(Source.Canvas.Handle, IX, IY);
+      DR := Integer(GetRValue(C)) - FaceR;
+      DG := Integer(GetGValue(C)) - FaceG;
+      DB := Integer(GetBValue(C)) - FaceB;
+      Diff := DR * DR + DG * DG + DB * DB;
+      if Diff > BestDist then
+      begin
+        BestDist := Diff;
+        InkColor := C;
+      end;
+    end;
+  if BestDist < 800 then Exit;
+  InkR := GetRValue(InkColor);
+  InkG := GetGValue(InkColor);
+  InkB := GetBValue(InkColor);
+  LumDiff := (InkR + InkG + InkB) - (FaceR + FaceG + FaceB);
+  if (LumDiff > -40) and (LumDiff < 40) then Exit;
+
+  if Pressed then Shift := 0.45 * S else Shift := 0.0;
+  CX := (PW - 1) * 0.5 + Shift;
+  CY := (PH - 1) * 0.5 + Shift;
+  InnerR := 2.4 * S;
+  OuterR := 4.8 * S;
+  { Clear the interior face (inside the 2-logical-pixel bevel) and paint a crisp 4x4 SSAA rotate arrow. }
+  TipX := CX + 4.9 * S;
+  TipY := CY - 1.5 * S;
+  B1X := CX + 1.0 * S;
+  B1Y := CY - 2.3 * S;
+  B2X := CX + 4.6 * S;
+  B2Y := CY - 5.6 * S;
+  for PY := 2 * S to PH - 2 * S - 1 do
+  begin
+    Row := Dest.ScanLine[DestY * S + PY];
+    for PX := 2 * S to PW - 2 * S - 1 do
+    begin
+      Hit := 0;
+      Samples := 0;
+      for SY := 0 to 3 do
+        for SX := 0 to 3 do
+        begin
+          Inc(Samples);
+          FX := PX + (SX + 0.5) * 0.25;
+          FY := PY + (SY + 0.5) * 0.25;
+          DX := FX - CX;
+          DY := FY - CY;
+          Dist := Sqrt(DX * DX + DY * DY);
+          { Clockwise 275-degree arc: open on lower-right, with a bold arrowhead at upper-right. }
+          if (Dist >= InnerR) and (Dist <= OuterR) then
+          begin
+            if (DX > 0) and (DY > -1.3 * S) and (DY < DX * 1.15) then
+              { gap before arrow tail }
+            else
+              Inc(Hit);
+          end
+          else
+          begin
+            { Triangle test for arrowhead (Tip, B1, B2) }
+            E1 := (FX - B1X) * (TipY - B1Y) - (FY - B1Y) * (TipX - B1X);
+            E2 := (FX - B2X) * (B1Y - B2Y) - (FY - B2Y) * (B1X - B2X);
+            E3 := (FX - TipX) * (B2Y - TipY) - (FY - TipY) * (B2X - TipX);
+            if ((E1 >= 0) and (E2 >= 0) and (E3 >= 0)) or ((E1 <= 0) and (E2 <= 0) and (E3 <= 0)) then
+              Inc(Hit);
+          end;
+        end;
+      Alpha := (Hit * 255) div Samples;
+      InvA := 255 - Alpha;
+      Row^[(DestX * S + PX) * 3] := (FaceB * InvA + InkB * Alpha + 127) div 255;
+      Row^[(DestX * S + PX) * 3 + 1] := (FaceG * InvA + InkG * Alpha + 127) div 255;
+      Row^[(DestX * S + PX) * 3 + 2] := (FaceR * InvA + InkR * Alpha + 127) div 255;
+    end;
+  end;
+end;
+
+destructor TUpscaledBitmap.Destroy;
+begin
+  FCached.Free;
+  inherited Destroy;
+end;
+
+function TUpscaledBitmap.ComputeHash: LongWord;
+var
+  Y, X, RowBytes: Integer;
+  Row: PByteArray;
+  H: LongWord;
+begin
+  H := 2166136261;
+  RowBytes := Width * 3;
+  for Y := 0 to Height - 1 do
+  begin
+    Row := ScanLine[Y];
+    for X := 0 to RowBytes - 1 do
+      H := (H xor Row^[X]) * 16777619;
+  end;
+  Result := H;
+end;
+
+procedure TUpscaledBitmap.Draw(DestCanvas: TCanvas; const Bounds: TRect);
+var
+  Hash: LongWord;
+begin
+  if (UIScale = 2) and (Width > 0) and (Height > 0) and
+    (Bounds.Right - Bounds.Left = Width * 2) and (Bounds.Bottom - Bounds.Top = Height * 2) then
+  begin
+    if PixelFormat <> pf24bit then PixelFormat := pf24bit;
+    GdiFlush;
+    Hash := ComputeHash;
+    if (FCached = nil) or (FCachedW <> Width) or (FCachedH <> Height) or (FCachedHash <> Hash) then
+    begin
+      if FCached = nil then FCached := Graphics.TBitmap.Create;
+      FCached.PixelFormat := pf24bit;
+      FCached.Width := Width * 2;
+      FCached.Height := Height * 2;
+      Upscale2xLanczos(Self, FCached, 0, 0, Width, Height, 0, 0);
+      FCachedW := Width;
+      FCachedH := Height;
+      FCachedHash := Hash;
+    end;
+    BitBlt(DestCanvas.Handle, Bounds.Left, Bounds.Top, Width * 2, Height * 2,
+      FCached.Canvas.Handle, 0, 0, SRCCOPY);
+  end
+  else
+    inherited Draw(DestCanvas, Bounds);
+end;
+{$ENDIF}
+
 function BitmapScale(Image: TImage): Integer;
 begin
   if Image = MainMapImage then BitmapScale := MapScale
@@ -576,11 +947,13 @@ begin
 {$IFDEF HD_WIN32}
       SetWindowExtEx(DC, 1, 1, nil);
       SetViewportExtEx(DC, UIScale, UIScale, nil);
+      SetStretchBltMode(DC, HALFTONE);
+      SetBrushOrgEx(DC, 0, 0, nil);
 {$ELSE}
       SetWindowExt(DC, 1, 1);
       SetViewportExt(DC, UIScale, UIScale);
-{$ENDIF}
       SetStretchBltMode(DC, COLORONCOLOR);
+{$ENDIF}
     end;
   end;
   LogicalCanvas := Canvas;
@@ -606,6 +979,9 @@ var
   Bitmap: TScaledBitmap;
   W, H: Integer;
   DC: HDC;
+{$IFDEF HD_WIN32}
+  Temp: Graphics.TBitmap;
+{$ENDIF}
 begin
   if UIScale = 1 then Exit;
   W := Image.Width * UIScale;
@@ -614,13 +990,41 @@ begin
     (Image.Picture.Width = W) and (Image.Picture.Height = H) then Exit;
   Bitmap := TScaledBitmap.Create;
   try
+{$IFDEF HD_WIN32}
+    Bitmap.PixelFormat := pf24bit;
+{$ENDIF}
     Bitmap.Width := W;
     Bitmap.Height := H;
+{$IFDEF HD_WIN32}
+    if (UIScale = 2) and (BitmapScale(Image) = 1) and (Image.Canvas <> nil) then
+    begin
+      Temp := Graphics.TBitmap.Create;
+      try
+        Temp.PixelFormat := pf24bit;
+        Temp.Width := Image.Width;
+        Temp.Height := Image.Height;
+        BitBlt(Temp.Canvas.Handle, 0, 0, Image.Width, Image.Height, Image.Canvas.Handle, 0, 0, SRCCOPY);
+        Upscale2xLanczos(Temp, Bitmap, 0, 0, Image.Width, Image.Height, 0, 0);
+      finally
+        Temp.Free;
+      end;
+    end
+    else
+    begin
+      DC := Bitmap.Canvas.Handle;
+      SetStretchBltMode(DC, HALFTONE);
+      SetBrushOrgEx(DC, 0, 0, nil);
+      if Image.Canvas <> nil then
+        StretchBlt(DC, 0, 0, W, H, LogicalCanvas(Image).Handle, 0, 0,
+          Image.Width, Image.Height, SRCCOPY);
+    end;
+{$ELSE}
     DC := Bitmap.Canvas.Handle;
     SetStretchBltMode(DC, COLORONCOLOR);
     if Image.Canvas <> nil then
       StretchBlt(DC, 0, 0, W, H, LogicalCanvas(Image).Handle, 0, 0,
         Image.Width, Image.Height, SRCCOPY);
+{$ENDIF}
     Image.Picture.Graphic := Bitmap;
   finally
     Bitmap.Free;
@@ -646,6 +1050,9 @@ procedure ScaleImage(Image: TImage);
 var
   Input: TScaledInput;
   I: Integer;
+{$IFDEF HD_WIN32}
+  Upscaled: TUpscaledBitmap;
+{$ENDIF}
 begin
   if UIScale = 1 then Exit;
   if BitmapScale(Image) > 1 then
@@ -656,6 +1063,21 @@ begin
     if Image.Canvas = nil then Exit;
     Image.Picture.Graphic.Width := Image.Width;
     Image.Picture.Graphic.Height := Image.Height;
+{$IFDEF HD_WIN32}
+    if not (Image.Picture.Graphic is TUpscaledBitmap) then
+    begin
+      Upscaled := TUpscaledBitmap.Create;
+      try
+        Upscaled.PixelFormat := pf24bit;
+        Upscaled.Width := Image.Width;
+        Upscaled.Height := Image.Height;
+        BitBlt(Upscaled.Canvas.Handle, 0, 0, Image.Width, Image.Height, Image.Canvas.Handle, 0, 0, SRCCOPY);
+        Image.Picture.Graphic := Upscaled;
+      finally
+        Upscaled.Free;
+      end;
+    end;
+{$ENDIF}
     Image.Stretch := True;
   end;
   Image.SetBounds(Image.Left, Image.Top, Image.Width * UIScale, Image.Height * UIScale);

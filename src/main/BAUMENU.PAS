@@ -97,6 +97,9 @@ procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildMenuState);
 procedure AddBuildMenuChoice(BuildingKind: Byte; var Obj: TBuildMenuState);
 procedure RemoveBuildMenuChoice(BuildingKind: Byte; var Menu);
 procedure RefreshSelectedBuildingPreview(var Menu);
+{$IFDEF HD}{$IFDEF HD_WIN32}
+procedure RotateSelectedBuildingChoice(var Obj: TBuildMenuState);
+{$ENDIF}{$ENDIF}
 procedure RefreshBuildMenuForActiveTool(var Obj: TBuildMenuState);
 procedure ShowBuildMenuForActiveTool(var Obj: TBuildMenuState);
 procedure InitializeBuildMenu(var Obj: TBuildMenuState);
@@ -453,12 +456,28 @@ var
       BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 - (Y * PreviewScale) div 100;
       X := PreviewLeft + (X * PreviewScale) div 100;
       Y := PreviewTop + (Y * PreviewScale) div 100;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+      MapPreviewTileBlt(Obj.MenuImage, X, Y, BlitWidth, BlitHeight,
+        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
+        Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
+      MapPreviewTileBlt(Obj.MenuImage, X, Y, BlitWidth, BlitHeight,
+        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
+        Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
+{$ELSE}
       WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
       WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
+{$ENDIF}{$ELSE}
+      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
+        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
+        Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
+      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
+        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
+        Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
+{$ENDIF}
       Exit;
     end;
 {$ENDIF}
@@ -472,6 +491,16 @@ var
     Y := Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + Y + TopClip;
     BlitWidth := BlitWidth - LeftClip - RightClip;
     BlitHeight := BlitHeight - TopClip - BottomClip;
+{$IFDEF HD}{$IFDEF HD_WIN32}
+    if (BlitWidth > 0) and (BlitHeight > 0) then
+    begin
+      MapPreviewTileBlt(Obj.MenuImage, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, BlitWidth, BlitHeight, SRCAND);
+      MapPreviewTileBlt(Obj.MenuImage, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
+        Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, BlitWidth, BlitHeight, SRCINVERT);
+    end;
+    Exit;
+{$ENDIF}{$ENDIF}
     if BlitWidth = 62 then
     begin
       WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
@@ -557,6 +586,21 @@ var
   SelectedKind: SmallInt absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
+    BlitScaledUI(Obj.MenuImage,
+      Obj.ControlBounds^[Obj.LayoutIndex, 9].Left, Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
+      Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1,
+      Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1,
+      Obj.MenuBitmaps.SandBackground, 0, 0)
+  else
+    BlitScaledUI(Obj.MenuImage,
+      Obj.ControlBounds^[Obj.LayoutIndex, 9].Left, Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
+      Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1,
+      Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1,
+      Obj.MenuBitmaps.GrassBackground, 0, 0);
+  Exit;
+{$ENDIF}{$ENDIF}
   { The terrain placement rule also selects the preview background. }
   if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
     SourceDC := Obj.MenuBitmaps.SandBackground.Canvas.Handle
@@ -580,6 +624,27 @@ procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildM
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  case Obj.LayoutIndex of
+    1: BlitScaledUI(Obj.MenuImage,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left + 1,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
+         Obj.MenuBitmaps.FirstLayoutBackground,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top);
+    2: BlitScaledUI(Obj.MenuImage,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left + 1,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
+         Obj.MenuBitmaps.SecondLayoutBackground,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
+         Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top);
+  end;
+  Exit;
+{$ENDIF}{$ENDIF}
   case Obj.LayoutIndex of
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
@@ -603,6 +668,15 @@ procedure RestoreBuildRotationButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  DrawBuildRotateGlyph(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
+    Obj.MenuBitmaps.RotationButton, False);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Obj.MenuBitmaps.RotationButton.Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -622,6 +696,13 @@ procedure RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuState
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  case Obj.LayoutIndex of
+    1: BlitScaledUI(Obj.MenuImage, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, Obj.MenuBitmaps.FirstLayoutBackground, X0, Y0);
+    2: BlitScaledUI(Obj.MenuImage, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, Obj.MenuBitmaps.SecondLayoutBackground, X0, Y0);
+  end;
+  Exit;
+{$ENDIF}{$ENDIF}
   case Obj.LayoutIndex of
     1: SourceDC := Obj.MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := Obj.MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
@@ -786,6 +867,15 @@ procedure DrawPressedBuildMenuCloseButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  BlitScaledUI(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 1].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 1].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 1].Right - Obj.ControlBounds^[Obj.LayoutIndex, 1].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 1].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 1].Top + 1,
+    Graphics.TBitmap(MAP.SharedButtonBitmaps[1]), 0, 0);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -805,6 +895,15 @@ procedure DrawPressedBuildRotationButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  DrawBuildRotateGlyph(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
+    Obj.MenuBitmaps.PressedRotationButton, True);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Obj.MenuBitmaps.PressedRotationButton.Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -824,6 +923,16 @@ procedure DrawPressedBuildMenuKeepToolButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  BlitScaledUI(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 30].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 30].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 30].Right - Obj.ControlBounds^[Obj.LayoutIndex, 30].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 30].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 30].Top + 1,
+    Obj.MenuBitmaps.PressedButton, 0, 0);
+  DrawBuildMenuButtonLabel(31, Obj.ControlCaptions^[9], Obj);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -844,6 +953,16 @@ procedure DrawPressedBuildMenuCancelButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  BlitScaledUI(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 28].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 28].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 28].Right - Obj.ControlBounds^[Obj.LayoutIndex, 28].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 28].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 28].Top + 1,
+    Obj.MenuBitmaps.PressedButton, 0, 0);
+  DrawBuildMenuButtonLabel(29, Obj.ControlCaptions^[8], Obj);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Obj.MenuBitmaps.PressedButton.Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -864,6 +983,15 @@ procedure DrawPressedBuildScrollUpButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  BlitScaledUI(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 4].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 4].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 4].Right - Obj.ControlBounds^[Obj.LayoutIndex, 4].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 4].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 4].Top + 1,
+    Obj.MenuBitmaps.PressedScrollUp, 0, 0);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Obj.MenuBitmaps.PressedScrollUp.Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -889,6 +1017,15 @@ procedure DrawPressedBuildScrollDownButton(var Obj: TBuildMenuState);
 var
   SourceDC, DestinationDC: HDC;
 begin
+{$IFDEF HD}{$IFDEF HD_WIN32}
+  BlitScaledUI(Obj.MenuImage,
+    Obj.ControlBounds^[Obj.LayoutIndex, 6].Left,
+    Obj.ControlBounds^[Obj.LayoutIndex, 6].Top,
+    Obj.ControlBounds^[Obj.LayoutIndex, 6].Right - Obj.ControlBounds^[Obj.LayoutIndex, 6].Left + 1,
+    Obj.ControlBounds^[Obj.LayoutIndex, 6].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 6].Top + 1,
+    Obj.MenuBitmaps.PressedScrollDown, 0, 0);
+  Exit;
+{$ENDIF}{$ENDIF}
   SourceDC := Obj.MenuBitmaps.PressedScrollDown.Canvas.Handle;
 {$IFDEF HD}
   DestinationDC := LogicalCanvas(Obj.MenuImage).Handle;
@@ -1010,6 +1147,19 @@ begin
   TBaumenue(@Menu).Baumenuebild.Refresh;
 end;
 
+{$IFDEF HD}{$IFDEF HD_WIN32}
+procedure RotateSelectedBuildingChoice(var Obj: TBuildMenuState);
+begin
+  if Obj.CanRotateChoice <> 0 then
+  begin
+    Obj.ChoiceRotation[Obj.BuildMode] := (Obj.ChoiceRotation[Obj.BuildMode] + 1) mod 4;
+    DrawSelectedBuildingDetails(Obj);
+    Obj.MenuImage.Refresh;
+    PlaySoundEffect(10);
+  end;
+end;
+{$ENDIF}{$ENDIF}
+
 { ADDRESS: MAIN 0x00032a17 }
 procedure RefreshBuildMenuForActiveTool(var Obj: TBuildMenuState);
 begin
@@ -1030,6 +1180,11 @@ begin
   PrepareScaledBitmap(Obj.MenuImage);
   ScaleImage(Obj.MenuImage);
   TBaumenue(@Obj).Width := Obj.MenuImage.Width;
+  if Obj.ActiveToolLayoutShown <> 0 then
+  begin
+    TBaumenue(@Obj).Height := Obj.MenuImage.Height;
+    RaiseGamePanel(TBaumenue(@Obj), TControl(MAP.MainScreenFormPtr));
+  end;
 {$ENDIF}
   RestoreBuildMenuControlBitmap(0, Obj);
   DrawBuildMenuModeLabels(Obj);
@@ -1209,6 +1364,7 @@ begin
       end;
     VK_RETURN: CollapseBuildMenu;
 {$IFDEF HD}{$IFDEF HD_WIN32}
+    Ord('R'): RotateSelectedBuildingChoice(PBuildMenuState(Self)^);
     VK_SPACE: CollapseBuildMenu;
 {$ELSE}
     VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
