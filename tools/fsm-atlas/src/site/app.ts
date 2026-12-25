@@ -5,7 +5,7 @@ import {
   withProcedures,
 } from "../graph";
 import type { Curiosity, Machine } from "../schema";
-import { type Child, count, h } from "./dom";
+import { type Child, count, h, phoneWidth } from "./dom";
 import type { ChartData } from "./graph-layout";
 import {
   type GraphMachineEntry,
@@ -41,11 +41,11 @@ const side = byKey("side");
 const menu = byKey<HTMLButtonElement>("menu");
 const more = byKey<HTMLButtonElement>("more");
 const moreList = byKey("more-list");
+const phone = window.matchMedia(phoneWidth);
 const q = byKey<HTMLInputElement>("q");
 const results = byKey("results");
 const originalLink = byKey<HTMLAnchorElement>("edition-original");
 const modLink = byKey<HTMLAnchorElement>("edition-mod");
-const phone = window.matchMedia("(max-width: 860px)");
 
 let index: Entry[] = [];
 let originalIndex: Entry[] = [];

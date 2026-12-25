@@ -11,7 +11,15 @@ import {
   findShortestPath,
 } from "../graph";
 import type { Curiosity } from "../schema";
-import { type Child, count, h, reducedMotion, refill, tablist } from "./dom";
+import {
+  type Child,
+  count,
+  h,
+  phoneWidth,
+  reducedMotion,
+  refill,
+  tablist,
+} from "./dom";
 import { attachGestures } from "./gestures";
 import { forces, islands, unitOf } from "./graph-layout";
 import {
@@ -172,6 +180,7 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
     (lv) => detailed || lv !== PROCEDURE_LEVEL,
   );
 
+  const phone = window.matchMedia(phoneWidth);
   const idToIdx = new Map<string, number>();
   const records: NodeRecord[] = [];
   graph.nodes.forEach((meta, i) => {
@@ -334,6 +343,14 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
     wake();
   };
 
+  // The filter bar lies over the top of the sheet, the legend over its foot, and the note about a route or a
+  // neighborhood under the first or, on a phone, over the second.
+  const margins = (): { top: number; foot: number } => {
+    const note = egoHops !== null || activePath !== null;
+    if (phone.matches) return { top: 112, foot: note ? 180 : 62 };
+    return { top: note ? 150 : painter.width < 700 ? 112 : 92, foot: 52 };
+  };
+
   const fit = (ms = 380): void => {
     const own = simNodes.filter(
       (n) =>
@@ -350,9 +367,7 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
     ];
     // Room for coasts and, above, for the names of the islands.
     const edge = detailed ? 60 : 130;
-    // The filter bar lies over the top of the sheet, the legend over its foot.
-    const top = painter.width < 700 ? 112 : 92;
-    const foot = painter.width < 700 ? 62 : 52;
+    const { top, foot } = margins();
     const w = x1 - x0 + edge * 2;
     const hh = y1 - y0 + edge * 2;
     // Names stand out beyond the coast on both sides.
@@ -571,17 +586,30 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
     updateBanner();
     syncUrl();
     wake("overlay");
-    if (idx !== null && fly)
+    if (idx !== null && fly) {
       flyTo(
         simNodes[idx].x,
         simNodes[idx].y,
         Math.max(cam.zoom, detailed ? 1.1 : 0.7),
       );
+      // The mark in the middle of the chart and the start of its text.
+      toChart(painter.height / 3);
+    }
+  };
+
+  // On a phone the chart lies above the lists: bring it back when a list changed it.
+  const toChart = (from = 0): void => {
+    if (phone.matches && window.scrollY > from)
+      window.scrollTo({
+        top: from,
+        behavior: reducedMotion() ? "auto" : "smooth",
+      });
   };
 
   // Show the neighborhood of the selection on compass rings, or with depth 0 the whole chart again.
   const isolate = (depth: number): void => {
     if (selected === null && depth > 0) return;
+    toChart();
     egoDepth = depth;
     sim.alpha = 0;
     applyFilters();
@@ -1472,6 +1500,7 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
     ): HTMLElement => {
       const id = `route-${label.toLowerCase()}`;
       const list = h("div", { class: "g-links" });
+      let first: number | undefined;
       const input = h("input", {
         type: "search",
         class: "field",
@@ -1479,6 +1508,10 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
         autocomplete: "off",
         placeholder: detailed ? "Machine or procedure" : "Machine",
         value: current === null ? "" : records[current].entry.title,
+        onkeydown: (ev) => {
+          if ((ev as KeyboardEvent).key === "Enter" && first !== undefined)
+            pick(first);
+        },
         oninput: (ev) => {
           const val = (ev.target as HTMLInputElement).value
             .trim()
@@ -1492,6 +1525,7 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
                 )
                 .slice(0, 8)
             : [];
+          first = found[0]?.idx;
           list.replaceChildren(
             ...found.map((r) => {
               const row = nodeRow(
@@ -1517,15 +1551,22 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
       updateBanner();
       renderPanel();
       if (activePath) {
+        toChart();
         const pts = activePath.nodes.map((i) => simNodes[i]);
         const xs = pts.map((p) => p.x);
         const ys = pts.map((p) => p.y);
         const w = Math.max(...xs) - Math.min(...xs) + 260;
-        const hh = Math.max(...ys) - Math.min(...ys) + 200;
+        const hh = Math.max(...ys) - Math.min(...ys) + 80;
+        const { top, foot } = margins();
+        const zoom = Math.min(
+          painter.width / w,
+          (painter.height - top - foot) / hh,
+          1.6,
+        );
         flyTo(
           (Math.max(...xs) + Math.min(...xs)) / 2,
-          (Math.max(...ys) + Math.min(...ys)) / 2,
-          Math.min(painter.width / w, painter.height / hh, 1.6),
+          (Math.max(...ys) + Math.min(...ys)) / 2 - (top - foot) / 2 / zoom,
+          zoom,
         );
       } else if (idx !== undefined)
         flyTo(simNodes[idx].x, simNodes[idx].y, Math.max(cam.zoom, 0.9));
@@ -1621,6 +1662,7 @@ export function renderGraphView(ctx: GraphViewContext): () => void {
       picker("From", pathFrom, (idx) => {
         pathFrom = idx;
         changed(idx);
+        if (pathTo === null) document.getElementById("route-to")?.focus();
       }),
       picker("To", pathTo, (idx) => {
         pathTo = idx;

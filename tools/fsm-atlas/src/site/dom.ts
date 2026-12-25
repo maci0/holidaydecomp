@@ -31,6 +31,8 @@ export function art(markup: string, cls?: string): Element {
   return el;
 }
 
+// The same width as the first phone rule of the style sheet.
+export const phoneWidth = "(max-width: 860px)";
 export const reducedMotion = (): boolean =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

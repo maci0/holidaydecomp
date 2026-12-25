@@ -1191,6 +1191,9 @@ kbd {
   outline: 3px solid var(--coral);
   outline-offset: 4px;
 }
+.g-picker ~ .opt {
+  margin-block: 14px;
+}
 .var.opt label {
   font: 400 0.9375rem / 1.4 var(--text);
 }
@@ -1693,6 +1696,15 @@ kbd {
   background: var(--sun);
   font-size: 0.9375rem;
   translate: -50% 0;
+}
+.graph-banner:where(:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.graph-banner > span {
+  margin-right: 8px;
 }
 .tip {
   position: absolute;
@@ -2357,6 +2369,13 @@ kbd {
   }
   .graph-legend {
     display: none;
+  }
+  .graph-banner {
+    top: auto;
+    right: 14px;
+    bottom: 68px;
+    left: 14px;
+    translate: none;
   }
   .graph-stage .zoom {
     right: 14px;
