@@ -115,7 +115,7 @@ begin
   else if ActorIndex = 1 then
     IsActorNewlyBankrupt :=
       (ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit) and
-      (GetFinanceAccountValue(FinanceAccountPreviousTotal, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
+      (GELDMENU.TGeldmenuform(FinanceMenuFormPtr).GetFinanceAccountValue(FinanceAccountPreviousTotal) < 0)
   else
     IsActorNewlyBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;
@@ -282,7 +282,7 @@ begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
-    2: ScenarioWon := SumRecentFinanceHistory(1, PFinanceWindowStateView(@FinanceMenuFormPtr^)^) >= 120000;
+    2: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
     3:
       ScenarioWon :=
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0) and
@@ -297,7 +297,7 @@ begin
     5: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
     6:
       ScenarioWon :=
-        (SumRecentFinanceHistory(1, PFinanceWindowStateView(@FinanceMenuFormPtr^)^) >= 12000) and
+        (GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 12000) and
         (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
     8: ScenarioWon := HasSingleRegionAtThreshold42;
@@ -1129,16 +1129,16 @@ begin
         for LedgerOwner := 1 to HumanCount do
         begin
 {$ENDIF}
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8, -Ledger.OwnerLedgerRows[8, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger10, -Ledger.OwnerLedgerRows[10, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, Ledger.OwnerLedgerRows[9, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
+          -Ledger.OwnerLedgerRows[8, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
+          -Ledger.OwnerLedgerRows[10, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+          Ledger.OwnerLedgerRows[9, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
 {$IFDEF MULTIPLAYER}
         end;
 {$ENDIF}
-        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
     6:
       begin
@@ -1386,18 +1386,18 @@ begin
         for LedgerOwner := 1 to HumanCount do
         begin
 {$ENDIF}
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0, Ledger.OwnerLedgerRows[0, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger4, -Ledger.OwnerLedgerRows[4, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger1, Ledger.OwnerLedgerRows[1, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger5, -Ledger.OwnerLedgerRows[5, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
+          Ledger.OwnerLedgerRows[0, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
+          -Ledger.OwnerLedgerRows[4, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
+          Ledger.OwnerLedgerRows[1, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
+          -Ledger.OwnerLedgerRows[5, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
 {$IFDEF MULTIPLAYER}
         end;
 {$ENDIF}
-        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
     34:
       begin
@@ -1833,18 +1833,18 @@ begin
         for LedgerOwner := 1 to HumanCount do
         begin
 {$ENDIF}
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2, Ledger.OwnerLedgerRows[2, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger6, -Ledger.OwnerLedgerRows[6, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger3, Ledger.OwnerLedgerRows[3, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
-        GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7, -Ledger.OwnerLedgerRows[7, LedgerOwner],
-          @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
+          Ledger.OwnerLedgerRows[2, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
+          -Ledger.OwnerLedgerRows[6, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
+          Ledger.OwnerLedgerRows[3, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
+          -Ledger.OwnerLedgerRows[7, LedgerOwner]{$IFDEF MULTIPLAYER}, LedgerOwner{$ENDIF});
 {$IFDEF MULTIPLAYER}
         end;
 {$ENDIF}
-        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
     80:
       begin
@@ -2019,8 +2019,8 @@ begin
       end;
     139:
       begin
-        GELDMENU.RecordFinanceHistorySample(@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RecordFinanceHistorySample;
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
   else
     if DATEN.ActorUpdateFlags[1] <> 0 then
@@ -2031,11 +2031,6 @@ end;
 { ADDRESS: MAIN 0x00014f64 }
 procedure RunAnnualAccountingRollover;
 type
-  { This view retains the native finance window argument code. }
-  TAccountingFinanceWindowView = packed record
-    Window: GELDMENU.TFinanceInteractionView;
-  end;
-  PAccountingFinanceWindowView = ^TAccountingFinanceWindowView;
   TRenovationPeriodOwnerView = packed record
     { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
 {$IFDEF HD_WIN32}
@@ -2054,10 +2049,10 @@ var
   FirstChildHead: SCHLUSS.PRegionChildCoordinatesView absolute FirstRegionChildHeadOffset;
   SecondChildHead: SCHLUSS.PRegionChildCoordinatesView absolute SecondRegionChildHeadOffset;
 begin
-  with PAccountingFinanceWindowView(FinanceMenuFormPtr)^ do
+  with GELDMENU.TGeldmenuform(FinanceMenuFormPtr) do
   begin
-    GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Window));
-    if DATEN.GameFeatureFlags[4] <> 0 then GELDMENU.OpenFinanceView(1, Window);
+    RollFinanceAccountValues;
+    if DATEN.GameFeatureFlags[4] <> 0 then OpenFinanceView(1);
   end;
   FirstChildCursor := FirstChildHead;
   while FirstChildCursor <> nil do
@@ -2071,8 +2066,8 @@ begin
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
-          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ComputeBuildingRepairCost(StructureKind, Condition),
-            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+            -ComputeBuildingRepairCost(StructureKind, Condition)
             {$IFDEF MULTIPLAYER}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
         Condition := 127;
@@ -2091,8 +2086,8 @@ begin
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
           WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
-          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ComputeBuildingRepairCost(StructureKind, Condition),
-            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+            -ComputeBuildingRepairCost(StructureKind, Condition)
             {$IFDEF MULTIPLAYER}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
         Condition := 127;

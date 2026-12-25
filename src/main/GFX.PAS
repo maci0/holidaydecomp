@@ -1819,7 +1819,7 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(80);
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InitializeInfoBox;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(82);
-  GELDMENU.InitializeFinanceWindow(MAP.FinanceMenuFormPtr^);
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).InitializeFinanceWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(85);
   DATEN.AllocateAndLoadTimedEvents;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(90);
@@ -1905,7 +1905,7 @@ begin
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).FreeInfoBoxResources;
   BAUMENU.CloseMidiPlayer;
-  GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReleaseFinanceWindowResources;
   ABRECHNE.FreeAccountingTables;
   DATEN.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;

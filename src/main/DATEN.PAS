@@ -232,32 +232,14 @@ type
   PPointerSlot = ^Pointer;
   TSessionMainState = SCHIRM.TMainWindowStateView;
   PSessionMainState = ^TSessionMainState;
-  TSessionMoneyState = GELDMENU.TFinanceWindowStateView;
-  PSessionMoneyState = ^TSessionMoneyState;
-  TSessionToggleStorage = packed record
-    Native: UIBASE.TBitmapControlCallView;
-    Tail: array[0..259] of Byte;
-  end;
   TSessionBuild = BAUMENU.TBuildMenuState;
   PSessionBuild = ^TSessionBuild;
 {$IFNDEF HD_WIN32}
   TSessionMainWindowView = packed record
     FormAndLeadingImages: array[0..387] of Byte;
     Image: TControl;
-    ScrollImagesThroughStatusImage: array[0..19] of Byte;
-    CornerImage: Pointer;
-    FieldsBeforeCompassToggle: array[0..619] of Byte;
-    CompassToggle: TSessionToggleStorage;
   end;
   PSessionMainWindowView = ^TSessionMainWindowView;
-  TSessionFinanceWindowView = packed record
-    FormAndHeadingImage: array[0..383] of Byte;
-    Image: Pointer;
-    MenuThroughTitleDoubleClick: array[0..1298] of Byte;
-    ValueToggle: TSessionToggleStorage;
-    ValueToggleSelected: Byte;
-  end;
-  PSessionFinanceWindowView = ^TSessionFinanceWindowView;
 {$ENDIF}
 
 {$IFNDEF ENGLISH}
@@ -601,16 +583,13 @@ end;
 
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
-type
-  TSessionMoney = GELDMENU.TFinanceWindowStateView;
-  PSessionMoney = ^TSessionMoney;
 var
   Score: LongInt;
 begin
   Score := GFX.MinInt32(100, GFX.MaxInt32(0,
     (GFX.MinInt32(100, GFX.MaxInt32(0, LongInt(MAP.ActorStatusPtr^.Ratings[1]))) +
       GFX.MinInt32(100, GFX.MaxInt32(0,
-          GELDMENU.SumRecentFinanceHistory(1, PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800)) +
+          GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).SumRecentFinanceHistory(1) div 1800)) +
       GFX.MinInt32(100, GFX.MaxInt32(0, ABRECHNE.ComputeActorNetWorth(1) div 90000))) div 3));
   if PlayerRatingPenaltyFlag <> 0 then
     Score := GFX.MaxInt32(Score div 2, GFX.MaxInt32(0, Score - 10));
@@ -942,8 +921,8 @@ begin
       WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);
       if Actor = ActiveCompany then
       begin
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition),
-          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(
+          FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
         ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
       end;
       Condition := 127;
@@ -969,8 +948,7 @@ begin
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
       if Actor = ActiveCompany then
       begin
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice,
-          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice);
         ANIM.SpawnFloatingValueIndicator(PackedPosition, SpeedupPrice);
       end;
     end
@@ -1397,16 +1375,10 @@ begin
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
-{$IFDEF HD_WIN32}
-  with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
-    if ValueToggle.Selected <> EndingFinanceColorState[2] then
-      UIBASE.ToggleBitmapSelection(Image, ValueToggle);
-{$ELSE}
-  if PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
-    UIBASE.ToggleBitmapSelection(PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.Image,
-      PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggle);
-{$ENDIF}
-  GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
+  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <> EndingFinanceColorState[2] then
+    UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
+      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RedrawMainMap(
@@ -1443,16 +1415,10 @@ begin
     BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuState(MAP.BuildMenuFormPtr^));
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
-{$IFDEF HD_WIN32}
-  with PSessionMoneyState(MAP.FinanceMenuFormPtr)^ do
-    if ValueToggle.Selected <> EndingFinanceColorState[2] then
-      UIBASE.ToggleBitmapSelection(Image, ValueToggle);
-{$ELSE}
-  if PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggleSelected <> EndingFinanceColorState[2] then
-    UIBASE.ToggleBitmapSelection(PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.Image,
-      PSessionFinanceWindowView(MAP.FinanceMenuFormPtr)^.ValueToggle);
-{$ENDIF}
-  GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
+  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <> EndingFinanceColorState[2] then
+    UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
+      GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
   SCHIRM.RedrawMainMap(
@@ -1659,7 +1625,7 @@ begin
         1: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
         2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
-        4: GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
         5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
         6: RestoreBuildOrDefaultMode;
         7: RestoreBuildOrDefaultMode;
@@ -1714,7 +1680,7 @@ begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        4: GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
+        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
         5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
         6: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         7: MAP.ActiveMapToolMode := MapToolLowerTerrain;

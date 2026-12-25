@@ -98,7 +98,7 @@ GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (12, 10136): 'START.TStartform.ShowStartWindow',
  (12, 14223): 'START.TStartform.InitializeStartWindow',
  (12, 19689): 'START.TStartform.ReleaseStartWindowBitmaps',
- (16, 9811): 'GELDMENU.ClearFinanceAccountValues',
+ (16, 9811): 'GELDMENU.TGeldmenuform.ClearFinanceAccountValues',
  (17, 1126): 'WORLDOBJ.SetActorLoanBalance',
  (23, 2): 'BAUEN.SetScenario10BuildingChoiceCount',
  (23, 17): 'BAUEN.InitializeActorBuildSeeds'}
@@ -288,6 +288,15 @@ end.
         line = wasnun_source[:begin].count("\n") + 1
         _, segment, offset = min(point for point in wasnun_points if point[0] >= line)
         symbols["WASNUN." + method] = {(segment, offset)}
+    geld_source = (ROOT / "src/main/GELDMENU.PAS").read_text()
+    geld_section = re.split(r"Line numbers for GELDMENU\(", mapping, flags=re.I)[1].split("Line numbers for")[0]
+    geld_points = [(int(line), int(segment, 16), int(offset, 16))
+                   for line, segment, offset in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", geld_section)]
+    geld_decl = geld_source.index("procedure TGeldmenuform.ClearFinanceAccountValues;", geld_source.index("\nimplementation"))
+    geld_begin = geld_source.index("\nbegin\n", geld_decl) + 1
+    geld_line = geld_source[:geld_begin].count("\n") + 1
+    _, gseg, goff = min(point for point in geld_points if point[0] >= geld_line)
+    symbols["GELDMENU.TGeldmenuform.ClearFinanceAccountValues"] = {(gseg, goff)}
     return image, symbols, scopes, names
 
 

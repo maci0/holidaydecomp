@@ -515,9 +515,8 @@ begin
   if EditResult = 0 then
   begin
     WORLDOBJ.AdjustActorBalance(-Cost, Actor);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     PlaySoundEffect(SoundKlong);
   end
@@ -545,9 +544,8 @@ begin
   if EditResult = 0 then
   begin
     WORLDOBJ.AdjustActorBalance(-Cost, Actor);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
     ANIM.SpawnFloatingValueIndicator(LongInt(CursorCell), Cost);
     PlaySoundEffect(SoundKlong);
   end

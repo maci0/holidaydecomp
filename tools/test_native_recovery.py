@@ -471,7 +471,26 @@ def _linked_symbols():
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
             ('UIBASE', ('TBitmapList.Destroy',)),
             ('GELDMENU', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
-                      'TFinanceBackgroundBitmapView.SelectBitmap')),
+                      'TGeldmenuform.HitTestFinanceItem', 'TGeldmenuform.SelectFinanceItemImage',
+                      'TGeldmenuform.SelectBitmap', 'TGeldmenuform.GetFinanceItemImageDC',
+                      'TGeldmenuform.GetFinanceItemBackgroundDC',
+                      'TGeldmenuform.RestoreFinanceItemBackground', 'TGeldmenuform.DrawFinanceText',
+                      'TGeldmenuform.RestoreFinanceReleasedItem', 'TGeldmenuform.DrawFinancePressedItem',
+                      'TGeldmenuform.SumRecentFinanceHistory', 'TGeldmenuform.GetFinanceAccountValue',
+                      'TGeldmenuform.AddFinanceAccountValue', 'TGeldmenuform.RefreshFinanceAccountTotals',
+                      'TGeldmenuform.DrawFinanceGraphPoint', 'TGeldmenuform.DrawFinanceGraphLine',
+                      'TGeldmenuform.DrawFinanceHistoryGraphs', 'TGeldmenuform.HideFinanceValueControls',
+                      'TGeldmenuform.RefreshFinanceValueCaptions', 'TGeldmenuform.RedrawFinanceWindow',
+                      'TGeldmenuform.DrawFinanceHeading', 'TGeldmenuform.DrawFinanceMenuSelection',
+                      'TGeldmenuform.SetFinanceViewMode', 'TGeldmenuform.RecordFinanceHistorySample',
+                      'TGeldmenuform.RefreshFinanceTotalsIfVisible', 'TGeldmenuform.RefreshFinanceSelection',
+                      'TGeldmenuform.ClearFinanceAccountValues', 'TGeldmenuform.RollFinanceAccountValues',
+                      'TGeldmenuform.DrawFinanceAccountValues', 'TGeldmenuform.DrawFinanceViewLabels',
+                      'TGeldmenuform.RefreshFinanceAccountSummary', 'TGeldmenuform.OpenFinanceView',
+                      'TGeldmenuform.ShowFinanceWindow', 'TGeldmenuform.CloseFinanceWindow',
+                      'TGeldmenuform.LoadFinanceWindowData', 'TGeldmenuform.InitializeFinanceWindow',
+                      'TGeldmenuform.ReleaseFinanceWindowResources', 'TGeldmenuform.WriteFinanceWindowState',
+                      'TGeldmenuform.ReadFinanceWindowState')),
             ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'ActivateMappedModeButton', 'AreMapTileLayersClear', 'IsClearRegionRoadTile', 'IsClearFlatWaterTile',
                        'FindClearRegionRoadTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
@@ -1730,7 +1749,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['GELDMENU.InitializeFinanceWindow']
+        owner, entry = symbols['GELDMENU.TGeldmenuform.InitializeFinanceWindow']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(function.size, 2662)
         reference = list(decompile.engine().disasm(native.segments[14].at(0x2E6C, 2662), 0))
@@ -2136,7 +2155,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
                 self.assertEqual(len(calls), 3)
                 for ins, symbol, expected in zip(calls,
-                        ('AdjustActorBalance', 'AddFinanceAccountValue', 'RefreshFinanceTotalsIfVisible'),
+                        ('AdjustActorBalance', 'TGeldmenuform.AddFinanceAccountValue', 'TGeldmenuform.RefreshFinanceTotalsIfVisible'),
                         ((15, 0x01E7), (14, 0x1419), (14, 0x2617))):
                     self.assertEqual(native_targets[20, start + ins.address], expected)
                     self.assertEqual(targets[owner, entry + ins.address], symbols[symbol])
@@ -2337,14 +2356,14 @@ class NativeRecoveryTest(unittest.TestCase):
                                         (0x39BF, {0x3232, 0x3238}, 2)):
             with self.subTest(start=hex(start)):
                 row = metadata['MAIN', 0xE0000 + start]
-                if '.' in row['symbol']:
+                if f"GELDMENU.{row['symbol']}" in symbols:
+                    owner, entry = symbols[f"GELDMENU.{row['symbol']}"]
+                else:
                     cls, method = row['symbol'].split('.', 1)
                     matches = [(segment.index, offset) for segment in rebuilt.segments
                                for name, offset in decompile.published_methods(segment, cls) if name == method]
                     self.assertEqual(len(matches), 1)
                     owner, entry = matches[0]
-                else:
-                    owner, entry = symbols[f"GELDMENU.{row['symbol']}"]
                 if owner not in discoveries:
                     discoveries[owner] = {f.offset: f.size for f in decompile.discover(rebuilt.segments[owner])}
                 reference = native.segments[14].at(start, row['size'])
@@ -2592,14 +2611,14 @@ class NativeRecoveryTest(unittest.TestCase):
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = decompile.internal_call_address_targets(rebuilt)
-        owner, entry = symbols['GELDMENU.ReleaseFinanceWindowResources']
+        owner, entry = symbols['GELDMENU.TGeldmenuform.ReleaseFinanceWindowResources']
         self.assertEqual(calls[owner,entry+9],(30,0x56CE))
         for site in (30,51,72,93):
             self.assertEqual(calls[owner,entry+site],(33,0x019C))
         for site in (108,123,138,153,168,183,198,213,228):
             self.assertEqual(calls[owner,entry+site],(33,0x20C4))
         self.assertEqual(rebuilt.segments[owner].at(entry+234,3),bytes.fromhex('ca0400'))
-        for name,provider in (('WriteFinanceWindowState',0x0CBE),('ReadFinanceWindowState',0x0CB7)):
+        for name,provider in (('TGeldmenuform.WriteFinanceWindowState',0x0CBE),('TGeldmenuform.ReadFinanceWindowState',0x0CB7)):
             with self.subTest(method=name):
                 owner, entry = symbols['GELDMENU.'+name]
                 for site in (23,48,73,98,123,148,173,200):
@@ -2611,11 +2630,11 @@ class NativeRecoveryTest(unittest.TestCase):
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = decompile.internal_call_address_targets(rebuilt)
-        owner, entry = symbols['GELDMENU.DrawFinanceText']
+        owner, entry = symbols['GELDMENU.TGeldmenuform.DrawFinanceText']
         sites = (0xD0, 0x142, 0x1B4, 0x226, 0x298, 0x30D)
         for site in sites:
             self.assertEqual(calls[owner,entry+site],symbols['GFX.DrawBitmapText'])
-        blit_owner, blit_entry = symbols['GELDMENU.RestoreFinanceItemBackground']
+        blit_owner, blit_entry = symbols['GELDMENU.TGeldmenuform.RestoreFinanceItemBackground']
         self.assertEqual(_far_ordinal_import_sites(rebuilt)[blit_owner,blit_entry+0xDF],('GDI',34))
         for obsolete in ('Far12DA','FarF2F','FarFA1','Far1013','Far1085','Far10FA','Far1375'):
             self.assertNotIn('GELDMENU.'+obsolete,symbols)
@@ -2624,7 +2643,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['GELDMENU.RefreshFinanceValueCaptions']
+        owner, entry = symbols['GELDMENU.TGeldmenuform.RefreshFinanceValueCaptions']
         actual = rebuilt.segments[owner].at(entry,460)
         self.assertEqual(actual[-3:],bytes.fromhex('ca0400'))
         instructions = list(decompile.engine().disasm(actual,0))
@@ -2636,7 +2655,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(actual[ins.address-4:ins.address],bytes.fromhex('268b7d09'))
             self.assertEqual(bytes(ins.bytes),bytes((0xFF,0x5D,ins.disp)))
         calls = decompile.internal_call_address_targets(rebuilt)
-        redraw_owner, redraw_entry = symbols['GELDMENU.RedrawFinanceWindow']
+        redraw_owner, redraw_entry = symbols['GELDMENU.TGeldmenuform.RedrawFinanceWindow']
         self.assertEqual(calls[redraw_owner,redraw_entry+0x4B],(29,0x22C6))
         self.assertNotIn('GELDMENU.Far1F73',symbols)
 
@@ -4976,7 +4995,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['RollFinanceAccountValues']
+        owner, entry = symbols['TGeldmenuform.RollFinanceAccountValues']
         reference = native.segments[14].at(0x269D, 112)
         actual = rebuilt.segments[owner].at(entry, 112)
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -6019,8 +6038,8 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         fields = _data_operand_bytes(instructions)
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
-        providers = ('ScaleCoarseMapDiamondAndRedraw', 'AdjustActorBalance', 'AddFinanceAccountValue',
-                     'RefreshFinanceTotalsIfVisible', 'RemoveActorSlot')
+        providers = ('ScaleCoarseMapDiamondAndRedraw', 'AdjustActorBalance', 'TGeldmenuform.AddFinanceAccountValue',
+                     'TGeldmenuform.RefreshFinanceTotalsIfVisible', 'RemoveActorSlot')
         self.assertEqual(len(calls), len(providers))
         targets = decompile.internal_call_address_targets(rebuilt)
         original_targets = decompile.internal_call_address_targets(native)
@@ -7010,29 +7029,29 @@ class NativeRecoveryTest(unittest.TestCase):
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
                  (11, 0x1A30, 1161, 367, 'START.TStartform.ShowStartWindow', []),
                  (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
-                 (14, 0x13F1, 40, 14, 'GELDMENU.GetFinanceAccountValue', []),
-                 (14, 0x1419, 57, 22, 'GELDMENU.AddFinanceAccountValue', []),
-                 (14, 0x2653, 74, 26, 'GELDMENU.ClearFinanceAccountValues', []),
-                 (14, 0x1345, 172, 63, 'GELDMENU.SumRecentFinanceHistory', []),
-                 (14, 0x2617, 25, 9, 'GELDMENU.RefreshFinanceTotalsIfVisible', []),
-                 (14, 0x2630, 35, 13, 'GELDMENU.RefreshFinanceSelection', []),
-                 (14, 0x2B3A, 122, 43, 'GELDMENU.ShowFinanceWindow', []),
-                 (14, 0x0294, 108, 36, 'GELDMENU.HitTestFinanceItem', []),
-                 (14, 0x1452, 98, 31, 'GELDMENU.RefreshFinanceAccountTotals', []),
-                 (14, 0x151B, 400, 173, 'GELDMENU.DrawFinanceGraphLine', []),
-                 (14, 0x2AB8, 89, 30, 'GELDMENU.RefreshFinanceAccountSummary', []),
-                 (14, 0x14B4, 103, 40, 'GELDMENU.DrawFinanceGraphPoint', []),
-                 (14, 0x38D2, 237, 72, 'GELDMENU.ReleaseFinanceWindowResources', []),
-                 (14, 0x3B27, 209, 100, 'GELDMENU.WriteFinanceWindowState', []),
-                 (14, 0x3BF8, 209, 100, 'GELDMENU.ReadFinanceWindowState', []),
-                 (14, 0x0CEF, 231, 84, 'GELDMENU.RestoreFinanceItemBackground', []),
-                 (14, 0x0DEA, 790, 295, 'GELDMENU.DrawFinanceText', []),
-                 (14, 0x0B76, 111, 34, 'GELDMENU.SelectFinanceItemImage', []),
-                 (14, 0x0BE5, 166, 51, 'GELDMENU.TFinanceBackgroundBitmapView.SelectBitmap', []),
-                 (14, 0x0C8B, 50, 21, 'GELDMENU.GetFinanceItemImageDC', []),
-                 (14, 0x0CBD, 50, 21, 'GELDMENU.GetFinanceItemBackgroundDC', []),
-                 (14, 0x1D1F, 460, 149, 'GELDMENU.RefreshFinanceValueCaptions', ['_']),
-                 (14, 0x1EEB, 84, 34, 'GELDMENU.RedrawFinanceWindow', []),
+                 (14, 0x13F1, 40, 14, 'GELDMENU.TGeldmenuform.GetFinanceAccountValue', []),
+                 (14, 0x1419, 57, 22, 'GELDMENU.TGeldmenuform.AddFinanceAccountValue', []),
+                 (14, 0x2653, 74, 26, 'GELDMENU.TGeldmenuform.ClearFinanceAccountValues', []),
+                 (14, 0x1345, 172, 63, 'GELDMENU.TGeldmenuform.SumRecentFinanceHistory', []),
+                 (14, 0x2617, 25, 9, 'GELDMENU.TGeldmenuform.RefreshFinanceTotalsIfVisible', []),
+                 (14, 0x2630, 35, 13, 'GELDMENU.TGeldmenuform.RefreshFinanceSelection', []),
+                 (14, 0x2B3A, 122, 43, 'GELDMENU.TGeldmenuform.ShowFinanceWindow', []),
+                 (14, 0x0294, 108, 36, 'GELDMENU.TGeldmenuform.HitTestFinanceItem', []),
+                 (14, 0x1452, 98, 31, 'GELDMENU.TGeldmenuform.RefreshFinanceAccountTotals', []),
+                 (14, 0x151B, 400, 173, 'GELDMENU.TGeldmenuform.DrawFinanceGraphLine', []),
+                 (14, 0x2AB8, 89, 30, 'GELDMENU.TGeldmenuform.RefreshFinanceAccountSummary', []),
+                 (14, 0x14B4, 103, 40, 'GELDMENU.TGeldmenuform.DrawFinanceGraphPoint', []),
+                 (14, 0x38D2, 237, 72, 'GELDMENU.TGeldmenuform.ReleaseFinanceWindowResources', []),
+                 (14, 0x3B27, 209, 100, 'GELDMENU.TGeldmenuform.WriteFinanceWindowState', []),
+                 (14, 0x3BF8, 209, 100, 'GELDMENU.TGeldmenuform.ReadFinanceWindowState', []),
+                 (14, 0x0CEF, 231, 84, 'GELDMENU.TGeldmenuform.RestoreFinanceItemBackground', []),
+                 (14, 0x0DEA, 790, 295, 'GELDMENU.TGeldmenuform.DrawFinanceText', []),
+                 (14, 0x0B76, 111, 34, 'GELDMENU.TGeldmenuform.SelectFinanceItemImage', []),
+                 (14, 0x0BE5, 166, 51, 'GELDMENU.TGeldmenuform.SelectBitmap', []),
+                 (14, 0x0C8B, 50, 21, 'GELDMENU.TGeldmenuform.GetFinanceItemImageDC', []),
+                 (14, 0x0CBD, 50, 21, 'GELDMENU.TGeldmenuform.GetFinanceItemBackgroundDC', []),
+                 (14, 0x1D1F, 460, 149, 'GELDMENU.TGeldmenuform.RefreshFinanceValueCaptions', ['_']),
+                 (14, 0x1EEB, 84, 34, 'GELDMENU.TGeldmenuform.RedrawFinanceWindow', []),
                  (16, 0x1C3B, 537, 173, 'UBERMENU.Tumenuform.BildMouseDown', []),
                  (16, 0x1E54, 196, 75, 'UBERMENU.Tumenuform.BildMouseMove', []),
                  (16, 0x1F18, 275, 92, 'UBERMENU.Tumenuform.BildMouseUp', []),
@@ -7179,7 +7198,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
                 if len(reference) != size:
-                    self.assertIn(name, ('GELDMENU.ReadFinanceWindowState', 'UEMAP2.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
+                    self.assertIn(name, ('GELDMENU.TGeldmenuform.ReadFinanceWindowState', 'UEMAP2.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
                     source = native.segments[segment]
                     self.assertEqual((len(reference), source.alloc - offset), (size - 1, size))
                     self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
@@ -7260,7 +7279,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             expected_table = {0x168: -198, 0x293: -132, 0x3BE: -66}[ins.address]
                         else:
                             expected_count, expected_table = {
-                                'GELDMENU.DrawFinanceText': (10, -20),
+                                'GELDMENU.TGeldmenuform.DrawFinanceText': (10, -20),
                                 'EREIGN.UpdateConstructionPreview': (9, -18),
                                 'SCHLUSS.TSchlussform.LoadEndingText': (8, -18),
                                 'DATEN.AdvanceTimedEvents': (7, -14),
@@ -7439,7 +7458,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = [decompile.internal_call_address_targets(image) for image in (native, rebuilt)]
-        owner, entry = symbols['GELDMENU.InitializeFinanceWindow']
+        owner, entry = symbols['GELDMENU.TGeldmenuform.InitializeFinanceWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         setters = {0x17BF, 0x17E1}
         native_setters = [target[1] for (segment, site), target in sorted(calls[0].items())

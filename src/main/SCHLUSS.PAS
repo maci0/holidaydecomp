@@ -507,7 +507,7 @@ begin
   SummaryLabels[5].Text := SummaryLabels[5].Text + ' ' + TextLine;
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[6].Text := TextLine + ' ' +
-    IntToStr(GELDMENU.SumRecentFinanceHistory(1, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
+    IntToStr(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).SumRecentFinanceHistory(1));
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[6].Text := SummaryLabels[6].Text + ' ' + TextLine;
   ReadLn(CaptionFile, TextLine);

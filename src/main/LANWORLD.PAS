@@ -333,7 +333,7 @@ end;
 procedure CaptureWorld(var World: TLanWorld);
 var
   Calendar: PCalendarFieldsView;
-  Finance: PFinanceWindowStateView;
+  Finance: TGeldmenuform;
   Placement: PPlacementNode;
   First: PFirstBuilding;
   Second: PSecondBuilding;
@@ -371,8 +371,8 @@ begin
   end;
   for I := 0 to 1 do Header.Renovation[I] := RenovationPeriods[I];
   CopyLanFinanceAccounts(Header.Accounts1, Header.Accounts2);
-  Finance := PFinanceWindowStateView(FinanceMenuFormPtr);
-  Header.History := Finance^.HistoryGraphs^;
+  Finance := TGeldmenuform(FinanceMenuFormPtr);
+  Header.History := Finance.FinanceHistoryGraphs^;
   CaptureRules(Header.Rules);
   for I := 1 to 2 do Header.LanNames[I] := DATEN.LanNames[I];
   Header.PlacementCount := PlacementNodeCount;
@@ -791,7 +791,7 @@ var
   Header, Before: ^TWorldHeader;
   Grids: PWorldMap;
   SameKeys, NewRegions: Boolean;
-  Finance: PFinanceWindowStateView;
+  Finance: TGeldmenuform;
   Placement, Placements: PPlacementNode;
   First, FirstList: PFirstBuilding;
   Second, SecondList: PSecondBuilding;
@@ -1220,8 +1220,8 @@ begin
     ActorStatusPtr^.AdvertisingLevels[I] := Header^.AdvertisingLevels[I];
     ActorStatusPtr^.Ratings[I] := Header^.Ratings[I];
   end;
-  Finance := PFinanceWindowStateView(FinanceMenuFormPtr);
-  Finance^.HistoryGraphs^ := Header^.History;
+  Finance := TGeldmenuform(FinanceMenuFormPtr);
+  Finance.FinanceHistoryGraphs^ := Header^.History;
   for I := 0 to 1 do RenovationPeriods[I] := Header^.Renovation[I];
   if WorldRulesChanged then ApplyRules(Header^.Rules);
   ApplyLanFinanceAccounts(Header^.Accounts1, Header^.Accounts2);

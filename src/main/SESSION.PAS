@@ -505,7 +505,7 @@ begin
         1: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
         2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
         3: MONITOR.CloseNewsMonitor;
-        4: GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).CloseFinanceWindow;
         5: UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
         6: RestoreBuildOrDefaultMode;
         7: RestoreBuildOrDefaultMode;
@@ -560,7 +560,7 @@ begin
             MAP.NewsCenterOnEvent := 0;
             MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
           end;
-        4: GELDMENU.OpenFinanceView(0, GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
+        4: GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).OpenFinanceView(0);
         5: UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
         6: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         7: MAP.ActiveMapToolMode := MapToolLowerTerrain;

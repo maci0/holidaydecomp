@@ -375,9 +375,8 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
   for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
     if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or (Slots^[ActorIndex].Kind = 45) then
@@ -459,9 +458,8 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
 end;
 
@@ -501,9 +499,8 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount,
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
 end;
 
@@ -852,9 +849,9 @@ begin
   WORLDOBJ.AdjustActorBalance(-MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost, Actor);
   if Actor = ActiveCompany then
   begin
-    GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost,
-      @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+      -MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost);
+    GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
     ANIM.SpawnFloatingValueIndicator(XY, MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost);
   end;
   if Random(100) < 30 then

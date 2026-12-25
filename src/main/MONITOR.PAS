@@ -1372,7 +1372,7 @@ begin
   DARSTELL.ReadRenderState(StateFile);
   DATMENU.ReadStateHook(StateFile);
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ReadTimedEventsState(StateFile);
-  GELDMENU.ReadFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReadFinanceWindowState(StateFile);
   GFX.ReadGameCalendar(StateFile);
   BAUMENU.ReadCursorState(StateFile);
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ReadStateHook(StateFile);
@@ -1468,7 +1468,7 @@ begin
   end;
 {$ENDIF}
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile);
-  GELDMENU.WriteFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).WriteFinanceWindowState(StateFile);
   GFX.WriteGameCalendar(StateFile);
   BAUMENU.WriteCursorState(StateFile);
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile);

@@ -287,9 +287,8 @@ begin
   WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0], Byte(Auction.Bidder));
   if Auction.Bidder = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(FinanceAccountInvestments, -Auction.Amounts[0],
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountInvestments, -Auction.Amounts[0]);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
   ViewportPosition := MAP.PackedViewportOrigin;
   case Auction.Selector of

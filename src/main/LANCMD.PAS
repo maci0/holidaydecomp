@@ -222,9 +222,9 @@ begin
           if Status = 0 then
           begin
             WORLDOBJ.AdjustActorBalance(-Cost, ActiveCompany);
-            GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-              PFinanceWindowStateView(MAP.FinanceMenuFormPtr), ActiveCompany);
-            GELDMENU.RefreshFinanceTotalsIfVisible(PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+            GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(
+              FinanceAccountPeriodLast, -Cost, ActiveCompany);
+            GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
             ANIM.SpawnFloatingValueIndicator(Position, Cost);
             PlaySoundEffect(SoundKlong);
           end

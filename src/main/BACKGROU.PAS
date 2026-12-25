@@ -731,7 +731,7 @@ begin
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
           for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
-          GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+          GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ClearFinanceAccountValues;
           DATEN.NewsAudioAndPauseFlags[0] := 1;
           DATEN.MusicOptionsView.Enabled := 1;
           case ShortInt(DATEN.ScenarioStateFlags[0]) of
@@ -1135,7 +1135,7 @@ begin
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
           for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
-          GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+          GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ClearFinanceAccountValues;
           DATEN.NewsAudioAndPauseFlags[0] := 1;
           DATEN.MusicOptionsView.Enabled := 1;
           BAUEN.InitializeActorBuildSeeds;

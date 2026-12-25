@@ -1212,20 +1212,6 @@ end;
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
 {$IFDEF HD_WIN32}
-  TTimerRects = GELDMENU.TFinanceByteIndexedItemBounds;
-{$ELSE}
-  TTimerRects = array[0..255] of TRect;
-{$ENDIF}
-  PTimerRects = ^TTimerRects;
-  TTimerMoney = packed record
-    Prefix: array[0..VclFormBytes + 7] of Byte;
-    Menu: TImage;
-    Gap: array[0..1289 + GELDMENU.FinanceControlExtraBytes] of Byte;
-    ItemBounds: PTimerRects;
-    TitleDoubleClick: Byte;
-  end;
-  PTimerMoney = ^TTimerMoney;
-{$IFDEF HD_WIN32}
   TTimerOverview = UEMAP2.TOverviewWindowView;
 {$ELSE}
   TTimerOverview = packed record
@@ -1279,27 +1265,25 @@ begin
   if DATEN.GameFeatureFlags[0] <> 0 then
   begin
     Found := False;
-    with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
-      if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
-        TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.TitleDoubleClick = 0) then
+    with GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr) do
+      if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+        Enabled and (GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceTitleDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
 {$IFDEF HD}
-          if GELDMENU.HitTestFinanceItem((CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left)) div UIScale,
-            (CursorPos.Y - (TControl(@Prefix[0]).Top + Menu.Top)) div UIScale,
+          if HitTestFinanceItem((CursorPos.X - (MenuImage.Left + Left)) div UIScale,
+            (CursorPos.Y - (Top + MenuImage.Top)) div UIScale, FinanceItem) <> 0 then
 {$ELSE}
-          if GELDMENU.HitTestFinanceItem(CursorPos.X - (Menu.Left + TControl(@Prefix[0]).Left),
-            CursorPos.Y - (TControl(@Prefix[0]).Top + Menu.Top),
+          if HitTestFinanceItem(CursorPos.X - (MenuImage.Left + Left),
+            CursorPos.Y - (Top + MenuImage.Top), FinanceItem) <> 0 then
 {$ENDIF}
-            FinanceItem, GELDMENU.PFinanceItemTableView(@Prefix[0])^) <> 0 then
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              ItemBounds^[FinanceItem].Left{$IFDEF HD} * UIScale{$ENDIF} +
-                 Menu.Left + TControl(@Prefix[0]).Left,
-              ItemBounds^[FinanceItem].Bottom{$IFDEF HD} * UIScale{$ENDIF} +
-                 TControl(@Prefix[0]).Top + Menu.Top, Hints.Money[FinanceItem]);
-            TWinControl(@Prefix[0]).SetFocus;
+              Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF HD} * UIScale{$ENDIF} + MenuImage.Left + Left,
+              Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF HD} * UIScale{$ENDIF} + Top + MenuImage.Top,
+              Hints.Money[FinanceItem]);
+            SetFocus;
             Found := True;
             Break;
           end;

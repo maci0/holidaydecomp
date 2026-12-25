@@ -187,7 +187,7 @@ class TestProject(unittest.TestCase):
     def test_named_finance_picker_keeps_its_native_binding(self):
         row = next(row for row in gen_rebrew_functions.rows() if row['va'] == 0xE0BE5)
         self.assertEqual(row['identity']['file'], 'src/main/GELDMENU.PAS')
-        self.assertEqual(row['identity']['symbol'], 'TFinanceBackgroundBitmapView.SelectBitmap')
+        self.assertEqual(row['identity']['symbol'], 'TGeldmenuform.SelectBitmap')
         self.assertEqual(row['fields']['size'], 166)
         self.assertEqual(row['fields']['note'], 'Source body: candidate; not a byte-match verdict.')
 

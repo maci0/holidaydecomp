@@ -113,6 +113,15 @@ class EnglishEndingsTest(unittest.TestCase):
         help_line = help_src[:help_begin].count("\n") + 1
         _, hseg, hoff = min(point for point in help_points if point[0] >= help_line)
         cls.symbols["thelpform.collapsecontrolheight"] = {(hseg, hoff)}
+        geld_src = (ROOT / "src/main/GELDMENU.PAS").read_text()
+        geld_sections = re.findall(r"Line numbers for Geldmenu\(GELDMENU\.PAS\) segment Geldmenu\s*\n"
+                                   r"(.*?)(?=\nLine numbers for |\Z)", cls.mapping, re.S | re.I)
+        geld_points = [(int(ln), int(s, 16), int(o, 16)) for section in geld_sections
+                       for ln, s, o in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
+        geld_begin = geld_src.index("\nbegin\n", geld_src.index("function TGeldmenuform.SumRecentFinanceHistory(")) + 1
+        geld_line = geld_src[:geld_begin].count("\n") + 1
+        _, gseg, goff = min(point for point in geld_points if point[0] >= geld_line)
+        cls.symbols["tgeldmenuform.sumrecentfinancehistory"] = {(gseg, goff)}
         cls.scopes = [(int(s, 16), int(o, 16), int(z, 16), name.upper())
                       for s, o, z, name in re.findall(
                           r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H"
@@ -226,7 +235,7 @@ class EnglishEndingsTest(unittest.TestCase):
         self.assertEqual(bytes(v for i, v in enumerate(native[0x26A:0x294]) if i not in prefix_mask),
                          bytes(v for i, v in enumerate(code[0x26A + delta:entry]) if i not in prefix_mask))
         named = {(2, 0x103C): "ComputeActorNetWorth", (7, 0x2308): "FormatScaledInteger",
-                 (16, 0x1345): "SumRecentFinanceHistory", (34, 0x764): "IntToStr"}
+                 (16, 0x1345): "TGeldmenuform.SumRecentFinanceHistory", (34, 0x764): "IntToStr"}
         far_count, near_count = 0, 0
         for x, y in zip(ni, ai, strict=True):
             if x.mnemonic == "lcall":

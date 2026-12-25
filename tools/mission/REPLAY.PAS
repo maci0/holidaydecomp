@@ -184,7 +184,7 @@ begin
   DARSTELL.WriteRenderState(StateFile); Mark;
   DATMENU.WriteStateHook(StateFile); Mark;
   {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile); Mark;
-  GELDMENU.WriteFinanceWindowState(StateFile, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^); Mark;
+  GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).WriteFinanceWindowState(StateFile); Mark;
   GFX.WriteGameCalendar(StateFile); Mark;
   BAUMENU.WriteCursorState(StateFile); Mark;
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile); Mark;

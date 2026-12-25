@@ -913,10 +913,9 @@ begin
   AdjustActorBalance(-Amount, Actor);
   if Actor = ActiveCompany then
   begin
-    GELDMENU.AddFinanceAccountValue(FinanceAccountInvestments,
-      -GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
-      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountInvestments,
+      -GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
     ANIM.SpawnFloatingValueIndicator(Position, Amount);
   end;
   { Exclusion code 1 also removes the choice after placement. }
@@ -1073,9 +1072,8 @@ begin
       AdjustActorBalance(-Cost, Actor);
       if Actor = ActiveCompany then
       begin
-        GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-          @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+        GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
+        GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
         ANIM.SpawnFloatingValueIndicator(PackedEnd, Cost);
       end;
     end
@@ -1206,9 +1204,8 @@ begin
             AdjustActorBalance(-Cost, Actor);
             if Actor = ActiveCompany then
             begin
-              GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-                @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-              GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+              GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
+              GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
             end;
             GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
             if Actor = ActiveCompany then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
@@ -1259,9 +1256,8 @@ begin
           AdjustActorBalance(-Cost, Actor);
           if Actor = ActiveCompany then
           begin
-            GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost,
-              @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-            GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+            GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
+            GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
             ANIM.SpawnFloatingValueIndicator(PackedPosition, Cost);
           end;
           DARSTELL.RedrawMapBetweenPoints(CellX, CellY,
@@ -1290,9 +1286,9 @@ begin
         ANIM.ClearTileActorsAndSpawnDemolition(TargetPoint.Y, TargetPoint.X);
         if Actor = ActiveCompany then
         begin
-          GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast, -MAP.ConstructionCosts.DemolitionPerTile,
-            @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-          GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+          GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+            -MAP.ConstructionCosts.DemolitionPerTile);
+          GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
           ANIM.SpawnFloatingValueIndicator(LongInt(TargetPoint), MAP.ConstructionCosts.DemolitionPerTile);
         end;
         MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] := 0;
