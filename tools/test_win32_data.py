@@ -62,7 +62,7 @@ class Win32DataTest(unittest.TestCase):
         source = ROOT / "src/main"
         for defines in (HD_EDITION,):
             session = compiled(source / "SESSION.PAS", defines)
-            self.assertIn("RestoreGeometry := (WindowIndex <> MainScreenWindowIndex)", session)
+            self.assertIn("RestoreGeometry := (WindowIndex <> WindowIndexMainScreen)", session)
             for dimension in ("Width", "Height"):
                 self.assertRegex(session, rf"if RestoreGeometry then\s+{dimension} := GeometryValue;")
             screen = compiled(source / "SCHIRM.PAS", defines)

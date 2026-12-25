@@ -125,10 +125,10 @@ begin
   case ButtonIndex of
     6:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
     4:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
   end;
 end;
 
@@ -158,10 +158,10 @@ begin
   case ButtonIndex of
     6:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
     4:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4]);
+        MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
   end;
 end;
 
@@ -276,20 +276,20 @@ end;
 { ADDRESS: MAIN 0x00043aad }
 procedure TEndeform.DrawEndMenuCaptions;
 begin
-  DrawReleasedEndMenuButtonCaption(6, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3]);
-  DrawReleasedEndMenuButtonCaption(4, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4]);
+  DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[3]);
+  DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[4]);
   {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    1, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
+    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[1]);
   GFX.DrawBitmapText(EndeImage, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    1, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
+    1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[2]);
 end;
 
 { ADDRESS: MAIN 0x00043b5f }
@@ -301,7 +301,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   PauseMainAnimationTimer;
-  DATEN.SaveAndDisableOtherWindows(3);
+  DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEndMenu);
   Enabled := True;
 {$IFDEF HD_WIN32}
   Move(DATMENU.FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset], FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset],
@@ -387,7 +387,7 @@ begin
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(CaptionFile);
-    ReadLn(CaptionFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
+    ReadLn(CaptionFile, MAP.SharedTextPointers.CommonCaptionsPtr^[CaptionIndex]);
   end;
   ReadLn(CaptionFile);
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
@@ -399,17 +399,14 @@ end;
 
 { ADDRESS: MAIN 0x00043ea6 }
 procedure InitializeCommonTextResources;
-type
-  TCurrencyText = string;
-  PCurrencyText = ^TCurrencyText;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
-  PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
+  MAP.SharedTextPointers.CurrencyTextPtr^ :=
+    MAP.SharedTextPointers.CommonCaptionsPtr^[5];
 end;
 
 { ADDRESS: MAIN 0x00043f02 }

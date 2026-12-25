@@ -715,7 +715,7 @@ begin
 {$ENDIF}
   SCHIRM.PauseMainAnimationTimer;
   CloseNewsMonitor;
-  DATEN.SaveAndDisableOtherWindows(14);
+  DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEnding);
   Application.ProcessMessages;
   InitializeEndingWindow;
   Show;
@@ -734,7 +734,7 @@ begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StopMusicPlayback;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   CloseNewsMonitor;
-  DATEN.SaveAndDisableOtherWindows(14);
+  DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEnding);
   InitializeEndingWindow;
   Show;
   Application.ProcessMessages;

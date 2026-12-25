@@ -543,9 +543,15 @@ type
     X, Y: SmallInt;
   end;
   TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
+const
+  CommonMenuCaptionCount = {$IFDEF ENGLISH}25{$ELSE}24{$ENDIF};
+type
+  PShortString = ^string;
+  TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
+  PCommonMenuCaptions = ^TCommonMenuCaptions;
   TSharedTextPointerView = packed record
-    CommonCaptionsPtr, CurrencyTextPtr: Pointer;
-    SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
+    CommonCaptionsPtr: PCommonMenuCaptions;
+    CurrencyTextPtr, SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: PShortString;
   end;
   TSharedBitmapSlots = packed record
     BackgroundCanvasDC: {$IFDEF HD_WIN32}HDC{$ELSE}Word{$ENDIF};

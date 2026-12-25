@@ -20,7 +20,6 @@ type
     Left, Top, Right, Bottom: SmallInt;
   end;
 
-  PShortString = ^string;
   TPackedMapPointArgument = packed record
     case Byte of
       0: (X, Y: SmallInt);
@@ -245,12 +244,12 @@ begin
   begin
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter,
       GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
-        PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        MAP.SharedTextPointers.CurrencyTextPtr^);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, TextAlignCenter, Auction.Texts^[2]);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, TextAlignCenter, Auction.Texts^[3]);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 20, 128, 0, TextAlignCenter,
       GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
-        PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        MAP.SharedTextPointers.CurrencyTextPtr^);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 32, 128, 0, TextAlignCenter,
       Auction.Texts^[4] + ' ' + DATEN.TileOwnerDisplayNames[Bidder]);
     case Auction.Phase of
@@ -493,7 +492,7 @@ begin
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, TextAlignCenter, Auction.Texts^[8]);
     GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, TextAlignCenter,
       GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
-        PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        MAP.SharedTextPointers.CurrencyTextPtr^);
     if DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0 then
     begin
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter, Auction.Texts^[0]);
@@ -504,7 +503,7 @@ begin
     begin
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter,
         GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
-          PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+          MAP.SharedTextPointers.CurrencyTextPtr^);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, TextAlignCenter, Auction.Texts^[2]);
       Auction.Active := True;
     end;
@@ -536,7 +535,7 @@ begin
     Auction.Bidder := 0;
     Auction.Phase := 255;
     SCHIRM.PauseMainAnimationTimer;
-    DATEN.SaveAndDisableOtherWindows(0);
+    DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexAuction);
     Auction.PressedRegion := 0;
     TAuktionsform(Auction.Form).Timer3.Enabled := True;
     Auction.Limit := 0;
@@ -782,7 +781,7 @@ begin
       Auction.ButtonStripWorkBitmap.Free;
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 201, 6, 100, 0, TextAlignCenter,
         GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
-          PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+          MAP.SharedTextPointers.CurrencyTextPtr^);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 201, 18, 100, 0, TextAlignCenter, Auction.Texts^[2]);
       TAuktionsform(Auction.Form).knopfimage.Refresh;
     end
@@ -828,10 +827,10 @@ begin
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, TextAlignCenter, Auction.Texts^[8]);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, TextAlignCenter,
         GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
-          PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+          MAP.SharedTextPointers.CurrencyTextPtr^);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter,
         GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
-          PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+          MAP.SharedTextPointers.CurrencyTextPtr^);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, TextAlignCenter, Auction.Texts^[2]);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, TextAlignCenter, Auction.Texts^[0]);
       GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, TextAlignCenter, Auction.Texts^[1]);
@@ -937,10 +936,10 @@ begin
           GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, TextAlignCenter, Auction.Texts^[8]);
           GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, TextAlignCenter,
             GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
-              PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+              MAP.SharedTextPointers.CurrencyTextPtr^);
           GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, TextAlignCenter,
             GFX.FormatScaledInteger(Auction.Amounts[0] div 20) + ' ' +
-              PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+              MAP.SharedTextPointers.CurrencyTextPtr^);
           GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, TextAlignCenter, Auction.Texts^[2]);
           GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, TextAlignCenter, Auction.Texts^[0]);
           GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, TextAlignCenter, Auction.Texts^[1]);

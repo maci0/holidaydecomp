@@ -166,23 +166,23 @@ begin
   GetMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
   LoadEconomyModelData;
   LoadEconomyLabelsAndPlayerNames;
-  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
-  MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
-  MAP.WindowUiState.References[2] := MAP.FileMenuState.FormPtr;
-  MAP.WindowUiState.References[3] := MAP.EndFormPtr;
-  MAP.WindowUiState.References[4] := MAP.FinanceMenuFormPtr;
-  MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
-  MAP.WindowUiState.References[6] := MAP.HighscoreFormPtr;
-  MAP.WindowUiState.References[7] := MAP.InfoBoxFormPtr;
-  MAP.WindowUiState.References[8] := MAP.CompassFormPtr;
-  MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
-  MAP.WindowUiState.References[10] := nil;
-  MAP.WindowUiState.References[11] := nil;
-  MAP.WindowUiState.References[12] := MAP.SabotageFormPtr;
-  MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
-  MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
-  MAP.WindowUiState.References[15] := MAP.MenuFormPtr;
-  MAP.WindowUiState.References[16] := MAP.OverviewMapFormPtr;
+  MAP.WindowUiState.References[WindowIndexAuction] := MAP.AuctionDecisions.FormPtr;
+  MAP.WindowUiState.References[WindowIndexBuildMenu] := MAP.BuildMenuFormPtr;
+  MAP.WindowUiState.References[WindowIndexFileMenu] := MAP.FileMenuState.FormPtr;
+  MAP.WindowUiState.References[WindowIndexEndMenu] := MAP.EndFormPtr;
+  MAP.WindowUiState.References[WindowIndexFinanceMenu] := MAP.FinanceMenuFormPtr;
+  MAP.WindowUiState.References[WindowIndexContextHint] := MAP.ContextHintFormSlot.FormPointer;
+  MAP.WindowUiState.References[WindowIndexHighScore] := MAP.HighscoreFormPtr;
+  MAP.WindowUiState.References[WindowIndexInfoBox] := MAP.InfoBoxFormPtr;
+  MAP.WindowUiState.References[WindowIndexCompass] := MAP.CompassFormPtr;
+  MAP.WindowUiState.References[WindowIndexMonitor] := MAP.MonitorFormPtr;
+  MAP.WindowUiState.References[WindowIndexOptions] := nil;
+  MAP.WindowUiState.References[WindowIndexPause] := nil;
+  MAP.WindowUiState.References[WindowIndexSabotage] := MAP.SabotageFormPtr;
+  MAP.WindowUiState.References[WindowIndexMainScreen] := MAP.MainScreenFormPtr;
+  MAP.WindowUiState.References[WindowIndexEnding] := MAP.EndingFormPtr;
+  MAP.WindowUiState.References[WindowIndexMenu] := MAP.MenuFormPtr;
+  MAP.WindowUiState.References[WindowIndexOverviewMap] := MAP.OverviewMapFormPtr;
 end;
 
 procedure FreeEconomyModelBuffers;
@@ -194,8 +194,8 @@ end;
 
 {$IFDEF HD}
 const
-  MainScreenWindowIndex = 13;
-  ScaledWindows = [0, 1, 3..9, 12, 15, 16];
+  ScaledWindows = [WindowIndexAuction, WindowIndexBuildMenu, WindowIndexEndMenu..WindowIndexMonitor,
+    WindowIndexSabotage, WindowIndexMenu, WindowIndexOverviewMap];
 {$ENDIF}
 
 {$F-}
@@ -220,31 +220,31 @@ var
   SavedFlag: Byte;
 begin
   {$I-}
-  for WindowIndex := 0 to 16 do
-    if WindowIndex <> 2 then
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if WindowIndex <> WindowIndexFileMenu then
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF HD_WIN32}^{$ENDIF} do
       begin
         GeometryValue := 0;
         SavedFlag := 0;
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Top;
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Left;
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Width;
 {$IFDEF HD}
-        if WindowIndex = MainScreenWindowIndex then GeometryValue := 640;
+        if WindowIndex = WindowIndexMainScreen then GeometryValue := 640;
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Height;
 {$IFDEF HD}
-        if WindowIndex = MainScreenWindowIndex then GeometryValue := 479;
+        if WindowIndex = WindowIndexMainScreen then GeometryValue := 479;
         if WindowIndex in ScaledWindows then GeometryValue := GeometryValue div UIScale;
 {$ENDIF}
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Visible);
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then SavedFlag := Ord(Visible);
         BlockWrite(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Enabled);
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then SavedFlag := Ord(Enabled);
         BlockWrite(StateFile, SavedFlag, 1);
       end;
   {$I+}
@@ -264,12 +264,12 @@ var
 {$ENDIF}
 begin
   {$I-}
-  for WindowIndex := 0 to 16 do
-    if WindowIndex <> 2 then
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if WindowIndex <> WindowIndexFileMenu then
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
 {$IFDEF HD}
-        RestoreGeometry := (WindowIndex <> MainScreenWindowIndex) and
+        RestoreGeometry := (WindowIndex <> WindowIndexMainScreen) and
           not (WindowIndex in WindowGeometryRestoreExclusions);
 {$ENDIF}
         BlockRead(StateFile, GeometryValue, 2);
@@ -290,17 +290,18 @@ begin
 {$ENDIF}
         if {$IFDEF HD}RestoreGeometry{$ELSE}not (WindowIndex in WindowGeometryRestoreExclusions){$ENDIF} then
           Height := GeometryValue;
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) - GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth) - Width));
         end;
         BlockRead(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then
-          { kept: the enclosing test already excludes window 2; dropping "WindowIndex <> 2" changes the generated code. }
-          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
+          { kept: the enclosing test already excludes window 2; dropping this check changes the generated code. }
+          if (SavedFlag <> 0) and (WindowIndex <> WindowIndexFileMenu) and
+            (WindowIndex <> WindowIndexMonitor) and (WindowIndex <> WindowIndexMenu) then
             Show
-          else if WindowIndex = 15 then
+          else if WindowIndex = WindowIndexMenu then
           begin
             if Visible then
             begin
@@ -308,10 +309,10 @@ begin
               UBERMENU.Tumenuform(MAP.MenuFormPtr).ReleaseMenuResources;
             end;
           end
-          else if WindowIndex = 9 then
+          else if WindowIndex = WindowIndexMonitor then
             if Visible then CloseNewsMonitor;
         BlockRead(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then Enabled := Boolean(SavedFlag);
       end;
   {$I+}
 end;

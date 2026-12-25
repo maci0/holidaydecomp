@@ -45,7 +45,7 @@ begin
   if MAP.GermanRetailMedia then
   begin
     Dec(CaptionCount);
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionCount] := '';
+    MAP.SharedTextPointers.CommonCaptionsPtr^[CaptionCount] := '';
   end;
   for CaptionIndex := 0 to CaptionCount - 1 do
 {$ELSE}
@@ -53,7 +53,7 @@ begin
 {$ENDIF}
   begin
     ReadLn(CaptionFile);
-    ReadLn(CaptionFile, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
+    ReadLn(CaptionFile, MAP.SharedTextPointers.CommonCaptionsPtr^[CaptionIndex]);
   end;
   ReadLn(CaptionFile);
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
@@ -68,17 +68,13 @@ type
 
 { ADDRESS: ENGLISH 0x00023f24 }
 procedure InitializeCommonTextResources;
-type
-  TCurrencyText = string;
-  PCurrencyText = ^TCurrencyText;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
-  PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
+  MAP.SharedTextPointers.CurrencyTextPtr^ := MAP.SharedTextPointers.CommonCaptionsPtr^[5];
 end;
 
 { ADDRESS: ENGLISH 0x00023f80 }

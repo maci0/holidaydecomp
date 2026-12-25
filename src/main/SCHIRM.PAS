@@ -1165,7 +1165,7 @@ begin
 {$ELSE}
   GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[0]);
 {$ENDIF}
 end;
 

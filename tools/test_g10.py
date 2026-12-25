@@ -149,10 +149,13 @@ def add_shared_text_pointers(source):
     anchor = 'SharedTextPointerStorage:array[0..19]of Byte;'
     assert text.count(anchor) == 1
     text = text.replace('\nimplementation\n', '\nimplementation\ntype\n'
+        '  PShortString = ^string;\n'
+        '  TCommonMenuCaptions = array[0..24] of string;\n'
+        '  PCommonMenuCaptions = ^TCommonMenuCaptions;\n'
         '  TMenuTextLines = array[0..10] of String[255];\n'
         '  PMenuTextLines = ^TMenuTextLines;\n', 1)
     source.write_text(text.replace(anchor, anchor + '\n'
-        'SharedTextPointers:packed record CommonCaptionsPtr, CurrencyTextPtr:Pointer; end\n'
+        'SharedTextPointers:packed record CommonCaptionsPtr:PCommonMenuCaptions; CurrencyTextPtr:PShortString; end\n'
         ' absolute SharedTextPointerStorage;\n', 1))
 
 

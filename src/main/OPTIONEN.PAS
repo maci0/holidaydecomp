@@ -574,7 +574,7 @@ end;
 { ADDRESS: MAIN 0x000c0789 }
 procedure TOptionenform.ShowOptionsWindow;
 begin
-  DATEN.SaveAndDisableOtherWindows(10);
+  DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexOptions);
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;

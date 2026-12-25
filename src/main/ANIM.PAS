@@ -1711,7 +1711,7 @@ begin
   else
     GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
       100, 0, TextAlignLeft, GFX.FormatScaledInteger(PActorStates(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
-        ' ' + PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        ' ' + MAP.SharedTextPointers.CurrencyTextPtr^);
 end;
 
 { ADDRESS: MAIN 0x00114ae2 }

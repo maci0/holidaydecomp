@@ -144,8 +144,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
-        self.assertIn("DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];", body)
-        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrencyText(MAP.SharedTextPointers.CurrencyTextPtr)^ :="))
+        self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[5];", body)
+        self.assertLess(body.index("LoadCommonTextResources;"), body.index("MAP.SharedTextPointers.CurrencyTextPtr^ :="))
         self.assertNotIn("Move(", body)
 
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
@@ -180,7 +180,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         file_menu = _unit("DATMENU")
-        self.assertIn("DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[24]", file_menu)
+        self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[24]", file_menu)
         self.assertNotIn("PFileMenuText", file_menu)
         self.assertIn("TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;", file_menu)
 
@@ -298,7 +298,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _method("THauptschirm", "DrawMainWindowHeading")
         self.assertIn("GFX.DrawBitmapText(THauptschirm(MAP.MainScreenFormPtr).Ueberschriftbild, 1, 0, 1,", body)
-        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[0]);", body)
+        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    MAP.SharedTextPointers.CommonCaptionsPtr^[0]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:

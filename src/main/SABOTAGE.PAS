@@ -99,8 +99,8 @@ procedure TSabowin.Malbuttonunpressed(ControlIndex: ShortInt);
 begin
   ErneuerFenster(ControlIndex);
   case ControlIndex of
-    SabotageCancelRegion: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
-    SabotageApplyRegion: Schreibaufunpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
+    SabotageCancelRegion: Schreibaufunpressedbutton(ControlIndex, MAP.SharedTextPointers.SabotageCancelPtr^);
+    SabotageApplyRegion: Schreibaufunpressedbutton(ControlIndex, MAP.SharedTextPointers.SabotageApplyPtr^);
   end;
 end;
 
@@ -124,8 +124,8 @@ begin
     Tables.SabotageControlBounds[ControlIndex].Bottom - Tables.SabotageControlBounds[ControlIndex].Top,
     SourceDC, 0, 0, SRCCOPY);
   case ControlIndex of
-    SabotageCancelRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
-    SabotageApplyRegion: Schreibaufpressedbutton(ControlIndex, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
+    SabotageCancelRegion: Schreibaufpressedbutton(ControlIndex, MAP.SharedTextPointers.SabotageCancelPtr^);
+    SabotageApplyRegion: Schreibaufpressedbutton(ControlIndex, MAP.SharedTextPointers.SabotageApplyPtr^);
   end;
 end;
 
@@ -249,13 +249,13 @@ var
   DisplayRow: Integer;
   SourceDC, DestinationDC: HDC;
 begin
-  Schreibaufunpressedbutton(SabotageCancelRegion, PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^);
-  Schreibaufunpressedbutton(SabotageApplyRegion, PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^);
+  Schreibaufunpressedbutton(SabotageCancelRegion, MAP.SharedTextPointers.SabotageCancelPtr^);
+  Schreibaufunpressedbutton(SabotageApplyRegion, MAP.SharedTextPointers.SabotageApplyPtr^);
   GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[SabotageTitleRegion].Left,
     Tables.SabotageControlBounds[SabotageTitleRegion].Top,
     Tables.SabotageControlBounds[SabotageTitleRegion].Right - Tables.SabotageControlBounds[SabotageTitleRegion].Left,
     0, TextAlignCenter,
-    PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^);
+    MAP.SharedTextPointers.SabotageHeadingPtr^);
   DisplayRow := 0;
   for ItemIndex := 0 to SabotageActionCount - 1 do
   begin
@@ -305,7 +305,7 @@ begin
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right -
       Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     GFX.FormatScaledInteger(SabotageActions^[SelectionState.SelectedSabotageItem].Cost) + ' ' +
-      PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+      MAP.SharedTextPointers.CurrencyTextPtr^);
   SabotageWindowState.PreviewBitmap := Graphics.TBitmap.Create;
   SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[SelectionState.SelectedSabotageItem].ImageName);

@@ -130,14 +130,14 @@ class BaumenuHitTest(unittest.TestCase):
         state_start = map_source.index("  TPointerInputState = packed record")
         state_end = map_source.index("\n  end;", state_start) + len("\n  end;")
         state = map_source[state_start:state_end]
-        text_start = map_source.index("  TSharedTextPointerView = packed record")
-        text_end = map_source.index("\n  end;", text_start) + len("\n  end;")
+        text_start = map_source.index("  PShortString = ^string;")
+        text_end = map_source.index("\n  end;", map_source.index("  TSharedTextPointerView = packed record")) + len("\n  end;")
         state += "\n" + map_source[text_start:text_end]
         name_types = re.search(r"(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;", map_source)
         self.assertIsNotNone(name_types)
         state += "\n" + name_types[0]
         sound_consts = "\n".join(line for line in map_source.splitlines()
-                                 if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+) = \d+;", line))
+                                 if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+|CommonMenuCaptionCount) = ", line))
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype PByteValue=^Byte;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")

@@ -159,7 +159,7 @@ begin
       Balances[Actor] := Balances[Actor] + Amount;
     if Actor = ActiveCompany then
       GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balances[ActiveCompany]) + ' ' +
-        PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+        MAP.SharedTextPointers.CurrencyTextPtr^);
     if ({$IFDEF MULTIPLAYER}not IsHumanCompany(Actor){$ELSE}Actor > 1{$ENDIF}) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
         DATEN.EconomyDifficultyNormal: Balances[Actor] := Balances[Actor] - Amount div 6;

@@ -259,7 +259,7 @@ begin
       '$':
         begin
           Inc(TemplateCharIndex);
-          FormattedMessage := FormattedMessage + PShortString(MAP.SharedTextPointers.CurrencyTextPtr)^;
+          FormattedMessage := FormattedMessage + MAP.SharedTextPointers.CurrencyTextPtr^;
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
@@ -1920,13 +1920,13 @@ begin
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
   ReadLn(DataFile, DataLine);
-  PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^ := DataLine;
+  MAP.SharedTextPointers.SabotageHeadingPtr^ := DataLine;
   ReadLn(DataFile, DataLine);
   ReadLn(DataFile, DataLine);
-  PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^ := DataLine;
+  MAP.SharedTextPointers.SabotageCancelPtr^ := DataLine;
   ReadLn(DataFile, DataLine);
   ReadLn(DataFile, DataLine);
-  PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^ := DataLine;
+  MAP.SharedTextPointers.SabotageApplyPtr^ := DataLine;
   Close(DataFile);
   {$I+}
 end;

@@ -420,7 +420,7 @@ begin
     0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   else
     DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, TextAlignCenter,
-      GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
+      GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + SharedTextPointers.CurrencyTextPtr^);
   end;
   if SelectedMode < 7 then
   begin
@@ -485,7 +485,7 @@ begin
   DrawBitmapText(bild, 9, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
   DrawBitmapText(bild, 9, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
   DrawBitmapText(bild, 9, 205, 32, 100, 0, TextAlignRight,
-    Texts^[4] + '_' + PString(SharedTextPointers.CurrencyTextPtr)^);
+    Texts^[4] + '_' + SharedTextPointers.CurrencyTextPtr^);
   DrawBitmapText(bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   DrawMenuRows(Mode);
   bild.Refresh;

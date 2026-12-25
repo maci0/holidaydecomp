@@ -804,7 +804,7 @@ procedure TBaumenue.DrawBuildMenuModeLabels;
 begin
   DrawBuildMenuControlText(3, 1, 1, ModeCaptions^[BuildMode]);
   DrawBuildMenuControlText(13, 0, 9, ControlCaptions^[0]);
-  DrawBuildMenuControlText(15, 0, 9, PString(MAP.SharedTextPointers.CurrencyTextPtr)^);
+  DrawBuildMenuControlText(15, 0, 9, MAP.SharedTextPointers.CurrencyTextPtr^);
   DrawBuildMenuControlText(16, 0, 9, ControlCaptions^[1]);
   DrawBuildMenuControlText(19, 0, 9, ControlCaptions^[2]);
   DrawBuildMenuControlText(21, 0, 9, ControlCaptions^[3]);

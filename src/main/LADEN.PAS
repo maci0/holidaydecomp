@@ -269,7 +269,7 @@ begin
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.SharedButtonBitmaps[2], @MAP.SharedButtonBitmaps[3],
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], 9, 34, 186, 78, 17);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[7], 9, 34, 186, 78, 17);
   PNativeLoaderMapList(@MapList)^.Initialize(
     @MAP.SharedButtonBitmaps[4], 9, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(

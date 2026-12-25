@@ -70,7 +70,7 @@ begin
   CreditPressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   PNativeCreditCloseButton(@CreditCloseButton)^.Initialize(
     @CreditButtonBitmap, @CreditPressedButtonBitmap,
-    DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13], 9, 248, 452, 144, 22);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[13], 9, 248, 452, 144, 22);
   PNativeCreditCloseButton(@CreditCornerCloseButton)^.Initialize(
     @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
   Bild.Height := 480;

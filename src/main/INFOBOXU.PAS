@@ -243,9 +243,9 @@ begin
       end;
     10: ValueText := IntToStr(Condition * 100 div 127);
     11:
-      ValueText := DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
+      ValueText := MAP.SharedTextPointers.CommonCaptionsPtr^[19] + ' ' +
         IntToStr(Placement^.TicksRemaining) + ' ' +
-        DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
+        MAP.SharedTextPointers.CommonCaptionsPtr^[20];
     12: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
     14: ValueText := IntToStr(Region^.CompositePercent);
     15: ValueText := IntToStr(Region^.Board1Total);
@@ -350,13 +350,13 @@ begin
         {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Building^.Fee div 4) + ' ' +
-            DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+            MAP.SharedTextPointers.CommonCaptionsPtr^[5]);
       2:
         with Building^ do
           {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
-              DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
+              MAP.SharedTextPointers.CommonCaptionsPtr^[5]);
     end;
 end;
 
@@ -922,7 +922,7 @@ procedure TInfobox2.ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: Lon
 begin
   UseStoredScreenPosition := 0;
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
-    SaveAndDisableOtherWindows(7);
+    SaveAndDisableOtherWindows(DATEN.WindowIndexInfoBox);
   PositionAndShowInfoBox(AnchorX, AnchorY, MapPoint);
 end;
 

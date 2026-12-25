@@ -44,7 +44,7 @@ var
 begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
-  DATEN.SaveAndDisableOtherWindows(11);
+  DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexPause);
   ClientHeight := 210;
   ClientWidth := 350;
   Top := Integer(MAP.DisplayHeight) div 2 - 105;

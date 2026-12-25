@@ -59,6 +59,23 @@ const
   FreeBuildModeFlag = 0;
   ScenarioWonFlag = 1;
   FinanceAutoCompensationFlag = 2;
+  WindowIndexAuction = 0;
+  WindowIndexBuildMenu = 1;
+  WindowIndexFileMenu = 2;
+  WindowIndexEndMenu = 3;
+  WindowIndexFinanceMenu = 4;
+  WindowIndexContextHint = 5;
+  WindowIndexHighScore = 6;
+  WindowIndexInfoBox = 7;
+  WindowIndexCompass = 8;
+  WindowIndexMonitor = 9;
+  WindowIndexOptions = 10;
+  WindowIndexPause = 11;
+  WindowIndexSabotage = 12;
+  WindowIndexMainScreen = 13;
+  WindowIndexEnding = 14;
+  WindowIndexMenu = 15;
+  WindowIndexOverviewMap = 16;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
@@ -395,23 +412,23 @@ begin
   GetMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(MAP.TRenovationCaptions));
   LoadEconomyModelData;
   LoadEconomyLabelsAndPlayerNames;
-  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
-  MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
-  MAP.WindowUiState.References[2] := MAP.FileMenuState.FormPtr;
-  MAP.WindowUiState.References[3] := MAP.EndFormPtr;
-  MAP.WindowUiState.References[4] := MAP.FinanceMenuFormPtr;
-  MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
-  MAP.WindowUiState.References[6] := MAP.HighscoreFormPtr;
-  MAP.WindowUiState.References[7] := MAP.InfoBoxFormPtr;
-  MAP.WindowUiState.References[8] := MAP.CompassFormPtr;
-  MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
-  MAP.WindowUiState.References[10] := nil;
-  MAP.WindowUiState.References[11] := nil;
-  MAP.WindowUiState.References[12] := MAP.SabotageFormPtr;
-  MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
-  MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
-  MAP.WindowUiState.References[15] := MAP.MenuFormPtr;
-  MAP.WindowUiState.References[16] := MAP.OverviewMapFormPtr;
+  MAP.WindowUiState.References[WindowIndexAuction] := MAP.AuctionDecisions.FormPtr;
+  MAP.WindowUiState.References[WindowIndexBuildMenu] := MAP.BuildMenuFormPtr;
+  MAP.WindowUiState.References[WindowIndexFileMenu] := MAP.FileMenuState.FormPtr;
+  MAP.WindowUiState.References[WindowIndexEndMenu] := MAP.EndFormPtr;
+  MAP.WindowUiState.References[WindowIndexFinanceMenu] := MAP.FinanceMenuFormPtr;
+  MAP.WindowUiState.References[WindowIndexContextHint] := MAP.ContextHintFormSlot.FormPointer;
+  MAP.WindowUiState.References[WindowIndexHighScore] := MAP.HighscoreFormPtr;
+  MAP.WindowUiState.References[WindowIndexInfoBox] := MAP.InfoBoxFormPtr;
+  MAP.WindowUiState.References[WindowIndexCompass] := MAP.CompassFormPtr;
+  MAP.WindowUiState.References[WindowIndexMonitor] := MAP.MonitorFormPtr;
+  MAP.WindowUiState.References[WindowIndexOptions] := nil;
+  MAP.WindowUiState.References[WindowIndexPause] := nil;
+  MAP.WindowUiState.References[WindowIndexSabotage] := MAP.SabotageFormPtr;
+  MAP.WindowUiState.References[WindowIndexMainScreen] := MAP.MainScreenFormPtr;
+  MAP.WindowUiState.References[WindowIndexEnding] := MAP.EndingFormPtr;
+  MAP.WindowUiState.References[WindowIndexMenu] := MAP.MenuFormPtr;
+  MAP.WindowUiState.References[WindowIndexOverviewMap] := MAP.OverviewMapFormPtr;
 end;
 
 { ADDRESS: MAIN 0x00020765 }
@@ -445,23 +462,23 @@ var
   SavedFlag: Byte;
 begin
   {$I-}
-  for WindowIndex := 0 to 16 do
-    if WindowIndex <> 2 then
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if WindowIndex <> WindowIndexFileMenu then
       with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]{$IFNDEF HD_WIN32}^{$ENDIF} do
       begin
         GeometryValue := 0;
         SavedFlag := 0;
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Top;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Top;
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Left;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Left;
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Width;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Width;
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then GeometryValue := Height;
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then GeometryValue := Height;
         BlockWrite(StateFile, GeometryValue, 2);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Visible);
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then SavedFlag := Ord(Visible);
         BlockWrite(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then SavedFlag := Ord(Enabled);
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then SavedFlag := Ord(Enabled);
         BlockWrite(StateFile, SavedFlag, 1);
       end;
   {$I+}
@@ -479,8 +496,8 @@ var
   UnusedFramePointer: Pointer;
 begin
   {$I-}
-  for WindowIndex := 0 to 16 do
-    if WindowIndex <> 2 then
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if WindowIndex <> WindowIndexFileMenu then
       with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
       begin
         BlockRead(StateFile, GeometryValue, 2);
@@ -491,17 +508,18 @@ begin
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Width := GeometryValue;
         BlockRead(StateFile, GeometryValue, 2);
         if not (WindowIndex in WindowGeometryRestoreExclusions) then Height := GeometryValue;
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         begin
           Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) - GFX.MaxInt32(LongInt(Height), 16));
           Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth) - Width));
         end;
         BlockRead(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then
-          { kept: the enclosing test already excludes window 2; dropping "WindowIndex <> 2" changes the generated code. }
-          if (SavedFlag <> 0) and (WindowIndex <> 2) and (WindowIndex <> 9) and (WindowIndex <> 15) then
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
+          { kept: the enclosing test already excludes window 2; dropping this check changes the generated code. }
+          if (SavedFlag <> 0) and (WindowIndex <> WindowIndexFileMenu) and
+            (WindowIndex <> WindowIndexMonitor) and (WindowIndex <> WindowIndexMenu) then
             Show
-          else if WindowIndex = 15 then
+          else if WindowIndex = WindowIndexMenu then
           begin
             if Visible then
             begin
@@ -509,10 +527,10 @@ begin
               UBERMENU.Tumenuform(MAP.MenuFormPtr).ReleaseMenuResources;
             end;
           end
-          else if WindowIndex = 9 then
+          else if WindowIndex = WindowIndexMonitor then
             if Visible then CloseNewsMonitor;
         BlockRead(StateFile, SavedFlag, 1);
-        if (WindowIndex <> 11) and (WindowIndex <> 10) then Enabled := Boolean(SavedFlag);
+        if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then Enabled := Boolean(SavedFlag);
       end;
   {$I+}
 end;
@@ -1300,8 +1318,9 @@ begin
     Exit;
   end;
 {$ENDIF}
-  for WindowIndex := 0 to 16 do
-    if (WindowIndex <> 11) and (WindowIndex <> 10) then PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
+      PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
   TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
@@ -1436,10 +1455,10 @@ var
   WindowIndex: ShortInt;
 begin
 {$IFDEF MULTIPLAYER}
-  LanDialogOpen := LanMatch and (KeepEnabledIndex <> 7); { a building's details are no dialog }
+  LanDialogOpen := LanMatch and (KeepEnabledIndex <> WindowIndexInfoBox); { a building's details are no dialog }
 {$ENDIF}
-  for WindowIndex := 0 to 16 do
-    if (WindowIndex <> 11) and (WindowIndex <> 10) then
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
     begin
       MAP.WindowUiState.EnabledStates[WindowIndex] :=
         Byte(PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled);
@@ -1459,8 +1478,8 @@ begin
 {$IFDEF MULTIPLAYER}
   LanDialogOpen := False;
 {$ENDIF}
-  for WindowIndex := 0 to 16 do
-    if (WindowIndex <> 11) and (WindowIndex <> 10) then
+  for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+    if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
       PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled :=
         Boolean(MAP.WindowUiState.EnabledStates[WindowIndex]);
 end;
@@ -1477,8 +1496,8 @@ begin
   if LanDialogOpen then Exit;
 {$ENDIF}
   if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
-    for WindowIndex := 0 to 16 do
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then
+    for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+      if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
 end;
 
@@ -1494,10 +1513,10 @@ begin
   begin
     Application.Restore;
     Application.ProcessMessages;
-    for WindowIndex := 0 to 16 do
-      if (WindowIndex <> 11) and (WindowIndex <> 10) then
+    for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
+      if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].BringToFront;
-    PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
+    PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndexMainScreen].BringToFront;
 {$IFDEF HD}{$IFDEF HD_WIN32}
     { The two dialogs that the game's window would cover while it waits for them. }
     for WindowIndex := Screen.FormCount - 1 downto 0 do

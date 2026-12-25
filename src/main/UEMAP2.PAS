@@ -1886,7 +1886,7 @@ begin
     Integer(LayoutControlBounds^[LayoutIndex, 21].Top) + 8,
     Integer(LayoutControlBounds^[LayoutIndex, 21].Right) -
       Integer(LayoutControlBounds^[LayoutIndex, 21].Left),
-    0, TextAlignCenter, DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[13]);
+    0, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[13]);
 end;
 
 { ADDRESS: MAIN 0x00173f7f }
