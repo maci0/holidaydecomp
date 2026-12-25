@@ -551,7 +551,7 @@ begin
     ReadLn(DataFile);
   end;
   CloseFile(DataFile);
-  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
+  AssignFile(DataFile, MAP.TextDirectory + 'Infobox.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
     ReadLn(DataFile, Line)

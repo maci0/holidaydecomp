@@ -22,9 +22,6 @@ uses ENDE, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCH
 {$F-}
 { ADDRESS: ENGLISH 0x00023e42 }
 procedure LoadCommonTextResources;
-type
-  TCommonTextPath = string;
-  PCommonTextPath = ^TCommonTextPath;
 var
   CaptionFile: Text;
   CaptionIndex: ShortInt;
@@ -38,7 +35,7 @@ begin
 {$IFDEF ENGLISH}
   Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');
 {$ELSE}
-  Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
+  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');
 {$ENDIF}
   Reset(CaptionFile);
   ReadLn(CaptionFile);

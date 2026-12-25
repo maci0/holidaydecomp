@@ -125,7 +125,7 @@ var
   ActorIndex, Step: Integer;
 begin
   {$I-}
-  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'MoDatyp.txt');
+  AssignFile(DataFile, MAP.TextDirectory + 'MoDatyp.txt');
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
@@ -134,7 +134,7 @@ begin
   for EntryIndex := 0 to 5 do
     ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
   CloseFile(DataFile);
-  AssignFile(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Namen.txt');
+  AssignFile(DataFile, MAP.TextDirectory + 'Namen.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   TileOwnerDisplayNames[0] := Line;
@@ -254,7 +254,6 @@ procedure RestoreWindowStates(var StateFile: file);
 type
   TStateWindows = array[0..16] of TForm;
   PStateWindows = ^TStateWindows;
-  PWindowPointer = ^Pointer;
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
@@ -305,8 +304,8 @@ begin
           begin
             if Visible then
             begin
-              UBERMENU.Tumenuform(PWindowPointer(@MAP.MenuWindowOffset)^).HideMenu;
-              UBERMENU.Tumenuform(PWindowPointer(@MAP.MenuWindowOffset)^).ReleaseMenuResources;
+              UBERMENU.Tumenuform(MAP.MenuFormPtr).HideMenu;
+              UBERMENU.Tumenuform(MAP.MenuFormPtr).ReleaseMenuResources;
             end;
           end
           else if WindowIndex = 9 then

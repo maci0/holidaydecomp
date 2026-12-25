@@ -21,7 +21,6 @@ type
     XCoordinates: PByteBuffer;
     YCoordinates: PByteBuffer;
   end;
-  PCoordinateQueue = ^TCoordinateQueue;
   TMonthName = string[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
@@ -243,7 +242,7 @@ var
 begin
   {$I-}
   GetMem(MonthNames, SizeOf(TMonthNameTable));
-  Assign(DataFile, PString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
+  Assign(DataFile, MAP.TextDirectory + 'Monate.txt');
   Reset(DataFile);
   for MonthIndex := 1 to 12 do
     if not Eof(DataFile) then
@@ -1577,8 +1576,8 @@ var
 begin
   MAP.ViewportOriginX := 20;
   MAP.ViewportOriginY := 20;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := 20;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := 20;
+  MAP.SavedMapPoint.X := 20;
+  MAP.SavedMapPoint.Y := 20;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin

@@ -170,6 +170,8 @@ type
 
 { ADDRESS: MAIN 0x000437dd }
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
     if PointInEndMenuRegion(X, Y, 1) then
@@ -196,23 +198,26 @@ begin
     else if PointInEndMenuRegion(X, Y, 2) then
     begin
       MAP.EndMenuResources.PressedControlId := 2;
-      WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);
-      PPoint(@MAP.WindowDragOffset)^.X := PPoint(@MAP.WindowDragOffset)^.X - Left;
-      PPoint(@MAP.WindowDragOffset)^.Y := PPoint(@MAP.WindowDragOffset)^.Y - Top;
+      WinProcs.GetCursorPos(DragOffset);
+      DragOffset.X := DragOffset.X - Left;
+      DragOffset.Y := DragOffset.Y - Top;
       Height := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
 end;
 
 { ADDRESS: MAIN 0x000438d4 }
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  CursorPos: TPoint absolute MAP.WindowDragCursor;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
-    WinProcs.GetCursorPos(PPoint(@MAP.WindowDragCursor)^);
+    WinProcs.GetCursorPos(CursorPos);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(PPoint(@MAP.WindowDragCursor)^.X - PPoint(@MAP.WindowDragOffset)^.X))));
+        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
     Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(PPoint(@MAP.WindowDragCursor)^.Y - PPoint(@MAP.WindowDragOffset)^.Y))));
+        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
   end;
 end;
 
@@ -368,9 +373,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00043dc4 }
 procedure LoadCommonTextResources;
-type
-  TCommonTextPath = string;
-  PCommonTextPath = ^TCommonTextPath;
 var
   CaptionFile: Text;
   CaptionIndex: ShortInt;
@@ -378,7 +380,7 @@ var
   HintIndex: ShortInt;
 begin
   {$I-}
-  Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
+  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile);
   ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);

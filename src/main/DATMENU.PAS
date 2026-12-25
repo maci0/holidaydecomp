@@ -19,8 +19,6 @@ type
     Text: string;
     Next: PFileNameNode;
   end;
-  PFileNameListHead = ^PFileNameNode;
-  PShortString = ^string;
   { One-row view of the native name buffer; its row count is not recovered. }
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
@@ -297,6 +295,8 @@ begin
 end;
 
 procedure HandleGermanRetailFileMenuMouseDown(Window: TDateimenue; X, Y: Integer);
+var
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if IsFileMenuRegionHit(X, Y, 1) then
   begin
@@ -350,9 +350,9 @@ begin
   else if IsFileMenuRegionHit(X, Y, 2) then
   begin
     MAP.FileMenuState.PressedRegion := 2;
-    WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
-    TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(MAP.FileMenuState.FormPtr).Left;
-    TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(MAP.FileMenuState.FormPtr).Top;
+    WinProcs.GetCursorPos(DragOffset);
+    DragOffset.X := DragOffset.X - TForm(MAP.FileMenuState.FormPtr).Left;
+    DragOffset.Y := DragOffset.Y - TForm(MAP.FileMenuState.FormPtr).Top;
     TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
   end;
 end;
@@ -561,6 +561,8 @@ end;
 { ADDRESS: ENGLISH 0x0008077e }
 { ADDRESS: MAIN 0x0008073c }
 procedure TDateimenue.DateimenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
 {$IFDEF ENGLISH}{$IFDEF HD_WIN32}
   if MAP.GermanRetailMedia then
@@ -660,9 +662,9 @@ begin
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
       MAP.FileMenuState.PressedRegion := 2;
-      WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
-      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(MAP.FileMenuState.FormPtr).Left;
-      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(MAP.FileMenuState.FormPtr).Top;
+      WinProcs.GetCursorPos(DragOffset);
+      DragOffset.X := DragOffset.X - TForm(MAP.FileMenuState.FormPtr).Left;
+      DragOffset.Y := DragOffset.Y - TForm(MAP.FileMenuState.FormPtr).Top;
       TForm(MAP.FileMenuState.FormPtr).ClientHeight := 16{$IFDEF HD} * UIScale{$ENDIF};
     end;
   if FileList.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
@@ -955,7 +957,7 @@ end;
 { ADDRESS: MAIN 0x00080fb0 }
 procedure ClearFileMenuListHead;
 begin
-  PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := nil;
+  MAP.FileMenuState.MapNameHead := nil;
 end;
 
 { ADDRESS: ENGLISH 0x00081287 }
@@ -964,11 +966,11 @@ procedure ClearFileMenuMapCache;
 var
   FollowingNode: PFileNameNode;
 begin
-  while PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ <> nil do
+  while MAP.FileMenuState.MapNameHead <> nil do
   begin
-    FollowingNode := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^^.Next;
-    FreeMem(PFileNameListHead(@MAP.FileMenuState.MapNameHead)^, SizeOf(TFileNameNode));
-    PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FollowingNode;
+    FollowingNode := PFileNameNode(MAP.FileMenuState.MapNameHead)^.Next;
+    FreeMem(MAP.FileMenuState.MapNameHead, SizeOf(TFileNameNode));
+    MAP.FileMenuState.MapNameHead := FollowingNode;
   end;
 end;
 
@@ -979,9 +981,9 @@ var
   FileNameNode: PFileNameNode;
 begin
   GetMem(FileNameNode, SizeOf(TFileNameNode));
-  FileNameNode^.Next := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
+  FileNameNode^.Next := PFileNameNode(MAP.FileMenuState.MapNameHead);
   FileNameNode^.Text := FileName;
-  PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FileNameNode;
+  MAP.FileMenuState.MapNameHead := FileNameNode;
 end;
 
 { ADDRESS: ENGLISH 0x00081339 }
@@ -992,7 +994,7 @@ var
   Node: PFileNameNode;
 begin
   NodeIndex := 0;
-  Node := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
+  Node := PFileNameNode(MAP.FileMenuState.MapNameHead);
   while (NodeIndex < Index) and (Node <> nil) do
   begin
     Inc(NodeIndex);

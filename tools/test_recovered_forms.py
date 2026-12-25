@@ -109,10 +109,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
         body = _method("THauptschirm", "UeberschriftbildMouseDown")
         self.assertIn("TitleDoubleClick := Byte(ssDouble in Shift);", body)
-        self.assertIn("WinProcs.GetCursorPos(PPoint(@MAP.WindowDragOffset)^);", body)
+        self.assertIn("WinProcs.GetCursorPos(DragOffset);", body)
         normalized = " ".join(body.split())
-        self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", normalized)
-        self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", normalized)
+        self.assertIn("DragOffset.X - TControl(MAP.MainScreenFormPtr).Left;", normalized)
+        self.assertIn("DragOffset.Y - TControl(MAP.MainScreenFormPtr).Top;", normalized)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := 16;", body)
 
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
@@ -153,7 +153,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PContextHintRows = ^TContextHintRows;", types)
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
-        german = "  Assign(CaptionFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');\n"
+        german = "  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');\n"
         english = "  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');\n"
         # MAIN copy in ENDE (segment 4); the ENGLISH copy moved to COMMONTX.
         for unit, assign in (("ENDE", german),

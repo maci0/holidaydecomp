@@ -853,7 +853,7 @@ var
 begin
   {$I-}
   GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
+  Assign(DataFile, MAP.TextDirectory + 'auktion.txt');
   Reset(DataFile);
   for CaptionIndex := 0 to AuctionCaptionCount - 1 do
   begin

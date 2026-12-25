@@ -167,7 +167,7 @@ begin
     TV.Panel1.Top := 25{$IFDEF HD} * UIScale{$ENDIF};
     TV.Panel1.Width := 332{$IFDEF HD} * UIScale{$ENDIF};
     MAP.NewsVideoPlaying := 1;
-    TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
+    TV.MediaPlayer1.FileName := MAP.MovieDirectoryView.Directory + FileName;
     TV.MediaPlayer1.Open;
 {$IFDEF HD}
     SetRect(VideoDestination, 0, 0, TV.Panel1.Width, 256 * UIScale);
@@ -916,7 +916,7 @@ begin
   {$I-}
   for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorTemplateTable));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
+  Assign(DataFile, MAP.TextDirectory + 'nachrich.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   PSharedMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
@@ -1859,7 +1859,7 @@ var
   Done: Boolean;
 begin
   {$I-}
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
+  Assign(DataFile, MAP.TextDirectory + 'HausName.txt');
   Reset(DataFile);
   NameIndex := 0;
   Done := False;
@@ -1897,7 +1897,7 @@ var
   DataLine: string;
 begin
   {$I-}
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
+  Assign(DataFile, MAP.TextDirectory + 'Auswahl.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
   for CategoryIndex := 0 to 7 do
@@ -1916,7 +1916,7 @@ var
   DataLine: string;
 begin
   {$I-}
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Sabotext.txt');
+  Assign(DataFile, MAP.TextDirectory + 'Sabotext.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
   ReadLn(DataFile, DataLine);
@@ -1940,7 +1940,7 @@ var
   Lines: GFX.PStatusMessageTable absolute MAP.StatusMessagesPtr;
 begin
   {$I-}
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
+  Assign(DataFile, MAP.TextDirectory + 'Fehler.txt');
   Reset(DataFile);
   for MessageIndex := 1 to 31 do
     if not Eof(DataFile) then

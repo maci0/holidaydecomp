@@ -59,7 +59,7 @@ var
   MessageText: string;
 begin
   {$I-}
-  System.Assign(MessageFile, PShortString(@MAP.TextFilesDirectory)^ + 'WasNun.txt');
+  System.Assign(MessageFile, MAP.TextDirectory + 'WasNun.txt');
   Reset(MessageFile);
   for MessageIndex := 0 to 3 do
   begin

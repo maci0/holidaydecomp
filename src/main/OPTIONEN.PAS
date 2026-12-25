@@ -711,8 +711,6 @@ end;
 
 { ADDRESS: MAIN 0x000c0ed0 }
 procedure TOptionenform.LoadOptionsText;
-type
-  PPath = ^string;
 var
   OptionsFile: System.Text;
   CaptionText: string;
@@ -723,7 +721,7 @@ var
 {$ENDIF}
 begin
   {$I-}
-  System.Assign(OptionsFile, PPath(@MAP.TextFilesDirectory)^ + 'Optionen.txt');
+  System.Assign(OptionsFile, MAP.TextDirectory + 'Optionen.txt');
   System.Reset(OptionsFile);
   System.ReadLn(OptionsFile, CaptionText);
   HeaderLabel.Text := CaptionText;
@@ -816,8 +814,6 @@ end;
 
 { ADDRESS: MAIN 0x000c14f1 }
 procedure TOptionenform.InitializeOptionsWindow;
-type
-  PPath = ^string;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   ToggleBitmap := Graphics.TBitmap.Create;

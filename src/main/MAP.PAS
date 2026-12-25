@@ -674,6 +674,7 @@ var
 {$ELSE}
   TextFilesDirectory: array[0..144] of Char;
 {$ENDIF}
+  TextDirectory: string[144] absolute TextFilesDirectory;
   MusicDirectoryStorage: array[0..267] of Byte;
   MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
 {$IFNDEF HD_WIN32}
@@ -777,6 +778,7 @@ var
   ModeButtonCanvasHandle: Word absolute ModeButtonCanvasStorage;
 {$ENDIF}
   SavedMapPointBits: Pointer;
+  SavedMapPoint: TIsometricGridPoint absolute SavedMapPointBits;
   SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
   UnusedAfterMouseHistory: Byte;

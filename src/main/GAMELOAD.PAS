@@ -33,8 +33,8 @@ var
 begin
   MAP.ViewportOriginX := 20;
   MAP.ViewportOriginY := 20;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := 20;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := 20;
+  MAP.SavedMapPoint.X := 20;
+  MAP.SavedMapPoint.Y := 20;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin

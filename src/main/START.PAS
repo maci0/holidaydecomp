@@ -134,7 +134,6 @@ type
   TStartGreenToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
-  PShortString = ^string;
   { What MAP.BackgroundFormPtr points at: +0x184 holds the startup TTimer. Types only, no allocation. }
   PBackgroundFormView = ^TBackgroundFormView;
   TBackgroundFormView = packed record
@@ -436,7 +435,7 @@ begin
   else
   begin
 {$ENDIF}
-      BackgroundBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'startsz1.bmp');
+      BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'startsz1.bmp');
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}
@@ -1114,7 +1113,7 @@ var
   Line: string;
 begin
   {$I-}
-  System.Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'Start.txt');
+  System.Assign(CaptionFile, MAP.TextDirectory + 'Start.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   FullWidthLabel.Text := Line;
@@ -1170,9 +1169,9 @@ begin
   EconomyLevelRightLabel.Text := Line;
   System.Close(CaptionFile);
 {$IFDEF ENGLISH}
-  System.Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
+  System.Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'szenario.txt');
 {$ELSE}
-  System.Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'szenario.txt');
+  System.Assign(CaptionFile, MAP.TextDirectory + 'szenario.txt');
 {$ENDIF}
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
@@ -1289,8 +1288,8 @@ begin
   if not MAP.GermanRetailMedia then
   begin
 {$ENDIF}
-  ScenarioToggleBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2.bmp');
-  ScenarioToggleSelectedBitmap.LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^ + 'strakn2p.bmp');
+  ScenarioToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
+  ScenarioToggleSelectedBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
 {$IFDEF HD_WIN32}
   end;
 {$ENDIF}

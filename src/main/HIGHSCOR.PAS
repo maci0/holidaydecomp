@@ -771,7 +771,7 @@ var
   IoStatus: Integer;
 begin
   {$I-}
-  System.Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
+  System.Assign(CaptionFile, MAP.TextDirectory + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;

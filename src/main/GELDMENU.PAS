@@ -1287,7 +1287,7 @@ var
   LineText: string;
 begin
   {$I-}
-  System.Assign(InputFile, PString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
+  System.Assign(InputFile, MAP.TextDirectory + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then
     ReadLn(InputFile, LineText)

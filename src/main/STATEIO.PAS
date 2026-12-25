@@ -308,9 +308,6 @@ end;
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
-type
-  TInstallationPath = string[144];
-  PInstallationPath = ^TInstallationPath;
 const
   MissingSetupMessage = 'Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
   MissingMediaMessage = 'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
@@ -353,7 +350,7 @@ begin
   ReadLn(SetupFile, SetupLine);
   MAP.InstallationDirectory := SetupLine;
   MAP.GameDataDirectory := MAP.InstallationDirectory + 'Data\';
-  PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Texte\';
+  MAP.TextDirectory := MAP.InstallationDirectory + 'Texte\';
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
 {$IFDEF ENGLISH}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
@@ -369,7 +366,7 @@ begin
     else
 {$ENDIF}
     begin
-      PInstallationPath(@MAP.TextFilesDirectory)^ := MAP.InstallationDirectory + 'Deutsch\';
+      MAP.TextDirectory := MAP.InstallationDirectory + 'Deutsch\';
       MAP.UpgradeDirectoryPath := 'Deutsch\';
     end;
   end;

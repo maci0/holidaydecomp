@@ -401,7 +401,7 @@ begin
   GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   GetMem(SabotageActions, SizeOf(TSabotageListEntries));
   GetMem(SabotageWindowState.DetailLabels, SizeOf(TSabotageDetailLabels));
-  Assign(DataFile, PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
+  Assign(DataFile, MAP.TextDirectory + 'sabotage.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
   SabotageWindowState.DetailLabels^[0] := Line;

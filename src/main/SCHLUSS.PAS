@@ -274,7 +274,7 @@ begin
 {$IFDEF ENGLISH}
     MAP.UpgradeDirectoryPath +
 {$ELSE}
-    PString(@MAP.TextFilesDirectory)^ +
+    MAP.TextDirectory +
 {$ENDIF}
     'Schluss.txt');
   Reset(CaptionFile);
