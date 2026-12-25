@@ -214,13 +214,16 @@ export function renderMachineView(ctx: MachineContext): () => void {
       moveView(whole, 0);
       return;
     }
-    const w = r.width / 0.85;
-    const hh = r.height / 0.85;
+    // Reading size, or as small as a wide state needs to be seen from end to end.
+    const scale = Math.max(1 / 0.85, s.width / Math.max(r.width - 48, 1));
+    const w = r.width * scale;
+    const hh = r.height * scale;
     // Show what comes next: start with the state in the upper or left third.
     const tall = home.h > home.w;
+    const ahead = Math.min(w * 0.2, (w - s.width) / 2 - 24 * scale);
     moveView(
       within(
-        s.x + s.width / 2 + (tall ? 0 : w * 0.2),
+        s.x + s.width / 2 + (tall ? 0 : ahead),
         s.y + s.height / 2 + (tall ? hh * 0.2 : 0),
         w,
         hh,
@@ -249,8 +252,12 @@ export function renderMachineView(ctx: MachineContext): () => void {
       s.x + s.width > view.x + view.w - pad ||
       s.y - 40 < view.y + pad ||
       s.y + s.height > view.y + view.h - pad - CHROME * scale;
-    if (out)
-      moveView(within(s.x + s.width / 2, s.y + s.height / 2, view.w, view.h));
+    if (!out) return;
+    // A state wider than the view is shown from end to end.
+    const k = Math.max(1, (s.width + pad * 2) / view.w);
+    moveView(
+      within(s.x + s.width / 2, s.y + s.height / 2, view.w * k, view.h * k),
+    );
   };
 
   attachGestures(canvas, {
@@ -1392,7 +1399,7 @@ export function renderMachineView(ctx: MachineContext): () => void {
       h(
         "ul",
         { class: "facts" },
-        h("li", {}, KIND_NAMES[m.kind] ?? m.kind),
+        h("li", { class: "kind" }, KIND_NAMES[m.kind] ?? m.kind),
         h("li", {}, count(m.states.length, "state")),
         h("li", {}, count(m.transitions.length, "transition")),
       ),

@@ -2307,7 +2307,9 @@ kbd {
   }
   .mside .facts {
     justify-content: start;
-    width: 100%;
+  }
+  .mside .kind {
+    display: none;
   }
   .canvas {
     height: 46dvh;
