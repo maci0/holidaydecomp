@@ -423,14 +423,14 @@ begin
         Score.HasRecordedHighScore := 0;
         Score.RatingScore := 0;
       end;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
+      SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowGameOutcomeMovie;
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.EndingFinanceColorState[1] := 0;
       Score.RatingScore := 0;
       Score.HasRecordedHighScore := 0;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
+      SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowGameOutcomeMovie;
     end;
 end;
 {$F+}

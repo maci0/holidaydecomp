@@ -38,7 +38,7 @@ def _fixture():
         capture = "\n".join(f" Slots[{i}]:=Ofs({name});" for i, name in enumerate(CAPTURES))
         (work / "ENDPROBE.DPR").write_text("""program EndProbe;
 uses Forms, Controls, MPlayer, Graphics, SysUtils, SCHLUSS, DATEN, MAP;
-var Window:TEndingWindowView; Slots:array[0..10]of Word;
+var Window:TSchlussform; Slots:array[0..10]of Word;
  Control:TControl; Form:TForm; Player:TMediaPlayer;
 procedure CaptureBindings;
 begin
@@ -64,7 +64,7 @@ begin
 end;
 begin
  CaptureBindings;RetainSdkOperations;ProbeWindowOperations;
- LoadEndingText(Window);ShowGameOutcomeMovie(Window);
+ Window.LoadEndingText;Window.ShowGameOutcomeMovie;
 end.
 """)
         result = compile_ne(work / "ENDPROBE.DPR", workdir=work / "compiler",
@@ -91,6 +91,19 @@ class EnglishEndingsTest(unittest.TestCase):
         for seg, offset, name in re.findall(
                 r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$", cls.mapping, re.M):
             cls.symbols.setdefault(name.casefold(), set()).add((int(seg, 16), int(offset, 16)))
+        sections = re.findall(r"Line numbers for Schluss\(SCHLUSS\.PAS\) segment Schluss\s*\n"
+                              r"(.*?)(?=\nLine numbers for |\Z)", cls.mapping, re.S | re.I)
+        points = [(int(ln), int(s, 16), int(o, 16)) for section in sections
+                  for ln, s, o in re.findall(r"(\d+) ([0-9A-F]{4}):([0-9A-F]{4})", section)]
+        impl = cls.source.index("\nimplementation")
+        for method, needle in (("TSchlussform.LoadEndingText", "\nbegin\n  System.Assign(CaptionFile,"),
+                               ("TSchlussform.InitializeEndingWindow", "\nbegin\n"),
+                               ("TSchlussform.ShowGameOutcomeMovie", "\nbegin\n  Image1.Show;")):
+            start = cls.source.index("procedure " + method + ";", impl)
+            begin = cls.source.index(needle, start) + 1
+            line = cls.source[:begin].count("\n") + 1
+            _, seg, off = min(point for point in points if point[0] >= line)
+            cls.symbols[method.casefold()] = {(seg, off)}
         cls.scopes = [(int(s, 16), int(o, 16), int(z, 16), name.upper())
                       for s, o, z, name in re.findall(
                           r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H"
@@ -168,7 +181,7 @@ class EnglishEndingsTest(unittest.TestCase):
 
     def test_complete_english_text_loader_nested_helper_and_prefix(self):
         owner, entry, old, new, ni, ai = self.complete(
-            "LoadEndingText", 0x294, 2233, 874, "\nbegin\n  Assign(CaptionFile,")
+            "TSchlussform.LoadEndingText", 0x294, 2233, 874, "\nbegin\n  System.Assign(CaptionFile,")
         self.assertEqual(ai[0].op_str, "0x400, 0")
         capture, sdk, excluded = self.bindings(), self.sdk(), set()
         code, native = self.image.seg_bytes(owner - 1), self.native.seg_bytes(14)
@@ -230,7 +243,7 @@ class EnglishEndingsTest(unittest.TestCase):
 
     def test_complete_english_activation_strings_tables_and_virtual_slot(self):
         owner, entry, old, new, ni, ai = self.complete(
-            "ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n  WindowView.Image1.Show;")
+            "TSchlussform.ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n  Image1.Show;")
         self.assertEqual(ai[0].op_str, "0x100, 0")
         c, sdk, excluded = self.bindings(), self.sdk(), set()
         bindings = {0x5B: c["DATEN.MusicOptionBytes"] + 1, 0x7B6E: c["MAP.ContextHintFormSlot.FormPointer"],
@@ -240,7 +253,7 @@ class EnglishEndingsTest(unittest.TestCase):
                     0x51BC: c["MAP.BitmapPathTail[$8E]"]}
         named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",
                  (1, 0x3FAB): "CollapseControlHeight", (10, 0x77A): "CloseNewsMonitor",
-                 (3, 0x39CA): "SaveAndDisableOtherWindows", (15, 0xB73): "InitializeEndingWindow",
+                 (3, 0x39CA): "SaveAndDisableOtherWindows", (15, 0xB73): "TSchlussform.InitializeEndingWindow",
                  (9, 0x31ED): "DeactivateWaveMixer"}
         native, code = self.native.seg_bytes(14), self.image.seg_bytes(owner - 1)
         strings, tables, far_count, virtual_count = set(), set(), 0, 0

@@ -126,24 +126,6 @@ type
     procedure Activate; virtual;
   end;
 
-  { Control view that GELDMENU and SCHLUSS use for VMT calls. Recovered constructors install the native near
-    VMT pointer at +9. Its local stubs are not native providers. }
-  TControlDispatchView = object
-    Top, Left, Width, Height: Integer;
-    Enabled: Byte;
-    procedure Activate; virtual;
-    procedure Enable(Image: Pointer); virtual;
-    { Enable and Draw take one Pointer; Disable takes two.
-      Slot 5 is UIBASE's RestoreBackground(C: Pointer; var Back: TBitmap); nothing calls it through this view,
-      so it keeps a zero-argument placeholder. }
-    procedure Disable(Image, Background: Pointer); virtual;
-    procedure Draw(Image: Pointer); virtual;
-    procedure ReservedRestoreBackgroundSlot; virtual;
-    function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
-    function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
-  end;
-  PControlDispatchView = ^TControlDispatchView;
-
 type
   TOptionenform = class(TForm)
   published
@@ -239,36 +221,6 @@ uses {$IFDEF HD_WIN32}BACKGROU, {$ENDIF}
   WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
   PAUSE, HELP, ANIM, SOUND, MAP;
 {$ENDIF}
-
-procedure TControlDispatchView.Activate;
-begin
-end;
-
-procedure TControlDispatchView.Enable(Image: Pointer);
-begin
-end;
-
-procedure TControlDispatchView.Disable(Image, Background: Pointer);
-begin
-end;
-
-procedure TControlDispatchView.ReservedRestoreBackgroundSlot;
-begin
-end;
-
-procedure TControlDispatchView.Draw(Image: Pointer);
-begin
-end;
-
-function TControlDispatchView.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
-begin
-  HandleMouseDown := False;
-end;
-
-function TControlDispatchView.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
-begin
-  HandleMouseUp := False;
-end;
 
 { ADDRESS: MAIN 0x000c0151 }
 procedure TOptionsCloseButton.Activate;

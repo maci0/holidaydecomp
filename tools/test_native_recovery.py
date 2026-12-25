@@ -428,7 +428,10 @@ def _linked_symbols():
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate', 'TStartform.ShowStartWindow', 'TStartform.LoadStartWindowText', 'TStartform.InitializeStartWindow', 'TStartform.ReleaseStartWindowBitmaps')),
-            ('ENDE', ('PointInEndMenuRegion',)),
+            ('ENDE', ('PointInEndMenuRegion', 'TEndeform.RestoreEndMenuButtonBackground',
+                      'TEndeform.DrawPressedEndMenuButtonCaption', 'TEndeform.DrawReleasedEndMenuButtonCaption',
+                      'TEndeform.RestoreReleasedEndMenuButton', 'TEndeform.DrawPressedEndMenuButton',
+                      'TEndeform.DrawEndMenuCaptions')),
             ('SCHIRM', ('TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -474,7 +477,7 @@ def _linked_symbols():
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
             ('EREIGN', ('MatchesActorEventSite',)),
-            ('SCHLUSS', ('RebuildRegionChildReferences', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingQuitButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
+            ('SCHLUSS', ('RebuildRegionChildReferences', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingQuitButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate', 'TSchlussform.LoadEndingText', 'TSchlussform.InitializeEndingWindow', 'TSchlussform.FreeEndingWindowBitmaps', 'TSchlussform.PlayQuitMovie', 'TSchlussform.ShowQuitMovie', 'TSchlussform.ShowGameOutcomeMovie', 'TSchlussform.ShowEndingSummary', 'TSchlussform.CloseEndingWindow', 'TSchlussform.FinishEndingMovie')),
             ('BAUEN', ('ComputeRandomizedBidBudget', 'ComputeActorAuctionBidLimit', 'MatchesBuildingChoiceRule', 'TryOffsetBuildCoordinate',
                        'TrySelectActorBuildCategory', 'ChooseActorBuildCategory', 'QueueBuildRouteStartsAroundFootprint', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedRouteStart', 'TryPrepareQueuedBuildPosition', 'ClassifyBuildRouteTile',
@@ -5558,7 +5561,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                for image in (native, rebuilt)]
         for segment, start, length, site, name in (
                 (8, 0x3A45, 20, 15, 'PAUSE.TPauseform.ShowPauseWindow'),
-                (13, 0x1016, 66, 61, 'SCHLUSS.ShowGameOutcomeMovie')):
+                (13, 0x1016, 66, 61, 'SCHLUSS.TSchlussform.ShowGameOutcomeMovie')):
             with self.subTest(caller=name):
                 owner, entry = symbols[name]
                 reference = native.segments[segment].at(start, length)
@@ -6849,7 +6852,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInputStorage', 10)})
         bindings.update({0x66CE: ('StartNormalModeCaption', 0), 0x67CE: ('StartScenarioModeCaption', 0),
                          0x6ECE: ('StartScenarioModeActive', 0)})
-        form_owner = symbols['ENDE.RestoreReleasedEndMenuButton'][0]
+        form_owner = symbols['ENDE.TEndeform.RestoreReleasedEndMenuButton'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         option_owner = symbols['OPTIONEN.TOptionenform.InitializeOptionsWindow'][0]
         symbols = dict(symbols)
@@ -6906,7 +6909,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (15, 0x2396, 744, 299, 'WORLDOBJ.TryPlaceConstructionLine', []),
                  (22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
                  (21, 0x1F44, 284, 98, 'BAUEN.TryPrepareQueuedBuildPosition', []),
-                 (13, 0x09A5, 1141, 465, 'SCHLUSS.InitializeEndingWindow',
+                 (13, 0x09A5, 1141, 465, 'SCHLUSS.TSchlussform.InitializeEndingWindow',
                   ['schlrahm.bmp', 'schlkn.bmp', 'schlknpr.bmp'] + [''] * 13),
                  (11, 0x27E6, 4987, 1995, 'START.TStartform.InitializeStartWindow',
                   ['start1.bmp', 'scrli.bmp', 'scrre.bmp', 'scrlipr.bmp', 'scrrepr.bmp', 'scrolli.bmp', 'scrpanel.bmp', 'stkn.bmp', 'stknpr.bmp', 'strakn.bmp', 'straknpr.bmp', 'stgelb.bmp', 'storan.bmp', 'strot.bmp', 'stlila.bmp', 'strosa.bmp', 'stcyan.bmp', 'stblau.bmp', 'stgrue.bmp', 'stgelbpr.bmp', 'storanpr.bmp', 'strotpr.bmp', 'stlilapr.bmp', 'strosapr.bmp', 'stcyanpr.bmp', 'stblaupr.bmp', 'stgruepr.bmp'] + [''] * 6 + ['Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 36),
@@ -6955,7 +6958,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (15, 0x01E7, 639, 223, 'WORLDOBJ.AdjustActorBalance', [' ']),
                  (19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
                  (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
-                 (13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
+                 (13, 0x0288, 1783, 688, 'SCHLUSS.TSchlussform.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
                  (23, 0x4079, 282, 107, 'UEMAP2.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
@@ -7099,12 +7102,12 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x23D6, 197, 57, 'HIGHSCOR.THighScoreCategory0Toggle.Activate', []),
                  (8, 0x2579, 710, 239, 'HIGHSCOR.ShowHighScoreWindow', []),
                  (13, 0x01B3, 44, 18, 'SCHLUSS.TEndingScoresButton.Activate', []),
-                 (13, 0x1593, 128, 43, 'SCHLUSS.CloseEndingWindow', []),
+                 (13, 0x1593, 128, 43, 'SCHLUSS.TSchlussform.CloseEndingWindow', []),
                  (13, 0x0180, 51, 17, 'SCHLUSS.TEndingResumeButton.Activate', []),
                  (13, 0x01DF, 34, 13, 'SCHLUSS.TEndingQuitButton.Activate', []),
                  (13, 0x0201, 23, 9, 'SCHLUSS.TEndingStartMenuButton.Activate', []),
                  (13, 0x0218, 34, 13, 'SCHLUSS.TEndingCloseButton.Activate', []),
-                 (13, 0x17AD, 197, 66, 'SCHLUSS.FinishEndingMovie', []),
+                 (13, 0x17AD, 197, 66, 'SCHLUSS.TSchlussform.FinishEndingMovie', []),
                  (6, 0x36E5, 446, 159, 'GFX.InitializeGameSubsystems', []),
                  (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.InitializeCompass',
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
@@ -7129,7 +7132,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(name=name):
                 bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.TCreditform.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
-                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
+                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -7218,7 +7221,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             expected_count, expected_table = {
                                 'GELDMENU.DrawFinanceText': (10, -20),
                                 'EREIGN.UpdateConstructionPreview': (9, -18),
-                                'SCHLUSS.LoadEndingText': (8, -18),
+                                'SCHLUSS.TSchlussform.LoadEndingText': (8, -18),
                                 'DATEN.AdvanceTimedEvents': (7, -14),
                             }[name]
                         source = next(row for row in switch_tables[0]
@@ -7262,7 +7265,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 if name == 'INFOBOXU.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
-                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
+                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.TStartform.InitializeStartWindow', 'SCHLUSS.TSchlussform.InitializeEndingWindow'} and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -7328,9 +7331,9 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(rebuilt.segments[caller_owner].at(sites[0] - 6, 6),
                                  bytes.fromhex('c43e') + struct.pack('<H', symbols[data_name][1]) + bytes.fromhex('0657'))
         text_calls = [(owner, site) for (owner, site), target in actual_calls.items()
-                      if target == symbols['SCHLUSS.LoadEndingText']]
+                      if target == symbols['SCHLUSS.TSchlussform.LoadEndingText']]
         self.assertEqual(len(text_calls), 1)
-        caller_owner, caller_entry = symbols['SCHLUSS.InitializeEndingWindow']
+        caller_owner, caller_entry = symbols['SCHLUSS.TSchlussform.InitializeEndingWindow']
         self.assertEqual(text_calls[0][0], caller_owner)
         self.assertGreater(text_calls[0][1], caller_entry)
         self.assertEqual(native.segments[13].at(0x0E00 - 5, 5), bytes.fromhex('c47e060657'))
