@@ -506,7 +506,7 @@ begin
       PixelBytes := Stream.Size - Stream.Position;
       RowBytes := (Info.biWidth * 3 + 3) and not LongInt(3);
       if (PixelBytes div Info.biHeight <> RowBytes) or (PixelBytes mod Info.biHeight <> 0) or
-        ((Info.biSizeImage <> 0) and (Info.biSizeImage <> PixelBytes)) then Exit;
+        ((Info.biSizeImage <> 0) and (LongInt(Info.biSizeImage) <> PixelBytes)) then Exit;
 {$IFDEF HD_WIN32}
       Stream.Position := 0;
       Bitmap := Graphics.TBitmap.Create;

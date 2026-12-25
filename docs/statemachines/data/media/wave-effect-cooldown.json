@@ -150,7 +150,7 @@
     {
       "to": "cooldown",
       "doc": "Decrement a positive countdown with more than one tick left.",
-      "src": "EREIGN.PAS:1917",
+      "src": "EREIGN.PAS:1918",
       "from": "cooldown",
       "event": "actor-tick",
       "guard": "remaining > 1",
@@ -161,7 +161,7 @@
     {
       "to": "ready",
       "doc": "Reach zero on the last remaining countdown tick.",
-      "src": "EREIGN.PAS:1917",
+      "src": "EREIGN.PAS:1918",
       "from": "cooldown",
       "event": "actor-tick",
       "guard": "remaining == 1",

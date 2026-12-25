@@ -107,6 +107,7 @@ type
 
 var
   UnsignedFootprints: PUnsignedFootprintTable absolute MAP.TileRenderDefinitionsPtr;
+  SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
 {$IFNDEF ENGLISH}
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
 {$ENDIF}
@@ -842,13 +843,13 @@ begin
 {$IFDEF HD_WIN32}
   XY := PackTile(X, Y);
 {$ENDIF}
-  WORLDOBJ.AdjustActorBalance(-MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost, Actor);
+  WORLDOBJ.AdjustActorBalance(-SabotageActions^[Kind].Cost, Actor);
   if Actor = ActiveCompany then
   begin
     GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-      -MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost);
+      -SabotageActions^[Kind].Cost);
     GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
-    ANIM.SpawnFloatingValueIndicator(XY, MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost);
+    ANIM.SpawnFloatingValueIndicator(XY, SabotageActions^[Kind].Cost);
   end;
   if Random(100) < 30 then
   begin
@@ -898,7 +899,7 @@ begin
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(MAP.StatusAlreadyYours)
   else if (Actor = ActiveCompany) and
-    (MAP.PSabotageActions(SabotageActionsPtr)^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
+    (SabotageActions^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
   else
     case Kind of
@@ -909,7 +910,7 @@ begin
           while AllowedKindIndex <= 5 do
           begin
             if StructureTileKindMap^[X, Y] =
-              MAP.PSabotageActions(SabotageActionsPtr)^[Kind].AllowedBuildingKinds[AllowedKindIndex] then
+              SabotageActions^[Kind].AllowedBuildingKinds[AllowedKindIndex] then
             begin
               AllowedKindIndex := 5;
               GFX.NormalizeMapPoint(PackedTile, Coord);

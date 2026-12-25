@@ -276,6 +276,9 @@ uses {$IFDEF HD}HDVIEW, {$ENDIF}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
 {$ENDIF}
 
+var
+  BackgroundWindow: PBackgroundFormView absolute MAP.BackgroundFormPtr;
+
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainPresetRowSlider.Activate;
 begin
@@ -366,11 +369,11 @@ begin
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
   TForm(MAP.StartFormPtr).Hide;
-  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Tag := 1000;
-  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag := 0;
-  PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
-  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval := 1;
-  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Enabled := True;
+  TTimer(BackgroundWindow^.StartupTimer).Tag := 1000;
+  BackgroundWindow^.LoadMapFlag := 0;
+  BackgroundWindow^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
+  TTimer(BackgroundWindow^.StartupTimer).Interval := 1;
+  TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x000b02b0 }
@@ -1041,9 +1044,9 @@ end;
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
   Hide;
-  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Tag := 700;
-  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
-  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
+  TTimer(BackgroundWindow^.StartupTimer).Tag := 700;
+  TTimer(BackgroundWindow^.StartupTimer).Interval := 1;
+  TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x000b1a29 }

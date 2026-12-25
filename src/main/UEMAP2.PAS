@@ -1689,7 +1689,9 @@ end;
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   UnusedFrameLong: LongInt;
+{$IFNDEF HD}
   CursorPos: TPoint;
+{$ENDIF}
 begin
   if Shift = [ssLeft] then
   begin

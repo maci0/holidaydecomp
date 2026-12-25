@@ -22,12 +22,12 @@ export function retail(m: Machine): Machine | null {
       break;
     case "actor-slot-lifecycle":
       if (m.notes) {
-        m.notes[4] = "The slot search sets the loop variable to the end when it finds a slot (ANIM.PAS:231).";
+        m.notes[4] = "The slot search sets the loop variable to the end when it finds a slot (ANIM.PAS:232).";
       }
       break;
     case "plane-landing":
       if (m.notes) {
-        m.notes[5] = "The actor slot layout is checked at compile time (EREIGN.PAS:1244).";
+        m.notes[5] = "The actor slot layout is checked at compile time (EREIGN.PAS:1245).";
       }
       break;
     case "road-traffic-step":

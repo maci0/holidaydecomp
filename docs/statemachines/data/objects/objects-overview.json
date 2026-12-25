@@ -186,14 +186,14 @@
       "to": "actor-slot-lifecycle",
       "event": "to-actor-slot-lifecycle",
       "doc": "Enter Animated actor slot.",
-      "src": "ANIM.PAS:222"
+      "src": "ANIM.PAS:223"
     },
     {
       "from": "actor-slot-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Animated actor slot finished its step.",
-      "src": "ANIM.PAS:222"
+      "src": "ANIM.PAS:223"
     }
   ],
   "notes": [

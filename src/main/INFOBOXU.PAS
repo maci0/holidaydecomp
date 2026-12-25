@@ -187,14 +187,13 @@ type
 
 var
   InfoTables: TInfoBoxTableView absolute MAP.InfoBoxTables;
+  BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
+  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
+  ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
+  BuildingPrices: GFX.PBuildingPriceTable absolute MAP.BuildingPricesPtr;
 
 { ADDRESS: MAIN 0x0007014b }
 procedure TInfobox2.DrawInfoBoxTextRow(RowIndex: ShortInt);
-type
-  TInfoBoxDisplayRules = GFX.TByteIndexedPlacementRules;
-  PInfoBoxDisplayRules = ^TInfoBoxDisplayRules;
-  TInfoBoxPriceTable = GFX.TByteIndexedBuildingPrices;
-  PInfoBoxPriceTable = ^TInfoBoxPriceTable;
 const
   LeadingTextAlignmentColumn = 0;
   TrailingTextAlignmentColumn = 1;
@@ -210,7 +209,7 @@ begin
         ValueText := BuildingLongNamesPtr^[Kind]
       else
 {$ENDIF}
-      case Integer(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].ClassID) of
+      case Integer(BytePlacementRules^[Kind].ClassID) of
         0, 1, 2: ValueText := BuildingLongNamesPtr^[Kind] + '   ' + IntToStr(Building^.Age) + '_*';
       else
         ValueText := BuildingLongNamesPtr^[Kind];
@@ -240,20 +239,20 @@ begin
       ValueText := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[SelectedPoint.TileX,
           SelectedPoint.TileY]];
     4: ValueText := GFX.FormatScaledInteger(Money);
-    5: ValueText := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Kind].MaintenanceCost);
+    5: ValueText := GFX.FormatScaledInteger(ByteBuildingPrices^[Kind].MaintenanceCost);
     6:
       ValueText := IntToStr(CountOrPercent) + '/' +
-        IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
+        IntToStr(BytePlacementRules^[Kind].Capacity);
     7:
       ValueText :=
-        IntToStr(LongInt(CountOrPercent) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity div 100) +
-        '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
+        IntToStr(LongInt(CountOrPercent) * BytePlacementRules^[Kind].Capacity div 100) +
+        '/' + IntToStr(BytePlacementRules^[Kind].Capacity);
     8: ValueText := GFX.FormatScaledInteger(Building^.Fee div 4);
     9:
       with Building^ do
       begin
         ValueText := GFX.FormatScaledHundredths((Price * 100 div 30) div
-          PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
+          BytePlacementRules^[Kind].Capacity);
         TextPairs^[9, 0] :=
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
@@ -353,9 +352,6 @@ end;
 
 { ADDRESS: MAIN 0x00070c00 }
 procedure TInfobox2.DrawInfoGroupFooter(Group: ShortInt);
-type
-  TInfoFooterRules = GFX.TByteIndexedPlacementRules;
-  PInfoFooterRules = ^TInfoFooterRules;
 begin
   with InfoTables.GroupLayouts^[Group] do
     case Group of
@@ -368,7 +364,7 @@ begin
         with Building^ do
           {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
-            FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
+            FormatScaledHundredths((Price * 100 div 30) div BytePlacementRules^[Kind].Capacity) + ' ' +
               MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
     end;
 end;
@@ -728,7 +724,7 @@ begin
       begin
         { The rule and mode tables are indexed unchecked, as in the native code; their extents are not recovered. }
         DisplayMode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
-          GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID];
+          PlacementRules^[Kind].ClassID];
         if Kind <> ConstructionSiteTileKind then
         begin
 {$IFDEF HD}
@@ -1042,11 +1038,11 @@ begin
   with Building^ do
     case Action of
       0: DATEN.RepairBuilding(Building, ActiveCompany);
-      1: if DATEN.ClassCategories[GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID] = 0 then
+      1: if DATEN.ClassCategories[PlacementRules^[Kind].ClassID] = 0 then
            Fee := DATEN.StepFeeDown(Fee)
          else
            Price := DATEN.StepPriceDown(Price);
-      2: if DATEN.ClassCategories[GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID] = 0 then
+      2: if DATEN.ClassCategories[PlacementRules^[Kind].ClassID] = 0 then
            Fee := DATEN.StepFeeUp(Fee)
          else
            Price := DATEN.StepPriceUp(Price, Kind);
@@ -1056,9 +1052,6 @@ end;
 
 { ADDRESS: MAIN 0x000724d6 }
 procedure TInfobox2.DispatchInfoBoxAction(Action: ShortInt);
-type
-  TInfoBoxActionRules = GFX.TByteIndexedPlacementRules;
-  PInfoBoxActionRules = ^TInfoBoxActionRules;
 var
   UnusedFrameBytes: array[0..7] of Byte;
 begin
@@ -1083,7 +1076,7 @@ begin
       end;
     1:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[Building^.Kind].ClassID] = 0 then
+        if DATEN.ClassCategories[BytePlacementRules^[Building^.Kind].ClassID] = 0 then
           with Building^ do Fee := DATEN.StepFeeDown(Fee)
         else
           with Building^ do Price := DATEN.StepPriceDown(Price);
@@ -1091,7 +1084,7 @@ begin
       end;
     2:
       begin
-        if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[Building^.Kind].ClassID] = 0 then
+        if DATEN.ClassCategories[BytePlacementRules^[Building^.Kind].ClassID] = 0 then
           with Building^ do Fee := DATEN.StepFeeUp(Fee)
         else
           with Building^ do Price := DATEN.StepPriceUp(Price, Kind);
@@ -1101,12 +1094,12 @@ begin
       with Building^ do
         if MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
         begin
-          if GFX.PBuildingPriceTable(BuildingPricesPtr)^[Self.Kind].BasePrice <= 10 then
+          if BuildingPrices^[Self.Kind].BasePrice <= 10 then
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[Self.Kind].RevenueRate * 2, 0, TileY, TileX)
+              BuildingPrices^[Self.Kind].RevenueRate * 2, 0, TileY, TileX)
           else
             {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[Self.Kind].BasePrice div 4, 0, TileY, TileX);
+              BuildingPrices^[Self.Kind].BasePrice div 4, 0, TileY, TileX);
           RedrawInfoBox;
         end;
     3:

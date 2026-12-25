@@ -1545,16 +1545,19 @@ end;
 
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow(Sender: TObject);
+{$IFNDEF HD_WIN32}
 var
   SavedTag: Pointer;
+  BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
+{$ENDIF}
 begin
 {$IFDEF HD_WIN32}
   ProcessStartupMessages;
 {$ELSE}
-  SavedTag := PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag;
-  PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := nil;
+  SavedTag := PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag;
+  PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := nil;
   Application.ProcessMessages;
-  PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := SavedTag;
+  PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := SavedTag;
 {$ENDIF}
   DARSTELL.RenderFullMapView;
 end;
@@ -1653,17 +1656,20 @@ var
 
   { ADDRESS: MAIN 0x00042daa }
   procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
+{$IFNDEF HD_WIN32}
   var
     SavedTag: Pointer;
+    BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
+{$ENDIF}
   begin
     MAP.MainMenuItemIndex := ModeIndex;
 {$IFDEF HD_WIN32}
     ProcessStartupMessages;
 {$ELSE}
-    SavedTag := PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag;
-    PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := nil;
+    SavedTag := PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag;
+    PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := nil;
     Application.ProcessMessages;
-    PStartupTimerTagView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag := SavedTag;
+    PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := SavedTag;
 {$ENDIF}
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
   end;

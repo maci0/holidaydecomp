@@ -51,6 +51,7 @@ uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUM
 var
   SignedSlots: ANIM.PSignedActorSlots absolute MAP.Slots;
   CoordinateFrameBanks: ANIM.PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
+  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
@@ -394,11 +395,11 @@ begin
                   PreviewInvalid := False;
             end;
     end;
-    for ScanX := 0 to Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1 do
-      for ScanY := 0 to Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1 do
+    for ScanX := 0 to Word(Footprints^[PreviewKind].Width) - 1 do
+      for ScanY := 0 to Word(Footprints^[PreviewKind].Height) - 1 do
       begin
         SlotIndex := ScanY + 1 +
-          Integer(Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) * Word(ScanX));
+          Integer(Word(Footprints^[PreviewKind].Height) * Word(ScanX));
         case MAP.ActiveMapToolMode of
           MapToolDemolish, MapToolSabotage:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
@@ -442,8 +443,8 @@ begin
 {$IFDEF HD_WIN32}
               Exit;
 {$ELSE}
-              ScanX := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1;
-              ScanY := Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1;
+              ScanX := Word(Footprints^[PreviewKind].Width) - 1;
+              ScanY := Word(Footprints^[PreviewKind].Height) - 1;
 {$ENDIF}
             end;
         else

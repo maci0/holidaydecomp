@@ -165,6 +165,7 @@ var
   SpriteMetrics: PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
   CoordinateFrameBanks: PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
   CompactActorFrames: PAnimationFrames absolute MAP.CompactActorFrameTablePtr;
+  TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: MAIN 0x00110002 }
 procedure ClearMissHolidayActorSpawned;
@@ -1400,7 +1401,7 @@ begin
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
-              DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(TileX,
+              TileRenderDefs^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
           else
             SpriteOrActorIndex :=
@@ -1496,8 +1497,8 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-              Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex +
-                Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
+              Draw.Pattern := TileRenderDefs^[Draw.Kind].FirstObjectIndex +
+                Frame mod TileRenderDefs^[Draw.Kind].FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> FlatTerrainSlopeKind) and
                 (Patterns^[Draw.Pattern].Behind = 1) then
               begin
@@ -1597,14 +1598,14 @@ begin
           begin
             Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-            Draw.Pattern := DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FirstObjectIndex +
-              Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].FramePeriod;
+            Draw.Pattern := TileRenderDefs^[Draw.Kind].FirstObjectIndex +
+              Frame mod TileRenderDefs^[Draw.Kind].FramePeriod;
             if (Patterns^[Draw.Pattern].Occlusion <> 1) and
               not ((Slots^[SpriteOrActorIndex].Kind >= 17) and (Slots^[SpriteOrActorIndex].Kind <= 22) and
                 (Patterns^[Draw.Pattern].Occlusion = 2)) then
             begin
               Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
-              Draw.Sheet := SmallInt(DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind].ObjectSheetIndex);
+              Draw.Sheet := SmallInt(TileRenderDefs^[Draw.Kind].ObjectSheetIndex);
               Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
               Draw.MaskX := Patterns^[Draw.Pattern].AndX;
               Draw.MaskY := Patterns^[Draw.Pattern].AndY;

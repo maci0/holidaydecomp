@@ -42,7 +42,7 @@
     {
       "from": "closed",
       "to": "open",
-      "src": "UEMAP2.PAS:1932",
+      "src": "UEMAP2.PAS:1934",
       "doc": "Center and clamp the overview scroll position, synchronize the controls and reveal the window.",
       "event": "open",
       "calls": [

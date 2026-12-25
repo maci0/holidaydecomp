@@ -35,7 +35,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | open |  | Open | Center and clamp the overview scroll position, synchronize the controls and reveal the window. |  | `InitializeOverviewVerticalScroll` `InitializeOverviewHorizontalScroll` `SelectOverviewLayer(10)` `SyncOverviewScrollThumbs` `DrawOverviewCloseCaption` `PlaySoundEffect(13)` | [`UEMAP2.PAS:1932`](../../../../src/main/UEMAP2.PAS#L1932) |
+| 0 | Closed | open |  | Open | Center and clamp the overview scroll position, synchronize the controls and reveal the window. |  | `InitializeOverviewVerticalScroll` `InitializeOverviewHorizontalScroll` `SelectOverviewLayer(10)` `SyncOverviewScrollThumbs` `DrawOverviewCloseCaption` `PlaySoundEffect(13)` | [`UEMAP2.PAS:1934`](../../../../src/main/UEMAP2.PAS#L1934) |
 | 1 | Open | close | `inside` | Closed | Accept the close control release, hide the window, and bring the main map forward. |  | `CloseOverviewWindow` | [`UEMAP2.PAS:1544`](../../../../src/main/UEMAP2.PAS#L1544) |
 | 2 | Open | close | `!inside` | Open | Leave the overview visible when the close button is released outside its bounds. |  |  | [`UEMAP2.PAS:1543`](../../../../src/main/UEMAP2.PAS#L1543) |
 

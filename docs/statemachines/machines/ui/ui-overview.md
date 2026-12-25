@@ -77,7 +77,7 @@ stateDiagram-v2
 | 1 | Options | visit-midi-playlist |  | MIDI playlist | Dispatch the music toggle to the playlist player. |  |  | [`OPTIONEN.PAS:261`](../../../../src/main/OPTIONEN.PAS#L261) |
 | 2 | Credits | visit-bitmap-button |  | Bitmap button | Delegate a click to the common bitmap button protocol. |  |  | [`CREDIT.PAS:110`](../../../../src/main/CREDIT.PAS#L110) |
 | 3 | Main map | visit-info-box |  | Info box | Open tile information at the map cursor. |  |  | [`SCHIRM.PAS:892`](../../../../src/main/SCHIRM.PAS#L892) |
-| 4 | Info box | visit-building-overview |  | Building overview | Open the overview from information-box action 8. |  |  | [`INFOBOXU.PAS:1123`](../../../../src/main/INFOBOXU.PAS#L1123) |
+| 4 | Info box | visit-building-overview |  | Building overview | Open the overview from information-box action 8. |  |  | [`INFOBOXU.PAS:1116`](../../../../src/main/INFOBOXU.PAS#L1116) |
 | 5 | Main map | visit-options |  | Options | Open Options and acquire control of other windows. |  |  | [`OPTIONEN.PAS:577`](../../../../src/main/OPTIONEN.PAS#L577) |
 | 6 | Options | visit-high-scores |  | High scores | Open high scores from Options. |  |  | [`OPTIONEN.PAS:242`](../../../../src/main/OPTIONEN.PAS#L242) |
 | 7 | Options | visit-credits |  | Credits | Create the credits panel from Options. |  |  | [`OPTIONEN.PAS:254`](../../../../src/main/OPTIONEN.PAS#L254) |
@@ -85,7 +85,7 @@ stateDiagram-v2
 | 9 | Main map | visit-compass |  | Compass | Expand the compass using the selected main toggle. |  |  | [`SCHIRM.PAS:164`](../../../../src/main/SCHIRM.PAS#L164) |
 | 10 | Main map | visit-vertical-scrollbar |  | Vertical scrollbar | Dispatch a left press to the vertical map scrollbar. |  |  | [`SCHIRM.PAS:562`](../../../../src/main/SCHIRM.PAS#L562) |
 | 11 | Main map | visit-common-text |  | Common text | Load the shared caption and hint resources. |  |  | [`COMMONTX.PAS:76`](../../../../src/main/COMMONTX.PAS#L76) |
-| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1665`](../../../../src/main/SCHIRM.PAS#L1665) |
+| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1671`](../../../../src/main/SCHIRM.PAS#L1671) |
 | 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1207`](../../../../src/main/SCHIRM.PAS#L1207) |
 
 ## Events

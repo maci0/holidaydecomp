@@ -80,8 +80,11 @@ type
   TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
   { Byte-indexed access views; allocation still uses the TAllocated* tables. }
   TByteIndexedFootprints = array[0..255] of TFootprintView;
+  PByteIndexedFootprints = ^TByteIndexedFootprints;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
+  PByteIndexedBuildingPrices = ^TByteIndexedBuildingPrices;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
+  PByteIndexedPlacementRules = ^TByteIndexedPlacementRules;
   TBuildingSpritePosition = packed record
     Height: SmallInt;
     case Byte of

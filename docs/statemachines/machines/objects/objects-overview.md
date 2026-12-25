@@ -65,8 +65,8 @@ stateDiagram-v2
 | 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:346`](../../../../src/main/SABOTAGE.PAS#L346) |
 | 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:665`](../../../../src/main/SABOTAGE.PAS#L665) |
 | 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch (German build) finished its step. |  |  | [`SABOTAGE.PAS:665`](../../../../src/main/SABOTAGE.PAS#L665) |
-| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:222`](../../../../src/main/ANIM.PAS#L222) |
-| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:222`](../../../../src/main/ANIM.PAS#L222) |
+| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:223`](../../../../src/main/ANIM.PAS#L223) |
+| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:223`](../../../../src/main/ANIM.PAS#L223) |
 
 ## Events
 

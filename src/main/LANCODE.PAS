@@ -1385,7 +1385,6 @@ function TLanCoder.CodePlace(Kind, Place: Integer): Integer;
 var
   I, J: Integer;
 begin
-  Result := Place;
   for I := 0 to PlaceCount - 1 do
     if Bit(Context(cxPlace, [Kind, I]), Place = FPlaces[Kind, I]) then
     begin

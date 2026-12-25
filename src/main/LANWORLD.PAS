@@ -166,6 +166,8 @@ var
   FirstHead: PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
   SecondHead: PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
+  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
+  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
 { The visible figures as they stand on a map that faces north. Turning the map works out the place on the tile and the
   picture of some kinds, so those are left out. }
@@ -233,7 +235,7 @@ end;
 procedure CaptureRules(var Rules: TWorldRules);
 begin
   Rules.Prices := GFX.PBuildingPriceTable(BuildingPricesPtr)^;
-  Rules.Buildings := GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^;
+  Rules.Buildings := PlacementRules^;
   Rules.Finance := FinanceTerms;
   Rules.RaiseToOne := TerrainRaiseToOneCost;
   Rules.RaiseAboveOne := TerrainRaiseAboveOneCost;
@@ -258,7 +260,7 @@ begin
   Result := False;
   if (Rules.CurrencyFactor < 1) or (Rules.CurrencyFactor > LargestCurrencyFactor) or (Rules.StatisticsDivisor < 1) then Exit;
   for Kind := 0 to LastBuildingKind do
-    with GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind] do
+    with PlacementRules^[Kind] do
       if (Rules.Buildings[Kind].ClassID <> ClassID) or
         (Rules.Buildings[Kind].BuildChoiceExclusionCode <> BuildChoiceExclusionCode) or
         (Rules.Buildings[Kind].TerrainPlacementRule <> TerrainPlacementRule) or
@@ -275,7 +277,7 @@ end;
 procedure ApplyRules(const Rules: TWorldRules);
 begin
   GFX.PBuildingPriceTable(BuildingPricesPtr)^ := Rules.Prices;
-  GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^ := Rules.Buildings;
+  PlacementRules^ := Rules.Buildings;
   FinanceTerms := Rules.Finance;
   TerrainRaiseToOneCost := Rules.RaiseToOne;
   TerrainRaiseAboveOneCost := Rules.RaiseAboveOne;
@@ -436,7 +438,7 @@ var
   procedure Check(Kind: Byte);
   begin
     if (Kind <= LastBuildingKind) and
-      (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) then
+      (PlacementRules^[Kind].BuildChoiceExclusionCode = 1) then
       Menu.RemoveBuildMenuChoice(Kind);
   end;
 
@@ -749,7 +751,7 @@ begin
       not (Ord(New[lgStructure][ChangedCells[I]]) in DATEN.TerrainDisplayStructureKinds) then Continue;
     { The dust of a building covers all of it. }
     if (Old = ConstructionSiteTileKind) or (TileVisualVariantMap^[X, Y] mod
-      GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Old].VariantSpan = 0) then
+      Footprints^[Old].VariantSpan = 0) then
     begin
       ANIM.ClearTileActorsAndSpawnDemolition(Y, X);
       Dust := True;
@@ -818,7 +820,7 @@ var
   begin
     Result := (Kind >= 0) and (Kind <= LastBuildingKind);
     if Result then
-      with GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Kind] do
+      with Footprints^[Kind] do
         Result := (Width > 0) and (Height > 0) and (FramePeriod > 0) and (VariantSpan > 0);
   end;
 
@@ -838,7 +840,7 @@ var
     if Kind <> 255 then
     begin
       if not ValidBuilding(Kind) then Exit;
-      Period := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Kind].FramePeriod;
+      Period := Footprints^[Kind].FramePeriod;
     end;
     if (Ground < FirstRoadTerrainKind) or (Ground >= FirstBridgeSpanTerrainKind) then
     begin
@@ -861,7 +863,7 @@ var
     begin
       if (X > LastMapTileIndex) or (Y > LastMapTileIndex) or not ValidBuilding(Kind) then Exit;
       if (Grids^.Structure[X, Y] <> Kind) or (Coverage^[X, Y] <> 0) then Exit;
-      ClassId := GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID;
+      ClassId := PlacementRules^[Kind].ClassID;
       if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
       ClassId := ClassCategories[ClassId];
       if Second then Result := (ClassId in [1, 2]) and (Count >= 0) and (Count <= 255)
@@ -967,8 +969,8 @@ begin
       for I := 0 to Integer(Header^.PlacementCount) - 1 do
       begin
         if not ValidBuilding(PlacementData^[I].Kind) then Exit;
-        Width := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PlacementData^[I].Kind].Width;
-        Height := GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PlacementData^[I].Kind].Height;
+        Width := Footprints^[PlacementData^[I].Kind].Width;
+        Height := Footprints^[PlacementData^[I].Kind].Height;
         if (Integer(PlacementData^[I].X) + Width - 1 > LastMapTileIndex) or
           (Integer(PlacementData^[I].Y) + Height - 1 > LastMapTileIndex) then Exit;
         for X := PlacementData^[I].X to Integer(PlacementData^[I].X) + Width - 1 do
@@ -991,11 +993,11 @@ begin
           end
           else if not (Kind in DATEN.TerrainDisplayStructureKinds) then
           begin
-            ClassId := GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].ClassID;
+            ClassId := PlacementRules^[Kind].ClassID;
             if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
             if ClassCategories[ClassId] in [0, 1, 2] then
             begin
-              with GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Kind] do
+              with Footprints^[Kind] do
               begin
                 CellOffset := Grids^.Variant[X, Y] mod VariantSpan;
                 OriginX := X - (CellOffset mod Width);

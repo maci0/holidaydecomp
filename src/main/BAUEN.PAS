@@ -14,8 +14,6 @@ type
   end;
   TActorByteTable = array[2..384] of Byte;
   PActorByteTable = ^TActorByteTable;
-  TBuildingEventPriceTable = GFX.TByteIndexedBuildingPrices;
-  PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TBuildStepCounters = packed record
     UnreadPrefix: array[0..1] of Byte;
     SeedAttempts: Byte;
@@ -29,8 +27,6 @@ type
   end;
   TActorBuildStepCounters = array[2..257] of TBuildStepCounters;
   PActorBuildStepCounters = ^TActorBuildStepCounters;
-  TBuildSearchBudgetTable = GFX.TByteIndexedFootprints;
-  PBuildSearchBudgetTable = ^TBuildSearchBudgetTable;
 procedure InitializeActorBuildSeeds;
 {$IFDEF ENGLISH}
 procedure SetScenario10BuildingChoiceCount;
@@ -100,7 +96,9 @@ var
   ChosenBuildings: PActorByteTable absolute MAP.AIChosenBuildingTablePtr;
   BuildStepCounters: PActorBuildStepCounters absolute MAP.AIBuildStepStateTablePtr;
   BuildingChoiceRules: PBuildingChoiceRuleTable absolute MAP.AIBuildingRulesTablePtr;
-  BuildFootprints: PBuildSearchBudgetTable absolute MAP.TileRenderDefinitionsPtr;
+  BuildFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
+  BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
+  ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
   AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;
 
@@ -237,20 +235,17 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001503a6 }
 function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;
-type
-  TBuildingChoiceAttributeTable = GFX.TByteIndexedPlacementRules;
-  PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
     ((BuildingChoiceRules^[RuleIndex].RequiredBaseScore = 255) or
       (BuildingChoiceRules^[RuleIndex].RequiredBaseScore =
-        Word(PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].BaseScore.Value))) and
+        Word(BytePlacementRules^[BuildingKind].BaseScore.Value))) and
     ((BuildingChoiceRules^[RuleIndex].AllowedClass1 = 255) or
       (BuildingChoiceRules^[RuleIndex].AllowedClass1 =
-        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID) or
+        BytePlacementRules^[BuildingKind].ClassID) or
       (BuildingChoiceRules^[RuleIndex].AllowedClass2 = 255) or
       (BuildingChoiceRules^[RuleIndex].AllowedClass2 =
-        PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[BuildingKind].ClassID)) and
+        BytePlacementRules^[BuildingKind].ClassID)) and
     ((BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = 255) or
       (BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = BuildingKind) or
       (BuildingChoiceRules^[RuleIndex].AllowedBuilding2 = 255) or
@@ -584,9 +579,6 @@ var
 
     { ADDRESS: MAIN 0x001511f7 }
     function MeetsActorBuildSiteRules: Boolean;
-    type
-      TConstructionRules = GFX.TByteIndexedPlacementRules;
-      PConstructionRules = ^TConstructionRules;
 
       { ADDRESS: MAIN 0x00151098 }
       function HasNearbyOwnedClass01Tile: Boolean;
@@ -606,8 +598,8 @@ var
           begin
             if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
               (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
-              ((SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
-                (SmallInt(PConstructionRules(BuildingAttributesPtr)^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
+              ((SmallInt(BytePlacementRules^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
+                (SmallInt(BytePlacementRules^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
             begin
               HasNearbyOwnedClass01Tile := True;
               MatchingTileFound := True;
@@ -625,7 +617,7 @@ var
           if GetCoarseMapValue(SiteX, SiteY) < 180 then
             MeetsActorBuildSiteRules := False;
       end;
-      case SmallInt(PConstructionRules(BuildingAttributesPtr)^[BuildingKind].ClassID) of
+      case SmallInt(BytePlacementRules^[BuildingKind].ClassID) of
         { kept: this label order is the native compare order; sorting the labels changes the generated code. }
         11, 9:
           if HasNearbyOwnedClass01Tile then
@@ -745,9 +737,6 @@ end;
 
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
-type
-  TBuildingLevelModes = GFX.TByteIndexedPlacementRules;
-  PBuildingLevelModes = ^TBuildingLevelModes;
 const
   SelectLevelHeight = 0;
   LevelFootprint = 1;
@@ -778,9 +767,9 @@ begin
       end;
     TargetHeight := (HighestHeight + LowestHeight) div 2;
     if (TargetHeight > 0) and (TargetHeight < 10) and
-      (((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
-        ((PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
-        (PBuildingLevelModes(BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2)) then
+      (((BytePlacementRules^[BuildingKind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
+        ((BytePlacementRules^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
+        (BytePlacementRules^[BuildingKind].TerrainPlacementRule = 2)) then
     begin
       LevelingState.TargetHeights[Actor] := TargetHeight;
       LevelingState.LevelingPhases[Actor] := LevelFootprint;
@@ -1266,11 +1255,6 @@ end;
 
 { ADDRESS: MAIN 0x00152ade }
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
-type
-  TConstructionCosts = GFX.TByteIndexedBuildingPrices;
-  PConstructionCosts = ^TConstructionCosts;
-  TConstructionRules = GFX.TByteIndexedPlacementRules;
-  PConstructionRules = ^TConstructionRules;
 var
   BestPercent: Integer;
   FirstChildHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
@@ -1284,11 +1268,11 @@ begin
   begin
     with FirstChild^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > ClassZeroCount * Fee then
-          if ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity < BestPercent then
+        if ByteBuildingPrices^[Kind].MaintenanceCost > ClassZeroCount * Fee then
+          if ClassZeroCount * 100 div BytePlacementRules^[Kind].Capacity < BestPercent then
           begin
             LongInt(SelectedCoord) := PackedPosition;
-            BestPercent := ClassZeroCount * 100 div PConstructionRules(BuildingAttributesPtr)^[Kind].Capacity;
+            BestPercent := ClassZeroCount * 100 div BytePlacementRules^[Kind].Capacity;
           end;
     FirstChild := FirstChild^.Next;
   end;
@@ -1297,9 +1281,9 @@ begin
   begin
     with SecondChild^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
-        if PConstructionCosts(BuildingPricesPtr)^[Kind].MaintenanceCost > AllocatedPercent * Price div 100 then
+        if ByteBuildingPrices^[Kind].MaintenanceCost > AllocatedPercent * Price div 100 then
           if AllocatedPercent < BestPercent then
-            if PConstructionRules(BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode <> 1 then
+            if BytePlacementRules^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
               LongInt(SelectedCoord) := PackedPosition;
               BestPercent := AllocatedPercent;
@@ -1369,13 +1353,13 @@ begin
               NormalizeMapPoint(LongInt(DemolitionTarget), BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> EmptyStructureTileKind then
-                if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
+                if ByteBuildingPrices^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
-                    PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].RevenueRate * 2, 0,
+                    ByteBuildingPrices^[BuildingKind].RevenueRate * 2, 0,
                     BuildingOrigin.Y, BuildingOrigin.X)
                 else
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
-                    PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,
+                    ByteBuildingPrices^[BuildingKind].BasePrice div 4, 0,
                     BuildingOrigin.Y, BuildingOrigin.X);
             end
             else
@@ -1572,9 +1556,6 @@ end;
 
 { ADDRESS: MAIN 0x0015388b }
 procedure InitializeBuildState;
-type
-  TConstructionRules = GFX.TAllocatedPlacementRuleTable;
-  PConstructionRules = ^TConstructionRules;
 var
   Actor, ChoiceCount, BuildingKind: Byte;
   RuleIndex: ShortInt;
@@ -1610,7 +1591,7 @@ begin
     ChoiceCount := 0;
     for BuildingKind := 0 to 126 do
       if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) and
-        (PConstructionRules(BuildingAttributesPtr)^[BuildingKind].BuildChoiceExclusionCode = 0) then
+        (BytePlacementRules^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
         Inc(ChoiceCount);
         AIQueuePtrs.BuildingChoiceBuckets^[RuleIndex, ChoiceCount] := BuildingKind;

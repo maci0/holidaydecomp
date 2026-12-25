@@ -51,7 +51,7 @@
     {
       "from": "plan",
       "to": "wait",
-      "src": "BAUEN.PAS:1351",
+      "src": "BAUEN.PAS:1335",
       "doc": "A company in loan trouble usually waits instead of building.",
       "event": "tick",
       "guard": "!bankrupt && loanTrouble && randomRoll >= 1",
@@ -62,7 +62,7 @@
     {
       "from": "plan",
       "to": "redevelop",
-      "src": "BAUEN.PAS:1348",
+      "src": "BAUEN.PAS:1332",
       "doc": "A zero roll chooses redevelopment after the loan check.",
       "event": "tick",
       "guard": "!bankrupt && randomRoll == 0",
@@ -73,7 +73,7 @@
     {
       "from": "plan",
       "to": "build",
-      "src": "BAUEN.PAS:1354",
+      "src": "BAUEN.PAS:1338",
       "doc": "Without loan trouble the normal nonzero roll returns to building.",
       "event": "tick",
       "guard": "!bankrupt && !loanTrouble && randomRoll >= 1",
@@ -84,7 +84,7 @@
     {
       "from": "wait",
       "to": "wait",
-      "src": "BAUEN.PAS:1396",
+      "src": "BAUEN.PAS:1380",
       "doc": "Count one more wait step for this actor.",
       "event": "tick",
       "guard": "!bankrupt && waitTicks < 10",
@@ -95,7 +95,7 @@
     {
       "from": "wait",
       "to": "plan",
-      "src": "BAUEN.PAS:1397",
+      "src": "BAUEN.PAS:1381",
       "doc": "The eleventh wait step sends the company back to planning.",
       "event": "tick",
       "guard": "!bankrupt && waitTicks >= 10",
@@ -106,7 +106,7 @@
     {
       "from": "redevelop",
       "to": "redevelop",
-      "src": "BAUEN.PAS:1362",
+      "src": "BAUEN.PAS:1346",
       "doc": "Wait until the redevelopment scan is due.",
       "event": "tick",
       "guard": "!bankrupt && redevelopmentTicks < 1",
@@ -117,7 +117,7 @@
     {
       "from": "redevelop",
       "to": "wait",
-      "src": "BAUEN.PAS:1390",
+      "src": "BAUEN.PAS:1374",
       "doc": "Wait if there is no eligible poorly performing property.",
       "event": "tick",
       "guard": "!bankrupt && redevelopmentTicks >= 1 && !eligible",
@@ -131,7 +131,7 @@
     {
       "from": "redevelop",
       "to": "plan",
-      "src": "BAUEN.PAS:1387",
+      "src": "BAUEN.PAS:1371",
       "doc": "Handle the target and return to planning. The action can be an auction attempt or demolition.",
       "event": "tick",
       "guard": "!bankrupt && redevelopmentTicks >= 1 && eligible",
@@ -146,7 +146,7 @@
     {
       "from": "build",
       "to": "build",
-      "src": "BAUEN.PAS:1340",
+      "src": "BAUEN.PAS:1324",
       "doc": "Keep the building task when its substate does not change the outer task.",
       "event": "tick",
       "guard": "!bankrupt && buildTask == 0",
@@ -157,7 +157,7 @@
     {
       "from": "build",
       "to": "plan",
-      "src": "BAUEN.PAS:1340",
+      "src": "BAUEN.PAS:1324",
       "doc": "Return to planning when the building step signals a planning handoff.",
       "event": "tick",
       "guard": "!bankrupt && buildTask == 2",
@@ -168,7 +168,7 @@
     {
       "from": "build",
       "to": "wait",
-      "src": "BAUEN.PAS:1340",
+      "src": "BAUEN.PAS:1324",
       "doc": "Wait when the building choice substate signals no available choice.",
       "event": "tick",
       "guard": "!bankrupt && buildTask == 4",
@@ -179,7 +179,7 @@
     {
       "from": "*",
       "to": "*",
-      "src": "BAUEN.PAS:1338",
+      "src": "BAUEN.PAS:1322",
       "doc": "Leave the task and its counters unchanged for a bankrupt company.",
       "event": "tick",
       "guard": "bankrupt"
