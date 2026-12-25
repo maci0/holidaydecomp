@@ -24,6 +24,7 @@ FUNCTIONS = (("SetMidiOutputVolume", 0x3B21, 142), ("UpdateMidiPlayback", 0x3BAF
 def _fixture():
     import decompile
     import gen_forms
+    from export_original import strip_features
     from optimize_executable import optimize
     from proj_lock import locked
     from rebrew.compiler.delphi16 import compile_ne
@@ -46,7 +47,7 @@ def _fixture():
         packaged = work / "PACK.EXE"
         optimize(result.exe_path, packaged, ROOT / "toolchain/W8LOSS.EXE", work / "optimizer")
         return (decompile.Image(result.exe_path), NeImage(packaged), result.map_path.read_text(),
-                (work / "MIDIPLAY.PAS").read_text(), (work / "BAUMENU.PAS").read_text())
+                *(strip_features((work / unit).read_text()) for unit in ("MIDIPLAY.PAS", "BAUMENU.PAS")))
 
 
 @unittest.skipUnless(

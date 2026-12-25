@@ -5276,3 +5276,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: `RecordActorSortEntry`, the parity sum in `ScreenPointToMapCell` and `CENTERED` no longer name registers.
 - Decided by: user request.
 - Verified: in the main checkout both editions build with matching hashes and 1267 routines from C, and the generator checks, `make docs-check`, the C lint and ruff pass. All 1352 tests pass with the change below.
+
+## 2026-12-25: the MIDI test reads the original's source
+
+- Reason: `tools/test_english_midi.py` failed since 0.27.0. It compares the German and English music procedures in the source, stopped at the first `{$ENDIF}` of the Win32 blocks added there, and counted `KeepMusicPlaying` from 0.28.0. CI skips it, because it needs local files.
+- Change: the test removes the added features with `strip_features` from `export_original.py` before it compares. Its assertions are unchanged.
+- Decided by: user request for a release, which needs passing tests.
+- Verified: the test passes, and so do all 1352 tests.
