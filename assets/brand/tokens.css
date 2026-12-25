@@ -15,12 +15,16 @@
   --sky-deep: #14609e;
   --coral-deep: #b8351a;
   --sun-deep: #8a5a00;
+  --muted: #3d5662;             /* secondary labels and placeholders: 7.1:1 on foam, 6.2:1 on sand */
 
   /* Roles */
   --action: var(--coral);       /* the one main action or the current item */
   --on-action: var(--ink);      /* never foam on coral: 2.8:1 */
+  --hover: var(--sun);          /* button and primary action hover on light grounds */
   --focus-on-light: var(--ink);
   --focus-on-dark: var(--sun);
+  --bar: 60px;                  /* shared sand top navigation bar height */
+  --stroke: 2px;                /* shared printed ink border width */
 
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-text: "Holiday Sans", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
