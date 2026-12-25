@@ -13,13 +13,13 @@ const
   TextAlignRight = 2;
 
 type
-  PByteValue = ^Byte;
-  PBytePointerSlot = ^PByteValue;
+  TByteBuffer = array[0..255] of Byte;
+  PByteBuffer = ^TByteBuffer;
 
   TCoordinateQueue = packed record
-    Values: PChar;
-    XCoordinates: PChar;
-    YCoordinates: PChar;
+    Values: PByteBuffer;
+    XCoordinates: PByteBuffer;
+    YCoordinates: PByteBuffer;
   end;
   PCoordinateQueue = ^TCoordinateQueue;
   TMonthName = string[15];
@@ -27,10 +27,6 @@ type
   PMonthNameTable = ^TMonthNameTable;
   TStatusMessageTable = array[1..31] of string;
   PStatusMessageTable = ^TStatusMessageTable;
-  TCoordinateQueuePointers = packed record
-    Values, XCoordinates, YCoordinates: Pointer;
-  end;
-  PCoordinateQueuePointers = ^TCoordinateQueuePointers;
   { NormalizeMapPoint divides by signed words at +6 and +10 (cdq/idiv).
     DARSTELL splits +6 and +8 into bytes in TTileRenderDefinitionView. }
   TMultiTileFootprintView = packed record
@@ -136,21 +132,21 @@ type
 
 function GetMappedCategoryName(ClassID: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
-procedure InitializeByteBuffer(var Buffer: PByteValue);
-function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
-function GetByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
-function RemoveByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
-function GetByteBufferCount(Buffer: PBytePointerSlot): Byte;
-procedure ClearByteBuffer(Buffer: PBytePointerSlot);
-procedure ReleaseByteBuffer(var Buffer: PByteValue);
-procedure WriteByteBuffer(var Stream: file; var Buffer: PByteValue);
-procedure ReadByteBuffer(var Stream: file; var Buffer: PByteValue);
+procedure InitializeByteBuffer(var Buffer: PByteBuffer);
+function AppendByteBufferEntry(var Buffer: PByteBuffer; Value: Byte): Byte;
+function GetByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
+function RemoveByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
+function GetByteBufferCount(var Buffer: PByteBuffer): Byte;
+procedure ClearByteBuffer(var Buffer: PByteBuffer);
+procedure ReleaseByteBuffer(var Buffer: PByteBuffer);
+procedure WriteByteBuffer(var Stream: file; var Buffer: PByteBuffer);
+procedure ReadByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
-function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
+function AppendCoordinateQueueEntry(var Queue: TCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;
-function GetCoordinateQueueCount(Queue: PCoordinateQueuePointers): Byte;
-procedure ClearCoordinateQueue(Queue: PCoordinateQueuePointers);
+function GetCoordinateQueueCount(var Queue: TCoordinateQueue): Byte;
+procedure ClearCoordinateQueue(var Queue: TCoordinateQueue);
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
 procedure WriteCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 procedure ReadCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
@@ -556,94 +552,94 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060ad2 }
-procedure InitializeByteBuffer(var Buffer: PByteValue);
+procedure InitializeByteBuffer(var Buffer: PByteBuffer);
 begin
-  GetMem(Buffer, SizeOf(string));
-  Buffer^ := 0;
+  GetMem(Buffer, SizeOf(TByteBuffer));
+  Buffer^[0] := 0;
 end;
 
 { ADDRESS: MAIN 0x00060af2 }
-function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
+function AppendByteBufferEntry(var Buffer: PByteBuffer; Value: Byte): Byte;
 begin
-  if Ord(Buffer[0]) < 254 then
+  if Buffer^[0] < 254 then
   begin
-    Inc(Buffer[0]);
-    Buffer[Ord(Buffer[0])] := Value;
-    AppendByteBufferEntry := Ord(Buffer[0]);
+    Inc(Buffer^[0]);
+    Buffer^[Buffer^[0]] := Value;
+    AppendByteBufferEntry := Buffer^[0];
   end
   else
     AppendByteBufferEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
-function GetByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
+function GetByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
 begin
-  if (GetByteBufferCount(@Buffer) >= Index) and (Index > 0) then
-    GetByteBufferEntry := Ord(PChar(Buffer)[Index])
+  if (GetByteBufferCount(Buffer) >= Index) and (Index > 0) then
+    GetByteBufferEntry := Buffer^[Index]
   else
     GetByteBufferEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060b76 }
-function RemoveByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
+function RemoveByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
 var
   Cursor: Byte;
 begin
-  if (GetByteBufferCount(@Buffer) >= Index) and (Index > 0) then
+  if (GetByteBufferCount(Buffer) >= Index) and (Index > 0) then
   begin
-    RemoveByteBufferEntry := Ord(PChar(Buffer)[Index]);
-    for Cursor := Index to GetByteBufferCount(@Buffer) - 1 do
-      PChar(Buffer)[Cursor] := PChar(Buffer)[Cursor + 1];
-    Dec(Buffer^);
+    RemoveByteBufferEntry := Buffer^[Index];
+    for Cursor := Index to GetByteBufferCount(Buffer) - 1 do
+      Buffer^[Cursor] := Buffer^[Cursor + 1];
+    Dec(Buffer^[0]);
   end
   else
     RemoveByteBufferEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060c01 }
-function GetByteBufferCount(Buffer: PBytePointerSlot): Byte;
+function GetByteBufferCount(var Buffer: PByteBuffer): Byte;
 begin
-  GetByteBufferCount := Buffer^^;
+  GetByteBufferCount := Buffer^[0];
 end;
 
 { ADDRESS: MAIN 0x00060c18 }
-procedure ClearByteBuffer(Buffer: PBytePointerSlot);
+procedure ClearByteBuffer(var Buffer: PByteBuffer);
 begin
-  Buffer^^ := 0;
+  Buffer^[0] := 0;
 end;
 
 { ADDRESS: MAIN 0x00060c29 }
-procedure ReleaseByteBuffer(var Buffer: PByteValue);
+procedure ReleaseByteBuffer(var Buffer: PByteBuffer);
 begin
-  FreeMem(Buffer, SizeOf(string));
+  FreeMem(Buffer, SizeOf(TByteBuffer));
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
-procedure WriteByteBuffer(var Stream: file; var Buffer: PByteValue);
+procedure WriteByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 begin
   {$I-}
-  BlockWrite(Stream, Buffer^, SizeOf(string));
+  BlockWrite(Stream, Buffer^, SizeOf(TByteBuffer));
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060c62 }
-procedure ReadByteBuffer(var Stream: file; var Buffer: PByteValue);
+procedure ReadByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 begin
   {$I-}
-  BlockRead(Stream, Buffer^, SizeOf(string));
+  BlockRead(Stream, Buffer^, SizeOf(TByteBuffer));
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060c82 }
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
 begin
-  InitializeByteBuffer(PBytePointerSlot(@Queue.Values)^);
-  InitializeByteBuffer(PBytePointerSlot(@Queue.XCoordinates)^);
-  InitializeByteBuffer(PBytePointerSlot(@Queue.YCoordinates)^);
+  InitializeByteBuffer(Queue.Values);
+  InitializeByteBuffer(Queue.XCoordinates);
+  InitializeByteBuffer(Queue.YCoordinates);
 end;
 
 { ADDRESS: MAIN 0x00060caf }
-function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
+function AppendCoordinateQueueEntry(var Queue: TCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
   Index: Byte;
 {$IFNDEF HD_WIN32}
@@ -652,9 +648,9 @@ var
 begin
   if {$IFDEF HD_WIN32}IsValidMapPoint(TileX, TileY){$ELSE}IsValidPackedMapPoint(PackedTile){$ENDIF} then
   begin
-    Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
-    if (Index <> 255) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(TileX)) = Index) and
-      (AppendByteBufferEntry(Queue^.YCoordinates, Chr(TileY)) = Index) then
+    Index := AppendByteBufferEntry(Queue.Values, Value);
+    if (Index <> 255) and (AppendByteBufferEntry(Queue.XCoordinates, Byte(TileX)) = Index) and
+      (AppendByteBufferEntry(Queue.YCoordinates, Byte(TileY)) = Index) then
       AppendCoordinateQueueEntry := Index
     else
       AppendCoordinateQueueEntry := 255;
@@ -666,9 +662,9 @@ end;
 { ADDRESS: MAIN 0x00060d20 }
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 begin
-  Point.X := GetByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index);
-  Point.Y := GetByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index);
-  GetCoordinateQueueEntry := GetByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
+  Point.X := GetByteBufferEntry(Queue.XCoordinates, Index);
+  Point.Y := GetByteBufferEntry(Queue.YCoordinates, Index);
+  GetCoordinateQueueEntry := GetByteBufferEntry(Queue.Values, Index);
 end;
 
 { ADDRESS: MAIN 0x00060d71 }
@@ -676,57 +672,57 @@ function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): B
 var
   EntryValue: Byte;
 begin
-  EntryValue := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
+  EntryValue := RemoveByteBufferEntry(Queue.Values, Index);
   if (EntryValue <> 255) and
-    (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> 255) and
-    (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> 255) then
+    (RemoveByteBufferEntry(Queue.YCoordinates, Index) <> 255) and
+    (RemoveByteBufferEntry(Queue.XCoordinates, Index) <> 255) then
     RemoveCoordinateQueueEntry := EntryValue
   else
     RemoveCoordinateQueueEntry := 255;
 end;
 
 { ADDRESS: MAIN 0x00060dcb }
-function GetCoordinateQueueCount(Queue: PCoordinateQueuePointers): Byte;
+function GetCoordinateQueueCount(var Queue: TCoordinateQueue): Byte;
 var
   Count: Byte;
 begin
-  Count := GetByteBufferCount(@Queue^.Values);
-  if (GetByteBufferCount(@Queue^.XCoordinates) = Count) and (GetByteBufferCount(@Queue^.YCoordinates) = Count) then
+  Count := GetByteBufferCount(Queue.Values);
+  if (GetByteBufferCount(Queue.XCoordinates) = Count) and (GetByteBufferCount(Queue.YCoordinates) = Count) then
     GetCoordinateQueueCount := Count
   else
     GetCoordinateQueueCount := 255;
 end;
 
 { ADDRESS: MAIN 0x00060e15 }
-procedure ClearCoordinateQueue(Queue: PCoordinateQueuePointers);
+procedure ClearCoordinateQueue(var Queue: TCoordinateQueue);
 begin
-  ClearByteBuffer(@Queue^.Values);
-  ClearByteBuffer(@Queue^.XCoordinates);
-  ClearByteBuffer(@Queue^.YCoordinates);
+  ClearByteBuffer(Queue.Values);
+  ClearByteBuffer(Queue.XCoordinates);
+  ClearByteBuffer(Queue.YCoordinates);
 end;
 
 { ADDRESS: MAIN 0x00060e42 }
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
 begin
-  ReleaseByteBuffer(PBytePointerSlot(@Queue.Values)^);
-  ReleaseByteBuffer(PBytePointerSlot(@Queue.XCoordinates)^);
-  ReleaseByteBuffer(PBytePointerSlot(@Queue.YCoordinates)^);
+  ReleaseByteBuffer(Queue.Values);
+  ReleaseByteBuffer(Queue.XCoordinates);
+  ReleaseByteBuffer(Queue.YCoordinates);
 end;
 
 { ADDRESS: MAIN 0x00060e6f }
 procedure WriteCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
-  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
-  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
-  WriteByteBuffer(StateFile, PBytePointerSlot(@Queue.YCoordinates)^);
+  WriteByteBuffer(StateFile, Queue.Values);
+  WriteByteBuffer(StateFile, Queue.XCoordinates);
+  WriteByteBuffer(StateFile, Queue.YCoordinates);
 end;
 
 { ADDRESS: MAIN 0x00060eab }
 procedure ReadCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
-  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.Values)^);
-  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.XCoordinates)^);
-  ReadByteBuffer(StateFile, PBytePointerSlot(@Queue.YCoordinates)^);
+  ReadByteBuffer(StateFile, Queue.Values);
+  ReadByteBuffer(StateFile, Queue.XCoordinates);
+  ReadByteBuffer(StateFile, Queue.YCoordinates);
 end;
 
 { ADDRESS: ENGLISH 0x0006204f }

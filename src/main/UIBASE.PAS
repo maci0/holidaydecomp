@@ -50,7 +50,6 @@ type
     constructor Initialize(BaseBitmapRef, OverlayBitmapRef: POwnedBitmapReference;
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
   end;
-  PBitmapToggle = ^TBitmapToggle;
   TBitmapToggle = object(TTextLabel)
     Selected: Byte;
     NormalBitmap, SelectedBitmap: POwnedBitmapReference;
@@ -83,7 +82,6 @@ type
     function HandlePointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot): Boolean;
     procedure InsertCharacter(CharacterCode: ShortInt);
   end;
-  PBitmapButton = ^TBitmapButton;
   TBitmapButton = object(TBitmapControl)
     Pressed: Byte;
     NormalBitmap, PressedBitmap: POwnedBitmapReference;
@@ -115,7 +113,6 @@ type
     function HandleMouseMove(MouseX, MouseY: Integer; Image: Pointer): Boolean;
     function HandleMouseUp(MouseX, MouseY: Integer; Image: Pointer): Boolean;
   end;
-  PBitmapList = ^TBitmapList;
   TBitmapList = object(TBitmapControl)
     BackgroundBitmap: POwnedBitmapReference;
     NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;

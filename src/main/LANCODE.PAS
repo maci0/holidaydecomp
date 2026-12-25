@@ -64,7 +64,6 @@ type
     SoundCount: Integer;
     Sounds: array[0..MaxTickSounds - 1] of TLanSound;
   end;
-  PLanTick = ^TLanTick;
   { What follows the ticks of a state message. }
   TLanReport = record
     Turn: Integer; { the number for the guest's actions, 0 while it may not act }

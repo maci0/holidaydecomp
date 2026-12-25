@@ -18,7 +18,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils;
 
 type
-  PCharPointerSlot = ^PChar;
   TTileKindView = packed record
     Kind: Byte;
   end;
