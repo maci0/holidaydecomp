@@ -78,6 +78,7 @@ modules:
       - install -Dm644 -t /app/share/applications io.github.maci0.HolidayIsland.desktop
       - install -Dm644 -t /app/share/metainfo io.github.maci0.HolidayIsland.metainfo.xml
       - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/io.github.maci0.HolidayIsland.png
+      - install -Dm644 icon.svg /app/share/icons/hicolor/scalable/apps/io.github.maci0.HolidayIsland.svg
     sources:
       - type: file
         path: holiday-island.sh
@@ -87,5 +88,7 @@ modules:
         path: io.github.maci0.HolidayIsland.metainfo.xml
       - type: file
         path: ../launcher/icon.png
+      - type: file
+        path: ../assets/brand/icon.svg
       - type: file
         path: ../dist/LAUNCHER.EXE

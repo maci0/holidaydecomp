@@ -7,8 +7,8 @@
   "kind": "lifecycle",
   "summary": "Mode button 1 creates a TPauseform, stops the island animation timer, disables the other windows and shows Pause1.BMP centred on screen. Any key or a click on the picture closes it again, restores the windows, deactivates mode button 1 and resumes the animation.",
   "sources": [
-    { "file": "src/main/PAUSE.PAS", "function": "ShowPauseWindow", "basis": "source" },
-    { "file": "src/main/PAUSE.PAS", "function": "ClosePauseWindow", "basis": "source" },
+    { "file": "src/main/PAUSE.PAS", "function": "TPauseform.ShowPauseWindow", "basis": "source" },
+    { "file": "src/main/PAUSE.PAS", "function": "TPauseform.ClosePauseWindow", "basis": "source" },
     { "file": "src/main/PAUSE.PAS", "function": "TPauseform.PausebildClick", "basis": "source" },
     { "file": "src/main/PAUSE.PAS", "function": "TPauseform.FormKeyDown", "basis": "source" },
     { "file": "src/main/PAUSE.PAS", "function": "TPauseform.FormClose", "basis": "source" },

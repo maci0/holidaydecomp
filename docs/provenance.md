@@ -1257,7 +1257,6 @@ Recovered 10:0002 through local views of existing storage and stock canvas/BitBl
 
 Recovered MENU 0BE9 (16 bytes) and 0123 (41 bytes), plus ABRECHNE 0829 (58 bytes), with complete retained-probe checks distinguishing excluded DS/call operands from literal constants, fields and stack cleanup. Both menu entry points remain unlinked in the ordinary build. Added no synthetic startup roots. Detailed scopes and commands are in findings.md.
 
-
 ## 2026-11-12 - withdraw the encoded coordinate binding
 
 The iterated-data report was cross-checked: native DS:$12C0 has coordinate pairs in the logical expansion and unrelated values in the encoded stream. Withdrew 10:0002's DataVal.Pair12AA alias and restored its stub pending G04's loader fix and regeneration of logical storage. Its complete-body code-generation receipt remains evidence, but it does not prove a valid data operand. Other retained procedures do not read the encoded coordinate table.
@@ -1277,7 +1276,6 @@ Recovered ABRECHNE 0A56 (181 bytes), 05D9 (83 bytes) and 0B0B (355 bytes). Full 
 ## 2026-11-12 - recover filtered totals and menu adjustment
 
 Recovered ABRECHNE 0660 (86 bytes), 00A2 (146 bytes), 0134 (158 bytes) and MENU 01B2 (131 bytes), with complete retained-probe comparisons and neighbor-relative global checks. The MENU change preserves its signed gate, mode order and two distinct LongInt fields. Scalar initialized-data flags were cross-checked individually against logical iteration expansion: $72 agrees at zero, but $71 differs (encoded 9 versus logical 0). No new body relies on the invalid $71 initializer.
-
 
 ## 2026-11-12 - restore near-return source bindings
 
@@ -5462,3 +5460,26 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Decided by: user request.
 - Verified: `make atlas-check` (44 tests), `make docs-check` and `biome lint --error-on-warnings` on the site's source.
 - Not verified: Firefox, Safari and real phones.
+
+## 2026-12-25: 16-bit HD edition removed
+
+- Reason: the user no longer needs it; the 32-bit HD game has all of its features.
+- Change: `make hd` and the edition's launcher entries and documentation are gone. A saved 16-bit HD choice now selects the 32-bit HD game.
+- Kept: `./build.sh hd` and its Pascal code, because `c_build.py --check --edition hd` compares the C with that build.
+- Decided by: user request.
+- Verified: the launcher, build script and build input tests pass.
+
+## 2026-12-25: 32-bit HD renamed to Plus
+
+- Reason: the edition adds LAN play, both languages and terrain fixes, not only HD.
+- Change: `HOLIDAY32HD.EXE` is `HOLIDAYPLUS.EXE`, the window title is "Holiday Island Plus", and the installer and Python launcher call the edition `plus` (was `hd32`). The launcher replaces the old program in installed games. `HOLHD.INI` and the `HD` defines keep their names.
+- Decided by: user request.
+- Verified: `make win32` (retail builds byte-identical first) and `launcher/build.sh` with its checks; a free-data install reached the new-island screen under Wine.
+
+## 2026-12-25: unified brand, redesigned launchers, and launcher performance
+
+- Reason: the user asked to redesign the launcher, brand assets, and README graphics, eliminate launcher input lag and startup stalls, and unify the design language across the launchers, atlas, free-data browser, and brand graphics.
+- Change: added the shared brand assets, tokens, and `docs/brand.md` (`assets/brand/`, `tools/brand/`, framed status graphics in `tools/gen_status_graphics.py`, README header, Flatpak icon/metainfo). Replaced the Windows launcher UI with a custom software-drawn boarding-pass window (`launcher/PAINT.PAS`, `FLAT.PAS`, `WORK.PAS`, `MAINWIN.PAS`, `mark.txt`, `wordmark.txt`, `scene.jpg`) moving disk/network probes to background threads, and updated `launcher/holiday.py` with loaded Barlow Condensed/Holiday Sans fonts and matching paper/lagoon/coral styling. Preserved `/guest=` lobby handoff and default 2x scale from `main`.
+- Decided by: user request.
+- Verified: `launcher/build.sh` (`LAUNCHCHECK.exe`), 17 Python launcher tests, matched old-vs-new benchmark (`final2.json`: startup CPU 18-34% of old, 0 ms post-visible freeze, click medians 3.3-11.4 ms), 100/150/200% EN/DE and 1024x768 visual checks, and status-graphics checks.
+- Not verified: real Windows 10/11 hardware and screen readers.

@@ -106,7 +106,7 @@
       "from": "collapsed",
       "to": "visible",
       "doc": "Draw the requested caption at the bounded anchor and expand the hint.",
-      "src": "HELP.PAS:83",
+      "src": "HELP.PAS:84",
       "event": "request-hint",
       "actions": [
         "kind = requested"
@@ -135,7 +135,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Keep the displayed caption and position when its kind is unchanged.",
-      "src": "HELP.PAS:86",
+      "src": "HELP.PAS:87",
       "event": "request-hint",
       "guard": "kind == requested"
     },
@@ -143,7 +143,7 @@
       "from": "visible",
       "to": "collapsed",
       "doc": "Set the hint control height to zero.",
-      "src": "HELP.PAS:92",
+      "src": "HELP.PAS:93",
       "event": "collapse-hint"
     },
     {

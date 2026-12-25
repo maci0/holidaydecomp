@@ -12,11 +12,12 @@ work=$(mktemp -d build/launcher.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 wavemix=${FREE_DATA:-../holiday-free-data}/runtime/build32.sh
 if [ ! -f dist/WAVEMIX.DLL ] && [ -f "$wavemix" ]; then "$wavemix" dist; fi
-for program in HOLIDAY32HD.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
+for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     [ -f "dist/$program" ] || { echo "dist/$program is missing. Run make win32 first." >&2; exit 1; }
     cp "dist/$program" "$work/"
 done
-cp launcher/*.PAS launcher/*.DPR launcher/LAUNCHER.rc launcher/tunnel.sh launcher/clipboard.py launcher/launcher.ico launcher/banner.jpg launcher/*.TTF "$work/"
+cp launcher/*.PAS launcher/*.DPR launcher/LAUNCHER.rc launcher/LAUNCHER.manifest launcher/tunnel.sh launcher/clipboard.py launcher/launcher.ico \
+    launcher/scene.jpg launcher/mark.txt launcher/wordmark.txt launcher/*.TTF "$work/"
 i686-w64-mingw32-windres -J rc -O res -i "$work/LAUNCHER.rc" -o "$work/LAUNCHER.RES" -I "$work"
 cd "$work"
 for program in *.DPR; do

@@ -54,16 +54,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Check | automatic | `lanMatch != 0` | LAN outcome (experimental) | LAN match: the shared outcome logic decides instead. |  | `DecideLanOutcome` `LANGAME.ShowLanOutcome` | [`ABRECHNE.PAS:387`](../../../../src/main/ABRECHNE.PAS#L387) |
-| 1 | LAN outcome (experimental) | automatic |  | Game continues | Exit after the LAN decision. |  |  | [`ABRECHNE.PAS:397`](../../../../src/main/ABRECHNE.PAS#L397) |
-| 2 | Check | automatic | `lanMatch == 0 && decided == 0` | Win test | Retail path: the scenario was not won before. |  |  | [`ABRECHNE.PAS:400`](../../../../src/main/ABRECHNE.PAS#L400) |
-| 3 | Check | automatic | `lanMatch == 0 && decided != 0` | Game continues | Already won: nothing to check. |  |  | [`ABRECHNE.PAS:400`](../../../../src/main/ABRECHNE.PAS#L400) |
-| 4 | Win test | automatic | `won != 0 && scoreEligible != 0` | Record high score | Won and eligible for the high score list. | `decided = 1`<br>`highScoreRecorded = 1` | `HasPlayerWonScenario` `DATEN.ComputePlayerRatingScore` `HIGHSCOR.RecordCurrentHighScore` | [`ABRECHNE.PAS:404`](../../../../src/main/ABRECHNE.PAS#L404) |
-| 5 | Win test | automatic | `won != 0 && scoreEligible == 0` | Ending movie | Won without high score eligibility. | `decided = 1`<br>`highScoreRecorded = 0` |  | [`ABRECHNE.PAS:414`](../../../../src/main/ABRECHNE.PAS#L414) |
-| 6 | Record high score | automatic |  | Ending movie | Play the winning ending. |  | `SCHLUSS.ShowGameOutcomeMovie` | [`ABRECHNE.PAS:417`](../../../../src/main/ABRECHNE.PAS#L417) |
-| 7 | Win test | automatic | `won == 0 && lost != 0` | Ending movie | Lost: decided stays 0, no score. | `decided = 0`<br>`highScoreRecorded = 0` | `HasPlayerLostScenario` `SCHLUSS.ShowGameOutcomeMovie` | [`ABRECHNE.PAS:419`](../../../../src/main/ABRECHNE.PAS#L419) |
-| 8 | Win test | automatic | `won == 0 && lost == 0` | Game continues | Neither won nor lost this year. |  |  | [`ABRECHNE.PAS:419`](../../../../src/main/ABRECHNE.PAS#L419) |
-| 9 | Ending movie | automatic |  | Outcome shown | The ending screen owns the game from here. |  |  | [`ABRECHNE.PAS:424`](../../../../src/main/ABRECHNE.PAS#L424) |
+| 0 | Check | automatic | `lanMatch != 0` | LAN outcome (experimental) | LAN match: the shared outcome logic decides instead. |  | `DecideLanOutcome` `LANGAME.ShowLanOutcome` | [`ABRECHNE.PAS:396`](../../../../src/main/ABRECHNE.PAS#L396) |
+| 1 | LAN outcome (experimental) | automatic |  | Game continues | Exit after the LAN decision. |  |  | [`ABRECHNE.PAS:406`](../../../../src/main/ABRECHNE.PAS#L406) |
+| 2 | Check | automatic | `lanMatch == 0 && decided == 0` | Win test | Retail path: the scenario was not won before. |  |  | [`ABRECHNE.PAS:409`](../../../../src/main/ABRECHNE.PAS#L409) |
+| 3 | Check | automatic | `lanMatch == 0 && decided != 0` | Game continues | Already won: nothing to check. |  |  | [`ABRECHNE.PAS:409`](../../../../src/main/ABRECHNE.PAS#L409) |
+| 4 | Win test | automatic | `won != 0 && scoreEligible != 0` | Record high score | Won and eligible for the high score list. | `decided = 1`<br>`highScoreRecorded = 1` | `HasPlayerWonScenario` `DATEN.ComputePlayerRatingScore` `HIGHSCOR.RecordCurrentHighScore` | [`ABRECHNE.PAS:413`](../../../../src/main/ABRECHNE.PAS#L413) |
+| 5 | Win test | automatic | `won != 0 && scoreEligible == 0` | Ending movie | Won without high score eligibility. | `decided = 1`<br>`highScoreRecorded = 0` |  | [`ABRECHNE.PAS:423`](../../../../src/main/ABRECHNE.PAS#L423) |
+| 6 | Record high score | automatic |  | Ending movie | Play the winning ending. |  | `SCHLUSS.ShowGameOutcomeMovie` | [`ABRECHNE.PAS:426`](../../../../src/main/ABRECHNE.PAS#L426) |
+| 7 | Win test | automatic | `won == 0 && lost != 0` | Ending movie | Lost: decided stays 0, no score. | `decided = 0`<br>`highScoreRecorded = 0` | `HasPlayerLostScenario` `SCHLUSS.ShowGameOutcomeMovie` | [`ABRECHNE.PAS:428`](../../../../src/main/ABRECHNE.PAS#L428) |
+| 8 | Win test | automatic | `won == 0 && lost == 0` | Game continues | Neither won nor lost this year. |  |  | [`ABRECHNE.PAS:428`](../../../../src/main/ABRECHNE.PAS#L428) |
+| 9 | Ending movie | automatic |  | Outcome shown | The ending screen owns the game from here. |  |  | [`ABRECHNE.PAS:433`](../../../../src/main/ABRECHNE.PAS#L433) |
 
 ## Variables
 
@@ -87,7 +87,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:273): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. ENGLISH adds 8..13.
-- Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:315): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and ENGLISH 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].
+- Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:282): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. ENGLISH adds 8..13.
+- Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:324): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and ENGLISH 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].
 - Scenario 0 (free play) wins only in 2056; its loss is bankruptcy.
 - The LAN branch is MULTIPLAYER only (experimental).

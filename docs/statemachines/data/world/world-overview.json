@@ -87,7 +87,7 @@
     {
       "from": "entry-points",
       "to": "terrain-generation",
-      "src": "GFX.PAS:1875",
+      "src": "GFX.PAS:1874",
       "doc": "Terrain setup runs during map initialization.",
       "event": "initialize-terrain",
       "calls": [
@@ -97,7 +97,7 @@
     {
       "from": "entry-points",
       "to": "map-tool-dispatch-en",
-      "src": "SCHIRM.PAS:949",
+      "src": "SCHIRM.PAS:957",
       "doc": "World tools are applied from the main map interaction.",
       "event": "apply-map-tool",
       "calls": [
@@ -107,7 +107,7 @@
     {
       "from": "entry-points",
       "to": "ai-planning",
-      "src": "ABRECHNE.PAS:2019",
+      "src": "ABRECHNE.PAS:2027",
       "doc": "The accounting phase can advance one computer opponent.",
       "event": "run-ai-task",
       "calls": [
@@ -127,21 +127,21 @@
     {
       "from": "terrain-generation",
       "to": "entry-points",
-      "src": "GFX.PAS:1875",
+      "src": "GFX.PAS:1874",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "map-tool-dispatch-en",
       "to": "entry-points",
-      "src": "SCHIRM.PAS:949",
+      "src": "SCHIRM.PAS:957",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "ai-planning",
       "to": "entry-points",
-      "src": "ABRECHNE.PAS:2019",
+      "src": "ABRECHNE.PAS:2027",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -226,7 +226,7 @@
     }
   ],
   "notes": [
-    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1748 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program."
+    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1731 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program."
   ],
   "parent": "holiday-island",
   "level": 1,

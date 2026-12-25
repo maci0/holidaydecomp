@@ -43,15 +43,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Idle | left-press | `hit == 1` | Repeat | Step by -1 and arm animation-based repeat for the pressed region. | `timerTag = 1` | `StepVerticalMapScrollbar(-1)` | [`SCHIRM.PAS:633`](../../../../src/main/SCHIRM.PAS#L633) |
-| 1 | Idle | left-press | `hit == 2` | Repeat | Step by -16 and arm animation-based repeat for the pressed region. | `timerTag = 2` | `StepVerticalMapScrollbar(-16)` | [`SCHIRM.PAS:648`](../../../../src/main/SCHIRM.PAS#L648) |
-| 2 | Idle | left-press | `hit == 3` | Repeat | Step by 16 and arm animation-based repeat for the pressed region. | `timerTag = 3` | `StepVerticalMapScrollbar(16)` | [`SCHIRM.PAS:654`](../../../../src/main/SCHIRM.PAS#L654) |
-| 3 | Idle | left-press | `hit == 4` | Repeat | Step by 1 and arm animation-based repeat for the pressed region. | `timerTag = 4` | `StepVerticalMapScrollbar(1)` | [`SCHIRM.PAS:643`](../../../../src/main/SCHIRM.PAS#L643) |
-| 4 | Idle | left-press | `hit == 5` | Dragging | Grab the thumb and retain the pointer offset within it. |  |  | [`SCHIRM.PAS:659`](../../../../src/main/SCHIRM.PAS#L659) |
-| 5 | Dragging | pointer-move | `leftHeld && interior && !hd` | Dragging | Apply the retail movement derived from the change in thumb offset. |  | `StepVerticalMapScrollbar` | [`SCHIRM.PAS:681`](../../../../src/main/SCHIRM.PAS#L681) |
-| 6 | Dragging | pointer-move | `leftHeld && hd` | Dragging | Apply the HD drag calculation to the current pointer position. |  | `HDDragDelta` `StepVerticalMapScrollbar` | [`SCHIRM.PAS:671`](../../../../src/main/SCHIRM.PAS#L671) |
-| 7 | Dragging | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:710`](../../../../src/main/SCHIRM.PAS#L710) |
-| 8 | Repeat | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:710`](../../../../src/main/SCHIRM.PAS#L710) |
+| 0 | Idle | left-press | `hit == 1` | Repeat | Step by -1 and arm animation-based repeat for the pressed region. | `timerTag = 1` | `StepVerticalMapScrollbar(-1)` | [`SCHIRM.PAS:641`](../../../../src/main/SCHIRM.PAS#L641) |
+| 1 | Idle | left-press | `hit == 2` | Repeat | Step by -16 and arm animation-based repeat for the pressed region. | `timerTag = 2` | `StepVerticalMapScrollbar(-16)` | [`SCHIRM.PAS:656`](../../../../src/main/SCHIRM.PAS#L656) |
+| 2 | Idle | left-press | `hit == 3` | Repeat | Step by 16 and arm animation-based repeat for the pressed region. | `timerTag = 3` | `StepVerticalMapScrollbar(16)` | [`SCHIRM.PAS:662`](../../../../src/main/SCHIRM.PAS#L662) |
+| 3 | Idle | left-press | `hit == 4` | Repeat | Step by 1 and arm animation-based repeat for the pressed region. | `timerTag = 4` | `StepVerticalMapScrollbar(1)` | [`SCHIRM.PAS:651`](../../../../src/main/SCHIRM.PAS#L651) |
+| 4 | Idle | left-press | `hit == 5` | Dragging | Grab the thumb and retain the pointer offset within it. |  |  | [`SCHIRM.PAS:667`](../../../../src/main/SCHIRM.PAS#L667) |
+| 5 | Dragging | pointer-move | `leftHeld && interior && !hd` | Dragging | Apply the retail movement derived from the change in thumb offset. |  | `StepVerticalMapScrollbar` | [`SCHIRM.PAS:689`](../../../../src/main/SCHIRM.PAS#L689) |
+| 6 | Dragging | pointer-move | `leftHeld && hd` | Dragging | Apply the HD drag calculation to the current pointer position. |  | `HDDragDelta` `StepVerticalMapScrollbar` | [`SCHIRM.PAS:679`](../../../../src/main/SCHIRM.PAS#L679) |
+| 7 | Dragging | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:718`](../../../../src/main/SCHIRM.PAS#L718) |
+| 8 | Repeat | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:718`](../../../../src/main/SCHIRM.PAS#L718) |
 
 ## Events
 

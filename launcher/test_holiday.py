@@ -21,10 +21,9 @@ class LaunchArgumentsTest(unittest.TestCase):
                                                          map_scale="2×"), [])
 
     def test_bilingual_versions_keep_one_executable_for_all_languages(self):
-        for version in ("hd", "hd32"):
-            for language in launch.LANGUAGES:
-                with self.subTest(version=version, language=language):
-                    self.assertEqual(launch.variant_for(version, language), version)
+        for language in launch.LANGUAGES:
+            with self.subTest(language=language):
+                self.assertEqual(launch.variant_for("plus", language), "plus")
 
     def test_win32_classic_has_one_executable_for_each_language_and_no_options(self):
         for language, variant, executable in (("Deutsch", "german32", "HOLIDAY32.EXE"),
@@ -37,12 +36,12 @@ class LaunchArgumentsTest(unittest.TestCase):
                 self.assertEqual(launch.launch_arguments(build, language, "bad size", "2×", True, True), [])
 
     def test_lan_host_uses_hd_arguments(self):
-        args = launch.launch_arguments(launch.BUILDS["hd32"], "Deutsch", "3840×2160", "2×", True, True,
+        args = launch.launch_arguments(launch.BUILDS["plus"], "Deutsch", "3840×2160", "2×", True, True,
                                        mode=launch.HOST_LAN)
         self.assertEqual(args, ["/de", "/size=3840x2160", "/scale=2", "/mapscale=2", "/fixes", "/skipintro", "/host"])
 
     def test_lan_guest_uses_local_hd_settings_and_validates_the_address(self):
-        build = launch.BUILDS["hd32"]
+        build = launch.BUILDS["plus"]
         for skip_intro in (False, True):
             with self.subTest(skip_intro=skip_intro):
                 args = launch.launch_arguments(build, "English", "2560×1440", "2×", False, skip_intro,
@@ -58,31 +57,28 @@ class LaunchArgumentsTest(unittest.TestCase):
     def test_hd_arguments_and_native_defaults(self):
         self.assertEqual(launch.DEFAULT_SCALE, "2×")
         self.assertEqual(launch.DEFAULT_MAP_SCALE, "2×")
-        for variant in ("hd", "hd32"):
-            with self.subTest(variant=variant):
-                build = launch.BUILDS[variant]
-                self.assertEqual(launch.launch_arguments(build, "Deutsch", "1600 x 1000", "2×", False, True),
-                                 ["/de", "/size=1600x1000", "/scale=2", "/mapscale=2", "/original", "/skipintro"])
-                self.assertEqual(launch.launch_arguments(build, "Saved language", "Game default", "2×",
-                                                         True, False), ["/scale=2", "/mapscale=2", "/fixes"])
-                self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
-                                                         map_scale="1×"),
-                                 ["/en", "/size=640x480", "/scale=1", "/mapscale=1", "/fixes"])
-                self.assertEqual(launch.launch_arguments(build, "Ask on startup", "1920X1080", "2×", True, False),
-                                 ["/lang", "/size=1920x1080", "/scale=2", "/mapscale=2", "/fixes"])
-                self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
-                                                         map_scale="2×"),
-                                 ["/en", "/size=640x480", "/scale=1", "/mapscale=2", "/fixes"])
+        build = launch.BUILDS["plus"]
+        self.assertEqual(launch.launch_arguments(build, "Deutsch", "1600 x 1000", "2×", False, True),
+                         ["/de", "/size=1600x1000", "/scale=2", "/mapscale=2", "/original", "/skipintro"])
+        self.assertEqual(launch.launch_arguments(build, "Saved language", "Game default", "2×",
+                                                 True, False), ["/scale=2", "/mapscale=2", "/fixes"])
+        self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
+                                                 map_scale="1×"),
+                         ["/en", "/size=640x480", "/scale=1", "/mapscale=1", "/fixes"])
+        self.assertEqual(launch.launch_arguments(build, "Ask on startup", "1920X1080", "2×", True, False),
+                         ["/lang", "/size=1920x1080", "/scale=2", "/mapscale=2", "/fixes"])
+        self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
+                                                 map_scale="2×"),
+                         ["/en", "/size=640x480", "/scale=1", "/mapscale=2", "/fixes"])
 
     def test_hd_large_presets_and_custom_windows(self):
-        for variant in ("hd", "hd32"):
-            for size in ("2560×1440", "3440×1440", "3840×2160", "4567×2049", "7680×4320", "8192×4320", "2160×8192"):
-                with self.subTest(variant=variant, size=size):
-                    args = launch.launch_arguments(launch.BUILDS[variant], "English", size, "2×", True, False)
-                    self.assertEqual(args, ["/en", f"/size={size.replace('×', 'x')}", "/scale=2", "/mapscale=2", "/fixes"])
+        for size in ("2560×1440", "3440×1440", "3840×2160", "4567×2049", "7680×4320", "8192×4320", "2160×8192"):
+            with self.subTest(size=size):
+                args = launch.launch_arguments(launch.BUILDS["plus"], "English", size, "2×", True, False)
+                self.assertEqual(args, ["/en", f"/size={size.replace('×', 'x')}", "/scale=2", "/mapscale=2", "/fixes"])
 
     def test_invalid_hd_dimensions_and_scale(self):
-        build = launch.BUILDS["hd32"]
+        build = launch.BUILDS["plus"]
         for invalid in ("1920", "-640x480", "６４０×４８０", "639x480", "640x479", "8193x480", "640x8193"):
             with self.subTest(size=invalid), self.assertRaises(ValueError):
                 launch.launch_arguments(build, "English", invalid, "1×", True, False)
@@ -96,16 +92,16 @@ class InstallationTest(unittest.TestCase):
     def test_original_text_selects_a_separate_free_installation(self):
         for pack in ("free", "rgb", "original"):
             with self.subTest(pack=pack):
-                base = f"hd32-{pack}"
-                self.assertEqual(launch.installation_name("hd32", pack, False), base)
-                self.assertEqual(launch.installation_name("hd32", pack, True),
+                base = f"plus-{pack}"
+                self.assertEqual(launch.installation_name("plus", pack, False), base)
+                self.assertEqual(launch.installation_name("plus", pack, True),
                                  base if pack == "original" else f"{base}-text")
 
-    def test_prefers_an_installed_16_bit_build(self):
+    def test_prefers_the_installed_hd_build(self):
         with tempfile.TemporaryDirectory() as directory:
             play = Path(directory)
-            self.assertEqual(launch.default_profile(play), ("hd", "rgb"))
-            for variant, pack in (("english32", "original"), ("hd32", "rgb"), ("english", "original"), ("hd", "rgb")):
+            self.assertEqual(launch.default_profile(play), ("plus", "rgb"))
+            for variant, pack in (("english32", "original"), ("english", "original"), ("plus", "rgb")):
                 with self.subTest(variant=variant, pack=pack):
                     folder = play / f"{variant}-{pack}"
                     folder.mkdir()
@@ -145,7 +141,7 @@ class InstallationTest(unittest.TestCase):
 @unittest.skipUnless(sys.platform == "linux", "Docker Wine 8 requires Linux")
 class Wine8Test(unittest.TestCase):
     def test_auth_and_writable_game_paths_are_scoped_to_the_launch(self):
-        exe = Path('/tmp/Holiday Island, "HD"/HOLIDAYHD.EXE')
+        exe = Path('/tmp/Holiday Island, "HD"/HOLIDAYE.EXE')
         response = CompletedProcess(["xauth"], 0, "0100 0001 61\n", "")
         with patch.dict(launch.os.environ, {"DISPLAY": ":99.0", "XDG_RUNTIME_DIR": "/run/user/1234"}), \
                 patch.object(Path, "is_socket", return_value=True), \
@@ -167,11 +163,11 @@ class Wine8Test(unittest.TestCase):
         self.assertIn("type=bind,source=/tmp/.X11-unix/X99,target=/tmp/.X11-unix/X99,readonly", command)
         self.assertIn('type=bind,"source=/run/user/1234/pulse/native",target=/tmp/holiday-pulse,readonly', command)
         self.assertIn("PULSE_SERVER=unix:/tmp/holiday-pulse", command)
-        self.assertEqual(command[-3:], ["/game/HOLIDAYHD.EXE", "/en", "/skipintro"])
+        self.assertEqual(command[-3:], ["/game/HOLIDAYE.EXE", "/en", "/skipintro"])
         self.assertEqual(popen.call_args.kwargs, {"cwd": exe.parent, "stdin": launch.subprocess.PIPE})
 
     def test_missing_local_display_or_cookie_stops_before_docker(self):
-        exe = Path("/tmp/holiday/HOLIDAYHD.EXE")
+        exe = Path("/tmp/holiday/HOLIDAYE.EXE")
         with patch.object(launch.subprocess, "Popen") as popen:
             with patch.dict(launch.os.environ, {"DISPLAY": "localhost:10"}), \
                     self.assertRaisesRegex(ValueError, "local X11"):

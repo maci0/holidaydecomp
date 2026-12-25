@@ -1,413 +1,2213 @@
 unit FLAT;
-{ The launcher's buttons, frames and font, in the colors of the state machine atlas (tools/fsm-atlas). }
+{ The launcher's look: colors, letters, the boarding pass and what can be clicked on it.
+
+  Positions are in units: the window has 1200 x 648 of them, each Zoom pixels wide. }
 
 interface
 
-uses Windows, Messages, Classes, Graphics, Controls, Forms, StdCtrls;
+uses Windows, Messages, Classes, Graphics, Controls, Forms, StdCtrls, PAINT;
 
 const
-  clBack = TColor($2B2005);
-  clStrip = TColor($372A08);
-  clPanel = TColor($42330C);
-  clHover = TColor($564413);
-  clLine = TColor($5A4818);
-  clEdge = TColor($806F2F);
-  clText = TColor($DEF4FF);
-  clSoft = TColor($E4E6CF);
-  clMuted = TColor($B6B58D);
-  clOff = TColor($908C6C);
-  clGold = TColor($3CBFFF);
-  clGoldLight = TColor($7EDCFF);
-  clGoldInk = TColor($302406);
-  clChosen = TColor($2E392D);
+  ikInk = $05202B;
+  ikDeep = $0B3A4C;
+  ikLagoon = $12B5B0;
+  ikLagoonDeep = $0A6E74;
+  ikSun = $FFBF3C;
+  ikCoral = $FF6B4A;
+  ikCoralDeep = $B8351A;
+  ikSand = $FFF1D2;
+  ikSandDeep = $F3E4C2; { disabled paper }
+  ikFoam = $FFFFFF;
+  ikSoft = $3D5662; { muted labels and placeholders, shared --muted }
+  ikLine = $9B8F74; { muted border for disabled controls }
+
+  { Top navigation bar and the boarding pass. Its stub hangs below the perforation. }
+  HeaderHigh = 60;
+  PassLeft = 40;
+  PassTop = 94;
+  Perforation = 480;
+  PassBottom = 612;
+  NarrowPass = 468;
+  WidePass = 760;
+  Padding = 28;
+  FieldHigh = 38;
+
+  WM_SHOW_ = WM_USER + 10;
 
 type
-  TFlatKind = (fkPlain, fkPrimary, fkTab, fkChoice, fkCheck, fkDrop);
-  TFlat = class(TCustomControl)
+  TStyle = (tsTitle, tsValue, tsTab, tsButton, tsSection, tsText, tsStrong, tsSmall);
+  TPoster = class;
+  { A part of the poster that takes clicks and keys. It is no window: with Wine, showing and hiding windows took longer than
+    drawing the page. }
+  TItem = class(TComponent)
   private
-    FHover, FChecked: Boolean;
-    procedure SetChecked(Value: Boolean);
-    procedure CMMouseEnter(var Msg: TMessage); message CM_MOUSEENTER;
-    procedure CMMouseLeave(var Msg: TMessage); message CM_MOUSELEAVE;
-    procedure CMDialogKey(var Msg: TCMDialogKey); message CM_DIALOGKEY;
-    procedure CMRepaint(var Msg: TMessage); message CM_TEXTCHANGED;
-    procedure CMEnabled(var Msg: TMessage); message CM_ENABLEDCHANGED;
-    procedure WMSetFocus(var Msg: TWMSetFocus); message WM_SETFOCUS;
-    procedure WMKillFocus(var Msg: TWMKillFocus); message WM_KILLFOCUS;
+    FPoster: TPoster;
+    FBounds: TRect; { in pixels }
+    FVisible, FEnabled, FHover: Boolean;
+    FCaption: string;
+    FOnClick: TNotifyEvent;
+    procedure SetVisible(Value: Boolean);
+    procedure SetEnabled(Value: Boolean);
+    procedure SetCaption(const Value: string);
   protected
-    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
-    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
-    procedure Paint; override;
+    procedure Draw; virtual; abstract; { on Desk, which has the stage at its place }
+    procedure Stale; { it looks different now }
+    procedure Press(X, Y: Integer); virtual; { the left button goes down on it }
+    procedure Slide(X, Y: Integer); virtual; { the mouse moves on it, or anywhere while the button is down }
+    procedure Release(X, Y: Integer); virtual;
+    procedure Leave; virtual; { the mouse is no longer on it }
+    procedure Scroll(Rows: Integer); virtual;
+    function UseKey(Key: Word): Boolean; virtual; { False if it has no use for it }
+    procedure Click; virtual;
+    procedure SetBounds(Left, Top, Right, Bottom: Integer);
+  public
+    X, Y, W, H: Double; { in units }
+    constructor Create(AOwner: TComponent); override; { AOwner is the TPoster }
+    { Moves it when these or Zoom have changed. }
+    procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); virtual;
+    function CanFocus: Boolean;
+    function Focused: Boolean;
+    procedure SetFocus;
+    property Visible: Boolean read FVisible write SetVisible;
+    property Enabled: Boolean read FEnabled write SetEnabled;
+    property Caption: string read FCaption write SetCaption;
+    property Hover: Boolean read FHover;
+    property OnClick: TNotifyEvent read FOnClick write FOnClick;
+  end;
+  TFlatKind = (fkTab, fkLang, fkStub, fkPlain, fkQuiet, fkChoice, fkCheck, fkDrop, fkPick);
+  TSegment = (sgSingle, sgLeft, sgMiddle, sgRight);
+  TFlat = class(TItem)
+  private
+    FDown, FChecked: Boolean;
+    FDetail, FCode: string;
+    FPercent: Integer;
+    procedure SetChecked(Value: Boolean);
+    procedure SetDetail(const Value: string);
+    procedure SetCode(const Value: string);
+    procedure SetPercent(Value: Integer);
+    procedure DrawStub;
+  protected
+    procedure Draw; override;
+    procedure Press(X, Y: Integer); override;
+    procedure Release(X, Y: Integer); override;
+    function UseKey(Key: Word): Boolean; override;
   public
     Kind: TFlatKind;
+    Segment: TSegment;
     constructor Create(AOwner: TComponent); override;
+    procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); override;
     property Checked: Boolean read FChecked write SetChecked;
-    property Caption;
-    property Font;
-    property OnClick;
+    property Detail: string read FDetail write SetDetail; { a second, smaller text }
+    property Code: string read FCode write SetCode; { in the bars on a stub }
+    property Percent: Integer read FPercent write SetPercent; { done of a stub's work, or -1 }
   end;
-  { A rounded field around an edit or a list, gold while that has the focus. }
-  TFrameBox = class(TCustomControl)
+  TRollKind = (rkMenu, rkRows, rkTalk);
+  { A list: a menu below a button, the lobbies on the network, or the chat, whose lines it wraps. }
+  TRoll = class(TItem)
   private
-    procedure CMFocusChanged(var Msg: TCMFocusChanged); message CM_FOCUSCHANGED;
+    FItems: TStringList; { a second column follows a tab }
+    FLines: TStringList; { of a chat }
+    FTop, FSelected: Integer; { FTop is the first row shown }
+    FDragging: Boolean;
+    FOnPick: TNotifyEvent;
+    procedure Change(Top, Selected: Integer);
+    function Count: Integer;
+    function Rows: Integer;
+    function RowAt(X, Y: Integer): Integer;
+    procedure Wrap(const Text: string);
+    procedure Drag(Y: Integer);
   protected
-    procedure Paint; override;
-  end;
-  { Its frame shows the focus, so Windows' dotted rectangle stays away. }
-  TPlainList = class(TListBox)
-  private
-    procedure CNDrawItem(var Msg: TWMDrawItem); message CN_DRAWITEM;
-  end;
-  TProgress = class(TGraphicControl)
-  private
-    FPercent: Integer;
-    procedure SetPercent(Value: Integer);
-  protected
-    procedure Paint; override;
+    procedure Draw; override;
+    procedure Press(X, Y: Integer); override;
+    procedure Slide(X, Y: Integer); override;
+    procedure Release(X, Y: Integer); override;
+    procedure Leave; override;
+    procedure Scroll(Rows: Integer); override;
+    function UseKey(Key: Word): Boolean; override;
   public
-    property Percent: Integer read FPercent write SetPercent;
+    Kind: TRollKind;
+    RowHigh: Double;
+    Checked: Integer; { the current choice of a menu }
+    Action: string; { what a click on a row does }
+    Cue: string; { shown while there are no rows }
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+    procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); override;
+    { Keeps the selected row if its text is still there. }
+    procedure SetItems(List: TStrings);
+    procedure Add(const Text: string);
+    procedure Clear;
+    procedure Choose(Row: Integer);
+    property Items: TStringList read FItems;
+    property Selected: Integer read FSelected;
+    { Sender is nil when a menu is left without a choice. }
+    property OnPick: TNotifyEvent read FOnPick write FOnPick;
+  end;
+  { A line of text. The one with the focus is edited in the window's only native control; a path shows its last folder
+    otherwise. }
+  TField = class(TItem)
+  private
+    FText: string;
+    FOnChange, FOnEnter: TNotifyEvent;
+    procedure SetText(const Value: string);
+  protected
+    procedure Draw; override;
+    function UseKey(Key: Word): Boolean; override;
+  public
+    MaxLength: Integer;
+    Path: Boolean;
+    Whole: Boolean; { a click selects all of it }
+    Cue: string; { an example for an empty field }
+    property Text: string read FText write SetText; { does not call OnChange }
+    property OnChange: TNotifyEvent read FOnChange write FOnChange; { by the player }
+    property OnEnter: TNotifyEvent read FOnEnter write FOnEnter;
+  end;
+  TEditor = class(TEdit)
+  private
+    FLoading: Boolean;
+  protected
+    procedure Change; override;
+    procedure Click; override;
+  public
+    Field: TField;
+  end;
+  { The window. It draws itself: Compose brings the page to Stage, the items go on Desk above a copy of it, and only what
+    then differs from the window is shown, once for each message. }
+  TPoster = class(TForm)
+  private
+    FItems: TList; { in the order of the Tab key }
+    FFocus, FHeld, FOver: TItem;
+    FEditor: TEditor;
+    FShown: TSheet; { what the window has }
+    FAreas, FChanges: array[0..7] of TRect; { what to draw again, and what then was different }
+    FAreaCount, FChangeCount, FPasses: Integer;
+    FPageStale: Boolean; { Compose has something new }
+    FAsked: Boolean; { WM_SHOW_ is on its way }
+    FPainted: Boolean;
+    FMouse: TPoint;
+    FInside, FTracking: Boolean; { the mouse is in the window, and Windows tells when it leaves }
+    procedure Mark(const Area: TRect);
+    procedure AskToShow;
+    procedure Render;
+    procedure Track;
+    procedure StopEditing;
+    procedure Edit(Field: TField);
+    procedure Step(Forward_: Boolean);
+    procedure LeaveMenu;
+    function GetFocus: TItem;
+    procedure SetFocus_(Item: TItem);
+    procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
+    procedure WMEraseBkgnd(var Msg: TMessage); message WM_ERASEBKGND;
+    procedure WMMouseLeave(var Msg: TMessage); message $02A3;
+    procedure WMActivate(var Msg: TWMActivate); message WM_ACTIVATE;
+    procedure WMShow(var Msg: TMessage); message WM_SHOW_;
+    procedure CMDialogKey(var Msg: TCMDialogKey); message CM_DIALOGKEY;
+  protected
+    PageArea: TRect; { the part that Compose draws, in pixels }
+    Opened: TRoll; { the menu that is open, or nil }
+    Opener: TItem; { its button }
+    procedure Compose; virtual; abstract;
+    { The page is out of date. It is drawn at the end of the message. }
+    procedure Redraw;
+    { Shows what has changed. }
+    procedure Present;
+    { Takes the sheets for a new size. }
+    procedure Resized(Width, Height: Integer);
+    { Item comes before Next for the Tab key. }
+    procedure Reorder(Item, Next: TItem);
+    function UseKey(Key: Word): Boolean; virtual;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+    function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
+    property Focus: TItem read GetFocus write SetFocus_;
+  public
+    constructor CreateNew(AOwner: TComponent; Dummy: Integer = 0); override;
+    destructor Destroy; override;
+    { The visible item at a pixel, or nil. }
+    function ItemAt(X, Y: Integer): TItem;
+    property Passes: Integer read FPasses; { how often the window has been drawn }
+  end;
+  { Prepares the picture while the window is being created: it is the longest work of the start. }
+  TPainter = class(TThread)
+  private
+    FWidth, FHeight: Integer;
+  protected
+    procedure Execute; override;
+  public
+    Scene: TSheet; { with the title }
+    Boards: array[Boolean] of TSheet; { with an empty pass, narrow or wide }
+    Error: string;
+    constructor Create(Width, Height: Integer);
+    { Waits and hands the three over. Raises Exception. }
+    procedure Finish;
   end;
 
-{ A font height that does not depend on the screen's dots per inch, as the window does not either. }
-function FontHeight(Points: Integer): Integer;
-{ Registers the font inside the program and returns its name, or '' if Windows refuses it. }
+var
+  Zoom: Double = 1;
+  Stage, Desk: TSheet; { the page, and the page with its items }
+  { The focus is shown once the keyboard is used. }
+  Keyboard: Boolean;
+
+function Px(Units: Double): Integer;
+{ Registers the font of the text fields and returns its name, or '' if the system refuses it. }
 function LoadFont: string;
+function TextHeight(Style: TStyle): Integer; { in pixels, for a text field }
+function TextWide(Style: TStyle; const Text: string): Double;
+{ Text that does not fit gets dots at its end, or in the middle of a path. }
+function Fitting(Style: TStyle; const Text: string; W: Double; Path: Boolean = False): string;
+{ One line, W wide if W > 0. Y is its top. }
+procedure PrintLine(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y: Double; const Text: string; W: Double = 0; Path: Boolean = False);
+{ Wraps the text and returns the height it took, at most Lines lines. }
+function PrintBox(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y, W: Double; const Text: string; Lines: Integer = 99): Double;
+{ The largest title that fits. }
+procedure PrintTitle(Sheet: TSheet; Ink: TInk; X, Y, W: Double; const Text: string);
+procedure PrintBlock(Sheet: TSheet; Ink: TInk; X, Y, W, H, Radius: Double);
+procedure Framed(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer);
+procedure FramedSegment(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer; Segment: TSegment);
+function Thin: Integer;
+{ The pass without its stub, and the shadow of both. }
+procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
+{ Drop and Angle move the stub away from its pass. Percent fills it, or is -1. }
+procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
+  Percent: Integer; Ring: Boolean);
+{ An SVG path from the resources, scaled so that its width of Units becomes W. }
+procedure PrintPath(Sheet: TSheet; const Resource: string; X, Y, W: Double);
 
 implementation
 
-uses SysUtils;
+uses SysUtils, JPEG;
+
+const
+  LineHeights: array[TStyle] of Double = (50, 28, 26, 22, 20, 22, 22, 18);
+  Sizes: array[TStyle] of Double = (50, 24, 21, 18.5, 17, 15.5, 15.5, 13.57);
+  Notch = 12;
+  Bite = 3;    { radius of a hole of the perforation }
+  Pitch = 11.4; { between two holes }
+  Lift = 5; { of a stub under the mouse }
+  ShadowX = 5;
+  ShadowDrop = 6;
+
+type
+  TFaces = (fcPoster, fcLabel, fcText, fcStrong);
+
+var
+  Faces: array[TFaces] of TFace;
+  Pen: TShape;
 
 function AddFontMemResourceEx(Data: Pointer; Size: DWORD; Reserved: Pointer; var Count: DWORD): THandle; stdcall;
   external 'gdi32.dll';
 
-function FontHeight(Points: Integer): Integer;
-begin
-  Result := -MulDiv(Points, 96, 72);
-end;
-
-var
-  { The focus frame is drawn once the keyboard is used. }
-  Keyboard: Boolean;
-
 function LoadFont: string;
 const
-  Resources: array[0..1] of string = ('SANS', 'SANSBOLD');
+  Resources: array[TFaces] of string = ('POSTER', 'LABEL', 'SANS', 'SANSBOLD');
 var
-  I: Integer;
+  Face: TFaces;
   Count: DWORD;
   Stream: TResourceStream;
 begin
+  for Face := Low(TFaces) to High(TFaces) do Faces[Face] := TFace.Create(Resources[Face]);
+  Pen := TShape.Create;
   Result := 'Holiday Sans';
-  for I := Low(Resources) to High(Resources) do
-  begin
-    Stream := TResourceStream.Create(HInstance, Resources[I], RT_RCDATA);
-    try
-      if AddFontMemResourceEx(Stream.Memory, Stream.Size, nil, Count) = 0 then Result := '';
-    finally
-      Stream.Free;
-    end;
+  Stream := TResourceStream.Create(HInstance, Resources[fcText], RT_RCDATA);
+  try
+    if AddFontMemResourceEx(Stream.Memory, Stream.Size, nil, Count) = 0 then Result := '';
+  finally
+    Stream.Free;
   end;
 end;
 
-type
-  TDots = array[0..MaxInt div 4 - 1] of TRGBTriple;
-  PDots = ^TDots;
-
-const
-  { GDI has no smooth edges: shapes are drawn this many times larger and averaged. }
-  Fine = 4;
-
-procedure Shrink(Large: TBitmap; Target: TCanvas; Width, Height: Integer);
-var
-  Small: TBitmap;
-  X, Y, I, J, Red, Green, Blue: Integer;
-  Rows: array[0..Fine - 1] of PDots;
-  Row: PDots;
+function Px(Units: Double): Integer;
 begin
-  Small := TBitmap.Create;
-  try
-    Small.PixelFormat := pf24bit;
-    Small.Width := Width;
-    Small.Height := Height;
-    for Y := 0 to Height - 1 do
+  Result := Round(Units * Zoom);
+end;
+
+function FaceOf(Style: TStyle): TFace;
+const
+  Of_: array[TStyle] of TFaces = (fcPoster, fcLabel, fcLabel, fcLabel, fcLabel, fcText, fcStrong, fcText);
+begin
+  Result := Faces[Of_[Style]];
+end;
+
+{ In pixels. The small letters of text get a whole number of them, which keeps their edges sharp. }
+function SizeOf_(Style: TStyle): Double;
+const
+  SmallLetter = 0.516; { of the size }
+begin
+  Result := Sizes[Style] * Zoom;
+  if Style in [tsText, tsStrong, tsSmall] then Result := Round(Result * SmallLetter) / SmallLetter;
+end;
+
+function TextHeight(Style: TStyle): Integer;
+begin
+  Result := Round(SizeOf_(Style));
+end;
+
+{ For letters that the program's fonts lack, such as Greek ones in the name of a folder. }
+function OtherFont(Size: Double; Bold: Boolean): HFONT;
+const
+  Weights: array[Boolean] of Integer = (FW_NORMAL, FW_BOLD);
+begin
+  Result := CreateFont(-Round(Size), 0, 0, 0, Weights[Bold], 0, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+    CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Tahoma');
+end;
+
+{ In pixels. }
+function WideOf(Face: TFace; const Text: string; Size: Double): Double;
+var
+  Font: HFONT;
+  Extent: TSize;
+begin
+  if Face.Covers(Text) then Result := Face.Wide(Text, Size)
+  else
+  begin
+    Font := SelectObject(Desk.DC, OtherFont(Size, Face <> Faces[fcText]));
+    GetTextExtentPoint32(Desk.DC, PChar(Text), Length(Text), Extent);
+    DeleteObject(SelectObject(Desk.DC, Font));
+    Result := Extent.cx;
+  end;
+end;
+
+procedure WriteOn(Sheet: TSheet; Face: TFace; Ink: TInk; X: Double; Base: Integer; Size: Double; const Text: string);
+var
+  Font: HFONT;
+begin
+  if Face.Covers(Text) then
+  begin
+    Face.Print(Sheet, Ink, X, Base, Size, Text);
+    Exit;
+  end;
+  Font := SelectObject(Sheet.DC, OtherFont(Size, Face <> Faces[fcText]));
+  SetBkMode(Sheet.DC, TRANSPARENT);
+  SetTextAlign(Sheet.DC, TA_BASELINE);
+  SetTextColor(Sheet.DC, (Ink and $FF) shl 16 or Ink and $FF00 or Ink shr 16);
+  ExtTextOut(Sheet.DC, Round(X), Base, ETO_CLIPPED, @Sheet.Clip, PChar(Text), Length(Text), nil);
+  GdiFlush;
+  DeleteObject(SelectObject(Sheet.DC, Font));
+end;
+
+function TextWide(Style: TStyle; const Text: string): Double;
+begin
+  Result := WideOf(FaceOf(Style), Text, SizeOf_(Style)) / Zoom;
+end;
+
+function Fitting(Style: TStyle; const Text: string; W: Double; Path: Boolean): string;
+const
+  Dots = '...';
+var
+  Head, Tail: string;
+  Slash: Integer;
+begin
+  Result := Text;
+  if TextWide(Style, Text) <= W then Exit;
+  Tail := '';
+  Head := Text;
+  if Path then
+  begin
+    { The last folder matters most. }
+    Slash := LastDelimiter('\', ExcludeTrailingPathDelimiter(Text));
+    if Slash > 1 then
     begin
-      for J := 0 to Fine - 1 do Rows[J] := Large.ScanLine[Y * Fine + J];
-      Row := Small.ScanLine[Y];
-      for X := 0 to Width - 1 do
+      Tail := Copy(Text, Slash, MaxInt);
+      Head := Copy(Text, 1, Slash - 1);
+      if TextWide(Style, Dots + Tail) >= W then
       begin
-        Red := 0;
-        Green := 0;
-        Blue := 0;
-        for J := 0 to Fine - 1 do
-          for I := X * Fine to X * Fine + Fine - 1 do
-          begin
-            Inc(Red, Rows[J]^[I].rgbtRed);
-            Inc(Green, Rows[J]^[I].rgbtGreen);
-            Inc(Blue, Rows[J]^[I].rgbtBlue);
-          end;
-        Row^[X].rgbtRed := Red div (Fine * Fine);
-        Row^[X].rgbtGreen := Green div (Fine * Fine);
-        Row^[X].rgbtBlue := Blue div (Fine * Fine);
+        Head := Dots + Tail;
+        Tail := '';
       end;
     end;
-    Target.Draw(0, 0, Small);
-  finally
-    Small.Free;
+  end;
+  while (Head <> '') and (TextWide(Style, Head + Dots + Tail) > W) do Delete(Head, Length(Head), 1);
+  Result := TrimRight(Head) + Dots + Tail;
+end;
+
+procedure PrintLine(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y: Double; const Text: string; W: Double; Path: Boolean);
+const
+  Capital = 0.7; { height, of the size }
+var
+  Shown: string;
+begin
+  if Text = '' then Exit;
+  Shown := Text;
+  if W > 0 then Shown := Fitting(Style, Text, W, Path);
+  WriteOn(Sheet, FaceOf(Style), Ink, X * Zoom, Round((Y + LineHeights[Style] / 2) * Zoom + Capital * SizeOf_(Style) / 2),
+    SizeOf_(Style), Shown);
+end;
+
+{ Cuts the first line that fits from Rest. }
+function CutLine(Style: TStyle; var Rest: string; W: Double): string;
+var
+  Stop, Space, Fits: Integer;
+begin
+  Stop := Pos(#10, Rest);
+  if Stop = 0 then Stop := Length(Rest) + 1;
+  Result := TrimRight(Copy(Rest, 1, Stop - 1));
+  if TextWide(Style, Result) <= W then
+  begin
+    Delete(Rest, 1, Stop);
+    Exit;
+  end;
+  Fits := 0;
+  if FaceOf(Style).Covers(Result) then Fits := FaceOf(Style).Fits(Result, SizeOf_(Style), W * Zoom)
+  else
+    while TextWide(Style, Copy(Rest, 1, Fits + 1)) <= W do Inc(Fits);
+  Space := Fits;
+  if Rest[Fits + 1] = ' ' then Space := Fits + 1
+  else
+    while (Space > 0) and not (Rest[Space] in [' ', '\', '/']) do Dec(Space);
+  { A word that is too long is cut. }
+  if Space = 0 then Space := Fits;
+  if Space = 0 then Space := 1;
+  Result := TrimRight(Copy(Rest, 1, Space));
+  Delete(Rest, 1, Space);
+end;
+
+function PrintBox(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y, W: Double; const Text: string; Lines: Integer): Double;
+var
+  Rest: string;
+begin
+  Result := 0;
+  Rest := Text;
+  while Rest <> '' do
+  begin
+    Dec(Lines);
+    if Lines = 0 then
+    begin
+      PrintLine(Sheet, Style, Ink, X, Y + Result, StringReplace(Rest, #13#10, ' ', [rfReplaceAll]), W);
+      Rest := '';
+    end
+    else PrintLine(Sheet, Style, Ink, X, Y + Result, CutLine(Style, Rest, W));
+    Result := Result + LineHeights[Style];
   end;
 end;
 
-function NewLarge(Width, Height: Integer; Back: TColor): TBitmap;
+procedure PrintTitle(Sheet: TSheet; Ink: TInk; X, Y, W: Double; const Text: string);
+var
+  Size, Wide: Double;
 begin
-  Result := TBitmap.Create;
-  Result.PixelFormat := pf24bit;
-  Result.Width := Width * Fine;
-  Result.Height := Height * Fine;
-  Result.Canvas.Brush.Color := Back;
-  Result.Canvas.FillRect(Rect(0, 0, Result.Width, Result.Height));
+  Size := Sizes[tsTitle] * Zoom;
+  Wide := WideOf(Faces[fcPoster], Text, Size);
+  if Wide > W * Zoom then Size := Size * W * Zoom / Wide;
+  WriteOn(Sheet, Faces[fcPoster], Ink, X * Zoom, Px(Y + 44), Size, Text);
 end;
 
-{ A filled shape with a border one pixel wide after shrinking. }
-procedure Rounded(Canvas: TCanvas; X, Y, W, H, Radius: Integer; Fill, Edge: TColor);
+procedure PrintBlock(Sheet: TSheet; Ink: TInk; X, Y, W, H, Radius: Double);
+var
+  L, T, R, B, Band: Integer;
+  Rad: Double;
+  Clip, Strip: TRect;
 begin
-  Canvas.Pen.Style := psClear;
-  Canvas.Brush.Color := Edge;
-  Canvas.RoundRect(X * Fine, Y * Fine, (X + W) * Fine + 1, (Y + H) * Fine + 1, 2 * Radius * Fine, 2 * Radius * Fine);
-  Canvas.Brush.Color := Fill;
-  Canvas.RoundRect((X + 1) * Fine, (Y + 1) * Fine, (X + W - 1) * Fine + 1, (Y + H - 1) * Fine + 1,
-    2 * (Radius - 1) * Fine, 2 * (Radius - 1) * Fine);
+  L := Px(X);
+  T := Px(Y);
+  R := Px(X + W);
+  B := Px(Y + H);
+  Rad := Radius * Zoom;
+  if Rad <= 0 then
+  begin
+    Sheet.Fill(Rect(L, T, R, B), Ink);
+    Exit;
+  end;
+  Band := Trunc(Rad) + 2;
+  if B - T <= 2 * Band then
+  begin
+    Pen.Clear;
+    Pen.Box(L, T, R - L, B - T, Rad);
+    Pen.Draw(Sheet, Ink);
+    Exit;
+  end;
+  { Only the rounded top and bottom strips need polygon coverage. }
+  Clip := Sheet.Clip;
+  Pen.Clear;
+  Pen.Box(L, T, R - L, B - T, Rad);
+  if IntersectRect(Strip, Clip, Rect(L - 1, T - 1, R + 1, T + Band)) then
+  begin
+    Sheet.Clip := Strip;
+    Pen.Draw(Sheet, Ink);
+  end;
+  if IntersectRect(Strip, Clip, Rect(L - 1, B - Band, R + 1, B + 1)) then
+  begin
+    Sheet.Clip := Strip;
+    Pen.Draw(Sheet, Ink);
+  end;
+  Sheet.Clip := Clip;
+  Sheet.Fill(Rect(L, T + Band, R, B - Band), Ink);
+end;
+
+{ A block with a line around it, Thick pixels wide. }
+procedure Framed(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer);
+var
+  L, T, R, B, Band: Integer;
+  Rad: Double;
+  Clip, Part: TRect;
+
+  procedure Strip(Top_, Bottom_: Integer);
+  begin
+    if not IntersectRect(Part, Clip, Rect(L - 1, Top_, R + 1, Bottom_)) then Exit;
+    Sheet.Clip := Part;
+    Pen.Clear;
+    Pen.Box(L, T, R - L, B - T, Rad);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Rad - Thick);
+    Pen.Draw(Sheet, Fill);
+  end;
+
+begin
+  L := Px(X);
+  T := Px(Y);
+  R := Px(X + W);
+  B := Px(Y + H);
+  Rad := Radius * Zoom;
+  Band := Trunc(Rad) + 2;
+  if (Rad <= 0) or (B - T <= 2 * Band) or (R - L <= 2 * Thick) then
+  begin
+    Pen.Clear;
+    Pen.Box(L, T, R - L, B - T, Rad);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Rad - Thick);
+    Pen.Draw(Sheet, Fill);
+    Exit;
+  end;
+  Clip := Sheet.Clip;
+  Strip(T - 1, T + Band);
+  Strip(B - Band, B + 1);
+  Sheet.Clip := Clip;
+  Sheet.Fill(Rect(L, T + Band, L + Thick, B - Band), Edge);
+  Sheet.Fill(Rect(R - Thick, T + Band, R, B - Band), Edge);
+  Sheet.Fill(Rect(L + Thick, T + Band, R - Thick, B - Band), Fill);
+end;
+
+{ A framed box whose inner seams in a segmented control stay square, as on the atlas toggle. }
+procedure FramedSegment(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer; Segment: TSegment);
+var
+  L, T, R, B, Band: Integer;
+  Rad, RL, RR: Double;
+  Clip, Part: TRect;
+
+  procedure BoxPath(Left_, Top_, Wide_, High_, RadL, RadR: Double);
+  begin
+    if RadL < 0 then RadL := 0;
+    if RadR < 0 then RadR := 0;
+    Pen.Move(Left_ + RadL, Top_);
+    if RadR > 0 then Pen.Arc(Left_ + Wide_ - RadR, Top_ + RadR, RadR, -90, 0)
+    else Pen.Line(Left_ + Wide_, Top_);
+    if RadR > 0 then Pen.Arc(Left_ + Wide_ - RadR, Top_ + High_ - RadR, RadR, 0, 90)
+    else Pen.Line(Left_ + Wide_, Top_ + High_);
+    if RadL > 0 then Pen.Arc(Left_ + RadL, Top_ + High_ - RadL, RadL, 90, 180)
+    else Pen.Line(Left_, Top_ + High_);
+    if RadL > 0 then Pen.Arc(Left_ + RadL, Top_ + RadL, RadL, 180, 270)
+    else Pen.Line(Left_, Top_);
+    Pen.Close;
+  end;
+
+  procedure Strip(Top_, Bottom_: Integer);
+  begin
+    if not IntersectRect(Part, Clip, Rect(L - 1, Top_, R + 1, Bottom_)) then Exit;
+    Sheet.Clip := Part;
+    Pen.Clear;
+    BoxPath(L, T, R - L, B - T, RL, RR);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    BoxPath(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, RL - Thick, RR - Thick);
+    Pen.Draw(Sheet, Fill);
+  end;
+
+begin
+  if Segment = sgSingle then
+  begin
+    Framed(Sheet, X, Y, W, H, Radius, Fill, Edge, Thick);
+    Exit;
+  end;
+  L := Px(X);
+  T := Px(Y);
+  R := Px(X + W);
+  B := Px(Y + H);
+  if Segment = sgMiddle then
+  begin
+    Sheet.Fill(Rect(L, T, R, B), Edge);
+    Sheet.Fill(Rect(L + Thick, T + Thick, R - Thick, B - Thick), Fill);
+    Exit;
+  end;
+  Rad := Radius * Zoom;
+  if Segment = sgLeft then begin RL := Rad; RR := 0; end
+  else begin RL := 0; RR := Rad; end;
+  Band := Trunc(Rad) + 2;
+  if (Rad <= 0) or (B - T <= 2 * Band) or (R - L <= 2 * Thick) then
+  begin
+    Pen.Clear;
+    BoxPath(L, T, R - L, B - T, RL, RR);
+    Pen.Draw(Sheet, Edge);
+    Pen.Clear;
+    BoxPath(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, RL - Thick, RR - Thick);
+    Pen.Draw(Sheet, Fill);
+    Exit;
+  end;
+  Clip := Sheet.Clip;
+  Strip(T - 1, T + Band);
+  Strip(B - Band, B + 1);
+  Sheet.Clip := Clip;
+  Sheet.Fill(Rect(L, T + Band, L + Thick, B - Band), Edge);
+  Sheet.Fill(Rect(R - Thick, T + Band, R, B - Band), Edge);
+  Sheet.Fill(Rect(L + Thick, T + Band, R - Thick, B - Band), Fill);
+end;
+
+function Thin: Integer;
+begin
+  Result := Round(1.8 * Zoom);
+  if Result < 2 then Result := 2;
+end;
+
+function Thick: Integer;
+begin
+  Result := Round(3.0 * Zoom);
+  if Result < 3 then Result := 3;
+end;
+
+{ The torn edge at Y from left to right or back: half circles are bitten out of the paper. Down is 1 for paper above the
+  edge and -1 for paper below it. }
+procedure TornEdge(W, Y: Double; Down: Integer);
+var
+  I, Count: Integer;
+  First, X: Double;
+begin
+  Count := Trunc((W - 2 * Notch - Pitch) / Pitch);
+  First := PassLeft + (W - (Count - 1) * Pitch) / 2;
+  if Down > 0 then
+    for I := Count - 1 downto 0 do
+    begin
+      X := First + I * Pitch;
+      Pen.Arc(X, Y, Bite, 0, -180);
+    end
+  else
+    for I := 0 to Count - 1 do
+    begin
+      X := First + I * Pitch;
+      Pen.Arc(X, Y, Bite, 180, 0);
+    end;
+end;
+
+{ The holes show one color. The scene in them looked like dirt. }
+procedure FillHoles(Sheet: TSheet; W: Double);
+var
+  I, Count: Integer;
+  Place: TTurn;
+begin
+  Count := Trunc((W - 2 * Notch - Pitch) / Pitch);
+  Place := Pen.Turn;
+  Pen.Clear;
+  Pen.Turn := Scaled(Zoom);
+  for I := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + I * Pitch, Perforation, Bite + 0.8);
+  Pen.Draw(Sheet, ikInk);
+  Pen.Clear;
+  Pen.Turn := Place;
+end;
+
+{ The nearest place between two pixels, for the edges of the paper: at an odd zoom the scene would shine through them. }
+function Whole(Units: Double): Double;
+begin
+  Result := Round(Units * Zoom) / Zoom;
+end;
+
+{ Both upper corners of the pass are rounded, matching the atlas and free data cards. }
+procedure TopCorners(W, Inset: Double);
+var
+  R: Double;
+begin
+  R := 4 - Inset;
+  if R < 0 then R := 0;
+  if R > 0 then
+  begin
+    Pen.Move(Whole(PassLeft) + Inset, Whole(PassTop) + Inset + R);
+    Pen.Arc(Whole(PassLeft) + Inset + R, Whole(PassTop) + Inset + R, R, 180, 270);
+    Pen.Arc(Whole(PassLeft + W) - Inset - R, Whole(PassTop) + Inset + R, R, -90, 0);
+  end
+  else
+  begin
+    Pen.Move(Whole(PassLeft) + Inset, Whole(PassTop) + Inset);
+    Pen.Line(Whole(PassLeft + W) - Inset, Whole(PassTop) + Inset);
+  end;
+end;
+
+procedure BodyShape(W, Inset: Double);
+begin
+  Pen.Clear;
+  Pen.Turn := Scaled(Zoom);
+  TopCorners(W, Inset);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch + Inset, -90, -180);
+  TornEdge(W, Whole(Perforation), 1);
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch + Inset, 0, -90);
+  Pen.Close;
+  Pen.Turn := NoTurn;
+end;
+
+{ Turn has the stub's place. }
+procedure StubShape(W, Inset: Double);
+var
+  R: Double;
+begin
+  R := 4 - Inset;
+  if R < 0 then R := 0;
+  Pen.Move(Whole(PassLeft) + Notch + Inset, Whole(Perforation));
+  TornEdge(W, Whole(Perforation), -1);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch + Inset, 180, 90);
+  if R > 0 then
+  begin
+    Pen.Arc(Whole(PassLeft + W) - Inset - R, Whole(PassBottom) - Inset - R, R, 0, 90);
+    Pen.Arc(Whole(PassLeft) + Inset + R, Whole(PassBottom) - Inset - R, R, 90, 180);
+  end
+  else
+  begin
+    Pen.Line(Whole(PassLeft + W) - Inset, Whole(PassBottom) - Inset);
+    Pen.Line(Whole(PassLeft) + Inset, Whole(PassBottom) - Inset);
+  end;
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch + Inset, 90, 0);
+  Pen.Close;
+end;
+
+const
+  ShadowAlpha = 148;
+  PassStripe = 10; { lagoon travel-line band along the top of the boarding pass }
+
+procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
+var
+  Clip, Part: TRect;
+  B: Double;
+  L, T, R, MidTop, MidBot, BandY: Integer;
+begin
+  B := Thin / Zoom;
+  Clip := Sheet.Clip;
+  Pen.Clear;
+  Pen.Turn := Scaled(Zoom);
+  Pen.Turn.X := ShadowX * Zoom;
+  Pen.Turn.Y := ShadowDrop * Zoom;
+  { The shadows of both parts are one, so that they do not add up. }
+  TopCorners(W, 0);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -90, -180);
+  if not Torn then
+  begin
+    Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -180, -270);
+    Pen.Arc(Whole(PassLeft + W) - 4, Whole(PassBottom) - 4, 4, 0, 90);
+    Pen.Arc(Whole(PassLeft) + 4, Whole(PassBottom) - 4, 4, 90, 180);
+    Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 90, 0);
+  end;
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 0, -90);
+  Pen.Close;
+  Pen.Draw(Sheet, ikInk, ShadowAlpha);
+  if not Torn then
+  begin
+    { The stub has the lower halves. }
+    if IntersectRect(Part, Clip, Rect(Clip.Left, Clip.Top, Clip.Right, Px(Perforation))) then
+    begin
+      Sheet.Clip := Part;
+      FillHoles(Sheet, W);
+    end;
+    Sheet.Clip := Clip;
+  end;
+  { Bold printed ink outline around warm sand cardstock, fast-filled across the straight middle band. }
+  L := Px(PassLeft);
+  T := Px(PassTop);
+  R := Px(PassLeft + W);
+  BandY := Px(PassTop + PassStripe);
+  MidTop := BandY + Thin;
+  MidBot := Px(Perforation - Notch - B) - 2;
+  if IntersectRect(Part, Clip, Rect(L - 1, T - 1, R + 1, MidTop)) then
+  begin
+    Sheet.Clip := Part;
+    BodyShape(W, 0);
+    Pen.Draw(Sheet, ikInk);
+    BodyShape(W, B);
+    Pen.Draw(Sheet, ikLagoon);
+    Sheet.Fill(Rect(L, BandY, R, BandY + Thin), ikInk);
+  end;
+  if IntersectRect(Part, Clip, Rect(L - 1, MidBot, R + 1, Px(Perforation) + 2)) then
+  begin
+    Sheet.Clip := Part;
+    BodyShape(W, 0);
+    Pen.Draw(Sheet, ikInk);
+    BodyShape(W, B);
+    Pen.Draw(Sheet, ikSand);
+  end;
+  Sheet.Clip := Clip;
+  if MidBot > MidTop then
+  begin
+    Sheet.Fill(Rect(L, MidTop, L + Thin, MidBot), ikInk);
+    Sheet.Fill(Rect(R - Thin, MidTop, R, MidBot), ikInk);
+    Sheet.Fill(Rect(L + Thin, MidTop, R - Thin, MidBot), ikSand);
+  end;
+end;
+
+{ Code 128, set B: bars and gaps in turn, in modules. }
+function BarsOf(const Text: string): string;
+const
+  Patterns: array[0..106] of string[7] = ('212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312',
+    '132212', '221213', '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
+    '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211', '212123', '212321',
+    '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313', '231113', '231311', '112133', '112331',
+    '132131', '113123', '113321', '133121', '313121', '211331', '231131', '213113', '213311', '213131', '311123', '311321',
+    '331121', '312113', '312311', '332111', '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122',
+    '141221', '112214', '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111',
+    '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141', '214121', '412121',
+    '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141', '114131', '311141', '411131', '211412',
+    '211214', '211232', '2331112');
+  StartB = 104;
+  Stop = 106;
+var
+  I, Sum: Integer;
+begin
+  Sum := StartB;
+  Result := Patterns[StartB];
+  for I := 1 to Length(Text) do
+  begin
+    Inc(Sum, I * (Ord(Text[I]) - 32));
+    Result := Result + Patterns[Ord(Text[I]) - 32];
+  end;
+  Result := Result + Patterns[Sum mod 103] + Patterns[Stop];
+end;
+
+procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
+  Percent: Integer; Ring: Boolean);
+const
+  Largest = 88;
+  Module = 2; { width of the thinnest bar }
+  BarTop = Perforation + 36;
+  BarHigh = 60;
+var
+  Place: TTurn;
+  Bars: string;
+  I, BarY, BarBot, BarL, BarR: Integer;
+  X, Room, Size, BarWide, Middle, Base, Edge, B: Double;
+  Clip: TRect;
+begin
+  B := Thin / Zoom;
+  { Turns around the left end of the perforation. }
+  Place.A := Cos(Angle * Pi / 180) * Zoom;
+  Place.B := Sin(Angle * Pi / 180) * Zoom;
+  Place.C := -Place.B;
+  Place.D := Place.A;
+  Place.X := PassLeft * Zoom - (PassLeft * Place.A + Perforation * Place.C);
+  Place.Y := (Perforation + Drop) * Zoom - (PassLeft * Place.B + Perforation * Place.D);
+  if (Angle = 0) then Place.Y := Round(Place.Y);
+  if Drop = 0 then FillHoles(Sheet, W)
+  else if Angle = 0 then
+  begin
+    { The gap has the colour of the holes, not the many of the scene. }
+    Sheet.Fill(Rect(Px(PassLeft + Notch), Px(Perforation), Px(PassLeft + W - Notch), Px(Perforation + Drop + Bite + 1)), ikInk);
+  end;
+  Pen.Clear;
+  Pen.Turn := Place;
+  if Drop > Lift then
+  begin
+    Pen.Turn.X := Place.X + ShadowX * Zoom;
+    Pen.Turn.Y := Place.Y + ShadowDrop * Zoom;
+    StubShape(W, 0);
+    Pen.Draw(Sheet, ikInk, ShadowAlpha);
+    Pen.Clear;
+    Pen.Turn := Place;
+  end;
+  StubShape(W, 0);
+  Pen.Draw(Sheet, ikInk);
+  Pen.Clear;
+  StubShape(W, B);
+  if Percent < 0 then Pen.Draw(Sheet, Fill)
+  else
+  begin
+    Pen.Draw(Sheet, ikSandDeep);
+    Clip := Sheet.Clip;
+    Edge := (PassLeft + W * Percent / 100) * Zoom;
+    if Sheet.Clip.Right > Round(Edge) then Sheet.Clip.Right := Round(Edge);
+    Pen.Draw(Sheet, Fill);
+    Sheet.Clip := Clip;
+  end;
+  if Ring then
+  begin
+    Pen.Clear;
+    Pen.Box(PassLeft + 8, Perforation + 10, W - 16, PassBottom - Perforation - 18, 4);
+    Pen.Box(PassLeft + 11, Perforation + 13, W - 22, PassBottom - Perforation - 24, 2, True);
+    Pen.Draw(Sheet, ikInk);
+  end;
+  Room := W - 2 * Padding;
+  Bars := '';
+  BarWide := 0;
+  if Code <> '' then
+  begin
+    Bars := BarsOf(Code);
+    for I := 1 to Length(Bars) do BarWide := BarWide + Module * (Ord(Bars[I]) - Ord('0'));
+    { Long words need the place of the bars. }
+    if Faces[fcPoster].Wide(Text, 58) > Room - BarWide - Padding then Bars := '' else Room := Room - BarWide - Padding;
+  end;
+  Size := Largest;
+  if Detail <> '' then Size := 64;
+  X := Faces[fcPoster].Wide(Text, Size);
+  if X > Room then Size := Size * Room / X;
+  Middle := (Perforation + PassBottom) / 2 + 4;
+  if Detail <> '' then Middle := Middle - 14;
+  Base := Middle + 0.35 * Size;
+  if Angle = 0 then
+  begin
+    WriteOn(Sheet, Faces[fcPoster], Ink, (PassLeft + Padding) * Zoom, Px(Base + Drop), Size * Zoom, Text);
+    WriteOn(Sheet, Faces[fcText], Ink, (PassLeft + Padding + 1) * Zoom, Px(Base + 28 + Drop), SizeOf_(tsText), Detail);
+  end
+  else
+  begin
+    Pen.Clear;
+    Faces[fcPoster].Write(Pen, PassLeft + Padding, Base, Size, Text);
+    Pen.Draw(Sheet, Ink);
+  end;
+  if Bars <> '' then
+  begin
+    X := PassLeft + W - Padding - BarWide;
+    if Angle = 0 then
+    begin
+      BarY := Px(BarTop + Drop);
+      BarBot := Px(BarTop + BarHigh + Drop);
+      for I := 1 to Length(Bars) do
+      begin
+        BarL := Px(X);
+        X := X + Module * (Ord(Bars[I]) - Ord('0'));
+        BarR := Px(X);
+        if Odd(I) then Sheet.Fill(Rect(BarL, BarY, BarR, BarBot), Ink);
+      end;
+    end
+    else
+    begin
+      Pen.Clear;
+      for I := 1 to Length(Bars) do
+      begin
+        if Odd(I) then Pen.Box(X, BarTop, Module * (Ord(Bars[I]) - Ord('0')), BarHigh, 0);
+        X := X + Module * (Ord(Bars[I]) - Ord('0'));
+      end;
+      Pen.Draw(Sheet, Ink);
+    end;
+  end;
+  Pen.Turn := NoTurn;
+end;
+
+{ Lines of a color, a space and a path. The first line is the picture's left, top and width. }
+procedure PrintPath(Sheet: TSheet; const Resource: string; X, Y, W: Double);
+var
+  Stream: TResourceStream;
+  Lines: TStringList;
+  Part: string;
+  Left, Top, Wide: Double;
+  I, Code: Integer;
+
+  function Number: Double;
+  begin
+    Val(Copy(Part, 1, Pos(' ', Part) - 1), Result, Code);
+    Delete(Part, 1, Pos(' ', Part));
+  end;
+
+begin
+  Lines := TStringList.Create;
+  Stream := TResourceStream.Create(HInstance, Resource, RT_RCDATA);
+  try
+    Lines.LoadFromStream(Stream);
+    Part := Lines[0] + ' ';
+    Left := Number;
+    Top := Number;
+    Wide := Number;
+    Pen.Turn := Scaled(W / Wide * Zoom);
+    Pen.Turn.X := X * Zoom - Left * Pen.Turn.A;
+    Pen.Turn.Y := Y * Zoom - Top * Pen.Turn.A;
+    for I := 1 to Lines.Count - 1 do
+    begin
+      Pen.Clear;
+      Pen.Path(Copy(Lines[I], 8, MaxInt));
+      Pen.Draw(Sheet, StrToIntDef('$' + Copy(Lines[I], 1, 6), 0));
+    end;
+    Pen.Turn := NoTurn;
+  finally
+    Stream.Free;
+    Lines.Free;
+  end;
+end;
+
+constructor TItem.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FPoster := TPoster(AOwner);
+  FPoster.FItems.Add(Self);
+  FEnabled := True;
+end;
+
+procedure TItem.Stale;
+begin
+  if FVisible then FPoster.Mark(FBounds);
+end;
+
+procedure TItem.SetBounds(Left, Top, Right, Bottom: Integer);
+var
+  Bounds: TRect;
+begin
+  Bounds := Rect(Left, Top, Right, Bottom);
+  if EqualRect(Bounds, FBounds) then Exit;
+  Stale;
+  FBounds := Bounds;
+  Stale;
+end;
+
+procedure TItem.Place(AX, AY, AW, AH: Double);
+begin
+  X := AX;
+  Y := AY;
+  W := AW;
+  H := AH;
+  SetBounds(Px(X), Px(Y), Px(X + W), Px(Y + H));
+end;
+
+procedure TItem.SetVisible(Value: Boolean);
+begin
+  if Value = FVisible then Exit;
+  Stale;
+  FVisible := Value;
+  Stale;
+end;
+
+procedure TItem.SetEnabled(Value: Boolean);
+begin
+  if Value = FEnabled then Exit;
+  FEnabled := Value;
+  Stale;
+end;
+
+procedure TItem.SetCaption(const Value: string);
+begin
+  if Value = FCaption then Exit;
+  FCaption := Value;
+  Stale;
+end;
+
+function TItem.CanFocus: Boolean;
+begin
+  Result := FVisible and FEnabled;
+end;
+
+function TItem.Focused: Boolean;
+begin
+  Result := FPoster.FFocus = Self;
+end;
+
+procedure TItem.SetFocus;
+begin
+  FPoster.Focus := Self;
+end;
+
+procedure TItem.Press(X, Y: Integer);
+begin
+end;
+
+procedure TItem.Slide(X, Y: Integer);
+begin
+end;
+
+procedure TItem.Release(X, Y: Integer);
+begin
+end;
+
+procedure TItem.Leave;
+begin
+end;
+
+procedure TItem.Scroll(Rows: Integer);
+begin
+end;
+
+function TItem.UseKey(Key: Word): Boolean;
+begin
+  Result := False;
+end;
+
+procedure TItem.Click;
+begin
+  if Assigned(FOnClick) then FOnClick(Self);
 end;
 
 constructor TFlat.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  ControlStyle := ControlStyle - [csDoubleClicks] + [csOpaque];
-  DoubleBuffered := True;
-  TabStop := True;
+  FPercent := -1;
+end;
+
+procedure TFlat.Place(AX, AY, AW, AH: Double);
+var
+  RoomX, RoomY: Integer;
+begin
+  X := AX;
+  Y := AY;
+  W := AW;
+  H := AH;
+  RoomX := 0;
+  RoomY := 0;
+  { To lift the stub and cover its offset shadow. }
+  if Kind = fkStub then
+  begin
+    RoomX := Px(ShadowX) + 1;
+    RoomY := Px(Lift + ShadowDrop) + 1;
+  end;
+  SetBounds(Px(X), Px(Y), Px(X + W) + RoomX, Px(Y + H) + RoomY);
 end;
 
 procedure TFlat.SetChecked(Value: Boolean);
 begin
   if Value = FChecked then Exit;
   FChecked := Value;
-  Invalidate;
+  Stale;
 end;
 
-procedure TFlat.CMMouseEnter(var Msg: TMessage);
+procedure TFlat.SetDetail(const Value: string);
 begin
-  FHover := True;
-  Invalidate;
+  if Value = FDetail then Exit;
+  FDetail := Value;
+  Stale;
 end;
 
-procedure TFlat.CMMouseLeave(var Msg: TMessage);
+procedure TFlat.SetCode(const Value: string);
 begin
-  FHover := False;
-  Invalidate;
+  if Value = FCode then Exit;
+  FCode := Value;
+  Stale;
 end;
 
-procedure TFlat.CMDialogKey(var Msg: TCMDialogKey);
-begin
-  Keyboard := True;
-  if Focused and (Msg.CharCode = VK_RETURN) then
-  begin
-    Msg.Result := 1;
-    Click;
-  end
-  else inherited;
-end;
-
-procedure TFlat.CMRepaint(var Msg: TMessage);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.CMEnabled(var Msg: TMessage);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.WMSetFocus(var Msg: TWMSetFocus);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.WMKillFocus(var Msg: TWMKillFocus);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.KeyDown(var Key: Word; Shift: TShiftState);
-begin
-  inherited KeyDown(Key, Shift);
-  if Key = VK_SPACE then Click;
-end;
-
-procedure TFlat.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  Keyboard := False;
-  if CanFocus then SetFocus;
-  inherited MouseDown(Button, Shift, X, Y);
-end;
-
-procedure TFlat.Paint;
-const
-  BoxSize = 16;
-  Corner = 7;
-var
-  Area: TRect;
-  Fill, Edge, Ink, Back: TColor;
-  Align, Middle, Radius: Integer;
-  Large: TBitmap;
-  Ring: Boolean;
-begin
-  Area := ClientRect;
-  Back := clBack;
-  Fill := clHover;
-  Edge := clEdge;
-  Ink := clText;
-  Radius := Corner;
-  Middle := Height div 2;
-  case Kind of
-    fkPrimary:
-      begin
-        Fill := clGold;
-        if FHover then Fill := clGoldLight;
-        Edge := Fill;
-        Ink := clGoldInk;
-        Radius := Middle;
-      end;
-    fkTab:
-      begin
-        Back := clStrip;
-        if FChecked then Ink := clGoldLight else if not FHover then Ink := clMuted;
-      end;
-  else
-    if FHover then
-    begin
-      Edge := clGold;
-      Ink := clGoldLight;
-    end;
-    if Kind in [fkChoice, fkDrop] then Fill := clPanel;
-    if (Kind = fkChoice) and FChecked then
-    begin
-      Fill := clChosen;
-      Edge := clGold;
-      Ink := clGoldLight;
-    end;
-  end;
-  if not Enabled then
-  begin
-    if not ((Kind = fkChoice) and FChecked) then
-    begin
-      Fill := Back;
-      Edge := clLine;
-    end;
-    Ink := clOff;
-  end;
-  Ring := Focused and Keyboard;
-  if Ring then if Kind = fkPrimary then Edge := clText else Edge := clGoldLight;
-  Large := NewLarge(Width, Height, Back);
-  try
-    case Kind of
-      fkTab:
-        begin
-          if Ring then Rounded(Large.Canvas, 2, 4, Width - 4, Height - 10, Corner, Back, Edge);
-          if FChecked then Rounded(Large.Canvas, 12, Height - 3, Width - 24, 5, 2, clGold, clGold);
-        end;
-      fkCheck:
-        begin
-          Fill := clPanel;
-          if FChecked and Enabled then Fill := clGold;
-          if FChecked and not Ring then Edge := Fill;
-          Rounded(Large.Canvas, 1, Middle - BoxSize div 2, BoxSize, BoxSize, 4, Fill, Edge);
-          if FChecked then
-          begin
-            Large.Canvas.Pen.Style := psSolid;
-            Large.Canvas.Pen.Color := clGoldInk;
-            Large.Canvas.Pen.Width := 2 * Fine;
-            Large.Canvas.PolyLine([Point(5 * Fine, Middle * Fine), Point(8 * Fine, (Middle + 3) * Fine),
-              Point(13 * Fine, (Middle - 3) * Fine)]);
-          end;
-        end;
-    else
-      Rounded(Large.Canvas, 0, 0, Width, Height, Radius, Fill, Edge);
-    end;
-    if Kind = fkDrop then
-    begin
-      Large.Canvas.Pen.Style := psSolid;
-      if Enabled then Large.Canvas.Pen.Color := clGold else Large.Canvas.Pen.Color := clOff;
-      Large.Canvas.Pen.Width := 2 * Fine;
-      Large.Canvas.PolyLine([Point((Width - 21) * Fine, (Middle - 2) * Fine), Point((Width - 17) * Fine, (Middle + 2) * Fine),
-        Point((Width - 13) * Fine, (Middle - 2) * Fine)]);
-    end;
-    Shrink(Large, Canvas, Width, Height);
-  finally
-    Large.Free;
-  end;
-  Align := DT_CENTER;
-  if Kind = fkCheck then
-  begin
-    Align := DT_LEFT;
-    Area.Left := BoxSize + 9;
-  end
-  else if Kind = fkDrop then
-  begin
-    Align := DT_LEFT;
-    Inc(Area.Left, 12);
-    Dec(Area.Right, 28);
-  end;
-  Canvas.Font := Font;
-  Canvas.Font.Color := Ink;
-  Canvas.Brush.Style := bsClear;
-  DrawText(Canvas.Handle, PChar(Caption), -1, Area,
-    Align or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
-  Canvas.Brush.Style := bsSolid;
-end;
-
-procedure TPlainList.CNDrawItem(var Msg: TWMDrawItem);
-begin
-  Msg.DrawItemStruct^.itemState := Msg.DrawItemStruct^.itemState and not ODS_FOCUS;
-  inherited;
-end;
-
-procedure TFrameBox.CMFocusChanged(var Msg: TCMFocusChanged);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFrameBox.Paint;
-var
-  Large: TBitmap;
-  Edge: TColor;
-begin
-  Edge := clLine;
-  if (ControlCount > 0) and (Controls[0] is TWinControl) and TWinControl(Controls[0]).Focused then Edge := clGold;
-  Large := NewLarge(Width, Height, clBack);
-  try
-    Rounded(Large.Canvas, 0, 0, Width, Height, 7, clPanel, Edge);
-    Shrink(Large, Canvas, Width, Height);
-  finally
-    Large.Free;
-  end;
-end;
-
-procedure TProgress.SetPercent(Value: Integer);
+procedure TFlat.SetPercent(Value: Integer);
 begin
   if Value = FPercent then Exit;
   FPercent := Value;
-  Repaint;
+  Stale;
 end;
 
-procedure TProgress.Paint;
+function TFlat.UseKey(Key: Word): Boolean;
 begin
-  Canvas.Brush.Color := clPanel;
-  Canvas.FillRect(ClientRect);
-  Canvas.Brush.Color := clGold;
-  Canvas.FillRect(Rect(0, 0, Width * FPercent div 100, Height));
+  { With the mouse the focus does not show, and Enter is for the stub. }
+  Result := (Key = VK_SPACE) or (Key = VK_RETURN) and (Keyboard or (Kind = fkStub));
+  if Result then Click;
 end;
+
+procedure TFlat.Press(X, Y: Integer);
+begin
+  if Kind in [fkTab, fkLang, fkChoice, fkDrop] then
+  begin
+    { These act at once, as tabs and lists do elsewhere. }
+    FPoster.FHeld := nil;
+    Click;
+    Exit;
+  end;
+  FDown := True;
+  Stale;
+end;
+
+procedure TFlat.Release(X, Y: Integer);
+begin
+  FDown := False;
+  Stale;
+  if CanFocus and PtInRect(FBounds, Point(X, Y)) then Click;
+end;
+
+procedure TFlat.DrawStub;
+var
+  Drop: Double;
+  Fill, Ink: TInk;
+begin
+  Fill := ikCoral;
+  Ink := ikInk;
+  Drop := 0;
+  if not Enabled and (FPercent < 0) then
+  begin
+    Fill := ikSandDeep;
+    Ink := ikSoft;
+  end
+  else if FHover and Enabled then
+  begin
+    Drop := Lift;
+    if FDown then Drop := 2 else Fill := ikSun;
+  end;
+  PrintStub(Desk, W, Drop, 0, Fill, Ink, Caption, FDetail, FCode, FPercent, Focused and Keyboard);
+end;
+
+procedure TFlat.Draw;
+var
+  Fill, Edge, Ink: TInk;
+  Ring: Boolean;
+  Wide, Middle: Double;
+  Style: TStyle;
+  Second: string;
+
+  procedure Tick(X, Y: Double);
+  begin
+    Pen.Clear;
+    Pen.Stroke(Zoom * X, Zoom * Y, Zoom * (X + 3.5), Zoom * (Y + 3.5), Zoom * 2.4);
+    Pen.Stroke(Zoom * (X + 3.5), Zoom * (Y + 3.5), Zoom * (X + 10), Zoom * (Y - 4), Zoom * 2.4);
+    Pen.Draw(Desk, ikInk);
+  end;
+
+begin
+  Ring := Focused and Keyboard;
+  Middle := Y + H / 2;
+  Ink := ikInk;
+  case Kind of
+    fkStub: DrawStub;
+    fkTab:
+      begin
+        { Navigation tab in the sand top bar: 5u coral bar when active, 5u ink bar on hover. }
+        Ink := ikDeep;
+        if FChecked or FHover then Ink := ikInk;
+        if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 5, W - 4, 5, 0)
+        else if FHover then PrintBlock(Desk, ikInk, X + 2, Y + H - 5, W - 4, 5, 0);
+        Wide := TextWide(tsTab, Caption);
+        PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
+        if Ring then Framed(Desk, X + 2, Y + 6, W - 4, H - 12, 4, ikSand, ikInk, Thick);
+        if Ring then
+        begin
+          if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 5, W - 4, 5, 0)
+          else if FHover then PrintBlock(Desk, ikInk, X + 2, Y + H - 5, W - 4, 5, 0);
+          PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
+        end;
+      end;
+    fkLang:
+      begin
+        { Segmented top-bar switch: solid ink when active, foam when inactive, sun on hover. }
+        Fill := ikFoam;
+        Ink := ikInk;
+        Style := tsButton;
+        if FChecked then
+        begin
+          Fill := ikInk;
+          Ink := ikFoam;
+        end
+        else if FHover then Fill := ikSun;
+        if Ring then
+        begin
+          FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thick, Segment);
+          if FChecked then FramedSegment(Desk, X + 3, Y + 3, W - 6, H - 6, 2, Fill, ikSun, Thin, Segment);
+        end
+        else FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thin, Segment);
+        Wide := TextWide(Style, Caption);
+        if Wide > W - 10 then Wide := W - 10;
+        PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption, W - 8);
+      end;
+    fkPlain, fkQuiet, fkChoice, fkDrop:
+      begin
+        Fill := ikInk;
+        Edge := ikInk;
+        Style := tsButton;
+        if Kind in [fkPlain, fkQuiet] then
+        begin
+          if not Enabled then
+          begin
+            Fill := ikSandDeep;
+            Edge := ikLine;
+            Ink := ikSoft;
+          end
+          else if Kind = fkQuiet then
+          begin
+            Fill := ikFoam;
+            if FDown then
+            begin
+              Fill := ikInk;
+              Ink := ikFoam;
+            end
+            else if FHover then Fill := ikSun;
+          end
+          else
+          begin
+            Ink := ikFoam;
+            if FDown then Fill := ikLagoonDeep else if FHover then Fill := ikDeep;
+            Edge := ikInk;
+          end;
+        end
+        else
+        begin
+          Fill := ikFoam;
+          Style := tsText;
+          if FChecked then
+          begin
+            Fill := ikSun;
+            Style := tsStrong;
+          end
+          else if FHover and Enabled then Fill := ikSand;
+          if not Enabled then
+          begin
+            Edge := ikLine;
+            if not FChecked then
+            begin
+              Fill := ikSandDeep;
+              Ink := ikSoft;
+            end;
+          end;
+        end;
+        if Ring then
+        begin
+          FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thick, Segment);
+          if Kind = fkPlain then Framed(Desk, X + 4, Y + 4, W - 8, H - 8, 2, Fill, ikSun, Thin);
+        end
+        else FramedSegment(Desk, X, Y, W, H, 4, Fill, Edge, Thin, Segment);
+        if Kind = fkDrop then
+        begin
+          PrintLine(Desk, tsText, Ink, X + 12, Middle - 11, Caption, W - 46, FDetail = '');
+          Wide := W - 62 - TextWide(tsText, Caption);
+          if (FDetail <> '') and (Wide > 50) then
+          begin
+            Second := Fitting(tsSmall, FDetail, Wide, True);
+            { Half a folder's name helps nobody. }
+            if ExtractFileName(Second) = ExtractFileName(FDetail) then
+              PrintLine(Desk, tsSmall, ikDeep, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
+          end;
+          if Enabled then
+          begin
+            Pen.Clear;
+            Pen.Stroke(Zoom * (X + W - 24), Zoom * (Middle - 2.5), Zoom * (X + W - 18.5), Zoom * (Middle + 3), Zoom * 2.4);
+            Pen.Stroke(Zoom * (X + W - 18.5), Zoom * (Middle + 3), Zoom * (X + W - 13), Zoom * (Middle - 2.5), Zoom * 2.4);
+            Pen.Draw(Desk, ikInk);
+          end;
+        end
+        else
+        begin
+          Wide := TextWide(Style, Caption);
+          if Wide > W - 12 then Wide := W - 12;
+          PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption, W - 10);
+        end;
+      end;
+    fkCheck:
+      begin
+        Fill := ikFoam;
+        if FChecked then Fill := ikSun
+        else if FHover and Enabled then Fill := ikSand;
+        if not Enabled then Ink := ikSoft;
+        if Ring then Framed(Desk, X, Middle - 11, 22, 22, 4, Fill, ikInk, Thick)
+        else Framed(Desk, X + 1, Middle - 10, 20, 20, 4, Fill, ikInk, Thin);
+        if FChecked then Tick(X + 6, Middle + 0.5);
+        PrintLine(Desk, tsText, Ink, X + 32, Middle - 11, Caption, W - 32);
+      end;
+    fkPick:
+      begin
+        Fill := ikFoam;
+        if FChecked then Fill := ikSun
+        else if FHover and Enabled then Fill := ikSand;
+        if Ring then Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thick)
+        else Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thin);
+        Pen.Clear;
+        Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 10);
+        Pen.Draw(Desk, ikInk);
+        Pen.Clear;
+        Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 10 - Thin);
+        Pen.Draw(Desk, ikFoam);
+        if FChecked then
+        begin
+          Pen.Clear;
+          Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 5.5);
+          Pen.Draw(Desk, ikCoral);
+        end;
+        PrintLine(Desk, tsStrong, ikInk, X + 46, Middle - 20, Caption, W - 56);
+        PrintLine(Desk, tsSmall, ikDeep, X + 46, Middle + 2, FDetail, W - 56, True);
+      end;
+  end;
+end;
+
+constructor TRoll.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FItems := TStringList.Create;
+  FLines := TStringList.Create;
+  FSelected := -1;
+  Checked := -1;
+  RowHigh := 34;
+end;
+
+destructor TRoll.Destroy;
+begin
+  FItems.Free;
+  FLines.Free;
+  inherited Destroy;
+end;
+
+const
+  Rim = 4; { inside a list's frame }
+  BarRoom = 14; { for the scroll bar }
+
+procedure TRoll.Place(AX, AY, AW, AH: Double);
+var
+  I: Integer;
+  Rewrap: Boolean;
+begin
+  Rewrap := (Kind = rkTalk) and (W <> AW);
+  inherited Place(AX, AY, AW, AH);
+  if Rewrap then
+  begin
+    FLines.Clear;
+    for I := 0 to FItems.Count - 1 do Wrap(FItems[I]);
+  end;
+  Change(FTop, FSelected);
+end;
+
+function TRoll.Count: Integer;
+begin
+  if Kind = rkTalk then Result := FLines.Count else Result := FItems.Count;
+end;
+
+function TRoll.Rows: Integer;
+begin
+  Result := Trunc((H - 2 * Rim + 0.01) / RowHigh);
+  if Result < 1 then Result := 1;
+end;
+
+procedure TRoll.Wrap(const Text: string);
+var
+  Rest: string;
+begin
+  Rest := Text;
+  repeat FLines.Add(CutLine(tsText, Rest, W - 2 * Rim - 12 - BarRoom)) until Rest = '';
+end;
+
+procedure TRoll.Change(Top, Selected: Integer);
+begin
+  if Selected >= Count then Selected := Count - 1;
+  if Top > Count - Rows then Top := Count - Rows;
+  if Top < 0 then Top := 0;
+  if (Top = FTop) and (Selected = FSelected) then Exit;
+  FTop := Top;
+  FSelected := Selected;
+  Stale;
+end;
+
+procedure TRoll.SetItems(List: TStrings);
+var
+  Former: string;
+begin
+  if List.Text = FItems.Text then Exit;
+  Former := '';
+  if (FSelected >= 0) and (FSelected < FItems.Count) then Former := FItems[FSelected];
+  FItems.Assign(List);
+  Change(FTop, FItems.IndexOf(Former));
+  Stale;
+end;
+
+procedure TRoll.Add(const Text: string);
+const
+  MaxLines = 500;
+begin
+  FItems.Add(Text);
+  Wrap(Text);
+  if FItems.Count > MaxLines then FItems.Delete(0);
+  while FLines.Count > MaxLines do FLines.Delete(0);
+  Change(FLines.Count, FSelected);
+  Stale;
+end;
+
+procedure TRoll.Clear;
+begin
+  FItems.Clear;
+  FLines.Clear;
+  Change(0, -1);
+  Stale;
+end;
+
+function TRoll.RowAt(X, Y: Integer): Integer;
+begin
+  Result := -1;
+  Dec(Y, FBounds.Top);
+  if (X < FBounds.Left) or (X >= FBounds.Right) or (Y < Rim * Zoom) or (Y >= FBounds.Bottom - FBounds.Top - Rim * Zoom) then
+    Exit;
+  Result := FTop + Trunc((Y / Zoom - Rim) / RowHigh);
+  if (Result >= Count) or (Result >= FTop + Rows) then Result := -1;
+end;
+
+function TRoll.UseKey(Key: Word): Boolean;
+var
+  Row: Integer;
+begin
+  Result := True;
+  Row := FSelected;
+  case Key of
+    VK_UP: Dec(Row);
+    VK_DOWN: Inc(Row);
+    VK_PRIOR: Dec(Row, Rows);
+    VK_NEXT: Inc(Row, Rows);
+    VK_HOME: Row := 0;
+    VK_END: Row := Count - 1;
+    VK_RETURN, VK_SPACE:
+      begin
+        if (FSelected >= 0) and (Kind <> rkTalk) then FOnPick(Self);
+        Exit;
+      end;
+    VK_ESCAPE, VK_TAB:
+      if Kind = rkMenu then
+      begin
+        FOnPick(nil);
+        Exit;
+      end
+      else Result := False;
+  else
+    Result := False;
+  end;
+  if not Result then Exit;
+  if Kind = rkTalk then
+  begin
+    { Nothing to select: the keys scroll. }
+    if Key in [VK_HOME, VK_END] then Change(Row, -1) else Change(FTop + Row - FSelected, -1);
+    Exit;
+  end;
+  if Row < 0 then Row := 0;
+  Choose(Row);
+end;
+
+{ Selects the row and shows it. }
+procedure TRoll.Choose(Row: Integer);
+begin
+  if Row >= Count then Row := Count - 1;
+  if Row < FTop then Change(Row, Row)
+  else if Row >= FTop + Rows then Change(Row - Rows + 1, Row)
+  else Change(FTop, Row);
+end;
+
+procedure TRoll.Drag(Y: Integer);
+begin
+  if Count > Rows then
+    Change(Round(((Y - FBounds.Top) / Zoom - Rim) / (H - 2 * Rim) * Count - Rows / 2), FSelected);
+end;
+
+procedure TRoll.Press(X, Y: Integer);
+begin
+  FDragging := (Count > Rows) and (X > FBounds.Right - BarRoom * Zoom);
+  if FDragging then Drag(Y);
+end;
+
+procedure TRoll.Slide(X, Y: Integer);
+begin
+  if FDragging then Drag(Y) else if Kind <> rkTalk then Change(FTop, RowAt(X, Y));
+end;
+
+procedure TRoll.Release(X, Y: Integer);
+begin
+  if FDragging then FDragging := False
+  else if (Kind <> rkTalk) and (RowAt(X, Y) >= 0) then
+  begin
+    Change(FTop, RowAt(X, Y));
+    FOnPick(Self);
+  end;
+end;
+
+procedure TRoll.Leave;
+begin
+  if Kind = rkRows then Change(FTop, -1);
+end;
+
+procedure TRoll.Scroll(Rows: Integer);
+begin
+  Change(FTop + Rows, FSelected);
+end;
+
+procedure TRoll.Draw;
+var
+  I, Tab: Integer;
+  Top, Room, Second, High_: Double;
+  First, Rest: string;
+  Soft: TInk;
+begin
+  if Kind = rkMenu then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
+  else if Focused and Keyboard then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
+  else Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thin);
+  if (Count = 0) and (Cue <> '') then PrintBox(Desk, tsText, ikSoft, X + Rim + 10, Y + Rim + 6, W - 2 * Rim - 20, Cue);
+  Room := W - 2 * Rim;
+  if Count > Rows then Room := Room - BarRoom + Rim;
+  for I := FTop to FTop + Rows - 1 do
+  begin
+    if I >= Count then Break;
+    Top := Y + Rim + (I - FTop) * RowHigh;
+    if Kind = rkTalk then
+    begin
+      PrintLine(Desk, tsText, ikInk, X + Rim + 8, Top + (RowHigh - 22) / 2, FLines[I]);
+      Continue;
+    end;
+    Soft := ikSoft;
+    if I = FSelected then
+    begin
+      Soft := ikInk;
+      PrintBlock(Desk, ikSun, X + Rim, Top, Room, RowHigh, 2);
+    end;
+    First := FItems[I];
+    Rest := '';
+    Tab := Pos(#9, First);
+    if Tab > 0 then
+    begin
+      Rest := Copy(First, Tab + 1, MaxInt);
+      SetLength(First, Tab - 1);
+    end;
+    if Kind = rkMenu then
+    begin
+      if I = Checked then
+      begin
+        Pen.Clear;
+        Pen.Circle(Zoom * (X + Rim + 12), Zoom * (Top + RowHigh / 2), Zoom * 4);
+        Pen.Draw(Desk, ikCoral);
+      end;
+      PrintLine(Desk, tsText, ikInk, X + Rim + 26, Top + RowHigh / 2 - 11, First, Room - 34, Rest = '');
+      if Rest = '' then Continue;
+      { A path gets what is left. }
+      Rest := Fitting(tsSmall, Rest, Room - 58 - TextWide(tsText, First), True);
+      PrintLine(Desk, tsSmall, Soft, X + Rim + Room - 12 - TextWide(tsSmall, Rest), Top + RowHigh / 2 - 9, Rest);
+    end
+    else
+    begin
+      { A lobby: its host, the address, and what a click does. }
+      PrintLine(Desk, tsStrong, ikInk, X + Rim + 10, Top + RowHigh / 2 - 19, First, Room - 110);
+      PrintLine(Desk, tsSmall, Soft, X + Rim + 10, Top + RowHigh / 2 + 2, Rest, Room - 110);
+      Second := TextWide(tsStrong, Action);
+      PrintLine(Desk, tsStrong, ikInk, X + Rim + Room - Second - 12, Top + RowHigh / 2 - 11, Action);
+    end;
+  end;
+  if Count > Rows then
+  begin
+    High_ := (H - 2 * Rim) * Rows / Count;
+    if High_ < 16 then High_ := 16;
+    PrintBlock(Desk, ikDeep, X + W - 10, Y + Rim + (H - 2 * Rim - High_) * FTop / (Count - Rows), 5, High_, 2.5);
+  end;
+end;
+
+const
+  FieldLeft = 11;
+
+procedure TField.SetText(const Value: string);
+begin
+  if Value = FText then Exit;
+  FText := Value;
+  Stale;
+  if not Focused then Exit;
+  FPoster.FEditor.FLoading := True;
+  FPoster.FEditor.Text := Value;
+  FPoster.FEditor.FLoading := False;
+end;
+
+function TField.UseKey(Key: Word): Boolean;
+begin
+  { Other keys go to the editor, and Enter never to the stub. }
+  Result := Key = VK_RETURN;
+  if Result and Assigned(FOnEnter) then FOnEnter(Self);
+end;
+
+procedure TField.Draw;
+var
+  Ink: TInk;
+begin
+  if Focused then
+  begin
+    Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick);
+    Exit;
+  end;
+  if Enabled then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thin)
+  else Framed(Desk, X, Y, W, H, 4, ikSandDeep, ikLine, Thin);
+  Ink := ikInk;
+  if not Enabled or (FText = '') then Ink := ikSoft;
+  if FText = '' then PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, Cue)
+  else PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, FText, W - 2 * FieldLeft, Path);
+end;
+
+procedure TEditor.Change;
+begin
+  inherited Change;
+  if FLoading or (Field = nil) then Exit;
+  Field.FText := Text;
+  if Assigned(Field.FOnChange) then Field.FOnChange(Field);
+end;
+
+procedure TEditor.Click;
+begin
+  inherited Click;
+  if (Field <> nil) and Field.Whole then SelectAll;
+end;
+
+constructor TPoster.CreateNew(AOwner: TComponent; Dummy: Integer);
+begin
+  FItems := TList.Create;
+  inherited CreateNew(AOwner, Dummy);
+  ControlStyle := ControlStyle - [csDoubleClicks] + [csOpaque];
+  FEditor := TEditor.Create(Self);
+  FEditor.Visible := False;
+  FEditor.Parent := Self;
+  FEditor.BorderStyle := bsNone;
+  FEditor.Color := clWhite;
+end;
+
+destructor TPoster.Destroy;
+begin
+  FAsked := True;
+  inherited Destroy;
+  FItems.Free;
+  FShown.Free;
+  FreeAndNil(Stage);
+  FreeAndNil(Desk);
+end;
+
+procedure TPoster.Resized(Width, Height: Integer);
+begin
+  FShown.Free;
+  FShown := nil;
+  FreeAndNil(Stage);
+  FreeAndNil(Desk);
+  FShown := TSheet.Create(Width, Height);
+  Stage := TSheet.Create(Width, Height);
+  Desk := TSheet.Create(Width, Height);
+  FAreaCount := 0;
+  Mark(Rect(0, 0, Width, Height));
+  FPageStale := True;
+  FPainted := False;
+  if HandleAllocated then InvalidateRect(Handle, nil, False);
+end;
+
+procedure TPoster.AskToShow;
+begin
+  { Whatever changes it, a job or a click, the window follows at once. Clicks and keys do not wait for the message. }
+  if FAsked or not FPainted then Exit;
+  FAsked := True;
+  PostMessage(Handle, WM_SHOW_, 0, 0);
+end;
+
+procedure TPoster.WMShow(var Msg: TMessage);
+begin
+  FAsked := False;
+  Present;
+end;
+
+procedure TPoster.Redraw;
+begin
+  FPageStale := True;
+  AskToShow;
+end;
+
+{ Areas that meet become one. }
+procedure TPoster.Mark(const Area: TRect);
+var
+  I: Integer;
+  Whole, Common: TRect;
+begin
+  if IsRectEmpty(Area) then Exit;
+  Whole := Area;
+  I := 0;
+  while I < FAreaCount do
+    if IntersectRect(Common, FAreas[I], Whole) or (FAreaCount = High(FAreas) + 1) then
+    begin
+      UnionRect(Whole, FAreas[I], Whole);
+      Dec(FAreaCount);
+      FAreas[I] := FAreas[FAreaCount];
+      I := 0;
+    end
+    else Inc(I);
+  FAreas[FAreaCount] := Whole;
+  Inc(FAreaCount);
+  AskToShow;
+end;
+
+{ Brings FShown up to date and notes where it was not. }
+procedure TPoster.Render;
+var
+  I, J: Integer;
+  Area, Common: TRect;
+  Last: TItem;
+
+  procedure Show_(Item: TItem);
+  begin
+    if (Item <> nil) and Item.Visible and IntersectRect(Common, Item.FBounds, Area) then Item.Draw;
+  end;
+
+begin
+  Track;
+  if FPageStale then
+  begin
+    FPageStale := False;
+    Compose;
+    Mark(PageArea);
+  end;
+  FChangeCount := 0;
+  Last := nil;
+  if Keyboard then Last := Focus;
+  for I := 0 to FAreaCount - 1 do
+  begin
+    IntersectRect(Area, FAreas[I], Rect(0, 0, Stage.Width, Stage.Height));
+    Desk.Take(Stage, Area);
+    Desk.Clip := Area;
+    for J := 0 to FItems.Count - 1 do
+      if (FItems[J] <> Last) and (FItems[J] <> Opened) then Show_(TItem(FItems[J]));
+    { Its ring lies on its neighbors. }
+    Show_(Last);
+    Show_(Opened);
+    Area := Desk.Difference(FShown, Area);
+    if IsRectEmpty(Area) then Continue;
+    FShown.Take(Desk, Area);
+    FChanges[FChangeCount] := Area;
+    Inc(FChangeCount);
+  end;
+  FAreaCount := 0;
+  if FChangeCount > 0 then Inc(FPasses);
+end;
+
+procedure TPoster.Present;
+var
+  DC: HDC;
+  I: Integer;
+begin
+  if not FPainted then Exit;
+  Render;
+  if FChangeCount = 0 then Exit;
+  DC := GetDC(Handle);
+  for I := 0 to FChangeCount - 1 do
+    with FChanges[I] do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, FShown.DC, Left, Top, SRCCOPY);
+  ReleaseDC(Handle, DC);
+end;
+
+procedure TPoster.WMPaint(var Msg: TWMPaint);
+var
+  Info: TPaintStruct;
+  DC: HDC;
+begin
+  DC := BeginPaint(Handle, Info);
+  if FShown <> nil then
+  begin
+    Present;
+    if not FPainted then Render;
+    FPainted := True;
+    with Info.rcPaint do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, FShown.DC, Left, Top, SRCCOPY);
+  end;
+  EndPaint(Handle, Info);
+end;
+
+procedure TPoster.WMEraseBkgnd(var Msg: TMessage);
+begin
+  Msg.Result := 1;
+end;
+
+function TPoster.ItemAt(X, Y: Integer): TItem;
+var
+  I: Integer;
+begin
+  Result := Opened;
+  if (Opened <> nil) and PtInRect(Opened.FBounds, Point(X, Y)) then Exit;
+  for I := FItems.Count - 1 downto 0 do
+  begin
+    Result := TItem(FItems[I]);
+    if Result.Visible and PtInRect(Result.FBounds, Point(X, Y)) then Exit;
+  end;
+  Result := nil;
+end;
+
+{ Tells the items where the mouse is. It may stand still while the page below it changes. }
+procedure TPoster.Track;
+var
+  Item: TItem;
+begin
+  Item := nil;
+  if FInside then Item := ItemAt(FMouse.X, FMouse.Y);
+  if (Item <> nil) and (not Item.Enabled or (Opened <> nil) and (Item <> Opened)) or (FHeld <> nil) and (Item <> FHeld) then
+    Item := nil;
+  if Item = FOver then Exit;
+  if FOver <> nil then
+  begin
+    FOver.FHover := False;
+    FOver.Stale;
+    FOver.Leave;
+  end;
+  FOver := Item;
+  if Item is TField then Cursor := crIBeam else Cursor := crDefault;
+  if Item = nil then Exit;
+  Item.FHover := True;
+  Item.Stale;
+end;
+
+procedure TPoster.WMMouseLeave(var Msg: TMessage);
+begin
+  FInside := False;
+  FTracking := False;
+  Present;
+end;
+
+procedure TPoster.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  Tracking: TTrackMouseEvent;
+begin
+  inherited MouseMove(Shift, X, Y);
+  FMouse := Point(X, Y);
+  FInside := True;
+  Track;
+  { Wine looks at the mouse again and again to answer this, so only when something has to change on leaving. }
+  if (FOver <> nil) and not FTracking then
+  begin
+    FTracking := True;
+    Tracking.cbSize := SizeOf(Tracking);
+    Tracking.dwFlags := TME_LEAVE;
+    Tracking.hwndTrack := Handle;
+    Tracking.dwHoverTime := 0;
+    TrackMouseEvent(Tracking);
+  end;
+  if FHeld <> nil then FHeld.Slide(X, Y) else if FOver <> nil then FOver.Slide(X, Y);
+  Present;
+end;
+
+procedure TPoster.LeaveMenu;
+begin
+  if Opened <> nil then Opened.FOnPick(nil);
+end;
+
+procedure TPoster.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+const
+  Buttons: array[Boolean] of Integer = (WM_RBUTTONDOWN, WM_LBUTTONDOWN);
+var
+  Item, Button_: TItem;
+begin
+  inherited MouseDown(Button, Shift, X, Y);
+  FMouse := Point(X, Y);
+  if Keyboard then
+  begin
+    Keyboard := False;
+    if FFocus <> nil then FFocus.Stale;
+  end;
+  Item := ItemAt(X, Y);
+  if (Opened <> nil) and (Item <> Opened) then
+  begin
+    { A click beside the menu does what it does without one, but the menu's button only closes it. }
+    Button_ := Opener;
+    LeaveMenu;
+    if Item = Button_ then Item := nil;
+  end;
+  if (Item <> nil) and not Item.Enabled then Item := nil;
+  if (Item is TField) and (Button in [mbLeft, mbRight]) then
+  begin
+    MouseCapture := False;
+    Focus := Item;
+    Present;
+    { The editor goes on with this click. }
+    if TField(Item).Whole and (Button = mbLeft) then FEditor.SelectAll
+    else FEditor.Perform(Buttons[Button = mbLeft], MK_LBUTTON, MakeLong(Word(X - FEditor.Left), Word(Y - FEditor.Top)));
+    Exit;
+  end;
+  if (Item <> nil) and (Button = mbLeft) then
+  begin
+    if Item <> Opened then Focus := Item;
+    FHeld := Item;
+    Item.Press(X, Y);
+  end;
+  Present;
+end;
+
+procedure TPoster.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  Item: TItem;
+begin
+  inherited MouseUp(Button, Shift, X, Y);
+  Item := FHeld;
+  if (Button <> mbLeft) or (Item = nil) then Exit;
+  FHeld := nil;
+  Item.Release(X, Y);
+  Present;
+end;
+
+function TPoster.DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean;
+var
+  Item: TItem;
+begin
+  Item := FOver;
+  if Opened <> nil then Item := Opened;
+  if Item <> nil then Item.Scroll(-3 * WheelDelta div WHEEL_DELTA);
+  Present;
+  Result := True;
+end;
+
+procedure TPoster.WMActivate(var Msg: TWMActivate);
+begin
+  inherited;
+  if (Msg.Active <> WA_INACTIVE) or (csDestroying in ComponentState) then Exit;
+  LeaveMenu;
+  if FHeld is TFlat then TFlat(FHeld).FDown := False;
+  if FHeld <> nil then FHeld.Stale;
+  FHeld := nil;
+end;
+
+{ An item that went away or is disabled loses the focus. }
+function TPoster.GetFocus: TItem;
+begin
+  if (FFocus <> nil) and not FFocus.CanFocus then SetFocus_(nil);
+  Result := FFocus;
+end;
+
+procedure TPoster.SetFocus_(Item: TItem);
+begin
+  if (Item <> nil) and not Item.CanFocus then Exit;
+  if Item <> FFocus then
+  begin
+    if FFocus <> nil then FFocus.Stale;
+    if FFocus is TField then StopEditing;
+    FFocus := Item;
+    if Item <> nil then Item.Stale;
+  end;
+  if Item is TField then Edit(TField(Item));
+end;
+
+procedure TPoster.StopEditing;
+begin
+  FEditor.Field := nil;
+  ActiveControl := nil;
+  FEditor.Visible := False;
+end;
+
+procedure TPoster.Edit(Field: TField);
+begin
+  if FEditor.Field = Field then Exit;
+  FEditor.FLoading := True;
+  FEditor.Font.Height := -TextHeight(tsText);
+  with Field do FEditor.SetBounds(Px(X + FieldLeft), Px(Y + 8), Px(W - 2 * FieldLeft), Px(23));
+  FEditor.MaxLength := Field.MaxLength;
+  FEditor.Text := Field.Text;
+  FEditor.FLoading := False;
+  FEditor.Field := Field;
+  FEditor.Visible := True;
+  FEditor.SetFocus;
+  FEditor.SelectAll;
+end;
+
+procedure TPoster.Reorder(Item, Next: TItem);
+begin
+  FItems.Remove(Item);
+  FItems.Insert(FItems.IndexOf(Next), Item);
+end;
+
+procedure TPoster.Step(Forward_: Boolean);
+var
+  I, At: Integer;
+begin
+  At := FItems.IndexOf(Focus);
+  if (At < 0) and not Forward_ then At := 0;
+  for I := 1 to FItems.Count do
+  begin
+    if Forward_ then Inc(At) else Dec(At);
+    if At = FItems.Count then At := 0;
+    if At < 0 then At := FItems.Count - 1;
+    if not TItem(FItems[At]).CanFocus then Continue;
+    Focus := TItem(FItems[At]);
+    Exit;
+  end;
+end;
+
+function TPoster.UseKey(Key: Word): Boolean;
+begin
+  Result := True;
+  if not Keyboard and (Key in [VK_TAB, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]) then
+  begin
+    Keyboard := True;
+    if FFocus <> nil then FFocus.Stale;
+  end;
+  if Opened <> nil then
+  begin
+    Opened.UseKey(Key);
+    Exit;
+  end;
+  if (Focus <> nil) and Focus.UseKey(Key) then Exit;
+  case Key of
+    VK_TAB: Step(GetKeyState(VK_SHIFT) >= 0);
+    VK_RIGHT, VK_DOWN: Step(True);
+    VK_LEFT, VK_UP: Step(False);
+  else
+    Result := False;
+  end;
+end;
+
+procedure TPoster.CMDialogKey(var Msg: TCMDialogKey);
+begin
+  Msg.Result := Ord(UseKey(Msg.CharCode));
+  Present;
+end;
+
+{ The keys that are no dialog keys. The editor has its own use for them. }
+procedure TPoster.KeyDown(var Key: Word; Shift: TShiftState);
+begin
+  inherited KeyDown(Key, Shift);
+  if not (Key in [VK_TAB, VK_RETURN, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]) then UseKey(Key);
+  Present;
+end;
+
+constructor TPainter.Create(Width, Height: Integer);
+begin
+  FWidth := Width;
+  FHeight := Height;
+  inherited Create(False);
+end;
+
+procedure TPainter.Execute;
+var
+  Picture: TJPEGImage;
+  Bitmap: TBitmap;
+  Stream: TResourceStream;
+  Art, Target: TSheet;
+  Wide: Boolean;
+  X, Y: Integer;
+  Row: PChar;
+  Dst: ^TInk;
+begin
+  Stream := nil;
+  Art := nil;
+  Picture := nil;
+  Bitmap := nil;
+  try
+    try
+      Scene := TSheet.Create(FWidth, FHeight);
+      Stream := TResourceStream.Create(HInstance, 'SCENE', RT_RCDATA);
+      Picture := TJPEGImage.Create;
+      { It is stored at twice the size of a small screen's window. }
+      if Zoom <= 1 then Picture.Scale := jsHalf;
+      Picture.LoadFromStream(Stream);
+      Bitmap := TBitmap.Create;
+      Bitmap.Assign(Picture);
+      Bitmap.PixelFormat := pf24bit;
+      if (Bitmap.Width = FWidth) and (Bitmap.Height = FHeight) then Target := Scene
+      else
+      begin
+        Art := TSheet.Create(Bitmap.Width, Bitmap.Height);
+        Target := Art;
+      end;
+      for Y := 0 to Target.Height - 1 do
+      begin
+        Row := Bitmap.ScanLine[Y];
+        Dst := @Target.Inks^[Y * Target.Width];
+        for X := 0 to Target.Width - 1 do
+        begin
+          Dst^ := Ord(Row[2]) shl 16 or Ord(Row[1]) shl 8 or Ord(Row[0]);
+          Inc(Row, 3);
+          Inc(Dst);
+        end;
+      end;
+      if Art <> nil then Scene.Fit(Art);
+      { Warm sand navigation bar aligned with the state machine atlas and free data site. }
+      Scene.Fill(Rect(0, 0, FWidth, Px(HeaderHigh)), ikSand);
+      Scene.Fill(Rect(0, Px(HeaderHigh) - Thin, FWidth, Px(HeaderHigh)), ikInk);
+      PrintPath(Scene, 'MARK', 24, 10, 40);
+      PrintPath(Scene, 'WORDMARK', 76, 16, 190);
+      for Wide := False to True do
+      begin
+        Boards[Wide] := TSheet.Create(FWidth, FHeight);
+        Boards[Wide].Take(Scene, Rect(0, 0, FWidth, FHeight));
+        if Wide then PrintPass(Boards[Wide], WidePass, False) else PrintPass(Boards[Wide], NarrowPass, False);
+      end;
+    except
+      on E: Exception do Error := E.Message;
+    end;
+  finally
+    Art.Free;
+    Bitmap.Free;
+    Picture.Free;
+    Stream.Free;
+  end;
+end;
+
+procedure TPainter.Finish;
+begin
+  WaitForSingleObject(Handle, INFINITE);
+  if Error <> '' then raise Exception.Create(Error);
+end;
+
+initialization
+
+finalization
+  Pen.Free;
+  Faces[fcPoster].Free;
+  Faces[fcLabel].Free;
+  Faces[fcText].Free;
+  Faces[fcStrong].Free;
 
 end.

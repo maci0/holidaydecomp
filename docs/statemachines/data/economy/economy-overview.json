@@ -94,14 +94,14 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1406"
+      "src": "SCHIRM.PAS:1415"
     },
     {
       "from": "accounting-tick",
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2165"
+      "src": "ABRECHNE.PAS:2173"
     },
     {
       "from": "idle",
@@ -122,28 +122,28 @@
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1747"
+      "src": "DATEN.PAS:1730"
     },
     {
       "from": "finance-window",
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1331"
+      "src": "GELDMENU.PAS:1358"
     },
     {
       "from": "idle",
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:2014"
+      "src": "ABRECHNE.PAS:2022"
     },
     {
       "from": "finance-ledger",
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1198"
+      "src": "GELDMENU.PAS:1193"
     }
   ],
   "notes": [

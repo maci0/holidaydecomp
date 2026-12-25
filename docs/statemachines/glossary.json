@@ -81,10 +81,10 @@
   },
   {
     "term": "LAN host",
-    "meaning": "The machine that runs the multiplayer simulation in the experimental Win32 HD build."
+    "meaning": "The machine that runs the multiplayer simulation in the experimental Plus build."
   },
   {
     "term": "LAN guest",
-    "meaning": "The player connected to the host in the experimental Win32 HD build."
+    "meaning": "The player connected to the host in the experimental Plus build."
   }
 ]

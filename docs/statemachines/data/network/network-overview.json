@@ -297,7 +297,7 @@
     {
       "to": "lan-outcome",
       "doc": "Evaluate match outcome from calendar and company finances.",
-      "src": "ABRECHNE.PAS:393",
+      "src": "ABRECHNE.PAS:402",
       "from": "lan",
       "event": "lan-outcome",
       "calls": [

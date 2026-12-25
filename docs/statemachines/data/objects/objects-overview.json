@@ -144,42 +144,42 @@
       "to": "construction-placement",
       "event": "to-construction-placement",
       "doc": "Enter Construction site to finished building.",
-      "src": "WORLDOBJ.PAS:909"
+      "src": "WORLDOBJ.PAS:910"
     },
     {
       "from": "construction-placement",
       "to": "idle",
       "event": "done",
       "doc": "Construction site to finished building finished its step.",
-      "src": "WORLDOBJ.PAS:909"
+      "src": "WORLDOBJ.PAS:910"
     },
     {
       "from": "idle",
       "to": "sabotage-window",
       "event": "to-sabotage-window",
       "doc": "Enter Sabotage window (TSabowin).",
-      "src": "SABOTAGE.PAS:335"
+      "src": "SABOTAGE.PAS:346"
     },
     {
       "from": "sabotage-window",
       "to": "idle",
       "event": "done",
       "doc": "Sabotage window (TSabowin) finished its step.",
-      "src": "SABOTAGE.PAS:335"
+      "src": "SABOTAGE.PAS:346"
     },
     {
       "from": "idle",
       "to": "map-tool-dispatch",
       "event": "to-map-tool-dispatch",
       "doc": "Enter Map click tool dispatch (German build).",
-      "src": "SABOTAGE.PAS:656"
+      "src": "SABOTAGE.PAS:667"
     },
     {
       "from": "map-tool-dispatch",
       "to": "idle",
       "event": "done",
       "doc": "Map click tool dispatch (German build) finished its step.",
-      "src": "SABOTAGE.PAS:656"
+      "src": "SABOTAGE.PAS:667"
     },
     {
       "from": "idle",

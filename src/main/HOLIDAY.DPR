@@ -57,10 +57,10 @@ begin
 {$ENDIF}
 {$IFDEF HD_WIN32}
 {$IFDEF MULTIPLAYER}
-  if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island HD LAN Guest')
+  if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island Plus LAN Guest')
   else
 {$ENDIF}
-  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' HD'{$ENDIF});
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF HD} + ' Plus'{$ENDIF});
   if InstanceLock = 0 then Halt;
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin
@@ -78,7 +78,7 @@ begin
   begin
 {$ENDIF}
 {$IFDEF HD}
-    Application.Title := 'Holiday Island HD';
+    Application.Title := 'Holiday Island Plus';
 {$IFDEF MULTIPLAYER}
     if LanGuest then Application.Title := 'Holiday Island LAN - Guest';
 {$ENDIF}

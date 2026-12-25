@@ -38,11 +38,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Swimming | frame | `!animations_enabled` | Swimming | Animations off: the whale does not advance. |  |  | [`OBJEKT.PAS:662`](../../../../src/main/OBJEKT.PAS#L662) |
-| 1 | Swimming | frame | `counter + 1 >= limit` | Gone | Its lifetime is over. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:682`](../../../../src/main/OBJEKT.PAS#L682) |
-| 2 | Swimming | frame | `(counter + 1) % 28 == 0 && probe_inside && probe_open_water` | Swimming | Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen. | `counter = counter + 1`<br>`moves = moves + 1` | `IsPackedPositionVisible` `PlaySoundEffect` | [`OBJEKT.PAS:706`](../../../../src/main/OBJEKT.PAS#L706) |
-| 3 | Swimming | frame | `(counter + 1) % 28 == 0` | Gone | Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:713`](../../../../src/main/OBJEKT.PAS#L713) |
-| 4 | Swimming | frame |  | Swimming | Mid-cycle frame: the sprite follows the counter. | `counter = counter + 1` |  | [`OBJEKT.PAS:689`](../../../../src/main/OBJEKT.PAS#L689) |
+| 0 | Swimming | frame | `!animations_enabled` | Swimming | Animations off: the whale does not advance. |  |  | [`OBJEKT.PAS:664`](../../../../src/main/OBJEKT.PAS#L664) |
+| 1 | Swimming | frame | `counter + 1 >= limit` | Gone | Its lifetime is over. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:684`](../../../../src/main/OBJEKT.PAS#L684) |
+| 2 | Swimming | frame | `(counter + 1) % 28 == 0 && probe_inside && probe_open_water` | Swimming | Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen. | `counter = counter + 1`<br>`moves = moves + 1` | `IsPackedPositionVisible` `PlaySoundEffect` | [`OBJEKT.PAS:708`](../../../../src/main/OBJEKT.PAS#L708) |
+| 3 | Swimming | frame | `(counter + 1) % 28 == 0` | Gone | Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:715`](../../../../src/main/OBJEKT.PAS#L715) |
+| 4 | Swimming | frame |  | Swimming | Mid-cycle frame: the sprite follows the counter. | `counter = counter + 1` |  | [`OBJEKT.PAS:691`](../../../../src/main/OBJEKT.PAS#L691) |
 
 ## Events
 
@@ -71,5 +71,5 @@ stateDiagram-v2
 
 ## Notes
 
-- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:693).
-- On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:684).
+- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:695).
+- On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:686).

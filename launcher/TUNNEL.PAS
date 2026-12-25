@@ -14,9 +14,22 @@ const
 
 type
   TTunnelState = (tsOff, tsStarting, tsOpen, tsFailed);
+  TTunnel = class;
+  { Starts tailcat, which can take seconds the first time. }
+  TStarter = class(TThread)
+  private
+    FTunnel: TTunnel;
+    FArguments, FFormerLog, FError: string;
+    FCancelled: Boolean;
+  protected
+    procedure Execute; override;
+  end;
   TTunnel = class
   private
-    FFolder, FLog, FPipeName: string;
+    FFolder, FTemp, FLog, FPipeName: string;
+    FRuns: Integer; { each has its own log and pipe }
+    FFormerLog: string; { of a tailcat that may still hold the ports }
+    FStarter: TStarter;
     FState: TTunnelState;
     FHosting: Boolean;
     FCode, FError: string;
@@ -30,6 +43,7 @@ type
     procedure Run(const Arguments: string);
     procedure RunLinux(const Arguments: string);
     procedure RunWindows(const Arguments: string);
+    function Started: Boolean;
     procedure SetState(State: TTunnelState);
   public
     { Folder is for tailcat, which stays there. }
@@ -37,13 +51,16 @@ type
     destructor Destroy; override;
     { False until Install has run once. }
     function Installed: Boolean;
-    { These three raise Exception, Install also EAbort. }
+    { Raises Exception and EAbort. Another thread can run it. }
     procedure Install(Progress: TFetchProgress);
+    { These three do not wait. State tells how it goes. }
     procedure Serve;
     procedure Connect(const Code: string);
     procedure Stop;
     { For the player to send it to the guest. Raises Exception. }
     procedure CopyCode;
+    { The same below Wine, some versions of which keep the text to themselves. Another thread can run it. }
+    procedure ShareCode(const Code: string);
     { Call about ten times a second. }
     procedure Tick;
     property State: TTunnelState read FState;
@@ -77,6 +94,7 @@ const
   StartTimeout = 10000;
   StopTimeout = 2000;
   UnpackTimeout = 60000;
+  PollInterval = 50;
   CheckInterval = 1000;
   EndMark = '# ended';
 
@@ -196,15 +214,54 @@ begin
   Result := Result + '\Sysnative\tar.exe';
 end;
 
+function ReadText(const FileName: string): string;
+var
+  Input: TFileStream;
+begin
+  Result := '';
+  try
+    Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+    try
+      SetLength(Result, Input.Size);
+      SetLength(Result, Input.Read(Pointer(Result)^, Length(Result)));
+    finally
+      Input.Free;
+    end;
+  except
+    { Not there yet. }
+    on EFOpenError do;
+  end;
+end;
+
+{ Until the script of a former tunnel has ended and its ports are free. Only Linux needs it. }
+procedure WaitForEnd(const Log: string);
+var
+  Started: DWORD;
+begin
+  if Log = '' then Exit;
+  Started := GetTickCount;
+  while (Pos(#10 + EndMark, #10 + ReadText(Log)) = 0) and (GetTickCount - Started < StopTimeout) do Sleep(10);
+  SysUtils.DeleteFile(Log);
+end;
+
+procedure TStarter.Execute;
+begin
+  try
+    WaitForEnd(FFormerLog);
+    if HostSystem = '' then FTunnel.RunWindows(FArguments) else FTunnel.RunLinux(FArguments);
+  except
+    on EAbort do;
+    on E: Exception do FError := E.Message;
+  end;
+end;
+
 constructor TTunnel.Create(const Folder: string);
 var
   Temp: array[0..MAX_PATH] of Char;
 begin
   FFolder := WithSlash(Folder);
   GetTempPath(SizeOf(Temp), Temp);
-  FLog := WithSlash(Temp) + 'holiday-tunnel-' + IntToStr(GetCurrentProcessId);
-  FPipeName := FLog + '.pipe';
-  FLog := FLog + '.log';
+  FTemp := WithSlash(Temp) + 'holiday-tunnel-' + IntToStr(GetCurrentProcessId) + '-';
   FPipe := INVALID_HANDLE_VALUE;
 end;
 
@@ -212,6 +269,7 @@ destructor TTunnel.Destroy;
 begin
   FOnChange := nil;
   Stop;
+  WaitForEnd(FFormerLog);
   inherited Destroy;
 end;
 
@@ -264,9 +322,26 @@ begin
   Stop;
   FCode := '';
   FError := '';
-  SysUtils.DeleteFile(FLog);
-  if HostSystem = '' then RunWindows(Arguments) else RunLinux(Arguments);
+  Inc(FRuns);
+  FLog := FTemp + IntToStr(FRuns) + '.log';
+  FPipeName := FTemp + IntToStr(FRuns) + '.pipe';
+  FStarter := TStarter.Create(True);
+  FStarter.FTunnel := Self;
+  FStarter.FArguments := Arguments;
+  FStarter.FFormerLog := FFormerLog;
+  FFormerLog := '';
+  FStarter.Resume;
   SetState(tsStarting);
+end;
+
+{ True once the starter has done its work. The caller then looks at FError. }
+function TTunnel.Started: Boolean;
+begin
+  Result := FStarter = nil;
+  if Result or (WaitForSingleObject(FStarter.Handle, 0) <> WAIT_OBJECT_0) then Exit;
+  FError := FStarter.FError;
+  FreeAndNil(FStarter);
+  Result := True;
 end;
 
 procedure Start(const Command, Folder: WideString; Output: THandle; Flags: DWORD; var Process: TProcessInformation);
@@ -294,7 +369,7 @@ var
   Process: TProcessInformation;
   Security: TSecurityAttributes;
   Output: THandle;
-  Code: DWORD;
+  Code, Waited: DWORD;
   Limits: array[0..27] of DWORD; { JOBOBJECT_EXTENDED_LIMIT_INFORMATION; 4 is LimitFlags }
   CreateJob: function(Security: Pointer; Name: PChar): THandle; stdcall;
   SetJob: function(Job: THandle; Kind: DWORD; Data: Pointer; Bytes: DWORD): BOOL; stdcall;
@@ -306,8 +381,18 @@ begin
     { Relative names, because tar can misread others with umlauts. }
     Start(Quoted(Tar) + ' -xf ' + Files[False] + ' tailcat.exe', FFolder, 0, 0, Process);
     CloseHandle(Process.hThread);
-    WaitForSingleObject(Process.hProcess, UnpackTimeout);
+    Waited := 0;
+    while (Waited < UnpackTimeout) and not FStarter.FCancelled and
+      (WaitForSingleObject(Process.hProcess, PollInterval) = WAIT_TIMEOUT) do Inc(Waited, PollInterval);
     Done := GetExitCodeProcess(Process.hProcess, Code) and (Code = 0);
+    if FStarter.FCancelled and not Done then
+    begin
+      TerminateProcess(Process.hProcess, 1);
+      WaitForSingleObject(Process.hProcess, StopTimeout);
+      CloseHandle(Process.hProcess);
+      SysUtils.DeleteFile(FFolder + 'tailcat.exe');
+      Abort;
+    end;
     CloseHandle(Process.hProcess);
     if not Done or not RenameFile(FFolder + 'tailcat.exe', Program_) then
     begin
@@ -384,22 +469,27 @@ begin
   repeat
     FPipe := CreateFile(PChar(FPipeName), GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, nil, OPEN_EXISTING, 0, 0);
     if FPipe <> INVALID_HANDLE_VALUE then Exit;
+    if FStarter.FCancelled then Abort;
     Sleep(10);
   until (ReadLog <> '') or (GetTickCount - Started > StartTimeout);
   raise Exception.Create(Local('tailcat does not start. ', 'tailcat startet nicht. ') + LastLine(ReadLog));
 end;
 
 procedure TTunnel.CopyCode;
+begin
+  Clipboard.AsText := FCode;
+end;
+
+procedure TTunnel.ShareCode(const Code: string);
 var
   Text: TFileStream;
   Process: TProcessInformation;
 begin
-  Clipboard.AsText := FCode;
   if HostSystem = '' then Exit;
-  { Some versions of Wine keep the text to themselves. Not as an argument, which other users of the computer can see. }
+  { Not as an argument, which other users of the computer can see. }
   Text := TFileStream.Create(FFolder + 'code', fmCreate);
   try
-    Text.WriteBuffer(PChar(FCode)^, Length(FCode));
+    Text.WriteBuffer(PChar(Code)^, Length(Code));
   finally
     Text.Free;
   end;
@@ -420,22 +510,8 @@ begin
 end;
 
 function TTunnel.ReadLog: string;
-var
-  Input: TFileStream;
 begin
-  Result := '';
-  try
-    Input := TFileStream.Create(FLog, fmOpenRead or fmShareDenyNone);
-    try
-      SetLength(Result, Input.Size);
-      SetLength(Result, Input.Read(Pointer(Result)^, Length(Result)));
-    finally
-      Input.Free;
-    end;
-  except
-    { Not there yet. }
-    on EFOpenError do;
-  end;
+  Result := ReadText(FLog);
 end;
 
 function TTunnel.Ended(const Log: string): Boolean;
@@ -445,14 +521,19 @@ begin
 end;
 
 procedure TTunnel.Stop;
-var
-  Started: DWORD;
 begin
-  if (FProcess = 0) and (FPipe = INVALID_HANDLE_VALUE) then Exit;
-  { Its ports must be free for the next tunnel. }
+  if FState = tsOff then Exit;
+  if FStarter <> nil then
+  begin
+    { It notices within PollInterval. }
+    FStarter.FCancelled := True;
+    FStarter.WaitFor;
+    FreeAndNil(FStarter);
+  end;
   if FProcess <> 0 then
   begin
     TerminateProcess(FProcess, 0);
+    { Its ports must be free for the next tunnel. }
     WaitForSingleObject(FProcess, StopTimeout);
     CloseHandle(FProcess);
     CloseHandle(FJob);
@@ -463,10 +544,9 @@ begin
   begin
     CloseHandle(FPipe);
     FPipe := INVALID_HANDLE_VALUE;
-    Started := GetTickCount;
-    while not Ended(ReadLog) and (GetTickCount - Started < StopTimeout) do Sleep(10);
-  end;
-  SysUtils.DeleteFile(FLog);
+    FFormerLog := FLog;
+  end
+  else SysUtils.DeleteFile(FLog);
   FCode := '';
   SetState(tsOff);
 end;
@@ -489,7 +569,12 @@ var
   end;
 
 begin
-  if not (FState in [tsStarting, tsOpen]) then Exit;
+  if not (FState in [tsStarting, tsOpen]) or not Started then Exit;
+  if FError <> '' then
+  begin
+    SetState(tsFailed);
+    Exit;
+  end;
   if (FState = tsOpen) and (GetTickCount - FChecked < CheckInterval) then Exit;
   FChecked := GetTickCount;
   Log := ReadLog;

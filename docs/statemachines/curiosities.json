@@ -5,7 +5,7 @@
     "machine": "ui-main-shortcuts",
     "machines": ["scenario-outcome-check", "core-state-stream"],
     "text": "Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.",
-    "evidence": ["src/main/SCHIRM.PAS:1851-1860", "src/main/WORLDOBJ.PAS:160-187", "src/main/STATEIO.PAS:172", "src/main/STATEIO.PAS:295", "src/main/ABRECHNE.PAS:400-417"],
+    "evidence": ["src/main/SCHIRM.PAS:1865-1874", "src/main/WORLDOBJ.PAS:160-187", "src/main/STATEIO.PAS:172", "src/main/STATEIO.PAS:295", "src/main/ABRECHNE.PAS:409-426"],
     "basis": "source"
   },
   {
@@ -22,7 +22,7 @@
     "machine": "scenario-outcome-check",
     "machines": ["rival-bankruptcy-watch"],
     "text": "For company 1, net worth below the negative loan limit only counts as a new bankruptcy if the previous finance total was already negative. Other companies only need to cross the net-worth threshold.",
-    "evidence": ["src/main/ABRECHNE.PAS:102-112"],
+    "evidence": ["src/main/ABRECHNE.PAS:111-121"],
     "basis": "source"
   },
   {
@@ -30,7 +30,7 @@
     "category": "odd",
     "machine": "ui-main-animation-timer",
     "text": "When a node has exactly its target number of tourist tiles, the next adjustment can still add one, remove one, or change an existing tile's appearance. At a target of zero, the add roll can even put a tourist tile back.",
-    "evidence": ["src/main/ABRECHNE.PAS:949-1002"],
+    "evidence": ["src/main/ABRECHNE.PAS:959-1012"],
     "basis": "source"
   },
   {
@@ -38,7 +38,7 @@
     "category": "bug",
     "machine": "sabotage-target-selection",
     "text": "Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.",
-    "evidence": ["src/main/SOUND.PAS:917-945"],
+    "evidence": ["src/main/SOUND.PAS:903-931"],
     "basis": "source"
   },
   {
@@ -46,7 +46,7 @@
     "category": "odd",
     "machine": "sabotage-attempt",
     "text": "The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.",
-    "evidence": ["src/main/SOUND.PAS:858-894"],
+    "evidence": ["src/main/SOUND.PAS:852-888"],
     "basis": "source"
   },
   {
@@ -55,7 +55,7 @@
     "machine": "plane-landing",
     "machines": ["sabotage-attempt"],
     "text": "A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.",
-    "evidence": ["src/main/EREIGN.PAS:1676-1723", "src/main/EREIGN.PAS:1885-1906", "src/main/SOUND.PAS:509-532", "src/main/SOUND.PAS:694-698"],
+    "evidence": ["src/main/EREIGN.PAS:1671-1718", "src/main/EREIGN.PAS:1880-1901", "src/main/SOUND.PAS:511-534", "src/main/SOUND.PAS:696-700"],
     "basis": "source"
   },
   {
@@ -63,7 +63,7 @@
     "category": "odd",
     "machine": "whale-actor",
     "text": "Every 28 animation steps, a whale takes a map step selected by the current view facing. If the next tile is outside the interior, occupied in the primary actor layer, or anything other than flat water, the whale disappears.",
-    "evidence": ["src/main/OBJEKT.PAS:676-725"],
+    "evidence": ["src/main/OBJEKT.PAS:678-727"],
     "basis": "source"
   },
   {
@@ -71,7 +71,7 @@
     "category": "dead",
     "machine": "ui-main-animation-timer",
     "text": "After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.",
-    "evidence": ["src/main/EREIGN.PAS:977-999"],
+    "evidence": ["src/main/EREIGN.PAS:972-994"],
     "basis": "source"
   },
   {

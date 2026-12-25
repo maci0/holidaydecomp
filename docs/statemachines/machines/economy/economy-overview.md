@@ -47,14 +47,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1406`](../../../../src/main/SCHIRM.PAS#L1406) |
-| 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2165`](../../../../src/main/ABRECHNE.PAS#L2165) |
+| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1415`](../../../../src/main/SCHIRM.PAS#L1415) |
+| 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2173`](../../../../src/main/ABRECHNE.PAS#L2173) |
 | 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:278`](../../../../src/main/AUKTION.PAS#L278) |
 | 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:221`](../../../../src/main/AUKTION.PAS#L221) |
-| 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`DATEN.PAS:1747`](../../../../src/main/DATEN.PAS#L1747) |
-| 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1331`](../../../../src/main/GELDMENU.PAS#L1331) |
-| 6 | Island economy at rest | to-finance-ledger |  | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |  |  | [`ABRECHNE.PAS:2014`](../../../../src/main/ABRECHNE.PAS#L2014) |
-| 7 | Finance ledger and history | done |  | Island economy at rest | Finance ledger and history has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1198`](../../../../src/main/GELDMENU.PAS#L1198) |
+| 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`DATEN.PAS:1730`](../../../../src/main/DATEN.PAS#L1730) |
+| 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1358`](../../../../src/main/GELDMENU.PAS#L1358) |
+| 6 | Island economy at rest | to-finance-ledger |  | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |  |  | [`ABRECHNE.PAS:2022`](../../../../src/main/ABRECHNE.PAS#L2022) |
+| 7 | Finance ledger and history | done |  | Island economy at rest | Finance ledger and history has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1193`](../../../../src/main/GELDMENU.PAS#L1193) |
 
 ## Events
 

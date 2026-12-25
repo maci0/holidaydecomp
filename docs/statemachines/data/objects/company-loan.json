@@ -41,7 +41,7 @@
       "type": "int",
       "init": 100000,
       "min": 1,
-      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:369) and the AI (BAUEN.PAS:1249)."
+      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:371) and the AI (BAUEN.PAS:1249)."
     },
     {
       "name": "loan_limit",

@@ -137,27 +137,27 @@
         "LANGAME.ShowLanOutcome"
       ],
       "doc": "LAN match: the shared outcome logic decides instead.",
-      "src": "ABRECHNE.PAS:387"
+      "src": "ABRECHNE.PAS:396"
     },
     {
       "from": "lan-decide",
       "to": "no-change",
       "doc": "Exit after the LAN decision.",
-      "src": "ABRECHNE.PAS:397"
+      "src": "ABRECHNE.PAS:406"
     },
     {
       "from": "start",
       "to": "test-win",
       "guard": "lanMatch == 0 && decided == 0",
       "doc": "Retail path: the scenario was not won before.",
-      "src": "ABRECHNE.PAS:400"
+      "src": "ABRECHNE.PAS:409"
     },
     {
       "from": "start",
       "to": "no-change",
       "guard": "lanMatch == 0 && decided != 0",
       "doc": "Already won: nothing to check.",
-      "src": "ABRECHNE.PAS:400"
+      "src": "ABRECHNE.PAS:409"
     },
     {
       "from": "test-win",
@@ -173,7 +173,7 @@
         "HIGHSCOR.RecordCurrentHighScore"
       ],
       "doc": "Won and eligible for the high score list.",
-      "src": "ABRECHNE.PAS:404"
+      "src": "ABRECHNE.PAS:413"
     },
     {
       "from": "test-win",
@@ -184,7 +184,7 @@
         "highScoreRecorded = 0"
       ],
       "doc": "Won without high score eligibility.",
-      "src": "ABRECHNE.PAS:414"
+      "src": "ABRECHNE.PAS:423"
     },
     {
       "from": "record-score",
@@ -193,7 +193,7 @@
         "SCHLUSS.ShowGameOutcomeMovie"
       ],
       "doc": "Play the winning ending.",
-      "src": "ABRECHNE.PAS:417"
+      "src": "ABRECHNE.PAS:426"
     },
     {
       "from": "test-win",
@@ -208,25 +208,25 @@
         "SCHLUSS.ShowGameOutcomeMovie"
       ],
       "doc": "Lost: decided stays 0, no score.",
-      "src": "ABRECHNE.PAS:419"
+      "src": "ABRECHNE.PAS:428"
     },
     {
       "from": "test-win",
       "to": "no-change",
       "guard": "won == 0 && lost == 0",
       "doc": "Neither won nor lost this year.",
-      "src": "ABRECHNE.PAS:419"
+      "src": "ABRECHNE.PAS:428"
     },
     {
       "from": "ending-movie",
       "to": "ended",
       "doc": "The ending screen owns the game from here.",
-      "src": "ABRECHNE.PAS:424"
+      "src": "ABRECHNE.PAS:433"
     }
   ],
   "notes": [
-    "Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:273): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. ENGLISH adds 8..13.",
-    "Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:315): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and ENGLISH 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].",
+    "Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:282): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. ENGLISH adds 8..13.",
+    "Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:324): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and ENGLISH 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].",
     "Scenario 0 (free play) wins only in 2056; its loss is bankruptcy.",
     "The LAN branch is MULTIPLAYER only (experimental)."
   ]

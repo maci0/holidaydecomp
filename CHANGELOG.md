@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Removed the 16-bit HD game (`HOLIDAYHD.EXE`, `make hd`) from the launcher and builds. The 16-bit retail and free-data builds remain.
+- Renamed the 32-bit HD game to **Plus** (`HOLIDAY32HD.EXE` is now `HOLIDAYPLUS.EXE`). The launcher replaces the old program in installed games; saves and `HOLHD.INI` stay.
+- Redesigned the Windows and Python launchers, README header, status graphics, logo, app icon, and Flatpak metadata under one shared travel-line design language with the State Machine Atlas and Free Data browser.
+- Sped up the Windows launcher's startup, rendering, page switching, and media probing (single-pass software drawing, background I/O threads, deduplicated probes, and no extra redraws).
+
 ## 0.32.0
 
 - The state machine atlas has a new design for the home page, graph and machines, including on phones.

@@ -24,6 +24,7 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | Topic | Canonical page |
 | --- | --- |
 | Open the repository as a linked notebook | [Obsidian vault](obsidian.md) |
+| Logo, colours, type, poster art and how to rebuild them | [Brand](brand.md) |
 | Claims, confidence and receipts | [Evidence rules](evidence.md) |
 | Compilation, matching and metrics | [Measurement](measurement.md) |
 | Independent Pascal checks and runtime limits | [Probe evidence](independent-probe.md) |

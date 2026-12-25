@@ -118,7 +118,7 @@
   "transitions": [
     {
       "to": "visible",
-      "src": "DATMENU.PAS:1072",
+      "src": "DATMENU.PAS:1218",
       "doc": "Pause animation, disable other windows, initialize the controls and rebuild the file list.",
       "from": "hidden",
       "event": "show",
@@ -130,7 +130,7 @@
     },
     {
       "to": "hidden",
-      "src": "DATMENU.PAS:1133",
+      "src": "DATMENU.PAS:1279",
       "doc": "Destroy the list, free the background and restore enabled states.",
       "from": "visible",
       "event": "hide",
@@ -140,7 +140,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:886",
+      "src": "DATMENU.PAS:1022",
       "doc": "Focus and redraw the filename field on the first save activation.",
       "from": "visible",
       "event": "save",
@@ -151,7 +151,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:865",
+      "src": "DATMENU.PAS:1001",
       "doc": "Save the named map file, invalidate the cache and redraw the rebuilt list.",
       "from": "visible",
       "event": "save",
@@ -163,7 +163,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:873",
+      "src": "DATMENU.PAS:1009",
       "doc": "Display an invalid filename error and refresh the image.",
       "from": "visible",
       "event": "save",
@@ -174,7 +174,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:902",
+      "src": "DATMENU.PAS:1038",
       "doc": "Load the selected save, refresh the game windows and bring the file menu to the front.",
       "from": "visible",
       "event": "load",
@@ -187,7 +187,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:897",
+      "src": "DATMENU.PAS:1033",
       "doc": "Leave the menu in place when there is no valid selected row.",
       "from": "visible",
       "event": "load",
@@ -195,7 +195,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:924",
+      "src": "DATMENU.PAS:1063",
       "doc": "Dismiss the confirmation without deleting the map file.",
       "from": "visible",
       "event": "delete",
@@ -206,7 +206,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:927",
+      "src": "DATMENU.PAS:1066",
       "doc": "Attempt deletion, refresh the list and clear the filename field.",
       "from": "visible",
       "event": "delete",
@@ -218,7 +218,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:916",
+      "src": "DATMENU.PAS:1055",
       "doc": "Skip the deletion prompt when there is no valid selected row.",
       "from": "visible",
       "event": "delete",

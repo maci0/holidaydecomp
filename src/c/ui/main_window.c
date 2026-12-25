@@ -960,7 +960,7 @@ void NEAR ApplyMainControlLayoutRow(void *Control, int RowIndex)
 #ifdef HD
 /* Windows could not allocate the map bitmaps. Try a smaller /size. */
 extern char NEAR MapBitmapsMessage[];
-extern char NEAR MapBitmapsTitle[]; /* Holiday Island HD */
+extern char NEAR MapBitmapsTitle[]; /* Holiday Island Plus */
 #endif
 
 #if defined(SPLICE) && defined(HD)

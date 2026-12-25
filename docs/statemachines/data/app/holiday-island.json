@@ -143,7 +143,7 @@
     {
       "id": "network",
       "label": "Experimental LAN",
-      "doc": "The host and guest paths in the experimental Win32 HD multiplayer edition.",
+      "doc": "The host and guest paths in the experimental Plus multiplayer edition.",
       "machine": "network-overview"
     }
   ],
@@ -152,70 +152,70 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:121",
+      "src": "HOLIDAY.DPR:125",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:121",
+      "src": "HOLIDAY.DPR:125",
       "from": "app"
     },
     {
       "to": "ui",
       "event": "explore-ui",
       "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
-      "src": "HOLIDAY.DPR:104",
+      "src": "HOLIDAY.DPR:108",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:104",
+      "src": "HOLIDAY.DPR:108",
       "from": "ui"
     },
     {
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1398",
+      "src": "SCHIRM.PAS:1407",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1398",
+      "src": "SCHIRM.PAS:1407",
       "from": "world"
     },
     {
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:911",
+      "src": "WORLDOBJ.PAS:912",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:911",
+      "src": "WORLDOBJ.PAS:912",
       "from": "objects"
     },
     {
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2163",
+      "src": "ABRECHNE.PAS:2171",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2163",
+      "src": "ABRECHNE.PAS:2171",
       "from": "economy"
     },
     {
@@ -249,7 +249,7 @@
     {
       "to": "network",
       "event": "explore-network",
-      "doc": "See how the experimental Win32 HD edition connects a LAN guest and coordinates turns.",
+      "doc": "See how the experimental Plus edition connects a LAN guest and coordinates turns.",
       "src": "LANGAME.PAS:577",
       "from": "topics"
     },

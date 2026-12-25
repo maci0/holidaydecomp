@@ -1,9 +1,13 @@
 [Desktop Entry]
 Type=Application
 Name=Holiday Island
-Comment=Install and play Holiday Island, alone or on a LAN
-Comment[de]=Holiday Island installieren und spielen, allein oder im LAN
+GenericName=Resort building game
+GenericName[de]=Urlaubsinsel-Aufbauspiel
+Comment=Install and play Holiday Island, alone, on a LAN or over the internet
+Comment[de]=Holiday Island installieren und spielen, allein, im LAN oder über das Internet
 Exec=holiday-island
 Icon=io.github.maci0.HolidayIsland
 Categories=Game;Simulation;
+Keywords=hotel;resort;island;holiday;tycoon;
+Keywords[de]=Hotel;Urlaub;Insel;Ferien;Aufbauspiel;
 StartupWMClass=launcher.exe

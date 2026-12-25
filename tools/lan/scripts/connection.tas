@@ -1,6 +1,6 @@
 # Lost lines, refusals and hostile bytes. The host must stay up and let the guest it knows back in without asking.
 start host /en /size=800x600
-window host "Holiday Island HD" 500x334
+window host "Holiday Island Plus" 500x334
 click host 408 316
 window host "Holiday Island LAN - Host" 430x120
 start guest /de /size=800x600
@@ -16,7 +16,7 @@ asked
 click host 245 92                   # Allow Guest
 connected
 second                              # while a guest plays
-window host "Holiday Island HD" 800x600
+window host "Holiday Island Plus" 800x600
 expect turn > 0
 
 # after a lost line the guest dials again by itself

@@ -44,9 +44,9 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Unallocated | credits-click |  | Allocated | Allocate a new credits form from the Options button handler. |  | `TCreditform.Create` | [`OPTIONEN.PAS:301`](../../../../src/main/OPTIONEN.PAS#L301) |
-| 1 | Allocated | automatic |  | Visible | Draw and center the credits panel, disable Options and show credits. |  | `TCreditform.Show` | [`CREDIT.PAS:102`](../../../../src/main/CREDIT.PAS#L102) |
-| 2 | Visible | close-credits |  | Closing | The shared activation handler closes credits for either close button. |  | `CloseCredits` | [`CREDIT.PAS:52`](../../../../src/main/CREDIT.PAS#L52) |
-| 3 | Closing | automatic |  | Freed | Set caFree so Delphi destroys the credits form. |  |  | [`CREDIT.PAS:136`](../../../../src/main/CREDIT.PAS#L136) |
+| 1 | Allocated | automatic |  | Visible | Draw and center the credits panel, disable Options and show credits. |  | `TCreditform.Show` | [`CREDIT.PAS:92`](../../../../src/main/CREDIT.PAS#L92) |
+| 2 | Visible | close-credits |  | Closing | The shared activation handler closes credits for either close button. |  | `CloseCredits` | [`CREDIT.PAS:44`](../../../../src/main/CREDIT.PAS#L44) |
+| 3 | Closing | automatic |  | Freed | Set caFree so Delphi destroys the credits form. |  |  | [`CREDIT.PAS:126`](../../../../src/main/CREDIT.PAS#L126) |
 
 ## Events
 
@@ -60,7 +60,7 @@ stateDiagram-v2
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
 | `TOptionsCreditsButton.Activate` | Object Pascal source |  | [`OPTIONEN.PAS`](../../../../src/main/OPTIONEN.PAS) |
-| `ShowCredits` | Object Pascal source |  | [`CREDIT.PAS`](../../../../src/main/CREDIT.PAS) |
+| `TCreditform.ShowCredits` | Object Pascal source |  | [`CREDIT.PAS`](../../../../src/main/CREDIT.PAS) |
 | `TCreditCloseButton.Activate` | Object Pascal source |  | [`CREDIT.PAS`](../../../../src/main/CREDIT.PAS) |
 | `TCreditform.FormClose` | Object Pascal source |  | [`CREDIT.PAS`](../../../../src/main/CREDIT.PAS) |
 

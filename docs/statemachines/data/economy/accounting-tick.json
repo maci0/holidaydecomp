@@ -134,7 +134,7 @@
       "to": "check-day",
       "event": "accounting-timer",
       "doc": "The accounting timer fires.",
-      "src": "SCHIRM.PAS:1406"
+      "src": "SCHIRM.PAS:1415"
     },
     {
       "from": "check-day",
@@ -144,7 +144,7 @@
         "AdvancePlacementCountdowns"
       ],
       "doc": "A new day: countdowns advance and no phase runs on this call.",
-      "src": "ABRECHNE.PAS:2148"
+      "src": "ABRECHNE.PAS:2156"
     },
     {
       "from": "advance-countdowns",
@@ -153,7 +153,7 @@
         "dayMark = day"
       ],
       "doc": "DayMark takes the current day.",
-      "src": "ABRECHNE.PAS:2152"
+      "src": "ABRECHNE.PAS:2160"
     },
     {
       "from": "check-day",
@@ -163,7 +163,7 @@
         "tick += 1"
       ],
       "doc": "Same day: Tick is incremented.",
-      "src": "ABRECHNE.PAS:2156"
+      "src": "ABRECHNE.PAS:2164"
     },
     {
       "from": "count-tick",
@@ -173,14 +173,14 @@
         "tick = 0"
       ],
       "doc": "After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0.",
-      "src": "ABRECHNE.PAS:2159"
+      "src": "ABRECHNE.PAS:2167"
     },
     {
       "from": "count-tick",
       "to": "scenario-check-gate",
       "guard": "!(tick > 12 && day == 1)",
       "doc": "No reset on this call.",
-      "src": "ABRECHNE.PAS:2157"
+      "src": "ABRECHNE.PAS:2165"
     },
     {
       "from": "annual-check",
@@ -190,20 +190,20 @@
         "RunAnnualAccountingRollover"
       ],
       "doc": "January 1: the year closes.",
-      "src": "ABRECHNE.PAS:2160"
+      "src": "ABRECHNE.PAS:2168"
     },
     {
       "from": "annual-check",
       "to": "scenario-check-gate",
       "guard": "month != 1",
       "doc": "Any other month: no rollover.",
-      "src": "ABRECHNE.PAS:2160"
+      "src": "ABRECHNE.PAS:2168"
     },
     {
       "from": "annual-rollover",
       "to": "scenario-check-gate",
       "doc": "Rollover finished.",
-      "src": "ABRECHNE.PAS:2162"
+      "src": "ABRECHNE.PAS:2170"
     },
     {
       "from": "scenario-check-gate",
@@ -213,7 +213,7 @@
         "CheckScenarioOutcome"
       ],
       "doc": "January at Tick 5: the win and loss conditions are checked once a year.",
-      "src": "ABRECHNE.PAS:2162"
+      "src": "ABRECHNE.PAS:2170"
     },
     {
       "from": "scenario-check-gate",
@@ -223,7 +223,7 @@
         "RunAccountingPhase"
       ],
       "doc": "Not the yearly check tick.",
-      "src": "ABRECHNE.PAS:2163"
+      "src": "ABRECHNE.PAS:2171"
     },
     {
       "from": "scenario-check",
@@ -232,20 +232,20 @@
         "RunAccountingPhase"
       ],
       "doc": "Phase 5 runs after the scenario check.",
-      "src": "ABRECHNE.PAS:2163"
+      "src": "ABRECHNE.PAS:2171"
     },
     {
       "from": "run-phase",
       "to": "waiting",
       "doc": "RunAccountingPhase returns.",
-      "src": "ABRECHNE.PAS:2164"
+      "src": "ABRECHNE.PAS:2172"
     },
     {
       "from": "*",
       "to": "advance-countdowns",
       "event": "day-changed",
       "doc": "The calendar day moved on.",
-      "src": "ABRECHNE.PAS:2148"
+      "src": "ABRECHNE.PAS:2156"
     }
   ],
   "notes": [

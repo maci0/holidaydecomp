@@ -17,7 +17,7 @@ TEXT
 }
 
 programs=$(CDPATH='' cd -- "$(dirname -- "$0")/../dist" && pwd) || { echo 'Run make win32 and make launcher first.' >&2; exit 1; }
-for name in INSTALL.EXE HOLIDAY32HD.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
+for name in INSTALL.EXE HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     [ -f "$programs/$name" ] || { echo "dist/$name is missing. Run make win32 and make launcher first." >&2; exit 1; }
 done
 export WINEDEBUG="${WINEDEBUG:--all}"
@@ -43,7 +43,7 @@ while [ "$count" -gt 0 ]; do
             if [ -d "$path/pack" ] && [ -f "$path/install.sh" ]; then
                 echo "Preparing the free assets from $path"
                 stage=$(mktemp -d "${TMPDIR:-/var/tmp}/holiday-free.XXXXXX")
-                "$path/install.sh" hd32 "$programs/HOLIDAY32HD.EXE" "$stage/free" >/dev/null
+                "$path/install.sh" plus "$programs/HOLIDAYPLUS.EXE" "$stage/free" >/dev/null
                 path=$stage/free
             fi
             set -- "$@" "/from=$(winepath -w "$path")"

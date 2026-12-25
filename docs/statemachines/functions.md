@@ -63,7 +63,6 @@ Game functions cited as the source of a machine.
 | `CheckScenarioOutcome` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `ClearFinanceAccountValues` | [Finance ledger and history](machines/economy/finance-ledger.md) | source |
 | `CloseAuctionWindow` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
-| `CloseCredits` | [Options window and modal children](machines/ui/ui-options.md) | source |
 | `CloseEndingWindow` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `CloseFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `CloseMapLoader` | [Startup map loader](machines/storage/startup-map-loader.md) | source |
@@ -71,7 +70,6 @@ Game functions cited as the source of a machine.
 | `CloseMidiPlayer` | [German retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
 | `CloseNewsMonitor` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `CloseOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
-| `ClosePauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
 | `CollapseControlHeight` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `CompleteTimedPlacement` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ComputeActorPropertyValue` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
@@ -99,7 +97,6 @@ Game functions cited as the source of a machine.
 | `DrawOtherCursor` | [Showing the other pointer](machines/network/lan-pointer-view.md) (Plus only) | source |
 | `DrawOutlineGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
 | `DrawOverviewPixelsForActiveLayer` | [Overview map layers](machines/world/overview-layers.md) | source |
-| `DrawProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `EndAction` | [Host action delivery](machines/network/lan-action.md) (Plus only) | source |
 | `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
 | `ExpandCompass` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
@@ -120,7 +117,6 @@ Game functions cited as the source of a machine.
 | `HasPlayerWonScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `HeardAt` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `HideHighScoreWindow` | [Options window and modal children](machines/ui/ui-options.md) | source |
-| `HideProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `HOLIDAY` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `HOLIDAY` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `HOLIDAY` | [HOLIDAY.DPR program block: single instance, form creation, Run](machines/app/app-program-entry.md) | source |
@@ -128,7 +124,6 @@ Game functions cited as the source of a machine.
 | `InitializeCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
 | `InitializeConstructionFootprint` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `InitializeContextHintWindow` | [Context hint display](machines/ui/ui-context-hints.md) | source |
-| `InitializeDummyCloseImage` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |
 | `InitializeGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `InitializeGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
 | `InitializeGameSubsystems` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
@@ -136,8 +131,6 @@ Game functions cited as the source of a machine.
 | `InitializeMapTerrain` | [Terrain generation](machines/world/terrain-generation.md) | source |
 | `InitializeOverviewWindow` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `InitializeOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
-| `InitializeProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
-| `InitializeStartWindow` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -155,7 +148,6 @@ Game functions cited as the source of a machine.
 | `LoadGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
 | `LoadMapAtlas` | [HD map sprite blit](machines/media/map-atlas-blit.md) (Plus only) | source |
 | `LoadNewsMonitorResources` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `LoadProgressMessages` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `LoadSavedGame` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (Plus only) | source |
 | `LoadSavedGame` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `LoadSavedGame` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
@@ -260,7 +252,6 @@ Game functions cited as the source of a machine.
 | `ShowBuildMenuForActiveTool` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `ShowContextHint` | [Context hint display](machines/ui/ui-context-hints.md) | source |
 | `ShowContextHint` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
-| `ShowCredits` | [Credits window lifetime](machines/ui/ui-credits.md) | source |
 | `ShowEndingSummary` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowFinanceWindow` | [Finance window](machines/economy/finance-window.md) | source |
 | `ShowGameOutcomeMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
@@ -269,9 +260,6 @@ Game functions cited as the source of a machine.
 | `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `ShowMenu` | [Building overview menu](machines/ui/ui-building-overview.md) | source |
 | `ShowNewsEntry` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `ShowPauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
-| `ShowProgressMessage` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
-| `ShowProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `ShowQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `ShowTileCommandStatus` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -311,11 +299,14 @@ Game functions cited as the source of a machine.
 | `TCompassWestToggle.Activate` | [Compass panel and map facing](machines/ui/ui-compass.md) | source |
 | `TCreditCloseButton.Activate` | [Credits window lifetime](machines/ui/ui-credits.md) | source |
 | `TCreditform.BildMouseDown` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
+| `TCreditform.CloseCredits` | [Options window and modal children](machines/ui/ui-options.md) | source |
 | `TCreditform.FormClose` | [Credits window lifetime](machines/ui/ui-credits.md) | source |
+| `TCreditform.ShowCredits` | [Credits window lifetime](machines/ui/ui-credits.md) | source |
 | `TDateimenue.FormHide` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `TDateimenue.FormShow` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `TDateimenue.FormShow` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `TDummyForm.FormKeyDown` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |
+| `TDummyForm.InitializeDummyCloseImage` | [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md) | source |
 | `TEndeform.EndeImageMouseDown` | [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md) | source |
 | `TEndeform.EndeImageMouseMove` | [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md) | source |
 | `TEndeform.EndeImageMouseUp` | [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md) | source |
@@ -472,9 +463,11 @@ Game functions cited as the source of a machine.
 | `TOptionsScoresButton.Activate` | [High-score display and categories](machines/ui/ui-high-scores.md) | source |
 | `TOptionsScoresButton.Activate` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `TOptionsScoresButton.Activate` | [Options window and modal children](machines/ui/ui-options.md) | source |
+| `TPauseform.ClosePauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TPauseform.FormClose` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TPauseform.FormKeyDown` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TPauseform.PausebildClick` | [Pause window](machines/app/app-pause-window.md) | source |
+| `TPauseform.ShowPauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TryConstructionAtCursor` | [Cursor construction](machines/world/cursor-construction.md) | source |
 | `TryConstructionAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `TryConstructionAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
@@ -498,6 +491,7 @@ Game functions cited as the source of a machine.
 | `TSchlussform.Timer1Timer` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `TStartExitButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartform.FormKeyDown` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
+| `TStartform.InitializeStartWindow` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartform.MaperstButtonClick` | [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md) | source |
 | `TStartform.MaperstButtonClick` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartGameButton.Activate` | [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md) | source |
@@ -510,12 +504,18 @@ Game functions cited as the source of a machine.
 | `TUebersichtsmap2.MenubildMouseUp` | [Overview map layers](machines/world/overview-layers.md) | source |
 | `TUebersichtsmap2.MenubildMouseUp` | [Overview map window](machines/world/overview-window.md) | source |
 | `TUebersichtsmap2.UmschaltbildMouseUp` | [Overview map layers](machines/world/overview-layers.md) | source |
+| `TWasNunForm.DrawProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `TWasNunForm.HideProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `TWasNunForm.InitializeProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `TWasNunForm.LoadProgressMessages` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `TWasNunForm.ShowProgressMessage` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `TWasNunForm.ShowProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
+| `TWasNunForm.UpdateProgressPercent` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `UpdateActorMotionForTerrain` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `UpdateMidiPlayback` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `UpdateMidiPlayback` | [German retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
 | `UpdateNewsMonitorPlayback` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `UpdateNewsMonitorPlayback` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `UpdateProgressPercent` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `WriteCoreGameState` | [Core game records](machines/storage/core-state-stream.md) | source |
 | `WriteCoreGameState` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `WriteGameSave` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (Plus only) | source |

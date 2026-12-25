@@ -4,7 +4,7 @@ Generated from [`data/objects/construction-placement.json`](../../data/objects/c
 
 [Atlas](../../README.md) / [objects](README.md) / [Holiday Island](../app/holiday-island.md) / [Island objects and events](objects-overview.md)
 
-A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2141) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
+A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2149) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/construction-placement) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/construction-placement)
 
@@ -44,12 +44,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Free ground | place | `is_palm` | Palm tree planted | A palm is planted and paid for. | `balance = balance - cost` | `DATEN.PlacePalmTree` `AdjustActorBalance` | [`WORLDOBJ.PAS:909`](../../../../src/main/WORLDOBJ.PAS#L909) |
-| 1 | Free ground | place | `removes_choice && is_active_company` | Construction site | A one-off building is placed by the player: paid, the site appears and the build menu entry is removed. | `balance = balance - cost`<br>`menu_mode = 22` | `InitializeConstructionFootprint` `RegisterPendingPlacement` `AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `ANIM.SpawnFloatingValueIndicator` `BAUMENU.RemoveBuildMenuChoice` | [`WORLDOBJ.PAS:925`](../../../../src/main/WORLDOBJ.PAS#L925) |
-| 2 | Free ground | place |  | Construction site | The building is paid for and its footprint becomes a construction site. Palms in the way are removed from the region count. | `balance = balance - cost` | `InitializeConstructionFootprint` `RegisterPendingPlacement` `AdjustActorBalance` | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
-| 3 | Construction site | complete | `special_kind` | Building finished | A building in the special range triggers its event when it opens. |  | `ApplyCompletedPlacementTiles` `ANIM.RemoveConstructionSiteActorsInFootprint` `SOUND.QueueBuildingSpecialEvent` `SCHLUSS.RemovePlacementNode` | [`WORLDOBJ.PAS:998`](../../../../src/main/WORLDOBJ.PAS#L998) |
-| 4 | Construction site | complete | `scenario11_object` | Building finished | A scenario 11 object raises the owner's rating by 30, capped at 100. | `rating = min(100, rating + 30)` | `ApplyCompletedPlacementTiles` `ANIM.RemoveConstructionSiteActorsInFootprint` `SCHLUSS.RemovePlacementNode` | [`WORLDOBJ.PAS:1000`](../../../../src/main/WORLDOBJ.PAS#L1000) |
-| 5 | Construction site | complete |  | Building finished | The construction site becomes the finished building and the builders leave. |  | `ApplyCompletedPlacementTiles` `ANIM.RemoveConstructionSiteActorsInFootprint` `SCHLUSS.RemovePlacementNode` | [`WORLDOBJ.PAS:987`](../../../../src/main/WORLDOBJ.PAS#L987) |
+| 0 | Free ground | place | `is_palm` | Palm tree planted | A palm is planted and paid for. | `balance = balance - cost` | `DATEN.PlacePalmTree` `AdjustActorBalance` | [`WORLDOBJ.PAS:910`](../../../../src/main/WORLDOBJ.PAS#L910) |
+| 1 | Free ground | place | `removes_choice && is_active_company` | Construction site | A one-off building is placed by the player: paid, the site appears and the build menu entry is removed. | `balance = balance - cost`<br>`menu_mode = 22` | `InitializeConstructionFootprint` `RegisterPendingPlacement` `AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `ANIM.SpawnFloatingValueIndicator` `BAUMENU.RemoveBuildMenuChoice` | [`WORLDOBJ.PAS:926`](../../../../src/main/WORLDOBJ.PAS#L926) |
+| 2 | Free ground | place |  | Construction site | The building is paid for and its footprint becomes a construction site. Palms in the way are removed from the region count. | `balance = balance - cost` | `InitializeConstructionFootprint` `RegisterPendingPlacement` `AdjustActorBalance` | [`WORLDOBJ.PAS:912`](../../../../src/main/WORLDOBJ.PAS#L912) |
+| 3 | Construction site | complete | `special_kind` | Building finished | A building in the special range triggers its event when it opens. |  | `ApplyCompletedPlacementTiles` `ANIM.RemoveConstructionSiteActorsInFootprint` `SOUND.QueueBuildingSpecialEvent` `SCHLUSS.RemovePlacementNode` | [`WORLDOBJ.PAS:999`](../../../../src/main/WORLDOBJ.PAS#L999) |
+| 4 | Construction site | complete | `scenario11_object` | Building finished | A scenario 11 object raises the owner's rating by 30, capped at 100. | `rating = min(100, rating + 30)` | `ApplyCompletedPlacementTiles` `ANIM.RemoveConstructionSiteActorsInFootprint` `SCHLUSS.RemovePlacementNode` | [`WORLDOBJ.PAS:1001`](../../../../src/main/WORLDOBJ.PAS#L1001) |
+| 5 | Construction site | complete |  | Building finished | The construction site becomes the finished building and the builders leave. |  | `ApplyCompletedPlacementTiles` `ANIM.RemoveConstructionSiteActorsInFootprint` `SCHLUSS.RemovePlacementNode` | [`WORLDOBJ.PAS:988`](../../../../src/main/WORLDOBJ.PAS#L988) |
 
 ## Events
 
@@ -83,7 +83,7 @@ stateDiagram-v2
 
 ## Notes
 
-- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:993); not modelled.
+- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:994); not modelled.
 - How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.
-- The experimental MULTIPLAYER build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:1004).
-- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1144) is not modelled here.
+- The experimental MULTIPLAYER build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:1005).
+- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1146) is not modelled here.

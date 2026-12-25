@@ -64,8 +64,8 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `ShowPauseWindow` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |
-| `ClosePauseWindow` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |
+| `TPauseform.ShowPauseWindow` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |
+| `TPauseform.ClosePauseWindow` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |
 | `TPauseform.PausebildClick` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |
 | `TPauseform.FormKeyDown` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |
 | `TPauseform.FormClose` | Object Pascal source |  | [`PAUSE.PAS`](../../../../src/main/PAUSE.PAS) |

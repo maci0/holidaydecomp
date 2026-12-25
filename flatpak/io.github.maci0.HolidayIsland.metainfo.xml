@@ -3,12 +3,40 @@
   <id>io.github.maci0.HolidayIsland</id>
   <name>Holiday Island</name>
   <summary>Build a holiday resort, alone, on a LAN or over the internet</summary>
+  <summary xml:lang="de">Eine Ferienanlage bauen, allein, im LAN oder über das Internet</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>LicenseRef-proprietary</project_license>
   <developer id="io.github.maci0"><name>holidaydecomp</name></developer>
   <description>
-    <p>Launcher for the reconstructed 32-bit version of the 1996 game Holiday Island. It installs the game from the ISO image of an original CD or from free replacement assets, and finds other players on the local network.</p>
+    <p>Build hotels, beach bars and roads on your own island, bid for landmarks, and keep the resort out of debt. Holiday Island came out in 1996 for Windows 3.1.</p>
+    <p xml:lang="de">Hotels, Strandbars und Straßen auf der eigenen Insel bauen, Sehenswürdigkeiten ersteigern und schuldenfrei bleiben. Holiday Island erschien 1996 für Windows 3.1.</p>
+    <p>This launcher installs and starts the reconstructed 32-bit version of the game:</p>
+    <p xml:lang="de">Dieser Launcher installiert und startet die rekonstruierte 32-Bit-Fassung des Spiels:</p>
+    <ul>
+      <li>Install from the ISO image of an original CD, or download the free replacement assets (540 MB).</li>
+      <li xml:lang="de">Installation vom ISO-Abbild einer Original-CD oder mit den freien Ersatzdaten (540 MB).</li>
+      <li>Play in English or German, in window sizes up to 8K.</li>
+      <li xml:lang="de">Spielbar auf Deutsch oder Englisch, in Fenstergrößen bis 8K.</li>
+      <li>Play with a second player over the internet, or on the local network, where the launcher finds the other player.</li>
+      <li xml:lang="de">Zu zweit über das Internet oder im lokalen Netz, wo der Launcher den anderen Spieler findet.</li>
+    </ul>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A resort with landmarks, roads and a river</caption>
+      <caption xml:lang="de">Eine Ferienanlage mit Sehenswürdigkeiten, Straßen und einem Fluss</caption>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/maci0/holidaydecomp/main/assets/hd-resort.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Finances and the building menu over the resort</caption>
+      <caption xml:lang="de">Finanzen und Baumenü über der Ferienanlage</caption>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/maci0/holidaydecomp/main/assets/hd-windows.webp</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#ffbf3c</color>
+    <color type="primary" scheme_preference="dark">#0b3a4c</color>
+  </branding>
   <launchable type="desktop-id">io.github.maci0.HolidayIsland.desktop</launchable>
   <url type="homepage">https://github.com/maci0/holidaydecomp</url>
   <content_rating type="oars-1.1"/>

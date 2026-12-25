@@ -27,7 +27,7 @@ export function retail(m: Machine): Machine | null {
       break;
     case "plane-landing":
       if (m.notes) {
-        m.notes[5] = "The actor slot layout is checked at compile time (EREIGN.PAS:1255).";
+        m.notes[5] = "The actor slot layout is checked at compile time (EREIGN.PAS:1250).";
       }
       break;
     case "road-traffic-step":

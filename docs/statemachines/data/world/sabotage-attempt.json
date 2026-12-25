@@ -66,7 +66,7 @@
     {
       "from": "ready",
       "to": "roll",
-      "src": "SOUND.PAS:858",
+      "src": "SOUND.PAS:852",
       "doc": "Charge the active company and post the finance and floating-value feedback.",
       "event": "attempt",
       "guard": "actor == activeCompany",
@@ -83,7 +83,7 @@
     {
       "from": "ready",
       "to": "roll",
-      "src": "SOUND.PAS:858",
+      "src": "SOUND.PAS:852",
       "doc": "Charge the initiating company when it differs from the active company.",
       "event": "attempt",
       "guard": "actor != activeCompany",
@@ -97,7 +97,7 @@
     {
       "from": "roll",
       "to": "failed",
-      "src": "SOUND.PAS:869",
+      "src": "SOUND.PAS:863",
       "doc": "The failure branch reports that the saboteur left the island.",
       "guard": "attemptRoll < 30 && failureRoll < 50",
       "calls": [
@@ -107,7 +107,7 @@
     {
       "from": "roll",
       "to": "detected",
-      "src": "SOUND.PAS:871",
+      "src": "SOUND.PAS:865",
       "doc": "The other failure branch invokes the detected sabotage penalty.",
       "guard": "attemptRoll < 30 && failureRoll >= 50",
       "calls": [
@@ -117,7 +117,7 @@
     {
       "from": "roll",
       "to": "scan",
-      "src": "SOUND.PAS:875",
+      "src": "SOUND.PAS:869",
       "doc": "A successful roll starts a search from the first event slot.",
       "guard": "attemptRoll >= 30",
       "actions": [
@@ -127,7 +127,7 @@
     {
       "from": "scan",
       "to": "queued",
-      "src": "SOUND.PAS:879",
+      "src": "SOUND.PAS:873",
       "doc": "Use the first free slot, record actor, target owner, kind, location and delay, then apply the immediate effect.",
       "event": "inspect",
       "guard": "!used",
@@ -141,7 +141,7 @@
     {
       "from": "scan",
       "to": "scan",
-      "src": "SOUND.PAS:889",
+      "src": "SOUND.PAS:883",
       "doc": "Skip an occupied slot and check the next queue entry.",
       "event": "inspect",
       "guard": "used && slot < 5",
@@ -152,7 +152,7 @@
     {
       "from": "scan",
       "to": "queue-full",
-      "src": "SOUND.PAS:891",
+      "src": "SOUND.PAS:885",
       "doc": "When every slot is full, report that the saboteur left and keep the original charge.",
       "event": "inspect",
       "guard": "used && slot == 5",

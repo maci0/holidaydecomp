@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1043",
+      "src": "BAUMENU.PAS:1198",
       "event": "visit-build-menu"
     },
     {
@@ -262,21 +262,21 @@
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:120",
+      "src": "CREDIT.PAS:110",
       "event": "visit-bitmap-button"
     },
     {
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:955",
+      "src": "SCHIRM.PAS:963",
       "event": "visit-info-box"
     },
     {
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1199",
+      "src": "INFOBOXU.PAS:1229",
       "event": "visit-building-overview"
     },
     {
@@ -318,7 +318,7 @@
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:624",
+      "src": "SCHIRM.PAS:632",
       "event": "visit-vertical-scrollbar"
     },
     {
@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1767",
+      "src": "SCHIRM.PAS:1776",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1292",
+      "src": "SCHIRM.PAS:1301",
       "event": "visit-main-animation-timer"
     }
   ],

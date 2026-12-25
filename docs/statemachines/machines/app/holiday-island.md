@@ -57,27 +57,27 @@ stateDiagram-v2
 | Money and accounting |  | normal | Company finances, accounting phases and scenario outcomes. | [Holiday Island economy overview](../economy/economy-overview.md) |
 | Graphics and sound |  | normal | Drawing the island, animation and sound playback. | [Graphics, sound and presentation](../media/media-overview.md) |
 | Save and load |  | normal | How game settings and island state are written and restored. | [Files, state and resources](../storage/storage-overview.md) |
-| Experimental LAN |  | normal | The host and guest paths in the experimental Win32 HD multiplayer edition. | [LAN multiplayer](../network/network-overview.md) (Plus only) |
+| Experimental LAN |  | normal | The host and guest paths in the experimental Plus multiplayer edition. | [LAN multiplayer](../network/network-overview.md) (Plus only) |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:121`](../../../../src/main/HOLIDAY.DPR#L121) |
-| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:121`](../../../../src/main/HOLIDAY.DPR#L121) |
-| 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
-| 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
-| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1398`](../../../../src/main/SCHIRM.PAS#L1398) |
-| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1398`](../../../../src/main/SCHIRM.PAS#L1398) |
-| 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
-| 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:911`](../../../../src/main/WORLDOBJ.PAS#L911) |
-| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2163`](../../../../src/main/ABRECHNE.PAS#L2163) |
-| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2163`](../../../../src/main/ABRECHNE.PAS#L2163) |
+| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:125`](../../../../src/main/HOLIDAY.DPR#L125) |
+| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:125`](../../../../src/main/HOLIDAY.DPR#L125) |
+| 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:108`](../../../../src/main/HOLIDAY.DPR#L108) |
+| 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:108`](../../../../src/main/HOLIDAY.DPR#L108) |
+| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1407`](../../../../src/main/SCHIRM.PAS#L1407) |
+| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1407`](../../../../src/main/SCHIRM.PAS#L1407) |
+| 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:912`](../../../../src/main/WORLDOBJ.PAS#L912) |
+| 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:912`](../../../../src/main/WORLDOBJ.PAS#L912) |
+| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2171`](../../../../src/main/ABRECHNE.PAS#L2171) |
+| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2171`](../../../../src/main/ABRECHNE.PAS#L2171) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:244`](../../../../src/main/WAVEFX.PAS#L244) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Win32 HD edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
 | 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
 
 ## Events

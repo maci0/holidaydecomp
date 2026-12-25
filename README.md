@@ -1,16 +1,18 @@
 <p align="center">
-  <img src="assets/logo.png" alt="holidaydecomp" width="560">
+  <img src="assets/header.webp" alt="Holiday Island: a white hotel with red roofs, palms, a pier and a sailboat in front of a low sun" width="100%">
 </p>
 
 # holidaydecomp
 
-Object Pascal source reconstruction of **Holiday Island** (1996, Windows 3.1). Builds the German and English retail executables byte for byte, plus a modern-screen version with LAN and internet two-player play.
+Build hotels, beach bars and roads on your own island, bid for landmarks, and keep the resort out of debt. **Holiday Island** came out in 1996 for Windows 3.1. This project reconstructs its Object Pascal source, builds the German and English retail executables byte for byte, and adds a modern-screen version with LAN and internet two-player play.
+
+<a href="https://github.com/maci0/holidaydecomp/releases/latest"><img src="assets/get-launcher.svg" alt="Get the launcher for Windows and Linux" width="330"></a>
 
 [Play](docs/play.md) · [Build](#build) · [Documentation](docs/README.md) · [State machine atlas](https://maci0.github.io/holidaydecomp/) · [Changelog](CHANGELOG.md)
 
-![A beach resort with landmarks, roads and a river in the HD game](assets/hd-resort.webp)
+![A beach resort with landmarks, roads and a river in Holiday Island Plus](assets/hd-resort.webp)
 
-*`HOLIDAY32HD.EXE` at 1920×1080 with 2× map scale and the [free assets](https://github.com/maci0/holiday-free-data).*
+*`HOLIDAYPLUS.EXE` at 1920×1080 with 2× map scale and the [free assets](https://github.com/maci0/holiday-free-data).*
 
 ## Play
 
@@ -24,12 +26,11 @@ Download the Windows or Linux launcher from the [latest release](https://github.
 
 | Executable | What it is | Build |
 | --- | --- | --- |
-| `HOLIDAY32HD.EXE` | Enhanced 32-bit game with all launcher options | `make win32` |
+| `HOLIDAYPLUS.EXE` | Enhanced 32-bit game with all launcher options | `make win32` |
 | `HOLIDAY32.EXE` (German), `HOLIDAY32E.EXE` (English) | Retail editions compiled for Win32 without options or fixes; each requires its language's original CD | `make win32` |
-| `HOLIDAYHD.EXE` | 16-bit HD game without LAN | `make hd` |
 | `HOLIDAY.EXE` (German), `HOLIDAYE.EXE` (English) | Retail originals, byte-identical | `make build`, `./build.sh english` |
 
-`HOLIDAY32HD.EXE` adds:
+`HOLIDAYPLUS.EXE` adds:
 
 - window sizes up to 8K with separate interface and map scales
 - 24-bit or indexed graphics in German and English
@@ -61,7 +62,7 @@ make build                  # dist/HOLIDAY.EXE
 ./build.sh english          # dist/HOLIDAYE.EXE
 ```
 
-See [build guide](docs/build.md) for expected hashes and HD, Win32 and launcher builds (which require additional tools). The game code also [builds from C](docs/c-build.md) to identical bytes. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
+See [build guide](docs/build.md) for expected hashes and Win32 and launcher builds (which require additional tools). The game code also [builds from C](docs/c-build.md) to identical bytes. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
 
 ## Contribute
 

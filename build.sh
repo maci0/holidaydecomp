@@ -27,7 +27,7 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
         units=$(winepath -w "$DELPHI32/LIB/Obj")
         mkdir -p build dist
         work=$(mktemp -d "build/$1.XXXXXX")
-        # HOLIDAY32 and HOLIDAY32E are the original German and English game, HOLIDAY32HD has every addition.
+        # HOLIDAY32 and HOLIDAY32E are the original German and English game, HOLIDAYPLUS has every addition.
         build_win32() {
             uv run --frozen python tools/prepare_feature_inputs.py "$2" "$work/$1" "$3"
             (
@@ -41,19 +41,20 @@ if [ "$#" -eq 1 ] && { [ "$1" = hd ] || [ "$1" = win32 ]; }; then
         }
         build_win32 HOLIDAY32 win32 main HOLIDAY 'HD_WIN32'
         build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;HD_WIN32'
-        build_win32 HOLIDAY32HD win32-hd english HOLIDAYE 'ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER'
-        cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR "$work/HOLIDAY32HD/"
+        build_win32 HOLIDAYPLUS win32-hd english HOLIDAYE 'ENGLISH;HD_WIN32;FREE_DATA;BILINGUAL;HD;MULTIPLAYER'
+        cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR "$work/HOLIDAYPLUS/"
         (
-            cd "$work/HOLIDAY32HD"
+            cd "$work/HOLIDAYPLUS"
             for name in LANREAD LANSTATECHECK; do
                 wine "$compiler" -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
             done
             wine LANSTATECHECK.exe
         )
-        mv "$work/HOLIDAY32HD/LANREAD.exe" dist/LANREAD.EXE
-        mv "$work"/HOLIDAY32*.EXE "$work"/HOLIDAY32*.MAP dist/
+        mv "$work/HOLIDAYPLUS/LANREAD.exe" dist/LANREAD.EXE
+        mv "$work"/HOLIDAY*.EXE "$work"/HOLIDAY*.MAP dist/
         exit 0
     fi
+    # The reference of `c_build.py --check --edition hd`, not a released edition.
     build_free_win16 english dist/HOLIDAYHD build/hd '-DENGLISH;FREE_DATA;BILINGUAL;HD' win16-hd
 fi
 

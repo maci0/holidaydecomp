@@ -9,37 +9,37 @@
   "sources": [
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "ShowProgressWindow",
+      "function": "TWasNunForm.ShowProgressWindow",
       "basis": "source"
     },
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "InitializeProgressWindow",
+      "function": "TWasNunForm.InitializeProgressWindow",
       "basis": "source"
     },
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "LoadProgressMessages",
+      "function": "TWasNunForm.LoadProgressMessages",
       "basis": "source"
     },
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "ShowProgressMessage",
+      "function": "TWasNunForm.ShowProgressMessage",
       "basis": "source"
     },
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "UpdateProgressPercent",
+      "function": "TWasNunForm.UpdateProgressPercent",
       "basis": "source"
     },
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "DrawProgressWindow",
+      "function": "TWasNunForm.DrawProgressWindow",
       "basis": "source"
     },
     {
       "file": "src/main/WASNUN.PAS",
-      "function": "HideProgressWindow",
+      "function": "TWasNunForm.HideProgressWindow",
       "basis": "source"
     },
     {
@@ -137,7 +137,7 @@
         "DrawProgressWindow"
       ],
       "doc": "Message table and bitmaps are loaded and an empty bar is drawn.",
-      "src": "WASNUN.PAS:159"
+      "src": "WASNUN.PAS:154"
     },
     {
       "from": "visible",
@@ -151,7 +151,7 @@
         "DrawProgressWindow"
       ],
       "doc": "A new status line replaces the old one with the bar at zero.",
-      "src": "WASNUN.PAS:113"
+      "src": "WASNUN.PAS:115"
     },
     {
       "from": "visible",
@@ -165,7 +165,7 @@
         "Application.ProcessMessages"
       ],
       "doc": "The bar is redrawn and pending window messages are processed with the startup timer tag temporarily zero, so a timer tick in between runs no step.",
-      "src": "WASNUN.PAS:123"
+      "src": "WASNUN.PAS:125"
     },
     {
       "from": "visible",
@@ -178,11 +178,11 @@
         "FreeProgressMessageBuffer"
       ],
       "doc": "Loading finished; the window disappears before the main screen activates.",
-      "src": "WASNUN.PAS:178"
+      "src": "WASNUN.PAS:169"
     }
   ],
   "notes": [
-    "LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:58-67): a missing WasNun.txt leaves the table entries unset.",
-    "Retail draws the percent bar through PMenuControlDispatchView; experimental HD_WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:138-152)."
+    "LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:61-70): a missing WasNun.txt leaves the table entries unset.",
+    "Retail draws the percent bar through PMenuControlDispatchView; experimental HD_WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:140-147)."
   ]
 }

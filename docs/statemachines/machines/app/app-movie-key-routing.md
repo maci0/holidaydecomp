@@ -40,11 +40,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Focus on dummy form | key |  | Route key | A key reaches the dummy form. | `skipped = 0` |  | [`DUMMY.PAS:72`](../../../../src/main/DUMMY.PAS#L72) |
-| 1 | Route key | automatic | `ending_visible` | Focus on dummy form | The ending window is up, so the key ends the outcome or farewell movie. | `skipped = 2` | `TSchlussform.FormKeyDown` `FinishEndingMovie` | [`DUMMY.PAS:73`](../../../../src/main/DUMMY.PAS#L73) |
-| 2 | Route key | automatic | `!ending_visible` | Background handler | Otherwise the key goes to the background form. |  | `THintergrund.FormKeyDown` | [`DUMMY.PAS:75`](../../../../src/main/DUMMY.PAS#L75) |
-| 3 | Background handler | automatic | `tag == 1113 \|\| tag == 410` | Focus on dummy form | The title movie (1113 -> 1120) or logo movie (410 -> 420) is cut short. | `skipped = 1` |  | [`BACKGROU.PAS:1189`](../../../../src/main/BACKGROU.PAS#L1189) |
-| 4 | Background handler | automatic | `tag != 1113 && tag != 410` | Focus on dummy form | No movie is playing; only the timer interval is shortened to 1 ms. |  |  | [`BACKGROU.PAS:1188`](../../../../src/main/BACKGROU.PAS#L1188) |
+| 0 | Focus on dummy form | key |  | Route key | A key reaches the dummy form. | `skipped = 0` |  | [`DUMMY.PAS:73`](../../../../src/main/DUMMY.PAS#L73) |
+| 1 | Route key | automatic | `ending_visible` | Focus on dummy form | The ending window is up, so the key ends the outcome or farewell movie. | `skipped = 2` | `TSchlussform.FormKeyDown` `FinishEndingMovie` | [`DUMMY.PAS:74`](../../../../src/main/DUMMY.PAS#L74) |
+| 2 | Route key | automatic | `!ending_visible` | Background handler | Otherwise the key goes to the background form. |  | `THintergrund.FormKeyDown` | [`DUMMY.PAS:76`](../../../../src/main/DUMMY.PAS#L76) |
+| 3 | Background handler | automatic | `tag == 1113 \|\| tag == 410` | Focus on dummy form | The title movie (1113 -> 1120) or logo movie (410 -> 420) is cut short. | `skipped = 1` |  | [`BACKGROU.PAS:1157`](../../../../src/main/BACKGROU.PAS#L1157) |
+| 4 | Background handler | automatic | `tag != 1113 && tag != 410` | Focus on dummy form | No movie is playing; only the timer interval is shortened to 1 ms. |  |  | [`BACKGROU.PAS:1156`](../../../../src/main/BACKGROU.PAS#L1156) |
 
 ## Events
 
@@ -65,12 +65,12 @@ stateDiagram-v2
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
 | `TDummyForm.FormKeyDown` | Object Pascal source |  | [`DUMMY.PAS`](../../../../src/main/DUMMY.PAS) |
-| `InitializeDummyCloseImage` | Object Pascal source |  | [`DUMMY.PAS`](../../../../src/main/DUMMY.PAS) |
+| `TDummyForm.InitializeDummyCloseImage` | Object Pascal source |  | [`DUMMY.PAS`](../../../../src/main/DUMMY.PAS) |
 | `THintergrund.FormKeyDown` | Object Pascal source |  | [`BACKGROU.PAS`](../../../../src/main/BACKGROU.PAS) |
 | `TSchlussform.FormKeyDown` | Object Pascal source |  | [`SCHLUSS.PAS`](../../../../src/main/SCHLUSS.PAS) |
 
 ## Notes
 
-- TDummyForm is created hidden at HOLIDAY.DPR:94. InitializeDummyCloseImage (DUMMY.PAS:43) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
-- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:514) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
+- TDummyForm is created hidden at HOLIDAY.DPR:98. InitializeDummyCloseImage (DUMMY.PAS:44) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
+- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:490) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.

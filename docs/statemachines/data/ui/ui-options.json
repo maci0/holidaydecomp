@@ -40,7 +40,7 @@
     },
     {
       "file": "src/main/CREDIT.PAS",
-      "function": "CloseCredits",
+      "function": "TCreditform.CloseCredits",
       "basis": "source"
     },
     {
@@ -223,7 +223,7 @@
       "from": "credits",
       "to": "options",
       "doc": "Re-enable Options as the credits window closes.",
-      "src": "CREDIT.PAS:110",
+      "src": "CREDIT.PAS:100",
       "event": "return-from-credits"
     },
     {
