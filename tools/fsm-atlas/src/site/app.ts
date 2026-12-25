@@ -209,6 +209,7 @@ function setSide(open: boolean): void {
     const here = side.querySelector("[aria-current=page]");
     if (here) here.scrollIntoView({ block: "nearest" });
     else side.scrollTop = 0;
+    side.focus({ preventScroll: true });
   }
 }
 
@@ -260,6 +261,15 @@ function setupHeader(): void {
       (t.closest("#side a") || !t.closest("#side, #menu"))
     )
       setSide(false);
+  });
+  side.addEventListener("focusout", (ev) => {
+    const next = ev.relatedTarget as HTMLElement | null;
+    if (next && !next.closest("#side, #menu")) setSide(false);
+  });
+  moreList.addEventListener("focusout", (ev) => {
+    const next = ev.relatedTarget as HTMLElement | null;
+    if (!phone.matches && next && !next.closest("#more-list, #more"))
+      setMore(false);
   });
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
@@ -575,7 +585,7 @@ const homeAbout =
   document.querySelector("meta[name=description]")?.getAttribute("content") ??
   "";
 
-async function route(): Promise<void> {
+async function route(first = false): Promise<void> {
   cleanupView?.();
   cleanupView = undefined;
   const [path, qs = ""] = location.hash.replace(/^#\/?/, "").split("?");
@@ -623,6 +633,8 @@ async function route(): Promise<void> {
     );
   }
   document.body.classList.add("ready");
+  // The link that was followed is gone or closed again: the next Tab starts in the new page.
+  if (!first) main.focus({ preventScroll: true });
 }
 
 // The first page is laid out in its real fonts, but a slow font never holds it back for long.
@@ -659,7 +671,12 @@ async function boot(): Promise<void> {
     list.sort((a, b) => a.level - b.level || a.title.localeCompare(b.title));
   renderSide();
   window.addEventListener("hashchange", () => void route());
-  await route();
+  // The address after the # is the route, so this link moves the focus itself.
+  byKey("skip").addEventListener("click", (ev) => {
+    ev.preventDefault();
+    main.focus();
+  });
+  await route(true);
 }
 
 boot().catch((err) => {

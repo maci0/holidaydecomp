@@ -301,11 +301,13 @@ export function renderMachineView(ctx: MachineContext): () => void {
     centerOn(sid);
   };
   for (const [sid, g] of stateEls) {
+    // The name repeats every line drawn in the box: the state, then its own checks.
+    const drawn = [...g.querySelectorAll("text")]
+      .map((t) => t.textContent?.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join(" ");
     g.setAttribute("role", "button");
-    g.setAttribute(
-      "aria-label",
-      `State ${label(sid)}${g.dataset.child ? ", opens a sub-machine" : ""}`,
-    );
+    g.setAttribute("aria-label", `State ${drawn || label(sid)}`);
     g.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();

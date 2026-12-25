@@ -508,6 +508,9 @@ kbd {
   background: var(--sun);
   visibility: hidden;
 }
+.side:focus {
+  outline: none;
+}
 .side.open {
   visibility: visible;
 }
@@ -579,6 +582,10 @@ kbd {
   flex-wrap: wrap;
   font-size: 0.875rem;
   line-height: 1.4;
+}
+.crumbs a {
+  display: inline-block;
+  padding-block: 3px;
 }
 .crumbs a:not(:last-child)::after {
   content: "/";
@@ -959,6 +966,7 @@ kbd {
 }
 .curio summary {
   width: fit-content;
+  padding-block: 4px;
   cursor: pointer;
 }
 
