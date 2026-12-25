@@ -30,7 +30,7 @@ type
     Error: string; { why it failed, or '' }
     constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
     destructor Destroy; override;
-    procedure Cancel;
+    procedure Cancel; virtual;
     procedure Progress(var Percent: Integer; var Text: string);
     property Cancelled: Boolean read FCancelled;
     { Runs in the window's thread. }
@@ -45,8 +45,37 @@ type
     Base, Home: string;
     Added, Known: TStringList;
     Games: TGames;
+    Taken: TStringList; { the names in Home\play }
     constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
     destructor Destroy; override;
+  end;
+  { The first job: finds out where the launcher keeps things, reads the settings and then surveys the chosen game, or all
+    if there is none. }
+  TOpening = class(TFindGames)
+  private
+    FReady: THandle;
+    procedure Prepare;
+  protected
+    procedure Work; override;
+  public
+    UserIni, OwnIni: string;
+    Settings: TSettings;
+    Tunnel: TTunnel; { the window takes it }
+    HasTailcat: Boolean;
+    Moves: Boolean; { the settings are only beside the program so far }
+    constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
+    destructor Destroy; override;
+    { Waits for everything but the games. }
+    procedure WaitForSettings;
+  end;
+  { Answers two small questions. }
+  TGlance = class(TJob)
+  protected
+    procedure Work; override;
+  public
+    Path: string;
+    Exists: Boolean; { Path does }
+    Addresses: string; { of this computer }
   end;
   { Looks for CDs, images and free assets. Every one it finds is a WM_SOURCE. }
   TFindSources = class(TJob)
@@ -82,6 +111,7 @@ type
     Installer: TInstaller; { the window leaves it alone until the job is done }
     Original: TAssetTypes;
     Into: string;
+    MayNumber: Boolean; { Into is a proposal: another folder of that name does not matter }
     Game: TGame;
   end;
   { Starts a game. }
@@ -91,7 +121,27 @@ type
   public
     Folder, Arguments: string;
     Build: TBuild;
+    Hosts: Boolean; { needs the game's port }
     Process: THandle; { the window closes it }
+  end;
+  { Waits for the end of a game. }
+  TWatch = class(TJob)
+  private
+    FStop: THandle;
+  protected
+    procedure Work; override;
+  public
+    Process: THandle;
+    constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
+    destructor Destroy; override;
+    procedure Cancel; override;
+  end;
+  { Opens a page in the browser, which can take seconds to appear. }
+  TBrowse = class(TJob)
+  protected
+    procedure Work; override;
+  public
+    Url: string;
   end;
   { Saves the settings, which a busy disk can delay. }
   TSave = class(TJob)
@@ -104,6 +154,14 @@ type
     constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
     destructor Destroy; override;
   end;
+  { Hands an invite code to the clipboard of the system below Wine. }
+  TShareCode = class(TJob)
+  protected
+    procedure Work; override;
+  public
+    Tunnel: TTunnel;
+    Code: string;
+  end;
   { Downloads tailcat. }
   TSetUpTunnel = class(TJob)
   protected
@@ -112,13 +170,16 @@ type
     Tunnel: TTunnel;
   end;
 
+const
+  HomeFolder = 'Holiday Island'; { in the user's profile }
+
 { The launcher carries the programs. One that was built later, such as a fresh build, stays. A game gets only the 32-bit
   Classic that its data fits. }
 procedure UnpackPrograms(const Folder: string);
 
 implementation
 
-uses FETCH;
+uses ActiveX, FETCH, FileCtrl, LOBBY, ShellAPI;
 
 constructor TJob.Create(AWindow: HWND; OnDone: TNotifyEvent);
 begin
@@ -232,11 +293,13 @@ begin
   inherited Create(AWindow, OnDone);
   Added := TStringList.Create;
   Known := TStringList.Create;
+  Taken := TStringList.Create;
 end;
 
 destructor TFindGames.Destroy;
 begin
   inherited Destroy;
+  Taken.Free;
   Added.Free;
   Known.Free;
 end;
@@ -245,7 +308,13 @@ procedure TFindGames.Work;
 var
   Found: TStringList;
   I: Integer;
+  Search: TSearchRec;
 begin
+  if FindFirst(Home + 'play\*', faAnyFile, Search) = 0 then
+  begin
+    repeat Taken.Add(Search.Name) until FindNext(Search) <> 0;
+    SysUtils.FindClose(Search);
+  end;
   Found := TStringList.Create;
   try
     if Only <> '' then
@@ -267,6 +336,109 @@ begin
     end;
   finally
     Found.Free;
+  end;
+end;
+
+{ Whether a program can create files there. }
+function CanWrite(const Folder: string): Boolean;
+const
+  FILE_FLAG_DELETE_ON_CLOSE = $04000000;
+var
+  Test: THandle;
+begin
+  Test := CreateFile(PChar(WithSlash(Folder) + 'launcher.tmp'), GENERIC_WRITE, 0, nil, CREATE_ALWAYS,
+    FILE_ATTRIBUTE_TEMPORARY or FILE_FLAG_DELETE_ON_CLOSE, 0);
+  Result := Test <> INVALID_HANDLE_VALUE;
+  if Result then CloseHandle(Test);
+end;
+
+function GetLongPathName(Short, Long: PChar; Size: DWORD): DWORD; stdcall; external kernel32 name 'GetLongPathNameA';
+
+{ In the folder for temporary files, where Windows runs a program opened from inside a zip file. }
+function IsTemporary(const Folder: string): Boolean;
+var
+  Temp, Long_: array[0..MAX_PATH] of Char;
+begin
+  GetTempPath(SizeOf(Temp), Temp);
+  if GetLongPathName(Temp, Long_, SizeOf(Long_)) = 0 then StrCopy(Long_, Temp);
+  Result := (CompareText(Copy(Folder, 1, StrLen(Temp)), Temp) = 0) or (CompareText(Copy(Folder, 1, StrLen(Long_)), Long_) = 0);
+end;
+
+constructor TOpening.Create(AWindow: HWND; OnDone: TNotifyEvent);
+begin
+  inherited Create(AWindow, OnDone);
+  FReady := CreateEvent(nil, True, False, nil);
+end;
+
+destructor TOpening.Destroy;
+begin
+  inherited Destroy;
+  CloseHandle(FReady);
+end;
+
+procedure TOpening.WaitForSettings;
+begin
+  WaitForSingleObject(FReady, INFINITE);
+end;
+
+procedure TOpening.Prepare;
+begin
+  Home := Base;
+  OwnIni := Base + 'LAUNCHER.INI';
+  UserIni := GetEnvironmentVariable('APPDATA');
+  if UserIni <> '' then
+  begin
+    UserIni := UserIni + '\' + HomeFolder;
+    ForceDirectories(UserIni);
+    if CanWrite(UserIni) then UserIni := UserIni + '\LAUNCHER.INI' else UserIni := '';
+  end;
+  if IsTemporary(Base) or not CanWrite(Base) then
+  begin
+    { The launcher is in a protected folder, or in one that will be emptied. }
+    Home := GetEnvironmentVariable('LOCALAPPDATA');
+    if Home = '' then Home := GetEnvironmentVariable('APPDATA');
+    Home := Home + '\' + HomeFolder + '\';
+    ForceDirectories(Home);
+  end;
+  { The 16-bit game in this folder needs its own WAVEMIX.DLL. }
+  if (Home = Base) and DirectoryExists(Base + 'DATA') and (HasBuild(Base, gbEnglish16) or HasBuild(Base, gbGerman16)) and
+    not HasBuild(Base, gbPlus) and not HasOldProgram(Base) then Home := Base + 'Launcher\';
+  Recall(UserIni, OwnIni, Settings, Added, Known);
+  Moves := FileExists(OwnIni) and not FileExists(UserIni);
+  GermanMessages := Settings.German;
+  Tunnel := TTunnel.Create(Home + 'tailcat');
+  HasTailcat := Tunnel.Installed;
+end;
+
+procedure TOpening.Work;
+begin
+  try
+    Prepare;
+  finally
+    SetEvent(FReady);
+  end;
+  { With the chosen game the window can already play. }
+  Only := Settings.Folder;
+  inherited Work;
+end;
+
+procedure TGlance.Work;
+var
+  List: TStringList;
+  I: Integer;
+begin
+  Exists := (Path <> '') and (DirectoryExists(Path) or FileExists(Path));
+  List := TStringList.Create;
+  try
+    LocalAddresses(List);
+    for I := 0 to List.Count - 1 do
+      if I < 4 then
+      begin
+        if I > 0 then Addresses := Addresses + ', ';
+        Addresses := Addresses + List[I];
+      end;
+  finally
+    List.Free;
   end;
 end;
 
@@ -361,10 +533,20 @@ begin
 end;
 
 procedure TInstall.Work;
+var
+  Name: string;
+  Number: Integer;
 begin
+  Name := Into;
+  Number := 1;
+  while MayNumber and (DirectoryExists(Name) or FileExists(Name)) do
+  begin
+    Inc(Number);
+    Name := Into + '-' + IntToStr(Number);
+  end;
   Installer.AddPrograms := UnpackPrograms;
-  Installer.Install('', Into, Original, Report);
-  Game := Survey(Into);
+  Installer.Install('', Name, Original, Report);
+  Game := Survey(Name);
 end;
 
 procedure TStart.Work;
@@ -376,6 +558,9 @@ var
   Info: TProcessInformation;
   Code: DWORD;
 begin
+  if Hosts and IsListening(GamePort) then
+    raise Exception.CreateFmt(Local('TCP port %d is in use. Close the other game first.',
+      'TCP-Port %d ist belegt. Schlie'#223'en Sie zuerst das andere Spiel.'), [GamePort]);
   PrepareFolder(Folder);
   FillChar(Startup, SizeOf(Startup), 0);
   Startup.cb := SizeOf(Startup);
@@ -395,6 +580,44 @@ begin
   Process := Info.hProcess;
 end;
 
+constructor TWatch.Create(AWindow: HWND; OnDone: TNotifyEvent);
+begin
+  inherited Create(AWindow, OnDone);
+  FStop := CreateEvent(nil, True, False, nil);
+end;
+
+destructor TWatch.Destroy;
+begin
+  inherited Destroy;
+  CloseHandle(FStop);
+end;
+
+procedure TWatch.Cancel;
+begin
+  inherited Cancel;
+  SetEvent(FStop);
+end;
+
+procedure TWatch.Work;
+var
+  Handles: array[0..1] of THandle;
+begin
+  Handles[0] := Process;
+  Handles[1] := FStop;
+  WaitForMultipleObjects(2, @Handles, False, INFINITE);
+end;
+
+procedure TBrowse.Work;
+begin
+  CoInitialize(nil);
+  try
+    if ShellExecute(0, 'open', PChar(Url), nil, nil, SW_SHOWNORMAL) <= 32 then
+      raise Exception.Create(Local('Open this page in your browser: ', #214'ffnen Sie diese Seite in Ihrem Browser: ') + Url);
+  finally
+    CoUninitialize;
+  end;
+end;
+
 constructor TSave.Create(AWindow: HWND; OnDone: TNotifyEvent);
 begin
   inherited Create(AWindow, OnDone);
@@ -412,6 +635,11 @@ end;
 procedure TSave.Work;
 begin
   Remember(UserIni, OwnIni, Settings, Added, Known);
+end;
+
+procedure TShareCode.Work;
+begin
+  Tunnel.ShareCode(Code);
 end;
 
 procedure TSetUpTunnel.Work;

@@ -23,6 +23,8 @@ type
     destructor Destroy; override;
     { Copies Area to the same place. Both sheets have the same size. }
     procedure Take(From: TSheet; const Area: TRect);
+    { The smallest part of Area that holds every difference, else an empty one. }
+    function Difference(From: TSheet; const Area: TRect): TRect;
     procedure Fill(const Area: TRect; Ink: TInk);
     { Shrinks or enlarges the whole picture. }
     procedure Fit(From: TSheet);
@@ -58,6 +60,18 @@ type
     { Alpha 256 is solid. }
     procedure Draw(Sheet: TSheet; Ink: TInk; Alpha: Integer = 256);
   end;
+  { A letter as levels from 0 to 255. Left and Top are from its place on the base line. }
+  TMask = record
+    Left, Top, Width, Height: Integer;
+    Levels: array of Byte;
+  end;
+  PMask = ^TMask;
+  { The letters of one size that were needed so far, each at the four quarters of a pixel. }
+  TMasks = class
+    Size: Double;
+    List: array of PMask;
+    destructor Destroy; override;
+  end;
   { A TrueType font from the program's resources. }
   TFace = class
   private
@@ -66,6 +80,10 @@ type
     FLong: Boolean;
     FMetrics, FPairs: Integer;
     FGlyphs: array[Char] of Word;
+    FMasks: TList; { of TMasks }
+    function Data(Glyph: Integer): PChar;
+    function MasksOf(Size: Double): TMasks;
+    function MaskOf(Masks: TMasks; Glyph, Quarter: Integer): PMask;
     function Advance(Glyph: Integer): Integer;
     function Kerning(Left, Right: Integer): Integer;
     procedure Outline(Shape: TShape; Glyph: Integer; X, Y, Scale: Double);
@@ -76,8 +94,12 @@ type
     { False if Text has letters the font lacks. }
     function Covers(const Text: string): Boolean;
     function Wide(const Text: string; Size: Double): Double;
+    { How many of the first letters fit. }
+    function Fits(const Text: string; Size, Room: Double): Integer;
     { Y is the base line. }
     procedure Write(Shape: TShape; X, Y, Size: Double; const Text: string);
+    { The same at once, from letters that were drawn before. }
+    procedure Print(Sheet: TSheet; Ink: TInk; X: Double; Y: Integer; Size: Double; const Text: string);
   end;
 
 const
@@ -160,6 +182,31 @@ begin
   Part := Common(Area, Rect(0, 0, Width, Height));
   for Y := Part.Top to Part.Bottom - 1 do
     Move(From.Inks^[Y * Width + Part.Left], Inks^[Y * Width + Part.Left], (Part.Right - Part.Left) * SizeOf(TInk));
+end;
+
+function TSheet.Difference(From: TSheet; const Area: TRect): TRect;
+var
+  Part: TRect;
+  Y, First, Last: Integer;
+  Mine, Other: PInks;
+begin
+  Part := Common(Area, Rect(0, 0, Width, Height));
+  Result := Rect(Part.Right, Part.Bottom, Part.Left, Part.Top);
+  for Y := Part.Top to Part.Bottom - 1 do
+  begin
+    Mine := @Inks^[Y * Width];
+    Other := @From.Inks^[Y * Width];
+    First := Part.Left;
+    while (First < Part.Right) and (Mine^[First] = Other^[First]) do Inc(First);
+    if First = Part.Right then Continue;
+    Last := Part.Right - 1;
+    while (Last >= Result.Right) and (Mine^[Last] = Other^[Last]) do Dec(Last);
+    if First < Result.Left then Result.Left := First;
+    if Last >= Result.Right then Result.Right := Last + 1;
+    if Y < Result.Top then Result.Top := Y;
+    Result.Bottom := Y + 1;
+  end;
+  if Result.Left >= Result.Right then Result := Rect(0, 0, 0, 0);
 end;
 
 procedure TSheet.Fill(const Area: TRect; Ink: TInk);
@@ -725,6 +772,14 @@ begin
   Result := LongWord(Big16(P)) shl 16 or Big16(P + 2);
 end;
 
+destructor TMasks.Destroy;
+var
+  I: Integer;
+begin
+  for I := 0 to High(List) do if List[I] <> nil then Dispose(List[I]);
+  inherited Destroy;
+end;
+
 constructor TFace.Create(const Resource: string);
 var
   Base, Map: PChar;
@@ -743,6 +798,7 @@ var
 
 begin
   inherited Create;
+  FMasks := TList.Create;
   FFile := TResourceStream.Create(HInstance, Resource, RT_RCDATA);
   Base := FFile.Memory;
   Em := Big16(Table('head') + 18);
@@ -790,7 +846,12 @@ begin
 end;
 
 destructor TFace.Destroy;
+var
+  I: Integer;
 begin
+  if FMasks <> nil then
+    for I := 0 to FMasks.Count - 1 do TObject(FMasks[I]).Free;
+  FMasks.Free;
   FFile.Free;
   inherited Destroy;
 end;
@@ -845,6 +906,22 @@ begin
   Result := Units * Size / Em;
 end;
 
+function TFace.Fits(const Text: string; Size, Room: Double): Integer;
+var
+  Units, Limit: Integer;
+begin
+  Units := 0;
+  Limit := Trunc(Room * Em / Size);
+  Result := 0;
+  while Result < Length(Text) do
+  begin
+    Inc(Units, Advance(FGlyphs[Text[Result + 1]]));
+    if Result > 0 then Inc(Units, Kerning(FGlyphs[Text[Result]], FGlyphs[Text[Result + 1]]));
+    if Units > Limit then Exit;
+    Inc(Result);
+  end;
+end;
+
 procedure TFace.Write(Shape: TShape; X, Y, Size: Double; const Text: string);
 var
   I: Integer;
@@ -857,6 +934,151 @@ begin
     Outline(Shape, FGlyphs[Text[I]], X, Y, Scale);
     X := X + Advance(FGlyphs[Text[I]]) * Scale;
   end;
+end;
+
+const
+  Quarters = 4;
+  { Titles that were made to fit have odd sizes. }
+  MaxSizes = 32;
+
+var
+  { For drawing one letter. }
+  Proof: TSheet;
+  ProofShape: TShape;
+
+function TFace.MasksOf(Size: Double): TMasks;
+var
+  I: Integer;
+begin
+  for I := 0 to FMasks.Count - 1 do
+  begin
+    Result := TMasks(FMasks[I]);
+    if Abs(Result.Size - Size) < 0.01 then Exit;
+  end;
+  if FMasks.Count = MaxSizes then
+  begin
+    TObject(FMasks[0]).Free;
+    FMasks.Delete(0);
+  end;
+  Result := TMasks.Create;
+  Result.Size := Size;
+  FMasks.Add(Result);
+end;
+
+function TFace.MaskOf(Masks: TMasks; Glyph, Quarter: Integer): PMask;
+var
+  Index, X, Y: Integer;
+  Scale: Double;
+  Box: PChar;
+begin
+  Index := Glyph * Quarters + Quarter;
+  if Index >= Length(Masks.List) then SetLength(Masks.List, Index + 64 * Quarters);
+  Result := Masks.List[Index];
+  if Result <> nil then Exit;
+  New(Result);
+  Masks.List[Index] := Result;
+  Result^.Width := 0;
+  Result^.Height := 0;
+  Box := Data(Glyph);
+  if Box = nil then Exit;
+  Scale := Masks.Size / Em;
+  { A pixel more on every side. }
+  Result^.Left := Trunc(Signed16(Box + 2) * Scale + 1000) - 1001;
+  Result^.Top := Trunc(1000 - Signed16(Box + 8) * Scale) - 1001;
+  Result^.Width := Trunc(Signed16(Box + 6) * Scale + 1000) - 998 - Result^.Left + 1;
+  Result^.Height := Trunc(1000 - Signed16(Box + 4) * Scale) - 998 - Result^.Top;
+  if (Proof = nil) or (Proof.Width < Result^.Width) or (Proof.Height < Result^.Height) then
+  begin
+    X := Result^.Width + 32;
+    Y := Result^.Height + 32;
+    if (Proof <> nil) and (Proof.Width > X) then X := Proof.Width;
+    if (Proof <> nil) and (Proof.Height > Y) then Y := Proof.Height;
+    Proof.Free;
+    Proof := TSheet.Create(X, Y);
+  end;
+  if ProofShape = nil then ProofShape := TShape.Create;
+  Proof.Clip := Rect(0, 0, Result^.Width, Result^.Height);
+  Proof.Fill(Proof.Clip, 0);
+  ProofShape.Clear;
+  Outline(ProofShape, Glyph, Quarter / Quarters - Result^.Left, -Result^.Top, Scale);
+  ProofShape.Draw(Proof, $FFFFFF);
+  SetLength(Result^.Levels, Result^.Width * Result^.Height);
+  for Y := 0 to Result^.Height - 1 do
+    for X := 0 to Result^.Width - 1 do Result^.Levels[Y * Result^.Width + X] := Proof.Inks^[Y * Proof.Width + X] and $FF;
+end;
+
+procedure Stamp(Sheet: TSheet; Ink: TInk; const Mask: TMask; X, Y: Integer);
+var
+  Area: TRect;
+  Row, Column: Integer;
+  RedBlue, Green, Under, Level: LongWord;
+  From: ^Byte;
+  Dot: ^TInk;
+begin
+  Inc(X, Mask.Left);
+  Inc(Y, Mask.Top);
+  Area := Common(Sheet.Clip, Rect(X, Y, X + Mask.Width, Y + Mask.Height));
+  if Area.Left >= Area.Right then Exit;
+  RedBlue := Ink and $FF00FF;
+  Green := Ink and $FF00;
+  for Row := Area.Top to Area.Bottom - 1 do
+  begin
+    From := @Mask.Levels[(Row - Y) * Mask.Width + Area.Left - X];
+    Dot := @Sheet.Inks^[Row * Sheet.Width + Area.Left];
+    for Column := Area.Left to Area.Right - 1 do
+    begin
+      Level := From^;
+      if Level = 255 then Dot^ := Ink
+      else if Level > 0 then
+      begin
+        Inc(Level, Level shr 7);
+        Under := Dot^;
+        Dot^ := (((RedBlue - Under and $FF00FF) * Level) shr 8 + Under and $FF00FF) and $FF00FF or
+          (((Green - Under and $FF00) * Level) shr 8 + Under and $FF00) and $FF00;
+      end;
+      Inc(From);
+      Inc(Dot);
+    end;
+  end;
+end;
+
+procedure TFace.Print(Sheet: TSheet; Ink: TInk; X: Double; Y: Integer; Size: Double; const Text: string);
+var
+  Masks: TMasks;
+  I, Place, Glyph, Former: Integer;
+  Scale: Double;
+begin
+  Masks := MasksOf(Size);
+  Scale := Size / Em;
+  Former := 0;
+  for I := 1 to Length(Text) do
+  begin
+    Glyph := FGlyphs[Text[I]];
+    if I > 1 then X := X + Kerning(Former, Glyph) * Scale;
+    { From the left of the sheet, where a letter can begin before it. }
+    Place := Round((X + 1000) * Quarters);
+    Stamp(Sheet, Ink, MaskOf(Masks, Glyph, Place mod Quarters)^, Place div Quarters - 1000, Y);
+    X := X + Advance(Glyph) * Scale;
+    Former := Glyph;
+  end;
+end;
+
+{ Its outline, or nil for an empty one such as a space. }
+function TFace.Data(Glyph: Integer): PChar;
+var
+  First, Next: LongWord;
+begin
+  if FLong then
+  begin
+    First := Big32(FLoca + 4 * Glyph);
+    Next := Big32(FLoca + 4 * Glyph + 4);
+  end
+  else
+  begin
+    First := 2 * Big16(FLoca + 2 * Glyph);
+    Next := 2 * Big16(FLoca + 2 * Glyph + 2);
+  end;
+  if First = Next then Result := nil else Result := FGlyf + First;
 end;
 
 procedure TFace.Outline(Shape: TShape; Glyph: Integer; X, Y, Scale: Double);
@@ -872,7 +1094,7 @@ const
   HasScales = 64;
   HasTurn = 128;
 var
-  At, Ends, Data: PChar;
+  At, Ends, Rest: PChar;
   Contours, Points, I, Contour, First, Last, Flag, Times, Value, Next: Integer;
   Flags: array[0..MaxPoints - 1] of Byte;
   PX, PY: array[0..MaxPoints - 1] of Integer;
@@ -887,29 +1109,21 @@ var
     begin
       if Flags[I] and Short <> 0 then
       begin
-        if Flags[I] and Same <> 0 then Inc(Value, Ord(Data^)) else Dec(Value, Ord(Data^));
-        Inc(Data);
+        if Flags[I] and Same <> 0 then Inc(Value, Ord(Rest^)) else Dec(Value, Ord(Rest^));
+        Inc(Rest);
       end
       else if Flags[I] and Same = 0 then
       begin
-        Inc(Value, Signed16(Data));
-        Inc(Data, 2);
+        Inc(Value, Signed16(Rest));
+        Inc(Rest, 2);
       end;
       if Vertical then PY[I] := Value else PX[I] := Value;
     end;
   end;
 
 begin
-  if FLong then
-  begin
-    At := FGlyf + Big32(FLoca + 4 * Glyph);
-    if Big32(FLoca + 4 * Glyph) = Big32(FLoca + 4 * Glyph + 4) then Exit;
-  end
-  else
-  begin
-    At := FGlyf + 2 * Big16(FLoca + 2 * Glyph);
-    if Big16(FLoca + 2 * Glyph) = Big16(FLoca + 2 * Glyph + 2) then Exit;
-  end;
+  At := Data(Glyph);
+  if At = nil then Exit;
   Contours := Signed16(At);
   Inc(At, 10);
   if Contours < 0 then
@@ -938,18 +1152,18 @@ begin
   Ends := At;
   Points := Big16(Ends + 2 * (Contours - 1)) + 1;
   if Points > MaxPoints then Exit;
-  Data := Ends + 2 * Contours;
-  Inc(Data, 2 + Big16(Data));
+  Rest := Ends + 2 * Contours;
+  Inc(Rest, 2 + Big16(Rest));
   I := 0;
   while I < Points do
   begin
-    Flag := Ord(Data^);
-    Inc(Data);
+    Flag := Ord(Rest^);
+    Inc(Rest);
     Times := 1;
     if Flag and Again <> 0 then
     begin
-      Inc(Times, Ord(Data^));
-      Inc(Data);
+      Inc(Times, Ord(Rest^));
+      Inc(Rest);
     end;
     while (Times > 0) and (I < Points) do
     begin
@@ -1007,5 +1221,11 @@ begin
     First := Last + 1;
   end;
 end;
+
+initialization
+
+finalization
+  Proof.Free;
+  ProofShape.Free;
 
 end.

@@ -1,8 +1,7 @@
 unit FLAT;
-{ The launcher's look: colors, letters, the boarding pass and its controls.
+{ The launcher's look: colors, letters, the boarding pass and what can be clicked on it.
 
-  Positions are in units: the window has 1200 x 648 of them, each Zoom pixels wide. Stage holds the window without its
-  controls. A control copies its part of Stage to Desk, draws on it and shows the result in one step, so nothing flickers. }
+  Positions are in units: the window has 1200 x 648 of them, each Zoom pixels wide. }
 
 interface
 
@@ -31,52 +30,78 @@ const
   NarrowPass = 456;
   WidePass = 760;
   Padding = 28;
+  FieldHigh = 38;
+
+  WM_SHOW_ = WM_USER + 10;
 
 type
   TStyle = (tsTitle, tsValue, tsTab, tsText, tsStrong, tsSmall);
-  TFlatKind = (fkTab, fkStub, fkPlain, fkQuiet, fkChoice, fkCheck, fkDrop, fkPick);
-  TFlat = class(TCustomControl)
+  TPoster = class;
+  { A part of the poster that takes clicks and keys. It is no window: with Wine, showing and hiding windows took longer than
+    drawing the page. }
+  TItem = class(TComponent)
   private
-    FHover, FDown, FChecked: Boolean;
+    FPoster: TPoster;
+    FBounds: TRect; { in pixels }
+    FVisible, FEnabled, FHover: Boolean;
+    FCaption: string;
+    FOnClick: TNotifyEvent;
+    procedure SetVisible(Value: Boolean);
+    procedure SetEnabled(Value: Boolean);
+    procedure SetCaption(const Value: string);
+  protected
+    procedure Draw; virtual; abstract; { on Desk, which has the stage at its place }
+    procedure Stale; { it looks different now }
+    procedure Press(X, Y: Integer); virtual; { the left button goes down on it }
+    procedure Slide(X, Y: Integer); virtual; { the mouse moves on it, or anywhere while the button is down }
+    procedure Release(X, Y: Integer); virtual;
+    procedure Leave; virtual; { the mouse is no longer on it }
+    procedure Scroll(Rows: Integer); virtual;
+    function UseKey(Key: Word): Boolean; virtual; { False if it has no use for it }
+    procedure Click; virtual;
+    procedure SetBounds(Left, Top, Right, Bottom: Integer);
+  public
+    X, Y, W, H: Double; { in units }
+    constructor Create(AOwner: TComponent); override; { AOwner is the TPoster }
+    { Moves it when these or Zoom have changed. }
+    procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); virtual;
+    function CanFocus: Boolean;
+    function Focused: Boolean;
+    procedure SetFocus;
+    property Visible: Boolean read FVisible write SetVisible;
+    property Enabled: Boolean read FEnabled write SetEnabled;
+    property Caption: string read FCaption write SetCaption;
+    property Hover: Boolean read FHover;
+    property OnClick: TNotifyEvent read FOnClick write FOnClick;
+  end;
+  TFlatKind = (fkTab, fkStub, fkPlain, fkQuiet, fkChoice, fkCheck, fkDrop, fkPick);
+  TFlat = class(TItem)
+  private
+    FDown, FChecked: Boolean;
     FDetail, FCode: string;
     FPercent: Integer;
     procedure SetChecked(Value: Boolean);
     procedure SetDetail(const Value: string);
     procedure SetCode(const Value: string);
     procedure SetPercent(Value: Integer);
-    procedure CMMouseEnter(var Msg: TMessage); message CM_MOUSEENTER;
-    procedure CMMouseLeave(var Msg: TMessage); message CM_MOUSELEAVE;
-    procedure CMDialogKey(var Msg: TCMDialogKey); message CM_DIALOGKEY;
-    procedure CMRepaint(var Msg: TMessage); message CM_TEXTCHANGED;
-    procedure CMEnabled(var Msg: TMessage); message CM_ENABLEDCHANGED;
-    procedure WMEraseBkgnd(var Msg: TMessage); message WM_ERASEBKGND;
-    procedure WMSetFocus(var Msg: TWMSetFocus); message WM_SETFOCUS;
-    procedure WMKillFocus(var Msg: TWMKillFocus); message WM_KILLFOCUS;
-    procedure Refresh_;
-    procedure PaintStub;
+    procedure DrawStub;
   protected
-    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
-    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
-    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
-    procedure Paint; override;
+    procedure Draw; override;
+    procedure Press(X, Y: Integer); override;
+    procedure Release(X, Y: Integer); override;
+    function UseKey(Key: Word): Boolean; override;
   public
     Kind: TFlatKind;
-    X, Y, W, H: Double; { in units }
     constructor Create(AOwner: TComponent); override;
-    { Moves the control when these or Zoom have changed. }
-    procedure Place(AX, AY, AW, AH: Double);
-    procedure Draw; { on the desk, over a copy of the stage }
+    procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); override;
     property Checked: Boolean read FChecked write SetChecked;
-    property Detail: string read FDetail write SetDetail; { a second, smaller line }
+    property Detail: string read FDetail write SetDetail; { a second, smaller text }
     property Code: string read FCode write SetCode; { in the bars on a stub }
     property Percent: Integer read FPercent write SetPercent; { done of a stub's work, or -1 }
-    property Hover: Boolean read FHover;
-    property Caption;
-    property OnClick;
   end;
   TRollKind = (rkMenu, rkRows, rkTalk);
   { A list: a menu below a button, the lobbies on the network, or the chat, whose lines it wraps. }
-  TRoll = class(TCustomControl)
+  TRoll = class(TItem)
   private
     FItems: TStringList; { a second column follows a tab }
     FLines: TStringList; { of a chat }
@@ -89,29 +114,23 @@ type
     function RowAt(X, Y: Integer): Integer;
     procedure Wrap(const Text: string);
     procedure Drag(Y: Integer);
-    procedure WMGetDlgCode(var Msg: TWMGetDlgCode); message WM_GETDLGCODE;
-    procedure WMEraseBkgnd(var Msg: TMessage); message WM_ERASEBKGND;
-    procedure WMKillFocus(var Msg: TWMKillFocus); message WM_KILLFOCUS;
-    procedure WMSetFocus(var Msg: TWMSetFocus); message WM_SETFOCUS;
-    procedure CMMouseLeave(var Msg: TMessage); message CM_MOUSELEAVE;
   protected
-    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
-    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
-    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
-    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
-    function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
-    procedure Paint; override;
+    procedure Draw; override;
+    procedure Press(X, Y: Integer); override;
+    procedure Slide(X, Y: Integer); override;
+    procedure Release(X, Y: Integer); override;
+    procedure Leave; override;
+    procedure Scroll(Rows: Integer); override;
+    function UseKey(Key: Word): Boolean; override;
   public
     Kind: TRollKind;
-    X, Y, W, H, RowHigh: Double;
+    RowHigh: Double;
     Checked: Integer; { the current choice of a menu }
     Action: string; { what a click on a row does }
     Cue: string; { shown while there are no rows }
-    Closed: DWORD; { when a menu lost the focus }
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
-    procedure Place(AX, AY, AW, AH: Double);
-    procedure Draw;
+    procedure Place(AX, AY, AW: Double; AH: Double = FieldHigh); override;
     { Keeps the selected row if its text is still there. }
     procedure SetItems(List: TStrings);
     procedure Add(const Text: string);
@@ -119,30 +138,113 @@ type
     procedure Choose(Row: Integer);
     property Items: TStringList read FItems;
     property Selected: Integer read FSelected;
+    { Sender is nil when a menu is left without a choice. }
     property OnPick: TNotifyEvent read FOnPick write FOnPick;
   end;
-  { A line of text to edit. Without the focus it looks like the rest of the page, and a path shows its last folder. }
-  TField = class(TEdit)
+  { A line of text. The one with the focus is edited in the window's only native control; a path shows its last folder
+    otherwise. }
+  TField = class(TItem)
   private
-    procedure CMEnabled(var Msg: TMessage); message CM_ENABLEDCHANGED;
-    procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
-    procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
-    procedure WMSetFocus(var Msg: TWMSetFocus); message WM_SETFOCUS;
-    procedure WMKillFocus(var Msg: TWMKillFocus); message WM_KILLFOCUS;
+    FText: string;
+    FOnChange, FOnEnter: TNotifyEvent;
+    procedure SetText(const Value: string);
+  protected
+    procedure Draw; override;
+    function UseKey(Key: Word): Boolean; override;
   public
-    X, Y, W: Double; { of its frame }
+    MaxLength: Integer;
     Path: Boolean;
+    Whole: Boolean; { a click selects all of it }
     Cue: string; { an example for an empty field }
-    procedure Place(AX, AY, AW: Double);
-    procedure Draw;
+    property Text: string read FText write SetText; { does not call OnChange }
+    property OnChange: TNotifyEvent read FOnChange write FOnChange; { by the player }
+    property OnEnter: TNotifyEvent read FOnEnter write FOnEnter;
   end;
-
-const
-  FieldHigh = 38;
+  TEditor = class(TEdit)
+  private
+    FLoading: Boolean;
+  protected
+    procedure Change; override;
+    procedure Click; override;
+  public
+    Field: TField;
+  end;
+  { The window. It draws itself: Compose brings the page to Stage, the items go on Desk above a copy of it, and only what
+    then differs from the window is shown, once for each message. }
+  TPoster = class(TForm)
+  private
+    FItems: TList; { in the order of the Tab key }
+    FFocus, FHeld, FOver: TItem;
+    FEditor: TEditor;
+    FShown: TSheet; { what the window has }
+    FAreas, FChanges: array[0..7] of TRect; { what to draw again, and what then was different }
+    FAreaCount, FChangeCount, FPasses: Integer;
+    FPageStale: Boolean; { Compose has something new }
+    FAsked: Boolean; { WM_SHOW_ is on its way }
+    FPainted: Boolean;
+    FMouse: TPoint;
+    FInside, FTracking: Boolean; { the mouse is in the window, and Windows tells when it leaves }
+    procedure Mark(const Area: TRect);
+    procedure AskToShow;
+    procedure Render;
+    procedure Track;
+    procedure StopEditing;
+    procedure Edit(Field: TField);
+    procedure Step(Forward_: Boolean);
+    procedure LeaveMenu;
+    function GetFocus: TItem;
+    procedure SetFocus_(Item: TItem);
+    procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
+    procedure WMEraseBkgnd(var Msg: TMessage); message WM_ERASEBKGND;
+    procedure WMMouseLeave(var Msg: TMessage); message $02A3;
+    procedure WMActivate(var Msg: TWMActivate); message WM_ACTIVATE;
+    procedure WMShow(var Msg: TMessage); message WM_SHOW_;
+    procedure CMDialogKey(var Msg: TCMDialogKey); message CM_DIALOGKEY;
+  protected
+    PageArea: TRect; { the part that Compose draws, in pixels }
+    Opened: TRoll; { the menu that is open, or nil }
+    Opener: TItem; { its button }
+    procedure Compose; virtual; abstract;
+    { The page is out of date. It is drawn at the end of the message. }
+    procedure Redraw;
+    { Shows what has changed. }
+    procedure Present;
+    { Takes the sheets for a new size. }
+    procedure Resized(Width, Height: Integer);
+    { Item comes before Next for the Tab key. }
+    procedure Reorder(Item, Next: TItem);
+    function UseKey(Key: Word): Boolean; virtual;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+    function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
+    property Focus: TItem read GetFocus write SetFocus_;
+  public
+    constructor CreateNew(AOwner: TComponent; Dummy: Integer = 0); override;
+    destructor Destroy; override;
+    { The visible item at a pixel, or nil. }
+    function ItemAt(X, Y: Integer): TItem;
+    property Passes: Integer read FPasses; { how often the window has been drawn }
+  end;
+  { Prepares the picture while the window is being created: it is the longest work of the start. }
+  TPainter = class(TThread)
+  private
+    FWidth, FHeight: Integer;
+  protected
+    procedure Execute; override;
+  public
+    Scene: TSheet; { with the title }
+    Boards: array[Boolean] of TSheet; { with an empty pass, narrow or wide }
+    Error: string;
+    constructor Create(Width, Height: Integer);
+    { Waits and hands the three over. Raises Exception. }
+    procedure Finish;
+  end;
 
 var
   Zoom: Double = 1;
-  Stage, Desk: TSheet;
+  Stage, Desk: TSheet; { the page, and the page with its items }
   { The focus is shown once the keyboard is used. }
   Keyboard: Boolean;
 
@@ -160,21 +262,17 @@ function PrintBox(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y, W: Double; cons
 { The largest title that fits. }
 procedure PrintTitle(Sheet: TSheet; Ink: TInk; X, Y, W: Double; const Text: string);
 procedure PrintBlock(Sheet: TSheet; Ink: TInk; X, Y, W, H, Radius: Double);
-{ The frame of a text field. }
-procedure PrintField(Sheet: TSheet; X, Y, W, H: Double; Focused: Boolean);
 { The pass without its stub, and the shadow of both. }
 procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
 { Drop and Angle move the stub away from its pass. Percent fills it, or is -1. }
 procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
   Percent: Integer; Ring: Boolean);
-{ Shows Window and its controls in one step, so that no half-drawn page is ever seen. }
-procedure ShowAll(Window: TWinControl);
 { An SVG path from the resources, scaled so that its width of Units becomes W. }
 procedure PrintPath(Sheet: TSheet; const Resource: string; X, Y, W: Double);
 
 implementation
 
-uses SysUtils;
+uses SysUtils, JPEG;
 
 const
   LineHeights: array[TStyle] of Double = (54, 28, 26, 22, 22, 18);
@@ -271,9 +369,7 @@ var
 begin
   if Face.Covers(Text) then
   begin
-    Pen.Clear;
-    Face.Write(Pen, X, Base, Size, Text);
-    Pen.Draw(Sheet, Ink);
+    Face.Print(Sheet, Ink, X, Base, Size, Text);
     Exit;
   end;
   Font := SelectObject(Sheet.DC, OtherFont(Size, Face <> Faces[fcText]));
@@ -347,13 +443,13 @@ begin
     Exit;
   end;
   Fits := 0;
-  Space := 0;
-  while TextWide(Style, Copy(Rest, 1, Fits + 1)) <= W do
-  begin
-    Inc(Fits);
-    if Rest[Fits] in [' ', '\', '/'] then Space := Fits;
-  end;
-  if Rest[Fits + 1] = ' ' then Space := Fits + 1;
+  if FaceOf(Style).Covers(Result) then Fits := FaceOf(Style).Fits(Result, SizeOf_(Style), W * Zoom)
+  else
+    while TextWide(Style, Copy(Rest, 1, Fits + 1)) <= W do Inc(Fits);
+  Space := Fits;
+  if Rest[Fits + 1] = ' ' then Space := Fits + 1
+  else
+    while (Space > 0) and not (Rest[Space] in [' ', '\', '/']) do Dec(Space);
   { A word that is too long is cut. }
   if Space = 0 then Space := Fits;
   if Space = 0 then Space := 1;
@@ -426,12 +522,6 @@ begin
   if Result < 2 then Result := 2;
 end;
 
-procedure PrintField(Sheet: TSheet; X, Y, W, H: Double; Focused: Boolean);
-begin
-  if Focused then Framed(Sheet, X, Y, W, H, 4, ikFoam, ikInk, Thick)
-  else Framed(Sheet, X, Y, W, H, 4, ikSand, ikDeep, Thin);
-end;
-
 { The torn edge at Y from left to right or back: half circles are bitten out of the paper. Down is 1 for paper above the
   edge and -1 for paper below it. }
 procedure TornEdge(W, Y: Double; Down: Integer);
@@ -453,6 +543,22 @@ begin
       X := First + I * Pitch;
       Pen.Arc(X, Y, Bite, 180, 0);
     end;
+end;
+
+{ The holes show one color. The scene in them looked like dirt. }
+procedure FillHoles(Sheet: TSheet; W: Double);
+var
+  I, Count: Integer;
+  Place: TTurn;
+begin
+  Count := Trunc((W - 2 * Notch - Pitch) / Pitch);
+  Place := Pen.Turn;
+  Pen.Clear;
+  Pen.Turn := Scaled(Zoom);
+  for I := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + I * Pitch, Perforation, Bite + 0.7);
+  Pen.Draw(Sheet, ikDeep);
+  Pen.Clear;
+  Pen.Turn := Place;
 end;
 
 { The tabs stand on its upper corners. The wide pass goes on to the right of them. }
@@ -495,6 +601,8 @@ const
   ShadowAlpha = 72;
 
 procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
+var
+  Clip: TRect;
 begin
   Pen.Clear;
   Pen.Turn := Scaled(Zoom);
@@ -512,6 +620,14 @@ begin
   Pen.Arc(PassLeft, Perforation, Notch, 0, -90);
   Pen.Close;
   Pen.Draw(Sheet, ikInk, ShadowAlpha);
+  if not Torn then
+  begin
+    { The stub has the lower halves. }
+    Clip := Sheet.Clip;
+    Sheet.Clip.Bottom := Px(Perforation);
+    FillHoles(Sheet, W);
+    Sheet.Clip := Clip;
+  end;
   BodyShape(W);
   Pen.Draw(Sheet, ikFoam);
 end;
@@ -555,7 +671,7 @@ var
   Place: TTurn;
   Bars: string;
   I: Integer;
-  X, Room, Size, BarWide, Middle, Edge: Double;
+  X, Room, Size, BarWide, Middle, Base, Edge: Double;
   Clip: TRect;
 begin
   { Turns around the left end of the perforation. }
@@ -566,6 +682,7 @@ begin
   Place.X := PassLeft * Zoom - (PassLeft * Place.A + Perforation * Place.C);
   Place.Y := (Perforation + Drop) * Zoom - (PassLeft * Place.B + Perforation * Place.D);
   if (Angle = 0) then Place.Y := Round(Place.Y);
+  if Drop = 0 then FillHoles(Sheet, W);
   Pen.Clear;
   Pen.Turn := Place;
   if Drop > Lift then
@@ -610,13 +727,16 @@ begin
   if X > Room then Size := Size * Room / X;
   Middle := (Perforation + PassBottom) / 2 + 4;
   if Detail <> '' then Middle := Middle - 14;
-  Pen.Clear;
-  Faces[fcPoster].Write(Pen, PassLeft + Padding, Middle + 0.35 * Size, Size, Text);
-  Pen.Draw(Sheet, Ink);
-  if Detail <> '' then
+  Base := Middle + 0.35 * Size;
+  if Angle = 0 then
+  begin
+    WriteOn(Sheet, Faces[fcPoster], Ink, (PassLeft + Padding) * Zoom, Px(Base + Drop), Size * Zoom, Text);
+    WriteOn(Sheet, Faces[fcText], Ink, (PassLeft + Padding + 1) * Zoom, Px(Base + 28 + Drop), SizeOf_(tsText), Detail);
+  end
+  else
   begin
     Pen.Clear;
-    Faces[fcText].Write(Pen, PassLeft + Padding + 1, Middle + 0.35 * Size + 28, SizeOf_(tsText) / Zoom, Detail);
+    Faces[fcPoster].Write(Pen, PassLeft + Padding, Base, Size, Text);
     Pen.Draw(Sheet, Ink);
   end;
   if Bars <> '' then
@@ -673,162 +793,182 @@ begin
   end;
 end;
 
-{ Copies the control's part of the stage to the desk. }
-procedure Begin_(Control: TControl);
-begin
-  Desk.Take(Stage, Control.BoundsRect);
-  Desk.Clip := Control.BoundsRect;
-end;
-
-procedure End_(Control: TControl; Canvas: TCanvas);
-begin
-  Desk.Clip := Rect(0, 0, Desk.Width, Desk.Height);
-  BitBlt(Canvas.Handle, 0, 0, Control.Width, Control.Height, Desk.DC, Control.Left, Control.Top, SRCCOPY);
-end;
-
-constructor TFlat.Create(AOwner: TComponent);
+constructor TItem.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  ControlStyle := ControlStyle - [csDoubleClicks] + [csOpaque];
-  TabStop := True;
-  FPercent := -1;
+  FPoster := TPoster(AOwner);
+  FPoster.FItems.Add(Self);
+  FEnabled := True;
 end;
 
-{ Shows the change now, before a slow click handler runs. }
-procedure TFlat.Refresh_;
+procedure TItem.Stale;
 begin
-  Invalidate;
-  if Showing then Update;
+  if FVisible then FPoster.Mark(FBounds);
 end;
 
-procedure TFlat.Place(AX, AY, AW, AH: Double);
+procedure TItem.SetBounds(Left, Top, Right, Bottom: Integer);
 var
-  Extra: Integer;
+  Bounds: TRect;
+begin
+  Bounds := Rect(Left, Top, Right, Bottom);
+  if EqualRect(Bounds, FBounds) then Exit;
+  Stale;
+  FBounds := Bounds;
+  Stale;
+end;
+
+procedure TItem.Place(AX, AY, AW, AH: Double);
 begin
   X := AX;
   Y := AY;
   W := AW;
   H := AH;
-  Extra := 0;
-  { Room to lift the stub. }
-  if Kind = fkStub then Extra := Px(Lift + ShadowDrop);
-  SetBounds(Px(X), Px(Y), Px(X + W) - Px(X), Px(Y + H) - Px(Y) + Extra);
+  SetBounds(Px(X), Px(Y), Px(X + W), Px(Y + H));
+end;
+
+procedure TItem.SetVisible(Value: Boolean);
+begin
+  if Value = FVisible then Exit;
+  Stale;
+  FVisible := Value;
+  Stale;
+end;
+
+procedure TItem.SetEnabled(Value: Boolean);
+begin
+  if Value = FEnabled then Exit;
+  FEnabled := Value;
+  Stale;
+end;
+
+procedure TItem.SetCaption(const Value: string);
+begin
+  if Value = FCaption then Exit;
+  FCaption := Value;
+  Stale;
+end;
+
+function TItem.CanFocus: Boolean;
+begin
+  Result := FVisible and FEnabled;
+end;
+
+function TItem.Focused: Boolean;
+begin
+  Result := FPoster.FFocus = Self;
+end;
+
+procedure TItem.SetFocus;
+begin
+  FPoster.Focus := Self;
+end;
+
+procedure TItem.Press(X, Y: Integer);
+begin
+end;
+
+procedure TItem.Slide(X, Y: Integer);
+begin
+end;
+
+procedure TItem.Release(X, Y: Integer);
+begin
+end;
+
+procedure TItem.Leave;
+begin
+end;
+
+procedure TItem.Scroll(Rows: Integer);
+begin
+end;
+
+function TItem.UseKey(Key: Word): Boolean;
+begin
+  Result := False;
+end;
+
+procedure TItem.Click;
+begin
+  if Assigned(FOnClick) then FOnClick(Self);
+end;
+
+constructor TFlat.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FPercent := -1;
+end;
+
+procedure TFlat.Place(AX, AY, AW, AH: Double);
+var
+  Room: Integer;
+begin
+  X := AX;
+  Y := AY;
+  W := AW;
+  H := AH;
+  Room := 0;
+  { To lift the stub. }
+  if Kind = fkStub then Room := Px(Lift + ShadowDrop);
+  SetBounds(Px(X), Px(Y), Px(X + W), Px(Y + H) + Room);
 end;
 
 procedure TFlat.SetChecked(Value: Boolean);
 begin
   if Value = FChecked then Exit;
   FChecked := Value;
-  Invalidate;
+  Stale;
 end;
 
 procedure TFlat.SetDetail(const Value: string);
 begin
   if Value = FDetail then Exit;
   FDetail := Value;
-  Invalidate;
+  Stale;
 end;
 
 procedure TFlat.SetCode(const Value: string);
 begin
   if Value = FCode then Exit;
   FCode := Value;
-  Invalidate;
+  Stale;
 end;
 
 procedure TFlat.SetPercent(Value: Integer);
 begin
   if Value = FPercent then Exit;
   FPercent := Value;
-  Invalidate;
+  Stale;
 end;
 
-procedure TFlat.CMMouseEnter(var Msg: TMessage);
-begin
-  FHover := True;
-  Refresh_;
-end;
-
-procedure TFlat.CMMouseLeave(var Msg: TMessage);
-begin
-  FHover := False;
-  Refresh_;
-end;
-
-procedure TFlat.CMDialogKey(var Msg: TCMDialogKey);
+function TFlat.UseKey(Key: Word): Boolean;
 begin
   { With the mouse the focus does not show, and Enter is for the stub. }
-  if Focused and (Keyboard or (Kind = fkStub)) and (Msg.CharCode = VK_RETURN) then
-  begin
-    Msg.Result := 1;
-    Click;
-  end
-  else inherited;
+  Result := (Key = VK_SPACE) or (Key = VK_RETURN) and (Keyboard or (Kind = fkStub));
+  if Result then Click;
 end;
 
-procedure TFlat.CMRepaint(var Msg: TMessage);
+procedure TFlat.Press(X, Y: Integer);
 begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.CMEnabled(var Msg: TMessage);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.WMEraseBkgnd(var Msg: TMessage);
-begin
-  Msg.Result := 1;
-end;
-
-procedure TFlat.WMSetFocus(var Msg: TWMSetFocus);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TFlat.WMKillFocus(var Msg: TWMKillFocus);
-begin
-  inherited;
-  FDown := False;
-  Invalidate;
-end;
-
-procedure TFlat.KeyDown(var Key: Word; Shift: TShiftState);
-begin
-  inherited KeyDown(Key, Shift);
-  if Key = VK_SPACE then Click;
-end;
-
-procedure TFlat.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  Keyboard := False;
-  FDown := Button = mbLeft;
-  if CanFocus then SetFocus;
-  if FDown and (Kind in [fkTab, fkChoice, fkDrop]) then
+  if Kind in [fkTab, fkChoice, fkDrop] then
   begin
     { These act at once, as tabs and lists do elsewhere. }
-    FDown := False;
-    ControlState := ControlState - [csClicked];
+    FPoster.FHeld := nil;
     Click;
-  end
-  else Refresh_;
-  inherited MouseDown(Button, Shift, X, Y);
-end;
-
-procedure TFlat.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if FDown then
-  begin
-    FDown := False;
-    Refresh_;
+    Exit;
   end;
-  inherited MouseUp(Button, Shift, X, Y);
+  FDown := True;
+  Stale;
 end;
 
-procedure TFlat.PaintStub;
+procedure TFlat.Release(X, Y: Integer);
+begin
+  FDown := False;
+  Stale;
+  if CanFocus and PtInRect(FBounds, Point(X, Y)) then Click;
+end;
+
+procedure TFlat.DrawStub;
 var
   Drop: Double;
   Fill, Ink: TInk;
@@ -849,19 +989,13 @@ begin
   PrintStub(Desk, W, Drop, 0, Fill, Ink, Caption, FDetail, FCode, FPercent, Focused and Keyboard);
 end;
 
-procedure TFlat.Paint;
-begin
-  Begin_(Self);
-  Draw;
-  End_(Self, Canvas);
-end;
-
 procedure TFlat.Draw;
 var
   Fill, Edge, Ink: TInk;
   Ring: Boolean;
   Wide, Middle: Double;
   Style: TStyle;
+  Second: string;
 
   procedure Tick(X, Y: Double);
   begin
@@ -876,7 +1010,7 @@ begin
   Middle := Y + H / 2;
   Ink := ikInk;
   case Kind of
-    fkStub: PaintStub;
+    fkStub: DrawStub;
     fkTab:
       begin
         Pen.Clear;
@@ -954,7 +1088,13 @@ begin
         else Framed(Desk, X, Y, W, H, 4, Fill, Edge, Thin);
         if Kind = fkDrop then
         begin
-          PrintLine(Desk, tsText, Ink, X + 12, Middle - 11, Caption, W - 46, True);
+          PrintLine(Desk, tsText, Ink, X + 12, Middle - 11, Caption, W - 46, FDetail = '');
+          Wide := W - 62 - TextWide(tsText, Caption);
+          if (FDetail <> '') and (Wide > 50) then
+          begin
+            Second := Fitting(tsSmall, FDetail, Wide, True);
+            PrintLine(Desk, tsSmall, ikSoft, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
+          end;
           if Enabled then
           begin
             Pen.Clear;
@@ -1010,8 +1150,6 @@ end;
 constructor TRoll.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  ControlStyle := ControlStyle - [csDoubleClicks] + [csOpaque];
-  TabStop := True;
   FItems := TStringList.Create;
   FLines := TStringList.Create;
   FSelected := -1;
@@ -1033,15 +1171,11 @@ const
 procedure TRoll.Place(AX, AY, AW, AH: Double);
 var
   I: Integer;
-  Changed: Boolean;
+  Rewrap: Boolean;
 begin
-  Changed := W <> AW;
-  X := AX;
-  Y := AY;
-  W := AW;
-  H := AH;
-  SetBounds(Px(X), Px(Y), Px(X + W) - Px(X), Px(Y + H) - Px(Y));
-  if (Kind = rkTalk) and Changed then
+  Rewrap := (Kind = rkTalk) and (W <> AW);
+  inherited Place(AX, AY, AW, AH);
+  if Rewrap then
   begin
     FLines.Clear;
     for I := 0 to FItems.Count - 1 do Wrap(FItems[I]);
@@ -1073,12 +1207,10 @@ begin
   if Selected >= Count then Selected := Count - 1;
   if Top > Count - Rows then Top := Count - Rows;
   if Top < 0 then Top := 0;
-  if (Top <> FTop) or (Selected <> FSelected) then
-  begin
-    FTop := Top;
-    FSelected := Selected;
-    Invalidate;
-  end;
+  if (Top = FTop) and (Selected = FSelected) then Exit;
+  FTop := Top;
+  FSelected := Selected;
+  Stale;
 end;
 
 procedure TRoll.SetItems(List: TStrings);
@@ -1090,7 +1222,7 @@ begin
   if (FSelected >= 0) and (FSelected < FItems.Count) then Former := FItems[FSelected];
   FItems.Assign(List);
   Change(FTop, FItems.IndexOf(Former));
-  Invalidate;
+  Stale;
 end;
 
 procedure TRoll.Add(const Text: string);
@@ -1102,7 +1234,7 @@ begin
   if FItems.Count > MaxLines then FItems.Delete(0);
   while FLines.Count > MaxLines do FLines.Delete(0);
   Change(FLines.Count, FSelected);
-  Invalidate;
+  Stale;
 end;
 
 procedure TRoll.Clear;
@@ -1110,56 +1242,24 @@ begin
   FItems.Clear;
   FLines.Clear;
   Change(0, -1);
-  Invalidate;
+  Stale;
 end;
 
 function TRoll.RowAt(X, Y: Integer): Integer;
 begin
   Result := -1;
-  if (X < 0) or (Y < Rim * Zoom) or (X >= Width) or (Y >= Height - Rim * Zoom) then Exit;
+  Dec(Y, FBounds.Top);
+  if (X < FBounds.Left) or (X >= FBounds.Right) or (Y < Rim * Zoom) or (Y >= FBounds.Bottom - FBounds.Top - Rim * Zoom) then
+    Exit;
   Result := FTop + Trunc((Y / Zoom - Rim) / RowHigh);
   if (Result >= Count) or (Result >= FTop + Rows) then Result := -1;
 end;
 
-procedure TRoll.WMGetDlgCode(var Msg: TWMGetDlgCode);
-begin
-  Msg.Result := DLGC_WANTARROWS;
-  if Kind = rkMenu then Msg.Result := Msg.Result or DLGC_WANTALLKEYS or DLGC_WANTTAB;
-end;
-
-procedure TRoll.WMEraseBkgnd(var Msg: TMessage);
-begin
-  Msg.Result := 1;
-end;
-
-procedure TRoll.WMSetFocus(var Msg: TWMSetFocus);
-begin
-  inherited;
-  Invalidate;
-end;
-
-procedure TRoll.WMKillFocus(var Msg: TWMKillFocus);
-begin
-  inherited;
-  if Kind = rkMenu then
-  begin
-    Hide;
-    Closed := GetTickCount;
-  end
-  else Invalidate;
-end;
-
-procedure TRoll.CMMouseLeave(var Msg: TMessage);
-begin
-  if Kind = rkRows then Change(FTop, -1);
-end;
-
-procedure TRoll.KeyDown(var Key: Word; Shift: TShiftState);
+function TRoll.UseKey(Key: Word): Boolean;
 var
   Row: Integer;
 begin
-  Keyboard := True;
-  inherited KeyDown(Key, Shift);
+  Result := True;
   Row := FSelected;
   case Key of
     VK_UP: Dec(Row);
@@ -1170,17 +1270,20 @@ begin
     VK_END: Row := Count - 1;
     VK_RETURN, VK_SPACE:
       begin
-        if (FSelected >= 0) and (Kind <> rkTalk) and Assigned(FOnPick) then FOnPick(Self);
+        if (FSelected >= 0) and (Kind <> rkTalk) then FOnPick(Self);
         Exit;
       end;
     VK_ESCAPE, VK_TAB:
+      if Kind = rkMenu then
       begin
-        if Kind = rkMenu then FOnPick(nil);
+        FOnPick(nil);
         Exit;
-      end;
+      end
+      else Result := False;
   else
-    Exit;
+    Result := False;
   end;
+  if not Result then Exit;
   if Kind = rkTalk then
   begin
     { Nothing to select: the keys scroll. }
@@ -1202,45 +1305,39 @@ end;
 
 procedure TRoll.Drag(Y: Integer);
 begin
-  if Count > Rows then Change(Round((Y / Zoom - Rim) / (H - 2 * Rim) * Count - Rows / 2), FSelected);
+  if Count > Rows then
+    Change(Round(((Y - FBounds.Top) / Zoom - Rim) / (H - 2 * Rim) * Count - Rows / 2), FSelected);
 end;
 
-procedure TRoll.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TRoll.Press(X, Y: Integer);
 begin
-  if CanFocus then SetFocus;
-  FDragging := (Count > Rows) and (X > Width - BarRoom * Zoom);
+  FDragging := (Count > Rows) and (X > FBounds.Right - BarRoom * Zoom);
   if FDragging then Drag(Y);
-  inherited MouseDown(Button, Shift, X, Y);
 end;
 
-procedure TRoll.MouseMove(Shift: TShiftState; X, Y: Integer);
+procedure TRoll.Slide(X, Y: Integer);
 begin
   if FDragging then Drag(Y) else if Kind <> rkTalk then Change(FTop, RowAt(X, Y));
-  inherited MouseMove(Shift, X, Y);
 end;
 
-procedure TRoll.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TRoll.Release(X, Y: Integer);
 begin
-  inherited MouseUp(Button, Shift, X, Y);
   if FDragging then FDragging := False
-  else if (Button = mbLeft) and (Kind <> rkTalk) and (RowAt(X, Y) >= 0) and Assigned(FOnPick) then
+  else if (Kind <> rkTalk) and (RowAt(X, Y) >= 0) then
   begin
     Change(FTop, RowAt(X, Y));
     FOnPick(Self);
   end;
 end;
 
-function TRoll.DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean;
+procedure TRoll.Leave;
 begin
-  Change(FTop - 3 * WheelDelta div WHEEL_DELTA, FSelected);
-  Result := True;
+  if Kind = rkRows then Change(FTop, -1);
 end;
 
-procedure TRoll.Paint;
+procedure TRoll.Scroll(Rows: Integer);
 begin
-  Begin_(Self);
-  Draw;
-  End_(Self, Canvas);
+  Change(FTop + Rows, FSelected);
 end;
 
 procedure TRoll.Draw;
@@ -1287,10 +1384,11 @@ begin
         Pen.Circle(Zoom * (X + Rim + 12), Zoom * (Top + RowHigh / 2), Zoom * 4);
         Pen.Draw(Desk, ikCoral);
       end;
-      Second := 0;
-      if Rest <> '' then Second := TextWide(tsSmall, Rest) + 20;
-      PrintLine(Desk, tsText, ikInk, X + Rim + 26, Top + RowHigh / 2 - 11, First, Room - 34 - Second, True);
-      if Rest <> '' then PrintLine(Desk, tsSmall, Soft, X + Rim + Room - Second + 8, Top + RowHigh / 2 - 9, Rest);
+      PrintLine(Desk, tsText, ikInk, X + Rim + 26, Top + RowHigh / 2 - 11, First, Room - 34, Rest = '');
+      if Rest = '' then Continue;
+      { A path gets what is left. }
+      Rest := Fitting(tsSmall, Rest, Room - 58 - TextWide(tsText, First), True);
+      PrintLine(Desk, tsSmall, Soft, X + Rim + Room - 12 - TextWide(tsSmall, Rest), Top + RowHigh / 2 - 9, Rest);
     end
     else
     begin
@@ -1312,94 +1410,525 @@ end;
 const
   FieldLeft = 11;
 
-procedure TField.Place(AX, AY, AW: Double);
+procedure TField.SetText(const Value: string);
 begin
-  X := AX;
-  Y := AY;
-  W := AW;
-  Font.Height := -TextHeight(tsText);
-  SetBounds(Px(X + FieldLeft), Px(Y + 8), Px(W - 2 * FieldLeft), Px(23));
+  if Value = FText then Exit;
+  FText := Value;
+  Stale;
+  if not Focused then Exit;
+  FPoster.FEditor.FLoading := True;
+  FPoster.FEditor.Text := Value;
+  FPoster.FEditor.FLoading := False;
 end;
 
-procedure TField.WMEraseBkgnd(var Msg: TWMEraseBkgnd);
+function TField.UseKey(Key: Word): Boolean;
 begin
-  { Else a field that appears leaves an empty box on the page before. }
-  if Focused then inherited else Msg.Result := 1;
+  { Other keys go to the editor, and Enter never to the stub. }
+  Result := Key = VK_RETURN;
+  if Result and Assigned(FOnEnter) then FOnEnter(Self);
 end;
 
-procedure TField.WMPaint(var Msg: TWMPaint);
+procedure TField.Draw;
+var
+  Ink: TInk;
+begin
+  if Focused then
+  begin
+    Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick);
+    Exit;
+  end;
+  Framed(Desk, X, Y, W, H, 4, ikSand, ikDeep, Thin);
+  Ink := ikInk;
+  if not Enabled or (FText = '') then Ink := ikSoft;
+  if FText = '' then PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, Cue)
+  else PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, FText, W - 2 * FieldLeft, Path);
+end;
+
+procedure TEditor.Change;
+begin
+  inherited Change;
+  if FLoading or (Field = nil) then Exit;
+  Field.FText := Text;
+  if Assigned(Field.FOnChange) then Field.FOnChange(Field);
+end;
+
+procedure TEditor.Click;
+begin
+  inherited Click;
+  if (Field <> nil) and Field.Whole then SelectAll;
+end;
+
+constructor TPoster.CreateNew(AOwner: TComponent; Dummy: Integer);
+begin
+  FItems := TList.Create;
+  inherited CreateNew(AOwner, Dummy);
+  ControlStyle := ControlStyle - [csDoubleClicks] + [csOpaque];
+  FEditor := TEditor.Create(Self);
+  FEditor.Visible := False;
+  FEditor.Parent := Self;
+  FEditor.BorderStyle := bsNone;
+  FEditor.Color := clWhite;
+end;
+
+destructor TPoster.Destroy;
+begin
+  FAsked := True;
+  inherited Destroy;
+  FItems.Free;
+  FShown.Free;
+  FreeAndNil(Stage);
+  FreeAndNil(Desk);
+end;
+
+procedure TPoster.Resized(Width, Height: Integer);
+begin
+  FShown.Free;
+  FShown := nil;
+  FreeAndNil(Stage);
+  FreeAndNil(Desk);
+  FShown := TSheet.Create(Width, Height);
+  Stage := TSheet.Create(Width, Height);
+  Desk := TSheet.Create(Width, Height);
+  FAreaCount := 0;
+  Mark(Rect(0, 0, Width, Height));
+  FPageStale := True;
+  FPainted := False;
+  if HandleAllocated then InvalidateRect(Handle, nil, False);
+end;
+
+procedure TPoster.AskToShow;
+begin
+  { Whatever changes it, a job or a click, the window follows at once. Clicks and keys do not wait for the message. }
+  if FAsked or not FPainted then Exit;
+  FAsked := True;
+  PostMessage(Handle, WM_SHOW_, 0, 0);
+end;
+
+procedure TPoster.WMShow(var Msg: TMessage);
+begin
+  FAsked := False;
+  Present;
+end;
+
+procedure TPoster.Redraw;
+begin
+  FPageStale := True;
+  AskToShow;
+end;
+
+{ Areas that meet become one. }
+procedure TPoster.Mark(const Area: TRect);
+var
+  I: Integer;
+  Whole, Common: TRect;
+begin
+  if IsRectEmpty(Area) then Exit;
+  Whole := Area;
+  I := 0;
+  while I < FAreaCount do
+    if IntersectRect(Common, FAreas[I], Whole) or (FAreaCount = High(FAreas) + 1) then
+    begin
+      UnionRect(Whole, FAreas[I], Whole);
+      Dec(FAreaCount);
+      FAreas[I] := FAreas[FAreaCount];
+      I := 0;
+    end
+    else Inc(I);
+  FAreas[FAreaCount] := Whole;
+  Inc(FAreaCount);
+  AskToShow;
+end;
+
+{ Brings FShown up to date and notes where it was not. }
+procedure TPoster.Render;
+var
+  I, J: Integer;
+  Area, Common: TRect;
+  Last: TItem;
+
+  procedure Show_(Item: TItem);
+  begin
+    if (Item <> nil) and Item.Visible and IntersectRect(Common, Item.FBounds, Area) then Item.Draw;
+  end;
+
+begin
+  Track;
+  if FPageStale then
+  begin
+    FPageStale := False;
+    Compose;
+    Mark(PageArea);
+  end;
+  FChangeCount := 0;
+  Last := nil;
+  if Keyboard then Last := Focus;
+  for I := 0 to FAreaCount - 1 do
+  begin
+    IntersectRect(Area, FAreas[I], Rect(0, 0, Stage.Width, Stage.Height));
+    Desk.Take(Stage, Area);
+    Desk.Clip := Area;
+    for J := 0 to FItems.Count - 1 do
+      if (FItems[J] <> Last) and (FItems[J] <> Opened) then Show_(TItem(FItems[J]));
+    { Its ring lies on its neighbors. }
+    Show_(Last);
+    Show_(Opened);
+    Area := Desk.Difference(FShown, Area);
+    if IsRectEmpty(Area) then Continue;
+    FShown.Take(Desk, Area);
+    FChanges[FChangeCount] := Area;
+    Inc(FChangeCount);
+  end;
+  FAreaCount := 0;
+  if FChangeCount > 0 then Inc(FPasses);
+end;
+
+procedure TPoster.Present;
+var
+  DC: HDC;
+  I: Integer;
+begin
+  if not FPainted then Exit;
+  Render;
+  if FChangeCount = 0 then Exit;
+  DC := GetDC(Handle);
+  for I := 0 to FChangeCount - 1 do
+    with FChanges[I] do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, FShown.DC, Left, Top, SRCCOPY);
+  ReleaseDC(Handle, DC);
+end;
+
+procedure TPoster.WMPaint(var Msg: TWMPaint);
 var
   Info: TPaintStruct;
   DC: HDC;
 begin
-  if Focused then
-  begin
-    inherited;
-    Exit;
-  end;
   DC := BeginPaint(Handle, Info);
-  Begin_(Self);
-  Draw;
-  Desk.Clip := Rect(0, 0, Desk.Width, Desk.Height);
-  BitBlt(DC, 0, 0, Width, Height, Desk.DC, Left, Top, SRCCOPY);
+  if FShown <> nil then
+  begin
+    Present;
+    if not FPainted then Render;
+    FPainted := True;
+    with Info.rcPaint do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, FShown.DC, Left, Top, SRCCOPY);
+  end;
   EndPaint(Handle, Info);
 end;
 
-procedure TField.Draw;
+procedure TPoster.WMEraseBkgnd(var Msg: TMessage);
 begin
-  if Text = '' then PrintLine(Desk, tsText, ikSoft, X + FieldLeft, Y + FieldHigh / 2 - 11, Cue)
-  else if Enabled then
-    PrintLine(Desk, tsText, ikInk, X + FieldLeft, Y + FieldHigh / 2 - 11, Text, W - 2 * FieldLeft, Path)
-  else PrintLine(Desk, tsText, ikSoft, X + FieldLeft, Y + FieldHigh / 2 - 11, Text, W - 2 * FieldLeft, Path);
+  Msg.Result := 1;
 end;
 
-procedure ShowAll(Window: TWinControl);
+function TPoster.ItemAt(X, Y: Integer): TItem;
 var
-  DC: HDC;
   I: Integer;
-  Control: TControl;
 begin
-  { Without DCX_CLIPCHILDREN the controls are part of the window's picture. }
-  DC := GetDCEx(Window.Handle, 0, DCX_CACHE or DCX_CLIPSIBLINGS);
-  Desk.Take(Stage, Rect(0, 0, Stage.Width, Stage.Height));
-  for I := 0 to Window.ControlCount - 1 do
+  Result := Opened;
+  if (Opened <> nil) and PtInRect(Opened.FBounds, Point(X, Y)) then Exit;
+  for I := FItems.Count - 1 downto 0 do
   begin
-    Control := Window.Controls[I];
-    if not Control.Visible then Continue;
-    { The one with the focus shows a caret and a selection: it paints itself. }
-    if (Control is TField) and TField(Control).Focused then
-    begin
-      with Control.BoundsRect do ExcludeClipRect(DC, Left, Top, Right, Bottom);
-      Continue;
-    end;
-    Desk.Clip := Control.BoundsRect;
-    if Control is TFlat then TFlat(Control).Draw
-    else if Control is TRoll then TRoll(Control).Draw
-    else if Control is TField then TField(Control).Draw;
-    ValidateRect(TWinControl(Control).Handle, nil);
+    Result := TItem(FItems[I]);
+    if Result.Visible and PtInRect(Result.FBounds, Point(X, Y)) then Exit;
   end;
-  Desk.Clip := Rect(0, 0, Desk.Width, Desk.Height);
-  BitBlt(DC, 0, 0, Desk.Width, Desk.Height, Desk.DC, 0, 0, SRCCOPY);
-  ReleaseDC(Window.Handle, DC);
-  ValidateRect(Window.Handle, nil);
+  Result := nil;
 end;
 
-procedure TField.WMSetFocus(var Msg: TWMSetFocus);
+{ Tells the items where the mouse is. It may stand still while the page below it changes. }
+procedure TPoster.Track;
+var
+  Item: TItem;
 begin
-  inherited;
-  Invalidate;
+  Item := nil;
+  if FInside then Item := ItemAt(FMouse.X, FMouse.Y);
+  if (Item <> nil) and (not Item.Enabled or (Opened <> nil) and (Item <> Opened)) or (FHeld <> nil) and (Item <> FHeld) then
+    Item := nil;
+  if Item = FOver then Exit;
+  if FOver <> nil then
+  begin
+    FOver.FHover := False;
+    FOver.Stale;
+    FOver.Leave;
+  end;
+  FOver := Item;
+  if Item is TField then Cursor := crIBeam else Cursor := crDefault;
+  if Item = nil then Exit;
+  Item.FHover := True;
+  Item.Stale;
 end;
 
-procedure TField.WMKillFocus(var Msg: TWMKillFocus);
+procedure TPoster.WMMouseLeave(var Msg: TMessage);
 begin
-  inherited;
-  Invalidate;
+  FInside := False;
+  FTracking := False;
+  Present;
 end;
 
-procedure TField.CMEnabled(var Msg: TMessage);
+procedure TPoster.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  Tracking: TTrackMouseEvent;
+begin
+  inherited MouseMove(Shift, X, Y);
+  FMouse := Point(X, Y);
+  FInside := True;
+  Track;
+  { Wine looks at the mouse again and again to answer this, so only when something has to change on leaving. }
+  if (FOver <> nil) and not FTracking then
+  begin
+    FTracking := True;
+    Tracking.cbSize := SizeOf(Tracking);
+    Tracking.dwFlags := TME_LEAVE;
+    Tracking.hwndTrack := Handle;
+    Tracking.dwHoverTime := 0;
+    TrackMouseEvent(Tracking);
+  end;
+  if FHeld <> nil then FHeld.Slide(X, Y) else if FOver <> nil then FOver.Slide(X, Y);
+  Present;
+end;
+
+procedure TPoster.LeaveMenu;
+begin
+  if Opened <> nil then Opened.FOnPick(nil);
+end;
+
+procedure TPoster.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+const
+  Buttons: array[Boolean] of Integer = (WM_RBUTTONDOWN, WM_LBUTTONDOWN);
+var
+  Item, Button_: TItem;
+begin
+  inherited MouseDown(Button, Shift, X, Y);
+  FMouse := Point(X, Y);
+  if Keyboard then
+  begin
+    Keyboard := False;
+    if FFocus <> nil then FFocus.Stale;
+  end;
+  Item := ItemAt(X, Y);
+  if (Opened <> nil) and (Item <> Opened) then
+  begin
+    { A click beside the menu does what it does without one, but the menu's button only closes it. }
+    Button_ := Opener;
+    LeaveMenu;
+    if Item = Button_ then Item := nil;
+  end;
+  if (Item <> nil) and not Item.Enabled then Item := nil;
+  if (Item is TField) and (Button in [mbLeft, mbRight]) then
+  begin
+    MouseCapture := False;
+    Focus := Item;
+    Present;
+    { The editor goes on with this click. }
+    if TField(Item).Whole and (Button = mbLeft) then FEditor.SelectAll
+    else FEditor.Perform(Buttons[Button = mbLeft], MK_LBUTTON, MakeLong(Word(X - FEditor.Left), Word(Y - FEditor.Top)));
+    Exit;
+  end;
+  if (Item <> nil) and (Button = mbLeft) then
+  begin
+    if Item <> Opened then Focus := Item;
+    FHeld := Item;
+    Item.Press(X, Y);
+  end;
+  Present;
+end;
+
+procedure TPoster.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  Item: TItem;
+begin
+  inherited MouseUp(Button, Shift, X, Y);
+  Item := FHeld;
+  if (Button <> mbLeft) or (Item = nil) then Exit;
+  FHeld := nil;
+  Item.Release(X, Y);
+  Present;
+end;
+
+function TPoster.DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean;
+var
+  Item: TItem;
+begin
+  Item := FOver;
+  if Opened <> nil then Item := Opened;
+  if Item <> nil then Item.Scroll(-3 * WheelDelta div WHEEL_DELTA);
+  Present;
+  Result := True;
+end;
+
+procedure TPoster.WMActivate(var Msg: TWMActivate);
 begin
   inherited;
-  Invalidate;
+  if (Msg.Active <> WA_INACTIVE) or (csDestroying in ComponentState) then Exit;
+  LeaveMenu;
+  if FHeld is TFlat then TFlat(FHeld).FDown := False;
+  if FHeld <> nil then FHeld.Stale;
+  FHeld := nil;
+end;
+
+{ An item that went away or is disabled loses the focus. }
+function TPoster.GetFocus: TItem;
+begin
+  if (FFocus <> nil) and not FFocus.CanFocus then SetFocus_(nil);
+  Result := FFocus;
+end;
+
+procedure TPoster.SetFocus_(Item: TItem);
+begin
+  if (Item <> nil) and not Item.CanFocus then Exit;
+  if Item <> FFocus then
+  begin
+    if FFocus <> nil then FFocus.Stale;
+    if FFocus is TField then StopEditing;
+    FFocus := Item;
+    if Item <> nil then Item.Stale;
+  end;
+  if Item is TField then Edit(TField(Item));
+end;
+
+procedure TPoster.StopEditing;
+begin
+  FEditor.Field := nil;
+  ActiveControl := nil;
+  FEditor.Visible := False;
+end;
+
+procedure TPoster.Edit(Field: TField);
+begin
+  if FEditor.Field = Field then Exit;
+  FEditor.FLoading := True;
+  FEditor.Font.Height := -TextHeight(tsText);
+  with Field do FEditor.SetBounds(Px(X + FieldLeft), Px(Y + 8), Px(W - 2 * FieldLeft), Px(23));
+  FEditor.MaxLength := Field.MaxLength;
+  FEditor.Text := Field.Text;
+  FEditor.FLoading := False;
+  FEditor.Field := Field;
+  FEditor.Visible := True;
+  FEditor.SetFocus;
+  FEditor.SelectAll;
+end;
+
+procedure TPoster.Reorder(Item, Next: TItem);
+begin
+  FItems.Remove(Item);
+  FItems.Insert(FItems.IndexOf(Next), Item);
+end;
+
+procedure TPoster.Step(Forward_: Boolean);
+var
+  I, At: Integer;
+begin
+  At := FItems.IndexOf(Focus);
+  if (At < 0) and not Forward_ then At := 0;
+  for I := 1 to FItems.Count do
+  begin
+    if Forward_ then Inc(At) else Dec(At);
+    if At = FItems.Count then At := 0;
+    if At < 0 then At := FItems.Count - 1;
+    if not TItem(FItems[At]).CanFocus then Continue;
+    Focus := TItem(FItems[At]);
+    Exit;
+  end;
+end;
+
+function TPoster.UseKey(Key: Word): Boolean;
+begin
+  Result := True;
+  if not Keyboard and (Key in [VK_TAB, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]) then
+  begin
+    Keyboard := True;
+    if FFocus <> nil then FFocus.Stale;
+  end;
+  if Opened <> nil then
+  begin
+    Opened.UseKey(Key);
+    Exit;
+  end;
+  if (Focus <> nil) and Focus.UseKey(Key) then Exit;
+  case Key of
+    VK_TAB: Step(GetKeyState(VK_SHIFT) >= 0);
+    VK_RIGHT, VK_DOWN: Step(True);
+    VK_LEFT, VK_UP: Step(False);
+  else
+    Result := False;
+  end;
+end;
+
+procedure TPoster.CMDialogKey(var Msg: TCMDialogKey);
+begin
+  Msg.Result := Ord(UseKey(Msg.CharCode));
+  Present;
+end;
+
+{ The keys that are no dialog keys. The editor has its own use for them. }
+procedure TPoster.KeyDown(var Key: Word; Shift: TShiftState);
+begin
+  inherited KeyDown(Key, Shift);
+  if not (Key in [VK_TAB, VK_RETURN, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]) then UseKey(Key);
+  Present;
+end;
+
+constructor TPainter.Create(Width, Height: Integer);
+begin
+  FWidth := Width;
+  FHeight := Height;
+  inherited Create(False);
+end;
+
+procedure TPainter.Execute;
+var
+  Picture: TJPEGImage;
+  Bitmap: TBitmap;
+  Stream: TResourceStream;
+  Art: TSheet;
+  Wide: Boolean;
+  X, Y: Integer;
+  Row: PChar;
+begin
+  Stream := nil;
+  Art := nil;
+  Picture := nil;
+  Bitmap := nil;
+  try
+    try
+      Scene := TSheet.Create(FWidth, FHeight);
+      Stream := TResourceStream.Create(HInstance, 'SCENE', RT_RCDATA);
+      Picture := TJPEGImage.Create;
+      { It is stored at twice the size of a small screen's window. }
+      if Zoom <= 1 then Picture.Scale := jsHalf;
+      Picture.LoadFromStream(Stream);
+      Bitmap := TBitmap.Create;
+      Bitmap.Assign(Picture);
+      Bitmap.PixelFormat := pf24bit;
+      Art := TSheet.Create(Bitmap.Width, Bitmap.Height);
+      for Y := 0 to Art.Height - 1 do
+      begin
+        Row := Bitmap.ScanLine[Y];
+        for X := 0 to Art.Width - 1 do
+        begin
+          Art.Inks^[Y * Art.Width + X] := Ord(Row[2]) shl 16 or Ord(Row[1]) shl 8 or Ord(Row[0]);
+          Inc(Row, 3);
+        end;
+      end;
+      Scene.Fit(Art);
+      PrintPath(Scene, 'WORDMARK', PassLeft + 2, 28, 452);
+      for Wide := False to True do
+      begin
+        Boards[Wide] := TSheet.Create(FWidth, FHeight);
+        Boards[Wide].Take(Scene, Rect(0, 0, FWidth, FHeight));
+        if Wide then PrintPass(Boards[Wide], WidePass, False) else PrintPass(Boards[Wide], NarrowPass, False);
+      end;
+    except
+      on E: Exception do Error := E.Message;
+    end;
+  finally
+    Art.Free;
+    Bitmap.Free;
+    Picture.Free;
+    Stream.Free;
+  end;
+end;
+
+procedure TPainter.Finish;
+begin
+  WaitForSingleObject(Handle, INFINITE);
+  if Error <> '' then raise Exception.Create(Error);
 end;
 
 initialization

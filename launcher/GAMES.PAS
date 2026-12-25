@@ -105,6 +105,8 @@ function OriginalTypes(const Sizes: TMarkSizes; Bilingual: Boolean): TAssetTypes
 function GameData(const Folder: string): TGameData;
 { Such as 'free assets' or 'German CD'. }
 function DataTitle(const Data: TGameData): string;
+{ What the player calls it, such as 'Mix, German'. Its folder tells two of the same name apart. }
+function GameName(const Game: TGame): string;
 { For a mix: which types are original. }
 function DataDetails(const Data: TGameData): string;
 { A complete game with exactly these original files and free ones for the rest, in this language and with this program if
@@ -639,6 +641,22 @@ begin
   else if Data.English and Data.German then Result := Local('both CDs', 'beide CDs')
   else if Data.English then Result := Local('English CD', 'englische CD')
   else Result := Local('German CD', 'deutsche CD');
+end;
+
+function GameName(const Game: TGame): string;
+var
+  English, German: Boolean;
+begin
+  with Game.Data do
+    if Original + Free <> AllAssets then Result := Local('Incomplete', 'Unvollst'#228'ndig')
+    else if Original = [] then Result := Local('Free version', 'Freie Fassung')
+    else if Free = [] then Result := 'Original'
+    else Result := Local('Mix', 'Mischung');
+  English := Game.English <> [];
+  German := Game.German <> [];
+  if English and German then Result := Result + Local(', English and German', ', deutsch und englisch')
+  else if English then Result := Result + Local(', English', ', englisch')
+  else if German then Result := Result + Local(', German', ', deutsch');
 end;
 
 function AssetTitle(Asset: TAssetType): string;

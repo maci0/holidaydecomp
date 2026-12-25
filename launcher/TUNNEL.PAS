@@ -59,6 +59,8 @@ type
     procedure Stop;
     { For the player to send it to the guest. Raises Exception. }
     procedure CopyCode;
+    { The same below Wine, some versions of which keep the text to themselves. Another thread can run it. }
+    procedure ShareCode(const Code: string);
     { Call about ten times a second. }
     procedure Tick;
     property State: TTunnelState read FState;
@@ -474,16 +476,20 @@ begin
 end;
 
 procedure TTunnel.CopyCode;
+begin
+  Clipboard.AsText := FCode;
+end;
+
+procedure TTunnel.ShareCode(const Code: string);
 var
   Text: TFileStream;
   Process: TProcessInformation;
 begin
-  Clipboard.AsText := FCode;
   if HostSystem = '' then Exit;
-  { Some versions of Wine keep the text to themselves. Not as an argument, which other users of the computer can see. }
+  { Not as an argument, which other users of the computer can see. }
   Text := TFileStream.Create(FFolder + 'code', fmCreate);
   try
-    Text.WriteBuffer(PChar(FCode)^, Length(FCode));
+    Text.WriteBuffer(PChar(Code)^, Length(Code));
   finally
     Text.Free;
   end;
