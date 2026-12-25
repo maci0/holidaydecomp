@@ -1890,7 +1890,6 @@ var
   ScanRow: Byte;
   { ADDRESS: MAIN 0x001623c3 }
   procedure FloodFillLandRegion(StartTileX, StartTileY: Byte);
-  label LoopTop;
   var
     FillFinished: Byte;
     ResumeStep: Byte;
@@ -1927,11 +1926,10 @@ var
     PendingCount := 0;
     FillFinished := 0;
     EnterCell(StartTileX, StartTileY);
-  LoopTop:
-    if FillFinished <> 0 then
-      Exit;
-    CurrentStep := ResumeStep;
-    case CurrentStep of
+    while FillFinished = 0 do
+    begin
+      CurrentStep := ResumeStep;
+      case CurrentStep of
       0:
         begin
           TileRegionIdHalfMap^[TileX div 2, TileY] := NextRegionId;
@@ -2050,8 +2048,8 @@ var
           FillFinished := 1
         else
           PopState;
+      end;
     end;
-    goto LoopTop;
   end;
 begin
   GetMem(PendingTileXs, PendingBufferBytes);

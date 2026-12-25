@@ -50,7 +50,6 @@ uses {$IFDEF HD}HDVIEW, {$ENDIF}WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUM
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
-label CheckFootprint;
 type
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
@@ -339,61 +338,58 @@ begin
       PreviewInvalid := True;
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> ActiveCompany then
-        begin
-          { The "Boolean(1) and" is kept: dropping it changes the generated code. }
+          { The "Boolean(1) and" and empty then-branch are kept: changing them alters the generated code. }
           if Boolean(1) and
             (MAP.PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
               WORLDOBJ.GetActorBalance(ActiveCompany)) then
-            goto CheckFootprint;
-          case MAP.AuctionDecisions.SelectedSabotageItem of
-            MAP.SabotagePiranhas:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
-              begin
-                AllowedKindIndex := 0;
-                while AllowedKindIndex <= 5 do
+          else
+            case MAP.AuctionDecisions.SelectedSabotageItem of
+              MAP.SabotagePiranhas:
+                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
                 begin
-                  if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                    MAP.PSabotageActions(MAP.SabotageActionsPtr)^[
-                      MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
+                  AllowedKindIndex := 0;
+                  while AllowedKindIndex <= 5 do
                   begin
-                    AllowedKindIndex := 5;
-                    PreviewInvalid := False;
+                    if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
+                      MAP.PSabotageActions(MAP.SabotageActionsPtr)^[
+                        MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
+                    begin
+                      AllowedKindIndex := 5;
+                      PreviewInvalid := False;
+                    end;
+                    Inc(AllowedKindIndex);
                   end;
-                  Inc(AllowedKindIndex);
                 end;
-              end;
-            MAP.SabotageSharkDiver:
-              if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = MAP.FlatTerrainSlopeKind) and
-                (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
-                PreviewInvalid := False;
-            MAP.SabotageBomb:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
-                PreviewInvalid := False;
-            MAP.SabotageStinkBomb:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
-                PreviewInvalid := False;
-            MAP.SabotageRats:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
-                PreviewInvalid := False;
-            MAP.SabotageRunwaySoap:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
-                (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-                    MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
-                PreviewInvalid := False;
-            MAP.SabotageConstructionDelay:
-              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then
-                PreviewInvalid := False;
-            MAP.SabotageSmearCampaign:
-              if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
-                PreviewInvalid := False;
-            MAP.SabotageRoad:
-              if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
-                (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then
-                PreviewInvalid := False;
-          end;
-        end;
+              MAP.SabotageSharkDiver:
+                if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = MAP.FlatTerrainSlopeKind) and
+                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
+                  PreviewInvalid := False;
+              MAP.SabotageBomb:
+                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                  PreviewInvalid := False;
+              MAP.SabotageStinkBomb:
+                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                  PreviewInvalid := False;
+              MAP.SabotageRats:
+                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                  PreviewInvalid := False;
+              MAP.SabotageRunwaySoap:
+                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
+                  (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
+                      MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
+                  PreviewInvalid := False;
+              MAP.SabotageConstructionDelay:
+                if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then
+                  PreviewInvalid := False;
+              MAP.SabotageSmearCampaign:
+                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                  PreviewInvalid := False;
+              MAP.SabotageRoad:
+                if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
+                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then
+                  PreviewInvalid := False;
+            end;
     end;
-  CheckFootprint:
     for ScanX := 0 to Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width) - 1 do
       for ScanY := 0 to Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height) - 1 do
       begin
@@ -582,7 +578,6 @@ end;
 
 { ADDRESS: MAIN 0x0012155b }
 procedure RenderMapToolPreview;
-label AfterLoop;
 var
   ActorIndex: Integer;
 begin
@@ -602,23 +597,21 @@ begin
         Slots^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
       end;
-    8..21:
+    MapToolDemolish..MapToolSabotage:
       begin
-        if ToolPreviewState.ActorCount = 0 then
-          goto AfterLoop;
-        { The "+ 1 - 1" is kept: dropping it changes the generated code. }
-        for ActorIndex := 1 to ToolPreviewState.ActorCount + 1 - 1 do
-        begin
-          ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) -
-            (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-          ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) +
-            (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
-          ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX;
-          ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY;
-          Slots^[ActorIndex].Visible := 1;
-          DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
-        end;
-      AfterLoop:
+        if ToolPreviewState.ActorCount <> 0 then
+          { The "+ 1 - 1" is kept: dropping it changes the generated code. }
+          for ActorIndex := 1 to ToolPreviewState.ActorCount + 1 - 1 do
+          begin
+            ProjectedTileColumn := (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) -
+              (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+            ProjectedTileRow := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) +
+              (ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
+            ToolPreviewState.TileX := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileX;
+            ToolPreviewState.TileY := ANIM.PSignedActorSlots(Slots)^[ActorIndex].TileY;
+            Slots^[ActorIndex].Visible := 1;
+            DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
+          end;
         if ActiveMapToolMode = MapToolDemolish then
         begin
           ANIM.PSignedActorSlots(Slots)^[0].SignedSpriteIndex := ToolPreviewState.AnimationFrame + 60;
@@ -665,7 +658,6 @@ var
 
 { ADDRESS: MAIN 0x00121836 }
 procedure RestoreObjectBackgroundRects;
-label Done;
 var
   SlotIndex: Integer;
   PreviewActorCount: Word absolute MAP.ToolPreviewStorage;
@@ -681,18 +673,16 @@ begin
       Slots^[0].ScreenWidth, Slots^[0].ScreenHeight, SourceDC,
       Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
 {$ENDIF}
-  if PreviewActorCount = 0 then
-    goto Done;
-  { The "+ 1 - 1" is kept: dropping it changes the generated code. }
-  for SlotIndex := 1 to PreviewActorCount + 1 - 1 do
+  if PreviewActorCount <> 0 then
+    { The "+ 1 - 1" is kept: dropping it changes the generated code. }
+    for SlotIndex := 1 to PreviewActorCount + 1 - 1 do
 {$IFDEF HD}
-    RestoreMapActorBackground(SlotIndex);
+      RestoreMapActorBackground(SlotIndex);
 {$ELSE}
-    WinProcs.BitBlt(DestinationDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
-      Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,
-      Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
+      WinProcs.BitBlt(DestinationDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
+        Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,
+        Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
 {$ENDIF}
-Done:
 end;
 
 { ADDRESS: MAIN 0x00121919 }

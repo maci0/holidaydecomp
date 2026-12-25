@@ -393,7 +393,6 @@ end;
 
 { ADDRESS: MAIN 0x000604e3 }
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
-label ScanRows, ScanColumns, NextRow, NextColumn, AfterBaseChecks, Done;
 var
   ScanY, ScanX: SmallInt;
   BaseHeight: Byte;
@@ -403,158 +402,157 @@ begin
   if (OriginX < 0) or (OriginY < 0) or
     (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
     (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
+    ResultCode := MAP.StatusOutsideMap
+  else
   begin
-    ResultCode := MAP.StatusOutsideMap;
-    goto Done;
-  end;
-  Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
-  if GetActorBalance(Actor) < Cost then
-    if Actor = ActiveCompany then
+    Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
+    if (GetActorBalance(Actor) < Cost) and (Actor = ActiveCompany) then
+      ResultCode := MAP.StatusPlayerCannotAfford
+    else
     begin
-      ResultCode := MAP.StatusPlayerCannotAfford;
-      goto Done;
-    end;
-  BaseHeight := GetMaxCellHeight(OriginX, OriginY);
-  ScanY := OriginY;
-ScanRows:
-  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 < ScanY then
-    goto Done;
-  if ResultCode <> 0 then goto Done;
-  ScanX := OriginX;
-ScanColumns:
-  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 < ScanX then
-    goto NextRow;
-  if ResultCode <> 0 then goto NextRow;
+      BaseHeight := GetMaxCellHeight(OriginX, OriginY);
+      ScanY := OriginY;
+      while (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginY - 1 >= ScanY) and
+        (ResultCode = 0) do
+      begin
+        ScanX := OriginX;
+        while (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginX - 1 >= ScanX) and
+          (ResultCode = 0) do
+        begin
 {$IFDEF MULTIPLAYER}
-  if LanMatch and (MAP.TileOwnerIdMap^[ScanX, ScanY] <> 0) and
-    (MAP.TileOwnerIdMap^[ScanX, ScanY] <> Actor) then
-  begin
-    ResultCode := MAP.StatusNotYourProperty;
-    goto AfterBaseChecks;
-  end;
+          if LanMatch and (MAP.TileOwnerIdMap^[ScanX, ScanY] <> 0) and
+            (MAP.TileOwnerIdMap^[ScanX, ScanY] <> Actor) then
+            ResultCode := MAP.StatusNotYourProperty
+          else
 {$ENDIF}
-  if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
-    if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
-      (BuildingKind <> MAP.PalmTreeTileKind) then
-    begin
-      Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
-      if GetActorBalance(Actor) < Cost then
-        if Actor = ActiveCompany then
-          ResultCode := MAP.StatusPlayerCannotAfford;
+          begin
+            if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
+              if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and
+                (BuildingKind <> MAP.PalmTreeTileKind) then
+              begin
+                Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
+                if GetActorBalance(Actor) < Cost then
+                  if Actor = ActiveCompany then
+                    ResultCode := MAP.StatusPlayerCannotAfford;
+              end;
+            if ResultCode = 0 then
+            begin
+              if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRoadTerrainKind) and
+                (MAP.TerrainBaseKindMap^[ScanX, ScanY] < MAP.FirstRiverBridgeTerrainKind) then
+                ResultCode := MAP.StatusRoadInWay
+              else if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRiverBridgeTerrainKind) and
+                (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastRiverBridgeTerrainKind) then
+                ResultCode := MAP.StatusBridgeInWay
+              else if MAP.TerrainBaseKindMap^[ScanX, ScanY] > MAP.LastRiverBridgeTerrainKind then
+                ResultCode := MAP.StatusRiverInWay
+              else if (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.EmptyStructureTileKind) and
+                (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind) then
+              begin
+                ResultCode := MAP.StatusBuildingInWay;
+                MAP.BlockedTileX := ScanX;
+                MAP.BlockedTileY := ScanY;
+              end
+              else if GetMaxCellHeight(ScanX, ScanY) <> BaseHeight then
+                ResultCode := MAP.StatusTerrainTooUneven
+              else
+                case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
+                  0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+                      ResultCode := MAP.StatusSandOnly;
+                  1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.GrassTerrainKind then
+                      ResultCode := MAP.StatusGrassOnly;
+                  2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = MAP.WaterTerrainKind then
+                      ResultCode := MAP.StatusWaterNotBuildable;
+                  3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+                      ResultCode := MAP.StatusShoreOnly;
+                  4:
+                    if ScanX = OriginX then
+                    begin
+                      if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+                        ResultCode := MAP.StatusSandOnly;
+                    end
+                    else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+                      ResultCode := MAP.StatusShoreOnly;
+                  5:
+                    if ScanY = OriginY then
+                    begin
+                      if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+                        ResultCode := MAP.StatusShoreOnly;
+                    end
+                    else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+                      ResultCode := MAP.StatusSandOnly;
+                  6:
+                    if ScanX = OriginX then
+                    begin
+                      if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+                        ResultCode := MAP.StatusShoreOnly;
+                    end
+                    else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+                      ResultCode := MAP.StatusSandOnly;
+                  7:
+                    if ScanY = OriginY then
+                    begin
+                      if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
+                        ResultCode := MAP.StatusSandOnly;
+                    end
+                    else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
+                      ResultCode := MAP.StatusShoreOnly;
+                end;
+            end;
+          end;
+          if ResultCode = 0 then
+            case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
+              0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
+                  ResultCode := MAP.StatusLevelGroundRequired;
+              1:
+                if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and
+                  (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11) then
+                  ResultCode := MAP.StatusTerrainTooSteep;
+              2:
+                { kept: TerrainSlopeKindMap holds Bytes, so "< 0" never passes; dropping it changes generated code. }
+                if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or
+                  (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3) then
+                  ResultCode := MAP.StatusCannotBuildHere;
+              4:
+                if ScanX = OriginX then
+                begin
+                  if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
+                    ResultCode := MAP.StatusLevelGroundRequired;
+                end
+                else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then
+                  ResultCode := MAP.StatusCannotBuildHere;
+              5:
+                if ScanY = OriginY then
+                begin
+                  if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then
+                    ResultCode := MAP.StatusCannotBuildHere;
+                end
+                else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
+                  ResultCode := MAP.StatusLevelGroundRequired;
+              6:
+                if ScanX = OriginX then
+                begin
+                  if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then
+                    ResultCode := MAP.StatusCannotBuildHere;
+                end
+                else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
+                  ResultCode := MAP.StatusLevelGroundRequired;
+              7:
+                if ScanY = OriginY then
+                begin
+                  if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
+                    ResultCode := MAP.StatusLevelGroundRequired;
+                end
+                else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then
+                  ResultCode := MAP.StatusCannotBuildHere;
+              8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then
+                  ResultCode := MAP.StatusPalmAlreadyHere;
+            end;
+          Inc(ScanX);
+        end;
+        Inc(ScanY);
+      end;
     end;
-  if ResultCode <> 0 then goto AfterBaseChecks;
-  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRoadTerrainKind) and
-    (MAP.TerrainBaseKindMap^[ScanX, ScanY] < MAP.FirstRiverBridgeTerrainKind) then
-  begin
-    ResultCode := MAP.StatusRoadInWay;
-    goto AfterBaseChecks;
   end;
-  if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRiverBridgeTerrainKind) and
-    (MAP.TerrainBaseKindMap^[ScanX, ScanY] <= MAP.LastRiverBridgeTerrainKind) then
-  begin
-    ResultCode := MAP.StatusBridgeInWay;
-    goto AfterBaseChecks;
-  end;
-  if MAP.TerrainBaseKindMap^[ScanX, ScanY] > MAP.LastRiverBridgeTerrainKind then
-  begin
-    ResultCode := MAP.StatusRiverInWay;
-    goto AfterBaseChecks;
-  end;
-  if (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.EmptyStructureTileKind) and
-    (MAP.StructureTileKindMap^[ScanX, ScanY] <> MAP.PalmTreeTileKind) then
-  begin
-    ResultCode := MAP.StatusBuildingInWay;
-    MAP.BlockedTileX := ScanX;
-    MAP.BlockedTileY := ScanY;
-    goto AfterBaseChecks;
-  end;
-  if GetMaxCellHeight(ScanX, ScanY) <> BaseHeight then
-  begin
-    ResultCode := MAP.StatusTerrainTooUneven;
-    goto AfterBaseChecks;
-  end;
-  case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
-    0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
-    1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.GrassTerrainKind then ResultCode := MAP.StatusGrassOnly;
-    2: if MAP.TerrainBaseKindMap^[ScanX, ScanY] = MAP.WaterTerrainKind then ResultCode := MAP.StatusWaterNotBuildable;
-    3: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
-    4:
-      if ScanX = OriginX then
-      begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
-      end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
-        ResultCode := MAP.StatusShoreOnly;
-    5:
-      if ScanY = OriginY then
-      begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
-      end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
-        ResultCode := MAP.StatusSandOnly;
-    6:
-      if ScanX = OriginX then
-      begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then ResultCode := MAP.StatusShoreOnly;
-      end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
-        ResultCode := MAP.StatusSandOnly;
-    7:
-      if ScanY = OriginY then
-      begin
-        if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then ResultCode := MAP.StatusSandOnly;
-      end
-      else if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.WaterTerrainKind then
-        ResultCode := MAP.StatusShoreOnly;
-  end;
-AfterBaseChecks:
-  if ResultCode <> 0 then goto NextColumn;
-  case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
-    0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then ResultCode := MAP.StatusLevelGroundRequired;
-    1:
-      if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] >= 8) and (MAP.TerrainSlopeKindMap^[ScanX, ScanY] <= 11) then
-        ResultCode := MAP.StatusTerrainTooSteep;
-    2:
-      { kept: TerrainSlopeKindMap holds Bytes, so the "< 0" test never passes; dropping it changes the generated code. }
-      if (MAP.TerrainSlopeKindMap^[ScanX, ScanY] < 0) or (MAP.TerrainSlopeKindMap^[ScanX, ScanY] > 3) then
-        ResultCode := MAP.StatusCannotBuildHere;
-    4:
-      if ScanX = OriginX then
-      begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then ResultCode := MAP.StatusLevelGroundRequired;
-      end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 0 then
-        ResultCode := MAP.StatusCannotBuildHere;
-    5:
-      if ScanY = OriginY then
-      begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 1 then ResultCode := MAP.StatusCannotBuildHere;
-      end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
-        ResultCode := MAP.StatusLevelGroundRequired;
-    6:
-      if ScanX = OriginX then
-      begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 2 then ResultCode := MAP.StatusCannotBuildHere;
-      end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
-        ResultCode := MAP.StatusLevelGroundRequired;
-    7:
-      if ScanY = OriginY then
-      begin
-        if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then ResultCode := MAP.StatusLevelGroundRequired;
-      end
-      else if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> 3 then
-        ResultCode := MAP.StatusCannotBuildHere;
-    8: if MAP.StructureTileKindMap^[ScanX, ScanY] = MAP.PalmTreeTileKind then ResultCode := MAP.StatusPalmAlreadyHere;
-  end;
-NextColumn:
-  Inc(ScanX);
-  goto ScanColumns;
-NextRow:
-  Inc(ScanY);
-  goto ScanRows;
-Done:
   ValidateTilePlacement := ResultCode;
 end;
 
@@ -1344,10 +1342,6 @@ begin
     TImage(@PByteValue(Image)^).Refresh;
 end;
 {$ELSE}
-label
-  Finish, InitializeNextLine, CheckRemainingText, ScanLineText, CheckFirstLine, CheckCurrentSpace, CheckOverflow,
-  WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth, AlignSingleCharacter, BeginRendering, RefreshImage,
-  StoreLineCount;
 type
   TTextLine = packed record EndIndex, OffsetX: Integer; end;
 var
@@ -1355,153 +1349,136 @@ var
   Lines: array[0..9] of TTextLine;
   NoWordBreak, FitsFirstLine: Byte;
 begin
-  if Length(Text) <= 0 then
-    goto Finish;
-  TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
-  MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
-  CharacterIndex := 0;
-  goto InitializeNextLine;
-  repeat
-    Inc(CharacterIndex);
-  InitializeNextLine:
-    Lines[CharacterIndex].EndIndex := 0;
-    Lines[CharacterIndex].OffsetX := 0;
-  until CharacterIndex = 9;
-  CharacterIndex := 1;
-  BreakOrLineIndex := 1;
-  LineIndex := 0;
-  WidthOrCursorX := 0;
-  SavedWidthOrLineCount := 0;
-  { kept: the loop above already zeroed these fields; dropping the three zero stores changes the generated code. }
-  Lines[0].EndIndex := 0;
-  Lines[1].EndIndex := 1;
-  Lines[0].OffsetX := 0;
-  Lines[1].OffsetX := 0;
-  NoWordBreak := 1;
-  if Length(Text) <= 1 then
-    goto AlignSingleCharacter;
-CheckRemainingText:
-  if Length(Text) <= CharacterIndex then
-    goto StoreLineCount;
-ScanLineText:
-  while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
-    (Length(Text) > CharacterIndex) do
+  if Length(Text) > 0 then
   begin
-    if Text[CharacterIndex] = ' ' then
+    TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
+    MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+    for CharacterIndex := 0 to 9 do
     begin
-      BreakOrLineIndex := CharacterIndex;
-      SavedWidthOrLineCount := WidthOrCursorX;
-      NoWordBreak := 0;
+      Lines[CharacterIndex].EndIndex := 0;
+      Lines[CharacterIndex].OffsetX := 0;
     end;
-    WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-    Inc(CharacterIndex);
-  end;
-CheckFirstLine:
-  if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then
-    FitsFirstLine := 1
-  else
-    FitsFirstLine := 0;
-  if Length(Text) <= BreakOrLineIndex then
-    goto FinishLine;
-CheckCurrentSpace:
-  if Text[CharacterIndex] = ' ' then
-    goto FinishLine;
-  if Length(Text) <= CharacterIndex then
-    goto FinishLine;
-CheckOverflow:
-  if PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width then
-    goto FinishLine;
-WrapAtLastSpace:
-  CharacterIndex := BreakOrLineIndex;
-  WidthOrCursorX := SavedWidthOrLineCount;
-  if NoWordBreak = 1 then
-    CharacterIndex := Length(Text);
-  Inc(LineIndex);
-  Lines[LineIndex].EndIndex := CharacterIndex;
-  case TextAlignment of
-    TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-    TextAlignRight: Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
-  else
-    Lines[LineIndex].OffsetX := 0;
-  end;
-  goto ResetLineWidth;
-FinishLine:
-  if NoWordBreak <> 0 then
-    CharacterIndex := Length(Text);
-  Inc(LineIndex);
-  Lines[LineIndex].EndIndex := CharacterIndex;
-  if NoWordBreak <> 0 then
-    case TextAlignment of
-      TextAlignCenter:
-        Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-          PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
-      TextAlignRight:
-        Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-          PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-    else
-      Lines[LineIndex].OffsetX := 0;
-    end
-  else
-  begin
-    if FitsFirstLine <> 0 then
+    CharacterIndex := 1;
+    BreakOrLineIndex := 1;
+    LineIndex := 0;
+    WidthOrCursorX := 0;
+    SavedWidthOrLineCount := 0;
+    { kept: the loop above already zeroed these fields; dropping the three zero stores changes the generated code. }
+    Lines[0].EndIndex := 0;
+    Lines[1].EndIndex := 1;
+    Lines[0].OffsetX := 0;
+    Lines[1].OffsetX := 0;
+    NoWordBreak := 1;
+    if Length(Text) > 1 then
     begin
+      while Length(Text) > CharacterIndex do
+      begin
+        while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
+          (Length(Text) > CharacterIndex) do
+        begin
+          if Text[CharacterIndex] = ' ' then
+          begin
+            BreakOrLineIndex := CharacterIndex;
+            SavedWidthOrLineCount := WidthOrCursorX;
+            NoWordBreak := 0;
+          end;
+          WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+          Inc(CharacterIndex);
+        end;
+        if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then
+          FitsFirstLine := 1
+        else
+          FitsFirstLine := 0;
+        if (Length(Text) > BreakOrLineIndex) and (Text[CharacterIndex] <> ' ') and
+          (Length(Text) > CharacterIndex) and
+          (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX > Width) then
+        begin
+          CharacterIndex := BreakOrLineIndex;
+          WidthOrCursorX := SavedWidthOrLineCount;
+          if NoWordBreak = 1 then
+            CharacterIndex := Length(Text);
+          Inc(LineIndex);
+          Lines[LineIndex].EndIndex := CharacterIndex;
+          case TextAlignment of
+            TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+            TextAlignRight: Lines[LineIndex].OffsetX := Width - WidthOrCursorX;
+          else
+            Lines[LineIndex].OffsetX := 0;
+          end;
+        end
+        else
+        begin
+          if NoWordBreak <> 0 then
+            CharacterIndex := Length(Text);
+          Inc(LineIndex);
+          Lines[LineIndex].EndIndex := CharacterIndex;
+          if NoWordBreak <> 0 then
+            case TextAlignment of
+              TextAlignCenter:
+                Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
+                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+              TextAlignRight:
+                Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+            else
+              Lines[LineIndex].OffsetX := 0;
+            end
+          else if FitsFirstLine <> 0 then
+            case TextAlignment of
+              TextAlignCenter:
+                Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
+                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+              TextAlignRight:
+                Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+            else
+              Lines[LineIndex].OffsetX := 0;
+            end
+          else
+            case TextAlignment of
+              TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+              TextAlignRight:
+                Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+                  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+            else
+              Lines[LineIndex].OffsetX := 0;
+            end;
+        end;
+        WidthOrCursorX := 0;
+      end;
+      SavedWidthOrLineCount := LineIndex;
+    end
+    else
+    begin
+      LineIndex := 1;
       case TextAlignment of
         TextAlignCenter:
-          Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-            PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+          Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
         TextAlignRight:
-          Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-            PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+          Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
       else
         Lines[LineIndex].OffsetX := 0;
       end;
-      goto ResetLineWidth;
     end;
-  AlignWrappedLine:
-    case TextAlignment of
-      TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-      TextAlignRight:
-        Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-          PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-    else
-      Lines[LineIndex].OffsetX := 0;
-    end;
-  end;
-ResetLineWidth:
-  WidthOrCursorX := 0;
-  goto CheckRemainingText;
-StoreLineCount:
-  SavedWidthOrLineCount := LineIndex;
-  goto BeginRendering;
-AlignSingleCharacter:
-  LineIndex := 1;
-  case TextAlignment of
-    1: Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
-    2: Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];
-  else
-    Lines[LineIndex].OffsetX := 0;
-  end;
-BeginRendering:
-  LineIndex := 1;
-  WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
-  for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
-  begin
-    for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
-    begin
-      WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-        PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
-      WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-        PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
-      WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-    end;
-    Inc(LineIndex);
-    Top := Top + 14;
+    LineIndex := 1;
     WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
+    for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
+    begin
+      for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
+      begin
+        WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
+          PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
+        WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
+          PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
+        WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+      end;
+      Inc(LineIndex);
+      Top := Top + 14;
+      WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
+    end;
+    if RefreshAfterDraw <> 0 then
+      TImage(@PByteValue(Image)^).Refresh;
   end;
-RefreshImage:
-  if RefreshAfterDraw <> 0 then
-    TImage(@PByteValue(Image)^).Refresh;
-Finish:
 end;
 {$ENDIF}
 
