@@ -2631,7 +2631,11 @@ begin
     if FSettings.Sources[I] <> '' then FSearch.First.Add(FSettings.Sources[I]);
   FSearch.Folders.Add(FHome + 'play\');
   FSearch.Folders.Add(FHome);
-  if FBase <> FHome then FSearch.Folders.Add(FBase);
+  if FBase <> FHome then
+  begin
+    FSearch.Folders.Add(FBase + 'play\');
+    FSearch.Folders.Add(FBase);
+  end;
   FSearch.Folders.Add(Downloads);
   for I := 0 to High(FGames) do FSearch.Last.Add(FGames[I].Folder);
   { At the start it runs beside the first clicks. }

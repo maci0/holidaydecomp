@@ -688,7 +688,15 @@ begin
   Place.X := PassLeft * Zoom - (PassLeft * Place.A + Perforation * Place.C);
   Place.Y := (Perforation + Drop) * Zoom - (PassLeft * Place.B + Perforation * Place.D);
   if (Angle = 0) then Place.Y := Round(Place.Y);
-  if Drop = 0 then FillHoles(Sheet, W);
+  if Drop = 0 then FillHoles(Sheet, W)
+  else if Angle = 0 then
+  begin
+    { The gap has the colour of the holes, not the many of the scene. }
+    Pen.Clear;
+    Pen.Turn := Scaled(Zoom);
+    Pen.Box(PassLeft + Notch, Whole(Perforation), W - 2 * Notch, Drop + Bite + 0.7, 0);
+    Pen.Draw(Sheet, ikDeep);
+  end;
   Pen.Clear;
   Pen.Turn := Place;
   if Drop > Lift then
