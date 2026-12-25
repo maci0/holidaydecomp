@@ -77,7 +77,9 @@ export function buildKnowledgeGraph(
 ): KnowledgeGraph {
   const sorted = [...machines].sort((a, b) => a.id.localeCompare(b.id));
   const idx = new Map<string, number>();
-  sorted.forEach((m, i) => idx.set(m.id, i));
+  sorted.forEach((m, i) => {
+    idx.set(m.id, i);
+  });
 
   const curioCount = new Map<string, number>();
   for (const c of curiosities) {

@@ -202,9 +202,9 @@ export async function main(
     try {
       retailSvgs.set(
         m.id,
-        fullModels.get(m.id) === JSON.stringify(m)
-          ? svgs.get(m.id)!
-          : await renderSvg(m),
+        (fullModels.get(m.id) === JSON.stringify(m)
+          ? svgs.get(m.id)
+          : undefined) ?? (await renderSvg(m)),
       );
     } catch (err) {
       console.error(

@@ -454,11 +454,11 @@ export async function renderSvg(m: Machine): Promise<string> {
       plates.push(
         `<g class="fa-edge" data-i="${i}"><rect class="fa-plate" x="${f1(lx)}" y="${f1(ly)}" width="${l.width}" height="${l.height}" rx="4"/>`,
       );
-      labelParts(m, i).forEach((p, k) =>
+      labelParts(m, i).forEach((p, k) => {
         plates.push(
           `<text class="${p.cls}" x="${f1(lx + l.width / 2)}" y="${f1(ly + 14.5 + k * 14)}" text-anchor="middle">${esc(p.text)}</text>`,
-        ),
-      );
+        );
+      });
       plates.push("</g>");
       continue;
     }

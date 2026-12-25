@@ -293,9 +293,9 @@ function setupSearch(): void {
   const mark = (at: number): void => {
     active = at;
     const options = [...results.querySelectorAll<HTMLElement>("[role=option]")];
-    options.forEach((o, i) =>
-      o.setAttribute("aria-selected", String(i === at)),
-    );
+    options.forEach((o, i) => {
+      o.setAttribute("aria-selected", String(i === at));
+    });
     options[at]?.scrollIntoView({ block: "nearest" });
     if (options[at]) q.setAttribute("aria-activedescendant", options[at].id);
     else q.removeAttribute("aria-activedescendant");
