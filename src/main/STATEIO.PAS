@@ -56,7 +56,7 @@ end;
 procedure WriteCoreGameState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
+  BlockWrite(StateFile, NewsAudioAndPauseFlags[GamePausedForNewsFlag], 1);
   BlockWrite(StateFile, ScheduledEventPhase, 2);
   BlockWrite(StateFile, MidiVolumePercent, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
@@ -77,7 +77,7 @@ begin
   BlockWrite(StateFile, GameFeatureFlags[FeatureAuctionStartPrompt], 1);
   BlockWrite(StateFile, GameFeatureFlags[FeatureAutoFinanceDisplay], 1);
   BlockWrite(StateFile, GameFeatureFlags[FeatureDisasters], 1);
-  BlockWrite(StateFile, NewsAudioAndPauseFlags[0], 1);
+  BlockWrite(StateFile, NewsAudioAndPauseFlags[NewsAudioEnabledFlag], 1);
   BlockWrite(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
@@ -169,9 +169,9 @@ begin
   BlockWrite(StateFile, SavedOnlyWord6, 2);
   BlockWrite(StateFile, SavedOnlyWord7, 2);
   BlockWrite(StateFile, ScenarioIndex, 1);
-  BlockWrite(StateFile, ScenarioStateFlags[1], 1);
-  BlockWrite(StateFile, EndingFinanceColorState[1], 1);
-  BlockWrite(StateFile, EndingFinanceColorState[2], 1);
+  BlockWrite(StateFile, ScenarioStateFlags[ScenarioCheatUsedFlag], 1);
+  BlockWrite(StateFile, EndingFinanceColorState[ScenarioWonFlag], 1);
+  BlockWrite(StateFile, EndingFinanceColorState[FinanceAutoCompensationFlag], 1);
   {$I+}
 end;
 
@@ -179,7 +179,7 @@ end;
 procedure ReadCoreGameState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[1], 1);
+  BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[GamePausedForNewsFlag], 1);
   BlockRead(StateFile, DATEN.ScheduledEventPhase, 2);
   BlockRead(StateFile, MAP.MidiVolumePercent, 4);
   BlockRead(StateFile, MAP.WaveEffectsVolume, 4);
@@ -200,7 +200,7 @@ begin
   BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureAuctionStartPrompt], 1);
   BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureAutoFinanceDisplay], 1);
   BlockRead(StateFile, DATEN.GameFeatureFlags[FeatureDisasters], 1);
-  BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[0], 1);
+  BlockRead(StateFile, DATEN.NewsAudioAndPauseFlags[NewsAudioEnabledFlag], 1);
   BlockRead(StateFile, DATEN.OwnerColorState.PlayerColorOrder, SizeOf(DATEN.OwnerColorState.PlayerColorOrder));
   BlockRead(StateFile, DATEN.MapFacing, 1);
   BlockRead(StateFile, DATEN.TerrainEventFlags.StormSurgeActive, 1);
@@ -292,9 +292,9 @@ begin
   BlockRead(StateFile, MAP.SavedOnlyWord6, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord7, 2);
   BlockRead(StateFile, DATEN.ScenarioIndex, 1);
-  BlockRead(StateFile, DATEN.ScenarioStateFlags[1], 1);
-  BlockRead(StateFile, DATEN.EndingFinanceColorState[1], 1);
-  BlockRead(StateFile, DATEN.EndingFinanceColorState[2], 1);
+  BlockRead(StateFile, DATEN.ScenarioStateFlags[ScenarioCheatUsedFlag], 1);
+  BlockRead(StateFile, DATEN.EndingFinanceColorState[ScenarioWonFlag], 1);
+  BlockRead(StateFile, DATEN.EndingFinanceColorState[FinanceAutoCompensationFlag], 1);
   {$I+}
 end;
 
@@ -530,14 +530,14 @@ begin
   GameFeatureFlags[FeatureAuctionStartPrompt] := 1;
   GameFeatureFlags[FeatureAutoFinanceDisplay] := 1;
   GameFeatureFlags[FeatureDisasters] := 1;
-  NewsAudioAndPauseFlags[1] := 0;
+  NewsAudioAndPauseFlags[GamePausedForNewsFlag] := 0;
   Score.RatingScore := 0;
   Score.HasRecordedHighScore := 0;
   ScenarioIndex := 0;
-  ScenarioStateFlags[1] := 0;
-  EndingFinanceColorState[0] := 0;
-  EndingFinanceColorState[1] := 0;
-  EndingFinanceColorState[2] := 0;
+  ScenarioStateFlags[ScenarioCheatUsedFlag] := 0;
+  EndingFinanceColorState[FreeBuildModeFlag] := 0;
+  EndingFinanceColorState[ScenarioWonFlag] := 0;
+  EndingFinanceColorState[FinanceAutoCompensationFlag] := 0;
   DATEN.OwnerColorState.PlayerColorOrder[0] := 1;
   DATEN.OwnerColorState.PlayerColorOrder[1] := 2;
   DATEN.OwnerColorState.PlayerColorOrder[2] := 3;

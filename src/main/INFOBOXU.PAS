@@ -1115,7 +1115,7 @@ begin
     8:
       begin
         HideInfoBox;
-        UBERMENU.Tumenuform(GFX.PPointerSlot(@MAP.MenuWindowOffset)^).ShowMenu;
+        UBERMENU.Tumenuform(MAP.MenuFormPtr).ShowMenu;
       end;
   end;
 end;

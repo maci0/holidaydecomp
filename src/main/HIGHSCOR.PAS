@@ -201,7 +201,7 @@ end;
 { ADDRESS: MAIN 0x00081bdf }
 procedure Thighscoreform.RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt);
 begin
-  SelectedHighScoreCategory := DATEN.ScenarioStateFlags[0];
+  SelectedHighScoreCategory := DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag];
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
   PHighScoreTable(MAP.HighScoreTablePtr)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;

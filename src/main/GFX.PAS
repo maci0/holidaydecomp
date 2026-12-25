@@ -48,7 +48,6 @@ type
     X: Word;
     Y: Word;
   end;
-  PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = TMultiTileFootprintView;
   TFootprintViews = array[0..126] of TFootprintView;
@@ -1327,7 +1326,7 @@ begin
     BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, False, Text,
     TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
   if RefreshAfterDraw <> 0 then
-    TImage(@PByteValue(Image)^).Refresh;
+    TImage(Image).Refresh;
 end;
 
 procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
@@ -1339,7 +1338,7 @@ begin
     BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, True, Text,
     TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
   if RefreshAfterDraw <> 0 then
-    TImage(@PByteValue(Image)^).Refresh;
+    TImage(Image).Refresh;
 end;
 {$ELSE}
 type
@@ -1351,7 +1350,7 @@ var
 begin
   if Length(Text) > 0 then
   begin
-    TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
+    TargetCanvasHandle := TImage(Image).Canvas.Handle;
     MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
     for CharacterIndex := 0 to 9 do
     begin
@@ -1477,7 +1476,7 @@ begin
       WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
     end;
     if RefreshAfterDraw <> 0 then
-      TImage(@PByteValue(Image)^).Refresh;
+      TImage(Image).Refresh;
   end;
 end;
 {$ENDIF}

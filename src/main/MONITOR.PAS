@@ -16,7 +16,6 @@ interface
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 type
   PWordValue = ^Word;
-  PPointerSlot = ^Pointer;
   TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
   TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
   PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
@@ -303,7 +302,7 @@ begin
     PlaySoundEffect(SoundWindowClose);
     Main.Show;
   end;
-  DATEN.NewsAudioAndPauseFlags[1] := 0;
+  DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 0;
   if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then
   begin
     ActivateWaveMixer;
@@ -417,7 +416,8 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
@@ -440,7 +440,8 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
@@ -463,7 +464,8 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
@@ -486,7 +488,8 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
@@ -502,7 +505,8 @@ begin
       begin
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[0] <> 0) and (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
@@ -530,7 +534,7 @@ begin
   if MAP.NewsQueueEmptyFlag = 0 then
   begin
     TV.Panel1.Hide;
-    DATEN.NewsAudioAndPauseFlags[1] := 1;
+    DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 1;
     MAP.NewsAutoPlaybackActive := 0;
     {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(ModeButtonNewsMonitor);
     MAP.NewsSpeechStartStateBytes[0] := 0;

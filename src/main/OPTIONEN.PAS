@@ -439,7 +439,7 @@ end;
 { ADDRESS: MAIN 0x000c0522 }
 procedure TOptionsNewsAudioEnabledToggle.Activate;
 begin
-  NewsAudioAndPauseFlags[0] := Selected;
+  NewsAudioAndPauseFlags[NewsAudioEnabledFlag] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
@@ -603,7 +603,7 @@ begin
     WaveVolumeSlider.Value := MAP.WaveEffectsVolume
   else
     WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
-  NewsAudioEnabledToggle.Selected := DATEN.NewsAudioAndPauseFlags[0];
+  NewsAudioEnabledToggle.Selected := DATEN.NewsAudioAndPauseFlags[NewsAudioEnabledFlag];
   NewsVolumeSlider.Minimum := 0;
   NewsVolumeSlider.Maximum := 100;
   NewsVolumeSlider.Value := MAP.NewsVolume;

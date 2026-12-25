@@ -212,7 +212,7 @@ var
 { ADDRESS: MAIN 0x000e01e8 }
 procedure TFinanceMenuButton.Activate;
 begin
-  UBERMENU.Tumenuform(GFX.PPointerSlot(@MAP.MenuWindowOffset)^).ShowMenu;
+  UBERMENU.Tumenuform(MAP.MenuFormPtr).ShowMenu;
 end;
 
 { ADDRESS: MAIN 0x000e01fc }
@@ -220,7 +220,7 @@ procedure TFinanceValueToggle.Activate;
 const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271 + ControlExtraBytes);
 begin
-  DATEN.EndingFinanceColorState[2] := Selected;
+  DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] := Selected;
   TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueCaption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
     DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];

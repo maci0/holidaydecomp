@@ -1289,7 +1289,7 @@ begin
     if not Found then
       HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   end;
-  if {$IFDEF MULTIPLAYER}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[1] = 0)
+  if {$IFDEF MULTIPLAYER}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)
     {$IFDEF MULTIPLAYER}){$ENDIF} then
   begin
     Inc(AccountingTicks);
@@ -1754,7 +1754,7 @@ begin
           if LanMatch then Exit;
 {$ENDIF}
           WORLDOBJ.AdjustActorBalance(1000000000, 1);
-          DATEN.ScenarioStateFlags[1] := 1;
+          DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] := 1;
         end;
 {$IFNDEF ENGLISH}
       Ord('N'): AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));

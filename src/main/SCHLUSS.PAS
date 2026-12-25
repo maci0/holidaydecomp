@@ -121,7 +121,6 @@ type
     SecondChildReferences: PRegionChildReference;
     Next: PRegionState;
   end;
-  PPointerSlot = ^Pointer;
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;
@@ -275,7 +274,8 @@ begin
   SummaryLabels[1].Text := TextLine;
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[2].Text := TextLine;
-  if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
+  if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
+    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[3].Text := TextLine;
@@ -287,7 +287,7 @@ begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[3].Text := TextLine;
   end;
-  if DATEN.ScenarioStateFlags[1] <> 0 then
+  if DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] <> 0 then
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[4].Text := TextLine;
@@ -301,7 +301,7 @@ begin
   else
   begin
     ReadLn(CaptionFile);
-    if DATEN.EndingFinanceColorState[1] = 0 then
+    if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] = 0 then
       {$IFDEF HD_WIN32}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
@@ -312,7 +312,7 @@ begin
 {$IFDEF HD_WIN32}
   if MAP.GermanRetailMedia then
   begin
-    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       0:
         begin
           ReadLn(CaptionFile, TextLine);
@@ -372,7 +372,7 @@ begin
   else
   begin
 {$ENDIF}
-    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       0:
         begin
           ReadLn(CaptionFile, TextLine);
@@ -474,7 +474,7 @@ begin
   end;
 {$ENDIF}
 {$ELSE}
-    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       0:
         begin
           ReadLn(CaptionFile, TextLine);
@@ -531,7 +531,7 @@ begin
         end;
     end;
 {$ENDIF}
-    if DATEN.EndingFinanceColorState[1] <> 0 then
+    if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0 then
       {$IFDEF HD_WIN32}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
@@ -732,10 +732,11 @@ begin
   Application.ProcessMessages;
   TForm(MAP.DummyFormPtr).SetFocus;
   TControl(MAP.DummyFormPtr).Enabled := True;
-  if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
+  if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
+    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
   begin
     MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'gewonn.mid';
-    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       0: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABrente.avi';
       1: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABgeld.avi';
       3: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABking.avi';
@@ -757,7 +758,7 @@ begin
       Filmplayer.FileName := 'ABking.avi';
       Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
     end;
-    case ShortInt(DATEN.ScenarioStateFlags[0]) of
+    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       8: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABFries.avi';
       9: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABCamper.avi';
       10: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABBBonly.avi';
@@ -806,7 +807,8 @@ begin
 {$ELSE}
   Bild.Canvas.Draw(0, 0, Bitmaps[SummaryBitmapSlot]);
 {$ENDIF}
-  if (DATEN.EndingFinanceColorState[1] <> 0) and (DATEN.ScenarioStateFlags[1] = 0) then
+  if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
+    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
     SummaryButtons[1].Enable(Bild);
   SummaryButtons[2].Enable(Bild);
   SummaryButtons[3].Enable(Bild);
@@ -1050,7 +1052,7 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    if DATEN.EndingFinanceColorState[0] <> 0 then
+    if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] <> 0 then
       TicksRemaining := 1
     else
       TicksRemaining := Word(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);

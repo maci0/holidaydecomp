@@ -168,7 +168,7 @@ begin
   Trailer.PointerX := Scripted.X;
   Trailer.PointerY := Scripted.Y;
   Trailer.Outcome := 0;
-  if Ending.Visible then Trailer.Outcome := 2 - Ord(DATEN.EndingFinanceColorState[1] <> 0);
+  if Ending.Visible then Trailer.Outcome := 2 - Ord(DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0);
   AssignFile(StateFile, 'STATE.TMP');
   Rewrite(StateFile, 1);
   STATEIO.WriteCoreGameState(StateFile); Mark;

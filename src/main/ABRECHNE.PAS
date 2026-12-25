@@ -232,7 +232,7 @@ function HasPlayerWonScenario: Boolean;
 var
   ScenarioWon: Boolean;
 begin
-  case ShortInt(DATEN.ScenarioStateFlags[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
     0: ScenarioWon := PCalendarState(GameCalendar)^.GetYear = 2056;
     1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     2: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
@@ -274,7 +274,7 @@ function HasPlayerLostScenario: Boolean;
 var
   ScenarioLost: Boolean;
 begin
-  case ShortInt(DATEN.ScenarioStateFlags[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
     0:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
@@ -359,11 +359,12 @@ begin
     Exit;
   end;
 {$ENDIF}
-  if DATEN.EndingFinanceColorState[1] = 0 then
+  if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] = 0 then
     if HasPlayerWonScenario then
     begin
-      DATEN.EndingFinanceColorState[1] := 1;
-      if (DATEN.ScenarioStateFlags[1] = 0) and (DATEN.EndingFinanceColorState[0] = 0) then
+      DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] := 1;
+      if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
+          (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) then
       begin
         Score.RatingScore := DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).RecordCurrentHighScore(
@@ -380,7 +381,7 @@ begin
     end
     else if HasPlayerLostScenario then
     begin
-      DATEN.EndingFinanceColorState[1] := 0;
+      DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] := 0;
       Score.RatingScore := 0;
       Score.HasRecordedHighScore := 0;
       SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowGameOutcomeMovie;
@@ -399,7 +400,7 @@ end;
 { ADDRESS: MAIN 0x0001062c }
 function ComputeSelectedPropertyValueCharge: LongInt;
 begin
-  if DATEN.EndingFinanceColorState[2] <> 0 then
+  if DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] <> 0 then
     ComputeSelectedPropertyValueCharge := ComputeActorPropertyValue(1) div 120
   else
     ComputeSelectedPropertyValueCharge := 0;
@@ -1896,7 +1897,8 @@ begin
               (ComputeActorPropertyValue(Byte(LoopIndex)) div 5) * 3 + 1000, 0, ViewportOriginY, ViewportOriginX);
             ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] := 1;
           end;
-        if (DATEN.ScenarioStateFlags[1] = 0) and (DATEN.EndingFinanceColorState[0] = 0) then
+        if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
+          (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) then
         begin
           MAP.AccountingTotal := ComputeActorNetWorth(1);
           if MAP.AccountingTotal > 100000 then

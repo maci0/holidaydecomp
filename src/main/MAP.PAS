@@ -356,16 +356,6 @@ type
     ScenarioModeFlag: Byte;
   end;
   PBackgroundStartupModeView = ^TBackgroundStartupModeView;
-  TUnusedCompassItemBytes = packed record
-    RawBytes: array[0..279] of Byte;
-  end;
-  TCompassButtonArrayView = packed record
-    FormFields: array[0..379] of Byte;
-    Image: Pointer;
-    Bitmaps: array[0..35] of Byte;
-    Items: array[0..3] of TUnusedCompassItemBytes;
-  end;
-  PCompassButtonArrayView = ^TCompassButtonArrayView;
   TActorSortEntry = packed record
     ActorIndex: Word;
     UnusedWord: Word;
@@ -866,6 +856,7 @@ var
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
   SabotageWindowStorage: array[0..21] of Byte;
+  SabotageFormPtr: Pointer absolute SabotageWindowStorage;
   GameCalendar: Pointer;
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
@@ -879,7 +870,7 @@ var
   EndFormPtr: Pointer;
   EndMenuResourceStorage: array[0..9] of Byte;
   EndMenuResources: TEndMenuResourceState absolute EndMenuResourceStorage;
-  CompassFormPtr: PCompassButtonArrayView;
+  CompassFormPtr: Pointer;
   DummyFormPtr: Pointer;
   MonitorFormPtr: Pointer;
   NewsVideoPlaying: Byte;
@@ -971,7 +962,7 @@ var
 {$ELSE}
   EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
 {$ENDIF}
-  FinanceMenuFormPtr: PByteValue;
+  FinanceMenuFormPtr: Pointer;
 {$IFDEF HD_WIN32}
   PlacementHeadOffset, RegionHeadOffset, FirstRegionChildHeadOffset, SecondRegionChildHeadOffset: Pointer;
 {$ELSE}
@@ -998,6 +989,7 @@ var
   MenuWindowOffset: Word;
   MenuWindowSelector: array[0..1] of Byte;
 {$ENDIF}
+  MenuFormPtr: Pointer absolute MenuWindowOffset;
   MenuMode: Word;
   MenuTextTablePointer: array[0..3] of Byte;
   MenuSelectedIndex: Word;

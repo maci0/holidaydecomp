@@ -7747,7 +7747,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
         self.assertIn('PlaySoundEffect(SoundWindowClose);', body)
-        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[1] := 0;\n  if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then', body)
+        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 0;\n  if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then', body)
         self.assertEqual(body.count('SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:

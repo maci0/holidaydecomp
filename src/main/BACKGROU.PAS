@@ -617,7 +617,7 @@ begin
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(0);
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
-          case ShortInt(DATEN.ScenarioStateFlags[0]) of
+          case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
             1: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
             2: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
             3: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
@@ -664,7 +664,7 @@ begin
           MAP.FinanceTerms.LoanChargeFactor := 6;
           MAP.ActorLedgerAndWave.Balances[1] := MAP.FinanceTerms.InitialFunds;
           WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
-          case ShortInt(DATEN.ScenarioStateFlags[0]) of
+          case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
             1:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
@@ -743,10 +743,10 @@ begin
           for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
           GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ClearFinanceAccountValues;
-          DATEN.NewsAudioAndPauseFlags[0] := 1;
+          DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] := 1;
           DATEN.MusicOptionsView.Enabled := 1;
 {$IFDEF ENGLISH}
-          case ShortInt(DATEN.ScenarioStateFlags[0]) of
+          case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
             1, 2, 3, 4, 5, 6, 7, 8, 11, 13: BAUEN.InitializeActorBuildSeeds;
           end;
 {$ELSE}

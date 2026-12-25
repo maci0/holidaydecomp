@@ -124,7 +124,7 @@ function GetActorBalance(Actor: Byte): LongInt;
 var
   Balances: array[1..8] of LongInt absolute MAP.ActorLedgerAndWaveStorage;
 begin
-  if DATEN.EndingFinanceColorState[0] = 0 then
+  if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0 then
   begin
     if (Actor >= 1) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       GetActorBalance := Balances[Actor]
@@ -149,7 +149,7 @@ const
 var
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
 begin
-  if (DATEN.EndingFinanceColorState[0] = 0) and (Actor >= 1) and
+  if (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) and (Actor >= 1) and
     (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
     if (Amount > 0) and (Balances[Actor] > 0) then

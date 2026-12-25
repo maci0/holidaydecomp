@@ -298,8 +298,8 @@ begin
   GameForms[3] := TForm(MAP.OverviewMapFormPtr);
   GameForms[4] := TForm(MAP.InfoBoxFormPtr);
   GameForms[5] := TForm(MAP.CompassFormPtr);
-  GameForms[6] := TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^);
-  GameForms[7] := TForm(GFX.PPointerSlot(@MAP.MenuWindowOffset)^);
+  GameForms[6] := TForm(MAP.SabotageFormPtr);
+  GameForms[7] := TForm(MAP.MenuFormPtr);
 end;
 
 procedure TLanGame.ConnectGuest(Sender: TObject);

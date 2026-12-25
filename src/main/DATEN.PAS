@@ -52,6 +52,13 @@ const
   EconomyDifficultyEasy = 0;
   EconomyDifficultyNormal = 1;
   EconomyDifficultyHard = 2;
+  NewsAudioEnabledFlag = 0;
+  GamePausedForNewsFlag = 1;
+  ActiveScenarioIndexFlag = 0;
+  ScenarioCheatUsedFlag = 1;
+  FreeBuildModeFlag = 0;
+  ScenarioWonFlag = 1;
+  FinanceAutoCompensationFlag = 2;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
@@ -239,9 +246,6 @@ begin
 end;
 {$ENDIF}
 
-type
-  PPointerSlot = ^Pointer;
-
 {$IFNDEF ENGLISH}
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
@@ -382,18 +386,18 @@ begin
   MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
   MAP.WindowUiState.References[2] := MAP.FileMenuState.FormPtr;
   MAP.WindowUiState.References[3] := MAP.EndFormPtr;
-  MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
+  MAP.WindowUiState.References[4] := MAP.FinanceMenuFormPtr;
   MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
   MAP.WindowUiState.References[6] := MAP.HighscoreFormPtr;
   MAP.WindowUiState.References[7] := MAP.InfoBoxFormPtr;
-  MAP.WindowUiState.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
+  MAP.WindowUiState.References[8] := MAP.CompassFormPtr;
   MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
   MAP.WindowUiState.References[10] := nil;
   MAP.WindowUiState.References[11] := nil;
-  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
+  MAP.WindowUiState.References[12] := MAP.SabotageFormPtr;
   MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
   MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
-  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
+  MAP.WindowUiState.References[15] := MAP.MenuFormPtr;
   MAP.WindowUiState.References[16] := MAP.OverviewMapFormPtr;
 end;
 
@@ -1375,7 +1379,8 @@ begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
-  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <> EndingFinanceColorState[2] then
+  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <>
+    EndingFinanceColorState[FinanceAutoCompensationFlag] then
     UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
       GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
@@ -1414,7 +1419,8 @@ begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RefreshBuildMenuForActiveTool;
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
-  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <> EndingFinanceColorState[2] then
+  if GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle.Selected <>
+    EndingFinanceColorState[FinanceAutoCompensationFlag] then
     UIBASE.ToggleBitmapSelection(GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).BildImage,
       GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceValueToggle);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceSelection;
@@ -1596,7 +1602,7 @@ procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
-    TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+    TForm(MAP.SabotageFormPtr).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;
@@ -1646,7 +1652,7 @@ begin
         20: RestoreBuildOrDefaultMode;
         21:
           begin
-            TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+            TForm(MAP.SabotageFormPtr).Hide;
             RestoreBuildOrDefaultMode;
           end;
         22:
@@ -1750,7 +1756,7 @@ begin
         MapToolSabotage:
           begin
             MAP.ActiveMapToolMode := MapToolSabotage;
-            TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
+            TForm(MAP.SabotageFormPtr).Show;
           end;
         MapToolPointer: MAP.ActiveMapToolMode := MapToolPointer;
       end;

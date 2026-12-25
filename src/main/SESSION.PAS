@@ -170,18 +170,18 @@ begin
   MAP.WindowUiState.References[1] := MAP.BuildMenuFormPtr;
   MAP.WindowUiState.References[2] := MAP.FileMenuState.FormPtr;
   MAP.WindowUiState.References[3] := MAP.EndFormPtr;
-  MAP.WindowUiState.References[4] := GFX.PPointerSlot(@MAP.FinanceMenuFormPtr)^;
+  MAP.WindowUiState.References[4] := MAP.FinanceMenuFormPtr;
   MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
   MAP.WindowUiState.References[6] := MAP.HighscoreFormPtr;
   MAP.WindowUiState.References[7] := MAP.InfoBoxFormPtr;
-  MAP.WindowUiState.References[8] := GFX.PPointerSlot(@MAP.CompassFormPtr)^;
+  MAP.WindowUiState.References[8] := MAP.CompassFormPtr;
   MAP.WindowUiState.References[9] := MAP.MonitorFormPtr;
   MAP.WindowUiState.References[10] := nil;
   MAP.WindowUiState.References[11] := nil;
-  MAP.WindowUiState.References[12] := GFX.PPointerSlot(@MAP.SabotageWindowStorage)^;
+  MAP.WindowUiState.References[12] := MAP.SabotageFormPtr;
   MAP.WindowUiState.References[13] := MAP.MainScreenFormPtr;
   MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
-  MAP.WindowUiState.References[15] := GFX.PPointerSlot(@MAP.MenuWindowOffset)^;
+  MAP.WindowUiState.References[15] := MAP.MenuFormPtr;
   MAP.WindowUiState.References[16] := MAP.OverviewMapFormPtr;
 end;
 
@@ -466,7 +466,7 @@ procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = 21 then
-    TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+    TForm(MAP.SabotageFormPtr).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;
@@ -528,7 +528,7 @@ begin
         20: RestoreBuildOrDefaultMode;
         21:
           begin
-            TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
+            TForm(MAP.SabotageFormPtr).Hide;
             RestoreBuildOrDefaultMode;
           end;
         22:
@@ -632,7 +632,7 @@ begin
         21:
           begin
             MAP.ActiveMapToolMode := MapToolSabotage;
-            TForm(GFX.PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
+            TForm(MAP.SabotageFormPtr).Show;
           end;
         22: MAP.ActiveMapToolMode := MapToolPointer;
       end;

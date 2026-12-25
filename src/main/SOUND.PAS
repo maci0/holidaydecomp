@@ -352,7 +352,7 @@ begin
   end;
   OutCoord := Coord;
   SpillCenter := OutCoord;
-  EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
+  EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
   EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
@@ -417,7 +417,7 @@ var
   PackedTile: Pointer absolute TileX;
 {$ENDIF}
 begin
-  EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
+  EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
   EventCompensationAmount := 0;
   for TileX := 0 to MAP.LastMapTileIndex do
     for TileY := 0 to MAP.LastMapTileIndex do
@@ -458,7 +458,7 @@ end;
 procedure BeginEarthquake;
 begin
   EventCompensationAmount := 0;
-  EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
+  EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
 end;
 
 { ADDRESS: MAIN 0x00140d1c }

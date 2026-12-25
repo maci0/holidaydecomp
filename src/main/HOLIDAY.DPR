@@ -26,14 +26,13 @@ const
   { SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX }
   ErrorModeNoCriticalOrOpenFileBox = $8001;
 
-type
-  PPointerSlot = ^Pointer;
 {$IFDEF HD_WIN32}
 var
   InstanceLock: THandle;
   SavedErrorMode: UINT;
   FormIndex: Integer;
 {$ELSE}
+type
   TModuleState = packed record
     Module: Word;
   end;
@@ -94,7 +93,7 @@ begin
     STATEIO.LoadAndValidateInstallationPaths;
     Application.CreateForm(TAuktionsform, MAP.AuctionDecisions.FormPtr);
     Application.CreateForm(TBaumenue, MAP.BuildMenuFormPtr);
-    Application.CreateForm(TDateimenue, PPointerSlot(@MAP.FileMenuState.FormPtr)^);
+    Application.CreateForm(TDateimenue, MAP.FileMenuState.FormPtr);
     Application.CreateForm(TDummyForm, MAP.DummyFormPtr);
     Application.CreateForm(TEndeform, MAP.EndFormPtr);
     Application.CreateForm(TGeldmenuform, MAP.FinanceMenuFormPtr);
@@ -104,10 +103,10 @@ begin
     Application.CreateForm(TKompassform, MAP.CompassFormPtr);
     Application.CreateForm(TLadenForm, MAP.LoadGameFormPtr);
     Application.CreateForm(TFernseher, MAP.MonitorFormPtr);
-    Application.CreateForm(TSabowin, PPointerSlot(@MAP.SabotageWindowStorage)^);
+    Application.CreateForm(TSabowin, MAP.SabotageFormPtr);
     Application.CreateForm(THauptschirm, MAP.MainScreenFormPtr);
     Application.CreateForm(TSchlussform, MAP.EndingFormPtr);
-    Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
+    Application.CreateForm(Tumenuform, MAP.MenuFormPtr);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
 {$IFDEF BILINGUAL}
 {$IFDEF MULTIPLAYER}
