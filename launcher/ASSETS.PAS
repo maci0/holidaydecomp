@@ -46,6 +46,8 @@ type
   private
     FSources: array[TSourceKind] of TAssetSource;
     FPlan: TStringList; { target=source name; the object is the source }
+    FPlanned: TStringList; { the targets of FPlan, sorted: it has about 900 }
+    procedure Put(const Name, From: string; Source: TAssetSource);
     procedure Plan(Original: TAssetTypes);
     function GermanTable(const Name: string): string;
   public
@@ -54,13 +56,15 @@ type
     function Add(const Path: string): TSourceKind;
     { Adds only a kind that has no source yet or an incomplete one, without raising exceptions. }
     procedure Offer(const Path: string);
+    { The same for a source that is open already, perhaps by another thread. Accept owns it. False if it is not needed. }
+    function Accept(Source: TAssetSource; Always: Boolean = False): Boolean;
     { Nothing is left to search for. }
     function Complete: Boolean;
     function Count: Integer;
     procedure Remove(Kind: TSourceKind);
     function SourcePath(Kind: TSourceKind): string;
-    { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL. Target must not
-      exist; a failed or stopped installation leaves nothing behind. }
+    { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL; with '' the caller adds
+      them. Target must not exist; a failed or stopped installation leaves nothing behind. }
     procedure Install(const Programs, Target: string; Original: TAssetTypes; Progress: TInstallProgress);
     { '' if Install can start with these choices, else why not. }
     function Problem(const Programs: string; Original: TAssetTypes): string;
@@ -87,6 +91,12 @@ type
     Sector: LongWord;
   end;
 
+  { A sorted list of upper case names. Comparing them by the rules of a language took most of the time of a plan. }
+  TNames = class(TStringList)
+  protected
+    function CompareStrings(const S1, S2: string): Integer; override;
+  end;
+
 const
   SectorBytes = 2048;
   { Everything else in DATA belongs to the rules. }
@@ -95,6 +105,11 @@ const
   Extensions = '|.AVI|.BMP|.DAT|.HIS|.MAP|.MID|.TXT|.WAV|';
   Challenges = 6;
   Images: array[0..3] of string = ('.iso', '.mdf', '.img', '.bin');
+
+function TNames.CompareStrings(const S1, S2: string): Integer;
+begin
+  Result := CompareStr(S1, S2);
+end;
 
 function IsGameFolder(const Folder: string): Boolean;
 begin
@@ -152,7 +167,7 @@ constructor TAssetSource.Create(const Path: string);
 begin
   inherited Create;
   FPath := ExcludeTrailingPathDelimiter(ExpandFileName(Path));
-  FFiles := TStringList.Create;
+  FFiles := TNames.Create;
   FindRoot;
   if DirectoryExists(FPath) then ListFolder('')
   else if FileExists(FPath) then OpenImage
@@ -427,7 +442,22 @@ var
 begin
   for Kind := Low(TSourceKind) to High(TSourceKind) do FSources[Kind].Free;
   FPlan.Free;
+  FPlanned.Free;
   inherited Destroy;
+end;
+
+function TInstaller.Accept(Source: TAssetSource; Always: Boolean): Boolean;
+var
+  Former: TAssetSource;
+begin
+  Former := FSources[Source.Kind];
+  Result := Always or (Former = nil) or Source.Whole and not Former.Whole;
+  if Result then
+  begin
+    FSources[Source.Kind] := Source;
+    Former.Free;
+  end
+  else Source.Free;
 end;
 
 function TInstaller.Add(const Path: string): TSourceKind;
@@ -436,8 +466,7 @@ var
 begin
   Source := TAssetSource.Create(Path);
   Result := Source.Kind;
-  FSources[Result].Free;
-  FSources[Result] := Source;
+  Accept(Source, True);
 end;
 
 procedure TInstaller.Offer(const Path: string);
@@ -449,12 +478,7 @@ begin
   except
     on Exception do Exit; { not a source }
   end;
-  if (FSources[Source.Kind] = nil) or (Source.Whole and not FSources[Source.Kind].Whole) then
-  begin
-    FSources[Source.Kind].Free;
-    FSources[Source.Kind] := Source;
-  end
-  else Source.Free;
+  Accept(Source);
 end;
 
 function IsSource(const Path: string): Boolean;
@@ -511,6 +535,14 @@ begin
   else Result := atRules;
 end;
 
+{ The first source of a file wins. }
+procedure TInstaller.Put(const Name, From: string; Source: TAssetSource);
+begin
+  if FPlanned.IndexOf(Name) >= 0 then Exit;
+  FPlanned.Add(Name);
+  FPlan.AddObject(Name + '=' + From, Source);
+end;
+
 procedure TInstaller.Plan(Original: TAssetTypes);
 var
   Kind: TSourceKind;
@@ -538,7 +570,7 @@ var
       { The German CD keeps its texts where a bilingual game has the English ones. }
       if (Kind = skGerman) and not GermanOnly and (Folder = 'TEXTE') then Continue;
       if (Kind = skFree) = (Asset in Original) then Continue;
-      if FPlan.IndexOfName(Name) < 0 then FPlan.AddObject(Name + '=' + Name, FSources[Kind]);
+      Put(Name, Name, FSources[Kind]);
     end;
   end;
 
@@ -559,7 +591,7 @@ var
         (Folder = 'DEUTSCH') then Continue;
       { Tables describe their own graphics. }
       if (Asset = atGraphics) and (Folder <> 'UPGRADE') then Continue;
-      if FPlan.IndexOfName(Name) < 0 then FPlan.AddObject(Name + '=' + Name, FSources[Kind]);
+      Put(Name, Name, FSources[Kind]);
     end;
   end;
 
@@ -567,14 +599,17 @@ var
   var
     At: Integer;
   begin
+    if (FPlanned.IndexOf(From) < 0) or (FPlanned.IndexOf(Name) >= 0) then Exit;
     At := FPlan.IndexOfName(From);
-    if (At >= 0) and (FPlan.IndexOfName(Name) < 0) then
-      FPlan.AddObject(Name + '=' + FPlan.Values[From], FPlan.Objects[At]);
+    Put(Name, FPlan.Values[From], TAssetSource(FPlan.Objects[At]));
   end;
 
 begin
   FreeAndNil(FPlan);
+  FreeAndNil(FPlanned);
   FPlan := TStringList.Create;
+  FPlanned := TNames.Create;
+  FPlanned.Sorted := True;
   GermanOnly := (atRules in Original) and (FSources[skEnglish] = nil);
   Bilingual := (FSources[skEnglish] <> nil) and FSources[skEnglish].Has('DEUTSCH\START.TXT');
   German := not (atRules in Original) or (FSources[skGerman] <> nil) or Bilingual;
@@ -596,7 +631,7 @@ begin
     with FSources[skGerman] do
       for I := 0 to FFiles.Count - 1 do
         if ExtractFileDir(FFiles[I]) = 'TEXTE' then
-          FPlan.AddObject('DEUTSCH\' + ExtractFileName(FFiles[I]) + '=' + FFiles[I], FSources[skGerman]);
+          Put('DEUTSCH\' + ExtractFileName(FFiles[I]), FFiles[I], FSources[skGerman]);
     TakeGerman('DEUTSCH\HIGHSCO2.TXT', 'UPGRADE\HIGHSCO2.TXT');
   end;
 end;
@@ -656,7 +691,7 @@ var
 
   procedure Need(const Name: string);
   begin
-    if (Result = '') and (FPlan.IndexOfName(Name) < 0) then
+    if (Result = '') and (FPlanned.IndexOf(Name) < 0) then
       Result := Local('The chosen sources have no ', 'In den gew'#228'hlten Quellen fehlt ') + Name + ' (' +
         AssetTitle(TypeOf(Name)) + ').';
   end;
@@ -670,7 +705,7 @@ begin
     else if not (Asset in Original) and (FSources[skFree] = nil) then
       Result := Local('Add the free assets for: ', 'F'#252'gen Sie die freien Daten hinzu f'#252'r: ') + AssetTitle(Asset) + '.';
   if Result <> '' then Exit;
-  if not HasBuild(Programs, gbPlus) or not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL') then
+  if (Programs <> '') and (not HasBuild(Programs, gbPlus) or not FileExists(WithSlash(Programs) + 'WAVEMIX.DLL')) then
   begin
     Result := Local('HOLIDAYPLUS.EXE and WAVEMIX.DLL are not in ',
       'HOLIDAYPLUS.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
@@ -749,6 +784,11 @@ var
     for Kind := Low(TSourceKind) to High(TSourceKind) do if FSources[Kind] <> nil then FSources[Kind].Release;
   end;
 
+  function From_(Index: Integer): string;
+  begin
+    Result := Copy(FPlan[Index], Pos('=', FPlan[Index]) + 1, MaxInt);
+  end;
+
   procedure CopyProgram(const Name: string);
   begin
     if not CopyFile(PChar(WithSlash(Programs) + Name), PChar(Into + '\' + Name), True) then
@@ -763,7 +803,7 @@ begin
     raise Exception.Create(Into + Local(' already exists.', ' ist schon vorhanden.'));
   Total := 1;
   for I := 0 to FPlan.Count - 1 do
-    Total := Total + TAssetSource(FPlan.Objects[I]).Size(FPlan.Values[FPlan.Names[I]]);
+    Total := Total + TAssetSource(FPlan.Objects[I]).Size(From_(I));
   if not ForceDirectories(Into) then
     raise Exception.Create(Into + Local(' cannot be created.', ' kann nicht angelegt werden.'));
   try
@@ -774,7 +814,7 @@ begin
     for I := 0 to FPlan.Count - 1 do
     begin
       Name := FPlan.Names[I];
-      From := FPlan.Values[Name];
+      From := From_(I);
       Source := TAssetSource(FPlan.Objects[I]);
       if not Progress(Done * 100 div Total, Name) then Abort;
       ForceDirectories(Into + '\' + ExtractFileDir(Name));
@@ -785,10 +825,13 @@ begin
       else Source.Copy(From, Into + '\' + Name);
       Done := Done + Source.Size(From);
     end;
-    for Build := gbPlus to gbGerman32 do
-      if HasBuild(Programs, Build) and Fits(GameData(Into), Build) then
-        CopyProgram(Builds[Build].FileName);
-    CopyProgram('WAVEMIX.DLL');
+    if Programs <> '' then
+    begin
+      for Build := gbPlus to gbGerman32 do
+        if HasBuild(Programs, Build) and Fits(GameData(Into), Build) then
+          CopyProgram(Builds[Build].FileName);
+      CopyProgram('WAVEMIX.DLL');
+    end;
     PrepareFolder(Into);
     Progress(100, '');
   except

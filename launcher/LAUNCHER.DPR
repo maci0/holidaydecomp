@@ -4,10 +4,12 @@ uses
   Windows,
   Forms,
   ASSETS in 'ASSETS.PAS',
+  PAINT in 'PAINT.PAS',
   FLAT in 'FLAT.PAS',
   GAMES in 'GAMES.PAS',
   LOBBY in 'LOBBY.PAS',
   TUNNEL in 'TUNNEL.PAS',
+  WORK in 'WORK.PAS',
   MAINWIN in 'MAINWIN.PAS';
 
 {$R LAUNCHER.RES}

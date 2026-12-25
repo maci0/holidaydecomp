@@ -4,7 +4,7 @@ program LAUNCHCHECK;
 {$APPTYPE CONSOLE}
 
 uses Windows, WinSock, SysUtils, Classes, FileCtrl, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS',
-  TUNNEL in 'TUNNEL.PAS';
+  PAINT in 'PAINT.PAS', TUNNEL in 'TUNNEL.PAS';
 
 type
   TEars = class
@@ -102,6 +102,179 @@ begin
   Lines.Free;
   Folders.Free;
   SysUtils.DeleteFile(Name);
+end;
+
+{ The memory of the games that every copy of the launcher shares. }
+procedure CheckMemory;
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Base, User, Own: string;
+  Settings, Former: TSettings;
+  Added, Known, Lines: TStringList;
+
+  procedure Age(const Name: string; const Date: TDateTime);
+  begin
+    Check(FileSetDate(Name, DateTimeToFileDate(Date)) = 0, 'date of ' + Name);
+  end;
+
+begin
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Base := WithSlash(Buffer) + 'launchmemory' + IntToStr(GetCurrentProcessId);
+  User := Base + '\user\LAUNCHER.INI';
+  Own := Base + '\copy\LAUNCHER.INI';
+  ForceDirectories(Base + '\user');
+  ForceDirectories(Base + '\copy');
+  Added := TStringList.Create;
+  Known := TStringList.Create;
+  Lines := TStringList.Create;
+  try
+    Recall(User, Own, Settings, Added, Known);
+    Former := DefaultSettings;
+    Check((Settings.Folder = '') and (Settings.Build = Former.Build) and (Added.Count + Known.Count = 0), 'first start');
+    { As 0.30.0 left it beside the program. }
+    Lines.Text := '[Launcher]'#13#10'Folder=C:\old'#13#10'Size=1280x960'#13#10'PlayerName=Ben'#13#10 +
+      '[Folders]'#13#10'Count=1'#13#10'0=C:\added';
+    Lines.SaveToFile(Own);
+    Recall(User, Own, Settings, Added, Known);
+    Check((Settings.Folder = 'C:\old') and (Settings.Width = 1280) and (Settings.PlayerName = 'Ben'), 'settings of 0.30.0');
+    Check((Added.Text = 'C:\added'#13#10) and (Known.Text = 'C:\old'#13#10), 'games of 0.30.0');
+    Known.Add('C:\new');
+    Check(Remember(User, Own, Settings, Added, Known) and FileExists(User), 'saved for the user');
+    { Another copy of the launcher. }
+    Recall(User, Base + '\other\LAUNCHER.INI', Settings, Added, Known);
+    Check((Settings.Folder = 'C:\old') and (Settings.Width = 1280) and (Added.Count = 1) and (Known.Count = 2),
+      'another copy knows the games');
+    Check(Remember(User, Base + '\other\LAUNCHER.INI', Settings, Added, Known) and
+      not DirectoryExists(Base + '\other'), 'another copy leaves no file');
+    { Two copies with their own files: the newer one has the settings, the games add up. }
+    Lines.Text := '[Launcher]'#13#10'Folder=C:\second'#13#10'Size=800x600';
+    Lines.SaveToFile(Own);
+    Age(User, Now - 2);
+    Age(Own, Now - 1);
+    Recall(User, Own, Settings, Added, Known);
+    Check((Settings.Folder = 'C:\second') and (Settings.Width = 800) and (Added.Count = 1) and (Known.Count = 3),
+      'newer settings beside the program');
+    Age(Own, Now - 3);
+    Recall(User, Own, Settings, Added, Known);
+    Check((Settings.Folder = 'C:\old') and (Settings.Width = 1280) and (Known.Count = 3), 'newer settings of the user');
+    { A launcher that is still open does not drop what another one has installed. }
+    Known.Clear;
+    Known.Add('C:\third');
+    Remember(User, Own, Settings, Added, Known);
+    Recall(User, Own, Settings, Added, Known);
+    Check((Known[0] = 'C:\third') and (Known.IndexOf('C:\new') > 0), 'games of two open launchers');
+    { Without a profile the file beside the program is all there is. }
+    SysUtils.DeleteFile(Own);
+    Settings.Folder := 'C:\alone';
+    Check(Remember('', Own, Settings, Added, Known) and FileExists(Own), 'saved without a profile');
+    Recall('', Own, Settings, Added, Known);
+    Check(Settings.Folder = 'C:\alone', 'read without a profile');
+    Check(not Remember(Base + '\none\LAUNCHER.INI', '', Settings, Added, Known), 'nowhere to save');
+    Check(not FileExists(User + '.new') and not FileExists(Own + '.new'), 'no half files');
+  finally
+    Lines.Free;
+    Known.Free;
+    Added.Free;
+    RemoveTree(Base);
+  end;
+end;
+
+{ Where a game went, and which one to offer. }
+procedure CheckMoves;
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Base: string;
+  Added, Known, Found: TStringList;
+  Games: TGames;
+
+  procedure MakeGame(const Folder: string);
+  begin
+    ForceDirectories(Folder + '\DATA');
+    with TFileStream.Create(Folder + '\' + Builds[gbPlus].FileName, fmCreate) do Free;
+  end;
+
+  procedure Find;
+  begin
+    Found.Clear;
+    FindFolders(Base + '\launcher', Base + '\launcher', Added, Known, Found);
+  end;
+
+begin
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Base := WithSlash(Buffer) + 'launchmoves' + IntToStr(GetCurrentProcessId);
+  Added := TStringList.Create;
+  Known := TStringList.Create;
+  Found := TStringList.Create;
+  try
+    ForceDirectories(Base + '\launcher');
+    MakeGame(Base + '\games\one');
+    Known.Add(Base + '\games\one');
+    Known.Add(Base + '\gone\two');
+    Known.Add('Q:\unplugged\three');
+    Find;
+    Check(Found.Text = Base + '\games\one'#13#10, 'known game far from the launcher');
+    RenameFile(Base + '\games\one', Base + '\games\renamed');
+    Find;
+    Check(Found.Text = Base + '\games\renamed'#13#10, 'renamed game');
+    RemoveTree(Base + '\games\renamed');
+    Find;
+    Check(Found.Count = 0, 'deleted game');
+    Check(not IsGame(Base + '\games\one') and not IsGame(''), 'no game');
+  finally
+    Found.Free;
+    Known.Free;
+    Added.Free;
+    RemoveTree(Base);
+  end;
+  Check(BestGame(nil, 'C:\one', gbPlus) = -1, 'no best game');
+  SetLength(Games, 3);
+  Games[0].Folder := 'C:\games\half';
+  Games[0].Builds := [gbPlus];
+  Games[0].Missing[gbPlus] := 'GRAFIK';
+  Games[1].Folder := 'D:\far';
+  Games[1].Builds := [gbPlus];
+  Games[2].Folder := 'C:\games\near';
+  Games[2].Builds := [gbGerman32];
+  Check(BestGame(Games, 'c:\Games\HALF', gbPlus) = 0, 'the chosen game, even if it is incomplete');
+  Check(BestGame(Games, 'C:\games\gone', gbPlus) = 2, 'a game beside one that is gone');
+  Check(BestGame(Games, 'E:\gone', gbPlus) = 1, 'a complete game');
+  Check((BuildOf(Games[2], gbPlus) = gbGerman32) and (BuildOf(Games[1], gbGerman16) = gbPlus), 'a version it has');
+end;
+
+procedure CheckPaint;
+const
+  White = $FFFFFF;
+var
+  Sheet, Large: TSheet;
+  Shape: TShape;
+begin
+  Sheet := TSheet.Create(20, 10);
+  Large := TSheet.Create(40, 20);
+  Shape := TShape.Create;
+  Shape.Box(2, 2, 10, 6, 0);
+  Shape.Box(4, 4, 2, 2, 0, True);
+  Shape.Draw(Sheet, White);
+  Check((Sheet.Inks[2 * 20 + 2] = White) and (Sheet.Inks[2 * 20 + 1] = 0) and (Sheet.Inks[4 * 20 + 4] = 0) and
+    (Sheet.Inks[7 * 20 + 11] = White) and (Sheet.Inks[8 * 20 + 11] = 0), 'a box with a hole');
+  Shape.Clear;
+  Shape.Box(14.5, 0, 3, 10, 0);
+  Sheet.Clip := Rect(0, 5, 17, 10);
+  Shape.Draw(Sheet, White);
+  Check((Sheet.Inks[6 * 20 + 14] and $FF in [126..129]) and (Sheet.Inks[6 * 20 + 16] = White) and
+    (Sheet.Inks[6 * 20 + 17] = 0) and (Sheet.Inks[4 * 20 + 16] = 0), 'half a pixel, and the clipping');
+  { Far outside, as for a window that is smaller than its picture. }
+  Sheet.Clip := Rect(0, 0, 20, 10);
+  Sheet.Fill(Sheet.Clip, 0);
+  Shape.Clear;
+  Shape.Circle(10, 5, 500);
+  Shape.Draw(Sheet, White, 128);
+  Check((Sheet.Inks[0] and $FF in [126..129]) and (Sheet.Inks[0] = Sheet.Inks[199]), 'a shape larger than the sheet');
+  Large.Fill(Rect(0, 0, 40, 20), $204060);
+  Sheet.Fit(Large);
+  Check((Sheet.Inks[0] = $204060) and (Sheet.Inks[199] = $204060), 'a picture made smaller');
+  Shape.Free;
+  Large.Free;
+  Sheet.Free;
 end;
 
 procedure CheckTunnel;
@@ -216,13 +389,15 @@ var
   Base, Game: string;
   I: Integer;
   Asset: TAssetType;
-  Added, Found: TStringList;
+  Added, Known, Found: TStringList;
   Installer: TInstaller;
+  Info: TGame;
 begin
   GetTempPath(SizeOf(Buffer), Buffer);
   Base := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId);
   Game := Base + '\one\game';
   Added := TStringList.Create;
+  Known := TStringList.Create;
   Found := TStringList.Create;
   Installer := TInstaller.Create;
   try
@@ -329,11 +504,24 @@ begin
     MakeFile(Base + '\hd\setup.dat', 9);
     Check(HasOldProgram(Base + '\hd') and not HasOldProgram(Game), 'program with an old name');
     Added.Add(Base + '\one');
-    FindFolders(Base, Base, Added, Found);
-    Check((Found.Count = 4) and (Found.IndexOf(Base + '\hd') >= 0) and (Found.IndexOf(Base + '\lan') >= 0) and (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
+    Known.Add(Game);
+    FindFolders(Base, Base, Added, Known, Found);
+    Check((Found.Count = 4) and (Found.IndexOf(Base + '\hd') >= 0) and (Found.IndexOf(Base + '\lan') >= 0) and
+      (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
+    { Once read, the window asks no more. }
+    MakeFile(Game + '\' + MarkNames[atMusic], 100);
+    Info := Survey(Game);
+    Check((Info.Builds = [gbPlus, gbEnglish32]) and (Info.Missing[gbPlus] = '') and (Info.Missing[gbEnglish32] <> '') and
+      (Info.Missing[gbGerman16] <> '') and (gbPlus in Info.English) and (gbPlus in Info.German) and (Info.Data.Original = []) and
+      (Info.Titles[gbPlus] = 'Plus') and (Info.Protocol = ''), 'survey');
+    { An installation without programs, from a source that was opened elsewhere. }
+    Check(Installer.Accept(TAssetSource.Create(Game)) and (Installer.SourcePath(skFree) = Game), 'accepted source');
+    Check(not Installer.Accept(TAssetSource.Create(Game)), 'the same source again');
+    Check(Installer.Accept(TAssetSource.Create(Game), True), 'the player chose the same source again');
   finally
     Installer.Free;
     Found.Free;
+    Known.Free;
     Added.Free;
     RemoveTree(Base);
   end;
@@ -522,6 +710,9 @@ end;
 begin
   CheckGames;
   CheckSettings;
+  CheckMemory;
+  CheckMoves;
+  CheckPaint;
   CheckPrograms;
   CheckTunnel;
   try
