@@ -26,12 +26,11 @@ class Build:
 BUILDS = {
     "german": Build("HOLIDAY.EXE", "Deutsch"),
     "english": Build("HOLIDAYE.EXE", "English"),
-    "hd": Build("HOLIDAYHD.EXE", hd=True),
     "german32": Build("HOLIDAY32.EXE", "Deutsch", win16=False),
     "english32": Build("HOLIDAY32E.EXE", "English", win16=False),
     "hd32": Build("HOLIDAY32HD.EXE", hd=True, win16=False),
 }
-VERSIONS = {"classic16": "16-bit Classic", "hd": "16-bit HD", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
+VERSIONS = {"classic16": "16-bit Classic", "classic32": "32-bit Classic", "hd32": "32-bit HD"}
 CLASSIC_VARIANTS = {"classic16": {"Deutsch": "german", "English": "english"},
                     "classic32": {"Deutsch": "german32", "English": "english32"}}
 ASSETS = {"free": "Free · Classic", "rgb": "Free · HD", "original": "Original"}
@@ -62,7 +61,7 @@ def find_executable(directory: Path, build: Build) -> Path | None:
 
 
 def default_profile(play_root: Path) -> tuple[str, str]:
-    for variant in ("hd", "german", "english", "hd32", "german32", "english32"):
+    for variant in ("hd32", "german", "english", "german32", "english32"):
         build = BUILDS[variant]
         packs = ("rgb", "free", "original") if build.hd else ("original",) if not build.win16 else ("free", "original")
         for pack in packs:
@@ -71,7 +70,7 @@ def default_profile(play_root: Path) -> tuple[str, str]:
                     return variant, pack
             except OSError:
                 continue
-    return "hd", "rgb"
+    return "hd32", "rgb"
 
 
 def version_for(variant: str) -> str:

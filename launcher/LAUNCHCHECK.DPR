@@ -66,14 +66,13 @@ begin
   Settings.PlayerName := 'Ben "B" M'#252'ller';
   Check(Copy(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2'), 62, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
   Check(Pos('name', Arguments(Settings, gbHD32, gmSolo, '')) = 0, 'no name in a solo game');
-  Check(Arguments(Settings, gbHD16, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes', '16-bit HD');
   Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
 end;
 
 procedure CheckSettings;
 const
-  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD16, gbEnglish16, gbGerman16);
+  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD32, gbEnglish16, gbGerman16);
 var
   Buffer: array[0..MAX_PATH] of Char;
   Name: string;
@@ -241,7 +240,7 @@ begin
     Check(FileExists(Game + '\setup.dat') and (MissingPart(Game, gbHD32) = ''), 'made setup.dat');
     Check(DataTitle(GameData(Game)) = 'German CD', 'German data');
     Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbHD32, False), 'German CD on the LAN');
-    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbHD16, True), 'German CD and builds');
+    Check(HasLanguage(Game, gbHD32, True) and not HasLanguage(Game, gbEnglish32, True), 'German CD and builds');
     Check(Fits(GameData(Game), gbGerman32) and not Fits(GameData(Game), gbEnglish32), 'classic of the German CD');
     Check(HasLanguage(Game, gbGerman32, True) and not HasLanguage(Game, gbGerman32, False), 'German classic language');
     MakeFile(Game + '\HOLIDAY32E.EXE', 9);

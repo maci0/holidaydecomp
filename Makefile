@@ -66,7 +66,7 @@ status-measure:
 build:
 	./build.sh
 
-hd win32:
+win32:
 	./build.sh $@
 
 launcher:

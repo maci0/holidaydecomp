@@ -26,7 +26,6 @@ Download the Windows or Linux launcher from the [latest release](https://github.
 | --- | --- | --- |
 | `HOLIDAY32HD.EXE` | Enhanced 32-bit game with all launcher options | `make win32` |
 | `HOLIDAY32.EXE` (German), `HOLIDAY32E.EXE` (English) | Retail editions compiled for Win32 without options or fixes; each requires its language's original CD | `make win32` |
-| `HOLIDAYHD.EXE` | 16-bit HD game without LAN | `make hd` |
 | `HOLIDAY.EXE` (German), `HOLIDAYE.EXE` (English) | Retail originals, byte-identical | `make build`, `./build.sh english` |
 
 `HOLIDAY32HD.EXE` adds:
@@ -61,7 +60,7 @@ make build                  # dist/HOLIDAY.EXE
 ./build.sh english          # dist/HOLIDAYE.EXE
 ```
 
-See [build guide](docs/build.md) for expected hashes and HD, Win32 and launcher builds (which require additional tools). The game code also [builds from C](docs/c-build.md) to identical bytes. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
+See [build guide](docs/build.md) for expected hashes and Win32 and launcher builds (which require additional tools). The game code also [builds from C](docs/c-build.md) to identical bytes. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
 
 ## Contribute
 

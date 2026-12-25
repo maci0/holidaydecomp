@@ -11,7 +11,7 @@ const
   MaxFrameLimit = 1000;
 
 type
-  TBuild = (gbHD32, gbEnglish32, gbGerman32, gbHD16, gbEnglish16, gbGerman16);
+  TBuild = (gbHD32, gbEnglish32, gbGerman32, gbEnglish16, gbGerman16);
   TMode = (gmSolo, gmHost, gmJoin);
   TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
   TAssetTypes = set of TAssetType;
@@ -22,7 +22,7 @@ type
   end;
   TBuildInfo = record
     FileName, Title: string;
-    HD, Win32, Retail: Boolean; { Retail: the language of its files and no options }
+    Win32, Retail: Boolean; { Retail: the language of its files and no options }
   end;
   TSettings = record
     Folder: string;
@@ -36,12 +36,11 @@ type
 
 const
   Builds: array[TBuild] of TBuildInfo = (
-    (FileName: 'HOLIDAY32HD.EXE'; Title: '32-bit HD'; HD: True; Win32: True; Retail: False),
-    (FileName: 'HOLIDAY32E.EXE'; Title: '32-bit Classic, English'; HD: False; Win32: True; Retail: True),
-    (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic, German'; HD: False; Win32: True; Retail: True),
-    (FileName: 'HOLIDAYHD.EXE'; Title: '16-bit HD'; HD: True; Win32: False; Retail: False),
-    (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; HD: False; Win32: False; Retail: True),
-    (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; HD: False; Win32: False; Retail: True));
+    (FileName: 'HOLIDAY32HD.EXE'; Title: '32-bit HD'; Win32: True; Retail: False),
+    (FileName: 'HOLIDAY32E.EXE'; Title: '32-bit Classic, English'; Win32: True; Retail: True),
+    (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic, German'; Win32: True; Retail: True),
+    (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; Win32: False; Retail: True),
+    (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; Win32: False; Retail: True));
   { Until 0.26.0 LAN games had a program of their own. }
   OldLanProgram = 'HOLIDAY32MP.EXE';
   AllAssets = [Low(TAssetType)..High(TAssetType)];
@@ -135,7 +134,7 @@ end;
 function ReadBuild(Ini: TIniFile): TBuild;
 const
   { The numbers that 0.26.0 and earlier saved as Version. }
-  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD16, gbEnglish16, gbGerman16);
+  Old: array[0..5] of TBuild = (gbHD32, gbHD32, gbEnglish32, gbHD32, gbEnglish16, gbGerman16);
 var
   Name: string;
 begin
@@ -348,8 +347,8 @@ begin
   Layout := ReadLayout(Folder);
   if not German then Result := DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1')
   else Result := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
-    { This build reads the German CD's own files. An English installation can have German speech, but no German texts. }
-    ((Build = gbHD32) and FileExists(Layout.Root + 'TEXTE\START.TXT') and
+    { The HD game reads the German CD's own files. An English installation can have German speech, but no German texts. }
+    (FileExists(Layout.Root + 'TEXTE\START.TXT') and
     not DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
 end;
 
@@ -537,17 +536,11 @@ begin
   Result := '';
   if Builds[Build].Retail then Exit;
   if Settings.German then Result := '/de' else Result := '/en';
-  if Builds[Build].HD then
-  begin
-    if Settings.Width > 0 then Result := Result + Format(' /size=%dx%d', [Settings.Width, Settings.Height]);
-    Result := Result + Format(' /scale=%d /mapscale=%d', [Settings.Scale, Settings.MapScale]);
-    if Settings.Fixes then Result := Result + ' /fixes' else Result := Result + ' /original';
-    if Builds[Build].Win32 then
-    begin
-      if Settings.VSync then Result := Result + ' /vsync' else Result := Result + ' /novsync';
-      Result := Result + Format(' /fps=%d', [Settings.FrameLimit]);
-    end;
-  end;
+  if Settings.Width > 0 then Result := Result + Format(' /size=%dx%d', [Settings.Width, Settings.Height]);
+  Result := Result + Format(' /scale=%d /mapscale=%d', [Settings.Scale, Settings.MapScale]);
+  if Settings.Fixes then Result := Result + ' /fixes' else Result := Result + ' /original';
+  if Settings.VSync then Result := Result + ' /vsync' else Result := Result + ' /novsync';
+  Result := Result + Format(' /fps=%d', [Settings.FrameLimit]);
   { The other player waits for a host; a guest's game never shows the intro. }
   if (Mode = gmHost) or (Settings.SkipIntro and (Mode <> gmJoin)) then Result := Result + ' /skipintro';
   case Mode of

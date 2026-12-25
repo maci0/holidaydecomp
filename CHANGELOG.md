@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Removed the 16-bit HD game (`HOLIDAYHD.EXE`, `make hd`) from the launcher and builds. The 16-bit retail and free-data builds remain.
+
 ## 0.30.0
 
 - The state machine atlas graph shows the game's procedures and calls beside the machines. Machines have corrected source lines, checked on every build, and cover LAN pointers and sounds.

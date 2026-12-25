@@ -260,7 +260,7 @@ begin
     ForceDirectories(FHome);
   end;
   { The 16-bit game in this folder needs its own WAVEMIX.DLL. }
-  if (FHome = FBase) and DirectoryExists(FBase + 'DATA') and (HasBuild(FBase, gbHD16) or HasBuild(FBase, gbEnglish16) or
+  if (FHome = FBase) and DirectoryExists(FBase + 'DATA') and (HasBuild(FBase, gbEnglish16) or
     HasBuild(FBase, gbGerman16)) and not HasBuild(FBase, gbHD32) then
   begin
     FHome := FBase + 'Launcher\';
@@ -1013,7 +1013,7 @@ begin
     else if (Missing <> '') or not Speaks then FReady.Caption := T('Not complete', 'Unvollst'#228'ndig')
     else FReady.Caption := T('Ready to play', 'Bereit');
     FSummary.Caption := BuildTitle(FSettings.Folder, Build);
-    if Builds[Build].HD then FSummary.Caption := FSummary.Caption + ', ' + Display
+    if not Builds[Build].Retail then FSummary.Caption := FSummary.Caption + ', ' + Display
     else FSummary.Caption := FSummary.Caption + ', ' + T('as on the CD, without the settings', 'wie auf der CD, ohne die Einstellungen');
     if Missing <> '' then
     begin

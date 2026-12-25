@@ -93,21 +93,20 @@ Tunnel closes when the lobby/launcher exits (prompts before closing mid-game). I
 
 ![Python launcher with version, assets, language and display settings](launcher.png)
 
-`holiday.py` launches 16-bit and 32-bit builds (optionally 16-bit via Docker Wine 8 on Linux) from per-variant folders under `play/<version>-<pack>/`. Requires Python 3.10+ with Tk (`python launcher/holiday.py` from repo root); on Linux needs compatible `wine` on `PATH` (`WINEPREFIX` optional; 32-bit Wine 8.0 runs Win16); Windows runs EXEs directly (Win16 requires Win16 support). Prefers 16-bit HD + Free HD when installed; **Browse…** overrides until exit, **Reset** restores default.
+`holiday.py` launches 16-bit and 32-bit builds (optionally 16-bit via Docker Wine 8 on Linux) from per-variant folders under `play/<version>-<pack>/`. Requires Python 3.10+ with Tk (`python launcher/holiday.py` from repo root); on Linux needs compatible `wine` on `PATH` (`WINEPREFIX` optional; 32-bit Wine 8.0 runs Win16); Windows runs EXEs directly (Win16 requires Win16 support). Prefers 32-bit HD + Free HD when installed; **Browse…** overrides until exit, **Reset** restores default.
 
 | Game version | Folder prefix | Executable |
 | --- | --- | --- |
 | 16-bit Classic | `german` (DE) or `english` (EN) | `HOLIDAY.EXE` (DE) or `HOLIDAYE.EXE` (EN) |
-| 16-bit HD | `hd` | `HOLIDAYHD.EXE` |
 | 32-bit Classic | `german32` (DE) or `english32` (EN) | `HOLIDAY32.EXE` (DE) or `HOLIDAY32E.EXE` (EN) |
 | 32-bit HD | `hd32` | `HOLIDAY32HD.EXE` |
 
 - **Free · Classic** (`free`): indexed replacement assets (32-bit Classic requires **Original**).
-- **Free · HD** (`rgb`): 24-bit replacement assets for either HD version; with **Map scale → 2×**, current RGB packs supply `GRAFIK2` 2× sheets (older packs/profiles upscale 1× graphics).
+- **Free · HD** (`rgb`): 24-bit replacement assets for 32-bit HD; with **Map scale → 2×**, current RGB packs supply `GRAFIK2` 2× sheets (older packs/profiles upscale 1× graphics).
 - **Original** (`original`): prepared retail media (matching language for Classic; 12-scenario English + `Deutsch` + runtime for bilingual; see [build guide](../docs/build.md) and [install guide](../docs/install.md)).
 - **Original text**: `play/<version>-<pack>-text/` combining free media with retail text via free-pack `install.sh` using `HOLIDAY_TEXT_DE` / `HOLIDAY_TEXT_EN` (both need `TEXTE`; English needs `UPGRADE`).
 
-Each folder holds its own EXE (e.g. `play/hd32-rgb/HOLIDAY32HD.EXE`), settings, scores and saves. Both HD versions support language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 1×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
+Each folder holds its own EXE (e.g. `play/hd32-rgb/HOLIDAY32HD.EXE`), settings, scores and saves. 32-bit HD supports language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 1×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
 
 ### LAN multiplayer
 
@@ -118,7 +117,7 @@ Under **32-bit HD**, choose **Solo**, **Host LAN** or **Join LAN** (same install
 
 ### Wine 8 on Linux
 
-Because Wine 11.23 stalled at **Prepare game** on Win16 HD, **Wine 8 compatibility (Docker)** runs 16-bit builds in `rebrew/delphi:1.0-win16` (pull via `uv run --frozen rebrew toolchain pull delphi-1.0`; needs Docker, `xauth`, X11/XWayland). Uses host UID, temp Wine prefix, selected game folder, active X11 cookie/socket, host IPC (X11 SHM), unconfined seccomp (32-bit Wine), no network, and local PulseAudio/PipeWire socket if present.
+Because Wine 11.23 stalled at **Prepare game** on the since-removed 16-bit HD game, **Wine 8 compatibility (Docker)** runs 16-bit builds in `rebrew/delphi:1.0-win16` (pull via `uv run --frozen rebrew toolchain pull delphi-1.0`; needs Docker, `xauth`, X11/XWayland). Uses host UID, temp Wine prefix, selected game folder, active X11 cookie/socket, host IPC (X11 SHM), unconfined seccomp (32-bit Wine), no network, and local PulseAudio/PipeWire socket if present.
 
 Tests: `python -m unittest discover -s launcher`.
 

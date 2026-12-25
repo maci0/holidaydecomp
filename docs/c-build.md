@@ -59,7 +59,8 @@ compares them with that edition's code instead:
 ```
 
 The first compares with `original/holiday_en.exe` and needs `bin/english/HOLIDAY.MAP`; the
-second with the 16-bit HD game built from the Pascal, `dist/HOLIDAYHD.EXE`. Currently all
+second with the 16-bit HD game built from the Pascal, `dist/HOLIDAYHD.EXE`, which is kept
+only for this comparison. Currently all
 1289 and 1300 routines match. `tools/cbuild/editions.py` finds a routine by its bytes in its
 unit, or elsewhere where the HD source moved it, and fails if a name in the C stands for two
 addresses or for another routine. A name used once for the wrong variable is not noticed.

@@ -48,12 +48,11 @@ The exporter resolves `FEATURES` conditionals in [export_original.py](../tools/e
 
 ## Build Holiday Island HD
 
-With both references in `original/`, `make hd` builds Win16 NE (`dist/HOLIDAYHD.EXE`, `dist/HOLIDAYHD.MAP`) and `make win32` builds the three experimental PE32 EXEs with maps in `dist/`. Both first rebuild retail EXEs and abort on any byte mismatch.
+With both references in `original/`, `make win32` builds the three experimental PE32 EXEs with maps in `dist/`. It first rebuilds the retail EXEs and aborts on any byte mismatch.
 
 | Program | Defines |
 | --- | --- |
-| `HOLIDAYHD.EXE` | `ENGLISH`, `FREE_DATA`, `BILINGUAL`, `HD` |
-| `HOLIDAY32HD.EXE` | the same, `HD_WIN32` and `MULTIPLAYER` |
+| `HOLIDAY32HD.EXE` | `ENGLISH`, `FREE_DATA`, `BILINGUAL`, `HD`, `HD_WIN32`, `MULTIPLAYER` |
 | `HOLIDAY32.EXE` | `HD_WIN32` |
 | `HOLIDAY32E.EXE` | `ENGLISH`, `HD_WIN32` |
 
@@ -73,28 +72,25 @@ mkdir -p play
 ./build.sh english --free-data
 ../holiday-free-data/install.sh german dist/free-data/main/HOLIDAY.EXE play/german-free
 ../holiday-free-data/install.sh english dist/free-data/english/HOLIDAYE.EXE play/english-free
-make hd
-../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-rgb
-../holiday-free-data/install.sh hd dist/HOLIDAYHD.EXE play/hd-free free
 make win32
 ../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-rgb
 ../holiday-free-data/install.sh hd32 dist/HOLIDAY32HD.EXE play/hd32-free free
 python3 launcher/holiday.py
 ```
 
-Bilingual installs stage German text/speech beside English data, sharing English's twelve scenario slots and save layout. HD installs 24-bit bitmaps where art exceeds 256 colors (`free` keeps indexed bitmaps). Run directly from the install directory (Win16 HD tested on 32-bit Wine 8.0):
+Bilingual installs stage German text/speech beside English data, sharing English's twelve scenario slots and save layout. HD installs 24-bit bitmaps where art exceeds 256 colors (`free` keeps indexed bitmaps). Run directly from the install directory:
 
 ```sh
-wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
+wine HOLIDAY32HD.EXE /en /size=1600x1000 /scale=2 /skipintro
 ```
 
 - Language: prompted on first launch and saved to `HOLHD.INI` if writable; `/lang` re-prompts, `/de` or `/en` forces it.
 - `/size=WIDTHxHEIGHT`: centered window capped to desktop (default: desktop size); bounds 640×480 to 8192 px/axis and 35,389,440 px total. Example: native 4K `/size=3840x2160 /scale=2`; centered 1080p on 4K `/size=1920x1080`.
 - `/scale=2`: doubles bitmap controls independently of map; requires ≥1280×960 and rounds odd dimensions down to even (default `/scale=1`).
 - `/mapscale=2`: draws 64-pixel tiles at 128 pixels (default `/mapscale=1`). Current `rgb` installs read 2× 24-bit sheets from `GRAFIK2` (keep `GRAFIK`/`GRAFIK2` from the same pack version), falling back to enlarging `GRAFIK` if missing/mismatched. Large sprites + controls: `/size=3840x2160 /scale=2 /mapscale=2`.
-- UI text (both scales, Win16/Win32 HD) renders via Windows TrueType at display resolution using font-atlas metrics/breaks/alignment/colors; game symbols and unsupported glyphs use atlas masks; font/antialiasing depend on Windows/Wine; artwork text scales with artwork.
+- UI text (both scales) renders via Windows TrueType at display resolution using font-atlas metrics/breaks/alignment/colors; game symbols and unsupported glyphs use atlas masks; font/antialiasing depend on Windows/Wine; artwork text scales with artwork.
 - Ctrl+F8 toggles the HD performance overlay (frame interval, jitter, draw time; LAN adds network graphs).
-- Win32 HD interpolates figures between the 10 ticks/s simulation (simulation unchanged), defaulting to `/vsync` and `/fps=0` (refresh rate). `/fps=N` caps up to 1000 (`≤10` restores 10 fps motion); `/novsync` disables VSync (without `/fps`, draws uncapped at full CPU core). `HOLHD.INI` `[Game]` supports `VSync=0` or `1` and `FPS=N`; CLI overrides INI. Win16 HD stays at 10 fps.
+- The game interpolates figures between the 10 ticks/s simulation (simulation unchanged), defaulting to `/vsync` and `/fps=0` (refresh rate). `/fps=N` caps up to 1000 (`≤10` restores 10 fps motion); `/novsync` disables VSync (without `/fps`, draws uncapped at full CPU core). `HOLHD.INI` `[Game]` supports `VSync=0` or `1` and `FPS=N`; CLI overrides INI.
 - `/skipintro`: skips intro movies and title splash.
 - `/fixes` (default): clears overlapping land/road/river pixels before painting. `/original` restores original mask conditions (can reintroduce seams) while keeping HD sizing and runtime compatibility.
 
