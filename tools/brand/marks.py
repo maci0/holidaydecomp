@@ -24,7 +24,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 BRAND = ROOT / "assets/brand"
 FONT = BRAND / "fonts/BarlowCondensed-ExtraBold.ttf"
-INK, SUN, LAGOON, FOAM = "#05202B", "#FFBF3C", "#12B5B0", "#FFFFFF"
+INK, SUN, LAGOON, CORAL, FOAM = "#05202B", "#FFBF3C", "#12B5B0", "#FF6B4A", "#FFFFFF"
 HORIZON = 44.0  # in the mark's 64-unit square
 Point = tuple[float, float]
 Box = tuple[float, float, float, float]
@@ -362,6 +362,29 @@ def lockup(lettering: Lettering, text: str) -> str:
     )
 
 
+def launcher_ticket(lettering: Lettering) -> str:
+    """The README's download button: a coral ticket with the mark on its stub."""
+    width, height, stub, notch = 660, 160, 160, 16
+    paper = box(0, 0, width, height)
+    for x, y in ((stub, 0), (stub, height), (0, height / 2), (width, height / 2)):
+        paper = op(paper, circle(x, y, notch), PathOp.DIFFERENCE)
+    holes = union(*(circle(stub, y, 3) for y in range(28, height - 20, 13)))
+    small = Lettering(BRAND / "fonts/BarlowCondensed-SemiBold.ttf")
+    lines = []
+    for face, text, size, baseline in ((lettering, "Get the launcher", 66, 84), (small, "Windows and Linux", 40, 128)):
+        letters, _, (x0, *_) = face.word(text)
+        lines.append(path(place(letters, size / 100, stub + 34 - x0 * size / 100, baseline), INK))
+    sun, water = disc(30, HORIZON, 2.5)
+    mark = [path(place(shape, 1.75, 29, 24), fill) for shape, fill in ((sun, SUN), (water, LAGOON), (palm(), INK))]
+    return svg(
+        (0, 0, width, height),
+        "Get the launcher for Windows and Linux",
+        path(op(paper, holes, PathOp.DIFFERENCE), CORAL),
+        *mark,
+        *lines,
+    )
+
+
 def write_lettering() -> None:
     lettering = Lettering()
     for name, text in (("wordmark", "Holiday Island"), ("wordmark-holidaydecomp", "holidaydecomp")):
@@ -369,6 +392,7 @@ def write_lettering() -> None:
         for suffix, fill in (("", INK), ("-light", FOAM)):
             (BRAND / f"{name}{suffix}.svg").write_text(svg(view, text, path(letters, fill), path(sun, SUN)))
     (BRAND / "lockup.svg").write_text(lockup(lettering, "Holiday Island"))
+    (ROOT / "assets/get-launcher.svg").write_text(launcher_ticket(lettering))
     logo = lockup(lettering, "holidaydecomp")
     (BRAND / "logo.svg").write_text(logo)
     render(logo, 1536).save(ROOT / "assets/logo.png", optimize=True)
