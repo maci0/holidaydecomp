@@ -92,8 +92,8 @@ wine HOLIDAYHD.EXE /en /size=1600x1000 /scale=2 /skipintro
 
 - Language: prompted on first launch and saved to `HOLHD.INI` if writable; `/lang` re-prompts, `/de` or `/en` forces it.
 - `/size=WIDTHxHEIGHT`: centered window capped to desktop (default: desktop size); bounds 640×480 to 8192 px/axis and 35,389,440 px total. Example: native 4K `/size=3840x2160 /scale=2`; centered 1080p on 4K `/size=1920x1080`.
-- `/scale=2`: doubles bitmap controls independently of map; requires ≥1280×960 and rounds odd dimensions down to even (default `/scale=1`).
-- `/mapscale=2`: draws 64-pixel tiles at 128 pixels (default `/mapscale=1`). Current `rgb` installs read 2× 24-bit sheets from `GRAFIK2` (keep `GRAFIK`/`GRAFIK2` from the same pack version), falling back to enlarging `GRAFIK` if missing/mismatched. Large sprites + controls: `/size=3840x2160 /scale=2 /mapscale=2`.
+- `/scale=1` or `/scale=2`: doubles bitmap controls independently of map at `2`; requires ≥1280×960 and rounds odd dimensions down to even (default `/scale=2`, falling back to `1` below 1280×960).
+- `/mapscale=1` or `/mapscale=2`: draws 64-pixel tiles at 128 pixels at `2` (default `/mapscale=2`, falling back to `1` below 1280×720 unless explicit). Current `rgb` installs read 2× 24-bit sheets from `GRAFIK2` (keep `GRAFIK`/`GRAFIK2` from the same pack version), falling back to enlarging `GRAFIK` if missing/mismatched. Large sprites + controls: `/size=3840x2160 /scale=2 /mapscale=2`.
 - UI text (both scales, Win16/Win32 HD) renders via Windows TrueType at display resolution using font-atlas metrics/breaks/alignment/colors; game symbols and unsupported glyphs use atlas masks; font/antialiasing depend on Windows/Wine; artwork text scales with artwork.
 - Ctrl+F8 toggles the HD performance overlay (frame interval, jitter, draw time; LAN adds network graphs).
 - Win32 HD keys: **K** lists them all, **+**/**-** change the game speed, the mouse wheel scrolls the map (with Shift sideways); in a LAN game **Enter** opens the chat and **J** goes to the other player's pointer.

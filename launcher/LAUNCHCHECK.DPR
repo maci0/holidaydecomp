@@ -54,20 +54,24 @@ begin
   for I := Low(BadAddresses) to High(BadAddresses) do
     Check(not IsAddress(BadAddresses[I]), 'refused address ' + BadAddresses[I]);
   Settings := DefaultSettings;
+  Check((Settings.Scale = 2) and (Settings.MapScale = 2), 'default 2x scale');
   Settings.German := True;
   Settings.Width := 1280;
   Settings.Height := 960;
-  Check(Arguments(Settings, gbHD32, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo');
+  Check(Arguments(Settings, gbHD32, gmSolo, '') = '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /fps=0', 'solo');
   Check(Arguments(Settings, gbHD32, gmHost, '') =
-    '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /skipintro /host', 'host');
+    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /fps=0 /skipintro /host', 'host');
   Check(Copy(Arguments(Settings, gbHD32, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
   Check(Copy(Arguments(Settings, gbHD32, gmHost, '', '10.0.0.3'), 62, MaxInt) = '/skipintro /host /guest=10.0.0.3', 'host with a guest');
   Check(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2') =
-    '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
+    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
   Settings.PlayerName := 'Ben "B" M'#252'ller';
   Check(Copy(Arguments(Settings, gbHD32, gmJoin, '10.0.0.2'), 62, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
   Check(Pos('name', Arguments(Settings, gbHD32, gmSolo, '')) = 0, 'no name in a solo game');
-  Check(Arguments(Settings, gbHD16, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes', '16-bit HD');
+  Check(Arguments(Settings, gbHD16, gmSolo, '') = '/de /size=1280x960 /scale=2 /mapscale=2 /fixes', '16-bit HD');
+  Settings.Scale := 1;
+  Settings.MapScale := 1;
+  Check(Arguments(Settings, gbHD32, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo 1x');
   Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
 end;
@@ -93,7 +97,13 @@ begin
     Lines.SaveToFile(Name);
     LoadSettings(Name, Settings, Folders);
     Check(Settings.Build = Old[I], 'version saved by 0.26.0: ' + IntToStr(I));
+    Check((Settings.Scale = 2) and (Settings.MapScale = 2), 'missing scale defaults to 2');
   end;
+  Settings.Scale := 1;
+  Settings.MapScale := 1;
+  SaveSettings(Name, Settings, Folders);
+  LoadSettings(Name, Settings, Folders);
+  Check((Settings.Scale = 1) and (Settings.MapScale = 1), 'saved 1x scale preserved');
   for Build := Low(TBuild) to High(TBuild) do
   begin
     Settings.Build := Build;

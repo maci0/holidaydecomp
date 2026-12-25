@@ -107,7 +107,7 @@ Tunnel closes when the lobby/launcher exits (prompts before closing mid-game). I
 - **Original** (`original`): prepared retail media (matching language for Classic; 12-scenario English + `Deutsch` + runtime for bilingual; see [build guide](../docs/build.md) and [install guide](../docs/install.md)).
 - **Original text**: `play/<version>-<pack>-text/` combining free media with retail text via free-pack `install.sh` using `HOLIDAY_TEXT_DE` / `HOLIDAY_TEXT_EN` (both need `TEXTE`; English needs `UPGRADE`).
 
-Each folder holds its own EXE (e.g. `play/hd32-rgb/HOLIDAY32HD.EXE`), settings, scores and saves. Both HD versions support language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 1×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
+Each folder holds its own EXE (e.g. `play/hd32-rgb/HOLIDAY32HD.EXE`), settings, scores and saves. Both HD versions support language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 2×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
 
 ### LAN multiplayer
 

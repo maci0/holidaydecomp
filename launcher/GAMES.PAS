@@ -125,8 +125,8 @@ begin
   Result.German := (GetUserDefaultLangID and $3FF) = LANG_GERMAN;
   Result.Fixes := True;
   Result.VSync := True;
-  Result.Scale := 1;
-  Result.MapScale := 1;
+  Result.Scale := 2;
+  Result.MapScale := 2;
 end;
 
 function Limited(Value, Low, High, Default: Integer): Integer;
@@ -169,8 +169,8 @@ begin
         Width := 0;
         Height := 0;
       end;
-      Scale := Limited(Ini.ReadInteger(Section, 'Scale', 1), 1, 2, 1);
-      MapScale := Limited(Ini.ReadInteger(Section, 'MapScale', 1), 1, 2, 1);
+      Scale := Limited(Ini.ReadInteger(Section, 'Scale', Scale), 1, 2, Scale);
+      MapScale := Limited(Ini.ReadInteger(Section, 'MapScale', MapScale), 1, 2, MapScale);
       FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
       PlayerName := Ini.ReadString(Section, 'PlayerName', '');
       HostAddress := Ini.ReadString(Section, 'HostAddress', '');

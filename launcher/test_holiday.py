@@ -39,7 +39,7 @@ class LaunchArgumentsTest(unittest.TestCase):
     def test_lan_host_uses_hd_arguments(self):
         args = launch.launch_arguments(launch.BUILDS["hd32"], "Deutsch", "3840×2160", "2×", True, True,
                                        mode=launch.HOST_LAN)
-        self.assertEqual(args, ["/de", "/size=3840x2160", "/scale=2", "/fixes", "/skipintro", "/host"])
+        self.assertEqual(args, ["/de", "/size=3840x2160", "/scale=2", "/mapscale=2", "/fixes", "/skipintro", "/host"])
 
     def test_lan_guest_uses_local_hd_settings_and_validates_the_address(self):
         build = launch.BUILDS["hd32"]
@@ -47,24 +47,29 @@ class LaunchArgumentsTest(unittest.TestCase):
             with self.subTest(skip_intro=skip_intro):
                 args = launch.launch_arguments(build, "English", "2560×1440", "2×", False, skip_intro,
                                                mode=launch.JOIN_LAN, host_address=" 192.168.1.20 ")
-                self.assertEqual(args, ["/en", "/size=2560x1440", "/scale=2", "/original", "/join=192.168.1.20"])
+                self.assertEqual(
+                    args, ["/en", "/size=2560x1440", "/scale=2", "/mapscale=2", "/original", "/join=192.168.1.20"]
+                )
         for invalid in ("", "holiday.local", "2001:db8::10", "192.168.0.256", "192.168.0.1:17492", "192.168.0.01"):
             with self.subTest(address=invalid), self.assertRaisesRegex(ValueError, "IPv4 address"):
                 launch.launch_arguments(build, "English", "Game default", "1×", True, False,
                                         mode=launch.JOIN_LAN, host_address=invalid)
 
     def test_hd_arguments_and_native_defaults(self):
+        self.assertEqual(launch.DEFAULT_SCALE, "2×")
+        self.assertEqual(launch.DEFAULT_MAP_SCALE, "2×")
         for variant in ("hd", "hd32"):
             with self.subTest(variant=variant):
                 build = launch.BUILDS[variant]
                 self.assertEqual(launch.launch_arguments(build, "Deutsch", "1600 x 1000", "2×", False, True),
-                                 ["/de", "/size=1600x1000", "/scale=2", "/original", "/skipintro"])
-                self.assertEqual(launch.launch_arguments(build, "Saved language", "Game default", "1×",
-                                                          True, False), ["/scale=1", "/fixes"])
-                self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False),
-                                 ["/en", "/size=640x480", "/scale=1", "/fixes"])
+                                 ["/de", "/size=1600x1000", "/scale=2", "/mapscale=2", "/original", "/skipintro"])
+                self.assertEqual(launch.launch_arguments(build, "Saved language", "Game default", "2×",
+                                                         True, False), ["/scale=2", "/mapscale=2", "/fixes"])
+                self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
+                                                         map_scale="1×"),
+                                 ["/en", "/size=640x480", "/scale=1", "/mapscale=1", "/fixes"])
                 self.assertEqual(launch.launch_arguments(build, "Ask on startup", "1920X1080", "2×", True, False),
-                                 ["/lang", "/size=1920x1080", "/scale=2", "/fixes"])
+                                 ["/lang", "/size=1920x1080", "/scale=2", "/mapscale=2", "/fixes"])
                 self.assertEqual(launch.launch_arguments(build, "English", "640×480", "1×", True, False,
                                                          map_scale="2×"),
                                  ["/en", "/size=640x480", "/scale=1", "/mapscale=2", "/fixes"])
@@ -74,7 +79,7 @@ class LaunchArgumentsTest(unittest.TestCase):
             for size in ("2560×1440", "3440×1440", "3840×2160", "4567×2049", "7680×4320", "8192×4320", "2160×8192"):
                 with self.subTest(variant=variant, size=size):
                     args = launch.launch_arguments(launch.BUILDS[variant], "English", size, "2×", True, False)
-                    self.assertEqual(args, ["/en", f"/size={size.replace('×', 'x')}", "/scale=2", "/fixes"])
+                    self.assertEqual(args, ["/en", f"/size={size.replace('×', 'x')}", "/scale=2", "/mapscale=2", "/fixes"])
 
     def test_invalid_hd_dimensions_and_scale(self):
         build = launch.BUILDS["hd32"]
