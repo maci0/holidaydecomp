@@ -50,6 +50,7 @@
   --sky-deep: #14609e;
   --coral-deep: #b8351a;
   --sun-deep: #8a5a00;
+  --muted: #3d5662;
 
   --display: "Barlow Condensed", "Condensed Fallback", sans-serif;
   --text: "IBM Plex Sans", "Plex Fallback", system-ui, sans-serif;
@@ -239,7 +240,7 @@ main:focus {
   background: var(--foam);
 }
 .field::placeholder {
-  color: #51666f;
+  color: var(--muted);
   opacity: 1;
 }
 .field:focus-visible {
@@ -322,6 +323,7 @@ kbd {
   gap: 4px;
   height: var(--bar);
   padding-inline: clamp(12px, 1.6vw, 24px);
+  border-bottom: 2px solid var(--ink);
   background: var(--sand);
 }
 .brand {
@@ -334,14 +336,15 @@ kbd {
 }
 .brand span {
   display: grid;
+  gap: 1px;
   line-height: 1;
 }
-.brand b {
-  font: 800 1.5rem / 0.95 var(--display);
-  letter-spacing: -0.01em;
+.brand .wordmark {
+  width: auto;
+  height: 21px;
 }
 .brand i {
-  font: 400 0.8125rem / 1.25 var(--text);
+  font: 400 0.8125rem / 1.15 var(--text);
 }
 .links,
 .nav-btn,
@@ -396,7 +399,9 @@ kbd {
   top: 100%;
   left: 0;
   min-width: 210px;
-  padding: 8px 0;
+  padding: 6px 0;
+  border: 2px solid var(--ink);
+  border-radius: 0 0 var(--radius) var(--radius);
   background: var(--sun);
 }
 .more-list a {
@@ -654,7 +659,7 @@ kbd {
   font-size: 2.25rem;
 }
 .empty {
-  color: #37525d;
+  color: var(--muted);
 }
 .results .empty {
   padding: 14px 16px;
@@ -1092,7 +1097,7 @@ kbd {
   line-height: 1.45;
 }
 .kv dt {
-  color: #37525d;
+  color: var(--muted);
 }
 .path {
   margin-top: 4px;
@@ -1147,9 +1152,9 @@ kbd {
   font-size: 0.8125rem;
 }
 .event:disabled {
-  border: 2px dashed #51666f;
+  border: 2px dashed var(--muted);
   background: none;
-  color: #37525d;
+  color: var(--muted);
   cursor: default;
 }
 .vars {
