@@ -183,6 +183,7 @@ class Stopped(Exception):
 class Session:
     def __init__(self, work: Path) -> None:
         self.work, self.cleanup, self.failed = work, contextlib.ExitStack(), threading.Event()
+        self.screen = tas.SCREEN = f"{SCREEN[0]}x{SCREEN[1]}"  # a Player adds a display mode when the two differ
 
 
 class Mission(Player):
@@ -261,7 +262,6 @@ def play(game: Path, exes: list[Path], script: Path, out: Path, seed: int | None
     menu, steps, end, outcome = parse(script)
     session = Session(out)
     recordings, errors = [], []
-    tas.SCREEN = f"{SCREEN[0]}x{SCREEN[1]}x24"  # ty: ignore[invalid-assignment]
 
     def drive(mission: Mission, target: Path) -> None:
         try:

@@ -5447,3 +5447,10 @@ Verified after each of the four steps: `c_build.py --check` 631 EXACT; final `c_
 - Change: globals the Pascal declares `SmallInt` or `Word` are `int16_t` instead of `int`, and device contexts are `HDC`. `HDColumnOrigin` takes `int16_t` pointers; `int` ones would write past its variables in a 32-bit build.
 - Decided by: user request.
 - Verified: on the sources of 0.31.0, in a separate clone, 1267 German, 1289 English and 1300 HD routines match, both editions build from C with matching hashes, and all tests, the generator checks, the C lint and ruff pass.
+
+## 2026-12-25: mission replays start again
+
+- Reason: since 0.31.0 `tools/mission/replay.py` stopped with an `AttributeError`: `tas.Player` reads the screen size from its session, and the replay's session had none.
+- Change: the session has the 640x480 screen. `tools/test_mission_replay.py` checks that it has everything a player reads at its start.
+- Decided by: user request to build the 32-bit version from the C, which the replays test.
+- Verified: the new test fails without the change. A replay of the 32-bit English game starts and records its ticks.
