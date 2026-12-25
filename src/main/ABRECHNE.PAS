@@ -42,12 +42,17 @@ type
   PBuildingBasePrices = ^TBuildingBasePrices;
   TPackedTilePosition = packed record TileX, TileY: SmallInt; end;
   TTouristTileStorageView = packed record
-    Pad0: array[0..2] of Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     AnchorTileX, AnchorTileY: SmallInt;
-    Pad7: array[7..18] of Byte;
+    Condition: Byte;
+    Next: Pointer;
+    RequestedQuantity: LongInt;
+    ClassZeroCount: SmallInt;
+    Fee: LongInt;
+    ValueRatioScore: Byte;
     case Boolean of
-      False: (TilePositions: array[0..5] of LongInt; TileCount: Byte);
-      True: (TileCoordinates: array[0..5] of TPackedTilePosition);
+      False: (TilePositions: array[1..5] of LongInt; TileCount: Byte);
+      True: (TileCoordinates: array[1..5] of TPackedTilePosition);
   end;
   PTouristTileStorageView = ^TTouristTileStorageView;
   PAccountingClassZeroNode = ^TAccountingClassZeroNode;
@@ -73,9 +78,13 @@ type
     ValueRatioScore: Byte;
   end;
   TOriginActorAllocationView = packed record
-    Pad0: array[0..2] of Byte;
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: SmallInt; Pad7: array[7..20] of Byte; CapacityPercent: Byte);
+      0: (OriginTileX, OriginTileY: SmallInt;
+          Condition: Byte;
+          Next: PAccountingCategoryNode;
+          AllocatedQuantity, RequestedQuantity: LongInt;
+          ValueBand, CapacityPercent: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -1038,7 +1047,6 @@ type
     Prefix: array[0..103] of Byte;
     OwnerLedgerRows: array[0..11, 0..7] of LongInt;
   end;
-  TEconomyDecayView = packed record Pad0: array[0..23] of Byte; DecayProbabilities: array[0..3] of Byte; end;
   TGlobalAccountingView = packed record
     ClassNineOrTenRegionCount: Word;
     FirstBoard, SecondBoard: TAccountingBoardView;
@@ -1053,7 +1061,6 @@ var
   SecondChildReference: PSecondAccountingChildRef absolute MAP.SecondChildReferenceCursor;
   FirstChildCursor: PAccountingClassZeroNode absolute MAP.FirstChildAccountingCursor;
   SecondChildCursor: PAccountingCategoryNode absolute MAP.SecondChildAccountingCursor;
-  EconomyModel: TEconomyDecayView absolute EconomyModelStorage;
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
@@ -1845,7 +1852,7 @@ begin
         while FirstChildCursor <> nil do
         begin
           with FirstChildCursor^ do
-            if (Condition > 0) and (EconomyModel.DecayProbabilities[0] > Random(100)) then Dec(Condition);
+            if (Condition > 0) and (MAP.EconomyModelState.DecayProbabilities[0] > Random(100)) then Dec(Condition);
           FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
@@ -1856,7 +1863,7 @@ begin
         begin
           with SecondChildCursor^ do
             if (Condition > 0) and
-              (EconomyModel.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
+              (MAP.EconomyModelState.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
                 Random(100)) then
               Dec(Condition);
           SecondChildCursor := SecondChildCursor^.Next;

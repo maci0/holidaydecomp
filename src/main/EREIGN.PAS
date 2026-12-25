@@ -55,16 +55,9 @@ type
   TMapPointStorage = GFX.TMapPoint;
   PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record ActorCount, TileX, TileY: SmallInt; Tail: Word; end;
-  TSabotageActionView = packed record
-    Pad: array[0..545] of Byte;
-    Cost: LongInt;
-    AllowedBuildingKinds: array[0..5] of Word;
-  end;
-  TSabotageActions = array[0..8] of TSabotageActionView;
-  PSabotageActions = ^TSabotageActions;
 const
   PreviewActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
-  SabotageActionsSizeCheck = 1 div Ord(SizeOf(TSabotageActions) = 5058);
+  SabotageActionsSizeCheck = 1 div Ord(SizeOf(MAP.TSabotageActions) = 5058);
   FootprintTableSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedFootprintTable) = 2032);
   PlacementRuleTableSizeCheck = 1 div Ord(SizeOf(GFX.TAllocatedPlacementRuleTable) = 2540);
 var
@@ -348,7 +341,7 @@ begin
         begin
           { The "Boolean(1) and" is kept: dropping it changes the generated code. }
           if Boolean(1) and
-            (PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
+            (MAP.PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
               WORLDOBJ.GetActorBalance(ActiveCompany)) then
             goto CheckFootprint;
           case MAP.AuctionDecisions.SelectedSabotageItem of
@@ -359,7 +352,7 @@ begin
                 while AllowedKindIndex <= 5 do
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                    PSabotageActions(MAP.SabotageActionsPtr)^[
+                    MAP.PSabotageActions(MAP.SabotageActionsPtr)^[
                       MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
                   begin
                     AllowedKindIndex := 5;

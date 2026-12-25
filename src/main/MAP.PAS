@@ -248,6 +248,15 @@ const
 type
   TTimedEventRows = array[0..TimedEventCount - 1] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;
+  TSabotageAction = packed record
+    Name: string[20];
+    ImageName: string[12];
+    Description, UsableOnText: string;
+    Cost: LongInt;
+    AllowedBuildingKinds: array[0..5] of Word;
+  end;
+  TSabotageActions = array[0..8] of TSabotageAction;
+  PSabotageActions = ^TSabotageActions;
   PLongIntValue = ^LongInt;
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;

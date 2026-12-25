@@ -76,14 +76,18 @@ type
   TInfoBoxGroupButtonMaskTable = array[0..7, 0..8] of Byte;
   TInfoBoxModeGroupMaskTable = array[0..14, 0..7] of Byte;
   TInfoBoxBuildingView = packed record
-    Kind, Age, UnusedByte2: Byte;
+    Kind, Age, DistanceLookupValue: Byte;
     TileX, TileY: Word;
-    UnusedBeforeFee: array[0..10] of Byte;
+    Condition: Byte;
+    Next: Pointer;
+    RequestedQuantity: LongInt;
+    ClassZeroCount: SmallInt;
     Fee, Price: LongInt;
   end;
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
   TInfoBoxPlacementView = packed record
-    Pad0: array[0..4] of Byte;
+    UnreadPrefixByte: Byte;
+    CellX, CellY: SmallInt;
     TicksRemaining: SmallInt;
     Kind: Byte;
   end;

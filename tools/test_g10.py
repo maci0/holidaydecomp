@@ -799,8 +799,11 @@ class LaneBodiesTest(unittest.TestCase):
         probe_source = probe_source.replace('ActorCountBytes[LastConfiguredActorIndex]', 'ActorCountView.Bytes[1]')
         probe_source = probe_source.replace('EconomyModelStorage:array[0..31]of Byte;',
             'EconomyModelStorage:array[0..31]of Byte;\n'
-            ' EconomyFixedChargeView:packed record Pad:LongInt; FixedCharge:LongInt; end absolute EconomyModelStorage;')
+            ' EconomyFixedChargeView:packed record Pad:LongInt; FixedCharge:LongInt;\n'
+            '  Gap:array[8..23]of Byte; DecayProbabilities:array[0..2]of Byte;\n'
+            ' end absolute EconomyModelStorage;')
         probe_source = probe_source.replace('EconomyModelState.Statistics.FixedCharge', 'EconomyFixedChargeView.FixedCharge')
+        probe_source = probe_source.replace('EconomyModelState.DecayProbabilities', 'EconomyFixedChargeView.DecayProbabilities')
         source.write_text(probe_source.replace('implementation\ntype ',
                           'implementation\ntype\n' + probe_types + ' ', 1))
         add_finance_constants(source)

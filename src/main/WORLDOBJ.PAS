@@ -703,7 +703,7 @@ type
     TileX, TileY: Word;
     Condition: Byte;
     Next: PFirstRegionChildView;
-    Pad: array[0..3] of Byte;
+    RequestedQuantity: LongInt;
     ClassZeroCount: SmallInt;
     Fee: LongInt;
     ValueRatioScore: Byte;
@@ -715,7 +715,8 @@ type
     TileX, TileY: Word;
     Condition: Byte;
     Next: PSecondRegionChildView;
-    Pad: array[0..8] of Byte;
+    AllocatedQuantity, RequestedQuantity: LongInt;
+    ValueBand: Byte;
     AllocatedPercent: Byte;
     Price: LongInt;
     ValueRatioScore: Byte;
