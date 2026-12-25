@@ -208,6 +208,10 @@ procedure ShowStatusMessage(MessageIndex: Word);
 procedure ShowTileStatusMessage(TileY, TileX: Word);
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
   TextAlignment: Word; Text: string);
+{$IFDEF HD}
+procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
+  TextAlignment: Word; Text: string);
+{$ENDIF}
 procedure InitializeFontResources;
 procedure ReleaseFontResources;
 procedure WriteGameCalendar(var Stream: file);
@@ -1233,9 +1237,11 @@ begin
 {$ENDIF}
   RestoreInfoImageStrip(0, 152);
   if S[1] = '-' then
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 11, 4, 1, 120, 1, 2, S)
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
+      11, 4, 1, 120, 1, 2, S)
   else
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 4, 1, 120, 1, 2, S);
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage,
+      10, 4, 1, 120, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
@@ -1250,7 +1256,7 @@ begin
   Strip := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
-  DrawBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, 2, S);
+  DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, 2, S);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 450, 1, 182, 1, 2, S);
@@ -1273,7 +1279,8 @@ begin
   end;
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, 200, 1, 1, S);
+  {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage,
+    11, 2, 0, 200, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1325,6 +1332,29 @@ end;
 { ADDRESS: MAIN 0x000623d3 }
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
+{$IFDEF HD}
+begin
+  if Length(Text) <= 0 then Exit;
+  MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+  DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
+    BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, False, Text,
+    TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
+  if RefreshAfterDraw <> 0 then
+    TImage(@PByteValue(Image)^).Refresh;
+end;
+
+procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
+  RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
+begin
+  if Length(Text) <= 0 then Exit;
+  MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+  DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
+    BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, True, Text,
+    TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
+  if RefreshAfterDraw <> 0 then
+    TImage(@PByteValue(Image)^).Refresh;
+end;
+{$ELSE}
 label
   Finish, InitializeNextLine, CheckRemainingText, ScanLineText, CheckFirstLine, CheckCurrentSpace, CheckOverflow,
   WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth, AlignSingleCharacter, BeginRendering, RefreshImage,
@@ -1332,24 +1362,13 @@ label
 type
   TTextLine = packed record EndIndex, OffsetX: Integer; end;
 var
-{$IFDEF HD}
-  TargetCanvasHandle: HDC;
-  CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
-  Advance, Glyph: Byte;
-  Render: TTextRender;
-{$ELSE}
   TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount: Integer;
-{$ENDIF}
   Lines: array[0..9] of TTextLine;
   NoWordBreak, FitsFirstLine: Byte;
 begin
   if Length(Text) <= 0 then
     goto Finish;
-{$IFDEF HD}
-  TargetCanvasHandle := LogicalCanvas(TImage(Image)).Handle;
-{$ELSE}
   TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
-{$ENDIF}
   MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
   CharacterIndex := 0;
   goto InitializeNextLine;
@@ -1373,9 +1392,6 @@ begin
   if Length(Text) <= 1 then
     goto AlignSingleCharacter;
 CheckRemainingText:
-{$IFDEF HD}
-  if LineIndex = High(Lines) then goto StoreLineCount;
-{$ENDIF}
   if Length(Text) <= CharacterIndex then
     goto StoreLineCount;
 ScanLineText:
@@ -1469,9 +1485,6 @@ StoreLineCount:
   SavedWidthOrLineCount := LineIndex;
   goto BeginRendering;
 AlignSingleCharacter:
-{$IFDEF HD}
-  SavedWidthOrLineCount := 1;
-{$ENDIF}
   LineIndex := 1;
   case TextAlignment of
     1: Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;
@@ -1480,25 +1493,6 @@ AlignSingleCharacter:
     Lines[LineIndex].OffsetX := 0;
   end;
 BeginRendering:
-{$IFDEF HD}
-  BeginTextRender(Render, TargetCanvasHandle, MAP.FontCanvasHandle, BitmapScale(TImage(Image)), FontIndex);
-  try
-    for LineIndex := 1 to SavedWidthOrLineCount do
-    begin
-      WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
-      for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
-      begin
-        Glyph := PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])];
-        Advance := PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-        RenderGlyph(Render, WidthOrCursorX, Top, Advance, Glyph, Text[CharacterIndex]);
-        Inc(WidthOrCursorX, Advance);
-      end;
-      Inc(Top, 14);
-    end;
-  finally
-    EndTextRender(Render);
-  end;
-{$ELSE}
   LineIndex := 1;
   WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
   for BreakOrLineIndex := 0 to SavedWidthOrLineCount do
@@ -1515,12 +1509,12 @@ BeginRendering:
     Top := Top + 14;
     WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
   end;
-{$ENDIF}
 RefreshImage:
   if RefreshAfterDraw <> 0 then
     TImage(@PByteValue(Image)^).Refresh;
 Finish:
 end;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x00062972 }

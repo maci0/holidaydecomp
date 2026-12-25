@@ -228,11 +228,12 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, {$ENDIF}
+uses {$IFDEF MULTIPLAYER}LANCMD, LANPLAY, {$ENDIF}{$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
   WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
+uses {$IFDEF HD}HDVIEW, HDTEXT, {$ENDIF}
+  WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
   MAP;
 {$ENDIF}
 
@@ -341,15 +342,18 @@ begin
     16: ValueText := IntToStr(Info.Region^.LandTileCount);
   end;
   if Info.TextRows^[RowIndex].LeadingTextRight <> 0 then
-    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].LeadingTextLeft, Info.LayoutHeight,
+    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Info.Image, 9,
+      Info.TextRows^[RowIndex].LeadingTextLeft, Info.LayoutHeight,
       Info.TextRows^[RowIndex].LeadingTextRight - Info.TextRows^[RowIndex].LeadingTextLeft, 0,
       Info.TextAlignments^[RowIndex, LeadingTextAlignmentColumn], Info.TextPairs^[RowIndex, 0]);
   if Info.TextRows^[RowIndex].ValueTextRight <> 0 then
-    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].ValueTextLeft, Info.LayoutHeight,
+    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Info.Image, 9,
+      Info.TextRows^[RowIndex].ValueTextLeft, Info.LayoutHeight,
       Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft, 0,
       Info.TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
   if Info.TextRows^[RowIndex].TrailingTextRight <> 0 then
-    GFX.DrawBitmapText(Info.Image, 9, Info.TextRows^[RowIndex].TrailingTextLeft, Info.LayoutHeight,
+    {$IFDEF HD}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Info.Image, 9,
+      Info.TextRows^[RowIndex].TrailingTextLeft, Info.LayoutHeight,
       Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft, 0,
       Info.TextAlignments^[RowIndex, TrailingTextAlignmentColumn], Info.TextPairs^[RowIndex, 1]);
   Info.LayoutHeight := Info.LayoutHeight + Info.TextRows^[RowIndex].HeightAdvance;
@@ -370,7 +374,7 @@ begin
 {$ENDIF}
     SourceDC := Info.Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(Info.Image, 9, Left, Top + 2, Width, 0, 1, Text);
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left, Top + 2, Width, 0, 1, Text);
   end;
 end;
 
@@ -388,7 +392,7 @@ begin
 {$ENDIF}
     SourceDC := Info.Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(Info.Image, 9, Left + 1, Top + 3, Width, 0, 1, Text);
+    {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, Left + 1, Top + 3, Width, 0, 1, Text);
   end;
 end;
 
@@ -413,11 +417,13 @@ begin
   if Group = 2 then
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
       with Info.Building^ do
-        DrawBitmapText(Info.Image, 9, HeaderLeft, Info.LayoutHeight, HeaderWidth, 0, 0,
+        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, HeaderLeft, Info.LayoutHeight,
+          HeaderWidth, 0, 0,
           PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
-      DrawBitmapText(Info.Image, 9, HeaderLeft, Info.LayoutHeight, HeaderWidth, 0, 0, Text);
+      {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, HeaderLeft, Info.LayoutHeight,
+        HeaderWidth, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
@@ -429,12 +435,14 @@ begin
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
     case Group of
       1:
-        DrawBitmapText(Info.Image, 9, FooterLeft, Info.LayoutHeight, FooterWidth, 0, 1,
+        {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, FooterLeft, Info.LayoutHeight,
+          FooterWidth, 0, 1,
           FormatScaledInteger(Info.Building^.Fee div 4) + ' ' +
             DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
       2:
         with Info.Building^ do
-          DrawBitmapText(Info.Image, 9, FooterLeft, Info.LayoutHeight, FooterWidth, 0, 1,
+          {$IFDEF HD}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Info.Image, 9, FooterLeft, Info.LayoutHeight,
+            FooterWidth, 0, 1,
             FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Capacity) + ' ' +
               DATEN.PCommonMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     end;
@@ -688,6 +696,44 @@ begin
     ReadLn(DataFile, PInfoBoxCategoryNames(MAP.InfoBoxTables.CategoryNames)^[NameIndex]);
   CloseFile(DataFile);
   {$I+}
+{$IFDEF HD}
+  { Widen the trailing unit column uniformly when retail unit strings (e.g. DM/M, müNN)
+    exceed free-data INFOBOX.DAT's 27px trailing slot, keeping value columns aligned. }
+  FlagValue := 0;
+  for RowIndex := 0 to 16 do
+    if (Info.TextRows^[RowIndex].TrailingTextRight > Info.TextRows^[RowIndex].TrailingTextLeft) and
+      (Info.TextPairs^[RowIndex, 1] <> '') then
+    begin
+      UnusedFrameWord := HDTEXT.MeasureTextLogicalWidth(Info.TextPairs^[RowIndex, 1], UIScale,
+        TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
+      if Integer(UnusedFrameWord) >
+        Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft then
+      begin
+        if Integer(UnusedFrameWord) -
+          (Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft) > FlagValue then
+          FlagValue := Integer(UnusedFrameWord) -
+            (Info.TextRows^[RowIndex].TrailingTextRight - Info.TextRows^[RowIndex].TrailingTextLeft);
+      end;
+    end;
+  if FlagValue > 0 then
+  begin
+    for RowIndex := 0 to 16 do
+      if (Info.TextRows^[RowIndex].TrailingTextRight > Info.TextRows^[RowIndex].TrailingTextLeft) and
+        (Info.TextRows^[RowIndex].ValueTextRight > Info.TextRows^[RowIndex].ValueTextLeft) then
+      begin
+        if Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft - 36 < FlagValue then
+          FlagValue := Info.TextRows^[RowIndex].ValueTextRight - Info.TextRows^[RowIndex].ValueTextLeft - 36;
+      end;
+    if FlagValue > 0 then
+      for RowIndex := 0 to 16 do
+        if (Info.TextRows^[RowIndex].TrailingTextRight > Info.TextRows^[RowIndex].TrailingTextLeft) and
+          (Info.TextRows^[RowIndex].ValueTextRight > Info.TextRows^[RowIndex].ValueTextLeft) then
+        begin
+          Dec(Info.TextRows^[RowIndex].TrailingTextLeft, FlagValue);
+          Dec(Info.TextRows^[RowIndex].ValueTextRight, FlagValue);
+        end;
+  end;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000717f3 }
@@ -889,8 +935,23 @@ begin
   DestinationDC := Info.Image.Canvas.Handle;
 {$ENDIF}
   SourceDC := Info.Bitmaps[InfoBoxBackgroundBitmapIndex].Canvas.Handle;
+{$IFDEF HD}
+  { Free-data INFOBOX.BMP places its 2px right border (white + dark) at x=285..286;
+    retail INFOBOX.BMP places its 3px bevel at x=283..285 (x=285 is black). }
+  if (GetPixel(SourceDC, 285, 30) = $FFFFFF) and (GetPixel(SourceDC, 286, 30) <> $FFFFFF) then
+  begin
+    WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth, 3, SourceDC, 0, 203, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 2, 0, 2, Info.LayoutHeight - 1, SourceDC, 285, 0, SRCCOPY);
+  end
+  else
+  begin
+    WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+  end;
+{$ELSE}
   WinProcs.BitBlt(DestinationDC, Info.LayoutWidth - 3, 0, 4, Info.LayoutHeight, SourceDC, 283, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC, 0, Info.LayoutHeight - 3, Info.LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+{$ENDIF}
 {$IFDEF MULTIPLAYER}
   if LanGuest then Info.Image.Invalidate else
 {$ENDIF}

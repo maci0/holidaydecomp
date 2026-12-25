@@ -1158,16 +1158,30 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
 #else
 #define HAS_LINE_LEFT
 #endif
+#ifdef HD
+extern void DrawScaledText(HDC Target, HDC Atlas, int Scale, int Band, int Left, int Top, int Width,
+                           uint16_t TextAlignment, uint8_t SingleLine, uint8_t *Text, uint8_t *Columns,
+                           uint8_t *Advances);
+void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Width, uint8_t RefreshAfterDraw,
+                    uint16_t TextAlignment, void *TextArg)
+{
+    uint8_t Text[256];
+    StrParam(Text, TextArg);
+    if (Text[0] <= 0)
+        return;
+    FontCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(FontBitmap));
+    DrawScaledText(TCanvas__GetHandle(IMAGE_CANVAS(REFERENCE(Image))), FontCanvasHandle, BitmapScale(Image), FontIndex,
+                   Left, Top, Width, TextAlignment, 0, Text, FontGlyphColumnBytes, FontGlyphAdvanceBytes);
+    if (RefreshAfterDraw != 0)
+        TControl__Refresh(REFERENCE(Image));
+}
+#else
 void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Width, uint8_t RefreshAfterDraw,
                     uint16_t TextAlignment, void *TextArg)
 {
     uint8_t Text[256];
     uint16_t TargetCanvas;
     int CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount;
-#ifdef HD
-    uint8_t Advance, Glyph;
-    TTextRender Render;
-#endif
     struct {
         int EndIndex, OffsetX;
     } Lines[MAXIMUM_TEXT_LINES];
@@ -1192,7 +1206,7 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
         Lines[1].OffsetX = 0;
         NoWordBreak = 1;
         if (Text[0] > 1) {
-            while (HAS_LINE_LEFT Text[0] > CharacterIndex) {
+            while (Text[0] > CharacterIndex) {
                 while (GLYPH_ADVANCE + WidthOrCursorX <= Width && Text[0] > CharacterIndex) {
                     if (GLYPH == ' ') {
                         BreakOrLineIndex = CharacterIndex;
@@ -1232,36 +1246,9 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
             }
             SavedWidthOrLineCount = LineIndex;
         } else {
-#ifdef HD
-            SavedWidthOrLineCount = 1;
-#endif
             LineIndex = 1;
             ALIGN_LINE(Width - FontGlyphAdvanceBytes[Text[1]], Width - FontGlyphAdvanceBytes[Text[1]])
         }
-#ifdef HD
-        BeginTextRender(&Render, TargetCanvas, FontCanvasHandle, BitmapScale(Image), FontIndex);
-        TRY
-        {
-            LastLine = SavedWidthOrLineCount;
-            for (LineIndex = 1; LineIndex <= LastLine; LineIndex++) {
-                WidthOrCursorX = Left + LINE.OffsetX;
-                LastCharacter = LINE.EndIndex;
-                for (CharacterIndex = Lines[LineIndex - 1].EndIndex + 1; CharacterIndex <= LastCharacter;
-                     CharacterIndex++) {
-                    Glyph = FontGlyphColumnBytes[GLYPH];
-                    Advance = GLYPH_ADVANCE;
-                    RenderGlyph(&Render, WidthOrCursorX, Top, Advance, Glyph, GLYPH);
-                    WidthOrCursorX += Advance;
-                }
-                Top += GLYPH_HEIGHT;
-            }
-        }
-        FINALLY
-        {
-            EndTextRender(&Render);
-        }
-        END_FINALLY
-#else
         LineIndex = 1;
         WidthOrCursorX = Left + LINE.OffsetX;
         LastLine = SavedWidthOrLineCount;
@@ -1279,11 +1266,11 @@ void DrawBitmapText(TObject Image, uint16_t FontIndex, int Left, int Top, int Wi
             Top = Top + GLYPH_HEIGHT;
             WidthOrCursorX = Left + LINE.OffsetX;
         }
-#endif
         if (RefreshAfterDraw != 0)
             TControl__Refresh(REFERENCE(Image));
     }
 }
+#endif
 #undef GLYPH
 #undef LINE
 #endif
