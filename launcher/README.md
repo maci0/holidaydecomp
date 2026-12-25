@@ -9,9 +9,13 @@ make win32 launcher    # DELPHI32 names the Delphi 6 SDK
 wine dist/LAUNCHER.EXE
 ```
 
-Single-file bundle embedding `HOLIDAYPLUS.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32.EXE` and `WAVEMIX.DLL`. Unpacks beside itself and updates every listed game when its embedded build timestamp is newer (ignoring file mtimes), replacing legacy `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`. Settings live in sibling `LAUNCHER.INI` (if read-only: `%APPDATA%\Holiday Island` for INI and `%LOCALAPPDATA%\Holiday Island` for binaries/games/downloads; beside a 16-bit game, uses subfolder `Launcher` to avoid overwriting its `WAVEMIX.DLL`).
+Single-file bundle embedding `HOLIDAYPLUS.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32.EXE` and `WAVEMIX.DLL`. Unpacks them into the games it installs and updates every listed game when its embedded build timestamp is newer (ignoring file mtimes), replacing legacy `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`.
 
-Scans its own folder, `play` inside/beside it, and user-added folders/subfolders. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
+Settings and the list of games live in `%APPDATA%\Holiday Island\LAUNCHER.INI`, so every copy of the launcher knows them. A `LAUNCHER.INI` beside the program, as older launchers wrote it, is read too and kept up to date; of two files the newer one decides the settings, and the games of both count. A listed folder that is gone stays in the list: the launcher looks beside it for a new name and otherwise asks.
+
+Games and downloads go into `play` beside the launcher. From a read-only or temporary folder they go to `%LOCALAPPDATA%\Holiday Island`, and beside a 16-bit game into the subfolder `Launcher` to keep its `WAVEMIX.DLL`.
+
+Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
 
 ## Versions
 
@@ -20,9 +24,18 @@ Scans its own folder, `play` inside/beside it, and user-added folders/subfolders
 
 ## Install
 
-First launch offers ISO, CD/folder, or free-assets download; **Mix original and free assets** opens the full **Install** page.
+First launch offers the original game (ISO, CD or folder) and the free version; one click installs and starts it. Nothing is downloaded or installed without a click.
 
-Lists three sources (German original, English original, free assets), auto-populating from last session, images beside the launcher / in `play` / in `Downloads`, CD drives and installed games (with archive.org or download buttons for missing ones). Add via picker or drag-and-drop:
+**Play** has the choice between **Original**, **Free** and **Mix** (by type, see below):
+
+| Situation | **Play** |
+| --- | --- |
+| A complete game has exactly these files, the language and the version | Switches to it at once |
+| None has, the sources are there | Installs it into a new folder, then starts it |
+| The CD would bring only the other language | Says so, and offers to add the other CD |
+| A source is missing | Names it and offers the file picker, archive.org or the download |
+
+**Install** is for choosing sources and target yourself. It lists three sources (German original, English original, free assets), auto-populating from last session, images beside the launcher / in `play` / in `Downloads`, CD drives and installed games (with archive.org or download buttons for missing ones). Add via picker or drag-and-drop:
 - German/English CD (drive, folder, or `.iso`/`.bin`/`.img`/`.mdf` raw-sector image)
 - prepared [free asset pack](https://github.com/maci0/holiday-free-data) folder
 - pure-original or pure-free installed game
@@ -47,7 +60,7 @@ Rules and texts determine languages:
 | Original English CD | English |
 | Original German CD | German (32-bit versions only) |
 
-Games lacking the launcher's language launch in their available language. Missing files on the chosen CD (e.g. extra ending movies on German CD) fall back to other sources. Target must be a new folder (defaults: `play\holiday-german`, `-english`, `-original`, `-free`, `-mixed`); cancelled/failed installs are deleted.
+Games lacking the launcher's language launch in their available language. Missing files on the chosen CD (e.g. extra ending movies on German CD) fall back to other sources. Target must be a new folder (defaults: `play\holiday-german`, `-english`, `-original`, `-free`, `-mixed`, with a number if it exists). An installation runs in `<target>.part` and gets its name when it is complete, so a cancelled, failed or killed one never counts as a game; `<target>.lock` keeps a second launcher away meanwhile.
 
 Linux CLI (`install.sh`, also accepts raw free-asset checkouts using Python, Pillow, FFmpeg and `DELPHI32`):
 
@@ -61,18 +74,18 @@ launcher/install.sh play/mixed german.iso ../holiday-free-data --rules=free --mu
 ## LAN lobby
 
 1. Host clicks **Open a lobby** on **Multiplayer**; guest selects it or enters host IPv4.
-2. Guest clicks **I am ready**, host clicks **Start the game**.
+2. Guest clicks **I am ready** (**Not ready** takes it back), host clicks **Start the game**.
 3. Host picks **2 players** or **Load LAN game**; when the island opens, guest auto-connects and host clicks **Allow Guest**.
 
 **Multiplayer** lists games with `HOLIDAYPLUS.EXE` (last entry opens **Install**) and passes lobby player names to the game.
 
 Lobby compares the LAN protocol tag inside each player's `HOLIDAYPLUS.EXE` (builds and data may differ; see [protocol rules](../docs/build.md#play-on-a-lan)). Host firewall must allow TCP 17492, TCP 17493 and UDP 17493 (guest needs none). Traffic is unencrypted; use a trusted network.
 
-With **Multiplayer** open and **Play over the internet** off, launcher listens on UDP 17493 and probes every interface via broadcast plus unicast sweep on private `/24` subnets (`10.x`, `172.16.x`–`172.31.x`, `192.168.x`; ≤254 addresses, ~3 s per network, every 10 s; virtual/Docker networks rotate one per round; `/32` VPNs like Tailscale with mask `255.255.255.255` require manual IP entry).
+With **Multiplayer** open on **This network**, launcher listens on UDP 17493 and probes every interface via broadcast plus unicast sweep on private `/24` subnets (`10.x`, `172.16.x`–`172.31.x`, `192.168.x`; ≤254 addresses, ~3 s per network, every 10 s; virtual/Docker networks rotate one per round; `/32` VPNs like Tailscale with mask `255.255.255.255` require manual IP entry).
 
 ### Over the internet
 
-With **Play over the internet**, `TUNNEL.PAS` runs [tailcat](https://github.com/tailscale/tailcat) 0.8.0 (downloaded from GitHub into `tailcat/` and SHA-256 verified against `TUNNEL.PAS`; update `Version` and both checksums together):
+With **Internet**, `TUNNEL.PAS` runs [tailcat](https://github.com/tailscale/tailcat) 0.8.0 (downloaded from GitHub into `tailcat/` and SHA-256 verified against `TUNNEL.PAS`; update `Version` and both checksums together):
 - Host: `tailcat serve` exposes TCP 17492 and 17493 under a fresh invite code; lobby and game (`/host=127.0.0.1`) bind only 127.0.0.1 (no LAN broadcast, no Windows Firewall prompt).
 - Guest: `tailcat forward` maps both ports on 127.0.0.1 using the same LAN protocol.
 
@@ -121,8 +134,19 @@ Because Wine 11.23 stalled at **Prepare game** on the since-removed 16-bit HD ga
 
 Tests: `python -m unittest discover -s launcher`.
 
+## Window
+
+| Unit | Job |
+| --- | --- |
+| `MAINWIN.PAS` | The window: pages, texts and what the buttons do |
+| `FLAT.PAS` | Colors, letters, the boarding pass and its controls; draws in memory and shows each change in one step |
+| `PAINT.PAS` | Shapes, letters and pictures with smooth edges |
+| `WORK.PAS` | Threads for whatever reads disks, copies, downloads or starts programs |
+
+The window has 1200 x 648 units and scales with the monitor's DPI, down to a 1024 x 768 screen. Without Windows' **Animation effects** the ticket does not tear.
+
 ## Artwork
 
-Shares colors and banner with [state machine atlas](../docs/statemachines/README.md) (`banner.jpg`/`banner.png` from `tools/fsm-atlas/src/site/banner.webp`; `icon.png`/`launcher.ico` pixel art from `assets/logo.png`).
+`banner.png` comes from `tools/fsm-atlas/src/site/banner.webp`, `icon.png`/`launcher.ico` are pixel art from `assets/logo.png`. `scene.jpg` is the poster behind the boarding pass, `wordmark.txt` the outline of the title.
 
-`SANS.TTF` and `SANSBOLD.TTF` are IBM Plex Sans Latin 400/700 without layout tables, renamed Holiday Sans under [Open Font License](SANS-LICENSE.txt) to respect IBM's reserved Plex name (embedded in `LAUNCHER.EXE`; Python launcher uses installed IBM Plex Sans).
+`POSTER.TTF` and `LABEL.TTF` are Barlow Condensed ExtraBold and SemiBold under the [Open Font License](BARLOW-LICENSE.txt). `SANS.TTF` and `SANSBOLD.TTF` are IBM Plex Sans Latin 400/700 without layout tables, renamed Holiday Sans under [Open Font License](SANS-LICENSE.txt) to respect IBM's reserved Plex name (embedded in `LAUNCHER.EXE`; Python launcher uses installed IBM Plex Sans).
