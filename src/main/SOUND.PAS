@@ -240,7 +240,8 @@ begin
       if MAP.TileOwnerIdMap^[TileX, TileY] = OldOwner then
         MAP.TileOwnerIdMap^[TileX, TileY] := NewOwner;
   SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
-  UEMAP2.RefreshOverviewChangedArea(1, 1, 249, 249, @PChar(MAP.OverviewMapFormPtr)^);
+  UEMAP2.RefreshOverviewChangedArea(1, 1, MAP.LastInteriorTileIndex, MAP.LastInteriorTileIndex,
+    @PChar(MAP.OverviewMapFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
@@ -382,7 +383,7 @@ begin
     if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or (Slots^[ActorIndex].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(ActorIndex);
-      PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := 255;
+      PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := EmptyActorTileState;
     end;
 end;
 
@@ -405,13 +406,14 @@ begin
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
         WORLDOBJ.DemolishTileOrBuilding({$IFDEF HD_WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
-        if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
+        if (PrimaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) or
+          (SecondaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) then
           for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
             if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
             begin
               ANIM.RemoveActorSlot(ActorIndex);
-              PrimaryActorTileStateMap^[TileX, TileY] := 255;
-              SecondaryActorTileStateMap^[TileX, TileY] := 255;
+              PrimaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
+              SecondaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
             end;
       end;
   DATEN.GameFeatureFlags[1] := SavedSoundEffectsEnabled;
@@ -439,13 +441,14 @@ begin
           WORLDOBJ.DemolishTileOrBuilding({$IFDEF HD_WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
-          ((PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255)) then
+          ((PrimaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) or
+            (SecondaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState)) then
           for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
             if (Slots^[ActorIndex].TileX = Word(TileX)) and (Slots^[ActorIndex].TileY = Word(TileY)) then
             begin
               ANIM.RemoveActorSlot(ActorIndex);
-              PrimaryActorTileStateMap^[TileX, TileY] := 255;
-              SecondaryActorTileStateMap^[TileX, TileY] := 255;
+              PrimaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
+              SecondaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
             end;
       end;
 end;

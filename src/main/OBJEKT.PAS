@@ -90,7 +90,7 @@ function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boole
 begin
   if (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) and
     (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) and
-    (ReadBoundedActorTileState(0, TileY, TileX) = 255) and
+    (ReadBoundedActorTileState(0, TileY, TileX) = EmptyActorTileState) and
     (ReadBoundedStructureTileKind(TileX, TileY) = EmptyStructureTileKind) then
     IsActorNavigationTileClear := True
   else
@@ -111,7 +111,7 @@ begin
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) and
-      (ReadBoundedActorTileState(0, NextTileY, NextTileX) = 255) then
+      (ReadBoundedActorTileState(0, NextTileY, NextTileX) = EmptyActorTileState) then
       IsActorDirectionBlocked := 0
     else
       IsActorDirectionBlocked := 1;
@@ -699,7 +699,7 @@ begin
               begin
                 if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = WaterTerrainKind) and
                   (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = FlatTerrainSlopeKind) and
-                  (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
+                  (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = EmptyActorTileState) then
                 begin
                   if IsPackedPositionVisible(MAP.PActorStates(Slots)^[ActorIndex].Position) <> 0 then
                     PlaySoundEffect(SoundWhale);

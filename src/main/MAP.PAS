@@ -11,6 +11,7 @@ uses Classes{$IFDEF HD_WIN32}, Windows, UIBASE{$ENDIF};
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
   LastMapTileIndex = 250;
+  LastInteriorTileIndex = LastMapTileIndex - 1;
   { Half-resolution grids (tile-pair region ids, the coarse map) index 0..LastHalfTileIndex. }
   LastHalfTileIndex = LastMapTileIndex div 2;
   { Actor slots are 0..LastActorSlotIndex. Slots 1..LastReservedActorSlot start as kind 6;
@@ -18,6 +19,7 @@ const
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
   ActorSlotHighWaterStart = 47;
+  EmptyActorTileState = 255;
   { Sound effects are numbered 1..SoundEffectCount. PlaySoundEffect plays the two aliases
     past that range as effects 3 and 2; they have no wave of their own. }
   SoundWhale = 1;
@@ -1226,7 +1228,7 @@ var
         if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
           CellStatus := StatusRiverInWay;
       if CellStatus = 0 then
-        if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> 255 then
+        if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> EmptyActorTileState then
           CellStatus := 28;
       if CellStatus <> 0 then
       begin
@@ -2274,7 +2276,6 @@ end;
 
 const
   LastSupportedSlopeKind = 18;
-  LastInteriorTileIndex = LastMapTileIndex - 1;
 
 { ADDRESS: MAIN 0x001633bc }
 procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);

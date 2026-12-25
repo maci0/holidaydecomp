@@ -376,7 +376,7 @@ procedure SetViewportOriginFromScrollCoordinates(var Window: TMainWindowStateVie
 begin
   MAP.ViewportOriginY := ((Window.ScrollCoordinateY + 1000 - Window.ScrollCoordinateX) div 2) + 125 - 500;
   MAP.ViewportOriginX := ((Window.ScrollCoordinateX + 1000 + Window.ScrollCoordinateY + 1) div 2) + (-126) - 500;
-  MAP.ViewportParityBias := (Window.ScrollCoordinateX + 250 + Window.ScrollCoordinateY) mod 2;
+  MAP.ViewportParityBias := (Window.ScrollCoordinateX + MAP.LastMapTileIndex + Window.ScrollCoordinateY) mod 2;
 end;
 
 { ADDRESS: MAIN 0x000406f1 }
@@ -384,13 +384,14 @@ procedure SetRoundedViewportOriginFromScrollCoordinates(var Window: TMainWindowS
 begin
   MAP.ViewportOriginY := ((Window.ScrollCoordinateY + 1000 - Window.ScrollCoordinateX + 1) div 2) + 125 - 500;
   MAP.ViewportOriginX := ((Window.ScrollCoordinateX + 1000 + Window.ScrollCoordinateY + 2) div 2) + (-126) - 500;
-  MAP.ViewportParityBias := (Window.ScrollCoordinateX + 250 + Window.ScrollCoordinateY) mod 2;
+  MAP.ViewportParityBias := (Window.ScrollCoordinateX + MAP.LastMapTileIndex + Window.ScrollCoordinateY) mod 2;
 end;
 
 { ADDRESS: MAIN 0x0004074d }
 procedure SetScrollCoordinatesFromViewportOrigin(var Window: TMainWindowStateView);
 begin
-  Window.ScrollCoordinateX := LongInt(MAP.ViewportOriginXSigned) + 250 - LongInt(MAP.ViewportOriginYSigned);
+  Window.ScrollCoordinateX := LongInt(MAP.ViewportOriginXSigned) + MAP.LastMapTileIndex -
+    LongInt(MAP.ViewportOriginYSigned);
   Window.ScrollCoordinateY := LongInt(MAP.ViewportOriginXSigned) + LongInt(MAP.ViewportOriginYSigned);
 end;
 

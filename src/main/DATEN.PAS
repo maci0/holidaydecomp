@@ -1060,8 +1060,8 @@ end;
 function AreMapTileLayersClear(TileX, TileY: Word): Boolean;
 begin
   if IsValidMapPoint(TileX, TileY) then
-    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[TileX, TileY] = 255) and
-      (MAP.SecondaryActorTileStateMap^[TileX, TileY] = 255)
+    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[TileX, TileY] = EmptyActorTileState) and
+      (MAP.SecondaryActorTileStateMap^[TileX, TileY] = EmptyActorTileState)
   else
     AreMapTileLayersClear := False;
 end;

@@ -22,6 +22,10 @@ uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM
 {$R *.RES}
 {$ENDIF}
 
+const
+  { SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX }
+  ErrorModeNoCriticalOrOpenFileBox = $8001;
+
 type
   PPointerSlot = ^Pointer;
 {$IFDEF HD_WIN32}
@@ -63,11 +67,11 @@ begin
     CloseHandle(InstanceLock);
     Halt;
   end;
-  SavedErrorMode := SetErrorMode($8001);
+  SavedErrorMode := SetErrorMode(ErrorModeNoCriticalOrOpenFileBox);
   try
 {$ELSE}
 {$IFDEF ENGLISH}
-  SavedErrorMode := SetErrorMode($8001);
+  SavedErrorMode := SetErrorMode(ErrorModeNoCriticalOrOpenFileBox);
 {$ENDIF}
   ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
   if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then

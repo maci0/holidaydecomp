@@ -68,7 +68,7 @@ class OverviewGeometryTest(unittest.TestCase):
         constants += f"\nMapFacing: ShortInt = {predicate};"
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\nconst LastMapTileIndex=250;\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
         datwin = (ROOT / 'src/main/SCHIRM.PAS').read_text()
         state_types = []
         for name in ("TMapPanAnchor", "TMainWindowStateView"):

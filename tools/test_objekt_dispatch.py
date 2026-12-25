@@ -62,7 +62,7 @@ class ObjektDispatchTest(unittest.TestCase):
         variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
         sound_consts = "\n".join(line for line in maps.splitlines()
-                                 if re.match(r"  Sound\w+ = \d+;", line))
+                                 if re.match(r"  (?:Sound\w+|EmptyActorTileState) = \d+;", line))
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n" + slot_type
                                       + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")

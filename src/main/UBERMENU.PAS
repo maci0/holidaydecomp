@@ -1233,8 +1233,8 @@ begin
       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= FirstRoadTerrainKind) and
       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= LastRiverBridgeTerrainKind) then
       TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
-    PrimaryActorTileStateMap^[TileX, TileY] := 255;
-    SecondaryActorTileStateMap^[TileX, TileY] := 255;
+    PrimaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
+    SecondaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
   end;
 end;
 
@@ -1245,8 +1245,8 @@ begin
   if CanPlaceConstructionCrossingTile(TileX, TileY) then
   begin
     TerrainBaseKindMap^[TileX, TileY] := SelectConstructionCrossingTile(TileX, TileY);
-    PrimaryActorTileStateMap^[TileX, TileY] := 255;
-    SecondaryActorTileStateMap^[TileX, TileY] := 255;
+    PrimaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
+    SecondaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
   end;
   if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = FlatTerrainSlopeKind) and
     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstRoadTerrainKind) and

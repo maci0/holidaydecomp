@@ -874,7 +874,8 @@ begin
       if not ANIM.HasActorSpawnConflict(TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X, 39, 0) then
         ANIM.SpawnActorAtPosition(SpawnCoord, 39);
     23:
-      if DUMMY.ReadBoundedActorTileState(0, TEventCoordPair(SpawnCoord).Y, TEventCoordPair(SpawnCoord).X) = 255 then
+      if DUMMY.ReadBoundedActorTileState(0, TEventCoordPair(SpawnCoord).Y,
+          TEventCoordPair(SpawnCoord).X) = EmptyActorTileState then
         ANIM.SpawnActorAtPosition(SpawnCoord, MAP.HelicopterActorKind);
     72:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(SpawnCoord).X, TEventCoordPair(SpawnCoord).Y) = 0 then

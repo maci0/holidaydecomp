@@ -327,16 +327,16 @@ var
   HalfProjectedX: Integer;
 begin
   HalfProjectedX := (PixelX + Integer(Window.MapScrollPixelX)) div 2;
-  CellY := ((PixelY + Integer(Window.MapScrollPixelY) - HalfProjectedX + 250 + 1000) div 2) - 500;
-  PixelRemainderY := (PixelY + Integer(Window.MapScrollPixelY) - HalfProjectedX + 250) mod 2;
-  CellX := ((PixelY + Integer(Window.MapScrollPixelY) + HalfProjectedX - 250 + 1000) div 2) - 500;
+  CellY := ((PixelY + Integer(Window.MapScrollPixelY) - HalfProjectedX + MAP.LastMapTileIndex + 1000) div 2) - 500;
+  PixelRemainderY := (PixelY + Integer(Window.MapScrollPixelY) - HalfProjectedX + MAP.LastMapTileIndex) mod 2;
+  CellX := ((PixelY + Integer(Window.MapScrollPixelY) + HalfProjectedX - MAP.LastMapTileIndex + 1000) div 2) - 500;
   PixelRemainderX := (PixelX + Integer(Window.MapScrollPixelX)) mod 2;
 end;
 
 { ADDRESS: MAIN 0x00170422 }
 function ProjectOverviewPixelX(CellX, CellY: Word; Window: Pointer): Word;
 begin
-  ProjectOverviewPixelX := ((CellX - CellY + 250) * 2) - POverviewWindowView(Window)^.MapScrollPixelX;
+  ProjectOverviewPixelX := ((CellX - CellY + MAP.LastMapTileIndex) * 2) - POverviewWindowView(Window)^.MapScrollPixelX;
 end;
 
 { ADDRESS: MAIN 0x00170443 }
