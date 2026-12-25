@@ -81,8 +81,10 @@ type
     procedure GameStarted;
     procedure GameOpened;
     procedure GameEnded;
-    { Call about ten times a second. }
+    { Call it again after Pause. }
     procedure Tick;
+    { In milliseconds: long while a search only listens. }
+    function Pause: Integer;
     function HasPeer: Boolean;
     function SameGame: Boolean;
     function CanStart: Boolean;
@@ -781,6 +783,15 @@ begin
     { Connected, but not greeted. The host speaks first, so that a guest it refuses can still read why. }
     FPeerProtocol := '?';
   end;
+end;
+
+function TLobby.Pause: Integer;
+const
+  Short = 100;
+  Long = 500;
+begin
+  if (FState = lsBrowsing) and (Length(FNetworks) > 0) and (FNext >= Length(FNetworks) * 256) then Result := Long
+  else Result := Short;
 end;
 
 procedure TLobby.Tick;

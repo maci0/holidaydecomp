@@ -12,6 +12,7 @@ const
 
 type
   TBuild = (gbPlus, gbEnglish32, gbGerman32, gbEnglish16, gbGerman16);
+  TBuilds = set of TBuild;
   TMode = (gmSolo, gmHost, gmJoin);
   TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
   TAssetTypes = set of TAssetType;
@@ -33,6 +34,15 @@ type
     PlayerName, HostAddress: string;
     Sources: array[0..2] of string; { of the Install page }
   end;
+  { What the window shows of an installed game. Survey reads it from the disk once. }
+  TGame = record
+    Folder: string;
+    Builds, English, German: TBuilds; { those in the folder, and those with a language }
+    Titles, Missing: array[TBuild] of string; { as BuildTitle and MissingPart return them }
+    Data: TGameData;
+    Protocol: string; { '' if it cannot play on the LAN }
+  end;
+  TGames = array of TGame;
 
 const
   Builds: array[TBuild] of TBuildInfo = (
@@ -44,6 +54,8 @@ const
   { Earlier names of the Plus program: for LAN games until 0.26.0, and until 0.30.0. }
   OldPrograms: array[0..1] of string = ('HOLIDAY32MP.EXE', 'HOLIDAY32HD.EXE');
   AllAssets = [Low(TAssetType)..High(TAssetType)];
+  { The end of a folder's name while a game is installed into it. }
+  Unfinished = '.part';
   { The free files of these types do not fit the original game. }
   ClassicOriginals = [atGraphics, atRules];
   { One file of each type. Both CDs have it in this size, the free assets in another. }
@@ -61,11 +73,25 @@ var
 function Local(const English, German: string): string;
 function DefaultSettings: TSettings;
 procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
-procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings);
-{ Lists the folders with a game: Base, its subfolders, those of Base\play and of play beside Base, the same for Home, and
-  Added with its subfolders. }
-procedure FindFolders(const Base, Home: string; Added, Found: TStrings);
+procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings; Known: TStrings = nil);
+{ The settings, the added folders and the known games belong to the user, so that every copy of the launcher finds them in
+  UserIni. Until 0.30.0 each copy had its own OwnIni: the newer of the two files has the settings, and the folders and
+  games of both count. Either name can be ''. }
+procedure Recall(const UserIni, OwnIni: string; var Settings: TSettings; Added, Known: TStrings);
+{ Writes UserIni, and OwnIni if it is there or the only one. Games that another launcher has added meanwhile stay. False if
+  neither file can be written. }
+function Remember(const UserIni, OwnIni: string; const Settings: TSettings; Added, Known: TStrings): Boolean;
+{ Lists the folders with a game: Base, its subfolders, those of Base\play and of play beside Base, the same for Home,
+  Added with its subfolders, and Known. Beside a known folder that is gone it looks for its new name. }
+procedure FindFolders(const Base, Home: string; Added, Known, Found: TStrings);
+function Survey(const Folder: string): TGame;
+{ The game to offer: the one in Folder, or else a complete one, first from beside a Folder that is gone. -1 for none. }
+function BestGame(const Games: TGames; const Folder: string; Build: TBuild): Integer;
+{ Build, or the first one the game has. }
+function BuildOf(const Game: TGame; Build: TBuild): TBuild;
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
+{ A program and data, or the setup.dat that tells where the data is. }
+function IsGame(const Folder: string): Boolean;
 { 32-bit Classic is the original game of one language and plays only the CD of that language. }
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
 function HasOldProgram(const Folder: string): Boolean;
@@ -79,8 +105,15 @@ function OriginalTypes(const Sizes: TMarkSizes; Bilingual: Boolean): TAssetTypes
 function GameData(const Folder: string): TGameData;
 { Such as 'free assets' or 'German CD'. }
 function DataTitle(const Data: TGameData): string;
+{ What the player calls it, such as 'Mix, German', or 'Free version' if it speaks both languages. Its folder tells two of
+  the same name apart. }
+function GameName(const Game: TGame): string;
 { For a mix: which types are original. }
 function DataDetails(const Data: TGameData): string;
+{ A complete game with exactly these original files and free ones for the rest, in this language and with this program if
+  such a game can have it, or -1. Current goes first. }
+function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
+  AnyLanguage: Boolean = False): Integer;
 function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
@@ -98,6 +131,7 @@ uses Windows, SysUtils, IniFiles, FileCtrl;
 
 const
   Section = 'Launcher';
+  MaxKnown = 50;
 type
   { Where setup.dat puts the files. The original installer can leave some on the CD. }
   TLayout = record
@@ -131,7 +165,7 @@ begin
   if (Value < Low) or (Value > High) then Result := Default else Result := Value;
 end;
 
-function ReadBuild(Ini: TIniFile): TBuild;
+function ReadBuild(Ini: TCustomIniFile): TBuild;
 const
   { The numbers that 0.26.0 and earlier saved as Version. }
   Old: array[0..5] of TBuild = (gbPlus, gbPlus, gbEnglish32, gbPlus, gbEnglish16, gbGerman16);
@@ -144,54 +178,86 @@ begin
   Result := Old[Limited(Ini.ReadInteger(Section, 'Version', 0), 0, High(Old), 0)];
 end;
 
-procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
+{ Adds what List lacks. }
+procedure ReadList(Ini: TCustomIniFile; const Section: string; List: TStrings);
 var
-  Ini: TIniFile;
   I: Integer;
   Folder: string;
 begin
-  Settings := DefaultSettings;
-  Ini := TIniFile.Create(IniName);
+  for I := 0 to Ini.ReadInteger(Section, 'Count', 0) - 1 do
+  begin
+    Folder := Ini.ReadString(Section, IntToStr(I), '');
+    if Folder = '' then Break;
+    if List.IndexOf(Folder) < 0 then List.Add(Folder);
+  end;
+end;
+
+procedure ReadIni(const IniName: string; var Settings: TSettings; Added, Known: TStrings; Choices: Boolean);
+var
+  Ini: TMemIniFile;
+  I: Integer;
+begin
+  { Reads the file once, not for every value. }
+  Ini := TMemIniFile.Create(IniName);
   try
-    with Settings do
-    begin
-      Folder := Ini.ReadString(Section, 'Folder', '');
-      Build := ReadBuild(Ini);
-      German := Ini.ReadBool(Section, 'German', German);
-      Fixes := Ini.ReadBool(Section, 'TerrainFixes', Fixes);
-      SkipIntro := Ini.ReadBool(Section, 'SkipIntro', SkipIntro);
-      VSync := Ini.ReadBool(Section, 'VSync', VSync);
-      if not ParseSize(Ini.ReadString(Section, 'Size', ''), Width, Height) then
+    if Choices then
+      with Settings do
       begin
-        Width := 0;
-        Height := 0;
+        Folder := Ini.ReadString(Section, 'Folder', '');
+        Build := ReadBuild(Ini);
+        German := Ini.ReadBool(Section, 'German', German);
+        Fixes := Ini.ReadBool(Section, 'TerrainFixes', Fixes);
+        SkipIntro := Ini.ReadBool(Section, 'SkipIntro', SkipIntro);
+        VSync := Ini.ReadBool(Section, 'VSync', VSync);
+        if not ParseSize(Ini.ReadString(Section, 'Size', ''), Width, Height) then
+        begin
+          Width := 0;
+          Height := 0;
+        end;
+        Scale := Limited(Ini.ReadInteger(Section, 'Scale', 1), 1, 2, 1);
+        MapScale := Limited(Ini.ReadInteger(Section, 'MapScale', 1), 1, 2, 1);
+        FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
+        PlayerName := Ini.ReadString(Section, 'PlayerName', '');
+        HostAddress := Ini.ReadString(Section, 'HostAddress', '');
+        Internet := Ini.ReadBool(Section, 'Internet', Internet);
+        for I := Low(Sources) to High(Sources) do Sources[I] := Ini.ReadString('Sources', IntToStr(I), '');
       end;
-      Scale := Limited(Ini.ReadInteger(Section, 'Scale', 1), 1, 2, 1);
-      MapScale := Limited(Ini.ReadInteger(Section, 'MapScale', 1), 1, 2, 1);
-      FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
-      PlayerName := Ini.ReadString(Section, 'PlayerName', '');
-      HostAddress := Ini.ReadString(Section, 'HostAddress', '');
-      Internet := Ini.ReadBool(Section, 'Internet', Internet);
-      for I := Low(Sources) to High(Sources) do Sources[I] := Ini.ReadString('Sources', IntToStr(I), '');
-    end;
-    Folders.Clear;
-    for I := 0 to Ini.ReadInteger('Folders', 'Count', 0) - 1 do
-    begin
-      Folder := Ini.ReadString('Folders', IntToStr(I), '');
-      if Folder = '' then Break;
-      Folders.Add(Folder);
-    end;
+    if Added <> nil then ReadList(Ini, 'Folders', Added);
+    if Known <> nil then ReadList(Ini, 'Games', Known);
+    { The chosen game is known too. Until 0.30.0 only its folder was saved. }
+    if (Known <> nil) and (Ini.ReadString(Section, 'Folder', '') <> '') and
+      (Known.IndexOf(Ini.ReadString(Section, 'Folder', '')) < 0) then Known.Add(Ini.ReadString(Section, 'Folder', ''));
   finally
     Ini.Free;
   end;
 end;
 
-procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings);
-var
-  Ini: TIniFile;
-  I: Integer;
+procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
 begin
-  Ini := TIniFile.Create(IniName);
+  Settings := DefaultSettings;
+  Folders.Clear;
+  ReadIni(IniName, Settings, Folders, nil, True);
+end;
+
+procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings; Known: TStrings);
+const
+  FreshSuffix = '.new';
+var
+  Ini: TMemIniFile;
+  I: Integer;
+  Lines: TStringList;
+
+  procedure WriteList(const Section: string; List: TStrings);
+  var
+    I: Integer;
+  begin
+    Ini.EraseSection(Section);
+    Ini.WriteInteger(Section, 'Count', List.Count);
+    for I := 0 to List.Count - 1 do Ini.WriteString(Section, IntToStr(I), List[I]);
+  end;
+
+begin
+  Ini := TMemIniFile.Create(IniName);
   try
     with Settings do
     begin
@@ -211,11 +277,68 @@ begin
       Ini.WriteBool(Section, 'Internet', Internet);
       for I := Low(Sources) to High(Sources) do Ini.WriteString('Sources', IntToStr(I), Sources[I]);
     end;
-    Ini.EraseSection('Folders');
-    Ini.WriteInteger('Folders', 'Count', Folders.Count);
-    for I := 0 to Folders.Count - 1 do Ini.WriteString('Folders', IntToStr(I), Folders[I]);
+    WriteList('Folders', Folders);
+    if Known <> nil then WriteList('Games', Known);
+    { The old file stays until the new one is complete. }
+    Lines := TStringList.Create;
+    try
+      Ini.GetStrings(Lines);
+      Lines.SaveToFile(IniName + FreshSuffix);
+    finally
+      Lines.Free;
+    end;
+    if not MoveFileEx(PChar(IniName + FreshSuffix), PChar(IniName), MOVEFILE_REPLACE_EXISTING) then
+    begin
+      SysUtils.DeleteFile(IniName + FreshSuffix);
+      raise EInOutError.Create(IniName);
+    end;
   finally
     Ini.Free;
+  end;
+end;
+
+procedure Recall(const UserIni, OwnIni: string; var Settings: TSettings; Added, Known: TStrings);
+var
+  Own: Boolean;
+begin
+  Settings := DefaultSettings;
+  Added.Clear;
+  Known.Clear;
+  Own := (OwnIni <> '') and FileExists(OwnIni) and
+    ((UserIni = '') or not FileExists(UserIni) or (FileAge(OwnIni) > FileAge(UserIni)));
+  if (UserIni <> '') and FileExists(UserIni) then ReadIni(UserIni, Settings, Added, Known, not Own);
+  if (OwnIni <> '') and FileExists(OwnIni) then ReadIni(OwnIni, Settings, Added, Known, Own);
+end;
+
+function Remember(const UserIni, OwnIni: string; const Settings: TSettings; Added, Known: TStrings): Boolean;
+var
+  Unused: TSettings;
+  All: TStringList;
+
+  function Write(const IniName: string): Boolean;
+  begin
+    Result := False;
+    try
+      SaveSettings(IniName, Settings, Added, All);
+      Result := True;
+    except
+      { The game still starts; only the choices are lost. }
+      on EInOutError do;
+      on EStreamError do;
+    end;
+  end;
+
+begin
+  Result := False;
+  All := TStringList.Create;
+  try
+    All.Assign(Known);
+    if (UserIni <> '') and FileExists(UserIni) then ReadIni(UserIni, Unused, nil, All, False);
+    while All.Count > MaxKnown do All.Delete(All.Count - 1);
+    if UserIni <> '' then Result := Write(UserIni);
+    if (OwnIni <> '') and (FileExists(OwnIni) or not Result) and Write(OwnIni) then Result := True;
+  finally
+    All.Free;
   end;
 end;
 
@@ -287,19 +410,22 @@ begin
   end;
 end;
 
-procedure FindFolders(const Base, Home: string; Added, Found: TStrings);
+function IsGame(const Folder: string): Boolean;
+var
+  Build: TBuild;
+begin
+  Result := HasOldProgram(Folder);
+  for Build := Low(TBuild) to High(TBuild) do Result := Result or HasBuild(Folder, Build);
+  Result := Result and (DirectoryExists(WithSlash(Folder) + 'DATA') or FileExists(WithSlash(Folder) + 'setup.dat'));
+end;
+
+procedure FindFolders(const Base, Home: string; Added, Known, Found: TStrings);
 var
   I: Integer;
 
   procedure Check(const Folder: string);
-  var
-    Build: TBuild;
-    HasGame: Boolean;
   begin
-    if Found.IndexOf(Folder) >= 0 then Exit;
-    HasGame := HasOldProgram(Folder);
-    for Build := Low(TBuild) to High(TBuild) do HasGame := HasGame or HasBuild(Folder, Build);
-    if HasGame and (DirectoryExists(WithSlash(Folder) + 'DATA') or FileExists(WithSlash(Folder) + 'setup.dat')) then
+    if (Found.IndexOf(Folder) < 0) and (CompareText(ExtractFileExt(Folder), Unfinished) <> 0) and IsGame(Folder) then
       Found.Add(Folder);
   end;
 
@@ -335,6 +461,61 @@ begin
     Check(Added[I]);
     CheckSubfolders(WithSlash(Added[I]));
   end;
+  for I := 0 to Known.Count - 1 do
+    if DirectoryExists(Known[I]) then Check(Known[I])
+    else CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Known[I])));
+end;
+
+function Survey(const Folder: string): TGame;
+var
+  Build: TBuild;
+begin
+  Result.Folder := Folder;
+  Result.Builds := [];
+  Result.English := [];
+  Result.German := [];
+  Result.Protocol := '';
+  Result.Data := GameData(Folder);
+  for Build := Low(TBuild) to High(TBuild) do
+  begin
+    Result.Titles[Build] := '';
+    Result.Missing[Build] := Builds[Build].FileName;
+    if not HasBuild(Folder, Build) then Continue;
+    Include(Result.Builds, Build);
+    Result.Titles[Build] := BuildTitle(Folder, Build);
+    Result.Missing[Build] := MissingPart(Folder, Build);
+    if HasLanguage(Folder, Build, False) then Include(Result.English, Build);
+    if HasLanguage(Folder, Build, True) then Include(Result.German, Build);
+  end;
+  if (Result.Missing[gbPlus] = '') and (gbPlus in Result.English + Result.German) then
+  try
+    Result.Protocol := LanProtocol(WithSlash(Folder) + Builds[gbPlus].FileName);
+  except
+    { Another program with this name still plays alone. }
+    on Exception do;
+  end;
+end;
+
+function BuildOf(const Game: TGame; Build: TBuild): TBuild;
+begin
+  Result := Build;
+  if Result in Game.Builds then Exit;
+  for Result := Low(TBuild) to High(TBuild) do
+    if Result in Game.Builds then Exit;
+  Result := gbPlus;
+end;
+
+function BestGame(const Games: TGames; const Folder: string; Build: TBuild): Integer;
+var
+  Near: Boolean;
+begin
+  for Result := 0 to High(Games) do
+    if AnsiCompareText(Games[Result].Folder, Folder) = 0 then Exit;
+  for Near := True downto False do
+    for Result := 0 to High(Games) do
+      if (Games[Result].Missing[BuildOf(Games[Result], Build)] = '') and
+        (not Near or (AnsiCompareText(ExtractFilePath(Games[Result].Folder), ExtractFilePath(Folder)) = 0)) then Exit;
+  if Games = nil then Result := -1 else Result := 0;
 end;
 
 function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Boolean;
@@ -463,6 +644,23 @@ begin
   else Result := Local('German CD', 'deutsche CD');
 end;
 
+function GameName(const Game: TGame): string;
+var
+  English, German: Boolean;
+begin
+  with Game.Data do
+    if Original + Free <> AllAssets then Result := Local('Incomplete', 'Unvollst'#228'ndig')
+    else if Original = [] then Result := Local('Free version', 'Freie Fassung')
+    else if Free = [] then Result := 'Original'
+    else Result := Local('Mix', 'Mischung');
+  English := Game.English <> [];
+  German := Game.German <> [];
+  { With both the page tells which one the game uses. }
+  if English and German then Exit;
+  if English then Result := Result + Local(', English', ', englisch')
+  else if German then Result := Result + Local(', German', ', deutsch');
+end;
+
 function AssetTitle(Asset: TAssetType): string;
 begin
   case Asset of
@@ -470,10 +668,32 @@ begin
     atMovies: Result := Local('Movies', 'Filme');
     atSound: Result := Local('Sound effects', 'Ger'#228'usche');
     atMusic: Result := Local('Music', 'Musik');
-    atSpeech: Result := Local('News speech', 'Nachrichtensprecher');
+    atSpeech: Result := Local('News speech', 'Nachrichten');
   else
     Result := Local('Rules and texts', 'Regeln und Texte');
   end;
+end;
+
+function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
+  AnyLanguage: Boolean): Integer;
+
+  function Has(const Game: TGame): Boolean;
+  var
+    Needed: TBuild;
+  begin
+    Needed := Build;
+    if not Builds[Build].Win32 or not Fits(Game.Data, Build) then Needed := gbPlus;
+    Result := (Game.Data.Original = Original) and (Game.Data.Free = AllAssets - Original) and (Needed in Game.Builds) and
+      (Game.Missing[Needed] = '') and ((German or AnyLanguage) and (Needed in Game.German) or
+      (not German or AnyLanguage) and (Needed in Game.English));
+  end;
+
+begin
+  Result := Current;
+  if (Current >= 0) and Has(Games[Current]) then Exit;
+  for Result := 0 to High(Games) do
+    if Has(Games[Result]) then Exit;
+  Result := -1;
 end;
 
 function DataDetails(const Data: TGameData): string;

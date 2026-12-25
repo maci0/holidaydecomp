@@ -20,16 +20,17 @@ else:
 # docs/brand.md names these colours.
 INK = "#05202b"
 DEEP = "#0b3a4c"
+LAGOON = "#12b5b0"
+LAGOON_DEEP = "#0a6e74"
 SUN = "#ffbf3c"
 CORAL = "#ff6b4a"
 SAND = "#fff1d2"
+SAND_DEEP = "#f3e4c2"
 FOAM = "#ffffff"
-MUTED = "#3a4d50"
-DISABLED = "#6f6a55"
-SUNLIT = "#ffe08a"
-FOCUS = "#14609e"
+MUTED = "#3d5662"
 HERE = Path(__file__).resolve().parent
-FONTS = (HERE / "SANS.TTF", HERE / "SANSBOLD.TTF", HERE.parent / "assets/brand/fonts/BarlowCondensed-SemiBold.ttf",
+FONTS = (HERE / "SANS.TTF", HERE / "SANSBOLD.TTF", HERE / "LABEL.TTF", HERE / "POSTER.TTF",
+         HERE.parent / "assets/brand/fonts/BarlowCondensed-SemiBold.ttf",
          HERE.parent / "assets/brand/fonts/BarlowCondensed-ExtraBold.ttf")
 
 
@@ -38,10 +39,12 @@ def load_fonts() -> None:
     try:
         if sys.platform == "win32":
             for file in FONTS:
-                ctypes.windll.gdi32.AddFontResourceExW(str(file), 0x10, 0)
+                if file.exists():
+                    ctypes.windll.gdi32.AddFontResourceExW(str(file), 0x10, 0)
         elif library := ctypes.util.find_library("fontconfig"):
             for file in FONTS:
-                ctypes.CDLL(library).FcConfigAppFontAddFile(None, bytes(file))
+                if file.exists():
+                    ctypes.CDLL(library).FcConfigAppFontAddFile(None, bytes(file))
     except (OSError, AttributeError):
         pass
 
@@ -76,10 +79,14 @@ class Launcher:
         self.icon = tk.PhotoImage(file=HERE / "icon.png").subsample(4)
         root.iconphoto(True, self.icon)
         self.banner = tk.PhotoImage(file=HERE / "banner.png")
-        hero = tk.Canvas(root, width=self.banner.width(), height=self.banner.height(),
+        banner_w, banner_h = self.banner.width(), self.banner.height()
+        hero = tk.Canvas(root, width=banner_w, height=banner_h + 12,
                          bd=0, highlightthickness=0, background=SAND)
         hero.pack(fill="x")
         hero.create_image(0, 0, anchor="nw", image=self.banner)
+        hero.create_rectangle(0, banner_h, banner_w, banner_h + 2, fill=INK, width=0)
+        hero.create_rectangle(0, banner_h + 2, banner_w, banner_h + 10, fill=LAGOON, width=0)
+        hero.create_rectangle(0, banner_h + 10, banner_w, banner_h + 12, fill=INK, width=0)
 
         body = ttk.Frame(root, padding=(32, 13, 32, 13))
         body.pack(fill="x")
@@ -134,11 +141,11 @@ class Launcher:
         self.connection_hint.pack(side="right")
 
         # The paper above ends in a perforation; the strip below carries the one action.
-        edge = tk.Canvas(root, width=self.banner.width(), height=8, bd=0, highlightthickness=0, background=SAND)
-        for x in range(8, self.banner.width(), 16):
-            edge.create_oval(x - 5, 3, x + 5, 13, fill=DEEP, outline=DEEP)
+        edge = tk.Canvas(root, width=banner_w, height=8, bd=0, highlightthickness=0, background=SAND)
+        for x in range(8, banner_w, 16):
+            edge.create_oval(x - 4, 3, x + 4, 11, fill=INK, outline=INK)
         edge.pack(fill="x")
-        footer = ttk.Frame(root, padding=(32, 10, 32, 14), style="Footer.TFrame")
+        footer = ttk.Frame(root, padding=(32, 12, 32, 14), style="Footer.TFrame")
         footer.pack(fill="x")
         self.status_label = ttk.Label(footer, textvariable=self.status, style="Status.TLabel", anchor="w")
         self.status_label.pack(side="left")
@@ -163,57 +170,59 @@ class Launcher:
         # Without Barlow, headings are bold and two points smaller, because every other face is wider.
         condensed = first("Barlow Condensed SemiBold", "Barlow Condensed")
         heading = (condensed, 14) if condensed != "TkDefaultFont" else (self.family, 11, "bold")
+        button_font = (condensed, 13) if condensed != "TkDefaultFont" else (self.family, 10, "bold")
         display = first("Barlow Condensed ExtraBold", "Barlow Condensed")
         action = (display, 20) if display != "TkDefaultFont" else (self.family, 14, "bold")
         for name in ("TkDefaultFont", "TkTextFont"):
             font.nametofont(name, self.root).configure(family=self.family, size=10)
         style = ttk.Style(self.root)
         style.theme_use("clam")
-        style.configure(".", background=SAND, foreground=INK, font=(self.family, 10), bordercolor=DEEP,
-                        lightcolor=FOAM, darkcolor=FOAM, focuscolor=FOCUS)
-        style.map(".", foreground=[("disabled", DISABLED)])
-        style.configure("Heading.TLabel", font=heading)
+        style.configure(".", background=SAND, foreground=INK, font=(self.family, 10), bordercolor=INK,
+                        lightcolor=INK, darkcolor=INK, focuscolor=INK)
+        style.map(".", foreground=[("disabled", MUTED)])
+        style.configure("Heading.TLabel", font=heading, foreground=INK)
         style.configure("Muted.TLabel", foreground=MUTED)
-        style.configure("TSeparator", background=DEEP)
-        ring = [("focus", FOCUS)]  # border and inner line together: two pixels
+        style.configure("TSeparator", background=INK)
         for name in ("TEntry", "TCombobox"):
             style.configure(name, padding=7, fieldbackground=FOAM, background=FOAM, insertcolor=INK, arrowcolor=INK,
-                            arrowsize=14)
-            style.map(name, foreground=[("disabled", DISABLED), ("!disabled", INK)],
-                      fieldbackground=[("disabled", SAND), ("readonly", FOAM)],
-                      background=[("disabled", SAND), ("active", SUNLIT)], arrowcolor=[("disabled", DISABLED)],
-                      bordercolor=[("disabled", DISABLED), *ring], lightcolor=[("disabled", SAND), *ring],
-                      darkcolor=[("disabled", SAND), *ring],
+                            arrowsize=14, bordercolor=INK, lightcolor=FOAM, darkcolor=FOAM)
+            style.map(name, foreground=[("disabled", MUTED), ("!disabled", INK)],
+                      fieldbackground=[("disabled", SAND_DEEP), ("readonly", FOAM)],
+                      background=[("disabled", SAND_DEEP), ("active", SUN)], arrowcolor=[("disabled", MUTED)],
+                      bordercolor=[("disabled", MUTED), ("focus", INK)],
+                      lightcolor=[("disabled", SAND_DEEP), ("focus", INK)],
+                      darkcolor=[("disabled", SAND_DEEP), ("focus", INK)],
                       selectbackground=[("!disabled", SUN)], selectforeground=[("!disabled", INK)])
         self.root.option_add("*TCombobox*Listbox.background", FOAM)
         self.root.option_add("*TCombobox*Listbox.foreground", INK)
         self.root.option_add("*TCombobox*Listbox.selectBackground", SUN)
         self.root.option_add("*TCombobox*Listbox.selectForeground", INK)
         self.root.option_add("*TCombobox*Listbox.font", (self.family, 10))
-        style.configure("TButton", background=FOAM, padding=(14, 7), relief="raised")
-        style.map("TButton", background=[("disabled", SAND), ("active", SUNLIT)],
-                  bordercolor=[("disabled", DISABLED), *ring], lightcolor=[("disabled", SAND), *ring],
-                  darkcolor=[("disabled", SAND), *ring])
+        style.configure("TButton", background=FOAM, foreground=INK, padding=(14, 6), relief="solid",
+                        borderwidth=2, bordercolor=INK, font=button_font)
+        style.map("TButton", background=[("disabled", SAND_DEEP), ("pressed", INK), ("active", SUN)],
+                  foreground=[("disabled", MUTED), ("pressed", FOAM)],
+                  bordercolor=[("disabled", MUTED), ("focus", INK)])
         style.layout("Choice.TRadiobutton", style.layout("Toolbutton"))
-        style.configure("Choice.TRadiobutton", background=FOAM, padding=(12, 4), relief="raised", font=heading,
-                        anchor="center")
-        style.map("Choice.TRadiobutton", background=[("disabled", SAND), ("selected", SUN), ("active", SUNLIT)],
-                  relief=[("!disabled", "raised")], bordercolor=[("disabled", DISABLED), *ring],
-                  lightcolor=[("disabled", SAND), *ring, ("selected", DEEP), ("active", SUNLIT)],
-                  darkcolor=[("disabled", SAND), *ring, ("selected", DEEP), ("active", SUNLIT)])
-        style.configure("TCheckbutton", indicatorbackground=FOAM, indicatorforeground=INK, indicatorsize=13,
-                        indicatormargin=(0, 0, 8, 0), upperbordercolor=DEEP, lowerbordercolor=DEEP)
+        style.configure("Choice.TRadiobutton", background=FOAM, foreground=INK, padding=(12, 4), relief="solid",
+                        borderwidth=2, bordercolor=INK, font=heading, anchor="center")
+        style.map("Choice.TRadiobutton", foreground=[("disabled", MUTED), ("selected", INK)],
+                  background=[("disabled", SAND_DEEP), ("selected", SUN), ("active", SAND)],
+                  bordercolor=[("disabled", MUTED), ("focus", INK), ("selected", INK)])
+        style.configure("TCheckbutton", background=SAND, foreground=INK,
+                        indicatorbackground=FOAM, indicatorforeground=INK, indicatorsize=14,
+                        indicatormargin=(0, 0, 8, 0), upperbordercolor=INK, lowerbordercolor=INK)
         style.map("TCheckbutton", background=[("disabled", SAND), ("active", SAND)],
-                  indicatorbackground=[("disabled", SAND), ("selected", SUN), ("active", SUNLIT)])
-        style.configure("Footer.TFrame", background=DEEP)
-        style.configure("Status.TLabel", background=DEEP, foreground=SAND)
-        style.configure("Ready.TLabel", background=DEEP, foreground=SUN)
-        style.configure("Play.TButton", background=CORAL, foreground=INK, padding=(26, 3), font=action,
-                        bordercolor=CORAL, lightcolor=CORAL, darkcolor=CORAL, focuscolor=INK)
-        style.map("Play.TButton", background=[("disabled", DEEP), ("active", "#ff8c70")],
-                  foreground=[("disabled", SAND)],
-                  bordercolor=[("disabled", SAND), ("focus", FOAM)], lightcolor=[("disabled", DEEP), ("focus", FOAM)],
-                  darkcolor=[("disabled", DEEP), ("focus", FOAM)])
+                  foreground=[("disabled", MUTED)],
+                  indicatorbackground=[("disabled", SAND_DEEP), ("selected", SUN), ("active", SAND)])
+        style.configure("Footer.TFrame", background=SAND)
+        style.configure("Status.TLabel", background=SAND, foreground=MUTED, font=(self.family, 9, "bold"))
+        style.configure("Ready.TLabel", background=SAND, foreground=LAGOON_DEEP, font=(self.family, 9, "bold"))
+        style.configure("Play.TButton", background=CORAL, foreground=INK, padding=(26, 4), relief="solid",
+                        borderwidth=2, bordercolor=INK, font=action, focuscolor=INK)
+        style.map("Play.TButton", background=[("disabled", SAND_DEEP), ("pressed", INK), ("active", SUN)],
+                  foreground=[("disabled", MUTED), ("pressed", FOAM)],
+                  bordercolor=[("disabled", MUTED), ("focus", INK)])
 
     def choices(self, parent: ttk.Frame, labels: dict[str, str], variable: tk.StringVar) -> dict[str, ttk.Radiobutton]:
         row = ttk.Frame(parent)

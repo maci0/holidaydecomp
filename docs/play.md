@@ -8,7 +8,7 @@ Downloads are on the [releases page](https://github.com/maci0/holidaydecomp/rele
 
 ### Windows
 
-Place `HolidayIslandLauncher.exe` in a new writable folder (e.g. `C:\Games\Holiday Island`) and launch it; games, saves and settings stay there. Because it is unsigned, on SmartScreen click **More info** then **Run anyway**. Tested on Windows 10 and 11.
+Place `HolidayIslandLauncher.exe` in a new writable folder (e.g. `C:\Games\Holiday Island`) and launch it; games and saves stay there. The launcher remembers your games and settings, also when you start a newer download from another folder. Because it is unsigned, on SmartScreen click **More info** then **Run anyway**. Tested on Windows 10 and 11.
 
 ### Linux
 
@@ -31,31 +31,33 @@ flatpak uninstall --user --delete-data io.github.maci0.HolidayIsland
 
 ## Install the game
 
-![First start: choose an ISO image or download the free assets](play/first-start.png)
+![First start: the original game or the free version](play/first-start.png)
 
-First start offers two options, returning to **Play** afterward:
+First start offers two games. One click installs the chosen one and starts it:
 
-- **Download the free assets**: fetches 540 MB of replacement graphics, movies, sounds, speech and texts (English and German).
-- **Choose the ISO image** / **CD drive or folder**: installs from a German or English retail CD/ISO in that CD's language.
+- **The original game**: from a German or English retail CD or its ISO image, in that CD's language. The launcher finds an inserted CD and an image in `Downloads` by itself; **ISO image...** and **CD or folder...** show it another place.
+- **The free version**: replacement graphics, movies, sounds, speech and texts (English and German). **Download and play** fetches 540 MB first.
 
-Without a CD, **Find an ISO on archive.org** opens the corresponding page:
+Without a CD, **archive.org...** opens the page of the English or German one in your browser:
 
 | CD | Page | Size |
 | --- | --- | --- |
 | English | [Holiday Island ISO](https://archive.org/details/holiday_island_iso_eng) | 347 MB |
 | German | [Holiday Island (1996, Bomico)](https://archive.org/details/Holiday_Island_1996_Bomico_DE) | 210 MB |
 
-Download the `.iso` and select it in the launcher. These third-party uploads are copyrighted; verify local legality.
+Download the `.iso`. The launcher looks in `Downloads` when you return to it; otherwise select the file there. These third-party uploads are copyrighted; verify local legality.
 
-**Mix original and free assets** picks sources per asset type (e.g. original graphics with free speech); see [launcher sources](../launcher/README.md#install).
+![A mix of original and free files, ready to play](play/ready.png)
 
-To add games later, open **Install**: it lists detected CDs, images and free assets, with archive.org or download buttons beside missing ones.
+From then on the launcher opens ready to play: click **Play** or press Enter (a click skips the opening movies).
 
-![The Install page with the free assets installed and both CDs missing](play/install.png)
+**Original**, **Free** and **Mix** choose the files to play with; **Mix** has a choice for every type, such as original movies with free graphics. If you have that game already, the launcher switches to it. If not, **Play** installs it first, in a folder of its own, and then starts it. **Cancel** stops the installation. Your other games and their saves stay as they are. If a CD or the free files are missing, the page says so and asks for them.
 
-![The game is ready to play](play/ready.png)
+**Settings** has the window size, the size of menus and map, and the frame limit.
 
-**Play** shows the chosen game's data and languages; click **Play** (click skips opening movies). Configure window size, interface scale and map scale on **Settings**.
+You need **Install** only to choose the sources or the target folder yourself; see [launcher sources](../launcher/README.md#install).
+
+![The Install page with an English CD in drive D:, the free version and a mix of both](play/install.png)
 
 ## Play on a LAN
 
@@ -63,11 +65,11 @@ Requires two computers on the same network with the launcher (ideally the same r
 
 1. **Both:** open **Multiplayer**, enter a name and select an installed game.
 2. **Host:** select **Open a lobby**.
-3. **Guest:** pick the lobby and select **Join the selected lobby** (searches all host networks for a few seconds). If empty, enter the host's displayed address and select **Join**.
+3. **Guest:** select **Join** beside the lobby (the search takes a few seconds). If the list stays empty, enter the host's displayed address and select **Join**.
 
-   ![The guest selects Anna's lobby](play/find-lobby.png)
+   ![The guest joins Anna's lobby](play/find-lobby.png)
 
-4. **Guest:** select **I am ready** (chat works while waiting).
+4. **Guest:** select **I am ready** (**Not ready** takes it back; chat works while waiting).
 5. **Host:** select **Start the game**.
 
    ![Both players are ready in the lobby](play/lobby.png)
@@ -90,9 +92,9 @@ Only the host saves (**Save LAN game** or Ctrl+S). Richer company in January 205
 
 Connects two remote computers with no account or open port by downloading Tailscale's [tailcat](https://github.com/tailscale/tailcat) (7 MB) from GitHub on first use.
 
-1. **Both:** open **Multiplayer**, enter a name and enable **Play over the internet**.
+1. **Both:** open **Multiplayer**, enter a name and choose **Internet** instead of **This network**.
 
-   ![The Multiplayer page with Play over the internet selected](play/internet.png)
+   ![The Multiplayer page with Internet selected](play/internet.png)
 
 2. **Host:** select **Open a lobby**, then **Copy the invite code** and send it privately to the guest.
 3. **Guest:** paste the code and select **Join**.
@@ -104,7 +106,7 @@ Keep invite codes private: anyone with the code can join until the host leaves (
 
 On a LAN:
 
-- **Host:** allow Windows Firewall prompts for both launcher and game (**Allow access**, keeping default checkboxes). To edit later, open **Allow an app through Windows Firewall** in Start and check `launcher` and `holiday32hd`.
+- **Host:** allow Windows Firewall prompts for both launcher and game (**Allow access**, keeping default checkboxes). To edit later, open **Allow an app through Windows Firewall** in Start and check the entries of the launcher and of `HOLIDAYPLUS`.
 - Other firewalls (host only; guest needs no open port): allow TCP 17492, TCP 17493 and UDP 17493. firewalld: `sudo firewall-cmd --add-port=17492-17493/tcp --add-port=17493/udp`; ufw: `sudo ufw allow 17492:17493/tcp` and `sudo ufw allow 17493/udp`.
 - Avoid guest Wi-Fi with client isolation.
 - With multiple host addresses, pick the one matching the guest's prefix (often `192.168.`).
