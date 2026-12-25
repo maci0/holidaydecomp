@@ -561,14 +561,20 @@ begin
   Pen.Turn := Place;
 end;
 
+{ The nearest place between two pixels, for the edges of the paper: at an odd zoom the scene would shine through them. }
+function Whole(Units: Double): Double;
+begin
+  Result := Round(Units * Zoom) / Zoom;
+end;
+
 { The tabs stand on its upper corners. The wide pass goes on to the right of them. }
 procedure TopCorners(W: Double);
 const
   Corner = 4;
 begin
-  Pen.Move(PassLeft, PassTop);
-  if W <= NarrowPass then Pen.Line(PassLeft + W, PassTop)
-  else Pen.Arc(PassLeft + W - Corner, PassTop + Corner, Corner, -90, 0);
+  Pen.Move(Whole(PassLeft), Whole(PassTop));
+  if W <= NarrowPass then Pen.Line(Whole(PassLeft + W), Whole(PassTop))
+  else Pen.Arc(Whole(PassLeft + W) - Corner, Whole(PassTop) + Corner, Corner, -90, 0);
 end;
 
 procedure BodyShape(W: Double);
@@ -576,9 +582,9 @@ begin
   Pen.Clear;
   Pen.Turn := Scaled(Zoom);
   TopCorners(W);
-  Pen.Arc(PassLeft + W, Perforation, Notch, -90, -180);
-  TornEdge(W, Perforation, 1);
-  Pen.Arc(PassLeft, Perforation, Notch, 0, -90);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -90, -180);
+  TornEdge(W, Whole(Perforation), 1);
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 0, -90);
   Pen.Close;
   Pen.Turn := NoTurn;
 end;
@@ -588,12 +594,12 @@ procedure StubShape(W: Double);
 const
   Corner = 4;
 begin
-  Pen.Move(PassLeft + Notch, Perforation);
-  TornEdge(W, Perforation, -1);
-  Pen.Arc(PassLeft + W, Perforation, Notch, 180, 90);
-  Pen.Arc(PassLeft + W - Corner, PassBottom - Corner, Corner, 0, 90);
-  Pen.Arc(PassLeft + Corner, PassBottom - Corner, Corner, 90, 180);
-  Pen.Arc(PassLeft, Perforation, Notch, 90, 0);
+  Pen.Move(Whole(PassLeft) + Notch, Whole(Perforation));
+  TornEdge(W, Whole(Perforation), -1);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, 180, 90);
+  Pen.Arc(Whole(PassLeft + W) - Corner, Whole(PassBottom) - Corner, Corner, 0, 90);
+  Pen.Arc(Whole(PassLeft) + Corner, Whole(PassBottom) - Corner, Corner, 90, 180);
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 90, 0);
   Pen.Close;
 end;
 
@@ -609,15 +615,15 @@ begin
   Pen.Turn.Y := ShadowDrop * Zoom;
   { The shadows of both parts are one, so that they do not add up. }
   TopCorners(W);
-  Pen.Arc(PassLeft + W, Perforation, Notch, -90, -180);
+  Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -90, -180);
   if not Torn then
   begin
-    Pen.Arc(PassLeft + W, Perforation, Notch, -180, -270);
-    Pen.Arc(PassLeft + W - 4, PassBottom - 4, 4, 0, 90);
-    Pen.Arc(PassLeft + 4, PassBottom - 4, 4, 90, 180);
-    Pen.Arc(PassLeft, Perforation, Notch, 90, 0);
+    Pen.Arc(Whole(PassLeft + W), Whole(Perforation), Notch, -180, -270);
+    Pen.Arc(Whole(PassLeft + W) - 4, Whole(PassBottom) - 4, 4, 0, 90);
+    Pen.Arc(Whole(PassLeft) + 4, Whole(PassBottom) - 4, 4, 90, 180);
+    Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 90, 0);
   end;
-  Pen.Arc(PassLeft, Perforation, Notch, 0, -90);
+  Pen.Arc(Whole(PassLeft), Whole(Perforation), Notch, 0, -90);
   Pen.Close;
   Pen.Draw(Sheet, ikInk, ShadowAlpha);
   if not Torn then
@@ -1015,10 +1021,10 @@ begin
       begin
         Pen.Clear;
         Pen.Turn := Scaled(Zoom);
-        Pen.Move(X, Y + H);
+        Pen.Move(X, Whole(Y + H));
         Pen.Arc(X + 4, Y + 4, 4, 180, 270);
         Pen.Arc(X + W - 4, Y + 4, 4, -90, 0);
-        Pen.Line(X + W, Y + H);
+        Pen.Line(X + W, Whole(Y + H));
         Pen.Close;
         Pen.Turn := NoTurn;
         Fill := ikDeep;
@@ -1093,7 +1099,9 @@ begin
           if (FDetail <> '') and (Wide > 50) then
           begin
             Second := Fitting(tsSmall, FDetail, Wide, True);
-            PrintLine(Desk, tsSmall, ikSoft, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
+            { Half a folder's name helps nobody. }
+            if ExtractFileName(Second) = ExtractFileName(FDetail) then
+              PrintLine(Desk, tsSmall, ikSoft, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
           end;
           if Enabled then
           begin
