@@ -139,11 +139,7 @@ procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
 
 implementation
 
-{$IFDEF ENGLISH}
-uses {$IFDEF PLUS}HDVIEW, {$ENDIF}WINPROCS{$IFDEF WIN32}, Forms, SysUtils{$ENDIF};
-{$ELSE}
 uses {$IFDEF PLUS}HDVIEW, {$ENDIF}WinProcs{$IFDEF WIN32}, Forms, SysUtils{$ENDIF};
-{$ENDIF}
 
 {$IFDEF WIN32}
 { Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
