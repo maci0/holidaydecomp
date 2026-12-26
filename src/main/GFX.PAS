@@ -160,7 +160,7 @@ function MaxInt32(Left, Right: LongInt): LongInt;
 function MinInt32(Left, Right: LongInt): LongInt;
 function SquareInt32(Value: LongInt): LongInt;
 function AbsDifference32(Left, Right: LongInt): LongInt;
-function FormatGroupedNumberString(S: string): string;
+function FormatGroupedNumberString(Digits: string): string;
 function FormatScaledInteger(Value: LongInt): string;
 function FormatScaledHundredths(Value: LongInt): string;
 procedure CacheBitmapCanvasHandles;
@@ -190,9 +190,9 @@ function ActsForGuest: Boolean;
 procedure HoldInfoText;
 procedure DrawHeldInfoText;
 {$ENDIF}
-procedure DrawSignedInfoText(S: string);
-procedure DrawRightInfoText(S: string);
-procedure DrawStatusText(S: string);
+procedure DrawSignedInfoText(Text: string);
+procedure DrawRightInfoText(Text: string);
+procedure DrawStatusText(Text: string);
 procedure ShowStatusMessage(MessageIndex: Word);
 procedure ShowTileStatusMessage(TileY, TileX: Word);
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
@@ -779,7 +779,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060fdd }
-function FormatGroupedNumberString(S: string): string;
+function FormatGroupedNumberString(Digits: string): string;
 var
   SeparatorIndex, SignLength: Integer;
   GroupSep: Char;
@@ -790,22 +790,22 @@ begin
   else
     GroupSep := ',';
   end;
-  SeparatorIndex := Length(S) - 2;
-  if S[1] = '-' then
+  SeparatorIndex := Length(Digits) - 2;
+  if Digits[1] = '-' then
     SignLength := 1
   else
     SignLength := 0;
   while SignLength + 2 <= SeparatorIndex do
   begin
-    Insert(GroupSep, S, SeparatorIndex);
+    Insert(GroupSep, Digits, SeparatorIndex);
     SeparatorIndex := SeparatorIndex - 3;
   end;
-  FormatGroupedNumberString := S;
+  FormatGroupedNumberString := Digits;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x0006108b }
-function FormatHundredthsString(S: string): string;
+function FormatHundredthsString(Digits: string): string;
 var
   SeparatorIndex, SignLength: Integer;
   DecimalSep, GroupSep: Char;
@@ -825,21 +825,21 @@ begin
     DecimalSep := '.';
     GroupSep := ',';
   end;
-  if S[1] = '-' then
+  if Digits[1] = '-' then
     SignLength := 1
   else
     SignLength := 0;
-  while Length(S) - SignLength < 3 do
-    Insert('0', S, SignLength + 1);
-  SeparatorIndex := Length(S) - 1;
-  Insert(DecimalSep, S, SeparatorIndex);
+  while Length(Digits) - SignLength < 3 do
+    Insert('0', Digits, SignLength + 1);
+  SeparatorIndex := Length(Digits) - 1;
+  Insert(DecimalSep, Digits, SeparatorIndex);
   SeparatorIndex := SeparatorIndex - 5;
   while SignLength + 2 <= SeparatorIndex do
   begin
-    Insert(GroupSep, S, SeparatorIndex);
+    Insert(GroupSep, Digits, SeparatorIndex);
     SeparatorIndex := SeparatorIndex - 3;
   end;
-  FormatHundredthsString := S;
+  FormatHundredthsString := Digits;
 end;
 {$F+}
 
@@ -1213,27 +1213,27 @@ end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00062211 }
-procedure DrawSignedInfoText(S: string);
+procedure DrawSignedInfoText(Text: string);
 begin
 {$IFDEF PLUS}
   if ActsForGuest then Exit;
   if HoldsInfoText then
   begin
-    HeldInfoText := S;
+    HeldInfoText := Text;
     Exit;
   end;
 {$ENDIF}
   RestoreInfoImageStrip(0, 152);
-  if S[1] = '-' then
+  if Text[1] = '-' then
     {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
-      11, 4, 1, 120, 1, TextAlignRight, S)
+      11, 4, 1, 120, 1, TextAlignRight, Text)
   else
     {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
-      10, 4, 1, 120, 1, TextAlignRight, S);
+      10, 4, 1, 120, 1, TextAlignRight, Text);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
-procedure DrawRightInfoText(S: string);
+procedure DrawRightInfoText(Text: string);
 {$IFDEF PLUS}
 var
   Strip: TImage;
@@ -1244,21 +1244,21 @@ begin
   Strip := MainScreenForm.InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
-  DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, TextAlignRight, S);
+  DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, TextAlignRight, Text);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
-  DrawBitmapText(MainScreenForm.InfoImage, 10, 450, 1, 182, 1, TextAlignRight, S);
+  DrawBitmapText(MainScreenForm.InfoImage, 10, 450, 1, 182, 1, TextAlignRight, Text);
 {$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000622de }
-procedure DrawStatusText(S: string);
+procedure DrawStatusText(Text: string);
 begin
 {$IFDEF PLUS}
   Inc(StatusTextCount);
   if ActsForGuest then
   begin
-    LanCompanyStatus := S;
+    LanCompanyStatus := Text;
     LanCompanyStatusCode := 0;
     LanCompanyStatusTileX := 0;
     LanCompanyStatusTileY := 0;
@@ -1268,7 +1268,7 @@ begin
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
   {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.Statusimage,
-    11, 2, 0, 200, 1, TextAlignCenter, S);
+    11, 2, 0, 200, 1, TextAlignCenter, Text);
 end;
 
 { ADDRESS: MAIN 0x0006232d }

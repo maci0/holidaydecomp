@@ -143,7 +143,7 @@ type
   PTerrainTransitions = ^TTerrainTransitions;
   TActorRuntimeStateView = packed record
     case Byte of
-      0: (TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
+      0: (TileX, TileY: Word; PixelOffsetX, PixelOffsetY: SmallInt; KindSpecificSelector, SpriteIndex: Word;
         ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
         { UnusedSlotFlag is set during actor setup and cleared during drawing; no direct reads are recovered. }
         UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;

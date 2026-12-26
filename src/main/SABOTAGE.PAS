@@ -590,74 +590,74 @@ end;
 { ADDRESS: MAIN 0x00053d25 }
 procedure TryConstructionForMapTool9;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d2f }
 procedure TryConstructionForMapTool10;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d39 }
 procedure TryConstructionForMapTool11;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d43 }
 procedure TryConstructionForMapTool12;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d4d }
 procedure TryConstructionForMapTool13;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d57 }
 procedure TryConstructionForMapTool14;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d61 }
 procedure TryConstructionForMapTool15;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d6b }
 procedure TryConstructionForMapTool17;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d75 }
 procedure TryConstructionForMapTool18;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d7f }
 procedure TryConstructionForMapTool19;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d89 }
 procedure TryConstructionForMapTool20;
 begin
-  TryConstructionAtCursor(1);
+  TryConstructionAtCursor(DATEN.ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
 begin
   BAUMENU.UpdateHoveredMapTile;
-  SOUND.RequestSabotageAtTile(1, SelectionState.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
+  SOUND.RequestSabotageAtTile(DATEN.ActiveCompany, SelectionState.SelectedSabotageItem, MAP.HoveredTileY, MAP.HoveredTileX);
 end;
 {$F+}
 
@@ -665,9 +665,9 @@ end;
 procedure ApplySelectedMapTool;
 begin
   case MAP.ActiveMapToolMode of
-    MapToolRaiseTerrain: TryRaiseTerrainAtCursor(1);
-    MapToolLowerTerrain: TryLowerTerrainAtCursor(1);
-    MapToolDemolish: DemolishAtCursor(1);
+    MapToolRaiseTerrain: TryRaiseTerrainAtCursor(DATEN.ActiveCompany);
+    MapToolLowerTerrain: TryLowerTerrainAtCursor(DATEN.ActiveCompany);
+    MapToolDemolish: DemolishAtCursor(DATEN.ActiveCompany);
     9: TryConstructionForMapTool9;
     10: TryConstructionForMapTool10;
     11: TryConstructionForMapTool11;

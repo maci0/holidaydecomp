@@ -18,8 +18,8 @@ type
   end;
   PAnimationMapWindowView = ^TAnimationMapWindowView;
   TSignedActorSlotView = packed record
-    TileX, TileY: SmallInt;
-    PixelOffsetX, PixelOffsetY, KindSpecificSelector: Word;
+    TileX, TileY, PixelOffsetX, PixelOffsetY: SmallInt;
+    KindSpecificSelector: Word;
     case Boolean of
       False: (SpriteIndex: Word; ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
         UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
@@ -189,7 +189,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00110025 }
 procedure AssignActorSlotFields(ActorIndex: Word;
-  TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
+  TileX, TileY: Word; PixelOffsetX, PixelOffsetY: SmallInt; KindSpecificSelector, SpriteIndex: Word;
   UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, ActorKind: Byte;
   KindSpecificState: Word;
   KindSpecificValue: LongInt;
@@ -369,7 +369,7 @@ begin
                 SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X);
                 SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
                 Slots^[ActorIndex].PixelOffsetX := 34;
-                Slots^[ActorIndex].PixelOffsetY := Word(-13);
+                Slots^[ActorIndex].PixelOffsetY := -13;
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
@@ -386,7 +386,7 @@ begin
                 SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X);
                 SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
                 Slots^[ActorIndex].PixelOffsetX := 6;
-                Slots^[ActorIndex].PixelOffsetY := Word(-11);
+                Slots^[ActorIndex].PixelOffsetY := -11;
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
@@ -403,7 +403,7 @@ begin
                 SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X);
                 SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
                 Slots^[ActorIndex].PixelOffsetX := 50;
-                Slots^[ActorIndex].PixelOffsetY := Word(-7);
+                Slots^[ActorIndex].PixelOffsetY := -7;
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
@@ -420,7 +420,7 @@ begin
                 SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X);
                 SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
                 Slots^[ActorIndex].PixelOffsetX := 55;
-                Slots^[ActorIndex].PixelOffsetY := Word(-39);
+                Slots^[ActorIndex].PixelOffsetY := -39;
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
@@ -436,8 +436,8 @@ begin
                 Slots^[ActorIndex].Kind := Byte(Kind);
                 SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X);
                 SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
-                Slots^[ActorIndex].PixelOffsetX := Word(-36);
-                Slots^[ActorIndex].PixelOffsetY := Word(-33);
+                Slots^[ActorIndex].PixelOffsetX := -36;
+                Slots^[ActorIndex].PixelOffsetY := -33;
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
@@ -452,7 +452,7 @@ begin
                 SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X);
                 SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
                 Slots^[ActorIndex].PixelOffsetX := 9;
-                Slots^[ActorIndex].PixelOffsetY := Word(-8);
+                Slots^[ActorIndex].PixelOffsetY := -8;
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
@@ -535,7 +535,7 @@ begin
               end;
             MAP.ConstructionSiteActorKind:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 6, Word(-4), 0, 339, 1, 0, 1, Byte(Kind), 0, 20, 0, 0, 0,
+                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 6, -4, 0, 339, 1, 0, 1, Byte(Kind), 0, 20, 0, 0, 0,
                   0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   case Random(5) of
@@ -560,14 +560,14 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 19, Word(-2), 0, 438, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 19, -2, 0, 438, 1, 0, 1, Byte(Kind), 0,
                   9, 0, 0, 0, 0, 0);
               end;
             50:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 24, Word(-22), 0, 447, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 24, -22, 0, 447, 1, 0, 1, Byte(Kind), 0,
                   7, 0, 0, 0, 0, 0);
               end;
             51:
@@ -580,7 +580,7 @@ begin
                   Maps.StructureOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
                     Integer(Origin.Y),
                   26,
-                  Word(-7),
+                  -7,
                   0,
                   454,
                   1,
@@ -599,12 +599,12 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), Word(-29), Word(-34), 0, 461, 1, 0, 1,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), -29, -34, 0, 461, 1, 0, 1,
                   Byte(Kind), 0, 17, 0, 0, 0, 0, 0);
               end;
             53:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, Word(-1), 12, 0,
+                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, -1, 12, 0,
                   Maps.FacingSpriteBases[DATEN.MapFacing, Kind], 1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount,
                   4, 0, 0, 0);
                 OBJEKT.UpdateActorNegativeYOffsets(ActorIndex);
@@ -637,7 +637,7 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), Word(-16), Word(-29), 0, 502, 1, 0, 1,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), -16, -29, 0, 502, 1, 0, 1,
                   Byte(Kind), 0, 20, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundDisco);
@@ -646,21 +646,21 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 8, Word(-89), 0, 504, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 8, -89, 0, 504, 1, 0, 1, Byte(Kind), 0,
                   20, 0, 0, 0, 0, 0);
               end;
             61:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 7, Word(-15), 0, 514, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 7, -15, 0, 514, 1, 0, 1, Byte(Kind), 0,
                   20, 0, 0, 0, 0, 0);
               end;
             62:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 2].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 2].Y + Integer(Origin.Y), 54, Word(-33), 0, 524, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 2].Y + Integer(Origin.Y), 54, -33, 0, 524, 1, 0, 1, Byte(Kind), 0,
                   18, 0, 0, 0, 0, 0);
               end;
             63:
@@ -711,14 +711,14 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 2, Word(-35), 0, 583, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 2, -35, 0, 583, 1, 0, 1, Byte(Kind), 0,
                   100, 0, 0, 0, 0, 0);
               end;
             69:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 16, Word(-7), 0, 593, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 16, -7, 0, 593, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
               end;
             71:
@@ -734,7 +734,7 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), Word(-8), Word(-4), 0, 613, 1, 0, 1,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), -8, -4, 0, 613, 1, 0, 1,
                   Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundGolfPutt);
@@ -743,7 +743,7 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 49, Word(-9), 0, 623, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 49, -9, 0, 623, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundGolfPutt);
@@ -770,7 +770,7 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 10, Word(-12), 0, 653, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 10, -12, 0, 653, 1, 0, 1, Byte(Kind), 0,
                   10, 0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundGolfPutt);
@@ -779,14 +779,14 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, Word(-55), 0, 663, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, -55, 0, 663, 1, 0, 1, Byte(Kind), 0,
                   60, 0, 0, 0, 0, 0);
               end;
             78:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 64, Word(-23), 0, 673, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 64, -23, 0, 673, 1, 0, 1, Byte(Kind), 0,
                   60, 0, 0, 0, 0, 0);
               end;
             79:
@@ -800,7 +800,7 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, Word(-23), 0, 663, 1, 0, 1, Byte(Kind), 0,
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, -23, 0, 663, 1, 0, 1, Byte(Kind), 0,
                   60, 0, 0, 0, 0, 0);
               end;
           end;
@@ -929,7 +929,7 @@ begin
           Slots^[ActorIndex].Position :=
             OBJEKT.GetNearestMapCorner(Slots^[ActorIndex].SpawnTargetPosition);
           Slots^[ActorIndex].PixelOffsetX := 0;
-          Slots^[ActorIndex].PixelOffsetY := Word(-5);
+          Slots^[ActorIndex].PixelOffsetY := -5;
           Slots^[ActorIndex].UnusedSlotFlag := 1;
           Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
           Slots^[ActorIndex].Visible := 1;
