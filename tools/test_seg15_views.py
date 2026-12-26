@@ -109,6 +109,8 @@ class Seg15ViewTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start)]
         self.assertIn("DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag]", body)
         self.assertIn("DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]", body)
-        self.assertIn("array[1..8] of LongInt absolute MAP.ActorLedgerAndWaveStorage", body)
+        self.assertIn("TBalances = array[1..8] of LongInt;", source)
+        self.assertIn("Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;", source)
+        self.assertIn("Balances[Actor]", body)
         balance = next(decompile.engine().disasm(native.segments[15].at(0x01B5, 4), 0x01B5))
         self.assertEqual(0x6F30 - 4, balance.disp)

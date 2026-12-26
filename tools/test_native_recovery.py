@@ -7965,13 +7965,13 @@ class NativeRecoveryTest(unittest.TestCase):
         decl, body = next(row for row in _segment_routines(9)
                             if row[0].startswith('function IsMonitorControlHit('))
         self.assertIn('Region: ShortInt): Boolean;', decl)
-        self.assertIn('Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;', body)
         shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
+        self.assertIn('Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;', shared)
         self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;\n'
                       '  TSharedMonitorControlBounds = packed record\n'
                       '    LeadingTableBytes: array[0..81] of Byte;\n'
                       '    Regions: array[0..6] of TSharedMonitorBounds;\n', shared)
-        self.assertIn('absolute KOMPASS.Data1A00_0000;', body)
+        self.assertIn('Bounds.Regions[Region].MinX', body)
         self.assertLessEqual(82 + 7 * 8, 142)
 
 
