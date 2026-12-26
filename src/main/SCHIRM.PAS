@@ -160,6 +160,7 @@ uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
 var
   MainScreenForm: THauptschirm absolute MAP.MainScreenFormPtr;
   OverviewMapForm: TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -968,8 +969,6 @@ end;
 
 { ADDRESS: MAIN 0x00041b8e }
 procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   TitleDoubleClick := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(DragOffset);
@@ -986,7 +985,6 @@ end;
 procedure THauptschirm.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if ssLeft in Shift then
   begin

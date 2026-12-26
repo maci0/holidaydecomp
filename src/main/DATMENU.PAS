@@ -104,6 +104,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOU
 var
   FileMenuForm: TDateimenue absolute MAP.FileMenuStorage;
   FileMenuBounds: TFileMenuBoundsRows absolute FileEndMenuBoundsBytes;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 { ADDRESS: MAIN 0x00080180 }
 procedure TFileList.Activate;
@@ -293,8 +294,6 @@ begin
 end;
 
 procedure HandleGermanRetailFileMenuMouseDown(Window: TDateimenue; X, Y: Integer);
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if IsFileMenuRegionHit(X, Y, 1) then
   begin
@@ -559,8 +558,6 @@ end;
 { ADDRESS: ENGLISH 0x0008077e }
 { ADDRESS: MAIN 0x0008073c }
 procedure TDateimenue.DateimenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
 {$IFDEF ENGLISH}{$IFDEF WIN32}
   if MAP.GermanRetailMedia then
@@ -676,7 +673,6 @@ end;
 procedure TDateimenue.DateimenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if MAP.FileMenuState.PressedRegion = 2 then
     if ssLeft in Shift then

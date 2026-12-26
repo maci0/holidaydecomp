@@ -145,6 +145,9 @@ uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL,
   MAP;
 {$ENDIF}
 
+var
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
+
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x0003015f }
 procedure TBaumenue.ResetBuildMode14Scroll;
@@ -163,8 +166,6 @@ end;
 
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
   begin
@@ -234,7 +235,6 @@ end;
 procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if PressedControl = 2 then
     if ssLeft in Shift then

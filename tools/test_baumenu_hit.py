@@ -108,6 +108,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "var ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,DATEN;\n"
             + "const ChoiceRowHeight=15;\n"
+            + "var DragOffset: TPoint absolute MAP.WindowDragOffset;\n"
             + "procedure TBaumenue.DrawSelectedBuildingDetails;begin end;\n"
             + "procedure TBaumenue.LoadBuildMenuCaptionsAndBounds;begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"

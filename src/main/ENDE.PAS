@@ -64,6 +64,7 @@ var
   FileEndMenuBoundsBytes: array[0..DATEN.EndMenuBoundsOffset + SizeOf(TEndMenuBoundsRows) - 1] of Byte;
 {$ENDIF}
   EndMenuBounds: TFileAndEndMenuBounds absolute FileEndMenuBoundsBytes;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
@@ -171,8 +172,6 @@ end;
 
 { ADDRESS: MAIN 0x000437dd }
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
     if PointInEndMenuRegion(X, Y, 1) then
@@ -210,7 +209,6 @@ end;
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
