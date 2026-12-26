@@ -438,8 +438,47 @@ begin
   WriteLn('LAN save envelope, victory rules and state coding passed.');
 end;
 
+procedure CheckExtremeSignedValues;
+const
+  Samples: array[0..5] of Integer = (0, -2147483647 - 1, 2147483647, -1, 1, -2147483647);
+var
+  Sender, Receiver: TLanCoder;
+  Figures: TLanFigures;
+  Tick: TLanTick;
+  Body: AnsiString;
+  I: Integer;
+begin
+  Sender := TLanCoder.Create;
+  Receiver := TLanCoder.Create;
+  try
+    FillChar(Figures, SizeOf(Figures), 0);
+    FillChar(Tick, SizeOf(Tick), 0);
+    Figures.Count := 1;
+    Figures.Items[0].Kind := 1;
+    Sender.StartEncoding;
+    for I := Low(Samples) to High(Samples) do
+    begin
+      Figures.Items[0].Value := Samples[I];
+      Sender.CodeTick(@Figures, Tick);
+    end;
+    Body := Sender.FinishEncoding;
+    Receiver.StartDecoding(Body);
+    for I := Low(Samples) to High(Samples) do
+    begin
+      Require(Receiver.CodeTick(nil, Tick), 'Extreme signed tick decoded');
+      Require((Receiver.Figures^.Count = 1) and (Receiver.Figures^.Items[0].Value = Samples[I]),
+        'Extreme signed value preserved: ' + IntToStr(Samples[I]));
+    end;
+    Receiver.FinishDecoding;
+  finally
+    Receiver.Free;
+    Sender.Free;
+  end;
+end;
+
 begin
   try
+    CheckExtremeSignedValues;
     CheckAll;
   except
     on E: Exception do

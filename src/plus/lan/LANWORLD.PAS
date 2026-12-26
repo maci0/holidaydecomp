@@ -915,7 +915,9 @@ begin
       if (Count > 120) or (First >= 120) or (MaxValue < MinValue) then Exit;
       for Series := 1 to Header^.CompanyCount do
         for Sample := 0 to Integer(Count) - 1 do
-          if (Rows[(First + Sample) mod 120, Series] < MinValue) or
+          { Graph 5 (ratings) keeps MinValue = 1 from init even when a company's rating drops to 0. }
+          if ((I = 5) and (MinValue > 0) and (Rows[(First + Sample) mod 120, Series] < 0)) or
+            (((I <> 5) or (MinValue <= 0)) and (Rows[(First + Sample) mod 120, Series] < MinValue)) or
             (Rows[(First + Sample) mod 120, Series] > MaxValue) then Exit;
     end;
   { The host chose what the guest plays. }

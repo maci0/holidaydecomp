@@ -276,8 +276,6 @@ end;
 
 { ADDRESS: MAIN 0x0009077a }
 procedure CloseNewsMonitor;
-var
-  Main: TForm absolute MAP.MainScreenFormPtr;
 begin
   if TV.Visible then
   begin
@@ -405,7 +403,7 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+          Main.RecenterMainMapViewport(
             Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
@@ -429,7 +427,7 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+          Main.RecenterMainMapViewport(
             Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
@@ -453,7 +451,7 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+          Main.RecenterMainMapViewport(
             Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
@@ -477,7 +475,7 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+          Main.RecenterMainMapViewport(
             Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
@@ -672,17 +670,17 @@ begin
     if MAP.NewsCenterOnEvent = 1 then
     begin
       MAP.NewsCenterOnEvent := 0;
-      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+      Main.RecenterMainMapViewport(
         Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY);
-      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+      Main.Hauptbild.Refresh;
       PlaySoundEffect(SoundButtonLow);
     end
     else
     begin
       MAP.NewsCenterOnEvent := 1;
-      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+      Main.RecenterMainMapViewport(
         Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
-      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+      Main.Hauptbild.Refresh;
       PlaySoundEffect(SoundButtonLow);
     end;
   end;
@@ -906,7 +904,7 @@ begin
     { DOS ignored the blanks before some extensions; Win32 looks for them. }
     while Pos(' .', Line) > 0 do Delete(Line, Pos(' .', Line), 1);
 {$ENDIF}
-    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Image := Line;
+    MediaNames^[EntryIndex].Image := Line;
   end;
   Close(DataFile);
   Assign(DataFile, MAP.GameDataDirectory + 'filmname.dat');
@@ -914,7 +912,7 @@ begin
   for EntryIndex := 0 to 89 do
   begin
     ReadLn(DataFile, Line);
-    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Video := Line;
+    MediaNames^[EntryIndex].Video := Line;
   end;
   Close(DataFile);
   Assign(DataFile, MAP.GameDataDirectory + 'sounname.dat');
@@ -922,7 +920,7 @@ begin
   for EntryIndex := 0 to 89 do
   begin
     ReadLn(DataFile, Line);
-    PSharedMonitorMediaNames(MAP.NewsMediaNamesPtr)^[EntryIndex].Sound := Line;
+    MediaNames^[EntryIndex].Sound := Line;
   end;
   Close(DataFile);
   for EntryIndex := 0 to 25 do
@@ -1078,18 +1076,18 @@ begin
           begin
             MAP.NewsCenterOnEvent := 0;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+            Main.RecenterMainMapViewport(
               Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY);
-            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+            Main.Hauptbild.Refresh;
             PlaySoundEffect(SoundButtonMid);
           end
           else
           begin
             MAP.NewsCenterOnEvent := 1;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RecenterMainMapViewport(
+            Main.RecenterMainMapViewport(
               Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
-            SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
+            Main.Hauptbild.Refresh;
             PlaySoundEffect(SoundButtonMid);
           end;
         end;
@@ -1349,7 +1347,7 @@ begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ReadStateHook(StateFile);
   ReadNewsMonitorState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.ReadStateHook(StateFile);
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ReadMainWindowState(StateFile);
+  Main.ReadMainWindowState(StateFile);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ReadStateHook(StateFile);
   WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
@@ -1366,8 +1364,21 @@ begin
       ActiveCompany := 1;
       LanCoop := Turn.Mode = SavedCoop;
       LanOutcome := Turn.Outcome;
+      if LanPlayerName <> '' then
+        LanNames[1] := LanPlayerName
+      else if LanCoop and (Pos(' & ', TileOwnerDisplayNames[1]) > 1) then
+        LanNames[1] := Copy(TileOwnerDisplayNames[1], 1, Pos(' & ', TileOwnerDisplayNames[1]) - 1)
+      else
+        LanNames[1] := Copy(TileOwnerDisplayNames[1], 1, SizeOf(LanNames[1]) - 1);
+      if LanCoop and (Pos(' & ', TileOwnerDisplayNames[1]) > 0) then
+        LanNames[2] := Copy(TileOwnerDisplayNames[1], Pos(' & ', TileOwnerDisplayNames[1]) + 3, SizeOf(LanNames[2]) - 1)
+      else if not LanCoop then
+        LanNames[2] := Copy(TileOwnerDisplayNames[2], 1, SizeOf(LanNames[2]) - 1)
+      else
+        LanNames[2] := '';
       GELDMENU.SelectLanFinanceCompany;
     end;
+    ACHIEVE.ResetBaseline;
   finally
     if not ForLan then
       {$I-}
@@ -1445,7 +1456,7 @@ begin
   {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile);
   WriteNewsMonitorState(StateFile);
   {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.WriteStateHook(StateFile);
-  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).WriteMainWindowState(StateFile);
+  Main.WriteMainWindowState(StateFile);
   {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile);
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);

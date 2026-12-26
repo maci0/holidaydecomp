@@ -8,10 +8,7 @@ interface
 uses GFX;
 
 type
-  TBuildCoordinate = packed record
-    X: SmallInt;
-    Y: SmallInt;
-  end;
+  TBuildCoordinate = GFX.TSignedMapPoint;
   TActorByteTable = array[2..384] of Byte;
   PActorByteTable = ^TActorByteTable;
   TBuildStepCounters = packed record

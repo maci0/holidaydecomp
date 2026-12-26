@@ -46,12 +46,12 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Running | poll |  | Running | Update the button and the connection sample. | `WasConnected = Connected` | `TLanGame.UpdateStateButton` | [`LANGAME.PAS:180`](../../../../src/plus/lan/LANGAME.PAS#L180) |
 | 1 | Running | state-button | `LanOutcome != 0` | Running | Show the end form once the match has an outcome. |  | `TForm.Show` | [`LANGAME.PAS:217`](../../../../src/plus/lan/LANGAME.PAS#L217) |
-| 2 | Running | guest-action | `NameAction` | Running | Take the guest's name, also after the match has ended. |  |  | [`LANGAME.PAS:547`](../../../../src/plus/lan/LANGAME.PAS#L547) |
-| 3 | Running | guest-action | `!NameAction && (!Connected \|\| Paused)` | Running | Ignore a command while the guest is gone or after the match has ended. |  |  | [`LANGAME.PAS:553`](../../../../src/plus/lan/LANGAME.PAS#L553) |
-| 4 | Running | guest-action | `!NameAction && Connected && !Paused` | Guest command | Keep the host player's pointer and act as the guest's company. | `ActiveCompany = LanCoop ? 1 : 2` | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:556`](../../../../src/plus/lan/LANGAME.PAS#L556) |
-| 5 | Guest command | automatic |  | Running | Act as company one again, also after a failure. | `ActiveCompany = 1` |  | [`LANGAME.PAS:563`](../../../../src/plus/lan/LANGAME.PAS#L563) |
-| 6 | Running | save |  | Saving | Open the save dialog. The game and the guest go on. |  | `TSaveDialog.Create` | [`LANGAME.PAS:227`](../../../../src/plus/lan/LANGAME.PAS#L227) |
-| 7 | Saving | save-return |  | Running | Free the dialog and clear the saving flag even after failure or cancellation. |  | `TSaveDialog.Free` | [`LANGAME.PAS:245`](../../../../src/plus/lan/LANGAME.PAS#L245) |
+| 2 | Running | guest-action | `NameAction` | Running | Take the guest's name, also after the match has ended. |  |  | [`LANGAME.PAS:550`](../../../../src/plus/lan/LANGAME.PAS#L550) |
+| 3 | Running | guest-action | `!NameAction && (!Connected \|\| Paused)` | Running | Ignore a command while the guest is gone or after the match has ended. |  |  | [`LANGAME.PAS:557`](../../../../src/plus/lan/LANGAME.PAS#L557) |
+| 4 | Running | guest-action | `!NameAction && Connected && !Paused` | Guest command | Keep the host player's pointer and act as the guest's company. | `ActiveCompany = LanCoop ? 1 : 2` | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/plus/lan/LANGAME.PAS#L560) |
+| 5 | Guest command | automatic |  | Running | Act as company one again, also after a failure. | `ActiveCompany = 1` |  | [`LANGAME.PAS:567`](../../../../src/plus/lan/LANGAME.PAS#L567) |
+| 6 | Running | save |  | Saving | Open the save dialog, invalidating the guest's turn while Saving is set. |  | `LANPLAY.InvalidateGuestTurn` `TSaveDialog.Create` | [`LANGAME.PAS:227`](../../../../src/plus/lan/LANGAME.PAS#L227) |
+| 7 | Saving | save-return |  | Running | Free the dialog, clear the saving flag, and re-publish state so the guest's turn resumes. |  | `TSaveDialog.Free` `LANPLAY.PublishSoon` | [`LANGAME.PAS:246`](../../../../src/plus/lan/LANGAME.PAS#L246) |
 
 ## Events
 
@@ -91,4 +91,4 @@ stateDiagram-v2
 ## Notes
 
 - Experimental atlas of the multiplayer source.
-- The guest always lets the host run the game. A saved match whose last turn belonged to company two, from 0.27.0 or earlier, continues like any other.
+- The guest lets the host run the game; while the host's Save LAN dialog is open (Saving = True), GuestMayAct returns False and TGameSide.Act ignores incoming actions until Saving clears. A saved match whose last turn belonged to company two, from 0.27.0 or earlier, continues like any other.

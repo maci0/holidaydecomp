@@ -173,6 +173,6 @@
   ],
   "notes": [
     "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:133). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
-    "Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared."
+    "Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1814) and DATEN.ArmTimedEvent (DATEN.PAS:1804) instead (SCHIRM.PAS:1293). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit."
   ]
 }

@@ -111,7 +111,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2092"
+      "src": "ABRECHNE.PAS:2093"
     },
     {
       "from": "idle",
@@ -132,7 +132,7 @@
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1687"
+      "src": "DATEN.PAS:1698"
     },
     {
       "from": "finance-window",
@@ -146,7 +146,7 @@
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:1951"
+      "src": "ABRECHNE.PAS:1952"
     },
     {
       "from": "finance-ledger",

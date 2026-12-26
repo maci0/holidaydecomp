@@ -69,16 +69,16 @@ stateDiagram-v2
 | 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:99`](../../../../src/main/HOLIDAY.DPR#L99) |
 | 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1301`](../../../../src/main/SCHIRM.PAS#L1301) |
 | 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1301`](../../../../src/main/SCHIRM.PAS#L1301) |
-| 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:819`](../../../../src/main/WORLDOBJ.PAS#L819) |
-| 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:819`](../../../../src/main/WORLDOBJ.PAS#L819) |
-| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2090`](../../../../src/main/ABRECHNE.PAS#L2090) |
-| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2090`](../../../../src/main/ABRECHNE.PAS#L2090) |
+| 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:820`](../../../../src/main/WORLDOBJ.PAS#L820) |
+| 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:820`](../../../../src/main/WORLDOBJ.PAS#L820) |
+| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2091`](../../../../src/main/ABRECHNE.PAS#L2091) |
+| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2091`](../../../../src/main/ABRECHNE.PAS#L2091) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:222`](../../../../src/main/WAVEFX.PAS#L222) |
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:222`](../../../../src/main/WAVEFX.PAS#L222) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/plus/lan/LANGAME.PAS#L577) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:577`](../../../../src/plus/lan/LANGAME.PAS#L577) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:581`](../../../../src/plus/lan/LANGAME.PAS#L581) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:581`](../../../../src/plus/lan/LANGAME.PAS#L581) |
 
 ## Events
 

@@ -54,8 +54,8 @@ stateDiagram-v2
 | 4 | Scan rivals | automatic |  | Wealth milestones | All rivals visited. |  |  | [`ABRECHNE.PAS:1874`](../../../../src/main/ABRECHNE.PAS#L1874) |
 | 5 | Wealth milestones | automatic | `milestonesOn == 0` | Phase done | Milestones off for this game. |  |  | [`ABRECHNE.PAS:1874`](../../../../src/main/ABRECHNE.PAS#L1874) |
 | 6 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 100000 && ev12 != 0` | Phase done | Above 100000 with event 12 pending: arm it. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1880`](../../../../src/main/ABRECHNE.PAS#L1880) |
-| 7 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 1000000 && ev12 == 0 && ev16 != 0` | Phase done | Event 12 done, above 1000000 with event 16 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1883`](../../../../src/main/ABRECHNE.PAS#L1883) |
-| 8 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0` | Phase done | Events 12 and 16 done, above 10000000 with 18 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1887`](../../../../src/main/ABRECHNE.PAS#L1887) |
+| 7 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 1000000 && ev12 == 0 && ev16 != 0` | Phase done | Event 12 done, above 1000000 with event 16 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1884`](../../../../src/main/ABRECHNE.PAS#L1884) |
+| 8 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0` | Phase done | Events 12 and 16 done, above 10000000 with 18 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1888`](../../../../src/main/ABRECHNE.PAS#L1888) |
 | 9 | Wealth milestones | automatic | `milestonesOn != 0 && !(netWorth > 100000 && ev12 != 0) && !(netWorth > 1000000 && ev12 == 0 && ev16 != 0) && !(netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0)` | Phase done | No milestone applies. |  |  | [`ABRECHNE.PAS:1878`](../../../../src/main/ABRECHNE.PAS#L1878) |
 
 ## Events

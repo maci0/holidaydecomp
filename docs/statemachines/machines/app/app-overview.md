@@ -71,10 +71,10 @@ stateDiagram-v2
 | 1 | Program block | automatic | `other_copy` | Second copy refused | Another copy runs; no window is created. |  |  | [`HOLIDAY.DPR:75`](../../../../src/main/HOLIDAY.DPR#L75) |
 | 2 | Program block | automatic | `!other_copy` | Intro sequence | Forms are created and the message loop starts; showing the background form arms the startup timer. | `phase = 1` | `Application.CreateForm` `Application.Run` `THintergrund.FormShow` | [`HOLIDAY.DPR:110`](../../../../src/main/HOLIDAY.DPR#L110) |
 | 3 | Intro sequence | intro-done |  | Start window | Tag 500 creates and shows the start window. | `phase = 2` | `START.ShowStartWindow` | [`BACKGROU.PAS:456`](../../../../src/main/BACKGROU.PAS#L456) |
-| 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:373`](../../../../src/main/START.PAS#L373) |
-| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:602`](../../../../src/main/START.PAS#L602) |
+| 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:370`](../../../../src/main/START.PAS#L370) |
+| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:599`](../../../../src/main/START.PAS#L599) |
 | 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:746`](../../../../src/main/BACKGROU.PAS#L746) |
-| 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:302`](../../../../src/main/ENDE.PAS#L302) |
+| 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:299`](../../../../src/main/ENDE.PAS#L299) |
 | 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:235`](../../../../src/main/ENDE.PAS#L235) |
 | 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:260`](../../../../src/main/ENDE.PAS#L260) |
 | 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:729`](../../../../src/main/SCHLUSS.PAS#L729) |

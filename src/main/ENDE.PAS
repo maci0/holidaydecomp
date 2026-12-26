@@ -293,9 +293,6 @@ end;
 
 { ADDRESS: MAIN 0x00043b5f }
 procedure TEndeform.FormShow(Sender: TObject);
-type
-  TEndMenuBitmap = Graphics.TBitmap;
-  PEndMenuBitmap = ^TEndMenuBitmap;
 var
   SourceDC, DestinationDC: HDC;
 begin
@@ -318,11 +315,11 @@ begin
   EndeImage.Left := 0;
   EndeImage.Width := EndMenuBounds.Rows[0].Right + 1;
   EndeImage.Height := EndMenuBounds.Rows[0].Bottom + 1;
-  PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
-  PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
-  PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
-  PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
-  SourceDC := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
+  UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
+  UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
+  UIBASE.PBitmapReference(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
+  UIBASE.PBitmapReference(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
+  SourceDC := UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}

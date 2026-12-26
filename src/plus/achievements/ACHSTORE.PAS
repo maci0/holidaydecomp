@@ -399,7 +399,11 @@ var
 begin
   ClearProgress(Progress);
   if (FileName = '') or not FileExists(FileName) then Exit;
-  Ini := TMemIniFile.Create(FileName);
+  try
+    Ini := TMemIniFile.Create(FileName);
+  except
+    on Exception do Exit;
+  end;
   try
     Progress.PalmsPlanted := Ini.ReadInteger(StatsSection, 'PalmsPlanted', 0);
     if Progress.PalmsPlanted < 0 then Progress.PalmsPlanted := 0;
@@ -425,13 +429,18 @@ var
   Lines: TStringList;
   Id: TAchievementId;
   Dir, Fresh: AnsiString;
+  Attempt: Integer;
 begin
   Result := False;
   if FileName = '' then Exit;
   Dir := ExtractFileDir(FileName);
   if (Dir <> '') and not DirectoryExists(Dir) then ForceDirectories(Dir);
-  Fresh := FileName + '.new';
-  Ini := TMemIniFile.Create(FileName);
+  Fresh := FileName + '.' + IntToStr(GetCurrentProcessId) + '.' + IntToStr(GetTickCount) + '.new';
+  try
+    Ini := TMemIniFile.Create(FileName);
+  except
+    on Exception do Ini := TMemIniFile.Create('');
+  end;
   try
     Ini.WriteInteger(StatsSection, 'PalmsPlanted', Progress.PalmsPlanted);
     Ini.WriteInteger(StatsSection, 'EventsHostedMask', Progress.EventsHostedMask);
@@ -445,16 +454,21 @@ begin
       try
         Lines.SaveToFile(Fresh);
       except
-        on EInOutError do Exit;
-        on EStreamError do Exit;
+        on Exception do Exit;
       end;
     finally
       Lines.Free;
     end;
-    if MoveFileEx(PChar(Fresh), PChar(FileName), MOVEFILE_REPLACE_EXISTING) then
-      Result := True
-    else
-      SysUtils.DeleteFile(Fresh);
+    for Attempt := 1 to 5 do
+    begin
+      if MoveFileEx(PChar(Fresh), PChar(FileName), MOVEFILE_REPLACE_EXISTING) then
+      begin
+        Result := True;
+        Exit;
+      end;
+      if Attempt < 5 then Sleep(15);
+    end;
+    SysUtils.DeleteFile(Fresh);
   finally
     Ini.Free;
   end;

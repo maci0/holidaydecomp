@@ -52,8 +52,8 @@ stateDiagram-v2
 | 2 | Base resources allocated | load |  | Tables loaded | Report one percent, load the game data tables, then report seven percent. | `percent = 7` | `LoadGameDataTables` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:277`](../../../../src/main/GAMELOAD.PAS#L277) |
 | 3 | Tables loaded | automatic |  | Bitmaps loaded | Load the bitmaps and update progress to fifty percent. | `percent = 50` | `LoadGameBitmaps` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:279`](../../../../src/main/GAMELOAD.PAS#L279) |
 | 4 | Bitmaps loaded | automatic |  | Subsystems ready | Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent. | `percent = 100` | `InitializeGameSubsystems` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:281`](../../../../src/main/GAMELOAD.PAS#L281) |
-| 5 | Subsystems ready | release |  | Releasing session | Disable actor frames, pause animation, hide the file menu and release session subsystems. |  | `SCHIRM.PauseMainAnimationTimer` `MONITOR.FreeNewsMonitorResources` `DARSTELL.FreeRenderTables` | [`GAMELOAD.PAS:292`](../../../../src/main/GAMELOAD.PAS#L292) |
-| 6 | Releasing session | automatic |  | Unallocated | After freeing the session bitmaps, release shared tables, grids, audio and text resources. |  | `ReleaseGameResources` | [`GAMELOAD.PAS:338`](../../../../src/main/GAMELOAD.PAS#L338) |
+| 5 | Subsystems ready | release |  | Releasing session | Disable actor frames, pause animation, hide the file menu and release session subsystems. |  | `SCHIRM.PauseMainAnimationTimer` `MONITOR.FreeNewsMonitorResources` `DARSTELL.FreeRenderTables` | [`GAMELOAD.PAS:293`](../../../../src/main/GAMELOAD.PAS#L293) |
+| 6 | Releasing session | automatic |  | Unallocated | After freeing the session bitmaps, release shared tables, grids, audio and text resources. |  | `ReleaseGameResources` | [`GAMELOAD.PAS:342`](../../../../src/main/GAMELOAD.PAS#L342) |
 
 ## Events
 
@@ -83,4 +83,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The German retail entry points live in GFX. PLUS adds StopLanGame on release and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
+- The German retail entry points live in GFX. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.

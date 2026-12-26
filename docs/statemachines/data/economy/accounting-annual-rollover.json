@@ -133,7 +133,7 @@
         "GELDMENU.OpenFinanceView"
       ],
       "doc": "The finance window is shown on tab 1 at the new year.",
-      "src": "ABRECHNE.PAS:1985"
+      "src": "ABRECHNE.PAS:1986"
     },
     {
       "from": "roll-accounts",
@@ -143,13 +143,13 @@
         "GELDMENU.RollFinanceAccountValues"
       ],
       "doc": "The option is off; no window opens.",
-      "src": "ABRECHNE.PAS:1985"
+      "src": "ABRECHNE.PAS:1986"
     },
     {
       "from": "open-finance",
       "to": "walk-buildings",
       "doc": "Start at the first building list.",
-      "src": "ABRECHNE.PAS:1987"
+      "src": "ABRECHNE.PAS:1988"
     },
     {
       "from": "walk-buildings",
@@ -157,7 +157,7 @@
       "event": "next-building",
       "guard": "renovationDue != 0",
       "doc": "Renovation is due for this building.",
-      "src": "ABRECHNE.PAS:1991"
+      "src": "ABRECHNE.PAS:1992"
     },
     {
       "from": "walk-buildings",
@@ -165,7 +165,7 @@
       "event": "next-building",
       "guard": "renovationDue == 0",
       "doc": "Not due; skip the building.",
-      "src": "ABRECHNE.PAS:1991"
+      "src": "ABRECHNE.PAS:1992"
     },
     {
       "from": "renovate",
@@ -179,7 +179,7 @@
         "GELDMENU.AddFinanceAccountValue"
       ],
       "doc": "Player-owned: balance and finance PeriodLast row are charged; condition resets.",
-      "src": "ABRECHNE.PAS:1998"
+      "src": "ABRECHNE.PAS:1999"
     },
     {
       "from": "renovate",
@@ -189,13 +189,13 @@
         "condition = 127"
       ],
       "doc": "Rival-owned: renovated for free, condition resets.",
-      "src": "ABRECHNE.PAS:2003"
+      "src": "ABRECHNE.PAS:2004"
     },
     {
       "from": "walk-buildings",
       "to": "raise-limit",
       "doc": "Both lists done.",
-      "src": "ABRECHNE.PAS:2027"
+      "src": "ABRECHNE.PAS:2028"
     },
     {
       "from": "raise-limit",
@@ -205,7 +205,7 @@
         "loanLimit += 100000"
       ],
       "doc": "Easy adds 100000.",
-      "src": "ABRECHNE.PAS:2028"
+      "src": "ABRECHNE.PAS:2029"
     },
     {
       "from": "raise-limit",
@@ -215,7 +215,7 @@
         "loanLimit += 50000"
       ],
       "doc": "Normal adds 50000.",
-      "src": "ABRECHNE.PAS:2029"
+      "src": "ABRECHNE.PAS:2030"
     },
     {
       "from": "raise-limit",
@@ -225,7 +225,7 @@
         "loanLimit += 10000"
       ],
       "doc": "Hard adds 10000.",
-      "src": "ABRECHNE.PAS:2030"
+      "src": "ABRECHNE.PAS:2031"
     }
   ],
   "notes": [
@@ -233,6 +233,6 @@
     "The renovation period table is indexed by owner id; Win16 reaches it through PadData1200_00CA, WIN32 through RenovationPeriods. The period values come from the cycle tables the finance window steps through (finance-actions)."
   ],
   "findings": [
-    "Rival resorts renovate for free at the new year (ABRECHNE.PAS:1995 charges only the player)."
+    "Rival resorts renovate for free at the new year (ABRECHNE.PAS:1996 charges only the player)."
   ]
 }

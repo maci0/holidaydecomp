@@ -7,8 +7,16 @@ uses ACHSTORE;
 
 procedure InitAchievements;
 procedure ShutdownAchievements;
+procedure OnSessionRelease;
+procedure ResetBaseline;
+procedure DisableViewer;
+procedure RestoreViewer;
+procedure EnableViewer;
 procedure ToggleAchievementWindow;
 
+procedure OnPalmPlanted(Actor: Byte);
+procedure OnRushOrder(Actor: Byte);
+procedure OnSabotageSuccess(Actor: Byte; Kind: ShortInt);
 procedure OnNews(Kind, FirstName, SecondName: Word);
 procedure OnLanOutcome(Coop: Boolean; Outcome: Byte);
 
@@ -49,13 +57,12 @@ type
     PollTicks: Integer;
     HaveBaseline: Boolean;
     LastScenario: ShortInt;
-    LastYear, LastMonth, LastDay: Word;
+    LastYear: Word;
     LastScenarioWon, LastDisaster: Byte;
     LastLoan, LastBalance: LongInt;
     LastTerrainHash: LongWord;
-    LastPalmCount, LastOwnedTiles: Integer;
+    LastOwnedTiles: Integer;
     LastPlacementCount, LastDamagedCount, LastFullCount: Integer;
-    LastPlacementTicks: LongInt;
     procedure ResetBaseline;
     procedure OnPoll(Sender: TObject);
   public
@@ -81,6 +88,7 @@ type
     procedure Paint; override;
   public
     procedure Enqueue(Id: TAchievementId);
+    procedure ClearToast;
     destructor Destroy; override;
   end;
 
@@ -121,6 +129,7 @@ type
 
 var
   Initialized: Boolean;
+  ViewerSavedEnabled: Boolean;
   StorePath: AnsiString;
   Progress: TAchievementProgress;
   Watcher: TAchievementWatcher;
@@ -209,7 +218,7 @@ end;
 function CanEarnFor(Actor: Byte): Boolean;
 begin
   Result := CanEarnBase and (Actor = DATEN.ActiveCompany) and
-    (not DATEN.LanMatch or (not DATEN.LanGuest and not GFX.ActsForGuest));
+    (not DATEN.LanMatch or (not DATEN.LanGuest and not DATEN.LanCoop and not GFX.ActsForGuest));
 end;
 
 procedure EnsureToast;
@@ -265,7 +274,7 @@ begin
   Result := $811C9DC5;
   if MAP.TerrainHeightMap = nil then Exit;
   P := PByte(MAP.TerrainHeightMap);
-  for I := 0 to 65535 do
+  for I := 0 to MAP.TerrainGridBytes - 1 do
   begin
     Result := (Result xor P^) * $01000193;
     Inc(P);
@@ -294,14 +303,13 @@ begin
   if TotalWeight > 0 then Result := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;
 
-procedure CountNodes(Company: Byte; out Placements, Damaged, FullCond: Integer; out PlacementTicks: LongInt);
+procedure CountNodes(Company: Byte; out Placements, Damaged, FullCond: Integer);
 var
   PNode: SCHLUSS.PPlacementNode;
   FNode: SCHLUSS.PFirstRegionChildNode;
   SNode: SCHLUSS.PSecondRegionChildNode;
 begin
   Placements := 0;
-  PlacementTicks := 0;
   Damaged := 0;
   FullCond := 0;
   if MAP.TileOwnerIdMap = nil then Exit;
@@ -309,19 +317,16 @@ begin
   while PNode <> nil do
   begin
     with PNode^ do
-      if (CellX >= 0) and (CellX <= 255) and (CellY >= 0) and (CellY <= 255) and
+      if (CellX >= 0) and (CellX <= MAP.LastMapTileIndex) and (CellY >= 0) and (CellY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[CellX, CellY] = Company) then
-      begin
         Inc(Placements);
-        Inc(PlacementTicks, TicksRemaining);
-      end;
     PNode := PNode^.Next;
   end;
   FNode := SCHLUSS.PFirstRegionChildNode(MAP.FirstRegionChildHeadOffset);
   while FNode <> nil do
   begin
     with FNode^ do
-      if (TileX >= 0) and (TileX <= 255) and (TileY >= 0) and (TileY <= 255) and
+      if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
         if Condition >= 127 then Inc(FullCond) else Inc(Damaged);
     FNode := FNode^.Next;
@@ -330,7 +335,7 @@ begin
   while SNode <> nil do
   begin
     with SNode^ do
-      if (TileX >= 0) and (TileX <= 255) and (TileY >= 0) and (TileY <= 255) and
+      if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
         if Condition >= 127 then Inc(FullCond) else Inc(Damaged);
     SNode := SNode^.Next;
@@ -350,7 +355,7 @@ begin
     Unlock(achHighScorer);
 end;
 
-procedure ScanEconomyAndMap(Company: Byte; out PalmCount, OwnedTiles: Integer; CheckMilestones: Boolean);
+procedure ScanEconomyAndMap(Company: Byte; out OwnedTiles: Integer; CheckMilestones: Boolean);
 var
   Actor: Byte;
   NetWorth, Tourists, EcoScore: LongInt;
@@ -361,7 +366,6 @@ var
   WondersOwned: set of Byte;
   WonderCount: Integer;
 begin
-  PalmCount := 0;
   OwnedTiles := 0;
   HasPower := False;
   HasSewage := False;
@@ -376,11 +380,10 @@ begin
   HasCasino := False;
   WondersOwned := [];
 
-  for Y := 0 to 255 do
-    for X := 0 to 255 do
+  for Y := 0 to MAP.LastMapTileIndex do
+    for X := 0 to MAP.LastMapTileIndex do
     begin
       Kind := MAP.StructureTileKindMap^[X, Y];
-      if Kind = MAP.PalmTreeTileKind then Inc(PalmCount);
       if MAP.TileOwnerIdMap^[X, Y] = Company then
       begin
         if (Kind <> MAP.EmptyStructureTileKind) and (Kind <> MAP.PalmTreeTileKind) and
@@ -476,10 +479,10 @@ var
   MainForm: TForm;
   Calendar: GFX.PCalendarState;
   Company, ScenarioWon, Disaster: Byte;
-  Year, Month, Day: Word;
-  Loan, Balance, PlacementTicks: LongInt;
+  Year: Word;
+  Loan, Balance: LongInt;
   TerrainHash: LongWord;
-  PalmCount, OwnedTiles, Placements, Damaged, FullCond: Integer;
+  OwnedTiles, Placements, Damaged, FullCond: Integer;
   Jumped, DoFull: Boolean;
 begin
   if not PLUSVIEW.AchievementsEnabled then
@@ -511,19 +514,17 @@ begin
 
   Calendar := GFX.PCalendarState(MAP.GameCalendar);
   Year := Calendar^.GetYear;
-  Month := Calendar^.GetMonth;
-  Day := Calendar^.GetDay;
   ScenarioWon := DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag];
   Disaster := DATEN.TerrainEventFlags.StormSurgeActive or
     DATEN.TerrainEventFlags.EarthquakeActive or DATEN.TerrainEventFlags.OilSpillActive;
   Loan := WORLDOBJ.GetActorLoanBalance(Company);
   Balance := WORLDOBJ.GetActorBalance(Company);
   TerrainHash := HashTerrainHeightMap;
-  CountNodes(Company, Placements, Damaged, FullCond, PlacementTicks);
+  CountNodes(Company, Placements, Damaged, FullCond);
 
   Inc(PollTicks);
   DoFull := (not HaveBaseline) or ((PollTicks and 3) = 0);
-  ScanEconomyAndMap(Company, PalmCount, OwnedTiles, DoFull);
+  ScanEconomyAndMap(Company, OwnedTiles, DoFull);
 
   Jumped := (not HaveBaseline) or (DATEN.ScenarioIndex <> LastScenario) or
     (Year < LastYear) or (Year > LastYear + 1);
@@ -538,23 +539,8 @@ begin
       (Balance < LastBalance) then
       Unlock(achIslandArchitect);
 
-    if (PalmCount > LastPalmCount) and (MAP.SelectedConstructionKindByte = MAP.PalmTreeTileKind) and
-      (Byte(MAP.ActiveMapToolMode) in [9..15, 17..20]) and (Balance < LastBalance) then
-    begin
-      Inc(Progress.PalmsPlanted, PalmCount - LastPalmCount);
-      if Progress.PalmsPlanted >= PalmGoal then
-        Unlock(achPalmPlanter)
-      else
-        SaveProgress(StorePath, Progress);
-    end;
-
     if (Damaged < LastDamagedCount) and (FullCond > LastFullCount) and (Balance < LastBalance) then
       Unlock(achFreshCoat);
-
-    if (Placements > 0) and (Placements = LastPlacementCount) and (LastBalance - Balance >= 5000) and
-      (((Day = LastDay) and (Month = LastMonth) and (LastPlacementTicks - PlacementTicks >= 5)) or
-       (LastPlacementTicks - PlacementTicks >= 10)) then
-      Unlock(achRushOrder);
 
     if (LastLoan > 0) and (Loan = 0) then
       Unlock(achDebtFree);
@@ -570,17 +556,13 @@ begin
   HaveBaseline := True;
   LastScenario := DATEN.ScenarioIndex;
   LastYear := Year;
-  LastMonth := Month;
-  LastDay := Day;
   LastScenarioWon := ScenarioWon;
   LastDisaster := Disaster;
   LastLoan := Loan;
   LastBalance := Balance;
   LastTerrainHash := TerrainHash;
-  LastPalmCount := PalmCount;
   LastOwnedTiles := OwnedTiles;
   LastPlacementCount := Placements;
-  LastPlacementTicks := PlacementTicks;
   LastDamagedCount := Damaged;
   LastFullCount := FullCond;
 end;
@@ -719,6 +701,15 @@ begin
   Queue[Slot] := Id;
   Inc(QueueCount);
   if not Showing then ShowNext;
+end;
+
+procedure TAchievementToast.ClearToast;
+begin
+  QueueHead := 0;
+  QueueCount := 0;
+  Showing := False;
+  if Timer <> nil then Timer.Enabled := False;
+  Visible := False;
 end;
 
 { TAchievementHeader }
@@ -1038,7 +1029,7 @@ end;
 
 procedure InitAchievements;
 begin
-  if Initialized then Exit;
+  if Initialized or not PLUSVIEW.AchievementsEnabled then Exit;
   StorePath := DefaultStorePath;
   LoadProgress(StorePath, Progress);
   Initialized := True;
@@ -1066,6 +1057,37 @@ begin
   Initialized := False;
 end;
 
+procedure OnSessionRelease;
+begin
+  if Watcher <> nil then Watcher.ResetBaseline;
+  if (Viewer <> nil) and Viewer.Visible then Viewer.Hide;
+  if Toast <> nil then Toast.ClearToast;
+end;
+
+procedure ResetBaseline;
+begin
+  if Watcher <> nil then Watcher.ResetBaseline;
+end;
+
+procedure DisableViewer;
+begin
+  if Viewer <> nil then
+  begin
+    ViewerSavedEnabled := Viewer.Enabled;
+    Viewer.Enabled := False;
+  end;
+end;
+
+procedure RestoreViewer;
+begin
+  if Viewer <> nil then Viewer.Enabled := ViewerSavedEnabled;
+end;
+
+procedure EnableViewer;
+begin
+  if Viewer <> nil then Viewer.Enabled := True;
+end;
+
 procedure ToggleAchievementWindow;
 var
   MainForm: TForm;
@@ -1074,6 +1096,7 @@ begin
   if not Initialized then InitAchievements;
   if MAP.MainScreenFormPtr = nil then Exit;
   MainForm := TForm(MAP.MainScreenFormPtr);
+  if not MainForm.Visible or not MainForm.Enabled then Exit;
   if Viewer = nil then
   begin
     Viewer := TAchievementForm.CreateViewer(MainForm);
@@ -1093,6 +1116,21 @@ begin
   end;
 end;
 
+procedure OnPalmPlanted(Actor: Byte);
+begin
+  if not CanEarnFor(Actor) then Exit;
+  Inc(Progress.PalmsPlanted);
+  if Progress.PalmsPlanted >= PalmGoal then
+    Unlock(achPalmPlanter)
+  else
+    SaveProgress(StorePath, Progress);
+end;
+
+procedure OnRushOrder(Actor: Byte);
+begin
+  if CanEarnFor(Actor) then Unlock(achRushOrder);
+end;
+
 procedure RecordSabotageKind(Kind: ShortInt);
 var
   Bit: Word;
@@ -1110,6 +1148,11 @@ begin
         SaveProgress(StorePath, Progress);
     end;
   end;
+end;
+
+procedure OnSabotageSuccess(Actor: Byte; Kind: ShortInt);
+begin
+  if CanEarnFor(Actor) then RecordSabotageKind(Kind);
 end;
 
 procedure RecordEventBit(Bit: Word);
@@ -1167,25 +1210,7 @@ begin
         Unlock(achHostileTakeover);
       end;
 
-    { Successful sabotage (FirstName = initiator) }
-    MAP.NewsPoolAccidents:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotagePiranhas);
-    MAP.NewsGasExplosion:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageBomb);
-    MAP.NewsStenchAttack:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageStinkBomb);
-    MAP.NewsKillerSharksSighted:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageSharkDiver);
-    MAP.NewsRatPlague:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageRats);
-    MAP.NewsPlaneCrash:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageRunwaySoap);
-    MAP.NewsConstructionStrike:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageConstructionDelay);
-    MAP.NewsResortOwnerCriticized:
-      if CanEarnFor(Byte(FirstName)) then RecordSabotageKind(MAP.SabotageSmearCampaign);
-
-    { Detected sabotage (FirstName = initiator) }
+    { Detected sabotage (FirstName = initiator); successful sabotage runs via OnSabotageSuccess }
     MAP.NewsPiranhaSabotageThwarted,
     MAP.NewsHotelierBehindSabotage,
     MAP.NewsBombAttackThwarted,

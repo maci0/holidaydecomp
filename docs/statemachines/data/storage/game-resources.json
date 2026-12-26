@@ -175,7 +175,7 @@
     },
     {
       "to": "releasing",
-      "src": "GAMELOAD.PAS:292",
+      "src": "GAMELOAD.PAS:293",
       "doc": "Disable actor frames, pause animation, hide the file menu and release session subsystems.",
       "from": "ready",
       "event": "release",
@@ -187,7 +187,7 @@
     },
     {
       "to": "idle",
-      "src": "GAMELOAD.PAS:338",
+      "src": "GAMELOAD.PAS:342",
       "doc": "After freeing the session bitmaps, release shared tables, grids, audio and text resources.",
       "from": "releasing",
       "calls": [
@@ -196,6 +196,6 @@
     }
   ],
   "notes": [
-    "The German retail entry points live in GFX. PLUS adds StopLanGame on release and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations."
+    "The German retail entry points live in GFX. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations."
   ]
 }

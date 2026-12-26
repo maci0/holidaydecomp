@@ -572,21 +572,29 @@ end;
 function TLanCoder.Digits(Context, Value: LongWord): LongWord;
 var
   Count, I: Integer;
-  Digit: LongWord;
+  Digit, Shifted: LongWord;
+  More: Boolean;
 begin
   Context := Mix(Context, 11) shl 12;
-  Inc(Value);
+  if Value = $FFFFFFFF then Shifted := 0 else Shifted := Value + 1;
   Count := 0;
-  while Bit(Context + LongWord(Count), (Count < 31) and (Value shr (Count + 1) <> 0)) do
+  while Count < 32 do
   begin
+    if Value = $FFFFFFFF then More := True
+    else More := (Count < 31) and (Shifted shr (Count + 1) <> 0);
+    if not Bit(Context + LongWord(Count), More) then Break;
     Inc(Count);
-    if Count > 31 then Damaged;
+  end;
+  if Count = 32 then
+  begin
+    Result := $FFFFFFFF;
+    Exit;
   end;
   Result := 1;
   for I := Count - 1 downto 0 do
   begin
     if Result < 64 then Digit := Result else Digit := 64 + I;
-    Result := Result * 2 + LongWord(Ord(Bit(Context + LongWord((Count + 1) shl 7) + Digit, Odd(Value shr I))));
+    Result := Result * 2 + LongWord(Ord(Bit(Context + LongWord((Count + 1) shl 7) + Digit, Odd(Shifted shr I))));
   end;
   Dec(Result);
 end;

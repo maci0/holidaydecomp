@@ -1876,16 +1876,17 @@ begin
         begin
           MAP.AccountingTotal := ComputeActorNetWorth(1);
           if MAP.AccountingTotal > 100000 then
-            if MAP.TimedEventTablePtr^[12].StartThreshold = 1 then
-              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(12, 1, 0, 100000, 0, ViewportOriginY, ViewportOriginX)
+            if MAP.TimedEventTablePtr^[MAP.NetWorth100kEventIndex].StartThreshold = 1 then
+              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.NetWorth100kEventIndex, 1, 0, 100000, 0,
+                ViewportOriginY, ViewportOriginX)
             else if MAP.AccountingTotal > 1000000 then
-              if MAP.TimedEventTablePtr^[16].StartThreshold = 1 then
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(16, 1, 0, 1000000, 0, ViewportOriginY,
-                  ViewportOriginX)
+              if MAP.TimedEventTablePtr^[MAP.NetWorth1MEventIndex].StartThreshold = 1 then
+                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.NetWorth1MEventIndex, 1, 0, 1000000, 0,
+                  ViewportOriginY, ViewportOriginX)
               else if MAP.AccountingTotal > 10000000 then
-                if MAP.TimedEventTablePtr^[18].StartThreshold = 1 then
-                  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(18, 1, 0, 10000000, 0, ViewportOriginY,
-                    ViewportOriginX);
+                if MAP.TimedEventTablePtr^[MAP.NetWorth10MEventIndex].StartThreshold = 1 then
+                  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.NetWorth10MEventIndex, 1, 0, 10000000, 0,
+                    ViewportOriginY, ViewportOriginX);
         end;
       end;
     120:

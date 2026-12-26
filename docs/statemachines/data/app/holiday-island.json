@@ -194,28 +194,28 @@
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:819",
+      "src": "WORLDOBJ.PAS:820",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:819",
+      "src": "WORLDOBJ.PAS:820",
       "from": "objects"
     },
     {
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2090",
+      "src": "ABRECHNE.PAS:2091",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2090",
+      "src": "ABRECHNE.PAS:2091",
       "from": "economy"
     },
     {
@@ -250,14 +250,14 @@
       "to": "network",
       "event": "explore-network",
       "doc": "See how the experimental Plus edition connects a LAN guest and coordinates turns.",
-      "src": "LANGAME.PAS:577",
+      "src": "LANGAME.PAS:581",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "LANGAME.PAS:577",
+      "src": "LANGAME.PAS:581",
       "from": "network"
     }
   ],

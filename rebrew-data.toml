@@ -254,13 +254,13 @@ updated_at = "2026-12-02T12:36:40+00:00"
 storage_kind = "span"
 type = "array[0..511] of Byte"
 name = "Data3C00"
-size = 512
+size = 244
 section = ".data"
 file = "src/main/UBERMENU.PAS"
 kind = "DATA"
 note = "Existing generated logical512-byte initialized layout span. EREIGN2373 views the complete32-byte paired-kind direction table at+68; no extra storage or placement verdict."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-26T18:15:33+00:00"
 
 ["MAIN.0x00223c44"]
 storage_kind = "alias"
@@ -316,13 +316,13 @@ updated_at = "2026-12-07T09:00:22+00:00"
 storage_kind = "span"
 type = "array[0..511] of Byte"
 name = "Data3600"
-size = 512
+size = 160
 section = ".data"
 file = "src/main/UBERMENU.PAS"
 kind = "DATA"
 note = "Existing generated logical initialized data span; EREIGN2CE5 adds bounded zero-storage timing, displacement, state-motion and direction views. Full512 bytes checked separately from placement; no new allocation."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
+updated_at = "2026-12-26T18:15:33+00:00"
 
 ["MAIN.0x00223620"]
 storage_kind = "alias"
@@ -380,16 +380,16 @@ updated_at = "2026-11-12T23:37:16+00:00"
 storage_kind = "span"
 type = "array[0..511] of Byte"
 name = "Data3400"
-size = 512
+size = 176
 section = ".data"
 file = "src/main/UBERMENU.PAS"
 kind = "DATA"
 note = "Existing logical initialized data layout span adjacent to Data3200; the complete1024-byte adjoining view is checked in the current link. No new allocation."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
+updated_at = "2026-12-26T18:15:33+00:00"
 
 ["MAIN.0x002233f0"]
-storage_kind = "span"
+storage_kind = "alias"
 type = "array[0..3,0..7] of Integer"
 name = "WorkerSpriteFrames18"
 size = 64
@@ -398,7 +398,8 @@ file = "src/main/EREIGN.PAS"
 kind = "DATA"
 note = "Zero-storage Frames.Sprite view at Data3200+496 crossing into Data3400. Native orientation stride16 and selector stride2 prove four rows of8; all64 logical bytes checked. Composite layout span, not another owner."
 updated_by = "data"
-updated_at = "2026-11-12T23:37:16+00:00"
+updated_at = "2026-12-26T18:15:33+00:00"
+backing = "Data3200"
 
 ["MAIN.0x00223430"]
 storage_kind = "alias"
@@ -1803,17 +1804,20 @@ size = 13
 file = "src/main/DATEN.PAS"
 note = "Zero-storage filename view over the generated pool. Native 7:3A95 passes maximum length 12 to the string assignment helper at DS 1322; complete 13-byte extent fits before the next scalar at 1330. Native and compiled addresses are separate; no byte verdict."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-26T18:15:33+00:00"
+section = ".data"
 
 ["MAIN.0x00221340"]
-storage_kind = "span"
+storage_kind = "alias"
 type = "array[-1..11] of Byte"
 name = "ClassCategories"
 size = 13
 file = "src/main/DATEN.PAS"
 note = "Existing nonallocating biased category view. Index zero is logical DS 1341. The declared thirteen-byte view crosses generated pool pieces; it is not a standalone allocation or an original allocation-extent claim. No byte verdict."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-26T18:15:33+00:00"
+backing = "PadData1200_00CA"
+section = ".data"
 
 ["MAIN.0x0022324a"]
 name = "FinanceMenuButtonVMT"

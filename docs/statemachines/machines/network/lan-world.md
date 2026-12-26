@@ -71,13 +71,13 @@ stateDiagram-v2
 | 3 | Status | automatic | `!StatusValid` | Rejected | Return failure when the status validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:888`](../../../../src/plus/lan/LANWORLD.PAS#L888) |
 | 4 | Status | automatic | `StatusValid` | Finance | Continue to finance after the status checks pass. |  |  | [`LANWORLD.PAS:904`](../../../../src/plus/lan/LANWORLD.PAS#L904) |
 | 5 | Finance | automatic | `!FinanceValid` | Rejected | Return failure when the finance validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:908`](../../../../src/plus/lan/LANWORLD.PAS#L908) |
-| 6 | Finance | automatic | `FinanceValid` | Grid | Continue to grid after the finance checks pass. |  |  | [`LANWORLD.PAS:920`](../../../../src/plus/lan/LANWORLD.PAS#L920) |
-| 7 | Grid | automatic | `!GridValid` | Rejected | Return failure when the grid validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:938`](../../../../src/plus/lan/LANWORLD.PAS#L938) |
-| 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:957`](../../../../src/plus/lan/LANWORLD.PAS#L957) |
-| 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:967`](../../../../src/plus/lan/LANWORLD.PAS#L967) |
-| 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:1024`](../../../../src/plus/lan/LANWORLD.PAS#L1024) |
-| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeFirstRegionChildList` `FreeSecondRegionChildList` `FreePlacementList` | [`LANWORLD.PAS:1073`](../../../../src/plus/lan/LANWORLD.PAS#L1073) |
-| 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:1115`](../../../../src/plus/lan/LANWORLD.PAS#L1115) |
+| 6 | Finance | automatic | `FinanceValid` | Grid | Continue to grid after the finance checks pass. |  |  | [`LANWORLD.PAS:922`](../../../../src/plus/lan/LANWORLD.PAS#L922) |
+| 7 | Grid | automatic | `!GridValid` | Rejected | Return failure when the grid validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:940`](../../../../src/plus/lan/LANWORLD.PAS#L940) |
+| 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:959`](../../../../src/plus/lan/LANWORLD.PAS#L959) |
+| 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:969`](../../../../src/plus/lan/LANWORLD.PAS#L969) |
+| 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:1026`](../../../../src/plus/lan/LANWORLD.PAS#L1026) |
+| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeFirstRegionChildList` `FreeSecondRegionChildList` `FreePlacementList` | [`LANWORLD.PAS:1075`](../../../../src/plus/lan/LANWORLD.PAS#L1075) |
+| 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:1117`](../../../../src/plus/lan/LANWORLD.PAS#L1117) |
 
 ## Events
 
@@ -108,5 +108,5 @@ stateDiagram-v2
 ## Notes
 
 - Experimental atlas of the multiplayer source.
-- Validation flags summarize checks over snapshot records and grids. The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence.
+- Validation flags summarize checks over snapshot records and grids (allowing rating 0 in Finance History graph 5 even though MinValue initializes to 1). The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence.
 - ShowFigures checks and installs the figures of each tick on its own. For buildings that the guest tore down, dust stays and their visitors stay hidden until the host's ticks have caught up.

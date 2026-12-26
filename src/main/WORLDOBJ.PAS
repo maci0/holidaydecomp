@@ -41,7 +41,8 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 implementation
 
 {$IFDEF ENGLISH}
-uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
+uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
+  SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
   UEMAP2;
 {$ELSE}
 uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
@@ -590,7 +591,7 @@ begin
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
     MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] :=
       MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] +
-      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
+      Rules^[TileKind].Capacity;
 end;
 
 { ADDRESS: MAIN 0x000f1684 }
@@ -618,7 +619,7 @@ begin
 {$ENDIF}
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
-  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
+  case DATEN.ClassCategories[Rules^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
       begin
@@ -662,7 +663,7 @@ begin
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   CountOrPercent := 0;
-  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
+  case DATEN.ClassCategories[Rules^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
       begin
@@ -724,8 +725,8 @@ begin
     begin
       with Current^ do
         if (CellX <= TileX) and (CellY <= TileY) and
-          (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX > TileX) and
-          (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY > TileY) then
+          (Footprints^[Kind].Width + CellX > TileX) and
+          (Footprints^[Kind].Height + CellY > TileY) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
@@ -749,7 +750,7 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
-  case DATEN.ClassCategories[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,
+  case DATEN.ClassCategories[Rules^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
       begin
@@ -817,6 +818,9 @@ begin
     DATEN.PlacePalmTree(CoordinateWords.Y, CoordinateWords.X)
   else
     InitializeConstructionFootprint(Kind, CoordinateWords.Y, CoordinateWords.X, Actor, CategoryIndex);
+{$IFDEF PLUS}
+  if Kind = MAP.PalmTreeTileKind then ACHIEVE.OnPalmPlanted(Actor);
+{$ENDIF}
   AdjustActorBalance(-Amount, Actor);
   if Actor = ActiveCompany then
   begin
@@ -826,7 +830,7 @@ begin
     ANIM.SpawnFloatingValueIndicator(Position, Amount);
   end;
   { Exclusion code 1 also removes the choice after placement. }
-  if (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
+  if (Rules^[Kind].BuildChoiceExclusionCode = 1) and
     (Actor = ActiveCompany){$IFDEF PLUS} and not GFX.ActsForGuest{$ENDIF} then
   begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
@@ -891,7 +895,7 @@ begin
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
-        LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        LongInt(Rules^[Kind].Capacity);
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
     if Kind in [111..124] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
@@ -923,8 +927,8 @@ begin
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
           MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
             (GFX.FindEligibleRegionTileDistance(TileX, TileY,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
-              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
+              Footprints^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
+              Footprints^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
                 TileY - 1))]);
 end;
 {$F+}
@@ -1009,7 +1013,7 @@ var
   Current: PTouristTileNode;
   TileIndex: Byte;
 begin
-  case GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
+  case Rules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
     0, 1:
       begin
         Current := Head;
@@ -1141,7 +1145,7 @@ begin
               ANIM.ClearToolPreviewActorSlots(ScanY, ScanX);
             end;
           Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
-            LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].InitialCountdown);
+            LongInt(Rules^[Kind].InitialCountdown);
           AdjustActorBalance(-Cost, Actor);
           if Actor = ActiveCompany then
           begin

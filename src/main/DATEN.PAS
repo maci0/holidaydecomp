@@ -258,7 +258,8 @@ procedure WriteTimedEventsState(var StateFile: file);
 implementation
 
 {$IFDEF ENGLISH}
-uses DIALOGS, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
+uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
+  DIALOGS, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2;
@@ -967,6 +968,9 @@ begin
                   PlacementRules^[Kind].InitialCountdown div 4) div 2)) +
               LongInt(PlacementRules^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
+{$IFDEF PLUS}
+      ACHIEVE.OnRushOrder(Actor);
+{$ENDIF}
       if Actor = ActiveCompany then
       begin
         FinanceMenuForm.AddFinanceAccountValue(FinanceAccountPeriodLast, -SpeedupPrice);
@@ -1458,6 +1462,7 @@ var
 begin
 {$IFDEF PLUS}
   LanDialogOpen := LanMatch and (KeepEnabledIndex <> WindowIndexInfoBox); { a building's details are no dialog }
+  ACHIEVE.DisableViewer;
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
@@ -1476,6 +1481,7 @@ var
 begin
 {$IFDEF PLUS}
   LanDialogOpen := False;
+  ACHIEVE.RestoreViewer;
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
@@ -1492,9 +1498,14 @@ begin
   if LanDialogOpen then Exit;
 {$ENDIF}
   if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
+  begin
     for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
       if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
+{$IFDEF PLUS}
+    ACHIEVE.EnableViewer;
+{$ENDIF}
+  end;
 end;
 
 { ADDRESS: MAIN 0x00022a5a }

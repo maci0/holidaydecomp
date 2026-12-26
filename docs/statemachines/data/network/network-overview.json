@@ -237,7 +237,7 @@
     {
       "to": "lan-peer",
       "doc": "Start the LAN peer with the game's side of the connection.",
-      "src": "LANGAME.PAS:654",
+      "src": "LANGAME.PAS:658",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -277,7 +277,7 @@
     {
       "to": "lan-command",
       "doc": "Apply a guest gameplay command.",
-      "src": "LANGAME.PAS:560",
+      "src": "LANGAME.PAS:564",
       "from": "lan",
       "event": "lan-command",
       "calls": [
@@ -287,7 +287,7 @@
     {
       "to": "lan-control",
       "doc": "Wire the state button to its click handler.",
-      "src": "LANGAME.PAS:586",
+      "src": "LANGAME.PAS:590",
       "from": "lan",
       "event": "lan-control",
       "calls": [
@@ -307,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1304",
+      "src": "MONITOR.PAS:1302",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -317,7 +317,7 @@
     {
       "to": "lan-world",
       "doc": "Validate the snapshot and copy its changes onto the guest world.",
-      "src": "LANGAME.PAS:432",
+      "src": "LANGAME.PAS:434",
       "from": "lan",
       "event": "lan-world",
       "calls": [

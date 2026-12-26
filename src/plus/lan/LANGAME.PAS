@@ -225,6 +225,7 @@ begin
   if Saving or LanDialogOpen then Exit;
   Saving := True;
   LanDialogOpen := True;
+  LANPLAY.InvalidateGuestTurn;
   Dialog := TSaveDialog.Create(nil);
   try
     Dialog.Title := SaveButton.Caption;
@@ -245,6 +246,7 @@ begin
     Dialog.Free;
     Saving := False;
     LanDialogOpen := False;
+    LANPLAY.PublishSoon;
     ReturnKeyboardFocus;
   end;
 end;
@@ -356,7 +358,7 @@ end;
 
 function TGameSide.GuestMayAct: Boolean;
 begin
-  Result := LANPLAY.Connected and not LanSimulationPaused;
+  Result := LANPLAY.Connected and not LanSimulationPaused and ((Game = nil) or not Game.Saving);
 end;
 
 procedure TGameSide.CaptureFigures(var Figures: TLanFigures);
@@ -541,17 +543,19 @@ var
 begin
   Result := True;
   Done := False;
-  if Action.Data[1] = NameAction then
+  if (Game = nil) or Game.Saving then Exit;
+  if (Action.Data <> '') and (Action.Data[1] = NameAction) then
   begin
     Name := CleanPlayerName(Copy(Action.Data, 2, 255));
     if Name = '' then Exit;
     LanNames[2] := Name;
-    if LanCoop then Name := Copy(LanNames[1] + ' & ' + Name, 1, SizeOf(TileOwnerDisplayNames[1]) - 1);
+    if LanCoop and (LanNames[1] <> '') then
+      Name := Copy(LanNames[1] + ' & ' + Name, 1, SizeOf(TileOwnerDisplayNames[1]) - 1);
     TileOwnerDisplayNames[HumanCompanies] := Name;
     PlayerNames[HumanCompanies - 1] := Name;
     Exit;
   end;
-  if (Game = nil) or not LANPLAY.Connected or LanSimulationPaused then Exit;
+  if not LANPLAY.Connected or LanSimulationPaused then Exit;
   SavedInput := MAP.PointerInput;
   SavedDrag := MAP.DragPreviewActiveFlag;
   ActiveCompany := HumanCompanies;

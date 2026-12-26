@@ -88,6 +88,11 @@ begin
     Require(not Loaded.Unlocked[achIslandTogether], 'unearned stays locked');
     Require((Loaded.PalmsPlanted = 17) and (Loaded.EventsHostedMask = 5) and (Loaded.SabotageKindsMask = $15), 'loaded stats');
     Require((UnlockedCount(Loaded) = 2) and (UnlockedPoints(Loaded) = 30), 'loaded totals');
+    { Missing and directory paths must not raise unhandled exceptions. }
+    LoadProgress(TempPath + '.missing', Loaded);
+    Require(UnlockedCount(Loaded) = 0, 'missing path stays empty');
+    LoadProgress(AnsiString(TempBuf), Loaded);
+    Require(UnlockedCount(Loaded) = 0, 'directory path ignored safely');
   finally
     SysUtils.DeleteFile(TempPath);
   end;

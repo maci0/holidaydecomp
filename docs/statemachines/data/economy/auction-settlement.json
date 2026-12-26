@@ -272,7 +272,7 @@
     }
   ],
   "notes": [
-    "When the random offers miss on a selector-22 lot, the bankrupt rival's objects are not cleared: the clear runs only on the no-rival-can-pay branch (AUKTION.PAS:409). Whether that leaves an ownerless resort in play is not established.",
+    "When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:409) does not run. Because ABRECHNE.PAS:1873 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.",
     "The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.",
     "Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break."
   ]

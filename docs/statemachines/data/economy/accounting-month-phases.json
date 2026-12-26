@@ -336,13 +336,13 @@
       "to": "tourist-spawn",
       "guard": "phase == 120",
       "doc": "Road and water buildings nudge tourist origins with Random(2).",
-      "src": "ABRECHNE.PAS:1891"
+      "src": "ABRECHNE.PAS:1892"
     },
     {
       "from": "tourist-spawn",
       "to": "returned",
       "doc": "Tourist origin adjustments finished.",
-      "src": "ABRECHNE.PAS:1891"
+      "src": "ABRECHNE.PAS:1892"
     },
     {
       "from": "dispatch",
@@ -353,13 +353,13 @@
         "DATEN.StepFeeDown"
       ],
       "doc": "Rival buildings full to capacity raise their fee, under-rated ones lower it.",
-      "src": "ABRECHNE.PAS:1921"
+      "src": "ABRECHNE.PAS:1922"
     },
     {
       "from": "rival-fees",
       "to": "returned",
       "doc": "Rival fee adjustment finished.",
-      "src": "ABRECHNE.PAS:1921"
+      "src": "ABRECHNE.PAS:1922"
     },
     {
       "from": "dispatch",
@@ -370,13 +370,13 @@
         "DATEN.StepPriceDown"
       ],
       "doc": "Rival shops at full capacity raise prices, under-rated ones lower them.",
-      "src": "ABRECHNE.PAS:1935"
+      "src": "ABRECHNE.PAS:1936"
     },
     {
       "from": "rival-prices",
       "to": "returned",
       "doc": "Rival price adjustment finished.",
-      "src": "ABRECHNE.PAS:1935"
+      "src": "ABRECHNE.PAS:1936"
     },
     {
       "from": "dispatch",
@@ -387,13 +387,13 @@
         "GELDMENU.RefreshFinanceTotalsIfVisible"
       ],
       "doc": "RecordFinanceHistorySample adds one point to the finance graphs.",
-      "src": "ABRECHNE.PAS:1949"
+      "src": "ABRECHNE.PAS:1950"
     },
     {
       "from": "history-sample",
       "to": "returned",
       "doc": "History sample finished.",
-      "src": "ABRECHNE.PAS:1949"
+      "src": "ABRECHNE.PAS:1950"
     },
     {
       "from": "dispatch",
@@ -403,20 +403,20 @@
         "BAUEN.StepNextActorTask"
       ],
       "doc": "No case label matches: the else branch runs the rival builder.",
-      "src": "ABRECHNE.PAS:1955"
+      "src": "ABRECHNE.PAS:1956"
     },
     {
       "from": "dispatch",
       "to": "returned",
       "guard": "!((phase == 2) || (phase == 4) || (phase >= 6 && phase <= 24 && phase % 2 == 0) || (phase == 26 || phase == 28) || (phase == 29 || phase == 71) || (phase == 30 || phase == 70) || (phase == 32) || ((phase >= 34 && phase <= 40 && phase % 2 == 0) || (phase >= 50 && phase <= 68 && phase % 2 == 0) || phase == 57 || phase == 72) || (phase == 74 || phase == 76) || (phase == 78) || (phase == 80 || phase == 82) || (phase >= 88 && phase <= 92 && phase % 2 == 0) || (phase == 100) || (phase == 120) || (phase == 130) || (phase == 132) || (phase == 139)) && actorUpdate == 0",
       "doc": "No case label matches and rival updates are off.",
-      "src": "ABRECHNE.PAS:1955"
+      "src": "ABRECHNE.PAS:1956"
     },
     {
       "from": "step-actor",
       "to": "returned",
       "doc": "The rival builder step finished.",
-      "src": "ABRECHNE.PAS:1956"
+      "src": "ABRECHNE.PAS:1957"
     }
   ],
   "notes": [

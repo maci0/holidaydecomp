@@ -44624,6 +44624,21 @@ purpose = "zero-storage views and isolated compiler calibration, unlinked from t
 
 [source.files."src/main/DATVIEWS.PAS".MAIN]
 purpose = "Type-only shared form views with no functions or storage allocation."
+
+[source.files."src/main/GAMELOAD.PAS".MAIN]
+purpose = "English-edition split unit (no German MAIN native addresses)"
+
+[source.files."src/main/MAPTOOLS.PAS".MAIN]
+purpose = "English-edition split unit (no German MAIN native addresses)"
+
+[source.files."src/main/SESSION.PAS".MAIN]
+purpose = "English-edition split unit (no German MAIN native addresses)"
+
+[source.files."src/main/TIMEEVNT.PAS".MAIN]
+purpose = "English-edition split unit (no German MAIN native addresses)"
+
+[source.files."src/main/WAVEFX.PAS".MAIN]
+purpose = "English-edition split unit (no German MAIN native addresses)"
 ["ENGLISH.0x00190002"]
 size = 60
 note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."

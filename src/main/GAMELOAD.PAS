@@ -9,7 +9,7 @@ procedure ReleaseGameSession;
 
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANGAME, {$ENDIF}
+uses {$IFDEF PLUS}ACHIEVE, LANGAME, {$ENDIF}
   EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, WINTYPES, STATEIO, SESSION,
   DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
@@ -287,6 +287,7 @@ end;
 procedure ReleaseGameSession;
 begin
 {$IFDEF PLUS}
+  ACHIEVE.OnSessionRelease;
   StopLanGame;
 {$ENDIF}
   DATEN.ActorFrameEnabled := 0;
@@ -311,6 +312,9 @@ begin
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReleaseHighScoreResources;
   KOMPASS.TKompassform(MAP.CompassFormPtr).ReleaseCompassWindowResources;
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
+{$IFDEF PLUS}
+  MAP.GameCalendar := nil;
+{$ENDIF}
   TObject(MAP.SharedBitmapSlots.PalmAtlasBitmap).Free;
   TObject(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Free;
   TObject(MAP.SharedBitmapSlots.GroundAtlasBitmap).Free;

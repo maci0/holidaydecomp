@@ -69,7 +69,7 @@
     {
       "from": "ready",
       "to": "outside",
-      "src": "SOUND.PAS:894",
+      "src": "SOUND.PAS:898",
       "doc": "Reject coordinates outside the island grid.",
       "event": "request",
       "guard": "!valid",
@@ -80,7 +80,7 @@
     {
       "from": "ready",
       "to": "own-tile",
-      "src": "SOUND.PAS:896",
+      "src": "SOUND.PAS:900",
       "doc": "Reject sabotage of the initiating company\u2019s own tile.",
       "event": "request",
       "guard": "valid && owner == actor",
@@ -91,7 +91,7 @@
     {
       "from": "ready",
       "to": "unaffordable",
-      "src": "SOUND.PAS:898",
+      "src": "SOUND.PAS:902",
       "doc": "Reject an active company request when the action exceeds its available balance.",
       "event": "request",
       "guard": "valid && owner != actor && actor == activeCompany && cost > balance",
@@ -102,7 +102,7 @@
     {
       "from": "ready",
       "to": "select",
-      "src": "SOUND.PAS:902",
+      "src": "SOUND.PAS:906",
       "doc": "Check the selected action\u2019s own terrain or structure requirements.",
       "event": "request",
       "guard": "valid && owner != actor && (actor != activeCompany || cost <= balance)"
@@ -110,7 +110,7 @@
     {
       "from": "select",
       "to": "piranha-scan",
-      "src": "SOUND.PAS:906",
+      "src": "SOUND.PAS:910",
       "doc": "Scan the six allowed building kinds for the selected structure.",
       "guard": "kind == 0 && !terrainLike",
       "actions": [
@@ -120,7 +120,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:922",
+      "src": "SOUND.PAS:926",
       "doc": "Piranhas on a terrain-like tile produce a rejection message.",
       "guard": "kind == 0 && terrainLike",
       "calls": [
@@ -130,7 +130,7 @@
     {
       "from": "piranha-scan",
       "to": "attempt",
-      "src": "SOUND.PAS:914",
+      "src": "SOUND.PAS:918",
       "doc": "Normalize the matching building\u2019s origin and attempt paid sabotage with delay 120. The loop then exits.",
       "event": "compare",
       "guard": "matches",
@@ -146,7 +146,7 @@
     {
       "from": "piranha-scan",
       "to": "piranha-scan",
-      "src": "SOUND.PAS:916",
+      "src": "SOUND.PAS:920",
       "doc": "Try the next entry in the list of allowed building kinds.",
       "event": "compare",
       "guard": "!matches && index < 5",
@@ -157,7 +157,7 @@
     {
       "from": "piranha-scan",
       "to": "silent",
-      "src": "SOUND.PAS:919",
+      "src": "SOUND.PAS:923",
       "doc": "An unmatched structure produces no status message because the index has already reached six.",
       "event": "compare",
       "guard": "!matches && index == 5",
@@ -168,7 +168,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:932",
+      "src": "SOUND.PAS:936",
       "doc": "Bombs require a structure and use its normalized origin.",
       "guard": "kind == 1 && (!terrainLike)",
       "actions": [
@@ -182,7 +182,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:935",
+      "src": "SOUND.PAS:939",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 1 && !(!terrainLike)",
       "calls": [
@@ -192,7 +192,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:940",
+      "src": "SOUND.PAS:944",
       "doc": "Stink bombs target the normalized origin of a structure.",
       "guard": "kind == 2 && (!terrainLike)",
       "actions": [
@@ -206,7 +206,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:943",
+      "src": "SOUND.PAS:947",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 2 && !(!terrainLike)",
       "calls": [
@@ -216,7 +216,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:925",
+      "src": "SOUND.PAS:929",
       "doc": "The shark diver requires a flat water tile.",
       "guard": "kind == 3 && (slope == 16 && baseKind == 2)",
       "actions": [
@@ -229,7 +229,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:927",
+      "src": "SOUND.PAS:931",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 3 && !(slope == 16 && baseKind == 2)",
       "calls": [
@@ -239,7 +239,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:948",
+      "src": "SOUND.PAS:952",
       "doc": "Rats target the normalized origin of a structure.",
       "guard": "kind == 4 && (!terrainLike)",
       "actions": [
@@ -253,7 +253,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:951",
+      "src": "SOUND.PAS:955",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 4 && !(!terrainLike)",
       "calls": [
@@ -263,7 +263,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:958",
+      "src": "SOUND.PAS:962",
       "doc": "Runway soap requires a structure in building class nine.",
       "guard": "kind == 5 && (!terrainLike && classId == 9)",
       "actions": [
@@ -277,7 +277,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:961",
+      "src": "SOUND.PAS:965",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 5 && !(!terrainLike && classId == 9)",
       "calls": [
@@ -287,7 +287,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:967",
+      "src": "SOUND.PAS:971",
       "doc": "Construction delay requires the active construction-site tile kind.",
       "guard": "kind == 6 && (structureKind == 31)",
       "actions": [
@@ -300,7 +300,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:969",
+      "src": "SOUND.PAS:973",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 6 && !(structureKind == 31)",
       "calls": [
@@ -310,7 +310,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:972",
+      "src": "SOUND.PAS:976",
       "doc": "A smear campaign uses the original structure coordinates.",
       "guard": "kind == 7 && (!terrainLike)",
       "actions": [
@@ -323,7 +323,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:974",
+      "src": "SOUND.PAS:978",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 7 && !(!terrainLike)",
       "calls": [
@@ -333,7 +333,7 @@
     {
       "from": "select",
       "to": "attempt",
-      "src": "SOUND.PAS:978",
+      "src": "SOUND.PAS:982",
       "doc": "Road sabotage accepts the terrain-kind interval from roads through river bridges.",
       "guard": "kind == 8 && (baseKind >= 10 && baseKind <= 58)",
       "actions": [
@@ -346,7 +346,7 @@
     {
       "from": "select",
       "to": "invalid-target",
-      "src": "SOUND.PAS:980",
+      "src": "SOUND.PAS:984",
       "doc": "Report that this action cannot be used on the selected target.",
       "guard": "kind == 8 && !(baseKind >= 10 && baseKind <= 58)",
       "calls": [

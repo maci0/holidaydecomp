@@ -120,7 +120,7 @@ stateDiagram-v2
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
 - The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1885).
-- EREIGN.PAS:1546 holds a second copy of the descent and climb handling on another branch of the frame test; which frames take that branch is not resolved here, and it has no soap check.
+- EREIGN.PAS:1546 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1310); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1640 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:873); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:867).
 - Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1245) holds for both.

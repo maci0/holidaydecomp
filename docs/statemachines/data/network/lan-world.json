@@ -186,14 +186,14 @@
     {
       "to": "grid",
       "doc": "Continue to grid after the finance checks pass.",
-      "src": "LANWORLD.PAS:920",
+      "src": "LANWORLD.PAS:922",
       "from": "finance",
       "guard": "FinanceValid"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the grid validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:938",
+      "src": "LANWORLD.PAS:940",
       "from": "grid",
       "guard": "!GridValid",
       "returns": "False"
@@ -201,14 +201,14 @@
     {
       "to": "lists",
       "doc": "Continue to lists after the grid checks pass.",
-      "src": "LANWORLD.PAS:957",
+      "src": "LANWORLD.PAS:959",
       "from": "grid",
       "guard": "GridValid"
     },
     {
       "to": "rejected",
       "doc": "Return failure when the lists validation phase rejects the snapshot.",
-      "src": "LANWORLD.PAS:967",
+      "src": "LANWORLD.PAS:969",
       "from": "lists",
       "guard": "!ListsValid",
       "returns": "False"
@@ -216,14 +216,14 @@
     {
       "to": "allocate",
       "doc": "Continue to allocate after the lists checks pass.",
-      "src": "LANWORLD.PAS:1024",
+      "src": "LANWORLD.PAS:1026",
       "from": "lists",
       "guard": "ListsValid"
     },
     {
       "to": "install",
       "doc": "Free the current lists and transfer ownership from the completed temporary lists.",
-      "src": "LANWORLD.PAS:1073",
+      "src": "LANWORLD.PAS:1075",
       "from": "allocate",
       "event": "lists-ready",
       "calls": [
@@ -236,7 +236,7 @@
     {
       "to": "applied",
       "doc": "Install the changed tiles, game fields and finance, then clear the rejection reason.",
-      "src": "LANWORLD.PAS:1115",
+      "src": "LANWORLD.PAS:1117",
       "from": "install",
       "event": "install-world",
       "calls": [
@@ -247,7 +247,7 @@
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
-    "Validation flags summarize checks over snapshot records and grids. The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence.",
+    "Validation flags summarize checks over snapshot records and grids (allowing rating 0 in Finance History graph 5 even though MinValue initializes to 1). The model follows normal returns. Allocation failures and subsequent UI exceptions are outside this sequence.",
     "ShowFigures checks and installs the figures of each tick on its own. For buildings that the guest tore down, dust stays and their visitors stay hidden until the host's ticks have caught up."
   ]
 }

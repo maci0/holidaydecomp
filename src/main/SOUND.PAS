@@ -110,7 +110,8 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
+uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
+  WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
   SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
@@ -595,8 +596,8 @@ begin
   DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(X, Y)){$ELSE}PackedTile{$ENDIF}, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for TileX := X to GFX.PByteIndexedFootprints(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
-      for TileY := Y to GFX.PByteIndexedFootprints(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
+    for TileX := X to UnsignedFootprints^[Kind].Width + X - 1 do
+      for TileY := Y to UnsignedFootprints^[Kind].Height + Y - 1 do
         SpawnActorAtPosition({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}MAP.PLongIntValue(@TileX)^{$ENDIF}, 219);
 end;
 
@@ -800,6 +801,9 @@ begin
       MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRoad: ClearSabotageTargetAtTile(Y, X);
   end;
+{$IFDEF PLUS}
+  ACHIEVE.OnSabotageSuccess(Actor, Kind);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00141b31 }

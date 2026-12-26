@@ -75,4 +75,4 @@ stateDiagram-v2
 
 - Retail: German builds call DATEN.DeactivateModeButton, English builds SESSION.DeactivateModeButton (PAUSE.PAS:73); both clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:63).
-- While the window is shown other windows are disabled, so pause-button-again is reachable only if the mode bar stays enabled; SaveAndDisableOtherWindows(11) is outside this slice and its exception list is not checked here.
+- SaveAndDisableOtherWindows(11) (DATEN.PAS:1456) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.

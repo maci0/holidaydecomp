@@ -143,9 +143,6 @@ type
     LoadMapFlag: Byte;
     ScenarioModeFlag: Boolean;
   end;
-  { Indexed by owner id: element N is DATEN.OwnerColorState.PlayerColorOrder[N - 1]. }
-  TOwnerPaletteIndices = array[0..8] of Byte;
-  POwnerPaletteIndices = ^TOwnerPaletteIndices;
 {$IFDEF PLUS}
 const
   MaxCompanies = 8;
@@ -631,11 +628,12 @@ end;
 procedure SelectStartColor(SelectedColor: Byte);
 var
   OwnerIndex: Byte;
+  OwnerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
 begin
   for OwnerIndex := 2 to 8 do
-    if POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] = SelectedColor then
+    if OwnerColors.Values[OwnerIndex] = SelectedColor then
     begin
-      POwnerPaletteIndices(@DATEN.EndingFinanceColorState[3])^[OwnerIndex] := DATEN.OwnerColorState.PlayerColorOrder[0];
+      OwnerColors.Values[OwnerIndex] := DATEN.OwnerColorState.PlayerColorOrder[0];
       DATEN.OwnerColorState.PlayerColorOrder[0] := SelectedColor;
     end;
 end;
