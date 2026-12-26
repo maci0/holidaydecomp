@@ -126,6 +126,8 @@ function LanProtocol(const FileName: string): string;
   anything else. }
 function BuildTime(Program_: TCustomMemoryStream): LongWord;
 function WithSlash(const Folder: string): string;
+function StripSlash(const Path: string): string;
+function Is16BitNE(const FileName: string): Boolean;
 
 implementation
 
@@ -148,6 +150,42 @@ end;
 function WithSlash(const Folder: string): string;
 begin
   Result := IncludeTrailingPathDelimiter(Folder);
+end;
+
+function StripSlash(const Path: string): string;
+begin
+  Result := Path;
+  while (Length(Result) > 1) and (Result[Length(Result)] in ['\', '/']) do
+  begin
+    if (Length(Result) = 3) and (Result[2] = ':') then Break;
+    Delete(Result, Length(Result), 1);
+  end;
+end;
+
+function Is16BitNE(const FileName: string): Boolean;
+var
+  Stream: TFileStream;
+  Header: TImageDosHeader;
+  Sig: Word;
+begin
+  Result := False;
+  if not FileExists(FileName) then Exit;
+  try
+    Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
+    try
+      if Stream.Size < SizeOf(Header) then Exit;
+      Stream.ReadBuffer(Header, SizeOf(Header));
+      if (Header.e_magic <> IMAGE_DOS_SIGNATURE) or (Header._lfanew < SizeOf(Header)) or
+        (Header._lfanew > Stream.Size - 2) then Exit;
+      Stream.Seek(Header._lfanew, soFromBeginning);
+      Stream.ReadBuffer(Sig, SizeOf(Sig));
+      Result := Sig = $454E; { 'NE' }
+    finally
+      Stream.Free;
+    end;
+  except
+    on Exception do;
+  end;
 end;
 
 function DefaultSettings: TSettings;
@@ -221,8 +259,8 @@ begin
         Scale := Limited(Ini.ReadInteger(Section, 'Scale', Scale), 1, 2, Scale);
         MapScale := Limited(Ini.ReadInteger(Section, 'MapScale', MapScale), 1, 2, MapScale);
         FrameLimit := Limited(Ini.ReadInteger(Section, 'FrameLimit', 0), 0, MaxFrameLimit, 0);
-        PlayerName := Ini.ReadString(Section, 'PlayerName', '');
-        HostAddress := Ini.ReadString(Section, 'HostAddress', '');
+        PlayerName := Trim(StringReplace(Ini.ReadString(Section, 'PlayerName', ''), '"', '', [rfReplaceAll]));
+        HostAddress := Trim(Ini.ReadString(Section, 'HostAddress', ''));
         Internet := Ini.ReadBool(Section, 'Internet', Internet);
         for I := Low(Sources) to High(Sources) do Sources[I] := Ini.ReadString('Sources', IntToStr(I), '');
       end;
@@ -244,12 +282,12 @@ begin
 end;
 
 procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings; Known: TStrings);
-const
-  FreshSuffix = '.new';
 var
   Ini: TMemIniFile;
-  I: Integer;
+  I, Tries: Integer;
   Lines: TStringList;
+  TempName: string;
+  Attr, Code: DWORD;
 
   procedure WriteList(const Section: string; List: TStrings);
   var
@@ -261,6 +299,7 @@ var
   end;
 
 begin
+  TempName := Format('%s.%u.%u.new', [IniName, GetCurrentProcessId, GetTickCount]);
   Ini := TMemIniFile.Create(IniName);
   try
     with Settings do
@@ -288,14 +327,29 @@ begin
     Lines := TStringList.Create;
     try
       Ini.GetStrings(Lines);
-      Lines.SaveToFile(IniName + FreshSuffix);
+      try
+        Lines.SaveToFile(TempName);
+      except
+        SysUtils.DeleteFile(TempName);
+        raise;
+      end;
     finally
       Lines.Free;
     end;
-    if not MoveFileEx(PChar(IniName + FreshSuffix), PChar(IniName), MOVEFILE_REPLACE_EXISTING) then
+    Attr := GetFileAttributes(PChar(IniName));
+    if (Attr <> DWORD(-1)) and (Attr and FILE_ATTRIBUTE_READONLY <> 0) then
+      SetFileAttributes(PChar(IniName), Attr and not FILE_ATTRIBUTE_READONLY);
+    Tries := 0;
+    while not MoveFileEx(PChar(TempName), PChar(IniName), MOVEFILE_REPLACE_EXISTING) do
     begin
-      SysUtils.DeleteFile(IniName + FreshSuffix);
-      raise EInOutError.Create(IniName);
+      Code := GetLastError;
+      if (Tries >= 20) or not (Code in [ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION]) then
+      begin
+        SysUtils.DeleteFile(TempName);
+        raise EInOutError.Create(IniName);
+      end;
+      Inc(Tries);
+      Sleep(25);
     end;
   finally
     Ini.Free;
@@ -304,27 +358,49 @@ end;
 
 procedure Recall(const UserIni, OwnIni: string; var Settings: TSettings; Added, Known: TStrings);
 var
-  Own: Boolean;
+  Own, ReadOk: Boolean;
+
+  function SafeRead(const IniName: string; Choices: Boolean): Boolean;
+  begin
+    Result := False;
+    try
+      ReadIni(IniName, Settings, Added, Known, Choices);
+      Result := True;
+    except
+      on EStreamError do;
+      on EInOutError do;
+    end;
+  end;
+
 begin
   Settings := DefaultSettings;
   Added.Clear;
   Known.Clear;
   Own := (OwnIni <> '') and FileExists(OwnIni) and
     ((UserIni = '') or not FileExists(UserIni) or (FileAge(OwnIni) > FileAge(UserIni)));
-  if (UserIni <> '') and FileExists(UserIni) then ReadIni(UserIni, Settings, Added, Known, not Own);
-  if (OwnIni <> '') and FileExists(OwnIni) then ReadIni(OwnIni, Settings, Added, Known, Own);
+  if Own then
+  begin
+    ReadOk := SafeRead(OwnIni, True);
+    if (UserIni <> '') and FileExists(UserIni) then SafeRead(UserIni, not ReadOk);
+  end
+  else
+  begin
+    if (UserIni <> '') and FileExists(UserIni) then ReadOk := SafeRead(UserIni, True) else ReadOk := False;
+    if (OwnIni <> '') and FileExists(OwnIni) then SafeRead(OwnIni, not ReadOk);
+  end;
 end;
 
 function Remember(const UserIni, OwnIni: string; const Settings: TSettings; Added, Known: TStrings): Boolean;
 var
   Unused: TSettings;
-  All: TStringList;
+  AllAdded, AllKnown: TStringList;
+  MergeIni: string;
 
   function Write(const IniName: string): Boolean;
   begin
     Result := False;
     try
-      SaveSettings(IniName, Settings, Added, All);
+      SaveSettings(IniName, Settings, AllAdded, AllKnown);
       Result := True;
     except
       { The game still starts; only the choices are lost. }
@@ -335,15 +411,27 @@ var
 
 begin
   Result := False;
-  All := TStringList.Create;
+  AllAdded := TStringList.Create;
+  AllKnown := TStringList.Create;
   try
-    All.Assign(Known);
-    if (UserIni <> '') and FileExists(UserIni) then ReadIni(UserIni, Unused, nil, All, False);
-    while All.Count > MaxKnown do All.Delete(All.Count - 1);
+    AllAdded.Assign(Added);
+    AllKnown.Assign(Known);
+    if (UserIni <> '') and FileExists(UserIni) then MergeIni := UserIni
+    else if (UserIni = '') and (OwnIni <> '') and FileExists(OwnIni) then MergeIni := OwnIni
+    else MergeIni := '';
+    if MergeIni <> '' then
+    try
+      ReadIni(MergeIni, Unused, AllAdded, AllKnown, False);
+    except
+      on EStreamError do;
+      on EInOutError do;
+    end;
+    while AllKnown.Count > MaxKnown do AllKnown.Delete(AllKnown.Count - 1);
     if UserIni <> '' then Result := Write(UserIni);
     if (OwnIni <> '') and (FileExists(OwnIni) or not Result) and Write(OwnIni) then Result := True;
   finally
-    All.Free;
+    AllKnown.Free;
+    AllAdded.Free;
   end;
 end;
 
@@ -354,7 +442,9 @@ end;
 
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
 begin
-  Result := not (Build in [gbEnglish32, gbGerman32]) or (Data.English = (Build = gbEnglish32));
+  if Build = gbEnglish32 then Result := Data.English
+  else if Build = gbGerman32 then Result := Data.German and not Data.English
+  else Result := True;
 end;
 
 function HasOldProgram(const Folder: string): Boolean;
@@ -390,13 +480,13 @@ end;
 function ReadLayout(const Folder: string): TLayout;
 var
   Lines: TStringList;
-  Root: string;
+  Root, Line0: string;
 begin
   Root := WithSlash(Folder);
   Result.Root := Root;
   Result.Graphics := Root;
   Result.Speech := Root;
-  if not FileExists(Root + 'setup.dat') then Exit;
+  if FileBytes(Root + 'setup.dat') = 0 then Exit;
   Lines := TStringList.Create;
   try
     try
@@ -405,10 +495,15 @@ begin
       on EStreamError do Exit;
     end;
     if Lines.Count < 3 then Exit;
-    if ExtractFileDrive(Lines[0]) <> '' then Result.Root := WithSlash(Lines[0])
-    else Result.Root := WithSlash(ExpandFileName(Root + Lines[0]));
-    if Lines[1] <> '0' then Result.Speech := Result.Root;
-    if Lines[2] <> '0' then Result.Graphics := Result.Root;
+    Line0 := Trim(Lines[0]);
+    if Line0 <> '' then
+    begin
+      if ExtractFileDrive(Line0) <> '' then Result.Root := WithSlash(Line0)
+      else if Line0[1] = '\' then Result.Root := WithSlash(ExtractFileDrive(ExpandFileName(Root)) + Line0)
+      else Result.Root := WithSlash(ExpandFileName(Root + Line0));
+    end;
+    if Trim(Lines[1]) <> '0' then Result.Speech := Result.Root;
+    if Trim(Lines[2]) <> '0' then Result.Graphics := Result.Root;
   finally
     Lines.Free;
   end;
@@ -425,10 +520,11 @@ end;
 
 function HasGameData(const Folder: string): Boolean;
 var
-  Root: string;
+  Clean, Root: string;
 begin
   Result := False;
-  if (Folder = '') or (CompareText(ExtractFileExt(ExcludeTrailingPathDelimiter(Folder)), Unfinished) = 0) then Exit;
+  Clean := StripSlash(Folder);
+  if (Clean = '') or (CompareText(ExtractFileExt(Clean), Unfinished) = 0) then Exit;
   Root := WithSlash(Folder);
   Result := (FileBytes(Root + 'DATA\MODATYP.DAT') > 0) and (FileBytes(Root + 'GRAFIK\FONT.BMP') > 0) and
     (FileBytes(Root + 'TEXTE\START.TXT') > 0) and DirectoryExists(Root + 'SZENARIO') and
@@ -442,19 +538,26 @@ var
   I: Integer;
 
   procedure Check(const Folder: string);
+  var
+    Clean: string;
   begin
-    if (Found.IndexOf(Folder) < 0) and (CompareText(ExtractFileExt(Folder), Unfinished) <> 0) and IsGame(Folder) then
-      Found.Add(Folder);
+    Clean := StripSlash(Folder);
+    if Clean = '' then Exit;
+    if (Found.IndexOf(Clean) < 0) and (CompareText(ExtractFileExt(Clean), Unfinished) <> 0) and IsGame(Clean) then
+      Found.Add(Clean);
   end;
 
   procedure CheckSubfolders(const Parent: string);
   var
     Search: TSearchRec;
+    Dir: string;
   begin
-    if FindFirst(Parent + '*', faDirectory, Search) <> 0 then Exit;
+    if Parent = '' then Exit;
+    Dir := WithSlash(Parent);
+    if FindFirst(Dir + '*', faDirectory, Search) <> 0 then Exit;
     try
       repeat
-        if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') then Check(Parent + Search.Name);
+        if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') then Check(Dir + Search.Name);
       until FindNext(Search) <> 0;
     finally
       SysUtils.FindClose(Search);
@@ -462,26 +565,35 @@ var
   end;
 
   procedure CheckAround(const Folder: string);
+  var
+    Clean, ParentDir: string;
   begin
-    Check(ExcludeTrailingPathDelimiter(Folder));
-    CheckSubfolders(WithSlash(Folder));
-    CheckSubfolders(WithSlash(Folder) + 'play\');
+    Clean := StripSlash(Folder);
+    if Clean = '' then Exit;
+    Check(Clean);
+    CheckSubfolders(WithSlash(Clean));
+    CheckSubfolders(WithSlash(Clean) + 'play\');
     { A launcher in the repository's dist finds the games in its play folder. }
-    CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Folder)) + 'play\');
+    ParentDir := ExtractFilePath(Clean);
+    if ParentDir <> '' then CheckSubfolders(WithSlash(ParentDir) + 'play\');
   end;
 
 begin
   Found.Clear;
   CheckAround(Base);
-  if CompareText(WithSlash(Home), WithSlash(Base)) <> 0 then CheckAround(Home);
+  if (Home <> '') and (CompareText(WithSlash(Home), WithSlash(Base)) <> 0) then CheckAround(Home);
   for I := 0 to Added.Count - 1 do
-  begin
-    Check(Added[I]);
-    CheckSubfolders(WithSlash(Added[I]));
-  end;
+    if Added[I] <> '' then
+    begin
+      Check(Added[I]);
+      CheckSubfolders(WithSlash(Added[I]));
+    end;
   for I := 0 to Known.Count - 1 do
-    if DirectoryExists(Known[I]) then Check(Known[I])
-    else CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Known[I])));
+    if Known[I] <> '' then
+    begin
+      if DirectoryExists(Known[I]) then Check(Known[I])
+      else CheckSubfolders(ExtractFilePath(StripSlash(Known[I])));
+    end;
 end;
 
 function MissingPartWithData(const Folder: string; Build: TBuild; const Data: TGameData): string; forward;
@@ -504,8 +616,11 @@ begin
     Include(Result.Builds, Build);
     Result.Titles[Build] := BuildTitle(Folder, Build);
     Result.Missing[Build] := MissingPartWithData(Folder, Build, Result.Data);
-    if HasLanguage(Folder, Build, False) then Include(Result.English, Build);
-    if HasLanguage(Folder, Build, True) then Include(Result.German, Build);
+    if Fits(Result.Data, Build) then
+    begin
+      if HasLanguage(Folder, Build, False) then Include(Result.English, Build);
+      if HasLanguage(Folder, Build, True) then Include(Result.German, Build);
+    end;
   end;
   if (Result.Missing[gbPlus] = '') and (gbPlus in Result.English + Result.German) then
   try
@@ -554,11 +669,11 @@ begin
     Exit;
   end;
   Layout := ReadLayout(Folder);
-  if not German then Result := DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1')
+  if not German then Result := DirectoryExists(Layout.Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1')
   else Result := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
     { The HD game reads the German CD's own files. An English installation can have German speech, but no German texts. }
     (FileExists(Layout.Root + 'TEXTE\START.TXT') and
-    not DirectoryExists(Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
+    not DirectoryExists(Layout.Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
 end;
 
 { The folder of an asset type's mark file. }
@@ -585,7 +700,8 @@ begin
     Result := Builds[Build].FileName;
     Exit;
   end;
-  if not FileExists(WithSlash(Folder) + 'WAVEMIX.DLL') then
+  if not FileExists(WithSlash(Folder) + 'WAVEMIX.DLL') or
+    (Builds[Build].Win32 and Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL')) then
   begin
     Result := 'WAVEMIX.DLL';
     Exit;
@@ -617,15 +733,21 @@ end;
 procedure PrepareFolder(const Folder: string);
 var
   Output: TFileStream;
-  Text: string;
+  Text, Path: string;
 begin
-  if FileExists(WithSlash(Folder) + 'setup.dat') then Exit;
+  Path := WithSlash(Folder) + 'setup.dat';
+  if FileBytes(Path) > 0 then Exit;
   Text := SetupText;
-  Output := TFileStream.Create(WithSlash(Folder) + 'setup.dat', fmCreate);
+  Output := TFileStream.Create(Path, fmCreate);
   try
-    Output.WriteBuffer(Text[1], Length(Text));
-  finally
-    Output.Free;
+    try
+      Output.WriteBuffer(Text[1], Length(Text));
+    finally
+      Output.Free;
+    end;
+  except
+    SysUtils.DeleteFile(Path);
+    raise;
   end;
 end;
 
@@ -635,7 +757,7 @@ var
   OtherEdition: Boolean;
 begin
   Result := [];
-  OtherEdition := not Bilingual and (Sizes[atRules] <> MarkSizes[atRules]);
+  OtherEdition := not Bilingual and (Sizes[atRules] > 0) and (Sizes[atRules] <> MarkSizes[atRules]);
   for Asset := Low(TAssetType) to High(TAssetType) do
     if (Sizes[Asset] > 0) and (OtherEdition or (Sizes[Asset] = MarkSizes[Asset])) then Include(Result, Asset);
 end;
@@ -658,7 +780,7 @@ begin
   Result.Free := [];
   for Asset := Low(TAssetType) to High(TAssetType) do
     if (Sizes[Asset] > 0) and not (Asset in Result.Original) then Include(Result.Free, Asset);
-  Result.English := DirectoryExists(WithSlash(Folder) + 'UPGRADE');
+  Result.English := DirectoryExists(Layout.Root + 'UPGRADE');
   Result.German := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
     (not Result.English and FileExists(Layout.Root + 'TEXTE\START.TXT'));
 end;
@@ -752,7 +874,7 @@ end;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 var
   Clean: string;
-  I, Split: Integer;
+  I, Split, W, H: Integer;
 begin
   Result := False;
   Clean := '';
@@ -761,10 +883,14 @@ begin
     else if Text[I] <> ' ' then Clean := Clean + UpCase(Text[I]);
   Split := Pos('X', Clean);
   if not Digits(Copy(Clean, 1, Split - 1), 4) or not Digits(Copy(Clean, Split + 1, MaxInt), 4) then Exit;
-  Width := StrToInt(Copy(Clean, 1, Split - 1));
-  Height := StrToInt(Copy(Clean, Split + 1, MaxInt));
-  Result := (Width >= 640) and (Height >= 480) and (Width <= MaxDimension) and (Height <= MaxDimension) and
-    (Width * Height <= MaxPixels);
+  W := StrToInt(Copy(Clean, 1, Split - 1));
+  H := StrToInt(Copy(Clean, Split + 1, MaxInt));
+  Result := (W >= 640) and (H >= 480) and (W <= MaxDimension) and (H <= MaxDimension) and (W * H <= MaxPixels);
+  if Result then
+  begin
+    Width := W;
+    Height := H;
+  end;
 end;
 
 function IsAddress(const Text: string): Boolean;
@@ -785,6 +911,8 @@ begin
 end;
 
 function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address, Guest: string): string;
+var
+  CleanName: string;
 begin
   Result := '';
   if Builds[Build].Retail then Exit;
@@ -801,8 +929,18 @@ begin
     gmHost:
       begin
         Result := Result + ' /host';
-        if Address <> '' then Result := Result + '=' + Address;
-        if Guest <> '' then Result := Result + ' /guest=' + Guest;
+        if Address <> '' then
+        begin
+          if not IsAddress(Address) then
+            raise Exception.Create(Local('Invalid address: ', 'Ung'#252'ltige Adresse: ') + Address);
+          Result := Result + '=' + Address;
+        end;
+        if Guest <> '' then
+        begin
+          if not IsAddress(Guest) then
+            raise Exception.Create(Local('Invalid address: ', 'Ung'#252'ltige Adresse: ') + Guest);
+          Result := Result + ' /guest=' + Guest;
+        end;
       end;
     gmJoin:
       begin
@@ -810,8 +948,11 @@ begin
         Result := Result + ' /join=' + Address;
       end;
   end;
-  if (Mode <> gmSolo) and (Settings.PlayerName <> '') then
-    Result := Result + ' "/name=' + StringReplace(Settings.PlayerName, '"', '', [rfReplaceAll]) + '"';
+  if Mode <> gmSolo then
+  begin
+    CleanName := Trim(StringReplace(Settings.PlayerName, '"', '', [rfReplaceAll]));
+    if CleanName <> '' then Result := Result + ' "/name=' + CleanName + '"';
+  end;
 end;
 
 function LanProtocol(const FileName: string): string;
@@ -821,7 +962,7 @@ const
 var
   Stream: TFileStream;
   Data: string;
-  At: Integer;
+  At, I: Integer;
 begin
   Stream := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
   try
@@ -834,13 +975,21 @@ begin
   if At = 0 then
     raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
   Result := Copy(Data, At + Length(Mark), Digits);
+  if Length(Result) <> Digits then
+    raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
+  for I := 1 to Digits do
+    if not (Result[I] in ['0'..'9', 'A'..'Z', 'a'..'z', '-', '_']) then
+      raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
 end;
 
 function BuildTime(Program_: TCustomMemoryStream): LongWord;
+const
+  IMAGE_NT_OPTIONAL_HDR32_MAGIC = $010B;
 var
   Start: PChar;
   Size, Offset, I: Integer;
-  Resources, Place: LongWord;
+  Resources: LongWord;
+  Place: Int64;
   Headers: PImageNtHeaders;
   Section: PImageSectionHeader;
 begin
@@ -848,21 +997,27 @@ begin
   Start := Program_.Memory;
   Size := Program_.Size;
   if Size < SizeOf(TImageDosHeader) then Exit;
+  if PImageDosHeader(Start)^.e_magic <> IMAGE_DOS_SIGNATURE then Exit;
   Offset := PImageDosHeader(Start)^._lfanew;
   if (Offset < 0) or (Offset > Size - SizeOf(TImageNtHeaders)) then Exit;
   Headers := PImageNtHeaders(Start + Offset);
   if Headers^.Signature <> IMAGE_NT_SIGNATURE then Exit;
+  if (Headers^.FileHeader.SizeOfOptionalHeader < 112) or
+    (Headers^.OptionalHeader.Magic <> IMAGE_NT_OPTIONAL_HDR32_MAGIC) or
+    (Headers^.OptionalHeader.NumberOfRvaAndSizes <= IMAGE_DIRECTORY_ENTRY_RESOURCE) then Exit;
   Resources := Headers^.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_RESOURCE].VirtualAddress;
+  if Resources = 0 then Exit;
   Inc(Offset, SizeOf(Headers^.Signature) + SizeOf(TImageFileHeader) + Headers^.FileHeader.SizeOfOptionalHeader);
   for I := 1 to Headers^.FileHeader.NumberOfSections do
   begin
-    if Offset > Size - SizeOf(TImageSectionHeader) then Exit;
+    if (Offset < 0) or (Offset > Size - SizeOf(TImageSectionHeader)) then Exit;
     Section := PImageSectionHeader(Start + Offset);
-    if (Resources >= Section^.VirtualAddress) and (Resources - Section^.VirtualAddress < Section^.SizeOfRawData) then
+    if (Resources >= Section^.VirtualAddress) and (Section^.SizeOfRawData >= 8) and
+      (Resources - Section^.VirtualAddress <= Section^.SizeOfRawData - 8) then
     begin
       { The time follows the directory's first four bytes. }
-      Place := Section^.PointerToRawData + (Resources - Section^.VirtualAddress) + 4;
-      if Place <= LongWord(Size) - SizeOf(Result) then Result := PLongWord(Start + Place)^;
+      Place := Int64(Section^.PointerToRawData) + Int64(Resources - Section^.VirtualAddress) + 4;
+      if (Place >= 0) and (Place <= Int64(Size) - SizeOf(Result)) then Result := PLongWord(Start + Place)^;
       Exit;
     end;
     Inc(Offset, SizeOf(TImageSectionHeader));

@@ -4,7 +4,7 @@ unit WORK;
 
 interface
 
-uses Windows, Messages, SysUtils, Classes, ASSETS, GAMES, TUNNEL;
+uses Windows, Messages, SysUtils, Classes, ASSETS, FETCH, GAMES, TUNNEL;
 
 const
   WM_JOB = WM_USER + 1; { a job is done: LParam is the TJob, which the window frees }
@@ -109,20 +109,29 @@ type
   end;
   { Downloads the free assets and opens them. Found then has them. }
   TDownload = class(TOpenSources)
+  private
+    FFetchCancel: TFetchCancel;
   protected
     procedure Work; override;
   public
     Url, Target: string;
+    constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
+    destructor Destroy; override;
+    procedure Cancel; override;
   end;
   TInstall = class(TJob)
+  private
+    FInto: string;
+    function GetInto: string;
+    procedure SetInto(const Value: string);
   protected
     procedure Work; override;
   public
     Installer: TInstaller; { the window leaves it alone until the job is done }
     Original: TAssetTypes;
-    Into: string;
     MayNumber: Boolean; { Into is a proposal: another folder of that name does not matter }
     Game: TGame;
+    property Into: string read GetInto write SetInto;
   end;
   { Starts a game. }
   TStart = class(TJob)
@@ -132,7 +141,8 @@ type
     Folder, Arguments: string;
     Build: TBuild;
     Hosts: Boolean; { needs the game's port }
-    Process: THandle; { the window closes it }
+    Process: THandle; { the window takes ownership and sets to 0 }
+    destructor Destroy; override;
   end;
   { Waits for the end of a game. }
   TWatch = class(TJob)
@@ -174,10 +184,15 @@ type
   end;
   { Downloads tailcat. }
   TSetUpTunnel = class(TJob)
+  private
+    FFetchCancel: TFetchCancel;
   protected
     procedure Work; override;
   public
     Tunnel: TTunnel;
+    constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
+    destructor Destroy; override;
+    procedure Cancel; override;
   end;
 
 const
@@ -193,7 +208,7 @@ function IsWritableDataFolder(const Folder: string): Boolean;
 
 implementation
 
-uses ActiveX, FETCH, FileCtrl, LOBBY, ShellAPI;
+uses ActiveX, FileCtrl, LOBBY, ShellAPI;
 
 constructor TJob.Create(AWindow: HWND; OnDone: TNotifyEvent);
 begin
@@ -229,29 +244,41 @@ end;
 function TJob.Report(Percent: Integer; const Text: string): Boolean;
 begin
   EnterCriticalSection(FLock);
-  FPercent := Percent;
-  FText := Text;
-  { The threads share no string. }
-  UniqueString(FText);
-  LeaveCriticalSection(FLock);
+  try
+    FPercent := Percent;
+    FText := Text;
+    { The threads share no string. }
+    UniqueString(FText);
+  finally
+    LeaveCriticalSection(FLock);
+  end;
   Result := not FCancelled;
 end;
 
 procedure TJob.Progress(var Percent: Integer; var Text: string);
 begin
   EnterCriticalSection(FLock);
-  Percent := FPercent;
-  Text := FText;
-  UniqueString(Text);
-  LeaveCriticalSection(FLock);
+  try
+    Percent := FPercent;
+    Text := FText;
+    UniqueString(Text);
+  finally
+    LeaveCriticalSection(FLock);
+  end;
 end;
 
 function TJob.Fetched(Done, Total: Int64): Boolean;
 const
   MB = 1024 * 1024;
+var
+  Pct: Integer;
 begin
   if Total > 0 then
-    Result := Report(Done * 100 div Total, Format(Local('%d of %d MB', '%d von %d MB'), [Done div MB, Total div MB]))
+  begin
+    Pct := Done * 100 div Total;
+    if Pct < 0 then Pct := 0 else if Pct > 100 then Pct := 100;
+    Result := Report(Pct, Format(Local('%d of %d MB', '%d von %d MB'), [Done div MB, Total div MB]));
+  end
   else Result := Report(0, Format('%d MB', [Done div MB]));
 end;
 
@@ -262,13 +289,16 @@ const
 var
   I, J: Integer;
   Name, Old: string;
-  HasData: Boolean;
+  HasData, Keep16Bit: Boolean;
   Data: TGameData;
   Program_: TResourceStream;
   Current: TMemoryStream;
 begin
   HasData := DirectoryExists(WithSlash(Folder) + 'DATA');
   if HasData then Data := GameData(Folder);
+  Keep16Bit := HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) or
+    Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL');
+  if Keep16Bit then Exit;
   for I := Low(Names) to High(Names) do
   begin
     Name := WithSlash(Folder) + Names[I];
@@ -302,6 +332,8 @@ end;
 { Games with a Win32 program get the current ones, which also keeps LAN players on one version. }
 procedure Update(const Folder: string);
 begin
+  if HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) or
+    Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL') then Exit;
   if HasBuild(Folder, gbPlus) or HasBuild(Folder, gbEnglish32) or HasBuild(Folder, gbGerman32) or HasOldProgram(Folder) then
     UnpackPrograms(Folder);
 end;
@@ -312,7 +344,8 @@ var
 begin
   Result := False;
   if not HasGameData(Folder) then Exit;
-  if HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) then Exit;
+  if HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) or
+    Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL') then Exit;
   Drive := ExtractFileDrive(ExpandFileName(Folder));
   if (Drive <> '') and (GetDriveType(PChar(Drive + '\')) = DRIVE_CDROM) then Exit;
   Result := CanWrite(Folder);
@@ -322,7 +355,12 @@ procedure ActivateDataFolder(const Folder: string);
 begin
   if not IsWritableDataFolder(Folder) then Exit;
   UnpackPrograms(Folder);
-  PrepareFolder(Folder);
+  try
+    PrepareFolder(Folder);
+  except
+    on EStreamError do;
+    on EInOutError do;
+  end;
 end;
 
 procedure ActivateDataSubfolders(const Parent: string);
@@ -377,17 +415,24 @@ begin
     else
     begin
       { Data beside the launcher, in play, or in added/known folders becomes playable without re-installing. }
-      if DirectoryExists(Home + 'DATA') then UnpackPrograms(Home);
       ActivateDataFolder(Base);
+      if CompareText(WithSlash(Home), WithSlash(Base)) <> 0 then ActivateDataFolder(Home);
+      if FCancelled then Exit;
       ActivateDataSubfolders(Home + 'play\');
-      if CompareText(Home, Base) <> 0 then ActivateDataSubfolders(Base + 'play\');
-      ActivateDataSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Base)) + 'play\');
+      if CompareText(WithSlash(Home), WithSlash(Base)) <> 0 then ActivateDataSubfolders(Base + 'play\');
+      ActivateDataSubfolders(ExtractFilePath(StripSlash(Base)) + 'play\');
       for I := 0 to Added.Count - 1 do
       begin
+        if FCancelled then Exit;
         ActivateDataFolder(Added[I]);
         ActivateDataSubfolders(Added[I]);
       end;
-      for I := 0 to Known.Count - 1 do ActivateDataFolder(Known[I]);
+      for I := 0 to Known.Count - 1 do
+      begin
+        if FCancelled then Exit;
+        ActivateDataFolder(Known[I]);
+      end;
+      if FCancelled then Exit;
       FindFolders(Base, Home, Added, Known, Found);
     end;
     SetLength(Games, Found.Count);
@@ -408,8 +453,12 @@ const
   FILE_FLAG_DELETE_ON_CLOSE = $04000000;
 var
   Test: THandle;
+  Probe: string;
 begin
-  Test := CreateFile(PChar(WithSlash(Folder) + 'launcher.tmp'), GENERIC_WRITE, 0, nil, CREATE_ALWAYS,
+  Result := False;
+  if Folder = '' then Exit;
+  Probe := WithSlash(Folder) + Format('.launcher-%u-%u-%u.tmp', [GetCurrentProcessId, GetCurrentThreadId, GetTickCount]);
+  Test := CreateFile(PChar(Probe), GENERIC_WRITE, 0, nil, CREATE_NEW,
     FILE_ATTRIBUTE_TEMPORARY or FILE_FLAG_DELETE_ON_CLOSE, 0);
   Result := Test <> INVALID_HANDLE_VALUE;
   if Result then CloseHandle(Test);
@@ -421,9 +470,15 @@ function GetLongPathName(Short, Long: PChar; Size: DWORD): DWORD; stdcall; exter
 function IsTemporary(const Folder: string): Boolean;
 var
   Temp, Long_: array[0..MAX_PATH] of Char;
+  Len: DWORD;
 begin
-  GetTempPath(SizeOf(Temp), Temp);
-  if GetLongPathName(Temp, Long_, SizeOf(Long_)) = 0 then StrCopy(Long_, Temp);
+  Result := False;
+  Temp[0] := #0;
+  Long_[0] := #0;
+  Len := GetTempPath(SizeOf(Temp), Temp);
+  if (Len = 0) or (Len >= SizeOf(Temp)) then Exit;
+  Len := GetLongPathName(Temp, Long_, SizeOf(Long_));
+  if (Len = 0) or (Len >= SizeOf(Long_)) then StrCopy(Long_, Temp);
   Result := (CompareText(Copy(Folder, 1, StrLen(Temp)), Temp) = 0) or (CompareText(Copy(Folder, 1, StrLen(Long_)), Long_) = 0);
 end;
 
@@ -445,32 +500,53 @@ begin
 end;
 
 procedure TOpening.Prepare;
+var
+  Candidate: string;
+  Temp: array[0..MAX_PATH] of Char;
+  Len: DWORD;
+
+  function TryHome(const Root: string): Boolean;
+  begin
+    Result := False;
+    if Root = '' then Exit;
+    Candidate := WithSlash(Root) + HomeFolder + '\';
+    if ForceDirectories(Candidate) and CanWrite(Candidate) then
+    begin
+      Home := Candidate;
+      Result := True;
+    end;
+  end;
+
 begin
   Home := Base;
   OwnIni := Base + 'LAUNCHER.INI';
   UserIni := GetEnvironmentVariable('APPDATA');
   if UserIni <> '' then
   begin
-    UserIni := UserIni + '\' + HomeFolder;
+    UserIni := WithSlash(UserIni) + HomeFolder;
     ForceDirectories(UserIni);
     if CanWrite(UserIni) then UserIni := UserIni + '\LAUNCHER.INI' else UserIni := '';
   end;
   if IsTemporary(Base) or not CanWrite(Base) then
   begin
     { The launcher is in a protected folder, or in one that will be emptied. }
-    Home := GetEnvironmentVariable('LOCALAPPDATA');
-    if Home = '' then Home := GetEnvironmentVariable('APPDATA');
-    Home := Home + '\' + HomeFolder + '\';
-    ForceDirectories(Home);
+    if not TryHome(GetEnvironmentVariable('LOCALAPPDATA')) and
+       not TryHome(GetEnvironmentVariable('APPDATA')) and
+       not TryHome(GetEnvironmentVariable('USERPROFILE')) then
+    begin
+      Len := GetTempPath(SizeOf(Temp), Temp);
+      if (Len > 0) and (Len < SizeOf(Temp)) then TryHome(Temp);
+    end;
   end;
   { The 16-bit game in this folder needs its own WAVEMIX.DLL. }
   if (Home = Base) and DirectoryExists(Base + 'DATA') and (HasBuild(Base, gbEnglish16) or HasBuild(Base, gbGerman16)) and
-    not HasBuild(Base, gbPlus) and not HasOldProgram(Base) then Home := Base + 'Launcher\';
+    not HasBuild(Base, gbPlus) and not HasBuild(Base, gbEnglish32) and not HasBuild(Base, gbGerman32) and
+    not HasOldProgram(Base) then Home := Base + 'Launcher\';
+  Tunnel := TTunnel.Create(Home + 'tailcat');
+  HasTailcat := Tunnel.Installed;
   Recall(UserIni, OwnIni, Settings, Added, Known);
   Moves := FileExists(OwnIni) and not FileExists(UserIni);
   GermanMessages := Settings.German;
-  Tunnel := TTunnel.Create(Home + 'tailcat');
-  HasTailcat := Tunnel.Installed;
 end;
 
 procedure TOpening.Work;
@@ -505,14 +581,14 @@ var
   Search: TSearchRec;
   Candidate: string;
 begin
-  Folder := ExcludeTrailingPathDelimiter(Folder);
+  Folder := StripSlash(Folder);
   if IsGame(Folder) or IsWritableDataFolder(Folder) then Game := Folder
-  else if FindFirst(Folder + '\*', faDirectory, Search) = 0 then
+  else if FindFirst(WithSlash(Folder) + '*', faDirectory, Search) = 0 then
   try
     repeat
       if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') then
       begin
-        Candidate := Folder + '\' + Search.Name;
+        Candidate := WithSlash(Folder) + Search.Name;
         if IsGame(Candidate) or IsWritableDataFolder(Candidate) then Game := Candidate;
       end;
     until (Game <> '') or (FindNext(Search) <> 0);
@@ -569,7 +645,8 @@ var
   var
     Key: string;
   begin
-    Key := ExcludeTrailingPathDelimiter(Path);
+    if Trim(Path) = '' then Exit;
+    Key := StripSlash(ExpandFileName(Path));
     if (Key = '') or (Seen.IndexOf(Key) >= 0) then Exit;
     Seen.Add(Key);
     First.Add(Path);
@@ -578,21 +655,34 @@ var
   procedure AddImages(const Folder: string);
   var
     Search: TSearchRec;
+    Dir: string;
   begin
-    if FindFirst(Folder + '*', 0, Search) <> 0 then Exit;
-    repeat
-      if Pos('|' + LowerCase(ExtractFileExt(Search.Name)) + '|', '|.iso|.mdf|.img|.bin|') > 0 then
-        TryAdd(Folder + Search.Name);
-    until FindNext(Search) <> 0;
-    SysUtils.FindClose(Search);
+    if Folder = '' then Exit;
+    Dir := WithSlash(Folder);
+    if FindFirst(Dir + '*', 0, Search) <> 0 then Exit;
+    try
+      repeat
+        if Pos('|' + LowerCase(ExtractFileExt(Search.Name)) + '|', '|.iso|.mdf|.img|.bin|') > 0 then
+          TryAdd(Dir + Search.Name);
+      until FindNext(Search) <> 0;
+    finally
+      SysUtils.FindClose(Search);
+    end;
   end;
 
 begin
   Seen := TStringList.Create;
   try
-    for I := First.Count - 1 downto 0 do
-      if Seen.IndexOf(ExcludeTrailingPathDelimiter(First[I])) >= 0 then First.Delete(I)
-      else Seen.Add(ExcludeTrailingPathDelimiter(First[I]));
+    I := 0;
+    while I < First.Count do
+    begin
+      if (Trim(First[I]) = '') or (Seen.IndexOf(StripSlash(ExpandFileName(First[I]))) >= 0) then First.Delete(I)
+      else
+      begin
+        Seen.Add(StripSlash(ExpandFileName(First[I])));
+        Inc(I);
+      end;
+    end;
     for I := 0 to Folders.Count - 1 do AddImages(Folders[I]);
     for I := 0 to Last.Count - 1 do TryAdd(Last[I]);
     { A drive can take seconds to spin up. }
@@ -635,22 +725,70 @@ var
   I: Integer;
 begin
   for I := 0 to Paths.Count - 1 do
-  try
-    Found.Add(TAssetSource.Create(Paths[I]));
-  except
-    on E: Exception do Error := E.Message;
+  begin
+    if FCancelled then Abort;
+    try
+      Found.Add(TAssetSource.Create(Paths[I]));
+    except
+      on E: Exception do Error := E.Message;
+    end;
   end;
+end;
+
+constructor TDownload.Create(AWindow: HWND; OnDone: TNotifyEvent);
+begin
+  inherited Create(AWindow, OnDone);
+  FFetchCancel := TFetchCancel.Create;
+end;
+
+destructor TDownload.Destroy;
+begin
+  inherited Destroy;
+  FFetchCancel.Free;
+end;
+
+procedure TDownload.Cancel;
+begin
+  inherited Cancel;
+  FFetchCancel.AbortNow;
 end;
 
 procedure TDownload.Work;
 begin
-  if not IsSource(Target) then
-  begin
-    ForceDirectories(ExtractFileDir(Target));
-    Download(Url, Target, Fetched);
+  if FileExists(Target) then
+  try
+    Found.Add(TAssetSource.Create(Target));
+    Exit;
+  except
+    on Exception do; { damaged or partial: re-download }
   end;
+  ForceDirectories(ExtractFileDir(Target));
+  Download(Url, Target, Fetched, FFetchCancel);
+  if FCancelled then Abort;
   Paths.Add(Target);
   inherited Work;
+end;
+
+function TInstall.GetInto: string;
+begin
+  EnterCriticalSection(FLock);
+  try
+    Result := FInto;
+    UniqueString(Result);
+  finally
+    LeaveCriticalSection(FLock);
+  end;
+end;
+
+procedure TInstall.SetInto(const Value: string);
+begin
+  EnterCriticalSection(FLock);
+  try
+    FInto := Value;
+    UniqueString(FInto);
+  finally
+    LeaveCriticalSection(FLock);
+  end;
 end;
 
 procedure TInstall.Work;
@@ -658,17 +796,25 @@ var
   Base_, Name: string;
   Number: Integer;
 begin
-  Base_ := ExcludeTrailingPathDelimiter(Into);
+  Base_ := StripSlash(Into);
   Name := Base_;
   Number := 1;
-  while MayNumber and (DirectoryExists(Name) or FileExists(Name)) do
+  while MayNumber and (DirectoryExists(Name) or FileExists(Name) or FileExists(Name + '.lock') or
+    DirectoryExists(Name + Unfinished)) do
   begin
     Inc(Number);
     Name := Base_ + '-' + IntToStr(Number);
   end;
+  Into := Name;
   Installer.AddPrograms := UnpackPrograms;
   Installer.Install('', Name, Original, Report);
   Game := Survey(Name);
+end;
+
+destructor TStart.Destroy;
+begin
+  inherited Destroy;
+  if Process <> 0 then CloseHandle(Process);
 end;
 
 procedure TStart.Work;
@@ -683,11 +829,17 @@ begin
   if Hosts and IsListening(GamePort) then
     raise Exception.CreateFmt(Local('TCP port %d is in use. Close the other game first.',
       'TCP-Port %d ist belegt. Schlie'#223'en Sie zuerst das andere Spiel.'), [GamePort]);
-  PrepareFolder(Folder);
+  try
+    PrepareFolder(Folder);
+  except
+    on EStreamError do
+      if Build <> gbPlus then
+        raise Exception.Create(Folder + Local(' cannot be written to.', ' ist schreibgesch'#252'tzt.'));
+  end;
   FillChar(Startup, SizeOf(Startup), 0);
   Startup.cb := SizeOf(Startup);
   if not CreateProcess(nil, PChar('"' + WithSlash(Folder) + Builds[Build].FileName + '" ' + Arguments), nil, nil, False,
-    CREATE_DEFAULT_ERROR_MODE, nil, PChar(Folder), Startup, Info) then
+    CREATE_DEFAULT_ERROR_MODE, nil, PChar(WithSlash(Folder)), Startup, Info) then
   begin
     Code := GetLastError;
     Error := SysErrorMessage(Code);
@@ -764,9 +916,27 @@ begin
   Tunnel.ShareCode(Code);
 end;
 
+constructor TSetUpTunnel.Create(AWindow: HWND; OnDone: TNotifyEvent);
+begin
+  inherited Create(AWindow, OnDone);
+  FFetchCancel := TFetchCancel.Create;
+end;
+
+destructor TSetUpTunnel.Destroy;
+begin
+  inherited Destroy;
+  FFetchCancel.Free;
+end;
+
+procedure TSetUpTunnel.Cancel;
+begin
+  inherited Cancel;
+  FFetchCancel.AbortNow;
+end;
+
 procedure TSetUpTunnel.Work;
 begin
-  Tunnel.Install(Fetched);
+  Tunnel.Install(Fetched, FFetchCancel);
 end;
 
 end.

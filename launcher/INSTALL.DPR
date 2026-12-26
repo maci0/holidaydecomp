@@ -2,7 +2,7 @@ program INSTALL;
 { The launcher's installer for a command line. install.sh runs it on Linux. }
 {$APPTYPE CONSOLE}
 
-uses Windows, SysUtils, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS';
+uses Windows, SysUtils, Classes, ASSETS in 'ASSETS.PAS', GAMES in 'GAMES.PAS';
 
 type
   TConsole = class
@@ -37,29 +37,50 @@ var
   Original: TAssetTypes;
   Asset: TAssetType;
   I, Split: Integer;
-  Target, Programs, Option, Value: string;
+  Target, Programs, Option, LowerOpt, Value: string;
+  Sources: TStringList;
   Known, HasOriginal: Boolean;
 begin
   Installer := TInstaller.Create;
   Console := TConsole.Create;
+  Sources := TStringList.Create;
   try
     try
       Programs := ExtractFileDir(ParamStr(0));
       for I := 1 to ParamCount do
       begin
         Option := ParamStr(I);
+        LowerOpt := LowerCase(Option);
+        if (LowerOpt = '/?') or (LowerOpt = '/help') or (LowerOpt = '-h') or (LowerOpt = '--help') then Usage;
         Split := Pos('=', Option);
         Value := Copy(Option, Split + 1, MaxInt);
         if (Option = '') or (Option[1] <> '/') or (Split = 0) then
         begin
-          if Target <> '' then Usage;
+          if (Option = '') or (Option[1] = '/') or (Target <> '') then Usage;
           Target := Option;
         end
         else if LowerCase(Copy(Option, 1, Split)) = '/from=' then
-          WriteLn(Value, ': ', SourceNames[Installer.Add(Value)])
-        else if LowerCase(Copy(Option, 1, Split)) = '/programs=' then Programs := Value;
+        begin
+          if Trim(Value) = '' then Usage;
+          Sources.Add(Value);
+        end
+        else if LowerCase(Copy(Option, 1, Split)) = '/programs=' then
+        begin
+          if Trim(Value) = '' then Usage;
+          Programs := Value;
+        end
+        else
+        begin
+          LowerOpt := LowerCase(Copy(Option, 2, Split - 2));
+          Known := LowerOpt = 'all';
+          for Asset := Low(TAssetType) to High(TAssetType) do
+            if LowerOpt = AssetNames[Asset] then Known := True;
+          if not Known or ((LowerCase(Value) <> 'original') and (LowerCase(Value) <> 'free')) then Usage;
+        end;
       end;
-      if Target = '' then Usage;
+      if (Target = '') or (Sources.Count = 0) then Usage;
+      for I := 0 to Sources.Count - 1 do
+        WriteLn(Sources[I], ': ', SourceNames[Installer.Add(Sources[I])]);
       HasOriginal := (Installer.SourcePath(skGerman) <> '') or (Installer.SourcePath(skEnglish) <> '');
       if HasOriginal then Original := [Low(TAssetType)..High(TAssetType)] else Original := [];
       for I := 1 to ParamCount do
@@ -70,16 +91,12 @@ begin
         Value := Copy(Option, Split + 1, MaxInt);
         Option := Copy(Option, 2, Split - 2);
         if (Option = 'from') or (Option = 'programs') then Continue;
-        Known := False;
         for Asset := Low(TAssetType) to High(TAssetType) do
           if (Option = 'all') or (Option = AssetNames[Asset]) then
           begin
-            Known := True;
             if Value = 'original' then Include(Original, Asset)
-            else if Value = 'free' then Exclude(Original, Asset)
-            else Usage;
+            else Exclude(Original, Asset);
           end;
-        if not Known then Usage;
       end;
       Installer.Install(Programs, Target, Original, Console.Progress);
       WriteLn('Installed in ', Target, '. Languages: ', Installer.Languages(Original), '.');
@@ -91,6 +108,7 @@ begin
       end;
     end;
   finally
+    Sources.Free;
     Console.Free;
     Installer.Free;
   end;

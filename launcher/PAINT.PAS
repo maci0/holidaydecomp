@@ -305,7 +305,19 @@ var
   Src: TRect;
   W, H: Integer;
 begin
-  Src := Common(SrcArea, Rect(0, 0, From.Width, From.Height));
+  Src := SrcArea;
+  if Src.Left < 0 then
+  begin
+    Inc(DstX, -Src.Left);
+    Src.Left := 0;
+  end;
+  if Src.Top < 0 then
+  begin
+    Inc(DstY, -Src.Top);
+    Src.Top := 0;
+  end;
+  if Src.Right > From.Width then Src.Right := From.Width;
+  if Src.Bottom > From.Height then Src.Bottom := From.Height;
   if DstX < 0 then
   begin
     Dec(Src.Left, DstX);
@@ -998,8 +1010,12 @@ begin
   Count := Big16(Map + 6) div 2;
   for Letter := ' ' to High(Char) do
   begin
-    { A letter of the computer's code page. In those with letters of two bytes the first alone is none. }
-    if (MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, @Letter, 1, Wide, 2) <> 1) then Continue;
+    { Use CP1252 when Windows runs with UTF-8 ACP (65001), where single bytes >= $80 are invalid UTF-8. }
+    if GetACP = 65001 then
+    begin
+      if MultiByteToWideChar(1252, MB_ERR_INVALID_CHARS, @Letter, 1, Wide, 2) <> 1 then Continue;
+    end
+    else if MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, @Letter, 1, Wide, 2) <> 1 then Continue;
     Code := Ord(Wide[0]);
     for J := 0 to Count - 1 do
       if Code <= Big16(Map + 14 + 2 * J) then
@@ -1127,7 +1143,11 @@ begin
   for I := 0 to FMasks.Count - 1 do
   begin
     Result := TMasks(FMasks[I]);
-    if Abs(Result.Size - Size) < 0.01 then Exit;
+    if Abs(Result.Size - Size) < 0.01 then
+    begin
+      if I < FMasks.Count - 1 then FMasks.Move(I, FMasks.Count - 1);
+      Exit;
+    end;
   end;
   if FMasks.Count = MaxSizes then
   begin

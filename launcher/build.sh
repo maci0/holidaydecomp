@@ -3,6 +3,7 @@
 # WAVEMIX.DLL, which every installation needs, comes from a sibling holiday-free-data checkout.
 set -eu
 cd "$(dirname "$0")/.."
+root=$(pwd)
 export WINEDEBUG="${WINEDEBUG:--all}"
 if [ -n "${DELPHI32:-}" ]; then
     compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
@@ -21,13 +22,16 @@ else
             --entrypoint wine "$borland_image" "$@"
     }
 fi
-mkdir -p build dist
-work=$(mktemp -d build/launcher.XXXXXX)
-trap 'rm -rf -- "$work"' EXIT
+mkdir -p "$root/build" "$root/dist"
+work=$(mktemp -d "$root/build/launcher.XXXXXX")
+cleanup() { rm -rf -- "$work"; }
+trap cleanup EXIT
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 wavemix_dir=${FREE_DATA:-../holiday-free-data}/runtime
-if [ ! -f dist/WAVEMIX.DLL ]; then
+if [ ! -f "$root/dist/WAVEMIX.DLL" ]; then
     if [ -n "${DELPHI32:-}" ] && [ -f "$wavemix_dir/build32.sh" ]; then
-        "$wavemix_dir/build32.sh" dist
+        "$wavemix_dir/build32.sh" "$root/dist"
     elif [ -f "$wavemix_dir/WAVEMIX.DPR" ]; then
         wavemix_stage=$(mktemp -d "$work/wavemix.XXXXXX")
         cp "$wavemix_dir/WAVEMIX.DPR" "$wavemix_stage/"
@@ -35,12 +39,12 @@ if [ ! -f dist/WAVEMIX.DLL ]; then
             cd "$wavemix_stage"
             run_dcc32 -Q -B "-U$units" "-\$H-" "-\$A-" WAVEMIX.DPR
         )
-        mv "$wavemix_stage/WAVEMIX.dll" dist/WAVEMIX.DLL
+        mv "$wavemix_stage/WAVEMIX.dll" "$root/dist/WAVEMIX.DLL"
     fi
 fi
 for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
-    [ -f "dist/$program" ] || { echo "dist/$program is missing. Run make win32 first." >&2; exit 1; }
-    cp "dist/$program" "$work/"
+    [ -f "$root/dist/$program" ] || { echo "dist/$program is missing. Run make win32 first." >&2; exit 1; }
+    cp "$root/dist/$program" "$work/"
 done
 cp launcher/*.PAS launcher/*.DPR launcher/LAUNCHER.rc launcher/LAUNCHER.manifest launcher/tunnel.sh launcher/clipboard.py launcher/launcher.ico \
     launcher/scene.jpg launcher/mark.txt launcher/wordmark.txt launcher/*.TTF "$work/"
@@ -50,4 +54,4 @@ for program in *.DPR; do
     run_dcc32 -Q -B "-U$units" "-\$H+" "-\$J-" "$program"
 done
 run_win32 LAUNCHCHECK.exe
-for program in INSTALL LAUNCHER; do mv "$program.exe" "../../dist/$program.EXE"; done
+for program in INSTALL LAUNCHER; do mv "$program.exe" "$root/dist/$program.EXE"; done

@@ -51,7 +51,13 @@ var
   Settings: TSettings;
 begin
   Check(ParseSize(' 1920 X 1080', Width, Height) and (Width = 1920) and (Height = 1080), 'size');
-  for I := Low(Bad) to High(Bad) do Check(not ParseSize(Bad[I], Width, Height), 'refused size ' + Bad[I]);
+  for I := Low(Bad) to High(Bad) do
+  begin
+    Width := 1920;
+    Height := 1080;
+    Check(not ParseSize(Bad[I], Width, Height) and (Width = 1920) and (Height = 1080), 'refused size ' + Bad[I]);
+  end;
+  Check((StripSlash('D:\') = 'D:\') and (StripSlash('C:\games\') = 'C:\games') and (StripSlash('') = ''), 'StripSlash');
   Check(IsAddress('192.168.1.20') and IsAddress('0.0.0.0'), 'address');
   for I := Low(BadAddresses) to High(BadAddresses) do
     Check(not IsAddress(BadAddresses[I]), 'refused address ' + BadAddresses[I]);
@@ -66,6 +72,18 @@ begin
     '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0 /skipintro /host', 'host');
   Check(Copy(Arguments(Settings, gbPlus, gmHost, Loopback), 76, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
   Check(Copy(Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3'), 76, MaxInt) = '/skipintro /host /guest=10.0.0.3', 'host with a guest');
+  try
+    Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3 /evil');
+    Check(False, 'unsafe guest rejected');
+  except
+    on Exception do;
+  end;
+  try
+    Arguments(Settings, gbPlus, gmJoin, '10.0.0.2 /evil');
+    Check(False, 'unsafe join address rejected');
+  except
+    on Exception do;
+  end;
   Check(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0 /join=10.0.0.2', 'guest');
   Settings.PlayerName := 'Ben "B" M'#252'ller';
@@ -310,6 +328,20 @@ begin
   Sheet.TakeFrom(Raw, Rect(3, 2, 8, 5), 10, 4);
   Check((Sheet.Inks[4 * 20 + 10] = $112233) and (Sheet.Inks[6 * 20 + 14] = $112233) and
     (Sheet.Inks[4 * 20 + 9] = $204060), 'TakeFrom sub-rect');
+  { Negative SrcArea.Left/Top shifts DestX/DestY symmetrically without pixel misalignment. }
+  Sheet.Fill(Rect(0, 0, 20, 10), 0);
+  Raw.Fill(Rect(0, 0, 20, 10), 0);
+  Raw.Fill(Rect(0, 0, 4, 3), $445566);
+  Sheet.TakeFrom(Raw, Rect(-2, -1, 4, 3), 2, 1);
+  Check((Sheet.Inks[2 * 20 + 4] = $445566) and (Sheet.Inks[1 * 20 + 2] = 0) and
+    (Sheet.Inks[4 * 20 + 7] = $445566) and (Sheet.Inks[4 * 20 + 8] = 0), 'TakeFrom negative SrcArea');
+  { PrintBox with zero/negative width or empty text never crashes; Fitting Path never emits four dots. }
+  LoadFont;
+  Check(PrintBox(Sheet, tsText, White, 0, 0, 0, 'hello') = 0, 'PrintBox zero width');
+  Check(PrintBox(Sheet, tsText, White, 0, 0, -5, 'hello') = 0, 'PrintBox negative width');
+  Check(Pos('....', Fitting(tsSmall, 'C:\very\long\path\to\holiday\island\game', 45, True)) = 0, 'Fitting path no 4 dots');
+  { PrintStub tolerates non-ASCII characters in barcode text safely. }
+  PrintStub(Sheet, 100, 0, 0, ikCoral, ikInk, 'OK', '', '32'#228#246, -1, False);
   Raw.Free;
   Shape.Free;
   Large.Free;
@@ -329,6 +361,7 @@ begin
   Check(InviteCode('--key=' + Code) = Code, 'invite code without an option');
   Check(InviteCode(Code + StringOfChar('A', 2000)) = '', 'endless invite code');
   Check(LastLine('a'#10'2026/12/24 12:17:55 no network'#10'# ended'#10#10) = 'no network', 'last line');
+  Check(LastLine('/usr/bin/tailcat/bin: not found'#10) = '/usr/bin/tailcat/bin: not found', 'last line preserves paths');
   Check(LastLine('') = '', 'no last line');
   GetTempPath(SizeOf(Buffer), Buffer);
   Name := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId) + '.txt';
@@ -595,6 +628,28 @@ begin
     Check(Installer.Accept(TAssetSource.Create(Game)) and (Installer.SourcePath(skFree) = Game), 'accepted source');
     Check(not Installer.Accept(TAssetSource.Create(Game)), 'the same source again');
     Check(Installer.Accept(TAssetSource.Create(Game), True), 'the player chose the same source again');
+    { Is16BitNE distinguishes 16-bit NE from PE and junk files. }
+    Check(not Is16BitNE('HOLIDAYPLUS.EXE'), 'PE is not 16-bit NE');
+    with TFileStream.Create(Base + '\ne.dll', fmCreate) do
+    try
+      Size := 128;
+      Position := 0;
+      WriteBuffer(PChar('MZ')^, 2);
+      Position := $3C;
+      I := $40;
+      WriteBuffer(I, 4);
+      Position := $40;
+      WriteBuffer(PChar('NE')^, 2);
+    finally
+      Free;
+    end;
+    Check(Is16BitNE(Base + '\ne.dll'), 'synthetic NE detected');
+    { RemoveTree deletes read-only files inside read-only subdirectories. }
+    MakeFile(Base + '\ro\sub\file.txt', 5);
+    SetFileAttributes(PChar(Base + '\ro\sub\file.txt'), FILE_ATTRIBUTE_READONLY);
+    SetFileAttributes(PChar(Base + '\ro\sub'), FILE_ATTRIBUTE_READONLY);
+    RemoveTree(Base + '\ro');
+    Check(not DirectoryExists(Base + '\ro'), 'RemoveTree clears read-only subdirs');
   finally
     Installer.Free;
     Found.Free;
@@ -782,6 +837,31 @@ begin
     Check((Choice([atMovies], gbPlus, False) = chInstalled) and (Game = 2), 'mix: also in English');
     Failed := Install('mine', [atMovies], Quiet.Progress) <> '';
     Check(Failed and FileExists(Base + '\play\mine\SAVE.HIS'), 'mix: never into a folder that is there');
+    { Install rejects targets overlapping an active source; Problem validates sources without corrupting Choose Bytes. }
+    try
+      Installer.Install('', Base + '\cd', [atMovies], Quiet.Progress);
+      Check(False, 'mix: rejects target overlapping source');
+    except
+      on Exception do;
+    end;
+    try
+      Installer.Install('', Base + '\cd\sub', [atMovies], Quiet.Progress);
+      Check(False, 'mix: rejects target inside source');
+    except
+      on Exception do;
+    end;
+    try
+      Installer.Install('', Base + '\play\bad.part', [atMovies], Quiet.Progress);
+      Check(False, 'mix: rejects .part target folder');
+    except
+      on Exception do;
+    end;
+    Check(Choice([atMovies], gbPlus, False) = chInstalled, 'mix: installed choice before Problem');
+    Check(Installer.Problem('', [atMovies]) = '', 'mix: valid Problem with AddPrograms');
+    Check(Choice([atMovies, atMusic], gbPlus, True) = chNew, 'mix: chNew sets Bytes');
+    I := Installer.Bytes;
+    Check(Installer.Problem(Base + '\cd', [atMovies]) <> '', 'mix: Problem rejects missing programs folder');
+    Check(Installer.Bytes = I, 'mix: Problem does not corrupt Choose Bytes');
   finally
     Found.Free;
     Known.Free;
@@ -899,6 +979,11 @@ begin
   Check(HangsUp('HOLI1 0123ABCD  '#10), 'empty name');
   Check(HangsUp('HOLI1 0123ABCDxBob'#10), 'malformed greeting without separator');
   Check(not HangsUp(Hello + 'PING'#10'READY 0'#10), 'known lines');
+  Check(not HangsUp('HOLI1 0123ABCD Eve'#13#10'PING'#13#10'READY 1'#13#10), 'CRLF lines accepted');
+  Check(HangsUp(Hello + 'READY 2'#10), 'invalid READY value rejected');
+  Check(HangsUp(Hello + 'READY maybe'#10), 'non-numeric READY rejected');
+  Check(not HangsUp(Hello + StringReplace(StringOfChar('P', 20), 'P', 'PING'#10, [rfReplaceAll]) + 'READY 1'#10),
+    'PING burst tolerated');
   Check(HangsUp(Hello + 'OPEN'#10), 'a guest cannot open');
   Check(HangsUp(Hello + #0#1#2#10), 'control characters');
   Guest.Join('127.0.0.1', 'Bert', 'FFFFFFFF');
@@ -908,10 +993,11 @@ begin
   Check(Host.HasPeer and not Host.SameGame and not Host.CanStart, 'different protocols');
   Host.Leave;
   Run(10);
-  Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'the host left'), 'host left');
+  Check((Guest.State = lsBrowsing) and (GuestEars.Why = 'the host left') and
+    not Guest.LastWasJoining and (Guest.LastPeerName = 'Anna'), 'host left metadata');
   Guest.Join('127.0.0.1', 'Bert', '0123ABCD');
   RunWhileJoining;
-  Check(Guest.State = lsBrowsing, 'nobody hosts');
+  Check((Guest.State = lsBrowsing) and Guest.LastWasJoining, 'nobody hosts sets LastWasJoining');
   Host.Host('Anna', '0123ABCD', Loopback);
   Guest.Join('127.0.0.2', 'Bert', '0123ABCD');
   RunWhileJoining;
@@ -1394,11 +1480,29 @@ begin
     SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(Px(950), Px(500)));
     SendMessage(Form.Handle, WM_LBUTTONUP, 0, MakeLong(Px(950), Px(500)));
     Check(not Name.Focused, 'background click blurs text field');
-    Click(Item(fkTab, 'Einstellungen'), 1, 'settings again');
-    { Already-selected scale is a no-op; checkbox toggles in 1 pass without recomposing. }
+    { Escape blurs a focused text field, and hiding it clears focus so no floating native editor remains. }
+    Name.SetFocus;
+    Key(VK_ESCAPE);
+    Check(not Name.Focused, 'Escape blurs text field');
+    Name.SetFocus;
+    Click(Item(fkTab, 'Einstellungen'), 1, 'settings hides focused field');
+    Check(not Name.Focused and not Name.Visible, 'tab switch clears hidden field focus');
+    { Already-selected scale is a no-op; checkbox toggles in 1 pass without recomposing.
+      Also test with real Win32 mouse capture held so WMCaptureChanged on mouse-up never swallows clicks. }
     Click(Item(fkChoice, '2x'), 0, 'same scale');
-    Click(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 1, 'vsync checkbox');
+    Check(Item(fkCheck, 'Auf den Bildschirm warten (VSync)').Checked, 'vsync starts checked');
+    SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON,
+      MakeLong(Px(Item(fkCheck, 'Auf den Bildschirm warten (VSync)').X + 20),
+               Px(Item(fkCheck, 'Auf den Bildschirm warten (VSync)').Y + 12)));
+    SetCapture(Form.Handle);
+    SendMessage(Form.Handle, WM_LBUTTONUP, 0,
+      MakeLong(Px(Item(fkCheck, 'Auf den Bildschirm warten (VSync)').X + 20),
+               Px(Item(fkCheck, 'Auf den Bildschirm warten (VSync)').Y + 12)));
+    Check(not Item(fkCheck, 'Auf den Bildschirm warten (VSync)').Checked, 'checkbox click works with capture held');
     Click(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 1, 'vsync checkbox back');
+    Check(Item(fkCheck, 'Auf den Bildschirm warten (VSync)').Checked, 'vsync restored');
+    Click(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 1, 'vsync checkbox');
+    Click(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 1, 'vsync checkbox back 2');
     Settle;
     Recall(Base + '\' + HomeFolder + '\LAUNCHER.INI', '', Settings, Nothing, Nothing);
     Check((Settings.PlayerName = 'Annab') and (Settings.Folder = Base + '\games\two'), 'the settings are saved: ' +
@@ -1478,15 +1582,15 @@ begin
 end;
 
 begin
-  CheckGames;
-  CheckSettings;
-  CheckMemory;
-  CheckMoves;
-  CheckPaint;
-  CheckInks;
-  CheckPrograms;
-  CheckTunnel;
   try
+    CheckGames;
+    CheckSettings;
+    CheckMemory;
+    CheckMoves;
+    CheckPaint;
+    CheckInks;
+    CheckPrograms;
+    CheckTunnel;
     CheckData;
     CheckMixes;
     CheckProtocol;

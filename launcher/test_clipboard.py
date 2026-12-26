@@ -73,6 +73,11 @@ class ClipboardTest(unittest.TestCase):
         self.assertEqual(self.read(), TEXT)
         self.assertIsNone(owner.poll())
 
+    def test_share_times_out_without_another_owner(self):
+        code = "from launcher.clipboard import Clipboard; Clipboard().share(b'abc', timeout=0.3)"
+        result = subprocess.run([sys.executable, "-c", code], env=self.environment, timeout=5)
+        self.assertEqual(result.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

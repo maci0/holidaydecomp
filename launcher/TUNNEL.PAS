@@ -32,13 +32,16 @@ type
     FStarter: TStarter;
     FState: TTunnelState;
     FHosting: Boolean;
-    FCode, FError: string;
+    FCode, FError, FLogTail, FLogPending: string;
     FProcess, FJob, FPipe: THandle;
-    FChecked: DWORD;
+    FLogOffset: Int64;
+    FForwardCount: Integer;
+    FChecked, FStartedAt: DWORD;
     FOnChange: TNotifyEvent;
     function Archive: string;
     function Program_: string;
     function Ended(const Log: string): Boolean;
+    procedure ScanLogLine(const Line: string);
     function ReadLog: string;
     procedure Run(const Arguments: string);
     procedure RunLinux(const Arguments: string);
@@ -52,7 +55,7 @@ type
     { False until Install has run once. }
     function Installed: Boolean;
     { Raises Exception and EAbort. Another thread can run it. }
-    procedure Install(Progress: TFetchProgress);
+    procedure Install(Progress: TFetchProgress; Cancel: TFetchCancel = nil);
     { These three do not wait. State tells how it goes. }
     procedure Serve;
     procedure Connect(const Code: string);
@@ -92,11 +95,15 @@ const
   MinCode = 40;
   MaxCode = 1000;
   StartTimeout = 10000;
+  ConnectTimeout = 30000;
   StopTimeout = 2000;
   UnpackTimeout = 60000;
   PollInterval = 10;
   CheckInterval = 1000;
   EndMark = '# ended';
+
+var
+  ShareCounter: Integer = 0;
 
 { Not in Delphi 6. Those of kernel32 are missing before Windows 2000, so they are looked up when needed. }
 function CryptAcquireContextA(var Provider: DWORD; Container, Name: PChar; Kind, Flags: DWORD): BOOL; stdcall; external advapi32;
@@ -145,6 +152,14 @@ end;
 function LastLine(const Log: string): string;
 var
   Lines: TStringList;
+
+  function HasTimestamp(const S: string): Boolean;
+  begin
+    Result := (Length(S) > 20) and (S[5] = '/') and (S[8] = '/') and (S[11] = ' ') and (S[14] = ':') and
+      (S[17] = ':') and (S[20] = ' ') and (S[1] in ['0'..'9']) and (S[2] in ['0'..'9']) and
+      (S[3] in ['0'..'9']) and (S[4] in ['0'..'9']);
+  end;
+
 begin
   Result := '';
   Lines := TStringList.Create;
@@ -157,7 +172,7 @@ begin
     Lines.Free;
   end;
   { 2026/12/24 12:17:55 }
-  if (Length(Result) > 20) and (Result[5] = '/') and (Result[17] = ':') then Delete(Result, 1, 20);
+  if HasTimestamp(Result) then Delete(Result, 1, 20);
   Result := CleanText(Result, 200);
 end;
 
@@ -201,9 +216,33 @@ begin
   for I := 0 to High(Digest) do Result := Result + LowerCase(IntToHex(Digest[I], 2));
 end;
 
-function Quoted(const Text: string): string;
+{ Proper Win32 CommandLineToArgvW argument quoting (handles embedded quotes and trailing backslashes). }
+function QuoteArg(const Text: WideString): WideString;
+var
+  I, Slashes: Integer;
 begin
-  Result := '"' + Text + '"';
+  Result := '"';
+  Slashes := 0;
+  for I := 1 to Length(Text) do
+  begin
+    if Text[I] = '\' then Inc(Slashes)
+    else if Text[I] = '"' then
+    begin
+      Result := Result + StringOfChar('\', Slashes * 2 + 1) + '"';
+      Slashes := 0;
+    end
+    else
+    begin
+      if Slashes > 0 then
+      begin
+        Result := Result + StringOfChar('\', Slashes);
+        Slashes := 0;
+      end;
+      Result := Result + Text[I];
+    end;
+  end;
+  if Slashes > 0 then Result := Result + StringOfChar('\', Slashes * 2);
+  Result := Result + '"';
 end;
 
 { The 64-bit tar of Windows 10 version 1803 and later, which also unpacks zip files. }
@@ -223,7 +262,7 @@ begin
     Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyNone);
     try
       SetLength(Result, Input.Size);
-      SetLength(Result, Input.Read(Pointer(Result)^, Length(Result)));
+      if Length(Result) > 0 then SetLength(Result, Input.Read(Pointer(Result)^, Length(Result)));
     finally
       Input.Free;
     end;
@@ -248,6 +287,7 @@ procedure TStarter.Execute;
 begin
   try
     WaitForEnd(FFormerLog);
+    if FCancelled then Exit;
     if HostSystem = '' then FTunnel.RunWindows(FArguments) else FTunnel.RunLinux(FArguments);
   except
     on EAbort do;
@@ -258,10 +298,13 @@ end;
 constructor TTunnel.Create(const Folder: string);
 var
   Temp: array[0..MAX_PATH] of Char;
+  Len: DWORD;
 begin
   FFolder := WithSlash(Folder);
-  GetTempPath(SizeOf(Temp), Temp);
-  FTemp := WithSlash(Temp) + 'holiday-tunnel-' + IntToStr(GetCurrentProcessId) + '-';
+  Temp[0] := #0;
+  Len := GetTempPath(SizeOf(Temp), Temp);
+  if (Len > 0) and (Len < SizeOf(Temp)) then FTemp := WithSlash(Temp) else FTemp := FFolder;
+  FTemp := FTemp + 'holiday-tunnel-' + IntToStr(GetCurrentProcessId) + '-';
   FPipe := INVALID_HANDLE_VALUE;
 end;
 
@@ -295,7 +338,7 @@ begin
   Result := FileExists(Program_) or FileExists(Archive);
 end;
 
-procedure TTunnel.Install(Progress: TFetchProgress);
+procedure TTunnel.Install(Progress: TFetchProgress; Cancel: TFetchCancel);
 const
   UnverifiedSuffix = '.new';
 var
@@ -304,17 +347,20 @@ begin
   if (HostSystem <> '') and (HostSystem <> 'Linux') or (HostSystem = '') and not FileExists(Tar) then
     raise Exception.Create(Local('Playing over the internet needs a 64-bit Windows 10 or later, or Linux.',
       'Das Spiel '#252'ber das Internet braucht ein 64-Bit-Windows ab Version 10 oder Linux.'));
-  ForceDirectories(FFolder);
+  if not ForceDirectories(FFolder) then
+    raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + FFolder);
   Fresh := Archive + UnverifiedSuffix;
-  Download(Site + Files[HostSystem <> ''], Fresh, Progress);
-  if Sha256(Fresh) <> Hashes[HostSystem <> ''] then
-  begin
+  try
+    Download(Site + Files[HostSystem <> ''], Fresh, Progress, Cancel);
+    if Sha256(Fresh) <> Hashes[HostSystem <> ''] then
+      raise Exception.Create(Local('The download is damaged. Try again.',
+        'Der Download ist besch'#228'digt. Versuchen Sie es noch einmal.'));
+    if not MoveFileEx(PChar(Fresh), PChar(Archive), MOVEFILE_REPLACE_EXISTING) then
+      raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + Archive);
+  except
     SysUtils.DeleteFile(Fresh);
-    raise Exception.Create(Local('The download is damaged. Try again.',
-      'Der Download ist besch'#228'digt. Versuchen Sie es noch einmal.'));
+    raise;
   end;
-  SysUtils.DeleteFile(Archive);
-  if not RenameFile(Fresh, Archive) then raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + Archive);
 end;
 
 procedure TTunnel.Run(const Arguments: string);
@@ -322,6 +368,11 @@ begin
   Stop;
   FCode := '';
   FError := '';
+  FLogTail := '';
+  FLogPending := '';
+  FLogOffset := 0;
+  FForwardCount := 0;
+  FStartedAt := GetTickCount;
   Inc(FRuns);
   FLog := FTemp + IntToStr(FRuns) + '.log';
   FPipeName := FTemp + IntToStr(FRuns) + '.pipe';
@@ -341,10 +392,12 @@ begin
   if Result or (WaitForSingleObject(FStarter.Handle, 0) <> WAIT_OBJECT_0) then Exit;
   FError := FStarter.FError;
   FreeAndNil(FStarter);
+  FStartedAt := GetTickCount;
   Result := True;
 end;
 
-procedure Start(const Command, Folder: WideString; Output: THandle; Flags: DWORD; var Process: TProcessInformation);
+procedure Start(const Command, Folder: WideString; Output: THandle; Flags: DWORD; var Process: TProcessInformation;
+  const What: string = 'tailcat');
 var
   Startup: TStartupInfo;
 begin
@@ -358,7 +411,7 @@ begin
   end;
   if not CreateProcessW(nil, PWideChar(Command), nil, nil, Output <> 0, CREATE_NO_WINDOW or Flags, nil,
     PWideChar(Folder), Startup, Process) then
-    raise Exception.Create(Local('tailcat does not start. ', 'tailcat startet nicht. ') + SysErrorMessage(GetLastError));
+    raise Exception.Create(What + Local(' does not start. ', ' startet nicht. ') + SysErrorMessage(GetLastError));
 end;
 
 procedure TTunnel.RunWindows(const Arguments: string);
@@ -369,7 +422,7 @@ var
   Process: TProcessInformation;
   Security: TSecurityAttributes;
   Output: THandle;
-  Code, Waited: DWORD;
+  Code, UnpackStart: DWORD;
   Limits: array[0..27] of DWORD; { JOBOBJECT_EXTENDED_LIMIT_INFORMATION; 4 is LimitFlags }
   CreateJob: function(Security: Pointer; Name: PChar): THandle; stdcall;
   SetJob: function(Job: THandle; Kind: DWORD; Data: Pointer; Bytes: DWORD): BOOL; stdcall;
@@ -379,28 +432,33 @@ begin
   if not FileExists(Program_) then
   begin
     { Relative names, because tar can misread others with umlauts. }
-    Start(Quoted(Tar) + ' -xf ' + Files[False] + ' tailcat.exe', FFolder, 0, 0, Process);
+    Start(QuoteArg(Tar) + ' -xf ' + Files[False] + ' tailcat.exe', FFolder, 0, 0, Process, 'tar');
     CloseHandle(Process.hThread);
-    Waited := 0;
-    while (Waited < UnpackTimeout) and not FStarter.FCancelled and
-      (WaitForSingleObject(Process.hProcess, PollInterval) = WAIT_TIMEOUT) do Inc(Waited, PollInterval);
-    Done := GetExitCodeProcess(Process.hProcess, Code) and (Code = 0);
-    if FStarter.FCancelled and not Done then
+    UnpackStart := GetTickCount;
+    while (GetTickCount - UnpackStart < UnpackTimeout) and not FStarter.FCancelled and
+      (WaitForSingleObject(Process.hProcess, PollInterval) = WAIT_TIMEOUT) do;
+    Done := (WaitForSingleObject(Process.hProcess, 0) = WAIT_OBJECT_0) and
+      GetExitCodeProcess(Process.hProcess, Code) and (Code = 0);
+    if not Done then
     begin
       TerminateProcess(Process.hProcess, 1);
       WaitForSingleObject(Process.hProcess, StopTimeout);
-      CloseHandle(Process.hProcess);
+    end;
+    CloseHandle(Process.hProcess);
+    if FStarter.FCancelled then
+    begin
       SysUtils.DeleteFile(FFolder + 'tailcat.exe');
       Abort;
     end;
-    CloseHandle(Process.hProcess);
-    if not Done or not RenameFile(FFolder + 'tailcat.exe', Program_) then
+    if not Done or not MoveFileEx(PChar(FFolder + 'tailcat.exe'), PChar(Program_), MOVEFILE_REPLACE_EXISTING) then
     begin
+      SysUtils.DeleteFile(FFolder + 'tailcat.exe');
       SysUtils.DeleteFile(Archive);
       raise Exception.Create(Local('Cannot unpack ', 'Entpacken nicht m'#246'glich: ') + Archive);
     end;
     SysUtils.DeleteFile(Archive);
   end;
+  if FStarter.FCancelled then Abort;
   @CreateJob := KernelCall('CreateJobObjectA');
   @SetJob := KernelCall('SetInformationJobObject');
   @AssignJob := KernelCall('AssignProcessToJobObject');
@@ -412,12 +470,27 @@ begin
   if Output = INVALID_HANDLE_VALUE then raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + FLog);
   try
     { Windows ends tailcat with the job, also when the launcher crashes. }
-    FJob := CreateJob(nil, nil);
-    FillChar(Limits, SizeOf(Limits), 0);
-    Limits[4] := JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-    SetJob(FJob, JobObjectExtendedLimitInformation, @Limits, SizeOf(Limits));
-    Start(Quoted(Program_) + ' ' + Arguments, FFolder, Output, CREATE_SUSPENDED, Process);
-    AssignJob(FJob, Process.hProcess);
+    if Assigned(CreateJob) and Assigned(SetJob) and Assigned(AssignJob) then
+    begin
+      FJob := CreateJob(nil, nil);
+      if FJob <> 0 then
+      begin
+        FillChar(Limits, SizeOf(Limits), 0);
+        Limits[4] := JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        SetJob(FJob, JobObjectExtendedLimitInformation, @Limits, SizeOf(Limits));
+      end;
+    end;
+    try
+      Start(QuoteArg(Program_) + ' ' + Arguments, FFolder, Output, CREATE_SUSPENDED, Process);
+    except
+      if FJob <> 0 then
+      begin
+        CloseHandle(FJob);
+        FJob := 0;
+      end;
+      raise;
+    end;
+    if (FJob <> 0) and Assigned(AssignJob) then AssignJob(FJob, Process.hProcess);
     ResumeThread(Process.hThread);
     CloseHandle(Process.hThread);
     FProcess := Process.hProcess;
@@ -433,26 +506,35 @@ var
   Name: PChar;
   Wide: WideString;
 begin
-  Result := '';
   @GetUnixName := KernelCall('wine_get_unix_file_name');
-  if not Assigned(GetUnixName) then Exit;
+  if not Assigned(GetUnixName) then
+    raise Exception.Create(Local('Wine cannot map Linux paths here.', 'Wine kann hier keine Linux-Pfade '#252'bersetzen.'));
   Wide := ExpandFileName(Path);
   Name := GetUnixName(PWideChar(Wide));
-  if Name = nil then Exit;
+  if Name = nil then
+    raise Exception.Create(Local('Cannot map path for Linux: ', 'Pfad kann f'#252'r Linux nicht '#252'bersetzt werden: ') + Path);
   Result := UTF8Decode(Name);
   HeapFree(GetProcessHeap, 0, Name);
 end;
 
-{ Writes a script the launcher contains and returns its path as Linux knows it. }
+{ Writes a script the launcher contains atomically and returns its path as Linux knows it. }
 function SaveScript(const Resource, FileName: string): WideString;
 var
   Script: TResourceStream;
+  Temp: string;
 begin
+  Temp := Format('%s.%u.%u.tmp', [FileName, GetCurrentProcessId, GetTickCount]);
   Script := TResourceStream.Create(HInstance, Resource, RT_RCDATA);
   try
-    Script.SaveToFile(FileName);
+    Script.SaveToFile(Temp);
   finally
     Script.Free;
+  end;
+  if not MoveFileEx(PChar(Temp), PChar(FileName), MOVEFILE_REPLACE_EXISTING) then
+  begin
+    SysUtils.DeleteFile(Temp);
+    if not FileExists(FileName) then
+      raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + FileName);
   end;
   Result := Native(FileName);
 end;
@@ -460,21 +542,25 @@ end;
 procedure TTunnel.RunLinux(const Arguments: string);
 var
   Process: TProcessInformation;
-  Started: DWORD;
+  StartedAt: DWORD;
+  Cmd: WideString;
 begin
-  Start('"\\?\unix\bin\sh" "' + SaveScript('TUNNEL', FFolder + 'tunnel.sh') + '" "' + Native(FPipeName) + '" "' + Native(FLog) + '" "' +
-    Native(Archive) + '" "' + Native(Program_) + '" ' + Arguments, FFolder, 0, 0, Process);
+  Cmd := '"\\?\unix\bin\sh" ' + QuoteArg(SaveScript('TUNNEL', FFolder + 'tunnel.sh')) + ' ' +
+    QuoteArg(Native(FPipeName)) + ' ' + QuoteArg(Native(FLog)) + ' ' +
+    QuoteArg(Native(Archive)) + ' ' + QuoteArg(Native(Program_)) + ' ' + Arguments;
+  Start(Cmd, FFolder, 0, 0, Process);
   CloseHandle(Process.hThread);
   CloseHandle(Process.hProcess);
   { The script creates the pipe and waits for the launcher at its other end. Until then it only writes errors. }
-  Started := GetTickCount;
+  StartedAt := GetTickCount;
   repeat
     FPipe := CreateFile(PChar(FPipeName), GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, nil, OPEN_EXISTING, 0, 0);
     if FPipe <> INVALID_HANDLE_VALUE then Exit;
+    { Let tunnel.sh's own guard timeout abort before tar/tailcat ever run if cancelled early. }
     if FStarter.FCancelled then Abort;
     Sleep(10);
-  until (ReadLog <> '') or (GetTickCount - Started > StartTimeout);
-  raise Exception.Create(Local('tailcat does not start. ', 'tailcat startet nicht. ') + LastLine(ReadLog));
+  until (ReadText(FLog) <> '') or (GetTickCount - StartedAt > StartTimeout);
+  raise Exception.Create(Local('tailcat does not start. ', 'tailcat startet nicht. ') + LastLine(ReadText(FLog)));
 end;
 
 procedure TTunnel.CopyCode;
@@ -486,19 +572,29 @@ procedure TTunnel.ShareCode(const Code: string);
 var
   Text: TFileStream;
   Process: TProcessInformation;
+  CodeFile: string;
+  Seq: Integer;
 begin
   if HostSystem = '' then Exit;
-  { Not as an argument, which other users of the computer can see. }
-  Text := TFileStream.Create(FFolder + 'code', fmCreate);
+  ForceDirectories(FFolder);
+  Seq := InterlockedIncrement(ShareCounter);
+  { Keep inside the private chmod-700 FFolder, not as a process argument or world-readable temp file. }
+  CodeFile := Format('%scode-%u-%d', [FFolder, GetCurrentProcessId, Seq]);
   try
-    Text.WriteBuffer(PChar(Code)^, Length(Code));
-  finally
-    Text.Free;
+    Text := TFileStream.Create(CodeFile, fmCreate);
+    try
+      if Code <> '' then Text.WriteBuffer(Code[1], Length(Code));
+    finally
+      Text.Free;
+    end;
+    Start('"\\?\unix\usr\bin\env" python3 ' + QuoteArg(SaveScript('CLIPBOARD', FFolder + 'clipboard.py')) + ' ' +
+      QuoteArg(Native(CodeFile)), FFolder, 0, 0, Process, 'clipboard');
+    CloseHandle(Process.hThread);
+    CloseHandle(Process.hProcess);
+  except
+    SysUtils.DeleteFile(CodeFile);
+    raise;
   end;
-  Start('"\\?\unix\usr\bin\env" python3 "' + SaveScript('CLIPBOARD', FFolder + 'clipboard.py') + '" "' +
-    Native(FFolder + 'code') + '"', FFolder, 0, 0, Process);
-  CloseHandle(Process.hThread);
-  CloseHandle(Process.hProcess);
 end;
 
 procedure TTunnel.Serve;
@@ -508,14 +604,81 @@ begin
 end;
 
 procedure TTunnel.Connect(const Code: string);
+var
+  Clean: string;
 begin
+  Clean := InviteCode(Code);
+  if Clean = '' then
+    raise Exception.Create(Local('This invite code is not complete. Copy it again.',
+      'Dieser Einladungscode ist unvollst'#228'ndig. Kopieren Sie ihn noch einmal.'));
   FHosting := False;
-  Run(Format('forward --key=new --bind=%s %s %d %d', [Loopback, InviteCode(Code), GamePort, LobbyPort]));
+  Run(Format('forward --key=new --bind=%s %s %d %d', [Loopback, Clean, GamePort, LobbyPort]));
 end;
 
-function TTunnel.ReadLog: string;
+procedure TTunnel.ScanLogLine(const Line: string);
+var
+  At: Integer;
+  Candidate: string;
 begin
-  Result := ReadText(FLog);
+  if Pos('# forwarding ', Line) > 0 then Inc(FForwardCount);
+  if FHosting and (FCode = '') then
+  begin
+    At := Pos('# tailcat address: ', Line);
+    if At = 0 then At := Pos(' address: ', Line);
+    if At > 0 then
+    begin
+      Candidate := InviteCode(Copy(Line, At, MaxInt));
+      if Candidate <> '' then FCode := Candidate;
+    end;
+  end;
+end;
+
+{ Reads only bytes appended to FLog since the last call, scanning every line before truncating FLogTail. }
+function TTunnel.ReadLog: string;
+const
+  MaxTail = 16384;
+var
+  Input: TFileStream;
+  Avail, Got, LF: Integer;
+  Chunk: string;
+begin
+  if FLog = '' then
+  begin
+    Result := FLogTail;
+    Exit;
+  end;
+  try
+    Input := TFileStream.Create(FLog, fmOpenRead or fmShareDenyNone);
+    try
+      while Input.Size > FLogOffset do
+      begin
+        Avail := Input.Size - FLogOffset;
+        if Avail > 65536 then Avail := 65536;
+        Input.Seek(FLogOffset, soFromBeginning);
+        SetLength(Chunk, Avail);
+        Got := Input.Read(Chunk[1], Avail);
+        if Got <= 0 then Break;
+        SetLength(Chunk, Got);
+        Inc(FLogOffset, Got);
+        FLogPending := FLogPending + Chunk;
+        LF := Pos(#10, FLogPending);
+        while LF > 0 do
+        begin
+          ScanLogLine(Copy(FLogPending, 1, LF - 1));
+          Delete(FLogPending, 1, LF);
+          LF := Pos(#10, FLogPending);
+        end;
+        if Length(FLogPending) > MaxTail then Delete(FLogPending, 1, Length(FLogPending) - MaxTail);
+        FLogTail := FLogTail + Chunk;
+        if Length(FLogTail) > MaxTail then Delete(FLogTail, 1, Length(FLogTail) - MaxTail);
+      end;
+    finally
+      Input.Free;
+    end;
+  except
+    on EFOpenError do;
+  end;
+  Result := FLogTail;
 end;
 
 function TTunnel.Ended(const Log: string): Boolean;
@@ -540,8 +703,11 @@ begin
     { Its ports must be free for the next tunnel. }
     WaitForSingleObject(FProcess, StopTimeout);
     CloseHandle(FProcess);
-    CloseHandle(FJob);
     FProcess := 0;
+  end;
+  if FJob <> 0 then
+  begin
+    CloseHandle(FJob);
     FJob := 0;
   end;
   if FPipe <> INVALID_HANDLE_VALUE then
@@ -550,28 +716,19 @@ begin
     FPipe := INVALID_HANDLE_VALUE;
     FFormerLog := FLog;
   end
-  else SysUtils.DeleteFile(FLog);
+  else if FLog <> '' then SysUtils.DeleteFile(FLog);
+  FLog := '';
   FCode := '';
+  FLogTail := '';
+  FLogPending := '';
+  FLogOffset := 0;
+  FForwardCount := 0;
   SetState(tsOff);
 end;
 
 procedure TTunnel.Tick;
 var
-  Log: string;
-
-  function Count(const Text: string): Integer;
-  var
-    Rest: string;
-  begin
-    Result := 0;
-    Rest := Log;
-    while Pos(Text, Rest) > 0 do
-    begin
-      Inc(Result);
-      Delete(Rest, 1, Pos(Text, Rest) + Length(Text) - 1);
-    end;
-  end;
-
+  Log, Tail: string;
 begin
   if not (FState in [tsStarting, tsOpen]) or not Started then Exit;
   if FError <> '' then
@@ -584,6 +741,9 @@ begin
   Log := ReadLog;
   if Ended(Log) then
   begin
+    { Re-read once after observing exit so any final line flushed just before exit is captured. }
+    Log := ReadLog;
+    Tail := LastLine(Log);
     if not FHosting and (Pos('neither a valid', Log) > 0) then
       FError := Local('This invite code is not complete. Copy it again.',
         'Dieser Einladungscode ist unvollst'#228'ndig. Kopieren Sie ihn noch einmal.')
@@ -591,19 +751,31 @@ begin
       FError := Format(Local('TCP port %d or %d is in use. Close the other launcher or game first.',
         'TCP-Port %d oder %d ist belegt. Schlie'#223'en Sie zuerst den anderen Launcher oder das andere Spiel.'),
         [GamePort, LobbyPort])
-    else FError := Local('No internet connection: ', 'Keine Internetverbindung: ') + LastLine(Log);
+    else if (Tail = '') or (Copy(Tail, 1, 2) = '# ') then
+      FError := Local('The internet tunnel stopped unexpectedly. Try again.',
+        'Der Internettunnel wurde unerwartet beendet. Versuchen Sie es noch einmal.')
+    else if (Pos('tar:', Tail) > 0) or (Pos('Exec format', Tail) > 0) or (Pos('not found', Tail) > 0) or
+      (Pos('No such file or directory', Tail) > 0) or (Pos('Permission denied', Tail) > 0) then
+      FError := Local('tailcat cannot run here: ', 'tailcat kann hier nicht starten: ') + Tail
+    else
+      FError := Local('No internet connection: ', 'Keine Internetverbindung: ') + Tail;
     SetState(tsFailed);
     Exit;
   end;
   if FState = tsOpen then Exit;
+  if GetTickCount - FStartedAt > ConnectTimeout then
+  begin
+    Stop;
+    FError := Local('Timed out connecting over the internet. Check your connection and try again.',
+      'Zeit'#252'berschreitung bei der Internetverbindung. Pr'#252'fen Sie Ihre Verbindung und versuchen Sie es noch einmal.');
+    SetState(tsFailed);
+    Exit;
+  end;
   if FHosting then
   begin
-    { Whole lines only. }
-    if Pos(' address: ', Log) > 0 then
-      FCode := InviteCode(Copy(Log, Pos(' address: ', Log), LastDelimiter(#10, Log) - Pos(' address: ', Log)));
     if FCode <> '' then SetState(tsOpen);
   end
-  else if Count('# forwarding ') = 2 then SetState(tsOpen);
+  else if FForwardCount >= 2 then SetState(tsOpen);
 end;
 
 initialization
