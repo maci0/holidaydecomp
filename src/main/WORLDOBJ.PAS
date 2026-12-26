@@ -925,7 +925,8 @@ begin
     SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartX, EndX) + 5 - 1), 0)) do
     for TileY := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY) - 5 + 1 - 4), MAP.LastMapTileIndex)) to
       SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartY, EndY) + 5 - 1), 0)) do
-      if (MAP.StructureTileKindMap^[TileX, TileY] < 127) and (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
+      if (MAP.StructureTileKindMap^[TileX, TileY] < GFX.BuildingKindCount) and
+        (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
           MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
             (GFX.FindEligibleRegionTileDistance(TileX, TileY,
@@ -982,8 +983,8 @@ begin
     end
     else if Actor = ActiveCompany then
       if (MAP.StructureTileKindMap^[StartX, StartY] <> MAP.EmptyStructureTileKind) and
-        (MAP.StructureTileKindMap^[StartX, StartY] <> 11) and
-        (MAP.StructureTileKindMap^[StartX, StartY] <> 52) then
+        (MAP.StructureTileKindMap^[StartX, StartY] <> MAP.RiverBridgeTileKind) and
+        (MAP.StructureTileKindMap^[StartX, StartY] <> MAP.BridgeSpanTileKind) then
         GFX.ShowTileStatusMessage(StartY, StartX)
       else if (MAP.TerrainBaseKindMap^[StartX, StartY] >= MAP.FirstRiverBridgeTerrainKind) and
         (MAP.TerrainBaseKindMap^[StartX, StartY] <= MAP.LastRiverTerrainKind) and

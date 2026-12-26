@@ -1800,9 +1800,9 @@ begin
     ((DUMMY.ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
           SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > MAP.LastRiverBridgeTerrainKind) and
       (DUMMY.ReadBoundedStructureTileKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> 11) and
+          SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> MAP.RiverBridgeTileKind) and
       (DUMMY.ReadBoundedStructureTileKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-          SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> 52)) then
+          SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> MAP.BridgeSpanTileKind)) then
     MatchesActorStepTerrain := False
   else
     MatchesActorStepTerrain := True;

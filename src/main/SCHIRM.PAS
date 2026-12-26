@@ -1057,7 +1057,7 @@ begin
   HDMapWidth := (MapPixelWidth + MapScale - 1) div MapScale;
   HDMapHeight := (MapPixelHeight + MapScale - 1) div MapScale;
   HDLastColumn := (HDMapWidth - 1) div 32;
-  HDColumnInset := ViewportInset(HDMapWidth - 624, 128);
+  HDColumnInset := ViewportInset(HDMapWidth - MAP.DefaultMapViewportWidth, 128);
   HDRowInset := ViewportInset(HDMapHeight - 404, 64);
   MainControlLayoutRows[WindowRow].Width := W;
   MainControlLayoutRows[WindowRow].Height := H;
@@ -1438,7 +1438,7 @@ begin
 {$IFDEF PLUS}
     Left := MainControlLayoutRows[CompassButtonRow].Left;
 {$ELSE}
-    Left := 624;
+    Left := MAP.DefaultMapViewportWidth;
 {$ENDIF}
     Top := 0;
   end;

@@ -546,7 +546,7 @@ begin
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
-  DATEN.EconomyDifficulty := 0;
+  DATEN.EconomyDifficulty := DATEN.EconomyDifficultyEasy;
   DATEN.InitialPalmTreeChance := 20;
   DATEN.GameSpeedPeriod := 4;
   DATEN.StatusMessageTicks := 0;
@@ -558,10 +558,10 @@ begin
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;
 {$IFDEF WIN32}
-  DATEN.MapImageWidthWord := 624;
-  DATEN.MapImageHeightWord := 405;
+  DATEN.MapImageWidthWord := MAP.DefaultMapViewportWidth;
+  DATEN.MapImageHeightWord := MAP.DefaultMapViewportHeight;
 {$ELSE}
-  DATEN.PackedMapImageDimensions := (LongInt(405) shl 16) or 624;
+  DATEN.PackedMapImageDimensions := (LongInt(MAP.DefaultMapViewportHeight) shl 16) or MAP.DefaultMapViewportWidth;
 {$ENDIF}
 end;
 end.

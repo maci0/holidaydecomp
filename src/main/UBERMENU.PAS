@@ -817,25 +817,25 @@ begin
       59:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind;
-          StructureTileKindMap^[TileX, TileY] := 11;
+          StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 0;
         end;
       60:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind + 2;
-          StructureTileKindMap^[TileX, TileY] := 11;
+          StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 2;
         end;
       61:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind + 1;
-          StructureTileKindMap^[TileX, TileY] := 11;
+          StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 1;
         end;
       62:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind + 3;
-          StructureTileKindMap^[TileX, TileY] := 11;
+          StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 3;
         end;
     end;
@@ -906,37 +906,37 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastBridgeSpanTerrainKind)) then
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 4;
-        StructureTileKindMap^[TileX, TileY] := 52;
+        StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 5;
-        StructureTileKindMap^[TileX, TileY] := 52;
+        StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind;
-        StructureTileKindMap^[TileX, TileY] := 52;
+        StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
     1:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 1;
-        StructureTileKindMap^[TileX, TileY] := 52;
+        StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
     2:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 2;
-        StructureTileKindMap^[TileX, TileY] := 52;
+        StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
     3:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 3;
-        StructureTileKindMap^[TileX, TileY] := 52;
+        StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;
   end;

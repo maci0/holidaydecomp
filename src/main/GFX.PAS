@@ -97,6 +97,7 @@ type
   TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
   PAllocatedBuildingSpritePositions = ^TAllocatedBuildingSpritePositions;
 const
+  BuildingKindCount = 127;
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
   BuildingSpriteTableSizeCheck = 1 div Ord(SizeOf(TAllocatedBuildingSpritePositions) = 16152);
   FootprintRecordSizeCheck = 1 div Ord(SizeOf(TFootprintView) = 16);
@@ -1286,8 +1287,6 @@ end;
 
 { ADDRESS: MAIN 0x0006235a }
 procedure ShowTileStatusMessage(TileY, TileX: Word);
-const
-  BuildingKindCount = 127;
 var
   Kind: Byte;
 begin

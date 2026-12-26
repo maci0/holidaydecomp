@@ -19,9 +19,8 @@ implementation
 {$IFDEF ENGLISH}
 uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 
-const
-  LastTrack = 6;
 {$IFDEF PLUS}
+const
   MusicCheckInterval = 2000;
 {$ENDIF}
 
@@ -35,13 +34,13 @@ var
 
 { ADDRESS: ENGLISH 0x00023b21 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
-const
-  StereoVolumeHighWordScale = $10000;
 var
   MidiResultCode: Word;
 begin
   MAP.MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
+  MAP.ScaledMidiVolume :=
+    MAP.MidiVolumePercent * MAP.VolumePercentToWordScale +
+    (MAP.MidiVolumePercent * MAP.VolumePercentToWordScale) * MAP.StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(BackgroundForm.MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(BackgroundForm.MusikMediaPlayer.DeviceID + 1,
@@ -67,9 +66,9 @@ begin
   end;
   Tries := 0;
   repeat
-    MAP.SelectedMusicTrack := (MAP.SelectedMusicTrack + 1) mod (LastTrack + 1);
+    MAP.SelectedMusicTrack := (MAP.SelectedMusicTrack + 1) mod (MAP.LastMidiTrack + 1);
     Inc(Tries);
-  until (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] <> 0) or (Tries > LastTrack);
+  until (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] <> 0) or (Tries > MAP.LastMidiTrack);
   CloseOpenMidiPlayer;
   Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[MAP.SelectedMusicTrack];
   if TryOpenMidiPlayer then PlayOpenMidiPlayer;
@@ -78,7 +77,7 @@ begin
   begin
     { Try another track next time, unless none opens. }
     Inc(TracksFailed);
-    DATEN.MusicOptionsView.Enabled := Ord(TracksFailed <= LastTrack);
+    DATEN.MusicOptionsView.Enabled := Ord(TracksFailed <= MAP.LastMidiTrack);
   end;
 end;
 {$ENDIF}
@@ -100,11 +99,11 @@ begin
     begin
       PreviousTrackIndex := MAP.SelectedMusicTrack;
       Inc(MAP.SelectedMusicTrack);
-      if MAP.SelectedMusicTrack > LastTrack then MAP.SelectedMusicTrack := 0;
+      if MAP.SelectedMusicTrack > MAP.LastMidiTrack then MAP.SelectedMusicTrack := 0;
       while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
       begin
         Inc(MAP.SelectedMusicTrack);
-        if MAP.SelectedMusicTrack > LastTrack then MAP.SelectedMusicTrack := 0;
+        if MAP.SelectedMusicTrack > MAP.LastMidiTrack then MAP.SelectedMusicTrack := 0;
       end;
 {$IFDEF WIN32}
       CloseOpenMidiPlayer;
@@ -136,7 +135,7 @@ procedure ResetMidiPlaylist;
 var
   TrackIndex: Integer;
 begin
-  for TrackIndex := 0 to LastTrack do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
+  for TrackIndex := 0 to MAP.LastMidiTrack do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
   { The empty test is kept: dropping it changes the generated code. }

@@ -1380,8 +1380,8 @@ var
 begin
   MAP.MidiVolumePercent := VolumePercent;
   MAP.ScaledMidiVolume :=
-    MAP.MidiVolumePercent * VolumePercentToWordScale +
-    (MAP.MidiVolumePercent * VolumePercentToWordScale) * StereoVolumeHighWordScale;
+    MAP.MidiVolumePercent * MAP.VolumePercentToWordScale +
+    (MAP.MidiVolumePercent * MAP.VolumePercentToWordScale) * MAP.StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
@@ -1403,11 +1403,11 @@ begin
     begin
       PreviousTrackIndex := MAP.SelectedMusicTrack;
       Inc(MAP.SelectedMusicTrack);
-      if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
+      if MAP.SelectedMusicTrack > MAP.LastMidiTrack then MAP.SelectedMusicTrack := 0;
       while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
       begin
         Inc(MAP.SelectedMusicTrack);
-        if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
+        if MAP.SelectedMusicTrack > MAP.LastMidiTrack then MAP.SelectedMusicTrack := 0;
       end;
 {$IFDEF WIN32}
       CloseOpenMidiPlayer;
@@ -1439,7 +1439,7 @@ procedure ResetMidiPlaylist;
 var
   TrackIndex: Integer;
 begin
-  for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
+  for TrackIndex := 0 to MAP.LastMidiTrack do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
   { The empty test is kept: dropping it changes the generated code. }

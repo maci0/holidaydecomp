@@ -13,8 +13,6 @@ const
   BuildingEventSlotCount = 3;
   LowWordMask = $FFFF;
   DefaultMessageBeep = $FFFF;
-  StereoVolumeHighWordScale = $10000;
-  VolumePercentToWordScale = 655; { 65535 div 100 }
   WaveMixFile = 1;
   WaveMixOpenAll = 1;
   WaveMixAll = 1;
@@ -367,7 +365,7 @@ begin
   OutCoord := Coord;
   SpillCenter := OutCoord;
   EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
-  EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
+  EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(DATEN.ActiveCompany) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
 
@@ -379,7 +377,7 @@ begin
   GFX.ScaleCoarseMapDiamondAndRedraw(OilSpillCenterX, OilSpillCenterY, 50, 30, 1);
   if EventCompensationEnabled <> 0 then
   begin
-    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
+    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
@@ -462,7 +460,7 @@ procedure CreditStormSurgeCompensation;
 begin
   if EventCompensationEnabled <> 0 then
   begin
-    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
+    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
@@ -503,7 +501,7 @@ procedure CreditEarthquakeCompensation;
 begin
   if EventCompensationEnabled <> 0 then
   begin
-    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, 1);
+    WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;

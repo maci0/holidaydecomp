@@ -744,7 +744,7 @@ begin
   end;
 {$ENDIF}
 {$ENDIF}
-  GFX.DrawBitmapText(Bild, 1, 16, 0, 624, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, 1, 16, 0, MAP.DefaultMapViewportWidth, 0, TextAlignCenter,
     ScoreCaptions^[0]);
   GFX.DrawBitmapText(Bild, 9, 0,
     {$IFDEF ENGLISH}{$IFDEF WIN32}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}214{$ENDIF}{$ELSE}220{$ENDIF},

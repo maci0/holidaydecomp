@@ -642,13 +642,13 @@ var
 begin
   if MapFacing mod 2 = 0 then
   begin
-    HorizontalGrowth := (HDMapWidth - 624) div 16;
+    HorizontalGrowth := (HDMapWidth - MAP.DefaultMapViewportWidth) div 16;
     VerticalGrowth := (HDMapHeight - 404) div 16;
   end
   else
   begin
     HorizontalGrowth := (HDMapHeight - 404) div 8;
-    VerticalGrowth := (HDMapWidth - 624) div 32;
+    VerticalGrowth := (HDMapWidth - MAP.DefaultMapViewportWidth) div 32;
   end;
   HorizontalInset := HorizontalGrowth div 2;
   VerticalInset := VerticalGrowth div 2;

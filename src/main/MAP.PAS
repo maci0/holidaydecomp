@@ -67,6 +67,11 @@ const
   SoundEffectCount = 42;
   SoundEffect3Alias = 43;
   SoundEffect2Alias = 44;
+  StereoVolumeHighWordScale = $10000;
+  VolumePercentToWordScale = 655;
+  LastMidiTrack = 6;
+  DefaultMapViewportWidth = 624;
+  DefaultMapViewportHeight = 405;
   AccountingHeaderBytes = 108;
   AccountingBlockBytes = 384;
   { Locale modes parsed from MODATYP.DAT ('D', 'A', 'E', 'F'). }
@@ -183,10 +188,12 @@ type
 const
   { Structure tile kinds: rows of DATA/HAUSDATA.DAT, named as in TEXTE/HAUSNAME.TXT. }
   CampingSiteTileKind = 0;
+  RiverBridgeTileKind = 11;
   PalmTreeTileKind = 12;
   KioskTileKind = 21;
   ConstructionSiteTileKind = 31;
   TouristTileKind = 36;
+  BridgeSpanTileKind = 52;
   FirstHarborTileKind = 88;
   LastHarborTileKind = 107;
   SurfRentalTileKind = 109;
