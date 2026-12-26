@@ -50,7 +50,7 @@ begin
         Option := ParamStr(I);
         Split := Pos('=', Option);
         Value := Copy(Option, Split + 1, MaxInt);
-        if (Option[1] <> '/') or (Split = 0) then
+        if (Option = '') or (Option[1] <> '/') or (Split = 0) then
         begin
           if Target <> '' then Usage;
           Target := Option;
@@ -66,7 +66,7 @@ begin
       begin
         Option := LowerCase(ParamStr(I));
         Split := Pos('=', Option);
-        if (Option[1] <> '/') or (Split = 0) then Continue;
+        if (Option = '') or (Option[1] <> '/') or (Split = 0) then Continue;
         Value := Copy(Option, Split + 1, MaxInt);
         Option := Copy(Option, 2, Split - 2);
         if (Option = 'from') or (Option = 'programs') then Continue;

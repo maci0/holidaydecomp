@@ -96,6 +96,7 @@ type
     FChoicesForInstall: Boolean;
     FTabZoom: Double;
     FTabGerman: Boolean;
+    FTabWidths: array[Boolean, TPage] of Double;
     FDirty: Boolean; { the settings are not saved }
     FTimer, FTearTimer: TTimer;
     FTicks: Integer;
@@ -1052,7 +1053,18 @@ begin
   if (Stage = nil) or (FStub = nil) then Exit;
   if (FTabZoom <> Zoom) or (FTabGerman <> FSettings.German) then
   begin
-    FTabZoom := Zoom;
+    if FTabZoom <> Zoom then
+    begin
+      FTabZoom := Zoom;
+      FTabWidths[False, pgPlay] := TextWide(tsTab, 'Play') + 32;
+      FTabWidths[False, pgLan] := TextWide(tsTab, 'Multiplayer') + 32;
+      FTabWidths[False, pgSettings] := TextWide(tsTab, 'Settings') + 32;
+      FTabWidths[False, pgInstall] := TextWide(tsTab, 'Install') + 32;
+      FTabWidths[True, pgPlay] := TextWide(tsTab, 'Spielen') + 32;
+      FTabWidths[True, pgLan] := TextWide(tsTab, 'Mehrspieler') + 32;
+      FTabWidths[True, pgSettings] := TextWide(tsTab, 'Einstellungen') + 32;
+      FTabWidths[True, pgInstall] := TextWide(tsTab, 'Installieren') + 32;
+    end;
     FTabGerman := FSettings.German;
     Titles[pgPlay] := T('Play', 'Spielen');
     Titles[pgLan] := T('Multiplayer', 'Mehrspieler');
@@ -1062,7 +1074,7 @@ begin
     At := 304;
     for Page := Low(TPage) to High(TPage) do
     begin
-      W := TextWide(tsTab, Titles[Page]) + 32;
+      W := FTabWidths[FSettings.German, Page];
       FTabs[Page].Caption := Titles[Page];
       FTabs[Page].Place(At, 0, W, HeaderHigh - 2);
       Show_(FTabs[Page], True);

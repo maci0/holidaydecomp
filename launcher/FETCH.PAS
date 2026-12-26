@@ -66,7 +66,7 @@ var
         Done := 0;
         Output.Size := 0;
         Total := StrToInt64Def(Header(HTTP_QUERY_CONTENT_LENGTH), 0);
-        if GetDiskFreeSpaceEx(PChar(ExtractFileDir(Part)), Free, Whole, nil) and (Free < Total + SpareBytes) then
+        if GetDiskFreeSpaceEx(PChar(ExtractFileDir(ExpandFileName(Part))), Free, Whole, nil) and (Free < Total + SpareBytes) then
           raise Exception.CreateFmt(Local('The download needs %d MB of free space.',
             'Der Download braucht %d MB freien Speicher.'),
             [(Total + SpareBytes) div (1024 * 1024)]);
@@ -134,8 +134,7 @@ begin
       finally
         Output.Free;
       end;
-      SysUtils.DeleteFile(Target);
-      if not RenameFile(Part, Target) then
+      if not MoveFileEx(PChar(Part), PChar(Target), MOVEFILE_REPLACE_EXISTING) then
         raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + Target);
     except
       SysUtils.DeleteFile(Part);

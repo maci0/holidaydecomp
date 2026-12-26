@@ -39,9 +39,9 @@ class Clipboard:
         x11.XNextEvent.argtypes = [c_void_p, c_void_p]
         x11.XFree.argtypes = [c_void_p]
         self.window = x11.XCreateSimpleWindow(self.display, x11.XDefaultRootWindow(self.display), 0, 0, 1, 1, 0, 0, 0)
-        self.clipboard, self.targets, self.utf8, self.property = (
+        self.clipboard, self.targets, self.utf8, self.string_atom, self.text_plain, self.property = (
             x11.XInternAtom(self.display, name, False) for name in
-            (b"CLIPBOARD", b"TARGETS", b"UTF8_STRING", b"HOLIDAY_COPY"))
+            (b"CLIPBOARD", b"TARGETS", b"UTF8_STRING", b"STRING", b"text/plain;charset=utf-8", b"HOLIDAY_COPY"))
         # A program that asks for the text and closes its window must not end this script.
         self.ignore = ctypes.CFUNCTYPE(c_int, c_void_p, c_void_p)(lambda display, error: 0)
         x11.XSetErrorHandler(self.ignore)
@@ -62,7 +62,8 @@ class Clipboard:
         self.x11.XGetWindowProperty(self.display, self.window, self.property, 0, 1 << 16, True, 0,
                                     byref(kind), byref(form), byref(size), byref(rest), byref(data))
         text = ctypes.string_at(data, size.value) if data.value else b""
-        self.x11.XFree(data)
+        if data.value:
+            self.x11.XFree(data)
         return text
 
     def share(self, text: bytes) -> None:
@@ -77,10 +78,10 @@ class Clipboard:
                 requestor, selection, target, prop, stamp = event[5:10]
                 prop = prop or target
                 if target == self.targets:
-                    known = (c_ulong * 2)(self.targets, self.utf8)
-                    self.x11.XChangeProperty(self.display, requestor, prop, ATOM, 32, 0, known, 2)
-                elif target == self.utf8:
-                    self.x11.XChangeProperty(self.display, requestor, prop, self.utf8, 8, 0, text, len(text))
+                    known = (c_ulong * 4)(self.targets, self.utf8, self.text_plain, self.string_atom)
+                    self.x11.XChangeProperty(self.display, requestor, prop, ATOM, 32, 0, known, 4)
+                elif target in (self.utf8, self.text_plain, self.string_atom):
+                    self.x11.XChangeProperty(self.display, requestor, prop, target, 8, 0, text, len(text))
                 else:
                     prop = 0
                 answer = Event(SELECTION_NOTIFY, 0, 0, 0, requestor, selection, target, prop, stamp)

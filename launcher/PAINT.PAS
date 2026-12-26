@@ -251,27 +251,59 @@ asm
   pop esi
 end;
 
+procedure BlitRows(Src, Dst: Pointer; DWords, Rows, SrcStride, DstStride: Integer);
+asm
+  push esi
+  push edi
+  push ebx
+  mov esi, eax
+  mov edi, edx
+  mov eax, ecx
+  mov edx, Rows
+  test eax, eax
+  jle @done
+  test edx, edx
+  jle @done
+  shl eax, 2
+  mov ebx, SrcStride
+  sub ebx, eax
+  neg eax
+  add eax, DstStride
+  cld
+@row:
+  push ecx
+  rep movsd
+  pop ecx
+  add esi, ebx
+  add edi, eax
+  dec edx
+  jnz @row
+@done:
+  pop ebx
+  pop edi
+  pop esi
+end;
+
 procedure TSheet.Take(From: TSheet; const Area: TRect);
 var
   Part: TRect;
-  Y, Bytes: Integer;
 begin
   Part := Common(Area, Rect(0, 0, Width, Height));
   if (Part.Left >= Part.Right) or (Part.Top >= Part.Bottom) then Exit;
   if (Part.Left = 0) and (Part.Right = Width) then
   begin
-    Move(From.Inks^[Part.Top * Width], Inks^[Part.Top * Width], (Part.Bottom - Part.Top) * Width * SizeOf(TInk));
+    BlitRows(@From.Inks^[Part.Top * Width], @Inks^[Part.Top * Width],
+      (Part.Bottom - Part.Top) * Width, 1, 0, 0);
     Exit;
   end;
-  Bytes := (Part.Right - Part.Left) * SizeOf(TInk);
-  for Y := Part.Top to Part.Bottom - 1 do
-    Move(From.Inks^[Y * Width + Part.Left], Inks^[Y * Width + Part.Left], Bytes);
+  BlitRows(@From.Inks^[Part.Top * Width + Part.Left], @Inks^[Part.Top * Width + Part.Left],
+    Part.Right - Part.Left, Part.Bottom - Part.Top, Width * SizeOf(TInk), Width * SizeOf(TInk));
 end;
 
 procedure TSheet.TakeFrom(From: TSheet; const SrcArea: TRect; DstX, DstY: Integer);
 var
   Src: TRect;
-  W, H, Y, Bytes: Integer;
+  W, H: Integer;
 begin
   Src := Common(SrcArea, Rect(0, 0, From.Width, From.Height));
   if DstX < 0 then
@@ -289,9 +321,13 @@ begin
   if DstX + W > Width then W := Width - DstX;
   if DstY + H > Height then H := Height - DstY;
   if (W <= 0) or (H <= 0) then Exit;
-  Bytes := W * SizeOf(TInk);
-  for Y := 0 to H - 1 do
-    Move(From.Inks^[(Src.Top + Y) * From.Width + Src.Left], Inks^[(DstY + Y) * Width + DstX], Bytes);
+  if (Src.Left = 0) and (DstX = 0) and (W = From.Width) and (W = Width) then
+  begin
+    BlitRows(@From.Inks^[Src.Top * From.Width], @Inks^[DstY * Width], W * H, 1, 0, 0);
+    Exit;
+  end;
+  BlitRows(@From.Inks^[Src.Top * From.Width + Src.Left], @Inks^[DstY * Width + DstX],
+    W, H, From.Width * SizeOf(TInk), Width * SizeOf(TInk));
 end;
 
 function TSheet.Difference(From: TSheet; const Area: TRect): TRect;

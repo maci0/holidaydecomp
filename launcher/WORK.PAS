@@ -655,15 +655,16 @@ end;
 
 procedure TInstall.Work;
 var
-  Name: string;
+  Base_, Name: string;
   Number: Integer;
 begin
-  Name := Into;
+  Base_ := ExcludeTrailingPathDelimiter(Into);
+  Name := Base_;
   Number := 1;
   while MayNumber and (DirectoryExists(Name) or FileExists(Name)) do
   begin
     Inc(Number);
-    Name := Into + '-' + IntToStr(Number);
+    Name := Base_ + '-' + IntToStr(Number);
   end;
   Installer.AddPrograms := UnpackPrograms;
   Installer.Install('', Name, Original, Report);

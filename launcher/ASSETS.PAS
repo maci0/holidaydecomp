@@ -852,13 +852,20 @@ end;
 procedure RemoveTree(const Folder: string);
 var
   Search: TSearchRec;
+  Path: string;
 begin
   if FindFirst(Folder + '\*', faAnyFile, Search) = 0 then
   try
     repeat
       if (Search.Name = '.') or (Search.Name = '..') then Continue;
-      if Search.Attr and faDirectory <> 0 then RemoveTree(Folder + '\' + Search.Name)
-      else SysUtils.DeleteFile(Folder + '\' + Search.Name);
+      Path := Folder + '\' + Search.Name;
+      if Search.Attr and faDirectory <> 0 then RemoveTree(Path)
+      else
+      begin
+        if Search.FindData.dwFileAttributes and FILE_ATTRIBUTE_READONLY <> 0 then
+          SetFileAttributes(PChar(Path), FILE_ATTRIBUTE_NORMAL);
+        SysUtils.DeleteFile(Path);
+      end;
     until FindNext(Search) <> 0;
   finally
     SysUtils.FindClose(Search);
