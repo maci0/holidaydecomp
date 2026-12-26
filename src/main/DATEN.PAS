@@ -76,6 +76,8 @@ const
   WindowIndexEnding = 14;
   WindowIndexMenu = 15;
   WindowIndexOverviewMap = 16;
+  ArmedStartThreshold = $3FFFC;
+  EventTextFieldWidth = 10;
 type
   TStateWindows = array[0..16] of TForm;
   PStateWindows = ^TStateWindows;
@@ -1310,9 +1312,6 @@ end;
 { ADDRESS: ENGLISH 0x00023582 }
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
-type
-  TSessionControlTable = array[0..16] of TForm;
-  PSessionControlTable = ^TSessionControlTable;
 var
   WindowIndex: ShortInt;
 {$IFDEF ENGLISH}
@@ -1330,7 +1329,7 @@ begin
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
-      PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Hide;
+      PStateWindows(@MAP.WindowUiState.References)^[WindowIndex].Hide;
   {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
   TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
@@ -1796,8 +1795,6 @@ end;
 
 { ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
-const
-  ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
@@ -1954,7 +1951,6 @@ begin
 end;
 
 const
-  EventTextFieldWidth = 10;
   TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 
 { ADDRESS: MAIN 0x000236f8 }

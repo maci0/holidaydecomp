@@ -1383,13 +1383,13 @@ end;
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x000335f0 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
-const
-  StereoVolumeHighWordScale = $10000;
 var
   MidiResultCode: Word;
 begin
   MAP.MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
+  MAP.ScaledMidiVolume :=
+    MAP.MidiVolumePercent * VolumePercentToWordScale +
+    (MAP.MidiVolumePercent * VolumePercentToWordScale) * StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,

@@ -116,14 +116,14 @@
       "to": "timed-event-row",
       "event": "to-timed-event-row",
       "doc": "Enter Timed island event (ereignis.dat row).",
-      "src": "TIMEEVNT.PAS:44"
+      "src": "TIMEEVNT.PAS:42"
     },
     {
       "from": "timed-event-row",
       "to": "idle",
       "event": "done",
       "doc": "Timed island event (ereignis.dat row) finished its step.",
-      "src": "TIMEEVNT.PAS:44"
+      "src": "TIMEEVNT.PAS:42"
     },
     {
       "from": "idle",

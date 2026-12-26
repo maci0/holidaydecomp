@@ -155,7 +155,7 @@
     {
       "from": "entry-points",
       "to": "oil-spill-picking",
-      "src": "TIMEEVNT.PAS:91",
+      "src": "TIMEEVNT.PAS:89",
       "doc": "A terrain event triggers coastal oil placement and later cleanup.",
       "event": "begin-oil-spill",
       "calls": [
@@ -165,7 +165,7 @@
     {
       "from": "oil-spill-picking",
       "to": "entry-points",
-      "src": "TIMEEVNT.PAS:91",
+      "src": "TIMEEVNT.PAS:89",
       "doc": "Return to the atlas operation selection after inspecting the operation.",
       "event": "return"
     },
@@ -226,7 +226,7 @@
     }
   ],
   "notes": [
-    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1693 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program."
+    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1692 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program."
   ],
   "parent": "holiday-island",
   "level": 1,

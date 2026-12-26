@@ -23,8 +23,6 @@ uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHN
 {$ENDIF}
 
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
-const
-  ArmedStartThreshold = $3FFFC;
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;
@@ -182,7 +180,6 @@ begin
 end;
 
 const
-  EventTextFieldWidth = 10;
   TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
 
 procedure LoadTimedEventsFromFile(FilePath: string);
