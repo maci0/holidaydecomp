@@ -114,7 +114,7 @@
     {
       "to": "cooldown",
       "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
-      "src": "WAVEFX.PAS:249",
+      "src": "WAVEFX.PAS:235",
       "from": "ready",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay > 0",
@@ -128,7 +128,7 @@
     {
       "to": "ready",
       "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
-      "src": "WAVEFX.PAS:249",
+      "src": "WAVEFX.PAS:235",
       "from": "ready",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay == 0",
@@ -142,7 +142,7 @@
     {
       "to": "cooldown",
       "doc": "Suppress repeated playback while the effect countdown is nonzero.",
-      "src": "WAVEFX.PAS:239",
+      "src": "WAVEFX.PAS:225",
       "from": "cooldown",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2))"
@@ -172,7 +172,7 @@
     {
       "to": "ready",
       "doc": "Reset the replay counter while opening each sample during mixer initialization.",
-      "src": "WAVEFX.PAS:212",
+      "src": "WAVEFX.PAS:198",
       "from": "*",
       "event": "initialize",
       "guard": "wave_feature",

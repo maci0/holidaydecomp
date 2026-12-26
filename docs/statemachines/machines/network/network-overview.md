@@ -92,7 +92,7 @@ stateDiagram-v2
 | 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:432`](../../../../src/main/LANGAME.PAS#L432) |
 | 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:177`](../../../../src/main/LANCURS.PAS#L177) |
 | 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:184`](../../../../src/main/FRAMES.PAS#L184) |
-| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:232`](../../../../src/main/WAVEFX.PAS#L232) |
+| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:218`](../../../../src/main/WAVEFX.PAS#L218) |
 
 ## Events
 

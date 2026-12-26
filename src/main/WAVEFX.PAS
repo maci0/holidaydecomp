@@ -39,9 +39,6 @@ function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsL
   external 'WAVEMIX' index 5;
 function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 6;
 
-const
-  StereoVolumeHighWordScale = $10000;
-
 var
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
 
@@ -53,7 +50,8 @@ begin
   begin
     MAP.WaveEffectsVolume := Volume;
     WaveMixer.StereoVolume :=
-      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * StereoVolumeHighWordScale;
+      MAP.WaveEffectsVolume * VolumePercentToWordScale +
+      (MAP.WaveEffectsVolume * VolumePercentToWordScale) * StereoVolumeHighWordScale;
     WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
   end;
 end;
@@ -66,7 +64,8 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     WaveMixer.StereoVolume :=
-      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
+      MAP.NewsVolume * VolumePercentToWordScale +
+      (MAP.NewsVolume * VolumePercentToWordScale) * StereoVolumeHighWordScale;
     WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
   end;
 end;
@@ -163,19 +162,6 @@ end;
 procedure InitializeWaveMixer;
 const
   WaveMixConfigChannels = 1;
-type
-  TWaveMixInfoBuffer = packed record
-    Size: Word;
-    VersionMajor, VersionMinor: Byte;
-    Date: array[0..11] of Char;
-    Formats: LongInt;
-  end;
-  TWaveMixConfigBuffer = packed record
-    Size: Word;
-    Flags: LongInt;
-    Channels, SamplingRate: Word;
-  end;
-  TSoundEffectLoadedTable = array[1..MAP.SoundEffectCount] of Boolean;
 var
   Info: TWaveMixInfoBuffer;
   Config: TWaveMixConfigBuffer;
@@ -190,7 +176,7 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     WaveResult := waveOutGetVolume(0, @Mixer.StereoVolume);
-    MAP.WaveEffectsVolume := (Mixer.StereoVolume and LowWordMask) div 655;
+    MAP.WaveEffectsVolume := (Mixer.StereoVolume and LowWordMask) div VolumePercentToWordScale;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;

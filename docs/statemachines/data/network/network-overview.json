@@ -347,7 +347,7 @@
     {
       "to": "lan-sound",
       "doc": "The host passes the island's sounds on to the guest.",
-      "src": "WAVEFX.PAS:232",
+      "src": "WAVEFX.PAS:218",
       "from": "lan",
       "event": "lan-sound",
       "calls": [

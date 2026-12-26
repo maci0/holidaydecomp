@@ -222,14 +222,14 @@
       "to": "media",
       "event": "explore-media",
       "doc": "Follow map redraws, animated objects and the rules for playing sound effects.",
-      "src": "WAVEFX.PAS:248",
+      "src": "WAVEFX.PAS:234",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WAVEFX.PAS:248",
+      "src": "WAVEFX.PAS:234",
       "from": "media"
     },
     {
