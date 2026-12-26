@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.34.0
+
+- Added 50 local achievements to `HOLIDAYPLUS.EXE`, reorganized Win32 and Plus units under `src/win32/` and `src/plus/`, consolidated edition defines to `WIN32` and `PLUS`, and removed the separate `FREE_DATA` build and Python launcher.
+- Sped up launcher clicks and rendering (cached own DC, x86 `BlitRows`, deferred page capture), added automatic reuse of existing data folders with a Play existing option, enabled free assets for 32-bit Classic, and fixed install, download, clipboard, focus, and lobby edge cases.
+- Extracted the C build pipeline into `pas2bcc` (0.7.0) with `pas2bcc.toml` and `Makefile` targets (`c-check`, `c-build`, `c-callees`, `c-convert`).
+- Consolidated shared Pascal types, constants, and `absolute` aliases across game units, synced State Machine Atlas citations, and dropped obsolete reversing docs, receipts, experiments, and scripts while keeping both 16-bit retail binaries byte-identical.
+
 ## 0.33.0
 
 - Removed the 16-bit HD game (`HOLIDAYHD.EXE`, `make hd`) from the launcher and builds. The 16-bit retail and free-data builds remain.
