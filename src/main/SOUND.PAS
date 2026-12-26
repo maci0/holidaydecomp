@@ -15,6 +15,11 @@ const
   DefaultMessageBeep = $FFFF;
   StereoVolumeHighWordScale = $10000;
   VolumePercentToWordScale = 655; { 65535 div 100 }
+  WaveMixFile = 1;
+  WaveMixOpenAll = 1;
+  WaveMixAll = 1;
+  WaveMixConfigChannels = 1;
+  WaveMixUseLruChannel = 2;
 type
   TBuildingEventSlot = packed record
     Kind: Byte;
@@ -128,10 +133,6 @@ var
 
 {$IFNDEF ENGLISH}
 { Native WAVEMIX imports; function names are descriptive. }
-const
-  WaveMixFile = 1;
-  WaveMixOpenAll = 1;
-  WaveMixAll = 1;
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
 function WaveMixPlay(var Params: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;
 function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far; external 'WAVEMIX' index 10;
@@ -1159,8 +1160,6 @@ end;
 
 { ADDRESS: MAIN 0x00142f5e }
 procedure InitializeWaveMixer;
-const
-  WaveMixConfigChannels = 1;
 var
   Info: TWaveMixInfoBuffer;
   Config: TWaveMixConfigBuffer;
@@ -1209,8 +1208,6 @@ end;
 
 { ADDRESS: MAIN 0x001430b6 }
 procedure PlaySoundEffect(EffectIndex: Word);
-const
-  WaveMixUseLruChannel = 2;
 var
   Playback: TWaveMixPlayParams;
 begin

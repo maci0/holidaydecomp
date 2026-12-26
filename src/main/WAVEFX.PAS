@@ -23,10 +23,6 @@ uses SOUND, MAP, SysUtils, MMSystem, CREDIT, WinProcs, BACKGROU, DUMMY, ABRECHNE
 {$ENDIF}
 
 { Native WAVEMIX imports; function names are descriptive. }
-const
-  WaveMixFile = 1;
-  WaveMixOpenAll = 1;
-  WaveMixAll = 1;
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
 function WaveMixPlay(var Params: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;
 function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far; external 'WAVEMIX' index 10;
@@ -160,8 +156,6 @@ end;
 {$F+}
 
 procedure InitializeWaveMixer;
-const
-  WaveMixConfigChannels = 1;
 var
   Info: TWaveMixInfoBuffer;
   Config: TWaveMixConfigBuffer;
@@ -209,8 +203,6 @@ begin
 end;
 
 procedure PlaySoundEffect(EffectIndex: Word);
-const
-  WaveMixUseLruChannel = 2;
 var
   Playback: TWaveMixPlayParams;
 begin

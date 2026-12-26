@@ -53,14 +53,14 @@
     {
       "from": "pending",
       "to": "sample",
-      "src": "SOUND.PAS:338",
+      "src": "SOUND.PAS:339",
       "doc": "Start the search with up to 1,001 sampled map coordinates.",
       "event": "begin"
     },
     {
       "from": "sample",
       "to": "walk",
-      "src": "SOUND.PAS:347",
+      "src": "SOUND.PAS:348",
       "doc": "Choose flat water with sand exactly two tiles away in at least one cardinal direction.",
       "event": "sample",
       "guard": "baseKind == 2 && slope == 16 && sandWithinPattern",
@@ -79,7 +79,7 @@
     {
       "from": "sample",
       "to": "sample",
-      "src": "SOUND.PAS:340",
+      "src": "SOUND.PAS:341",
       "doc": "Retain the latest sampled position and look again when it is unsuitable.",
       "event": "sample",
       "guard": "!(baseKind == 2 && slope == 16 && sandWithinPattern) && attempts < 1000",
@@ -96,7 +96,7 @@
     {
       "from": "sample",
       "to": "apply-spill",
-      "src": "SOUND.PAS:373",
+      "src": "SOUND.PAS:374",
       "doc": "When every sample was unsuitable, use the last sampled coordinate anyway.",
       "event": "sample",
       "guard": "!(baseKind == 2 && slope == 16 && sandWithinPattern) && attempts == 1000",
@@ -109,7 +109,7 @@
     {
       "from": "apply-spill",
       "to": "spilling",
-      "src": "SOUND.PAS:373",
+      "src": "SOUND.PAS:374",
       "doc": "Set the output and center from the final coordinate, capture possible compensation and apply the coarse-map effect.",
       "actions": [
         "centerX = coordX",
@@ -123,7 +123,7 @@
     {
       "from": "spilling",
       "to": "cleaned",
-      "src": "SOUND.PAS:386",
+      "src": "SOUND.PAS:387",
       "doc": "Restore the coarse-map effect, credit compensation to company one, and remove the oil actors.",
       "event": "finish",
       "guard": "compensationEnabled",
@@ -141,7 +141,7 @@
     {
       "from": "spilling",
       "to": "cleaned",
-      "src": "SOUND.PAS:392",
+      "src": "SOUND.PAS:393",
       "doc": "Restore the coarse-map effect and remove the oil actors without a compensation transfer.",
       "event": "finish",
       "guard": "!compensationEnabled",
@@ -153,7 +153,7 @@
     {
       "from": "walk",
       "to": "walk",
-      "src": "SOUND.PAS:356",
+      "src": "SOUND.PAS:357",
       "doc": "An unsuitable neighbor consumes a step and leaves the coordinate unchanged.",
       "event": "step",
       "guard": "(stepBase != 2 || stepSlope != 16) && steps < 50",
@@ -164,7 +164,7 @@
     {
       "from": "walk",
       "to": "apply-spill",
-      "src": "SOUND.PAS:356",
+      "src": "SOUND.PAS:357",
       "doc": "An unsuitable neighbor consumes a step and leaves the coordinate unchanged.",
       "event": "step",
       "guard": "(stepBase != 2 || stepSlope != 16) && steps == 50",
@@ -175,7 +175,7 @@
     {
       "from": "walk",
       "to": "walk",
-      "src": "SOUND.PAS:360",
+      "src": "SOUND.PAS:361",
       "doc": "Advance on flat water but leave an already occupied position without a new oil actor.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && occupied) && steps < 50",
@@ -191,7 +191,7 @@
     {
       "from": "walk",
       "to": "apply-spill",
-      "src": "SOUND.PAS:360",
+      "src": "SOUND.PAS:361",
       "doc": "Advance on flat water but leave an already occupied position without a new oil actor.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && occupied) && steps == 50",
@@ -207,7 +207,7 @@
     {
       "from": "walk",
       "to": "walk",
-      "src": "SOUND.PAS:362",
+      "src": "SOUND.PAS:363",
       "doc": "Advance on flat water and spawn the selected oil actor in the empty tile.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && !occupied && spawnRoll == 0) && steps < 50",
@@ -224,7 +224,7 @@
     {
       "from": "walk",
       "to": "apply-spill",
-      "src": "SOUND.PAS:362",
+      "src": "SOUND.PAS:363",
       "doc": "Advance on flat water and spawn the selected oil actor in the empty tile.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && !occupied && spawnRoll == 0) && steps == 50",
@@ -241,7 +241,7 @@
     {
       "from": "walk",
       "to": "walk",
-      "src": "SOUND.PAS:363",
+      "src": "SOUND.PAS:364",
       "doc": "Advance on flat water and spawn the selected oil actor in the empty tile.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && !occupied && spawnRoll == 1) && steps < 50",
@@ -258,7 +258,7 @@
     {
       "from": "walk",
       "to": "apply-spill",
-      "src": "SOUND.PAS:363",
+      "src": "SOUND.PAS:364",
       "doc": "Advance on flat water and spawn the selected oil actor in the empty tile.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && !occupied && spawnRoll == 1) && steps == 50",
@@ -275,7 +275,7 @@
     {
       "from": "walk",
       "to": "walk",
-      "src": "SOUND.PAS:364",
+      "src": "SOUND.PAS:365",
       "doc": "Advance on flat water and spawn the selected oil actor in the empty tile.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && !occupied && spawnRoll == 2) && steps < 50",
@@ -292,7 +292,7 @@
     {
       "from": "walk",
       "to": "apply-spill",
-      "src": "SOUND.PAS:364",
+      "src": "SOUND.PAS:365",
       "doc": "Advance on flat water and spawn the selected oil actor in the empty tile.",
       "event": "step",
       "guard": "(stepBase == 2 && stepSlope == 16 && !occupied && spawnRoll == 2) && steps == 50",
