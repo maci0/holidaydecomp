@@ -43,7 +43,8 @@ class ObjektDispatchTest(unittest.TestCase):
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\n" + body.splitlines()[0] + "\nprocedure KeepBindings;\nimplementation\n"
-            "uses MAP,DataVal,SOUND,ANIM;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
+            "uses MAP,DataVal,SOUND,ANIM;\n"
+            "var Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
             + 'ChooseRandomActorTargetOrRemove(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0)\n'
             '  ;UpdateActorTwoStepNegativeYOffsets(0);UpdateActorTwoStepNegativeXOffsets(0);\n'

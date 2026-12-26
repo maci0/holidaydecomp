@@ -105,24 +105,26 @@ uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
   WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
+var
+  MenuForm: Tumenuform absolute MenuWindowOffset;
+  Mode: SmallInt absolute MenuMode;
+  Selected: SmallInt absolute MenuSelectedIndex;
+  Limit: SmallInt absolute MenuLastEntryIndex;
+  Entries: PMenuEntryTable absolute MenuEntriesOffset;
+  Texts: PMenuTextLines absolute MenuTextTablePointer;
+
 { ADDRESS: MAIN 0x00100123 }
 procedure RefreshMenu;
-var
-  Menu: Tumenuform absolute MenuWindowOffset;
 begin
-  if Menu.Visible then
+  if MenuForm.Visible then
   begin
     DrawMenuRows(MenuMode);
-    Menu.bild.Refresh;
+    MenuForm.bild.Refresh;
   end;
 end;
 
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuRepairButton.Activate;
-var
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Limit: SmallInt absolute MenuLastEntryIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
   begin
@@ -146,10 +148,6 @@ end;
 
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
-var
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Limit: SmallInt absolute MenuLastEntryIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
     with Entries^[Selected]^ do
@@ -158,10 +156,6 @@ end;
 
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
-var
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Limit: SmallInt absolute MenuLastEntryIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
   begin
@@ -192,10 +186,6 @@ end;
 
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
-var
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Limit: SmallInt absolute MenuLastEntryIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesOffset;
 begin
   if Selected <= Limit then
   begin
@@ -226,11 +216,9 @@ end;
 
 { ADDRESS: MAIN 0x001002bc }
 procedure TMenuCloseButton.Activate;
-var
-  Menu: Tumenuform absolute MenuWindowOffset;
 begin
-  Menu.HideMenu;
-  Menu.ReleaseMenuResources;
+  MenuForm.HideMenu;
+  MenuForm.ReleaseMenuResources;
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
@@ -245,26 +233,23 @@ var
   UnusedFrameWord: Integer;
   FirstChild, SecondChild: PMenuEntryView;
   Count, Index: Integer;
-  Menu: Tumenuform absolute MenuWindowOffset;
-  Mode: Word absolute MenuMode;
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesOffset;
-  Last: SmallInt absolute MenuLastEntryIndex;
   FirstChildHead: PMenuEntryView absolute FirstRegionChildHeadOffset;
   SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
 begin
   UnusedFrameWord := 0;
 {$IFDEF PLUS}
-  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+  WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 0, 47, 290, 201,
+    MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
 {$ELSE}
-  WinProcs.BitBlt(Menu.bild.Canvas.Handle, 0, 47, 290, 201, Menu.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 0, 47, 290, 201, MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
 {$ENDIF}
 {$IFDEF PLUS}
-  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+  WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 200, 265, 67, 16,
+    MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
 {$ELSE}
-  WinProcs.BitBlt(Menu.bild.Canvas.Handle, 200, 265, 67, 16, Menu.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
+  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 200, 265, 67, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
 {$ENDIF}
-  case Mode of
+  case MenuMode of
     0, 1:
       begin
         FirstChild := FirstChildHead;
@@ -274,7 +259,7 @@ begin
           with FirstChild^ do
             if (Count <= 500) and
               (TileOwnerIdMap^[TileX, TileY] = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and
-              (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
+              (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
             begin
               Entries^[Count] := FirstChild;
               Inc(Count);
@@ -290,7 +275,7 @@ begin
       with SecondChild^ do
         if (Count <= 500) and
           (TileOwnerIdMap^[TileX, TileY] = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and
-          (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = Mode) then
+          (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
         begin
           Entries^[Count] := SecondChild;
           Inc(Count);
@@ -298,81 +283,81 @@ begin
       SecondChild := SecondChild^.Next;
     end;
   end;
-  Last := Count - 1;
-  Menu.ScrollBar.Maximum := MaxInt32(0, LongInt(Last - 11));
-  Menu.ScrollBar.Draw(Menu.bild);
+  Limit := Count - 1;
+  MenuForm.ScrollBar.Maximum := MaxInt32(0, LongInt(Limit - 11));
+  MenuForm.ScrollBar.Draw(MenuForm.bild);
   for Count := 0 to 11 do
   begin
-    Index := Count + Menu.ScrollBar.Value;
-    if Index <= Last then
-      case Mode of
+    Index := Count + MenuForm.ScrollBar.Value;
+    if Index <= Limit then
+      case MenuMode of
         0, 1:
           with Entries^[Index]^ do
           begin
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
+            DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
               BuildingShortNamesPtr^[BuildingKind]);
 {$IFDEF PLUS}
-            WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
+            WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 108, Count * 16 + 47, 32, 16,
 {$ELSE}
-            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
+            WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
 {$ENDIF}
-              Menu.PercentGaugeBitmap.Canvas.Handle,
+              MenuForm.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(ClassZeroCount) * 100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
               SRCCOPY);
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
+            DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
               IntToStr(LongInt(ClassZeroCount) * 100 div
                   GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
 {$IFDEF PLUS}
-            WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
+            WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 180, Count * 16 + 47, 32, 16,
 {$ELSE}
-            WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
+            WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
 {$ENDIF}
-              Menu.PercentGaugeBitmap.Canvas.Handle,
+              MenuForm.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
+            DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
               IntToStr(LongInt(Condition) * 100 div 127));
-            DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
+            DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
               GFX.FormatScaledInteger(LongInt(ClassZeroCount) * UnitFee -
                   GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
           end;
       else
         with Entries^[Index]^ do
         begin
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
+          DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
             BuildingShortNamesPtr^[BuildingKind]);
 {$IFDEF PLUS}
-          WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 108, Count * 16 + 47, 32, 16,
+          WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 108, Count * 16 + 47, 32, 16,
 {$ELSE}
-          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
+          WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
 {$ENDIF}
-            Menu.PercentGaugeBitmap.Canvas.Handle,
+            MenuForm.PercentGaugeBitmap.Canvas.Handle,
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
+          DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
             IntToStr(LongInt(AllocatedPercent)));
 {$IFDEF PLUS}
-          WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, 180, Count * 16 + 47, 32, 16,
+          WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 180, Count * 16 + 47, 32, 16,
 {$ELSE}
-          WinProcs.BitBlt(Menu.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
+          WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
 {$ENDIF}
-            Menu.PercentGaugeBitmap.Canvas.Handle,
+            MenuForm.PercentGaugeBitmap.Canvas.Handle,
             (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
+          DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
             IntToStr(LongInt(Condition) * 100 div 127));
-          DrawBitmapText(Menu.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
+          DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent) * CategoryPrice div 100 -
                 GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
         end;
       end;
   end;
-  if Selected <= Last then
-    case Mode of
+  if Selected <= Limit then
+    case MenuMode of
       0, 1:
         with Entries^[Selected]^ do
-          DrawBitmapText(Menu.bild, 9, 200, 265, 67, 0, TextAlignCenter, GFX.FormatScaledInteger(UnitFee div 4));
+          DrawBitmapText(MenuForm.bild, 9, 200, 265, 67, 0, TextAlignCenter, GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
-        DrawBitmapText(Menu.bild, 9, 200, 265, 67, 0, TextAlignCenter,
+        DrawBitmapText(MenuForm.bild, 9, 200, 265, 67, 0, TextAlignCenter,
           GFX.FormatScaledHundredths(((CategoryPrice * 100) div 30) div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
@@ -390,58 +375,57 @@ procedure DrawMenuModeHeader(SelectedMode: Integer);
 var
   ButtonIndex: Integer;
   SourceDC: HDC;
-  Menu: Tumenuform absolute MenuWindowOffset;
-  Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
 {$IFDEF PLUS}
-      WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
+      WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle,
    ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
 {$ELSE}
-      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
+      WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+        SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
 {$ENDIF}
     else
 {$IFDEF PLUS}
-      WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+      WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, ButtonIndex * 25 + 8, 286, 25, 25,
 {$ELSE}
-      WinProcs.BitBlt(Menu.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
+      WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
 {$ENDIF}
         SourceDC, (ButtonIndex + 1) * 25 + 264, 0, SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
 {$IFDEF PLUS}
-  WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle,
-   184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+  WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle,
+   184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ELSE}
-  WinProcs.BitBlt(Menu.bild.Canvas.Handle, 184, 249, 99, 16, Menu.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ENDIF}
   case SelectedMode of
-    0, 1: DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
+    0, 1: DrawBitmapText(MenuForm.bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   else
-    DrawBitmapText(Menu.bild, 9, 180, 249, 103, 0, TextAlignCenter,
+    DrawBitmapText(MenuForm.bild, 9, 180, 249, 103, 0, TextAlignCenter,
       GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + SharedTextPointers.CurrencyTextPtr^);
   end;
   if SelectedMode < 7 then
   begin
 {$IFDEF PLUS}
-    WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, SelectedMode * 25 + 8, 286, 25, 25,
+    WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, SelectedMode * 25 + 8, 286, 25, 25,
 {$ELSE}
-    WinProcs.BitBlt(Menu.bild.Canvas.Handle, SelectedMode * 25 + 8, 286, 25, 25,
+    WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, SelectedMode * 25 + 8, 286, 25, 25,
 {$ENDIF}
       SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
-    Menu.ScrollBar.Value := 0;
+    MenuForm.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
 {$IFDEF PLUS}
-    WinProcs.BitBlt(LogicalCanvas(Menu.bild).Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+    WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
 {$ELSE}
-    WinProcs.BitBlt(Menu.bild.Canvas.Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
+    WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, (SelectedMode - 1) * 25 + 8, 286, 25, 25,
 {$ENDIF}
       SourceDC, SelectedMode * 25 + 264, 0, SRCCOPY);
-    Menu.ScrollBar.Value := 0;
+    MenuForm.ScrollBar.Value := 0;
     DrawMenuRows(SelectedMode);
   end;
 end;
@@ -460,10 +444,6 @@ end;
 
 { ADDRESS: MAIN 0x00100ea8 }
 procedure Tumenuform.ShowMenu;
-var
-  Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Mode: Word absolute MenuMode;
-  Menu: Tumenuform absolute MenuWindowOffset;
 begin
   InitializeMenu;
   Top := (Integer(DisplayHeight) - Height) div 2;
@@ -479,7 +459,7 @@ begin
   DecreaseButton.Enable(bild);
   IncreaseButton.Enable(bild);
   CloseButton.Enable(bild);
-  DrawMenuModeHeader(Mode);
+  DrawMenuModeHeader(MenuMode);
   DrawBitmapText(bild, 1, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
   DrawBitmapText(bild, 9, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
   DrawBitmapText(bild, 9, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
@@ -487,9 +467,9 @@ begin
   DrawBitmapText(bild, 9, 205, 32, 100, 0, TextAlignRight,
     Texts^[4] + '_' + SharedTextPointers.CurrencyTextPtr^);
   DrawBitmapText(bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
-  DrawMenuRows(Mode);
+  DrawMenuRows(MenuMode);
   bild.Refresh;
-  Menu.Show;
+  MenuForm.Show;
 end;
 
 { ADDRESS: MAIN 0x00101141 }
@@ -498,7 +478,6 @@ var
   DataFile: System.Text;
   DataLine: string[255];
   FilePath: string[22] absolute TextFilesDirectory;
-  Texts: PMenuTextLines absolute MenuTextTablePointer;
 begin
   {$I-}
   System.Assign(DataFile, FilePath + 'umenu.txt');
@@ -537,11 +516,6 @@ const
       (SizeOf(TMenuLocateButton) = ButtonBytes) and (SizeOf(TMenuDecreaseButton) = ButtonBytes) and
       (SizeOf(TMenuIncreaseButton) = ButtonBytes) and (SizeOf(TMenuCloseButton) = ButtonBytes));
   MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF WIN32}76{$ELSE}62{$ENDIF});
-var
-  Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Entries: Pointer absolute MenuEntriesOffset;
-  Mode: SmallInt absolute MenuMode;
-  Selected: SmallInt absolute MenuSelectedIndex;
 begin
   Mode := 0;
   Selected := 0;
@@ -612,9 +586,6 @@ end;
 
 { ADDRESS: MAIN 0x00101b24 }
 procedure Tumenuform.ReleaseMenuResources;
-var
-  Texts: Pointer absolute MenuTextTablePointer;
-  Entries: Pointer absolute MenuEntriesOffset;
 begin
   FreeMem(Texts, SizeOf(TMenuTextLines));
   FreeMem(Entries, SizeOf(TMenuEntryTable));
@@ -639,10 +610,8 @@ end;
 { ADDRESS: ENGLISH 0x00111c3b }
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var
-  Mode: SmallInt absolute MenuMode;
-  Selected: SmallInt absolute MenuSelectedIndex;
 {$IFDEF ENGLISH}
+var
   PreviousMode: Integer;
 {$ENDIF}
 begin
@@ -723,11 +692,6 @@ end;
 { ADDRESS: ENGLISH 0x00112040 }
 { ADDRESS: MAIN 0x0010202b }
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var
-  Menu: Tumenuform absolute MenuWindowOffset;
-  Mode: SmallInt absolute MenuMode;
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Limit: SmallInt absolute MenuLastEntryIndex;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -745,7 +709,7 @@ begin
             Dec(Mode);
           if Mode = 7 then Mode := 6;
 {$IFDEF ENGLISH}
-          Menu.ScrollBar.Value := 0;
+          MenuForm.ScrollBar.Value := 0;
           Selected := 0;
 {$ENDIF}
           DrawMenuModeHeader(Mode);
@@ -759,7 +723,7 @@ begin
             Inc(Mode);
           if Mode = 7 then Mode := 8;
 {$IFDEF ENGLISH}
-          Menu.ScrollBar.Value := 0;
+          MenuForm.ScrollBar.Value := 0;
           Selected := 0;
 {$ENDIF}
           DrawMenuModeHeader(Mode);
@@ -769,14 +733,14 @@ begin
         begin
           if Selected > 0 then Dec(Selected);
           DrawMenuModeHeader(Mode);
-          if LongInt(Selected) > Menu.ScrollBar.Value then
+          if LongInt(Selected) > MenuForm.ScrollBar.Value then
           begin
 {$IFDEF ENGLISH}
-            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected), LongInt(Limit - 11)));
+            MenuForm.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected), LongInt(Limit - 11)));
 {$ELSE}
-            Menu.ScrollBar.Value := MinInt32(LongInt(Selected), LongInt(Limit - 11));
+            MenuForm.ScrollBar.Value := MinInt32(LongInt(Selected), LongInt(Limit - 11));
 {$ENDIF}
-            Menu.ScrollBar.Draw(Menu.bild);
+            MenuForm.ScrollBar.Draw(MenuForm.bild);
           end;
           DrawMenuRows(Selected);
           bild.Refresh;
@@ -788,11 +752,11 @@ begin
           if Selected >= 11 then
           begin
 {$IFDEF ENGLISH}
-            Menu.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected - 11), LongInt(Limit)));
+            MenuForm.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected - 11), LongInt(Limit)));
 {$ELSE}
-            Menu.ScrollBar.Value := MinInt32(LongInt(Selected - 11), LongInt(Limit));
+            MenuForm.ScrollBar.Value := MinInt32(LongInt(Selected - 11), LongInt(Limit));
 {$ENDIF}
-            Menu.ScrollBar.Draw(Menu.bild);
+            MenuForm.ScrollBar.Draw(MenuForm.bild);
           end;
           DrawMenuRows(Selected);
           bild.Refresh;

@@ -56,7 +56,9 @@ class ObjektDirectionsTest(unittest.TestCase):
             "unit BMATCHU;{$F+}interface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:PActorStates;\n"
-            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal,ANIM;\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
+            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal,ANIM;\n"
+            "var Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;\n"
+            "function IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function ReadBoundedTerrainBaseKind(TileX,TileY:Word):Word;begin Result:=2;end;\n"
             "function ReadBoundedTerrainSlopeKind(TileX,TileY:Word):Word;begin Result:=16;end;\n"
             "function ReadBoundedStructureTileKind(TileX,TileY:Integer):Integer;begin Result:=255;end;\n"

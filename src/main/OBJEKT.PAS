@@ -26,6 +26,9 @@ uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, SOUND, MAP;
 uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
 {$ENDIF}
 
+var
+  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
+
 {$F-}
 { ADDRESS: MAIN 0x00130002 }
 function ResolveAdjacentHarborHeading(ActorIndex: Word): Word;
@@ -102,7 +105,6 @@ end;
 function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
   NextTileY, NextTileX: Integer;
-  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
@@ -127,7 +129,6 @@ end;
 function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
   NextTileY, NextTileX: Integer;
-  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
@@ -151,7 +152,6 @@ end;
 function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 var
   NextTileY, NextTileX: Integer;
-  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
 begin
   NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
   NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
@@ -230,7 +230,6 @@ var
   Direction: Integer;
   Clear, Found: Boolean;
   RandomRow: Word;
-  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Permutations: TActorDetourDirectionOrderView absolute UBERMENU.Data3C00;
 begin
   Found := False;
@@ -655,7 +654,6 @@ var
   Frame: TActorStepProbeFrame;
   RouteMask: SmallInt absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
-  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
   Routes: TActorRouteDirectionView absolute UBERMENU.Data3600;
   Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
