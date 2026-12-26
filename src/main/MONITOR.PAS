@@ -30,7 +30,7 @@ type
       False: (EventPoint, PreviousViewportOrigin: LongInt);
       True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
   end;
-  TNewsCanvasHandle = {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
+  TNewsCanvasHandle = HDC;
   TSharedNewsPlayback = packed record SpriteCanvasHandle: TNewsCanvasHandle; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: TNewsCanvasHandle; end;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
@@ -56,8 +56,7 @@ procedure FreeNewsMonitorResources;
 procedure WriteNewsMonitorState(var StateFile: file);
 procedure ReadNewsMonitorState(var StateFile: file);
 procedure InitializeSessionOptions;
-procedure LoadSavedGame(FileName: {$IFDEF PLUS}AnsiString{$ELSE}string{$ENDIF}
-  {$IFDEF PLUS}; ForLan: Boolean = False{$ENDIF});
+procedure LoadSavedGame(FileName: {$IFDEF PLUS}AnsiString; ForLan: Boolean = False{$ELSE}string{$ENDIF});
 procedure SaveGameToFile(FileName: string);
 {$IFDEF PLUS}
 { With a backslash. The same for every installed game, so each finds the LAN saves of the others. }
@@ -166,9 +165,15 @@ begin
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
     InfoBox.SetFocus;
-    TV.Panel1.Left := 9{$IFDEF PLUS} * UIScale{$ENDIF};
-    TV.Panel1.Top := 25{$IFDEF PLUS} * UIScale{$ENDIF};
-    TV.Panel1.Width := 332{$IFDEF PLUS} * UIScale{$ENDIF};
+{$IFDEF PLUS}
+    TV.Panel1.Left := 9 * UIScale;
+    TV.Panel1.Top := 25 * UIScale;
+    TV.Panel1.Width := 332 * UIScale;
+{$ELSE}
+    TV.Panel1.Left := 9;
+    TV.Panel1.Top := 25;
+    TV.Panel1.Width := 332;
+{$ENDIF}
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := MAP.MovieDirectoryView.Directory + FileName;
     TV.MediaPlayer1.Open;
@@ -287,7 +292,7 @@ begin
     TV.tvleiimage.Width := 0;
     TV.tvimage.Height := 0;
     TV.tvimage.Width := 0;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonNewsMonitor);
+    DeactivateModeButton(ModeButtonNewsMonitor);
     if MAP.NewsVideoPlaying <> 0 then
       StopMonitorVideo;
     if MAP.NewsSpeechOpen = 1 then
@@ -525,7 +530,7 @@ begin
     TV.Panel1.Hide;
     DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 1;
     MAP.NewsAutoPlaybackActive := 0;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(ModeButtonNewsMonitor);
+    ActivateModeButton(ModeButtonNewsMonitor);
     MAP.NewsSpeechStartStateBytes[0] := 0;
     Playback.Phase := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
@@ -543,8 +548,13 @@ begin
         end;
       TV.Left := 0;
     end;
-    TV.ClientWidth := 352{$IFDEF PLUS} * UIScale{$ENDIF};
-    TV.ClientHeight := 335{$IFDEF PLUS} * UIScale{$ENDIF};
+{$IFDEF PLUS}
+    TV.ClientWidth := 352 * UIScale;
+    TV.ClientHeight := 335 * UIScale;
+{$ELSE}
+    TV.ClientWidth := 352;
+    TV.ClientHeight := 335;
+{$ENDIF}
     TV.tvimage.Top := 16;
     TV.tvimage.Left := 0;
     TV.tvleiimage.Width := 352;
@@ -580,7 +590,7 @@ begin
     MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
   end
   else
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonNewsMonitor);
+    DeactivateModeButton(ModeButtonNewsMonitor);
 end;
 
 {$F-}
@@ -1172,7 +1182,7 @@ end;
 procedure InitializeSessionOptions;
 begin
   STATEIO.InitializeGameOptions;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetSessionFlags;
+  ResetSessionFlags;
   ANIM.ClearMissHolidayActorSpawned;
 end;
 
@@ -1186,7 +1196,7 @@ end;
 {$ENDIF}
 
 {$IFDEF WIN32}
-procedure OpenSaveRead(var StateFile: file; const FileName: {$IFDEF PLUS}AnsiString{$ELSE}string{$ENDIF});
+procedure OpenSaveRead(var StateFile: file; const FileName: AnsiString);
 var
   SavedMode: Byte;
 begin
@@ -1330,17 +1340,17 @@ begin
 {$ENDIF}
   STATEIO.ReadCoreGameState(StateFile);
   SCHLUSS.ReadRegionState(StateFile);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ReadEconomyAndWindowStates(StateFile);
+  ReadEconomyAndWindowStates(StateFile);
   ABRECHNE.ReadAccountingStateFromFile(StateFile);
   ANIM.ReadAnimationState(StateFile);
   AUKTION.ReadAuctionState(StateFile);
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ReadBuildMenuState(StateFile);
   {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ReadStateHook(StateFile);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ReadModeButtonStates(StateFile);
+  ReadModeButtonStates(StateFile);
   BAUEN.ReadBuildState(StateFile);
   DARSTELL.ReadRenderState(StateFile);
   DATMENU.ReadStateHook(StateFile);
-  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ReadTimedEventsState(StateFile);
+  ReadTimedEventsState(StateFile);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReadFinanceWindowState(StateFile);
   GFX.ReadGameCalendar(StateFile);
   BAUMENU.ReadCursorState(StateFile);
@@ -1420,36 +1430,32 @@ begin
   try
     if ForLan then BlockWrite(StateFile, LanSaveTag, SizeOf(LanSaveTag))
     else
+{$ENDIF}
     begin
-{$ENDIF}
-  Rewrite(StateFile, 1);
-  BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
-{$IFDEF PLUS}
+      Rewrite(StateFile, 1);
+      BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);
     end;
-{$ENDIF}
   STATEIO.WriteCoreGameState(StateFile);
   SCHLUSS.WriteRegionState(StateFile);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteEconomyAndWindowStates(StateFile);
+  WriteEconomyAndWindowStates(StateFile);
   ABRECHNE.WriteAccountingStateToFile(StateFile);
   ANIM.WriteAnimationState(StateFile);
   AUKTION.WriteAuctionState(StateFile);
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).WriteBuildMenuState(StateFile);
   {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.WriteStateHook(StateFile);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteModeButtonStates(StateFile);
+  WriteModeButtonStates(StateFile);
   BAUEN.WriteBuildState(StateFile);
   DARSTELL.WriteRenderState(StateFile);
   DATMENU.WriteStateHook(StateFile);
 {$IFDEF PLUS}
   if not ForLan then
+{$ENDIF}
   begin
-{$ENDIF}
-  Close(StateFile);
-  Reset(StateFile, 1);
-  Seek(StateFile, FileSize(StateFile));
-{$IFDEF PLUS}
+    Close(StateFile);
+    Reset(StateFile, 1);
+    Seek(StateFile, FileSize(StateFile));
   end;
-{$ENDIF}
-  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile);
+  WriteTimedEventsState(StateFile);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).WriteFinanceWindowState(StateFile);
   GFX.WriteGameCalendar(StateFile);
   BAUMENU.WriteCursorState(StateFile);
@@ -1774,21 +1780,13 @@ var
   Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
 begin
   {$I-}
-{$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
-  begin
-  Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat');
-  end
+    Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat')
   else
-  begin
-{$ENDIF}
-  Assign(DataFile, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
-{$IFDEF WIN32}
-  end;
-{$ENDIF}
+    Assign(DataFile, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
 {$ELSE}
-  Assign(DataFile, MAP.GameDataDirectory + 'Hausprei.dat');
+  Assign(DataFile, {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.GameDataDirectory{$ENDIF} + 'Hausprei.dat');
 {$ENDIF}
   Reset(DataFile);
   for RowIndex := 0 to 126 do

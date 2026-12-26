@@ -6812,7 +6812,7 @@ class NativeRecoveryTest(unittest.TestCase):
                       ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, 70);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
-        self.assertTrue(' '.join(body.split()).endswith('else DATEN.DeactivateModeButton(ModeButtonNewsMonitor); end;'))
+        self.assertTrue(' '.join(body.split()).endswith('else DeactivateModeButton(ModeButtonNewsMonitor); end;'))
 
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseUp(')))
@@ -7657,10 +7657,10 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure SaveGameToFile('))
-        self.assertIn('Rewrite(StateFile, 1);\n  BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);', body)
+        self.assertIn('Rewrite(StateFile, 1);\n      BlockWrite(StateFile, DATEN.GameSaveVersionBytes, 6);', body)
         self.assertIn('STATEIO.WriteCoreGameState(StateFile);', body)
         self.assertIn('SCHLUSS.WriteRegionState(StateFile);', body)
-        self.assertIn('Close(StateFile);\n  Reset(StateFile, 1);\n  Seek(StateFile, FileSize(StateFile));', body)
+        self.assertIn('Close(StateFile);\n    Reset(StateFile, 1);\n    Seek(StateFile, FileSize(StateFile));', body)
         self.assertIn('\n  WriteNewsMonitorState(StateFile);', body)
         self.assertIn('Main.WriteMainWindowState(StateFile);', body)
         self.assertEqual(body.count('Close(StateFile);'), 2)
@@ -7761,7 +7761,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         body = _german(next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionenform.CloseOptionsWindow;')))
-        expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DATEN.DeactivateModeButton(ModeButtonOptions);',
+        expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DeactivateModeButton(ModeButtonOptions);',
                     'ReleaseOptionsBitmaps;', 'SCHIRM.ResumeMainAnimationTimer;',
                     'TForm(MAP.MainScreenFormPtr).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
@@ -7830,7 +7830,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
         body = _german(next(body for decl, body in _segment_routines(9)
                             if decl == 'procedure InitializeSessionOptions;'))
-        self.assertIn('STATEIO.InitializeGameOptions; DATEN.ResetSessionFlags; ANIM.ClearMissHolidayActorSpawned;',
+        self.assertIn('STATEIO.InitializeGameOptions; ResetSessionFlags; ANIM.ClearMissHolidayActorSpawned;',
                       ' '.join(body.split()))
 
 

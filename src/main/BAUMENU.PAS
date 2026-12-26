@@ -6,7 +6,7 @@ unit Baumenu;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UIBASE;
 
 const
   { Main-menu items are the mode-bar cells 0..22; this value means none. }
@@ -259,7 +259,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if HitTestBuildMenuControl(X, Y, 1) then
       begin
-        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(MainMenuItem);
+        DeactivateModeAndSelectDefault(MainMenuItem);
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
@@ -270,7 +270,7 @@ begin
       PlaySoundEffect(SoundButtonLow);
       if HitTestBuildMenuControl(X, Y, 29) then
       begin
-        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(MainMenuItem);
+        DeactivateModeAndSelectDefault(MainMenuItem);
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
@@ -638,20 +638,16 @@ begin
     ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
     ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
     MenuBitmaps.RotationButton, False);
-  Exit;
-{$ENDIF}
-  SourceDC := MenuBitmaps.RotationButton.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := MenuBitmaps.RotationButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 10].Left,
     ControlBounds^[LayoutIndex, 10].Top,
     ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
     ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00031468 }
@@ -835,20 +831,16 @@ begin
     ControlBounds^[LayoutIndex, 1].Right - ControlBounds^[LayoutIndex, 1].Left + 1,
     ControlBounds^[LayoutIndex, 1].Bottom - ControlBounds^[LayoutIndex, 1].Top + 1,
     Graphics.TBitmap(MAP.SharedButtonBitmaps[1]), 0, 0);
-  Exit;
-{$ENDIF}
-  SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 1].Left,
     ControlBounds^[LayoutIndex, 1].Top,
     ControlBounds^[LayoutIndex, 1].Right - ControlBounds^[LayoutIndex, 1].Left + 1,
     ControlBounds^[LayoutIndex, 1].Bottom - ControlBounds^[LayoutIndex, 1].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00031e6d }
@@ -863,20 +855,16 @@ begin
     ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
     ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
     MenuBitmaps.PressedRotationButton, True);
-  Exit;
-{$ENDIF}
-  SourceDC := MenuBitmaps.PressedRotationButton.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := MenuBitmaps.PressedRotationButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 10].Left,
     ControlBounds^[LayoutIndex, 10].Top,
     ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
     ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00031f61 }
@@ -892,14 +880,9 @@ begin
     ControlBounds^[LayoutIndex, 30].Bottom - ControlBounds^[LayoutIndex, 30].Top + 1,
     MenuBitmaps.PressedButton, 0, 0);
   DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
-  Exit;
-{$ENDIF}
-  SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 30].Left,
     ControlBounds^[LayoutIndex, 30].Top,
@@ -907,6 +890,7 @@ begin
     ControlBounds^[LayoutIndex, 30].Bottom - ControlBounds^[LayoutIndex, 30].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00032069 }
@@ -922,14 +906,9 @@ begin
     ControlBounds^[LayoutIndex, 28].Bottom - ControlBounds^[LayoutIndex, 28].Top + 1,
     MenuBitmaps.PressedButton, 0, 0);
   DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
-  Exit;
-{$ENDIF}
-  SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 28].Left,
     ControlBounds^[LayoutIndex, 28].Top,
@@ -937,6 +916,7 @@ begin
     ControlBounds^[LayoutIndex, 28].Bottom - ControlBounds^[LayoutIndex, 28].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00032171 }
@@ -951,20 +931,16 @@ begin
     ControlBounds^[LayoutIndex, 4].Right - ControlBounds^[LayoutIndex, 4].Left + 1,
     ControlBounds^[LayoutIndex, 4].Bottom - ControlBounds^[LayoutIndex, 4].Top + 1,
     MenuBitmaps.PressedScrollUp, 0, 0);
-  Exit;
-{$ENDIF}
-  SourceDC := MenuBitmaps.PressedScrollUp.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := MenuBitmaps.PressedScrollUp.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 4].Left,
     ControlBounds^[LayoutIndex, 4].Top,
     ControlBounds^[LayoutIndex, 4].Right - ControlBounds^[LayoutIndex, 4].Left + 1,
     ControlBounds^[LayoutIndex, 4].Bottom - ControlBounds^[LayoutIndex, 4].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00032265 }
@@ -985,20 +961,16 @@ begin
     ControlBounds^[LayoutIndex, 6].Right - ControlBounds^[LayoutIndex, 6].Left + 1,
     ControlBounds^[LayoutIndex, 6].Bottom - ControlBounds^[LayoutIndex, 6].Top + 1,
     MenuBitmaps.PressedScrollDown, 0, 0);
-  Exit;
-{$ENDIF}
-  SourceDC := MenuBitmaps.PressedScrollDown.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
+  SourceDC := MenuBitmaps.PressedScrollDown.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, 6].Left,
     ControlBounds^[LayoutIndex, 6].Top,
     ControlBounds^[LayoutIndex, 6].Right - ControlBounds^[LayoutIndex, 6].Left + 1,
     ControlBounds^[LayoutIndex, 6].Bottom - ControlBounds^[LayoutIndex, 6].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0003236c }
@@ -1306,7 +1278,7 @@ begin
         if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
           MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[10];
 {$ENDIF}
-        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+        ToggleSelectedModeButton;
       end;
     VK_LEFT:
       begin
@@ -1315,11 +1287,11 @@ begin
         if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
           MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[10];
 {$ENDIF}
-        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+        ToggleSelectedModeButton;
       end;
     VK_ESCAPE:
       begin
-        {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeAndSelectDefault(MainMenuItem);
+        DeactivateModeAndSelectDefault(MainMenuItem);
         CollapseBuildMenu;
       end;
     VK_RETURN: CollapseBuildMenu;

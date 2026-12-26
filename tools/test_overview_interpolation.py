@@ -91,7 +91,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         text_end = map_source.index("\n  end;", map_source.index("  TSharedTextPointerView = packed record")) + len("\n  end;")
         sound_consts = "\n".join(line for line in map_source.splitlines()
                                  if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+) = ", line))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype\n" + map_source[start:end]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts + "\ntype\n" + map_source[start:end]
                                       + "\n" + map_source[text_start:text_end]
                                       + "\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")

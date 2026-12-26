@@ -101,10 +101,18 @@ begin
     EndMenuBounds.Rows[ButtonIndex].Top, SRCCOPY);
 end;
 
+{$IFDEF PLUS}
+procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
+  RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
+begin
+  GFX.DrawSingleLineBitmapText(Image, FontIndex, Left, Top, Width, RefreshAfterDraw, TextAlignment, Text);
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00043588 }
 procedure TEndeform.DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
+  DrawBitmapText(EndeImage, 9,
     EndMenuBounds.Rows[ButtonIndex].Left + 3,
     EndMenuBounds.Rows[ButtonIndex].Top + 2,
     EndMenuBounds.Rows[ButtonIndex].Right -
@@ -115,7 +123,7 @@ end;
 { ADDRESS: MAIN 0x00043603 }
 procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 9,
+  DrawBitmapText(EndeImage, 9,
     EndMenuBounds.Rows[ButtonIndex].Left + 2,
     EndMenuBounds.Rows[ButtonIndex].Top + 1,
     EndMenuBounds.Rows[ButtonIndex].Right -
@@ -277,7 +285,7 @@ procedure TEndeform.DrawEndMenuCaptions;
 begin
   DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
   DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-  {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(EndeImage, 1,
+  DrawBitmapText(EndeImage, 1,
     EndMenuBounds.Rows[2].Left,
     EndMenuBounds.Rows[2].Top + 1,
     EndMenuBounds.Rows[2].Right -

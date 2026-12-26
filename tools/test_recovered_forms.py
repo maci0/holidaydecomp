@@ -94,10 +94,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_form_restore_enables_timer_before_restoring_height(self) -> None:
         body = _method("THauptschirm", "ActivateMainWindowAfterStartup")
+        win16 = body.rsplit("{$ELSE}", 1)[-1]
         self.assertIn("DATEN.RestoreGameWindowsOnActivate := 1;", body)
-        self.assertIn("AnimationsTimer.Enabled := True;", body)
-        self.assertIn("Height := MainControlLayoutRows[WindowRow].Height;", body)
-        self.assertLess(body.index(".Enabled := True"), body.index("Height :="))
+        self.assertIn("AnimationsTimer.Enabled := True;", win16)
+        self.assertIn("Height := MainControlLayoutRows[WindowRow].Height;", win16)
+        self.assertLess(win16.index(".Enabled := True"), win16.index("Height :="))
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
         body = _method("THauptschirm", "FormShow")
@@ -156,8 +157,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         german = "  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');\n"
         english = "  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');\n"
         # MAIN copy in ENDE (segment 4); the ENGLISH copy moved to COMMONTX.
-        for unit, assign in (("ENDE", german),
-                             ("COMMONTX", "{$IFDEF ENGLISH}\n" + english + "{$ELSE}\n" + german + "{$ENDIF}\n")):
+        for unit, assign in (("ENDE", german), ("COMMONTX", english)):
             with self.subTest(unit=unit):
                 source = _unit(unit)
                 body = _find(pascal_source.routines(source), "procedure LoadCommonTextResources;")
@@ -324,7 +324,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("  var\n    SavedTag: Pointer;", body)
         self.assertLess(body.index("^.Tag := nil;"), body.index("Application.ProcessMessages;"))
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.Tag := SavedTag;"))
-        self.assertLess(body.index("^.Tag := SavedTag;"), body.index("{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton"))
+        self.assertLess(body.index("^.Tag := SavedTag;"), body.index("ToggleSelectedModeButton"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
         declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"

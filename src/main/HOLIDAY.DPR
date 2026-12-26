@@ -10,15 +10,12 @@ uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, 
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
   GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE
   {$IFDEF WIN32}, SPANDATA{$ENDIF}{$IFDEF PLUS}, PLUSVIEW, LANGAME, ACHIEVE{$ENDIF};
+{$R HOLIDAYE.RES}
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
   SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, CREDIT, WASNUN, PAUSE, HELP, ANIM, EREIGN, OBJEKT, SOUND,
   BAUEN, MAP, UEMAP2, UIBASE{$IFDEF WIN32}, SPANDATA{$ENDIF};
-{$ENDIF}
-{$IFDEF ENGLISH}
-{$R HOLIDAYE.RES}
-{$ELSE}
 {$R *.RES}
 {$ENDIF}
 
@@ -50,15 +47,14 @@ var
 
 {$ENDIF}
 begin
-{$IFDEF PLUS}
-  STATEIO.ConfigureBilingualLaunch;
-{$ENDIF}
 {$IFDEF WIN32}
 {$IFDEF PLUS}
+  STATEIO.ConfigureBilingualLaunch;
   if LanGuest then InstanceLock := CreateMutex(nil, False, 'Holiday Island Plus LAN Guest')
-  else
+  else InstanceLock := CreateMutex(nil, False, 'Holiday Island Plus');
+{$ELSE}
+  InstanceLock := CreateMutex(nil, False, 'Holiday Island');
 {$ENDIF}
-  InstanceLock := CreateMutex(nil, False, 'Holiday Island'{$IFDEF PLUS} + ' Plus'{$ENDIF});
   if InstanceLock = 0 then Halt;
   if GetLastError = ERROR_ALREADY_EXISTS then
   begin

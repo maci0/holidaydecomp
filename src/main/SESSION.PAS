@@ -22,13 +22,11 @@ procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
 uses {$IFDEF PLUS}PLUSVIEW, LANGAME, {$ENDIF}
   MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2, UIBASE;
-{$ENDIF}
 var
   BuildMenuForm: BAUMENU.TBaumenue absolute MAP.BuildMenuFormPtr;
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
@@ -236,7 +234,7 @@ procedure RestoreWindowStates(var StateFile: file);
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
-  GeometryValue: {$IFDEF WIN32}SmallInt{$ELSE}Integer{$ENDIF};
+  GeometryValue: SmallInt;
   UnusedFramePointer: Pointer;
 {$IFDEF PLUS}
   RestoreGeometry: Boolean;

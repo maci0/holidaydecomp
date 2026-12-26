@@ -501,7 +501,7 @@ procedure RestoreWindowStates(var StateFile: file);
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
-  GeometryValue: {$IFDEF WIN32}SmallInt{$ELSE}Integer{$ENDIF};
+  GeometryValue: SmallInt;
   UnusedFramePointer: Pointer;
 begin
   {$I-}
@@ -811,9 +811,7 @@ begin
     GFX.DrawBitmapText(Image, FontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
       Width - Height - 3, 0, TextAlignment, Text);
 end;
-{$ENDIF}
 
-{$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x000225c4 }
 procedure TScenarioToggleCallbacks.OnStateChange;
 begin
@@ -1330,7 +1328,7 @@ begin
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
       PStateWindows(@MAP.WindowUiState.References)^[WindowIndex].Hide;
-  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
+  ReleaseGameSession;
   TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
   repeat
@@ -1352,7 +1350,7 @@ begin
 {$IFDEF PLUS}
   TControl(MAP.BackgroundFormPtr).Show;
 {$ENDIF}
-  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
+  InitializeGameResources;
   BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
 {$IFDEF WIN32}
   if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
@@ -1421,7 +1419,7 @@ begin
   else if not BACKGROU.IsMidiPlayerOpen then
     if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
 {$ENDIF}
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.SetMidiOutputVolume(MAP.MidiVolumePercent);
+  SetMidiOutputVolume(MAP.MidiVolumePercent);
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
 {$IFNDEF WIN32}
   if MusicOptionsView.Enabled = 0 then

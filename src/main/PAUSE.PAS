@@ -70,7 +70,7 @@ end;
 procedure TPauseform.ClosePauseWindow;
 begin
   Hide;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonPause);
+  DeactivateModeButton(ModeButtonPause);
   DATEN.RestoreWindowEnabledStates;
   PauseBitmap.Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;

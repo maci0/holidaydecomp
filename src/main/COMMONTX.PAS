@@ -7,12 +7,10 @@ procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
 uses EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, WINPROCS, WINTYPES, HELP, ABRECHNE, DATEN,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN,
   SOUND, MAP, UEMAP2, UIBASE;
-{$ENDIF}
 
 {$F-}
 { ADDRESS: ENGLISH 0x00023e42 }
@@ -22,27 +20,16 @@ var
   CaptionIndex: ShortInt;
   UnusedFrameByte: Byte;
   HintIndex: ShortInt;
-{$IFDEF WIN32}
-  CaptionCount: Integer;
-{$ENDIF}
 begin
   {$I-}
-{$IFDEF ENGLISH}
   Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');
-{$ELSE}
-  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');
-{$ENDIF}
   Reset(CaptionFile);
   ReadLn(CaptionFile);
   ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
-{$IFDEF WIN32}
-  CaptionCount := DATEN.CommonMenuCaptionCount;
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
-  begin
-    Dec(CaptionCount);
-    MAP.SharedTextPointers.CommonCaptionsPtr^[CaptionCount] := '';
-  end;
-  for CaptionIndex := 0 to CaptionCount - 1 do
+    MAP.SharedTextPointers.CommonCaptionsPtr^[DATEN.CommonMenuCaptionCount - 1] := '';
+  for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 - Ord(MAP.GermanRetailMedia) do
 {$ELSE}
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
 {$ENDIF}

@@ -12,12 +12,10 @@ procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
 uses {$IFDEF PLUS}LANSOUND, {$ENDIF}
   SYSUTILS, MMSYSTEM, WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX,
   MONITOR, DARSTELL, OPTIONEN, SCHLUSS, GELDMENU, WORLDOBJ, CREDIT, ANIM, SOUND, BAUEN, MAP,
   UEMAP2;
-{$ENDIF}
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;

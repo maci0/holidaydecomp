@@ -835,7 +835,7 @@ begin
   begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
     MAP.MainMenuItemIndex := 22;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+    ToggleSelectedModeButton;
   end;
 end;
 
@@ -925,7 +925,7 @@ begin
       if (MAP.StructureTileKindMap^[TileX, TileY] < GFX.BuildingKindCount) and
         (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
-          MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
+          MAP.EconomyModelState.RoadConnectionConversions[SmallInt
             (GFX.FindEligibleRegionTileDistance(TileX, TileY,
               Footprints^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
               Footprints^[MAP.StructureTileKindMap^[TileX, TileY]].Height +

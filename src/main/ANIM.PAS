@@ -5,7 +5,7 @@ unit ANIM;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
+uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils, UIBASE;
 
 type
   TMapImageReceiver = packed record
@@ -13,7 +13,7 @@ type
   end;
   PMapImageReceiver = ^TMapImageReceiver;
   TAnimationMapWindowView = packed record
-    FormAndLeadingImages: array[0..{$IFDEF WIN32}VclFormBytes + 7{$ELSE}387{$ENDIF}] of Byte;
+    FormAndLeadingImages: array[0..VclFormBytes + 7] of Byte;
     MapImage: PMapImageReceiver;
   end;
   PAnimationMapWindowView = ^TAnimationMapWindowView;
@@ -153,8 +153,7 @@ implementation
 uses {$IFDEF PLUS}LANWORLD, LANSOUND, PLUSVIEW, FRAMES, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
-  WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
+uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
   MAP;
 {$ENDIF}
 
@@ -1303,6 +1302,13 @@ begin
           Byte(Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1);
 end;
 
+{$IFDEF PLUS}
+procedure BitBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer; RasterOp: LongInt);
+begin
+  PLUSVIEW.MapSpriteBlt(DestDC, X, Y, W, H, SourceDC, SourceX, SourceY, RasterOp);
+end;
+{$ENDIF}
+
 { ADDRESS: MAIN 0x00113a19 }
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
@@ -1381,8 +1387,8 @@ begin
     MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
-  Draw.ClipX := {$IFDEF PLUS}SmallInt{$ELSE}Integer{$ENDIF}(Slots^[SpriteOrActorIndex].ScreenLeft);
-  Draw.ClipY := {$IFDEF PLUS}SmallInt{$ELSE}Integer{$ENDIF}(Slots^[SpriteOrActorIndex].ScreenTop);
+  Draw.ClipX := SmallInt(Slots^[SpriteOrActorIndex].ScreenLeft);
+  Draw.ClipY := SmallInt(Slots^[SpriteOrActorIndex].ScreenTop);
   if Slots^[SpriteOrActorIndex].Kind <> 1 then
   begin
     case SpriteSourceMode of
@@ -1473,10 +1479,10 @@ begin
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
     end;
-    {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+    BitBlt(
       MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
       SourceDC, Draw.ClipMaskX, Draw.ClipMaskY, SRCAND);
-    {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+    BitBlt(
       MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
       SourceDC, Draw.ClipSourceX, Draw.ClipSourceY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
@@ -1572,10 +1578,10 @@ begin
                     Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                     Draw.Top := Draw.ClipY;
                   end;
-                  {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                  BitBlt(
                     MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                     MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCAND);
-                  {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                  BitBlt(
                     MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                     MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCINVERT);
                 end;
@@ -1696,10 +1702,10 @@ begin
                   Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                   Draw.Top := Draw.ClipY;
                 end;
-                {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                BitBlt(
                   MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                   Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCAND);
-                {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                BitBlt(
                   MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                   Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCINVERT);
               end;

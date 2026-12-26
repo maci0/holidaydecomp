@@ -213,7 +213,7 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
   if EndingWindow.MusicWasEnabled <> 0 then
-    {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StartMusicPlayback;
+    StartMusicPlayback;
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }
@@ -297,7 +297,7 @@ begin
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[4].Text := TextLine;
-    {$IFDEF WIN32}
+    {$IFDEF PLUS}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 16)
     else SkipEndingTextLines(@CaptionFile, 28);
 {$ELSE}
@@ -308,14 +308,14 @@ begin
   begin
     ReadLn(CaptionFile);
     if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] = 0 then
-      {$IFDEF WIN32}
+      {$IFDEF PLUS}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
 {$ELSE}
     SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
 {$ENDIF}
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
@@ -376,8 +376,8 @@ begin
     end;
   end
   else
-  begin
 {$ENDIF}
+  begin
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       0:
         begin
@@ -476,9 +476,7 @@ begin
           SummaryLabels[4].Text := TextLine;
         end;
     end;
-{$IFDEF WIN32}
   end;
-{$ENDIF}
 {$ELSE}
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
       0:
@@ -538,7 +536,7 @@ begin
     end;
 {$ENDIF}
     if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0 then
-      {$IFDEF WIN32}
+      {$IFDEF PLUS}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
 {$ELSE}
@@ -653,7 +651,7 @@ procedure FinishQuit(WindowView: TSchlussform);
 begin
   WindowView.Panel1.Hide;
   WindowView.CloseEndingWindow;
-  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
+  ReleaseGameSession;
   Application.Terminate;
 end;
 {$ENDIF}
@@ -729,7 +727,7 @@ begin
   MovieExitMode := 0;
   SCHIRM.PauseMainAnimationTimer;
   MusicWasEnabled := DATEN.MusicOptionsView.Enabled;
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.StopMusicPlayback;
+  StopMusicPlayback;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEnding);
@@ -899,7 +897,7 @@ begin
           Filmplayer.Close;
           Panel1.Hide;
           EndingWindow.CloseEndingWindow;
-          {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameSession;
+          ReleaseGameSession;
           Halt(0);
 {$ENDIF}
         end;
@@ -1000,7 +998,7 @@ begin
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     UnsignedClassZeroCount := 0;
     RequestedQuantity := 0;
-    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[SmallInt
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
@@ -1025,7 +1023,7 @@ begin
     Kind := StructureKind;
     TileX := CellX;
     TileY := CellY;
-    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
+    DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[SmallInt
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];

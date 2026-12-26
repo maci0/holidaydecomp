@@ -101,8 +101,7 @@ uses {$IFDEF PLUS}LANCMD, LANPLAY, PLUSVIEW, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
 {$ELSE}
-uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
-  WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
+uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
 var
@@ -141,7 +140,7 @@ begin
         end;
       end;
 {$ENDIF}
-    RepairBuilding(Entries^[Selected], {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF});
+    RepairBuilding(Entries^[Selected], ActiveCompany);
     DrawMenuRows(MenuMode);
   end;
 end;
@@ -240,13 +239,10 @@ begin
 {$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 0, 47, 290, 201,
     MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
-{$ELSE}
-  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 0, 47, 290, 201, MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
-{$ENDIF}
-{$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 200, 265, 67, 16,
     MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
 {$ELSE}
+  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 0, 47, 290, 201, MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
   WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 200, 265, 67, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
 {$ENDIF}
   case MenuMode of
@@ -258,7 +254,7 @@ begin
         begin
           with FirstChild^ do
             if (Count <= 500) and
-              (TileOwnerIdMap^[TileX, TileY] = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and
+              (TileOwnerIdMap^[TileX, TileY] = ActiveCompany) and
               (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
             begin
               Entries^[Count] := FirstChild;
@@ -274,7 +270,7 @@ begin
     begin
       with SecondChild^ do
         if (Count <= 500) and
-          (TileOwnerIdMap^[TileX, TileY] = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and
+          (TileOwnerIdMap^[TileX, TileY] = ActiveCompany) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
         begin
           Entries^[Count] := SecondChild;
@@ -514,7 +510,7 @@ const
   MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ControlButtonBytes) and
       (SizeOf(TMenuLocateButton) = ControlButtonBytes) and (SizeOf(TMenuDecreaseButton) = ControlButtonBytes) and
       (SizeOf(TMenuIncreaseButton) = ControlButtonBytes) and (SizeOf(TMenuCloseButton) = ControlButtonBytes));
-  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF WIN32}76{$ELSE}62{$ENDIF});
+  MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62 + 7 * (SizeOf(Integer) - SizeOf(SmallInt)));
 begin
   Mode := 0;
   Selected := 0;
@@ -1175,7 +1171,7 @@ var
 begin
   if DragPreviewActiveFlag <> 0 then
     TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, DragPreviewEnd.Y, DragPreviewEnd.X,
-      LastPoint, {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF});
+      LastPoint, ActiveCompany);
 end;
 
 { ADDRESS: MAIN 0x00103216 }
@@ -1376,7 +1372,7 @@ begin
         end;
       end;
   end;
-  if (Owner = {$IFDEF PLUS}ActiveCompany{$ELSE}1{$ENDIF}) and Changed then
+  if (Owner = ActiveCompany) and Changed then
     PlaySoundEffect(SoundRoadBuild);
   DragPreviewActiveFlag := 0;
   DATEN.ActorFrameEnabled := 1;

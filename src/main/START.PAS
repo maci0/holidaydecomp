@@ -266,8 +266,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
-  {$IFDEF PLUS}Dialogs, MONITOR, {$ENDIF}
+uses {$IFDEF PLUS}PLUSVIEW, Dialogs, MONITOR, {$ENDIF}
   GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
@@ -428,26 +427,16 @@ begin
       ScenarioModeButton.Text := MAP.StartScenarioModeCaption;
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
-{$IFDEF ENGLISH}
-{$IFDEF WIN32}
-  if MAP.GermanRetailMedia then
-  begin
-      BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
-  end
-  else
-  begin
-{$ENDIF}
-      BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'startsz1.bmp');
-{$IFDEF WIN32}
-  end;
-{$ENDIF}
-{$ELSE}
-      BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp');
-{$ENDIF}
 {$IFDEF PLUS}
-      LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
+  if MAP.GermanRetailMedia then
+    BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp')
+  else
+    BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'startsz1.bmp');
+  LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
-      Bild.Canvas.Draw(0, 0, BackgroundBitmap);
+  BackgroundBitmap.LoadFromFile(
+    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath + 'startsz1.bmp'{$ELSE}MAP.BitmapDirectory + 'startsze.bmp'{$ENDIF});
+  Bild.Canvas.Draw(0, 0, BackgroundBitmap);
 {$ENDIF}
       ScenarioDescriptionLabel.Enable(Bild);
       Scenario1Toggle.Enable(Bild);
@@ -457,19 +446,17 @@ begin
       Scenario5Toggle.Enable(Bild);
       Scenario6Toggle.Enable(Bild);
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
       if not MAP.GermanRetailMedia then
+{$ENDIF}
       begin
-{$ENDIF}
-      Scenario8Toggle.Enable(Bild);
-      Scenario9Toggle.Enable(Bild);
-      Scenario10Toggle.Enable(Bild);
-      Scenario11Toggle.Enable(Bild);
-      Scenario12Toggle.Enable(Bild);
-      Scenario13Toggle.Enable(Bild);
-{$IFDEF WIN32}
+        Scenario8Toggle.Enable(Bild);
+        Scenario9Toggle.Enable(Bild);
+        Scenario10Toggle.Enable(Bild);
+        Scenario11Toggle.Enable(Bild);
+        Scenario12Toggle.Enable(Bild);
+        Scenario13Toggle.Enable(Bild);
       end;
-{$ENDIF}
 {$ENDIF}
     end
     else
@@ -484,19 +471,17 @@ begin
       Scenario5Toggle.Disable(Bild, BackgroundBitmap);
       Scenario6Toggle.Disable(Bild, BackgroundBitmap);
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
       if not MAP.GermanRetailMedia then
+{$ENDIF}
       begin
-{$ENDIF}
-      Scenario8Toggle.Disable(Bild, BackgroundBitmap);
-      Scenario9Toggle.Disable(Bild, BackgroundBitmap);
-      Scenario10Toggle.Disable(Bild, BackgroundBitmap);
-      Scenario11Toggle.Disable(Bild, BackgroundBitmap);
-      Scenario12Toggle.Disable(Bild, BackgroundBitmap);
-      Scenario13Toggle.Disable(Bild, BackgroundBitmap);
-{$IFDEF WIN32}
+        Scenario8Toggle.Disable(Bild, BackgroundBitmap);
+        Scenario9Toggle.Disable(Bild, BackgroundBitmap);
+        Scenario10Toggle.Disable(Bild, BackgroundBitmap);
+        Scenario11Toggle.Disable(Bild, BackgroundBitmap);
+        Scenario12Toggle.Disable(Bild, BackgroundBitmap);
+        Scenario13Toggle.Disable(Bild, BackgroundBitmap);
       end;
-{$ENDIF}
 {$ENDIF}
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
@@ -595,7 +580,7 @@ end;
 procedure TStartExitButton.Activate;
 begin
   TForm(MAP.StartFormPtr).Hide;
-  {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
+  ReleaseGameResources;
   Application.Terminate;
 end;
 
@@ -1204,12 +1189,12 @@ begin
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioModeCaption := Line;
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
-  begin
 {$ENDIF}
-  ReadLn(CaptionFile, Line);
-  Scenario8Toggle.Text := Line;
+  begin
+    ReadLn(CaptionFile, Line);
+    Scenario8Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[6] := Line;
   ReadLn(CaptionFile, Line);
@@ -1232,9 +1217,7 @@ begin
   Scenario13Toggle.Text := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioDescriptions[11] := Line;
-{$IFDEF WIN32}
   end;
-{$ENDIF}
 {$ENDIF}
   System.Close(CaptionFile);
   {$I+}
@@ -1287,14 +1270,15 @@ begin
   ModeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
   ModeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
   begin
-{$ENDIF}
+    ScenarioToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
+    ScenarioToggleSelectedBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
+  end;
+{$ELSE}
   ScenarioToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
   ScenarioToggleSelectedBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
-{$IFDEF WIN32}
-  end;
 {$ENDIF}
 {$ENDIF}
   YellowToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgelb.bmp');
@@ -1396,7 +1380,7 @@ begin
   PNativeStartGreenToggle(@GreenToggle)^.Initialize(
     @GreenToggleBitmap, @GreenToggleSelectedBitmap, '', 0, 9, 214, 194, 16, 16);
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
   DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
@@ -1414,8 +1398,8 @@ begin
     @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 240, 130, 16);
   end
   else
-  begin
 {$ENDIF}
+  begin
   DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 269, 468, 30);
   PNativeStartScenario1Toggle(@Scenario1Toggle)^.Initialize(
     @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 219, 111, 13);
@@ -1441,9 +1425,7 @@ begin
     @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 236, 120, 13);
   PNativeStartScenario13Toggle(@Scenario13Toggle)^.Initialize(
     @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 253, 120, 13);
-{$IFDEF WIN32}
   end;
-{$ENDIF}
 {$ELSE}
   DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
   PNativeStartScenario1Toggle(@Scenario1Toggle)^.Initialize(
@@ -1602,19 +1584,20 @@ begin
       Scenario5Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario6Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
       ((not MAP.GermanRetailMedia) and
        (Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
+        Scenario9Toggle.SelectAtPoint(X, Y, Bild) or
+        Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
+        Scenario11Toggle.SelectAtPoint(X, Y, Bild) or
+        Scenario12Toggle.SelectAtPoint(X, Y, Bild) or
+        Scenario13Toggle.SelectAtPoint(X, Y, Bild))) or
 {$ELSE}
       Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
-{$ENDIF}
       Scenario9Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario11Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario12Toggle.SelectAtPoint(X, Y, Bild) or
-{$IFDEF WIN32}
-      Scenario13Toggle.SelectAtPoint(X, Y, Bild))) or
-{$ELSE}
       Scenario13Toggle.SelectAtPoint(X, Y, Bild) or
 {$ENDIF}
 {$ENDIF}
@@ -1661,7 +1644,7 @@ begin
   if (Shift = [ssAlt]) and (Key = VirtualKeyF4) then
   begin
     Key := 255;
-    {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.ReleaseGameResources;
+    ReleaseGameResources;
     Application.Terminate;
   end
   else if PlayerNameInput.HandleKeyDown(Key, Byte(Shift), Bild, BackgroundBitmap) then

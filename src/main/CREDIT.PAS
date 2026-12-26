@@ -50,21 +50,14 @@ begin
   CreditBackgroundBitmap := Graphics.TBitmap.Create;
   CreditButtonBitmap := Graphics.TBitmap.Create;
   CreditPressedButtonBitmap := Graphics.TBitmap.Create;
-{$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
-  begin
-  CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
-  end
+    CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp')
   else
-  begin
-{$ENDIF}
-  CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
-{$IFDEF WIN32}
-  end;
-{$ENDIF}
+    CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
 {$ELSE}
-  CreditBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
+  CreditBackgroundBitmap.LoadFromFile(
+    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.BitmapDirectory{$ENDIF} + 'credits.bmp');
 {$ENDIF}
   CreditButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stkn.bmp');
   CreditPressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');

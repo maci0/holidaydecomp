@@ -164,9 +164,7 @@ begin
   Point.Y := SmallInt(Point.Y);
 end;
 {$I+}
-{$ENDIF}
 
-{$IFDEF WIN32}
 type
   TBitmap = Graphics.TBitmap;
 {$ENDIF}

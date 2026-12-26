@@ -210,8 +210,8 @@ begin
     if PointInSabotageControl(X, Y, SabotageCloseRegion) then
     begin
       SaboForm.Hide;
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+      DeactivateModeButton(MapToolSabotage);
+      ActivateModeButton(MapToolPointer);
       MAP.ActiveMapToolMode := MapToolPointer;
     end;
   end
@@ -223,8 +223,8 @@ begin
     if PointInSabotageControl(X, Y, SabotageCancelRegion) then
     begin
       SaboForm.Hide;
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
-      {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+      DeactivateModeButton(MapToolSabotage);
+      ActivateModeButton(MapToolPointer);
       MAP.ActiveMapToolMode := MapToolPointer;
     end;
   end
@@ -459,8 +459,8 @@ begin
       VK_ESCAPE, VK_SPACE:
         begin
           SaboForm.Hide;
-          {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
-          {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+          DeactivateModeButton(MapToolSabotage);
+          ActivateModeButton(MapToolPointer);
           MAP.ActiveMapToolMode := MapToolPointer;
         end;
       VK_UP:
@@ -492,8 +492,8 @@ begin
   begin
     Key := 255;
     SaboForm.Hide;
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(MapToolSabotage);
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ActivateModeButton(MapToolPointer);
+    DeactivateModeButton(MapToolSabotage);
+    ActivateModeButton(MapToolPointer);
     MAP.ActiveMapToolMode := MapToolPointer;
   end;
 end;

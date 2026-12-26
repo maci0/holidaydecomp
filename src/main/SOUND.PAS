@@ -125,9 +125,7 @@ var
   BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsOffset;
 {$IFNDEF ENGLISH}
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
-{$ENDIF}
 
-{$IFNDEF ENGLISH}
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
 function WaveMixPlay(var Params: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;

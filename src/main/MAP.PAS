@@ -6,7 +6,7 @@ unit MAP;
 {$F+}
 interface
 
-uses Classes{$IFDEF WIN32}, Windows, UIBASE{$ENDIF};
+uses Classes, UIBASE, {$IFDEF WIN32}Windows{$ELSE}WinTypes{$ENDIF};
 
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
@@ -369,7 +369,7 @@ type
     CellY: Byte;
   end;
   TBackgroundStartupModeView = packed record
-    FormAndLeadingControls: array[0..{$IFDEF WIN32}VclFormBytes + 19{$ELSE}399{$ENDIF}] of Byte;
+    FormAndLeadingControls: array[0..VclFormBytes + 19] of Byte;
     LoadMapFlag: Byte;
     ScenarioModeFlag: Byte;
   end;
@@ -514,13 +514,13 @@ type
   end;
   TBitmapCanvasHandles = packed record
     case Byte of
-      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
-          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
-          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
-          GroundAnimationCanvas: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
-          UnusedBeforeFlightCanvas: array[0..2] of {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
-          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF});
-      1: (Values: array[0..17] of {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF});
+      0: (PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: HDC;
+          Building5Canvas, AutoCanvas, UnusedBeforeGroundCanvas, GroundCanvas: HDC;
+          UnusedBeforeBuilding9Canvas, Building9Canvas, UnusedAfterBuilding9Canvas: HDC;
+          GroundAnimationCanvas: HDC;
+          UnusedBeforeFlightCanvas: array[0..2] of HDC;
+          FlightCanvas, UnusedBeforeMainCanvas, MainCanvas: HDC);
+      1: (Values: array[0..17] of HDC);
   end;
   TEndMenuResourceState = packed record
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
@@ -536,7 +536,7 @@ type
     SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
     Selector: Word;
-    SkippedBeforeSabotageItem: array[0..73{$IFDEF WIN32} + 7 * (SizeOf(HDC) - SizeOf(Word)){$ENDIF}] of Byte;
+    SkippedBeforeSabotageItem: array[0..73 + 7 * (SizeOf(HDC) - SizeOf(Word))] of Byte;
     SelectedSabotageItem: ShortInt;
     SkippedTailByte: Byte;
   end;
@@ -594,7 +594,7 @@ type
     CurrencyTextPtr, SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: PShortString;
   end;
   TSharedBitmapSlots = packed record
-    BackgroundCanvasDC: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
+    BackgroundCanvasDC: HDC;
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
     BuildingAtlas1Bitmap, BuildingAtlas6Bitmap, BuildingAtlas5Bitmap, BuildingAtlas9Bitmap: Pointer;
     SceneBackgroundBitmap, ButtonBitmap, DisabledButtonBitmap: Pointer;
@@ -630,7 +630,7 @@ type
     FormPtr: Pointer;
   end;
 const
-  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = {$IFDEF WIN32}140{$ELSE}126{$ENDIF});
+  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126 + 7 * (SizeOf(HDC) - SizeOf(Word)));
   ActorLedgerAndWaveSizeCheck = 1 div Ord(SizeOf(TActorLedgerAndWaveView) = 132);
   PlayerSetupSnapshotSizeCheck = 1 div Ord(SizeOf(TPlayerSetupSnapshotView) = 264);
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
@@ -651,10 +651,10 @@ const
   GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
-  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = {$IFDEF WIN32}72{$ELSE}70{$ENDIF});
+  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70 + (SizeOf(HDC) - SizeOf(Word)));
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
   WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
-  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = {$IFDEF WIN32}72{$ELSE}36{$ENDIF});
+  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = 18 * SizeOf(HDC));
   EndMenuResourceStateSizeCheck = 1 div Ord(SizeOf(TEndMenuResourceState) = 10);
   ConstructionCostsSizeCheck = 1 div Ord(SizeOf(TConstructionCosts) = 8);
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
@@ -662,13 +662,6 @@ const
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
   UnassignedSpawnOrigin = $FFFF;
 
-{$IFDEF WIN32}
-{$IFNDEF PLUS}
-const
-  { Only the program with both languages has to look at the CD's files. }
-  GermanRetailMedia = {$IFDEF ENGLISH}False{$ELSE}True{$ENDIF};
-{$ENDIF}
-{$ENDIF}
 var
 {$IFDEF ENGLISH}
   ModuleHandleWord: Word;
@@ -736,10 +729,8 @@ var
   MapScenarioSoundPaths: TMapScenarioSoundPaths absolute MapScenarioSoundPathStorage;
 {$IFDEF ENGLISH}
   UpgradeDirectoryPath: string[144];
-{$IFDEF WIN32}
 {$IFDEF PLUS}
   GermanRetailMedia: Boolean;
-{$ENDIF}
 {$ENDIF}
 {$ENDIF}
   PendingGeneratedMapFileName: string[144];
@@ -813,13 +804,10 @@ var
   AdditionalBitmapSlots: TAdditionalBitmapSlots absolute AdditionalBitmapStorage;
 {$IFDEF WIN32}
   WindowDragCursor, WindowDragOffset: Windows.TPoint;
+  ModeButtonCanvasHandle: Windows.HDC;
 {$ELSE}
   WindowDragCursor: Pointer;
   WindowDragOffset: Pointer;
-{$ENDIF}
-{$IFDEF WIN32}
-  ModeButtonCanvasHandle: Windows.HDC;
-{$ELSE}
   ModeButtonCanvasStorage: array[0..1] of Byte;
   ModeButtonCanvasHandle: Word absolute ModeButtonCanvasStorage;
 {$ENDIF}
@@ -910,7 +898,7 @@ var
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
   FontBitmap: Pointer;
-  FontCanvasHandle: {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
+  FontCanvasHandle: HDC;
   InfoBoxTablesStorage: array[0..19] of Byte;
   InfoBoxTables: TInfoBoxTablePointers absolute InfoBoxTablesStorage;
   InfoBoxFormPtr: Pointer;
@@ -936,14 +924,14 @@ var
   NewsWindowBackgroundBitmap: Pointer;
   NewsEntryPhotoPtrStorage: array[0..3] of Byte;
   NewsTitleBackgroundBitmap: Pointer;
-  NewsCanvasHandleBytes: array[0..{$IFDEF WIN32}3 * SizeOf(HDC) - 1{$ELSE}5{$ENDIF}] of Byte;
+  NewsCanvasHandleBytes: array[0..3 * SizeOf(HDC) - 1] of Byte;
   NewsMonitorCloseRequested: Byte;
   NewsMonitorInputReady: Byte;
   LatestNewsSlotIndex: Word;
   NewsButtonStripBitmap: Pointer;
-  NewsButtonStripCanvasHandleStorage: array[0..{$IFDEF WIN32}SizeOf(HDC) - 1{$ELSE}1{$ENDIF}] of Byte;
+  NewsButtonStripCanvasHandleStorage: array[0..SizeOf(HDC) - 1] of Byte;
   NewsAnimationBitmap: Pointer;
-  NewsPlaybackStateBytes: array[0..{$IFDEF WIN32}SizeOf(HDC) + SizeOf(LongInt) - 1{$ELSE}5{$ENDIF}] of Byte;
+  NewsPlaybackStateBytes: array[0..SizeOf(HDC) + SizeOf(LongInt) - 1] of Byte;
   NewsPlaybackStartTick: {$IFDEF WIN32}DWORD{$ELSE}LongInt{$ENDIF};
   NewsSpeechStartStateBytes: array[0..1] of Byte;
   NewsQueueEmptyFlag: Byte;

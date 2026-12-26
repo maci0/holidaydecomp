@@ -147,15 +147,11 @@ uses {$IFDEF PLUS}LANCMD, LANPLAY, PLUSVIEW, PLUSTEXT, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
   WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF PLUS}PLUSVIEW, PLUSTEXT, {$ENDIF}
-  WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
   MAP;
 {$ENDIF}
 
 const
-{$IFDEF PLUS}
-  UntrackedBuildingInfoMode = -1;
-{$ENDIF}
   InfoBoxGroupLayoutBytes = SizeOf(TInfoGroupLayouts);
   InfoBoxButtonBytes = SizeOf(TInfoBoxButtonTable);
   InfoBoxGroupButtonMaskBytes = SizeOf(TInfoBoxGroupButtonMaskTable);
@@ -170,6 +166,15 @@ const
   InfoBoxBackgroundBitmapIndex = 8;
   InfoBoxCursorGap = 10;
   InfoBoxCursorClearance = 20;
+{$IFDEF PLUS}
+  UntrackedBuildingInfoMode = -1;
+
+procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
+  RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
+begin
+  GFX.DrawSingleLineBitmapText(Image, FontIndex, Left, Top, Width, RefreshAfterDraw, TextAlignment, Text);
+end;
+{$ENDIF}
 
 type
   TInfoBoxGroupButtonFlags = TInfoBoxGroupButtonMaskTable;
@@ -266,17 +271,17 @@ begin
     16: ValueText := IntToStr(Region^.LandTileCount);
   end;
   if TextRows^[RowIndex].LeadingTextRight <> 0 then
-    {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+    DrawBitmapText(Infoimage, 9,
       TextRows^[RowIndex].LeadingTextLeft, LayoutHeight,
       TextRows^[RowIndex].LeadingTextRight - TextRows^[RowIndex].LeadingTextLeft, 0,
       TextAlignments^[RowIndex, LeadingTextAlignmentColumn], TextPairs^[RowIndex, 0]);
   if TextRows^[RowIndex].ValueTextRight <> 0 then
-    {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+    DrawBitmapText(Infoimage, 9,
       TextRows^[RowIndex].ValueTextLeft, LayoutHeight,
       TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft, 0,
       TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
   if TextRows^[RowIndex].TrailingTextRight <> 0 then
-    {$IFDEF PLUS}GFX.DrawSingleLineBitmapText{$ELSE}GFX.DrawBitmapText{$ENDIF}(Infoimage, 9,
+    DrawBitmapText(Infoimage, 9,
       TextRows^[RowIndex].TrailingTextLeft, LayoutHeight,
       TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft, 0,
       TextAlignments^[RowIndex, TrailingTextAlignmentColumn], TextPairs^[RowIndex, 1]);
@@ -298,7 +303,7 @@ begin
 {$ENDIF}
     SourceDC := Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left, Top + 2, Width, 0,
+    DrawBitmapText(Infoimage, 9, Left, Top + 2, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
@@ -317,7 +322,7 @@ begin
 {$ENDIF}
     SourceDC := Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, Left + 1, Top + 3, Width, 0,
+    DrawBitmapText(Infoimage, 9, Left + 1, Top + 3, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
@@ -340,12 +345,12 @@ begin
   if Group = 2 then
     with InfoTables.GroupLayouts^[Group] do
       with Building^ do
-        {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
+        DrawBitmapText(Infoimage, 9, HeaderLeft, LayoutHeight,
           HeaderWidth, 0, TextAlignLeft,
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with InfoTables.GroupLayouts^[Group] do
-      {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, HeaderLeft, LayoutHeight,
+      DrawBitmapText(Infoimage, 9, HeaderLeft, LayoutHeight,
         HeaderWidth, 0, TextAlignLeft, Text);
 end;
 
@@ -355,13 +360,13 @@ begin
   with InfoTables.GroupLayouts^[Group] do
     case Group of
       1:
-        {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
+        DrawBitmapText(Infoimage, 9, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Building^.Fee div 4) + ' ' +
             MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
       2:
         with Building^ do
-          {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(Infoimage, 9, FooterLeft, LayoutHeight,
+          DrawBitmapText(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div BytePlacementRules^[Kind].Capacity) + ' ' +
               MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
@@ -833,14 +838,13 @@ begin
     WinProcs.BitBlt(DestinationDC, LayoutWidth - 3, 0, 4, LayoutHeight, SourceDC, 283, 0, SRCCOPY);
     WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
   end;
+  if LanGuest then Infoimage.Invalidate else
+    Infoimage.Refresh;
 {$ELSE}
   WinProcs.BitBlt(DestinationDC, LayoutWidth - 3, 0, 4, LayoutHeight, SourceDC, 283, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth - 1, 4, SourceDC, 0, 203, SRCCOPY);
+  Infoimage.Refresh;
 {$ENDIF}
-{$IFDEF PLUS}
-  if LanGuest then Infoimage.Invalidate else
-{$ENDIF}
-    Infoimage.Refresh;
 end;
 
 {$IFDEF PLUS}
@@ -885,6 +889,8 @@ begin
   PrepareScaledBitmap(Infoimage);
   ScaleImage(Infoimage);
   Width := Infoimage.Width;
+  LayoutWidth := LayoutWidth * UIScale;
+  LayoutHeight := LayoutHeight * UIScale;
 {$ENDIF}
   if UseStoredScreenPosition <> 0 then
   begin
@@ -893,21 +899,21 @@ begin
   end
   else
   begin
-    if AnchorX + InfoBoxCursorClearance + LayoutWidth{$IFDEF PLUS} * UIScale{$ENDIF} <
+    if AnchorX + InfoBoxCursorClearance + LayoutWidth <
         TForm(MainScreenFormPtr).ClientWidth then
       Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
     else
-      Left := AnchorX - InfoBoxCursorGap - LayoutWidth{$IFDEF PLUS} * UIScale{$ENDIF} +
+      Left := AnchorX - InfoBoxCursorGap - LayoutWidth +
         TForm(MainScreenFormPtr).Left;
-    if AnchorY + InfoBoxCursorClearance + LayoutHeight{$IFDEF PLUS} * UIScale{$ENDIF} <
+    if AnchorY + InfoBoxCursorClearance + LayoutHeight <
         TForm(MainScreenFormPtr).ClientHeight then
       Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
     else
-      Top := AnchorY - InfoBoxCursorGap - LayoutHeight{$IFDEF PLUS} * UIScale{$ENDIF} +
+      Top := AnchorY - InfoBoxCursorGap - LayoutHeight +
         TForm(MainScreenFormPtr).Top;
   end;
   BringToFront;
-  Height := LayoutHeight{$IFDEF PLUS} * UIScale{$ENDIF};
+  Height := LayoutHeight;
 end;
 
 { ADDRESS: MAIN 0x00071e83 }
@@ -1094,10 +1100,10 @@ begin
         if MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
         begin
           if BuildingPrices^[Self.Kind].BasePrice <= 10 then
-            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
+            ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
               BuildingPrices^[Self.Kind].RevenueRate * 2, 0, TileY, TileX)
           else
-            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
+            ArmTimedEvent(MAP.BuildingAuctionEventIndex, 1, 0,
               BuildingPrices^[Self.Kind].BasePrice div 4, 0, TileY, TileX);
           RedrawInfoBox;
         end;

@@ -187,8 +187,7 @@ uses {$IFDEF PLUS}LANCMD, LANPLAY, PLUSVIEW, {$ENDIF}
   WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
-  WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, WORLDOBJ,
+uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, WORLDOBJ,
   UBERMENU, SOUND, MAP;
 {$ENDIF}
 
@@ -1261,7 +1260,7 @@ end;
 procedure TGeldmenuform.CloseFinanceWindow;
 begin
   PlaySoundEffect(SoundWindowClose);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonFinances);
+  DeactivateModeButton(ModeButtonFinances);
   Height := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;

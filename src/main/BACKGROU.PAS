@@ -116,9 +116,7 @@ begin
   DATEN.MusicOptionsView.Enabled := 0;
 {$ENDIF}
 end;
-{$ENDIF}
 
-{$IFDEF WIN32}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 var
   Position, MediaLength: LongInt;
@@ -208,7 +206,7 @@ begin
   case Word(Timer1.Tag) of
     100:
       begin
-        {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.InitializeGameResources;
+        InitializeGameResources;
         MAP.SharedButtonBitmaps[0] := TBitmap.Create;
         MAP.SharedButtonBitmaps[1] := TBitmap.Create;
         MAP.SharedButtonBitmaps[2] := TBitmap.Create;
@@ -250,7 +248,28 @@ begin
         FilmPanel.Width := 432;
         FilmPanel.Top := (Height - FilmPanel.Height) div 2;
         FilmPanel.Left := (Width - FilmPanel.Width) div 2;
-{$IFNDEF PLUS}
+{$IFDEF PLUS}
+        if LongInt(Width) * 4 > LongInt(Height) * 5 then
+        begin
+          backgroundimage.Height := Height;
+          backgroundimage.Width := LongInt(Height) * 5 div 4;
+        end
+        else
+        begin
+          backgroundimage.Width := Width;
+          backgroundimage.Height := LongInt(Width) * 4 div 5;
+        end;
+        backgroundimage.Left := (Width - backgroundimage.Width) div 2;
+        backgroundimage.Top := (Height - backgroundimage.Height) div 2;
+        if SkipIntro then
+        begin
+          FilmPanel.Hide;
+          Enabled := False;
+          backgroundimage.Enabled := False;
+          Timer1.Tag := 100;
+        end
+        else Timer1.Tag := 300;
+{$ELSE}
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
           MAP.DisplayWidth := 800;
@@ -281,36 +300,10 @@ begin
           MAP.DisplayWidth := Width;
           MAP.DisplayHeight := Height;
         end;
-{$ENDIF}
-{$IFDEF PLUS}
-        if LongInt(Width) * 4 > LongInt(Height) * 5 then
-        begin
-          backgroundimage.Height := Height;
-          backgroundimage.Width := LongInt(Height) * 5 div 4;
-        end
-        else
-        begin
-          backgroundimage.Width := Width;
-          backgroundimage.Height := LongInt(Width) * 4 div 5;
-        end;
-        backgroundimage.Left := (Width - backgroundimage.Width) div 2;
-        backgroundimage.Top := (Height - backgroundimage.Height) div 2;
-{$ELSE}
         backgroundimage.Width := MAP.DisplayWidth;
         backgroundimage.Height := MAP.DisplayHeight;
         backgroundimage.Top := 0;
         backgroundimage.Left := 0;
-{$ENDIF}
-{$IFDEF PLUS}
-        if SkipIntro then
-        begin
-          FilmPanel.Hide;
-          Enabled := False;
-          backgroundimage.Enabled := False;
-          Timer1.Tag := 100;
-        end
-        else Timer1.Tag := 300;
-{$ELSE}
         Timer1.Tag := 300;
 {$ENDIF}
         Timer1.Interval := 1;
@@ -459,7 +452,7 @@ begin
       begin
         Timer1.Enabled := False;
         Enabled := False;
-        {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.GenerateMapWithBusyCursor;
+        GenerateMapWithBusyCursor;
         SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
@@ -561,7 +554,7 @@ begin
         Timer1.Enabled := False;
         Timer1.Tag := 1220;
         Timer1.Interval := 10;
-        {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.GenerateMapWithBusyCursor;
+        GenerateMapWithBusyCursor;
         Timer1.Enabled := True;
       end;
     1220:
@@ -570,7 +563,7 @@ begin
         Timer1.Tag := 1225;
         Timer1.Interval := 200;
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(2);
-        {$IFDEF ENGLISH}GAMELOAD{$ELSE}GFX{$ENDIF}.LoadGameResources;
+        LoadGameResources;
         Timer1.Tag := 1500;
         Timer1.Interval := 2;
         Timer1.Enabled := True;
@@ -663,34 +656,34 @@ begin
             1:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
+                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
                 RemoveScenarioBuildingChoices;
               end;
             2:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
+                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
               end;
             3:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
+                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
               end;
             4:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
+                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
                 RemoveScenarioBuildingChoices;
               end;
             5:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
+                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
               end;
             6:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
+                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
               end;
 {$IFDEF ENGLISH}

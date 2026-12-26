@@ -10,12 +10,10 @@ procedure ReadTimedEventsState(var StateFile: file);
 procedure WriteTimedEventsState(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
 uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, MAP,
   UEMAP2, UIBASE;
-{$ENDIF}
 
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
 begin

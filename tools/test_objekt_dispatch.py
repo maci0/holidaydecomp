@@ -83,7 +83,7 @@ class ObjektDispatchTest(unittest.TestCase):
                                           + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
         views = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationMovementData = packed record.*?^  end;", animation)[0]
-        (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + views + "\nimplementation\nend.\n")
+        (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + views + "\nimplementation\nend.\n")
         sound = (ROOT / "src/main/SOUND.PAS").read_text()
         declaration = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration

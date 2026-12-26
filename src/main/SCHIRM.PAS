@@ -95,13 +95,13 @@ type
     procedure ActivateMainWindowAfterStartup;
     procedure WriteMainWindowState(var Stream: file);
     procedure ReadMainWindowState(var Stream: file);
-{$IFDEF WIN32}{$IFDEF PLUS}
+{$IFDEF PLUS}
     procedure WndProc(var Message: TMessage); override;
     procedure ScrollByWheel(Up, Sideways: Boolean);
     procedure ScrollMap(DeltaX, DeltaY: Integer);
     { True if it is a key that the HD game adds. The panels ask first, but keep Enter, which closes them. }
     function HandleAddedKey(Key: Word; Shift: TShiftState): Boolean;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   published
     procedure InfoboxOKButtonClick(Sender: TObject);
     procedure InfoboxInselbuttonClick(Sender: TObject);
@@ -150,8 +150,7 @@ uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, PLUSVIE
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
-uses {$IFDEF PLUS}LANCMD, LANPLAY, {$ENDIF}
-  WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
+uses WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
   ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
@@ -488,9 +487,7 @@ end;
 
 const
   ScrollArrowPixels = 16;
-{$IFNDEF PLUS}
   ThumbTravelInset = 19;
-{$ENDIF}
 
 { ADDRESS: MAIN 0x00040b38 }
 function THauptschirm.VerticalMapScrollbarThumbY: LongInt;
@@ -636,8 +633,13 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16,
-      SourceDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, SRCCOPY);
+{$IFDEF PLUS}
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Picture.Height - 16, 16, 16,
+      SourceDC, 0, NSScrollbild.Picture.Height - 16, SRCCOPY);
+{$ELSE}
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16,
+      SourceDC, 0, NSScrollbild.Height - 16, SRCCOPY);
+{$ENDIF}
     DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -824,8 +826,13 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     DestinationDC := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0, 16, 16,
-      SourceDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0, SRCCOPY);
+{$IFDEF PLUS}
+    WinProcs.BitBlt(DestinationDC, WOScrollbild.Picture.Width - 16, 0, 16, 16,
+      SourceDC, WOScrollbild.Picture.Width - 16, 0, SRCCOPY);
+{$ELSE}
+    WinProcs.BitBlt(DestinationDC, WOScrollbild.Width - 16, 0, 16, 16,
+      SourceDC, WOScrollbild.Width - 16, 0, SRCCOPY);
+{$ENDIF}
     RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -875,8 +882,13 @@ begin
     HasPointerShiftState := 0
   else
     HasPointerShiftState := 1;
-  MAP.PointerInput.MouseX := X{$IFDEF PLUS} div MapScale{$ENDIF};
-  MAP.PointerInput.MouseY := Y{$IFDEF PLUS} div MapScale{$ENDIF};
+{$IFDEF PLUS}
+  MAP.PointerInput.MouseX := X div MapScale;
+  MAP.PointerInput.MouseY := Y div MapScale;
+{$ELSE}
+  MAP.PointerInput.MouseX := X;
+  MAP.PointerInput.MouseY := Y;
+{$ENDIF}
   if Shift = [ssLeft] then
   begin
 {$IFDEF PLUS}
@@ -884,7 +896,7 @@ begin
     else if LanMatch then LANGAME.ShareAction(MAPTOOLS.ApplySelectedMapTool)
     else
 {$ENDIF}
-    {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ApplySelectedMapTool;
+    ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
       MapToolConstructionLine: BeginConstructionLineDrag;
       MapToolPointer:
@@ -937,8 +949,13 @@ begin
     MAP.PointerInput.PreviousMouseX := MAP.PointerInput.MouseX;
     MAP.PointerInput.PreviousMouseY := MAP.PointerInput.MouseY;
   end;
-  MAP.PointerInput.MouseX := X{$IFDEF PLUS} div MapScale{$ENDIF};
-  MAP.PointerInput.MouseY := Y{$IFDEF PLUS} div MapScale{$ENDIF};
+{$IFDEF PLUS}
+  MAP.PointerInput.MouseX := X div MapScale;
+  MAP.PointerInput.MouseY := Y div MapScale;
+{$ELSE}
+  MAP.PointerInput.MouseX := X;
+  MAP.PointerInput.MouseY := Y;
+{$ENDIF}
   BAUMENU.ClearMouseHistoryHold;
 {$IFDEF PLUS}
   if LanMatch then LANCURS.ShareCursor(Hauptbild);
@@ -1212,15 +1229,20 @@ begin
 {$IFDEF PLUS}
           if HitTestFinanceItem((CursorPos.X - (MenuImage.Left + Left)) div UIScale,
             (CursorPos.Y - (Top + MenuImage.Top)) div UIScale, FinanceItem) <> 0 then
+          begin
+            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+              Integer(FinanceItemBounds^[FinanceItem].Left) * UIScale + MenuImage.Left + Left,
+              Integer(FinanceItemBounds^[FinanceItem].Bottom) * UIScale + Top + MenuImage.Top,
+              Hints.Money[FinanceItem]);
 {$ELSE}
           if HitTestFinanceItem(CursorPos.X - (MenuImage.Left + Left),
             CursorPos.Y - (Top + MenuImage.Top), FinanceItem) <> 0 then
-{$ENDIF}
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} + MenuImage.Left + Left,
-              Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} + Top + MenuImage.Top,
+              Integer(FinanceItemBounds^[FinanceItem].Left) + MenuImage.Left + Left,
+              Integer(FinanceItemBounds^[FinanceItem].Bottom) + Top + MenuImage.Top,
               Hints.Money[FinanceItem]);
+{$ENDIF}
             SetFocus;
             Found := True;
             Break;
@@ -1235,17 +1257,24 @@ begin
 {$IFDEF PLUS}
           if HitTestOverviewControl((CursorPos.X - (Menubild.Left + Left)) div UIScale,
             (CursorPos.Y - (Top + Menubild.Top)) div UIScale, OverviewItem) <> 0 then
+          begin
+            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left) * UIScale +
+                 Menubild.Left + Left,
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom) * UIScale +
+                 Top + Menubild.Top,
+              Hints.Overview[OverviewItem]);
 {$ELSE}
           if HitTestOverviewControl(CursorPos.X - (Menubild.Left + Left),
             CursorPos.Y - (Top + Menubild.Top), OverviewItem) <> 0 then
-{$ENDIF}
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} +
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left) +
                  Menubild.Left + Left,
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} +
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom) +
                  Top + Menubild.Top,
               Hints.Overview[OverviewItem]);
+{$ENDIF}
             SetFocus;
             Found := True;
             Break;
@@ -1284,13 +1313,16 @@ begin
     if not Found then
       HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   end;
-  if {$IFDEF PLUS}not LanGuest and (LanMatch or {$ENDIF}(DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)
-    {$IFDEF PLUS}){$ENDIF} then
+{$IFDEF PLUS}
+  if not LanGuest and (LanMatch or (DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)) then
+{$ELSE}
+  if DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0 then
+{$ENDIF}
   begin
     Inc(AccountingTicks);
     Inc(CalendarTicks);
     case CalendarTicks of
-      1: {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AdvanceTimedEvents;
+      1: AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
       3, 5: {$IFDEF PLUS}if LanMatch then LANWORLD.GrowPalms else {$ENDIF}DATEN.UpdatePalmTreeGrowth;
       4: ABRECHNE.UpdateClassZeroNodeTouristTiles;
@@ -1300,7 +1332,7 @@ begin
       CalendarTicks := 0;
       GFX.PCalendarState(MAP.GameCalendar)^.AdvanceDay;
       GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
-      {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.UpdateMidiPlayback;
+      UpdateMidiPlayback;
     end;
     { The "* 1" is kept: dropping it changes the generated code. }
     if LongInt(AccountingTicks) >= DATEN.GameSpeedPeriod * 1 then
@@ -1311,14 +1343,12 @@ begin
   end;
 {$IFDEF PLUS}
   if not LanGuest then
+{$ENDIF}
   begin
-{$ENDIF}
-  Inc(FramePhase);
-  FramePhase := FramePhase mod 30;
-  WORLDOBJ.TriggerPhaseScheduledNodeEvents(FramePhase);
-{$IFDEF PLUS}
+    Inc(FramePhase);
+    FramePhase := FramePhase mod 30;
+    WORLDOBJ.TriggerPhaseScheduledNodeEvents(FramePhase);
   end;
-{$ENDIF}
   case Word(MainScreenForm.AnimationsTimer.Tag) of
     0: ;
     1: StepVerticalMapScrollbar(-1);
@@ -1420,7 +1450,7 @@ begin
   SetViewportOriginFromScrollCoordinates;
   SetVerticalMapScrollbarRange(0, 476, ScrollCoordinateY);
   SetHorizontalMapScrollbarRange(0, 481, ScrollCoordinateX);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.RedrawModeButtons;
+  RedrawModeButtons;
   CompassBitmap := Graphics.TBitmap.Create;
   PressedCompassBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
@@ -1485,13 +1515,9 @@ begin
   DATEN.RestoreGameWindowsOnActivate := 1;
 {$IFDEF WIN32}
   AnimationsTimer.Enabled := False;
-{$ELSE}
-  AnimationsTimer.Enabled := True;
-{$ENDIF}
 {$IFNDEF PLUS}
   Height := MainControlLayoutRows[WindowRow].Height;
 {$ENDIF}
-{$IFDEF WIN32}
   WORLDOBJ.AdjustActorBalance(0, ActiveCompany);
   GFX.DrawRightInfoText(GFX.PCalendarState(MAP.GameCalendar)^.FormatDate);
 {$IFDEF PLUS}
@@ -1506,6 +1532,8 @@ begin
   if not LanGuest then StartLanGame;
 {$ENDIF}
 {$ELSE}
+  AnimationsTimer.Enabled := True;
+  Height := MainControlLayoutRows[WindowRow].Height;
 {$ENDIF}
 end;
 
@@ -1652,7 +1680,7 @@ var
     Application.ProcessMessages;
     PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := SavedTag;
 {$ENDIF}
-    {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ToggleSelectedModeButton;
+    ToggleSelectedModeButton;
   end;
 {$F+}
 

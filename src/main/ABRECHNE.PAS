@@ -1056,15 +1056,20 @@ begin
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
-{$ENDIF}
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
-          -Ledger.OwnerLedgerRows[8, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
-          -Ledger.OwnerLedgerRows[10, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-          Ledger.OwnerLedgerRows[9, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-{$IFDEF PLUS}
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
+            -Ledger.OwnerLedgerRows[8, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
+            -Ledger.OwnerLedgerRows[10, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+            Ledger.OwnerLedgerRows[9, LedgerOwner], LedgerOwner);
         end;
+{$ELSE}
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
+          -Ledger.OwnerLedgerRows[8, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
+          -Ledger.OwnerLedgerRows[10, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+          Ledger.OwnerLedgerRows[9, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
@@ -1313,17 +1318,24 @@ begin
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
-{$ENDIF}
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
-          Ledger.OwnerLedgerRows[0, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
-          -Ledger.OwnerLedgerRows[4, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
-          Ledger.OwnerLedgerRows[1, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
-          -Ledger.OwnerLedgerRows[5, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-{$IFDEF PLUS}
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
+            Ledger.OwnerLedgerRows[0, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
+            -Ledger.OwnerLedgerRows[4, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
+            Ledger.OwnerLedgerRows[1, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
+            -Ledger.OwnerLedgerRows[5, LedgerOwner], LedgerOwner);
         end;
+{$ELSE}
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
+          Ledger.OwnerLedgerRows[0, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
+          -Ledger.OwnerLedgerRows[4, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
+          Ledger.OwnerLedgerRows[1, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
+          -Ledger.OwnerLedgerRows[5, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
@@ -1760,17 +1772,24 @@ begin
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
-{$ENDIF}
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
-          Ledger.OwnerLedgerRows[2, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
-          -Ledger.OwnerLedgerRows[6, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
-          Ledger.OwnerLedgerRows[3, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
-          -Ledger.OwnerLedgerRows[7, LedgerOwner]{$IFDEF PLUS}, LedgerOwner{$ENDIF});
-{$IFDEF PLUS}
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
+            Ledger.OwnerLedgerRows[2, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
+            -Ledger.OwnerLedgerRows[6, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
+            Ledger.OwnerLedgerRows[3, LedgerOwner], LedgerOwner);
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
+            -Ledger.OwnerLedgerRows[7, LedgerOwner], LedgerOwner);
         end;
+{$ELSE}
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
+          Ledger.OwnerLedgerRows[2, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
+          -Ledger.OwnerLedgerRows[6, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
+          Ledger.OwnerLedgerRows[3, LedgerOwner]);
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
+          -Ledger.OwnerLedgerRows[7, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
@@ -1867,7 +1886,7 @@ begin
         for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           if IsActorNewlyBankrupt(Byte(LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] = 0) then
           begin
-            {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.ActorLiquidationEventIndex, LoopIndex, 0,
+            ArmTimedEvent(MAP.ActorLiquidationEventIndex, LoopIndex, 0,
               (ComputeActorPropertyValue(Byte(LoopIndex)) div 5) * 3 + 1000, 0, ViewportOriginY, ViewportOriginX);
             ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] := 1;
           end;
@@ -1877,15 +1896,15 @@ begin
           MAP.AccountingTotal := ComputeActorNetWorth(1);
           if MAP.AccountingTotal > 100000 then
             if MAP.TimedEventTablePtr^[MAP.NetWorth100kEventIndex].StartThreshold = 1 then
-              {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.NetWorth100kEventIndex, 1, 0, 100000, 0,
+              ArmTimedEvent(MAP.NetWorth100kEventIndex, 1, 0, 100000, 0,
                 ViewportOriginY, ViewportOriginX)
             else if MAP.AccountingTotal > 1000000 then
               if MAP.TimedEventTablePtr^[MAP.NetWorth1MEventIndex].StartThreshold = 1 then
-                {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.NetWorth1MEventIndex, 1, 0, 1000000, 0,
+                ArmTimedEvent(MAP.NetWorth1MEventIndex, 1, 0, 1000000, 0,
                   ViewportOriginY, ViewportOriginX)
               else if MAP.AccountingTotal > 10000000 then
                 if MAP.TimedEventTablePtr^[MAP.NetWorth10MEventIndex].StartThreshold = 1 then
-                  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.ArmTimedEvent(MAP.NetWorth10MEventIndex, 1, 0, 10000000, 0,
+                  ArmTimedEvent(MAP.NetWorth10MEventIndex, 1, 0, 10000000, 0,
                     ViewportOriginY, ViewportOriginX);
         end;
       end;

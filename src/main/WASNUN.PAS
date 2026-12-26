@@ -7,7 +7,7 @@ unit Wasnun;
 interface
 
 {$IFDEF ENGLISH}
-uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
+uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UIBASE;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   UIBASE;
@@ -21,15 +21,7 @@ type
     ProgressMessageText: string;
     ProgressMessageBuffer: Pointer;
     ProgressBackgroundBitmap, ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
-{$IFDEF ENGLISH}
-{$IFDEF WIN32}
     ProgressIndicator: UIBASE.TBitmapPercentIndicator;
-{$ELSE}
-    ProgressIndicator: array[0..22] of Byte;
-{$ENDIF}
-{$ELSE}
-    ProgressIndicator: UIBASE.TBitmapPercentIndicator;
-{$ENDIF}
   public
     procedure LoadProgressMessages;
     procedure InitializeProgressWindow;
@@ -45,8 +37,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
-  WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP
-  {$IFNDEF WIN32}, UIBASE{$ENDIF};
+  WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}

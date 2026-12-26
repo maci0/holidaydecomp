@@ -51,7 +51,7 @@ class ObjektDirectionsTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + declaration
                                           + ("var\n" + aliases if aliases else "") + "implementation\nend.\n")
-        (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + views + "\nimplementation\nend.\n")
+        (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + views + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"

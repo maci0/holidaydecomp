@@ -16,19 +16,12 @@ implementation
 uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, DIALOGS, SESSION,
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
-  UBERMENU, SOUND, BAUEN, MAP, UEMAP2
-{$IFDEF PLUS}
-  , PLUSVIEW
-{$ENDIF}
-{$IFDEF WIN32}
-  , UIBASE
-{$ENDIF}
-  ;
+  UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE{$IFDEF PLUS}, PLUSVIEW{$ENDIF};
 {$ELSE}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
-  SOUND, BAUEN, MAP, UEMAP2{$IFDEF WIN32}, UIBASE{$ENDIF};
+  SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot(var StateFile: file);
@@ -437,7 +430,7 @@ begin
   { The repeated store is kept: dropping it changes the generated code. }
   AdditionalEndingMoviesAvailable := True;
   AdditionalEndingMoviesAvailable :=
-{$IFDEF WIN32}
+{$IFDEF PLUS}
     MAP.GermanRetailMedia or
 {$ENDIF}
     (FileExists(MAP.MovieDirectoryView.Directory + 'ABFries.avi') and

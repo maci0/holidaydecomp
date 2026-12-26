@@ -2,7 +2,6 @@ unit MIDIPLAY;
 { Reconstruction unit for the English MIDI playback family. }
 {$F+}
 interface
-{$IFDEF ENGLISH}
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 procedure UpdateMidiPlayback;
 {$IFDEF PLUS}
@@ -14,23 +13,13 @@ procedure StartMusicPlayback;
 procedure StopMusicPlayback;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
-{$ENDIF}
-implementation
-{$IFDEF ENGLISH}
-uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 
-{$IFDEF PLUS}
-const
-  MusicCheckInterval = 2000;
-{$ENDIF}
+implementation
+uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 
 var
   BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
-{$IFDEF PLUS}
-  MusicChecked: LongInt;
-  TracksFailed: Integer;
-{$ENDIF}
 
 { ADDRESS: ENGLISH 0x00023b21 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
@@ -48,6 +37,13 @@ begin
 end;
 
 {$IFDEF PLUS}
+const
+  MusicCheckInterval = 2000;
+
+var
+  MusicChecked: LongInt;
+  TracksFailed: Integer;
+
 { Starts the next track when one has ended, instead of UpdateMidiPlayback. The game calls that one from its calendar,
   which stands still for the guest of a LAN game, and gives up music at the first track that does not open. }
 procedure KeepMusicPlaying;
@@ -87,10 +83,10 @@ procedure UpdateMidiPlayback;
 var
   PreviousTrackIndex: Integer;
 begin
-{$IFDEF WIN32}
 {$IFDEF PLUS}
   Exit;
 {$ENDIF}
+{$IFDEF WIN32}
   if not IsMidiPlayerOpen then Exit;
 {$ENDIF}
   if DATEN.MusicOptionsView.Enabled <> 0 then
@@ -204,5 +200,4 @@ procedure ReadStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
-{$ENDIF}
 end.

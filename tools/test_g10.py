@@ -69,7 +69,7 @@ def _probe_text(segment, text):
         used = {word.lower() for word in re.findall(r'\w+', with_unit_declarations(text, unit, *chosen))}
         grown = [n for n in names if n.lower() in used]
         if grown == chosen:
-            return with_unit_declarations(text, unit, *chosen)
+            return with_unit_declarations(text, unit, *chosen).replace('UIBASE.VclFormBytes', '380')
         chosen = grown
 
 
@@ -186,7 +186,7 @@ def source_types(unit, *names):
         if re.search(r'\b(record|class|object)\b', match.group()) and not match.group().rstrip().endswith('end;'):
             end = text.index('\n  end;\n', end) + len('\n  end;\n')
         parts.append(text[match.start():end])
-    return ''.join(parts)
+    return ''.join(parts).replace('UIBASE.VclFormBytes', '380')
 
 
 def add_types(source, declarations):
@@ -1170,7 +1170,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
         body = routine(16, 'TryPlaceOwnedTileLine')[1]
         source = ROOT/'.scratch/g10-owner-line-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\nconst SoundRoadBuild=17;\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ActorUpdateFlags:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnusedAfterShiftBits: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\n Anchor,Marker:Word;ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;DragPreviewActiveFlag:Byte absolute Pair634C;\nfunction CanExtendConstructionDragLine(A,B:Word):Boolean;begin Marker:=$2831;CanExtendConstructionDragLine:=False;end;\nfunction CanPlaceConstructionCrossingTile(A,B:Word):Boolean;begin Marker:=$2A82;CanPlaceConstructionCrossingTile:=False;end;\nprocedure PlaceConstructionGroundTile(A,B:Word);begin Marker:=$2B0C;end;\nfunction ReadBoundedTerrainBaseKind(A,B:Integer):Integer;begin Marker:=$3E0D;ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(A,B:Integer):Integer;begin Marker:=$3E8D;ReadBoundedTerrainSlopeKind:=0;end;\nfunction ReadBoundedTileOwnerId(A,B:Integer):Integer;begin Marker:=$3F15;ReadBoundedTileOwnerId:=0;end;\nprocedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure PlaceConstructionCrossingTile(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\nconst SoundRoadBuild=17;ActiveCompany=1;\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ActorUpdateFlags:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnusedAfterShiftBits: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\n Anchor,Marker:Word;ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;DragPreviewActiveFlag:Byte absolute Pair634C;\nfunction CanExtendConstructionDragLine(A,B:Word):Boolean;begin Marker:=$2831;CanExtendConstructionDragLine:=False;end;\nfunction CanPlaceConstructionCrossingTile(A,B:Word):Boolean;begin Marker:=$2A82;CanPlaceConstructionCrossingTile:=False;end;\nprocedure PlaceConstructionGroundTile(A,B:Word);begin Marker:=$2B0C;end;\nfunction ReadBoundedTerrainBaseKind(A,B:Integer):Integer;begin Marker:=$3E0D;ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(A,B:Integer):Integer;begin Marker:=$3E8D;ReadBoundedTerrainSlopeKind:=0;end;\nfunction ReadBoundedTileOwnerId(A,B:Integer):Integer;begin Marker:=$3F15;ReadBoundedTileOwnerId:=0;end;\nprocedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure PlaceConstructionCrossingTile(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
                           '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=TryPlaceOwnedTileLine(1,2,3,4,5,X,Y,N);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-owner-line-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1232,7 +1232,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         pool = native.data_segment().data[0x3200:0x3400]
         initializer = ',\n'.join(','.join(str(v) for v in pool[i:i+16]) for i in range(0, len(pool), 16))
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_CONTROL_STUBS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_CONTROL_STUBS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;ActiveCompany=1;\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar TileOwnerIdMap:PTileByteGrid;Gap5518:array[0..$19F7]of Byte;FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;BuildingShortNamesPtr:Pointer;Gap736A:array[0..3]of Byte;\n BuildingPricesPtr,BuildingAttributesPtr:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
                           '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
         name_types = re.search(r'(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;', map_source).group()
@@ -2938,6 +2938,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\ntype TConstructionPoint=packed record X,Y:SmallInt;end;\n'
                           'function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;\nimplementation\n'
+                          'const ActiveCompany=1;\n'
                           'var DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEnd:packed record X,Y:Word;end;DragPreviewActiveFlag:Byte;Anchor:Word;\n'
                           'function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;begin end;\n' +
                           body.replace('WORLDOBJ.', '') +
@@ -2984,6 +2985,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure DrawMenuRows(A0: Word);\n'
                           'procedure RepairBuilding(A0: Pointer; A1: Byte);\nimplementation\n'
+                          'const ActiveCompany = 1;\n'
                           'var MenuMode: Word; Gap6FBA: array[0..3] of Byte;\n'
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor: Word;\n'
                           'procedure DrawMenuRows(A0: Word); begin end;\n'

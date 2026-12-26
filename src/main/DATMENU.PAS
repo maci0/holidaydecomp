@@ -208,7 +208,7 @@ begin
       FileMenuBounds[RegionIndex].Left{$IFDEF PLUS} - 3{$ENDIF}, 1, TextAlignCenter, Caption);
 end;
 
-{$IFDEF ENGLISH}{$IFDEF WIN32}
+{$IFDEF PLUS}
 { German retail media loads 6-button datwin1c.BMP (no Delete button; region 17 has no button bitmap).
   Regions 13/14 map to New Game (caption 9) and regions 15/16 map to Quit (caption 10). }
 procedure RestoreGermanRetailFileMenuButton(RegionIndex: ShortInt; Window: TDateimenue);
@@ -240,11 +240,7 @@ procedure DrawPressedGermanRetailFileMenuButton(RegionIndex: ShortInt; Window: T
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Window.Dateimenuebild).Handle;
-{$ELSE}
-  DestinationDC := Window.Dateimenuebild.Canvas.Handle;
-{$ENDIF}
   case RegionIndex of
     1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     8, 10, 13, 15, 21, 19: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
@@ -350,7 +346,7 @@ begin
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - FileMenuForm.Left;
     DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
-    FileMenuForm.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
+    FileMenuForm.ClientHeight := 16 * UIScale;
   end;
 end;
 
@@ -425,22 +421,22 @@ begin
   end
   else if MAP.FileMenuState.PressedRegion = 2 then
     FileMenuForm.ClientHeight :=
-      (FileMenuBounds[0].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
+      (FileMenuBounds[0].Bottom + 1) * UIScale;
   MAP.FileMenuState.PressedRegion := 0;
 end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
 
 { ADDRESS: ENGLISH 0x000804d9 }
 { ADDRESS: MAIN 0x000804d9 }
 procedure TDateimenue.RestoreFileMenuButton(RegionIndex: ShortInt);
 begin
-{$IFDEF ENGLISH}{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
     RestoreGermanRetailFileMenuButton(RegionIndex, Self);
     Exit;
   end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   RestoreFileMenuRegionBackground(RegionIndex);
   case RegionIndex of
     8:
@@ -488,14 +484,12 @@ procedure TDateimenue.DrawPressedFileMenuButton(RegionIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-{$IFDEF ENGLISH}{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
     DrawPressedGermanRetailFileMenuButton(RegionIndex, Self);
     Exit;
   end;
-{$ENDIF}{$ENDIF}
-{$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Dateimenuebild).Handle;
 {$ELSE}
   DestinationDC := Dateimenuebild.Canvas.Handle;
@@ -559,7 +553,7 @@ end;
 { ADDRESS: MAIN 0x0008073c }
 procedure TDateimenue.DateimenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-{$IFDEF ENGLISH}{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
     if Button = mbLeft then HandleGermanRetailFileMenuMouseDown(Self, X, Y);
@@ -570,7 +564,7 @@ begin
       Dateimenuebild.Refresh;
     Exit;
   end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   if Button = mbLeft then
     if IsFileMenuRegionHit(X, Y, 1) then
     begin
@@ -689,7 +683,7 @@ end;
 { ADDRESS: MAIN 0x00080a4c }
 procedure TDateimenue.DateimenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-{$IFDEF ENGLISH}{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
     if Button = mbLeft then HandleGermanRetailFileMenuMouseUp(Self, X, Y);
@@ -697,7 +691,7 @@ begin
       Dateimenuebild.Refresh;
     Exit;
   end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   if Button = mbLeft then
   begin
     if MAP.FileMenuState.PressedRegion = 1 then
@@ -917,7 +911,7 @@ procedure TDateimenue.DeleteSelectedMapFile;
 var
   Prompt: string;
 begin
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then Exit;
 {$ENDIF}
   if (FileList.SelectedIndex <= FileList.ItemCount) and (FileList.SelectedIndex >= 1) then
@@ -1049,13 +1043,13 @@ end;
 { ADDRESS: MAIN 0x000811f2 }
 procedure TDateimenue.DrawFileMenuCaptions;
 begin
-{$IFDEF ENGLISH}{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
     DrawGermanRetailFileMenuCaptions(Self);
     Exit;
   end;
-{$ENDIF}{$ENDIF}
+{$ENDIF}
   DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
   DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
@@ -1091,21 +1085,14 @@ begin
   Dateimenuebild.Width := FileMenuBounds[0].Right + 1;
   Dateimenuebild.Height := FileMenuBounds[0].Bottom + 1;
   MAP.FileMenuState.BackgroundBitmapPtr := Graphics.TBitmap.Create;
-{$IFDEF ENGLISH}
-{$IFDEF WIN32}
+{$IFDEF PLUS}
   if MAP.GermanRetailMedia then
-  begin
-  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
-  end
+    Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP')
   else
-  begin
-{$ENDIF}
-  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
-{$IFDEF WIN32}
-  end;
-{$ENDIF}
+    Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
 {$ELSE}
-  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP');
+  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(
+    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath + 'datwin1d.BMP'{$ELSE}MAP.BitmapDirectory + 'datwin1c.BMP'{$ENDIF});
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
 {$IFDEF PLUS}
@@ -1135,7 +1122,7 @@ begin
   FileList.Enable(Dateimenuebild);
   FileListUpButton.Enable(Dateimenuebild);
   FileListDownButton.Enable(Dateimenuebild);
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonFileMenu);
+  DeactivateModeButton(ModeButtonFileMenu);
   Dateimenuebild.Refresh;
 end;
 

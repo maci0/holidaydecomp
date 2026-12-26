@@ -26,7 +26,7 @@ type
       0: (X, Y: SmallInt);
       1: (Value: Pointer);
   end;
-  TAuctionCanvasHandle = {$IFDEF WIN32}HDC{$ELSE}Word{$ENDIF};
+  TAuctionCanvasHandle = HDC;
   TAuctionSpritePosition = packed record X, Y: SmallInt; end;
   TAuctionStateView = packed record
     Prefix: array[0..5] of Byte;
@@ -921,11 +921,7 @@ begin
         begin
           Auction.Active := True;
           Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
-{$IFDEF PLUS}
-          Auction.TransferBlitDC := LogicalCanvas(Auction.Form.knopfimage).Handle;
-{$ELSE}
           Auction.TransferBlitDC := Auction.Form.knopfimage.Canvas.Handle;
-{$ENDIF}
           WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65,
             Auction.PanelBitmapDC, 0, 0, SRCCOPY);
           GFX.DrawBitmapText(Auction.Form.knopfimage, 10, 46, 8, 128, 0, TextAlignCenter, Auction.Texts^[8]);

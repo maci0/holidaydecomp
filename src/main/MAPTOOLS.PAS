@@ -6,11 +6,9 @@ procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
 uses WINTYPES, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, SESSION, DATEN,
   BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, WAVEFX,
   GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
-{$ENDIF}
 
 {$F-}
 procedure TryLowerTerrainAtCursor(Actor: Byte);

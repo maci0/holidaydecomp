@@ -6,7 +6,7 @@ unit Uemap2;
 {$F+}
 interface
 
-uses {$IFDEF WIN32}UIBASE, {$ENDIF}WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
+uses UIBASE, WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
 
 type
   TOverviewControlBounds = packed record Left, Top, Right, Bottom: Word; end;
@@ -195,20 +195,14 @@ function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
-  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP{$IFNDEF WIN32}, UIBASE{$ENDIF}
-{$IFDEF PLUS}
-  , DARSTELL
-{$ENDIF}
-  ;
+uses {$IFDEF PLUS}PLUSVIEW, DARSTELL, {$ENDIF}
+  WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP;
 {$ELSE}
-uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP{$IFNDEF WIN32}, UIBASE{$ENDIF};
+uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP;
 {$ENDIF}
 
-{$IFDEF WIN32}
 type
   TBitmap = Graphics.TBitmap;
-{$ENDIF}
 
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
@@ -1231,8 +1225,13 @@ begin
       ThumbPixelY := Y - Integer(VerticalThumbGrabY);
       if ThumbPixelY < 0 then
         ThumbPixelY := 0
-      else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 14 < ThumbPixelY then
-        ThumbPixelY := NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 14;
+{$IFDEF PLUS}
+      else if NSScrollbild.Picture.Height - 14 < ThumbPixelY then
+        ThumbPixelY := NSScrollbild.Picture.Height - 14;
+{$ELSE}
+      else if NSScrollbild.Height - 14 < ThumbPixelY then
+        ThumbPixelY := NSScrollbild.Height - 14;
+{$ENDIF}
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY) - Integer(MapScrollPixelY)));
     end;
 end;
@@ -1688,9 +1687,7 @@ end;
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   UnusedFrameLong: LongInt;
-{$IFNDEF PLUS}
   CursorPos: TPoint;
-{$ENDIF}
 begin
   if Shift = [ssLeft] then
   begin
@@ -1895,7 +1892,7 @@ procedure TUebersichtsmap2.CloseOverviewWindow;
 begin
   PlaySoundEffect(SoundWindowClose);
   Height := 0;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.DeactivateModeButton(ModeButtonOverviewMap);
+  DeactivateModeButton(ModeButtonOverviewMap);
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1936,9 +1933,11 @@ begin
   BringToFront;
   SyncOverviewScrollThumbs;
   DrawOverviewCloseCaption;
-  Height := (LayoutControlBounds^[LayoutIndex, 0].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
 {$IFDEF PLUS}
+  Height := (LayoutControlBounds^[LayoutIndex, 0].Bottom + 1) * UIScale;
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
+{$ELSE}
+  Height := LayoutControlBounds^[LayoutIndex, 0].Bottom + 1;
 {$ENDIF}
   PlaySoundEffect(SoundWindowOpen);
 end;

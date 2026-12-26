@@ -38,7 +38,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         canvases = re.search(r"(?ms)^  TBitmapCanvasHandles = packed record.*?^  end;", map_source)[0]
         declarations.append(next(line for line in map_source.splitlines() if line.startswith("  BitmapCanvases:")))
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + canvases + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\ntype\n" + canvases + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         start = gfx.index("function ClampNonNegative(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
