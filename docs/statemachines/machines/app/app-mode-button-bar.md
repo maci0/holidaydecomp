@@ -93,6 +93,6 @@ stateDiagram-v2
 
 - The model keeps one tool and a window counter; the real bar stores 23 independent pressed flags in MAP.ModeButtonStates, redrawn by RefreshModeButtonBar (SESSION.PAS:415).
 - Release of a tool button calls RestoreBuildOrDefaultMode with the current ActiveMapToolMode (SESSION.PAS:440), which tests 9..15 and 17..20. Item 17 also clears DragPreviewActiveFlag; item 21 hides the sabotage window first.
-- Experimental: under MULTIPLAYER a LAN match refuses the file menu (status text 'Saving is unavailable in LAN play') and ignores items 1 to 3 for company 2 (SESSION.PAS:491-503).
+- Experimental: under PLUS a LAN match refuses the file menu (status text 'Saving is unavailable in LAN play') and ignores items 1 to 3 for company 2 (SESSION.PAS:491-503).
 - The pause button's window is detailed in app-pause-window.
 - SESSION.PAS also holds economy table loading and window-state save/load (WriteEconomyAndWindowStates, ReadEconomyAndWindowStates); those are file I/O without a state variable and are not modelled.

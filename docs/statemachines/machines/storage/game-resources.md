@@ -83,4 +83,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The German retail entry points live in GFX. MULTIPLAYER adds StopLanGame on release. HD frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
+- The German retail entry points live in GFX. PLUS adds StopLanGame on release and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.

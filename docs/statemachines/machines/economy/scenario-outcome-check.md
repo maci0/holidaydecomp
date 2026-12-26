@@ -74,7 +74,7 @@ stateDiagram-v2
 | `lost` | input | bool | 0 | 0..1 | Result of HasPlayerLostScenario: a year limit or the player's bankruptcy, by scenario. |
 | `scoreEligible` | input | bool | 1 | 0..1 | ScenarioStateFlags[1] = 0 and EndingFinanceColorState[0] = 0: the game qualifies for the high score list. |
 | `highScoreRecorded` | output | bool | 0 | 0..1 | Score.HasRecordedHighScore shown by the ending screen. |
-| `lanMatch` | input | bool | 0 | 0..1 | MULTIPLAYER builds only: a LAN match is running. |
+| `lanMatch` | input | bool | 0 | 0..1 | PLUS builds only: a LAN match is running. |
 
 ## Sources
 
@@ -90,4 +90,4 @@ stateDiagram-v2
 - Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:236): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. ENGLISH adds 8..13.
 - Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:279): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and ENGLISH 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].
 - Scenario 0 (free play) wins only in 2056; its loss is bankruptcy.
-- The LAN branch is MULTIPLAYER only (experimental).
+- The LAN branch is PLUS only (experimental).

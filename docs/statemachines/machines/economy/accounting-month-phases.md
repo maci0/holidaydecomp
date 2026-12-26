@@ -166,4 +166,4 @@ stateDiagram-v2
 
 - Each state groups ticks with related bodies; exact per-tick effects inside a group (for example tick 24, whose loop body is an empty test kept for code generation) are not split out.
 - Ledger rows: 0..7 income and cost halves, 8 advertising charge, 9 a period amount booked at tick 4, 10 loan interest, 11 the running settlement total.
-- In MULTIPLAYER builds (experimental) tick 4 also charges the second human company and the finance bookings loop over LocalCompanyCount; tick 100 exits at once in a LAN match. Retail books only owner 1.
+- In PLUS builds (experimental) tick 4 also charges the second human company and the finance bookings loop over LocalCompanyCount; tick 100 exits at once in a LAN match. Retail books only owner 1.

@@ -235,6 +235,6 @@
     }
   ],
   "notes": [
-    "This is conditional MULTIPLAYER source for ForLan = True. Filename validation for probes belongs to IsLanSave. A later read error can occur after game globals have already changed. The model groups exceptions at their I/O boundaries."
+    "This is conditional PLUS source for ForLan = True. Filename validation for probes belongs to IsLanSave. A later read error can occur after game globals have already changed. The model groups exceptions at their I/O boundaries."
   ]
 }

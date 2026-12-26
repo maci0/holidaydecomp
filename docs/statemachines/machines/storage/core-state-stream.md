@@ -72,4 +72,4 @@ stateDiagram-v2
 
 ## Notes
 
-- These functions borrow an open stream and do not handle its header. SavedOnly names mark fields whose purpose remains unknown. HD_WIN32 adapts drag points via the saved-point helpers.
+- These functions borrow an open stream and do not handle its header. SavedOnly names mark fields whose purpose remains unknown. WIN32 adapts drag points via the saved-point helpers.

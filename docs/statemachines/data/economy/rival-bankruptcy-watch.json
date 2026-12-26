@@ -92,7 +92,7 @@
       "init": 0,
       "min": 0,
       "max": 1,
-      "doc": "MULTIPLAYER builds only: a LAN match is running."
+      "doc": "PLUS builds only: a LAN match is running."
     }
   ],
   "events": [
@@ -133,7 +133,7 @@
       "from": "start",
       "to": "done",
       "guard": "lanMatch != 0",
-      "doc": "MULTIPLAYER (experimental): a LAN match skips the phase.",
+      "doc": "PLUS (experimental): a LAN match skips the phase.",
       "src": "ABRECHNE.PAS:1861"
     },
     {

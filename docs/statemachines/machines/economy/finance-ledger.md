@@ -36,7 +36,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
 | Tracking |  | initial | Rows accumulate the year's income and costs; graphs hold up to 120 samples (10 game years). |  |
-| LAN tracking (experimental) |  | normal | MULTIPLAYER: bookings go to LanFinanceAccounts[company]; the window shows ActiveCompany's copy. |  |
+| LAN tracking (experimental) |  | normal | PLUS: bookings go to LanFinanceAccounts[company]; the window shows ActiveCompany's copy. |  |
 
 ## Transitions
 
@@ -50,7 +50,7 @@ stateDiagram-v2
 | 5 | Tracking | sample | `count < 120` | Tracking | Ring not full: append. | `count += 1` |  | [`GELDMENU.PAS:1011`](../../../../src/main/GELDMENU.PAS#L1011) |
 | 6 | Tracking | sample | `count >= 120` | Tracking | Ring full: overwrite the oldest sample. | `first = (first + 1) % 120` |  | [`GELDMENU.PAS:1013`](../../../../src/main/GELDMENU.PAS#L1013) |
 | 7 | LAN tracking (experimental) | sample | `count < 120` | LAN tracking (experimental) | Samples are taken the same way in LAN games. | `count += 1` |  | [`GELDMENU.PAS:1011`](../../../../src/main/GELDMENU.PAS#L1011) |
-| 8 | any state | new-game |  | Tracking | New game clears both years (and LanFinanceAccounts in MULTIPLAYER). | `current = 0`<br>`previous = 0` |  | [`GELDMENU.PAS:1088`](../../../../src/main/GELDMENU.PAS#L1088) |
+| 8 | any state | new-game |  | Tracking | New game clears both years (and LanFinanceAccounts in PLUS). | `current = 0`<br>`previous = 0` |  | [`GELDMENU.PAS:1088`](../../../../src/main/GELDMENU.PAS#L1088) |
 
 ## Events
 
@@ -71,7 +71,7 @@ stateDiagram-v2
 | `count` | output | int | 0 | 0..120 | Count of a history ring buffer; grows to 120 then First advances. |
 | `first` | output | int | 0 | 0..119 | First index of the history ring buffer. |
 | `visible` | input | bool | 0 | 0..1 | Finance window height > 0: totals are redrawn after changes. |
-| `lanMatch` | input | bool | 0 | 0..1 | MULTIPLAYER builds only: per-company LanFinanceAccounts replace the window rows. |
+| `lanMatch` | input | bool | 0 | 0..1 | PLUS builds only: per-company LanFinanceAccounts replace the window rows. |
 
 ## Sources
 

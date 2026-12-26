@@ -274,6 +274,6 @@
   "notes": [
     "When the random offers miss on a selector-22 lot, the bankrupt rival's objects are not cleared: the clear runs only on the no-rival-can-pay branch (AUKTION.PAS:413). Whether that leaves an ownerless resort in play is not established.",
     "The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.",
-    "Win16 ends the offer loop with Attempt := 100; HD_WIN32 (experimental) uses Break."
+    "Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break."
   ]
 }

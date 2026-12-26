@@ -58,7 +58,7 @@ stateDiagram-v2
 | `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:321) and the AI (BAUEN.PAS:1248). |
 | `loan_limit` | input | int | 1000000 | 0.. | MAP.FinanceTerms.LoanLimit: the largest total loan the bank grants. |
 | `charge_factor` | input | int | 5 | 0.. | MAP.FinanceTerms.LoanChargeFactor used in the interest formula. |
-| `is_ai` | input | bool | 0 |  | The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental MULTIPLAYER build). |
+| `is_ai` | input | bool | 0 |  | The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental PLUS build). |
 | `difficulty` | input | int | 0 | 0..2 | DATEN.EconomyDifficulty. Values 1 and 2 hand AI companies back a sixth or a third of every debit. |
 | `finance_frozen` | input | bool | 0 |  | DATEN.EndingFinanceColorState[0] <> 0: the game is ending, AdjustActorBalance does nothing and GetActorBalance reports 100000000. |
 | `balance` | output | int | 50000 |  | Balances[Actor]: the company's cash, shown in the info bar for the active company. |
@@ -81,4 +81,4 @@ stateDiagram-v2
 - AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:149); the simulator does not model the saturation.
 - The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:166) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.
 - While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:144), and GetActorBalance reports 100000000 so repayment always passes the cash check.
-- Retail uses Actor > 1 for the AI test; the experimental MULTIPLAYER build uses not IsHumanCompany(Actor).
+- Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor).

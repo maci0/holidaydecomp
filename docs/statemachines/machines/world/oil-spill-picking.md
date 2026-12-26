@@ -120,5 +120,5 @@ stateDiagram-v2
 
 ## Notes
 
-- Win16 forces AttemptIndex to 1000 on a qualifying sample. HD_WIN32 breaks explicitly after the walk. Both apply the area effect at the final walk coordinate or the last sampled coordinate if the search fails.
+- Win16 forces AttemptIndex to 1000 on a qualifying sample. WIN32 breaks explicitly after the walk. Both apply the area effect at the final walk coordinate or the last sampled coordinate if the search fails.
 - Cleanup scans actor slots up to the high-water mark for kinds 43, 44, and 45 and clears their primary tile state. The model abstracts terrain reads, random draws, and property value as inputs.

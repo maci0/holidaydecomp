@@ -67,7 +67,7 @@
   ],
   "notes": [
     "Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the English build (SCHLUSS.PAS:764-769). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:695-697).",
-    "Experimental: HD_WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:892). FREE_DATA uses AVIPlaybackFinished in Timer1Timer.",
+    "Experimental: WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:892). WIN32 uses AVIPlaybackFinished in Timer1Timer.",
     "High score window closing is handled in HIGHSCOR.PAS, outside this slice, so high-scores has no modelled exit.",
     "SCHLUSS.PAS also holds the region, child and placement linked lists (CreateRegion, MergeRegions, AddPlacementNode and their save/load). Those are data structures with no state variable and are not part of this machine."
   ]

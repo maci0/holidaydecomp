@@ -10,7 +10,7 @@ from rebrew.formats import dfm
 
 from prepare_build_inputs import ROOT, RESOURCES, forms_with_icon, icon_resources, stage_data, stage_runtime, write_resources
 
-ICON = 'free-data-icon.json'
+ICON = 'plus-icon.json'
 ORIGINAL_ICON = 'icon.json'
 # The wood beside the row of icons and, for LAN games, the network keys, at interface scale 1 and 2.
 PICTURES = {'plus': ('WOOD1', 'WOOD2', 'KEYS1', 'KEYS2')}

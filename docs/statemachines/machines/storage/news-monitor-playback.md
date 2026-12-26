@@ -149,4 +149,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The insertion slot is sampled from the source scan. The index-25 branch shifts entries even when slot 25 is empty, so the model preserves the observed scan result as an input. Media-open, timing and completion cues model successful device operations. Mouse and keyboard browse differ: only the keyboard paths stop playing video first. The main animation callback calls the playback updater while the form is visible. FREE_DATA uses AVIPlaybackFinished for the video completion test.
+- The insertion slot is sampled from the source scan. The index-25 branch shifts entries even when slot 25 is empty, so the model preserves the observed scan result as an input. Media-open, timing and completion cues model successful device operations. Mouse and keyboard browse differ: only the keyboard paths stop playing video first. The main animation callback calls the playback updater while the form is visible. WIN32 uses AVIPlaybackFinished for the video completion test.

@@ -113,6 +113,6 @@ stateDiagram-v2
 ## Notes
 
 - Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1576); German retail handles only toggles 1 to 6.
-- Experimental: under MULTIPLAYER a LAN match replaces the load dialog with a .lan open dialog (START.PAS:563-587) and Start calls InitializeLanCompanies; those paths are not modelled.
+- Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:563-587) and Start calls InitializeLanCompanies; those paths are not modelled.
 - TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:381, START.PAS:1054).
 - Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254).

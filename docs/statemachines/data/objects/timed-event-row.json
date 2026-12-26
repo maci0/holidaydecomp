@@ -105,7 +105,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Experimental MULTIPLAYER build only: LanMatch is set and AdvanceTimedEvents returns at once. Always 0 in retail."
+      "doc": "Experimental PLUS build only: LanMatch is set and AdvanceTimedEvents returns at once. Always 0 in retail."
     }
   ],
   "events": [

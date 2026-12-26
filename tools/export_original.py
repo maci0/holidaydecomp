@@ -34,7 +34,7 @@ INCLUDED = (
     "docs/game-model.md", "docs/data-ownership.md", "docs/calling-convention.md", "docs/codegen-patterns.md",
     "docs/codegen-walls.md", "docs/findings.md", "docs/evidence",
 )
-EXCLUDED = {"src/data/free-data-icon.json"}
+EXCLUDED = {"src/data/plus-icon.json"}
 LINE_LIMIT = 120
 PASCAL = {".PAS", ".DPR", ".INC"}
 FEATURE_TEXT = re.compile(r"\b(?:PLUS|WIN32|HD|HD_WIN32|LAN|MULTIPLAYER|FREE_DATA|FREE_TERRAIN_PASS|BILINGUAL|FILM_END_CHECK)\b|(?i:multiplayer|bilingual|free[-_ ]data)")

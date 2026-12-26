@@ -53,7 +53,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Experimental MULTIPLAYER build with a LAN match in progress.",
+      "doc": "Experimental PLUS build with a LAN match in progress.",
       "min": 0,
       "max": 1
     },

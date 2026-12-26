@@ -119,7 +119,7 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `action` | input | int | 0 | 0..8 | Action index supplied by a visible information-box button. |
 | `retailAuctionIdle` | input | bool | 1 | 0..1 | The building auction event has zero elapsed ticks. |
-| `lanMatch` | input | bool | 0 | 0..1 | Experimental MULTIPLAYER build with a LAN match in progress. |
+| `lanMatch` | input | bool | 0 | 0..1 | Experimental PLUS build with a LAN match in progress. |
 | `lanGuest` | input | bool | 0 | 0..1 | The local player is the guest in an experimental LAN match. |
 
 ## Sources

@@ -57,7 +57,7 @@
   },
   {
     "term": "Conditional compilation",
-    "meaning": "A Pascal directive such as IFDEF that selects code for an edition or build, such as ENGLISH or MULTIPLAYER."
+    "meaning": "A Pascal directive such as IFDEF that selects code for an edition or build, such as ENGLISH or PLUS."
   },
   {
     "term": "Actor",

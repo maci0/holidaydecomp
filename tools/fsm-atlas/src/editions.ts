@@ -101,7 +101,7 @@ export function retailCoverage(
 export function retailGlossary(terms: Term[]): Term[] {
   return terms.filter(({ term }) => !/\b(?:LAN|HD)\b/.test(term)).map((entry) => ({
     ...entry,
-    meaning: entry.meaning.replace("such as ENGLISH or MULTIPLAYER", "such as ENGLISH"),
+    meaning: entry.meaning.replace("such as ENGLISH or PLUS", "such as ENGLISH"),
   }));
 }
 

@@ -101,4 +101,4 @@ stateDiagram-v2
 ## Notes
 
 - This is a map of the parts below it. Parts can be active at the same time in the game; the map follows one at a time.
-- Retail editions: German and English. TIMEEVNT is English-only and the SABOTAGE map tools are German-only; HD, HD_WIN32 and MULTIPLAYER branches belong to the experimental builds.
+- Retail editions: German and English. TIMEEVNT is English-only and the SABOTAGE map tools are German-only; WIN32 and PLUS branches belong to the experimental builds.

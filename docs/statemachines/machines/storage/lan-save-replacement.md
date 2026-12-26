@@ -92,4 +92,4 @@ stateDiagram-v2
 
 ## Notes
 
-- This is conditional MULTIPLAYER source. The temporary path cleanup executes in the finally block even after a successful move. The model groups write failures at the call boundary.
+- This is conditional PLUS source. The temporary path cleanup executes in the finally block even after a successful move. The model groups write failures at the call boundary.

@@ -61,7 +61,7 @@ def test_export_is_clean(tmp_path):
     units = {path.stem for path in (tree / "src/main").glob("*.PAS")}
     assert {"SCHIRM", "MAP", "GFX"} <= units
     assert not units & {"HDVIEW", "SPANDATA", "LANGAME", "LANCHAT", "FRAMES", "HDKEYS"}
-    assert not (tree / "src/data/free-data-icon.json").exists()
+    assert not (tree / "src/data/plus-icon.json").exists()
     with pytest.raises(SystemExit, match="not empty"):
         export(tree)
 

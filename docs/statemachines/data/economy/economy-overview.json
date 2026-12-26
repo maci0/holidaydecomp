@@ -158,6 +158,6 @@
   ],
   "notes": [
     "A map of the parts below it. The accounting tick, an open auction and the finance window can all be active in the game at once; the map follows one at a time.",
-    "Retail means the Win16 MAIN (German) and ENGLISH editions. Code under {$IFDEF MULTIPLAYER} or {$IFDEF HD_WIN32} belongs to the experimental LAN and Win32 builds of this reconstruction and is not part of either retail EXE."
+    "Retail means the Win16 MAIN (German) and ENGLISH editions. Code under {$IFDEF PLUS} or {$IFDEF WIN32} belongs to the experimental Plus and Win32 builds of this reconstruction and is not part of either retail EXE."
   ]
 }

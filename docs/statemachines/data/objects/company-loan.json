@@ -64,7 +64,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental MULTIPLAYER build)."
+      "doc": "The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental PLUS build)."
     },
     {
       "name": "difficulty",
@@ -213,6 +213,6 @@
     "AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:149); the simulator does not model the saturation.",
     "The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:166) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.",
     "While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:144), and GetActorBalance reports 100000000 so repayment always passes the cash check.",
-    "Retail uses Actor > 1 for the AI test; the experimental MULTIPLAYER build uses not IsHumanCompany(Actor)."
+    "Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor)."
   ]
 }

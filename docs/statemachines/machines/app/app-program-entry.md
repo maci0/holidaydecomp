@@ -66,7 +66,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
-| `win32` | input | bool | 0 |  | 1 for the experimental HD_WIN32 build (named mutex), 0 for the retail Win16 German or English build (module usage count). |
+| `win32` | input | bool | 0 |  | 1 for the experimental WIN32 build (named mutex), 0 for the retail Win16 German or English build (module usage count). |
 | `other_copy` | input | bool | 0 |  | 1 when Holiday Island is already running: GetModuleUsage > 1 in retail, or the mutex already exists (or could not be created) in Win32. |
 | `forms_created` | output | int | 0 | 0..18 | Number of Application.CreateForm calls completed; the background form THintergrund is the first and becomes the main form. |
 
@@ -79,5 +79,5 @@ stateDiagram-v2
 ## Notes
 
 - Retail: German builds use the second uses list (HOLIDAY.DPR:14) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:72 and restores it at HOLIDAY.DPR:120.
-- Experimental: HD_WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:58-61). BILINGUAL copies Application.Title into every form caption (HOLIDAY.DPR:105). MULTIPLAYER calls LANGAME.StopLanGame in the finally block.
+- Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:58-61). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:105) and calls LANGAME.StopLanGame in the finally block.
 - The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window.

@@ -129,7 +129,7 @@
       "init": 0,
       "min": 0,
       "max": 1,
-      "doc": "MULTIPLAYER builds only: a LAN match is running."
+      "doc": "PLUS builds only: a LAN match is running."
     }
   ],
   "events": [
@@ -217,7 +217,7 @@
       "to": "idle",
       "event": "schedule",
       "guard": "lanMatch != 0",
-      "doc": "MULTIPLAYER (experimental): auctions are skipped in a LAN match.",
+      "doc": "PLUS (experimental): auctions are skipped in a LAN match.",
       "src": "AUKTION.PAS:270"
     },
     {
@@ -389,7 +389,7 @@
   "notes": [
     "The pass and close-box buttons call ResolveAuctionWithComputerBid on mouse-down and CloseAuctionWindow on mouse-up, so the lot can go to a rival even if the player releases outside the button.",
     "Timer1Timer always calls SettleWinningAuctionBid; Timer1.Tag only decides whether CloseAuctionWindow runs first. CloseAuctionWindow never disables Timer1, and FormKeyDown does not check Timer1.Enabled (knopfimageMouseDown does). By source reading, Escape during the hammer delay resolves to a rival and then settles again when Timer1 fires; not observed in a run.",
-    "ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, HD_WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.",
+    "ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.",
     "Bid window scaling under {$IFDEF HD} is experimental only."
   ],
   "findings": [

@@ -178,7 +178,7 @@ stateDiagram-v2
 | `quitBusy` | input | bool | 0 | 0..1 | QuitInProgress already blocks a duplicate quit request. |
 | `english` | input | bool | 0 | 0..1 | Select the English retail conditional branches. |
 | `scenario` | input | int | 0 |  | Scenario index tested by the English F2 branch. |
-| `lanMatch` | input | bool | 0 | 0..1 | Select the LAN-match path of the experimental MULTIPLAYER build. |
+| `lanMatch` | input | bool | 0 | 0..1 | Select the LAN-match path of the experimental PLUS build. |
 | `modeIndex` | output | int | 0 | 0..22 | MainMenuItemIndex assigned before dispatching the mode toggle. |
 | `keyResult` | output | int | 0 | 0..255 | Modified key result. Alt+F4 writes the sentinel 255. |
 | `balanceChange` | output | int | 0 |  | Cumulative balance credited by the triple-modifier G shortcut. |
@@ -193,5 +193,5 @@ stateDiagram-v2
 ## Notes
 
 - Key events group aliases; numpad direction keys share the directional pan events. DATEN.FacingRotationTables controls next and previous orientation.
-- The experimental MULTIPLAYER branch blocks the balance shortcut in LAN matches. The non-English build also exposes two timer-interval adjustments under the triple modifier combination.
+- The experimental PLUS branch blocks the balance shortcut in LAN matches. The non-English build also exposes two timer-interval adjustments under the triple modifier combination.
 - HD builds show or hide the performance display on Ctrl+F8.

@@ -58,7 +58,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | No auction | schedule | `lanMatch != 0` | No auction | MULTIPLAYER (experimental): auctions are skipped in a LAN match. |  |  | [`AUKTION.PAS:270`](../../../../src/main/AUKTION.PAS#L270) |
+| 0 | No auction | schedule | `lanMatch != 0` | No auction | PLUS (experimental): auctions are skipped in a LAN match. |  |  | [`AUKTION.PAS:270`](../../../../src/main/AUKTION.PAS#L270) |
 | 1 | No auction | schedule | `lanMatch == 0` | Waiting for news | Start price and selector stored; Timer2 enabled. |  | `ScheduleAuction` | [`AUKTION.PAS:275`](../../../../src/main/AUKTION.PAS#L275) |
 | 2 | Waiting for news | timer2 | `speechOpen != 0` | Waiting for news | The news speech is still open; keep waiting. |  |  | [`AUKTION.PAS:613`](../../../../src/main/AUKTION.PAS#L613) |
 | 3 | Waiting for news | timer2 | `speechOpen == 0` | Begin auction | Speech done: Timer2 stops and BeginAuction runs. |  | `BeginAuction` | [`AUKTION.PAS:616`](../../../../src/main/AUKTION.PAS#L616) |
@@ -96,7 +96,7 @@ stateDiagram-v2
 | `startButton` | input | bool | 0 | 0..1 | DATEN.GameFeatureFlags[3]: the window opens idle and needs the start button before rivals bid. |
 | `active` | output | bool | 0 | 0..1 | Auction.Active: bidding runs and Timer3 animates it. |
 | `closedTag` | output | bool | 1 | 0..1 | Timer1.Tag: 0 while the window is open, 1 after CloseAuctionWindow. |
-| `lanMatch` | input | bool | 0 | 0..1 | MULTIPLAYER builds only: a LAN match is running. |
+| `lanMatch` | input | bool | 0 | 0..1 | PLUS builds only: a LAN match is running. |
 
 ## Sources
 
@@ -130,5 +130,5 @@ Differences between the shipped program and the recovered Pascal source.
 
 - The pass and close-box buttons call ResolveAuctionWithComputerBid on mouse-down and CloseAuctionWindow on mouse-up, so the lot can go to a rival even if the player releases outside the button.
 - Timer1Timer always calls SettleWinningAuctionBid; Timer1.Tag only decides whether CloseAuctionWindow runs first. CloseAuctionWindow never disables Timer1, and FormKeyDown does not check Timer1.Enabled (knopfimageMouseDown does). By source reading, Escape during the hammer delay resolves to a rival and then settles again when Timer1 fires; not observed in a run.
-- ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, HD_WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.
+- ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.
 - Bid window scaling under {$IFDEF HD} is experimental only.

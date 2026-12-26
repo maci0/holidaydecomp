@@ -85,4 +85,4 @@ stateDiagram-v2
 ## Notes
 
 - Map facing can also change elsewhere. The facing input represents the current value when the compass reopens; the selected facing output tracks the displayed choice.
-- HD adds panel raising and HD_WIN32 changes how the collapse button clears the main compass toggle.
+- PLUS adds panel raising and WIN32 changes how the collapse button clears the main compass toggle.

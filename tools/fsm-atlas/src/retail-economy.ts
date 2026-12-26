@@ -25,7 +25,7 @@ export function retail(m: Machine): Machine | null {
       reviseNote("Retail means the Win16", "The original Win16 releases are MAIN (German) and ENGLISH.");
       break;
     case "accounting-month-phases":
-      reviseNote("In MULTIPLAYER builds", "Finance bookings in this phase schedule apply to owner 1.");
+      reviseNote("In PLUS builds", "Finance bookings in this phase schedule apply to owner 1.");
       break;
     case "accounting-annual-rollover": {
       const playerOwned = m.variables.find((variable) => variable.name === "ownedByPlayer");

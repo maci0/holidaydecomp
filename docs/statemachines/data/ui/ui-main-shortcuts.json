@@ -70,7 +70,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Select the LAN-match path of the experimental MULTIPLAYER build.",
+      "doc": "Select the LAN-match path of the experimental PLUS build.",
       "min": 0,
       "max": 1
     },
@@ -884,7 +884,7 @@
   ],
   "notes": [
     "Key events group aliases; numpad direction keys share the directional pan events. DATEN.FacingRotationTables controls next and previous orientation.",
-    "The experimental MULTIPLAYER branch blocks the balance shortcut in LAN matches. The non-English build also exposes two timer-interval adjustments under the triple modifier combination.",
+    "The experimental PLUS branch blocks the balance shortcut in LAN matches. The non-English build also exposes two timer-interval adjustments under the triple modifier combination.",
     "HD builds show or hide the performance display on Ctrl+F8."
   ]
 }

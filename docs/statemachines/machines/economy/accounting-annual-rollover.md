@@ -78,7 +78,7 @@ stateDiagram-v2
 | `difficulty` | input | int | 0 | 0 = easy, 1 = normal, 2 = hard | DATEN.EconomyDifficulty: 0 easy, 1 normal, 2 hard. |
 | `loanLimit` | output | int | 0 |  | MAP.FinanceTerms.LoanLimit: how far net worth may fall below zero before bankruptcy. |
 | `renovationDue` | input | bool | 0 | 0..1 | 1 when a visited building's owner has a renovation period > 0 that divides the calendar year. |
-| `ownedByPlayer` | input | bool | 0 | 0..1 | 1 when the building belongs to owner 1 (retail) or a human company (MULTIPLAYER). |
+| `ownedByPlayer` | input | bool | 0 | 0..1 | 1 when the building belongs to owner 1 (retail) or a human company (PLUS). |
 | `condition` | output | int | 64 | 0..127 | Building Condition byte; a renovation resets it to 127. |
 
 ## Sources
@@ -97,5 +97,5 @@ Differences between the shipped program and the recovered Pascal source.
 
 ## Notes
 
-- Rival buildings get Condition 127 without paying: only the player's (or, in MULTIPLAYER, any human company's) balance is charged.
-- The renovation period table is indexed by owner id; Win16 reaches it through PadData1200_00CA, HD_WIN32 through RenovationPeriods. The period values come from the cycle tables the finance window steps through (finance-actions).
+- Rival buildings get Condition 127 without paying: only the player's (or, in PLUS, any human company's) balance is charged.
+- The renovation period table is indexed by owner id; Win16 reaches it through PadData1200_00CA, WIN32 through RenovationPeriods. The period values come from the cycle tables the finance window steps through (finance-actions).

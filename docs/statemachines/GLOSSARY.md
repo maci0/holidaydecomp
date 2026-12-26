@@ -11,7 +11,7 @@ Terms used in the game and its source.
 | Active company | The company whose finances and construction choices are shown in the local interface. |
 | Actor | A company taking actions such as building or paying costs, or a moving simulation object in animation and event code. |
 | Choice state | A decision point that takes the first eligible outgoing transition immediately. |
-| Conditional compilation | A Pascal directive such as IFDEF that selects code for an edition or build, such as ENGLISH or MULTIPLAYER. |
+| Conditional compilation | A Pascal directive such as IFDEF that selects code for an edition or build, such as ENGLISH or PLUS. |
 | Dispatcher | Code that selects which handler to run based on a mode, event or phase. |
 | Event | A stimulus such as a click, timer tick or incoming message that the model can respond to. |
 | Form | A Delphi window or dialog with controls and event handlers. |

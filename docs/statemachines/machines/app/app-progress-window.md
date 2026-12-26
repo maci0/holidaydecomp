@@ -77,4 +77,4 @@ stateDiagram-v2
 ## Notes
 
 - LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:61-70): a missing WasNun.txt leaves the table entries unset.
-- Retail draws the percent bar through PMenuControlDispatchView; experimental HD_WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:140-147).
+- Retail draws the percent bar through PMenuControlDispatchView; experimental WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:140-147).

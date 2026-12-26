@@ -89,7 +89,7 @@ stateDiagram-v2
 | `disasters_enabled` | input | bool | 1 |  | GameFeatureFlags[5]: disasters are switched on for this game. A kind 2 row that wins its roll without it is consumed silently. |
 | `elapsed` | output | int | 0 | 0.. | Row field ElapsedTicks: 0 while waiting, then the ticks since the event started. |
 | `completion_tick` | input | int | 10 | 1.. | Row field CompletionTick: the elapsed tick at which the end action runs. |
-| `lan_match` | input | bool | 0 |  | Experimental MULTIPLAYER build only: LanMatch is set and AdvanceTimedEvents returns at once. Always 0 in retail. |
+| `lan_match` | input | bool | 0 |  | Experimental PLUS build only: LanMatch is set and AdvanceTimedEvents returns at once. Always 0 in retail. |
 
 ## Sources
 

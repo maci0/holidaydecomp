@@ -74,4 +74,4 @@ stateDiagram-v2
 
 ## Notes
 
-- HOLIDAY.DPR includes SPANDATA under HD_WIN32. The retail data segment supplies adjacent chunks directly. The adjacency input aggregates the three checks in their source order.
+- HOLIDAY.DPR includes SPANDATA under WIN32. The retail data segment supplies adjacent chunks directly. The adjacency input aggregates the three checks in their source order.

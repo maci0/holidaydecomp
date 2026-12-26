@@ -70,7 +70,7 @@
       "init": 0,
       "min": 0,
       "max": 1,
-      "doc": "1 when the building belongs to owner 1 (retail) or a human company (MULTIPLAYER)."
+      "doc": "1 when the building belongs to owner 1 (retail) or a human company (PLUS)."
     },
     {
       "name": "condition",
@@ -229,8 +229,8 @@
     }
   ],
   "notes": [
-    "Rival buildings get Condition 127 without paying: only the player's (or, in MULTIPLAYER, any human company's) balance is charged.",
-    "The renovation period table is indexed by owner id; Win16 reaches it through PadData1200_00CA, HD_WIN32 through RenovationPeriods. The period values come from the cycle tables the finance window steps through (finance-actions)."
+    "Rival buildings get Condition 127 without paying: only the player's (or, in PLUS, any human company's) balance is charged.",
+    "The renovation period table is indexed by owner id; Win16 reaches it through PadData1200_00CA, WIN32 through RenovationPeriods. The period values come from the cycle tables the finance window steps through (finance-actions)."
   ],
   "findings": [
     "Rival resorts renovate for free at the new year (ABRECHNE.PAS:1995 charges only the player)."

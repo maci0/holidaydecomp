@@ -47,7 +47,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Tick 100 | automatic | `lanMatch != 0` | Phase done | MULTIPLAYER (experimental): a LAN match skips the phase. |  |  | [`ABRECHNE.PAS:1861`](../../../../src/main/ABRECHNE.PAS#L1861) |
+| 0 | Tick 100 | automatic | `lanMatch != 0` | Phase done | PLUS (experimental): a LAN match skips the phase. |  |  | [`ABRECHNE.PAS:1861`](../../../../src/main/ABRECHNE.PAS#L1861) |
 | 1 | Tick 100 | automatic | `lanMatch == 0` | Scan rivals | Retail path. |  |  | [`ABRECHNE.PAS:1867`](../../../../src/main/ABRECHNE.PAS#L1867) |
 | 2 | Scan rivals | next-rival | `rivalBroke != 0 && issued == 0` | Scan rivals | A newly broke rival: a liquidation timed event is armed with price PropertyValue div 5 * 3 + 1000; it later opens auction selector 22. | `issued = 1` | `ArmTimedEvent` | [`ABRECHNE.PAS:1870`](../../../../src/main/ABRECHNE.PAS#L1870) |
 | 3 | Scan rivals | next-rival | `!(rivalBroke != 0 && issued == 0)` | Scan rivals | Rival solvent or already handled. |  |  | [`ABRECHNE.PAS:1868`](../../../../src/main/ABRECHNE.PAS#L1868) |
@@ -75,7 +75,7 @@ stateDiagram-v2
 | `ev12` | input | bool | 1 | 0..1 | TimedEventTablePtr^[12].StartThreshold = 1: the 100000 milestone is still pending. |
 | `ev16` | input | bool | 1 | 0..1 | TimedEventTablePtr^[16].StartThreshold = 1: the 1000000 milestone is still pending. |
 | `ev18` | input | bool | 1 | 0..1 | TimedEventTablePtr^[18].StartThreshold = 1: the 10000000 milestone is still pending. |
-| `lanMatch` | input | bool | 0 | 0..1 | MULTIPLAYER builds only: a LAN match is running. |
+| `lanMatch` | input | bool | 0 | 0..1 | PLUS builds only: a LAN match is running. |
 
 ## Sources
 

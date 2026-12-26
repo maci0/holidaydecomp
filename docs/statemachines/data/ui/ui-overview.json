@@ -345,6 +345,6 @@
   ],
   "notes": [
     "This graph is a navigation index. Returning to the main map in a local panel depends on the child lifecycle. MIDI, bitmap controls and shared text are callable subsystems exposed as source dispatch points.",
-    "Retail English branches use ENGLISH. MULTIPLAYER and HD paths are conditional experimental functionality."
+    "Retail English branches use ENGLISH. PLUS paths are conditional experimental functionality."
   ]
 }

@@ -82,5 +82,5 @@ stateDiagram-v2
 
 ## Notes
 
-- This model covers retail handlers. The experimental MULTIPLAYER code adds ownership checks and sends guest building actions to the host. Locate remains local.
+- This model covers retail handlers. The experimental PLUS code adds ownership checks and sends guest building actions to the host. Locate remains local.
 - Table construction, scrolling and row hit tests provide the selection and mode inputs.
