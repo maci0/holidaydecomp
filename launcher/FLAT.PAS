@@ -33,6 +33,9 @@ const
   FieldHigh = 38;
 
   WM_SHOW_ = WM_USER + 10;
+  WM_MOUSELEAVE = $02A3;
+
+function InkToColorRef(Ink: TInk): TColorRef;
 
 type
   TStyle = (tsTitle, tsValue, tsTab, tsButton, tsSection, tsText, tsStrong, tsSmall);
@@ -212,7 +215,7 @@ type
     procedure SetFocus_(Item: TItem);
     procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
     procedure WMEraseBkgnd(var Msg: TMessage); message WM_ERASEBKGND;
-    procedure WMMouseLeave(var Msg: TMessage); message $02A3;
+    procedure WMMouseLeave(var Msg: TMessage); message WM_MOUSELEAVE;
     procedure WMActivate(var Msg: TWMActivate); message WM_ACTIVATE;
     procedure WMCancelMode(var Msg: TMessage); message WM_CANCELMODE;
     procedure WMLButtonUp(var Msg: TWMLButtonUp); message WM_LBUTTONUP;
@@ -396,11 +399,19 @@ begin
   StubShellNext := 0;
 end;
 
+function InkToColorRef(Ink: TInk): TColorRef;
+begin
+  Result := (Ink and $FF) shl 16 or (Ink and $FF00) or (Ink shr 16);
+end;
+
 function MixPixel(Under, Ink: TInk; Level: LongWord): TInk;
+const
+  RedBlueMask = $FF00FF;
+  GreenMask = $FF00;
 begin
   Inc(Level, Level shr 7);
-  Result := (((Ink and $FF00FF - Under and $FF00FF) * Level) shr 8 + Under and $FF00FF) and $FF00FF or
-    (((Ink and $FF00 - Under and $FF00) * Level) shr 8 + Under and $FF00) and $FF00;
+  Result := (((Ink and RedBlueMask - Under and RedBlueMask) * Level) shr 8 + Under and RedBlueMask) and RedBlueMask or
+    (((Ink and GreenMask - Under and GreenMask) * Level) shr 8 + Under and GreenMask) and GreenMask;
 end;
 
 procedure BuildCorner(var Stamp_: TCornerStamp; Radius: Double; Border: Integer);
@@ -423,7 +434,7 @@ begin
     Pen.Clear;
     Pen.Turn := NoTurn;
     Pen.Box(0, 0, Size, Size, Rad);
-    Pen.Draw(Scratch, $FFFFFF);
+    Pen.Draw(Scratch, ikFoam);
     for Y := 0 to Band - 1 do
       for X := 0 to Band - 1 do Stamp_.Outer[Y * Band + X] := Scratch.Inks^[Y * Band + X] and $FF;
     if Border > 0 then
@@ -433,7 +444,7 @@ begin
       Pen.Turn := NoTurn;
       if Rad - Border > 0 then Pen.Box(Border, Border, Size - 2 * Border, Size - 2 * Border, Rad - Border)
       else Pen.Box(Border, Border, Size - 2 * Border, Size - 2 * Border, 0);
-      Pen.Draw(Scratch, $FFFFFF);
+      Pen.Draw(Scratch, ikFoam);
       for Y := 0 to Band - 1 do
         for X := 0 to Band - 1 do Stamp_.Inner[Y * Band + X] := Scratch.Inks^[Y * Band + X] and $FF;
     end;
@@ -455,7 +466,7 @@ begin
   Scratch := TSheet.CreateRaw(W, H);
   try
     Scratch.Fill(Rect(0, 0, W, H), 0);
-    Pen.Draw(Scratch, $FFFFFF);
+    Pen.Draw(Scratch, ikFoam);
     for Y := 0 to H - 1 do
       for X := 0 to W - 1 do Mask.Levels[Y * W + X] := Scratch.Inks^[Y * W + X] and $FF;
   finally
@@ -728,7 +739,7 @@ begin
   Font := SelectObject(Sheet.DC, OtherFont(Size, Face <> Faces[fcText]));
   SetBkMode(Sheet.DC, TRANSPARENT);
   SetTextAlign(Sheet.DC, TA_BASELINE);
-  SetTextColor(Sheet.DC, (Ink and $FF) shl 16 or Ink and $FF00 or Ink shr 16);
+  SetTextColor(Sheet.DC, InkToColorRef(Ink));
   ExtTextOut(Sheet.DC, Round(X), Base, ETO_CLIPPED, @Sheet.Clip, PChar(Text), Length(Text), nil);
   GdiFlush;
   SelectObject(Sheet.DC, Font);

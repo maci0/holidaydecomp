@@ -158,6 +158,14 @@ begin
   Result := inet_ntoa(TInAddr(Address));
 end;
 
+const
+  LoopbackFirstOctet = 127;
+  HostOffsetOne = $01000000;
+  ApipaPrefixLE = $FEA9;
+  BroadcastMask = $FFFFFFFF;
+  Ipv4SubnetMask = $FFFFFF;
+  WinsockVersion11 = $0101;
+
 { The networks this computer is attached to, without loopback, disconnected, or deleted interfaces. }
 function Networks: TNetworks;
 const
@@ -191,7 +199,7 @@ begin
     for I := 0 to Integer(Table^.Count) - 1 do
     begin
       if (Row^.State and (MIB_IPADDR_DISCONNECTED or MIB_IPADDR_DELETED) = 0) and
-        (Row^.Address and $FF <> 127) and (Row^.Address <> 0) then
+        (Row^.Address and $FF <> LoopbackFirstOctet) and (Row^.Address <> 0) then
       begin
         SetLength(Result, Length(Result) + 1);
         Result[High(Result)].Address := Row^.Address;
@@ -207,13 +215,13 @@ end;
 { This computer has the network's first address, usually because it made the network: Docker, a virtual machine, a hotspot. }
 function IsOwn(const Network: TNetwork): Boolean;
 begin
-  Result := Network.Address and not Network.Mask = $01000000;
+  Result := Network.Address and not Network.Mask = HostOffsetOne;
 end;
 
 { 169.254.0.0/16 link-local APIPA addresses assigned when DHCP fails. }
 function IsApipa(Address: DWORD): Boolean;
 begin
-  Result := (Address and $FFFF) = $FEA9;
+  Result := (Address and $FFFF) = ApipaPrefixLE;
 end;
 
 { 10.x, 172.16.x to 172.31.x and 192.168.x. Other addresses can belong to strangers. }
@@ -345,7 +353,7 @@ begin
   FListener := INVALID_SOCKET;
   FPeer := INVALID_SOCKET;
   FFinder := INVALID_SOCKET;
-  FError := WSAStartup($0101, Data);
+  FError := WSAStartup(WinsockVersion11, Data);
   FFinderTried := GetTickCount - FinderInterval;
 end;
 
@@ -805,7 +813,7 @@ var
   I: Integer;
 begin
   for I := 0 to High(List) do
-    if (List[I].Mask <> 0) and (List[I].Mask <> $FFFFFFFF) then
+    if (List[I].Mask <> 0) and (List[I].Mask <> BroadcastMask) then
       Tell(Socket, List[I].Address or not List[I].Mask, Text);
 end;
 
@@ -898,9 +906,9 @@ begin
   begin
     with FNetworks[FNext div 256] do
     begin
-      Target := (Address and $FFFFFF) or (DWORD(FNext mod 256) shl 24);
+      Target := (Address and Ipv4SubnetMask) or (DWORD(FNext mod 256) shl 24);
       if (Target <> Address) and ((Target xor Address) and Mask = 0) and (Target and not Mask <> 0) and
-        (Target or Mask <> $FFFFFFFF) then
+        (Target or Mask <> BroadcastMask) then
       begin
         if not Tell(FFinder, Target, Question) then Exit;
         Inc(Sent);

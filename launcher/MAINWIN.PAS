@@ -351,7 +351,7 @@ begin
   Run(Opening);
   Font.Name := LoadFont;
   if Font.Name = '' then Font.Name := 'Tahoma';
-  Font.Color := TColor(ikInk and $FF shl 16 or ikInk and $FF00 or ikInk shr 16);
+  Font.Color := TColor(InkToColorRef(ikInk));
   CreateControls;
   FPlayShown := True;
   FLanShown := True;
@@ -480,9 +480,9 @@ begin
   try
     @SetAttribute := GetProcAddress(Lib, 'DwmSetWindowAttribute');
     if not Assigned(SetAttribute) then Exit;
-    Color := RGB($FF, $F1, $D2);
+    Color := InkToColorRef(ikSand);
     SetAttribute(Handle, DWMWA_CAPTION_COLOR, @Color, SizeOf(Color));
-    Color := RGB($05, $20, $2B);
+    Color := InkToColorRef(ikInk);
     SetAttribute(Handle, DWMWA_TEXT_COLOR, @Color, SizeOf(Color));
   finally
     FreeLibrary(Lib);
@@ -739,19 +739,24 @@ end;
 
 const
   ZeroKey: TKey128 = (A: 0; B: 0; C: 0; D: 0);
+  KeySeedA = $811C9DC5;
+  KeySeedB = $9E3779B9;
+  KeySeedC = $85EBCA6B;
+  KeySeedD = $C2B2AE35;
+  DragQueryFileCount = $FFFFFFFF;
 
 procedure KeyInit(out K: TKey128);
 begin
-  K.A := $811C9DC5;
-  K.B := $9E3779B9;
-  K.C := $85EBCA6B;
-  K.D := $C2B2AE35;
+  K.A := KeySeedA;
+  K.B := KeySeedB;
+  K.C := KeySeedC;
+  K.D := KeySeedD;
 end;
 
 procedure KeyInt(var K: TKey128; V: Integer);
 begin
   K.A := (K.A xor Cardinal(V)) * 16777619;
-  K.B := (K.B xor (Cardinal(V) + $9E3779B9)) * 2246822519;
+  K.B := (K.B xor (Cardinal(V) + KeySeedB)) * 2246822519;
   K.C := (K.C xor K.A) * 3266489917;
   K.D := (K.D xor K.B) * 668265263;
 end;
@@ -1024,7 +1029,7 @@ procedure TMainForm.EnsureStage(const Area: TRect);
 var
   Wide: Boolean;
   Sig: TKey128;
-  BodyRect, SyncArea, StubArea, Part, Dummy: TRect;
+  BodyRect, SyncArea, StubArea, Part, Overlap: TRect;
   I, Slot, CW, CH: Integer;
 begin
   if FStageSynced or (Stage = nil) or (FBoards[False] = nil) then Exit;
@@ -1052,7 +1057,7 @@ begin
       { Sync only the requested sub-rect, expanding to the full stub rect if touched so PrintStub never caches stale Stage. }
       SyncArea := Area;
       StubArea := Rect(Px(PassLeft - 2), Px(Perforation - 2), Px(PassLeft + PassWide + 12), Px(PassBottom + 14) + 2);
-      if (FStub <> nil) and FStub.Visible and IntersectRect(Dummy, SyncArea, StubArea) then
+      if (FStub <> nil) and FStub.Visible and IntersectRect(Overlap, SyncArea, StubArea) then
         UnionRect(SyncArea, SyncArea, StubArea);
       SyncArea := Common(SyncArea, Rect(0, 0, Stage.Width, Stage.Height));
       Part := Common(SyncArea, BodyRect);
@@ -3863,7 +3868,7 @@ var
 begin
   Paths := TStringList.Create;
   try
-    for I := 0 to Integer(DragQueryFile(Msg.Drop, $FFFFFFFF, nil, 0)) - 1 do
+    for I := 0 to Integer(DragQueryFile(Msg.Drop, DragQueryFileCount, nil, 0)) - 1 do
     begin
       DragQueryFile(Msg.Drop, I, Path, SizeOf(Path));
       Paths.Add(Path);

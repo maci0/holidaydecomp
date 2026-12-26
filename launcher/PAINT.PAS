@@ -139,10 +139,16 @@ begin
   Result.D := Factor;
 end;
 
+const
+  RedBlueMask = $FF00FF;
+  GreenMask = $FF00;
+  ChannelMask = $FF;
+  WhiteInk = $FFFFFF;
+
 function Mixed(Under, Ink: TInk; Alpha: Integer): TInk;
 begin
-  Result := (((Ink and $FF00FF - Under and $FF00FF) * LongWord(Alpha)) shr 8 + Under and $FF00FF) and $FF00FF or
-    (((Ink and $FF00 - Under and $FF00) * LongWord(Alpha)) shr 8 + Under and $FF00) and $FF00;
+  Result := (((Ink and RedBlueMask - Under and RedBlueMask) * LongWord(Alpha)) shr 8 + Under and RedBlueMask) and RedBlueMask or
+    (((Ink and GreenMask - Under and GreenMask) * LongWord(Alpha)) shr 8 + Under and GreenMask) and GreenMask;
 end;
 
 constructor TSheet.Create(AWidth, AHeight: Integer);
@@ -470,9 +476,9 @@ begin
         begin
           Ink := SrcRow^[First + I];
           W := Weights[I];
-          Inc(R, Integer(Ink shr 16 and $FF) * W);
-          Inc(G, Integer(Ink shr 8 and $FF) * W);
-          Inc(B, Integer(Ink and $FF) * W);
+          Inc(R, Integer(Ink shr 16 and ChannelMask) * W);
+          Inc(G, Integer(Ink shr 8 and ChannelMask) * W);
+          Inc(B, Integer(Ink and ChannelMask) * W);
         end;
       Mid^.Red := R shr 4;
       Mid^.Green := G shr 4;
@@ -1195,10 +1201,10 @@ begin
   Proof.Fill(Proof.Clip, 0);
   ProofShape.Clear;
   Outline(ProofShape, Glyph, Quarter / Quarters - Result^.Left, -Result^.Top, Scale);
-  ProofShape.Draw(Proof, $FFFFFF);
+  ProofShape.Draw(Proof, WhiteInk);
   SetLength(Result^.Levels, Result^.Width * Result^.Height);
   for Y := 0 to Result^.Height - 1 do
-    for X := 0 to Result^.Width - 1 do Result^.Levels[Y * Result^.Width + X] := Proof.Inks^[Y * Proof.Width + X] and $FF;
+    for X := 0 to Result^.Width - 1 do Result^.Levels[Y * Result^.Width + X] := Proof.Inks^[Y * Proof.Width + X] and ChannelMask;
 end;
 
 procedure Stamp(Sheet: TSheet; Ink: TInk; const Mask: TMask; X, Y: Integer);
@@ -1213,8 +1219,8 @@ begin
   Inc(Y, Mask.Top);
   Area := Common(Sheet.Clip, Rect(X, Y, X + Mask.Width, Y + Mask.Height));
   if Area.Left >= Area.Right then Exit;
-  RedBlue := Ink and $FF00FF;
-  Green := Ink and $FF00;
+  RedBlue := Ink and RedBlueMask;
+  Green := Ink and GreenMask;
   for Row := Area.Top to Area.Bottom - 1 do
   begin
     From := @Mask.Levels[(Row - Y) * Mask.Width + Area.Left - X];
@@ -1227,8 +1233,8 @@ begin
       begin
         Inc(Level, Level shr 7);
         Under := Dot^;
-        Dot^ := (((RedBlue - Under and $FF00FF) * Level) shr 8 + Under and $FF00FF) and $FF00FF or
-          (((Green - Under and $FF00) * Level) shr 8 + Under and $FF00) and $FF00;
+        Dot^ := (((RedBlue - Under and RedBlueMask) * Level) shr 8 + Under and RedBlueMask) and RedBlueMask or
+          (((Green - Under and GreenMask) * Level) shr 8 + Under and GreenMask) and GreenMask;
       end;
       Inc(From);
       Inc(Dot);

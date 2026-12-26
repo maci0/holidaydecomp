@@ -162,6 +162,10 @@ begin
   end;
 end;
 
+const
+  NeExecutableSignature = $454E; { 'NE' }
+  PrimaryLangIdMask = $3FF;
+
 function Is16BitNE(const FileName: string): Boolean;
 var
   Stream: TFileStream;
@@ -179,7 +183,7 @@ begin
         (Header._lfanew > Stream.Size - 2) then Exit;
       Stream.Seek(Header._lfanew, soFromBeginning);
       Stream.ReadBuffer(Sig, SizeOf(Sig));
-      Result := Sig = $454E; { 'NE' }
+      Result := Sig = NeExecutableSignature;
     finally
       Stream.Free;
     end;
@@ -193,7 +197,7 @@ begin
   Finalize(Result);
   FillChar(Result, SizeOf(Result), 0);
   Result.Build := gbPlus;
-  Result.German := (GetUserDefaultLangID and $3FF) = LANG_GERMAN;
+  Result.German := (GetUserDefaultLangID and PrimaryLangIdMask) = LANG_GERMAN;
   Result.Fixes := True;
   Result.VSync := True;
   Result.Achievements := True;
@@ -392,7 +396,7 @@ end;
 
 function Remember(const UserIni, OwnIni: string; const Settings: TSettings; Added, Known: TStrings): Boolean;
 var
-  Unused: TSettings;
+  IgnoredSettings: TSettings;
   AllAdded, AllKnown: TStringList;
   MergeIni: string;
 
@@ -421,7 +425,7 @@ begin
     else MergeIni := '';
     if MergeIni <> '' then
     try
-      ReadIni(MergeIni, Unused, AllAdded, AllKnown, False);
+      ReadIni(MergeIni, IgnoredSettings, AllAdded, AllKnown, False);
     except
       on EStreamError do;
       on EInOutError do;

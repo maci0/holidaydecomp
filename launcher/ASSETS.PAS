@@ -104,6 +104,11 @@ implementation
 
 uses FileCtrl;
 
+const
+  Utf8Bom = #$EF#$BB#$BF;
+  IsoFlagDirectory = $02;
+  IsoFlagMultiExtent = $80;
+
 type
   TGroup = (grOther, grDeutsch, grGrafik2, grTexte, grUpgrade); { folders with rules of their own }
   { A plan looks at every file several times, so what it asks is found once. }
@@ -157,7 +162,7 @@ begin
     for I := 0 to Lines.Count - 1 do
     begin
       Line := Lines[I];
-      if (I = 0) and (Copy(Line, 1, 3) = #$EF#$BB#$BF) then Delete(Line, 1, 3);
+      if (I = 0) and (Copy(Line, 1, 3) = Utf8Bom) then Delete(Line, 1, 3);
       Line := Trim(Line);
       if (Length(Line) < 5) or (CompareText(Copy(Line, 1, 4), 'FILE') <> 0) or not (Line[5] in [' ', #9]) then Continue;
       Delete(Line, 1, 5);
@@ -461,12 +466,12 @@ begin
       First := PLongWord(@Buffer[At + 2])^;
       Bytes := PLongWord(@Buffer[At + 10])^;
       if (Name <> '') and (Name[1] > #1) then
-        if Ord(Buffer[At + 25]) and 2 <> 0 then
+        if Ord(Buffer[At + 25]) and IsoFlagDirectory <> 0 then
         begin
           InMultiExtent := False;
           if Folder = '' then ListImage(First, Bytes, Name + '\', Depth + 1);
         end
-        else if Ord(Buffer[At + 25]) and $80 <> 0 then InMultiExtent := True
+        else if Ord(Buffer[At + 25]) and IsoFlagMultiExtent <> 0 then InMultiExtent := True
         else if InMultiExtent then InMultiExtent := False
         else if IsAsset(Folder + Name) and (Bytes > 0) and (Bytes < 1024 * 1024 * 1024) then
           Note(Folder + Name, Bytes, First);
