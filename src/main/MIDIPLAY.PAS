@@ -17,6 +17,9 @@ procedure ReadMidiStateHook(var StateFile: file);
 implementation
 uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
 
+const
+  InitialSavedMusicPosition = 12345;
+
 var
   BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
@@ -133,7 +136,7 @@ var
 begin
   for TrackIndex := 0 to MAP.LastMidiTrack do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
-  MAP.SavedMusicPosition := 12345;
+  MAP.SavedMusicPosition := InitialSavedMusicPosition;
   { The empty test is kept: dropping it changes the generated code. }
   if DATEN.MusicOptionsView.Enabled <> 0 then;
 end;
@@ -158,7 +161,7 @@ procedure StartMusicPlayback;
 begin
   if DATEN.MusicOptionsView.Enabled = 0 then
   begin
-    MAP.SavedMusicPosition := 12345;
+    MAP.SavedMusicPosition := InitialSavedMusicPosition;
     BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[MAP.SelectedMusicTrack];
 {$IFDEF WIN32}

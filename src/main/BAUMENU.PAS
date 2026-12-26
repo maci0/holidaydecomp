@@ -1343,6 +1343,13 @@ begin
 end;
 
 {$IFNDEF ENGLISH}
+const
+  InitialSavedMusicPosition = 12345;
+
+var
+  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+
 { ADDRESS: MAIN 0x000335f0 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 var
@@ -1352,9 +1359,9 @@ begin
   MAP.ScaledMidiVolume :=
     MAP.MidiVolumePercent * MAP.VolumePercentToWordScale +
     (MAP.MidiVolumePercent * MAP.VolumePercentToWordScale) * MAP.StereoVolumeHighWordScale;
-  MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
+  MidiResultCode := MMSystem.midiOutSetVolume(BackgroundForm.MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
-  MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
+  MidiResultCode := MMSystem.midiOutSetVolume(BackgroundForm.MusikMediaPlayer.DeviceID + 1,
     MAP.ScaledMidiVolume);
 end;
 
@@ -1362,14 +1369,13 @@ end;
 procedure UpdateMidiPlayback;
 var
   PreviousTrackIndex: Integer;
-  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
 {$IFDEF WIN32}
   if not IsMidiPlayerOpen then Exit;
 {$ENDIF}
   if DATEN.MusicOptionsView.Enabled <> 0 then
   begin
-    if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = MAP.SavedMusicPosition then
+    if BackgroundForm.MusikMediaPlayer.Position = MAP.SavedMusicPosition then
     begin
       PreviousTrackIndex := MAP.SelectedMusicTrack;
       Inc(MAP.SelectedMusicTrack);
@@ -1381,26 +1387,26 @@ begin
       end;
 {$IFDEF WIN32}
       CloseOpenMidiPlayer;
-      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
+      BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
         Playlist.TrackFileNames[MAP.SelectedMusicTrack];
       if not TryOpenMidiPlayer then Exit;
       PlayOpenMidiPlayer;
       if not IsMidiPlayerOpen then Exit;
 {$ELSE}
-      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
-      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
-      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
+      if BackgroundForm.MusikMediaPlayer.Error = 0 then
+        BackgroundForm.MusikMediaPlayer.Stop;
+      if BackgroundForm.MusikMediaPlayer.Error = 0 then
+        BackgroundForm.MusikMediaPlayer.Eject;
+      BackgroundForm.MusikMediaPlayer.Close;
+      BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
         Playlist.TrackFileNames[MAP.SelectedMusicTrack];
-      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
-      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+      if BackgroundForm.MusikMediaPlayer.Error = 0 then
+        BackgroundForm.MusikMediaPlayer.Open;
+      if BackgroundForm.MusikMediaPlayer.Error = 0 then
+        BackgroundForm.MusikMediaPlayer.Play;
 {$ENDIF}
     end;
-    MAP.SavedMusicPosition := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position;
+    MAP.SavedMusicPosition := BackgroundForm.MusikMediaPlayer.Position;
   end;
 end;
 
@@ -1411,7 +1417,7 @@ var
 begin
   for TrackIndex := 0 to MAP.LastMidiTrack do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
-  MAP.SavedMusicPosition := 12345;
+  MAP.SavedMusicPosition := InitialSavedMusicPosition;
   { The empty test is kept: dropping it changes the generated code. }
   if DATEN.MusicOptionsView.Enabled <> 0 then;
 end;
@@ -1424,30 +1430,28 @@ begin
 {$ELSE}
   if DATEN.MusicOptionsView.Enabled <> 0 then
   begin
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+    BackgroundForm.MusikMediaPlayer.Stop;
+    BackgroundForm.MusikMediaPlayer.Eject;
+    BackgroundForm.MusikMediaPlayer.Close;
   end;
 {$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00033850 }
 procedure StartMusicPlayback;
-var
-  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if DATEN.MusicOptionsView.Enabled = 0 then
   begin
-    MAP.SavedMusicPosition := 12345;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
+    MAP.SavedMusicPosition := InitialSavedMusicPosition;
+    BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[MAP.SelectedMusicTrack];
 {$IFDEF WIN32}
     if not TryOpenMidiPlayer then Exit;
     PlayOpenMidiPlayer;
     DATEN.MusicOptionsView.Enabled := Ord(IsMidiPlayerOpen);
 {$ELSE}
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+    BackgroundForm.MusikMediaPlayer.Open;
+    BackgroundForm.MusikMediaPlayer.Play;
     DATEN.MusicOptionsView.Enabled := 1;
 {$ENDIF}
   end;
@@ -1462,8 +1466,8 @@ begin
 {$ELSE}
   if DATEN.MusicOptionsView.Enabled <> 0 then
   begin
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+    BackgroundForm.MusikMediaPlayer.Stop;
+    BackgroundForm.MusikMediaPlayer.Close;
     DATEN.MusicOptionsView.Enabled := 0;
   end;
 {$ENDIF}
